@@ -1,7 +1,7 @@
 //! daEnIgaKuribo_c: the Iga Kuribo world-map enemy (unit iga_kuribo; "kuribo_iga" is its model). Its file holds 29 functions.
-//! States: KyoroSt (0x80B733B8), Kyoro, Sleep, IgaWalk and IgaTurn, plus the Jump state whose entry is fn_80a81050 and step is fn_80a81150.
-//! Kyoro (fn_80a80b10) watches the walk holder and goes to Sleep; Sleep (fn_80a80e50 entry, fn_80a80f40 step) swings and returns to KyoroSt when its timer runs out.
-//! The two attack states are fn_80a80c60 (to IgaTurn) and fn_80a80d60 (to IgaWalk); the damage entry is fn_80a808d0.
+//! States: KyoroSt (0x80B733B8), Kyoro, Sleep, IgaWalk and IgaTurn, plus the Jump state whose entry is da_en_iga_kuribo_initialize_state_jump and step is da_en_iga_kuribo_execute_state_jump.
+//! Kyoro (da_en_iga_kuribo_execute_state_kyoro) watches the walk holder and goes to Sleep; Sleep (da_en_iga_kuribo_initialize_state_sleep entry, da_en_iga_kuribo_execute_state_sleep step) swings and returns to KyoroSt when its timer runs out.
+//! The two attack states are da_en_iga_kuribo_execute_state_iga_walk (to IgaTurn) and da_en_iga_kuribo_execute_state_iga_turn (to IgaWalk); the damage entry is da_en_iga_kuribo_initialize_state_die_fumi.
 //! Start at alloc_icicle_actor (the constructor) and fn_80a7f930 (the model and its four animation holders); fn_80a804d0 builds the effect request.
 
 #![allow(unused_imports)]
@@ -72,7 +72,7 @@ const F_10: usize = W131_DAT_80B2E300;
 ///
 /// # Confidence
 /// high - the two binds, the three zero stores and the release are literal.
-pub unsafe fn fn_80a808d0(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_die_fumi(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     platform::in_frame(rel(0x80A8_0710u32), || fn_80a80710(ro_f32(F_0) as f64, actor, rel(STR_DAMAGE), 1));
@@ -105,7 +105,7 @@ pub unsafe fn fn_80a808d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls, the clamp and the guarded switch are literal.
-pub unsafe fn fn_80a809f0(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_kyoro_st(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
@@ -140,7 +140,7 @@ pub unsafe fn fn_80a809f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the four binds and the sound request are literal.
-pub unsafe fn fn_80a80a60(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_kyoro(actor: usize) {
     let body = DBaseActor::at(actor);
     platform::in_frame(rel(0x80A8_0710u32), || fn_80a80710(ro_f32(F_0) as f64, actor, rel(STR_LOOK), 1));
     platform::in_frame(rel(0x80A8_0780u32), || fn_80a80780(actor, rel(STR_LOOK), 1));
@@ -180,7 +180,7 @@ pub unsafe fn fn_80a80a60(actor: usize) {
 ///
 /// # Confidence
 /// high - the four slot calls, the guard, the sound and the switch are literal.
-pub unsafe fn fn_80a80b10(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_kyoro(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let body = DBaseActor::at(actor);
     let holder = actor + 0x5F4;
@@ -238,7 +238,7 @@ pub unsafe fn fn_80a80b10(actor: usize) {
 /// high - the slot calls, the two bit tests and the stores are literal. The
 /// `stfd` pair at `0x80B2E304` also writes `5500.0` to `+0xF0`, which the body
 /// keeps.
-pub unsafe fn fn_80a80c60(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_iga_walk(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let body = DBaseActor::at(actor);
     let holder = iga.vis_anm_addr() as usize;
@@ -289,7 +289,7 @@ pub unsafe fn fn_80a80c60(actor: usize) {
 /// # Confidence
 /// high - the side table index, the mask and the guarded switch are literal;
 /// the `stfd` pair at `0x80B2E304` also writes `5500.0` to `+0xF0`.
-pub unsafe fn fn_80a80d60(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_iga_turn(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -345,7 +345,7 @@ pub unsafe fn fn_80a80d60(actor: usize) {
 ///
 /// # Confidence
 /// high - every call, store and constant is literal.
-pub unsafe fn fn_80a81050(actor: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_jump(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -399,7 +399,7 @@ pub unsafe fn fn_80a81050(actor: usize) {
 /// high - the mask, the squared-speed form `f * (-0.5 * f)`, the per-side turn
 /// table and the landing block are all literal; the pre-helper `+0xEC` value is
 /// kept exactly where the prologue saves `f31`.
-pub unsafe fn fn_80a81150(this: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_jump(this: usize) {
     let iga = DaEnIgaKuribo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -473,7 +473,7 @@ pub unsafe fn fn_80a81150(this: usize) {
 /// high - both ramp arms, the `qr3` widen (`GQR3 = 0x00050005`), the `fctiwz`
 /// truncation and the `+0xD4` dispatch are literal; `0x8006CDE0` receives
 /// `this` in `r3` in the raw stream even though Ghidra prints no argument.
-pub unsafe fn fn_80a80f40(this: usize) {
+pub unsafe fn da_en_iga_kuribo_execute_state_sleep(this: usize) {
     let iga = DaEnIgaKuribo::at(this);
     let body = DBaseActor::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
@@ -545,7 +545,7 @@ pub unsafe fn fn_80a80f40(this: usize) {
 /// `(f32)(u16)0xC000 / 256` and the `rand + 300` timer are literal;
 /// `0x800B2EE0` is used as value-returning exactly as the rest of this module
 /// already does.
-pub unsafe fn fn_80a80e50(this: usize) {
+pub unsafe fn da_en_iga_kuribo_initialize_state_sleep(this: usize) {
     let iga = DaEnIgaKuribo::at(this);
     let body = DBaseActor::at(this);
     platform::in_frame(rel(0x80A8_0710u32), || fn_80a80710(0.0, this, rel(STR_WALK), 0));

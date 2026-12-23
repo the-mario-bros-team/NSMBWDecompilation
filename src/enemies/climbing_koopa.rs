@@ -9,7 +9,7 @@ use crate::ui::hud::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{ClimbingKoopaChild, ClimbingKoopaNode, ClimbingKoopaOther, ClimbingKoopaSpawned, DActor, DEn, DaEnNetNoko, FBase};
+use crate::game::layouts::{AgContactRecord, ClimbingKoopaChild, ClimbingKoopaNode, ClimbingKoopaOther, ClimbingKoopaSpawned, DActor, DEn, DaEnNetNoko, FBase};
 
 /// Builds the `nokonokoB` actor: model and animation records first, then the
 /// per-variant field set-up.
@@ -408,7 +408,8 @@ pub unsafe fn da_en_net_noko_set_eat_spit_out(this: usize, other: usize) -> u32 
 ///
 /// Ghidra: 80035dc0 80035dc0_FUN_80035dc0.c
 pub unsafe fn da_en_net_noko_normal_vs_pl_hit_check(this: usize, arg2: u32, contact: usize) {
-    let object = platform::read_u32(contact + 4);
+    let contact_record = AgContactRecord::at(contact);
+    let object = contact_record.owner();
     let mode = platform::call4(FN_800964A0_D, p32(this), arg2, p32(contact), 0);
 
     if mode == 0 {
@@ -433,7 +434,7 @@ pub unsafe fn da_en_net_noko_normal_vs_pl_hit_check(this: usize, arg2: u32, cont
 /// non-null pointer, and the storage is freed through `0x802B9280` only when
 /// the caller's flag is strictly positive.
 ///
-/// Byte-for-byte the same body as [`fn_80030e90`] at `0x80030E90`.
+/// Byte-for-byte the same body as [`s_f_state_virtual_id_da_en_jimen_pakkun_base_destruct`] at `0x80030E90`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80036570` at `0x80036570` (88 bytes)
@@ -459,7 +460,7 @@ pub unsafe fn da_en_net_noko_normal_vs_pl_hit_check(this: usize, arg2: u32, cont
 /// high - `cmpi cr0,3,r3,0` / `beq` / `li r4,0` / `bl 0x8015f800` /
 /// `cmpi cr0,31,r31,0` / `ble` / `bl 0x802b9280` / `mr r3,r30` reproduce the
 /// body exactly, and the same shape is already documented for
-/// [`fn_80030e90`].
+/// [`s_f_state_virtual_id_da_en_jimen_pakkun_base_destruct`].
 ///
 /// Ghidra: 80036570 80036570_FUN_80036570.c
 pub unsafe fn s_f_state_id_da_en_net_noko_destruct(this: usize, free: i32) -> usize {
@@ -529,7 +530,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_net_noko_destruct(this: usize, free: i3
 /// once more (`r31 = *(r31 + 0x30)`) and tail-calls itself with **that node's
 /// child**, returning the recursive result.
 ///
-/// Same shape as [`fn_80030fe0`] at `0x80030FE0`, byte for byte.
+/// Same shape as [`s_f_state_virtual_id_da_en_jimen_pakkun_base_super_id`] at `0x80030FE0`, byte for byte.
 ///
 /// # Original
 /// - Ghidra: `FUN_80036730` at `0x80036730` (224 bytes)
@@ -591,7 +592,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_net_noko_super_id(this: usize) -> usize
 /// are located with `0x802E1C40` (search for `':'`), advanced by one and then
 /// compared with the string comparison `0x802E1AB4`.
 ///
-/// Byte-for-byte the same body as [`fn_800310c0`] at `0x800310C0`.
+/// Byte-for-byte the same body as [`s_f_state_id_da_en_jimen_pakkun_base_is_same_name`] at `0x800310C0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80036810` at `0x80036810` (136 bytes)

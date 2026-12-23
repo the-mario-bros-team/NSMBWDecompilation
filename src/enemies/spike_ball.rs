@@ -1,9 +1,9 @@
 //! daGabonRock_c: the gabon rock enemy (class string "gabon_rock" in the scan; the file name spike_ball.rs does not match its contents, see notes c).
-//! The actor is 0x720 bytes, built by fn_8068b3e0 and given its model and throw_rock clip by fn_8068b5f0.
+//! The actor is 0x720 bytes, built by da_gabon_rock_c_class_init and given its model and throw_rock clip by fn_8068b5f0.
 //! States: Bind (da_gabon_rock_initialize_state_bind init, da_gabon_rock_finalize_state_bind finish, da_gabon_rock_execute_state_bind exec), Fall (da_gabon_rock_initialize_state_fall, da_gabon_rock_execute_state_fall), FallWater (da_gabon_rock_initialize_state_fall_water, da_gabon_rock_execute_state_fall_water), FallWater2 (da_gabon_rock_initialize_state_fall_water2, da_gabon_rock_execute_state_fall_water2), Roll (da_gabon_rock_initialize_state_roll, da_gabon_rock_execute_state_roll), Drop (da_gabon_rock_initialize_state_drop, da_gabon_rock_execute_state_drop), Crush (da_gabon_rock_execute_state_crush), DropOut (da_gabon_rock_execute_state_drop_out).
 //! Interface state changes come from fn_8068c030, fn_8068c140 and fn_8068c210; scene bounds from fn_8068c080.
 //! Ground and effects: fn_8068c5a0 (floor snap), fn_8068c400 (sound volume), fn_8068c720 (landing smoke), fn_8068bb70 and fn_8068bbf0 (lift check and report), fn_8068bc40 (contact hit).
-//! Start at da_gabon_rock_execute_state_fall (Fall), da_gabon_rock_execute_state_roll (Roll) and da_gabon_rock_execute_state_bind (Bind) for the logic, and at fn_8068b3e0 for construction.
+//! Start at da_gabon_rock_execute_state_fall (Fall), da_gabon_rock_execute_state_roll (Roll) and da_gabon_rock_execute_state_bind (Bind) for the logic, and at da_gabon_rock_c_class_init for construction.
 
 #![allow(unused_imports)]
 
@@ -1038,7 +1038,7 @@ pub unsafe fn fn_8068b5f0(actor: usize) {
 /// # Confidence
 /// high - both helper blocks and the shared vtable are explicit; the class
 /// name is `// unknown:`.
-pub unsafe fn fn_8068b3e0() -> usize {
+pub unsafe fn da_gabon_rock_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x720) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -1080,7 +1080,7 @@ pub unsafe fn fn_8068b3e0() -> usize {
 // ---------------------------------------------------------------------------
 // Wave 97, cluster 3: `gabon_rock` state bodies (0x8068C030..0x8068D510)
 //
-// The `0x720`-byte actor built by [`fn_8068b3e0`] (vtable `0x807EF0B8`) and
+// The `0x720`-byte actor built by [`da_gabon_rock_c_class_init`] (vtable `0x807EF0B8`) and
 // modelled by [`fn_8068b5f0`] from the `PTR_s_throw_rock` table at
 // `0x807EF008`; the class string `gabon_rock` sits at `0x807EF010`. The bodies
 // below are its `+0x394` interface transitions, landing/fall updates and the

@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmBoard, FBase};
 
 /// `"cobBoard"`
 const STR_COBBOARD: usize = 0x8081_4650;
@@ -409,6 +409,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     }
 
     let players = platform::read_u32(0x8042_A1AC) as usize;
+    let seq_mng = DCsSeqMng::at(players);
     if abi_call1!(crate::platform::rel(0x807A_7F80), players) == 0 {
         // observed: `r12 = 0x807C_EC20 + *(this + 0x1E8) * 12`, `r3 = this`.
         // Each record is `{self_adjust, index, table}`; the shipped dispatcher
@@ -436,7 +437,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
             dispatch,
             this,
             current,
-            platform::read_u8(players + 0x164) as u32
+            seq_mng.unk_164() as u32
         );
     }
 

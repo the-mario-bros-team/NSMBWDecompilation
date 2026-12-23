@@ -40,7 +40,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - every condition, offset and load is literal.
-pub unsafe fn fn_800b07b0(fallback: f64, this: usize) -> f64 {
+pub unsafe fn fumi_cc_info_get_fumi_rev(fallback: f64, this: usize) -> f64 {
     let mode_owner = read_u32(this + 8) as usize;
     let mode = read_u8(read_u32(mode_owner + 4) as usize + 0x38C);
     let values = read_u32(this + 4) as usize;
@@ -84,7 +84,7 @@ pub unsafe fn fn_800b07b0(fallback: f64, this: usize) -> f64 {
 /// # Confidence
 /// high - the two guards are literal; the callee's arguments are dropped by the
 /// export and restored here.
-pub unsafe fn fn_80096460(this: usize, size: i32) -> usize {
+pub unsafe fn fumi_cc_info_destruct(this: usize, size: i32) -> usize {
     if this != 0 && size > 0 {
         platform::call2(DELETE_ONE, this as u32, size as u32);
     }

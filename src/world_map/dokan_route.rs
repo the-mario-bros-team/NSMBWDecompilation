@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DaWmDokanRoute, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmDokanRoute, FBase};
 
 /// `"cobDokanRoute"`
 const STR_COBDOKANROUTE: usize = 0x8081_5550;
@@ -150,13 +150,14 @@ pub unsafe fn da_wm_dokan_route_ctor(actor: usize) -> usize {
 pub unsafe fn fn_80762890(actor: usize) -> u32 {
     let dokan_route = DaWmDokanRoute::at(actor);
     let players = platform::read_u32(0x8042_A1AC) as usize;
+    let seq_mng = DCsSeqMng::at(players);
     let current = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, players as u32);
     let dispatch = ptr_at(ptr_at(actor + DaWmDokanRoute::OFFSET_VPTR) + 0x60);
     abi_call3!(
         dispatch,
         actor as u32,
         current,
-        platform::read_u8(players + 0x164) as u32
+        seq_mng.unk_164() as u32
     );
 
     // 0x802DCBFC: r12 = 0x807CEE4C + 12 * [actor+0x254], r3 = actor.
@@ -712,7 +713,8 @@ pub unsafe fn fn_80762fe0(this: usize) {
     let name = platform::read_u32(crate::platform::rel(0x8081_5470) + index as usize * 4);
     let resolved = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, name);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    let owner = platform::read_u32(manager + 0x44);
+    let info = DInfo::at(manager);
+    let owner = info.unk_44();
     let flag = platform::read_u8(crate::platform::rel(0x807C_EE40) + index as usize);
     let mode = platform::read_u8(0x8042_A24D);
     dokan_route.set_unk_25c(0);
@@ -773,17 +775,18 @@ pub unsafe fn fn_80762ea0(this: usize) {
     );
     let mut value = platform::read_f32(crate::platform::rel(0x807C_EE5C));
     let board = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(board);
     let player = platform::read_u8(0x8042_A24D) as u32;
     let kind = platform::read_u8(crate::platform::rel(0x807C_EE40) + variant);
     if kind == 1 {
         if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
-            && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
+            && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, info.unk_44()) == 0
         {
             value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
         }
     } else if kind == 0
         && abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, player, name) != 0
-        && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
+        && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, info.unk_44()) == 0
     {
         value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
     }

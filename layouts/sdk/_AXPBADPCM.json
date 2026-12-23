@@ -1,0 +1,11 @@
+{
+  "name": "_AXPBADPCM",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":34,"size":2,"type":"u16","name":"unk_22"},
+    {"offset":36,"size":2,"type":"u16","name":"unk_24"},
+    {"offset":38,"size":2,"type":"u16","name":"unk_26"}
+  ]
+}

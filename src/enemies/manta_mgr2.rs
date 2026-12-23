@@ -33,7 +33,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the mask, the calls and the event are literal; the "flagged rider"
 /// meaning of `+0x958` is `// inferred:` from this gate.
-pub unsafe fn fn_806f2990(actor: usize) {
+pub unsafe fn da_manta_mgr2_execute_state_ready(actor: usize) {
     if platform::in_frame(crate::platform::rel(0x806F_2920u32), || fn_806f2920(actor)) == 0 {
         let timer = platform::read_i32(actor + 0x3D0) - 1;
         platform::write_i32(actor + 0x3D0, timer);
@@ -72,7 +72,7 @@ pub unsafe fn fn_806f2990(actor: usize) {
 ///
 /// # Confidence
 /// high - the countdown, the two calls and the event are literal.
-pub unsafe fn fn_806f2a30(actor: usize) {
+pub unsafe fn da_manta_mgr2_execute_state_run(actor: usize) {
     let timer = platform::read_i32(actor + 0x3D4) - 1;
     platform::write_i32(actor + 0x3D4, timer);
     if timer < 1 {

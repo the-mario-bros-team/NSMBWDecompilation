@@ -9,11 +9,47 @@
       "note": "vtable pointer: 0x80773210 calls slots +0x10 to +0x20 through it"
     },
     {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    },
+    {
       "offset": 116,
       "size": 4,
       "type": "u32",
       "name": "unk_74",
       "note": "polled until zero by 0x80773210"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78"
     }
   ]
 }

@@ -1,0 +1,56 @@
+{
+  "name": "EGGDrawPathDOFRecord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_64"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_68"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_74"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88"
+    }
+  ]
+}

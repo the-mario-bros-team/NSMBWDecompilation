@@ -1,0 +1,20 @@
+{
+  "name": "Obj_800e4010_gate",
+  "base": null,
+  "size": 3020,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3018,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_bca"
+    },
+    {
+      "offset": 3019,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_bcb"
+    }
+  ]
+}

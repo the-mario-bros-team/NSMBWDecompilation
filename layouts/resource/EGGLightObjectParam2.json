@@ -1,0 +1,14 @@
+{
+  "name": "EGGLightObjectParam2",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44"
+    }
+  ]
+}

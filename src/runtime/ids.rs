@@ -7,10 +7,10 @@
 //!
 //! | address | Rust function | role |
 //! |---|---|---|
-//! | `0x80192820` | [`fn_80192820`] | allocate the first free slot for an id |
-//! | `0x80192880` | [`fn_80192880`] | id → slot lookup |
-//! | `0x801928A0` | [`fn_801928a0`] | free by slot |
-//! | `0x801928D0` | [`fn_801928d0`] | free by id |
+//! | `0x80192820` | [`hbm_alloc_index`] | allocate the first free slot for an id |
+//! | `0x80192880` | [`hbm_get_index`] | id → slot lookup |
+//! | `0x801928A0` | [`hbm_free_index`] | free by slot |
+//! | `0x801928D0` | [`hbm_free_index_by_key`] | free by id |
 //!
 //! # Original address range
 //!
@@ -51,8 +51,8 @@
 //!
 //! # Start here
 //!
-//! [`fn_80192820`] (allocate), then [`fn_80192880`] (look up) and
-//! [`fn_801928d0`] (release by id). [`fn_801928a0`] is the slot-first release
+//! [`hbm_alloc_index`] (allocate), then [`hbm_get_index`] (look up) and
+//! [`hbm_free_index_by_key`] (release by id). [`hbm_free_index`] is the slot-first release
 //! path.
 //!
 //! # Callers outside this range
@@ -111,7 +111,7 @@ const HANDLE_SLOTS: usize = 16;
 ///
 /// # Confidence
 /// high - the scan and both stores are observed exactly.
-pub unsafe fn fn_80192820(id: i32) -> i32 {
+pub unsafe fn hbm_alloc_index(id: i32) -> i32 {
     let mut slot = 0usize;
     while slot < HANDLE_SLOTS {
         let forward = HANDLE_SLOT_TO_ID + slot;
@@ -136,7 +136,7 @@ pub unsafe fn fn_80192820(id: i32) -> i32 {
 /// - Evidence: `work/ghidra/main-gb/export/80192880_FUN_80192880.c`
 ///
 /// # Arguments
-/// * `id` - id previously passed to [`fn_80192820`].
+/// * `id` - id previously passed to [`hbm_alloc_index`].
 ///
 /// # Returns
 /// Slot 0..=15, or -1 when unused.
@@ -149,7 +149,7 @@ pub unsafe fn fn_80192820(id: i32) -> i32 {
 ///
 /// # Confidence
 /// high - exact load/cast is observed.
-pub unsafe fn fn_80192880(id: i32) -> i32 {
+pub unsafe fn hbm_get_index(id: i32) -> i32 {
     read_u8(HANDLE_ID_TO_SLOT.wrapping_add(id as usize)) as i8 as i32
 }
 
@@ -182,7 +182,7 @@ pub unsafe fn fn_80192880(id: i32) -> i32 {
 ///
 /// # Confidence
 /// high - exact stores and signed index are observed.
-pub unsafe fn fn_801928a0(slot: i32) {
+pub unsafe fn hbm_free_index(slot: i32) {
     let forward = HANDLE_SLOT_TO_ID.wrapping_add(slot as usize);
     let id = read_u8(forward) as i8;
     write_u8(forward, 0xFF);
@@ -213,7 +213,7 @@ pub unsafe fn fn_801928a0(slot: i32) {
 ///
 /// # Confidence
 /// high - exact branch and stores are observed.
-pub unsafe fn fn_801928d0(id: i32) {
+pub unsafe fn hbm_free_index_by_key(id: i32) {
     let inverse = HANDLE_ID_TO_SLOT.wrapping_add(id as usize);
     let slot = read_u8(inverse) as i8;
     if slot < 0 {

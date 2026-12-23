@@ -148,7 +148,7 @@ pub unsafe fn d_actor_create_mng_group_id_check(_context: u32, value: u32) -> u3
 /// pins the direction to `+1`, `2`/`1` pin `-1` and the far edge, anything else
 /// pins `0` and the near edge. When the world object's two floats at
 /// `+0x9000C`/`+0x90014` differ, the routine instead issues three
-/// [`fn_80068850`] sweeps (`mode = 0`) over the corners of the rectangle and
+/// [`hash_c924485_f_049_a9795`] sweeps (`mode = 0`) over the corners of the rectangle and
 /// rebases the origin cells `+0xBCC`/`+0xBD0`.
 ///
 /// The 8-word block handed to the sweep is
@@ -173,7 +173,7 @@ pub unsafe fn d_actor_create_mng_group_id_check(_context: u32, value: u32) -> u3
 /// Nothing.
 ///
 /// # Side effects
-/// Up to three [`fn_80068850`] sweeps and four word writes on `player`.
+/// Up to three [`hash_c924485_f_049_a9795`] sweeps and four word writes on `player`.
 ///
 /// # Safety
 /// `player` must be readable/writable at the offsets above; the scene and world
@@ -182,7 +182,7 @@ pub unsafe fn d_actor_create_mng_group_id_check(_context: u32, value: u32) -> u3
 /// # Confidence
 /// medium - the arithmetic, every block word and all four branches are literal;
 /// "pinned cell" / "facing selector" are inferred from how `+0xBD4`/`+0xBD8`
-/// are re-used by [`fn_80068850`].
+/// are re-used by [`hash_c924485_f_049_a9795`].
 pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
     if platform::read_u32(W18_FLAGS_80429F80) & 1 != 0 {
         return;

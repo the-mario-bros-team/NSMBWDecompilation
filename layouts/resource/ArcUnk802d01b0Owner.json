@@ -1,0 +1,20 @@
+{
+  "name": "ArcUnk802d01b0Owner",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    },
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_18"
+    }
+  ]
+}

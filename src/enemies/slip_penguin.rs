@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the `0x528` size, the `0x80094E80` receiver and the vtable word are
 /// literal.
-pub unsafe fn fn_80aff670() -> usize {
+pub unsafe fn da_en_slip_penguin_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x528) as usize;
     if actor != 0 {
         let _ = call1(FN_80094E80, actor as u32);

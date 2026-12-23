@@ -1,7 +1,7 @@
 //! daEnTogeMet_c: the spike top enemy (unit spike_top, file src/enemies/spike_top.rs). It is a dEn_c actor with a body model, an animation, a shell model and a trail of 64 point pairs.
-//! Its states are Walk (fn_80b11cf0), Turn (fn_80b11ec0), WindTurn (fn_80b11f80) and DieBreak (fn_80b12470); the entry functions are fn_80b11bf0, fn_80b123d0 and fn_80b11a70 (hit reaction).
+//! Its states are Walk (da_en_toge_met_execute_state_walk), Turn (da_en_toge_met_execute_state_turn), WindTurn (da_en_toge_met_execute_state_wind_turn) and DieBreak (da_en_toge_met_execute_state_die_break); the entry functions are da_en_toge_met_initialize_state_walk, da_en_toge_met_initialize_state_die_break and fn_80b11a70 (hit reaction).
 //! The trail is kept in the words from +0x5EC to +0x7E4 and is pushed and popped by fn_80b11300, fn_80b11360 and fn_80b11480.
-//! Start at fn_80b11cf0 for the frame logic and fn_80b0fd70 and fn_80b0ff50 for construction and models.
+//! Start at da_en_toge_met_execute_state_walk for the frame logic and da_en_toge_met_c_class_init and fn_80b0ff50 for construction and models.
 
 #![allow(unused_imports)]
 
@@ -68,7 +68,7 @@ const F_11: usize = 0x80B3_204C;
 /// # Confidence
 /// medium - the two tests, the node name and all four calls are literal; the
 /// meaning of a non-zero `+0x18` slot result is inferred as "name matches".
-pub unsafe fn fn_80b11bf0(this: usize) {
+pub unsafe fn da_en_toge_met_initialize_state_walk(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let multi = DActorMultiState::at(this);
     let object = invoke_slot(multi.state_mgr_addr() as usize, 0x28) as usize;
@@ -125,7 +125,7 @@ pub unsafe fn fn_80b11bf0(this: usize) {
 /// # Confidence
 /// medium - the branch order, both thresholds and every call are literal; the
 /// `+0x7EC` word is a speed only by its use.
-pub unsafe fn fn_80b11cf0(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_walk(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let multi = DActorMultiState::at(this);
     let body = DBaseActor::at(this);
@@ -192,7 +192,7 @@ pub unsafe fn fn_80b11cf0(this: usize) {
 /// # Confidence
 /// medium - the index, the turn call and the state entry are literal; the
 /// table's signed entries are `main.dol` data whose values are not in this REL.
-pub unsafe fn fn_80b11ec0(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_turn(this: usize) {
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
     invoke_slot(this + 0x544, 0x1C);
@@ -233,7 +233,7 @@ pub unsafe fn fn_80b11ec0(this: usize) {
 ///
 /// # Confidence
 /// high - the phase word, both indices and all three stores are literal.
-pub unsafe fn fn_80b11f80(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_wind_turn(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -289,7 +289,7 @@ pub unsafe fn fn_80b11f80(this: usize) {
 ///
 /// # Confidence
 /// high - the eight stores in address order and the two-way select are literal.
-pub unsafe fn fn_80b123d0(this: usize) {
+pub unsafe fn da_en_toge_met_initialize_state_die_break(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -335,7 +335,7 @@ pub unsafe fn fn_80b123d0(this: usize) {
 /// are literal in the raw stream, but the `+0x459` role (side/state index) is
 /// inferred from its two uses; `0x8042C2DC` reads `0x0C00` and the table's two
 /// used entries are `0x0100`/`0xFF00`.
-pub unsafe fn fn_80b12470(this: usize) {
+pub unsafe fn da_en_toge_met_execute_state_die_break(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -1597,7 +1597,7 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
 /// # Confidence
 /// high - the size, the vtable, the pool parameters and every call are
 /// literal.
-pub unsafe fn fn_80b0fd70() -> usize {
+pub unsafe fn da_en_toge_met_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x7F8) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);

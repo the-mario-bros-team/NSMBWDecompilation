@@ -2626,7 +2626,7 @@ pub unsafe fn fn_80a277a0(owner: usize, token: u32, record: usize) -> u32 {
         }
         slot = call2(
             D_EN_COMBO_GET_COMBO_SCORE,
-            (owner + 0x510) as u32,
+            (owner + crate::game::layouts::DaEnBomheiOwner::OFFSET_UNK_510) as u32,
             partner_obj.unk_134(),
         );
     } else {

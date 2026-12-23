@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AnkouFog, DActor, DBaseActor, DaEnChochinAnkoh, FBase};
+use crate::game::layouts::{AgContactRecord, AnkouFog, DActor, DBaseActor, DaEnChochinAnkoh, FBase};
 
 /// Float 0.0.
 const ZERO: usize = 0x80B2_BF50;
@@ -827,6 +827,7 @@ pub unsafe fn fn_80a33ab0(rate: f64, this: usize, clip_name: usize) {
 /// passes `(this + 0x5BC, this + 0x524)` and the body uses exactly those two
 /// receivers.
 pub unsafe fn fn_80a34240(sub: usize, model_block: usize) {
+    let sub_record = AgContactRecord::at(sub);
     let fog_obj = AnkouFog::at(sub);
     // observed: 0x802DCD74 is the compiler prologue-save fragment; its two
     // printed results are the two arguments above.
@@ -900,7 +901,7 @@ pub unsafe fn fn_80a34240(sub: usize, model_block: usize) {
         0,
     );
 
-    let holder_vtable = platform::read_u32(sub + 4) as usize;
+    let holder_vtable = sub_record.owner() as usize;
     call2(
         platform::read_u32(holder_vtable + 0x18) as usize,
         (sub + 4) as u32,

@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the two branches, the timer and the named descriptor are explicit.
-pub unsafe fn fn_80a7e8e0(actor: usize) {
+pub unsafe fn da_en_icicle_execute_state_parent_wait(actor: usize) {
     if crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec() == 0 {
         platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, crate::game::layouts::DaEnIcicle::at(actor as usize).unk_618() as i32));
     } else if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0
@@ -67,7 +67,7 @@ pub unsafe fn fn_80a7e8e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the lookup guard and store are explicit.
-pub unsafe fn fn_80a7e960(actor: usize) {
+pub unsafe fn da_en_icicle_initialize_state_parent_child_del(actor: usize) {
     let effect = call1(FN_80162D00, crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec()) as usize;
     if effect != 0 {
         platform::write_u32(effect + 0x61C, 1);
@@ -95,7 +95,7 @@ pub unsafe fn fn_80a7e960(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, slot clear and named descriptor are explicit.
-pub unsafe fn fn_80a7e9b0(actor: usize) {
+pub unsafe fn da_en_icicle_execute_state_parent_child_del(actor: usize) {
     let effect = crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec();
     if effect != 0 && call1(FN_80162D00, effect) == 0 {
         crate::game::layouts::DaEnIcicle::at(actor as usize).set_unk_5ec(0);
@@ -130,7 +130,7 @@ pub unsafe fn fn_80a7e9b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and every store are explicit.
-pub unsafe fn fn_80a7ea40(actor: usize) {
+pub unsafe fn da_en_icicle_execute_state_parent_create_wait(actor: usize) {
     if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
         crate::game::layouts::DaEnIcicle::at(actor as usize).set_unk_618(1);
         platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, 1));
@@ -168,7 +168,7 @@ pub unsafe fn fn_80a7ea40(actor: usize) {
 /// high - the ramp arithmetic, the clamp idiom, the two tables, the store order
 /// and all three calls are literal; only the meaning of the extent quad is
 /// inferred.
-pub unsafe fn fn_80a7eb60(this: usize) {
+pub unsafe fn da_en_icicle_execute_state_anm_wait(this: usize) {
     let ceiling = read_f32(crate::platform::rel(W133_DAT_80B2E248));
     let mut ramp = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(W133_DAT_80B2E284));
 
@@ -226,7 +226,7 @@ pub unsafe fn fn_80a7eb60(this: usize) {
 /// # Confidence
 /// high - the two dispatches, the `0x2D9` id, the owner word and the `+0xAC`
 /// position copy are literal.
-pub unsafe fn fn_80a7ed20(this: usize) {
+pub unsafe fn da_en_icicle_execute_state_vibration(this: usize) {
     let sub_object = crate::game::layouts::DaEnIcicle::at(this as usize).unk_548() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
@@ -280,7 +280,7 @@ pub unsafe fn fn_80a7ed20(this: usize) {
 /// # Confidence
 /// high - the dispatch loads the sub-object vtable before computing the
 /// receiver, and the six-call order is straight-line.
-pub unsafe fn fn_80a7ee20(this: usize) {
+pub unsafe fn da_en_icicle_execute_state_down_move(this: usize) {
     let sub_object = crate::game::layouts::DaEnIcicle::at(this as usize).unk_548() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
@@ -325,7 +325,7 @@ pub unsafe fn fn_80a7ee20(this: usize) {
 /// high - the `lwz`/`cmpwi`/`beq`, the `+0xD4` slot load, the `mtctr`/`bctrl`
 /// and the `mr r3,r31` + `bl` are literal; the `+0xD4` shape is exactly
 /// [`w134_class_slot2`].
-pub unsafe fn fn_80a7eca0(this: usize) {
+pub unsafe fn da_en_icicle_execute_state_down_wait(this: usize) {
     if crate::game::layouts::DaEnIcicle::at(this as usize).unk_61c() != 0 {
         w134_class_slot2(this, 0xD4, crate::platform::rel(W138_TOKEN_80B73338));
     }
@@ -536,7 +536,7 @@ pub unsafe fn fn_80a7e720(actor: usize, mode: i32) {
 /// # Confidence
 /// high - the size, vtables, offsets and sub-object setup are explicit; the
 /// class label comes from the `daEnIcicle_c` state table at `0x80A7EF40`.
-pub unsafe fn fn_80a7dcf0() -> usize {
+pub unsafe fn da_en_icicle_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x628) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);

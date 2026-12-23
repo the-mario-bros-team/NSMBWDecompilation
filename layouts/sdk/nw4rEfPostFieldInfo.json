@@ -1,0 +1,17 @@
+{
+  "name": "nw4rEfPostFieldInfo",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":41,"size":1,"type":"u8","name":"unk_29"},
+    {"offset":42,"size":1,"type":"u8","name":"unk_2a"},
+    {"offset":43,"size":1,"type":"u8","name":"unk_2b"},
+    {"offset":44,"size":2,"type":"u16","name":"unk_2c"},
+    {"offset":46,"size":2,"type":"u16","name":"unk_2e"},
+    {"offset":48,"size":4,"type":"f32","name":"unk_30"},
+    {"offset":52,"size":4,"type":"f32","name":"unk_34"},
+    {"offset":56,"size":4,"type":"f32","name":"unk_38"},
+    {"offset":60,"size":null,"type":"object","name":"unk_3c"}
+  ]
+}

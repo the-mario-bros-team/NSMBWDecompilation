@@ -1,9 +1,9 @@
 //! GX immediate-mode quad emission.
 //!
 //! **What lives here.** The three quad helpers of the first translation lane:
-//! [`fn_8000ebf0`] writes four corners (three `f32` position components each,
+//! [`d3d_draw_quad`] writes four corners (three `f32` position components each,
 //! plus two optional texture bytes) straight into the GX write-gather FIFO;
-//! [`fn_8000eeb0`] and [`fn_8000ef20`] copy two 2D corner points onto the stack,
+//! [`d3d_draw_screen_base`] and [`d3d_draw_screen_proj_map`] copy two 2D corner points onto the stack,
 //! run the quad fill, emit the corners and flush.
 //!
 //! **Original addresses.** `0x8000EBF0`, `0x8000EEB0`, `0x8000EF20`, all inside
@@ -20,11 +20,11 @@
 //! **Dependencies.** `crate::platform` for big-endian stores and indirect
 //! calls. `0x801C5570` (inferred `GXBegin`), `0x801C47D0` and `0x801C9A80`
 //! (state) are still opaque and called by address; the quad fill
-//! `0x8000E910` is translated as [`crate::render::geometry::fn_8000e910`], and
+//! `0x8000E910` is translated as [`crate::render::geometry::d3d_draw_screen_setup`], and
 //! `0x8000EDD0` (flush) is not translated yet; see
 //! `docs/COVERAGE_r80005_80014.md`.
 //!
-//! **Start here.** [`fn_8000ebf0`] - it contains the corner tables and the
+//! **Start here.** [`d3d_draw_quad`] - it contains the corner tables and the
 //! FIFO write loop.
 //!
 //! **Glossary.** GX = Wii GPU command interface; FIFO = the write-gather
@@ -64,12 +64,12 @@ const FN_801C9A80: usize = 0x801C_9A80;
 /// Ghidra: 8000edd0 FUN_8000edd0.c (in this range, not yet translated)
 const FN_8000EDD0: usize = 0x8000_EDD0;
 
-/// Fills the quad/vertex scratch used by [`fn_8000ebf0`]:
+/// Fills the quad/vertex scratch used by [`d3d_draw_quad`]:
 /// `(translate, flag, uv_flag, &scale, &offset)`, where `translate` travels in
 /// `f1` and the four words in `r3..r6`.
 ///
 /// Ghidra: 8000e910 FUN_8000e910.c (translated as
-/// [`crate::render::geometry::fn_8000e910`])
+/// [`crate::render::geometry::d3d_draw_screen_setup`])
 const FN_8000E910: usize = 0x8000_E910;
 
 // ---------------------------------------------------------------------------
@@ -153,7 +153,7 @@ unsafe fn call_f32_u32x4(addr: usize, f: f32, a: u32, b: u32, c: u32, d: u32) ->
 /// medium - the corner table and stores were reconstructed from
 /// `0x8000EC24..0x8000EDB4`; the meaning of the two trailing bytes is
 /// `// unknown:`.
-pub unsafe fn fn_8000ebf0(flip: u32, uv: u32) {
+pub unsafe fn d3d_draw_quad(flip: u32, uv: u32) {
     // observed 0x8000EC14..0x8000EC18.
     call3(FN_801C5570, 0x80, 0, 4);
 
@@ -200,7 +200,7 @@ pub unsafe fn fn_8000ebf0(flip: u32, uv: u32) {
 /// * `translate` - `f1`, forwarded unchanged to [`FN_8000E910`] (the `z`
 ///   translation).
 /// * `flip` - forwarded to [`FN_8000E910`] (corner-order selector).
-/// * `uv` - forwarded to [`fn_8000ebf0`] (texture-byte selector).
+/// * `uv` - forwarded to [`d3d_draw_quad`] (texture-byte selector).
 /// * `bottom_left` - 2 floats.
 /// * `top_left` - 2 floats.
 ///
@@ -216,7 +216,7 @@ pub unsafe fn fn_8000ebf0(flip: u32, uv: u32) {
 ///
 /// # Confidence
 /// high - the body is two copies plus three calls; the assembly order matches.
-pub unsafe fn fn_8000eeb0(
+pub unsafe fn d3d_draw_screen_base(
     translate: f32,
     flip: u32,
     uv: u32,
@@ -238,7 +238,7 @@ pub unsafe fn fn_8000eeb0(
         a.as_mut_ptr() as u32,
         b.as_mut_ptr() as u32,
     );
-    platform::in_frame(0x8000_EBF0, || fn_8000ebf0(flip, uv));
+    platform::in_frame(0x8000_EBF0, || d3d_draw_quad(flip, uv));
     platform::call0(FN_8000EDD0);
 }
 
@@ -271,7 +271,7 @@ pub unsafe fn fn_8000eeb0(
 /// high - the argument words are loaded literally
 /// (`0x1E`=30, `0x7D`=125) and the call order is visible in
 /// `0x8000EF34..0x8000EFA4`; `f1` is never written, so it is forwarded.
-pub unsafe fn fn_8000ef20(
+pub unsafe fn d3d_draw_screen_proj_map(
     translate: f32,
     flip: u32,
     param_2: u32,
@@ -296,6 +296,6 @@ pub unsafe fn fn_8000ef20(
     );
     call6(FN_801C47D0, 0, 0, 0, 0x1E, 0, 0x7D);
     call3(FN_801C9A80, param_2, 0x1E, 0);
-    platform::in_frame(0x8000_EBF0, || fn_8000ebf0(flip, 1));
+    platform::in_frame(0x8000_EBF0, || d3d_draw_quad(flip, 1));
     platform::call0(FN_8000EDD0);
 }

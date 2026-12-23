@@ -1,9 +1,9 @@
 //! daEnBeansKuribo_c: the kuriboMini bean Goomba enemy (unit mini_goomba), a dEn_c with a 0x618-byte object.
 //! Four states: Walk, Turn, Around and DieFall, registered by register_beans_kuribo_states.
-//! Walk (init fn_80a0e190, step fn_80a0e220) bounces three times, then pauses; it switches to Turn on a side change or a wall.
-//! Turn (step fn_80a0e3b0) switches back to Walk when its band test passes.
-//! Around (init fn_80a0e450, step fn_80a0e580) hops and orbits the player on an eight-unit circle, claims a stage pad and releases it.
-//! Start at fn_80a0d350 for construction, fn_80a0ddd0 for the model, and fn_80a0e580 for the orbit step.
+//! Walk (init da_en_beans_kuribo_initialize_state_walk, step da_en_beans_kuribo_execute_state_walk) bounces three times, then pauses; it switches to Turn on a side change or a wall.
+//! Turn (step da_en_beans_kuribo_execute_state_turn) switches back to Walk when its band test passes.
+//! Around (init da_en_beans_kuribo_initialize_state_around, step da_en_beans_kuribo_execute_state_around) hops and orbits the player on an eight-unit circle, claims a stage pad and releases it.
+//! Start at da_en_beans_kuribo_c_class_init for construction, fn_80a0ddd0 for the model, and da_en_beans_kuribo_execute_state_around for the orbit step.
 
 #![allow(unused_imports)]
 
@@ -91,7 +91,7 @@ const F_8_2: usize = EN112_DAT_80B34DD0;
 ///
 /// # Confidence
 /// high - the side test, the negation and the four stores are literal.
-pub unsafe fn fn_80a0e190(actor: usize) {
+pub unsafe fn da_en_beans_kuribo_initialize_state_walk(actor: usize) {
     let kuribo = DaEnBeansKuribo::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -133,7 +133,7 @@ pub unsafe fn fn_80a0e190(actor: usize) {
 ///
 /// # Confidence
 /// medium - the flow is literal; the state and side roles are inferred.
-pub unsafe fn fn_80a0e220(actor: usize) {
+pub unsafe fn da_en_beans_kuribo_execute_state_walk(actor: usize) {
     let kuribo = DaEnBeansKuribo::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -199,7 +199,7 @@ pub unsafe fn fn_80a0e220(actor: usize) {
 /// # Confidence
 /// medium - the calls are literal; the band test's two data words are not
 /// identified by the export.
-pub unsafe fn fn_80a0e3b0(actor: usize) {
+pub unsafe fn da_en_beans_kuribo_execute_state_turn(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
@@ -251,7 +251,7 @@ pub unsafe fn fn_80a0e3b0(actor: usize) {
 /// high - the two absolute differences, the smaller-of comparison, the pad
 /// query and the eight unconditional stores are literal; the dead stack copies
 /// of the position are not reproduced.
-pub unsafe fn fn_80a0e450(this: usize) {
+pub unsafe fn da_en_beans_kuribo_initialize_state_around(this: usize) {
     let kuribo = DaEnBeansKuribo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -331,7 +331,7 @@ pub unsafe fn fn_80a0e450(this: usize) {
 /// high - the hop ping-pong, the `0x400` orbit steps, the `8.0` radius, the
 /// three-band contact word and every call argument are literal in the export;
 /// the two `qr3` loads are the pinned u16 widening.
-pub unsafe fn fn_80a0e580(this: usize) {
+pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
     let kuribo = DaEnBeansKuribo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -552,7 +552,7 @@ pub unsafe fn register_beans_kuribo_states() {
 ///
 /// # Confidence
 /// high - the allocation size, the class vtable and every store are literal.
-pub unsafe fn fn_80a0d350() -> usize {
+pub unsafe fn da_en_beans_kuribo_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x618) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
@@ -1204,7 +1204,7 @@ pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `actor` - the `0x618`-byte `kuriboMini` actor built by [`fn_80a0d350`].
+/// - `actor` - the `0x618`-byte `kuriboMini` actor built by [`da_en_beans_kuribo_c_class_init`].
 ///
 /// # Side effects
 /// Allocates and writes the model, node and clip handles.

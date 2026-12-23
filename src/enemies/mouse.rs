@@ -27,7 +27,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the clip index, both blend constants and the per-side table are
 /// literal.
-pub unsafe fn fn_80acc4b0(this: usize) {
+pub unsafe fn da_en_mouse_initialize_state_walk(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
         read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
         read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
@@ -58,7 +58,7 @@ pub unsafe fn fn_80acc4b0(this: usize) {
 ///
 /// # Confidence
 /// high - the clip index and the sign flip are literal.
-pub unsafe fn fn_80accb80(this: usize) {
+pub unsafe fn da_en_mouse_initialize_state_panic_run(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
         read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
         read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
@@ -92,7 +92,7 @@ pub unsafe fn fn_80accb80(this: usize) {
 ///
 /// # Confidence
 /// high - every store is literal.
-pub unsafe fn fn_80accdb0(this: usize) {
+pub unsafe fn da_en_mouse_initialize_state_panic_turn(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AC_ADD0u32), || fn_80acadd0(
         read_f32(crate::platform::rel(EN114_DAT_80B30648)) as f64,
         read_f32(crate::platform::rel(EN114_DAT_80B30644)) as f64,
@@ -129,7 +129,7 @@ pub unsafe fn fn_80accdb0(this: usize) {
 /// # Confidence
 /// high - the clamp/restore pair, the counter arm and all three token branches
 /// are literal.
-pub unsafe fn fn_80acc520(this: usize) {
+pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
     let id = platform::read_u32(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(W130_FN_8006A4B0, record.as_mut_ptr() as u32, (this + 0xAC) as u32);
@@ -219,7 +219,7 @@ pub unsafe fn fn_80acc520(this: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the role of `+0x5D0` and the
 /// `+0x1EC` body object is inferred from the call shapes.
-pub unsafe fn fn_80acc740(this: usize) {
+pub unsafe fn da_en_mouse_execute_state_turn(this: usize) {
     w131_vt(this + 0x548, 0x1C);
     call1(W131_FN_8006CDE0, this as u32);
     call1(W131_FN_800955F0, this as u32);
@@ -310,7 +310,7 @@ pub unsafe fn fn_80acc740(this: usize) {
 /// # Confidence
 /// high - the `fcmpo` clamp pair, the ground branch and both token switches are
 /// literal; the callee roles come from the ledger.
-pub unsafe fn fn_80acce20(this: usize) {
+pub unsafe fn da_en_mouse_execute_state_panic_turn(this: usize) {
     let holder = this + 0x548;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -386,7 +386,7 @@ pub unsafe fn fn_80acce20(this: usize) {
 /// # Confidence
 /// high - the SE argument order, the clamp pair, the ground block and both
 /// latch arms are literal in the stream.
-pub unsafe fn fn_80accc00(this: usize) {
+pub unsafe fn da_en_mouse_execute_state_panic_run(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
     call2(
         FN_8006A4B0,
@@ -479,7 +479,7 @@ pub unsafe fn fn_80accc00(this: usize) {
 /// # Confidence
 /// medium - every offset, SE id and table address is literal, but the
 /// `0x80B76078` token and the partner `+0x5D7` clip semantics are external.
-pub unsafe fn fn_80acc8f0(this: usize) {
+pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     if platform::in_frame(crate::platform::rel(0x80AC_B280u32), || fn_80acb280(this, record.as_mut_ptr() as usize)) != 0 {
         if crate::game::layouts::DActor::at(this as usize).facing() as u32 != record[0] {
@@ -856,7 +856,7 @@ pub unsafe fn fn_80acd970(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every call are literal.
-pub unsafe fn fn_80acab20() -> usize {
+pub unsafe fn da_en_mouse_c_class_init() -> usize {
     let object = call1(EN114_FN_801628C0, 0x5D8) as usize;
     if object != 0 {
         call1(EN114_FN_80094E80, object as u32);

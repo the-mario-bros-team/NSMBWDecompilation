@@ -5,10 +5,10 @@
 //!
 //! | address | Rust function | role |
 //! |---|---|---|
-//! | `0x801b1910` | `fn_801b1910` | empty `blr` hook called at the end of `link` |
-//! | `0x801b1920` | `fn_801b1920` | empty `blr` hook called by `OSUnlink` |
-//! | `0x801b1930` | `fn_801b1930` | empty `blr` hook called when an import entry matches |
-//! | `0x801b1940` | `fn_801b1940` | empty `blr` hook called at the end of a relocation stream |
+//! | `0x801b1910` | `os_notify_link` | empty `blr` hook called at the end of `link` |
+//! | `0x801b1920` | `os_notify_unlink` | empty `blr` hook called by `OSUnlink` |
+//! | `0x801b1930` | `os_notify_pre_link` | empty `blr` hook called when an import entry matches |
+//! | `0x801b1940` | `os_notify_post_link` | empty `blr` hook called at the end of a relocation stream |
 //! | `0x801b1950` | [`os_set_string_table`] | store the module-name string-table base |
 //! | `0x801b1960` | [`relocate`] | apply one importer's relocations against one provider |
 //! | `0x801b1c30` | [`link`] | version/alignment checks, list insert, pointer fixups, BSS zero |
@@ -418,7 +418,7 @@ unsafe fn report_unknown(format: usize, reloc_type: u8) {
 ///
 /// # Safety
 /// No memory access.
-unsafe fn fn_801b1910() {}
+unsafe fn os_notify_link() {}
 
 /// Empty hook called by [`os_unlink`] after the relocation undo pass.
 ///
@@ -431,7 +431,7 @@ unsafe fn fn_801b1910() {}
 ///
 /// # Safety
 /// No memory access.
-unsafe fn fn_801b1920() {}
+unsafe fn os_notify_unlink() {}
 
 /// Empty hook called when [`relocate`] or [`undo`] finds a matching import.
 ///
@@ -445,7 +445,7 @@ unsafe fn fn_801b1920() {}
 ///
 /// # Safety
 /// No memory access.
-unsafe fn fn_801b1930() {}
+unsafe fn os_notify_pre_link() {}
 
 /// Empty hook called when a relocation stream reaches `R_DOLPHIN_END`.
 ///
@@ -458,7 +458,7 @@ unsafe fn fn_801b1930() {}
 ///
 /// # Safety
 /// No memory access.
-unsafe fn fn_801b1940() {}
+unsafe fn os_notify_post_link() {}
 
 // ---------------------------------------------------------------------------
 // String table
@@ -651,7 +651,7 @@ pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
         return false;
     };
 
-    fn_801b1930();
+    os_notify_pre_link();
 
     let mut cursor = read_u32(entry + 4) as usize;
     // The original keeps the running target in r28, which the compiler never
@@ -669,7 +669,7 @@ pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
             if previous_section != 0 {
                 flush_section(previous_section);
             }
-            fn_801b1940();
+            os_notify_post_link();
             return true;
         }
 
@@ -749,7 +749,7 @@ pub unsafe fn undo(provider: usize, importer: usize) -> bool {
         return false;
     };
 
-    fn_801b1930();
+    os_notify_pre_link();
 
     let mut cursor = read_u32(entry + 4) as usize;
     let mut place: usize = 0;
@@ -762,7 +762,7 @@ pub unsafe fn undo(provider: usize, importer: usize) -> bool {
             if previous_section != 0 {
                 flush_section(previous_section);
             }
-            fn_801b1940();
+            os_notify_post_link();
             return true;
         }
 
@@ -1041,7 +1041,7 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
     let bss_size = read_u32(module + MODULE_BSS_SIZE);
     let _ = memset_wrapper(bss, 0, bss_size);
 
-    fn_801b1910();
+    os_notify_link();
     true
 }
 
@@ -1176,7 +1176,7 @@ pub unsafe fn os_unlink(module: usize) -> bool {
         iter = read_u32(iter + MODULE_NEXT) as usize;
     }
 
-    fn_801b1920();
+    os_notify_unlink();
 
     let string_table = read_u32(STRING_TABLE_BASE);
     if string_table != 0 {

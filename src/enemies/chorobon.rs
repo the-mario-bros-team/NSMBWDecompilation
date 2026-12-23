@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, ChorobonHolder, DBaseActor, DaEnChorobon, FBase};
+use crate::game::layouts::{AgContactRecord, AgOwnerChainNode, ChorobonHolder, DBaseActor, DaEnChorobon, FBase};
 
 /// Module data at `0x80B3_D994`.
 const STR_RUN: u32 = 0x80B3_D994;
@@ -605,8 +605,9 @@ pub unsafe fn fn_80a350e0(this: usize) {
 /// high - the dereference chain, both constants and the argument list are
 /// literal; only the two unused leading words are untyped.
 pub unsafe fn da_en_chorobon_hit_callback_yoshi_hip_attk(raw_0: u32, raw_1: u32, param_3: usize) -> u32 {
+    let callback_record = AgContactRecord::at(param_3);
     let _ = (raw_0, raw_1);
-    let actor = platform::read_u32(param_3 + 4) as usize;
+    let actor = callback_record.owner() as usize;
     let body = DBaseActor::at(actor as usize);
     call6_f64x2(
         vmethod(actor, VPTR, 0x3FC),
@@ -823,7 +824,8 @@ pub unsafe fn fn_80a34f80(this: usize) -> u32 {
 /// # Confidence
 /// high - the single vtable call and both of its arguments are literal.
 pub unsafe fn da_en_chorobon_normal_vs_pl_hit_check(a: u32, _b: u32, record: usize) {
-    let owner = platform::read_u32(record + 4) as usize;
+    let contact_record = AgContactRecord::at(record);
+    let owner = contact_record.owner() as usize;
     call3(
         vmethod(owner, VPTR, 0x3F4),
         owner as u32,

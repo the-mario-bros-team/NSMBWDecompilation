@@ -26,9 +26,9 @@
 //!
 //! # Start here
 //!
-//! [`fn_80041c00`] - it decodes the spawn parameter word and is the clearest
-//! entry into the class. Then read [`fn_80041d40`], which loads the BRRES and
-//! creates the models, and [`fn_80042350`] for the per-frame rotation.
+//! [`da_fly_dokan_create`] - it decodes the spawn parameter word and is the clearest
+//! entry into the class. Then read [`da_fly_dokan_create_mdl`], which loads the BRRES and
+//! creates the models, and [`da_fly_dokan_fly`] for the per-frame rotation.
 //!
 //! # Object layout (the fields this module touches)
 //!
@@ -51,11 +51,11 @@
 //!
 //! # Unknowns
 //!
-//! * `// unknown:` sound id `0x70E` in [`fn_80041c00`]; the sample is not
+//! * `// unknown:` sound id `0x70E` in [`da_fly_dokan_create`]; the sample is not
 //!   resolved.
 //! * `// unknown:` the transform fields at `+0x318..+0x32C`, `+0x554` and
 //!   `+0xDC..+0xE4`; the values are exact, the roles are inferred.
-//! * `// unknown:` mode `3` in [`fn_80041d40`] would index one entry past both
+//! * `// unknown:` mode `3` in [`da_fly_dokan_create_mdl`] would index one entry past both
 //!   model-name tables; no valid caller is known to pass it.
 //!
 //! # Related, still unclassified
@@ -207,7 +207,7 @@ unsafe fn call6(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32, f6: u32) ->
 /// 32-bit intermediate. Because the result is stored as 16 bits, `+0x8000`
 /// and `-0x8000` are the same angle; the code below uses `+0x8000` to match
 /// the register values. `0x54C` keeps the unmodified heading.
-pub unsafe fn fn_80041c00(actor: usize) -> u32 {
+pub unsafe fn da_fly_dokan_create(actor: usize) -> u32 {
     let params = platform::read_u32(actor + OFF_PARAMS);
 
     // observed 0x80041C1C/0x80041C24: mode = (params >> 4) & 3.
@@ -220,7 +220,7 @@ pub unsafe fn fn_80041c00(actor: usize) -> u32 {
     platform::write_u8(actor + OFF_PLAYER, player as u8);
 
     // observed 0x80041C2C: load the BRRES models (and their 32 B parts).
-    fn_80041d40(actor);
+    da_fly_dokan_create_mdl(actor);
 
     let kind = (params >> 16) & 0xFF;
     if kind < 2 && mode == 1 {
@@ -332,7 +332,7 @@ pub unsafe fn fn_80041c00(actor: usize) -> u32 {
 /// Both have three entries while `mode` is a two-bit field (0..3).
 /// `// unknown:` mode 3 would read the first four bytes of the next string as
 /// a pointer, exactly as the original does; no valid caller is known to pass 3.
-pub unsafe fn fn_80041d40(actor: usize) {
+pub unsafe fn da_fly_dokan_create_mdl(actor: usize) {
     // observed 0x80041D48..0x80041D80: model context, heap flag `-1`,
     // context word from 0x80377C48, 32-byte alignment/flags.
     call5(
@@ -460,7 +460,7 @@ pub unsafe fn fn_80041d40(actor: usize) {
 /// # Confidence
 /// high for the three adds and the `lha`/`sth` sequence; medium for the
 /// "rotation" role.
-pub unsafe fn fn_80042350(actor: usize) {
+pub unsafe fn da_fly_dokan_fly(actor: usize) {
     // observed 0x80042364..0x80042370: vtable[+0xDC](actor).
     let vtable = platform::read_u32(actor + OFF_VTABLE) as usize;
     let execute = platform::read_u32(vtable + 0xDC) as usize;
@@ -506,7 +506,7 @@ pub unsafe fn fn_80042350(actor: usize) {
 /// # Confidence
 /// medium - control flow is exact; the "delete hook" role comes from the
 /// destructor slot and the list unlink.
-pub unsafe fn fn_80042970(actor: usize) -> u32 {
+pub unsafe fn da_ice_ashiba_base_do_delete(actor: usize) -> u32 {
     // observed 0x80042984..0x80042990: vtable[+0xE8](actor).
     let vtable = platform::read_u32(actor + OFF_VTABLE) as usize;
     let destroy = platform::read_u32(vtable + 0xE8) as usize;
@@ -548,7 +548,7 @@ pub unsafe fn fn_80042970(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the call and return value are exact; the role and the argument
 /// type are inferred from the call shape.
-pub unsafe fn fn_80042a70(arg: usize) -> u32 {
+pub unsafe fn da_kawanagare_obj_create(arg: usize) -> u32 {
     // observed 0x80042A7C: `bl 0x80162510` with r3 untouched.
     platform::call1(0x8016_2510, arg as u32);
     0 // observed 0x80042A84: `li r3,0`
@@ -569,7 +569,7 @@ pub unsafe fn fn_80042a70(arg: usize) -> u32 {
 // header spell `obj_dokan_A`, `obj_dokan_CU`, `obj_dokan_CD`,
 // `g3d/obj_dokan.brres`, `obj_dokan`, `obj_dokan_D` and `obj_dokan_B`
 // (`0x80306CE0..0x80306D5C`). The imported model-name tables used by
-// [`fn_80041d40`] sit at `0x80306CFC` and `0x80306D18`, inside that block.
+// [`da_fly_dokan_create_mdl`] sit at `0x80306CFC` and `0x80306D18`, inside that block.
 //
 // The header is the *shared intermediate* table of the `obj_dokan`-family
 // subclasses: four constructors in `d_basesNP` store it at `object + 0x60` and
@@ -588,7 +588,7 @@ pub unsafe fn fn_80042a70(arg: usize) -> u32 {
 // the nearby state-name blocks in the same data segment include
 // `daFloorDokanEight_c`, `daFloorHoleDokan_c` and `daRotDokan_c`. The low band
 // `0x80041C00..0x80042A70` is already translated in this module, including
-// [`fn_80041c00`], [`fn_80041d40`] and [`fn_80042350`].
+// [`da_fly_dokan_create`], [`da_fly_dokan_create_mdl`] and [`da_fly_dokan_fly`].
 //
 // ## Containment
 //
@@ -660,7 +660,7 @@ pub unsafe fn fn_80042a70(arg: usize) -> u32 {
 const A292_F32_ANGLE_SCALE_8042B770: usize = 0x8042_B770;
 
 /// `0x8017A340` - element destructor handed to the array destructor
-/// [`crate::runtime::cpp::fn_802dca98`] when [`fn_800423e0`] releases the
+/// [`crate::runtime::cpp::destroy_arr`] when [`fn_800423e0`] releases the
 /// thirty-two `obj_dokan_B` part records at `+0x3C0`.
 const A292_PART_DTOR_8017A340: usize = 0x8017_A340;
 
@@ -720,7 +720,7 @@ unsafe fn a292_place_part(
         angles.as_mut_ptr() as u32,
         1,
     );
-    crate::runtime::dvd::fn_801c0bd0(position[0], position[1], position[2], owner + 0x7C);
+    crate::runtime::dvd::psmtx_trans(position[0], position[1], position[2], owner + 0x7C);
     crate::resource::registry::m_mtx_zrot_m(
         (owner + 0x7C) as u32,
         angles.as_mut_ptr().add(2) as usize,
@@ -752,7 +752,7 @@ unsafe fn a292_place_part(
 ///   `li r4,0`; `bl 0x80064F50`; `li r3,1`; epilogue; `bclr`.
 ///
 /// # Arguments
-/// - `actor`: live `obj_dokan` actor; [`fn_80042350`] reads `+0x550` and the
+/// - `actor`: live `obj_dokan` actor; [`da_fly_dokan_fly`] reads `+0x550` and the
 ///   three angles, and `0x80064F50` reads `+0x36C` and the hit boxes.
 ///
 /// # Returns
@@ -767,7 +767,7 @@ unsafe fn a292_place_part(
 /// # Confidence
 /// high - both callees and the `li r3,1` return are literal.
 pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
-    fn_80042350(actor);
+    da_fly_dokan_fly(actor);
     crate::game::player::d_actor_actor_scr_out_check(actor, 0);
     1
 }
@@ -922,7 +922,7 @@ pub unsafe fn fn_800422a0() {}
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800422B0`.
 /// - Extent: `0x800422B0..0x80042350` (160 bytes, 40 words); this extent ends
-///   exactly at the `functions.tsv` row [`fn_80042350`].
+///   exactly at the `functions.tsv` row [`da_fly_dokan_fly`].
 /// - Table: slot 3 of the `0x80306D68` array (word `0x80306D74`, header offset
 ///   `+0x14`).
 /// - Observed: `stwu r1,-32(r1)`; `mflr r0`; `stw r0,36(r1)`;
@@ -1014,7 +1014,7 @@ pub unsafe fn fn_800422b0(actor: usize) -> u32 {
 pub unsafe fn fn_800423e0(actor: usize, destroy: i32) -> usize {
     if actor != 0 {
         crate::resource::registry::m3d_smdl_destroy(actor + 0x540, -1);
-        crate::runtime::cpp::fn_802dca98(actor + 0x3C0, A292_PART_DTOR_8017A340, 12, 32);
+        crate::runtime::cpp::destroy_arr(actor + 0x3C0, A292_PART_DTOR_8017A340, 12, 32);
         crate::resource::registry::m3d_smdl_destroy(actor + 0x3B4, -1);
         crate::game::player::d_heap_allocator_destroy(actor + 0x394, -1);
         crate::game::player::d_actor_dtor(actor, 0);

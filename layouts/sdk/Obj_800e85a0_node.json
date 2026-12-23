@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800e85a0_node",
+  "base": null,
+  "size": 24,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "next"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "tangent"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "key"
+    }
+  ]
+}

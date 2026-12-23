@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800c3170",
+  "base": null,
+  "size": 80,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c"
+    }
+  ]
+}

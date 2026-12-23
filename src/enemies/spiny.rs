@@ -2,7 +2,7 @@
 //! Its Hold_Jugem state (held by a Jugem cloud) is registered in register_togezo_states with callback fn_80b151b0.
 //! The same file also holds the Tekkyu actor (daEnTogeTekkyu_c, 0x9E0 bytes, vtable 0x80B694BC): alloc_toge_tekkyu_actor builds it, and fn_80b147d0 sets up its four variants.
 //! fn_80b14c70 and fn_80b14f70 are Tekkyu methods that copy a partner's position or test its state name.
-//! Start at fn_80b14db0 for the Spiny setup and fn_80b147d0 for the Tekkyu variants.
+//! Start at da_en_togezo_finalize_state_hold_jugem for the Spiny setup and fn_80b147d0 for the Tekkyu variants.
 
 #![allow(unused_imports)]
 
@@ -46,7 +46,7 @@ const STATE_HOLD_JUGEM_3: u32 = W145_CLIP_80B78E78;
 /// # Confidence
 /// high - every offset, global and call is literal; only the meaning of the
 /// constant record is unknown.
-pub unsafe fn fn_80b14db0(this: usize) {
+pub unsafe fn da_en_togezo_finalize_state_hold_jugem(this: usize) {
     let toge = DaEnTogezo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

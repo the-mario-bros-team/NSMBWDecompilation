@@ -1,0 +1,26 @@
+{
+  "name": "ArcUnkSettleNodeD258Node",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 264,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_108"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10c"
+    },
+    {
+      "offset": 272,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_110"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 //! daEnBasa_c: the Basa swooping enemy (unit swoop, 33 functions). It is a dEn_c actor of 0x8A8 bytes with a wait model, a fly model and an eye model, each with its own clip and texture-pattern controllers.
 //! Its states are Wait (0x80B6EC58), Drop (0x80B6EC98), Fly (0x80B6ECD8), Escape (0x80B6ED18) and GroupWait (0x80B6ED58), entered through the state vtable slot 0xD4.
-//! Construction is fn_80a0a3c0; model loading is fn_80a0a6c0 with fn_80a0a730, fn_80a0a8a0 and fn_80a0aa10.
-//! Start at fn_80a0ba80 (wait handler) and fn_80a0bd20 (appear handler) for the wait and appear machines, then fn_80a0c160, fn_80a0bfe0 and fn_80a0c2d0 for fly entry, dive and escape.
+//! Construction is da_en_basa_c_class_init; model loading is fn_80a0a6c0 with fn_80a0a730, fn_80a0a8a0 and fn_80a0aa10.
+//! Start at da_en_basa_execute_state_wait (wait handler) and da_en_basa_execute_state_group_wait (appear handler) for the wait and appear machines, then da_en_basa_initialize_state_fly, da_en_basa_execute_state_drop and da_en_basa_execute_state_fly for fly entry, dive and escape.
 //! Target latching and side selection are in fn_80a0b7f0, fn_80a0b770 and fn_80a0b8a0.
 
 #![allow(unused_imports)]
@@ -78,7 +78,7 @@ const STATE_WAIT_2: usize = W98_STATE_80B6EC58;
 /// # Confidence
 /// medium - the bind sequence is literal; the two virtual slots (`+0x2C`,
 /// `+0x14`) and the state word are identified by shape only.
-pub unsafe fn fn_80a0b910(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_wait(this: usize) {
     let basa = DaEnBasa::at(this);
     let multi = DActorMultiState::at(this);
     let sub = multi.state_mgr_addr() as usize;
@@ -178,7 +178,7 @@ pub unsafe fn fn_80a0b910(this: usize) {
 /// # Confidence
 /// medium - the gate, the radius pair and the state change are literal; the
 /// meaning of the two `0x80064740` floats is inferred from the sign test.
-pub unsafe fn fn_80a0ba80(this: usize) {
+pub unsafe fn da_en_basa_execute_state_wait(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -243,7 +243,7 @@ pub unsafe fn fn_80a0ba80(this: usize) {
 /// # Confidence
 /// medium - the bind sequence is literal; the `+0x360` word's meaning is not
 /// established.
-pub unsafe fn fn_80a0bbe0(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_group_wait(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(STR_WAIT) as u32);
@@ -336,7 +336,7 @@ pub unsafe fn fn_80a0bbe0(this: usize) {
 /// # Confidence
 /// medium - the clip name, the sound id and the two stores are literal; the
 /// `-2.0` word is quoted as raw data, its unit is not established.
-pub unsafe fn fn_80a0bef0(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_drop(this: usize) {
     let basa = DaEnBasa::at(this);
     let body = DBaseActor::at(this);
     if basa.has_eye() != 0 {
@@ -411,7 +411,7 @@ pub unsafe fn fn_80a0bef0(this: usize) {
 /// # Confidence
 /// medium - every branch and the table read are literal; the dropped argument
 /// of `0x8005F900` is inferred from [`fn_80a0b770`].
-pub unsafe fn fn_80a0bfe0(this: usize) {
+pub unsafe fn da_en_basa_execute_state_drop(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -476,7 +476,7 @@ pub unsafe fn fn_80a0bfe0(this: usize) {
 /// # Confidence
 /// medium - every store and the table indices are literal; the two side tables
 /// are reproduced through their addresses, not as invented values.
-pub unsafe fn fn_80a0c160(this: usize) {
+pub unsafe fn da_en_basa_initialize_state_fly(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -575,7 +575,7 @@ pub unsafe fn fn_80a0c160(this: usize) {
 /// medium - the clamp, the random pick and the comparison are literal; the
 /// `+0x100` halfword is described as an angle because the same field feeds the
 /// matrix builders, not because a name survives.
-pub unsafe fn fn_80a0c2d0(this: usize) {
+pub unsafe fn da_en_basa_execute_state_fly(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -648,7 +648,7 @@ pub unsafe fn fn_80a0c2d0(this: usize) {
 /// # Confidence
 /// medium - the call order and the single-argument shapes are literal; the two
 /// base helpers are identified by address only.
-pub unsafe fn fn_80a0c470(this: usize) {
+pub unsafe fn da_en_basa_execute_state_escape(this: usize) {
     let basa = DaEnBasa::at(this);
     call1(D_BASE_ACTOR_CALC_FALL_SPEED, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
@@ -683,7 +683,7 @@ pub unsafe fn fn_80a0c470(this: usize) {
 /// medium - the control flow and every offset are exact, but the indexed
 /// direction byte comes from the `main.dol` table at `0x8042BB18`, so the
 /// probe argument is only as exact as that table.
-pub unsafe fn fn_80a0bd20(this: usize) {
+pub unsafe fn da_en_basa_execute_state_group_wait(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_80a0d320(first: u32, second: u32) {
 /// # Confidence
 /// high - the size, the class vtable and all three initialiser groups are
 /// literal.
-pub unsafe fn fn_80a0a3c0() -> usize {
+pub unsafe fn da_en_basa_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x8A8) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
@@ -1901,7 +1901,7 @@ pub unsafe fn fn_80a0b690(this: usize) {
 ///
 /// # Confidence
 /// medium - the comparison and the `clz` are literal; the naming of the side
-/// as left/right follows [`fn_80a0c160`], which stores `1.0`/`-1.0` from the
+/// as left/right follows [`da_en_basa_initialize_state_fly`], which stores `1.0`/`-1.0` from the
 /// same index.
 pub unsafe fn fn_80a0b770(this: usize) -> u32 {
     let basa = DaEnBasa::at(this);

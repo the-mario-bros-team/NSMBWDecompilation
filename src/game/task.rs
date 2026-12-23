@@ -321,7 +321,7 @@ pub unsafe fn step_float_clamped(target: f64, step: f64, value: *mut f32) -> u32
 // ===========================================================================
 //
 // `0x8032269C` is the 12-slot main-DOL vtable installed on the eight
-// `dGoalManager_c` state records built by [`crate::game::worldmap::fn_8010b890`]
+// `dGoalManager_c` state records built by [`crate::game::worldmap::sinit_d_goal_manager_cpp`]
 // (`0x8010B96C: addi r30,r30,0x269C`, stored at record `+0x00`). Its two header
 // words are zero (`0x8032269C`, `0x803226A0`), the method array is
 // `0x803226A4..0x803226D4` (12 words, 48 bytes), and the next word is the data

@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the guard and both branches are literal; the export prints
 /// `FUN_80a368b0()` without an argument, so the receiver is inferred from `r3`.
-pub unsafe fn fn_80a36b10(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_hide(this: usize) {
     if platform::read_u32(this + 4) & 1 == 0 {
         // inferred: 0x80A368B0 takes the actor, live in r3 at this call.
         if call1(crate::platform::rel(W117_FN_80A368B0), this as u32) != 0 {
@@ -58,7 +58,7 @@ pub unsafe fn fn_80a36b10(this: usize) {
 ///
 /// # Confidence
 /// high - the two stores, the bit test and the sound id are literal.
-pub unsafe fn fn_80a36b90(this: usize) {
+pub unsafe fn da_en_choropu_initialize_state_appear_ready(this: usize) {
     crate::game::layouts::DaEnChoropu::at(this as usize).set_unk_5c0(0x1E);
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     if platform::read_u32(this + 4) & 1 == 0 {
@@ -99,7 +99,7 @@ pub unsafe fn fn_80a36b90(this: usize) {
 /// # Confidence
 /// high - the clip name, the binding sequence and both speed branches are
 /// literal.
-pub unsafe fn fn_80a36e70(this: usize) {
+pub unsafe fn da_en_choropu_initialize_state_appear(this: usize) {
     let mut entry = crate::platform::GuestLocal::new( [call2(
         W117_FN_8023A0B0,
         (this + 0x540) as u32,
@@ -156,7 +156,7 @@ pub unsafe fn fn_80a36e70(this: usize) {
 ///
 /// # Confidence
 /// high - every call, the slot offset and the state word are literal.
-pub unsafe fn fn_80a36f30(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_appear(this: usize) {
     let vtable = crate::game::layouts::DaEnChoropu::at(this as usize).unk_544() as usize;
     call1(
         platform::read_u32(vtable + 0x1C) as usize,
@@ -189,7 +189,7 @@ pub unsafe fn fn_80a36f30(this: usize) {
 ///
 /// # Confidence
 /// high - the blend call and the four stores are literal.
-pub unsafe fn fn_80a37690(this: usize) {
+pub unsafe fn da_en_choropu_initialize_state_crash_after(this: usize) {
     call2_f64(
         W117_FN_801680E0,
         read_f32(crate::platform::rel(W117_DAT_80B2C1B4)) as f64,
@@ -227,7 +227,7 @@ pub unsafe fn fn_80a37690(this: usize) {
 /// high - the guard chain, all six states and every store are literal in the
 /// export; the only elided values are the `f31`/`f30` spill pairs, which the
 /// spec identified as `psq_st qr0` saves (no quantisation is involved).
-pub unsafe fn fn_80a37830(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_slip_turn(this: usize) {
     // 0x80A37860: the model holder's own per-frame slot.
     let holder = crate::game::layouts::DaEnChoropu::at(this as usize).unk_544() as usize;
     let _ = call1(platform::read_u32(holder + 0x1C) as usize, (this + 0x544) as u32);
@@ -434,7 +434,7 @@ pub unsafe fn fn_80a37830(this: usize) {
 /// medium - the control flow and every call argument are literal, but the two
 /// tile helpers `0x80077810`/`0x800777B0` and the three globals are `main.dol`
 /// data whose roles are inferred from the call shape.
-pub unsafe fn fn_80a36c10(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_appear_ready(this: usize) {
     match crate::game::layouts::DActor::at(this as usize).action_state() {
         1 => {
             let immediate = platform::read_u32(this + 4) & 1 != 0;
@@ -574,7 +574,7 @@ pub unsafe fn fn_80a36c10(this: usize) {
 /// # Confidence
 /// medium - all stores, constants and calls are literal; the holder/body roles
 /// are shared with the sibling walk step.
-pub unsafe fn fn_80a37560(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_crash(this: usize) {
     w131_vt(this + 0x544, 0x1C);
     call1(W132_FN_8006CD90, this as u32);
     call1(W132_FN_8006CDE0, this as u32);
@@ -649,7 +649,7 @@ pub unsafe fn fn_80a37560(this: usize) {
 /// # Confidence
 /// medium - the decrement order, the side store and the clip calls are literal;
 /// the state/countdown roles are inferred from the compared values.
-pub unsafe fn fn_80a370d0(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_land_on(this: usize) {
     w131_vt(this + 0x544, 0x1C);
     call1(W132_FN_8006CDE0, this as u32);
     call1(W132_FN_800955F0, this as u32);
@@ -726,7 +726,7 @@ pub unsafe fn fn_80a370d0(this: usize) {
 /// # Confidence
 /// high - the dispatch chain, the side-byte write order and all three branches
 /// are literal in the export.
-pub unsafe fn fn_80a37700(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_crash_after(this: usize) {
     w131_vt(this + 0x544, 0x1C);
     call1(W132_FN_8006CDE0, this as u32);
     call1(W132_FN_800955F0, this as u32);
@@ -769,7 +769,7 @@ pub unsafe fn fn_80a37700(this: usize) {
 /// # Side effects
 /// Attaches and starts the `go_out_ed` clip, emits the ground-smoke effect at
 /// `z = 5500.0` with a uniform `1.7` scale, plays cue `539`, then writes
-/// `+0x5C0 = 10` and `+0x360 = 1` (the countdown consumed by [`fn_80a37700`]).
+/// `+0x5C0 = 10` and `+0x360 = 1` (the countdown consumed by [`da_en_choropu_execute_state_crash_after`]).
 ///
 /// # Safety
 /// The three holders and the sound system must be live.
@@ -777,7 +777,7 @@ pub unsafe fn fn_80a37700(this: usize) {
 /// # Confidence
 /// high - every string, literal, argument and the two tail stores are literal;
 /// `m3d_anm_chr_set_anm` receives `r6 = 1` here (its `run` sibling passes `0`).
-pub unsafe fn fn_80a36fc0(this: usize) {
+pub unsafe fn da_en_choropu_initialize_state_land_on(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(W132_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W133_STR_GO_OUT_ED));
 
@@ -855,7 +855,7 @@ pub unsafe fn fn_80a36fc0(this: usize) {
 /// high - both float updates, the `+-3.0` side select, the three position
 /// components, the effect name and the cue are literal; the two `+0xD4`/`+0xB4`
 /// additions were re-read from the raw words.
-pub unsafe fn fn_80a37460(this: usize) {
+pub unsafe fn da_en_choropu_initialize_state_crash(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W134_DAT_80B2C1CC)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W134_DAT_80B2C1C8)) * crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     let _ = call2_f64(
@@ -935,7 +935,7 @@ pub unsafe fn fn_80a37460(this: usize) {
 /// medium - the flow, the effect name and every offset are literal; the three
 /// `+0x65C` seeds are BSS words that the constructor writes, so the port reads
 /// them instead of stating a value.
-pub unsafe fn fn_80a372a0(this: usize) {
+pub unsafe fn da_en_choropu_execute_state_run(this: usize) {
     w141_vcall0((this + 0x544) as u32, 0x1C);
     call1(FN_8006CD90, this as u32);
     call1(FN_8006CDE0, this as u32);
@@ -1587,7 +1587,7 @@ pub unsafe fn fn_80a36a50(this: usize) -> u32 {
 /// medium - every size, offset and store is literal; the class label and the two
 /// holder tags are inferred from the store sequence shared with the neighbouring
 /// constructors.
-pub unsafe fn fn_80a35ed0() -> usize {
+pub unsafe fn da_en_choropu_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x880) as usize;
     if base != 0 {
         // inferred: base-actor constructor, receiver in r3 (no visible args).

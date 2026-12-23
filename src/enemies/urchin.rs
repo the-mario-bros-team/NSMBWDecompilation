@@ -1,8 +1,8 @@
-//! daEnUnizoo_c: the Unizo enemy (unit urchin), a 0x670-byte dEn_c actor built by fn_80b15de0 (no parameter, calls dEn_c ctor 0x80094E80).
+//! daEnUnizoo_c: the Unizo enemy (unit urchin), a 0x670-byte dEn_c actor built by da_en_unizoo_c_class_init (no parameter, calls dEn_c ctor 0x80094E80).
 //! It owns a model (body_mdl, brres unizo or unizoBig chosen by variant) with a chr animation and a texture-pattern holder.
 //! States: Wait (0x80B78EB8), Udmove (0x80B78EF8) and Lrmove (0x80B78F38), entered from fn_80b16060; DieFall and IceBreakFall are the death states.
-//! Per-frame flow: fn_80b162c0 is the move handler (defer, scale, node matrix, state-gated helpers); fn_80b179d0 is the band/yaw handler.
-//! Start at fn_80b15de0 (constructor) and fn_80b16060 (spawn-record setup and state entry); fn_80b16ce0 binds the model and animations.
+//! Per-frame flow: fn_80b162c0 is the move handler (defer, scale, node matrix, state-gated helpers); da_en_unizoo_execute_state_ice_break_fall is the band/yaw handler.
+//! Start at da_en_unizoo_c_class_init (constructor) and fn_80b16060 (spawn-record setup and state entry); fn_80b16ce0 binds the model and animations.
 
 #![allow(unused_imports)]
 
@@ -90,7 +90,7 @@ const CHR_ANM_RESULT_SET_TRANSLATE: usize = 0x8024_1BE0;
 ///
 /// # Confidence
 /// high - the single float round-trip and the two stores are literal.
-pub unsafe fn fn_80b177e0(this: usize) {
+pub unsafe fn da_en_unizoo_execute_state_udmove(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let body = DBaseActor::at(this);
     // observed 0x80B177F0..0x80B177F8: r3 is still `this`.
@@ -122,11 +122,11 @@ pub unsafe fn fn_80b177e0(this: usize) {
 /// The two holders that [`fn_80b16ee0`] touches must be live.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_80b177e0`] with `+0xAC`.
-pub unsafe fn fn_80b17860(this: usize) {
+/// high - byte-for-byte the same shape as [`da_en_unizoo_execute_state_udmove`] with `+0xAC`.
+pub unsafe fn da_en_unizoo_execute_state_lrmove(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let body = DBaseActor::at(this);
-    // observed: r3 is still `this`, as in [`fn_80b177e0`].
+    // observed: r3 is still `this`, as in [`da_en_unizoo_execute_state_udmove`].
     let floored = crate::platform::guest_fn!(rel(W131_FN_80B173B0), fn(u32, f64) -> f32)(
         this as u32,
         body.pos().x() as f64,
@@ -158,7 +158,7 @@ pub unsafe fn fn_80b17860(this: usize) {
 /// # Confidence
 /// medium - every store is exact; `0x800A16A0` prints no arguments in the
 /// export, so its `r3` is taken from the untouched incoming register.
-pub unsafe fn fn_80b17cb0(this: usize) {
+pub unsafe fn da_en_unizoo_initialize_state_die_fall(this: usize) {
     let body = DBaseActor::at(this);
     let yaw = body.angle().y();
     call1(D_EN_INITIALIZE_STATE_DIE_FALL, this as u32);
@@ -205,7 +205,7 @@ pub unsafe fn fn_80b17cb0(this: usize) {
 /// # Confidence
 /// high - every store and both clamp bounds are literal; the two draws use the
 /// same `0x800B2EE0(0x21)` shape as the neighbouring initialisers.
-pub unsafe fn fn_80b178b0(this: usize) {
+pub unsafe fn da_en_unizoo_initialize_state_ice_break_fall(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -275,7 +275,7 @@ pub unsafe fn fn_80b178b0(this: usize) {
 /// # Confidence
 /// high - every branch, band value and immediate is literal; a band outside
 /// `1..4` is left at the zero default, which the original leaves undefined.
-pub unsafe fn fn_80b179d0(this: usize) {
+pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
     let unz = DaEnUnizoo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -926,7 +926,7 @@ pub unsafe fn fn_80b17340(this: usize) {
 /// # Confidence
 /// high - every vtable word and field is literal; `0x80094E80` takes `r3 =
 /// actor` (set once by the allocator's return).
-pub unsafe fn fn_80b15de0() -> usize {
+pub unsafe fn da_en_unizoo_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x670) as usize;
     if actor == 0 {
         return 0;

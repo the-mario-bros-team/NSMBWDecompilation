@@ -17,7 +17,7 @@ use crate::game::layouts::{AgOwnerChainNode, DaEnDfpakkun};
 /// Store order matters - `+0x60` receives the base vtable first and the derived
 /// one second, and `+0x718` receives `0x803295D8` first and `0x803033F0` after
 /// `0x8016A5E0` has built the member. `+0x6D8` is the member whose vtable slot
-/// `+0x08` is [`fn_800282a0`], `+0x718` the one whose slot `+0x08` is
+/// `+0x08` is [`da_en_dpakkun_base_c_node_callback_destruct`], `+0x718` the one whose slot `+0x08` is
 /// [`m3d_anm_chr_blend_destroy`].
 ///
 /// # Original

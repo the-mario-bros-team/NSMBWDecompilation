@@ -29,14 +29,14 @@
 //! |---|---:|---|
 //! | `0x8020AC78` | 396 | HCI queue function used by all three translated builders; translating it names the `+2/+4` header fields and closes the packet path. |
 //! | `0x80200310` | 788 | HID-host slot allocator + connect-complete path; defines the full `0x11C` slot layout. |
-//! | `0x80200624` | 196 | Disconnect by `BD_ADDR`; counterpart of `fn_8020213c`. |
+//! | `0x80200624` | 196 | Disconnect by `BD_ADDR`; counterpart of `btm_sec_delete_device`. |
 //! | `0x8020E55C` | 176 | Worker called by the stored-link-key deletion path. |
-//! | `0x80212810` | 144 | L2CAP deregistration worker behind `fn_80212648`. |
-//! | `0x80214B5C` | 188 | Disconnect worker behind `fn_802006e8`. |
+//! | `0x80212810` | 144 | L2CAP deregistration worker behind `hidh_conn_dereg`. |
+//! | `0x80214B5C` | 188 | Disconnect worker behind `btm_acl_device_down`. |
 //! | `0x80218040` | 184 | PSM lookup used by `0x80212810`. |
-//! | `0x8021CE04` | 176 | Only caller that appends the `fn_8021e44c` checksum byte. |
-//! | `0x8023C280` | 908 | Only caller of `fn_80239a10`; would identify the 6-byte record format. |
-//! | `0x80251930` | 1308 | Only caller of `fn_8024d390`; would identify the `0x803DFFB4` table. |
+//! | `0x8021CE04` | 176 | Only caller that appends the `rfc_calc_fcs` checksum byte. |
+//! | `0x8023C280` | 908 | Only caller of `nw4r_g3d_detail_res_write_cp_cmd`; would identify the 6-byte record format. |
+//! | `0x80251930` | 1308 | Only caller of `nw4r_g3d_g3_d_state_get_light_obj`; would identify the `0x803DFFB4` table. |
 //!
 //! Functions whose Ghidra body depends on `unaff_r13` stay untranslated until
 //! the small-data-area base is recovered; encoding them now would guess an
@@ -62,7 +62,7 @@
 //! `blr` leaves below (`fn_8020b2a0`, `fn_80210228`). Each is exactly four
 //! bytes and no data word names it. The r17 `stwu` starts at
 //! `0x8021328C..0x8021441C` were skipped: they are the state handlers of
-//! `fn_80213240`, an existing 4,916-byte body, reached by the `b` ladder at
+//! `l2c_csm_execute`, an existing 4,916-byte body, reached by the `b` ladder at
 //! `0x80213264`; see `work/phase15/lane-P51.md`.
 //!
 //! Slice `work/phase15/refslices/r19.tsv` (lane P53) adds eleven
@@ -1152,10 +1152,10 @@ pub unsafe fn fn_80210228() {}
 // Of the 28 prologue-shaped starts that no data word names, 26 are interior
 // code of two already-tabled RFCOMM dispatchers: the seven mux-state handlers
 // (`0x8021AB38..0x8021B3DC`) lie inside `0x8021AAF4` (2652 bytes,
-// `runtime::bt::fn_8021aaf4`) and are reached only by the `b` chain at
+// `runtime::bt::rfc_mx_sm_execute`) and are reached only by the `b` chain at
 // `0x8021AB18..0x8021AB30` from its jump table `0x8035BD98`; the six port-state
 // handlers (`0x8021B7C8..0x8021BFD0`) lie inside `0x8021B738` (2476 bytes,
-// `runtime::bt::fn_8021b738`) and are reached only by `0x8021B7AC..0x8021B7C0`.
+// `runtime::bt::rfc_port_sm_execute`) and are reached only by `0x8021B7AC..0x8021B7C0`.
 // The thirteen `blr` candidates are return blocks, jump-table arms or dead
 // fall-through words of neighbouring functions. Only the two standalone
 // palette-cursor bodies below are real starts; they are byte-identical twins.
@@ -1192,14 +1192,14 @@ pub unsafe fn fn_80210228() {}
 ///
 /// # Confidence
 /// medium - every guard, offset and conversion is literal; the field roles are
-/// the ones `runtime::bt::fn_802293b0`/`fn_80229860` already established for the
+/// the ones `runtime::bt::nw4r_ut_tag_processor_base_char_process`/`nw4r_ut_tag_processor_base_wchar_t_process` already established for the
 /// same palette object, and this body is their standalone kind-`9` arm.
 pub unsafe fn fn_80229740(_unused: u32, context: usize) {
     let object = read_u32(context) as usize;
     let count = read_u32(object + 0x58) as i32;
     if count > 0 {
         let step = if read_u8(object + 0x43) == 0 {
-            platform::in_frame(0x8022_D440, || crate::runtime::bt::fn_8022d440(object)) as f32
+            platform::in_frame(0x8022_D440, || crate::runtime::bt::nw4r_ut_char_writer_get_font_width(object)) as f32
         } else {
             read_f32(object + 0x44)
         };
@@ -1249,7 +1249,7 @@ pub unsafe fn fn_80229bf0(_unused: u32, context: usize) {
     let count = read_u32(object + 0x58) as i32;
     if count > 0 {
         let step = if read_u8(object + 0x43) == 0 {
-            platform::in_frame(0x8022_D440, || crate::runtime::bt::fn_8022d440(object)) as f32
+            platform::in_frame(0x8022_D440, || crate::runtime::bt::nw4r_ut_char_writer_get_font_width(object)) as f32
         } else {
             read_f32(object + 0x44)
         };
@@ -1577,7 +1577,7 @@ pub unsafe fn fn_80231220(stream: usize, start: u32, count: u32) -> f32 {
     }
     let rect_ptr = rect.as_mut_ptr() as usize;
     platform::in_frame(0x8023_22C0, || {
-        crate::resource::bres::fn_802322c0(base, rect_ptr, start, count as i32);
+        crate::resource::bres::nw4r_ut_text_writer_base_calc_string_rect_impl(base, rect_ptr, start, count as i32);
     });
     platform::call2(P53_RES_OBJECT_DISPOSE, base as u32, 0);
     rect[3] - rect[1]
@@ -1618,7 +1618,7 @@ pub unsafe fn fn_80231370(stream: usize, rect: usize, start: u32, count: u32) {
         write_u8(base + offset, read_u8(stream + offset));
     }
     platform::in_frame(0x8023_22C0, || {
-        crate::resource::bres::fn_802322c0(base, rect, start, count as i32);
+        crate::resource::bres::nw4r_ut_text_writer_base_calc_string_rect_impl(base, rect, start, count as i32);
     });
     platform::call2(P53_RES_OBJECT_DISPOSE, base as u32, 0);
 }
@@ -1828,7 +1828,7 @@ pub unsafe fn fn_80237570(this: usize) {
 ///
 /// # Confidence
 /// medium - every guard, state byte and callee is literal; the field meanings
-/// follow `runtime::bt::fn_8021aaf4`, which implements the same state inline.
+/// follow `runtime::bt::rfc_mx_sm_execute`, which implements the same state inline.
 pub unsafe fn fn_8021ab38(chan: usize, event: u32, frame: usize) {
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2294,7 +2294,7 @@ pub unsafe fn fn_8021b2c4(chan: usize, event: u32, frame: usize) {
 ///
 /// # Confidence
 /// medium - all paths are literal; the `+0x70` reseat branch follows the
-/// already-translated `runtime::bt::fn_8021aaf4` state 6.
+/// already-translated `runtime::bt::rfc_mx_sm_execute` state 6.
 pub unsafe fn fn_8021b3dc(chan: usize, event: u32, frame: usize) {
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2376,7 +2376,7 @@ pub unsafe fn fn_8021b3dc(chan: usize, event: u32, frame: usize) {
 ///
 /// # Confidence
 /// medium - the open path and every event arm are literal; field roles follow
-/// `runtime::bt::fn_8021b738` state 0.
+/// `runtime::bt::rfc_port_sm_execute` state 0.
 pub unsafe fn fn_8021b7c8(port: usize, event: u32, packet: u32) {
     let trace = read_u8(0x803D_583C);
     let open = |originator: u32, state: u32| {
@@ -2564,7 +2564,7 @@ pub unsafe fn fn_8021b93c(port: usize, event: u32, packet: u32) {
 ///
 /// # Confidence
 /// medium - all arms and bounds are literal; the `0x0B`/`0x0F` frame tests are
-/// the ones `runtime::bt::fn_8021b738` state 3 already documents.
+/// the ones `runtime::bt::rfc_port_sm_execute` state 3 already documents.
 pub unsafe fn fn_8021bad8(port: usize, event: u32, packet: u32) {
     let trace = read_u8(0x803D_583C);
     let dlci = read_u8(port + 0x0D) as u32;
@@ -2731,7 +2731,7 @@ pub unsafe fn fn_8021bc94(port: usize, event: u32, packet: u32) {
 ///
 /// # Confidence
 /// medium - all arms are literal; the credit arithmetic is the same
-/// `+0x9A`/`+0x9C` pair documented for `runtime::bt::fn_8021b738` state 4.
+/// `+0x9A`/`+0x9C` pair documented for `runtime::bt::rfc_port_sm_execute` state 4.
 pub unsafe fn fn_8021bde4(port: usize, event: u32, packet: u32) {
     let trace = read_u8(0x803D_583C);
     let dlci = read_u8(port + 0x0D) as u32;
@@ -5135,7 +5135,7 @@ pub unsafe fn fn_80231490(this: usize, format: u32, args: u32) -> f32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802316B0`.
 /// - Address: `0x802316B0`, extent `436` bytes, ending at the `bclr 20,0` at
-///   `0x80231864`; the next body is `fn_80231870`.
+///   `0x80231864`; the next body is `nw4r_ut_text_writer_base_print`.
 /// - Table: none - no data word names the address (unreferenced `.text` start).
 /// - Observed: `mr r7,r4`/`mr r6,r5`; `0x802E4390` format into the stage or
 ///   frame carve; 0x64-byte copy at `r31+0x08`; `0x802323E0(copy, buffer,
@@ -5231,7 +5231,7 @@ pub unsafe fn fn_80231b90(this: usize, start: u32, count: u32) -> f32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80236120`.
 /// - Address: `0x80236120`, extent `268` bytes, ending at the `bclr 20,0` at
-///   `0x8023622C`; the next body is `fn_80236230`.
+///   `0x8023622C`; the next body is `nw4r_db_dbg_print_base_registerf`.
 /// - Table: none - no data word names the address (unreferenced `.text` start).
 /// - Observed: saves r3..r10 and f1..f8, builds the va_list descriptor at
 ///   `r1+0x68`; `heap = r13-0x49F0`; `0x801D4860(heap,4)` then
@@ -5490,7 +5490,7 @@ unsafe fn p85_queue_message(
 ///
 /// # Confidence
 /// medium - every call, offset and store is literal; the `va_list` is taken as
-/// an explicit argument (same convention as `resource::bres::fn_802319b0`).
+/// an explicit argument (same convention as `resource::bres::nw4r_ut_text_writer_base_printf_mutable`).
 pub unsafe fn fn_802364d0(owner: usize, tag: u32, flag: u32, fmt: u32, args: u32) {
     p85_queue_message(
         P53_SCRIPT_HEAP_A,
@@ -5534,7 +5534,7 @@ pub unsafe fn fn_802364d0(owner: usize, tag: u32, flag: u32, fmt: u32, args: u32
 ///
 /// # Confidence
 /// medium - every call, offset and store is literal; the `va_list` is taken as
-/// an explicit argument (same convention as `resource::bres::fn_802319b0`).
+/// an explicit argument (same convention as `resource::bres::nw4r_ut_text_writer_base_printf_mutable`).
 pub unsafe fn fn_80236eb0(owner: usize, tag: u32, flag: u32, fmt: u32, args: u32) {
     p85_queue_message(
         P53_SCRIPT_HEAP_B,
@@ -5983,7 +5983,7 @@ pub unsafe fn fn_802294e0(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x8024BF68`.
 /// - Address: `0x8024BF68`, extent `4` bytes, the single word `blr` at
 ///   `0x8024BF68`; the preceding word `0x8024BF64` is the tail branch
-///   `b 0x8023CB00` of the adjacent ledger body `fn_8024BEC0`, the next word
+///   `b 0x8023CB00` of the adjacent ledger body `nw4r_g3d_g3_d_state_load_res_mat_pix`, the next word
 ///   `0x8024BF6C` is zero, and the next routine starts at `0x8024BF70`.
 ///   No data word and no `b`/`bc` in `main.dol` targets it (unreferenced).
 /// - Table: none - no data word in `main.dol` points at it; found by
@@ -6013,7 +6013,7 @@ pub unsafe fn fn_8024bf68() {}
 /// - Ghidra: none - no `functions.tsv` row for `0x8024C018`.
 /// - Address: `0x8024C018`, extent `4` bytes, the single word `blr` at
 ///   `0x8024C018`; the preceding word `0x8024C014` is the tail branch
-///   `b 0x8023CB30` of the adjacent ledger body `fn_8024BF70`, the next word
+///   `b 0x8023CB30` of the adjacent ledger body `nw4r_g3d_g3_d_state_load_res_mat_tev_color`, the next word
 ///   `0x8024C01C` is zero, and the next routine starts at `0x8024C020`.
 ///   No data word and no `b`/`bc` in `main.dol` targets it (unreferenced).
 /// - Table: none - no data word in `main.dol` points at it; found by
@@ -6087,7 +6087,7 @@ pub unsafe fn fn_80257fb8() {}
 // `stwu` candidates are real starts but are not settled here: `0x801AD8A0`
 // is the 764-byte MetroTRK exception
 // reporter, and `0x801D9960` is already transcribed as the body of
-// `fn_801D9950` in `src/runtime/dvd.rs`. Full reasons are in
+// `nand_simple_safe_open` in `src/runtime/dvd.rs`. Full reasons are in
 // `work/phase15/lane-P108.md`. The one slot that sits between a neighbouring
 // body's final tail branch and the next routine, with no branch or data word
 // naming it, is recorded below as an empty leaf.
@@ -6372,7 +6372,7 @@ pub unsafe fn fn_8024f1a0(
 /// - Address: `0x8021328C`, extent 660 bytes, ending at the `bclr 20,0` at
 ///   `0x8021351C`.
 /// - Table: none - unreferenced in data tables (tail-called via the `b` ladder
-///   in `fn_80213240`).
+///   in `l2c_csm_execute`).
 /// - Observed: loads `p_rcb = [r3+0x30]`, caches `Disconnect_Ind_Cb =
 ///   [p_rcb+0x18]`, `ConnectCfm_Cb = [p_rcb+0x08]` and `local_cid =
 ///   [r3+0x14]`, traces through `0x801F9D30` when `[0x803D4C40] >= 4`, and
@@ -7239,7 +7239,7 @@ pub unsafe fn fn_8021a5dc() {}
 ///
 /// # Confidence
 /// high - both instructions and the untouched argument registers are literal;
-/// the role names come from the translated callee `fn_8022fa70`.
+/// the role names come from the translated callee `nw4r_ut_text_writer_base_char_print_impl`.
 pub unsafe fn fn_8022f1d0(object: usize, buffer: u32, length: u32) -> f64 {
     // observed 0x8022F1D4: tail `b 0x8022FA70` with `r6 = 1`.
     #[cfg(feature = "guest-memory")]
@@ -7285,7 +7285,7 @@ pub unsafe fn fn_8022f1d0(object: usize, buffer: u32, length: u32) -> f64 {
 ///
 /// # Confidence
 /// high - the single branch is literal and the callee is the translated
-/// `fn_802e4390`.
+/// `vswprintf`.
 pub unsafe fn fn_80231b80(dst: usize, count: u32, fmt: u32, args: u32) -> i32 {
     platform::call4(0x802E_4390, dst as u32, count, fmt, args) as i32
 }
@@ -7350,7 +7350,7 @@ pub unsafe fn fn_80235f40() -> u32 {
 ///
 /// # Confidence
 /// high - a single store; the record layout is the one built by the
-/// translated creator `fn_80235fe0`/`fn_80235f50`.
+/// translated creator `nw4r_db_dbg_print_base_initialize`/`fn_80235f50`.
 pub unsafe fn fn_80236080(this: usize, value: u32) {
     write_u32(this, value);
 }
@@ -7379,7 +7379,7 @@ pub unsafe fn fn_80236080(this: usize, value: u32) {
 /// Nothing; whatever `r3` the callee leaves is passed through.
 ///
 /// # Safety
-/// As `fn_80236420`: `owner` must be a live queue and `data` readable for
+/// As `nw4r_db_dbg_print_base_register`: `owner` must be a live queue and `data` readable for
 /// `len` bytes.
 ///
 /// # Confidence
@@ -7430,7 +7430,7 @@ pub unsafe fn fn_802367d0(
 ///
 /// # Confidence
 /// high - the argument shuffle, the small-data heap slot and the tail branch
-/// are literal; the slot's role is the one `fn_80235f50`/`fn_80235fe0` give it
+/// are literal; the slot's role is the one `fn_80235f50`/`nw4r_db_dbg_print_base_initialize` give it
 /// (`SCRIPT_HEAP_A` in `resource::bres`).
 pub unsafe fn fn_80236cc0(block: u32) {
     let heap = read_u32(0x8042_F680 - 0x49F0);
@@ -7467,7 +7467,7 @@ pub unsafe fn fn_80236cc0(block: u32) {
 ///
 /// # Confidence
 /// high - a single store, word for word the same as `fn_80236080`; the layout
-/// is the queue-B record built by `fn_80236d70`.
+/// is the queue-B record built by `nw4r_db_dbg_print_base_initialize_80236d70`.
 pub unsafe fn fn_80236e10(this: usize, value: u32) {
     write_u32(this, value);
 }
@@ -7496,7 +7496,7 @@ pub unsafe fn fn_80236e10(this: usize, value: u32) {
 /// Nothing; whatever `r3` the callee leaves is passed through.
 ///
 /// # Safety
-/// As `fn_802371b0`: `owner` must be a live queue and `data` readable for
+/// As `nw4r_db_dbg_print_base_register_802371b0`: `owner` must be a live queue and `data` readable for
 /// `len` bytes.
 ///
 /// # Confidence
@@ -7879,7 +7879,7 @@ pub unsafe fn fn_8020cc1c() -> u32 {
 /// # Original (untabled)
 /// - Address `0x8020CC24`, extent `8` bytes, ending at `bclr 20,0` at
 ///   `0x8020CC28`; the preceding word is `bclr 20,0`, and the next start
-///   `0x8020CC2C` is the already translated `fn_8020cc2c`.
+///   `0x8020CC2C` is the already translated `btsnd_hcic_inquiry`.
 /// - Observed: `li r3,276`; `bclr 20,0`.
 /// - Ghidra: none - no `functions.tsv` row.
 ///

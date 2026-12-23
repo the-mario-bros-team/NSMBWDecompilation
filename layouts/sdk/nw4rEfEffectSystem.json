@@ -1,0 +1,21 @@
+{
+  "name": "nw4rEfEffectSystem",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":4,"size":4,"type":"u32","name":"unk_4"},
+    {"offset":8,"size":4,"type":"u32","name":"unk_8"},
+    {"offset":12,"size":4,"type":"u32","name":"unk_c"},
+    {"offset":49172,"size":4,"type":"u32","name":"unk_c014"},
+    {"offset":49176,"size":4,"type":"u32","name":"unk_c018"},
+    {"offset":49180,"size":4,"type":"u32","name":"unk_c01c"},
+    {"offset":49184,"size":4,"type":"u32","name":"unk_c020"},
+    {"offset":49188,"size":4,"type":"u32","name":"unk_c024"},
+    {"offset":49192,"size":4,"type":"u32","name":"unk_c028"},
+    {"offset":49196,"size":null,"type":"object","name":"unk_c02c"},
+    {"offset":49244,"size":4,"type":"f32","name":"unk_c05c"},
+    {"offset":49248,"size":4,"type":"f32","name":"unk_c060"}
+  ]
+}

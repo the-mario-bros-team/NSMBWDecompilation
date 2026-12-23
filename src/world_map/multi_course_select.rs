@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DInfo, DMultiCourseSelect};
 use super::engine::*;
-use crate::game::layouts::{DMultiCourseSelect};
 
 /// `"Layout/MultiCourseSelectContents/MultiCourseSelectContents.arc"`
 const STR_LAYOUT_MULTICOURSESELECTCONTENTS_MULTICOURSESELECTCONTENTS_ARC: usize = 0x807D_BDD8;
@@ -1530,6 +1530,7 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
     let select = DMultiCourseSelect::at(this);
     let master = platform::read_u32(0x8042_A040) as usize;
     let course = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(course);
 
     // Step 1: the `+0x70` event/slot sub-object.
     abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, select.layout().addr());
@@ -1563,8 +1564,8 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
     }
 
     // Step 4: selection seed from the course object (`+0x3E4` / `+0x3E8`).
-    select.set_unk_500(platform::read_i32(course + 0x3E4));
-    select.set_unk_4f4(platform::read_i32(course + 0x3E8));
+    select.set_unk_500(info.unk_3e4());
+    select.set_unk_4f4(info.unk_3e8());
 
     // Step 5: 9 x 38 grid scan, row 8..0 and column 37..0.
     let flags = platform::read_u32(0x8042_9F80);
@@ -1966,14 +1967,15 @@ pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
 pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
     let select = DMultiCourseSelect::at(this);
     let context = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(context);
     let sound = call0_ret(0x800C_DC60);
-    platform::write_u32(context + 0x3DC, select.unk_404());
-    platform::write_u32(context + 0x3E0, (this + 0xA0) as u32);
+    info.set_text_frame(select.unk_404());
+    info.set_text_surface((this + 0xA0) as u32);
     let selector = u32::from(player != 1);
     if player == 1 {
-        platform::write_u32(context + 0x3C8, 1);
+        info.set_entry_index(1);
     } else {
-        platform::write_u32(context + 0x3C8, 2);
+        info.set_entry_index(2);
     }
     let mode = select.unk_500() as u32;
     let renderer = platform::read_u32(this + selector as usize * 4 + 0x40C);
@@ -2493,8 +2495,9 @@ pub unsafe fn d_multi_course_select_set_content_course_no(this: usize, start: i3
 pub unsafe fn d_multi_course_select_initialize_state_next_scene_wait(this: usize) {
     let select = DMultiCourseSelect::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(save + 0x3E4, select.unk_500() as u32);
-    platform::write_u32(save + 0x3E8, select.unk_4f4() as u32);
+    let info = DInfo::at(save);
+    info.set_unk_3e4((select.unk_500() as u32) as i32);
+    info.set_unk_3e8((select.unk_4f4() as u32) as i32);
 
     if select.unk_500() == 10 {
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);

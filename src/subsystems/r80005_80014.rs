@@ -13,7 +13,7 @@
 //! | Original function | Address | Now in |
 //! |---|---|---|
 //! | [`copy_12_floats`](crate::render::geometry::copy_12_floats) | `0x8000AE50` | `render/geometry.rs` |
-//! | [`fn_8000b320`](crate::render::geometry::fn_8000b320) | `0x8000B320` | `render/geometry.rs` |
+//! | [`d3d_rtex_maga_deco_c_set_tex_obj`](crate::render::geometry::d3d_rtex_maga_deco_c_set_tex_obj) | `0x8000B320` | `render/geometry.rs` |
 //! | [`store_four_lane_vertices`](crate::render::geometry::store_four_lane_vertices) | `0x8000D0D0` | `render/geometry.rs` |
 //! | [`vec2_sub`](crate::render::geometry::vec2_sub) | `0x8000D870` | `render/geometry.rs` |
 //! | [`vec2_differs_from`](crate::render::geometry::vec2_differs_from) | `0x8000D8A0` | `render/geometry.rs` |
@@ -24,12 +24,12 @@
 //! | [`d3d_get_tev_k_color`](crate::game::path::d3d_get_tev_k_color) | `0x8000D5B0` | `game/path.rs` |
 //! | [`d3d_set_node_visibility`](crate::game::path::d3d_set_node_visibility) | `0x8000D660` | `game/path.rs` |
 //! | [`d3d_rtex_line_create`](crate::game::path::d3d_rtex_line_create) | `0x8000DE70` | `game/path.rs` |
-//! | [`fn_8000df60`](crate::game::path::fn_8000df60) | `0x8000DF60` | `game/path.rs` |
+//! | [`hash_98_e6_b2_b6_36644_dac`](crate::game::path::hash_98_e6_b2_b6_36644_dac) | `0x8000DF60` | `game/path.rs` |
 //! | [`d3d_rtex_move_pipe_acm_l_len_total`](crate::game::path::d3d_rtex_move_pipe_acm_l_len_total) | `0x8000E030` | `game/path.rs` |
 //! | [`d3d_rtex_move_pipe_create`](crate::game::path::d3d_rtex_move_pipe_create) | `0x8000E840` | `game/path.rs` |
-//! | [`fn_8000ebf0`](crate::render::gx::fn_8000ebf0) | `0x8000EBF0` | `render/gx.rs` |
-//! | [`fn_8000eeb0`](crate::render::gx::fn_8000eeb0) | `0x8000EEB0` | `render/gx.rs` |
-//! | [`fn_8000ef20`](crate::render::gx::fn_8000ef20) | `0x8000EF20` | `render/gx.rs` |
+//! | [`d3d_draw_quad`](crate::render::gx::d3d_draw_quad) | `0x8000EBF0` | `render/gx.rs` |
+//! | [`d3d_draw_screen_base`](crate::render::gx::d3d_draw_screen_base) | `0x8000EEB0` | `render/gx.rs` |
+//! | [`d3d_draw_screen_proj_map`](crate::render::gx::d3d_draw_screen_proj_map) | `0x8000EF20` | `render/gx.rs` |
 //! | [`d_rail_scn_group_construct`](crate::game::actor::d_rail_scn_group_construct) | `0x8000F460` | `game/actor.rs` |
 //! | [`d_rail_scn_group_construct_f4b0`](crate::game::actor::d_rail_scn_group_construct_f4b0) | `0x8000F4B0` | `game/actor.rs` |
 //! | [`init_150_node_array`](crate::game::actor::init_150_node_array) | `0x80008440` | `game/actor.rs` |

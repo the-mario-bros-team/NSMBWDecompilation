@@ -13,7 +13,7 @@ use crate::game::player::*;
 // ---------------------------------------------------------------------------
 
 /// Walks the record list and returns as soon as a record matches; when the walk
-/// runs off the end, creates the record with [`fn_80066120`].
+/// runs off the end, creates the record with [`hash_d824959_f_6_ac811_a5`].
 ///
 /// The four match keys are the block's `u16` at `+0x02`, the block's `u16` at
 /// `+0x04`, the `id` word and the `mode` byte. In the freshly created node those
@@ -35,7 +35,7 @@ use crate::game::player::*;
 ///   function; the next entry starts at `0x80066220`.
 ///
 /// # Arguments
-/// Same as [`fn_80066120`]: `owner` is forwarded but never read, `block` is the
+/// Same as [`hash_d824959_f_6_ac811_a5`]: `owner` is forwarded but never read, `block` is the
 /// parameter block to compare and copy, `id`/`mode`/`extra` are the remaining
 /// keys and payload.
 ///
@@ -55,7 +55,7 @@ pub unsafe fn d_actor_group_id_mng_process(owner: u32, block: usize, id: u32, mo
     let mut node = platform::read_u32(RECORD_LIST_80429D38_F) as usize;
     loop {
         if node == 0 {
-            fn_80066120(owner, block, id, mode, extra);
+            hash_d824959_f_6_ac811_a5(owner, block, id, mode, extra);
             return;
         }
         let record = platform::read_u32(node + 0x08) as usize;

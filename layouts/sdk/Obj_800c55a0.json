@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800c55a0",
+  "base": null,
+  "size": 72,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "carry"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "rise"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "lateral"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    }
+  ]
+}

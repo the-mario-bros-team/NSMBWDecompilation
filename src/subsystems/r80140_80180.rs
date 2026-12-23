@@ -82,7 +82,7 @@
 //! (`work/phase15/lane-P94.md`).
 
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
-use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
+use crate::runtime::cpp::{ptmf_scall, Descriptor};
 
 // ---------------------------------------------------------------------------
 // 0x8014A660 - forward through the member dispatcher at object + 0x0C
@@ -112,7 +112,7 @@ use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the `0x8002CAE0`/`0x800408C0` siblings.
 pub unsafe fn fn_8014a660(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -3111,7 +3111,7 @@ pub unsafe fn fn_8017391c() {}
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the transcribed `+0x0C` siblings.
 pub unsafe fn fn_80153370(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+    ptmf_scall(receiver, Descriptor::new(object + 0x24))
 }
 
 // ---------------------------------------------------------------------------
@@ -3179,7 +3179,7 @@ pub unsafe fn fn_80159d50(this: u32, object: u32) -> u32 {
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the transcribed `+0x0C` siblings.
 pub unsafe fn fn_80159e80(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+    ptmf_scall(receiver, Descriptor::new(object + 0x24))
 }
 
 // ---------------------------------------------------------------------------
@@ -3275,7 +3275,7 @@ pub unsafe fn fn_8015a890(this: u32) -> u32 {
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the transcribed `+0x0C` siblings.
 pub unsafe fn fn_8015b290(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+    ptmf_scall(receiver, Descriptor::new(object + 0x24))
 }
 
 // ---------------------------------------------------------------------------
@@ -3343,7 +3343,7 @@ pub unsafe fn fn_8015dc40(this: u32, object: u32) -> u32 {
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the transcribed `+0x0C` siblings.
 pub unsafe fn fn_8015dd40(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x24))
+    ptmf_scall(receiver, Descriptor::new(object + 0x24))
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,26 @@
+{
+  "name": "Obj_8029f7e0Material",
+  "base": null,
+  "size": 335,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 156,
+      "size": 2,
+      "type": "u16",
+      "name": "flags"
+    },
+    {
+      "offset": 330,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14a"
+    },
+    {
+      "offset": 334,
+      "size": 1,
+      "type": "u8",
+      "name": "draw_mode"
+    }
+  ]
+}

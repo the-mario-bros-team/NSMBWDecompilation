@@ -34,7 +34,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - every offset and constant is literal; the `0x800B2EE0(2)` result
 /// is used as a random delay and its range is not established.
-pub unsafe fn fn_80b1b110(this: usize) {
+pub unsafe fn da_en_walk_pakkun_initialize_state_walk(this: usize) {
     let holder = this + 0x394;
     let state = call1(
         platform::read_u32(platform::read_u32(holder) as usize + 0x2C) as usize,
@@ -109,7 +109,7 @@ pub unsafe fn fn_80b1b110(this: usize) {
 /// # Confidence
 /// high - the three base calls, the two gate branches and both state targets
 /// are literal.
-pub unsafe fn fn_80b1b230(this: usize) {
+pub unsafe fn da_en_walk_pakkun_execute_state_walk(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -193,7 +193,7 @@ pub unsafe fn fn_80b1b230(this: usize) {
 /// # Confidence
 /// high - the clip name, both rates, the table read and the division are
 /// literal.
-pub unsafe fn fn_80b1b4f0(this: usize) {
+pub unsafe fn da_en_walk_pakkun_initialize_state_attack_st(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         EN81_FN_8023A0B0,
         (this + 0x540) as u32,
@@ -255,7 +255,7 @@ pub unsafe fn fn_80b1b4f0(this: usize) {
 /// # Confidence
 /// high - the turn call, the mirror-angle arithmetic, the rate `0x80B32528`
 /// and the sound id are literal.
-pub unsafe fn fn_80b1b5c0(this: usize) {
+pub unsafe fn da_en_walk_pakkun_execute_state_attack_st(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -329,7 +329,7 @@ pub unsafe fn fn_80b1b5c0(this: usize) {
 ///
 /// # Confidence
 /// high - the clip name, both rates and the two constant stores are literal.
-pub unsafe fn fn_80b1b6f0(this: usize) {
+pub unsafe fn da_en_walk_pakkun_initialize_state_attack(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         EN81_FN_8023A0B0,
         (this + 0x540) as u32,
@@ -377,7 +377,7 @@ pub unsafe fn fn_80b1b6f0(this: usize) {
 ///
 /// # Confidence
 /// high - every call and both stores are literal.
-pub unsafe fn fn_80b1b790(this: usize) {
+pub unsafe fn da_en_walk_pakkun_execute_state_attack(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -405,7 +405,7 @@ pub unsafe fn fn_80b1b790(this: usize) {
 /// step from the side angle table.
 ///
 /// The rates are `0x80B324BC` and `0x80B32498`; unlike
-/// [`fn_80b1b4f0`] the three motion words are not cleared here.
+/// [`da_en_walk_pakkun_initialize_state_attack_st`] the three motion words are not cleared here.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1b830` at `0x80B1B830` (168 bytes)
@@ -425,7 +425,7 @@ pub unsafe fn fn_80b1b790(this: usize) {
 /// # Confidence
 /// high - the clip name, both rates, the table read and the division are
 /// literal.
-pub unsafe fn fn_80b1b830(this: usize) {
+pub unsafe fn da_en_walk_pakkun_initialize_state_attack_ed(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         EN81_FN_8023A0B0,
         (this + 0x540) as u32,
@@ -481,7 +481,7 @@ pub unsafe fn fn_80b1b830(this: usize) {
 /// # Confidence
 /// high - the target angle, the mirror arithmetic, the rate `0x80B3252C` and
 /// the sound id are literal.
-pub unsafe fn fn_80b1b8f0(this: usize) {
+pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
     let holder = this + 0x544;
     let vtable = platform::read_u32(holder) as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
@@ -560,7 +560,7 @@ pub unsafe fn fn_80b1b8f0(this: usize) {
 /// medium - the arithmetic is exact, but the `main.dol` byte table at
 /// `0x8042C1A0` is indexed by the side byte and consumed arithmetically
 /// (sign-extended, times `13653`), so a byte-exact port still needs that table.
-pub unsafe fn fn_80b1b3f0(this: usize) {
+pub unsafe fn da_en_walk_pakkun_execute_state_turn(this: usize) {
     w131_vt(this + 0x544, 0x1C);
     call1(W132_FN_8006CDE0, this as u32);
     call1(W132_FN_800955F0, this as u32);
@@ -823,7 +823,7 @@ pub unsafe fn fn_80b1c6c0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the size, the three offsets and every vtable word are literal.
-pub unsafe fn fn_80b1a340() -> usize {
+pub unsafe fn da_en_walk_pakkun_c_class_init() -> usize {
     let actor = call1(EN81_FN_801628C0, 0x5F8) as usize;
     if actor != 0 {
         call1(EN81_FN_80094E80, actor as u32);
@@ -1450,7 +1450,7 @@ pub unsafe fn fn_80b1ae40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the eight words, the table base and the import addend `0x8015F4F0`
-/// are literal; `fn_80b1b3f0` already models this entry as its `g1` gate.
+/// are literal; `da_en_walk_pakkun_execute_state_turn` already models this entry as its `g1` gate.
 pub unsafe fn fn_80b1b0e0(this: usize) -> u32 {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let target = read_i16(crate::platform::rel(W140_TABLE_80B32488) + side * 2) as i32;

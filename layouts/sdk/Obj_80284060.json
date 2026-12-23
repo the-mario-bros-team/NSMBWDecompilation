@@ -1,0 +1,26 @@
+{
+  "name": "Obj_80284060",
+  "base": null,
+  "size": 560,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50"
+    },
+    {
+      "offset": 152,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_98"
+    },
+    {
+      "offset": 556,
+      "size": 4,
+      "type": "u32",
+      "name": "owner"
+    }
+  ]
+}

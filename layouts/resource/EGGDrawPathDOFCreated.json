@@ -1,0 +1,20 @@
+{
+  "name": "EGGDrawPathDOFCreated",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d"
+    }
+  ]
+}

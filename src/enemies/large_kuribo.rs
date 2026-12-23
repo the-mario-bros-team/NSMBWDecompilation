@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size, both vtable stores and every field offset are
 /// literal in the export.
-pub unsafe fn fn_80ab7930() -> usize {
+pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
     let object = call1(FN_801628C0, 0x770) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);

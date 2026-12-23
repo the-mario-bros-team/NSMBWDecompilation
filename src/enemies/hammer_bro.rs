@@ -1,8 +1,8 @@
 //! daEnHammerBros_c: the Hammer Bro enemy (unit hammer_bro). Its file holds 19 functions.
 //! Its two state descriptors are 0x80358004 (entered on contact, see fn_80a6f450) and 0x80352CB4 (the exit state, entered from state 2 of the sway machine).
-//! Animations played: jump_st (fn_80a6f8f0) and throw (fn_80a6f770).
+//! Animations played: jump_st (da_en_hammer_bros_initialize_state_jump_st) and throw (fn_80a6f770).
 //! The actor carries a model, an animation holder, an allocator, a mtx pair for aiming, an effect and a sway pair of angles.
-//! Start at fn_80a6fbc0 for the per-frame sway and the two-state action machine, fn_80a6ee90 for construction, fn_80a6f450 for the contact callback.
+//! Start at da_en_hammer_bros_execute_state_air_attack for the per-frame sway and the two-state action machine, da_en_hammer_bros_c_class_init for construction, fn_80a6f450 for the contact callback.
 
 #![allow(unused_imports)]
 
@@ -43,7 +43,7 @@ const F_120: usize = W137_DAT_80B2DA64;
 ///
 /// # Confidence
 /// high - the clip name and the three identical stores are explicit.
-pub unsafe fn fn_80a6f8f0(actor: usize) {
+pub unsafe fn da_en_hammer_bros_initialize_state_jump_st(actor: usize) {
     let body = DBaseActor::at(actor);
     call4_f64(DA_EN_BROS_BASE_SET_ANM, ro_f32(F_4) as f64, actor as u32, rel(STR_JUMP_ST) as u32, 1);
     let neutral = ro_u32(F_0);
@@ -79,7 +79,7 @@ pub unsafe fn fn_80a6f8f0(actor: usize) {
 /// # Confidence
 /// high - every slot number, offset, constant and the `-0x1D00` clamp are
 /// literal; the `stfd f31`/`psq_st f31,...,qr0,0` pair is the f31 spill.
-pub unsafe fn fn_80a6fbc0(this: usize) {
+pub unsafe fn da_en_hammer_bros_execute_state_air_attack(this: usize) {
     let bro = DaEnHammerBros::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -202,7 +202,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
 /// # Confidence
 /// high - size, vtable stores and every field initialiser are explicit; the
 /// class label is `// inferred:` from the shared chain layout.
-pub unsafe fn fn_80a6ee90() -> usize {
+pub unsafe fn da_en_hammer_bros_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x868) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);

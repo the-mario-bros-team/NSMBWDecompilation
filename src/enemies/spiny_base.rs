@@ -1,8 +1,8 @@
 //! daEnTogezoBase_c: the shared base of the togezo (Spiny) enemies in src/enemies/spiny_base.rs, built on dEn_c.
 //! It loads the walk and paipo models, a part model and a second node, and keeps contact sensors for floor and walls.
-//! States: walk (fn_8003f010 enters, fn_8003f180 updates, fn_8003f360 turns around), idle or fall (fn_8003f430), spin (fn_8003f5e0), spin-out (fn_8003f7d0).
-//! Start at fn_8003dcd0 (asset setup) and fn_8003edd0 (the walking update, which runs the shared physics).
-//! Turn logic lives in fn_8003e850 and fn_8003e900; the quicksand and landing effects are fn_8003e3e0 and fn_8003eb50.
+//! States: walk (da_en_togezo_base_initialize_state_walk enters, da_en_togezo_base_execute_state_walk updates, da_en_togezo_base_initialize_state_turn turns around), idle or fall (da_en_togezo_base_execute_state_turn), spin (da_en_togezo_base_execute_state_change_pipo), spin-out (da_en_togezo_base_execute_state_change_togezo).
+//! Start at da_en_togezo_base_create_model (asset setup) and da_en_togezo_base_execute_state_pipo (the walking update, which runs the shared physics).
+//! Turn logic lives in da_en_togezo_base_pipo_rolling and da_en_togezo_base_pipo_wall_bound; the quicksand and landing effects are da_en_togezo_base_ryusa_effect and da_en_togezo_base_landon_effect.
 //!
 //! Moved from `src/game/player.rs`, `src/ui/hud.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -50,7 +50,7 @@ mod from_player {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `first` and forwards `second` as the receiver.
-pub unsafe fn fn_800408f0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_togezo_base_finalize_state(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -103,14 +103,14 @@ mod from_hud {
 /// (`r4 = r13-0x7DB0`, `r5 = 0x80306388`, `r6 = 0x8030639C`, `r7 = 0`, `f1` =
 /// `0.0f`), the `lhax` from `r2-0x79C4 + idx*2`, all eighteen stores and the
 /// `bcctr` through `+0x300` are explicit.
-pub unsafe fn fn_8003dbd0(this: usize) -> u32 {
+pub unsafe fn da_en_togezo_base_create(this: usize) -> u32 {
     let tog = DaEnTogezoBase::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    platform::in_frame(0x8003_DCD0u32, || fn_8003dcd0(this));
+    platform::in_frame(0x8003_DCD0u32, || da_en_togezo_base_create_model(this));
 
-    platform::in_frame(0x8003_81B0u32, || fn_800381b0(
+    platform::in_frame(0x8003_81B0u32, || da_en_shell_create_shell(
         this,
         p32(S_TOGEZO_ARCHIVE_C),
         p32(S_G3D_TOGEZO_BRRES_C),
@@ -183,7 +183,7 @@ pub unsafe fn fn_8003dbd0(this: usize) -> u32 {
 /// `+0x874`, `+2168` = `+0x878`, the `0x20`/`1`/`0` immediates and the three
 /// string addresses) are literal; the record roles are `// inferred:` from the
 /// `0x80037D20..0x800381B0` band in wave 207.
-pub unsafe fn fn_8003dcd0(this: usize) {
+pub unsafe fn da_en_togezo_base_create_model(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     platform::call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -282,7 +282,7 @@ pub unsafe fn fn_8003dcd0(this: usize) {
 /// part is the role of the three single-angle helpers, taken from their own
 /// exports (`0x8016EDD0`/`0x8016ECB0`/`0x8016EEF0` each multiply a rotation
 /// matrix from one angle).
-pub unsafe fn fn_8003dfd0(this: usize) {
+pub unsafe fn da_en_togezo_base_calc_paipo_mdl(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -368,7 +368,7 @@ pub unsafe fn fn_8003dfd0(this: usize) {
 /// high - the two constants, the two concatenations and the angle order are
 /// literal; `0x801C0BD0` is documented by its own export as a 12-word matrix
 /// writer.
-pub unsafe fn fn_8003e0d0(this: usize) {
+pub unsafe fn da_en_togezo_base_calc_togezo_mdl(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -485,7 +485,7 @@ pub unsafe fn fn_8003e0d0(this: usize) {
 /// medium - the four instructions and the receiver update are literal, and the
 /// `u32` return is required by the `bcctr`; the meaning of slot `+0x14` and the
 /// choice to keep the forwarded result are inferred.
-pub unsafe fn fn_8003e210(this: usize) -> u32 {
+pub unsafe fn da_en_togezo_base_draw_togezo(this: usize) -> u32 {
     let tog = DaEnTogezoBase::at(this);
     let node = tog.part_model_addr() as usize;
     let method = vtable_method(node, 0, 0x14);
@@ -512,9 +512,9 @@ pub unsafe fn fn_8003e210(this: usize) -> u32 {
 /// function taking the node pointer.
 ///
 /// # Confidence
-/// medium - byte-for-byte the same shape as [`fn_8003e210`] with the other
+/// medium - byte-for-byte the same shape as [`da_en_togezo_base_draw_togezo`] with the other
 /// offset; the same slot-role and tail-return inference applies.
-pub unsafe fn fn_8003e220(this: usize) -> u32 {
+pub unsafe fn da_en_togezo_base_draw_paipo(this: usize) -> u32 {
     let tog = DaEnTogezoBase::at(this);
     let node = tog.leaf_addr() as usize;
     let method = vtable_method(node, 0, 0x14);
@@ -550,7 +550,7 @@ pub unsafe fn fn_8003e220(this: usize) -> u32 {
 /// high - the gate, the two lookups and both bit tests are literal; the
 /// "sinking sand" wording comes from the caller's effect names, not from this
 /// body.
-pub unsafe fn fn_8003e350(this: usize) -> bool {
+pub unsafe fn da_en_togezo_base_check_ryusa(this: usize) -> bool {
     let act = DActor::at(this);
     if platform::call1(FN_80070CB0_D, p32(act.bc().addr as usize)) == 0 {
         return false;
@@ -594,7 +594,7 @@ pub unsafe fn fn_8003e350(this: usize) -> bool {
 /// literal; `// inferred:` the dispatch role is taken from the string and from
 /// the identical `0x8016C890` spawns in this band, and the meaning of the
 /// three zero operands is unknown.
-pub unsafe fn fn_8003e3e0(this: usize) {
+pub unsafe fn da_en_togezo_base_ryusa_effect(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     // observed: 0x8006CED0 stores three floats (`stfs 0x8/0x4/0x0`), so the slot is
     // 12 bytes.
@@ -644,8 +644,8 @@ pub unsafe fn fn_8003e3e0(this: usize) {
 /// high - the lazy guard, the nine store values, the index scaling, all fifteen
 /// record words and both calls are literal. `0x80024C20` is the same
 /// "destroy if count > 0" element callback already translated as
-/// [`fn_80024c20`].
-pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
+/// [`d_ice_info_destruct`].
+pub unsafe fn da_en_togezo_base_create_ice_actor(this: usize) -> u32 {
     let tog = DaEnTogezoBase::at(this);
     let body = DBaseActor::at(this);
     if platform::read_u8(G_SDA_5A10_D) == 0 {
@@ -716,7 +716,7 @@ pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
 /// high - the two constants, the clamp, the signed compare and the two paths
 /// are literal. `// inferred:` the `f32 -> i32` host cast is Rust's
 /// truncation, matching `fctiwz` for the in-range values this actor produces.
-pub unsafe fn fn_8003e850(this: usize) {
+pub unsafe fn da_en_togezo_base_pipo_rolling(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let body = DBaseActor::at(this);
     let scaled = read_f32(F32_SDA2_7998_D)
@@ -765,7 +765,7 @@ pub unsafe fn fn_8003e850(this: usize) {
 /// # Confidence
 /// high - the `xori`, the half-word table load, the store order and both
 /// `fneg`s are literal.
-pub unsafe fn fn_8003e900(this: usize) {
+pub unsafe fn da_en_togezo_base_pipo_wall_bound(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let toggle = act.facing() ^ 1;
@@ -803,7 +803,7 @@ pub unsafe fn fn_8003e900(this: usize) {
 /// high - both names, the `0xC` / bit-15 / type-3 condition, the `-8.0f`
 /// adjustment and the five spawn operands are literal. `0x80024DE0` is the
 /// same effect pair without the probe, already translated as [`da_en_bros_base_landon_effect`].
-pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
+pub unsafe fn da_en_togezo_base_landon_effect(offset: f32, this: usize) {
     let pos = DBaseActor::at(this).pos();
     let x = pos.x();
     let y = pos.y() + offset;
@@ -866,7 +866,7 @@ pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
 /// meaning of the `+0x274` bits, of `+0x898` and of the two descriptors is not
 /// identified, and the `+0x102` store is reproduced from the `lhzx` on the
 /// `{12000, -12000}` table.
-pub unsafe fn fn_8003edd0(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_pipo(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -999,7 +999,7 @@ pub unsafe fn fn_8003edd0(this: usize) {
 /// descriptors and the meaning of `+0x894 = 2` are not identified, and the
 /// `0x801651F0`/`0x80169F80` argument order is taken from the `r3`/`r4` loads
 /// (the export prints it in the same order).
-pub unsafe fn fn_8003f010(this: usize) {
+pub unsafe fn da_en_togezo_base_initialize_state_walk(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -1094,7 +1094,7 @@ pub unsafe fn fn_8003f010(this: usize) {
 /// medium - the branch structure was re-read from the disassembly because the
 /// export reorders the two arms; every offset and constant is literal. The
 /// descriptors and the `+0x898` flag semantics are not identified.
-pub unsafe fn fn_8003f180(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_walk(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let en = DEn::at(this);
     let multi = DActorMultiState::at(this);
@@ -1196,7 +1196,7 @@ pub unsafe fn fn_8003f180(this: usize) {
 /// # Confidence
 /// medium - every offset, call and constant is literal; only the meaning of
 /// `0x80353E24` and the `+0xE8`/`+0xF0` speed pair is inferred.
-pub unsafe fn fn_8003f360(this: usize) {
+pub unsafe fn da_en_togezo_base_initialize_state_turn(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -1260,7 +1260,7 @@ pub unsafe fn fn_8003f360(this: usize) {
 /// # Confidence
 /// medium - the `0x6A200` gate is inverted once by the export's arm order and
 /// was re-read (`!= 0` selects `1.85`); everything else is literal.
-pub unsafe fn fn_8003f430(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_turn(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -1328,7 +1328,7 @@ pub unsafe fn fn_8003f430(this: usize) {
 /// # Confidence
 /// high - the whole body is literal arithmetic and direct calls; only the
 /// `+0x884`/`+0x100` pairing (counter and angle) is named by inference.
-pub unsafe fn fn_8003f5e0(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_change_pipo(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1404,7 +1404,7 @@ pub unsafe fn fn_8003f5e0(this: usize) {
 /// medium - all eleven descriptor words are literal (the `0xFFFFC000` one is
 /// the signed `-0x4000` the export prints); the field meanings are only named
 /// by position.
-pub unsafe fn fn_8003f6b0(param_1: usize) {
+pub unsafe fn da_en_togezo_base_initialize_state_change_togezo(param_1: usize) {
     let obj = param_1;
 
     platform::write_u8(obj + 0x7C4, 0);
@@ -1482,7 +1482,7 @@ pub unsafe fn fn_8003f6b0(param_1: usize) {
 /// # Confidence
 /// high - every instruction is a literal load/store, compare or direct call;
 /// only the counter/angle naming is inferred.
-pub unsafe fn fn_8003f7d0(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_change_togezo(this: usize) {
     let tog = DaEnTogezoBase::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

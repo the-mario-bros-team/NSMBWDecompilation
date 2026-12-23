@@ -174,29 +174,29 @@ pub unsafe fn state_virtual_id_super_id_80044ff0(this: usize) -> usize {
 /// [`crate::engine::main_loop`].
 pub unsafe fn state_id_is_same_name_800450d0(object: usize, path: usize) -> bool {
     let mut other = path;
-    let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
+    let colon = crate::engine::main_loop::strrchr(other, 0x3A);
     if colon != 0 {
         other = colon + 1;
     }
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     let name = platform::call1(method, object as u32) as usize;
-    let name_colon = crate::engine::main_loop::fn_802e1c40(name, 0x3A);
-    crate::engine::main_loop::fn_802e1ab4(name_colon + 1, other) == 0
+    let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);
+    crate::engine::main_loop::strcmp_802e1ab4(name_colon + 1, other) == 0
 }
 
 // ---------------------------------------------------------------------------
 // 0x80045190 - pointer-to-member forwarder
 // ---------------------------------------------------------------------------
 
-/// Pointer-to-member forwarder, byte-identical to [`fn_800408f0`].
+/// Pointer-to-member forwarder, byte-identical to [`s_f_state_id_da_en_togezo_base_finalize_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80045190` at `0x80045190` (48 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80045190_FUN_80045190.c`
 ///
 /// # Arguments
-/// Same as [`fn_800408f0`].
+/// Same as [`s_f_state_id_da_en_togezo_base_finalize_state`].
 ///
 /// # Returns
 /// Nothing.
@@ -205,7 +205,7 @@ pub unsafe fn state_id_is_same_name_800450d0(object: usize, path: usize) -> bool
 /// Calls `0x802DCBFC(second, second, first)`.
 ///
 /// # Safety
-/// Same as [`fn_800408f0`]; the hidden `r12` descriptor is not modelled.
+/// Same as [`s_f_state_id_da_en_togezo_base_finalize_state`]; the hidden `r12` descriptor is not modelled.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
@@ -220,14 +220,14 @@ pub unsafe fn state_id_execute_state_80045190(first: u32, second: u32) {
 // 0x800451C0 - pointer-to-member forwarder
 // ---------------------------------------------------------------------------
 
-/// Pointer-to-member forwarder, byte-identical to [`fn_800408f0`].
+/// Pointer-to-member forwarder, byte-identical to [`s_f_state_id_da_en_togezo_base_finalize_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800451C0` at `0x800451C0` (48 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800451c0_FUN_800451c0.c`
 ///
 /// # Arguments
-/// Same as [`fn_800408f0`].
+/// Same as [`s_f_state_id_da_en_togezo_base_finalize_state`].
 ///
 /// # Returns
 /// Nothing.
@@ -236,7 +236,7 @@ pub unsafe fn state_id_execute_state_80045190(first: u32, second: u32) {
 /// Calls `0x802DCBFC(second, second, first)`.
 ///
 /// # Safety
-/// Same as [`fn_800408f0`]; the hidden `r12` descriptor is not modelled.
+/// Same as [`s_f_state_id_da_en_togezo_base_finalize_state`]; the hidden `r12` descriptor is not modelled.
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`

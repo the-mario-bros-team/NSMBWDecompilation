@@ -1175,7 +1175,7 @@ pub unsafe fn fn_800b03e0(this: u32, deleting: i32) -> u32 {
 // to its own `bclr 20,0`. Skips are recorded in `work/phase15/lane-P7.md`.
 // ---------------------------------------------------------------------------
 
-use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
+use crate::runtime::cpp::{ptmf_scall, Descriptor};
 
 /// Calls virtual slot `slot` of `object`'s vtable with `r3 = object`.
 ///
@@ -1545,7 +1545,7 @@ pub unsafe fn fn_800b7d10(this: u32, deleting: i32) -> u32 {
 /// high - the register permutation and descriptor offset are literal; the
 /// dispatcher's own jump table is not recovered.
 pub unsafe fn fn_800ba550(interface: u32, object: u32) -> u32 {
-    fn_802dcbfc(object as usize, Descriptor::new(interface as usize + 0x24))
+    ptmf_scall(object as usize, Descriptor::new(interface as usize + 0x24))
 }
 
 // ---------------------------------------------------------------------------
@@ -2333,7 +2333,7 @@ pub unsafe fn fn_800d4e90(this: u32, _arg4: u32, arg5: u32, arg6: u32) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the pattern is
 /// the same `+0x24` sibling family as the already-translated `+0x0C` thunks.
 pub unsafe fn fn_800d7bf0(object: usize, receiver: usize) -> u32 {
-    crate::runtime::cpp::fn_802dcbfc(
+    crate::runtime::cpp::ptmf_scall(
         receiver,
         crate::runtime::cpp::Descriptor::new(object + 0x24),
     )
@@ -4891,7 +4891,7 @@ pub unsafe fn fn_8009f310(this: u32) -> u32 {
 /// # Confidence
 /// high - the descriptor offset, argument shuffle and call target are literal.
 pub unsafe fn fn_8009f560(object: u32, receiver: u32) -> u32 {
-    fn_802dcbfc(receiver as usize, Descriptor::new(object as usize + 0x0C))
+    ptmf_scall(receiver as usize, Descriptor::new(object as usize + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -5005,7 +5005,7 @@ pub unsafe fn fn_800a7170(this: u32) -> u32 {
 /// # Confidence
 /// high - the descriptor offset, argument shuffle and call target are literal.
 pub unsafe fn fn_800a73c0(object: u32, receiver: u32) -> u32 {
-    fn_802dcbfc(receiver as usize, Descriptor::new(object as usize + 0x0C))
+    ptmf_scall(receiver as usize, Descriptor::new(object as usize + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -5076,7 +5076,7 @@ pub unsafe fn fn_800b04d0(this: u32) -> u32 {
 /// # Confidence
 /// high - the descriptor offset, argument shuffle and call target are literal.
 pub unsafe fn fn_800b0720(object: u32, receiver: u32) -> u32 {
-    fn_802dcbfc(receiver as usize, Descriptor::new(object as usize + 0x0C))
+    ptmf_scall(receiver as usize, Descriptor::new(object as usize + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -5142,7 +5142,7 @@ pub unsafe fn fn_800b2030(this: u32) {
 /// # Confidence
 /// high - the descriptor offset, argument shuffle and call target are literal.
 pub unsafe fn fn_800b2860(object: u32, receiver: u32) -> u32 {
-    fn_802dcbfc(receiver as usize, Descriptor::new(object as usize + 0x24))
+    ptmf_scall(receiver as usize, Descriptor::new(object as usize + 0x24))
 }
 
 // ---------------------------------------------------------------------------

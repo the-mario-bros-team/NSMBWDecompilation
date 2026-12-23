@@ -1,0 +1,14 @@
+{
+  "name": "Obj_802ada70Child",
+  "base": null,
+  "size": 90,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 89,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_59"
+    }
+  ]
+}

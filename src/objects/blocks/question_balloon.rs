@@ -144,7 +144,7 @@ pub unsafe fn state_id_finalize_state_80114a90(a: u32, b: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/801102d0_FUN_801102d0.c`
 ///
 /// # Arguments
-/// * `object` - course-entry controller built by [`fn_80110170`].
+/// * `object` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// Always `1`.
@@ -1854,7 +1854,7 @@ pub unsafe fn fly_xdisp_check(this: usize, flag: u32) -> u32 {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let limit = read_f32(R2_5CBC_SEVEN);
     let projected = call_f64_u32_f32(FUN_80082240, crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64, scene as u32);
-    let camera = crate::platform::in_frame(0x8011_1F00, || fn_80111f00(this)) as f32;
+    let camera = crate::platform::in_frame(0x8011_1F00, || hash_9055_a381_3_a83830_c(this)) as f32;
     let delta = -((camera - projected) as f32) as f64;
     let mut offset = delta;
     if delta < -(limit as f64) {
@@ -2262,7 +2262,7 @@ pub unsafe fn execute_state_disp_fly_move(this: usize) {
     let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
     let limit = (DaEnHatenaBalloonCamera::at(camera).unk_8feac() - DaEnHatenaBalloonScene::at(scene).unk_3c()) as f64;
     let projected = call_f64_u32_f32(FUN_80082240, crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64, scene as u32);
-    let clamp = crate::platform::in_frame(0x8011_1F00, || fn_80111f00(this)) as f32;
+    let clamp = crate::platform::in_frame(0x8011_1F00, || hash_9055_a381_3_a83830_c(this)) as f32;
     let side = crate::game::layouts::DActor::at(this as usize).facing();
     let delta = -((clamp - projected) as f32) as f64;
     match side {

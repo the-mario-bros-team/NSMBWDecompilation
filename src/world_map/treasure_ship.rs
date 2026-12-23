@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmTreasureShip, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmTreasureShip, FBase};
 
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_8D98;
@@ -512,6 +512,7 @@ pub unsafe fn fn_80786180(this: usize) {
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
     let scene = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(scene);
 
     match treasure_ship.unk_1b0() {
         5 => {
@@ -534,16 +535,16 @@ pub unsafe fn fn_80786180(this: usize) {
                 treasure_ship.set_unk_1c8(treasure_ship.unk_1c8() - 1);
             }
             if treasure_ship.unk_1c8() == 0 {
-                platform::write_i32(scene + 0x604, 7);
-                platform::write_u32(scene + 0x5F4, body.pos().addr);
-                platform::write_u32(scene + 0x5F0, 0);
-                platform::write_u8(scene + 0x624, 0);
-                platform::write_u32(scene + 0x608, 0);
+                wm_camera.set_unk_604(7);
+                wm_camera.set_unk_5f4((body.pos().addr) as i32);
+                wm_camera.set_unk_5f0((0) as i32);
+                wm_camera.set_unk_624(0);
+                wm_camera.set_unk_608((0) as i32);
                 treasure_ship.set_unk_1b0(7);
             }
         }
         7 => {
-            if platform::read_u32(scene + 0x5F4) == 0 {
+            if (wm_camera.unk_5f4() as u32) == 0 {
                 demo.set_unk_139(1);
             }
         }

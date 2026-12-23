@@ -1,0 +1,62 @@
+{
+  "name": "ArcUnk802ca8e0From",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14"
+    },
+    {
+      "offset": 22,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_16"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 76,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4c"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - both statements are literal and the caller's `-1 < index` test
 /// confirms the signed byte.
-pub unsafe fn fn_8009f5f0(this: usize) -> i32 {
+pub unsafe fn d_en_combo_calc_pl_fumi_cnt(this: usize) -> i32 {
     platform::call2(0x8005_81B0, this as u32, 8);
     read_u8(this + 0x1080) as i8 as i32
 }
@@ -68,7 +68,7 @@ pub unsafe fn fn_8009f5f0(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - both slot numbers, the `8` and the sign extension are literal.
-pub unsafe fn fn_8009f630(this: usize) -> i32 {
+pub unsafe fn d_en_combo_calc_pl_star_cnt(this: usize) -> i32 {
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     platform::call2(read_u32(vtable + 0x3EC) as usize, this as u32, 8);
     let vtable = read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -101,8 +101,8 @@ pub unsafe fn fn_8009f630(this: usize) -> i32 {
 /// `this + 0x1082` must be readable.
 ///
 /// # Confidence
-/// high - the body is the literal sibling of [`fn_8009f5f0`].
-pub unsafe fn fn_8009f690(this: usize) -> i32 {
+/// high - the body is the literal sibling of [`d_en_combo_calc_pl_fumi_cnt`].
+pub unsafe fn d_en_combo_calc_pl_combo_cnt(this: usize) -> i32 {
     platform::call2(0x8005_8260, this as u32, 8);
     read_u8(this + 0x1082) as i8 as i32
 }
@@ -137,7 +137,7 @@ pub unsafe fn fn_8009f690(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the clamp, the two kinds and both table base addresses are literal.
-pub unsafe fn fn_8009f710(this: usize, index: u32) -> u32 {
+pub unsafe fn d_en_combo_get_combo_score(this: usize, index: u32) -> u32 {
     if (index as i32) < 0 {
         return 0xFFFF_FFFF;
     }
@@ -181,7 +181,7 @@ pub unsafe fn fn_8009f710(this: usize, index: u32) -> u32 {
 /// # Confidence
 /// medium - all three calls and both kinds are literal; the two `r2` floats and
 /// the unused `param_2` are noted as such.
-pub unsafe fn fn_8009f770(this: usize, actor: u32, selector: i32, extra: u32) {
+pub unsafe fn d_en_combo_set_score(this: usize, actor: u32, selector: i32, extra: u32) {
     if selector < 0 {
         return;
     }
@@ -229,7 +229,7 @@ pub unsafe fn fn_8009f770(this: usize, actor: u32, selector: i32, extra: u32) {
 /// # Confidence
 /// high - one indexed load; `// inferred:` the table holds one descriptor per
 /// kind id.
-pub unsafe fn fn_8009f6d0(id_record: usize) -> u32 {
+pub unsafe fn d_en_combo_get_damage_score(id_record: usize) -> u32 {
     read_u32(W99_TABLE_802F0508 + read_u32(id_record) as usize * 4)
 }
 
@@ -259,7 +259,7 @@ pub unsafe fn fn_8009f6d0(id_record: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one comparison and one constant.
-pub unsafe fn fn_8009f6f0(_unused: u32, count: i32) -> i32 {
+pub unsafe fn d_en_combo_get_quake_score(_unused: u32, count: i32) -> i32 {
     if count > 8 {
         8
     } else {

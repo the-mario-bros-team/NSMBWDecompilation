@@ -1,8 +1,8 @@
 //! daWakiAnkoh_c: rail-placement spawner in the d_basesNP rel.
 //! It places a column of records for the current stage world and spawns its actors when the camera reaches the recorded start height.
-//! States: fn_80747310 is the watch step, fn_807476b0 the state destructor.
-//! The per-frame entry points are fn_80747260 (placement gate) and fn_80747310 (watched-actor check).
-//! Start reading at fn_80747260, then fn_80746640 for the placement builder.
+//! States: da_waki_ankoh_execute_state_wait is the watch step, fn_807476b0 the state destructor.
+//! The per-frame entry points are da_waki_ankoh_execute_state_waki (placement gate) and da_waki_ankoh_execute_state_wait (watched-actor check).
+//! Start reading at da_waki_ankoh_execute_state_waki, then fn_80746640 for the placement builder.
 
 #![allow(unused_imports)]
 
@@ -38,7 +38,7 @@ use crate::platform::rel;
 /// medium - the gate arithmetic, the event pointer and the virtual call are
 /// literal; Ghidra prints [`fn_80746510`] without arguments, and the receiver
 /// is restored from that function's own export.
-pub unsafe fn fn_80747260(actor: usize) {
+pub unsafe fn da_waki_ankoh_execute_state_waki(actor: usize) {
     let wa = DaWakiAnkoh::at(actor);
     let camera_y = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38);
     let reference = platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8);
@@ -78,7 +78,7 @@ pub unsafe fn fn_80747260(actor: usize) {
 /// # Confidence
 /// medium - the three branches and the event pointer are literal; the
 /// watched-actor lookup `0x80162D00` is identified only by its argument shape.
-pub unsafe fn fn_80747310(actor: usize) {
+pub unsafe fn da_waki_ankoh_execute_state_wait(actor: usize) {
     let wa = DaWakiAnkoh::at(actor);
     let interface = wa.unk_394() as usize;
     let signal = platform::read_u32(interface + 0x18) as usize;

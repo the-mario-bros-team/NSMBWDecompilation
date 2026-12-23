@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800d1260_gate2",
+  "base": null,
+  "size": 2907,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2906,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b5a"
+    }
+  ]
+}

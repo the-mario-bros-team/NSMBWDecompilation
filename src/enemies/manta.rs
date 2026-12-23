@@ -1,8 +1,8 @@
 //! daManta_c: the manjirou lift, a platform that carries players on two wheels.
-//! Its per-state functions are executeState_Fly_Rise (fn_806f1340), executeState_Fly_Wait (fn_806f1480) and executeState_Fly_Fall (fn_806f1560), entered through fn_806f1210.
-//! Construction runs fn_806efef0 (vtables, model tables, wheel records); the placement callback fn_806f0140 then loads the BRRES through fn_806f03e0.
+//! Its per-state functions are executeState_Fly_Rise (da_manta_execute_state_fly_rise), executeState_Fly_Wait (da_manta_execute_state_fly_wait) and executeState_Fly_Fall (da_manta_execute_state_fly_fall), entered through da_manta_initialize_state_fly_rise.
+//! Construction runs da_manta_c_class_init (vtables, model tables, wheel records); the placement callback fn_806f0140 then loads the BRRES through fn_806f03e0.
 //! Per frame, fn_806f0db0 handles the player contact timers, fn_806f0f20 projects the panes, and fn_806f1170 turns wheel travel into yaw deltas.
-//! Start reading at fn_806efef0 and fn_806f0140.
+//! Start reading at da_manta_c_class_init and fn_806f0140.
 
 #![allow(unused_imports)]
 
@@ -40,7 +40,7 @@ use crate::platform::rel;
 /// # Confidence
 /// high - the two cases, the velocity adds, the timer and the closing compare
 /// are literal; `0x807CC088` is `0.0f` in the image.
-pub unsafe fn fn_806f1340(actor: usize) {
+pub unsafe fn da_manta_execute_state_fly_rise(actor: usize) {
     let manta = DaManta::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -97,7 +97,7 @@ pub unsafe fn fn_806f1340(actor: usize) {
 /// medium - all three calls and the timer are literal; Ghidra prints
 /// `0x8006CD90` without arguments, but the instruction stream leaves the object
 /// pointer in `r3`, so `actor` is passed through.
-pub unsafe fn fn_806f1480(actor: usize) {
+pub unsafe fn da_manta_execute_state_fly_wait(actor: usize) {
     let manta = DaManta::at(actor);
     let body = DBaseActor::at(actor);
     abi_call1!(0x8006_CD90, actor);
@@ -137,7 +137,7 @@ pub unsafe fn fn_806f1480(actor: usize) {
 /// medium - the calls, the counter and the two fill values are literal; Ghidra
 /// prints the fill byte as `2000`/`0xFFFFF830`, but the `addi` constants are
 /// `+2000`/`-2000` and `memset` uses their low byte.
-pub unsafe fn fn_806f1560(actor: usize) {
+pub unsafe fn da_manta_execute_state_fly_fall(actor: usize) {
     let manta = DaManta::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -192,7 +192,7 @@ pub unsafe fn fn_806f1560(actor: usize) {
 /// and the final `+0x360 = 1` are literal. The stack table is
 /// `[0.6, -0.6, 0.88, 0.95, 1.02, 1.02]` (the export's `local_38[4]` plus the
 /// two `local_28`/`local_24` slots).
-pub unsafe fn fn_806f1210(this: usize) {
+pub unsafe fn da_manta_initialize_state_fly_rise(this: usize) {
     let manta = DaManta::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -245,7 +245,7 @@ pub unsafe fn fn_806f1210(this: usize) {
 ///
 /// # Confidence
 /// high - allocation size, vtables and table geometries are explicit.
-pub unsafe fn fn_806efef0() -> usize {
+pub unsafe fn da_manta_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x968) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -329,7 +329,7 @@ pub unsafe fn fn_806efef0() -> usize {
 /// records at `+0x610`/`+0x66C`, and posts the state change at the end.
 ///
 /// # Safety
-/// `actor` must be a live object built by [`fn_806efef0`]; the player table at
+/// `actor` must be a live object built by [`da_manta_c_class_init`]; the player table at
 /// `0x8042A1C8` and the actor pointer at `0x80429E98` must be initialised.
 ///
 /// # Confidence

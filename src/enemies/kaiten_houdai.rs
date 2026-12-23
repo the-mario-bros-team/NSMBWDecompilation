@@ -2,7 +2,7 @@
 //! Two body variants (_a and _b) are chosen per slot by side_mask; body_models holds the models and anims holds the shot clips.
 //! Per slot a state byte (keyframe_lock, step_dir and force_hit are shared flags) runs an arm, advance and idle cycle in fn_80a9b3c0; the keyframe step is fn_80a9b870.
 //! Shot handles live in shot_slots and keyframe records in keyframes; fn_80a9b1b0 writes a keyframe and fn_80a9b280 forwards a slot release.
-//! Start at fn_80a9a800 (the constructor), then fn_80a9b070 (model binding), fn_80a9b3c0 (per-slot step) and fn_80a9ab50 (dispose).
+//! Start at da_en_kaiten_houdai_c_class_init (the constructor), then fn_80a9b070 (model binding), fn_80a9b3c0 (per-slot step) and fn_80a9ab50 (dispose).
 
 #![allow(unused_imports)]
 
@@ -48,7 +48,7 @@ const F_3000: usize = W156_F32_80B2F014;
 /// # Confidence
 /// high - the allocation, all four container calls and the holder
 /// initialisation are explicit.
-pub unsafe fn fn_80a9a800() -> usize {
+pub unsafe fn da_en_kaiten_houdai_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0xC90) as usize;
     if object != 0 {
         // inferred: the base constructor takes the receiver in r3; Ghidra

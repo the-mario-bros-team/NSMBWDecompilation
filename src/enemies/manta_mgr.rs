@@ -33,7 +33,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - allocation, vtable and table geometry are explicit; the class
 /// identity is `// unknown:`.
-pub unsafe fn fn_806f1cb0() -> usize {
+pub unsafe fn da_manta_mgr_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A0) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

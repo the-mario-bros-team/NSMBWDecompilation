@@ -3069,7 +3069,7 @@ pub unsafe fn refresh_matrix(this: usize) {
 
 /// Fills one contact record from a partner actor and a two-float source point.
 ///
-/// The side byte is [`fn_80a81150`]'s sibling test: `0x80064A30` over
+/// The side byte is [`da_en_iga_kuribo_execute_state_jump`]'s sibling test: `0x80064A30` over
 /// `actors.x + +0xD0`. The record is written from the `0x80B30F18` per-side
 /// word, the three `0x8042C1B8..C0` geometry constants, the two `0x80B31048`
 /// template words and the `0x8009F630` slot. `+0x431` receives the partner's

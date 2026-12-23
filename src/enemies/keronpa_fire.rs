@@ -33,7 +33,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - all arithmetic, both clamps and the collision call are explicit;
 /// the lost `this` of `0x806B29C0` is reconstructed from `r3`.
-pub unsafe fn fn_806b2df0(actor: usize) {
+pub unsafe fn da_keronpa_fire_execute_state_move(actor: usize) {
     // observed: the C prints `FUN_806b29c0();`; `r3` still holds the actor.
     fn_806b29c0(actor);
 
@@ -96,7 +96,7 @@ pub unsafe fn fn_806b2df0(actor: usize) {
 /// # Confidence
 /// high - the `qr3` load is u16 (GQR3 = 0x00050005) and every branch, store and
 /// call target is literal.
-pub unsafe fn fn_806b2bb0(this: usize) {
+pub unsafe fn da_keronpa_fire_execute_state_follow(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
     let step = platform::read_f32(crate::platform::rel(0x807C_A9FC));
     let one = platform::read_f32(crate::platform::rel(0x807C_A9F4));
@@ -181,7 +181,7 @@ pub unsafe fn fn_806b2bb0(this: usize) {
 /// # Confidence
 /// medium - every constant, offset and the vfunc slot are literal; the vfunc
 /// itself is a runtime dispatch.
-pub unsafe fn fn_806b2d10(this: usize) {
+pub unsafe fn da_keronpa_fire_initialize_state_move(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(zero);
@@ -208,7 +208,7 @@ pub unsafe fn fn_806b2d10(this: usize) {
 // Wave 22: the `Wm_en_keronpafire` actor (0x806B2730..0x806B3240)
 // ---------------------------------------------------------------------------
 //
-// [`fn_806b2730`] allocates the `0x510`-byte object and installs vtable
+// [`da_keronpa_fire_c_class_init`] allocates the `0x510`-byte object and installs vtable
 // `0x807F52B8`; [`fn_806b2ab0`] spawns the model named
 // `Wm_en_keronpafire` (`0x807F52A0`) and [`fn_806b2930`] plays the matching
 // `Wm_mr_fireball_hit` sound. The class name is not in the module, so the
@@ -237,7 +237,7 @@ pub unsafe fn fn_806b2d10(this: usize) {
 ///
 /// # Confidence
 /// high - every allocation, call, vtable and cleared field is explicit.
-pub unsafe fn fn_806b2730() -> usize {
+pub unsafe fn da_keronpa_fire_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x510) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -388,7 +388,7 @@ pub unsafe fn fn_806b29c0(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live `0x510`-byte fire actor from [`fn_806b2730`].
+/// * `actor` - live `0x510`-byte fire actor from [`da_keronpa_fire_c_class_init`].
 ///
 /// # Returns
 /// Always `1`.

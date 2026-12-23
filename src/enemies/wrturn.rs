@@ -3,7 +3,7 @@
 //! Four player slots take part; a player near the spin gets a hit flag and a per-player offset.
 //! Two placement variants (variant 0 and variant 1) pick the table, the rotate arm and the effect ids.
 //! States: Wait and Move (registered by register_wrturn_states, both using callback 0x80B289A0).
-//! Start at fn_80b28480 (the per-frame spin and finish) and fn_80b28100 (child placement); the actor is built by fn_80b27290.
+//! Start at da_en_wrturn_execute_state_move (the per-frame spin and finish) and fn_80b28100 (child placement); the actor is built by da_en_wrturn_c_class_init.
 
 #![allow(unused_imports)]
 
@@ -102,7 +102,7 @@ pub unsafe fn fn_80b28310(this: usize) {
 ///
 /// # Confidence
 /// high - all three names and the controller install are literal.
-pub unsafe fn fn_80b27c10(this: usize) {
+pub unsafe fn da_en_wrturn_init_s(this: usize) {
     let wrturn = DaEnWrturn::at(this);
     let act = DActor::at(this);
     call5(
@@ -171,7 +171,7 @@ pub unsafe fn fn_80b27c10(this: usize) {
 /// # Confidence
 /// medium - the loop bounds and the tile read are literal; the callee's grid
 /// semantics and the `+0x8AC` table roles are inferred from this cluster.
-pub unsafe fn fn_80b27ce0(this: usize, variation: i32) {
+pub unsafe fn da_en_wrturn_bg_update(this: usize, variation: i32) {
     let wrturn = DaEnWrturn::at(this);
     let start_x = wrturn.grid_x() as i32;
     let mut y = wrturn.grid_y() as i32;
@@ -343,7 +343,7 @@ pub unsafe fn fn_80b281c0(this: usize) {
 ///
 /// # Side effects
 /// Clears `+0x8B4`, `+0x8B0` and the four `+0x8BC..+0x8BF` flags, calls
-/// [`fn_80b27ce0`]`(this, 1)`, then emits effect `0x2F2` (variant 1) or
+/// [`da_en_wrturn_bg_update`]`(this, 1)`, then emits effect `0x2F2` (variant 1) or
 /// `0x2F1` (variant 0) from the copied position.
 ///
 /// # Safety
@@ -352,12 +352,12 @@ pub unsafe fn fn_80b281c0(this: usize) {
 /// # Confidence
 /// medium - every store, both effect ids and the variant test are literal; the
 /// effect ids' semantics are inferred from the surrounding block.
-pub unsafe fn fn_80b283b0(this: usize) {
+pub unsafe fn da_en_wrturn_initialize_state_move(this: usize) {
     let wrturn = DaEnWrturn::at(this);
     let body = DBaseActor::at(this);
     wrturn.set_raw_angle(0);
     wrturn.set_angle_sum(0);
-    platform::in_frame(rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 1));
+    platform::in_frame(rel(0x80B2_7CE0u32), || da_en_wrturn_bg_update(this, 1));
     wrturn.set_player_flag(0);
     wrturn.set_player_flag_1(0);
     wrturn.set_player_flag_2(0);
@@ -415,7 +415,7 @@ pub unsafe fn fn_80b283b0(this: usize) {
 /// # Confidence
 /// medium - every offset, both delta tables and the reset path are literal; the
 /// `0x800212C0` mode values and the effect ids are inferred from this cluster.
-pub unsafe fn fn_80b28480(this: usize) {
+pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
     let wrturn = DaEnWrturn::at(this);
     let body = DBaseActor::at(this);
     // observed: the listing starts with the `+0x8AC` test; there is no
@@ -497,7 +497,7 @@ pub unsafe fn fn_80b28480(this: usize) {
     if finished {
         wrturn.set_raw_angle(0x8000u16 as i16);
         wrturn.set_angle_sum(0);
-        platform::in_frame(rel(0x80B2_7CE0u32), || fn_80b27ce0(this, 0));
+        platform::in_frame(rel(0x80B2_7CE0u32), || da_en_wrturn_bg_update(this, 0));
         let _ = call1(rel(W137_FN_80B28310), this as u32);
         let _ = call2(
             rel(W137_FN_80B28100),
@@ -793,7 +793,7 @@ pub unsafe fn register_wrturn_states() {
 ///
 /// # Confidence
 /// high - the size, the two pool descriptors and every store are literal.
-pub unsafe fn fn_80b27290() -> usize {
+pub unsafe fn da_en_wrturn_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x8D0) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);

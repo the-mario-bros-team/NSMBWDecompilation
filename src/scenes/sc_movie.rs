@@ -134,7 +134,7 @@ pub unsafe fn fn_807b4ee0(obj: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Registers the six-word material key `(0x24, 8, 2, 1, 0)` through
-/// `0x80007610` (`render::geometry::fn_80007610`) and then tail-runs
+/// `0x80007610` (`render::geometry::d3d_create_light_mgr`) and then tail-runs
 /// `0x807B5C60(screen, 0)`.
 ///
 /// # Safety

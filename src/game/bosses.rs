@@ -5566,7 +5566,7 @@ pub(crate) const B260_F32_ZERO_POINT_SEVEN: usize = 0x8042_C27C;
 
 /// `0x80429D40` (`r13 - 0x5940`) - the global switch block whose `+0x18` word
 /// slot 264 arms. The same block feeds the castle-boss target writes in
-/// `game::bases` (`fn_8066bea0`, `fn_806b07e0`).
+/// `game::bases` (`fn_8066bea0`, `da_kazan_mgr_execute_state_ready`).
 pub(crate) const B260_G_SWITCH_BLOCK: usize = 0x8042_9D40;
 
 /// `0x80357A34` - the runtime-initialised `.bss` state instance that slot 254
@@ -6093,7 +6093,7 @@ pub(crate) const W284_F32_RAD_TO_S16_5470: usize = 0x8042_DC10;
 /// `fctiwz`/`extsh` pair and the dead `addis` arms are all literal.
 pub unsafe fn fn_80161120(angle: f64) -> i16 {
     // observed: `bl 0x802E8614` is the `b 0x802E4E5C` fmod thunk; `f2` = 2*pi.
-    let reduced = crate::engine::main_loop::fn_802e8614(angle, W284_D_TAU_5478) as f32;
+    let reduced = crate::engine::main_loop::fmod(angle, W284_D_TAU_5478) as f32;
     let scaled = reduced * platform::read_f32(W284_F32_RAD_TO_S16_5470);
     // observed: `fctiwz` rounds toward zero into the low word, then `extsh`.
     scaled as i32 as i16

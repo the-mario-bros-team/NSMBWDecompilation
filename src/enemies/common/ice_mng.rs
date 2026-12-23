@@ -16,7 +16,7 @@ use crate::game::stage::*;
 ///
 /// `+0x64` stores the owner, `+4` becomes `-1`, and the fields at `+0xC`,
 /// `+0x1C`, `+0x2C` and `+0x34..+0x60` are zeroed. The timer triple is set to
-/// `(0, 0, 4)` through [`fn_800b86f0`].
+/// `(0, 0, 4)` through [`d_ice_mng_set_ice_status`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b8440` at `0x800B8440` (148 bytes)
@@ -39,7 +39,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - every store and the count increment are literal.
-pub unsafe fn fn_800b8440(this: usize, owner: u32) -> usize {
+pub unsafe fn d_ice_mng_construct(this: usize, owner: u32) -> usize {
     write_u32(this + 0x64, owner);
     write_u32(this + 4, 0xFFFF_FFFF);
     for offset in [
@@ -86,7 +86,7 @@ pub unsafe fn fn_800b8440(this: usize, owner: u32) -> usize {
 /// # Confidence
 /// medium - all offsets and the free path are literal; the dropped argument of
 /// `0x800B8850` is inferred from the surrounding pair.
-pub unsafe fn fn_800b84e0(this: usize, release: i32) -> usize {
+pub unsafe fn d_ice_mng_destruct(this: usize, release: i32) -> usize {
     if this != 0 {
         if read_u32(this + 0xC) != 0 {
             platform::call1(0x800B_8850, this as u32);
@@ -126,7 +126,7 @@ pub unsafe fn fn_800b84e0(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three stores are literal.
-pub unsafe fn fn_800b86f0(this: usize, a: u32, b: u32, c: u32) {
+pub unsafe fn d_ice_mng_set_ice_status(this: usize, a: u32, b: u32, c: u32) {
     write_u32(this + 0x20, a);
     write_u32(this + 0x24, b);
     write_u32(this + 0x28, c);
@@ -162,7 +162,7 @@ pub unsafe fn fn_800b86f0(this: usize, a: u32, b: u32, c: u32) {
 ///
 /// # Confidence
 /// high - the table, selector and stores are literal.
-pub unsafe fn fn_800b88d0(this: usize) {
+pub unsafe fn d_ice_mng_set_time(this: usize) {
     // observed: the six words are built at `r1+8` and `lwzx` reads
     // `r1 + 8 + index * 4` with no bounds check, so the table lives in the
     // original's frame and any index reads what is there.
@@ -208,7 +208,7 @@ pub unsafe fn fn_800b88d0(this: usize) {
 /// # Confidence
 /// medium - the table, guard and stores are literal; the dropped argument of
 /// `0x800B8B30` is inferred from the record being refreshed.
-pub unsafe fn fn_800b8930(this: usize) {
+pub unsafe fn d_ice_mng_set_non_melt_time(this: usize) {
     // observed: the table is built at `r1+8` and read with an unchecked
     // `lwzx` at `r1 + 8 + index * 4`.
     let table = crate::platform::GuestLocal::at_frame(
@@ -259,7 +259,7 @@ pub unsafe fn fn_800b8930(this: usize) {
 /// # Confidence
 /// medium - the arithmetic is reproduced literally, but the intended meaning
 /// ("at or below") is inferred from the table shape.
-pub unsafe fn fn_800b89b0(this: usize) -> i32 {
+pub unsafe fn d_ice_mng_check_melt_shake(this: usize) -> i32 {
     // observed: the table is built at `r1+8` and read with an unchecked
     // `lwzx` at `r1 + 8 + index * 4`.
     let table = crate::platform::GuestLocal::at_frame(
@@ -313,7 +313,7 @@ pub unsafe fn fn_800b89b0(this: usize) -> i32 {
 /// # Confidence
 /// medium - the loop and the `+0x34` stride are literal; `0x80162D00`'s
 /// receiver was dropped by the export and is recovered as the handle itself.
-pub unsafe fn fn_800b8a20(this: usize, key: u32) -> u32 {
+pub unsafe fn d_ice_mng_check_instant_break(this: usize, key: u32) -> u32 {
     let count = read_i32(this);
     let mut index = 0i32;
     let mut slot = this;
@@ -361,7 +361,7 @@ pub unsafe fn fn_800b8a20(this: usize, key: u32) -> u32 {
 /// # Confidence
 /// medium - the loop, stride and store are literal; the dropped resolver
 /// argument is recovered as the handle.
-pub unsafe fn fn_800b8ab0(this: usize) {
+pub unsafe fn d_ice_mng_set_melt_shake(this: usize) {
     let count = read_i32(this);
     let mut index = 0i32;
     while index < count {
@@ -382,7 +382,7 @@ pub unsafe fn fn_800b8ab0(this: usize) {
 
 /// Clears the `+0x5DC` flag of every live actor in the handle array.
 ///
-/// The exact twin of [`fn_800b8ab0`] with a zero store.
+/// The exact twin of [`d_ice_mng_set_melt_shake`] with a zero store.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b8b30` at `0x800B8B30` (128 bytes)
@@ -405,7 +405,7 @@ pub unsafe fn fn_800b8ab0(this: usize) {
 /// # Confidence
 /// medium - identical structure to the `1` variant; the dropped resolver
 /// argument is recovered as the handle.
-pub unsafe fn fn_800b8b30(this: usize) {
+pub unsafe fn d_ice_mng_stop_melt_shake(this: usize) {
     let count = read_i32(this);
     let mut index = 0i32;
     while index < count {
@@ -448,7 +448,7 @@ pub unsafe fn fn_800b8b30(this: usize) {
 /// # Confidence
 /// medium - the loop is literal; both dropped argument lists are recovered as
 /// the handle and the resolved actor.
-pub unsafe fn fn_800b8bb0(this: usize) {
+pub unsafe fn d_ice_mng_break_effect(this: usize) {
     let count = read_i32(this);
     let mut index = 0i32;
     while index < count {
@@ -501,7 +501,7 @@ pub unsafe fn fn_800b8bb0(this: usize) {
 /// medium - the event id and both call shapes are literal; the transform
 /// buffer size is not printed (an 8-byte slot is named, 0x20 is reserved) and
 /// the sub-object role at `+0x394` is inferred from the vtable use.
-pub unsafe fn fn_800b8c30(this: usize) {
+pub unsafe fn d_ice_mng_begin_melt_normal(this: usize) {
     let owner = read_u32(W75_G_EVENT_OWNER);
     // observed: `auStack_18 [8]`; inferred: a transform buffer, so the full
     // 0x20 bytes are reserved rather than the 8 the export named.
@@ -541,12 +541,12 @@ pub unsafe fn fn_800b8c30(this: usize) {
 
 /// Starts the timer record: picks its state, arms the phase and queues a sound.
 ///
-/// The state comes from [`fn_800b8620`]; the previous "state mirror" word at
+/// The state comes from [`d_ice_mng_get_ice_act`]; the previous "state mirror" word at
 /// `+0x20` becomes the variant selector at `+0x1C`, and the `+0x2C` "hold"
 /// flag is armed unless the state machine says otherwise. The record then
 /// enters phase `1`, builds the `0xAC`-offset matrix of the `+0x64` actor and
 /// submits sound id `0x26A` through `0x80198C30`, and finally reloads the
-/// countdown through [`fn_800b88d0`].
+/// countdown through [`d_ice_mng_set_time`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b8550` at `0x800B8550` (208 bytes)
@@ -564,7 +564,7 @@ pub unsafe fn fn_800b8c30(this: usize) {
 ///
 /// # Side effects
 /// Writes `+0x10`..`+0x2C`, runs the matrix builder and the sound submit, and
-/// lets [`fn_800b88d0`] rewrite `+0x04`/`+0x08`.
+/// lets [`d_ice_mng_set_time`] rewrite `+0x04`/`+0x08`.
 ///
 /// # Safety
 /// `this+0x64` must be a live actor and the sound owner must be initialised.
@@ -572,8 +572,8 @@ pub unsafe fn fn_800b8c30(this: usize) {
 /// # Confidence
 /// medium - the branch table and every store are literal; `FUN_800b8620` is
 /// printed without arguments, so the record is restored as its receiver.
-pub unsafe fn fn_800b8550(this: usize) {
-    let state = platform::in_frame(0x800B_8620u32, || fn_800b8620(this));
+pub unsafe fn d_ice_mng_initialize(this: usize) {
+    let state = platform::in_frame(0x800B_8620u32, || d_ice_mng_get_ice_act(this));
     let mirror = read_u32(this + 0x20);
     write_u32(this + 0x10, state as u32);
     write_u32(this + 0x1c, mirror);
@@ -607,7 +607,7 @@ pub unsafe fn fn_800b8550(this: usize) {
         (actor + 0xac) as u32,
     );
     platform::call4(0x8019_8C30, owner, 0x26a, matrix.as_mut_ptr() as u32, 0);
-    fn_800b88d0(this);
+    d_ice_mng_set_time(this);
 }
 
 // ---------------------------------------------------------------------------
@@ -619,7 +619,7 @@ pub unsafe fn fn_800b8550(this: usize) {
 /// Modes `1`, `3`, `7` and `8` are returned unchanged. Otherwise the record's
 /// actor is probed with `0x80075270`: a hit copies the alternate state at
 /// `+0x28`, a miss that also fails the `0x80070CB0` ground test falls back to
-/// `2` or `3` depending on [`fn_800b8cf0`].
+/// `2` or `3` depending on [`d_ice_mng_check_low_air`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b8620` at `0x800B8620` (196 bytes)
@@ -646,7 +646,7 @@ pub unsafe fn fn_800b8550(this: usize) {
 /// medium - the guard and both result arms are literal; `2 - (sign of -v|v)`
 /// is reproduced as `v != 0 -> 3, else 2`, and `0x800B8CF0` is a GQR helper
 /// that stays an address call.
-pub unsafe fn fn_800b8620(this: usize) -> i32 {
+pub unsafe fn d_ice_mng_get_ice_act(this: usize) -> i32 {
     let actor = read_u32(this + 0x64) as usize;
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call2(0x8006_CED0, position.as_mut_ptr() as u32, actor as u32);
@@ -702,7 +702,7 @@ pub unsafe fn fn_800b8620(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the twelve-iteration bound, both calls and the clears are literal.
-pub unsafe fn fn_800b8850(record: usize) {
+pub unsafe fn d_ice_mng_remove_ice(record: usize) {
     write_u32(record + 0x0c, 0);
     write_u32(record, 0);
     let mut index = 0usize;
@@ -728,7 +728,7 @@ pub unsafe fn fn_800b8850(record: usize) {
 ///
 /// Phase `1` counts the `+0x04` word down (unless `+0x2C` says "hold"), runs
 /// the `0x800B89B0` limit test and, once the countdown reaches zero, calls
-/// [`fn_800b8c30`] and switches to phase `2`. Phase `2` switches to phase `3`
+/// [`d_ice_mng_begin_melt_normal`] and switches to phase `2`. Phase `2` switches to phase `3`
 /// on the next call. Any other phase reports `3` without touching the record.
 ///
 /// # Original
@@ -755,7 +755,7 @@ pub unsafe fn fn_800b8850(record: usize) {
 /// # Confidence
 /// high - every phase arm, the decrement guard and all return values are
 /// literal.
-pub unsafe fn fn_800b8ee0(this: usize) -> u32 {
+pub unsafe fn d_ice_mng_manage_proc(this: usize) -> u32 {
     let mut result = 3u32;
     if read_i32(this + 0x14) == 1 {
         result = 0;
@@ -763,11 +763,11 @@ pub unsafe fn fn_800b8ee0(this: usize) -> u32 {
             write_u32(this + 4, read_i32(this + 4).wrapping_sub(1) as u32);
         }
         if read_i32(this + 4) < 1 {
-            platform::in_frame(0x800B_8C30u32, || fn_800b8c30(this));
+            platform::in_frame(0x800B_8C30u32, || d_ice_mng_begin_melt_normal(this));
             write_u32(this + 0x14, 2);
             result = 1;
-        } else if fn_800b89b0(this) != 0 {
-            platform::in_frame(0x800B_8AB0u32, || fn_800b8ab0(this));
+        } else if d_ice_mng_check_melt_shake(this) != 0 {
+            platform::in_frame(0x800B_8AB0u32, || d_ice_mng_set_melt_shake(this));
         }
     } else if read_i32(this + 0x14) == 2 {
         write_u32(this + 0x14, 3);
@@ -819,7 +819,7 @@ pub unsafe fn fn_800b8ee0(this: usize) -> u32 {
 /// # Confidence
 /// medium - all stores and calls are literal; the six-word block order
 /// `[4],[5],[6],[1],[2],[3]` is recovered from the overlapping stack locals.
-pub unsafe fn fn_800b8700(handles: usize, items: usize, count: i32) -> u32 {
+pub unsafe fn d_ice_mng_create_ice(handles: usize, items: usize, count: i32) -> u32 {
     if (count as u32).wrapping_sub(1) >= 0xc {
         return 0;
     }
@@ -906,7 +906,7 @@ pub unsafe fn fn_800b8700(handles: usize, items: usize, count: i32) -> u32 {
 /// medium - the probe order, the four constants and the two comparisons are
 /// literal; the `GQR0` prologue blocks are dead stack writes, as in the wave-103
 /// band, and are not reproduced.
-pub unsafe fn fn_800b8cf0(this: usize) -> u32 {
+pub unsafe fn d_ice_mng_check_low_air(this: usize) -> u32 {
     let source = read_u32(this + 0x64) as usize;
     let layer = read_u8(source + 0x38f) as u32;
     let step = read_f32(W104_F_6A20);

@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DInfo, DWmActor, DWmDemoActor, DaWmPeachCastle};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmPeachCastle};
 
 /// `"cobPeachCastle"`
 const STR_COBPEACHCASTLE: usize = 0x8081_75D8;
@@ -597,6 +597,7 @@ pub unsafe fn fn_80777670(this: u32) {
         );
         abi_call4!(D_MJ2D_GAME_ON_COURSE_DATA_FLAG, object, 0, 0x28, 0x10);
         let manager = platform::read_u32(0x8042_9F7C) as usize;
-        platform::write_u32(manager + 0x60, 2);
+        let info = DInfo::at(manager);
+        info.set_unk_60(2);
     }
 }

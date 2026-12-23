@@ -3,7 +3,7 @@
 //! The chute is deployed on spawn and drops the actor with the para_drop clip (Fall state).
 //! On contact it switches to ParaEnd (para_receive clip, deployed flag cleared on exit) and then to LandOn (walk clip).
 //! If the attached state probe does not match Fall, retry_timer counts down and the actor returns to the base bomb's Sleep state.
-//! Start at fn_80adc0f0 (constructor), then the Fall pair fn_80adc920/fn_80adca00.
+//! Start at da_en_para_bomhei_c_class_init (constructor), then the Fall pair da_en_para_bomhei_initialize_state_fall/da_en_para_bomhei_execute_state_fall.
 //! The chute matrix is rebuilt each frame in fn_80adc440, using the node reads of fn_80adc570 and fn_80adc500.
 //! The lean and sway helpers are fn_80adc5f0, fn_80adc720 and fn_80adc790.
 
@@ -53,7 +53,7 @@ const STATE_SLEEP: usize = W111_STATE_80B6FB68;
 ///
 /// # Confidence
 /// high - the clip name, every constant and every store are literal.
-pub unsafe fn fn_80adc920(this: usize) {
+pub unsafe fn da_en_para_bomhei_initialize_state_fall(this: usize) {
     let para = DaEnParaBomhei::at(this);
     let body = DBaseActor::at(this);
     let mut clip = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_CHR,
@@ -109,7 +109,7 @@ pub unsafe fn fn_80adc920(this: usize) {
 /// medium - every store and the ground probe are literal; the `f64` argument of
 /// [`fn_80adc720`] is the `+0xAC` value left in `f1` by the store above it, as
 /// the export prints the call without an argument.
-pub unsafe fn fn_80adca00(this: usize) {
+pub unsafe fn da_en_para_bomhei_execute_state_fall(this: usize) {
     let para = DaEnParaBomhei::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -159,7 +159,7 @@ pub unsafe fn fn_80adca00(this: usize) {
 ///
 /// # Confidence
 /// high - the clip name, the flag and every store are literal.
-pub unsafe fn fn_80adcb00(this: usize) {
+pub unsafe fn da_en_para_bomhei_initialize_state_para_end(this: usize) {
     let para = DaEnParaBomhei::at(this);
     let body = DBaseActor::at(this);
     let mut clip = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_CHR,
@@ -210,7 +210,7 @@ pub unsafe fn fn_80adcb00(this: usize) {
 ///
 /// # Confidence
 /// high - the four calls, the `+0xEC` store and both branches are literal.
-pub unsafe fn fn_80adcbc0(this: usize) {
+pub unsafe fn da_en_para_bomhei_execute_state_para_end(this: usize) {
     let para = DaEnParaBomhei::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -254,7 +254,7 @@ pub unsafe fn fn_80adcbc0(this: usize) {
 ///
 /// # Confidence
 /// high - the clip name, the weight and every store are literal.
-pub unsafe fn fn_80adcc80(this: usize) {
+pub unsafe fn da_en_para_bomhei_initialize_state_land_on(this: usize) {
     let para = DaEnParaBomhei::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -308,7 +308,7 @@ pub unsafe fn fn_80adcc80(this: usize) {
 /// # Confidence
 /// high - the size, both vtables, both sub-object vtables and every store are
 /// literal.
-pub unsafe fn fn_80adc0f0() -> usize {
+pub unsafe fn da_en_para_bomhei_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x840) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -550,7 +550,7 @@ pub unsafe fn fn_80adc5f0(this: usize) {
 ///
 /// # Arguments
 /// - `angle`: the value compared against the `1.0` band. At the only call site
-///   ([`fn_80adca00`]) the export prints the call without it, so it is the
+///   ([`da_en_para_bomhei_execute_state_fall`]) the export prints the call without it, so it is the
 ///   `f64` left in `f1` by the preceding `+0xAC` store.
 /// - `this`: the parachute actor.
 ///

@@ -50,7 +50,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the scan bound, both tables, the state byte and both returns are
 /// literal; only the "kind to ordinal" meaning of `0x800B2EE0` is inferred.
-pub unsafe fn fn_80076dc0(this: usize, index: i32, kind: i32, _arg4: u32, slot: u8) -> u32 {
+pub unsafe fn d_beans_kuribo_mng_get_beans_kuribo_randam_info(this: usize, index: i32, kind: i32, _arg4: u32, slot: u8) -> u32 {
     if kind <= 3 {
         return 0;
     }

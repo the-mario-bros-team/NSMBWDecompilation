@@ -365,7 +365,7 @@ pub unsafe fn da_en_kuribo_base_set_cc_line(this: usize) {
 /// constant with `lfs`, so the original passes the 32-bit pattern into a
 /// 64-bit slot. The reconstruction keeps the numeric value and widens it
 /// (`read_f32(..) as f64`), which is the convention already used by
-/// [`fn_80030140`] and by `crate::game::enemies` for the same callee.
+/// [`da_en_jimen_pakkun_base_set_anm`] and by `crate::game::enemies` for the same callee.
 pub unsafe fn da_en_kuribo_base_set_walk_anm(actor: usize) {
     let kuribo_base = DaEnKuriboBase::at(actor);
     let handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_CHR, kuribo_base.unk_540_addr(), p32(SDA_BASE - 0x7DE8)));
@@ -610,7 +610,7 @@ pub unsafe fn s_f_state_id_da_en_kuribo_base_is_same_name(this: usize, name: usi
 /// `a + 0x18` must address a live three-word interface descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to the translated [`fn_8002cb10`] apart from the `bl`
+/// high - byte-identical to the translated [`s_f_state_id_da_en_dpakkun_execute_state`] apart from the `bl`
 /// displacement.
 ///
 /// # Note
@@ -645,7 +645,7 @@ pub unsafe fn s_f_state_id_da_en_kuribo_base_execute_state(a: u32, b: u32) {
 /// `a + 0x24` must address a live three-word interface descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to the translated [`fn_8002cb40`] apart from the `bl`
+/// high - byte-identical to the translated [`s_f_state_id_da_en_dpakkun_finalize_state`] apart from the `bl`
 /// displacement.
 pub unsafe fn s_f_state_id_da_en_kuribo_base_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);

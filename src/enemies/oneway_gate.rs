@@ -34,7 +34,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the table values were read from the image and both comparisons are
 /// literal.
-pub unsafe fn fn_80ad9b70(this: usize) {
+pub unsafe fn da_en_oneway_gate_execute_state_open(this: usize) {
     let index = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A3C) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A38) + index);
@@ -84,7 +84,7 @@ pub unsafe fn fn_80ad9b70(this: usize) {
 /// # Confidence
 /// medium - the guard and the state key are literal; the callee is a
 /// not-translated helper whose GQR-noise export prevents a faithful body.
-pub unsafe fn fn_80ad9c80(this: usize) {
+pub unsafe fn da_en_oneway_gate_execute_state_open_wait(this: usize) {
     if (crate::game::layouts::DEn::at(this as usize).timer_0() as i16) != 0 {
         return;
     }
@@ -103,7 +103,7 @@ pub unsafe fn fn_80ad9c80(this: usize) {
 ///
 /// The halfword pair at `0x80B30A40`/`0x80B30A44` gives the step and clamp
 /// (`2560`/`16384` on side 0, `-2560`/`-16384` on side 1). The flow is
-/// otherwise identical to [`fn_80ad9b70`], but the state switch key is
+/// otherwise identical to [`da_en_oneway_gate_execute_state_open`], but the state switch key is
 /// `0x80B76848`.
 ///
 /// # Original
@@ -124,7 +124,7 @@ pub unsafe fn fn_80ad9c80(this: usize) {
 /// # Confidence
 /// high - the mirrored table values were read from the image and the state key
 /// is literal.
-pub unsafe fn fn_80ad9d10(this: usize) {
+pub unsafe fn da_en_oneway_gate_execute_state_close(this: usize) {
     let index = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
     let limit = read_i16(crate::platform::rel(EN80_DAT_80B30A44) + index);
     let step = read_i16(crate::platform::rel(EN80_DAT_80B30A40) + index);
@@ -233,7 +233,7 @@ pub unsafe fn register_oneway_gate_states() {
 ///
 /// # Confidence
 /// high - the size, the vtable and all four initialisers are literal.
-pub unsafe fn fn_80ad9010() -> usize {
+pub unsafe fn da_en_oneway_gate_c_class_init() -> usize {
     let actor = call1(EN80_FN_801628C0, 0x640) as usize;
     if actor != 0 {
         call1(EN80_FN_80094E80, actor as u32);

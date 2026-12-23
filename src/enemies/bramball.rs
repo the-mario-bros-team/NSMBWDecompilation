@@ -155,7 +155,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_wait(actor: usize) {
     let clip_name = platform::read_u32(crate::platform::rel(PTR_WAIT_A_LMRM_80B2DF78) + (side * 5 + variant) * 4);
     let mut clip_slot = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x540) as u32,
+        (actor + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32,
         clip_name,
     )]);
     call4(
@@ -311,7 +311,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
     let clip = platform::read_u32(entry);
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((entry + 4) as u32);
 
-    let anim = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, clip);
+    let anim = call2(RES_FILE_GET_RES_ANM_CHR, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32, clip);
     let mut attach = crate::platform::GuestLocal::new( [anim]);
     call4(
         ANM_CHR_SET_ANM,
@@ -352,7 +352,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << index));
     call1(
         D_CC_RELEASE,
-        (this + 0xD1C + index as usize * 0xA4) as u32,
+        (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + index as usize * 0xA4) as u32,
     );
     call1(crate::platform::rel(W131_FN_80A7A030), this as u32);
     call1(crate::platform::rel(W131_FN_80A7A170), this as u32);
@@ -525,7 +525,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             // observed: the `(side, pair)` collision-box bit and its `0xA4` box.
             let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair as usize);
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
-            call1(D_CC_RELEASE, (this + 0xD1C + bit as usize * 0xA4) as u32);
+            call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
         } else {
             mode = 2;
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_steps(2);
@@ -636,7 +636,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         let name = platform::read_u32(record);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((record + 4) as u32);
                         let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR,
-                            (this + 0x540) as u32,
+                            (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32,
                             name,
                         ));
                         call4(
@@ -671,7 +671,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         platform::in_frame(crate::platform::rel(0x80A7_A360u32), || fn_80a7a360(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
                         let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
-                        call1(D_CC_RELEASE, (this + 0xD1C + bit as usize * 0xA4) as u32);
+                        call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
                         platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(this));
                         platform::in_frame(crate::platform::rel(0x80A7_A170u32), || fn_80a7a170(this));
                     }
@@ -680,7 +680,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                     let name_cursor = crate::game::layouts::DaEnIbaramushi::at(this as usize).clip_name_cursor() as usize;
                     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((name_cursor + 4) as u32);
                     let name = platform::read_u32(name_cursor);
-                    let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, name));
+                    let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32, name));
                     call4(
                         ANM_CHR_SET_ANM,
                         ibara.walk_clip_addr(),
@@ -2825,7 +2825,7 @@ pub unsafe fn fn_80a7ab90(this: usize) -> u32 {
 pub unsafe fn da_en_ibaramushi_normal_vs_yoshi_hit_check(this: usize, slot: usize, collision: usize) {
     let act = DActor::at(this);
     let contact_record = AgContactRecord::at(collision);
-    let other = contact_record.unk_4();
+    let other = contact_record.owner();
 
     if act.cc().addr as usize != slot {
         call3(D_EN_NORMAL_VS_YOSHI_HIT_CHECK, this as u32, slot as u32, collision as u32);

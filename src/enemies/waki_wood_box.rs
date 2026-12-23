@@ -30,7 +30,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the timer reload is the C's `(short)(int)` conversion of the constant.
-pub unsafe fn fn_8074ea10(actor: usize) {
+pub unsafe fn da_waki_wood_box_execute_state_move(actor: usize) {
     let mut timer = platform::read_u16(actor + 0x51C);
     if timer != 0 {
         timer = timer.wrapping_sub(1);

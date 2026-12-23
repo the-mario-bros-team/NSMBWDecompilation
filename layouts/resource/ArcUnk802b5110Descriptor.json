@@ -1,0 +1,26 @@
+{
+  "name": "ArcUnk802b5110Descriptor",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    },
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    }
+  ]
+}

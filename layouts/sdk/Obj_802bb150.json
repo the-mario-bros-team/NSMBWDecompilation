@@ -1,0 +1,38 @@
+{
+  "name": "Obj_802bb150",
+  "base": null,
+  "size": 20,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "state"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "counter"
+    },
+    {
+      "offset": 19,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_13"
+    }
+  ]
+}

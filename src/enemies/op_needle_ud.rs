@@ -33,7 +33,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, both array descriptors and the final vtable are literal.
-pub unsafe fn fn_80ad69a0() -> usize {
+pub unsafe fn da_en_op_needle_ud_c_class_init() -> usize {
     let actor = call1(EN80_FN_801628C0, 0x4D88) as usize;
     if actor != 0 {
         call1(EN80_FN_80094E80, actor as u32);

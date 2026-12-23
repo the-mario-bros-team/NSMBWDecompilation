@@ -45,7 +45,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - every offset and call is literal; the word offsets are multiplied by
 /// four in the Rust body.
-pub unsafe fn fn_800b7c50(this: usize, count: i32) -> usize {
+pub unsafe fn d_hana_body_destruct(this: usize, count: i32) -> usize {
     if this != 0 {
         platform::call2(W88_MOTION_CLEAR, (this + 0x240) as u32, 0xffff_ffff);
         write_u32(this, W88_VT_803158D8 as u32);
@@ -93,7 +93,7 @@ pub unsafe fn fn_800b7c50(this: usize, count: i32) -> usize {
 /// # Confidence
 /// medium - the arithmetic is the literal word-to-float idiom times `0x6A60`;
 /// what `0x80168FE0` writes at `+0x48` is inferred.
-pub unsafe fn fn_800b7b10(this: usize) {
+pub unsafe fn d_hana_body_init_dush_frame(this: usize) {
     // observed: `CONCAT44(0x43300000, word ^ 0x80000000) - 2^52` is `word`.
     let count = crate::game::layouts::DActor::at(this as usize).bc().unk_84().wrapping_add(1);
     // observed 0x800B7B38: `xoris r0,r0,0x8000` against the 2^52+2^31 bias at

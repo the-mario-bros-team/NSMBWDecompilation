@@ -10,7 +10,7 @@ use crate::game::enemies::*;
 
 /// Allocates the `0x6A8`-byte actor and installs class vtable `0x80B671AC`.
 ///
-/// The store list is identical to [`fn_80b08730`], the wave-82 sibling whose
+/// The store list is identical to [`da_en_super_big_pile_left_c_class_init`], the wave-82 sibling whose
 /// only difference is the class word `0x80B66DB4`. The body is: allocation,
 /// base constructor, the `+0x524` model block, the `+0x544` holder pair, the
 /// `+0x594`/`+0x5C4` sub-objects and the `+0x5F0` controller.
@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, the vtable and all the stores are literal.
-pub unsafe fn fn_80b095b0() -> usize {
+pub unsafe fn da_en_super_big_pile_right_c_class_init() -> usize {
     let object = call1(FN_801628C0, 0x6A8) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);

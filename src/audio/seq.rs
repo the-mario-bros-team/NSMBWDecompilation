@@ -67,277 +67,277 @@
 //!
 //! | address | size | Rust | plain-English role |
 //! |---|---|---|---|
-//! | `0x80270D20` | 108 B | [`fn_80270d20`] | validate the `RSEQ` magic/version, split base and data offsets |
-//! | `0x80270DA0` | 184 B | [`fn_80270da0`] | find a named entry in a table and return its payload |
-//! | `0x80270D90` | 16 B | [`fn_80270d90`] | payload base plus the offset word at payload `+8` |
-//! | `0x80270E60` | 76 B | [`fn_80270e60`] | set the 16 global fallback track values to `0xFFFF` |
-//! | `0x80270EB0` | 328 B | [`fn_80270eb0`] | construct the sequence-control defaults |
-//! | `0x80271190` | 288 B | [`fn_80271190`] | re-initialise play state from two caller words |
-//! | `0x80271550` | 124 B | [`fn_80271550`] | start track slot 0 through the track manager |
-//! | `0x80271640` | 336 B | [`fn_80271640`] | release both registrations and all 16 tracks |
-//! | `0x80271790` | 144 B | [`fn_80271790`] | store a mode byte and forward it to every track |
-//! | `0x80271820` | 192 B | [`fn_80271820`] | advance the play clock while tracks are live |
-//! | `0x80271910` | 152 B | [`fn_80271910`] | invoke the optional per-frame callback |
-//! | `0x802719B0` | 16 B | [`fn_802719b0`] | read one track `i16` value |
-//! | `0x802719C0` | 16 B | [`fn_802719c0`] | write one track `i16` value |
-//! | `0x802719D0` | 444 B | [`fn_802719d0`] | kill every live track whose id is in a range |
-//! | `0x80271B90` | 32 B | [`fn_80271b90`] | track pointer by slot, or null above slot 15 |
-//! | `0x80271CE0` | 60 B | [`fn_80271ce0`] | address of a track value (slots 16..31 use a global table) |
-//! | `0x80272340` | 40 B | [`fn_80272340`] | forward a notify call through a player vtable slot |
-//! | `0x802723A0` | 156 B | [`fn_802723a0`] | construct the outer sequence player around a control object |
-//! | `0x802730D0` | 16 B | [`fn_802730d0`] | set a track's start and end offsets |
-//! | `0x802730E0` | 28 B | [`fn_802730e0`] | arm a track |
-//! | `0x80273100` | 208 B | [`fn_80273100`] | tear down a control object's track list |
-//! | `0x80271000` | 392 B | [`fn_80271000`] | destroy the control object from `0x802DCD74` (wave 38 pass 2) |
-//! | `0x802712B0` | 660 B | [`fn_802712b0`] | rebuild the control object from a bank and track mask |
-//! | `0x802718E0` | 8 B | [`fn_802718e0`] | store a byte at control `+0xE9` |
-//! | `0x802718F0` | 8 B | [`fn_802718f0`] | store a byte at control `+0xCF` |
-//! | `0x80271900` | 12 B | [`fn_80271900`] | store the callback and context at `+0xF8`/`+0xFC` |
-//! | `0x80271BB0` | 300 B | [`fn_80271bb0`] | advance every live track and report armed state |
-//! | `0x802724E0` | 124 B | [`fn_802724e0`] | restart a player around a rebuilt control object |
-//! | `0x80272560` | 104 B | [`fn_80272560`] | start slot-0 track and mark the player playing |
-//! | `0x802725D0` | 244 B | [`fn_802725d0`] | store callback words and register the cycle callback |
-//! | `0x802726D0` | 116 B | [`fn_802726d0`] | run the player's per-cycle callback body |
-//! | `0x802728A0` | 8 B | [`fn_802728a0`] | forward a byte to control `+0xE9` |
-//! | `0x802728B0` | 8 B | [`fn_802728b0`] | forward a byte to control `+0xCF` |
-//! | `0x802728C0` | 8 B | [`fn_802728c0`] | forward callback/context to the control object |
-//! | `0x802729C0` | 80 B | [`fn_802729c0`] | copy a control track value into a word, return 1 |
-//! | `0x80272A10` | 44 B | [`fn_80272a10`] | write a control track value, return 1 |
-//! | `0x80272A40` | 28 B | [`fn_80272a40`] | return `+0x270` when enabled, else 0 |
-//! | `0x80272C40` | 244 B | [`fn_80272c40`] | link a holder to the track-chain object |
-//! | `0x80272D40` | 56 B | [`fn_80272d40`] | detach a holder from its chain object |
-//! | `0x80272D80` | 8 B | [`fn_80272d80`] | store a slot byte at track `+0x04` |
-//! | `0x80272D90` | 160 B | [`fn_80272d90`] | construct a track object with default fields |
-//! | `0x80272E30` | 260 B | [`fn_80272e30`] | tear down a track object's node list |
-//! | `0x80272F40` | 396 B | [`fn_80272f40`] | write the track object's default field set |
-//! | `0x802731D0` | 208 B | [`fn_802731d0`] | retire nodes in a track's list while armed |
-//! | `0x802732A0` | 396 B | [`fn_802732a0`] | advance a track's counters and report its state |
-//! | `0x80273430` | 144 B | [`fn_80273430`] | apply a value to every armed node in a track list |
-//! | `0x802734C0` | 148 B | [`fn_802734c0`] | forward a mode byte to every armed node |
-//! | `0x80273AE0` | 108 B | [`fn_80273ae0`] | release every node in a track's list |
-//! | `0x80273B50` | 228 B | [`fn_80273b50`] | unlink one node from a track's list |
-//! | `0x80273C40` | 356 B | [`fn_80273c40`] | apply a mode to a track and set its active byte |
-//! | `0x80273DB0` | 32 B | [`fn_80273db0`] | address of one of the first 16 track `i16` values |
-//! | `0x80275040` | 128 B | [`fn_80275040`] | write the `RSAR` playback default block (wave 45) |
-//! | `0x802750C0` | 8 B | [`fn_802750c0`] | store a float at `+0x48` |
-//! | `0x802750D0` | 8 B | [`fn_802750d0`] | store a float at `+0x4C` |
-//! | `0x802750E0` | 8 B | [`fn_802750e0`] | store a float at `+0x50` |
-//! | `0x802750F0` | 88 B | [`fn_802750f0`] | initialise the archive allocator header |
-//! | `0x80275150` | 84 B | [`fn_80275150`] | info-record size as `(w0+w2+w5) * 0x28` |
-//! | `0x802751B0` | 52 B | [`fn_802751b0`] | append one `0x28`-byte archive element |
-//! | `0x802753F0` | 192 B | [`fn_802753f0`] | construct the four-slot `RSAR` node |
-//! | `0x802754B0` | 172 B | [`fn_802754b0`] | destroy the four-slot `RSAR` node |
-//! | `0x80275560` | 16 B | [`fn_80275560`] | read one node slot word |
-//! | `0x80275570` | 24 B | [`fn_80275570`] | write one node slot through `0x80269D00` |
-//! | `0x80275640` | 36 B | [`fn_80275640`] | construct the small `RSAR` track object |
-//! | `0x80275670` | 64 B | [`fn_80275670`] | destroy the small `RSAR` track object |
-//! | `0x802756B0` | 20 B | [`fn_802756b0`] | return whether the `+0x04` word is non-zero |
-//! | `0x802756D0` | 8 B | [`fn_802756d0`] | store the `+0x04` state word |
-//! | `0x802756E0` | 24 B | [`fn_802756e0`] | reset the track state byte and name |
-//! | `0x80275700` | 8 B | [`fn_80275700`] | forward `+0x04` to `0x80276940` |
-//! | `0x80275710` | 8 B | [`fn_80275710`] | forward `+0x04` to `0x80276980` |
-//! | `0x80275720` | 8 B | [`fn_80275720`] | forward `+0x04` to `0x802769D0` |
-//! | `0x80275730` | 16 B | [`fn_80275730`] | forward target `+0x34` and a word to `0x80276E00` |
-//! | `0x80275740` | 16 B | [`fn_80275740`] | forward target `+0x38` and a word to `0x80276E00` |
-//! | `0x802757D0` | 8 B | [`fn_802757d0`] | read the seven-word archive info header |
-//! | `0x80275A80` | 280 B | [`fn_80275a80`] | load an archive entry by id (words 2/3) |
-//! | `0x80275BA0` | 280 B | [`fn_80275ba0`] | load an archive entry by id (words 4/5) |
-//! | `0x80275CC0` | 124 B | [`fn_80275cc0`] | copy a name and append a `/` when missing |
-//! | `0x80275D40` | 36 B | [`fn_80275d40`] | clear the seven header pointer words |
-//! | `0x80275D70` | 176 B | [`fn_80275d70`] | validate and copy the `RSAR` header |
-//! | `0x80275E20` | 168 B | [`fn_80275e20`] | turn five header offsets into pointers |
-//! | `0x80275ED0` | 12 B | [`fn_80275ed0`] | store `header + 8` as the archive base |
-//! | `0x80275EE0` | 232 B | [`fn_80275ee0`] | entry type (`1`..`3`) by id |
-//! | `0x80275FD0` | 296 B | [`fn_80275fd0`] | fill the eight-word entry info block |
-//! | `0x80275750` | 16 B | [`fn_80275750`] | forward archive, `+0x3C` table and name to `0x80276E00` |
-//! | `0x80275760` | 8 B | [`fn_80275760`] | forward archive and id to `0x80276AE0` |
-//! | `0x80275770` | 8 B | [`fn_80275770`] | forward archive and id to `0x80275EE0` |
-//! | `0x80275780` | 8 B | [`fn_80275780`] | forward archive, id and out to `0x80275FD0` |
-//! | `0x80275790` | 8 B | [`fn_80275790`] | forward archive, id and out to `0x80276210` |
-//! | `0x802757A0` | 8 B | [`fn_802757a0`] | forward archive, id and out to `0x80276300` |
-//! | `0x802757B0` | 8 B | [`fn_802757b0`] | forward archive, id and out to `0x80276410` |
-//! | `0x802757C0` | 8 B | [`fn_802757c0`] | forward archive, id and out to `0x802765A0` |
-//! | `0x802757E0` | 8 B | [`fn_802757e0`] | forward archive, id and out to `0x80276100` |
-//! | `0x802757F0` | 8 B | [`fn_802757f0`] | forward archive, id and out to `0x802764F0` |
-//! | `0x80275800` | 8 B | [`fn_80275800`] | forward archive, id and out to `0x80276660` |
-//! | `0x80275810` | 8 B | [`fn_80275810`] | forward archive, two ids and out to `0x80276770` |
-//! | `0x80275820` | 8 B | [`fn_80275820`] | forward archive to `0x80276BA0` |
-//! | `0x80275830` | 8 B | [`fn_80275830`] | forward archive, id and out to `0x80276BE0` |
-//! | `0x80275840` | 8 B | [`fn_80275840`] | forward archive, two ids and out to `0x80276CE0` |
-//! | `0x80276100` | 268 B | [`fn_80276100`] | resolve one id to a seven-byte record |
-//! | `0x80276210` | 228 B | [`fn_80276210`] | resolve a type-1 id to four words |
-//! | `0x80276300` | 260 B | [`fn_80276300`] | resolve a type-2 id and its bit run |
-//! | `0x80276410` | 212 B | [`fn_80276410`] | resolve a type-3 id to three words |
-//! | `0x802764F0` | 172 B | [`fn_802764f0`] | resolve one id to its `+0x04` word |
-//! | `0x802765A0` | 184 B | [`fn_802765a0`] | resolve one id to a byte/word pair |
-//! | `0x80276660` | 272 B | [`fn_80276660`] | resolve one id to a six-word record |
-//! | `0x80276770` | 312 B | [`fn_80276770`] | resolve `(id, sub-id)` to five words |
-//! | `0x802768B0` | 132 B | [`fn_802768b0`] | read the seven-word info header |
-//! | `0x80276940` | 64 B | [`fn_80276940`] | first word of the `+0x10` table |
-//! | `0x80276980` | 68 B | [`fn_80276980`] | one less than the `+0x20` table count |
-//! | `0x802769D0` | 260 B | [`fn_802769d0`] | resolve an id through the `+0x30` pointer table |
-//! | `0x80276AE0` | 184 B | [`fn_80276ae0`] | return an entry's `+0x20` word |
-//! | `0x80276BA0` | 64 B | [`fn_80276ba0`] | first word of the `+0x18` table |
-//! | `0x80276BE0` | 256 B | [`fn_80276be0`] | resolve an id to four words plus a sub-table |
-//! | `0x80275850` | 552 B | [`fn_80275850`] | load an entry plus an optional second stream (wave 66) |
-//! | `0x80276CE0` | 288 B | [`fn_80276ce0`] | resolve `(id, sub-id)` to a two-word record |
-//! | `0x80276E00` | 328 B | [`fn_80276e00`] | name trie walk: name back to id |
-//! | `0x80276F50` | 256 B | [`fn_80276f50`] | resolve an id to the eight-byte descriptor |
-//! | `0x80277090` | 64 B | [`fn_80277090`] | free an archive-file object when flagged |
-//! | `0x802770D0` | 1492 B | [`fn_802770d0`] | load an archive file plus its second stream |
-//! | `0x802776B0` | 288 B | [`fn_802776b0`] | construct the sound-system object |
-//! | `0x802777D0` | 64 B | [`fn_802777d0`] | deleting destructor of a sub-object |
-//! | `0x80277810` | 64 B | [`fn_80277810`] | deleting destructor of a second sub-object |
-//! | `0x80277870` | 88 B | [`fn_80277870`] | list destructor plus optional free |
-//! | `0x802778F0` | 88 B | [`fn_802778f0`] | list destructor plus optional free |
-//! | `0x80277970` | 88 B | [`fn_80277970`] | list destructor plus optional free |
-//! | `0x802779D0` | 184 B | [`fn_802779d0`] | destroy the sound-system object |
-//! | `0x80277A90` | 24 B | [`fn_80277a90`] | is an archive handle loaded? |
-//! | `0x80277AB0` | 260 B | [`fn_80277ab0`] | build tables and arm the `+0xBC` head |
-//! | `0x80277BC0` | 304 B | [`fn_80277bc0`] | clear tables and release bank entries |
-//! | `0x80277CF0` | 336 B | [`fn_80277cf0`] | byte size of the archive tables |
-//! | `0x80277E40` | 76 B | [`fn_80277e40`] | byte size of the `0xA000` block |
-//! | `0x80277E90` | 816 B | [`fn_80277e90`] | carve the four tables out of a buffer |
-//! | `0x802781C0` | 204 B | [`fn_802781c0`] | allocate one bank-scan descriptor |
-//! | `0x80278290` | 300 B | [`fn_80278290`] | carve the bank slots and records |
-//! | `0x80278780` | 16 B | [`fn_80278780`] | address of one bank slot |
-//! | `0x80278790` | 400 B | [`fn_80278790`] | bank-group lookup, first column |
-//! | `0x80278920` | 400 B | [`fn_80278920`] | bank-group lookup, second column |
-//! | `0x80279D50` | 68 B | [`fn_80279d50`] | is a bank-group id present? |
-//! | `0x8027A560` | 140 B | [`fn_8027a560`] | construct one 100-byte bank slot |
-//! | `0x8027AD90` | 136 B | [`fn_8027ad90`] | register a bank in two lists |
-//! | `0x8027AFA0` | 104 B | [`fn_8027afa0`] | link a descriptor into its slot |
-//! | `0x8027A160` | 76 B | [`fn_8027a160`] | hang a holder off a node's `+0x0C` link (wave 80) |
-//! | `0x8027A1B0` | 76 B | [`fn_8027a1b0`] | hang a holder off a node's `+0x08` link |
-//! | `0x8027A200` | 80 B | [`fn_8027a200`] | detach a holder from its node |
-//! | `0x8027A250` | 72 B | [`fn_8027a250`] | construct the variable-size record pool |
-//! | `0x8027A2A0` | 112 B | [`fn_8027a2a0`] | destroy the record pool |
-//! | `0x8027A310` | 8 B | [`fn_8027a310`] | destroy a pool's record list |
-//! | `0x8027A320` | 8 B | [`fn_8027a320`] | destroy a pool's list without freeing |
-//! | `0x8027A3A0` | 108 B | [`fn_8027a3a0`] | allocate one record under the pool lock |
-//! | `0x8027A410` | 84 B | [`fn_8027a410`] | append one zeroed record, return its index |
-//! | `0x8027A470` | 116 B | [`fn_8027a470`] | truncate the pool under two locks |
-//! | `0x8027A4F0` | 104 B | [`fn_8027a4f0`] | re-register a triple in both registries |
-//! | `0x8027A610` | 88 B | [`fn_8027a610`] | destroy one bank-slot entry |
-//! | `0x8027A670` | 212 B | [`fn_8027a670`] | destroy an entry and its children |
-//! | `0x8027A750` | 124 B | [`fn_8027a750`] | release each child, then re-bucket |
-//! | `0x8027A7D0` | 120 B | [`fn_8027a7d0`] | apply one word to every child |
-//! | `0x8027A850` | 136 B | [`fn_8027a850`] | apply two words to every child |
-//! | `0x8027A8E0` | 16 B | [`fn_8027a8e0`] | read `f32` at `+0x44 + 4i` |
-//! | `0x8027A8F0` | 16 B | [`fn_8027a8f0`] | write `f32` at `+0x58 + 4i` |
-//! | `0x8027A900` | 248 B | [`fn_8027a900`] | re-insert a child node in priority order |
-//! | `0x8027AE20` | 144 B | [`fn_8027ae20`] | clamp a slot cursor, drop entries above it |
-//! | `0x8027AEB0` | 8 B | [`fn_8027aeb0`] | store a slot's entry target |
-//! | `0x8027AEC0` | 220 B | [`fn_8027aec0`] | admission test against the head priority |
-//! | `0x8027B510` | 8 B | [`fn_8027b510`] | sound-system ready byte |
-//! | `0x8027B5F0` | 184 B | [`fn_8027b5f0`] | build and return the sequence manager |
-//! | `0x8027B6B0` | 112 B | [`fn_8027b6b0`] | destroy the sequence manager |
-//! | `0x8027BA20` | 104 B | [`fn_8027ba20`] | insert a node into the manager's `+0x384` list (wave 90) |
-//! | `0x8027BA90` | 92 B | [`fn_8027ba90`] | unlink a node from the manager's `+0x384` list |
-//! | `0x8027BBF0` | 128 B | [`fn_8027bbf0`] | initialise the fixed-slot allocator |
-//! | `0x8027BC70` | 68 B | [`fn_8027bc70`] | clear the allocator's four header words |
-//! | `0x8027BCC0` | 232 B | [`fn_8027bcc0`] | allocate the first free slot |
-//! | `0x8027BDB0` | 120 B | [`fn_8027bdb0`] | free the slot owning an address |
-//! | `0x8027BE30` | 16 B | [`fn_8027be30`] | zero a two-word node header |
-//! | `0x8027BE40` | 268 B | [`fn_8027be40`] | decode one entry into a 16-word record |
-//! | `0x8027BF50` | 704 B | [`fn_8027bf50`] | decode one entry of the variable table |
-//! | `0x8027C3E0` | 72 B | [`fn_8027c3e0`] | type byte of the handle's entry |
-//! | `0x8027C430` | 60 B | [`fn_8027c430`] | decode the entry when present |
-//! | `0x8027C470` | 60 B | [`fn_8027c470`] | decode the variable entry when present |
-//! | `0x8027C8B0` | 88 B | [`fn_8027c8b0`] | tear down, free when flagged |
-//! | `0x8027C910` | 88 B | [`fn_8027c910`] | second copy of the same destructor |
-//! | `0x8027CC90` | 144 B | [`fn_8027cc90`] | release the block's sub-object |
-//! | `0x8027CD20` | 216 B | [`fn_8027cd20`] | arm the block's sub-object |
-//! | `0x8027EEF0` | 152 B | [`fn_8027eef0`] | apply a mode word to an output block |
-//! | `0x8027EF90` | 128 B | [`fn_8027ef90`] | write an `f32` into mask-selected slots |
-//! | `0x8027F020` | 32 B | [`fn_8027f020`] | address of one `0x38`-byte slot |
-//! | `0x8027F040` | 80 B | [`fn_8027f040`] | four-word lookup, arm byte on failure |
-//! | `0x8027F650` | 124 B | [`fn_8027f650`] | rebuild the sub-object from three words |
-//! | `0x8027F6D0` | 96 B | [`fn_8027f6d0`] | arm the sub-object, roll back on failure |
-//! | `0x8027F730` | 128 B | [`fn_8027f730`] | advance the eight per-slot counters |
-//! | `0x8027FD50` | 56 B | [`fn_8027fd50`] | detach a handle from its owner |
-//! | `0x8027FD90` | 64 B | [`fn_8027fd90`] | free an object when flagged |
-//! | `0x8027FE70` | 100 B | [`fn_8027fe70`] | register the element destructor |
-//! | `0x8027FEE0` | 88 B | [`fn_8027fee0`] | per-element list destructor |
-//! | `0x8027FF60` | 124 B | [`fn_8027ff60`] | link a node into an element table |
-//! | `0x802700F0` | 16 B | [`fn_802700f0`] | remaining length of a JAS sequence object (wave 95) |
-//! | `0x80270100` | 8 B | [`fn_80270100`] | store the JAS object's `+0x04` owner link |
-//! | `0x80270110` | 12 B | [`fn_80270110`] | clear the JAS object's `+0x04` owner link |
-//! | `0x80270310` | 28 B | [`fn_80270310`] | enable-gated state byte of a JAS object |
-//! | `0x8027B010` | 168 B | [`fn_8027b010`] | unlink a sequence object and release it |
-//! | `0x8027B0C0` | 160 B | [`fn_8027b0c0`] | link a sequence object back into the list |
-//! | `0x8027B160` | 96 B | [`fn_8027b160`] | probe a source for a sequence, drop the handle |
-//! | `0x8027B1C0` | 168 B | [`fn_8027b1c0`] | reuse a cached sequence, else create one |
-//! | `0x8027B270` | 24 B | [`fn_8027b270`] | release a source through vtable `+0x0C` |
-//! | `0x8027B290` | 72 B | [`fn_8027b290`] | start the subsystem with a four-word descriptor |
-//! | `0x8027B2E0` | 128 B | [`fn_8027b2e0`] | sum the five subsystem clocks |
-//! | `0x8027C210` | 452 B | [`fn_8027c210`] | read and validate an `RSTM` section |
-//! | `0x8027C4B0` | 332 B | [`fn_8027c4b0`] | copy a type-2 section record by index |
-//! | `0x8027C600` | 436 B | [`fn_8027c600`] | split one block of paired half-words |
-//! | `0x8027C7C0` | 240 B | [`fn_8027c7c0`] | construct the sound element block |
-//! | `0x8027C970` | 256 B | [`fn_8027c970`] | destroy the sound element block |
-//! | `0x8027CA70` | 536 B | [`fn_8027ca70`] | arm the block for a count and bitmap |
-//! | `0x8027D3A0` | 156 B | [`fn_8027d3a0`] | read the block's play record |
-//! | `0x8027D440` | 212 B | [`fn_8027d440`] | report the block's play position |
-//! | `0x8027D520` | 308 B | [`fn_8027d520`] | reset the block's element state |
-//! | `0x8027DDD0` | 236 B | [`fn_8027ddd0`] | bind one voice per enabled element |
-//! | `0x8027E590` | 264 B | [`fn_8027e590`] | push one time step into every voice |
-//! | `0x8027EA00` | 240 B | [`fn_8027ea00`] | start every voice at one time step |
-//! | `0x8027ED20` | 180 B | [`fn_8027ed20`] | broadcast the pause state |
-//! | `0x8027F270` | 140 B | [`fn_8027f270`] | detach a voice entry and drop it |
-//! | `0x8027FDD0` | 156 B | [`fn_8027fdd0`] | build and return the small-element registry |
-//! | `0x80270920` | 232 B | [`fn_80270920`] | apply one state code to a track record (wave 99) |
-//! | `0x80270AD0` | 152 B | [`fn_80270ad0`] | build and return the global track table |
-//! | `0x80270C20` | 248 B | [`fn_80270c20`] | refresh the track records from the ports |
-//! | `0x80274CE0` | 444 B | [`fn_80274ce0`] | compute the requested mix values for every node |
-//! | `0x802783C0` | 956 B | [`fn_802783c0`] | rebuild three 0x80-bucket priority lists |
-//! | `0x80279510` | 872 B | [`fn_80279510`] | start a sequence by file/name or bank id |
-//! | `0x80279880` | 432 B | [`fn_80279880`] | start a sequence through the small element |
-//! | `0x80279A30` | 312 B | [`fn_80279a30`] | start a sequence from a bank-group id |
-//! | `0x80279B70` | 360 B | [`fn_80279b70`] | load or probe one sequence slot |
-//! | `0x80279CE0` | 112 B | [`fn_80279ce0`] | resolve a name and start its slot |
-//! | `0x8027AA00` | 388 B | [`fn_8027aa00`] | rebuild the priority buckets from a list |
-//! | `0x8027ABB0` | 468 B | [`fn_8027abb0`] | insert one bank object into the buckets |
-//! | `0x8027B720` | 300 B | [`fn_8027b720`] | start the sequence thread once |
-//! | `0x8027B850` | 268 B | [`fn_8027b850`] | initialise the globals and drain releases |
-//! | `0x8027B960` | 184 B | [`fn_8027b960`] | the sequence thread body |
-//! | `0x8027BAF0` | 256 B | [`fn_8027baf0`] | run one sequence-thread frame |
-//! | `0x8027D660` | 768 B | [`fn_8027d660`] | load an `RSTM` block and start it |
-//! | `0x8027D960` | 624 B | [`fn_8027d960`] | stream element data into the voices |
-//! | `0x8027DBD0` | 504 B | [`fn_8027dbd0`] | compute timing and claim allocator slots |
-//! | `0x8027EDE0` | 268 B | [`fn_8027ede0`] | map a position to row, index and wraps |
-//! | `0x8027F450` | 180 B | [`fn_8027f450`] | construct the large element player |
-//! | `0x8027F7B0` | 224 B | [`fn_8027f7b0`] | advance and apply the eight ramp records |
-//! | `0x8027F890` | 324 B | [`fn_8027f890`] | arm the ramp records selected by a mask |
-//! | `0x8027FC50` | 244 B | [`fn_8027fc50`] | find and attach the element player |
-//! | `0x8027FFE0` | 348 B | [`fn_8027ffe0`] | pop one object from three pending lists |
-//! | `0x80271E30` | 612 B | [`fn_80271e30`] | fast-forward the control object by a step count |
-//! | `0x802720A0` | 660 B | [`fn_802720a0`] | drain the control object until its clock runs out |
-//! | `0x80274630` | 148 B | [`fn_80274630`] | distance-ramp level for one node |
-//! | `0x802746D0` | 828 B | [`fn_802746d0`] | two-word distance fade for one node |
-//! | `0x80274A10` | 384 B | [`fn_80274a10`] | piecewise distance fade for one node |
-//! | `0x80274B90` | 284 B | [`fn_80274b90`] | polar conversion of a three-float direction |
-//! | `0x80277050` | 60 B | [`fn_80277050`] | initialise an archive-loader block |
-//! | `0x8027B360` | 428 B | [`fn_8027b360`] | first-time sequence-subsystem start-up |
-//! | `0x8027B520` | 116 B | [`fn_8027b520`] | wait for the sound manager and one tick |
-//! | `0x8027D160` | 456 B | [`fn_8027d160`] | tear down every voice, element and slot |
-//! | `0x8027E6A0` | 508 B | [`fn_8027e6a0`] | advance one frame of the sound-element block |
-//! | `0x8027E8A0` | 348 B | [`fn_8027e8a0`] | advance one column of the sound-element block |
-//! | `0x8027EAF0` | 556 B | [`fn_8027eaf0`] | append one element record and advance its counters |
-//! | `0x80273560` | 1400 B | [`fn_80273560`] | refresh every voice of a track from its envelopes |
-//! | `0x80274480` | 432 B | [`fn_80274480`] | directional cone gain for one node |
+//! | `0x80270D20` | 108 B | [`nw4r_snd_seq_file_reader_ctor`] | validate the `RSEQ` magic/version, split base and data offsets |
+//! | `0x80270DA0` | 184 B | [`nw4r_snd_seq_file_reader_read_offset_by_label`] | find a named entry in a table and return its payload |
+//! | `0x80270D90` | 16 B | [`nw4r_snd_seq_file_reader_get_base_address`] | payload base plus the offset word at payload `+8` |
+//! | `0x80270E60` | 76 B | [`nw4r_snd_seq_player_init_seq_player`] | set the 16 global fallback track values to `0xFFFF` |
+//! | `0x80270EB0` | 328 B | [`nw4r_snd_seq_player_ctor`] | construct the sequence-control defaults |
+//! | `0x80271190` | 288 B | [`nw4r_snd_seq_player_init_param`] | re-initialise play state from two caller words |
+//! | `0x80271550` | 124 B | [`nw4r_snd_seq_player_set_seq_data`] | start track slot 0 through the track manager |
+//! | `0x80271640` | 336 B | [`nw4r_snd_seq_player_stop`] | release both registrations and all 16 tracks |
+//! | `0x80271790` | 144 B | [`nw4r_snd_seq_player_pause`] | store a mode byte and forward it to every track |
+//! | `0x80271820` | 192 B | [`nw4r_snd_seq_player_skip`] | advance the play clock while tracks are live |
+//! | `0x80271910` | 152 B | [`nw4r_snd_seq_player_call_seq_userproc_callback`] | invoke the optional per-frame callback |
+//! | `0x802719B0` | 16 B | [`nw4r_snd_seq_player_get_local_variable`] | read one track `i16` value |
+//! | `0x802719C0` | 16 B | [`nw4r_snd_seq_player_set_local_variable`] | write one track `i16` value |
+//! | `0x802719D0` | 444 B | [`nw4r_snd_seq_player_invalidate_data`] | kill every live track whose id is in a range |
+//! | `0x80271B90` | 32 B | [`nw4r_snd_seq_player_get_player_track`] | track pointer by slot, or null above slot 15 |
+//! | `0x80271CE0` | 60 B | [`nw4r_snd_seq_player_get_variable_ptr`] | address of a track value (slots 16..31 use a global table) |
+//! | `0x80272340` | 40 B | [`nw4r_snd_seq_player_note_on`] | forward a notify call through a player vtable slot |
+//! | `0x802723A0` | 156 B | [`nw4r_snd_seq_sound_ctor`] | construct the outer sequence player around a control object |
+//! | `0x802730D0` | 16 B | [`nw4r_snd_seq_track_set_seq_data`] | set a track's start and end offsets |
+//! | `0x802730E0` | 28 B | [`nw4r_snd_seq_track_open`] | arm a track |
+//! | `0x80273100` | 208 B | [`nw4r_snd_seq_track_close`] | tear down a control object's track list |
+//! | `0x80271000` | 392 B | [`nw4r_snd_seq_player_dtor`] | destroy the control object from `0x802DCD74` (wave 38 pass 2) |
+//! | `0x802712B0` | 660 B | [`nw4r_snd_seq_player_setup`] | rebuild the control object from a bank and track mask |
+//! | `0x802718E0` | 8 B | [`nw4r_snd_seq_player_set_channel_priority`] | store a byte at control `+0xE9` |
+//! | `0x802718F0` | 8 B | [`nw4r_snd_seq_player_set_release_priority_fix`] | store a byte at control `+0xCF` |
+//! | `0x80271900` | 12 B | [`nw4r_snd_seq_player_set_seq_userproc_callback`] | store the callback and context at `+0xF8`/`+0xFC` |
+//! | `0x80271BB0` | 300 B | [`nw4r_snd_seq_player_parse_next_tick`] | advance every live track and report armed state |
+//! | `0x802724E0` | 124 B | [`nw4r_snd_seq_sound_setup`] | restart a player around a rebuilt control object |
+//! | `0x80272560` | 104 B | [`nw4r_snd_seq_sound_prepare`] | start slot-0 track and mark the player playing |
+//! | `0x802725D0` | 244 B | [`nw4r_snd_seq_sound_prepare_802725d0`] | store callback words and register the cycle callback |
+//! | `0x802726D0` | 116 B | [`nw4r_snd_seq_sound_notify_load_async_end_seq_data`] | run the player's per-cycle callback body |
+//! | `0x802728A0` | 8 B | [`nw4r_snd_seq_sound_set_channel_priority`] | forward a byte to control `+0xE9` |
+//! | `0x802728B0` | 8 B | [`nw4r_snd_seq_sound_set_release_priority_fix`] | forward a byte to control `+0xCF` |
+//! | `0x802728C0` | 8 B | [`nw4r_snd_seq_sound_set_seq_userproc_callback`] | forward callback/context to the control object |
+//! | `0x802729C0` | 80 B | [`nw4r_snd_seq_sound_read_variable`] | copy a control track value into a word, return 1 |
+//! | `0x80272A10` | 44 B | [`nw4r_snd_seq_sound_write_variable`] | write a control track value, return 1 |
+//! | `0x80272A40` | 28 B | [`nw4r_snd_seq_sound_get_tick`] | return `+0x270` when enabled, else 0 |
+//! | `0x80272C40` | 244 B | [`nw4r_snd_seq_sound_handle_ctor`] | link a holder to the track-chain object |
+//! | `0x80272D40` | 56 B | [`nw4r_snd_seq_sound_handle_detach_sound`] | detach a holder from its chain object |
+//! | `0x80272D80` | 8 B | [`nw4r_snd_seq_track_set_player_track_no`] | store a slot byte at track `+0x04` |
+//! | `0x80272D90` | 160 B | [`nw4r_snd_seq_track_ctor`] | construct a track object with default fields |
+//! | `0x80272E30` | 260 B | [`nw4r_snd_seq_track_dtor`] | tear down a track object's node list |
+//! | `0x80272F40` | 396 B | [`nw4r_snd_seq_track_init_param`] | write the track object's default field set |
+//! | `0x802731D0` | 208 B | [`nw4r_snd_seq_track_update_channel_length`] | retire nodes in a track's list while armed |
+//! | `0x802732A0` | 396 B | [`nw4r_snd_seq_track_parse_next_tick`] | advance a track's counters and report its state |
+//! | `0x80273430` | 144 B | [`nw4r_snd_seq_track_release_all_channel`] | apply a value to every armed node in a track list |
+//! | `0x802734C0` | 148 B | [`nw4r_snd_seq_track_pause_all_channel`] | forward a mode byte to every armed node |
+//! | `0x80273AE0` | 108 B | [`nw4r_snd_seq_track_free_all_channel`] | release every node in a track's list |
+//! | `0x80273B50` | 228 B | [`nw4r_snd_seq_track_channel_callback_func`] | unlink one node from a track's list |
+//! | `0x80273C40` | 356 B | [`nw4r_snd_seq_track_set_mute`] | apply a mode to a track and set its active byte |
+//! | `0x80273DB0` | 32 B | [`nw4r_snd_seq_track_get_variable_ptr`] | address of one of the first 16 track `i16` values |
+//! | `0x80275040` | 128 B | [`nw4r_snd_sound3_d_listener_ctor`] | write the `RSAR` playback default block (wave 45) |
+//! | `0x802750C0` | 8 B | [`nw4r_snd_sound3_d_listener_set_interior_size`] | store a float at `+0x48` |
+//! | `0x802750D0` | 8 B | [`nw4r_snd_sound3_d_listener_set_max_volume_distance`] | store a float at `+0x4C` |
+//! | `0x802750E0` | 8 B | [`nw4r_snd_sound3_d_listener_set_unit_distance`] | store a float at `+0x50` |
+//! | `0x802750F0` | 88 B | [`nw4r_snd_sound3_d_manager_ctor`] | initialise the archive allocator header |
+//! | `0x80275150` | 84 B | [`nw4r_snd_sound3_d_manager_get_required_mem_size`] | info-record size as `(w0+w2+w5) * 0x28` |
+//! | `0x802751B0` | 52 B | [`nw4r_snd_sound3_d_manager_setup`] | append one `0x28`-byte archive element |
+//! | `0x802753F0` | 192 B | [`nw4r_snd_sound_actor_ctor`] | construct the four-slot `RSAR` node |
+//! | `0x802754B0` | 172 B | [`nw4r_snd_sound_actor_dtor`] | destroy the four-slot `RSAR` node |
+//! | `0x80275560` | 16 B | [`nw4r_snd_sound_actor_get_playing_sound_count`] | read one node slot word |
+//! | `0x80275570` | 24 B | [`nw4r_snd_sound_actor_set_playable_sound_count`] | write one node slot through `0x80269D00` |
+//! | `0x80275640` | 36 B | [`nw4r_snd_sound_archive_ctor`] | construct the small `RSAR` track object |
+//! | `0x80275670` | 64 B | [`nw4r_snd_sound_archive_dtor`] | destroy the small `RSAR` track object |
+//! | `0x802756B0` | 20 B | [`nw4r_snd_sound_archive_is_available`] | return whether the `+0x04` word is non-zero |
+//! | `0x802756D0` | 8 B | [`nw4r_snd_sound_archive_setup`] | store the `+0x04` state word |
+//! | `0x802756E0` | 24 B | [`nw4r_snd_sound_archive_shutdown`] | reset the track state byte and name |
+//! | `0x80275700` | 8 B | [`nw4r_snd_sound_archive_get_player_count`] | forward `+0x04` to `0x80276940` |
+//! | `0x80275710` | 8 B | [`nw4r_snd_sound_archive_get_group_count`] | forward `+0x04` to `0x80276980` |
+//! | `0x80275720` | 8 B | [`nw4r_snd_sound_archive_get_sound_label_string`] | forward `+0x04` to `0x802769D0` |
+//! | `0x80275730` | 16 B | [`nw4r_snd_sound_archive_convert_label_string_to_sound_id`] | forward target `+0x34` and a word to `0x80276E00` |
+//! | `0x80275740` | 16 B | [`nw4r_snd_sound_archive_convert_label_string_to_player_id`] | forward target `+0x38` and a word to `0x80276E00` |
+//! | `0x802757D0` | 8 B | [`nw4r_snd_sound_archive_read_sound_archive_player_info`] | read the seven-word archive info header |
+//! | `0x80275A80` | 280 B | [`nw4r_snd_sound_archive_detail_open_group_stream`] | load an archive entry by id (words 2/3) |
+//! | `0x80275BA0` | 280 B | [`nw4r_snd_sound_archive_detail_open_group_wave_data_stream`] | load an archive entry by id (words 4/5) |
+//! | `0x80275CC0` | 124 B | [`nw4r_snd_sound_archive_set_external_file_root`] | copy a name and append a `/` when missing |
+//! | `0x80275D40` | 36 B | [`nw4r_snd_sound_archive_file_reader_ctor`] | clear the seven header pointer words |
+//! | `0x80275D70` | 176 B | [`nw4r_snd_sound_archive_file_reader_init`] | validate and copy the `RSAR` header |
+//! | `0x80275E20` | 168 B | [`nw4r_snd_sound_archive_file_reader_set_string_chunk`] | turn five header offsets into pointers |
+//! | `0x80275ED0` | 12 B | [`nw4r_snd_sound_archive_file_reader_set_info_chunk`] | store `header + 8` as the archive base |
+//! | `0x80275EE0` | 232 B | [`nw4r_snd_sound_archive_file_reader_get_sound_type`] | entry type (`1`..`3`) by id |
+//! | `0x80275FD0` | 296 B | [`nw4r_snd_sound_archive_file_reader_read_sound_info`] | fill the eight-word entry info block |
+//! | `0x80275750` | 16 B | [`nw4r_snd_sound_archive_convert_label_string_to_group_id`] | forward archive, `+0x3C` table and name to `0x80276E00` |
+//! | `0x80275760` | 8 B | [`nw4r_snd_sound_archive_get_sound_user_param`] | forward archive and id to `0x80276AE0` |
+//! | `0x80275770` | 8 B | [`nw4r_snd_sound_archive_get_sound_type`] | forward archive and id to `0x80275EE0` |
+//! | `0x80275780` | 8 B | [`nw4r_snd_sound_archive_read_sound_info`] | forward archive, id and out to `0x80275FD0` |
+//! | `0x80275790` | 8 B | [`nw4r_snd_sound_archive_read_seq_sound_info`] | forward archive, id and out to `0x80276210` |
+//! | `0x802757A0` | 8 B | [`nw4r_snd_sound_archive_detail_read_strm_sound_info`] | forward archive, id and out to `0x80276300` |
+//! | `0x802757B0` | 8 B | [`nw4r_snd_sound_archive_detail_read_wave_sound_info`] | forward archive, id and out to `0x80276410` |
+//! | `0x802757C0` | 8 B | [`nw4r_snd_sound_archive_read_player_info`] | forward archive, id and out to `0x802765A0` |
+//! | `0x802757E0` | 8 B | [`nw4r_snd_sound_archive_detail_read_sound3_d_param`] | forward archive, id and out to `0x80276100` |
+//! | `0x802757F0` | 8 B | [`nw4r_snd_sound_archive_read_bank_info`] | forward archive, id and out to `0x802764F0` |
+//! | `0x80275800` | 8 B | [`nw4r_snd_sound_archive_detail_read_group_info`] | forward archive, id and out to `0x80276660` |
+//! | `0x80275810` | 8 B | [`nw4r_snd_sound_archive_detail_read_group_item_info`] | forward archive, two ids and out to `0x80276770` |
+//! | `0x80275820` | 8 B | [`nw4r_snd_sound_archive_detail_get_file_count`] | forward archive to `0x80276BA0` |
+//! | `0x80275830` | 8 B | [`nw4r_snd_sound_archive_detail_read_file_info`] | forward archive, id and out to `0x80276BE0` |
+//! | `0x80275840` | 8 B | [`nw4r_snd_sound_archive_detail_read_file_pos`] | forward archive, two ids and out to `0x80276CE0` |
+//! | `0x80276100` | 268 B | [`nw4r_snd_sound_archive_file_reader_read_sound3_d_param`] | resolve one id to a seven-byte record |
+//! | `0x80276210` | 228 B | [`nw4r_snd_sound_archive_file_reader_read_seq_sound_info`] | resolve a type-1 id to four words |
+//! | `0x80276300` | 260 B | [`nw4r_snd_sound_archive_file_reader_read_strm_sound_info`] | resolve a type-2 id and its bit run |
+//! | `0x80276410` | 212 B | [`nw4r_snd_sound_archive_file_reader_read_wave_sound_info`] | resolve a type-3 id to three words |
+//! | `0x802764F0` | 172 B | [`nw4r_snd_sound_archive_file_reader_read_bank_info`] | resolve one id to its `+0x04` word |
+//! | `0x802765A0` | 184 B | [`nw4r_snd_sound_archive_file_reader_read_player_info`] | resolve one id to a byte/word pair |
+//! | `0x80276660` | 272 B | [`nw4r_snd_sound_archive_file_reader_read_group_info`] | resolve one id to a six-word record |
+//! | `0x80276770` | 312 B | [`nw4r_snd_sound_archive_file_reader_read_group_item_info`] | resolve `(id, sub-id)` to five words |
+//! | `0x802768B0` | 132 B | [`nw4r_snd_sound_archive_file_reader_read_sound_archive_player_info`] | read the seven-word info header |
+//! | `0x80276940` | 64 B | [`nw4r_snd_sound_archive_file_reader_get_player_count`] | first word of the `+0x10` table |
+//! | `0x80276980` | 68 B | [`nw4r_snd_sound_archive_file_reader_get_group_count`] | one less than the `+0x20` table count |
+//! | `0x802769D0` | 260 B | [`nw4r_snd_sound_archive_file_reader_get_sound_label_string`] | resolve an id through the `+0x30` pointer table |
+//! | `0x80276AE0` | 184 B | [`nw4r_snd_sound_archive_file_reader_get_sound_user_param`] | return an entry's `+0x20` word |
+//! | `0x80276BA0` | 64 B | [`nw4r_snd_sound_archive_file_reader_get_file_count`] | first word of the `+0x18` table |
+//! | `0x80276BE0` | 256 B | [`nw4r_snd_sound_archive_file_reader_read_file_info`] | resolve an id to four words plus a sub-table |
+//! | `0x80275850` | 552 B | [`nw4r_snd_sound_archive_detail_open_file_stream`] | load an entry plus an optional second stream (wave 66) |
+//! | `0x80276CE0` | 288 B | [`nw4r_snd_sound_archive_file_reader_read_file_pos`] | resolve `(id, sub-id)` to a two-word record |
+//! | `0x80276E00` | 328 B | [`nw4r_snd_sound_archive_file_reader_convert_label_string_to_id`] | name trie walk: name back to id |
+//! | `0x80276F50` | 256 B | [`nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset`] | resolve an id to the eight-byte descriptor |
+//! | `0x80277090` | 64 B | [`nw4r_snd_sound_archive_loader_dtor`] | free an archive-file object when flagged |
+//! | `0x802770D0` | 1492 B | [`nw4r_snd_sound_archive_loader_load_group`] | load an archive file plus its second stream |
+//! | `0x802776B0` | 288 B | [`nw4r_snd_sound_archive_player_ctor`] | construct the sound-system object |
+//! | `0x802777D0` | 64 B | [`nw4r_snd_sound_archive_player_seq_note_on_callback_dtor`] | deleting destructor of a sub-object |
+//! | `0x80277810` | 64 B | [`nw4r_snd_sound_archive_player_wsd_callback_dtor`] | deleting destructor of a second sub-object |
+//! | `0x80277870` | 88 B | [`nw4r_ut_link_list_dtor`] | list destructor plus optional free |
+//! | `0x802778F0` | 88 B | [`nw4r_ut_link_list_dtor_802778f0`] | list destructor plus optional free |
+//! | `0x80277970` | 88 B | [`nw4r_ut_link_list_dtor_80277970`] | list destructor plus optional free |
+//! | `0x802779D0` | 184 B | [`nw4r_snd_sound_archive_player_dtor`] | destroy the sound-system object |
+//! | `0x80277A90` | 24 B | [`nw4r_snd_sound_archive_player_is_available`] | is an archive handle loaded? |
+//! | `0x80277AB0` | 260 B | [`nw4r_snd_sound_archive_player_setup`] | build tables and arm the `+0xBC` head |
+//! | `0x80277BC0` | 304 B | [`nw4r_snd_sound_archive_player_shutdown`] | clear tables and release bank entries |
+//! | `0x80277CF0` | 336 B | [`nw4r_snd_sound_archive_player_get_required_mem_size`] | byte size of the archive tables |
+//! | `0x80277E40` | 76 B | [`nw4r_snd_sound_archive_player_get_required_strm_buffer_size`] | byte size of the `0xA000` block |
+//! | `0x80277E90` | 816 B | [`nw4r_snd_sound_archive_player_setup_mram`] | carve the four tables out of a buffer |
+//! | `0x802781C0` | 204 B | [`nw4r_snd_sound_archive_player_create_player_heap`] | allocate one bank-scan descriptor |
+//! | `0x80278290` | 300 B | [`nw4r_snd_sound_archive_player_setup_sound_player`] | carve the bank slots and records |
+//! | `0x80278780` | 16 B | [`nw4r_snd_sound_archive_player_get_sound_player`] | address of one bank slot |
+//! | `0x80278790` | 400 B | [`nw4r_snd_sound_archive_player_detail_get_file_address`] | bank-group lookup, first column |
+//! | `0x80278920` | 400 B | [`nw4r_snd_sound_archive_player_detail_get_file_wave_data_address`] | bank-group lookup, second column |
+//! | `0x80279D50` | 68 B | [`nw4r_snd_sound_archive_player_is_loaded_group`] | is a bank-group id present? |
+//! | `0x8027A560` | 140 B | [`nw4r_snd_sound_player_ctor`] | construct one 100-byte bank slot |
+//! | `0x8027AD90` | 136 B | [`nw4r_snd_sound_player_detail_remove_sound`] | register a bank in two lists |
+//! | `0x8027AFA0` | 104 B | [`nw4r_snd_sound_player_detail_append_player_heap`] | link a descriptor into its slot |
+//! | `0x8027A160` | 76 B | [`nw4r_snd_sound_handle_detail_attach_sound_as_temp_handle`] | hang a holder off a node's `+0x0C` link (wave 80) |
+//! | `0x8027A1B0` | 76 B | [`nw4r_snd_sound_handle_detail_attach_sound`] | hang a holder off a node's `+0x08` link |
+//! | `0x8027A200` | 80 B | [`nw4r_snd_sound_handle_detach_sound`] | detach a holder from its node |
+//! | `0x8027A250` | 72 B | [`nw4r_snd_sound_heap_ctor`] | construct the variable-size record pool |
+//! | `0x8027A2A0` | 112 B | [`nw4r_snd_sound_heap_dtor`] | destroy the record pool |
+//! | `0x8027A310` | 8 B | [`nw4r_snd_sound_heap_create`] | destroy a pool's record list |
+//! | `0x8027A320` | 8 B | [`nw4r_snd_sound_heap_destroy`] | destroy a pool's list without freeing |
+//! | `0x8027A3A0` | 108 B | [`nw4r_snd_sound_heap_alloc`] | allocate one record under the pool lock |
+//! | `0x8027A410` | 84 B | [`nw4r_snd_sound_heap_save_state`] | append one zeroed record, return its index |
+//! | `0x8027A470` | 116 B | [`nw4r_snd_sound_heap_load_state`] | truncate the pool under two locks |
+//! | `0x8027A4F0` | 104 B | [`nw4r_snd_sound_heap_dispose_callback_func`] | re-register a triple in both registries |
+//! | `0x8027A610` | 88 B | [`nw4r_ut_link_list_dtor_8027a610`] | destroy one bank-slot entry |
+//! | `0x8027A670` | 212 B | [`nw4r_snd_sound_player_dtor`] | destroy an entry and its children |
+//! | `0x8027A750` | 124 B | [`nw4r_snd_sound_player_update`] | release each child, then re-bucket |
+//! | `0x8027A7D0` | 120 B | [`nw4r_snd_sound_player_stop_all_sound`] | apply one word to every child |
+//! | `0x8027A850` | 136 B | [`nw4r_snd_sound_player_pause_all_sound`] | apply two words to every child |
+//! | `0x8027A8E0` | 16 B | [`nw4r_snd_sound_player_get_remote_out_volume`] | read `f32` at `+0x44 + 4i` |
+//! | `0x8027A8F0` | 16 B | [`nw4r_snd_sound_player_set_fx_send`] | write `f32` at `+0x58 + 4i` |
+//! | `0x8027A900` | 248 B | [`nw4r_snd_sound_player_detail_sort_priority_list`] | re-insert a child node in priority order |
+//! | `0x8027AE20` | 144 B | [`nw4r_snd_sound_player_set_playable_sound_count`] | clamp a slot cursor, drop entries above it |
+//! | `0x8027AEB0` | 8 B | [`nw4r_snd_sound_player_detail_set_playable_sound_limit`] | store a slot's entry target |
+//! | `0x8027AEC0` | 220 B | [`nw4r_snd_sound_player_detail_can_play_sound`] | admission test against the head priority |
+//! | `0x8027B510` | 8 B | [`nw4r_snd_sound_system_is_initialized_sound_system`] | sound-system ready byte |
+//! | `0x8027B5F0` | 184 B | [`nw4r_snd_sound_thread_get_instance`] | build and return the sequence manager |
+//! | `0x8027B6B0` | 112 B | [`nw4r_snd_sound_thread_dtor`] | destroy the sequence manager |
+//! | `0x8027BA20` | 104 B | [`nw4r_snd_sound_thread_register_player_callback`] | insert a node into the manager's `+0x384` list (wave 90) |
+//! | `0x8027BA90` | 92 B | [`nw4r_snd_sound_thread_unregister_player_callback`] | unlink a node from the manager's `+0x384` list |
+//! | `0x8027BBF0` | 128 B | [`nw4r_snd_strm_buffer_pool_setup`] | initialise the fixed-slot allocator |
+//! | `0x8027BC70` | 68 B | [`nw4r_snd_strm_buffer_pool_shutdown`] | clear the allocator's four header words |
+//! | `0x8027BCC0` | 232 B | [`nw4r_snd_strm_buffer_pool_alloc`] | allocate the first free slot |
+//! | `0x8027BDB0` | 120 B | [`nw4r_snd_strm_buffer_pool_free`] | free the slot owning an address |
+//! | `0x8027BE30` | 16 B | [`nw4r_snd_strm_file_reader_ctor`] | zero a two-word node header |
+//! | `0x8027BE40` | 268 B | [`nw4r_snd_strm_file_reader_read_strm_info`] | decode one entry into a 16-word record |
+//! | `0x8027BF50` | 704 B | [`nw4r_snd_strm_file_reader_read_strm_track_info`] | decode one entry of the variable table |
+//! | `0x8027C3E0` | 72 B | [`nw4r_snd_strm_file_loader_get_channel_count`] | type byte of the handle's entry |
+//! | `0x8027C430` | 60 B | [`nw4r_snd_strm_file_loader_read_strm_info`] | decode the entry when present |
+//! | `0x8027C470` | 60 B | [`nw4r_snd_strm_file_loader_read_strm_track_info`] | decode the variable entry when present |
+//! | `0x8027C8B0` | 88 B | [`nw4r_snd_strm_player_strm_header_load_task_dtor`] | tear down, free when flagged |
+//! | `0x8027C910` | 88 B | [`nw4r_snd_strm_player_strm_data_load_task_dtor`] | second copy of the same destructor |
+//! | `0x8027CC90` | 144 B | [`nw4r_snd_strm_player_shutdown`] | release the block's sub-object |
+//! | `0x8027CD20` | 216 B | [`nw4r_snd_strm_player_prepare`] | arm the block's sub-object |
+//! | `0x8027EEF0` | 152 B | [`nw4r_snd_strm_player_voice_callback_func`] | apply a mode word to an output block |
+//! | `0x8027EF90` | 128 B | [`nw4r_snd_strm_player_set_track_volume`] | write an `f32` into mask-selected slots |
+//! | `0x8027F020` | 32 B | [`nw4r_snd_strm_player_get_player_track`] | address of one `0x38`-byte slot |
+//! | `0x8027F040` | 80 B | [`nw4r_snd_strm_player_strm_header_load_task_execute`] | four-word lookup, arm byte on failure |
+//! | `0x8027F650` | 124 B | [`nw4r_snd_strm_sound_setup`] | rebuild the sub-object from three words |
+//! | `0x8027F6D0` | 96 B | [`nw4r_snd_strm_sound_prepare`] | arm the sub-object, roll back on failure |
+//! | `0x8027F730` | 128 B | [`nw4r_snd_strm_sound_update_move_value`] | advance the eight per-slot counters |
+//! | `0x8027FD50` | 56 B | [`nw4r_snd_strm_sound_handle_detach_sound`] | detach a handle from its owner |
+//! | `0x8027FD90` | 64 B | [`nw4r_snd_task_dtor`] | free an object when flagged |
+//! | `0x8027FE70` | 100 B | [`nw4r_snd_task_manager_dtor`] | register the element destructor |
+//! | `0x8027FEE0` | 88 B | [`nw4r_ut_link_list_dtor_8027fee0`] | per-element list destructor |
+//! | `0x8027FF60` | 124 B | [`nw4r_snd_task_manager_append_task`] | link a node into an element table |
+//! | `0x802700F0` | 16 B | [`nw4r_snd_player_heap_get_free_size`] | remaining length of a JAS sequence object (wave 95) |
+//! | `0x80270100` | 8 B | [`nw4r_snd_player_heap_attach_sound`] | store the JAS object's `+0x04` owner link |
+//! | `0x80270110` | 12 B | [`nw4r_snd_player_heap_detach_sound`] | clear the JAS object's `+0x04` owner link |
+//! | `0x80270310` | 28 B | [`nw4r_snd_remote_speaker_is_enabled_output`] | enable-gated state byte of a JAS object |
+//! | `0x8027B010` | 168 B | [`nw4r_snd_sound_player_detail_alloc_player_heap`] | unlink a sequence object and release it |
+//! | `0x8027B0C0` | 160 B | [`nw4r_snd_sound_player_detail_free_player_heap`] | link a sequence object back into the list |
+//! | `0x8027B160` | 96 B | [`nw4r_snd_sound_startable_detail_start_sound`] | probe a source for a sequence, drop the handle |
+//! | `0x8027B1C0` | 168 B | [`nw4r_snd_sound_startable_detail_hold_sound`] | reuse a cached sequence, else create one |
+//! | `0x8027B270` | 24 B | [`nw4r_snd_sound_startable_detail_prepare_sound`] | release a source through vtable `+0x0C` |
+//! | `0x8027B290` | 72 B | [`nw4r_snd_sound_system_init_sound_system`] | start the subsystem with a four-word descriptor |
+//! | `0x8027B2E0` | 128 B | [`nw4r_snd_sound_system_get_required_mem_size`] | sum the five subsystem clocks |
+//! | `0x8027C210` | 452 B | [`nw4r_snd_strm_file_loader_load_file_header`] | read and validate an `RSTM` section |
+//! | `0x8027C4B0` | 332 B | [`nw4r_snd_strm_file_loader_read_adpcm_info`] | copy a type-2 section record by index |
+//! | `0x8027C600` | 436 B | [`nw4r_snd_strm_file_loader_read_adpc_block_data`] | split one block of paired half-words |
+//! | `0x8027C7C0` | 240 B | [`nw4r_snd_strm_player_ctor`] | construct the sound element block |
+//! | `0x8027C970` | 256 B | [`nw4r_snd_strm_player_dtor`] | destroy the sound element block |
+//! | `0x8027CA70` | 536 B | [`nw4r_snd_strm_player_setup`] | arm the block for a count and bitmap |
+//! | `0x8027D3A0` | 156 B | [`nw4r_snd_strm_player_read_strm_data_info`] | read the block's play record |
+//! | `0x8027D440` | 212 B | [`nw4r_snd_strm_player_get_play_sample_position`] | report the block's play position |
+//! | `0x8027D520` | 308 B | [`nw4r_snd_strm_player_init_param`] | reset the block's element state |
+//! | `0x8027DDD0` | 236 B | [`nw4r_snd_strm_player_alloc_voices`] | bind one voice per enabled element |
+//! | `0x8027E590` | 264 B | [`nw4r_snd_strm_player_update_loop_address`] | push one time step into every voice |
+//! | `0x8027EA00` | 240 B | [`nw4r_snd_strm_player_set_loop_end_to_zero_buffer`] | start every voice at one time step |
+//! | `0x8027ED20` | 180 B | [`nw4r_snd_strm_player_update_pause_status`] | broadcast the pause state |
+//! | `0x8027F270` | 140 B | [`nw4r_snd_strm_player_strm_data_load_task_cancel`] | detach a voice entry and drop it |
+//! | `0x8027FDD0` | 156 B | [`nw4r_snd_task_manager_get_instance`] | build and return the small-element registry |
+//! | `0x80270920` | 232 B | [`nw4r_snd_remote_speaker_speaker_off_callback`] | apply one state code to a track record (wave 99) |
+//! | `0x80270AD0` | 152 B | [`nw4r_snd_remote_speaker_manager_get_instance`] | build and return the global track table |
+//! | `0x80270C20` | 248 B | [`nw4r_snd_remote_speaker_manager_remote_speaker_alarm_proc`] | refresh the track records from the ports |
+//! | `0x80274CE0` | 444 B | [`nw4r_snd_sound3_d_engine_update_ambient_param`] | compute the requested mix values for every node |
+//! | `0x802783C0` | 956 B | [`nw4r_snd_sound_archive_player_update`] | rebuild three 0x80-bucket priority lists |
+//! | `0x80279510` | 872 B | [`nw4r_snd_sound_archive_player_prepare_seq_impl`] | start a sequence by file/name or bank id |
+//! | `0x80279880` | 432 B | [`nw4r_snd_sound_archive_player_prepare_strm_impl`] | start a sequence through the small element |
+//! | `0x80279A30` | 312 B | [`nw4r_snd_sound_archive_player_prepare_wave_sound_impl`] | start a sequence from a bank-group id |
+//! | `0x80279B70` | 360 B | [`nw4r_snd_sound_archive_player_load_group`] | load or probe one sequence slot |
+//! | `0x80279CE0` | 112 B | [`nw4r_snd_sound_archive_player_load_group_80279ce0`] | resolve a name and start its slot |
+//! | `0x8027AA00` | 388 B | [`nw4r_snd_sound_player_detail_sort_priority_list_8027aa00`] | rebuild the priority buckets from a list |
+//! | `0x8027ABB0` | 468 B | [`nw4r_snd_sound_player_detail_append_sound`] | insert one bank object into the buckets |
+//! | `0x8027B720` | 300 B | [`nw4r_snd_sound_thread_create`] | start the sequence thread once |
+//! | `0x8027B850` | 268 B | [`nw4r_snd_sound_thread_ax_callback_func`] | initialise the globals and drain releases |
+//! | `0x8027B960` | 184 B | [`nw4r_snd_sound_thread_sound_thread_func`] | the sequence thread body |
+//! | `0x8027BAF0` | 256 B | [`nw4r_snd_sound_thread_frame_process`] | run one sequence-thread frame |
+//! | `0x8027D660` | 768 B | [`nw4r_snd_strm_player_load_header`] | load an `RSTM` block and start it |
+//! | `0x8027D960` | 624 B | [`nw4r_snd_strm_player_load_stream_data`] | stream element data into the voices |
+//! | `0x8027DBD0` | 504 B | [`nw4r_snd_strm_player_setup_player`] | compute timing and claim allocator slots |
+//! | `0x8027EDE0` | 268 B | [`nw4r_snd_strm_player_calc_start_offset`] | map a position to row, index and wraps |
+//! | `0x8027F450` | 180 B | [`nw4r_snd_strm_sound_ctor`] | construct the large element player |
+//! | `0x8027F7B0` | 224 B | [`nw4r_snd_strm_sound_update_param`] | advance and apply the eight ramp records |
+//! | `0x8027F890` | 324 B | [`nw4r_snd_strm_sound_set_track_volume`] | arm the ramp records selected by a mask |
+//! | `0x8027FC50` | 244 B | [`nw4r_snd_strm_sound_handle_ctor`] | find and attach the element player |
+//! | `0x8027FFE0` | 348 B | [`nw4r_snd_task_manager_pop_task`] | pop one object from three pending lists |
+//! | `0x80271E30` | 612 B | [`nw4r_snd_seq_player_update_tick`] | fast-forward the control object by a step count |
+//! | `0x802720A0` | 660 B | [`nw4r_snd_seq_player_skip_tick`] | drain the control object until its clock runs out |
+//! | `0x80274630` | 148 B | [`nw4r_snd_sound3_d_calculator_calc_biquad_filter_value`] | distance-ramp level for one node |
+//! | `0x802746D0` | 828 B | [`nw4r_snd_sound3_d_calculator_calc_pan_dpl2`] | two-word distance fade for one node |
+//! | `0x80274A10` | 384 B | [`nw4r_snd_sound3_d_calculator_calc_pan_stereo`] | piecewise distance fade for one node |
+//! | `0x80274B90` | 284 B | [`nw4r_snd_sound3_d_calculator_calc_angle_and_distance`] | polar conversion of a three-float direction |
+//! | `0x80277050` | 60 B | [`nw4r_snd_sound_archive_loader_ctor`] | initialise an archive-loader block |
+//! | `0x8027B360` | 428 B | [`nw4r_snd_sound_system_init_sound_system_8027b360`] | first-time sequence-subsystem start-up |
+//! | `0x8027B520` | 116 B | [`nw4r_snd_sound_system_wait_for_reset_ready`] | wait for the sound manager and one tick |
+//! | `0x8027D160` | 456 B | [`nw4r_snd_strm_player_stop`] | tear down every voice, element and slot |
+//! | `0x8027E6A0` | 508 B | [`nw4r_snd_strm_player_update_playing_block_index`] | advance one frame of the sound-element block |
+//! | `0x8027E8A0` | 348 B | [`nw4r_snd_strm_player_update_data_loop_address`] | advance one column of the sound-element block |
+//! | `0x8027EAF0` | 556 B | [`nw4r_snd_strm_player_update_loading_block_index`] | append one element record and advance its counters |
+//! | `0x80273560` | 1400 B | [`nw4r_snd_seq_track_update_channel_param`] | refresh every voice of a track from its envelopes |
+//! | `0x80274480` | 432 B | [`nw4r_snd_sound3_d_calculator_calc_pitch`] | directional cone gain for one node |
 //!
 //! # Wave-289 vtable pass
 //!
 //! `VT_SEQ_PLAYER` (header `0x8034F000`, methods `0x8034F008..0x8034F034`) is
-//! the outer sequence player built by [`fn_802723a0`]. Ten of its twelve
+//! the outer sequence player built by [`nw4r_snd_seq_sound_ctor`]. Ten of its twelve
 //! methods were untabled: the destructor [`fn_80272830`], release
 //! [`fn_80272750`], base reset [`fn_802724a0`], priority re-insert
 //! [`fn_802728d0`], and the six leaves [`fn_80272c20`], [`fn_80272c10`],
 //! [`fn_80272a60`], [`fn_80272a80`], [`fn_80272bf0`], [`fn_80272c00`].
 //!
 //! `VT_ELEMENT_PLAYER` (header `0x8034F218`, methods `0x8034F220..0x8034F24C`)
-//! is the large element player built by [`fn_8027f450`]. Ten of its twelve
+//! is the large element player built by [`nw4r_snd_strm_sound_ctor`]. Ten of its twelve
 //! methods were untabled: the destructor [`fn_8027fa80`], detach
 //! [`fn_8027f9e0`], ramp reset [`fn_8027f510`], priority re-insert
 //! [`fn_8027fae0`], and the six leaves [`fn_8027fc30`], [`fn_8027fc20`],
@@ -345,7 +345,7 @@
 //!
 //! The nine pointer words at `0x8034F250..0x8034F270` are **not** vtable
 //! slots. They are the nine-case jump table of the already-translated
-//! texture-grid helper [`crate::render::gx_band::fn_802821e0`], reached by its
+//! texture-grid helper [`crate::render::gx_band::nw4r_snd_voice_calc_mix_param`], reached by its
 //! `bctr` at `0x80282434`. Treating them as slots would create nine spurious
 //! bodies; the helper and its arms are documented in `gx_band.rs`.
 //!
@@ -362,7 +362,7 @@
 //! sequence-control object owns 16 track pointers plus 16 `i16` values, two
 //! registrations that must be released (flags `+0xCC` and `+0xCD`), and an
 //! optional callback (`+0xF8`/`+0xFC`). The code is entered from the JAS player
-//! frame update; [`fn_802723a0`] is the player constructor that embeds a
+//! frame update; [`nw4r_snd_seq_sound_ctor`] is the player constructor that embeds a
 //! control object at `+0x110`.
 //!
 //! `// inferred:` the two header helpers are consumed by
@@ -371,37 +371,37 @@
 //! table, so no Nintendo symbol name is claimed.
 //!
 //! The `0x80275xxx` block is the archive *front end* those files are fetched
-//! through. [`fn_80275d70`] tests the `RSAR` magic word `0x52534152`, and
-//! [`fn_80275e20`] converts the five header offsets into absolute pointers.
-//! [`fn_80275a80`] and [`fn_80275ba0`] turn an id into a six-word info record,
+//! through. [`nw4r_snd_sound_archive_file_reader_init`] tests the `RSAR` magic word `0x52534152`, and
+//! [`nw4r_snd_sound_archive_file_reader_set_string_chunk`] converts the five header offsets into absolute pointers.
+//! [`nw4r_snd_sound_archive_detail_open_group_stream`] and [`nw4r_snd_sound_archive_detail_open_group_wave_data_stream`] turn an id into a six-word info record,
 //! join the record's name onto the archive prefix, and call one of two loader
-//! vtable slots. The four-slot node at [`fn_802753f0`] and the small track
-//! object at [`fn_80275640`] are the storage these lookups fill.
+//! vtable slots. The four-slot node at [`nw4r_snd_sound_actor_ctor`] and the small track
+//! object at [`nw4r_snd_sound_archive_ctor`] are the storage these lookups fill.
 //!
 //! # Start here
 //!
-//! For the file format read [`fn_80270d20`] then [`fn_80270da0`]. For the
-//! player start at [`fn_80270eb0`] (constructor) followed by
-//! [`fn_80271190`] (reset); [`fn_802719d0`] is the clearest example of the
+//! For the file format read [`nw4r_snd_seq_file_reader_ctor`] then [`nw4r_snd_seq_file_reader_read_offset_by_label`]. For the
+//! player start at [`nw4r_snd_seq_player_ctor`] (constructor) followed by
+//! [`nw4r_snd_seq_player_init_param`] (reset); [`nw4r_snd_seq_player_invalidate_data`] is the clearest example of the
 //! mutex/track-loop idiom. For the archive front end start at
-//! [`fn_80275d70`] (header check) and [`fn_80275a80`] (entry load). For the
-//! sound-system object start at [`fn_802776b0`] (constructor) and
-//! [`fn_802779d0`] (destructor), then read [`fn_80277ab0`] /
-//! [`fn_80277e90`] to see how the archive tables are carved out. For the
-//! record pool start at [`fn_8027a250`]; for the bank-slot entry class start at
-//! [`fn_8027a900`] (priority insert) and [`fn_8027aec0`] (admission test); for
-//! the sequence manager start at [`fn_8027b5f0`]. For the wave-90 support layer
-//! start at [`fn_8027bbf0`] (slot allocator) and [`fn_8027cd20`] (sub-object
-//! arm), then read [`fn_8027be40`] / [`fn_8027bf50`] for the two decoders. The
-//! wave-95 sound element block starts at [`fn_8027c7c0`] (constructor) and
-//! [`fn_8027ca70`] (arm), with [`fn_8027c210`] as the stream reader it feeds.
-//! The wave-99 playback path starts at [`fn_80279510`] and [`fn_80279880`] for
-//! the two sequence-start routes, [`fn_8027d660`] for the `RSTM` block load,
-//! and [`fn_8027b960`] / [`fn_8027baf0`] for the sequence thread.
+//! [`nw4r_snd_sound_archive_file_reader_init`] (header check) and [`nw4r_snd_sound_archive_detail_open_group_stream`] (entry load). For the
+//! sound-system object start at [`nw4r_snd_sound_archive_player_ctor`] (constructor) and
+//! [`nw4r_snd_sound_archive_player_dtor`] (destructor), then read [`nw4r_snd_sound_archive_player_setup`] /
+//! [`nw4r_snd_sound_archive_player_setup_mram`] to see how the archive tables are carved out. For the
+//! record pool start at [`nw4r_snd_sound_heap_ctor`]; for the bank-slot entry class start at
+//! [`nw4r_snd_sound_player_detail_sort_priority_list`] (priority insert) and [`nw4r_snd_sound_player_detail_can_play_sound`] (admission test); for
+//! the sequence manager start at [`nw4r_snd_sound_thread_get_instance`]. For the wave-90 support layer
+//! start at [`nw4r_snd_strm_buffer_pool_setup`] (slot allocator) and [`nw4r_snd_strm_player_prepare`] (sub-object
+//! arm), then read [`nw4r_snd_strm_file_reader_read_strm_info`] / [`nw4r_snd_strm_file_reader_read_strm_track_info`] for the two decoders. The
+//! wave-95 sound element block starts at [`nw4r_snd_strm_player_ctor`] (constructor) and
+//! [`nw4r_snd_strm_player_setup`] (arm), with [`nw4r_snd_strm_file_loader_load_file_header`] as the stream reader it feeds.
+//! The wave-99 playback path starts at [`nw4r_snd_sound_archive_player_prepare_seq_impl`] and [`nw4r_snd_sound_archive_player_prepare_strm_impl`] for
+//! the two sequence-start routes, [`nw4r_snd_strm_player_load_header`] for the `RSTM` block load,
+//! and [`nw4r_snd_sound_thread_sound_thread_func`] / [`nw4r_snd_sound_thread_frame_process`] for the sequence thread.
 //!
 //! # Sequence-control data model
 //!
-//! Offsets below are byte offsets into the object built by [`fn_80270eb0`].
+//! Offsets below are byte offsets into the object built by [`nw4r_snd_seq_player_ctor`].
 //! They are `// observed:` from the writers in this file; the *meaning* of each
 //! field is inferred from its users.
 //!
@@ -411,11 +411,11 @@
 //! +0x0C0  u32 registration B              (guard byte +0xCD)
 //! +0x0D0  f32 default A   +0x0D4 f32 A'   (same small-data word)
 //! +0x0D8  f32 default B   +0x0E0 f32 B'   (same small-data word)
-//! +0x0DC  u32 play counter (advanced by fn_80271820 mode 0)
-//! +0x0E0  f32 play clock   (advanced by fn_80271820 mode 1)
-//! +0x0E4  u32 caller word  (fn_80271190 arg 2)
+//! +0x0DC  u32 play counter (advanced by nw4r_snd_seq_player_skip mode 0)
+//! +0x0E0  f32 play clock   (advanced by nw4r_snd_seq_player_skip mode 1)
+//! +0x0E4  u32 caller word  (nw4r_snd_seq_player_init_param arg 2)
 //! +0x0E8  u8 0x7F  +0x0E9 u8 0x40  +0x0EA u8 0x30  +0x0EC u16 0x78
-//! +0x0F0  u32 caller word  (fn_80271190 arg 3)
+//! +0x0F0  u32 caller word  (nw4r_snd_seq_player_init_param arg 3)
 //! +0x0F4  u32 track-manager object (vtable slot +0x10 destroys a track)
 //! +0x0F8  u32 optional callback   +0x0FC u32 callback context
 //! +0x100  u32 track[16]           (null = free slot)
@@ -424,12 +424,12 @@
 //! ```
 //!
 //! Slots 16..31 of the same logical track table live in the global array at
-//! `0x803FCC68`; [`fn_80270e60`] clears it and [`fn_80271ce0`] chooses between
+//! `0x803FCC68`; [`nw4r_snd_seq_player_init_seq_player`] clears it and [`nw4r_snd_seq_player_get_variable_ptr`] chooses between
 //! the embedded and the global halves.
 //!
 //! # Sound-system object data model (wave 66)
 //!
-//! Offsets from the object built by [`fn_802776b0`]. They are `// observed:`
+//! Offsets from the object built by [`nw4r_snd_sound_archive_player_ctor`]. They are `// observed:`
 //! where a writer in this file proves them; the *meaning* of each field is
 //! inferred from its users.
 //!
@@ -438,7 +438,7 @@
 //! +0x010  u32 archive handle          +0x014 u32 id array (count + 8-byte slots)
 //! +0x018  u32 second id array         +0x01C u32 bridge object
 //! +0x020  u32 vtable C (0x8034F128)   +0x028 u32 vtable D (0x8034F138)
-//! +0x030  u32 cursor block            (set to `this + 0xBC` by fn_80277AB0)
+//! +0x030  u32 cursor block            (set to `this + 0xBC` by nw4r_snd_sound_archive_player_setup)
 //! +0x03C  u32 bank count              +0x040 u32 bank-slot array (100 B each)
 //! +0x044  registry 1 (list +0x04C, mutex +0x054)
 //! +0x06C  registry 2 (list +0x074, mutex +0x07C)
@@ -456,17 +456,17 @@
 //! scalar fields.
 //!
 //! ```text
-//! record pool (fn_8027a250)              bank slot (fn_8027a560, 100 bytes)
+//! record pool (nw4r_snd_sound_heap_ctor)              bank slot (nw4r_snd_sound_player_ctor, 100 bytes)
 //! +0x00  u32 vtable (0x8034F148)         +0x04  circular list 1 (head/tail)
 //! +0x04  mutex header                    +0x0C  list object (count/head/tail)
 //! +0x1C  record list header              +0x18  list object (count/head/tail)
 //!                                        +0x24  u32 cursor   +0x28 u32 limit
-//!                                        +0x44  f32 array (read by fn_8027a8e0)
+//!                                        +0x44  f32 array (read by nw4r_snd_sound_player_get_remote_out_volume)
 //!                                        +0x50  u32 priority word
-//!                                        +0x58  f32 array (written by fn_8027a8f0)
+//!                                        +0x58  f32 array (written by nw4r_snd_sound_player_set_fx_send)
 //!                                        +0x98  u8  priority byte
 //!
-//! sequence manager (fn_8027b5f0, instance at 0x80412BF0)
+//! sequence manager (nw4r_snd_sound_thread_get_instance, instance at 0x80412BF0)
 //! +0x318 mutex body   +0x320 init block   +0x340 template
 //! +0x354 mutex header (the one every critical section in this module takes)
 //! +0x378 list (count/head/tail)           +0x384 second list
@@ -475,16 +475,16 @@
 //! `// observed:` every offset above is written by the constructor named in the
 //! same column, and the manager's `+0x354` is the mutex [`lock_seq_manager`]
 //! takes. The *meaning* of the two priority words (`+0x50`/`+0x98`) is
-//! inferred from [`fn_8027a900`] and [`fn_8027aec0`], which compare them and
+//! inferred from [`nw4r_snd_sound_player_detail_sort_priority_list`] and [`nw4r_snd_sound_player_detail_can_play_sound`], which compare them and
 //! clamp the sum into `0..=0x7F`.
 //!
 //! # Slot allocator and support objects (wave 90)
 //!
-//! The allocator built by [`fn_8027bbf0`] carves one buffer into fixed-size
+//! The allocator built by [`nw4r_snd_strm_buffer_pool_setup`] carves one buffer into fixed-size
 //! slots and tracks them with a 32-bit bitmap:
 //!
 //! ```text
-//! allocator (fn_8027bbf0)             handle used by the decoders
+//! allocator (nw4r_snd_strm_buffer_pool_setup)             handle used by the decoders
 //! +0x00  u32 slot base                +0x04 u32 source object (0 = empty)
 //! +0x04  u32 total bytes              +0x08 u32 table base
 //! +0x08  u32 per-slot stride
@@ -506,7 +506,7 @@
 //! `// observed:` every field above is written by the constructor or the arm
 //! routine named in the same column. The *meaning* of the `+0x100`/`+0x101`
 //! bytes and of the three selector/offset pairs is inferred from
-//! [`fn_8027cc90`], [`fn_8027cd20`] and the two decoders.
+//! [`nw4r_snd_strm_player_shutdown`], [`nw4r_snd_strm_player_prepare`] and the two decoders.
 //!
 //!
 //! # Dependencies
@@ -553,7 +553,7 @@
 //! * **JAS** - the NW4R sound library (J Audio System) that owns these objects.
 //! * **Track** - one voice/channel stream inside a sequence; the control object
 //!   holds up to 16 of them locally.
-//! * **Name table** - the block described in [`fn_80270da0`]: a count, an array
+//! * **Name table** - the block described in [`nw4r_snd_seq_file_reader_read_offset_by_label`]: a count, an array
 //!   of offsets relative to the table base, then per-entry length/name/payload.
 //! * **Relative offset** - a `u32` added to the table base (not a file offset)
 //!   to reach an entry.
@@ -599,6 +599,7 @@
 //! `ledger/agents/wave90-seq.csv`, `ledger/agents/wave109-seq.csv`,
 //! `ledger/agents/wave112-seq.csv` and `ledger/functions.csv`.
 
+use crate::game::layouts::{Nw4rMathVEC3, Nw4rSndDetailBasicSound, Nw4rSndDetailChannel, Nw4rSndDetailPlayerHeap, Nw4rSndDetailSeqFileReader, Nw4rSndDetailSeqPlayer, Nw4rSndDetailSeqSound, Nw4rSndDetailSeqTrack, Nw4rSndDetailSeqTrackAllocator, Nw4rSndDetailSoundArchiveLoader, Nw4rSndDetailSoundThread, Nw4rSndDetailStrmBufferPool, Nw4rSndDetailStrmFileLoader, Nw4rSndDetailStrmFileReader, Nw4rSndDetailStrmPlayer, Nw4rSndDetailStrmPlayerStrmDataLoadTask, Nw4rSndDetailStrmPlayerStrmHeaderLoadTask, Nw4rSndDetailStrmPlayerStrmTrack, Nw4rSndDetailStrmSound, Nw4rSndDetailTask, Nw4rSndDetailTaskManager, Nw4rSndDetailWaveSound, Nw4rSndSeqSoundHandle, Nw4rSndSound3DCalculatorCalcPanParam, Nw4rSndSound3DEngine, Nw4rSndSound3DListener, Nw4rSndSound3DManager, Nw4rSndSound3DParam, Nw4rSndSoundActor, Nw4rSndSoundAmbientParam, Nw4rSndSoundArchive, Nw4rSndSoundArchivePlayer, Nw4rSndSoundArchiveSeqSoundInfo, Nw4rSndSoundArchiveSoundInfo, Nw4rSndSoundArchiveStrmSoundInfo, Nw4rSndSoundArchiveWaveSoundInfo, Nw4rSndSoundHandle, Nw4rSndSoundHeap, Nw4rSndSoundPlayer, Nw4rSndSoundStartable, Nw4rSndSoundSystemSoundSystemParam, Nw4rSndStrmSoundHandle, Nw4rUtFileStream};
 use crate::platform;
 
 // ===========================================================================
@@ -608,12 +609,12 @@ use crate::platform;
 /// `RSEQ` magic, stored big-endian: bytes `52 53 45 51`.
 const RSEQ_MAGIC: u32 = 0x5253_4551;
 
-/// `RSEQ` header version floor checked by [`fn_80270d20`] (256).
+/// `RSEQ` header version floor checked by [`nw4r_snd_seq_file_reader_ctor`] (256).
 const RSEQ_MIN_VERSION: u32 = 0x100;
 
 /// `0x802DC69C` - `strlen`-shaped: length of a NUL-terminated string.
 ///
-/// `// inferred:` from its use in [`fn_80270da0`], where the result is compared
+/// `// inferred:` from its use in [`nw4r_snd_seq_file_reader_read_offset_by_label`], where the result is compared
 /// with the length word stored in each name-table entry.
 const STRLEN: usize = 0x802D_C69C;
 
@@ -658,9 +659,9 @@ const STRNCMP: usize = 0x802E_1BD0;
 /// # Confidence
 /// high - magic and version check are explicit; the meaning of `+0x10` as a
 /// data offset is inferred from the add.
-pub unsafe fn fn_80270d20(out: usize, header: u32) {
-    platform::write_u32(out, 0);
-    platform::write_u32(out + 4, 0);
+pub unsafe fn nw4r_snd_seq_file_reader_ctor(out: usize, header: u32) {
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_0(0);
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_4(0);
 
     if platform::read_u32(header as usize) != RSEQ_MAGIC {
         return;
@@ -670,9 +671,9 @@ pub unsafe fn fn_80270d20(out: usize, header: u32) {
         return;
     }
 
-    platform::write_u32(out, header);
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_0(header);
     let data_offset = platform::read_u32(header as usize + 0x10);
-    platform::write_u32(out + 4, data_offset.wrapping_add(header));
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_4(data_offset.wrapping_add(header));
 }
 
 /// Finds an entry by name in a name table and returns its `u32` payload.
@@ -718,7 +719,7 @@ pub unsafe fn fn_80270d20(out: usize, header: u32) {
 /// # Confidence
 /// medium - the table walk and comparison are explicit; the header layout is
 /// inferred from the offsets (no string/format documentation in the image).
-pub unsafe fn fn_80270da0(archive_ref: u32, name: u32, out: u32) -> u32 {
+pub unsafe fn nw4r_snd_seq_file_reader_read_offset_by_label(archive_ref: u32, name: u32, out: u32) -> u32 {
     let archive = platform::read_u32(archive_ref as usize);
     let table = archive.wrapping_add(platform::read_u32(archive as usize + 0x18));
     if table == 0 {
@@ -759,13 +760,13 @@ const MUTEX_LOCK: usize = 0x801B_2E60;
 /// `0x801B2F40` - releases the sequence mutex at `manager + 0x354`.
 const MUTEX_UNLOCK: usize = 0x801B_2F40;
 
-/// `0x80265E80` - base constructor called by [`fn_80270eb0`].
+/// `0x80265E80` - base constructor called by [`nw4r_snd_seq_player_ctor`].
 const FUN_80265E80: usize = 0x8026_5E80;
 
-/// `0x80265F40` - base reset called by [`fn_80271190`].
+/// `0x80265F40` - base reset called by [`nw4r_snd_seq_player_init_param`].
 const FUN_80265F40: usize = 0x8026_5F40;
 
-/// `0x80265FF0` - base constructor called by [`fn_802723a0`].
+/// `0x80265FF0` - base constructor called by [`nw4r_snd_seq_sound_ctor`].
 const FUN_80265FF0: usize = 0x8026_5FF0;
 
 /// `0x802660D0` - resets a member record's counters and range ladders.
@@ -785,7 +786,7 @@ const FUN_80268C60: usize = 0x8026_8C60;
 const FUN_80229190: usize = 0x8022_9190;
 
 /// `0x80273100` - tears down one control object's track list
-/// (see [`fn_80273100`]).
+/// (see [`nw4r_snd_seq_track_close`]).
 const FUN_80273100: usize = 0x8027_3100;
 
 /// `0x802734C0` - forwards the mode byte to one track.
@@ -810,11 +811,11 @@ const FUN_802730E0: usize = 0x8027_30E0;
 const FUN_80273DB0: usize = 0x8027_3DB0;
 
 /// `0x803FCC68` - 16 global `i16` track values, the second half of the
-/// logical 32-slot table. Cleared by [`fn_80270e60`].
+/// logical 32-slot table. Cleared by [`nw4r_snd_seq_player_init_seq_player`].
 const SEQ_GLOBAL_TRACK_VALUES: usize = 0x803F_CC68;
 
 /// `r2 - 0x4690` → `0x8042E9F0`: first of two small-data default words
-/// copied into the control object by [`fn_80270eb0`]/[`fn_80271190`].
+/// copied into the control object by [`nw4r_snd_seq_player_ctor`]/[`nw4r_snd_seq_player_init_param`].
 ///
 /// `// unknown:` the exact values are in the small-data section, which is not
 /// part of the export; the stores are reproduced verbatim.
@@ -825,14 +826,14 @@ const SDA2_DEFAULT_A: usize = 0x8042_E9F0;
 const SDA2_DEFAULT_B: usize = 0x8042_E9F4;
 
 /// `r2 - 0x4688` → `0x8042E9F8`: the `double` subtracted from the synthetic
-/// `0x4330_0000_xxxxxxxx` value in [`fn_80271820`].
+/// `0x4330_0000_xxxxxxxx` value in [`nw4r_snd_seq_player_skip`].
 ///
 /// `// inferred:` the pattern is the PowerPC unsigned/signed-integer to double
 /// conversion bias (`2^52` or `2^52 + 2^31`), the same idiom documented in
 /// `resource/course.rs`. Read at run time rather than assumed.
 const SDA2_CONVERSION_BIAS: usize = 0x8042_E9F8;
 
-/// `0x8034EF98` - control-object vtable installed by [`fn_80270eb0`].
+/// `0x8034EF98` - control-object vtable installed by [`nw4r_snd_seq_player_ctor`].
 const VT_SEQ_CTRL: u32 = 0x8034_EF98;
 
 /// `0x8034EFBC` - second table pointer stored at `+0xBC`.
@@ -841,62 +842,62 @@ const VT_SEQ_CTRL_B: u32 = 0x8034_EFBC;
 /// `0x8034EFD0` - third table pointer stored at `+0xC8`.
 const VT_SEQ_CTRL_C: u32 = 0x8034_EFD0;
 
-/// `0x8034F000` - player vtable installed by [`fn_802723a0`].
+/// `0x8034F000` - player vtable installed by [`nw4r_snd_seq_sound_ctor`].
 const VT_SEQ_PLAYER: u32 = 0x8034_F000;
 
 /// `r13 - 0x4950` = `0x8042AD30`: head of the global sequence-player list.
-/// [`fn_80272c20`] returns this address; [`fn_80272c40`] and the two list
+/// [`fn_80272c20`] returns this address; [`nw4r_snd_seq_sound_handle_ctor`] and the two list
 /// helpers walk it.
 const SEQ_PLAYER_LIST: usize = crate::boot::entry::SDA1_BASE - 0x4950;
 
 /// `0x8034F038` - player table pointer stored at `+0x490`.
 const VT_SEQ_PLAYER_B: u32 = 0x8034_F038;
 
-/// `0x8034F050` - track-object vtable installed by [`fn_80272d90`] and
-/// [`fn_80272e30`].
+/// `0x8034F050` - track-object vtable installed by [`nw4r_snd_seq_track_ctor`] and
+/// [`nw4r_snd_seq_track_dtor`].
 const VT_SEQ_TRACK: u32 = 0x8034_F050;
 
 /// `r2 - 0x4678` → `0x8042EA08`: first small-data default word read by
-/// [`fn_80272f40`] into the track fields at `+0x08`, `+0x0C`, `+0x18`.
+/// [`nw4r_snd_seq_track_init_param`] into the track fields at `+0x08`, `+0x0C`, `+0x18`.
 ///
 /// `// observed:` the image (`work/dol/main.elf`) holds `1.0` here; the same
-/// word is the neutral `1.0` factor [`fn_80273560`] starts its gain from.
+/// word is the neutral `1.0` factor [`nw4r_snd_seq_track_update_channel_param`] starts its gain from.
 const SDA2_TRACK_DEFAULT_A: usize = 0x8042_EA08;
 
 /// `r2 - 0x4674` → `0x8042EA0C`: second default word read by
-/// [`fn_80272f40`] into the track fields at `+0x10`, `+0x14`, `+0x6C`,
+/// [`nw4r_snd_seq_track_init_param`] into the track fields at `+0x10`, `+0x14`, `+0x6C`,
 /// `+0x9C`, `+0xA0`.
 ///
-/// `// observed:` the image holds `0.0` here; [`fn_80273560`] uses it as the
+/// `// observed:` the image holds `0.0` here; [`nw4r_snd_seq_track_update_channel_param`] uses it as the
 /// neutral `0.0` addend.
 const SDA2_TRACK_DEFAULT_B: usize = 0x8042_EA0C;
 
 /// `r13 - 0x4950` → `0x8042AD30` (`r13 = 0x8042F680`, as documented in
-/// `src/game/player.rs`): SDA sentinel a track-list walk in [`fn_80272c40`]
+/// `src/game/player.rs`): SDA sentinel a track-list walk in [`nw4r_snd_seq_sound_handle_ctor`]
 /// compares against.
 const SDA_R13_TRACK_SENTINEL: usize = 0x8042_AD30;
 
 /// `0x802B9280` - destroys an object when its counter word is positive;
-/// called by [`fn_80271000`] and [`fn_80272e30`].
+/// called by [`nw4r_snd_seq_player_dtor`] and [`nw4r_snd_seq_track_dtor`].
 const FUN_802B9280: usize = 0x802B_9280;
 
-/// `0x801B1140` - takes the small-data state lock used by [`fn_802712b0`].
+/// `0x801B1140` - takes the small-data state lock used by [`nw4r_snd_seq_player_setup`].
 const FUN_801B1140: usize = 0x801B_1140;
 
 /// `0x801B1180` - releases the lock from `0x801B1140`.
 const FUN_801B1180: usize = 0x801B_1180;
 
-/// `0x80268D50` - re-registers the `+0xB4` registration in [`fn_802712b0`].
+/// `0x80268D50` - re-registers the `+0xB4` registration in [`nw4r_snd_seq_player_setup`].
 const FUN_80268D50: usize = 0x8026_8D50;
 
-/// `0x80267380` - returns the inner word forwarded by [`fn_802724e0`].
+/// `0x80267380` - returns the inner word forwarded by [`nw4r_snd_seq_sound_setup`].
 const FUN_80267380: usize = 0x8026_7380;
 
-/// `0x80266250` - stops a player from [`fn_802726d0`] when the callback
+/// `0x80266250` - stops a player from [`nw4r_snd_seq_sound_notify_load_async_end_seq_data`] when the callback
 /// result is null.
 const FUN_80266250: usize = 0x8026_6250;
 
-/// `0x8027FDD0` - returns the callback registry used by [`fn_802725d0`].
+/// `0x8027FDD0` - returns the callback registry used by [`nw4r_snd_seq_sound_prepare_802725d0`].
 const FUN_8027FDD0: usize = 0x8027_FDD0;
 
 /// `0x8027FF60` - registers a callback with the registry from `0x8027FDD0`.
@@ -905,20 +906,20 @@ const FUN_8027FF60: usize = 0x8027_FF60;
 /// `0x8026DB50` - initialises the `+0x58` sub-object of a track.
 const FUN_8026DB50: usize = 0x8026_DB50;
 
-/// `0x80268710` - retires a track node from [`fn_802731d0`].
+/// `0x80268710` - retires a track node from [`nw4r_snd_seq_track_update_channel_length`].
 const FUN_80268710: usize = 0x8026_8710;
 
-/// `0x802688C0` - signals a track node from [`fn_802731d0`].
+/// `0x802688C0` - signals a track node from [`nw4r_snd_seq_track_update_channel_length`].
 const FUN_802688C0: usize = 0x8026_88C0;
 
-/// `0x80269990` - applies a byte value to a track node from [`fn_80273430`].
+/// `0x80269990` - applies a byte value to a track node from [`nw4r_snd_seq_track_release_all_channel`].
 const FUN_80269990: usize = 0x8026_9990;
 
-/// `0x80281460` - applies the mode byte to a track voice from [`fn_802734c0`].
+/// `0x80281460` - applies the mode byte to a track voice from [`nw4r_snd_seq_track_pause_all_channel`].
 const FUN_80281460: usize = 0x8028_1460;
 
 /// `0x80268790` - finalises a track node from the mode-3 path of
-/// [`fn_80273c40`].
+/// [`nw4r_snd_seq_track_set_mute`].
 const FUN_80268790: usize = 0x8026_8790;
 
 // ---------------------------------------------------------------------------
@@ -934,11 +935,11 @@ const FUN_80238110: usize = 0x8023_8110;
 
 /// `0x8026D860` - table insert/copy helper (`table`, source, count, `0x28`).
 ///
-/// `// unknown:` the exact container semantics; [`fn_802751b0`] only forwards
+/// `// unknown:` the exact container semantics; [`nw4r_snd_sound3_d_manager_setup`] only forwards
 /// its last two arguments plus the fixed element stride.
 const FUN_8026D860: usize = 0x8026_D860;
 
-/// `0x802757D0` - `(archive, out[7]) -> found`; see [`fn_802757d0`].
+/// `0x802757D0` - `(archive, out[7]) -> found`; see [`nw4r_snd_sound_archive_read_sound_archive_player_info`].
 const FUN_802757D0: usize = 0x8027_57D0;
 
 /// `0x802DC9A0` - five-argument container constructor used by the RSAR node
@@ -950,10 +951,10 @@ const FUN_802DC9A0: usize = 0x802D_C9A0;
 const FUN_802DCA98: usize = 0x802D_CA98;
 
 /// `0x80269D00` - per-element limit/state store used by the RSAR node
-/// constructor and [`fn_80275570`].
+/// constructor and [`nw4r_snd_sound_actor_set_playable_sound_count`].
 const FUN_80269D00: usize = 0x8026_9D00;
 
-/// `0x80269AF0` - per-element teardown used by [`fn_802754b0`].
+/// `0x80269AF0` - per-element teardown used by [`nw4r_snd_sound_actor_dtor`].
 const FUN_80269AF0: usize = 0x8026_9AF0;
 
 /// `0x80269A50` - element destructor address passed to the container helpers.
@@ -963,17 +964,17 @@ const FUN_80269A50: usize = 0x8026_9A50;
 /// `0x802DC9A0`.
 const LAB_80269A30: usize = 0x8026_9A30;
 
-/// `0x80276940` - archive sub-loader reached through [`fn_80275700`].
+/// `0x80276940` - archive sub-loader reached through [`nw4r_snd_sound_archive_get_player_count`].
 const FUN_80276940: usize = 0x8027_6940;
 
-/// `0x80276980` - archive sub-loader reached through [`fn_80275710`].
+/// `0x80276980` - archive sub-loader reached through [`nw4r_snd_sound_archive_get_group_count`].
 const FUN_80276980: usize = 0x8027_6980;
 
-/// `0x802769D0` - archive sub-loader reached through [`fn_80275720`].
+/// `0x802769D0` - archive sub-loader reached through [`nw4r_snd_sound_archive_get_sound_label_string`].
 const FUN_802769D0: usize = 0x8027_69D0;
 
-/// `0x80276E00` - three-argument setter reached through [`fn_80275730`] and
-/// [`fn_80275740`].
+/// `0x80276E00` - three-argument setter reached through [`nw4r_snd_sound_archive_convert_label_string_to_sound_id`] and
+/// [`nw4r_snd_sound_archive_convert_label_string_to_player_id`].
 const FUN_80276E00: usize = 0x8027_6E00;
 
 /// `0x802768B0` - reads the seven-word header of the archive's info node.
@@ -1033,7 +1034,7 @@ const FUN_80283A60: usize = 0x8028_3A60;
 
 /// `0x802E19F8` - `strncpy`-shaped bounded copy.
 ///
-/// `// inferred:` [`fn_80275cc0`] NUL-terminates the destination itself and
+/// `// inferred:` [`nw4r_snd_sound_archive_set_external_file_root`] NUL-terminates the destination itself and
 /// then copies exactly the `strlen` of the source.
 const FUN_802E19F8: usize = 0x802E_19F8;
 
@@ -1044,37 +1045,37 @@ const FUN_802E19F8: usize = 0x802E_19F8;
 const FUN_802E1A68: usize = 0x802E_1A68;
 
 /// `0x8034F080` / `0x8034F098` - the two vtable/data pointers installed at the
-/// start of [`fn_802750f0`].
+/// start of [`nw4r_snd_sound3_d_manager_ctor`].
 const VT_RSAR_ALLOC: u32 = 0x8034_F080;
 const VT_RSAR_ALLOC_B: u32 = 0x8034_F098;
 
 /// `0x803FCC88` - global free-list head stored at `+0x18` by
-/// [`fn_802750f0`].
+/// [`nw4r_snd_sound3_d_manager_ctor`].
 const RSAR_FREE_LIST: usize = 0x803F_CC88;
 
 /// `0x8034F0B8` - vtable of the four-slot RSAR node built by
-/// [`fn_802753f0`] and destroyed by [`fn_802754b0`].
+/// [`nw4r_snd_sound_actor_ctor`] and destroyed by [`nw4r_snd_sound_actor_dtor`].
 const VT_RSAR_NODE: u32 = 0x8034_F0B8;
 
 /// `0x8034F0D8` - vtable of the small RSAR track object built by
-/// [`fn_80275640`].
+/// [`nw4r_snd_sound_archive_ctor`].
 const VT_RSAR_TRACK: u32 = 0x8034_F0D8;
 
 /// `0x8042EA98` / `0x8042EA9C` / `0x8042EAA0` - three small-data defaults
-/// read by [`fn_80275040`] (`r2 = 0x80433080`, so these are `r2 - 0x45E8`,
+/// read by [`nw4r_snd_sound3_d_listener_ctor`] (`r2 = 0x80433080`, so these are `r2 - 0x45E8`,
 /// `r2 - 0x45E4` and `r2 - 0x45E0`).
 const SDA2_RSAR_PLAY_A: usize = 0x8042_EA98;
 const SDA2_RSAR_PLAY_B: usize = 0x8042_EA9C;
 const SDA2_RSAR_PLAY_C: usize = 0x8042_EAA0;
 
 /// `0x8042EAA8` / `0x8042EAAC` - small-data defaults installed at `+0x20` /
-/// `+0x24` of the allocator object by [`fn_802750f0`] (`r2 - 0x45D8` /
+/// `+0x24` of the allocator object by [`nw4r_snd_sound3_d_manager_ctor`] (`r2 - 0x45D8` /
 /// `r2 - 0x45D4`).
 const SDA2_RSAR_ALLOC_A: usize = 0x8042_EAA8;
 const SDA2_RSAR_ALLOC_B: usize = 0x8042_EAAC;
 
 /// `0x8042EAB0` / `0x8042EAB4` - small-data defaults written at `+0x48` /
-/// `+0x50` of the RSAR node by [`fn_802753f0`] (`r2 - 0x45D0` /
+/// `+0x50` of the RSAR node by [`nw4r_snd_sound_actor_ctor`] (`r2 - 0x45D0` /
 /// `r2 - 0x45CC`).
 const SDA2_RSAR_NODE_A: usize = 0x8042_EAB0;
 const SDA2_RSAR_NODE_B: usize = 0x8042_EAB4;
@@ -1119,7 +1120,7 @@ const FUN_80267330: usize = 0x8026_7330;
 /// `[ptr, ptr + size)` from an intrusive list.
 const FUN_8026D9B0: usize = 0x8026_D9B0;
 
-/// `0x8026F620` - the bounded copy [`fn_80277e90`] uses for the `0xD0`-byte
+/// `0x8026F620` - the bounded copy [`nw4r_snd_sound_archive_player_setup_mram`] uses for the `0xD0`-byte
 /// cursor block (`0x8026D860(obj + 8, src, count, 0xD0)`).
 const FUN_8026F620: usize = 0x8026_F620;
 
@@ -1221,7 +1222,7 @@ const VT_SOUND_SYS_C: u32 = 0x8034_F128;
 const VT_SOUND_SYS_D: u32 = 0x8034_F138;
 
 /// `0x8042EAC8` / `0x8042EACC` - the `r2 - 0x45B8` / `r2 - 0x45B4` small-data
-/// defaults written into every 100-byte bank slot by [`fn_8027a560`]
+/// defaults written into every 100-byte bank slot by [`nw4r_snd_sound_player_ctor`]
 /// (`r2 = 0x80433080`).
 const SDA2_BANK_DEFAULT_A: usize = 0x8042_EAC8;
 const SDA2_BANK_DEFAULT_B: usize = 0x8042_EACC;
@@ -1239,7 +1240,7 @@ const FUN_80267700: usize = 0x8026_7700;
 const FUN_80267720: usize = 0x8026_7720;
 
 /// `0x80267740` - detaches the holder stored at `node + 0x08` by calling
-/// [`fn_8027a200`] on it.
+/// [`nw4r_snd_sound_handle_detach_sound`] on it.
 const FUN_80267740: usize = 0x8026_7740;
 
 /// `0x80267750` - detaches the holder stored at `node + 0x0C`.
@@ -1272,7 +1273,7 @@ const FUN_8026A350: usize = 0x8026_A350;
 /// `0x8026A420` - pool truncate: drops records until the pool holds `r4`.
 const FUN_8026A420: usize = 0x8026_A420;
 
-/// `0x80268D90` / `0x80268EC0` - the two global registries [`fn_8027a4f0`]
+/// `0x80268D90` / `0x80268EC0` - the two global registries [`nw4r_snd_sound_heap_dispose_callback_func`]
 /// re-registers its triple in; both take `(registry, a, b, c)`.
 const FUN_80268D90: usize = 0x8026_8D90;
 const FUN_80268EC0: usize = 0x8026_8EC0;
@@ -1287,11 +1288,11 @@ const FUN_80266440: usize = 0x8026_6440;
 /// 128-bucket table at `0x803FCCB0`.
 const FUN_8027AA00: usize = 0x8027_AA00;
 
-/// `0x8034F148` - vtable of the record-pool object built by [`fn_8027a250`].
+/// `0x8034F148` - vtable of the record-pool object built by [`nw4r_snd_sound_heap_ctor`].
 const VT_SEQ_POOL: u32 = 0x8034_F148;
 
 /// `0x80412BF0` - the sequence-manager singleton returned by
-/// [`fn_8027b5f0`]. Its `+0x354` word is the mutex [`lock_seq_manager`] takes,
+/// [`nw4r_snd_sound_thread_get_instance`]. Its `+0x354` word is the mutex [`lock_seq_manager`] takes,
 /// which is why the singleton is the manager and not an unrelated object.
 const SEQ_MANAGER_INSTANCE: usize = 0x8041_2BF0;
 
@@ -1299,7 +1300,7 @@ const SEQ_MANAGER_INSTANCE: usize = 0x8041_2BF0;
 const SEQ_MANAGER_READY: usize = crate::boot::entry::SDA1_BASE - 0x4938;
 
 /// `r13 - 0x4940` - the "sound system initialised" byte read by
-/// [`fn_8027b510`].
+/// [`nw4r_snd_sound_system_is_initialized_sound_system`].
 const SOUND_SYSTEM_READY: usize = crate::boot::entry::SDA1_BASE - 0x4940;
 
 /// `0x801B2390` - initialises the three-word structure at the manager's
@@ -1345,17 +1346,17 @@ const FUN_8027F020: usize = 0x8027_F020;
 /// `0x8027FD90` - tear-down of an object, optionally freeing it.
 const FUN_8027FD90: usize = 0x8027_FD90;
 
-/// `0x8027FEE0` - per-element destructor registered by [`fn_8027fe70`].
+/// `0x8027FEE0` - per-element destructor registered by [`nw4r_snd_task_manager_dtor`].
 const FUN_8027FEE0: usize = 0x8027_FEE0;
 
-/// `0x802810A0` - one-shot reset applied by [`fn_8027eef0`] for modes 0/1.
+/// `0x802810A0` - one-shot reset applied by [`nw4r_snd_strm_player_voice_callback_func`] for modes 0/1.
 const FUN_802810A0: usize = 0x8028_10A0;
 
 /// `0x801B5D80` - wakes a thread waiting on the object at `this + 0x2C`.
 const FUN_801B5D80: usize = 0x801B_5D80;
 
 /// `0x80266D80` - per-frame hook called before the eight-slot scan in
-/// [`fn_8027f730`].
+/// [`nw4r_snd_strm_sound_update_move_value`].
 const FUN_80266D80: usize = 0x8026_6D80;
 
 /// `0x800046B4` - `memset`-shaped byte fill.
@@ -1529,7 +1530,7 @@ unsafe fn archive_path(this: usize, name: u32, buf: &mut crate::platform::GuestL
 /// The object's `+4` word points at the loaded block; the block's `+8` word is
 /// an offset from that base, so the result is `block + *(u32 *)(block + 8)`.
 /// Callers use it to reach the data section of the file validated by
-/// [`fn_80270d20`].
+/// [`nw4r_snd_seq_file_reader_ctor`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80270d90` at `0x80270D90` (16 bytes)
@@ -1549,7 +1550,7 @@ unsafe fn archive_path(this: usize, name: u32, buf: &mut crate::platform::GuestL
 /// # Confidence
 /// high - the two loads and the add are explicit; only the field naming is
 /// inferred.
-pub unsafe fn fn_80270d90(sequence: usize) -> u32 {
+pub unsafe fn nw4r_snd_seq_file_reader_get_base_address(sequence: usize) -> u32 {
     let block = platform::read_u32(sequence + 4);
     block.wrapping_add(platform::read_u32(block as usize + 8))
 }
@@ -1561,7 +1562,7 @@ pub unsafe fn fn_80270d90(sequence: usize) -> u32 {
 /// Clears the 16 global fallback track values to `0xFFFF`.
 ///
 /// This is the global half of the 32-slot track-value table at
-/// `0x803FCC68`; [`fn_80271ce0`] returns it for slots 16..31. `0xFFFF` is the
+/// `0x803FCC68`; [`nw4r_snd_seq_player_get_variable_ptr`] returns it for slots 16..31. `0xFFFF` is the
 /// "no value / free" marker.
 ///
 /// # Original
@@ -1577,7 +1578,7 @@ pub unsafe fn fn_80270d90(sequence: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every store is visible in the C.
-pub unsafe fn fn_80270e60() {
+pub unsafe fn nw4r_snd_seq_player_init_seq_player() {
     let mut i = 0usize;
     while i < 16 {
         platform::write_u16(SEQ_GLOBAL_TRACK_VALUES + i * 2, 0xffff);
@@ -1620,7 +1621,7 @@ pub unsafe fn fn_80270e60() {
 /// # Confidence
 /// high - every store and both small-data loads are explicit; only the meaning
 /// of the two default words is unknown.
-pub unsafe fn fn_80270eb0(this: usize) -> usize {
+pub unsafe fn nw4r_snd_seq_player_ctor(this: usize) -> usize {
     // The original keeps `r3 = this` into the call (`mr r31,r3` at
     // 0x80270EC0, `bl 0x80265E80` at 0x80270EC4); `call0` passed no `r3`.
     platform::call1(FUN_80265E80, this as u32);
@@ -1628,46 +1629,46 @@ pub unsafe fn fn_80270eb0(this: usize) -> usize {
     let default_a = platform::read_u32(SDA2_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_DEFAULT_B);
 
-    platform::write_u32(this + 0xb4, 0);
-    platform::write_u32(this + 0xb8, 0);
-    platform::write_u32(this + 0xc0, 0);
-    platform::write_u32(this + 0xc4, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_b4(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_b8(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c0(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c4(0);
 
-    platform::write_u32(this, VT_SEQ_CTRL);
-    platform::write_u32(this + 0xbc, VT_SEQ_CTRL_B);
-    platform::write_u32(this + 0xc8, VT_SEQ_CTRL_C);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_0(VT_SEQ_CTRL);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_bc(VT_SEQ_CTRL_B);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c8(VT_SEQ_CTRL_C);
 
-    platform::write_u8(this + 0xcc, 0);
-    platform::write_u8(this + 0xcd, 0);
-    platform::write_u8(this + 0xce, 0);
-    platform::write_u8(this + 0xcf, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ce(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cf(0);
 
-    platform::write_u32(this + 0xd4, default_a);
-    platform::write_u32(this + 0xd8, default_b);
-    platform::write_u32(this + 0xdc, 0);
-    platform::write_u32(this + 0xe0, default_b);
-    platform::write_u32(this + 0xd0, default_a);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d4(f32::from_bits(default_a));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d8(f32::from_bits(default_b));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(f32::from_bits(default_b));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d0(default_a);
 
-    platform::write_u32(this + 0x160, 0);
-    platform::write_u32(this + 0xe4, 0);
-    platform::write_u32(this + 0xf8, 0);
-    platform::write_u32(this + 0xfc, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_160(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e4(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f8(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_fc(0);
 
-    platform::write_u16(this + 0xec, 0x78);
-    platform::write_u8(this + 0xea, 0x30);
-    platform::write_u8(this + 0xe8, 0x7f);
-    platform::write_u8(this + 0xe9, 0x40);
-    platform::write_u32(this + 0xf0, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ec(0x78);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ea(0x30);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e8(0x7f);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e9(0x40);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f0(0);
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u16(this + 0x140 + i * 2, 0xffff);
+        platform::write_u16(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_140 + i * 2, 0xffff);
         i += 1;
     }
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u32(this + 0x100 + i * 4, 0);
+        platform::write_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + i * 4, 0);
         i += 1;
     }
 
@@ -1705,42 +1706,42 @@ pub unsafe fn fn_80270eb0(this: usize) -> usize {
 /// `this` must be writable for at least `0x164` bytes.
 ///
 /// # Confidence
-/// high - every store is explicit. Note that, unlike [`fn_80270eb0`], this
+/// high - every store is explicit. Note that, unlike [`nw4r_snd_seq_player_ctor`], this
 /// routine clears `+0xCD`/`+0xCE` but **not** `+0xCC`; that asymmetry is in the
 /// C and is preserved.
-pub unsafe fn fn_80271190(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn nw4r_snd_seq_player_init_param(this: usize, param_2: u32, param_3: u32) {
     platform::call1(FUN_80265F40, this as u32);
 
     let default_a = platform::read_u32(SDA2_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_DEFAULT_B);
 
-    platform::write_u8(this + 0xcd, 0);
-    platform::write_u8(this + 0xce, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ce(0);
 
-    platform::write_u32(this + 0xd4, default_a);
-    platform::write_u32(this + 0xdc, 0);
-    platform::write_u32(this + 0xe0, default_b);
-    platform::write_u32(this + 0xd0, default_a);
-    platform::write_u32(this + 0x160, 0);
-    platform::write_u32(this + 0xe4, param_2);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d4(f32::from_bits(default_a));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(f32::from_bits(default_b));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d0(default_a);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_160(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e4(param_2);
 
-    platform::write_u16(this + 0xec, 0x78);
-    platform::write_u8(this + 0xea, 0x30);
-    platform::write_u8(this + 0xe8, 0x7f);
-    platform::write_u8(this + 0xe9, 0x40);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ec(0x78);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ea(0x30);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e8(0x7f);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e9(0x40);
 
-    platform::write_u32(this + 0xf0, param_3);
-    platform::write_u32(this + 0xd8, default_b);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f0(param_3);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d8(f32::from_bits(default_b));
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u16(this + 0x140 + i * 2, 0xffff);
+        platform::write_u16(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_140 + i * 2, 0xffff);
         i += 1;
     }
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u32(this + 0x100 + i * 4, 0);
+        platform::write_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + i * 4, 0);
         i += 1;
     }
 }
@@ -1753,7 +1754,7 @@ pub unsafe fn fn_80271190(this: usize, param_2: u32, param_3: u32) {
 ///
 /// Under the sequence mutex, the routine loads the first track pointer
 /// (`+0x100`) and, when a start word is non-zero, writes the track's range with
-/// [`fn_802730d0`] and arms it with [`fn_802730e0`]. The parameter pair is
+/// [`nw4r_snd_seq_track_set_seq_data`] and arms it with [`nw4r_snd_seq_track_open`]. The parameter pair is
 /// passed through unchanged.
 ///
 /// # Original
@@ -1765,7 +1766,7 @@ pub unsafe fn fn_80271190(this: usize, param_2: u32, param_3: u32) {
 /// # Arguments
 /// - `this`: control object.
 /// - `param_2`: start word; `0` skips the work.
-/// - `param_3`: length word passed to [`fn_802730d0`].
+/// - `param_3`: length word passed to [`nw4r_snd_seq_track_set_seq_data`].
 ///
 /// # Side effects
 /// - takes/releases the sequence mutex,
@@ -1778,10 +1779,10 @@ pub unsafe fn fn_80271190(this: usize, param_2: u32, param_3: u32) {
 /// # Confidence
 /// high - control flow and offsets are explicit; "track 0" means literal slot
 /// 0 because the offset is `+0x100` with no index.
-pub unsafe fn fn_80271550(this: usize, param_2: u32, param_3: u32) {
+pub unsafe fn nw4r_snd_seq_player_set_seq_data(this: usize, param_2: u32, param_3: u32) {
     lock_seq_manager();
 
-    let track = platform::read_u32(this + 0x100);
+    let track = Nw4rSndDetailSeqPlayer::at(this).unk_100();
     if param_2 != 0 {
         platform::call3(FUN_802730D0, track, param_2, param_3);
         platform::call1(FUN_802730E0, track);
@@ -1803,7 +1804,7 @@ pub unsafe fn fn_80271550(this: usize, param_2: u32, param_3: u32) {
 /// 3. if `+0xCC` is set, call `0x80229190(0x80268C60(), this + 0xB4)` and clear
 ///    it,
 /// 4. for each of the 16 slots: take the mutex, if the track is non-null call
-///    [`fn_80273100`] and the track manager's vtable slot `+0x10`, then null
+///    [`nw4r_snd_seq_track_close`] and the track manager's vtable slot `+0x10`, then null
 ///    the slot; release the mutex,
 /// 5. release the two nested mutexes.
 ///
@@ -1832,41 +1833,41 @@ pub unsafe fn fn_80271550(this: usize, param_2: u32, param_3: u32) {
 /// # Confidence
 /// high - the branch structure and mutex pairs are explicit; only the dropped
 /// argument to `0x80273100` is inferred.
-pub unsafe fn fn_80271640(this: usize) {
+pub unsafe fn nw4r_snd_seq_player_stop(this: usize) {
     lock_seq_manager();
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcd) != 0 {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
         // observed: the C keeps `param_1` itself when the pointer is null.
-        let object = if this != 0 { this + 0xc0 } else { this };
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
         let manager = call0_r(SEQ_MANAGER);
         platform::call2(FUN_8027BA90, manager, object as u32);
-        platform::write_u8(this + 0xcd, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
     }
 
-    if platform::read_u8(this + 0xcc) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, object as u32);
-        platform::write_u8(this + 0xcc, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
     }
 
     let mut slot = 0usize;
     while slot < 16 {
         lock_seq_manager();
 
-        let track = platform::read_u32(this + 0x100 + slot * 4);
+        let track = platform::read_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4);
         if track == 0 {
             unlock_seq_manager();
         } else {
             platform::call1(FUN_80273100, track);
 
-            let manager = platform::read_u32(this + 0xf4) as usize;
+            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = platform::read_u32(vtable + 0x10) as usize;
             platform::call2(destroy, manager as u32, track);
 
-            platform::write_u32(this + 0x100 + slot * 4, 0);
+            platform::write_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4, 0);
             unlock_seq_manager();
         }
 
@@ -1902,14 +1903,14 @@ pub unsafe fn fn_80271640(this: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds and the two effects are explicit.
-pub unsafe fn fn_80271790(this: usize, mode: u32) {
+pub unsafe fn nw4r_snd_seq_player_pause(this: usize, mode: u32) {
     lock_seq_manager();
 
-    platform::write_u8(this + 0xce, mode as u8);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ce(mode as u8);
 
     let mut slot = 0usize;
     while slot < 16 {
-        let track = platform::read_u32(this + 0x100 + slot * 4);
+        let track = platform::read_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4);
         if track != 0 {
             platform::call2(FUN_802734C0, track, mode);
         }
@@ -1957,22 +1958,22 @@ pub unsafe fn fn_80271790(this: usize, mode: u32) {
 /// # Confidence
 /// medium - the control flow and arithmetic are explicit; the physical unit of
 /// the clock and the bias constant's value are inferred.
-pub unsafe fn fn_80271820(this: usize, mode: u32, delta: u32) {
+pub unsafe fn nw4r_snd_seq_player_skip(this: usize, mode: u32, delta: u32) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcc) == 0 {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() == 0 {
         unlock_seq_manager();
         return;
     }
 
     if mode == 0 {
-        let counter = platform::read_u32(this + 0xdc);
-        platform::write_u32(this + 0xdc, counter.wrapping_add(delta));
+        let counter = Nw4rSndDetailSeqPlayer::at(this).unk_dc();
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(counter.wrapping_add(delta));
     } else if mode == 1 {
         let biased = 0x4330_0000_0000_0000u64 | ((delta ^ 0x8000_0000) as u64);
         let converted = f64::from_bits(biased) - read_f64(SDA2_CONVERSION_BIAS);
-        let clock = platform::read_f32(this + 0xe0);
-        platform::write_f32(this + 0xe0, clock + converted as f32);
+        let clock = Nw4rSndDetailSeqPlayer::at(this).unk_e0();
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(clock + converted as f32);
     }
 
     unlock_seq_manager();
@@ -2020,8 +2021,8 @@ pub unsafe fn fn_80271820(this: usize, mode: u32, delta: u32) {
 /// # Confidence
 /// medium - the block layout is explicit; the callback's contract is inferred
 /// from the save/restore pattern.
-pub unsafe fn fn_80271910(this: usize, arg: u32, track: usize) {
-    if platform::read_u32(this + 0xf8) == 0 {
+pub unsafe fn nw4r_snd_seq_player_call_seq_userproc_callback(this: usize, arg: u32, track: usize) {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_f8() == 0 {
         return;
     }
 
@@ -2033,14 +2034,14 @@ pub unsafe fn fn_80271910(this: usize, arg: u32, track: usize) {
     let field = platform::call2(FUN_80273DB0, track as u32, 0);
     platform::write_u32(block_addr + 8, field);
 
-    let saved = platform::read_u8(track + 0x24);
+    let saved = Nw4rSndDetailSeqTrack::at(track).unk_24();
     platform::write_u8(block_addr + 0x0c, saved);
 
-    let callback = platform::read_u32(this + 0xf8) as usize;
-    let context = platform::read_u32(this + 0xfc);
+    let callback = Nw4rSndDetailSeqPlayer::at(this).unk_f8() as usize;
+    let context = Nw4rSndDetailSeqPlayer::at(this).unk_fc();
     platform::call3(callback, arg, block_addr as u32, context);
 
-    platform::write_u8(track + 0x24, saved);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_24(saved);
 }
 
 // ===========================================================================
@@ -2067,7 +2068,7 @@ pub unsafe fn fn_80271910(this: usize, arg: u32, track: usize) {
 ///
 /// # Confidence
 /// high - one load, one sign extension.
-pub unsafe fn fn_802719b0(this: usize, index: i32) -> i32 {
+pub unsafe fn nw4r_snd_seq_player_get_local_variable(this: usize, index: i32) -> i32 {
     // observed 0x802719B0: `rlwinm r0,r4,1,0,30; add r3,r3,r0` - the index
     // scales as a 32-bit word, so it must not sign-extend into the address.
     let addr = this
@@ -2096,7 +2097,7 @@ pub unsafe fn fn_802719b0(this: usize, index: i32) -> i32 {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_802719c0(this: usize, index: i32, value: u16) {
+pub unsafe fn nw4r_snd_seq_player_set_local_variable(this: usize, index: i32, value: u16) {
     // observed 0x802719C0: `rlwinm r0,r4,1,0,30; add r3,r3,r0` - 32-bit scale.
     let addr = this
         .wrapping_add((index as u32 as usize).wrapping_mul(2))
@@ -2112,7 +2113,7 @@ pub unsafe fn fn_802719c0(this: usize, index: i32, value: u16) {
 ///
 /// This is the "stop tracks in range" operation. It scans the 16 slots and, on
 /// the first match (`track[+0x1C]` is the id), performs the same teardown as
-/// [`fn_80271640`]: release both registrations, then destroy and null all 16
+/// [`nw4r_snd_seq_player_stop`]: release both registrations, then destroy and null all 16
 /// tracks. The scan stops after that single match.
 ///
 /// # Original
@@ -2123,7 +2124,7 @@ pub unsafe fn fn_802719c0(this: usize, index: i32, value: u16) {
 ///   the `+0xCD`/`+0xCC` release branches, the 16-track destroy loop, two
 ///   unlocks, then `break`; final unlock.
 /// - `// inferred:` `FUN_80273100` is printed with no argument; the live track
-///   in `r3` is passed here, as in [`fn_80271640`].
+///   in `r3` is passed here, as in [`nw4r_snd_seq_player_stop`].
 ///
 /// # Arguments
 /// - `this`: control object.
@@ -2140,10 +2141,10 @@ pub unsafe fn fn_802719c0(this: usize, index: i32, value: u16) {
 /// # Confidence
 /// high - the scan, comparison and teardown are explicit; the id field's
 /// meaning is inferred from this comparison.
-pub unsafe fn fn_802719d0(this: usize, low: u32, high: u32) {
+pub unsafe fn nw4r_snd_seq_player_invalidate_data(this: usize, low: u32, high: u32) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcc) != 0 {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
         let mut offset = 0isize;
         let mut remaining = 0x10i32;
 
@@ -2156,18 +2157,18 @@ pub unsafe fn fn_802719d0(this: usize, low: u32, high: u32) {
                     lock_seq_manager();
                     lock_seq_manager();
 
-                    if platform::read_u8(this + 0xcd) != 0 {
-                        let object = if this != 0 { this + 0xc0 } else { this };
+                    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
+                        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
                         let manager = call0_r(SEQ_MANAGER);
                         platform::call2(FUN_8027BA90, manager, object as u32);
-                        platform::write_u8(this + 0xcd, 0);
+                        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
                     }
 
-                    if platform::read_u8(this + 0xcc) != 0 {
-                        let object = if this != 0 { this + 0xb4 } else { this };
+                    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+                        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
                         let owner = call0_r(FUN_80268C60);
                         platform::call2(FUN_80229190, owner, object as u32);
-                        platform::write_u8(this + 0xcc, 0);
+                        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
                     }
 
                     let mut slot = 0i32;
@@ -2181,7 +2182,7 @@ pub unsafe fn fn_802719d0(this: usize, low: u32, high: u32) {
                         } else {
                             platform::call1(FUN_80273100, current);
 
-                            let manager = platform::read_u32(this + 0xf4) as usize;
+                            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
                             let vtable = platform::read_u32(manager) as usize;
                             let destroy = platform::read_u32(vtable + 0x10) as usize;
                             platform::call2(destroy, manager as u32, current);
@@ -2238,7 +2239,7 @@ pub unsafe fn fn_802719d0(this: usize, low: u32, high: u32) {
 ///
 /// # Confidence
 /// high - bound and load are explicit.
-pub unsafe fn fn_80271b90(this: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_snd_seq_player_get_player_track(this: usize, index: i32) -> u32 {
     if index > 0xf {
         return 0;
     }
@@ -2277,7 +2278,7 @@ pub unsafe fn fn_80271b90(this: usize, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - both ranges and the global fallback are explicit.
-pub unsafe fn fn_80271ce0(this: usize, index: i32) -> usize {
+pub unsafe fn nw4r_snd_seq_player_get_variable_ptr(this: usize, index: i32) -> usize {
     // observed 0x80271CE8: `rlwinm r0,r4,1,0,30; add r3,r3,r0` and
     // 0x80271D0C: `addi r0,r4,-16; rlwinm r0,r0,1,0,30` - 32-bit scales.
     if index < 0x10 {
@@ -2322,8 +2323,8 @@ pub unsafe fn fn_80271ce0(this: usize, index: i32) -> usize {
 /// # Confidence
 /// medium - the call shape is explicit; the notify semantics are inferred from
 /// the `0x802723A0` constructor that installs the table.
-pub unsafe fn fn_80272340(this: usize, param_2: u32, param_3: u32) {
-    let receiver = platform::read_u32(this + 0xf0) as usize;
+pub unsafe fn nw4r_snd_seq_player_note_on(this: usize, param_2: u32, param_3: u32) {
+    let receiver = Nw4rSndDetailSeqPlayer::at(this).unk_f0() as usize;
     let vtable = platform::read_u32(receiver) as usize;
     let method = platform::read_u32(vtable + 0x0c) as usize;
     platform::call4(method, receiver as u32, this as u32, param_2, param_3);
@@ -2358,7 +2359,7 @@ pub unsafe fn fn_80272340(this: usize, param_2: u32, param_3: u32) {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// - calls `0x80265FF0` and [`fn_80270eb0`],
+/// - calls `0x80265FF0` and [`nw4r_snd_seq_player_ctor`],
 /// - initialises the player field set above.
 ///
 /// # Safety
@@ -2367,30 +2368,30 @@ pub unsafe fn fn_80272340(this: usize, param_2: u32, param_3: u32) {
 /// # Confidence
 /// medium - every store is explicit; why the two table pointers exist and what
 /// the caller words mean is inferred from the surrounding player code.
-pub unsafe fn fn_802723a0(this: usize, param_2: u32, param_3: u32, param_4: u32) -> usize {
+pub unsafe fn nw4r_snd_seq_sound_ctor(this: usize, param_2: u32, param_3: u32, param_4: u32) -> usize {
     platform::call3(FUN_80265FF0, this as u32, param_3, param_4);
 
-    platform::write_u32(this, VT_SEQ_PLAYER);
-    platform::in_frame(0x8027_0EB0, || fn_80270eb0(this + 0x110));
+    Nw4rSndDetailSeqSound::at(this).set_unk_0(VT_SEQ_PLAYER);
+    platform::in_frame(0x8027_0EB0, || nw4r_snd_seq_player_ctor(this + Nw4rSndDetailSeqSound::OFFSET_UNK_110));
 
-    platform::write_u8(this + 0x288, 0);
-    platform::write_u8(this + 0x289, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_288(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_289(0);
 
-    platform::write_u32(this + 0x274, 0);
-    platform::write_u32(this + 0x278, param_2);
-    platform::write_u32(this + 0x284, 0);
-    platform::write_u32(this + 0x28c, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_274(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_278(param_2);
+    Nw4rSndDetailSeqSound::at(this).set_unk_284(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_28c(0);
 
-    platform::write_u32(this + 0x494, 0);
-    platform::write_u32(this + 0x498, 0);
-    platform::write_u8(this + 0x49c, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_494(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_498(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_49c(0);
 
-    platform::write_u32(this + 0x490, VT_SEQ_PLAYER_B);
+    Nw4rSndDetailSeqSound::at(this).set_unk_490(VT_SEQ_PLAYER_B);
 
-    platform::write_u32(this + 0x4a0, 0);
-    platform::write_u32(this + 0x4a4, 0);
-    platform::write_u32(this + 0x4ac, 0);
-    platform::write_u32(this + 0x4b0, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4a0(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4a4(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4ac(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4b0(0);
 
     this
 }
@@ -2423,9 +2424,9 @@ pub unsafe fn fn_802723a0(this: usize, param_2: u32, param_3: u32, param_4: u32)
 ///
 /// # Confidence
 /// high - both stores are explicit.
-pub unsafe fn fn_802730d0(track: usize, start: u32, length: u32) {
-    platform::write_u32(track + 0x1c, start);
-    platform::write_u32(track + 0x20, start.wrapping_add(length));
+pub unsafe fn nw4r_snd_seq_track_set_seq_data(track: usize, start: u32, length: u32) {
+    Nw4rSndDetailSeqTrack::at(track).set_unk_1c(start);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_20(start.wrapping_add(length));
 }
 
 /// Arms a track.
@@ -2449,11 +2450,11 @@ pub unsafe fn fn_802730d0(track: usize, start: u32, length: u32) {
 ///
 /// # Confidence
 /// high - all four stores are explicit.
-pub unsafe fn fn_802730e0(track: usize) {
-    platform::write_u8(track + 0x4a, 0);
-    platform::write_u8(track + 0x40, 0);
-    platform::write_u32(track + 0x44, 0);
-    platform::write_u8(track + 5, 1);
+pub unsafe fn nw4r_snd_seq_track_open(track: usize) {
+    Nw4rSndDetailSeqTrack::at(track).set_unk_4a(0);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_40(0);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_44(0);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_5(1);
 }
 
 // ===========================================================================
@@ -2490,13 +2491,13 @@ pub unsafe fn fn_802730e0(track: usize) {
 /// # Confidence
 /// medium - the loop and mutex pairs are explicit; the meanings of the node
 /// flags and of `0x80273560` are inferred.
-pub unsafe fn fn_80273100(this: usize) {
+pub unsafe fn nw4r_snd_seq_track_close(this: usize) {
     lock_seq_manager();
     lock_seq_manager();
 
     platform::call1(FUN_80273560, this as u32);
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             platform::call1(FUN_802686A0, node as u32);
@@ -2508,16 +2509,16 @@ pub unsafe fn fn_80273100(this: usize) {
 
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
         node = platform::read_u32(node + 0xd4) as usize;
     }
 
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
     unlock_seq_manager();
 
-    platform::write_u8(this + 5, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_5(0);
     unlock_seq_manager();
 }
 
@@ -2530,7 +2531,7 @@ pub unsafe fn fn_80273100(this: usize) {
 /// The object is the incoming `this` and the second incoming word is a signed
 /// counter: when the object is non-null its vtable and two table pointers are
 /// reinstalled, both registrations are released, and every live track is torn
-/// down exactly as in [`fn_80271640`]. When the counter is positive
+/// down exactly as in [`nw4r_snd_seq_player_stop`]. When the counter is positive
 /// `0x802B9280` destroys the object.
 ///
 /// # Original
@@ -2559,30 +2560,30 @@ pub unsafe fn fn_80273100(this: usize) {
 /// # Confidence
 /// medium - the branch and teardown loop are explicit; the second word's role
 /// is inferred from the single comparison.
-pub unsafe fn fn_80271000(this: usize, counter: u32) {
+pub unsafe fn nw4r_snd_seq_player_dtor(this: usize, counter: u32) {
     if this == 0 {
         return;
     }
 
-    platform::write_u32(this, VT_SEQ_CTRL);
-    platform::write_u32(this + 0xbc, VT_SEQ_CTRL_B);
-    platform::write_u32(this + 0xc8, VT_SEQ_CTRL_C);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_0(VT_SEQ_CTRL);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_bc(VT_SEQ_CTRL_B);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c8(VT_SEQ_CTRL_C);
 
     lock_seq_manager();
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcd) != 0 {
-        let object = if this != 0 { this + 0xc0 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
         let manager = call0_r(SEQ_MANAGER);
         platform::call2(FUN_8027BA90, manager, object as u32);
-        platform::write_u8(this + 0xcd, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
     }
 
-    if platform::read_u8(this + 0xcc) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, object as u32);
-        platform::write_u8(this + 0xcc, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
     }
 
     let mut slot = 0usize;
@@ -2593,7 +2594,7 @@ pub unsafe fn fn_80271000(this: usize, counter: u32) {
             unlock_seq_manager();
         } else {
             platform::call1(FUN_80273100, track);
-            let manager = platform::read_u32(this + 0xf4) as usize;
+            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = platform::read_u32(vtable + 0x10) as usize;
             platform::call2(destroy, manager as u32, track);
@@ -2620,11 +2621,11 @@ pub unsafe fn fn_80271000(this: usize, counter: u32) {
 /// `this` is the control object and `bank` the bank object. The routine takes
 /// the sequence mutex three times,
 /// releases both registrations, tears down all 16 tracks, resets play state
-/// through [`fn_80271190`], counts the set bits of `mask`, and compares the
+/// through [`nw4r_snd_seq_player_init_param`], counts the set bits of `mask`, and compares the
 /// count with the bank's vtable slot `+0x14` result. When the bank cannot
 /// supply that many tracks it reports `1`; otherwise it
 /// creates one track per set bit (through bank slot `+0x0C`), stores the
-/// track and its slot index through [`fn_80272d80`], re-registers the
+/// track and its slot index through [`nw4r_snd_seq_track_set_player_track_no`], re-registers the
 /// `+0xB4` registration, stores the bank at `+0xF4`, sets `+0xCC`, and
 /// reports `0`.
 ///
@@ -2643,13 +2644,13 @@ pub unsafe fn fn_80271000(this: usize, counter: u32) {
 ///   `+0xCC = 1` and the `1`/`0` return.
 /// - `// inferred:` the customer's two caller words are forwarded unchanged;
 ///   `FUN_80273100` is printed with no argument and the live track in `r3` is
-///   passed, as in [`fn_80271640`].
+///   passed, as in [`nw4r_snd_seq_player_stop`].
 ///
 /// # Arguments
 /// - `this`: sequence-control object (incoming `r3`).
 /// - `bank`: bank object (incoming `r4`).
 /// - `mask`: one bit per requested track slot.
-/// - `param_4`, `param_5`: caller words forwarded to [`fn_80271190`].
+/// - `param_4`, `param_5`: caller words forwarded to [`nw4r_snd_seq_player_init_param`].
 ///
 /// # Side effects
 /// - releases and re-creates registrations and tracks,
@@ -2661,23 +2662,23 @@ pub unsafe fn fn_80271000(this: usize, counter: u32) {
 /// # Confidence
 /// medium - the teardown, bit walk and creation loop are explicit; the
 /// dropped `FUN_80273100` argument is inferred.
-pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param_5: u32) -> u32 {
+pub unsafe fn nw4r_snd_seq_player_setup(this: usize, bank: u32, mask: u32, param_4: u32, param_5: u32) -> u32 {
     lock_seq_manager();
     lock_seq_manager();
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcd) != 0 {
-        let object = if this != 0 { this + 0xc0 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
         let manager = call0_r(SEQ_MANAGER);
         platform::call2(FUN_8027BA90, manager, object as u32);
-        platform::write_u8(this + 0xcd, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
     }
 
-    if platform::read_u8(this + 0xcc) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, object as u32);
-        platform::write_u8(this + 0xcc, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
     }
 
     let mut slot = 0usize;
@@ -2688,7 +2689,7 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
             unlock_seq_manager();
         } else {
             platform::call1(FUN_80273100, track);
-            let manager = platform::read_u32(this + 0xf4) as usize;
+            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = platform::read_u32(vtable + 0x10) as usize;
             platform::call2(destroy, manager as u32, track);
@@ -2701,7 +2702,7 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
     unlock_seq_manager();
     unlock_seq_manager();
 
-    platform::in_frame(0x8027_1190, || fn_80271190(this, param_4, param_5));
+    platform::in_frame(0x8027_1190, || nw4r_snd_seq_player_init_param(this, param_4, param_5));
 
     let token = call0_r(FUN_801B1140);
     let mut count = 0i32;
@@ -2716,7 +2717,7 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
         bits >>= 1;
     }
 
-    let bank_vtable = platform::read_u32(bank as usize) as usize;
+    let bank_vtable = Nw4rSndDetailSeqTrackAllocator::at(bank as usize).unk_0() as usize;
     let count_slot = platform::read_u32(bank_vtable + 0x14) as usize;
     let capacity = platform::call1(count_slot, bank);
 
@@ -2739,7 +2740,7 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
                 lock_seq_manager();
                 if iter < 16 {
                     platform::write_u32(base + 0x100, track);
-                    fn_80272d80(track as usize, iter as u8);
+                    nw4r_snd_seq_track_set_player_track_no(track as usize, iter as u8);
                     unlock_seq_manager();
                 } else {
                     unlock_seq_manager();
@@ -2750,11 +2751,11 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
             iter += 1;
         }
         platform::call1(FUN_801B1180, token);
-        let object = if this != 0 { this + 0xb4 } else { this };
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80268D50, owner, object as u32);
-        platform::write_u32(this + 0xf4, bank);
-        platform::write_u8(this + 0xcc, 1);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_f4(bank);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(1);
         unlock_seq_manager();
         outcome = 0;
     }
@@ -2785,8 +2786,8 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_802718e0(this: usize, value: u8) {
-    platform::write_u8(this + 0xe9, value);
+pub unsafe fn nw4r_snd_seq_player_set_channel_priority(this: usize, value: u8) {
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e9(value);
 }
 
 /// Stores a byte at the control object's `+0xCF`.
@@ -2808,8 +2809,8 @@ pub unsafe fn fn_802718e0(this: usize, value: u8) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_802718f0(this: usize, value: u8) {
-    platform::write_u8(this + 0xcf, value);
+pub unsafe fn nw4r_snd_seq_player_set_release_priority_fix(this: usize, value: u8) {
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cf(value);
 }
 
 /// Stores the optional callback and its context at `+0xF8` / `+0xFC`.
@@ -2833,9 +2834,9 @@ pub unsafe fn fn_802718f0(this: usize, value: u8) {
 ///
 /// # Confidence
 /// high - both stores are explicit.
-pub unsafe fn fn_80271900(this: usize, callback: u32, context: u32) {
-    platform::write_u32(this + 0xf8, callback);
-    platform::write_u32(this + 0xfc, context);
+pub unsafe fn nw4r_snd_seq_player_set_seq_userproc_callback(this: usize, callback: u32, context: u32) {
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f8(callback);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_fc(context);
 }
 
 // ===========================================================================
@@ -2845,9 +2846,9 @@ pub unsafe fn fn_80271900(this: usize, callback: u32, context: u32) {
 /// Advances every live track once and reports whether any track is armed.
 ///
 /// `this` is the control object and `bank` the bank object. The routine takes
-/// the sequence mutex once, and for each of the 16 slots calls [`fn_802731d0`]
-/// and [`fn_802732a0`] on the live track. A negative result from `0x802732a0`
-/// ends that track through the same teardown as [`fn_80271640`]. If any
+/// the sequence mutex once, and for each of the 16 slots calls [`nw4r_snd_seq_track_update_channel_length`]
+/// and [`nw4r_snd_seq_track_parse_next_tick`] on the live track. A negative result from `0x802732a0`
+/// ends that track through the same teardown as [`nw4r_snd_seq_player_stop`]. If any
 /// track has byte `+5` set, the routine reports `0` (the "still playing"
 /// answer); otherwise it reports `1`.
 ///
@@ -2862,7 +2863,7 @@ pub unsafe fn fn_80271900(this: usize, callback: u32, context: u32) {
 ///   branch, the `if (*(char *)(iVar6 + 5) != '\0') bVar1 = true;` flag, a
 ///   final `FUN_801b2f40`, and the `!bVar1` return.
 /// - `// inferred:` `FUN_80273100` is printed with no argument and the live
-///   track is passed, as in [`fn_80271640`].
+///   track is passed, as in [`nw4r_snd_seq_player_stop`].
 ///
 /// # Arguments
 /// - `this`: sequence-control object (incoming `r3`).
@@ -2877,7 +2878,7 @@ pub unsafe fn fn_80271900(this: usize, callback: u32, context: u32) {
 ///
 /// # Confidence
 /// medium - the loop, negative-result branch and flag are explicit.
-pub unsafe fn fn_80271bb0(this: usize, bank: u32) -> u32 {
+pub unsafe fn nw4r_snd_seq_player_parse_next_tick(this: usize, bank: u32) -> u32 {
     lock_seq_manager();
 
     let mut armed = false;
@@ -2885,8 +2886,8 @@ pub unsafe fn fn_80271bb0(this: usize, bank: u32) -> u32 {
     while slot < 16 {
         let track = platform::read_u32(this + slot * 4 + 0x100);
         if track != 0 {
-            platform::in_frame(0x8027_31D0, || fn_802731d0(track as usize));
-            let step = platform::in_frame(0x8027_32A0, || fn_802732a0(track as usize, bank));
+            platform::in_frame(0x8027_31D0, || nw4r_snd_seq_track_update_channel_length(track as usize));
+            let step = platform::in_frame(0x8027_32A0, || nw4r_snd_seq_track_parse_next_tick(track as usize, bank));
             if (step as i32) < 0 {
                 lock_seq_manager();
                 let current = platform::read_u32(this + slot * 4 + 0x100);
@@ -2894,7 +2895,7 @@ pub unsafe fn fn_80271bb0(this: usize, bank: u32) -> u32 {
                     unlock_seq_manager();
                 } else {
                     platform::call1(FUN_80273100, current);
-                    let manager = platform::read_u32(this + 0xf4) as usize;
+                    let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
                     let vtable = platform::read_u32(manager) as usize;
                     let destroy = platform::read_u32(vtable + 0x10) as usize;
                     platform::call2(destroy, manager as u32, current);
@@ -2921,7 +2922,7 @@ pub unsafe fn fn_80271bb0(this: usize, bank: u32) -> u32 {
 ///
 /// The routine forwards `this` to `0x802660D0` (the member-record reset shared
 /// with the sound-element block) and clears the player's `+0x284` word, which
-/// [`fn_802725d0`] also writes and [`fn_802726d0`] tests as the clock delta.
+/// [`nw4r_snd_seq_sound_prepare_802725d0`] also writes and [`nw4r_snd_seq_sound_notify_load_async_end_seq_data`] tests as the clock delta.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no row for 0x802724A0 (slot 6 of the 12-word method array).
@@ -2955,7 +2956,7 @@ pub unsafe fn fn_802724a0(this: usize) {
 ///
 /// The routine notifies the player's vtable through the `+0x20` slot, reads
 /// the inner word from `0x80267380`, and rebuilds the embedded control object
-/// at `+0x110` through [`fn_802712b0`].
+/// at `+0x110` through [`nw4r_snd_seq_player_setup`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802724e0` at `0x802724E0` (124 bytes)
@@ -2966,26 +2967,26 @@ pub unsafe fn fn_802724a0(this: usize) {
 ///
 /// # Arguments
 /// - `this`: player object.
-/// - `param_2`, `param_3`: forwarded to [`fn_802712b0`] as mask/args.
+/// - `param_2`, `param_3`: forwarded to [`nw4r_snd_seq_player_setup`] as mask/args.
 /// - `param_4`: forwarded as its last argument.
 ///
 /// # Side effects
-/// - calls the `+0x20` notify slot, `0x80267380` and [`fn_802712b0`].
+/// - calls the `+0x20` notify slot, `0x80267380` and [`nw4r_snd_seq_player_setup`].
 ///
 /// # Safety
 /// `this` must point at a live player with a readable vtable.
 ///
 /// # Confidence
 /// medium - the three calls are explicit; the notify slot's meaning is
-/// inferred from the player constructor [`fn_802723a0`].
-pub unsafe fn fn_802724e0(this: usize, param_2: u32, param_3: u32, param_4: u32) {
-    let vtable = platform::read_u32(this) as usize;
+/// inferred from the player constructor [`nw4r_snd_seq_sound_ctor`].
+pub unsafe fn nw4r_snd_seq_sound_setup(this: usize, param_2: u32, param_3: u32, param_4: u32) {
+    let vtable = Nw4rSndDetailSeqSound::at(this).unk_0() as usize;
     let notify = platform::read_u32(vtable + 0x20) as usize;
     // observed: r3 = this and r4..r6 still hold the arguments at the `bctrl`.
     platform::call4(notify, this as u32, param_2, param_3, param_4);
 
     let inner = platform::call1(FUN_80267380, this as u32);
-    platform::in_frame(0x8027_12B0, || fn_802712b0(this.wrapping_add(0x110), param_2, param_3, inner, param_4));
+    platform::in_frame(0x8027_12B0, || nw4r_snd_seq_player_setup(this.wrapping_add(0x110), param_2, param_3, inner, param_4));
 }
 
 // ===========================================================================
@@ -3004,13 +3005,13 @@ pub unsafe fn fn_802724e0(this: usize, param_2: u32, param_3: u32, param_4: u32)
 ///   FUN_80271820(param_1 + 0x110, param_4, param_5); } *(undefined1 *)(param_1 + 0x289) = 1;`
 /// - `// inferred:` Ghidra drops the two `FUN_80271550` arguments; the
 ///   caller's `param_2` / `param_3` in `r4` / `r5` are forwarded, matching the
-///   `(this, start, length)` shape of [`fn_80271550`].
+///   `(this, start, length)` shape of [`nw4r_snd_seq_player_set_seq_data`].
 ///
 /// # Arguments
 /// - `this`: player object.
-/// - `start`, `length`: forwarded to [`fn_80271550`].
-/// - `mode`: forwarded to [`fn_80271820`].
-/// - `delta`: when positive, passed to [`fn_80271820`].
+/// - `start`, `length`: forwarded to [`nw4r_snd_seq_player_set_seq_data`].
+/// - `mode`: forwarded to [`nw4r_snd_seq_player_skip`].
+/// - `delta`: when positive, passed to [`nw4r_snd_seq_player_skip`].
 ///
 /// # Side effects
 /// - starts the track and advances the control clock,
@@ -3022,12 +3023,12 @@ pub unsafe fn fn_802724e0(this: usize, param_2: u32, param_3: u32, param_4: u32)
 /// # Confidence
 /// medium - the clock guard and byte store are explicit; the two forwarded
 /// start arguments are inferred from the callee shape.
-pub unsafe fn fn_80272560(this: usize, start: u32, length: u32, mode: u32, delta: u32) {
-    platform::in_frame(0x8027_1550, || fn_80271550(this.wrapping_add(0x110), start, length));
+pub unsafe fn nw4r_snd_seq_sound_prepare(this: usize, start: u32, length: u32, mode: u32, delta: u32) {
+    platform::in_frame(0x8027_1550, || nw4r_snd_seq_player_set_seq_data(this.wrapping_add(0x110), start, length));
     if (delta as i32) > 0 {
-        platform::in_frame(0x8027_1820, || fn_80271820(this.wrapping_add(0x110), mode, delta));
+        platform::in_frame(0x8027_1820, || nw4r_snd_seq_player_skip(this.wrapping_add(0x110), mode, delta));
     }
-    platform::write_u8(this + 0x289, 1);
+    Nw4rSndDetailSeqSound::at(this).set_unk_289(1);
 }
 
 // ===========================================================================
@@ -3040,7 +3041,7 @@ pub unsafe fn fn_80272560(this: usize, start: u32, length: u32, mode: u32, delta
 /// `+0x288` is set. When the word at `+0x04` is non-null and the chain
 /// through the caller's vtable slots `+0x40`/`+0x0C` yields a non-null
 /// result, the words at `+0x4A0`/`+0x4A4`/`+0x4A8` are stored, the
-/// [`fn_802726d0`] callback is installed at `+0x4AC`/`+0x4B0`, and the object
+/// [`nw4r_snd_seq_sound_notify_load_async_end_seq_data`] callback is installed at `+0x4AC`/`+0x4B0`, and the object
 /// is registered through `0x8027FDD0` / `0x8027FF60`. Otherwise the player's
 /// `+0x10` notify slot runs.
 ///
@@ -3070,29 +3071,29 @@ pub unsafe fn fn_80272560(this: usize, start: u32, length: u32, mode: u32, delta
 /// # Confidence
 /// medium - the stores and two-way branch are explicit; the notify slot's
 /// meaning is inferred.
-pub unsafe fn fn_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u32, param_5: u32) {
-    let holder = platform::read_u32(this + 4) as usize;
+pub unsafe fn nw4r_snd_seq_sound_prepare_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u32, param_5: u32) {
+    let holder = Nw4rSndDetailSeqSound::at(this).unk_4() as usize;
 
-    platform::write_u32(this + 0x28c, param_2 as u32);
-    platform::write_u32(this + 0x27c, param_3);
-    platform::write_u32(this + 0x280, param_4);
-    platform::write_u32(this + 0x284, param_5);
-    platform::write_u8(this + 0x288, 1);
+    Nw4rSndDetailSeqSound::at(this).set_unk_28c(param_2 as u32);
+    Nw4rSndDetailSeqSound::at(this).set_unk_27c(param_3);
+    Nw4rSndDetailSeqSound::at(this).set_unk_280(param_4);
+    Nw4rSndDetailSeqSound::at(this).set_unk_284(param_5);
+    Nw4rSndDetailSeqSound::at(this).set_unk_288(1);
 
     let mut registered = false;
     if holder != 0 {
-        let owner_vtable = platform::read_u32(param_2) as usize;
+        let owner_vtable = Nw4rUtFileStream::at(param_2).unk_0() as usize;
         let first = platform::read_u32(owner_vtable + 0x40) as usize;
         let id = platform::call1(first, param_2 as u32);
         let holder_vtable = platform::read_u32(holder) as usize;
         let second = platform::read_u32(holder_vtable + 0x0c) as usize;
         let chained = platform::call2(second, holder as u32, id);
         if chained != 0 {
-            platform::write_u32(this + 0x4a0, param_2 as u32);
-            platform::write_u32(this + 0x4a4, chained);
-            platform::write_u32(this + 0x4a8, id);
-            platform::write_u32(this + 0x4ac, 0x8027_26D0);
-            platform::write_u32(this + 0x4b0, this as u32);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4a0(param_2 as u32);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4a4(chained);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4a8(id);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4ac(0x8027_26D0);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4b0(this as u32);
             let registry = call0_r(FUN_8027FDD0);
             platform::call3(FUN_8027FF60, registry, this.wrapping_add(0x490) as u32, 1);
             registered = true;
@@ -3100,7 +3101,7 @@ pub unsafe fn fn_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u3
     }
 
     if !registered {
-        let vtable = platform::read_u32(this) as usize;
+        let vtable = Nw4rSndDetailSeqSound::at(this).unk_0() as usize;
         let notify = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(notify, this as u32);
     }
@@ -3113,7 +3114,7 @@ pub unsafe fn fn_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u3
 /// Runs the player's per-cycle callback body.
 ///
 /// Byte `+0x288` is cleared. A null first argument stops the player through
-/// `0x80266250`; otherwise slot 0 is restarted through [`fn_80271550`], the
+/// `0x80266250`; otherwise slot 0 is restarted through [`nw4r_snd_seq_player_set_seq_data`], the
 /// clock is advanced when `+0x284` is positive, and byte `+0x289` is set.
 ///
 /// # Original
@@ -3125,12 +3126,12 @@ pub unsafe fn fn_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u3
 ///   FUN_80271820(param_3 + 0x110, *(undefined4 *)(param_3 + 0x280)); manual
 ///   (second call) }; *(undefined1 *)(param_3 + 0x289) = 1; }`
 /// - `// inferred:` the second `FUN_80271820` argument is `+0x280` and the
-///   third is the `+0x284` word, matching [`fn_80271820`]'s clock call in
-///   [`fn_80272560`].
+///   third is the `+0x284` word, matching [`nw4r_snd_seq_player_skip`]'s clock call in
+///   [`nw4r_snd_seq_sound_prepare`].
 ///
 /// # Arguments
 /// - `param_1`: null stops the player, non-null restarts it.
-/// - `param_2`: start word forwarded to [`fn_80271550`].
+/// - `param_2`: start word forwarded to [`nw4r_snd_seq_player_set_seq_data`].
 /// - `this`: player object (third parameter in the C).
 ///
 /// # Side effects
@@ -3142,17 +3143,17 @@ pub unsafe fn fn_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u3
 /// # Confidence
 /// medium - the branch and byte stores are explicit; the second clock
 /// argument is reconstructed from the register shape.
-pub unsafe fn fn_802726d0(param_1: u32, param_2: u32, this: usize) {
+pub unsafe fn nw4r_snd_seq_sound_notify_load_async_end_seq_data(param_1: u32, param_2: u32, this: usize) {
     platform::write_u8(this + 0x288, 0);
     if param_1 == 0 {
         platform::call2(FUN_80266250, this as u32, 0);
     } else {
         let length = platform::read_u32(this + 0x27c);
-        platform::in_frame(0x8027_1550, || fn_80271550(this.wrapping_add(0x110), param_2, length));
+        platform::in_frame(0x8027_1550, || nw4r_snd_seq_player_set_seq_data(this.wrapping_add(0x110), param_2, length));
         if (platform::read_u32(this + 0x284) as i32) > 0 {
             let mode = platform::read_u32(this + 0x280);
             let delta = platform::read_u32(this + 0x284);
-            platform::in_frame(0x8027_1820, || fn_80271820(this.wrapping_add(0x110), mode, delta));
+            platform::in_frame(0x8027_1820, || nw4r_snd_seq_player_skip(this.wrapping_add(0x110), mode, delta));
         }
         platform::write_u8(this + 0x289, 1);
     }
@@ -3165,7 +3166,7 @@ pub unsafe fn fn_802726d0(param_1: u32, param_2: u32, this: usize) {
 /// Releases the sequence player's registrations, second vtable object, note
 /// record and list link.
 ///
-/// When byte `+0x288` is set the small-element registry from [`fn_8027fdd0`]
+/// When byte `+0x288` is set the small-element registry from [`nw4r_snd_task_manager_get_instance`]
 /// is asked to drop the `+0x490` object through `0x802802D0`. The `+0x28C`
 /// object is then notified through vtable slot `+0x10` and cleared. Finally
 /// `0x80267190` tears down the note record and the player is unlinked from the
@@ -3218,7 +3219,7 @@ pub unsafe fn fn_80272750(this: usize) {
 ///
 /// The `+0x490` second-vtable object is passed to `0x8027FD90` with a zero
 /// flag, the embedded control object at `+0x110` is destroyed through
-/// [`fn_80271000`] with `-1`, and a positive flag releases the player itself
+/// [`nw4r_snd_seq_player_dtor`] with `-1`, and a positive flag releases the player itself
 /// through `0x802B9280`. The player address is returned in all cases.
 ///
 /// # Original (untabled)
@@ -3246,7 +3247,7 @@ pub unsafe fn fn_80272830(this: usize, flag: i32) -> u32 {
         // `addic. r3,r3,0x490` forms the second-vtable address and tests it;
         // the image only skips this call when that address is zero.
         platform::call2(FUN_8027FD90, (this + 0x490) as u32, 0);
-        platform::in_frame(0x8027_1000, || fn_80271000(this.wrapping_add(0x110), 0xFFFF_FFFF));
+        platform::in_frame(0x8027_1000, || nw4r_snd_seq_player_dtor(this.wrapping_add(0x110), 0xFFFF_FFFF));
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
         }
@@ -3264,12 +3265,12 @@ pub unsafe fn fn_80272830(this: usize, flag: i32) -> u32 {
 /// - Ghidra: `FUN_802728a0` at `0x802728A0` (8 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802728a0_FUN_802728a0.c`
 /// - observed: `FUN_802718e0(param_1 + 0x110);`
-/// - `// inferred:` the value in `r4` is forwarded to [`fn_802718e0`], whose
+/// - `// inferred:` the value in `r4` is forwarded to [`nw4r_snd_seq_player_set_channel_priority`], whose
 ///   second parameter Ghidra drops here.
 ///
 /// # Arguments
 /// - `this`: player object.
-/// - `value`: byte forwarded to [`fn_802718e0`].
+/// - `value`: byte forwarded to [`nw4r_snd_seq_player_set_channel_priority`].
 ///
 /// # Side effects
 /// Writes the control object's `+0xE9`.
@@ -3280,8 +3281,8 @@ pub unsafe fn fn_80272830(this: usize, flag: i32) -> u32 {
 /// # Confidence
 /// medium - the call and `+0x110` offset are explicit; the forwarded value
 /// is inferred from the callee signature.
-pub unsafe fn fn_802728a0(this: usize, value: u8) {
-    fn_802718e0(this.wrapping_add(0x110), value);
+pub unsafe fn nw4r_snd_seq_sound_set_channel_priority(this: usize, value: u8) {
+    nw4r_snd_seq_player_set_channel_priority(this.wrapping_add(0x110), value);
 }
 
 /// Forwards a byte to the embedded control object's `+0xCF`.
@@ -3290,11 +3291,11 @@ pub unsafe fn fn_802728a0(this: usize, value: u8) {
 /// - Ghidra: `FUN_802728b0` at `0x802728B0` (8 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802728b0_FUN_802728b0.c`
 /// - observed: `FUN_802718f0(param_1 + 0x110);`
-/// - `// inferred:` the value in `r4` is forwarded to [`fn_802718f0`].
+/// - `// inferred:` the value in `r4` is forwarded to [`nw4r_snd_seq_player_set_release_priority_fix`].
 ///
 /// # Arguments
 /// - `this`: player object.
-/// - `value`: byte forwarded to [`fn_802718f0`].
+/// - `value`: byte forwarded to [`nw4r_snd_seq_player_set_release_priority_fix`].
 ///
 /// # Side effects
 /// Writes the control object's `+0xCF`.
@@ -3305,8 +3306,8 @@ pub unsafe fn fn_802728a0(this: usize, value: u8) {
 /// # Confidence
 /// medium - the call and `+0x110` offset are explicit; the forwarded value
 /// is inferred from the callee signature.
-pub unsafe fn fn_802728b0(this: usize, value: u8) {
-    fn_802718f0(this.wrapping_add(0x110), value);
+pub unsafe fn nw4r_snd_seq_sound_set_release_priority_fix(this: usize, value: u8) {
+    nw4r_snd_seq_player_set_release_priority_fix(this.wrapping_add(0x110), value);
 }
 
 /// Forwards callback and context to the embedded control object.
@@ -3316,11 +3317,11 @@ pub unsafe fn fn_802728b0(this: usize, value: u8) {
 /// - Evidence: `work/ghidra/main-gb/export/802728c0_FUN_802728c0.c`
 /// - observed: `FUN_80271900(param_1 + 0x110);`
 /// - `// inferred:` the callback/context in `r4`/`r5` are forwarded to
-///   [`fn_80271900`], whose parameters Ghidra drops here.
+///   [`nw4r_snd_seq_player_set_seq_userproc_callback`], whose parameters Ghidra drops here.
 ///
 /// # Arguments
 /// - `this`: player object.
-/// - `callback`, `context`: forwarded to [`fn_80271900`].
+/// - `callback`, `context`: forwarded to [`nw4r_snd_seq_player_set_seq_userproc_callback`].
 ///
 /// # Side effects
 /// Writes the control object's `+0xF8` / `+0xFC`.
@@ -3331,8 +3332,8 @@ pub unsafe fn fn_802728b0(this: usize, value: u8) {
 /// # Confidence
 /// medium - the call and `+0x110` offset are explicit; the forwarded words
 /// are inferred from the callee signature.
-pub unsafe fn fn_802728c0(this: usize, callback: u32, context: u32) {
-    fn_80271900(this.wrapping_add(0x110), callback, context);
+pub unsafe fn nw4r_snd_seq_sound_set_seq_userproc_callback(this: usize, callback: u32, context: u32) {
+    nw4r_snd_seq_player_set_seq_userproc_callback(this.wrapping_add(0x110), callback, context);
 }
 
 // ===========================================================================
@@ -3376,7 +3377,7 @@ pub unsafe fn fn_802728d0(this: usize) {
 /// Copies a control track value into a word and returns `1`.
 ///
 /// When byte `+0x85` is clear the word is set to `0xFFFF`; otherwise the
-/// value comes from [`fn_802719b0`] on the embedded control object. The
+/// value comes from [`nw4r_snd_seq_player_get_local_variable`] on the embedded control object. The
 /// routine always returns `1` (the "found" answer used by the bank chain).
 ///
 /// # Original
@@ -3385,12 +3386,12 @@ pub unsafe fn fn_802728d0(this: usize) {
 /// - observed: `if (*(char *)(param_1 + 0x85) == '\0') { *param_3 = 0xffff; }
 ///   else { uVar1 = FUN_802719b0(param_1 + 0x110); *param_3 = uVar1; } return 1;`
 /// - `// inferred:` Ghidra drops the index argument to `FUN_802719b0`; the
-///   caller's `param_2` in `r4` is forwarded, matching [`fn_802719b0`]'s
+///   caller's `param_2` in `r4` is forwarded, matching [`nw4r_snd_seq_player_get_local_variable`]'s
 ///   `(this, index)` shape.
 ///
 /// # Arguments
 /// - `this`: player object.
-/// - `index`: forwarded to [`fn_802719b0`].
+/// - `index`: forwarded to [`nw4r_snd_seq_player_get_local_variable`].
 /// - `out`: writable word receiving the value.
 ///
 /// # Returns
@@ -3405,11 +3406,11 @@ pub unsafe fn fn_802728d0(this: usize) {
 /// # Confidence
 /// medium - the guard, copy and return are explicit; the forwarded index is
 /// inferred from the callee signature.
-pub unsafe fn fn_802729c0(this: usize, index: i32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_seq_sound_read_variable(this: usize, index: i32, out: usize) -> u32 {
     if platform::read_u8(this + 0x85) == 0 {
         platform::write_u16(out, 0xffff);
     } else {
-        let value = fn_802719b0(this.wrapping_add(0x110), index);
+        let value = nw4r_snd_seq_player_get_local_variable(this.wrapping_add(0x110), index);
         platform::write_u16(out, value as u16);
     }
     1
@@ -3428,8 +3429,8 @@ pub unsafe fn fn_802729c0(this: usize, index: i32, out: usize) -> u32 {
 ///
 /// # Arguments
 /// - `this`: player object.
-/// - `index`: slot forwarded to [`fn_802719c0`].
-/// - `value`: `i16` value forwarded to [`fn_802719c0`].
+/// - `index`: slot forwarded to [`nw4r_snd_seq_player_set_local_variable`].
+/// - `value`: `i16` value forwarded to [`nw4r_snd_seq_player_set_local_variable`].
 ///
 /// # Returns
 /// `1` always.
@@ -3442,8 +3443,8 @@ pub unsafe fn fn_802729c0(this: usize, index: i32, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the forwarded call and constant return are explicit.
-pub unsafe fn fn_80272a10(this: usize, index: i32, value: i16) -> u32 {
-    fn_802719c0(this.wrapping_add(0x110), index, value as u16);
+pub unsafe fn nw4r_snd_seq_sound_write_variable(this: usize, index: i32, value: i16) -> u32 {
+    nw4r_snd_seq_player_set_local_variable(this.wrapping_add(0x110), index, value as u16);
     1
 }
 
@@ -3470,7 +3471,7 @@ pub unsafe fn fn_80272a10(this: usize, index: i32, value: i16) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and two returns are explicit.
-pub unsafe fn fn_80272a40(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_seq_sound_get_tick(this: usize) -> u32 {
     if platform::read_u8(this + 0x85) == 0 {
         return 0;
     }
@@ -3499,7 +3500,7 @@ pub unsafe fn fn_80272a40(this: usize) -> u32 {
 /// `this` must be readable at `+0x274`.
 ///
 /// # Confidence
-/// high - the branchless non-zero test is the same one used by [`fn_80272a40`].
+/// high - the branchless non-zero test is the same one used by [`nw4r_snd_seq_sound_get_tick`].
 pub unsafe fn fn_80272a60(this: usize) -> u32 {
     (platform::read_u32(this + 0x274) != 0) as u32
 }
@@ -3510,7 +3511,7 @@ pub unsafe fn fn_80272a60(this: usize) -> u32 {
 
 /// Detaches the `+0x274` holder from its chain object.
 ///
-/// The holder word is loaded and handed to [`fn_80272d40`], which unlinks it
+/// The holder word is loaded and handed to [`nw4r_snd_seq_sound_handle_detach_sound`], which unlinks it
 /// from the chain.
 ///
 /// # Original (untabled)
@@ -3527,7 +3528,7 @@ pub unsafe fn fn_80272a60(this: usize) -> u32 {
 /// # Confidence
 /// high - the load and tail branch are literal.
 pub unsafe fn fn_80272a80(this: usize) {
-    fn_80272d40(platform::read_u32(this + 0x274) as usize);
+    nw4r_snd_seq_sound_handle_detach_sound(platform::read_u32(this + 0x274) as usize);
 }
 
 // ===========================================================================
@@ -3606,7 +3607,7 @@ pub unsafe fn fn_80272c00(this: usize) -> u32 {
 /// `this + 0x289` must be readable.
 ///
 /// # Confidence
-/// high - the byte load is literal; [`fn_80272560`] and [`fn_802726d0`] both
+/// high - the byte load is literal; [`nw4r_snd_seq_sound_prepare`] and [`nw4r_snd_seq_sound_notify_load_async_end_seq_data`] both
 /// set this byte after starting the track.
 pub unsafe fn fn_80272c10(this: usize) -> u32 {
     platform::read_u8(this + 0x289) as u32
@@ -3680,12 +3681,12 @@ pub unsafe fn fn_80272c20() -> u32 {
 /// # Confidence
 /// medium - the walk and assignments are explicit; the sentinel address
 /// derives from the documented `r13` base.
-pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
-    platform::write_u32(holder, 0);
+pub unsafe fn nw4r_snd_seq_sound_handle_ctor(holder: usize, owner: usize) -> usize {
+    Nw4rSndSeqSoundHandle::at(holder).set_unk_0(0);
     if owner == 0 {
         return holder;
     }
-    let mut chain = platform::read_u32(owner) as usize;
+    let mut chain = Nw4rSndSoundHandle::at(owner).unk_0() as usize;
     if chain == 0 {
         return holder;
     }
@@ -3707,7 +3708,7 @@ pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
     }
 
     if found {
-        platform::write_u32(holder, chain as u32);
+        Nw4rSndSeqSoundHandle::at(holder).set_unk_0(chain as u32);
         let vtable = platform::read_u32(chain) as usize;
         let probe = platform::read_u32(vtable + 0x18) as usize;
         if platform::call1(probe, chain as u32) != 0 {
@@ -3750,13 +3751,13 @@ pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two guards and two stores are explicit.
-pub unsafe fn fn_80272d40(holder: usize) {
-    let chain = platform::read_u32(holder) as usize;
+pub unsafe fn nw4r_snd_seq_sound_handle_detach_sound(holder: usize) {
+    let chain = Nw4rSndSeqSoundHandle::at(holder).unk_0() as usize;
     if chain != 0 && platform::read_u32(chain + 0x274) as usize == holder {
         platform::write_u32(chain + 0x274, 0);
     }
-    if platform::read_u32(holder) != 0 {
-        platform::write_u32(holder, 0);
+    if Nw4rSndSeqSoundHandle::at(holder).unk_0() != 0 {
+        Nw4rSndSeqSoundHandle::at(holder).set_unk_0(0);
     }
 }
 
@@ -3783,8 +3784,8 @@ pub unsafe fn fn_80272d40(holder: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_80272d80(track: usize, slot: u8) {
-    platform::write_u8(track + 4, slot);
+pub unsafe fn nw4r_snd_seq_track_set_player_track_no(track: usize, slot: u8) {
+    Nw4rSndDetailSeqTrack::at(track).set_unk_4(slot);
 }
 
 // ===========================================================================
@@ -3796,7 +3797,7 @@ pub unsafe fn fn_80272d80(track: usize, slot: u8) {
 /// Installs the `0x8034F050` vtable, clears byte `+5`, initialises the
 /// `+0x58` sub-object through `0x8026DB50`, clears the `+0x70..+0x87` counter
 /// block and the `+0xC4`/`+0xC8` words, then finishes with
-/// [`fn_80272f40`].
+/// [`nw4r_snd_seq_track_init_param`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80272d90` at `0x80272D90` (160 bytes)
@@ -3815,7 +3816,7 @@ pub unsafe fn fn_80272d80(track: usize, slot: u8) {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// - calls `0x8026DB50` and [`fn_80272f40`],
+/// - calls `0x8026DB50` and [`nw4r_snd_seq_track_init_param`],
 /// - writes the field set listed above.
 ///
 /// # Safety
@@ -3824,33 +3825,33 @@ pub unsafe fn fn_80272d80(track: usize, slot: u8) {
 /// # Confidence
 /// high - every store is explicit; only the word-to-byte conversion is
 /// mechanical.
-pub unsafe fn fn_80272d90(this: usize) -> usize {
-    platform::write_u32(this, VT_SEQ_TRACK);
-    platform::write_u8(this + 5, 0);
+pub unsafe fn nw4r_snd_seq_track_ctor(this: usize) -> usize {
+    Nw4rSndDetailSeqTrack::at(this).set_unk_0(VT_SEQ_TRACK);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_5(0);
 
     platform::call1(FUN_8026DB50, this.wrapping_add(0x58) as u32);
 
-    platform::write_u8(this + 0x70, 0);
-    platform::write_u8(this + 0x71, 0);
-    platform::write_u16(this + 0x72, 0);
-    platform::write_u16(this + 0x74, 0);
-    platform::write_u8(this + 0x76, 0);
-    platform::write_u8(this + 0x77, 0);
-    platform::write_u16(this + 0x78, 0);
-    platform::write_u16(this + 0x7a, 0);
-    platform::write_u8(this + 0x7c, 0);
-    platform::write_u8(this + 0x7d, 0);
-    platform::write_u16(this + 0x7e, 0);
-    platform::write_u16(this + 0x80, 0);
-    platform::write_u8(this + 0x82, 0);
-    platform::write_u8(this + 0x83, 0);
-    platform::write_u16(this + 0x84, 0);
-    platform::write_u16(this + 0x86, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_70(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_71(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_72(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_74(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_76(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_77(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_78(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7d(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7e(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_80(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_82(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_83(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_84(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_86(0);
 
-    platform::write_u32(this + 0xc4, 0);
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c4(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
 
-    platform::in_frame(0x8027_2F40, || fn_80272f40(this));
+    platform::in_frame(0x8027_2F40, || nw4r_snd_seq_track_init_param(this));
 
     this
 }
@@ -3866,7 +3867,7 @@ pub unsafe fn fn_80272d90(this: usize) -> usize {
 /// `+0xD4`) is walked with `FUN_802686A0` for nodes whose byte `+0x36` is
 /// set, then re-walked with `FUN_80268C40` on every node. The head and byte
 /// `+5` are cleared; when `param_2` is positive `0x802B9280` destroys the
-/// object. This mirrors [`fn_80273100`] for a plain track object.
+/// object. This mirrors [`nw4r_snd_seq_track_close`] for a plain track object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80272e30` at `0x80272E30` (260 bytes)
@@ -3892,19 +3893,19 @@ pub unsafe fn fn_80272d90(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guards, walks and mutex pairs are explicit.
-pub unsafe fn fn_80272e30(this: usize, destroy: i32) -> usize {
+pub unsafe fn nw4r_snd_seq_track_dtor(this: usize, destroy: i32) -> usize {
     if this == 0 {
         return 0;
     }
 
-    platform::write_u32(this, VT_SEQ_TRACK);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_0(VT_SEQ_TRACK);
 
     lock_seq_manager();
     lock_seq_manager();
 
     platform::call1(FUN_80273560, this as u32);
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             platform::call1(FUN_802686A0, node as u32);
@@ -3916,16 +3917,16 @@ pub unsafe fn fn_80272e30(this: usize, destroy: i32) -> usize {
 
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
         node = platform::read_u32(node + 0xd4) as usize;
     }
 
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
     unlock_seq_manager();
 
-    platform::write_u8(this + 5, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_5(0);
     unlock_seq_manager();
 
     if destroy > 0 {
@@ -3971,80 +3972,80 @@ pub unsafe fn fn_80272e30(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// high - every store is explicit; only the small-data values are read at
 /// run time.
-pub unsafe fn fn_80272f40(this: usize) {
+pub unsafe fn nw4r_snd_seq_track_init_param(this: usize) {
     let default_a = platform::read_u32(SDA2_TRACK_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_TRACK_DEFAULT_B);
 
-    platform::write_u32(this + 8, default_a);
-    platform::write_u32(this + 0x0c, default_a);
-    platform::write_u32(this + 0x10, default_b);
-    platform::write_u32(this + 0x14, default_b);
-    platform::write_u32(this + 0x18, default_a);
-    platform::write_u32(this + 0x1c, 0);
-    platform::write_u32(this + 0x20, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8(f32::from_bits(default_a));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c(f32::from_bits(default_a));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_10(f32::from_bits(default_b));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_14(f32::from_bits(default_b));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_18(f32::from_bits(default_a));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_1c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_20(0);
 
-    platform::write_u8(this + 0x24, 1);
-    platform::write_u8(this + 0x25, 1);
-    platform::write_u8(this + 0x26, 0);
-    platform::write_u8(this + 0x27, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_24(1);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_25(1);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_26(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_27(0);
 
-    platform::write_u8(this + 0x40, 0);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u8(this + 0x48, 0);
-    platform::write_u8(this + 0x49, 0);
-    platform::write_u8(this + 0x4a, 0);
-    platform::write_u8(this + 0x4b, 0);
-    platform::write_u8(this + 0x4c, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_40(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_44(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_48(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_49(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_4a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_4b(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_4c(0);
 
-    platform::write_u32(this + 0x50, 0);
-    platform::write_u32(this + 0x54, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_50(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_54(0);
 
     platform::call1(FUN_8026DB50, this.wrapping_add(0x58) as u32);
 
-    platform::write_u8(this + 0x68, 0);
-    platform::write_u32(this + 0x6c, default_b);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_68(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_6c(f32::from_bits(default_b));
 
-    platform::write_u8(this + 0x70, 0x7f);
-    platform::write_u8(this + 0x71, 0x7f);
-    platform::write_u16(this + 0x72, 0);
-    platform::write_u16(this + 0x74, 0);
-    platform::write_u8(this + 0x76, 0);
-    platform::write_u8(this + 0x77, 0);
-    platform::write_u16(this + 0x78, 0);
-    platform::write_u16(this + 0x7a, 0);
-    platform::write_u8(this + 0x7c, 0);
-    platform::write_u8(this + 0x7d, 0);
-    platform::write_u16(this + 0x7e, 0);
-    platform::write_u16(this + 0x80, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_70(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_71(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_72(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_74(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_76(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_77(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_78(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7d(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7e(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_80(0);
 
-    platform::write_u8(this + 0x88, 0x7f);
-    platform::write_u8(this + 0x89, 0x7f);
-    platform::write_u8(this + 0x82, 0);
-    platform::write_u8(this + 0x83, 0);
-    platform::write_u16(this + 0x84, 0);
-    platform::write_u16(this + 0x86, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_88(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_89(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_82(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_83(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_84(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_86(0);
 
-    platform::write_u8(this + 0x8a, 2);
-    platform::write_u8(this + 0x8b, 0);
-    platform::write_u8(this + 0x8c, 0);
-    platform::write_u8(this + 0x8d, 0x40);
-    platform::write_u8(this + 0x8e, 0x3c);
-    platform::write_u8(this + 0x8f, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8a(2);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8b(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8d(0x40);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8e(0x3c);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8f(0);
 
-    platform::write_u8(this + 0x90, 0xff);
-    platform::write_u8(this + 0x91, 0xff);
-    platform::write_u8(this + 0x92, 0xff);
-    platform::write_u8(this + 0x93, 0xff);
-    platform::write_u16(this + 0x94, 0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_90(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_91(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_92(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_93(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_94(0xff);
 
-    platform::write_u8(this + 0x96, 0x7f);
-    platform::write_u8(this + 0x97, 0);
-    platform::write_u8(this + 0x98, 0);
-    platform::write_u8(this + 0x99, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_96(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_97(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_98(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_99(0);
 
-    platform::write_u32(this + 0x9c, default_b);
-    platform::write_u8(this + 0x9a, 0);
-    platform::write_u32(this + 0xa0, default_b);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_9c(f32::from_bits(default_b));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_9a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_a0(f32::from_bits(default_b));
 
     let mut offset = 0xa4usize;
     while offset < 0xc4 {
@@ -4089,15 +4090,15 @@ pub unsafe fn fn_80272f40(this: usize) {
 /// # Confidence
 /// medium - the guard and walk are explicit; the counter/flag roles are
 /// inferred from the comparisons.
-pub unsafe fn fn_802731d0(this: usize) {
+pub unsafe fn nw4r_snd_seq_track_update_channel_length(this: usize) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 5) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_5() == 0 {
         unlock_seq_manager();
         return;
     }
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         let counter = platform::read_u32(node + 0xb0) as i32;
         if counter > 0 {
@@ -4106,7 +4107,7 @@ pub unsafe fn fn_802731d0(this: usize) {
         let reached = platform::read_u32(node + 0xb0) == 0;
         if reached
             && platform::read_u32(node) != 4
-            && platform::read_u8(this + 0x4c) == 0
+            && Nw4rSndDetailSeqTrack::at(this).unk_4c() == 0
         {
             platform::call1(FUN_80268710, node as u32);
         }
@@ -4165,45 +4166,45 @@ pub unsafe fn fn_802731d0(this: usize) {
 ///
 /// # Confidence
 /// medium - the counter and branch shapes are explicit; the return-value
-/// meanings are inferred from [`fn_80271bb0`]'s ` < 0` test.
-pub unsafe fn fn_802732a0(this: usize, param_2: u32) -> i32 {
+/// meanings are inferred from [`nw4r_snd_seq_player_parse_next_tick`]'s ` < 0` test.
+pub unsafe fn nw4r_snd_seq_track_parse_next_tick(this: usize, param_2: u32) -> i32 {
     lock_seq_manager();
 
-    if platform::read_u8(this + 5) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_5() == 0 {
         unlock_seq_manager();
         return 0;
     }
 
-    if (platform::read_u16(this + 0x74) as i16) < (platform::read_u16(this + 0x72) as i16) {
-        let v = platform::read_u16(this + 0x74).wrapping_add(1);
-        platform::write_u16(this + 0x74, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_74() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_72() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_74().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_74(v);
     }
-    if (platform::read_u16(this + 0x7a) as i16) < (platform::read_u16(this + 0x78) as i16) {
-        let v = platform::read_u16(this + 0x7a).wrapping_add(1);
-        platform::write_u16(this + 0x7a, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_7a() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_78() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_7a().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_7a(v);
     }
-    if (platform::read_u16(this + 0x80) as i16) < (platform::read_u16(this + 0x7e) as i16) {
-        let v = platform::read_u16(this + 0x80).wrapping_add(1);
-        platform::write_u16(this + 0x80, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_80() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_7e() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_80().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_80(v);
     }
-    if (platform::read_u16(this + 0x86) as i16) < (platform::read_u16(this + 0x84) as i16) {
-        let v = platform::read_u16(this + 0x86).wrapping_add(1);
-        platform::write_u16(this + 0x86, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_86() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_84() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_86().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_86(v);
     }
 
-    if platform::read_u8(this + 0x4a) != 0 {
-        if platform::read_u32(this + 0xc8) != 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_4a() != 0 {
+        if Nw4rSndDetailSeqTrack::at(this).unk_c8() != 0 {
             unlock_seq_manager();
             return 1;
         }
-        platform::write_u8(this + 0x4a, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_4a(0);
     }
 
-    let countdown = platform::read_u32(this + 0x44) as i32;
+    let countdown = Nw4rSndDetailSeqTrack::at(this).unk_44() as i32;
     let expired = countdown < 1
         || {
             let next = countdown - 1;
-            platform::write_u32(this + 0x44, next as u32);
+            Nw4rSndDetailSeqTrack::at(this).set_unk_44(next as u32);
             next < 1
         };
 
@@ -4212,17 +4213,17 @@ pub unsafe fn fn_802732a0(this: usize, param_2: u32) -> i32 {
         return 1;
     }
 
-    if platform::read_u32(this + 0x20) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_20() == 0 {
         unlock_seq_manager();
         return 1;
     }
 
     loop {
-        if platform::read_u32(this + 0x44) != 0 || platform::read_u8(this + 0x4a) != 0 {
+        if Nw4rSndDetailSeqTrack::at(this).unk_44() != 0 || Nw4rSndDetailSeqTrack::at(this).unk_4a() != 0 {
             unlock_seq_manager();
             return 1;
         }
-        let vtable = platform::read_u32(this) as usize;
+        let vtable = Nw4rSndDetailSeqTrack::at(this).unk_0() as usize;
         let step = platform::read_u32(vtable + 0x0c) as usize;
         let result = platform::call2(step, this as u32, param_2);
         if result == 1 {
@@ -4265,12 +4266,12 @@ pub unsafe fn fn_802732a0(this: usize, param_2: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the walk and two guarded calls are explicit.
-pub unsafe fn fn_80273430(this: usize, value: u32) {
+pub unsafe fn nw4r_snd_seq_track_release_all_channel(this: usize, value: u32) {
     lock_seq_manager();
 
     platform::call1(FUN_80273560, this as u32);
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             if (value as i32) > -1 {
@@ -4317,10 +4318,10 @@ pub unsafe fn fn_80273430(this: usize, value: u32) {
 /// medium - the walk and writes are explicit; the negated-byte comparison is
 /// preserved verbatim (`param_2 != (byte != 0)`) because the C encodes it as
 /// a sign trick.
-pub unsafe fn fn_802734c0(this: usize, mode: u32) {
+pub unsafe fn nw4r_snd_seq_track_pause_all_channel(this: usize, mode: u32) {
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             let prev = platform::read_u8(node + 0x35) as u32;
@@ -4365,16 +4366,16 @@ pub unsafe fn fn_802734c0(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the walk and clear are explicit.
-pub unsafe fn fn_80273ae0(this: usize) {
+pub unsafe fn nw4r_snd_seq_track_free_all_channel(this: usize) {
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
         node = platform::read_u32(node + 0xd4) as usize;
     }
 
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
     unlock_seq_manager();
 }
 
@@ -4417,7 +4418,7 @@ pub unsafe fn fn_80273ae0(this: usize) {
 ///
 /// # Confidence
 /// high - both unlink branches and the early exits are explicit.
-pub unsafe fn fn_80273b50(node: usize, mode: i32, owner: usize) {
+pub unsafe fn nw4r_snd_seq_track_channel_callback_func(node: usize, mode: i32, owner: usize) {
     lock_seq_manager();
 
     if mode == 0 || mode == 2 {
@@ -4433,7 +4434,7 @@ pub unsafe fn fn_80273b50(node: usize, mode: i32, owner: usize) {
 
     let head = platform::read_u32(owner + 0xc8) as usize;
     if head == node {
-        let next = platform::read_u32(node + 0xd4);
+        let next = Nw4rSndDetailChannel::at(node).unk_d4();
         platform::write_u32(owner + 0xc8, next);
         unlock_seq_manager();
         return;
@@ -4447,7 +4448,7 @@ pub unsafe fn fn_80273b50(node: usize, mode: i32, owner: usize) {
             return;
         }
         if current == node {
-            let next = platform::read_u32(node + 0xd4);
+            let next = Nw4rSndDetailChannel::at(node).unk_d4();
             platform::write_u32(previous + 0xd4, next);
             unlock_seq_manager();
             return;
@@ -4491,26 +4492,26 @@ pub unsafe fn fn_80273b50(node: usize, mode: i32, owner: usize) {
 ///
 /// # Confidence
 /// high - all four branches and the nested lock pairs are explicit.
-pub unsafe fn fn_80273c40(this: usize, mode: i32) {
+pub unsafe fn nw4r_snd_seq_track_set_mute(this: usize, mode: i32) {
     lock_seq_manager();
 
     if mode == 0 {
-        platform::write_u8(this + 0x48, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(0);
     } else if mode == 3 {
         lock_seq_manager();
-        let mut node = platform::read_u32(this + 0xc8) as usize;
+        let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
             platform::call1(FUN_80268C40, node as u32);
             platform::call1(FUN_80268790, node as u32);
             node = platform::read_u32(node + 0xd4) as usize;
         }
-        platform::write_u32(this + 0xc8, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
         unlock_seq_manager();
-        platform::write_u8(this + 0x48, 1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(1);
     } else if mode == 2 {
         lock_seq_manager();
         platform::call1(FUN_80273560, this as u32);
-        let mut node = platform::read_u32(this + 0xc8) as usize;
+        let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
             if platform::read_u8(node + 0x36) != 0 {
                 platform::call1(FUN_802686A0, node as u32);
@@ -4520,17 +4521,17 @@ pub unsafe fn fn_80273c40(this: usize, mode: i32) {
         unlock_seq_manager();
 
         lock_seq_manager();
-        let mut node = platform::read_u32(this + 0xc8) as usize;
+        let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
             platform::call1(FUN_80268C40, node as u32);
             node = platform::read_u32(node + 0xd4) as usize;
         }
-        platform::write_u32(this + 0xc8, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
         unlock_seq_manager();
 
-        platform::write_u8(this + 0x48, 1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(1);
     } else if mode == 1 {
-        platform::write_u8(this + 0x48, 1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(1);
     }
 
     unlock_seq_manager();
@@ -4559,7 +4560,7 @@ pub unsafe fn fn_80273c40(this: usize, mode: i32) {
 ///
 /// # Confidence
 /// high - the bound and scaled address are explicit.
-pub unsafe fn fn_80273db0(this: usize, index: i32) -> usize {
+pub unsafe fn nw4r_snd_seq_track_get_variable_ptr(this: usize, index: i32) -> usize {
     // observed 0x80273DB8: `rlwinm r0,r4,1,0,30; add r3,r3,r0` - 32-bit scale.
     if index < 0x10 {
         return this
@@ -4590,7 +4591,7 @@ pub unsafe fn fn_80273db0(this: usize, index: i32) -> usize {
 ///   `*(undefined1 *)(param_1 + 0x58) = 1`, `+0x5C`, `+0x60`, `+0x64 = 0`,
 ///   `+0x68 = 0`, then `FUN_80238110()` and `return param_1;`.
 /// - `// inferred:` the three small-data words are floats: the setters
-///   [`fn_802750c0`], [`fn_802750d0`] and [`fn_802750e0`] write f32 values to
+///   [`nw4r_snd_sound3_d_listener_set_interior_size`], [`nw4r_snd_sound3_d_listener_set_max_volume_distance`] and [`nw4r_snd_sound3_d_listener_set_unit_distance`] write f32 values to
 ///   the same three slots.
 ///
 /// # Arguments
@@ -4610,7 +4611,7 @@ pub unsafe fn fn_80273db0(this: usize, index: i32) -> usize {
 /// # Confidence
 /// high - every store and the tail call are explicit; only the float role of
 /// the small-data words is inferred.
-pub unsafe fn fn_80275040(this: usize) -> usize {
+pub unsafe fn nw4r_snd_sound3_d_listener_ctor(this: usize) -> usize {
     let play_a = platform::read_u32(SDA2_RSAR_PLAY_A);
     let play_b = platform::read_u32(SDA2_RSAR_PLAY_B);
     let play_c = platform::read_u32(SDA2_RSAR_PLAY_C);
@@ -4621,15 +4622,15 @@ pub unsafe fn fn_80275040(this: usize) -> usize {
         offset += 4;
     }
 
-    platform::write_u32(this + 0x48, play_b);
-    platform::write_u32(this + 0x4c, play_b);
-    platform::write_u32(this + 0x50, play_b);
-    platform::write_u32(this + 0x54, 0);
-    platform::write_u8(this + 0x58, 1);
-    platform::write_u32(this + 0x5c, play_c);
-    platform::write_u32(this + 0x60, play_b);
-    platform::write_u32(this + 0x64, 0);
-    platform::write_u32(this + 0x68, 0);
+    Nw4rSndSound3DListener::at(this).set_unk_48(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_4c(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_50(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_54(0);
+    Nw4rSndSound3DListener::at(this).set_unk_58(1);
+    Nw4rSndSound3DListener::at(this).set_unk_5c(f32::from_bits(play_c));
+    Nw4rSndSound3DListener::at(this).set_unk_60(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_64(0);
+    Nw4rSndSound3DListener::at(this).set_unk_68(0);
 
     platform::call1(FUN_80238110, this as u32);
     this
@@ -4660,8 +4661,8 @@ pub unsafe fn fn_80275040(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - a single float store.
-pub unsafe fn fn_802750c0(this: usize, value: f32) {
-    platform::write_f32(this + 0x48, value);
+pub unsafe fn nw4r_snd_sound3_d_listener_set_interior_size(this: usize, value: f32) {
+    Nw4rSndSound3DListener::at(this).set_unk_48(value);
 }
 
 // ===========================================================================
@@ -4687,8 +4688,8 @@ pub unsafe fn fn_802750c0(this: usize, value: f32) {
 ///
 /// # Confidence
 /// high - a single float store.
-pub unsafe fn fn_802750d0(this: usize, value: f32) {
-    platform::write_f32(this + 0x4c, value);
+pub unsafe fn nw4r_snd_sound3_d_listener_set_max_volume_distance(this: usize, value: f32) {
+    Nw4rSndSound3DListener::at(this).set_unk_4c(value);
 }
 
 // ===========================================================================
@@ -4714,8 +4715,8 @@ pub unsafe fn fn_802750d0(this: usize, value: f32) {
 ///
 /// # Confidence
 /// high - a single float store.
-pub unsafe fn fn_802750e0(this: usize, value: f32) {
-    platform::write_f32(this + 0x50, value);
+pub unsafe fn nw4r_snd_sound3_d_listener_set_unit_distance(this: usize, value: f32) {
+    Nw4rSndSound3DListener::at(this).set_unk_50(value);
 }
 
 // ===========================================================================
@@ -4750,18 +4751,18 @@ pub unsafe fn fn_802750e0(this: usize, value: f32) {
 ///
 /// # Confidence
 /// high - every store is explicit.
-pub unsafe fn fn_802750f0(this: usize) {
-    platform::write_u32(this, VT_RSAR_ALLOC);
-    platform::write_u32(this + 4, VT_RSAR_ALLOC_B);
-    platform::write_u32(this + 8, 0);
-    platform::write_u32(this + 0x0c, 0);
-    platform::write_u32(this + 0x10, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x14, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x18, RSAR_FREE_LIST as u32);
-    platform::write_u32(this + 0x1c, 0x20);
-    platform::write_u32(this + 0x20, platform::read_u32(SDA2_RSAR_ALLOC_A));
-    platform::write_u32(this + 0x24, platform::read_u32(SDA2_RSAR_ALLOC_B));
-    platform::write_u32(this + 0x28, 0);
+pub unsafe fn nw4r_snd_sound3_d_manager_ctor(this: usize) {
+    Nw4rSndSound3DManager::at(this).set_unk_0(VT_RSAR_ALLOC);
+    Nw4rSndSound3DManager::at(this).set_unk_4(VT_RSAR_ALLOC_B);
+    Nw4rSndSound3DManager::at(this).set_unk_8(0);
+    Nw4rSndSound3DManager::at(this).set_unk_c(0);
+    Nw4rSndSound3DManager::at(this).set_unk_10(this.wrapping_add(0x10) as u32);
+    Nw4rSndSound3DManager::at(this).set_unk_14(this.wrapping_add(0x10) as u32);
+    Nw4rSndSound3DManager::at(this).set_unk_18(RSAR_FREE_LIST as u32);
+    Nw4rSndSound3DManager::at(this).set_unk_1c(0x20);
+    Nw4rSndSound3DManager::at(this).set_unk_20(f32::from_bits(platform::read_u32(SDA2_RSAR_ALLOC_A)));
+    Nw4rSndSound3DManager::at(this).set_unk_24(f32::from_bits(platform::read_u32(SDA2_RSAR_ALLOC_B)));
+    Nw4rSndSound3DManager::at(this).set_unk_28(0.0);
 }
 
 // ===========================================================================
@@ -4770,7 +4771,7 @@ pub unsafe fn fn_802750f0(this: usize) {
 
 /// Returns the byte size of an archive info record group.
 ///
-/// Reads the seven-word info header of `archive` through [`fn_802757d0`] and
+/// Reads the seven-word info header of `archive` through [`nw4r_snd_sound_archive_read_sound_archive_player_info`] and
 /// returns `(word0 + word2 + word5) * 0x28`. The first argument is not used by
 /// the original body.
 ///
@@ -4798,9 +4799,9 @@ pub unsafe fn fn_802750f0(this: usize) {
 ///
 /// # Confidence
 /// high - the call, the three-word sum and the multiply are explicit.
-pub unsafe fn fn_80275150(_param_1: u32, archive: usize) -> i32 {
+pub unsafe fn nw4r_snd_sound3_d_manager_get_required_mem_size(_param_1: u32, archive: usize) -> i32 {
     let mut out = crate::platform::GuestLocal::new( [0u32; 7]);
-    let found = fn_802757d0(archive, out.as_mut_ptr() as usize);
+    let found = nw4r_snd_sound_archive_read_sound_archive_player_info(archive, out.as_mut_ptr() as usize);
 
     let mut count = 0u32;
     if found != 0 {
@@ -4837,8 +4838,8 @@ pub unsafe fn fn_80275150(_param_1: u32, archive: usize) -> i32 {
 /// # Confidence
 /// high - the guard-free forward and constant return are explicit; the exact
 /// meaning of the two forwarded words is unknown.
-pub unsafe fn fn_802751b0(this: usize, _param_2: u32, param_3: u32, param_4: u32) -> u32 {
-    platform::call4(FUN_8026D860, (this + 8) as u32, param_3, param_4, 0x28);
+pub unsafe fn nw4r_snd_sound3_d_manager_setup(this: usize, _param_2: u32, param_3: u32, param_4: u32) -> u32 {
+    platform::call4(FUN_8026D860, (this + Nw4rSndSound3DManager::OFFSET_UNK_8) as u32, param_3, param_4, 0x28);
     1
 }
 
@@ -4881,13 +4882,13 @@ pub unsafe fn fn_802751b0(this: usize, _param_2: u32, param_3: u32, param_4: u32
 /// # Confidence
 /// high - the constructor call, both field writes and the four-iteration loop
 /// are explicit.
-pub unsafe fn fn_802753f0(this: usize, owner: u32) -> usize {
-    platform::write_u32(this, VT_RSAR_NODE);
-    platform::write_u32(this + 4, owner);
+pub unsafe fn nw4r_snd_sound_actor_ctor(this: usize, owner: u32) -> usize {
+    Nw4rSndSoundActor::at(this).set_unk_0(VT_RSAR_NODE);
+    Nw4rSndSoundActor::at(this).set_unk_4(owner);
 
     platform::call5(
         FUN_802DC9A0,
-        (this + 8) as u32,
+        (this + Nw4rSndSoundActor::OFFSET_UNK_8) as u32,
         LAB_80269A30 as u32,
         FUN_80269A50 as u32,
         0x10,
@@ -4896,9 +4897,9 @@ pub unsafe fn fn_802753f0(this: usize, owner: u32) -> usize {
 
     let node_a = platform::read_u32(SDA2_RSAR_NODE_A);
     let node_b = platform::read_u32(SDA2_RSAR_NODE_B);
-    platform::write_u32(this + 0x48, node_a);
-    platform::write_u32(this + 0x4c, node_a);
-    platform::write_u32(this + 0x50, node_b);
+    Nw4rSndSoundActor::at(this).set_unk_48(node_a);
+    Nw4rSndSoundActor::at(this).set_unk_4c(node_a);
+    Nw4rSndSoundActor::at(this).set_unk_50(node_b);
 
     let mut slot = 0usize;
     while slot < 4 {
@@ -4940,14 +4941,14 @@ pub unsafe fn fn_802753f0(this: usize, owner: u32) -> usize {
 /// - destroys the element array and may free `this`.
 ///
 /// # Safety
-/// `this` must be a live node built by [`fn_802753f0`] when non-null.
+/// `this` must be a live node built by [`nw4r_snd_sound_actor_ctor`] when non-null.
 ///
 /// # Confidence
 /// high - the guard, the loop, the array destroy and the free branch are
 /// explicit.
-pub unsafe fn fn_802754b0(this: usize, destroy: i32) -> usize {
+pub unsafe fn nw4r_snd_sound_actor_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VT_RSAR_NODE);
+        Nw4rSndSoundActor::at(this).set_unk_0(VT_RSAR_NODE);
 
         let mut slot = 0usize;
         while slot < 4 {
@@ -4955,7 +4956,7 @@ pub unsafe fn fn_802754b0(this: usize, destroy: i32) -> usize {
             slot += 1;
         }
 
-        platform::call4(FUN_802DCA98, (this + 8) as u32, FUN_80269A50 as u32, 0x10, 4);
+        platform::call4(FUN_802DCA98, (this + Nw4rSndSoundActor::OFFSET_UNK_8) as u32, FUN_80269A50 as u32, 0x10, 4);
 
         if destroy > 0 {
             platform::call1(FUN_802B9280, this as u32);
@@ -4987,7 +4988,7 @@ pub unsafe fn fn_802754b0(this: usize, destroy: i32) -> usize {
 ///
 /// # Confidence
 /// high - one scaled load.
-pub unsafe fn fn_80275560(this: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_snd_sound_actor_get_playing_sound_count(this: usize, index: i32) -> u32 {
     // observed 0x80275560: `rlwinm r0,r4,4,0,27; add r3,r3,r0` - 32-bit scale.
     platform::read_u32(this.wrapping_add((index as u32 as usize).wrapping_mul(0x10)) + 8)
 }
@@ -5016,7 +5017,7 @@ pub unsafe fn fn_80275560(this: usize, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - one scaled call.
-pub unsafe fn fn_80275570(this: usize, index: i32, value: u32) {
+pub unsafe fn nw4r_snd_sound_actor_set_playable_sound_count(this: usize, index: i32, value: u32) {
     platform::call2(
         FUN_80269D00,
         this.wrapping_add((index as usize).wrapping_mul(0x10)).wrapping_add(8) as u32,
@@ -5039,7 +5040,7 @@ pub unsafe fn fn_80275570(this: usize, index: i32, value: u32) {
 /// - observed: `*param_1 = &DAT_8034f0d8; param_1[1] = 0;
 ///   *(undefined1 *)(param_1 + 2) = 0x2f; *(undefined1 *)((int)param_1 + 9) = 0;`
 /// - `// inferred:` `0x2F` is the path separator written at the start of the
-///   name buffer, matching [`fn_80275cc0`].
+///   name buffer, matching [`nw4r_snd_sound_archive_set_external_file_root`].
 ///
 /// # Arguments
 /// - `this`: track object.
@@ -5052,11 +5053,11 @@ pub unsafe fn fn_80275570(this: usize, index: i32, value: u32) {
 ///
 /// # Confidence
 /// high - every store is explicit.
-pub unsafe fn fn_80275640(this: usize) {
-    platform::write_u32(this, VT_RSAR_TRACK);
-    platform::write_u32(this + 4, 0);
-    platform::write_u8(this + 8, b'/');
-    platform::write_u8(this + 9, 0);
+pub unsafe fn nw4r_snd_sound_archive_ctor(this: usize) {
+    Nw4rSndSoundArchive::at(this).set_unk_0(VT_RSAR_TRACK);
+    Nw4rSndSoundArchive::at(this).set_unk_4(0);
+    Nw4rSndSoundArchive::at(this).set_unk_8(b'/');
+    Nw4rSndSoundArchive::at(this).set_unk_9(0);
 }
 
 // ===========================================================================
@@ -5072,7 +5073,7 @@ pub unsafe fn fn_80275640(this: usize) {
 ///   return param_1;`
 /// - `// inferred:` Ghidra prints no argument for `FUN_802b9280`, but `r3`
 ///   still holds `param_1` at that point; the free helper is called with the
-///   object, exactly as in [`fn_802754b0`].
+///   object, exactly as in [`nw4r_snd_sound_actor_dtor`].
 ///
 /// # Arguments
 /// - `this`: track object, or null.
@@ -5090,7 +5091,7 @@ pub unsafe fn fn_80275640(this: usize) {
 /// # Confidence
 /// high - the guard and the tail call are explicit; only the implicit
 /// argument of the free helper is inferred.
-pub unsafe fn fn_80275670(this: usize, destroy: i32) -> usize {
+pub unsafe fn nw4r_snd_sound_archive_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 && destroy > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -5122,7 +5123,7 @@ pub unsafe fn fn_80275670(this: usize, destroy: i32) -> usize {
 ///
 /// # Confidence
 /// high - the negation/OR/shift idiom is the standard non-zero test.
-pub unsafe fn fn_802756b0(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_is_available(this: usize) -> u32 {
     let word = platform::read_u32(this + 4);
     (word.wrapping_neg() | word) >> 31
 }
@@ -5150,8 +5151,8 @@ pub unsafe fn fn_802756b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_802756d0(this: usize, value: u32) {
-    platform::write_u32(this + 4, value);
+pub unsafe fn nw4r_snd_sound_archive_setup(this: usize, value: u32) {
+    Nw4rSndSoundArchive::at(this).set_unk_4(value);
 }
 
 // ===========================================================================
@@ -5177,10 +5178,10 @@ pub unsafe fn fn_802756d0(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - every store is explicit.
-pub unsafe fn fn_802756e0(this: usize) {
-    platform::write_u32(this + 4, 0);
-    platform::write_u8(this + 8, b'/');
-    platform::write_u8(this + 9, 0);
+pub unsafe fn nw4r_snd_sound_archive_shutdown(this: usize) {
+    Nw4rSndSoundArchive::at(this).set_unk_4(0);
+    Nw4rSndSoundArchive::at(this).set_unk_8(b'/');
+    Nw4rSndSoundArchive::at(this).set_unk_9(0);
 }
 
 // ===========================================================================
@@ -5214,7 +5215,7 @@ pub unsafe fn fn_802756e0(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn fn_80275700(this: usize) {
+pub unsafe fn nw4r_snd_sound_archive_get_player_count(this: usize) {
     platform::call1(FUN_80276940, platform::read_u32(this + 4));
 }
 
@@ -5240,7 +5241,7 @@ pub unsafe fn fn_80275700(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn fn_80275710(this: usize) {
+pub unsafe fn nw4r_snd_sound_archive_get_group_count(this: usize) {
     platform::call1(FUN_80276980, platform::read_u32(this + 4));
 }
 
@@ -5266,7 +5267,7 @@ pub unsafe fn fn_80275710(this: usize) {
 ///
 /// # Confidence
 /// high - one load and one call.
-pub unsafe fn fn_80275720(this: usize) {
+pub unsafe fn nw4r_snd_sound_archive_get_sound_label_string(this: usize) {
     platform::call1(FUN_802769D0, platform::read_u32(this + 4));
 }
 
@@ -5294,7 +5295,7 @@ pub unsafe fn fn_80275720(this: usize) {
 ///
 /// # Confidence
 /// high - the two loads and the call are explicit.
-pub unsafe fn fn_80275730(this: usize, value: u32) {
+pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_sound_id(this: usize, value: u32) {
     let target = platform::read_u32(this + 4) as usize;
     platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x34), value);
 }
@@ -5323,7 +5324,7 @@ pub unsafe fn fn_80275730(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the two loads and the call are explicit.
-pub unsafe fn fn_80275740(this: usize, value: u32) {
+pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_player_id(this: usize, value: u32) {
     let target = platform::read_u32(this + 4) as usize;
     platform::call3(FUN_80276E00, target as u32, platform::read_u32(target + 0x38), value);
 }
@@ -5365,7 +5366,7 @@ pub unsafe fn fn_80275740(this: usize, value: u32) {
 /// # Confidence
 /// medium - the forwarded call is literal, but the argument and return are
 /// recovered from call sites because the decompiler dropped them.
-pub unsafe fn fn_802757d0(this: usize, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_read_sound_archive_player_info(this: usize, out: usize) -> u32 {
     platform::call2(FUN_802768B0, platform::read_u32(this + 4), out as u32)
 }
 
@@ -5412,7 +5413,7 @@ pub unsafe fn fn_802757d0(this: usize, out: usize) -> u32 {
 /// # Confidence
 /// medium - the control flow is explicit; the roles of the two loader
 /// arguments are inferred.
-pub unsafe fn fn_80275a80(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_open_group_stream(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     let mut info = crate::platform::GuestLocal::new( [0u32; 6]);
     let found = platform::call3(
         FUN_80276660,
@@ -5477,7 +5478,7 @@ pub unsafe fn fn_80275a80(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 
 /// Second id-to-info lookup variant; loads words 4/5 of the info record.
 ///
-/// The body is identical to [`fn_80275a80`] except that the two loader
+/// The body is identical to [`nw4r_snd_sound_archive_detail_open_group_stream`] except that the two loader
 /// arguments are words 4 and 5 of the six-word record instead of words 2 and
 /// 3. Ghidra's stack slots (`local_128`/`local_124`) sit at record offsets
 /// `+0x10`/`+0x14`, which is why the different words are used.
@@ -5510,7 +5511,7 @@ pub unsafe fn fn_80275a80(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 /// # Confidence
 /// medium - the control flow is explicit; the record-word choice is read from
 /// Ghidra's stack slots.
-pub unsafe fn fn_80275ba0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_open_group_wave_data_stream(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     let mut info = crate::platform::GuestLocal::new( [0u32; 6]);
     let found = platform::call3(
         FUN_80276660,
@@ -5603,7 +5604,7 @@ pub unsafe fn fn_80275ba0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 ///
 /// # Confidence
 /// high - the length, the separator test and both stores are explicit.
-pub unsafe fn fn_80275cc0(this: usize, name: u32) {
+pub unsafe fn nw4r_snd_sound_archive_set_external_file_root(this: usize, name: u32) {
     let len = platform::call1(STRLEN, name) as i32;
     let mut total = len;
 
@@ -5616,7 +5617,7 @@ pub unsafe fn fn_80275cc0(this: usize, name: u32) {
     }
     platform::write_u8(this.wrapping_add(total as u32 as usize).wrapping_add(8), 0);
 
-    platform::call3(FUN_802E19F8, (this + 8) as u32, name, len as u32);
+    platform::call3(FUN_802E19F8, (this + Nw4rSndSoundArchive::OFFSET_UNK_8) as u32, name, len as u32);
 }
 
 // ===========================================================================
@@ -5642,7 +5643,7 @@ pub unsafe fn fn_80275cc0(this: usize, name: u32) {
 ///
 /// # Confidence
 /// high - seven explicit zero stores.
-pub unsafe fn fn_80275d40(this: usize) {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_ctor(this: usize) {
     let mut offset = 0x28;
     while offset <= 0x40 {
         platform::write_u32(this + offset, 0);
@@ -5659,7 +5660,7 @@ pub unsafe fn fn_80275d40(this: usize) {
 /// The magic word must be `0x52534152` (`"RSAR"`, read big-endian) and the
 /// `u16` at `+0x06` must be at least `0x100`. If both checks pass the ten
 /// header words `+0x00..+0x27` are copied from `src` to `dst`. The version test
-/// is the same branchless clamp idiom as [`fn_80270d20`], reproduced as the
+/// is the same branchless clamp idiom as [`nw4r_snd_seq_file_reader_ctor`], reproduced as the
 /// equivalent comparison.
 ///
 /// # Original
@@ -5685,7 +5686,7 @@ pub unsafe fn fn_80275d40(this: usize) {
 ///
 /// # Confidence
 /// high - the magic, the version clamp and the ten-word copy are explicit.
-pub unsafe fn fn_80275d70(dst: usize, src: usize) {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_init(dst: usize, src: usize) {
     if platform::read_u32(src) != RSAR_MAGIC {
         return;
     }
@@ -5733,7 +5734,7 @@ pub unsafe fn fn_80275d70(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - all five offset blocks are explicit.
-pub unsafe fn fn_80275e20(this: usize, header: usize) {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_set_string_chunk(this: usize, header: usize) {
     let base = header.wrapping_add(8);
     platform::write_u32(this + 0x2c, base as u32);
 
@@ -5781,7 +5782,7 @@ pub unsafe fn fn_80275e20(this: usize, header: usize) {
 ///
 /// # Confidence
 /// high - a single computed store.
-pub unsafe fn fn_80275ed0(this: usize, header: usize) {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_set_info_chunk(this: usize, header: usize) {
     platform::write_u32(this + 0x28, header.wrapping_add(8) as u32);
 }
 
@@ -5823,7 +5824,7 @@ pub unsafe fn fn_80275ed0(this: usize, header: usize) {
 /// # Confidence
 /// medium - the bounds test and both type-byte paths are explicit; the
 /// resolver's exact table layout is inferred from the offsets.
-pub unsafe fn fn_80275ee0(this: usize, index: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_get_sound_type(this: usize, index: u32) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -5869,7 +5870,7 @@ pub unsafe fn fn_80275ee0(this: usize, index: u32) -> u32 {
 
 /// Fills the eight-word info block of one archive id.
 ///
-/// Resolves the id exactly like [`fn_80275ee0`]. For version `< 0x101` the
+/// Resolves the id exactly like [`nw4r_snd_sound_archive_file_reader_get_sound_type`]. For version `< 0x101` the
 /// entry pointer is `*(table + id * 8 + 8) + base`; otherwise a second
 /// `0x80283A60` call resolves it. The block receives `*(entry + 4)`,
 /// `*(entry + 8)`, the bytes at `+0x2A`, `+0x15`, `+0x14` and `+0x17`, then
@@ -5901,7 +5902,7 @@ pub unsafe fn fn_80275ee0(this: usize, index: u32) -> u32 {
 /// # Confidence
 /// medium - every field store is explicit; the table layout behind
 /// `0x80283A60` is inferred from offsets.
-pub unsafe fn fn_80275fd0(this: usize, index: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_sound_info(this: usize, index: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -5990,7 +5991,7 @@ pub unsafe fn fn_80275fd0(this: usize, index: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and the call are literal; the extra argument is the
 /// callee's third parameter, recovered from its own export.
-pub unsafe fn fn_80275750(this: usize, name: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_group_id(this: usize, name: usize) -> u32 {
     let target = platform::read_u32(this + 4) as usize;
     platform::call3(
         FUN_80276E00,
@@ -6027,7 +6028,7 @@ pub unsafe fn fn_80275750(this: usize, name: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id` is inferred from the
 /// callee's two-argument signature.
-pub unsafe fn fn_80275760(this: usize, id: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_get_sound_user_param(this: usize, id: u32) -> u32 {
     platform::call2(FUN_80276AE0, platform::read_u32(this + 4), id)
 }
 
@@ -6058,7 +6059,7 @@ pub unsafe fn fn_80275760(this: usize, id: u32) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id` is inferred from the
 /// callee's two-argument signature.
-pub unsafe fn fn_80275770(this: usize, id: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_get_sound_type(this: usize, id: u32) -> u32 {
     platform::call2(FUN_80275EE0, platform::read_u32(this + 4), id)
 }
 
@@ -6091,7 +6092,7 @@ pub unsafe fn fn_80275770(this: usize, id: u32) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_80275780(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_read_sound_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_80275FD0, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6124,7 +6125,7 @@ pub unsafe fn fn_80275780(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_80275790(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_read_seq_sound_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_80276210, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6157,7 +6158,7 @@ pub unsafe fn fn_80275790(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_802757a0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_read_strm_sound_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_80276300, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6190,7 +6191,7 @@ pub unsafe fn fn_802757a0(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_802757b0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_read_wave_sound_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_80276410, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6223,7 +6224,7 @@ pub unsafe fn fn_802757b0(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_802757c0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_read_player_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_802765A0, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6256,7 +6257,7 @@ pub unsafe fn fn_802757c0(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_802757e0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_read_sound3_d_param(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_80276100, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6289,7 +6290,7 @@ pub unsafe fn fn_802757e0(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_802757f0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_read_bank_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_802764F0, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6322,7 +6323,7 @@ pub unsafe fn fn_802757f0(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_80275800(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_read_group_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_80276660, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6356,7 +6357,7 @@ pub unsafe fn fn_80275800(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; the three forwarded arguments
 /// come from the callee's four-argument signature.
-pub unsafe fn fn_80275810(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_read_group_item_info(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
     platform::call4(
         FUN_80276770,
         platform::read_u32(this + 4),
@@ -6391,7 +6392,7 @@ pub unsafe fn fn_80275810(this: usize, id: u32, sub_id: u32, out: usize) -> u32 
 ///
 /// # Confidence
 /// high - the load and the one-argument tail call are literal.
-pub unsafe fn fn_80275820(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_get_file_count(this: usize) -> u32 {
     platform::call1(FUN_80276BA0, platform::read_u32(this + 4))
 }
 
@@ -6424,7 +6425,7 @@ pub unsafe fn fn_80275820(this: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; `id`/`out` are inferred from
 /// the callee's three-argument signature.
-pub unsafe fn fn_80275830(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_read_file_info(this: usize, id: u32, out: usize) -> u32 {
     platform::call3(FUN_80276BE0, platform::read_u32(this + 4), id, out as u32)
 }
 
@@ -6458,7 +6459,7 @@ pub unsafe fn fn_80275830(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the load and tail call are literal; the three forwarded arguments
 /// come from the callee's four-argument signature.
-pub unsafe fn fn_80275840(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_read_file_pos(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
     platform::call4(
         FUN_80276CE0,
         platform::read_u32(this + 4),
@@ -6517,7 +6518,7 @@ pub unsafe fn fn_80275840(this: usize, id: u32, sub_id: u32, out: usize) -> u32 
 /// # Confidence
 /// medium - every load, branch and store is literal; the record's field roles
 /// are inferred from how the load-by-id paths consume it.
-pub unsafe fn fn_80276100(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_sound3_d_param(this: usize, id: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -6604,8 +6605,8 @@ pub unsafe fn fn_80276100(this: usize, id: u32, out: usize) -> u32 {
 /// medium - the gate, descriptor call and stores are literal; the forward
 /// arguments to `0x80275EE0` and `0x80276F50` are inferred from their exports,
 /// because Ghidra drops the register-passed tail arguments.
-pub unsafe fn fn_80276210(this: usize, id: u32, out: usize) -> u32 {
-    if platform::in_frame(0x8027_5EE0, || fn_80275ee0(this, id)) != 1 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_seq_sound_info(this: usize, id: u32, out: usize) -> u32 {
+    if platform::in_frame(0x8027_5EE0, || nw4r_snd_sound_archive_file_reader_get_sound_type(this, id)) != 1 {
         return 0;
     }
 
@@ -6677,8 +6678,8 @@ pub unsafe fn fn_80276210(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the bit loop and stores are literal; the descriptor convention is
 /// inferred from the sibling decoders and the `0x80276F50` export.
-pub unsafe fn fn_80276300(this: usize, id: u32, out: usize) -> u32 {
-    if platform::in_frame(0x8027_5EE0, || fn_80275ee0(this, id)) != 2 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_strm_sound_info(this: usize, id: u32, out: usize) -> u32 {
+    if platform::in_frame(0x8027_5EE0, || nw4r_snd_sound_archive_file_reader_get_sound_type(this, id)) != 2 {
         return 0;
     }
 
@@ -6756,8 +6757,8 @@ pub unsafe fn fn_80276300(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - the gate and stores are literal; the descriptor convention is
 /// inferred from the sibling decoders and the `0x80276F50` export.
-pub unsafe fn fn_80276410(this: usize, id: u32, out: usize) -> u32 {
-    if platform::in_frame(0x8027_5EE0, || fn_80275ee0(this, id)) != 3 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_wave_sound_info(this: usize, id: u32, out: usize) -> u32 {
+    if platform::in_frame(0x8027_5EE0, || nw4r_snd_sound_archive_file_reader_get_sound_type(this, id)) != 3 {
         return 0;
     }
 
@@ -6823,7 +6824,7 @@ pub unsafe fn fn_80276410(this: usize, id: u32, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two lookups, the bound and the store are all literal.
-pub unsafe fn fn_802764f0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_bank_info(this: usize, id: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -6887,7 +6888,7 @@ pub unsafe fn fn_802764f0(this: usize, id: u32, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the lookups, bound and two stores are literal.
-pub unsafe fn fn_802765a0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_player_info(this: usize, id: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -6955,7 +6956,7 @@ pub unsafe fn fn_802765a0(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - every lookup and store is literal; `out[1]` is a resolved pointer
 /// rather than a raw entry field, inferred from the actual call result.
-pub unsafe fn fn_80276660(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_group_info(this: usize, id: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7042,7 +7043,7 @@ pub unsafe fn fn_80276660(this: usize, id: u32, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both bounds, both lookups and all five stores are literal.
-pub unsafe fn fn_80276770(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_group_item_info(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7133,7 +7134,7 @@ pub unsafe fn fn_80276770(this: usize, id: u32, sub_id: u32, out: usize) -> u32 
 ///
 /// # Confidence
 /// high - the lookup, null test and seven stores are literal.
-pub unsafe fn fn_802768b0(this: usize, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_sound_archive_player_info(this: usize, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let header = platform::call3(
         FUN_80283A60,
@@ -7184,7 +7185,7 @@ pub unsafe fn fn_802768b0(this: usize, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the lookup and the null branch are literal.
-pub unsafe fn fn_80276940(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_get_player_count(this: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7230,7 +7231,7 @@ pub unsafe fn fn_80276940(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the lookup, the null branch and the decrement are literal.
-pub unsafe fn fn_80276980(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_get_group_count(this: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7282,7 +7283,7 @@ pub unsafe fn fn_80276980(this: usize) -> u32 {
 /// medium - the loads, bounds and index arithmetic are literal; the role of
 /// `+0x30`/`+0x2C` as a pointer table and its base is inferred from the
 /// `*4 + 4` indexing.
-pub unsafe fn fn_802769d0(this: usize, id: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_get_sound_label_string(this: usize, id: u32) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7367,7 +7368,7 @@ pub unsafe fn fn_802769d0(this: usize, id: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two lookup paths and the final load are literal.
-pub unsafe fn fn_80276ae0(this: usize, id: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_get_sound_user_param(this: usize, id: u32) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7430,7 +7431,7 @@ pub unsafe fn fn_80276ae0(this: usize, id: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the lookup and null branch are literal.
-pub unsafe fn fn_80276ba0(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_get_file_count(this: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7481,7 +7482,7 @@ pub unsafe fn fn_80276ba0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every lookup and store is literal; the split between the raw entry
 /// words and the resolved name pointer is inferred from the call result.
-pub unsafe fn fn_80276be0(this: usize, id: u32, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_file_info(this: usize, id: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7569,7 +7570,7 @@ pub unsafe fn fn_80276be0(this: usize, id: u32, out: usize) -> u32 {
 ///   `FUN_802dcdb8(uVar3)`.
 /// - `// inferred:` `param_1` is an archive *handle* (its `+0x04` word is the
 ///   RSAR info block and `+0x08` the path prefix) because the sibling loader
-///   [`fn_80275a80`] is called with `system + 0x18` from [`fn_802770d0`].
+///   [`nw4r_snd_sound_archive_detail_open_group_stream`] is called with `system + 0x18` from [`nw4r_snd_sound_archive_loader_load_group`].
 ///
 /// # Arguments
 /// - `this`: archive handle; `+0x00` vtable, `+0x04` info block, `+0x08`
@@ -7593,7 +7594,7 @@ pub unsafe fn fn_80276be0(this: usize, id: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - every test, copy and call is literal; the handle layout and the
 /// meaning of `arg3`/`arg4` are inferred from the loader's other call site.
-pub unsafe fn fn_80275850(this: usize, id: u32, arg3: u32, arg4: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_detail_open_file_stream(this: usize, id: u32, arg3: u32, arg4: u32) -> u32 {
     let mut header = crate::platform::GuestLocal::new( [0u32; 4]);
     let mut result: u32 = 0;
     // observed 0x80275868/0x8027592C/0x80275950/0x80275970: the archive info
@@ -7696,8 +7697,8 @@ pub unsafe fn fn_80275850(this: usize, id: u32, arg3: u32, arg4: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every lookup, bound and store is literal, and the shape matches
-/// [`fn_80276be0`]'s already-translated sibling.
-pub unsafe fn fn_80276ce0(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
+/// [`nw4r_snd_sound_archive_file_reader_read_file_info`]'s already-translated sibling.
+pub unsafe fn nw4r_snd_sound_archive_file_reader_read_file_pos(this: usize, id: u32, sub_id: u32, out: usize) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7786,7 +7787,7 @@ pub unsafe fn fn_80276ce0(this: usize, id: u32, sub_id: u32, out: usize) -> u32 
 /// # Confidence
 /// medium - the control flow and bit test are literal; the flag bit 0
 /// and the id meaning of `+0x18` are inferred from the result's users.
-pub unsafe fn fn_80276e00(this: usize, tree: usize, name: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_convert_label_string_to_id(this: usize, tree: usize, name: usize) -> u32 {
     if tree == 0 {
         return 0xffff_ffff;
     }
@@ -7869,7 +7870,7 @@ pub unsafe fn fn_80276e00(this: usize, tree: usize, name: usize) -> u32 {
 /// # Confidence
 /// medium - every branch and store is literal; the descriptor field roles are
 /// inferred from the three record decoders that call this function.
-pub unsafe fn fn_80276f50(this: usize, id: u32, out: usize, _arg4: u32, tag: u16) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_file_reader_impl_get_sound_info_offset(this: usize, id: u32, out: usize, _arg4: u32, tag: u16) -> u32 {
     let base = platform::read_u32(this + 0x28) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -7913,7 +7914,7 @@ pub unsafe fn fn_80276f50(this: usize, id: u32, out: usize, _arg4: u32, tag: u16
 /// Frees an archive-file object when the caller's delete flag is positive.
 ///
 /// This is the free half of the pair whose construction path is
-/// [`fn_802770d0`]; the `this != 0` guard makes it safe on a null pointer.
+/// [`nw4r_snd_sound_archive_loader_load_group`]; the `this != 0` guard makes it safe on a null pointer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80277090` at `0x80277090` (64 bytes)
@@ -7936,7 +7937,7 @@ pub unsafe fn fn_80276f50(this: usize, id: u32, out: usize, _arg4: u32, tag: u16
 ///
 /// # Confidence
 /// high - the guard and the call are literal.
-pub unsafe fn fn_80277090(this: usize, flag: i32) -> usize {
+pub unsafe fn nw4r_snd_sound_archive_loader_dtor(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -8000,7 +8001,7 @@ unsafe fn destroy_archive_stream(stream: usize) {
 /// Loads one sound archive into the caller's sink and optionally its second
 /// stream.
 ///
-/// The id is first loaded through [`fn_80275a80`] (`0x80275A80`), whose result
+/// The id is first loaded through [`nw4r_snd_sound_archive_detail_open_group_stream`] (`0x80275A80`), whose result
 /// is a loader object; the payload is read into the sink reserved by
 /// `vtable[0x0C]`, either in one call or in `chunk`-sized pieces. The six-word
 /// record of the same id then decides whether a second stream exists. When it
@@ -8021,7 +8022,7 @@ unsafe fn destroy_archive_stream(stream: usize) {
 /// - `// inferred:` the two bare `FUN_801b2e60()` / `FUN_801b2f40(iVar1)`
 ///   calls are the sound-system lock at `this + 0x54`; Ghidra dropped the
 ///   argument (it prints the same call with an explicit `+ 0x54` in
-///   [`fn_80277bc0`], from the same object).
+///   [`nw4r_snd_sound_archive_player_shutdown`], from the same object).
 /// - `// inferred:` `param_3` is the sink object and `param_4` the optional
 ///   second-stream offset output.
 ///
@@ -8048,7 +8049,7 @@ unsafe fn destroy_archive_stream(stream: usize) {
 /// # Confidence
 /// medium - the whole control flow is literal, but the mutex argument and the
 /// sink/out roles are recovered from sibling functions.
-pub unsafe fn fn_802770d0(
+pub unsafe fn nw4r_snd_sound_archive_loader_load_group(
     this: usize,
     id: u32,
     sink: usize,
@@ -8060,9 +8061,9 @@ pub unsafe fn fn_802770d0(
     let mutex = this as u32;
     platform::call1(MUTEX_LOCK, mutex);
 
-    let handle = platform::read_u32(this + 0x18) as usize;
+    let handle = Nw4rSndDetailSoundArchiveLoader::at(this).unk_18() as usize;
     let stream =
-        platform::call4(FN_80275A80, handle as u32, id, (this + 0x1c) as u32, 0x200) as usize;
+        platform::call4(FN_80275A80, handle as u32, id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
     if stream == 0 {
         platform::call1(MUTEX_UNLOCK, mutex);
         return 0;
@@ -8077,7 +8078,7 @@ pub unsafe fn fn_802770d0(
         }
     };
 
-    platform::write_u32(this + 0x21c, stream as u32);
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(stream as u32);
     let vtable = platform::read_u32(stream) as usize;
     let size_fn = platform::read_u32(vtable + 0x40) as usize;
     let read_fn = platform::read_u32(vtable + 0x14) as usize;
@@ -8088,7 +8089,7 @@ pub unsafe fn fn_802770d0(
     if chunk == 0 {
         let size = platform::call1(size_fn, stream as u32);
         if (platform::call3(read_fn, stream as u32, base, size) as i32) < 0 {
-            platform::write_u32(this + 0x21c, 0);
+            Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
             return 0;
@@ -8100,7 +8101,7 @@ pub unsafe fn fn_802770d0(
             let want = if remaining < chunk { remaining } else { chunk };
             let done = platform::call3(read_fn, stream as u32, cursor, want);
             if (done as i32) < 0 {
-                platform::write_u32(this + 0x21c, 0);
+                Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
                 destroy_archive_stream(stream);
                 platform::call1(MUTEX_UNLOCK, mutex);
                 return 0;
@@ -8114,7 +8115,7 @@ pub unsafe fn fn_802770d0(
         }
     }
 
-    platform::write_u32(this + 0x21c, 0);
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
 
     let mut info = crate::platform::GuestLocal::new( [0u32; 6]);
     if platform::call3(FN_80275800, handle as u32, id, info.as_mut_ptr() as u32) == 0 {
@@ -8129,7 +8130,7 @@ pub unsafe fn fn_802770d0(
         }
     } else {
         let second =
-            platform::call4(FN_80275BA0, handle as u32, id, (this + 0x1c) as u32, 0x200) as usize;
+            platform::call4(FN_80275BA0, handle as u32, id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
         if second == 0 {
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
@@ -8146,7 +8147,7 @@ pub unsafe fn fn_802770d0(
             }
         };
 
-        platform::write_u32(this + 0x21c, second as u32);
+        Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(second as u32);
         let second_vtable = platform::read_u32(second) as usize;
         let second_size = platform::read_u32(second_vtable + 0x40) as usize;
         let second_read = platform::read_u32(second_vtable + 0x14) as usize;
@@ -8175,14 +8176,14 @@ pub unsafe fn fn_802770d0(
         }
 
         if failed {
-            platform::write_u32(this + 0x21c, 0);
+            Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
             destroy_archive_stream(second);
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
             return 0;
         }
 
-        platform::write_u32(this + 0x21c, 0);
+        Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
         if second_offset != 0 {
             platform::write_u32(second_offset, second_base);
         }
@@ -8232,45 +8233,45 @@ pub unsafe fn fn_802770d0(
 ///
 /// # Confidence
 /// medium - every store is literal; the mutex and registry roles are inferred
-/// from [`fn_80277bc0`] and [`fn_802783c0`], which read the same offsets.
-pub unsafe fn fn_802776b0(this: usize) -> usize {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, VT_SOUND_SYS_A);
-    platform::write_u32(this + 0x0c, VT_SOUND_SYS_B);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1c, 0);
-    platform::write_u32(this + 0x20, VT_SOUND_SYS_D);
-    platform::write_u32(this + 0x24, this as u32);
-    platform::write_u32(this + 0x28, VT_SOUND_SYS_C);
-    platform::write_u32(this + 0x2c, this as u32);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u32(this + 0x3c, 0);
-    platform::write_u32(this + 0x40, 0);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
-    platform::write_u32(this + 0x4c, (this + 0x4c) as u32);
-    platform::write_u32(this + 0x50, (this + 0x4c) as u32);
-    platform::call1(MUTEX_INIT, (this + 0x54) as u32);
-    platform::write_u32(this + 0x6c, 0);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0x74, (this + 0x74) as u32);
-    platform::write_u32(this + 0x78, (this + 0x74) as u32);
-    platform::call1(MUTEX_INIT, (this + 0x7c) as u32);
-    platform::write_u32(this + 0x94, 0);
-    platform::write_u32(this + 0x98, 0);
-    platform::write_u32(this + 0x9c, (this + 0x9c) as u32);
-    platform::write_u32(this + 0xa0, (this + 0x9c) as u32);
-    platform::call1(MUTEX_INIT, (this + 0xa4) as u32);
-    platform::write_u32(this + 0xbc, VT_SOUND_SYS_BANK);
-    platform::write_u32(this + 0xc0, (this + 0xe0) as u32);
-    platform::write_u32(this + 0xc4, 0);
-    platform::write_u32(this + 0xe0, VT_SOUND_SYS_BUF);
-    platform::write_u32(this + 0xe4, 0);
-    platform::write_u32(this + 0xe8, 0);
+/// from [`nw4r_snd_sound_archive_player_shutdown`] and [`nw4r_snd_sound_archive_player_update`], which read the same offsets.
+pub unsafe fn nw4r_snd_sound_archive_player_ctor(this: usize) -> usize {
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_0(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_4(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_8(VT_SOUND_SYS_A);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_c(VT_SOUND_SYS_B);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_10(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_14(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_18(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_1c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_20(VT_SOUND_SYS_D);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_24(this as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_28(VT_SOUND_SYS_C);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_2c(this as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_34(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_38(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_3c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_40(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_44(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_48(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_4c(((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_4C) as u32) as i32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_50((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_4C) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_6c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_70(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_74((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_74) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_78((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_74) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_94(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_98(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_9c((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_9C) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_a0((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_9C) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_bc(VT_SOUND_SYS_BANK);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_c0((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_E0) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_c4(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e0(VT_SOUND_SYS_BUF);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e4(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e8(0);
 
     let owner = call0_r(FUN_80268C60);
     platform::call2(FUN_80268D50, owner, this as u32);
@@ -8304,7 +8305,7 @@ pub unsafe fn fn_802776b0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the call are literal.
-pub unsafe fn fn_802777d0(this: usize, flag: i32) -> usize {
+pub unsafe fn nw4r_snd_sound_archive_player_seq_note_on_callback_dtor(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -8317,7 +8318,7 @@ pub unsafe fn fn_802777d0(this: usize, flag: i32) -> usize {
 
 /// Deleting destructor of a second small sound-system sub-object.
 ///
-/// Byte-identical to [`fn_802777d0`]; the two classes differ only in their
+/// Byte-identical to [`nw4r_snd_sound_archive_player_seq_note_on_callback_dtor`]; the two classes differ only in their
 /// vtables, which their constructors install.
 ///
 /// # Original
@@ -8340,7 +8341,7 @@ pub unsafe fn fn_802777d0(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the call are literal.
-pub unsafe fn fn_80277810(this: usize, flag: i32) -> usize {
+pub unsafe fn nw4r_snd_sound_archive_player_wsd_callback_dtor(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -8377,7 +8378,7 @@ pub unsafe fn fn_80277810(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression fixes the order of the two calls.
-pub unsafe fn fn_80277870(this: usize, flag: i32) -> usize {
+pub unsafe fn nw4r_ut_link_list_dtor(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FUN_80229030, this as u32, 0);
         if flag > 0 {
@@ -8393,7 +8394,7 @@ pub unsafe fn fn_80277870(this: usize, flag: i32) -> usize {
 
 /// Deleting destructor of the second registry-list sub-object.
 ///
-/// Byte-identical to [`fn_80277870`]; the object is the `+0x6C` registry's
+/// Byte-identical to [`nw4r_ut_link_list_dtor`]; the object is the `+0x6C` registry's
 /// node list.
 ///
 /// # Original
@@ -8417,7 +8418,7 @@ pub unsafe fn fn_80277870(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression fixes the order of the two calls.
-pub unsafe fn fn_802778f0(this: usize, flag: i32) -> usize {
+pub unsafe fn nw4r_ut_link_list_dtor_802778f0(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FUN_80229030, this as u32, 0);
         if flag > 0 {
@@ -8433,7 +8434,7 @@ pub unsafe fn fn_802778f0(this: usize, flag: i32) -> usize {
 
 /// Deleting destructor of the third registry-list sub-object.
 ///
-/// Byte-identical to [`fn_80277870`]; the object is the `+0x94` registry's
+/// Byte-identical to [`nw4r_ut_link_list_dtor`]; the object is the `+0x94` registry's
 /// node list.
 ///
 /// # Original
@@ -8457,7 +8458,7 @@ pub unsafe fn fn_802778f0(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression fixes the order of the two calls.
-pub unsafe fn fn_80277970(this: usize, flag: i32) -> usize {
+pub unsafe fn nw4r_ut_link_list_dtor_80277970(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FUN_80229030, this as u32, 0);
         if flag > 0 {
@@ -8471,7 +8472,7 @@ pub unsafe fn fn_80277970(this: usize, flag: i32) -> usize {
 // 0x802779D0
 // ===========================================================================
 
-/// Destroys the sound-system object built by [`fn_802776b0`].
+/// Destroys the sound-system object built by [`nw4r_snd_sound_archive_player_ctor`].
 ///
 /// The two interface vtables are re-installed first, the object is removed from
 /// the global sound-system list (`0x80268C60` / `0x80229190`), then the three
@@ -8499,14 +8500,14 @@ pub unsafe fn fn_80277970(this: usize, flag: i32) -> usize {
 /// - unregisters the object, destroys three list objects, frees `this`.
 ///
 /// # Safety
-/// `this` must be null or the object built by [`fn_802776b0`].
+/// `this` must be null or the object built by [`nw4r_snd_sound_archive_player_ctor`].
 ///
 /// # Confidence
 /// high - every guard, store and call is literal.
-pub unsafe fn fn_802779d0(this: usize, flag: i32) -> usize {
+pub unsafe fn nw4r_snd_sound_archive_player_dtor(this: usize, flag: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 8, VT_SOUND_SYS_A);
-        platform::write_u32(this + 0x0c, VT_SOUND_SYS_B);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_8(VT_SOUND_SYS_A);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_c(VT_SOUND_SYS_B);
 
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, this as u32);
@@ -8534,7 +8535,7 @@ pub unsafe fn fn_802779d0(this: usize, flag: i32) -> usize {
 
 /// Reports whether the sound system currently has an archive handle loaded.
 ///
-/// `this + 0x10` is the archive handle (the same slot [`fn_80277e90`] stores);
+/// `this + 0x10` is the archive handle (the same slot [`nw4r_snd_sound_archive_player_setup_mram`] stores);
 /// the answer is the handle's `+0x04` state test at `0x802756B0`.
 ///
 /// # Original
@@ -8557,7 +8558,7 @@ pub unsafe fn fn_802779d0(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the guard is literal; the forwarded pointer is inferred.
-pub unsafe fn fn_80277a90(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_player_is_available(this: usize) -> u32 {
     let handle = platform::read_u32(this + 0x10);
     if handle == 0 {
         return 0;
@@ -8572,7 +8573,7 @@ pub unsafe fn fn_80277a90(this: usize) -> u32 {
 /// Builds the sound system's archive tables and arms the +0xBC allocator head.
 ///
 /// The routine first checks the global "system up" flag, then lets
-/// [`fn_80277e90`] carve the tables out of the caller's buffer. A second
+/// [`nw4r_snd_sound_archive_player_setup_mram`] carve the tables out of the caller's buffer. A second
 /// size pass through `0x802757D0` reads the seven-word info header; when the
 /// caller's budget `param_6` covers `word[4] * 0xA000` bytes, the
 /// `+0xBC` cursor block is initialised with the caller's buffer and block size,
@@ -8611,8 +8612,8 @@ pub unsafe fn fn_80277a90(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the flow is literal; the seven-word index (`word[4]`) and the
-/// buffer roles are inferred from [`fn_80277cf0`] and [`fn_80277e90`].
-pub unsafe fn fn_80277ab0(
+/// buffer roles are inferred from [`nw4r_snd_sound_archive_player_get_required_mem_size`] and [`nw4r_snd_sound_archive_player_setup_mram`].
+pub unsafe fn nw4r_snd_sound_archive_player_setup(
     this: usize,
     archive: usize,
     cursor: u32,
@@ -8623,7 +8624,7 @@ pub unsafe fn fn_80277ab0(
     if call0_r(FUN_8027B510) == 0 {
         return 0;
     }
-    if platform::in_frame(0x8027_7E90, || fn_80277e90(this, archive, cursor, size)) == 0 {
+    if platform::in_frame(0x8027_7E90, || nw4r_snd_sound_archive_player_setup_mram(this, archive, cursor, size)) == 0 {
         return 0;
     }
 
@@ -8642,8 +8643,8 @@ pub unsafe fn fn_80277ab0(
     if platform::call2(FUN_802757D0, archive as u32, info2.as_mut_ptr() as u32) != 0 {
         block = info2[4];
     }
-    platform::call4(FUN_8027BBF0, (this + 0xc8) as u32, buffer, budget, block);
-    platform::write_u32(this + 0x30, (this + 0xbc) as u32);
+    platform::call4(FUN_8027BBF0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_C8) as u32, buffer, budget, block);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_30((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_BC) as u32);
     1
 }
 
@@ -8681,51 +8682,51 @@ pub unsafe fn fn_80277ab0(
 ///   `+0x40` fields.
 ///
 /// # Safety
-/// `this` must be the live object built by [`fn_802776b0`].
+/// `this` must be the live object built by [`nw4r_snd_sound_archive_player_ctor`].
 ///
 /// # Confidence
 /// medium - every loop, store and call is literal; the registry meanings come
-/// from [`fn_80278290`] and [`fn_802783c0`], which fill the same offsets.
-pub unsafe fn fn_80277bc0(this: usize) {
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1c, 0);
-    platform::write_u32(this + 0x30, 0);
+/// from [`nw4r_snd_sound_archive_player_setup_sound_player`] and [`nw4r_snd_sound_archive_player_update`], which fill the same offsets.
+pub unsafe fn nw4r_snd_sound_archive_player_shutdown(this: usize) {
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_10(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_14(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_18(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_1c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_30(0);
 
-    let count = platform::read_u32(this + 0x3c);
+    let count = Nw4rSndSoundArchivePlayer::at(this).unk_3c();
     let mut offset = 0usize;
     let mut index = 0u32;
     while index < count {
-        let entry = platform::read_u32(this + 0x40) as usize + offset;
+        let entry = Nw4rSndSoundArchivePlayer::at(this).unk_40() as usize + offset;
         platform::call2(FUN_8027A670, entry as u32, 0xffff_ffff);
         offset += 100;
         index += 1;
     }
-    platform::write_u32(this + 0x3c, 0);
-    platform::write_u32(this + 0x40, 0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_3c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_40(0);
 
-    platform::call1(FUN_8027BC70, (this + 200) as u32);
+    platform::call1(FUN_8027BC70, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_C8) as u32);
 
-    let block = platform::read_u32(this + 0xe4);
+    let block = Nw4rSndSoundArchivePlayer::at(this).unk_e4();
     if block != 0 {
-        let block_size = platform::read_u32(this + 0xe8);
+        let block_size = Nw4rSndSoundArchivePlayer::at(this).unk_e8();
 
-        platform::call1(MUTEX_LOCK, (this + 0x54) as u32);
-        platform::call3(FUN_8026D9B0, (this + 0x44) as u32, block, block_size);
-        platform::call1(MUTEX_UNLOCK, (this + 0x54) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
+        platform::call3(FUN_8026D9B0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_44) as u32, block, block_size);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
 
-        platform::call1(MUTEX_LOCK, (this + 0x7c) as u32);
-        platform::call3(FUN_8026D9B0, (this + 0x6c) as u32, block, block_size);
-        platform::call1(MUTEX_UNLOCK, (this + 0x7c) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
+        platform::call3(FUN_8026D9B0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_6C) as u32, block, block_size);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
 
-        platform::call1(MUTEX_LOCK, (this + 0xa4) as u32);
-        platform::call3(FUN_8026D9B0, (this + 0x94) as u32, block, block_size);
-        platform::call1(MUTEX_UNLOCK, (this + 0xa4) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
+        platform::call3(FUN_8026D9B0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_94) as u32, block, block_size);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
 
-        platform::call3(FUN_8026F630, (this + 0xbc) as u32, block, block_size);
-        platform::write_u32(this + 0xe4, 0);
-        platform::write_u32(this + 0xe8, 0);
+        platform::call3(FUN_8026F630, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_BC) as u32, block, block_size);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_e4(0);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_e8(0);
     }
 }
 
@@ -8751,7 +8752,7 @@ pub unsafe fn fn_80277bc0(this: usize) {
 /// - observed `0x80277D04`: `mr r30,r4` and `0x80277D08` `mr r3,r30` - every
 ///   lookup runs on `r4`, the player `this` in `r3` is never read (the caller
 ///   at `0x802D3A88` loads `r3 = +0x4C4` and `r4 = +0x08`), so the handle is
-///   the second argument, exactly as in [`fn_80277e40`].
+///   the second argument, exactly as in [`nw4r_snd_sound_archive_player_get_required_strm_buffer_size`].
 ///
 /// # Arguments
 /// - `_unused`: the player `this` in `r3`, never read by the original body.
@@ -8766,8 +8767,8 @@ pub unsafe fn fn_80277bc0(this: usize) {
 ///
 /// # Confidence
 /// medium - every term is literal; the block meanings are inferred from
-/// [`fn_80277e90`], which allocates exactly these blocks.
-pub unsafe fn fn_80277cf0(_this: usize, archive: u32) -> i32 {
+/// [`nw4r_snd_sound_archive_player_setup_mram`], which allocates exactly these blocks.
+pub unsafe fn nw4r_snd_sound_archive_player_get_required_mem_size(_this: usize, archive: u32) -> i32 {
     // observed 0x80277d04: the handle is `param_2` (`mr r30,r4`, then
     // `mr r3,r30` into 0x80275700/0x802757C0/0x802757D0/0x80275710/0x80275820);
     // `r3` (the player `this`) is never read.
@@ -8825,7 +8826,7 @@ pub unsafe fn fn_80277cf0(_this: usize, archive: u32) -> i32 {
 /// - observed: the `FUN_802757d0(param_2,auStack_28)` guard, the
 ///   `local_18` read and `iVar2 * 0xa000`.
 /// - `// inferred:` `local_18` is word 4 of the seven-word block, the same
-///   element [`fn_80277ab0`] compares against its budget.
+///   element [`nw4r_snd_sound_archive_player_setup`] compares against its budget.
 ///
 /// # Arguments
 /// - `_unused`: unused by the original body.
@@ -8840,7 +8841,7 @@ pub unsafe fn fn_80277cf0(_this: usize, archive: u32) -> i32 {
 /// # Confidence
 /// medium - the arithmetic is literal; the word index is inferred from the
 /// block layout used by the allocator.
-pub unsafe fn fn_80277e40(_unused: u32, archive: usize) -> i32 {
+pub unsafe fn nw4r_snd_sound_archive_player_get_required_strm_buffer_size(_unused: u32, archive: usize) -> i32 {
     let mut info = crate::platform::GuestLocal::new( [0u32; 7]);
     let mut count = 0u32;
     if platform::call2(FUN_802757D0, archive as u32, info.as_mut_ptr() as u32) != 0 {
@@ -8855,7 +8856,7 @@ pub unsafe fn fn_80277e40(_unused: u32, archive: usize) -> i32 {
 
 /// Carves the sound system's four archive tables out of the caller's buffer.
 ///
-/// The first pass ([`fn_80278290`]) lays down the bank slots and the
+/// The first pass ([`nw4r_snd_sound_archive_player_setup_sound_player`]) lays down the bank slots and the
 /// `0x64`-byte entry records. This function then writes the id arrays at
 /// `+0x14` and `+0x18` (count word followed by two zeroed words per entry),
 /// copies the four table blocks with `0x8026D860` under their mutexes and
@@ -8898,11 +8899,11 @@ pub unsafe fn fn_80277e40(_unused: u32, archive: usize) -> i32 {
 /// # Confidence
 /// medium - all checks and stores are literal; the two dropped arguments and
 /// the block roles are inferred.
-pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_player_setup_mram(this: usize, archive: usize, cursor: u32, size: u32) -> u32 {
     let limit = cursor.wrapping_add(size);
     let mut area = crate::platform::GuestLocal::new( cursor);
 
-    if platform::in_frame(0x8027_8290, || fn_80278290(this, archive, (area.as_mut_ptr() as *mut u32), limit)) == 0 {
+    if platform::in_frame(0x8027_8290, || nw4r_snd_sound_archive_player_setup_sound_player(this, archive, (area.as_mut_ptr() as *mut u32), limit)) == 0 {
         return 0;
     }
 
@@ -8911,10 +8912,10 @@ pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -
     if (next as i32) - (limit as i32) > 0 {
         return 0;
     }
-    platform::write_u32(this + 0x14, *area);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_14(*area);
     *area = next;
     let written = platform::call1(FN_80275710, archive as u32);
-    let ids = platform::read_u32(this + 0x14) as usize;
+    let ids = Nw4rSndSoundArchivePlayer::at(this).unk_14() as usize;
     platform::write_u32(ids, written);
     let mut offset = 0usize;
     let mut index = 0u32;
@@ -8930,10 +8931,10 @@ pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -
     if (next as i32) - (limit as i32) > 0 {
         return 0;
     }
-    platform::write_u32(this + 0x18, *area);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_18(*area);
     *area = next;
     let written = platform::call1(FN_80275820, archive as u32);
-    let ids = platform::read_u32(this + 0x18) as usize;
+    let ids = Nw4rSndSoundArchivePlayer::at(this).unk_18() as usize;
     platform::write_u32(ids, written);
     let mut offset = 0usize;
     let mut index = 0u32;
@@ -8956,55 +8957,55 @@ pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -
         if (next as i32) - (limit as i32) > 0 {
             return 0;
         }
-        platform::call1(MUTEX_LOCK, (this + 0x54) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
         platform::call4(
             FUN_8026D860,
-            (this + 0x44) as u32,
+            (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_44) as u32,
             source,
             info[0].wrapping_mul(0x4b4),
             0x4b4,
         );
-        platform::call1(MUTEX_UNLOCK, (this + 0x54) as u32);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
 
         let after_banks = info[2].wrapping_mul(0x10b4).wrapping_add(next);
         if (after_banks as i32) - (limit as i32) > 0 {
             return 0;
         }
-        platform::call1(MUTEX_LOCK, (this + 0x7c) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
         platform::call4(
             FUN_8026D860,
-            (this + 0x6c) as u32,
+            (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_6C) as u32,
             next,
             info[2].wrapping_mul(0x10b4),
             0x10b4,
         );
-        platform::call1(MUTEX_UNLOCK, (this + 0x7c) as u32);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
 
         let after_waves = info[5].wrapping_mul(0x234).wrapping_add(after_banks);
         if (after_waves as i32) - (limit as i32) > 0 {
             return 0;
         }
-        platform::call1(MUTEX_LOCK, (this + 0xa4) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
         platform::call4(
             FUN_8026D860,
-            (this + 0x94) as u32,
+            (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_94) as u32,
             after_banks,
             info[5].wrapping_mul(0x234),
             0x234,
         );
-        platform::call1(MUTEX_UNLOCK, (this + 0xa4) as u32);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
 
         *area = after_waves;
         if (info[1].wrapping_mul(0xd0).wrapping_add(after_waves) as i32) - (limit as i32) > 0 {
             return 0;
         }
         let block = info[1].wrapping_mul(0xd0);
-        platform::call3(FUN_8026F620, (this + 0xbc) as u32, *area, block);
+        platform::call3(FUN_8026F620, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_BC) as u32, *area, block);
     }
 
-    platform::write_u32(this + 0x10, archive as u32);
-    platform::write_u32(this + 0xe4, cursor);
-    platform::write_u32(this + 0xe8, size);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_10(archive as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e4(cursor);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e8(size);
     1
 }
 
@@ -9047,7 +9048,7 @@ pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -
 ///
 /// # Confidence
 /// high - every alignment, guard and store is literal.
-pub unsafe fn fn_802781c0(_unused: u32, cursor: *mut u32, limit: i32, size: i32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_player_create_player_heap(_unused: u32, cursor: *mut u32, limit: i32, size: i32) -> u32 {
     let start = platform::read_u32(cursor as usize);
     let header = start.wrapping_add(0x23) & 0xffff_fffc;
     if (header as i32) - limit > 0 {
@@ -9084,9 +9085,9 @@ pub unsafe fn fn_802781c0(_unused: u32, cursor: *mut u32, limit: i32, size: i32)
 ///
 /// `0x80275700` gives the bank count; the array is `count * 0x64` bytes and is
 /// published at `this + 0x40` with its count at `+0x3C`. For every bank,
-/// [`fn_8027a560`] constructs the slot, `0x802757C0` supplies the record count
+/// [`nw4r_snd_sound_player_ctor`] constructs the slot, `0x802757C0` supplies the record count
 /// and record size, `0x8027AE20` sets the slot cursor, and one descriptor per
-/// record is allocated by [`fn_802781c0`] and linked with `0x8027AFA0`.
+/// record is allocated by [`nw4r_snd_sound_archive_player_create_player_heap`] and linked with `0x8027AFA0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80278290` at `0x80278290` (300 bytes)
@@ -9119,8 +9120,8 @@ pub unsafe fn fn_802781c0(_unused: u32, cursor: *mut u32, limit: i32, size: i32)
 ///
 /// # Confidence
 /// medium - every call and bound is literal; `local_38`/`local_34` are read as
-/// a record count/size pair, matching [`fn_802781c0`]'s arguments.
-pub unsafe fn fn_80278290(this: usize, archive: usize, area: *mut u32, limit: u32) -> u32 {
+/// a record count/size pair, matching [`nw4r_snd_sound_archive_player_create_player_heap`]'s arguments.
+pub unsafe fn nw4r_snd_sound_archive_player_setup_sound_player(this: usize, archive: usize, area: *mut u32, limit: u32) -> u32 {
     let count = platform::call1(FN_80275700, archive as u32);
     let cursor = platform::read_u32(area as usize);
     let next = count
@@ -9132,8 +9133,8 @@ pub unsafe fn fn_80278290(this: usize, archive: usize, area: *mut u32, limit: u3
         return 0;
     }
     platform::write_u32(area as usize, next);
-    platform::write_u32(this + 0x40, cursor);
-    platform::write_u32(this + 0x3c, count);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_40(cursor);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_3c(count);
 
     let mut slot = cursor;
     let mut index = 0u32;
@@ -9150,7 +9151,7 @@ pub unsafe fn fn_80278290(this: usize, archive: usize, area: *mut u32, limit: u3
             if pair[1] != 0 {
                 let mut record = 0u32;
                 while record < pair[0] {
-                    let object = platform::in_frame(0x8027_81C0, || fn_802781c0(this as u32, area, limit as i32, pair[1] as i32));
+                    let object = platform::in_frame(0x8027_81C0, || nw4r_snd_sound_archive_player_create_player_heap(this as u32, area, limit as i32, pair[1] as i32));
                     if object == 0 {
                         return 0;
                     }
@@ -9186,12 +9187,12 @@ pub unsafe fn fn_80278290(this: usize, archive: usize, area: *mut u32, limit: u3
 /// `this->array + index * 100`.
 ///
 /// # Safety
-/// `this + 0x40` must hold the array published by [`fn_80278290`].
+/// `this + 0x40` must hold the array published by [`nw4r_snd_sound_archive_player_setup_sound_player`].
 ///
 /// # Confidence
 /// high - one load, one multiply and one add.
-pub unsafe fn fn_80278780(this: usize, index: i32) -> i32 {
-    platform::read_u32(this + 0x40) as i32 + index * 100
+pub unsafe fn nw4r_snd_sound_archive_player_get_sound_player(this: usize, index: i32) -> i32 {
+    Nw4rSndSoundArchivePlayer::at(this).unk_40() as i32 + index * 100
 }
 
 // ===========================================================================
@@ -9230,8 +9231,8 @@ pub unsafe fn fn_80278780(this: usize, index: i32) -> i32 {
 ///
 /// # Confidence
 /// medium - the logic is literal; the bridge's argument and the meaning of the
-/// two table columns are inferred from [`fn_80278920`]'s twin.
-pub unsafe fn fn_80278790(this: usize, id: u32) -> u32 {
+/// two table columns are inferred from [`nw4r_snd_sound_archive_player_detail_get_file_wave_data_address`]'s twin.
+pub unsafe fn nw4r_snd_sound_archive_player_detail_get_file_address(this: usize, id: u32) -> u32 {
     let bridge = platform::read_u32(this + 0x1c) as usize;
     if bridge != 0 {
         let vtable = platform::read_u32(bridge) as usize;
@@ -9302,7 +9303,7 @@ pub unsafe fn fn_80278790(this: usize, id: u32) -> u32 {
 
 /// Looks up a bank-group offset by id through the second cache column.
 ///
-/// The twin of [`fn_80278790`]: the bridge answers through `vtable[0x0C]`, the
+/// The twin of [`nw4r_snd_sound_archive_player_detail_get_file_address`]: the bridge answers through `vtable[0x0C]`, the
 /// archive through `vtable[0x10]`, both table reads use the second column
 /// (`+0x08` of each eight-byte slot), and the final value adds the fourth word
 /// of the five-word record instead of the second.
@@ -9326,8 +9327,8 @@ pub unsafe fn fn_80278790(this: usize, id: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the logic is literal; the column and record-word roles are
-/// inferred from the paired [`fn_80278790`].
-pub unsafe fn fn_80278920(this: usize, id: u32) -> u32 {
+/// inferred from the paired [`nw4r_snd_sound_archive_player_detail_get_file_address`].
+pub unsafe fn nw4r_snd_sound_archive_player_detail_get_file_wave_data_address(this: usize, id: u32) -> u32 {
     let bridge = platform::read_u32(this + 0x1c) as usize;
     if bridge != 0 {
         let vtable = platform::read_u32(bridge) as usize;
@@ -9420,7 +9421,7 @@ pub unsafe fn fn_80278920(this: usize, id: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the loads and the branchless test are literal.
-pub unsafe fn fn_80279d50(this: usize, id: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_player_is_loaded_group(this: usize, id: u32) -> u32 {
     let table = platform::read_u32(this + 0x14) as usize;
     let mut value = 0u32;
     if table != 0 && id < platform::read_u32(table) {
@@ -9461,35 +9462,35 @@ pub unsafe fn fn_80279d50(this: usize, id: u32) -> u32 {
 /// # Confidence
 /// high - every store is literal; `r2` is fixed at `0x80433080`, so the two
 /// small-data words are absolute addresses.
-pub unsafe fn fn_8027a560(this: usize) {
+pub unsafe fn nw4r_snd_sound_player_ctor(this: usize) {
     let default_a = platform::read_u32(SDA2_BANK_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_BANK_DEFAULT_B);
 
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, this.wrapping_add(4) as u32);
-    platform::write_u32(this + 0x08, this.wrapping_add(4) as u32);
-    platform::write_u32(this + 0x0c, 0);
-    platform::write_u32(this + 0x10, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x14, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1c, this.wrapping_add(0x1c) as u32);
-    platform::write_u32(this + 0x20, this.wrapping_add(0x1c) as u32);
-    platform::write_u32(this + 0x24, 1);
-    platform::write_u32(this + 0x28, 0x7fff_ffff);
-    platform::write_u32(this + 0x2c, default_a);
-    platform::write_u32(this + 0x30, default_b);
-    platform::write_u32(this + 0x34, 1);
-    platform::write_u32(this + 0x38, default_a);
-    platform::write_u32(this + 0x3c, 0);
-    platform::write_u32(this + 0x40, default_b);
-    platform::write_u32(this + 0x44, default_a);
-    platform::write_u32(this + 0x48, default_a);
-    platform::write_u32(this + 0x4c, default_a);
-    platform::write_u32(this + 0x50, default_a);
-    platform::write_u32(this + 0x54, default_b);
-    platform::write_u32(this + 0x58, default_b);
-    platform::write_u32(this + 0x5c, default_b);
-    platform::write_u32(this + 0x60, default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_0(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_4(this.wrapping_add(4) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_8(this.wrapping_add(4) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_c(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_10(this.wrapping_add(0x10) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_14(this.wrapping_add(0x10) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_18(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_1c(this.wrapping_add(0x1c) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_20(this.wrapping_add(0x1c) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_24(1);
+    Nw4rSndSoundPlayer::at(this).set_unk_28(0x7fff_ffff);
+    Nw4rSndSoundPlayer::at(this).set_unk_2c(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_30(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_34(1);
+    Nw4rSndSoundPlayer::at(this).set_unk_38(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_3c(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_40(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_44(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_48(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_4c(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_50(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_54(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_58(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_5c(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_60(default_b);
 }
 
 // ===========================================================================
@@ -9521,7 +9522,7 @@ pub unsafe fn fn_8027a560(this: usize) {
 ///
 /// # Confidence
 /// high - both critical sections and all three calls are literal.
-pub unsafe fn fn_8027ad90(registry: usize, bank: usize) {
+pub unsafe fn nw4r_snd_sound_player_detail_remove_sound(registry: usize, bank: usize) {
     lock_seq_manager();
     platform::call2(
         FUN_80229190,
@@ -9559,17 +9560,17 @@ pub unsafe fn fn_8027ad90(registry: usize, bank: usize) {
 ///   `FUN_801b2f40(iVar1 + 0x354)`.
 ///
 /// # Arguments
-/// - `slot`: bank slot built by [`fn_8027a560`].
-/// - `descriptor`: scan descriptor built by [`fn_802781c0`].
+/// - `slot`: bank slot built by [`nw4r_snd_sound_player_ctor`].
+/// - `descriptor`: scan descriptor built by [`nw4r_snd_sound_archive_player_create_player_heap`].
 ///
 /// # Safety
 /// Both objects must be live; the sequence manager must be initialised.
 ///
 /// # Confidence
 /// high - the store, the key word and the insert are literal.
-pub unsafe fn fn_8027afa0(slot: usize, descriptor: usize) {
+pub unsafe fn nw4r_snd_sound_player_detail_append_player_heap(slot: usize, descriptor: usize) {
     lock_seq_manager();
-    platform::write_u32(descriptor + 8, slot as u32);
+    Nw4rSndDetailPlayerHeap::at(descriptor).set_unk_8(slot as u32);
     let mut key = crate::platform::GuestLocal::new( [slot.wrapping_add(0x1c) as u32]);
     platform::call3(
         FUN_80229160,
@@ -9610,13 +9611,13 @@ pub unsafe fn fn_8027afa0(slot: usize, descriptor: usize) {
 ///
 /// # Confidence
 /// high - the two stores and both call sites are literal.
-pub unsafe fn fn_8027a160(this: usize, node: u32) {
-    platform::write_u32(this, node);
-    let link = platform::read_u32(node as usize + 0x0c);
+pub unsafe fn nw4r_snd_sound_handle_detail_attach_sound_as_temp_handle(this: usize, node: u32) {
+    Nw4rSndSoundHandle::at(this).set_unk_0(node);
+    let link = Nw4rSndDetailBasicSound::at(node as usize).unk_c();
     if link != 0 {
         platform::call1(FUN_80267750, link);
     }
-    platform::write_u32(node as usize + 0x0c, this as u32);
+    Nw4rSndDetailBasicSound::at(node as usize).set_unk_c(this as u32);
 }
 
 // ===========================================================================
@@ -9625,7 +9626,7 @@ pub unsafe fn fn_8027a160(this: usize, node: u32) {
 
 /// Hangs a holder off a node's first link (`node + 0x08`).
 ///
-/// The mirror image of [`fn_8027a160`]: this one uses the `+0x08` link and the
+/// The mirror image of [`nw4r_snd_sound_handle_detail_attach_sound_as_temp_handle`]: this one uses the `+0x08` link and the
 /// `0x80267700`/`0x80267740` pair, which test and detach that link.
 ///
 /// # Original
@@ -9647,13 +9648,13 @@ pub unsafe fn fn_8027a160(this: usize, node: u32) {
 ///
 /// # Confidence
 /// high - the two stores and both call sites are literal.
-pub unsafe fn fn_8027a1b0(this: usize, node: u32) {
-    platform::write_u32(this, node);
-    let link = platform::read_u32(node as usize + 0x08);
+pub unsafe fn nw4r_snd_sound_handle_detail_attach_sound(this: usize, node: u32) {
+    Nw4rSndSoundHandle::at(this).set_unk_0(node);
+    let link = Nw4rSndDetailBasicSound::at(node as usize).unk_8();
     if link != 0 {
         platform::call1(FUN_80267740, link);
     }
-    platform::write_u32(node as usize + 0x08, this as u32);
+    Nw4rSndDetailBasicSound::at(node as usize).set_unk_8(this as u32);
 }
 
 // ===========================================================================
@@ -9684,8 +9685,8 @@ pub unsafe fn fn_8027a1b0(this: usize, node: u32) {
 ///
 /// # Confidence
 /// high - the guards and the three stores are literal.
-pub unsafe fn fn_8027a200(this: usize) {
-    let node = platform::read_u32(this);
+pub unsafe fn nw4r_snd_sound_handle_detach_sound(this: usize) {
+    let node = Nw4rSndSoundHandle::at(this).unk_0();
     if node != 0 {
         if platform::read_u32(node as usize + 8) == this as u32 {
             platform::write_u32(node as usize + 8, 0);
@@ -9694,10 +9695,10 @@ pub unsafe fn fn_8027a200(this: usize) {
             platform::write_u32(node as usize + 0x0c, 0);
         }
     }
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndSoundHandle::at(this).unk_0() == 0 {
         return;
     }
-    platform::write_u32(this, 0);
+    Nw4rSndSoundHandle::at(this).set_unk_0(0);
 }
 
 // ===========================================================================
@@ -9707,8 +9708,8 @@ pub unsafe fn fn_8027a200(this: usize) {
 /// Constructs the variable-size record pool.
 ///
 /// The pool is a container with a vtable at `+0x00`, a mutex header at `+0x04`
-/// and a list header at `+0x1C`. [`fn_8027a3a0`], [`fn_8027a410`] and
-/// [`fn_8027a470`] are its allocator, appender and truncator, all of which take
+/// and a list header at `+0x1C`. [`nw4r_snd_sound_heap_alloc`], [`nw4r_snd_sound_heap_save_state`] and
+/// [`nw4r_snd_sound_heap_load_state`] are its allocator, appender and truncator, all of which take
 /// that `+0x04` mutex.
 ///
 /// # Original
@@ -9734,10 +9735,10 @@ pub unsafe fn fn_8027a200(this: usize) {
 /// # Confidence
 /// high - the vtable store, the list initialiser and the mutex initialiser are
 /// all literal; only the pool naming is inferred.
-pub unsafe fn fn_8027a250(this: usize) -> u32 {
-    platform::write_u32(this, VT_SEQ_POOL);
-    platform::call1(FUN_80269EE0, (this + 0x1c) as u32);
-    platform::call1(MUTEX_INIT, (this + 4) as u32);
+pub unsafe fn nw4r_snd_sound_heap_ctor(this: usize) -> u32 {
+    Nw4rSndSoundHeap::at(this).set_unk_0(VT_SEQ_POOL);
+    platform::call1(FUN_80269EE0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
     this as u32
 }
 
@@ -9770,15 +9771,15 @@ pub unsafe fn fn_8027a250(this: usize) -> u32 {
 /// - destroys the record list and, when `flag > 0`, calls the allocator's free.
 ///
 /// # Safety
-/// `this` must be null or a pool built by [`fn_8027a250`].
+/// `this` must be null or a pool built by [`nw4r_snd_sound_heap_ctor`].
 ///
 /// # Confidence
 /// high - the two list calls, the `-1` flag and the free guard are literal.
-pub unsafe fn fn_8027a2a0(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_snd_sound_heap_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::write_u32(this, VT_SEQ_POOL);
-        platform::call1(FUN_8026A1B0, (this + 0x1c) as u32);
-        platform::call2(FUN_80269F00, (this + 0x1c) as u32, 0xffff_ffff);
+        Nw4rSndSoundHeap::at(this).set_unk_0(VT_SEQ_POOL);
+        platform::call1(FUN_8026A1B0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
+        platform::call2(FUN_80269F00, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, 0xffff_ffff);
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
         }
@@ -9810,8 +9811,8 @@ pub unsafe fn fn_8027a2a0(this: usize, flag: i32) -> u32 {
 /// # Confidence
 /// high - an 8-byte tail branch; `r3` is biased by `0x1C` and `r4`/`r5` pass
 /// through untouched.
-pub unsafe fn fn_8027a310(this: usize, first: u32, second: u32) {
-    platform::call3(FUN_8026A010, (this + 0x1c) as u32, first, second);
+pub unsafe fn nw4r_snd_sound_heap_create(this: usize, first: u32, second: u32) {
+    platform::call3(FUN_8026A010, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, first, second);
 }
 
 // ===========================================================================
@@ -9833,8 +9834,8 @@ pub unsafe fn fn_8027a310(this: usize, first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - a single one-argument call.
-pub unsafe fn fn_8027a320(this: usize) {
-    platform::call1(FUN_8026A1B0, (this + 0x1c) as u32);
+pub unsafe fn nw4r_snd_sound_heap_destroy(this: usize) {
+    platform::call1(FUN_8026A1B0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
 }
 
 // ===========================================================================
@@ -9842,20 +9843,20 @@ pub unsafe fn fn_8027a320(this: usize) {
 // ===========================================================================
 
 /// `0x8027A4F0`: record tag installed by [`fn_8027a330`]. The word is the
-/// entry address of [`fn_8027a4f0`], the triple re-registration callback.
+/// entry address of [`nw4r_snd_sound_heap_dispose_callback_func`], the triple re-registration callback.
 const W290_SEQ_TAG_8027A4F0: u32 = 0x8027_A4F0;
 
 /// Allocates one variable-size record with the `0x8027A4F0` tag.
 ///
-/// Same lock / allocate / unlock sequence as [`fn_8027a3a0`], but the record's
+/// Same lock / allocate / unlock sequence as [`nw4r_snd_sound_heap_alloc`], but the record's
 /// first word is the fixed tag `0x8027A4F0` (the re-registration callback of
-/// [`fn_8027a4f0`]) and its second word is `0`, so this is the "plain"
+/// [`nw4r_snd_sound_heap_dispose_callback_func`]) and its second word is `0`, so this is the "plain"
 /// variable-size append used by the pool's own callers.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8027A330`.
 /// - Extent: `0x8027A330..0x8027A3A0` (112 bytes, 28 words), ending at the
-///   `blr` at `0x8027A39C` flush against [`fn_8027a3a0`].
+///   `blr` at `0x8027A39C` flush against [`nw4r_snd_sound_heap_alloc`].
 /// - Reach: one data word, `0x8034F154`, in the pointer list whose previous
 ///   entry is `0x8027A2A0` and whose next word is the `"< N"` / `"W4R - SND
 ///   fin..."` string at `0x8034F158`; no `b`/`bl` site in the main image or any
@@ -9944,10 +9945,10 @@ pub unsafe fn fn_8027a330(this: usize, size: u32) -> u32 {
 /// # Confidence
 /// medium - every call and the lock/unlock pair are literal; the size word is
 /// identified through the register-save stub rather than an explicit argument.
-pub unsafe fn fn_8027a3a0(this: usize, size: u32, first: u32, second: u32) -> u32 {
-    platform::call1(MUTEX_LOCK, (this + 4) as u32);
-    let record = platform::call4(FUN_8026A2A0, (this + 0x1c) as u32, size, first, second);
-    platform::call1(MUTEX_UNLOCK, (this + 4) as u32);
+pub unsafe fn nw4r_snd_sound_heap_alloc(this: usize, size: u32, first: u32, second: u32) -> u32 {
+    platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
+    let record = platform::call4(FUN_8026A2A0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, size, first, second);
+    platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
     record
 }
 
@@ -9982,10 +9983,10 @@ pub unsafe fn fn_8027a3a0(this: usize, size: u32, first: u32, second: u32) -> u3
 /// # Confidence
 /// high - the lock, the call and the unlock are literal and the result is
 /// returned unchanged.
-pub unsafe fn fn_8027a410(this: usize) -> u32 {
-    platform::call1(MUTEX_LOCK, (this + 4) as u32);
-    let index = platform::call1(FUN_8026A350, (this + 0x1c) as u32);
-    platform::call1(MUTEX_UNLOCK, (this + 4) as u32);
+pub unsafe fn nw4r_snd_sound_heap_save_state(this: usize) -> u32 {
+    platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
+    let index = platform::call1(FUN_8026A350, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
+    platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
     index
 }
 
@@ -10021,18 +10022,18 @@ pub unsafe fn fn_8027a410(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both critical sections and the truncation call are literal.
-pub unsafe fn fn_8027a470(this: usize, count: u32) {
-    platform::call1(MUTEX_LOCK, (this + 4) as u32);
+pub unsafe fn nw4r_snd_sound_heap_load_state(this: usize, count: u32) {
+    platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
 
     let manager = call0_r(SEQ_MANAGER);
     platform::call1(MUTEX_LOCK, manager.wrapping_add(0x354));
 
-    platform::call2(FUN_8026A420, (this + 0x1c) as u32, count);
+    platform::call2(FUN_8026A420, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, count);
 
     let manager = call0_r(SEQ_MANAGER);
     platform::call1(MUTEX_UNLOCK, manager.wrapping_add(0x354));
 
-    platform::call1(MUTEX_UNLOCK, (this + 4) as u32);
+    platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
 }
 
 // ===========================================================================
@@ -10068,7 +10069,7 @@ pub unsafe fn fn_8027a470(this: usize, count: u32) {
 /// # Confidence
 /// medium - both calls and their argument order are literal; the registry
 /// roles are inferred.
-pub unsafe fn fn_8027a4f0(a: u32, b: u32, c: u32) {
+pub unsafe fn nw4r_snd_sound_heap_dispose_callback_func(a: u32, b: u32, c: u32) {
     let owner = call0_r(FUN_80268C60);
     platform::call4(FUN_80268D90, owner, a, b, c);
 
@@ -10084,7 +10085,7 @@ pub unsafe fn fn_8027a4f0(a: u32, b: u32, c: u32) {
 ///
 /// The entry itself is a list header: `0x80229030(entry, 0)` unlinks every node
 /// it holds. The object is freed with `0x802B9280` only when `flag` is positive,
-/// the same convention as [`fn_8027a2a0`].
+/// the same convention as [`nw4r_snd_sound_heap_dtor`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8027a610` at `0x8027A610` (88 bytes)
@@ -10104,7 +10105,7 @@ pub unsafe fn fn_8027a4f0(a: u32, b: u32, c: u32) {
 ///
 /// # Confidence
 /// high - the guard, the list teardown and the free are literal.
-pub unsafe fn fn_8027a610(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_ut_link_list_dtor_8027a610(this: usize, flag: i32) -> u32 {
     if this != 0 {
         platform::call2(FUN_80229030, this as u32, 0);
         if flag > 0 {
@@ -10154,12 +10155,12 @@ pub unsafe fn fn_8027a610(this: usize, flag: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - every call is literal; the `-0xF8` node-to-object relation is
-/// inferred from the arithmetic and matches [`fn_8027a7d0`]/[`fn_8027a850`].
-pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
+/// inferred from the arithmetic and matches [`nw4r_snd_sound_player_stop_all_sound`]/[`nw4r_snd_sound_player_pause_all_sound`].
+pub unsafe fn nw4r_snd_sound_player_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
         // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
         lock_seq_manager();
         let mut node = platform::read_u32(head) as usize;
@@ -10172,11 +10173,11 @@ pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
 
         // observed 0x8027A6DC/0x8027A6EC: `addic. r3,r28,24` and `addic. r3,r28,12` -
         // the headers are this+0x18 and this+0x0C.
-        if this + 0x18 != 0 {
-            platform::call2(FUN_80229030, (this + 0x18) as u32, 0);
+        if this + Nw4rSndSoundPlayer::OFFSET_UNK_18 != 0 {
+            platform::call2(FUN_80229030, (this + Nw4rSndSoundPlayer::OFFSET_UNK_18) as u32, 0);
         }
-        if this + 0x0C != 0 {
-            platform::call2(FUN_80229030, (this + 0x0C) as u32, 0);
+        if this + Nw4rSndSoundPlayer::OFFSET_UNK_C != 0 {
+            platform::call2(FUN_80229030, (this + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32, 0);
         }
         platform::call2(FUN_80229030, this as u32, 0);
 
@@ -10218,10 +10219,10 @@ pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
 /// # Confidence
 /// medium - the loop, the two calls and the mutex are literal; the callee roles
 /// are inferred from their bodies being sequence-control entry points.
-pub unsafe fn fn_8027a750(this: usize) {
+pub unsafe fn nw4r_snd_sound_player_update(this: usize) {
     // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10259,11 +10260,11 @@ pub unsafe fn fn_8027a750(this: usize) {
 ///
 /// # Confidence
 /// medium - the walk and the call are literal; the child-object offset is the
-/// same inferred `-0xF8` used by [`fn_8027a670`].
-pub unsafe fn fn_8027a7d0(this: usize, value: u32) {
+/// same inferred `-0xF8` used by [`nw4r_snd_sound_player_dtor`].
+pub unsafe fn nw4r_snd_sound_player_stop_all_sound(this: usize, value: u32) {
     // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10281,7 +10282,7 @@ pub unsafe fn fn_8027a7d0(this: usize, value: u32) {
 
 /// Applies two arguments to every child of a bank-slot entry.
 ///
-/// The three-argument sibling of [`fn_8027a7d0`]: the child object receives the
+/// The three-argument sibling of [`nw4r_snd_sound_player_stop_all_sound`]: the child object receives the
 /// caller's two words through `0x80266440`.
 ///
 /// # Original
@@ -10303,11 +10304,11 @@ pub unsafe fn fn_8027a7d0(this: usize, value: u32) {
 ///
 /// # Confidence
 /// medium - the walk and the call are literal; the child-object offset is
-/// inferred as in [`fn_8027a670`].
-pub unsafe fn fn_8027a850(this: usize, first: u32, second: u32) {
+/// inferred as in [`nw4r_snd_sound_player_dtor`].
+pub unsafe fn nw4r_snd_sound_player_pause_all_sound(this: usize, first: u32, second: u32) {
     // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10345,7 +10346,7 @@ pub unsafe fn fn_8027a850(this: usize, first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - one load and one widening conversion.
-pub unsafe fn fn_8027a8e0(this: usize, index: i32) -> f64 {
+pub unsafe fn nw4r_snd_sound_player_get_remote_out_volume(this: usize, index: i32) -> f64 {
     // observed 0x8027A8E0: `rlwinm r0,r4,2,0,29; add r3,r3,r0` - 32-bit scale.
     platform::read_f32(this + 0x44 + index as u32 as usize * 4) as f64
 }
@@ -10376,9 +10377,9 @@ pub unsafe fn fn_8027a8e0(this: usize, index: i32) -> f64 {
 /// # Confidence
 /// high - one narrowing conversion and one store; the split between `f1` and
 /// `r4`/`r5` follows the export's parameter numbering.
-pub unsafe fn fn_8027a8f0(value: f64, this: usize, index: i32) {
+pub unsafe fn nw4r_snd_sound_player_set_fx_send(value: f64, this: usize, index: i32) {
     // observed 0x8027A8F0: `rlwinm r0,r4,2,0,29; add r3,r3,r0` - 32-bit scale.
-    platform::write_f32(this + 0x58 + index as u32 as usize * 4, value as f32);
+    platform::write_f32(this + Nw4rSndSoundPlayer::OFFSET_UNK_58 + index as u32 as usize * 4, value as f32);
 }
 
 // ===========================================================================
@@ -10422,13 +10423,13 @@ pub unsafe fn fn_8027a8f0(value: f64, this: usize, index: i32) {
 /// # Confidence
 /// medium - every call, clamp and comparison is literal; the "priority" reading
 /// and the list-object relation are inferred.
-pub unsafe fn fn_8027a900(list: usize, child: usize) {
+pub unsafe fn nw4r_snd_sound_player_detail_sort_priority_list(list: usize, child: usize) {
     lock_seq_manager();
-    platform::call2(FUN_80229190, (list + 0x0c) as u32, (child + 0x100) as u32);
+    platform::call2(FUN_80229190, (list + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32, (child + Nw4rSndDetailBasicSound::OFFSET_UNK_100) as u32);
     unlock_seq_manager();
 
     lock_seq_manager();
-    let sentinel = list + 0x10;
+    let sentinel = list + Nw4rSndSoundPlayer::OFFSET_UNK_10;
     let mut position = platform::read_u32(sentinel) as usize;
     while position != sentinel {
         let node_priority = clamp_priority(
@@ -10436,8 +10437,8 @@ pub unsafe fn fn_8027a900(list: usize, child: usize) {
             platform::read_u32(position.wrapping_sub(0xb0)),
         );
         let child_priority = clamp_priority(
-            platform::read_u8(child + 0x98) as u32,
-            platform::read_u32(child + 0x50),
+            Nw4rSndDetailBasicSound::at(child).unk_98() as u32,
+            Nw4rSndDetailBasicSound::at(child).unk_50(),
         );
         if child_priority < node_priority {
             break;
@@ -10447,9 +10448,9 @@ pub unsafe fn fn_8027a900(list: usize, child: usize) {
     let mut insertion = crate::platform::GuestLocal::new( [position as u32]);
     platform::call3(
         FUN_80229160,
-        (list + 0x0c) as u32,
+        (list + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32,
         insertion.as_mut_ptr() as u32,
-        (child + 0x100) as u32,
+        (child + Nw4rSndDetailBasicSound::OFFSET_UNK_100) as u32,
     );
     unlock_seq_manager();
 }
@@ -10478,7 +10479,7 @@ pub unsafe fn fn_8027a900(list: usize, child: usize) {
 ///   visible, so the call is made with no arguments exactly as printed.
 ///
 /// # Arguments
-/// - `slot`: 100-byte bank slot built by [`fn_8027a560`].
+/// - `slot`: 100-byte bank slot built by [`nw4r_snd_sound_player_ctor`].
 /// - `request`: requested cursor.
 ///
 /// # Side effects
@@ -10493,19 +10494,19 @@ pub unsafe fn fn_8027a900(list: usize, child: usize) {
 /// # Confidence
 /// medium - the clamp, the cursor store and the loop are literal; the virtual
 /// call's argument list is not recoverable from the export.
-pub unsafe fn fn_8027ae20(slot: usize, request: u32) {
+pub unsafe fn nw4r_snd_sound_player_set_playable_sound_count(slot: usize, request: u32) {
     lock_seq_manager();
 
-    let limit = platform::read_u32(slot + 0x28);
+    let limit = Nw4rSndSoundPlayer::at(slot).unk_28();
     let cursor = if (request as i32) <= (limit as i32) {
         request & !((request as i32) >> 31) as u32
     } else {
         limit
     };
-    platform::write_u32(slot + 0x24, cursor);
+    Nw4rSndSoundPlayer::at(slot).set_unk_24(cursor);
 
-    while (platform::read_u32(slot + 0x24) as i32) < (platform::read_u32(slot) as i32) {
-        let node = platform::read_u32(slot + 0x10) as usize;
+    while (Nw4rSndSoundPlayer::at(slot).unk_24() as i32) < (Nw4rSndSoundPlayer::at(slot).unk_0() as i32) {
+        let node = Nw4rSndSoundPlayer::at(slot).unk_10() as usize;
         let vtable = platform::read_u32(node.wrapping_sub(0x100)) as usize;
         platform::call1(platform::read_u32(vtable + 0x10) as usize, (node.wrapping_sub(0x100)) as u32);
     }
@@ -10519,7 +10520,7 @@ pub unsafe fn fn_8027ae20(slot: usize, request: u32) {
 
 /// Stores the bank slot's entry target at `+0x28`.
 ///
-/// [`fn_8027ae20`] reads that word as the upper bound of its clamp, so setting it
+/// [`nw4r_snd_sound_player_set_playable_sound_count`] reads that word as the upper bound of its clamp, so setting it
 /// changes how many entries the slot keeps.
 ///
 /// # Original
@@ -10536,8 +10537,8 @@ pub unsafe fn fn_8027ae20(slot: usize, request: u32) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_8027aeb0(slot: usize, value: u32) {
-    platform::write_u32(slot + 0x28, value);
+pub unsafe fn nw4r_snd_sound_player_detail_set_playable_sound_limit(slot: usize, value: u32) {
+    Nw4rSndSoundPlayer::at(slot).set_unk_28(value);
 }
 
 // ===========================================================================
@@ -10578,17 +10579,17 @@ pub unsafe fn fn_8027aeb0(slot: usize, value: u32) {
 ///
 /// # Confidence
 /// medium - every comparison is literal; the admit/reject naming and the
-/// priority reading are inferred from [`fn_8027ae20`]'s cursor semantics.
-pub unsafe fn fn_8027aec0(slot: usize, priority: i32) -> u32 {
+/// priority reading are inferred from [`nw4r_snd_sound_player_set_playable_sound_count`]'s cursor semantics.
+pub unsafe fn nw4r_snd_sound_player_detail_can_play_sound(slot: usize, priority: i32) -> u32 {
     lock_seq_manager();
 
-    if platform::read_u32(slot + 0x24) == 0 {
+    if Nw4rSndSoundPlayer::at(slot).unk_24() == 0 {
         unlock_seq_manager();
         return 0;
     }
 
-    if platform::read_u32(slot + 0x24) <= platform::read_u32(slot) {
-        let node = platform::read_u32(slot + 0x10) as usize;
+    if Nw4rSndSoundPlayer::at(slot).unk_24() <= Nw4rSndSoundPlayer::at(slot).unk_0() {
+        let node = Nw4rSndSoundPlayer::at(slot).unk_10() as usize;
         if node == 0x100 {
             unlock_seq_manager();
             return 0;
@@ -10632,7 +10633,7 @@ pub unsafe fn fn_8027aec0(slot: usize, priority: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the load is literal; only the flag's meaning is inferred.
-pub unsafe fn fn_8027b510() -> u8 {
+pub unsafe fn nw4r_snd_sound_system_is_initialized_sound_system() -> u8 {
     platform::read_u8(SOUND_SYSTEM_READY)
 }
 
@@ -10646,7 +10647,7 @@ pub unsafe fn fn_8027b510() -> u8 {
 /// the manager's fixed fields are cleared, two circular list headers
 /// (`+0x37C`/`+0x380` and `+0x388`/`+0x38C`) are pointed at themselves, three
 /// structures are initialised (`+0x320` from `+0x340`, `+0x318`, and the mutex at
-/// `+0x354`), and [`fn_8027b6b0`] is registered as the block's destructor. The
+/// `+0x354`), and [`nw4r_snd_sound_thread_dtor`] is registered as the block's destructor. The
 /// address of the block is returned in both cases.
 ///
 /// The mutex at `+0x354` is the one [`lock_seq_manager`] takes, which is how
@@ -10670,7 +10671,7 @@ pub unsafe fn fn_8027b510() -> u8 {
 ///
 /// # Side effects
 /// - on first use: writes the manager's fields and initialises its mutex,
-/// - registers [`fn_8027b6b0`] as the destructor of the block.
+/// - registers [`nw4r_snd_sound_thread_dtor`] as the destructor of the block.
 ///
 /// # Safety
 /// The manager's static storage must be writable, as it is in the original
@@ -10679,7 +10680,7 @@ pub unsafe fn fn_8027b510() -> u8 {
 /// # Confidence
 /// high - every store and call is literal and the mutex offset matches the
 /// module's own critical sections.
-pub unsafe fn fn_8027b5f0() -> u32 {
+pub unsafe fn nw4r_snd_sound_thread_get_instance() -> u32 {
     if platform::read_u8(SEQ_MANAGER_READY) == 0 {
         platform::write_u32(SEQ_MANAGER_INSTANCE + 0x350, 0);
         platform::write_u32(SEQ_MANAGER_INSTANCE + 0x36c, 0);
@@ -10738,7 +10739,7 @@ pub unsafe fn fn_8027b5f0() -> u32 {
 ///   `if (0 < param_2) FUN_802b9280(param_1);` and `return param_1;`.
 ///
 /// # Arguments
-/// - `this`: manager block from [`fn_8027b5f0`].
+/// - `this`: manager block from [`nw4r_snd_sound_thread_get_instance`].
 /// - `flag`: when positive, free the block after teardown.
 ///
 /// # Returns
@@ -10750,10 +10751,10 @@ pub unsafe fn fn_8027b5f0() -> u32 {
 ///
 /// # Confidence
 /// high - both list calls, the argument offsets and the free guard are literal.
-pub unsafe fn fn_8027b6b0(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_snd_sound_thread_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::call2(FUN_80229030, (this + 0x384) as u32, 0);
-        platform::call2(FUN_80229030, (this + 0x378) as u32, 0);
+        platform::call2(FUN_80229030, (this + Nw4rSndDetailSoundThread::OFFSET_UNK_384) as u32, 0);
+        platform::call2(FUN_80229030, (this + Nw4rSndDetailSoundThread::OFFSET_UNK_378) as u32, 0);
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
         }
@@ -10779,7 +10780,7 @@ pub unsafe fn fn_8027b6b0(this: usize, flag: i32) -> u32 {
 ///   `FUN_801b2f40(param_1 + 0x354)`. `900` is `0x384`.
 ///
 /// # Arguments
-/// - `manager`: sequence-manager block from [`fn_8027b5f0`].
+/// - `manager`: sequence-manager block from [`nw4r_snd_sound_thread_get_instance`].
 /// - `node`: node to link (its `+0x00` word is the forward link).
 ///
 /// # Side effects
@@ -10791,16 +10792,16 @@ pub unsafe fn fn_8027b6b0(this: usize, flag: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the lock pair, the key word and the insert call are literal.
-pub unsafe fn fn_8027ba20(manager: usize, node: u32) {
-    platform::call1(MUTEX_LOCK, (manager + 0x354) as u32);
-    let mut key = crate::platform::GuestLocal::new( [(manager + 0x388) as u32]);
+pub unsafe fn nw4r_snd_sound_thread_register_player_callback(manager: usize, node: u32) {
+    platform::call1(MUTEX_LOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
+    let mut key = crate::platform::GuestLocal::new( [(manager + Nw4rSndDetailSoundThread::OFFSET_UNK_388) as u32]);
     platform::call3(
         FUN_80229160,
-        (manager + 0x384) as u32,
+        (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_384) as u32,
         key.as_mut_ptr() as u32,
         node,
     );
-    platform::call1(MUTEX_UNLOCK, (manager + 0x354) as u32);
+    platform::call1(MUTEX_UNLOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
 }
 
 // ===========================================================================
@@ -10809,7 +10810,7 @@ pub unsafe fn fn_8027ba20(manager: usize, node: u32) {
 
 /// Unlinks one node from the sequence manager's second list.
 ///
-/// The counterpart of [`fn_8027ba20`]: `0x80229190` takes the node out of the
+/// The counterpart of [`nw4r_snd_sound_thread_register_player_callback`]: `0x80229190` takes the node out of the
 /// list object at manager `+0x384` while the manager mutex is held.
 ///
 /// # Original
@@ -10820,7 +10821,7 @@ pub unsafe fn fn_8027ba20(manager: usize, node: u32) {
 ///   `FUN_801b2f40(param_1 + 0x354)`. `900` is `0x384`.
 ///
 /// # Arguments
-/// - `manager`: sequence-manager block from [`fn_8027b5f0`].
+/// - `manager`: sequence-manager block from [`nw4r_snd_sound_thread_get_instance`].
 /// - `node`: node to unlink.
 ///
 /// # Side effects
@@ -10832,10 +10833,10 @@ pub unsafe fn fn_8027ba20(manager: usize, node: u32) {
 ///
 /// # Confidence
 /// high - a single unlink between the manager lock and unlock.
-pub unsafe fn fn_8027ba90(manager: usize, node: u32) {
-    platform::call1(MUTEX_LOCK, (manager + 0x354) as u32);
-    platform::call2(FUN_80229190, (manager + 0x384) as u32, node);
-    platform::call1(MUTEX_UNLOCK, (manager + 0x354) as u32);
+pub unsafe fn nw4r_snd_sound_thread_unregister_player_callback(manager: usize, node: u32) {
+    platform::call1(MUTEX_LOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
+    platform::call2(FUN_80229190, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_384) as u32, node);
+    platform::call1(MUTEX_UNLOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
 }
 
 // ===========================================================================
@@ -10864,7 +10865,7 @@ pub unsafe fn fn_8027ba90(manager: usize, node: u32) {
 ///   `puVar1[2] = param_3 / param_4`, `puVar1[3] = param_4`, `puVar1[4] = 0`,
 ///   `FUN_800046b4(puVar1 + 5,0,4)` and the `0x801B1140`/`0x801B1180` pair.
 /// - `// inferred:` the quotient at `+0x08` is the per-slot stride, because
-///   [`fn_8027bcc0`] multiplies it by a slot index and adds the base.
+///   [`nw4r_snd_strm_buffer_pool_alloc`] multiplies it by a slot index and adds the base.
 ///
 /// # Arguments
 /// - `this`: allocator object.
@@ -10882,15 +10883,15 @@ pub unsafe fn fn_8027ba90(manager: usize, node: u32) {
 /// # Confidence
 /// medium - every store is literal; the stride and bitmap roles are inferred
 /// from the two allocator bodies that consume them.
-pub unsafe fn fn_8027bbf0(this: usize, base: u32, total: u32, count: u32) {
+pub unsafe fn nw4r_snd_strm_buffer_pool_setup(this: usize, base: u32, total: u32, count: u32) {
     if count != 0 {
         let token = call0_r(FUN_801B1140);
-        platform::write_u32(this, base);
-        platform::write_u32(this + 0x04, total);
-        platform::write_u32(this + 0x08, total / count);
-        platform::write_u32(this + 0x0c, count);
-        platform::write_u32(this + 0x10, 0);
-        platform::call3(FUN_800046B4, (this + 0x14) as u32, 0, 4);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_0(base);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_4(total);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_8(total / count);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_c(count as i32);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_10(0);
+        platform::call3(FUN_800046B4, (this + Nw4rSndDetailStrmBufferPool::OFFSET_UNK_14) as u32, 0, 4);
         platform::call1(FUN_801B1180, token);
     }
 }
@@ -10922,12 +10923,12 @@ pub unsafe fn fn_8027bbf0(this: usize, base: u32, total: u32, count: u32) {
 ///
 /// # Confidence
 /// high - four stores between the two lock calls.
-pub unsafe fn fn_8027bc70(this: usize) {
+pub unsafe fn nw4r_snd_strm_buffer_pool_shutdown(this: usize) {
     let token = call0_r(FUN_801B1140);
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0c, 0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_0(0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_4(0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_8(0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_c(0);
     platform::call1(FUN_801B1180, token);
 }
 
@@ -10957,7 +10958,7 @@ pub unsafe fn fn_8027bc70(this: usize) {
 ///   byte `+0x14`.
 ///
 /// # Arguments
-/// - `this`: allocator object from [`fn_8027bbf0`].
+/// - `this`: allocator object from [`nw4r_snd_strm_buffer_pool_setup`].
 ///
 /// # Returns
 /// The address of the first free slot, or `0` when the bitmap is full.
@@ -10971,24 +10972,24 @@ pub unsafe fn fn_8027bc70(this: usize) {
 /// # Confidence
 /// high - the bound, the byte walk, the bit test and the address arithmetic are
 /// all literal.
-pub unsafe fn fn_8027bcc0(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_strm_buffer_pool_alloc(this: usize) -> u32 {
     let token = call0_r(FUN_801B1140);
-    let count = platform::read_i32(this + 0x0c);
-    let used = platform::read_i32(this + 0x10);
+    let count = Nw4rSndDetailStrmBufferPool::at(this).unk_c();
+    let used = Nw4rSndDetailStrmBufferPool::at(this).unk_10();
 
     if used < count {
         let bytes = ((count + 7) >> 3) as usize;
         for byte_index in 0..bytes {
-            let at = this + 0x14 + byte_index;
+            let at = this + Nw4rSndDetailStrmBufferPool::OFFSET_UNK_14 + byte_index;
             let bits = platform::read_u8(at);
             if bits != 0xff {
                 let mut probe: u8 = 1;
                 for bit in 0..8i32 {
                     if bits & probe == 0 {
                         platform::write_u8(at, bits | probe);
-                        let stride = platform::read_u32(this + 0x08);
-                        let base = platform::read_u32(this);
-                        platform::write_u32(this + 0x10, (used + 1) as u32);
+                        let stride = Nw4rSndDetailStrmBufferPool::at(this).unk_8();
+                        let base = Nw4rSndDetailStrmBufferPool::at(this).unk_0();
+                        Nw4rSndDetailStrmBufferPool::at(this).set_unk_10(((used + 1) as u32) as i32);
                         platform::call1(FUN_801B1180, token);
                         let index = bit + byte_index as i32 * 8;
                         return base.wrapping_add(stride.wrapping_mul(index as u32));
@@ -11022,8 +11023,8 @@ pub unsafe fn fn_8027bcc0(this: usize) -> u32 {
 ///   `param_1[4] = param_1[4] + -1;`, all between the two lock calls.
 ///
 /// # Arguments
-/// - `this`: allocator object from [`fn_8027bbf0`].
-/// - `address`: slot address previously returned by [`fn_8027bcc0`].
+/// - `this`: allocator object from [`nw4r_snd_strm_buffer_pool_setup`].
+/// - `address`: slot address previously returned by [`nw4r_snd_strm_buffer_pool_alloc`].
 ///
 /// # Side effects
 /// - clears one bitmap bit and decrements the used counter.
@@ -11034,17 +11035,17 @@ pub unsafe fn fn_8027bcc0(this: usize) -> u32 {
 /// # Confidence
 /// high - the division, the shift, the bit clear and the counter store are
 /// literal.
-pub unsafe fn fn_8027bdb0(this: usize, address: u32) {
+pub unsafe fn nw4r_snd_strm_buffer_pool_free(this: usize, address: u32) {
     let token = call0_r(FUN_801B1140);
-    let base = platform::read_u32(this);
-    let stride = platform::read_u32(this + 0x08);
+    let base = Nw4rSndDetailStrmBufferPool::at(this).unk_0();
+    let stride = Nw4rSndDetailStrmBufferPool::at(this).unk_8();
     // `divwu` by a zero stride gives 0 (no trap).
     let index = address.wrapping_sub(base).checked_div(stride).unwrap_or(0);
-    let at = this + 0x14 + (index >> 3) as usize;
+    let at = this + Nw4rSndDetailStrmBufferPool::OFFSET_UNK_14 + (index >> 3) as usize;
     let mask = 1u8 << (index & 7);
     platform::write_u8(at, platform::read_u8(at) & !mask);
-    let used = platform::read_u32(this + 0x10).wrapping_sub(1);
-    platform::write_u32(this + 0x10, used);
+    let used = (Nw4rSndDetailStrmBufferPool::at(this).unk_10() as u32).wrapping_sub(1);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_10(used as i32);
     platform::call1(FUN_801B1180, token);
 }
 
@@ -11067,9 +11068,9 @@ pub unsafe fn fn_8027bdb0(this: usize, address: u32) {
 ///
 /// # Confidence
 /// high - two stores, no calls.
-pub unsafe fn fn_8027be30(this: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
+pub unsafe fn nw4r_snd_strm_file_reader_ctor(this: usize) {
+    Nw4rSndDetailStrmFileReader::at(this).set_unk_0(0);
+    Nw4rSndDetailStrmFileReader::at(this).set_unk_4(0);
 }
 
 // ===========================================================================
@@ -11100,7 +11101,7 @@ pub unsafe fn fn_8027be30(this: usize) {
 ///   `(uint)(byte)pcVar3[3] * 0x10000 + (uint)*(ushort *)(pcVar3 + 4)` and the
 ///   eleven word copies from `+8` to `+0x30`.
 /// - `// inferred:` the resolver's third argument is the object's own `+8`
-///   base, as it is in the explicitly-printed calls of [`fn_8027bf50`].
+///   base, as it is in the explicitly-printed calls of [`nw4r_snd_strm_file_reader_read_strm_track_info`].
 ///
 /// # Arguments
 /// - `this`: handle whose `+0x04` word names the source object.
@@ -11119,7 +11120,7 @@ pub unsafe fn fn_8027be30(this: usize) {
 /// # Confidence
 /// medium - every store is literal; the resolver's hidden third argument is
 /// inferred from its sibling call sites.
-pub unsafe fn fn_8027be40(this: usize, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_strm_file_reader_read_strm_info(this: usize, out: usize) -> u32 {
     let source = platform::read_u32(this + 0x04) as usize;
     let entry = platform::call3(
         FUN_80283A60,
@@ -11205,7 +11206,7 @@ pub unsafe fn fn_8027be40(this: usize, out: usize) -> u32 {
 /// # Confidence
 /// medium - the branch structure, the clamps and every store are literal; the
 /// "raw"/"cooked" naming and the record size are inferred from the offsets.
-pub unsafe fn fn_8027bf50(this: usize, out: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_file_reader_read_strm_track_info(this: usize, out: usize, index: i32) -> u32 {
     let owner = platform::read_u32(this + 0x04) as usize;
     let table = platform::call3(
         FUN_80283A60,
@@ -11296,7 +11297,7 @@ pub unsafe fn fn_8027bf50(this: usize, out: usize, index: i32) -> u32 {
 /// # Confidence
 /// high - the guard, the three resolver arguments and the byte load are
 /// literal.
-pub unsafe fn fn_8027c3e0(this: usize) -> u8 {
+pub unsafe fn nw4r_snd_strm_file_loader_get_channel_count(this: usize) -> u8 {
     if platform::read_u32(this + 0x04) == 0 {
         return 0;
     }
@@ -11317,7 +11318,7 @@ pub unsafe fn fn_8027c3e0(this: usize) -> u8 {
 /// Decodes the handle's entry when it is present.
 ///
 /// The `+0x04` word doubles as the presence flag: when it is non-zero the
-/// sixteen-word decoder [`fn_8027be40`] is invoked on the handle's `+0x04`
+/// sixteen-word decoder [`nw4r_snd_strm_file_reader_read_strm_info`] is invoked on the handle's `+0x04`
 /// address and the flag itself is returned, otherwise nothing is written.
 ///
 /// # Original
@@ -11332,7 +11333,7 @@ pub unsafe fn fn_8027c3e0(this: usize) -> u8 {
 ///
 /// # Arguments
 /// - `this`: handle object.
-/// - `out`: 16-word record written by [`fn_8027be40`].
+/// - `out`: 16-word record written by [`nw4r_snd_strm_file_reader_read_strm_info`].
 ///
 /// # Returns
 /// `1` when the handle had an entry, `0` otherwise.
@@ -11347,7 +11348,7 @@ pub unsafe fn fn_8027c3e0(this: usize) -> u8 {
 /// # Confidence
 /// high - the flag, the call and the returned flag are literal; the `out`
 /// register comes from the caller (`work/wave234/laneB` disassembly).
-pub unsafe fn fn_8027c430(this: usize, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_strm_file_loader_read_strm_info(this: usize, out: usize) -> u32 {
     let present = platform::read_u32(this + 0x04) != 0;
     if present {
         platform::call2(FUN_8027BE40, (this + 0x04) as u32, out as u32);
@@ -11361,8 +11362,8 @@ pub unsafe fn fn_8027c430(this: usize, out: usize) -> u32 {
 
 /// Decodes the handle's variable-length entry when it is present.
 ///
-/// The sibling of [`fn_8027c430`] for the other table layout: the same `+0x04`
-/// presence word gates a call to [`fn_8027bf50`], and the gate value is what the
+/// The sibling of [`nw4r_snd_strm_file_loader_read_strm_info`] for the other table layout: the same `+0x04`
+/// presence word gates a call to [`nw4r_snd_strm_file_reader_read_strm_track_info`], and the gate value is what the
 /// function returns.
 ///
 /// # Original
@@ -11378,8 +11379,8 @@ pub unsafe fn fn_8027c430(this: usize, out: usize) -> u32 {
 ///
 /// # Arguments
 /// - `this`: handle object.
-/// - `out`: record written by [`fn_8027bf50`].
-/// - `index`: table index used by [`fn_8027bf50`].
+/// - `out`: record written by [`nw4r_snd_strm_file_reader_read_strm_track_info`].
+/// - `index`: table index used by [`nw4r_snd_strm_file_reader_read_strm_track_info`].
 ///
 /// # Returns
 /// `1` when the handle had an entry, `0` otherwise.
@@ -11394,7 +11395,7 @@ pub unsafe fn fn_8027c430(this: usize, out: usize) -> u32 {
 /// # Confidence
 /// high - the flag, the call and the returned flag are literal; the `out` and
 /// `index` registers come from the caller (`work/wave234/laneB` disassembly).
-pub unsafe fn fn_8027c470(this: usize, out: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_file_loader_read_strm_track_info(this: usize, out: usize, index: i32) -> u32 {
     let present = platform::read_u32(this + 0x04) != 0;
     if present {
         platform::call3(
@@ -11413,10 +11414,10 @@ pub unsafe fn fn_8027c470(this: usize, out: usize, index: i32) -> u32 {
 
 /// Tears an object down and frees it when a positive flag is given.
 ///
-/// The tear-down is [`fn_8027fd90`] applied with a zero flag, so only its
+/// The tear-down is [`nw4r_snd_task_dtor`] applied with a zero flag, so only its
 /// list/registration half runs; the object itself is released with
 /// `0x802B9280` when `flag` is greater than zero. The address is returned
-/// unchanged, which is the same deleting-destructor shape as [`fn_8027a610`].
+/// unchanged, which is the same deleting-destructor shape as [`nw4r_ut_link_list_dtor_8027a610`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8027c8b0` at `0x8027C8B0` (88 bytes)
@@ -11436,7 +11437,7 @@ pub unsafe fn fn_8027c470(this: usize, out: usize, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned address are literal.
-pub unsafe fn fn_8027c8b0(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_strm_header_load_task_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
         platform::call2(FUN_8027FD90, this as u32, 0);
         if flag > 0 {
@@ -11450,7 +11451,7 @@ pub unsafe fn fn_8027c8b0(this: usize, flag: i32) -> u32 {
 // 0x8027C910
 // ===========================================================================
 
-/// Second deleting destructor with the body of [`fn_8027c8b0`].
+/// Second deleting destructor with the body of [`nw4r_snd_strm_player_strm_header_load_task_dtor`].
 ///
 /// The two addresses are distinct functions with byte-identical exports: both
 /// call `0x8027FD90(this, 0)`, free when the flag is positive and return
@@ -11476,7 +11477,7 @@ pub unsafe fn fn_8027c8b0(this: usize, flag: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is identical to the neighbouring address.
-pub unsafe fn fn_8027c910(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_strm_data_load_task_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
         platform::call2(FUN_8027FD90, this as u32, 0);
         if flag > 0 {
@@ -11525,24 +11526,24 @@ pub unsafe fn fn_8027c910(this: usize, flag: i32) -> u32 {
 /// # Confidence
 /// medium - every branch, offset and call is literal; the virtual call's
 /// argument list is inferred as the object pointer.
-pub unsafe fn fn_8027cc90(this: usize) {
-    let vtable = platform::read_u32(this) as usize;
+pub unsafe fn nw4r_snd_strm_player_shutdown(this: usize) {
+    let vtable = Nw4rSndDetailStrmPlayer::at(this).unk_0() as usize;
     let release = platform::read_u32(vtable + 0x10) as usize;
     platform::call1(release, this as u32);
 
     lock_seq_manager();
 
-    if platform::read_u8(this + 0x100) == 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_100() == 0 {
         unlock_seq_manager();
     } else {
-        platform::write_u32(this + 0x804, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_804(0);
         platform::call3(
             FUN_8026D9B0,
-            (this + 0x180) as u32,
-            (this + 0x184) as u32,
+            (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+            (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
             0x680,
         );
-        platform::write_u8(this + 0x100, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
         unlock_seq_manager();
     }
 }
@@ -11590,29 +11591,29 @@ pub unsafe fn fn_8027cc90(this: usize) {
 ///
 /// # Confidence
 /// high - every store, offset and call is literal.
-pub unsafe fn fn_8027cd20(this: usize, first: u32, second: u32, third: u32) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_prepare(this: usize, first: u32, second: u32, third: u32) -> u32 {
     lock_seq_manager();
 
-    platform::write_u32(this + 0x808, first);
-    platform::write_u32(this + 0x14c, second);
-    platform::write_u32(this + 0x150, third);
-    platform::write_u8(this + 0x104, 0);
-    platform::write_u8(this + 0x105, 0);
-    platform::write_u8(this + 0x106, 0);
-    platform::write_u8(this + 0x101, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_808(first);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_14c(second);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_150(third as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_104(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_105(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_106(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_101(1);
 
-    let node = if this != 0 { this + 0xb4 } else { this };
+    let node = if this != 0 { this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B4 } else { this };
     let manager = call0_r(SEQ_MANAGER);
     // observed 0x8027CD94: `bl 0x8027BA20` (RegisterPlayerCallback).
     platform::call2(FUN_8027BA20, manager, node as u32);
 
-    platform::write_u32(this + 0x164, this as u32);
-    platform::write_u32(this + 0x168, platform::read_u32(this + 0x808));
-    platform::write_u32(this + 0x16c, platform::read_u32(this + 0x14c));
-    platform::write_u32(this + 0x170, platform::read_u32(this + 0x150));
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_164(this as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_168(Nw4rSndDetailStrmPlayer::at(this).unk_808());
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_16c(Nw4rSndDetailStrmPlayer::at(this).unk_14c());
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_170((Nw4rSndDetailStrmPlayer::at(this).unk_150() as u32));
 
     let host = call0_r(FUN_8027FDD0);
-    platform::call3(FUN_8027FF60, host, (this + 0x154) as u32, 1);
+    platform::call3(FUN_8027FF60, host, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154) as u32, 1);
 
     unlock_seq_manager();
     1
@@ -11654,7 +11655,7 @@ pub unsafe fn fn_8027cd20(this: usize, first: u32, second: u32, third: u32) -> u
 /// # Confidence
 /// medium - the branches and stores are literal; the reset routine's role is
 /// inferred from the mode split.
-pub unsafe fn fn_8027eef0(this: u32, mode: u32, out: usize) {
+pub unsafe fn nw4r_snd_strm_player_voice_callback_func(this: u32, mode: u32, out: usize) {
     let token = call0_r(FUN_801B1140);
 
     if mode < 2 {
@@ -11704,9 +11705,9 @@ pub unsafe fn fn_8027eef0(this: u32, mode: u32, out: usize) {
 /// # Confidence
 /// high - the loop, the mask test, the widening/narrowing and the store are
 /// literal.
-pub unsafe fn fn_8027ef90(value: f64, this: usize, mask: u32) {
+pub unsafe fn nw4r_snd_strm_player_set_track_volume(value: f64, this: usize, mask: u32) {
     let token = call0_r(FUN_801B1140);
-    let count = platform::read_i32(this + 0x80c);
+    let count = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
 
     let mut remaining = mask;
     let mut slot = this;
@@ -11753,7 +11754,7 @@ pub unsafe fn fn_8027ef90(value: f64, this: usize, mask: u32) {
 ///
 /// # Confidence
 /// high - one bound test and one multiply-add.
-pub unsafe fn fn_8027f020(this: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_get_player_track(this: usize, index: i32) -> u32 {
     if index > 7 {
         return 0;
     }
@@ -11790,14 +11791,14 @@ pub unsafe fn fn_8027f020(this: usize, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the four-argument call and the fallback store are literal.
-pub unsafe fn fn_8027f040(this: usize) {
-    let target = platform::read_u32(this + 0x10) as usize;
+pub unsafe fn nw4r_snd_strm_player_strm_header_load_task_execute(this: usize) {
+    let target = Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_10() as usize;
     let result = platform::call4(
         FUN_8027D660,
         target as u32,
-        platform::read_u32(this + 0x14),
-        platform::read_u32(this + 0x18),
-        platform::read_u32(this + 0x1c),
+        Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_14(),
+        Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_18(),
+        Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_1c(),
     );
     if result == 0 {
         platform::write_u8(target + 0x104, 1);
@@ -11871,7 +11872,7 @@ pub unsafe fn fn_8027f510(this: usize) {
 /// # Arguments
 /// - `this`: owning object.
 /// - `first`, `second`, `third`: words forwarded to the virtual slot and to
-///   [`fn_8027cd20`]'s sibling `0x8027CA70`.
+///   [`nw4r_snd_strm_player_prepare`]'s sibling `0x8027CA70`.
 ///
 /// # Side effects
 /// - one virtual call through slot `+0x20`,
@@ -11883,15 +11884,15 @@ pub unsafe fn fn_8027f510(this: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the virtual call's argument list
 /// is inferred.
-pub unsafe fn fn_8027f650(this: usize, first: u32, second: u32, third: u32) {
-    let vtable = platform::read_u32(this) as usize;
+pub unsafe fn nw4r_snd_strm_sound_setup(this: usize, first: u32, second: u32, third: u32) {
+    let vtable = Nw4rSndDetailStrmSound::at(this).unk_0() as usize;
     let slot = platform::read_u32(vtable + 0x20) as usize;
     platform::call4(slot, this as u32, first, second, third);
 
     let shared = platform::call1(FUN_80267380, this as u32);
     platform::call5(
         FUN_8027CA70,
-        (this + 0x110) as u32,
+        (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32,
         first,
         second,
         third,
@@ -11907,7 +11908,7 @@ pub unsafe fn fn_8027f650(this: usize, first: u32, second: u32, third: u32) {
 ///
 /// `0x8027CD20` receives the sub-object at `this + 0x110` together with the
 /// caller's words in the order `(third, first, second)`. A zero result triggers
-/// the release path [`fn_8027cc90`], and the boolean is inverted into the
+/// the release path [`nw4r_snd_strm_player_shutdown`], and the boolean is inverted into the
 /// function's result.
 ///
 /// # Original
@@ -11933,10 +11934,10 @@ pub unsafe fn fn_8027f650(this: usize, first: u32, second: u32, third: u32) {
 /// # Confidence
 /// high - the swapped argument order, the failure branch and the inverted
 /// result are literal.
-pub unsafe fn fn_8027f6d0(this: usize, first: u32, second: u32, third: u32) -> u32 {
-    let armed = platform::call4(FUN_8027CD20, (this + 0x110) as u32, third, first, second);
+pub unsafe fn nw4r_snd_strm_sound_prepare(this: usize, first: u32, second: u32, third: u32) -> u32 {
+    let armed = platform::call4(FUN_8027CD20, (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32, third, first, second);
     if armed == 0 {
-        platform::call1(FUN_8027CC90, (this + 0x110) as u32);
+        platform::call1(FUN_8027CC90, (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32);
     }
     (armed != 0) as u32
 }
@@ -11974,13 +11975,13 @@ pub unsafe fn fn_8027f6d0(this: usize, first: u32, second: u32, third: u32) -> u
 /// # Confidence
 /// high - the loop bounds, the two counter offsets and the increment guard are
 /// literal.
-pub unsafe fn fn_8027f730(this: usize) {
+pub unsafe fn nw4r_snd_strm_sound_update_move_value(this: usize) {
     platform::call0(FUN_80266D80);
 
     let mut index = 0i32;
     let mut slot = this;
     loop {
-        let target = platform::call2(FUN_8027F020, (this + 0x110) as u32, index as u32);
+        let target = platform::call2(FUN_8027F020, (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32, index as u32);
         if target != 0 {
             let used = platform::read_i32(slot + 0xe3c);
             let limit = platform::read_i32(slot + 0xe38);
@@ -12026,13 +12027,13 @@ pub unsafe fn fn_8027f730(this: usize) {
 ///
 /// # Confidence
 /// high - the identity test and the two clears are literal.
-pub unsafe fn fn_8027fd50(handle: usize) {
-    let owner = platform::read_u32(handle) as usize;
+pub unsafe fn nw4r_snd_strm_sound_handle_detach_sound(handle: usize) {
+    let owner = Nw4rSndStrmSoundHandle::at(handle).unk_0() as usize;
     if owner != 0 && platform::read_u32(owner + 0xe28) as usize == handle {
         platform::write_u32(owner + 0xe28, 0);
     }
-    if platform::read_u32(handle) != 0 {
-        platform::write_u32(handle, 0);
+    if Nw4rSndStrmSoundHandle::at(handle).unk_0() != 0 {
+        Nw4rSndStrmSoundHandle::at(handle).set_unk_0(0);
     }
 }
 
@@ -12042,7 +12043,7 @@ pub unsafe fn fn_8027fd50(handle: usize) {
 
 /// Tears an object down and frees it when a positive flag is given.
 ///
-/// The same deleting-destructor shape as [`fn_8027c8b0`]: `0x802B9280` runs only
+/// The same deleting-destructor shape as [`nw4r_snd_strm_player_strm_header_load_task_dtor`]: `0x802B9280` runs only
 /// for a positive flag, and the object address is returned unchanged.
 ///
 /// # Original
@@ -12066,7 +12067,7 @@ pub unsafe fn fn_8027fd50(handle: usize) {
 /// # Confidence
 /// medium - the guard and the returned address are literal; the free call's
 /// argument is inferred from the module's other free sites.
-pub unsafe fn fn_8027fd90(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_snd_task_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 && flag > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -12079,7 +12080,7 @@ pub unsafe fn fn_8027fd90(this: usize, flag: i32) -> u32 {
 
 /// Registers a per-element destructor and frees the array on request.
 ///
-/// `0x802DCA98` is given the array, the destructor [`fn_8027fee0`], the element
+/// `0x802DCA98` is given the array, the destructor [`nw4r_ut_link_list_dtor_8027fee0`], the element
 /// size `0x0C` and the element count `3`; the array itself is then released with
 /// `0x802B9280` when the flag is positive. The address is returned unchanged.
 ///
@@ -12101,7 +12102,7 @@ pub unsafe fn fn_8027fd90(this: usize, flag: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the four-argument registration and the free are literal.
-pub unsafe fn fn_8027fe70(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_snd_task_manager_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
         platform::call4(FUN_802DCA98, this as u32, FUN_8027FEE0 as u32, 0x0c, 3);
         if flag > 0 {
@@ -12115,11 +12116,11 @@ pub unsafe fn fn_8027fe70(this: usize, flag: i32) -> u32 {
 // 0x8027FEE0
 // ===========================================================================
 
-/// Per-element destructor registered by [`fn_8027fe70`].
+/// Per-element destructor registered by [`nw4r_snd_task_manager_dtor`].
 ///
 /// The element is a list header: `0x80229030(element, 0)` unlinks everything it
 /// holds and the element is freed when the flag is positive. The body is the
-/// same shape as the bank-slot destructor [`fn_8027a610`].
+/// same shape as the bank-slot destructor [`nw4r_ut_link_list_dtor_8027a610`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8027fee0` at `0x8027FEE0` (88 bytes)
@@ -12139,7 +12140,7 @@ pub unsafe fn fn_8027fe70(this: usize, flag: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the list teardown and the free are literal.
-pub unsafe fn fn_8027fee0(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_ut_link_list_dtor_8027fee0(this: usize, flag: i32) -> u32 {
     if this != 0 {
         platform::call2(FUN_80229030, this as u32, 0);
         if flag > 0 {
@@ -12186,9 +12187,9 @@ pub unsafe fn fn_8027fee0(this: usize, flag: i32) -> u32 {
 /// # Confidence
 /// high - the offset arithmetic, the byte store, the insert and the wake are
 /// literal.
-pub unsafe fn fn_8027ff60(table: usize, node: usize, index: i32) {
+pub unsafe fn nw4r_snd_task_manager_append_task(table: usize, node: usize, index: i32) {
     let token = call0_r(FUN_801B1140);
-    platform::write_u8(node + 0x0c, 1);
+    Nw4rSndDetailTask::at(node).set_unk_c(1);
 
     let target = table + index as usize * 0x0c;
     let mut key = crate::platform::GuestLocal::new( [(target + 4) as u32]);
@@ -12196,9 +12197,9 @@ pub unsafe fn fn_8027ff60(table: usize, node: usize, index: i32) {
         FUN_80229160,
         target as u32,
         key.as_mut_ptr() as u32,
-        (node + 4) as u32,
+        (node + Nw4rSndDetailTask::OFFSET_UNK_4) as u32,
     );
-    platform::call1(FUN_801B5D80, (table + 0x2c) as u32);
+    platform::call1(FUN_801B5D80, (table + Nw4rSndDetailTaskManager::OFFSET_UNK_2C) as u32);
     platform::call1(FUN_801B1180, token);
 }
 
@@ -12230,13 +12231,13 @@ const FUN_8026DB00: usize = 0x8026_DB00;
 /// `0x8027C910` - second copy of the block destructor at `0x8027C8B0`.
 const FUN_8027C910: usize = 0x8027_C910;
 
-/// `0x8027BCC0` - fixed-slot allocator claim ([`fn_8027bcc0`]).
+/// `0x8027BCC0` - fixed-slot allocator claim ([`nw4r_snd_strm_buffer_pool_alloc`]).
 const FUN_8027BCC0: usize = 0x8027_BCC0;
 
-/// `0x8027BDB0` - fixed-slot allocator release ([`fn_8027bdb0`]).
+/// `0x8027BDB0` - fixed-slot allocator release ([`nw4r_snd_strm_buffer_pool_free`]).
 const FUN_8027BDB0: usize = 0x8027_BDB0;
 
-/// `0x8027B360` - sequence subsystem start-up, called by [`fn_8027b290`].
+/// `0x8027B360` - sequence subsystem start-up, called by [`nw4r_snd_sound_system_init_sound_system`].
 const FUN_8027B360: usize = 0x8027_B360;
 
 /// `0x801B2E20` - initialise a mutex in place.
@@ -12293,10 +12294,10 @@ const FUN_80267D30: usize = 0x8026_7D30;
 /// `0x801A3360` - the audio engine's millisecond tick source.
 const FUN_801A3360: usize = 0x801A_3360;
 
-/// `0x8027EEF0` - per-element binding callback ([`fn_8027eef0`]).
+/// `0x8027EEF0` - per-element binding callback ([`nw4r_snd_strm_player_voice_callback_func`]).
 const FUN_8027EEF0: usize = 0x8027_EEF0;
 
-/// `0x8027FE70` - small-element destructor ([`fn_8027fe70`]).
+/// `0x8027FE70` - small-element destructor ([`nw4r_snd_task_manager_dtor`]).
 const FUN_8027FE70: usize = 0x8027_FE70;
 
 /// `0x8034F1A0` - vtable installed at the block's `+0x00` word.
@@ -12317,7 +12318,7 @@ const LAB_8027F150: u32 = 0x8027_F150;
 /// `0x80416FA0` - the block class's static mutex.
 const DAT_80416FA0: usize = 0x8041_6FA0;
 
-/// `0x80416FC4` - the small-element registry returned by [`fn_8027fdd0`].
+/// `0x80416FC4` - the small-element registry returned by [`nw4r_snd_task_manager_get_instance`].
 const ELEMENT_REGISTRY: usize = 0x8041_6FC4;
 
 /// `0x80416FE8` / `0x80416FEC` - registry count and first-link words.
@@ -12351,7 +12352,7 @@ const SDA2_BLOCK_DEFAULT_A: usize = 0x8042_EAE8;
 const SDA2_BLOCK_DEFAULT_B: usize = 0x8042_EAD0;
 
 /// `0x5253544D` - ASCII `RSTM`, the stream section header tested by
-/// [`fn_8027c210`].
+/// [`nw4r_snd_strm_file_loader_load_file_header`].
 const RSTM_MAGIC: u32 = 0x5253_544D;
 
 /// The minimum accepted `RSTM` version word (`0x0100`).
@@ -12364,7 +12365,7 @@ const RSTM_MIN_VERSION: u32 = 0x100;
 /// Difference between a JAS sequence object's two cursor words.
 ///
 /// `+0x10` and `+0x14` are advanced by different paths; the difference is the
-/// object's remaining length. [`fn_8027b010`] hands the object to
+/// object's remaining length. [`nw4r_snd_sound_player_detail_alloc_player_heap`] hands the object to
 /// `0x80270060`, which is why the pair is read here.
 ///
 /// # Original
@@ -12383,8 +12384,8 @@ const RSTM_MIN_VERSION: u32 = 0x100;
 ///
 /// # Confidence
 /// high - the two loads and the subtraction are literal; only the naming of the
-/// cursor pair is inferred from [`fn_8027b010`].
-pub unsafe fn fn_802700f0(this: usize) -> i32 {
+/// cursor pair is inferred from [`nw4r_snd_sound_player_detail_alloc_player_heap`].
+pub unsafe fn nw4r_snd_player_heap_get_free_size(this: usize) -> i32 {
     platform::read_i32(this + 0x10).wrapping_sub(platform::read_i32(this + 0x14))
 }
 
@@ -12394,7 +12395,7 @@ pub unsafe fn fn_802700f0(this: usize) -> i32 {
 
 /// Stores a caller word at a JAS sequence object's `+0x04`.
 ///
-/// Called by [`fn_8027b010`] right after the object is unlinked from its list,
+/// Called by [`nw4r_snd_sound_player_detail_alloc_player_heap`] right after the object is unlinked from its list,
 /// so the stored word is the object's new owner link.
 ///
 /// # Original
@@ -12411,8 +12412,8 @@ pub unsafe fn fn_802700f0(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_80270100(this: usize, value: u32) {
-    platform::write_u32(this + 4, value);
+pub unsafe fn nw4r_snd_player_heap_attach_sound(this: usize, value: u32) {
+    Nw4rSndDetailPlayerHeap::at(this).set_unk_4(value);
 }
 
 // ===========================================================================
@@ -12421,7 +12422,7 @@ pub unsafe fn fn_80270100(this: usize, value: u32) {
 
 /// Clears a JAS sequence object's `+0x04` owner link.
 ///
-/// Called by [`fn_8027b0c0`] before the object is linked back into a list; the
+/// Called by [`nw4r_snd_sound_player_detail_free_player_heap`] before the object is linked back into a list; the
 /// export still shows the caller's second word, but the callee ignores it and
 /// stores a constant zero.
 ///
@@ -12438,8 +12439,8 @@ pub unsafe fn fn_80270100(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - one constant store; the call site's second argument is unused.
-pub unsafe fn fn_80270110(this: usize) {
-    platform::write_u32(this + 4, 0);
+pub unsafe fn nw4r_snd_player_heap_detach_sound(this: usize) {
+    Nw4rSndDetailBasicSound::at(this).set_unk_4(0);
 }
 
 // ===========================================================================
@@ -12468,7 +12469,7 @@ pub unsafe fn fn_80270110(this: usize) {
 ///
 /// # Confidence
 /// high - both byte loads and the guard are literal.
-pub unsafe fn fn_80270310(this: usize) -> u8 {
+pub unsafe fn nw4r_snd_remote_speaker_is_enabled_output(this: usize) -> u8 {
     if platform::read_u8(this) != 0 {
         platform::read_u8(this + 2)
     } else {
@@ -12498,7 +12499,7 @@ pub unsafe fn fn_80270310(this: usize) -> u8 {
 ///   `FUN_80267300(param_2,iVar2)`, `FUN_80270060(iVar2)` and the second
 ///   `FUN_801b2f40`.
 /// - `// inferred:` the node is embedded `0x18` bytes into the object, because
-///   the same `+0x18` header is used by [`fn_8027b0c0`] as the insert list.
+///   the same `+0x18` header is used by [`nw4r_snd_sound_player_detail_free_player_heap`] as the insert list.
 ///
 /// # Arguments
 /// - `list`: object owning the `+0x18` list header.
@@ -12517,18 +12518,18 @@ pub unsafe fn fn_80270310(this: usize) -> u8 {
 /// # Confidence
 /// high - every load, store and call is literal; only the object node offset
 /// is inferred.
-pub unsafe fn fn_8027b010(list: usize, value: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_player_detail_alloc_player_heap(list: usize, value: u32) -> u32 {
     lock_seq_manager();
 
     let result;
-    if platform::read_u32(list + 0x18) == 0 {
+    if Nw4rSndSoundPlayer::at(list).unk_18() == 0 {
         unlock_seq_manager();
         result = 0;
     } else {
-        let mut key = crate::platform::GuestLocal::new( [platform::read_u32(list + 0x1c)]);
+        let mut key = crate::platform::GuestLocal::new( [Nw4rSndSoundPlayer::at(list).unk_1c()]);
         let object = key[0].wrapping_sub(0x18);
-        platform::call2(FUN_802290C0, (list + 0x18) as u32, key.as_mut_ptr() as u32);
-        fn_80270100(object as usize, value);
+        platform::call2(FUN_802290C0, (list + Nw4rSndSoundPlayer::OFFSET_UNK_18) as u32, key.as_mut_ptr() as u32);
+        nw4r_snd_player_heap_attach_sound(object as usize, value);
         platform::call2(FUN_80267300, value, object);
         platform::call1(FUN_80270060, object);
         unlock_seq_manager();
@@ -12543,8 +12544,8 @@ pub unsafe fn fn_8027b010(list: usize, value: u32) -> u32 {
 
 /// Links a JAS sequence object back into the manager's list.
 ///
-/// The counterpart of [`fn_8027b010`]: the object is read from the caller's
-/// `+0x04` word, its own `+0x04` link is cleared with [`fn_80270110`], it is
+/// The counterpart of [`nw4r_snd_sound_player_detail_alloc_player_heap`]: the object is read from the caller's
+/// `+0x04` word, its own `+0x04` link is cleared with [`nw4r_snd_player_heap_detach_sound`], it is
 /// deregistered with `0x80267310`, and its `+0x18` node is inserted into the
 /// list at `+0x18` using the key word at `+0x1C`. The mutex is held throughout
 /// and a zero object is a no-op.
@@ -12570,21 +12571,21 @@ pub unsafe fn fn_8027b010(list: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the two helper calls and the insert are literal.
-pub unsafe fn fn_8027b0c0(list: usize, holder: usize) {
+pub unsafe fn nw4r_snd_sound_player_detail_free_player_heap(list: usize, holder: usize) {
     lock_seq_manager();
 
-    let object = platform::read_u32(holder + 4) as usize;
+    let object = Nw4rSndDetailBasicSound::at(holder).unk_4() as usize;
     if object == 0 {
         unlock_seq_manager();
         return;
     }
 
-    fn_80270110(object);
+    nw4r_snd_player_heap_detach_sound(object);
     platform::call2(FUN_80267310, holder as u32, object as u32);
-    let mut key = crate::platform::GuestLocal::new( [(list + 0x1c) as u32]);
+    let mut key = crate::platform::GuestLocal::new( [(list + Nw4rSndSoundPlayer::OFFSET_UNK_1C) as u32]);
     platform::call3(
         FUN_80229160,
-        (list + 0x18) as u32,
+        (list + Nw4rSndSoundPlayer::OFFSET_UNK_18) as u32,
         key.as_mut_ptr() as u32,
         (object + 0x18) as u32,
     );
@@ -12598,7 +12599,7 @@ pub unsafe fn fn_8027b0c0(list: usize, holder: usize) {
 /// Probes a source object for a playable sequence and clears the stale handle.
 ///
 /// The first virtual slot used is `vtable + 0x0C`, the same "create sequence"
-/// slot [`fn_8027b1c0`] calls with arguments. A zero result means the source
+/// slot [`nw4r_snd_sound_startable_detail_hold_sound`] calls with arguments. A zero result means the source
 /// has no usable sequence: the caller's handle word is dropped through
 /// `0x80266230` when it is non-zero and `0` is returned.
 ///
@@ -12624,8 +12625,8 @@ pub unsafe fn fn_8027b0c0(list: usize, holder: usize) {
 /// # Confidence
 /// medium - the guard and the drop are literal; the virtual callee's arguments
 /// are not visible in the export.
-pub unsafe fn fn_8027b160(object: usize, holder: usize, id: u32, extra: u32) -> u32 {
-    let vtable = platform::read_u32(object) as usize;
+pub unsafe fn nw4r_snd_sound_startable_detail_start_sound(object: usize, holder: usize, id: u32, extra: u32) -> u32 {
+    let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     // observed: r3/r4/r5 pass through, r6 = 0 and r7 = the incoming r6.
     let result = platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
@@ -12636,8 +12637,8 @@ pub unsafe fn fn_8027b160(object: usize, holder: usize, id: u32, extra: u32) -> 
         extra,
     );
     if result == 0 {
-        if platform::read_u32(holder) != 0 {
-            platform::call1(FUN_80266230, platform::read_u32(holder));
+        if Nw4rSndSoundHandle::at(holder).unk_0() != 0 {
+            platform::call1(FUN_80266230, Nw4rSndSoundHandle::at(holder).unk_0());
         }
         0
     } else {
@@ -12684,14 +12685,14 @@ pub unsafe fn fn_8027b160(object: usize, holder: usize, id: u32, extra: u32) -> 
 /// # Confidence
 /// medium - the guard, the five arguments and both drop paths are literal; the
 /// meaning of `id` is inferred from the `+0x9C` comparison.
-pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> u32 {
-    let current = platform::read_u32(holder) as usize;
+pub unsafe fn nw4r_snd_sound_startable_detail_hold_sound(object: usize, holder: usize, id: u32, extra: u32) -> u32 {
+    let current = Nw4rSndSoundHandle::at(holder).unk_0() as usize;
     if current != 0 && id == platform::read_u32(current + 0x9c) {
         platform::call2(FUN_802666A0, current as u32, 1);
         return 0;
     }
 
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     let result = platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
         object as u32,
@@ -12701,10 +12702,10 @@ pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> 
         extra,
     );
     if result == 0 {
-        if platform::read_u32(holder) != 0 {
-            platform::call1(FUN_80266230, platform::read_u32(holder));
+        if Nw4rSndSoundHandle::at(holder).unk_0() != 0 {
+            platform::call1(FUN_80266230, Nw4rSndSoundHandle::at(holder).unk_0());
         }
-        platform::call2(FUN_802666A0, platform::read_u32(holder), 1);
+        platform::call2(FUN_802666A0, Nw4rSndSoundHandle::at(holder).unk_0(), 1);
     }
     result
 }
@@ -12736,8 +12737,8 @@ pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> 
 /// # Confidence
 /// medium - the dispatch offset and the register shuffle are literal; the
 /// return value is not visible, so none is claimed.
-pub unsafe fn fn_8027b270(object: usize, first: u32, second: u32, third: u32) {
-    let vtable = platform::read_u32(object) as usize;
+pub unsafe fn nw4r_snd_sound_startable_detail_prepare_sound(object: usize, first: u32, second: u32, third: u32) {
+    let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
         object as u32,
@@ -12782,7 +12783,7 @@ pub unsafe fn fn_8027b270(object: usize, first: u32, second: u32, third: u32) {
 /// # Confidence
 /// medium - the descriptor stores and the call are literal; the callee's
 /// argument list is inferred from the printed call.
-pub unsafe fn fn_8027b290(first: u32, second: u32) {
+pub unsafe fn nw4r_snd_sound_system_init_sound_system(first: u32, second: u32) {
     let mut descriptor = crate::platform::GuestLocal::new( [first, 0x4000, second, 0x4000]);
     platform::call3(
         FUN_8027B360,
@@ -12825,16 +12826,16 @@ pub unsafe fn fn_8027b290(first: u32, second: u32) {
 ///
 /// # Confidence
 /// medium - every call and add is literal; the "clock" naming of the three
-/// manager pairs is inferred from their use in [`fn_8027b360`].
-pub unsafe fn fn_8027b2e0(block: usize) -> u32 {
+/// manager pairs is inferred from their use in [`nw4r_snd_sound_system_init_sound_system_8027b360`].
+pub unsafe fn nw4r_snd_sound_system_get_required_mem_size(block: usize) -> u32 {
     let tick = call0_r(FUN_801A3360);
 
     let channel = platform::call2(FUN_80282FE0, call0_r(FUN_80282EF0), tick);
     let track = platform::call2(FUN_80264C00, call0_r(FUN_80264AE0), tick);
     let sequence = platform::call2(FUN_80267D20, call0_r(FUN_80267C40), tick);
 
-    platform::read_u32(block + 0x0c)
-        .wrapping_add(platform::read_u32(block + 4))
+    Nw4rSndSoundSystemSoundSystemParam::at(block).unk_c()
+        .wrapping_add(Nw4rSndSoundSystemSoundSystemParam::at(block).unk_4())
         .wrapping_add(channel)
         .wrapping_add(track)
         .wrapping_add(sequence)
@@ -12886,8 +12887,8 @@ pub unsafe fn fn_8027b2e0(block: usize) -> u32 {
 /// # Confidence
 /// high - every load, guard, seek/read and store is literal; only the header
 /// field roles are inferred from the offsets.
-pub unsafe fn fn_8027c210(handle: usize, out: usize, limit: u32) -> u32 {
-    let stream = platform::read_u32(handle) as usize;
+pub unsafe fn nw4r_snd_strm_file_loader_load_file_header(handle: usize, out: usize, limit: u32) -> u32 {
+    let stream = Nw4rSndDetailStrmFileLoader::at(handle).unk_0() as usize;
     let vtable = platform::read_u32(stream) as usize;
     let seek = platform::read_u32(vtable + 0x44) as usize;
     let read = platform::read_u32(vtable + 0x14) as usize;
@@ -12918,9 +12919,9 @@ pub unsafe fn fn_8027c210(handle: usize, out: usize, limit: u32) -> u32 {
     if platform::read_u32(out) == RSTM_MAGIC
         && (platform::read_u16(out + 6) as u32) >= RSTM_MIN_VERSION
     {
-        platform::write_u32(handle + 4, out as u32);
+        Nw4rSndDetailStrmFileLoader::at(handle).set_unk_4(out as u32);
         let section = out.wrapping_add(platform::read_u32(out + 0x10) as usize);
-        platform::write_u32(handle + 8, section as u32);
+        Nw4rSndDetailStrmFileLoader::at(handle).set_unk_8(section as u32);
         platform::call3(
             FUN_80283A60,
             platform::read_u8(section + 8) as u32,
@@ -12974,7 +12975,7 @@ pub unsafe fn fn_8027c210(handle: usize, out: usize, limit: u32) -> u32 {
 /// # Confidence
 /// medium - every resolution and store is literal; the record and sub-table
 /// roles are inferred from the offsets.
-pub unsafe fn fn_8027c4b0(handle: usize, out: usize, tail: usize, index: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_file_loader_read_adpcm_info(handle: usize, out: usize, tail: usize, index: i32) -> u32 {
     if platform::read_u32(handle + 4) == 0 {
         return 0;
     }
@@ -13075,19 +13076,19 @@ pub unsafe fn fn_8027c4b0(handle: usize, out: usize, tail: usize, index: i32) ->
 /// # Confidence
 /// high - the seek arithmetic, the read length and the pair split are literal;
 /// the unrolled loop is reproduced as an equivalent index loop.
-pub unsafe fn fn_8027c600(
+pub unsafe fn nw4r_snd_strm_file_loader_read_adpc_block_data(
     handle: usize,
     first: usize,
     second: usize,
     row: u32,
     count: u32,
 ) -> u32 {
-    let state = platform::read_u32(handle + 4);
+    let state = Nw4rSndDetailStrmFileLoader::at(handle).unk_4();
     if state == 0 {
         return 0;
     }
 
-    let stream = platform::read_u32(handle) as usize;
+    let stream = Nw4rSndDetailStrmFileLoader::at(handle).unk_0() as usize;
     let vtable = platform::read_u32(stream) as usize;
     let seek = platform::read_u32(vtable + 0x44) as usize;
     let read = platform::read_u32(vtable + 0x14) as usize;
@@ -13149,39 +13150,39 @@ pub unsafe fn fn_8027c600(
 ///
 /// # Confidence
 /// high - every store, the flag test and all three calls are literal; the
-/// "element block" naming is inferred from [`fn_8027ca70`]'s use of the same
+/// "element block" naming is inferred from [`nw4r_snd_strm_player_setup`]'s use of the same
 /// fields.
-pub unsafe fn fn_8027c7c0(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_ctor(this: usize) -> u32 {
     // The original keeps `r3 = this` into the call (`mr r30,r3` at
     // 0x8027C7D4, `bl 0x80265E80` at 0x8027C7D8); `call0` passed no `r3`.
     platform::call1(FUN_80265E80, this as u32);
 
-    platform::write_u32(this, VT_SND_ELEMENT_BLOCK);
-    platform::write_u32(this + 0xb4, 0);
-    platform::write_u32(this + 0xb8, 0);
-    platform::write_u32(this + 0xbc, VT_SND_ELEMENT_BLOCK_B);
-    platform::write_u8(this + 0x100, 0);
-    platform::write_u8(this + 0x101, 0);
-    platform::write_u32(this + 0x158, 0);
-    platform::write_u32(this + 0x15c, 0);
-    platform::write_u8(this + 0x160, 0);
-    platform::write_u32(this + 0x154, VT_SND_ELEMENT_BLOCK_C);
-    platform::write_u32(this + 0x164, 0);
-    platform::write_u32(this + 0x168, 0);
-    platform::write_u32(this + 0x170, 0);
-    platform::write_u32(this + 0x174, 0);
-    platform::write_u32(this + 0x178, (this + 0x178) as u32);
-    platform::write_u32(this + 0x17c, (this + 0x178) as u32);
-    platform::write_u32(this + 0x180, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_0(VT_SND_ELEMENT_BLOCK);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b4(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b8(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_bc(VT_SND_ELEMENT_BLOCK_B);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_101(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_158(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_15c(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_160(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_154(VT_SND_ELEMENT_BLOCK_C);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_164(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_168(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_170(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_174(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_178((this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_178) as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_17c((this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_178) as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_180(0);
     platform::call5(
         FUN_802DC9A0,
-        (this + 0x184) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
         LAB_8027F150,
         FUN_8027C910 as u32,
         0x34,
         0x20,
     );
-    platform::write_u32(this + 0x808, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_808(0);
 
     if platform::read_u8(BLOCK_CLASS_READY) == 0 {
         platform::call1(FUN_801B2E20, DAT_80416FA0 as u32);
@@ -13190,8 +13191,8 @@ pub unsafe fn fn_8027c7c0(this: usize) -> u32 {
 
     platform::call4(
         FUN_8026D860,
-        (this + 0x180) as u32,
-        (this + 0x184) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
         0x680,
         0x34,
     );
@@ -13235,45 +13236,45 @@ pub unsafe fn fn_8027c7c0(this: usize) -> u32 {
 ///   down the element array and both list owners.
 ///
 /// # Safety
-/// `this` must be null or a live block from [`fn_8027c7c0`].
+/// `this` must be null or a live block from [`nw4r_snd_strm_player_ctor`].
 ///
 /// # Confidence
 /// medium - every test, store and call is literal; the base destructor's
 /// argument is inferred.
-pub unsafe fn fn_8027c970(this: usize, flag: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_dtor(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::write_u32(this, VT_SND_ELEMENT_BLOCK);
-        platform::write_u32(this + 0xbc, VT_SND_ELEMENT_BLOCK_B);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_0(VT_SND_ELEMENT_BLOCK);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_bc(VT_SND_ELEMENT_BLOCK_B);
         platform::call1(platform::read_u32(FUN_BASE_DTOR) as usize, this as u32);
 
         lock_seq_manager();
-        if platform::read_u8(this + 0x100) == 0 {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_100() == 0 {
             unlock_seq_manager();
         } else {
-            platform::write_u32(this + 0x804, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_804(0);
             platform::call3(
                 FUN_8026D9B0,
-                (this + 0x180) as u32,
-                (this + 0x184) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
                 0x680,
             );
-            platform::write_u8(this + 0x100, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
             unlock_seq_manager();
         }
 
         platform::call4(
             FUN_802DCA98,
-            (this + 0x184) as u32,
+            (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
             FUN_8027C910 as u32,
             0x34,
             0x20,
         );
 
-        if this + 0x174 != 0 {
-            platform::call2(FUN_80229030, (this + 0x174) as u32, 0);
+        if this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_174 != 0 {
+            platform::call2(FUN_80229030, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_174) as u32, 0);
         }
-        if this + 0x154 != 0 {
-            platform::in_frame(0x8027_FD90, || fn_8027fd90(this + 0x154, 0));
+        if this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154 != 0 {
+            platform::in_frame(0x8027_FD90, || nw4r_snd_task_dtor(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154, 0));
         }
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
@@ -13289,7 +13290,7 @@ pub unsafe fn fn_8027c970(this: usize, flag: i32) -> u32 {
 /// Arms the sound element block for a track count and a channel bitmap.
 ///
 /// The routine first releases any armed state through the block's own virtual
-/// slot `+0x10`, resets the block with [`fn_8027d520`], stores the clamped track
+/// slot `+0x10`, resets the block with [`nw4r_snd_strm_player_init_param`], stores the clamped track
 /// count at `+0x810`, and sets one byte per set bit of `bitmap` (at most eight,
 /// one `0x38`-byte element each) at element `+0xB58`. The number of set bits,
 /// clamped to eight, becomes the element count at `+0x80C`. When that count is
@@ -13314,7 +13315,7 @@ pub unsafe fn fn_8027c970(this: usize, flag: i32) -> u32 {
 ///   byte, and the exit values `2` / `1` / `0`.
 ///
 /// # Arguments
-/// - `this`: sound element block from [`fn_8027c7c0`] (incoming `r3`).
+/// - `this`: sound element block from [`nw4r_snd_strm_player_ctor`] (incoming `r3`).
 /// - `token`: allocator base token (incoming `r4`).
 /// - `limit`: requested track count, clamped to `0x10`.
 /// - `bitmap`: one bit per element to enable, only the low eight are used.
@@ -13326,38 +13327,38 @@ pub unsafe fn fn_8027c970(this: usize, flag: i32) -> u32 {
 ///
 /// # Safety
 /// `this` must be a live block and `token` must be the allocator base that
-/// [`fn_8027bbf0`] was given.
+/// [`nw4r_snd_strm_buffer_pool_setup`] was given.
 ///
 /// # Confidence
 /// medium - every offset, guard and call is literal; the element and bitmap
-/// roles are inferred from [`fn_8027d520`] and [`fn_8027bcc0`].
-pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, value: u32) -> u32 {
+/// roles are inferred from [`nw4r_snd_strm_player_init_param`] and [`nw4r_snd_strm_buffer_pool_alloc`].
+pub unsafe fn nw4r_snd_strm_player_setup(this: usize, token: u32, limit: i32, bitmap: u32, value: u32) -> u32 {
     lock_seq_manager();
 
-    if platform::read_u8(this + 0x100) != 0 {
-        let vtable = platform::read_u32(this) as usize;
+    if Nw4rSndDetailStrmPlayer::at(this).unk_100() != 0 {
+        let vtable = Nw4rSndDetailStrmPlayer::at(this).unk_0() as usize;
         platform::call1(platform::read_u32(vtable + 0x10) as usize, this as u32);
 
         lock_seq_manager();
-        if platform::read_u8(this + 0x100) == 0 {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_100() == 0 {
             unlock_seq_manager();
         } else {
-            platform::write_u32(this + 0x804, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_804(0);
             platform::call3(
                 FUN_8026D9B0,
-                (this + 0x180) as u32,
-                (this + 0x184) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
                 0x680,
             );
-            platform::write_u8(this + 0x100, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
             unlock_seq_manager();
         }
     }
 
-    platform::in_frame(0x8027_D520, || fn_8027d520(this));
+    platform::in_frame(0x8027_D520, || nw4r_snd_strm_player_init_param(this));
 
     let tracks = if limit < 0x11 { limit } else { 0x10 };
-    platform::write_u32(this + 0x810, tracks as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_810((tracks as u32) as i32);
 
     let mut index = 0i32;
     let mut element = this;
@@ -13378,15 +13379,15 @@ pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, valu
     }
 
     let slots = if index < 9 { index } else { 8 };
-    platform::write_u32(this + 0x80c, slots as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_80c((slots as u32) as i32);
 
     if slots == 0 {
         unlock_seq_manager();
         return 2;
     }
 
-    platform::write_u32(this + 0x814, value);
-    platform::write_u32(this + 0x804, token);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_814(value as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_804(token);
     let lock = call0_r(FUN_801B1140);
 
     if tracks > 0 {
@@ -13408,11 +13409,11 @@ pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, valu
             platform::write_u32(this + claimed as usize * 0x34 + 0x818, slot);
             claimed += 1;
         }
-        platform::write_u8(this + 0x10f, 1);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10f(1);
     }
 
     platform::call1(FUN_801B1180, lock);
-    platform::write_u8(this + 0x100, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_100(1);
     unlock_seq_manager();
     0
 }
@@ -13452,7 +13453,7 @@ pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, valu
 ///
 /// # Confidence
 /// high - the guard, the three loads and the four stores are literal.
-pub unsafe fn fn_8027d3a0(this: usize, out: usize) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_read_strm_data_info(this: usize, out: usize) -> u32 {
     lock_seq_manager();
 
     let playing = platform::read_u8(this + 0x103) != 0;
@@ -13508,7 +13509,7 @@ pub unsafe fn fn_8027d3a0(this: usize, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all three guards and the final arithmetic are literal.
-pub unsafe fn fn_8027d440(this: usize) -> i32 {
+pub unsafe fn nw4r_snd_strm_player_get_play_sample_position(this: usize) -> i32 {
     lock_seq_manager();
 
     if platform::read_u8(this + 0x101) == 0 {
@@ -13573,17 +13574,17 @@ pub unsafe fn fn_8027d440(this: usize) -> i32 {
 /// # Confidence
 /// high - every store is literal; only the small-data words' roles are
 /// inferred.
-pub unsafe fn fn_8027d520(this: usize) {
+pub unsafe fn nw4r_snd_strm_player_init_param(this: usize) {
     platform::call1(FUN_80265F40, this as u32);
 
     let default_a = platform::read_u32(SDA2_BLOCK_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_BLOCK_DEFAULT_B);
 
-    platform::write_u32(this + 0x814, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_814(1);
     let mut element = 0usize;
     while element < 8 {
-        platform::write_u32(this + 0xb88 + element * 0x38, default_a);
-        platform::write_u32(this + 0xb8c + element * 0x38, default_b);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B88 + element * 0x38, default_a);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B8C + element * 0x38, default_b);
         element += 1;
     }
 
@@ -13592,23 +13593,23 @@ pub unsafe fn fn_8027d520(this: usize) {
     ] {
         platform::write_u8(this + offset, 0);
     }
-    platform::write_u32(this + 0x110, 0);
-    platform::write_u32(this + 0x148, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_110(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_148(0);
 
     // The first element is written as its own pair, the remaining seven follow
     // the same `0x38` stride.
-    platform::write_u8(this + 0xb58, 0);
-    platform::write_u32(this + 0xb5c, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b58(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b5c(0);
     let mut rest = 1usize;
     while rest < 8 {
-        platform::write_u8(this + 0xb58 + rest * 0x38, 0);
-        platform::write_u32(this + 0xb5c + rest * 0x38, 0);
+        platform::write_u8(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58 + rest * 0x38, 0);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B5C + rest * 0x38, 0);
         rest += 1;
     }
 
     let mut slot = 0usize;
     while slot < 16 {
-        platform::write_u32(this + 0x818 + slot * 0x34, 0);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_818 + slot * 0x34, 0);
         slot += 1;
     }
 }
@@ -13620,7 +13621,7 @@ pub unsafe fn fn_8027d520(this: usize) {
 /// Binds one voice to every element that is currently enabled.
 ///
 /// For each element the routine asks its `+0x0C` count and calls the binding
-/// manager `0x802830A0` with the element's callback [`fn_8027eef0`] and the
+/// manager `0x802830A0` with the element's callback [`nw4r_snd_strm_player_voice_callback_func`] and the
 /// element block at `this + 0xB58`, so the manager can fill the element's
 /// `+0x04` slot word. A failed bind rolls back the elements processed so far by
 /// passing each stored slot word to `0x802810A0` and clearing `+0x04`, then
@@ -13660,13 +13661,13 @@ pub unsafe fn fn_8027d520(this: usize) {
 /// # Confidence
 /// medium - the loop, the six arguments and the rollback are literal; the
 /// manager's arguments are reproduced from the export without their names.
-pub unsafe fn fn_8027ddd0(this: usize, context: u32) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_alloc_voices(this: usize, context: u32) -> u32 {
     let token = call0_r(FUN_801B1140);
 
-    let count = platform::read_u32(this + 0x80c) as i32;
+    let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
     let mut index = 0i32;
     while index < count {
-        let element = this + 0xb58 + index as usize * 0x38;
+        let element = this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58 + index as usize * 0x38;
 
         if platform::read_u8(element) != 0 {
             let manager = call0_r(FUN_80282EF0);
@@ -13683,7 +13684,7 @@ pub unsafe fn fn_8027ddd0(this: usize, context: u32) -> u32 {
             if slot == 0 {
                 let mut release = 0i32;
                 while release < index {
-                    let done = this + 0xb58 + release as usize * 0x38;
+                    let done = this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58 + release as usize * 0x38;
                     let released = platform::read_u32(done + 4);
                     if released != 0 {
                         platform::call1(FUN_802810A0, released);
@@ -13748,10 +13749,10 @@ pub unsafe fn fn_8027ddd0(this: usize, context: u32) -> u32 {
 /// # Confidence
 /// medium - every call and offset is literal; the parameter roles come from the
 /// call sites and the slot-array layout.
-pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
+pub unsafe fn nw4r_snd_strm_player_update_loop_address(this: usize, context: u32, value: u32) {
     let token = call0_r(FUN_801B1140);
 
-    let count = platform::read_u32(this + 0x80c) as i32;
+    let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
     let mut index = 0i32;
     while index < count {
         let element = this + index as usize * 0x38;
@@ -13818,7 +13819,7 @@ pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
 
 /// Starts every voice of every enabled element at one time step.
 ///
-/// The pass mirrors [`fn_8027e590`] but forwards
+/// The pass mirrors [`nw4r_snd_strm_player_update_loop_address`] but forwards
 /// `*(i32 *)(this + 0xF0) + step * *(i32 *)(this + 0xE8)` to `0x80281B80`
 /// instead of a pair of parameter calls, and finishes by setting the block's
 /// `+0x10D` byte.
@@ -13849,10 +13850,10 @@ pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
 /// # Confidence
 /// medium - the loop and the call are literal; the `step` role is inferred from
 /// the `+0xE8` multiply.
-pub unsafe fn fn_8027ea00(this: usize, step: u32) {
+pub unsafe fn nw4r_snd_strm_player_set_loop_end_to_zero_buffer(this: usize, step: u32) {
     let token = call0_r(FUN_801B1140);
 
-    let count = platform::read_u32(this + 0x80c) as i32;
+    let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
     let mut index = 0i32;
     while index < count {
         let element = this + index as usize * 0x38;
@@ -13860,8 +13861,8 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
 
         if platform::read_u8(element + 0xb58) != 0 && slot_word != 0 {
             let voices = platform::read_u32(element + 0xb64) as i32;
-            let time = platform::read_u32(this + 0xf0).wrapping_add(
-                step.wrapping_mul(platform::read_u32(this + 0xe8)),
+            let time = (Nw4rSndDetailStrmPlayer::at(this).unk_f0() as u32).wrapping_add(
+                step.wrapping_mul((Nw4rSndDetailStrmPlayer::at(this).unk_e8() as u32)),
             );
             let mut voice = 0i32;
             while voice < voices {
@@ -13893,7 +13894,7 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
     }
 
     platform::call1(FUN_801B1180, token);
-    platform::write_u8(this + 0x10d, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_10d(1);
 }
 
 // ===========================================================================
@@ -13918,7 +13919,7 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
 ///   bVar4)` and `*(bool *)(iVar1 + 0x108) = bVar4;`.
 /// - `// inferred:` the export binds the save stub's 64-bit temporary to a plain
 ///   `int`; the block it dereferences is the same `+0xB58`/`+0x80C` object as
-///   [`fn_8027ddd0`] and [`fn_8027ea00`], so the first argument is taken as
+///   [`nw4r_snd_strm_player_alloc_voices`] and [`nw4r_snd_strm_player_set_loop_end_to_zero_buffer`], so the first argument is taken as
 ///   `this`.
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
 ///   `_restgpr_27` epilogue call (`0x802DCDC0`). `this` is the incoming `r3`,
@@ -13937,12 +13938,12 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
 /// # Confidence
 /// medium - the predicate, the loop and the store are literal; the object's
 /// provenance is inferred from the shared field offsets.
-pub unsafe fn fn_8027ed20(this: usize) {
+pub unsafe fn nw4r_snd_strm_player_update_pause_status(this: usize) {
     let token = call0_r(FUN_801B1140);
 
-    let paused = platform::read_u8(this + 0x109) != 0 || platform::read_u8(this + 0x107) != 0;
-    if paused != (platform::read_u8(this + 0x108) != 0) {
-        let count = platform::read_u32(this + 0x80c) as i32;
+    let paused = Nw4rSndDetailStrmPlayer::at(this).unk_109() != 0 || Nw4rSndDetailStrmPlayer::at(this).unk_107() != 0;
+    if paused != (Nw4rSndDetailStrmPlayer::at(this).unk_108() != 0) {
+        let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
         let mut index = 0i32;
         while index < count {
             let element = this + index as usize * 0x38;
@@ -13954,7 +13955,7 @@ pub unsafe fn fn_8027ed20(this: usize) {
             }
             index += 1;
         }
-        platform::write_u8(this + 0x108, paused as u8);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_108(paused as u8);
     }
 
     platform::call1(FUN_801B1180, token);
@@ -13992,14 +13993,14 @@ pub unsafe fn fn_8027ed20(this: usize) {
 /// # Confidence
 /// high - the unlink, the virtual call with `-1`, the list drop and the lock
 /// pair are literal.
-pub unsafe fn fn_8027f270(this: usize) {
+pub unsafe fn nw4r_snd_strm_player_strm_data_load_task_cancel(this: usize) {
     let token = call0_r(FUN_801B1140);
 
-    let owner = platform::read_u32(this + 0x10) as usize;
-    platform::call2(FUN_80229190, (owner + 0x174) as u32, (this + 0x2c) as u32);
+    let owner = Nw4rSndDetailStrmPlayerStrmDataLoadTask::at(this).unk_10() as usize;
+    platform::call2(FUN_80229190, (owner + 0x174) as u32, (this + Nw4rSndDetailStrmPlayerStrmDataLoadTask::OFFSET_UNK_2C) as u32);
 
     if this != 0 {
-        let vtable = platform::read_u32(this) as usize;
+        let vtable = Nw4rSndDetailStrmPlayerStrmDataLoadTask::at(this).unk_0() as usize;
         platform::call2(platform::read_u32(vtable + 8) as usize, this as u32, 0xffff_ffff);
         platform::call2(FUN_8026DB00, (owner + 0x180) as u32, this as u32);
     }
@@ -14017,7 +14018,7 @@ pub unsafe fn fn_8027f270(this: usize) {
 /// registry at `0x80416FC4` is registered with `0x802DC9A0` (element size
 /// `0x0C`, count `3`), its count and link words are cleared, its two list
 /// headers are initialised with `0x801B4B20`, and `0x802DC780` adds
-/// [`fn_8027fe70`] as the block's destructor. The address of the registry is
+/// [`nw4r_snd_task_manager_dtor`] as the block's destructor. The address of the registry is
 /// returned in both cases.
 ///
 /// # Original
@@ -14043,7 +14044,7 @@ pub unsafe fn fn_8027f270(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, all five calls and every store are literal.
-pub unsafe fn fn_8027fdd0() -> u32 {
+pub unsafe fn nw4r_snd_task_manager_get_instance() -> u32 {
     if platform::read_u8(ELEMENT_REGISTRY_READY) == 0 {
         platform::call5(
             FUN_802DC9A0,
@@ -14091,7 +14092,7 @@ const FUN_80270330: usize = 0x8027_0330;
 const FUN_80270410: usize = 0x8027_0410;
 
 /// `0x801A2020` / `0x801A2050` / `0x801A2120` - controller-port query and
-/// per-port 0x28-byte read used by [`fn_80270c20`].
+/// per-port 0x28-byte read used by [`nw4r_snd_remote_speaker_manager_remote_speaker_alarm_proc`].
 const FUN_801A2020: usize = 0x801A_2020;
 const FUN_801A2050: usize = 0x801A_2050;
 const FUN_801A2120: usize = 0x801A_2120;
@@ -14105,8 +14106,8 @@ const SEQ_TRACK_TABLE_END: usize = 0x803F_CC68;
 const SEQ_TRACK_TABLE_READY: usize = crate::boot::entry::SDA1_BASE - 0x4958;
 
 /// `0x802741E0` / `0x80274320` / `0x80274480` / `0x80274630` - the four
-/// per-node mix helpers [`fn_80274ce0`] calls. All four have bodies in this
-/// module ([`fn_802741e0`], [`fn_80274320`], [`fn_80274480`], [`fn_80274630`]);
+/// per-node mix helpers [`nw4r_snd_sound3_d_engine_update_ambient_param`] calls. All four have bodies in this
+/// module ([`nw4r_snd_sound3_d_calculator_calc_volume_and_priority`], [`nw4r_snd_sound3_d_calculator_calc_pan`], [`nw4r_snd_sound3_d_calculator_calc_pitch`], [`nw4r_snd_sound3_d_calculator_calc_biquad_filter_value`]);
 /// the constants remain for the call sites that dispatch by address.
 const FUN_802741E0: usize = 0x8027_41E0;
 const FUN_80274320: usize = 0x8027_4320;
@@ -14114,17 +14115,17 @@ const FUN_80274480: usize = 0x8027_4480;
 const FUN_80274630: usize = 0x8027_4630;
 
 /// `0x8042EA8C` = `r2 - 0x45F4`: default element level written by
-/// [`fn_80274ce0`].
+/// [`nw4r_snd_sound3_d_engine_update_ambient_param`].
 const SDA2_ELEM_LEVEL: usize = 0x8042_EA8C;
 
 /// `0x801B23F0` - switches one interrupt-mask bit off.
 const FUN_801B23F0: usize = 0x801B_23F0;
 
-/// `0x802833B0` - tail tick of the music scheduler in [`fn_8027b850`].
+/// `0x802833B0` - tail tick of the music scheduler in [`nw4r_snd_sound_thread_ax_callback_func`].
 const FUN_802833B0: usize = 0x8028_33B0;
 
 /// `0x801B5130` / `0x801B5860` - thread create and failure cleanup used by
-/// [`fn_8027b720`].
+/// [`nw4r_snd_sound_thread_create`].
 const FUN_801B5130: usize = 0x801B_5130;
 const FUN_801B5860: usize = 0x801B_5860;
 
@@ -14138,7 +14139,7 @@ const FUN_80260F40: usize = 0x8026_0F40;
 /// `0x801B24C0` - receives one message from the queue at `manager + 0x320`.
 const FUN_801B24C0: usize = 0x801B_24C0;
 
-/// The sequence thread's per-frame ticks, in the order [`fn_8027baf0`] calls
+/// The sequence thread's per-frame ticks, in the order [`nw4r_snd_sound_thread_frame_process`] calls
 /// them.
 const FUN_80265100: usize = 0x8026_5100;
 const FUN_80260AF0: usize = 0x8026_0AF0;
@@ -14178,7 +14179,7 @@ const FUN_802770D0: usize = 0x8027_70D0;
 const FUN_80277090: usize = 0x8027_7090;
 
 /// `0x8027F650` - rebuilds the sub-object; the Rust body discards the `r3`
-/// result, but [`fn_80279880`] loops on it, so this caller uses the address.
+/// result, but [`nw4r_snd_sound_archive_player_prepare_strm_impl`] loops on it, so this caller uses the address.
 const FUN_8027F650: usize = 0x8027_F650;
 
 /// `0x80275710` / `0x80275750` - return a slot count / a name id through `r3`;
@@ -14187,11 +14188,11 @@ const FUN_80275710: usize = 0x8027_5710;
 const FUN_80275750: usize = 0x8027_5750;
 
 /// `0x802724E0` - rebuilds the player and reports its state through `r3`; the
-/// translated body is declared `void`, so [`fn_80279510`] calls the address.
+/// translated body is declared `void`, so [`nw4r_snd_sound_archive_player_prepare_seq_impl`] calls the address.
 const FUN_802724E0: usize = 0x8027_24E0;
 
 /// `0x803FCCB0` - 0x80-entry priority bucket table used by
-/// [`fn_8027aa00`]; the second constant is the first bucket's link word.
+/// [`nw4r_snd_sound_player_detail_sort_priority_list_8027aa00`]; the second constant is the first bucket's link word.
 const SEQ_BUCKETS: usize = 0x803F_CCB0;
 const SEQ_BUCKETS_LINK: usize = 0x803F_CCB4;
 
@@ -14200,7 +14201,7 @@ const LAB_8027A5F0: u32 = 0x8027_A5F0;
 const LAB_8027AB90: u32 = 0x8027_AB90;
 
 /// `0x80277850` / `0x802778D0` / `0x80277950` - the three bucket labels
-/// [`fn_802783c0`] hands to `0x802DC9A0`.
+/// [`nw4r_snd_sound_archive_player_update`] hands to `0x802DC9A0`.
 const LAB_80277850: u32 = 0x8027_7850;
 const LAB_802778D0: u32 = 0x8027_78D0;
 const LAB_80277950: u32 = 0x8027_7950;
@@ -14212,25 +14213,25 @@ const SEQ_BUCKET_READY: usize = crate::boot::entry::SDA1_BASE - 0x4948;
 const FUN_80267320: usize = 0x8026_7320;
 
 /// `0x8034F218` - vtable of the large element player built by
-/// [`fn_8027f450`].
+/// [`nw4r_snd_strm_sound_ctor`].
 const VT_ELEMENT_PLAYER: u32 = 0x8034_F218;
 
 /// `r13 - 0x4928` = `0x8042AD58`: head of the element-player marker list.
-/// [`fn_8027fc30`] returns it and [`fn_8027fc50`] compares its chain links
+/// [`fn_8027fc30`] returns it and [`nw4r_snd_strm_sound_handle_ctor`] compares its chain links
 /// against it.
 const ELEMENT_PLAYER_LIST: usize = crate::boot::entry::SDA1_BASE - 0x4928;
 
 /// `0x8042EAF8` = `r2 - 0x4588`: the minimum ramp level.
 const SDA2_RAMP_MIN: usize = 0x8042_EAF8;
 
-/// `0x802DCEC4` - signed 64-bit divide helper used by [`fn_8027ede0`].
+/// `0x802DCEC4` - signed 64-bit divide helper used by [`nw4r_snd_strm_player_calc_start_offset`].
 const FUN_802DCEC4: usize = 0x802D_CEC4;
 
-/// `0x80266DC0` - per-frame pre-hook called by [`fn_8027f7b0`].
+/// `0x80266DC0` - per-frame pre-hook called by [`nw4r_snd_strm_sound_update_param`].
 const FUN_80266DC0: usize = 0x8026_6DC0;
 
 /// `0x801AC440` / `0x801AC470` / `0x80004364` - stream buffer clear, consume
-/// and copy used by [`fn_8027d960`].
+/// and copy used by [`nw4r_snd_strm_player_load_stream_data`].
 const FUN_801AC440: usize = 0x801A_C440;
 const FUN_801AC470: usize = 0x801A_C470;
 const FUN_80004364: usize = 0x8000_4364;
@@ -14341,7 +14342,7 @@ unsafe fn rebuild_priority_bucket(
 
 /// Applies one state code to the global track record selected by key.
 ///
-/// The record table is created by [`fn_80270ad0`] and the key is resolved by
+/// The record table is created by [`nw4r_snd_remote_speaker_manager_get_instance`] and the key is resolved by
 /// `0x80270B70`. State `0` stores `6` at `+0x08`; state `-2` stores `3` at
 /// `+0x10`; every other value stores `0` at `+0x08`. Unless the state is `-2`,
 /// a pending callback word at `+0x38` is invoked once with `(key, state)` and
@@ -14368,8 +14369,8 @@ unsafe fn rebuild_priority_bucket(
 /// # Confidence
 /// medium - the stores and callback guard are literal; the lookup rule and the
 /// state-code names are not visible in this export.
-pub unsafe fn fn_80270920(key: u32, state: i32) {
-    let table = platform::in_frame(0x8027_0AD0, || fn_80270ad0());
+pub unsafe fn nw4r_snd_remote_speaker_speaker_off_callback(key: u32, state: i32) {
+    let table = platform::in_frame(0x8027_0AD0, || nw4r_snd_remote_speaker_manager_get_instance());
     let record = platform::call2(FUN_80270B70, table, key) as usize;
 
     match state {
@@ -14422,7 +14423,7 @@ pub unsafe fn fn_80270920(key: u32, state: i32) {
 /// # Confidence
 /// high - the guard, the four reset calls, the four index stores and the
 /// returned base are literal.
-pub unsafe fn fn_80270ad0() -> u32 {
+pub unsafe fn nw4r_snd_remote_speaker_manager_get_instance() -> u32 {
     if platform::read_u8(SEQ_TRACK_TABLE_READY) == 0 {
         platform::write_u8(SEQ_TRACK_TABLE, 0);
 
@@ -14452,7 +14453,7 @@ pub unsafe fn fn_80270ad0() -> u32 {
 
 /// Refreshes the four global track records from the controller ports.
 ///
-/// The table is initialised exactly as in [`fn_80270ad0`]. When
+/// The table is initialised exactly as in [`nw4r_snd_remote_speaker_manager_get_instance`]. When
 /// `0x801A2020` reports more than `0x27` ports, each of the four records whose
 /// header word `+0x40` equals `4` is refreshed: `0x801A2050` reads `0x28`
 /// bytes into a stack buffer and `0x80270410` copies them into the record.
@@ -14478,7 +14479,7 @@ pub unsafe fn fn_80270ad0() -> u32 {
 /// # Confidence
 /// medium - all four calls and the loop bounds are literal; the port count and
 /// the `+0x40 == 4` test are reproduced without naming the controller state.
-pub unsafe fn fn_80270c20() {
+pub unsafe fn nw4r_snd_remote_speaker_manager_remote_speaker_alarm_proc() {
     if platform::read_u8(SEQ_TRACK_TABLE_READY) == 0 {
         platform::write_u8(SEQ_TRACK_TABLE, 0);
 
@@ -14570,7 +14571,7 @@ pub unsafe fn fn_80270c20() {
 /// # Confidence
 /// medium - the mask tests, stores and list walk are literal; the node layout
 /// and the four helper roles are inferred from the fields they touch.
-pub unsafe fn fn_80274ce0(
+pub unsafe fn nw4r_snd_sound3_d_engine_update_ambient_param(
     this: usize,
     context: u32,
     param_3: u32,
@@ -14580,15 +14581,15 @@ pub unsafe fn fn_80274ce0(
 ) {
     let mut mask = mask;
     if mask & 1 != 0 {
-        platform::write_f32(out, platform::read_f32(SDA2_ELEM_LEVEL));
+        Nw4rSndSoundAmbientParam::at(out).set_unk_0(platform::read_f32(SDA2_ELEM_LEVEL));
     }
     if mask & 8 != 0 {
 // observed 0x80274D1C..0x80274D24: `lwz r0,0x1c(r4)` / `neg` / `stw`,
 // a raw word store, not a float.
-let counter = platform::read_i32(context as usize + 0x1c);
-platform::write_u32(out + 0x20, counter.wrapping_neg() as u32);
+let counter = Nw4rSndSound3DManager::at(context as usize).unk_1c();
+Nw4rSndSoundAmbientParam::at(out).set_unk_20((counter.wrapping_neg() as u32) as i32);
     }
-if platform::read_u32(context as usize + 0x0c) > 1 {
+if Nw4rSndSound3DManager::at(context as usize).unk_c() > 1 {
         mask &= 0xffff_ffe9;
     }
 
@@ -14600,7 +14601,7 @@ if platform::read_u32(context as usize + 0x0c) > 1 {
 
 // observed 0x80274D40/0x80274D44: the walk starts at `r4+0x10`, i.e. the
 // second argument (`context`), while `r3+4` is the `FUN_80274320` operand.
-let head = context as usize + 0x10;
+let head = context as usize + Nw4rSndSound3DManager::OFFSET_UNK_10;
     let mut link = platform::read_u32(head) as usize;
     while link != head {
         let node = link - 0x64;
@@ -14616,18 +14617,18 @@ context,
             );
             if mask & 1 != 0 {
                 let value = values[0];
-                let current = platform::read_f32(out);
+                let current = Nw4rSndSoundAmbientParam::at(out).unk_0();
                 if value > current {
-                    platform::write_f32(out, value);
+                    Nw4rSndSoundAmbientParam::at(out).set_unk_0(value);
                 }
             }
             if mask & 8 != 0 {
 // observed 0x80274DB8..0x80274DCC: `lwz r3,0x18(r1)` / `lwz r0,0x20(r31)` /
 // signed `cmp` / `stw` - both sides are raw words, so this is an integer max.
 let value = platform::read_u32(max_value.as_mut_ptr() as usize) as i32;
-let current = platform::read_i32(out + 0x20);
+let current = Nw4rSndSoundAmbientParam::at(out).unk_20();
                 let result = if current > value { current } else { value };
-platform::write_u32(out + 0x20, result as u32);
+Nw4rSndSoundAmbientParam::at(out).set_unk_20((result as u32) as i32);
             }
         }
 
@@ -14637,15 +14638,15 @@ platform::write_u32(out + 0x20, result as u32);
 context,
                 node as u32,
                 param_3,
-(this + 4) as u32,
+(this + Nw4rSndSound3DEngine::OFFSET_UNK_4) as u32,
                 ((mid_a.as_mut_ptr() as *mut f32)) as u32,
                 ((mid_b.as_mut_ptr() as *mut f32)) as u32,
             );
             if mask & 2 != 0 {
-                platform::write_f32(out + 8, *mid_a);
+                Nw4rSndSoundAmbientParam::at(out).set_unk_8(*mid_a);
             }
             if mask & 4 != 0 {
-                platform::write_f32(out + 0x0c, *mid_b);
+                Nw4rSndSoundAmbientParam::at(out).set_unk_c(*mid_b);
             }
         }
 
@@ -14657,7 +14658,7 @@ context,
                 param_3,
                 ((single.as_mut_ptr() as *mut f32)) as u32,
             );
-            platform::write_f32(out + 4, *single);
+            Nw4rSndSoundAmbientParam::at(out).set_unk_4(*single);
         }
 
         if mask & 0x20 != 0 {
@@ -14668,11 +14669,11 @@ context,
                 param_3,
                 ((single.as_mut_ptr() as *mut f32)) as u32,
             );
-platform::write_f32(out + 0x1c, platform::read_f32(context as usize + 0x28));
+Nw4rSndSoundAmbientParam::at(out).set_unk_1c(Nw4rSndSound3DManager::at(context as usize).unk_28());
             let value = *single;
-            let current = platform::read_f32(out + 0x18);
+            let current = Nw4rSndSoundAmbientParam::at(out).unk_18();
             let result = if current < value { current } else { value };
-            platform::write_f32(out + 0x18, result);
+            Nw4rSndSoundAmbientParam::at(out).set_unk_18(result);
         }
 
         link = platform::read_u32(link) as usize;
@@ -14718,12 +14719,12 @@ platform::write_f32(out + 0x1c, platform::read_f32(context as usize + 0x28));
 /// # Confidence
 /// medium - the offsets, guards and call sequence are literal; the bucket
 /// field roles are inferred.
-pub unsafe fn fn_802783c0(this: usize) {
-    let count = platform::read_u32(this + 0x3c);
-    let base = platform::read_u32(this + 0x40) as usize;
+pub unsafe fn nw4r_snd_sound_archive_player_update(this: usize) {
+    let count = Nw4rSndSoundArchivePlayer::at(this).unk_3c();
+    let base = Nw4rSndSoundArchivePlayer::at(this).unk_40() as usize;
     let mut index = 0u32;
     while index < count {
-        platform::in_frame(0x8027_A750, || fn_8027a750(base + index as usize * 100));
+        platform::in_frame(0x8027_A750, || nw4r_snd_sound_player_update(base + index as usize * 100));
         index += 1;
     }
 
@@ -14757,15 +14758,15 @@ pub unsafe fn fn_802783c0(this: usize) {
 /// Starts one sequence in the player, resolving it from a file or a bank id.
 ///
 /// The routine has two resolution routes. When `sequence` is non-null the
-/// `RSEQ` header at that address is parsed by [`fn_80270d20`] and, when a
-/// `name` is given, the name table is walked by [`fn_80270da0`]; the payload
+/// `RSEQ` header at that address is parsed by [`nw4r_snd_seq_file_reader_ctor`] and, when a
+/// `name` is given, the name table is walked by [`nw4r_snd_seq_file_reader_read_offset_by_label`]; the payload
 /// word then goes through `0x8026F440`. When only a bank id is available the
-/// id is resolved by [`fn_80278790`], and the caller's second word is the
-/// payload. A stream handle is opened with [`fn_80275850`] and checked against
-/// the file's remaining length ([`fn_802700f0`]); then [`fn_802724e0`] rebuilds
+/// id is resolved by [`nw4r_snd_sound_archive_player_detail_get_file_address`], and the caller's second word is the
+/// payload. A stream handle is opened with [`nw4r_snd_sound_archive_detail_open_file_stream`] and checked against
+/// the file's remaining length ([`nw4r_snd_player_heap_get_free_size`]); then [`nw4r_snd_seq_sound_setup`] rebuilds
 /// the player until it reports ready. Finally the tempo and three volume words
 /// are set, the callback pair is installed, and the start call
-/// [`fn_802725d0`] or [`fn_80272560`] receives the resolved payload.
+/// [`nw4r_snd_seq_sound_prepare_802725d0`] or [`nw4r_snd_seq_sound_prepare`] receives the resolved payload.
 ///
 /// Status codes are returned: `0x0B` bad name, `4` no
 /// file, `6` stream open failed, `5` file too short, `9` a player with the
@@ -14812,7 +14813,7 @@ pub unsafe fn fn_802783c0(this: usize) {
 /// `0x80279534 mr r26,r3` and `0x80279538 mr r27,r4`: the player
 /// (`+4`, `+0x290`, the player-side callees) is the second argument, so the
 /// signature order is (block, player).
-pub unsafe fn fn_80279510(
+pub unsafe fn nw4r_snd_sound_archive_player_prepare_seq_impl(
     source: usize,
     this: usize,
     param_3: usize,
@@ -14822,7 +14823,7 @@ pub unsafe fn fn_80279510(
     sequence: u32,
     name: u32,
 ) -> u32 {
-    let mut length = crate::platform::GuestLocal::new( platform::read_u32(param_4 + 8));
+    let mut length = crate::platform::GuestLocal::new( Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_8());
     let mut value = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut stream = 0usize;
     let mut resolved = 0usize;
@@ -14833,13 +14834,13 @@ pub unsafe fn fn_80279510(
 
     if sequence != 0 {
         *value = 0;
-        fn_80270d20(header_a.as_mut_ptr() as usize, sequence);
+        nw4r_snd_seq_file_reader_ctor(header_a.as_mut_ptr() as usize, sequence);
         if name != 0
-            && platform::in_frame(0x8027_0DA0, || fn_80270da0(header_a.as_mut_ptr() as u32, name, ((value.as_mut_ptr() as *mut u32)) as u32)) == 0
+            && platform::in_frame(0x8027_0DA0, || nw4r_snd_seq_file_reader_read_offset_by_label(header_a.as_mut_ptr() as u32, name, ((value.as_mut_ptr() as *mut u32)) as u32)) == 0
         {
             return 0x0b;
         }
-        let block = fn_80270d90(header_a.as_mut_ptr() as usize);
+        let block = nw4r_snd_seq_file_reader_get_base_address(header_a.as_mut_ptr() as usize);
         *value = platform::call3(
             FUN_8026F440,
             block,
@@ -14850,11 +14851,11 @@ pub unsafe fn fn_80279510(
     }
 
     if resolved == 0 {
-        resolved = platform::in_frame(0x8027_8790, || fn_80278790(source, platform::read_u32(param_3))) as usize;
-        *value = platform::read_u32(param_4);
+        resolved = platform::in_frame(0x8027_8790, || nw4r_snd_sound_archive_player_detail_get_file_address(source, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0())) as usize;
+        *value = Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_0();
         if name != 0 {
-            fn_80270d20(header_b.as_mut_ptr() as usize, resolved as u32);
-            if platform::in_frame(0x8027_0DA0, || fn_80270da0(
+            nw4r_snd_seq_file_reader_ctor(header_b.as_mut_ptr() as usize, resolved as u32);
+            if platform::in_frame(0x8027_0DA0, || nw4r_snd_seq_file_reader_read_offset_by_label(
                 header_b.as_mut_ptr() as u32,
                 name,
                 ((value.as_mut_ptr() as *mut u32)) as u32,
@@ -14866,14 +14867,14 @@ pub unsafe fn fn_80279510(
     }
 
     if resolved == 0 {
-        let file = platform::read_u32(this + 4) as usize;
+        let file = Nw4rSndDetailSeqSound::at(this).unk_4() as usize;
         if file == 0 {
             return 4;
         }
-        stream = platform::in_frame(0x8027_5850, || fn_80275850(
-            platform::read_u32(source + 0x10) as usize,
-            platform::read_u32(param_3),
-            (this + 0x290) as u32,
+        stream = platform::in_frame(0x8027_5850, || nw4r_snd_sound_archive_detail_open_file_stream(
+            Nw4rSndSoundArchivePlayer::at(source).unk_10() as usize,
+            Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0(),
+            (this + Nw4rSndDetailSeqSound::OFFSET_UNK_290) as u32,
             0x200,
         )) as usize;
         if stream == 0 {
@@ -14882,7 +14883,7 @@ pub unsafe fn fn_80279510(
         let vtable = platform::read_u32(stream) as usize;
         // observed: r3 = stream (the `0x80275850` result) at the `bctrl`.
         let required = platform::call1(platform::read_u32(vtable + 0x40) as usize, stream as u32);
-        let available = fn_802700f0(file) as u32;
+        let available = nw4r_snd_player_heap_get_free_size(file) as u32;
         if available < required {
             platform::call1(platform::read_u32(vtable + 0x10) as usize, (stream) as u32);
             return 5;
@@ -14892,15 +14893,15 @@ pub unsafe fn fn_80279510(
     let mut result = platform::call4(
         FUN_802724E0,
         this as u32,
-        platform::read_u32(source + 0x30),
+        Nw4rSndSoundArchivePlayer::at(source).unk_30(),
         *length,
-        (source + 0x20) as u32,
+        (source + Nw4rSndSoundArchivePlayer::OFFSET_UNK_20) as u32,
     );
     while result != 0 {
         if result != 1 {
             return 0xff;
         }
-        if platform::read_i32(source + 0x48) == 1 {
+        if Nw4rSndSoundArchivePlayer::at(source).unk_48() == 1 {
             if stream != 0 {
                 // observed 0x80279670: r3 = stream at the `bctrl`.
                 platform::call1(
@@ -14910,10 +14911,10 @@ pub unsafe fn fn_80279510(
             }
             return 9;
         }
-        let next = if platform::read_i32(source + 0x48) == 0 {
+        let next = if Nw4rSndSoundArchivePlayer::at(source).unk_48() == 0 {
             0
         } else {
-            platform::read_i32(source + 0x4c) - 0xf0
+            Nw4rSndSoundArchivePlayer::at(source).unk_4c() - 0xf0
         };
         if this as i32 == next {
             if stream != 0 {
@@ -14929,9 +14930,9 @@ pub unsafe fn fn_80279510(
         result = platform::call4(
             FUN_802724E0,
             this as u32,
-            platform::read_u32(source + 0x30),
+            Nw4rSndSoundArchivePlayer::at(source).unk_30(),
             *length,
-            (source + 0x20) as u32,
+            (source + Nw4rSndSoundArchivePlayer::OFFSET_UNK_20) as u32,
         );
     }
 
@@ -14939,19 +14940,19 @@ pub unsafe fn fn_80279510(
         FUN_80267400,
         // observed 0x80279754-78: `xoris 0x8000` + `lfd 2^52+2^31` + `fsubs`
         // is `word as i32 as f32`, then `fdivs` by the single scale.
-        ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+        ((Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_10() as i32 as f32)
             / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
         this as u32,
     );
-    platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
-    platform::call2(FUN_80267570, this as u32, platform::read_u32(param_3 + 0x18));
-    platform::call2(FUN_802675B0, this as u32, platform::read_u32(param_3 + 0x1c));
-    fn_802728a0(this, platform::read_u32(param_4 + 0x0c) as u8);
-    fn_802728b0(this, platform::read_u8(param_4 + 0x10));
-    fn_802728c0(
+    platform::call2(FUN_80267530, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
+    platform::call2(FUN_80267570, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
+    platform::call2(FUN_802675B0, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
+    nw4r_snd_seq_sound_set_channel_priority(this, Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_c() as u8);
+    nw4r_snd_seq_sound_set_release_priority_fix(this, Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_10());
+    nw4r_snd_seq_sound_set_seq_userproc_callback(
         this,
-        platform::read_u32(source + 0x34),
-        platform::read_u32(source + 0x38),
+        Nw4rSndSoundArchivePlayer::at(source).unk_34(),
+        Nw4rSndSoundArchivePlayer::at(source).unk_38(),
     );
 
     let (start_mode, start_delta) = match mode {
@@ -14961,11 +14962,11 @@ pub unsafe fn fn_80279510(
     };
 
     if resolved == 0 {
-        platform::in_frame(0x8027_25D0, || fn_802725d0(this, stream, *value, start_mode, start_delta));
+        platform::in_frame(0x8027_25D0, || nw4r_snd_seq_sound_prepare_802725d0(this, stream, *value, start_mode, start_delta));
     } else {
-        fn_80270d20(header_c.as_mut_ptr() as usize, resolved as u32);
-        let payload = fn_80270d90(header_c.as_mut_ptr() as usize);
-        platform::in_frame(0x8027_2560, || fn_80272560(this, payload, *value, start_mode, start_delta));
+        nw4r_snd_seq_file_reader_ctor(header_c.as_mut_ptr() as usize, resolved as u32);
+        let payload = nw4r_snd_seq_file_reader_get_base_address(header_c.as_mut_ptr() as usize);
+        platform::in_frame(0x8027_2560, || nw4r_snd_seq_sound_prepare(this, payload, *value, start_mode, start_delta));
     }
 
     0
@@ -14981,8 +14982,8 @@ pub unsafe fn fn_80279510(
 /// ids from the caller's record. While that rebuild keeps reporting `1`, the
 /// routine looks for the already-live player at `source + 0x70` and retries;
 /// any other non-zero result is an error. When the rebuild reports `0`, a
-/// stream is opened with [`fn_80275850`] from `source + 0x10` into the
-/// player's `+0xEB4` buffer, armed by [`fn_8027f6d0`], and the tempo/volume
+/// stream is opened with [`nw4r_snd_sound_archive_detail_open_file_stream`] from `source + 0x10` into the
+/// player's `+0xEB4` buffer, armed by [`nw4r_snd_strm_sound_prepare`], and the tempo/volume
 /// trio is written.
 ///
 /// # Original
@@ -15016,7 +15017,7 @@ pub unsafe fn fn_80279510(
 /// # Confidence
 /// medium - the loop, calls and offsets are literal; the `+0x74 - 0xF0`
 /// identity rule is inferred.
-pub unsafe fn fn_80279880(
+pub unsafe fn nw4r_snd_sound_archive_player_prepare_strm_impl(
     this: usize,
     source: usize,
     param_3: usize,
@@ -15027,9 +15028,9 @@ pub unsafe fn fn_80279880(
     let mut result = platform::call4(
         FUN_8027F650,
         this as u32,
-        (source + 200) as u32,
-        platform::read_u16(param_4 + 4) as u32,
-        platform::read_u16(param_4 + 6) as u32,
+        (source + Nw4rSndDetailStrmSound::OFFSET_UNK_C8) as u32,
+        Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_4() as u32,
+        Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_6() as u32,
     );
 
     loop {
@@ -15040,16 +15041,16 @@ pub unsafe fn fn_80279880(
                 2 => (0u32, delta),
                 _ => (0u32, 0),
             };
-            let stream = platform::in_frame(0x8027_5850, || fn_80275850(
-                platform::read_u32(source + 0x10) as usize,
-                platform::read_u32(param_3),
-                (this + 0xeb4) as u32,
+            let stream = platform::in_frame(0x8027_5850, || nw4r_snd_sound_archive_detail_open_file_stream(
+                Nw4rSndDetailStrmSound::at(source).unk_10() as usize,
+                Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0(),
+                (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_EB4) as u32,
                 0x200,
             ));
             if stream == 0 {
                 return 6;
             }
-            let armed = platform::in_frame(0x8027_F6D0, || fn_8027f6d0(this, start_mode, start_delta, stream));
+            let armed = platform::in_frame(0x8027_F6D0, || nw4r_snd_strm_sound_prepare(this, start_mode, start_delta, stream));
             if armed == 0 {
                 return 0xff;
             }
@@ -15057,13 +15058,13 @@ pub unsafe fn fn_80279880(
                 FUN_80267400,
                 // observed `xoris 0x8000` + `fsubs` 2^52+2^31 + `fdivs`:
                 // the tempo is `word as i32 as f32 / scale` in single.
-                ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+                ((Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_10() as i32 as f32)
                     / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
                 this as u32,
             );
-            platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
-            platform::call2(FUN_80267570, this as u32, platform::read_u32(param_3 + 0x18));
-            platform::call2(FUN_802675B0, this as u32, platform::read_u32(param_3 + 0x1c));
+            platform::call2(FUN_80267530, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
+            platform::call2(FUN_80267570, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
+            platform::call2(FUN_802675B0, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
             return 0;
         }
 
@@ -15071,13 +15072,13 @@ pub unsafe fn fn_80279880(
             return 0xff;
         }
 
-        if platform::read_i32(source + 0x70) == 1 {
+        if Nw4rSndDetailStrmSound::at(source).unk_70() == 1 {
             return 9;
         }
-        let next = if platform::read_i32(source + 0x70) == 0 {
+        let next = if Nw4rSndDetailStrmSound::at(source).unk_70() == 0 {
             0
         } else {
-            platform::read_i32(source + 0x74) - 0xf0
+            Nw4rSndDetailStrmSound::at(source).unk_74() - 0xf0
         };
         if this as i32 == next {
             return 9;
@@ -15087,9 +15088,9 @@ pub unsafe fn fn_80279880(
         result = platform::call4(
             FUN_8027F650,
             this as u32,
-            (source + 200) as u32,
-            platform::read_u16(param_4 + 4) as u32,
-            platform::read_u16(param_4 + 6) as u32,
+            (source + Nw4rSndDetailStrmSound::OFFSET_UNK_C8) as u32,
+            Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_4() as u32,
+            Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_6() as u32,
         );
     }
 }
@@ -15100,7 +15101,7 @@ pub unsafe fn fn_80279880(
 
 /// Starts a sequence resolved directly from a bank-group id.
 ///
-/// The id is looked up with [`fn_80278790`]; a zero result reports `4`.
+/// The id is looked up with [`nw4r_snd_sound_archive_player_detail_get_file_address`]; a zero result reports `4`.
 /// Otherwise `0x80283EC0` starts the entry with the caller's request words,
 /// then the tempo and three volume words are written and
 /// `0x80284040`/`0x80284050` apply two post-start values. A zero start result
@@ -15136,7 +15137,7 @@ pub unsafe fn fn_80279880(
 /// # Confidence
 /// medium - the calls and offsets are literal; the
 /// `0x80284040`/`0x80284050` roles are inferred.
-pub unsafe fn fn_80279a30(
+pub unsafe fn nw4r_snd_sound_archive_player_prepare_wave_sound_impl(
     this: usize,
     source: usize,
     param_3: usize,
@@ -15145,7 +15146,7 @@ pub unsafe fn fn_80279a30(
     delta: u32,
 ) -> u32 {
     let mut status = 4u32;
-    let id = platform::in_frame(0x8027_8790, || fn_80278790(source, platform::read_u32(param_3)));
+    let id = platform::in_frame(0x8027_8790, || nw4r_snd_sound_archive_player_detail_get_file_address(source, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0()));
     if id != 0 {
         let (start_mode, start_delta) = match mode {
             0 => (1u32, delta),
@@ -15157,11 +15158,11 @@ pub unsafe fn fn_80279a30(
             FUN_80283EC0,
             this as u32,
             id,
-            platform::read_u32(param_4),
+            Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_0(),
             start_mode,
             start_delta,
-            (source + 0x28) as u32,
-            platform::read_u32(param_3),
+            (source + Nw4rSndDetailWaveSound::OFFSET_UNK_28) as u32,
+            Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0(),
         );
         if started == 0 {
             status = 0xff;
@@ -15170,18 +15171,18 @@ pub unsafe fn fn_80279a30(
                 FUN_80267400,
                 // observed `xoris 0x8000` + `fsubs` 2^52+2^31 + `fdivs`:
                 // the tempo is `word as i32 as f32 / scale` in single.
-                ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+                ((Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_10() as i32 as f32)
                     / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
                 this as u32,
             );
-            platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
-            platform::call2(FUN_80267570, this as u32, platform::read_u32(param_3 + 0x18));
-            platform::call2(FUN_802675B0, this as u32, platform::read_u32(param_3 + 0x1c));
-            platform::call2(FUN_80284040, this as u32, platform::read_u32(param_4 + 4));
+            platform::call2(FUN_80267530, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
+            platform::call2(FUN_80267570, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
+            platform::call2(FUN_802675B0, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
+            platform::call2(FUN_80284040, this as u32, Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_4());
             platform::call2(
                 FUN_80284050,
                 this as u32,
-                platform::read_u8(param_4 + 8) as u32,
+                Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_8() as u32,
             );
             status = 0;
         }
@@ -15196,7 +15197,7 @@ pub unsafe fn fn_80279a30(
 /// Returns whether one sequence slot is present or can be loaded.
 ///
 /// The slot is only considered when the player's `+0x10` archive handle is
-/// non-null and [`fn_802756b0`] reports it usable. The slot index must be below
+/// non-null and [`nw4r_snd_sound_archive_is_available`] reports it usable. The slot index must be below
 /// the count returned through `0x80275710`. A live cache entry at
 /// `+0x14[slot * 2 + 1]` reports success immediately; otherwise the caller's
 /// `source` address is used by `0x80277050` to build a loader block, which
@@ -15228,12 +15229,12 @@ pub unsafe fn fn_80279a30(
 /// # Confidence
 /// medium - every guard, call and store is literal; the loader block size
 /// (`0x220`) and the cache's stride are inferred from the surrounding players.
-pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u32 {
-    let handle = platform::read_u32(this + 0x10);
+pub unsafe fn nw4r_snd_sound_archive_player_load_group(this: usize, slot: u32, source: u32, chunk: u32) -> u32 {
+    let handle = Nw4rSndSoundArchivePlayer::at(this).unk_10();
     if handle == 0 {
         return 0;
     }
-    if fn_802756b0(handle as usize) == 0 {
+    if nw4r_snd_sound_archive_is_available(handle as usize) == 0 {
         return 0;
     }
     let count = platform::call1(FUN_80275710, handle);
@@ -15241,7 +15242,7 @@ pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u3
         return 0;
     }
 
-    let cache = platform::read_u32(this + 0x14) as usize;
+    let cache = Nw4rSndSoundArchivePlayer::at(this).unk_14() as usize;
     let mut entry = 0u32;
     if cache != 0 {
         if slot < platform::read_u32(cache) {
@@ -15259,7 +15260,7 @@ pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u3
     let mut second = crate::platform::GuestLocal::new( [0u32; 2]);
     let loader_ptr = loader.as_mut_ptr() as u32;
     platform::call2(FUN_80277050, loader_ptr, handle);
-    let opened = platform::in_frame(0x8027_70D0, || fn_802770d0(
+    let opened = platform::in_frame(0x8027_70D0, || nw4r_snd_sound_archive_loader_load_group(
         loader.as_mut_ptr() as usize,
         slot,
         source as usize,
@@ -15267,7 +15268,7 @@ pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u3
         chunk,
     ));
     if opened == 0 {
-        platform::in_frame(0x8027_7090, || fn_80277090(loader.as_mut_ptr() as usize, -1));
+        platform::in_frame(0x8027_7090, || nw4r_snd_sound_archive_loader_dtor(loader.as_mut_ptr() as usize, -1));
         return 0;
     }
 
@@ -15276,7 +15277,7 @@ pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u3
         platform::write_u32(entry_ptr + 4, opened);
         platform::write_u32(entry_ptr + 8, second[0]);
     }
-    platform::in_frame(0x8027_7090, || fn_80277090(loader.as_mut_ptr() as usize, -1));
+    platform::in_frame(0x8027_7090, || nw4r_snd_sound_archive_loader_dtor(loader.as_mut_ptr() as usize, -1));
     1
 }
 
@@ -15288,7 +15289,7 @@ pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u3
 ///
 /// `0x80275750` turns the name stored behind the player's `+0x10` handle into a
 /// slot index. `-1` reports failure; any other index is forwarded to
-/// [`fn_80279b70`] with the caller's `source` and `chunk`.
+/// [`nw4r_snd_sound_archive_player_load_group`] with the caller's `source` and `chunk`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80279ce0` at `0x80279CE0` (112 bytes)
@@ -15310,12 +15311,12 @@ pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u3
 ///
 /// # Confidence
 /// high - the resolve call, the `-1` guard and the forwarded call are literal.
-pub unsafe fn fn_80279ce0(this: usize, source: u32, chunk: u32) -> u32 {
+pub unsafe fn nw4r_snd_sound_archive_player_load_group_80279ce0(this: usize, source: u32, chunk: u32) -> u32 {
     let slot = platform::call1(FUN_80275750, platform::read_u32(this + 0x10));
     if slot == 0xffff_ffff {
         0
     } else {
-        platform::in_frame(0x8027_9B70, || fn_80279b70(this, slot, source, chunk))
+        platform::in_frame(0x8027_9B70, || nw4r_snd_sound_archive_player_load_group(this, slot, source, chunk))
     }
 }
 
@@ -15356,10 +15357,10 @@ pub unsafe fn fn_80279ce0(this: usize, source: u32, chunk: u32) -> u32 {
 /// # Confidence
 /// medium - the guard, clamp, calls and stores are literal; the missing
 /// parameter and the bucket field roles are inferred.
-pub unsafe fn fn_8027aa00(this: usize) {
+pub unsafe fn nw4r_snd_sound_player_detail_sort_priority_list_8027aa00(this: usize) {
     lock_seq_manager();
 
-    if platform::read_u32(this + 0x0c) < 2 {
+    if Nw4rSndSoundPlayer::at(this).unk_c() < 2 {
         unlock_seq_manager();
         return;
     }
@@ -15377,9 +15378,9 @@ pub unsafe fn fn_8027aa00(this: usize) {
         platform::write_u8(SEQ_BUCKET_READY, 1);
     }
 
-    while platform::read_u32(this + 0x0c) != 0 {
-        let mut node = crate::platform::GuestLocal::new( platform::read_u32(this + 0x10));
-        platform::call2(FUN_802290C0, (this + 0x0c) as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
+    while Nw4rSndSoundPlayer::at(this).unk_c() != 0 {
+        let mut node = crate::platform::GuestLocal::new( Nw4rSndSoundPlayer::at(this).unk_10());
+        platform::call2(FUN_802290C0, (this + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
         let priority = clamp_priority(
             platform::read_u8(*node as usize - 0x68) as u32,
             platform::read_u32(*node as usize - 0xb0),
@@ -15400,10 +15401,10 @@ pub unsafe fn fn_8027aa00(this: usize) {
         while platform::read_u32(bucket) != 0 {
             let mut node = crate::platform::GuestLocal::new( platform::read_u32(bucket + 4));
             platform::call2(FUN_802290C0, bucket as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
-            let mut head_ref = crate::platform::GuestLocal::new( (this + 0x10) as u32);
+            let mut head_ref = crate::platform::GuestLocal::new( (this + Nw4rSndSoundPlayer::OFFSET_UNK_10) as u32);
             platform::call3(
                 FUN_80229160,
-                (this + 0x0c) as u32,
+                (this + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32,
                 ((head_ref.as_mut_ptr() as *mut u32)) as u32,
                 *node,
             );
@@ -15452,21 +15453,21 @@ pub unsafe fn fn_8027aa00(this: usize) {
 /// # Confidence
 /// medium - the guards, clamp and calls are literal; the `+0xF8`/`+0x100`
 /// link roles are inferred from the list walk.
-pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_player_detail_append_sound(list: usize, object: usize) -> u32 {
     lock_seq_manager();
 
     let priority = clamp_priority(
-        platform::read_u8(object + 0x98) as u32,
-        platform::read_u32(object + 0x50),
+        Nw4rSndDetailBasicSound::at(object).unk_98() as u32,
+        Nw4rSndDetailBasicSound::at(object).unk_50(),
     );
 
-    if platform::read_u32(list + 0x24) == 0 {
+    if Nw4rSndSoundPlayer::at(list).unk_24() == 0 {
         unlock_seq_manager();
         return 0;
     }
 
-    while (platform::read_u32(list + 0x24) as i32) <= (platform::read_u32(list) as i32) {
-        let node = platform::read_u32(list + 0x10) as usize;
+    while (Nw4rSndSoundPlayer::at(list).unk_24() as i32) <= (Nw4rSndSoundPlayer::at(list).unk_0() as i32) {
+        let node = Nw4rSndSoundPlayer::at(list).unk_10() as usize;
         if node.wrapping_sub(0x100) == 0 {
             unlock_seq_manager();
             return 0;
@@ -15485,25 +15486,25 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
         platform::call1(platform::read_u32(owner + 0x10) as usize, (node - 0x100) as u32);
     }
 
-    let mut first_ref = crate::platform::GuestLocal::new( (list + 4) as u32);
+    let mut first_ref = crate::platform::GuestLocal::new( (list + Nw4rSndSoundPlayer::OFFSET_UNK_4) as u32);
     platform::call3(
         FUN_80229160,
         list as u32,
         ((first_ref.as_mut_ptr() as *mut u32)) as u32,
-        (object + 0xf8) as u32,
+        (object + Nw4rSndDetailBasicSound::OFFSET_UNK_F8) as u32,
     );
 
     lock_seq_manager();
-    let mut node = platform::read_u32(list + 0x10) as usize;
-    let head = list + 0x10;
+    let mut node = Nw4rSndSoundPlayer::at(list).unk_10() as usize;
+    let head = list + Nw4rSndSoundPlayer::OFFSET_UNK_10;
     while node != head {
         let node_priority = clamp_priority(
             platform::read_u8(node - 0x68) as u32,
             platform::read_u32(node - 0xb0),
         );
         let object_priority = clamp_priority(
-            platform::read_u8(object + 0x98) as u32,
-            platform::read_u32(object + 0x50),
+            Nw4rSndDetailBasicSound::at(object).unk_98() as u32,
+            Nw4rSndDetailBasicSound::at(object).unk_50(),
         );
         if (object_priority as i32) < (node_priority as i32) {
             break;
@@ -15514,9 +15515,9 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
     let mut second_ref = crate::platform::GuestLocal::new( node as u32);
     platform::call3(
         FUN_80229160,
-        (list + 0x0c) as u32,
+        (list + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32,
         ((second_ref.as_mut_ptr() as *mut u32)) as u32,
-        (object + 0x100) as u32,
+        (object + Nw4rSndDetailBasicSound::OFFSET_UNK_100) as u32,
     );
     unlock_seq_manager();
 
@@ -15534,8 +15535,8 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
 /// The manager's `+0x394` byte is the one-shot guard. On the first call it is
 /// set, the caller's start word is stored at `+0x350`, the global thread
 /// structures are initialised when `r13 - 0x4938` is clear (the same block as
-/// [`fn_8027b5f0`]), and `0x801B5130` creates the thread with
-/// [`fn_8027b960`] as its entry point. A nonzero create result is cleaned up by
+/// [`nw4r_snd_sound_thread_get_instance`]), and `0x801B5130` creates the thread with
+/// [`nw4r_snd_sound_thread_sound_thread_func`] as its entry point. A nonzero create result is cleaned up by
 /// `0x801B5860` and reported as `1`; a zero result reports `0`. A second call
 /// reports `1`.
 ///
@@ -15567,11 +15568,11 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
 /// # Confidence
 /// medium - the guard, all stores and the create call are literal; the thread
 /// argument roles are inferred.
-pub unsafe fn fn_8027b720(this: usize, token: u32, start: i32, size: i32) -> u32 {
+pub unsafe fn nw4r_snd_sound_thread_create(this: usize, token: u32, start: i32, size: i32) -> u32 {
     let result;
-    if platform::read_u8(this + 0x394) == 0 {
-        platform::write_u8(this + 0x394, 1);
-        platform::write_u32(this + 0x350, start as u32);
+    if Nw4rSndDetailSoundThread::at(this).unk_394() == 0 {
+        Nw4rSndDetailSoundThread::at(this).set_unk_394(1);
+        Nw4rSndDetailSoundThread::at(this).set_unk_350(start as u32);
 
         if platform::read_u8(SEQ_MANAGER_READY) == 0 {
             platform::write_u32(SEQ_MANAGER_INSTANCE + 0x350, 0);
@@ -15640,7 +15641,7 @@ pub unsafe fn fn_8027b720(this: usize, token: u32, start: i32, size: i32) -> u32
 
 /// Initialises the thread globals and drains the pending-destruction list.
 ///
-/// On first use the same manager block as [`fn_8027b5f0`] is initialised.
+/// On first use the same manager block as [`nw4r_snd_sound_thread_get_instance`] is initialised.
 /// When the scheduler flag `+0x395` is clear, `0x801B23F0` clears one
 /// interrupt-mask bit. Every node on the `+0x388` list is then released through
 /// its owner's vtable slot `+0x10`, and the two tail ticks `0x80282EF0` and
@@ -15664,7 +15665,7 @@ pub unsafe fn fn_8027b720(this: usize, token: u32, start: i32, size: i32) -> u32
 /// # Confidence
 /// medium - every store and call is literal; the vtable owner at `node + 8`
 /// and the two tail routines are not named by the export.
-pub unsafe fn fn_8027b850() {
+pub unsafe fn nw4r_snd_sound_thread_ax_callback_func() {
     if platform::read_u8(SEQ_MANAGER_READY) == 0 {
         platform::write_u32(SEQ_MANAGER_INSTANCE + 0x350, 0);
         platform::write_u32(SEQ_MANAGER_INSTANCE + 0x36c, 0);
@@ -15732,9 +15733,9 @@ pub unsafe fn fn_8027b850() {
 
 /// The sequence thread body.
 ///
-/// It registers [`fn_8027b850`] as the thread's cleanup callback on the
+/// It registers [`nw4r_snd_sound_thread_ax_callback_func`] as the thread's cleanup callback on the
 /// `+0x36C` handle, then receives messages from the queue at `+0x320`. A type
-/// `1` message runs one frame through [`fn_8027baf0`]; a type `2` message ends
+/// `1` message runs one frame through [`nw4r_snd_sound_thread_frame_process`]; a type `2` message ends
 /// the loop. The `+0x388` list is then drained through each owner's vtable slot
 /// `+0x14`, and the callback is unregistered.
 ///
@@ -15759,7 +15760,7 @@ pub unsafe fn fn_8027b850() {
 /// # Confidence
 /// medium - the registration, receive loop and drain are literal; the message
 /// types are inferred from the `1`/`2` tests.
-pub unsafe fn fn_8027b960(this: usize) -> u32 {
+pub unsafe fn nw4r_snd_sound_thread_sound_thread_func(this: usize) -> u32 {
     let manager = call0_r(FUN_80260860);
     platform::call3(
         FUN_80260ED0,
@@ -15780,7 +15781,7 @@ pub unsafe fn fn_8027b960(this: usize) -> u32 {
             if message[0] != 1 {
                 break;
             }
-            platform::in_frame(0x8027_BAF0, || fn_8027baf0(this));
+            platform::in_frame(0x8027_BAF0, || nw4r_snd_sound_thread_frame_process(this));
         }
         if message[0] == 2 {
             break;
@@ -15839,12 +15840,12 @@ pub unsafe fn fn_8027b960(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call, walk and store is literal; the tick routine names are
 /// taken from their addresses only.
-pub unsafe fn fn_8027baf0(this: usize) {
+pub unsafe fn nw4r_snd_sound_thread_frame_process(this: usize) {
     lock_seq_manager();
 
     // observed: in all three loops r3 = the link (`mr r3,rN`), whose vtable
     // word is at `+8`.
-    let first_head = this + 0x37c;
+    let first_head = this + Nw4rSndDetailSoundThread::OFFSET_UNK_37C;
     let mut link = platform::read_u32(first_head) as usize;
     while link != first_head {
         let next = platform::read_u32(link) as usize;
@@ -15860,7 +15861,7 @@ pub unsafe fn fn_8027baf0(this: usize) {
     let manager = call0_r(FUN_80260860);
     platform::call1(FUN_80260AF0, manager);
 
-    let second_head = this + 0x388;
+    let second_head = this + Nw4rSndDetailSoundThread::OFFSET_UNK_388;
     let mut link = platform::read_u32(second_head) as usize;
     while link != second_head {
         let next = platform::read_u32(link) as usize;
@@ -15876,7 +15877,7 @@ pub unsafe fn fn_8027baf0(this: usize) {
     platform::call1(FUN_80283300, unit);
 
     let finished = call0_r(FUN_801B5FA0);
-    platform::write_u32(this + 0x390, finished.wrapping_sub(started));
+    Nw4rSndDetailSoundThread::at(this).set_unk_390(finished.wrapping_sub(started));
 
     let mut link = platform::read_u32(first_head) as usize;
     while link != first_head {
@@ -15896,15 +15897,15 @@ pub unsafe fn fn_8027baf0(this: usize) {
 /// Loads one block of element data out of an `RSTM` stream and starts it.
 ///
 /// The block mutex at `0x80416FA0` is held for the whole load. After the
-/// section header is validated by [`fn_8027c210`], the entry is decoded by
-/// [`fn_8027c430`] and [`fn_8027c3e0`]; the element count `+0x810` is taken
+/// section header is validated by [`nw4r_snd_strm_file_loader_load_file_header`], the entry is decoded by
+/// [`nw4r_snd_strm_file_loader_read_strm_info`] and [`nw4r_snd_strm_file_loader_get_channel_count`]; the element count `+0x810` is taken
 /// from the entry when it is still zero, the `+0x80C` records are decoded by
-/// [`fn_8027c470`], and when the block's `+0xC0` mode is `3` the paired table
-/// is split by [`fn_8027c4b0`]. A non-zero `frames` count then reads one row
-/// with [`fn_8027c600`] and copies the two half-word arrays into the element
-/// records. [`fn_8027dbd0`] allocates the playback slots, the `+0x124`
+/// [`nw4r_snd_strm_file_loader_read_strm_track_info`], and when the block's `+0xC0` mode is `3` the paired table
+/// is split by [`nw4r_snd_strm_file_loader_read_adpcm_info`]. A non-zero `frames` count then reads one row
+/// with [`nw4r_snd_strm_file_loader_read_adpc_block_data`] and copies the two half-word arrays into the element
+/// records. [`nw4r_snd_strm_player_setup_player`] allocates the playback slots, the `+0x124`
 /// element records are appended by `0x8027EAF0`, and when the mode is below
-/// `3` and `+0xC4` is clear [`fn_8027ea00`] starts the first step.
+/// `3` and `+0xC4` is clear [`nw4r_snd_strm_player_set_loop_end_to_zero_buffer`] starts the first step.
 ///
 /// # Original
 /// - Ghidra: `FUN_8027d660` at `0x8027D660` (768 bytes)
@@ -15936,35 +15937,35 @@ pub unsafe fn fn_8027baf0(this: usize) {
 /// # Confidence
 /// medium - the guards, decoders and stores are literal; the save-stub halves
 /// and the exact meaning of `+0xC0`/`+0xC4` are inferred.
-pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) -> u32 {
+pub unsafe fn nw4r_snd_strm_player_load_header(this: usize, stream: usize, mode: i32, frames: i32) -> u32 {
     let mut handle = crate::platform::GuestLocal::new( [stream as u32, 0, 0]);
     let mut header = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut duration = frames;
 
     platform::call1(MUTEX_LOCK, DAT_80416FA0 as u32);
-    fn_8027be30(header.as_mut_ptr() as usize);
+    nw4r_snd_strm_file_reader_ctor(header.as_mut_ptr() as usize);
 
-    if platform::in_frame(0x8027_C210, || fn_8027c210(handle.as_mut_ptr() as usize, SEQ_STREAM_BUFFER, 0x4000)) == 0 {
+    if platform::in_frame(0x8027_C210, || nw4r_snd_strm_file_loader_load_file_header(handle.as_mut_ptr() as usize, SEQ_STREAM_BUFFER, 0x4000)) == 0 {
         platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
         return 0;
     }
-    if platform::in_frame(0x8027_C430, || fn_8027c430(handle.as_mut_ptr() as usize, this + 0xC0)) == 0 {
+    if platform::in_frame(0x8027_C430, || nw4r_snd_strm_file_loader_read_strm_info(handle.as_mut_ptr() as usize, this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_C0)) == 0 {
         platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
         return 0;
     }
 
-    if platform::read_u32(this + 0x810) == 0 {
-        let mut tracks = platform::in_frame(0x8027_C3E0, || fn_8027c3e0(handle.as_mut_ptr() as usize)) as i32;
+    if (Nw4rSndDetailStrmPlayer::at(this).unk_810() as u32) == 0 {
+        let mut tracks = platform::in_frame(0x8027_C3E0, || nw4r_snd_strm_file_loader_get_channel_count(handle.as_mut_ptr() as usize)) as i32;
         if tracks > 0x10 {
             tracks = 0x10;
         }
-        platform::write_u32(this + 0x810, tracks as u32);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_810((tracks as u32) as i32);
     }
 
     let mut offset = 0usize;
     let mut index = 0i32;
-    while index < platform::read_i32(this + 0x80c) {
-        if platform::in_frame(0x8027_C470, || fn_8027c470(handle.as_mut_ptr() as usize, this + offset + 0xB60, index)) == 0 {
+    while index < Nw4rSndDetailStrmPlayer::at(this).unk_80c() {
+        if platform::in_frame(0x8027_C470, || nw4r_snd_strm_file_loader_read_strm_track_info(handle.as_mut_ptr() as usize, this + offset + 0xB60, index)) == 0 {
             platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
             return 0;
         }
@@ -15972,11 +15973,11 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
         index += 1;
     }
 
-    if platform::read_i32(this + 0xc0) == 3 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
         let mut offset = 0usize;
         let mut index = 0i32;
-        while index < platform::read_i32(this + 0x810) {
-            if platform::in_frame(0x8027_C4B0, || fn_8027c4b0(
+        while index < Nw4rSndDetailStrmPlayer::at(this).unk_810() {
+            if platform::in_frame(0x8027_C4B0, || nw4r_snd_strm_file_loader_read_adpcm_info(
                 handle.as_mut_ptr() as usize,
                 this + offset + 0x81c,
                 this + offset + 0x844,
@@ -15992,17 +15993,17 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
 
         if duration != 0 {
             if mode == 1 {
-                duration = duration * platform::read_i32(this + 0xcc);
+                duration = duration * Nw4rSndDetailStrmPlayer::at(this).unk_cc();
                 duration /= 1000;
             }
             let mut first = crate::platform::GuestLocal::new( [0u16; 28]);
             let mut second = crate::platform::GuestLocal::new( [0u16; 16]);
             // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
             let row = duration
-                .checked_div(platform::read_i32(this + 0xe8))
+                .checked_div(Nw4rSndDetailStrmPlayer::at(this).unk_e8())
                 .unwrap_or(if duration < 0 { -1 } else { 0 });
-            let count = platform::read_u32(this + 0xc8);
-            if fn_8027c600(
+            let count = (Nw4rSndDetailStrmPlayer::at(this).unk_c8() as u32);
+            if nw4r_snd_strm_file_loader_read_adpc_block_data(
                 handle.as_mut_ptr() as usize,
                 first.as_mut_ptr() as usize,
                 second.as_mut_ptr() as usize,
@@ -16027,25 +16028,25 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
         }
     }
 
-    if platform::in_frame(0x8027_DBD0, || fn_8027dbd0(this)) == 0 {
+    if platform::in_frame(0x8027_DBD0, || nw4r_snd_strm_player_setup_player(this)) == 0 {
         platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
         return 0;
     }
 
-    platform::write_u32(this + 0x114, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_114(0);
     let mut index = 0i32;
-    while index < platform::read_i32(this + 0x124) {
+    while index < Nw4rSndDetailStrmPlayer::at(this).unk_124() {
         platform::call1(FUN_8027EAF0, this as u32);
-        platform::write_u32(this + 0x114, platform::read_u32(this + 0x114).wrapping_add(1));
-        if platform::read_u8(this + 0x10e) != 0 {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_114(((Nw4rSndDetailStrmPlayer::at(this).unk_114() as u32).wrapping_add(1)) as i32);
+        if Nw4rSndDetailStrmPlayer::at(this).unk_10e() != 0 {
             break;
         }
         index += 1;
     }
 
-    let play_mode = platform::read_u32(this + 0xe0);
-    if play_mode < 3 && platform::read_u8(this + 0xc4) == 0 {
-        platform::in_frame(0x8027_EA00, || fn_8027ea00(this, play_mode.wrapping_sub(1)));
+    let play_mode = (Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32);
+    if play_mode < 3 && Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
+        platform::in_frame(0x8027_EA00, || nw4r_snd_strm_player_set_loop_end_to_zero_buffer(this, play_mode.wrapping_sub(1)));
     }
 
     platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
@@ -16098,7 +16099,7 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
 /// # Confidence
 /// medium - the batch arithmetic, virtual calls and stores are literal; the
 /// save-stub halves and the stream/source roles are inferred.
-pub unsafe fn fn_8027d960(
+pub unsafe fn nw4r_snd_strm_player_load_stream_data(
     this: usize,
     source: usize,
     offset: u32,
@@ -16110,7 +16111,7 @@ pub unsafe fn fn_8027d960(
     let mut target = 0usize;
     if source != 0 {
         // observed: `lwz r12,0(r20)` / `+8` with r3 = source: a virtual.
-        let source_vtable = platform::read_u32(source) as usize;
+        let source_vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
         let mut node = platform::call1(platform::read_u32(source_vtable + 8) as usize, source as u32);
         let mut found = false;
         while node != 0 {
@@ -16131,14 +16132,14 @@ pub unsafe fn fn_8027d960(
     platform::call1(MUTEX_LOCK, DAT_80416FA0 as u32);
     platform::call2(FUN_801AC440, SEQ_STREAM_BUFFER as u32, 0x4000);
 
-    let mut position = offset.wrapping_add(platform::read_u16(this + 0xd0) as u32);
+    let mut position = offset.wrapping_add(Nw4rSndDetailStrmPlayer::at(this).unk_d0() as u32);
     let mut values = [0u16; 48];
     let mut index = 0i32;
 
     loop {
-        let count = platform::read_i32(this + 0x810);
+        let count = Nw4rSndDetailStrmPlayer::at(this).unk_810();
         if count <= index {
-            if param_7 != 0 && platform::read_i32(this + 0xc0) == 3 {
+            if param_7 != 0 && Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
                 let mut element = 0usize;
                 let mut value_index = 0usize;
                 let mut slot = 0i32;
@@ -16148,14 +16149,14 @@ pub unsafe fn fn_8027d960(
                     value_index += 1;
                     slot += 1;
                 }
-                platform::write_u8(this + 0x10c, 1);
+                Nw4rSndDetailStrmPlayer::at(this).set_unk_10c(1);
             }
 
-            if platform::read_u8(this + 0x103) == 0 {
-                let remaining = platform::read_i32(this + 0x114) - 1;
-                platform::write_i32(this + 0x114, remaining);
+            if Nw4rSndDetailStrmPlayer::at(this).unk_103() == 0 {
+                let remaining = Nw4rSndDetailStrmPlayer::at(this).unk_114() - 1;
+                Nw4rSndDetailStrmPlayer::at(this).set_unk_114(remaining);
                 if remaining == 0 {
-                    platform::write_u8(this + 0x103, 1);
+                    Nw4rSndDetailStrmPlayer::at(this).set_unk_103(1);
                 }
             }
 
@@ -16163,14 +16164,14 @@ pub unsafe fn fn_8027d960(
             return 1;
         }
 
-        let count = platform::read_i32(this + 0x810);
+        let count = Nw4rSndDetailStrmPlayer::at(this).unk_810();
         let mut batch = 2i32;
         if count < index + 2 {
             batch = count - index;
         }
         let bytes = param_5.wrapping_mul(batch as u32);
 
-        let vtable = platform::read_u32(source) as usize;
+        let vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
         platform::call3(
             platform::read_u32(vtable + 0x44) as usize,
             source as u32,
@@ -16197,7 +16198,7 @@ pub unsafe fn fn_8027d960(
                     SEQ_STREAM_BUFFER + param_5 as usize * step as usize,
                 ) as u16;
             }
-            let voice = platform::read_i32(this + 0x11c)
+            let voice = Nw4rSndDetailStrmPlayer::at(this).unk_11c()
                 .wrapping_mul(param_6)
                 .wrapping_add(platform::read_i32(this + element + 0x818));
             let source_byte = (SEQ_STREAM_BUFFER + param_5 as usize * step as usize) as u32;
@@ -16218,7 +16219,7 @@ pub unsafe fn fn_8027d960(
 
 /// Computes the block's timing fields and claims one allocator slot per track.
 ///
-/// [`fn_8027ede0`] converts the block's start position into a row/index pair.
+/// [`nw4r_snd_strm_player_calc_start_offset`] converts the block's start position into a row/index pair.
 /// The block's `+0xE4` rate is copied to `+0x11C`, `+0xE0 - 1` to `+0x144`, and
 /// `+0xD4 / +0xE8` to `+0x140`. Rates above `0x2000` fail. Otherwise the slot
 /// count is the allocator's `+8` word divided by the rate, clamped to `0x20`
@@ -16252,14 +16253,14 @@ pub unsafe fn fn_8027d960(
 /// # Confidence
 /// medium - every store and guard is literal; the save-stub half and the
 /// derived counter meanings are inferred.
-pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
-    let allocator = platform::read_u32(this + 0x804) as usize;
+pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
+    let allocator = Nw4rSndDetailStrmPlayer::at(this).unk_804() as usize;
     let allocator_size = platform::read_u32(allocator + 8);
 
     let mut row = crate::platform::GuestLocal::new( [0i32; 8]);
     let mut index = crate::platform::GuestLocal::<i32>::new( 0i32);
     let mut count = crate::platform::GuestLocal::<i32>::new( 0i32);
-    if platform::in_frame(0x8027_EDE0, || fn_8027ede0(
+    if platform::in_frame(0x8027_EDE0, || nw4r_snd_strm_player_calc_start_offset(
         this,
         row.as_mut_ptr() as usize,
         ((index.as_mut_ptr() as *mut i32)) as usize,
@@ -16269,47 +16270,41 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
         return 0;
     }
 
-    let rate = platform::read_u32(this + 0xe4);
-    platform::write_u32(this + 0x11c, rate);
-    platform::write_u32(
-        this + 0x144,
-        platform::read_u32(this + 0xe0).wrapping_sub(1),
-    );
-    platform::write_u32(
-        this + 0x140,
-        // `divwu` by zero gives 0 (no trap).
-        platform::read_u32(this + 0xd4)
-            .checked_div(platform::read_u32(this + 0xe8))
-            .unwrap_or(0),
-    );
+    let rate = (Nw4rSndDetailStrmPlayer::at(this).unk_e4() as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_11c(rate as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_144(((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32).wrapping_sub(1)) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_140((// `divwu` by zero gives 0 (no trap).
+        (Nw4rSndDetailStrmPlayer::at(this).unk_d4() as u32)
+            .checked_div((Nw4rSndDetailStrmPlayer::at(this).unk_e8() as u32))
+            .unwrap_or(0)) as i32);
 
     if (rate as i32) >= 0x2001 {
         return 0;
     }
 
     let mut slots = allocator_size.checked_div(rate).unwrap_or(0);
-    platform::write_u32(this + 0x120, slots);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_120(slots);
     if (slots as i32) < 4 {
         return 0;
     }
     if (slots as i32) > 0x20 {
         slots = 0x20;
-        platform::write_u32(this + 0x120, slots);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_120(slots);
     }
 
-    let slot_count = platform::read_u32(this + 0x120) as i32;
+    let slot_count = Nw4rSndDetailStrmPlayer::at(this).unk_120() as i32;
     let last = slot_count - 1;
-    platform::write_u32(this + 0x124, last as u32);
-    platform::write_u32(this + 0x118, last as u32);
-    platform::write_u32(this + 0x13c, row[0] as u32);
-    platform::write_u32(this + 0x130, row[0] as u32);
-    platform::write_u32(this + 0x12c, 0);
-    platform::write_u32(this + 0x138, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_124((last as u32) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_118(last as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_13c((row[0] as u32) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_130((row[0] as u32) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_12c(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_138(0);
 
-    if platform::read_u8(this + 0x10a) == 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_10a() == 0 {
         let remainder = slot_count
-            - ((platform::read_i32(this + 0x144) - row[0]) + 1);
-        let span = (platform::read_i32(this + 0x144) - platform::read_i32(this + 0x140)) + 1;
+            - ((Nw4rSndDetailStrmPlayer::at(this).unk_144() - row[0]) + 1);
+        let span = (Nw4rSndDetailStrmPlayer::at(this).unk_144() - Nw4rSndDetailStrmPlayer::at(this).unk_140()) + 1;
         let mut limit = last;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
         let quotient = remainder
@@ -16318,17 +16313,17 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
         if remainder == quotient.wrapping_mul(span) {
             limit = slot_count;
         }
-        platform::write_u32(this + 0x128, limit as u32);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_128((limit as u32) as i32);
     } else {
-        platform::write_u32(this + 0x128, platform::read_u32(this + 0xe0));
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_128(((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32)) as i32);
     }
-    platform::write_u32(this + 0x134, platform::read_u32(this + 0x128));
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_134(((Nw4rSndDetailStrmPlayer::at(this).unk_128() as u32)) as i32);
 
     let token = call0_r(FUN_801B1140);
-    if platform::read_u8(this + 0x10f) == 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_10f() == 0 {
         let mut element = 0usize;
         let mut claimed = 0i32;
-        while claimed < platform::read_i32(this + 0x810) {
+        while claimed < Nw4rSndDetailStrmPlayer::at(this).unk_810() {
             let slot = platform::call1(FUN_8027BCC0, allocator as u32);
             if slot != 0 {
                 platform::write_u32(this + element + 0x818, slot);
@@ -16352,7 +16347,7 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
             platform::call1(FUN_801B1180, token);
             return 0;
         }
-        platform::write_u8(this + 0x10f, 1);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10f(1);
     }
 
     platform::call1(FUN_801B1180, token);
@@ -16396,24 +16391,24 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the guards and arithmetic are literal; the low word of the
 /// `0x802DCEC4` result and the position units are inferred.
-pub unsafe fn fn_8027ede0(
+pub unsafe fn nw4r_snd_strm_player_calc_start_offset(
     this: usize,
     out_row: usize,
     out_index: usize,
     out_count: usize,
 ) -> u32 {
-    let divisor = platform::read_i32(this + 0xe8);
+    let divisor = Nw4rSndDetailStrmPlayer::at(this).unk_e8();
     if divisor == 0 {
         return 0;
     }
 
-    let mut value = platform::read_i32(this + 0x150);
-    let selector = platform::read_u32(this + 0x14c);
+    let mut value = Nw4rSndDetailStrmPlayer::at(this).unk_150();
+    let selector = Nw4rSndDetailStrmPlayer::at(this).unk_14c();
     if selector != 0 {
         value = out_row as i32;
         if selector == 1 {
-            let product = (platform::read_i32(this + 0x150) as i64)
-                .wrapping_mul(platform::read_i32(this + 0xcc) as i64);
+            let product = (Nw4rSndDetailStrmPlayer::at(this).unk_150() as i64)
+                .wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_cc() as i64);
             let quotient = call4_u64(
                 FUN_802DCEC4,
                 (product >> 32) as u32,
@@ -16426,14 +16421,14 @@ pub unsafe fn fn_8027ede0(
     }
 
     platform::write_u32(out_count, 0);
-    let boundary = platform::read_i32(this + 0xd8);
+    let boundary = Nw4rSndDetailStrmPlayer::at(this).unk_d8();
     // observed 0x8027EE64 `cmpl cr0,r4,r3` + 0x8027EE68 `bc 12,0`: unsigned
     // `value >= boundary` enters the wrap block; the arithmetic inside is signed.
     if (value as u32) >= (boundary as u32) {
-        if platform::read_u8(this + 0xc4) == 0 {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
             return 0;
         }
-        let span = platform::read_i32(this + 0xd4);
+        let span = Nw4rSndDetailStrmPlayer::at(this).unk_d4();
         let difference = boundary - span;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
         let wraps = (value - boundary)
@@ -16457,7 +16452,7 @@ pub unsafe fn fn_8027ede0(
 ///
 /// The base constructor `0x80265FF0` runs first, the vtable `0x8034F218` is
 /// installed, and the element block at `+0x110` is constructed by
-/// [`fn_8027c7c0`]. The `+0xE28`..`+0xE3C` header is cleared or initialised,
+/// [`nw4r_snd_strm_player_ctor`]. The `+0xE28`..`+0xE3C` header is cleared or initialised,
 /// and seven `0x10`-byte ramp records starting at `+0xE40` are set to the
 /// default level pair.
 ///
@@ -16482,26 +16477,26 @@ pub unsafe fn fn_8027ede0(
 ///
 /// # Confidence
 /// high - every store, the loop bound and all three calls are literal.
-pub unsafe fn fn_8027f450(
+pub unsafe fn nw4r_snd_strm_sound_ctor(
     this: usize,
     param_2: u32,
     param_3: u32,
     param_4: u32,
 ) -> u32 {
     platform::call3(FUN_80265FF0, this as u32, param_3, param_4);
-    platform::write_u32(this, VT_ELEMENT_PLAYER);
-    platform::in_frame(0x8027_C7C0, || fn_8027c7c0(this + 0x110));
+    Nw4rSndDetailStrmSound::at(this).set_unk_0(VT_ELEMENT_PLAYER);
+    platform::in_frame(0x8027_C7C0, || nw4r_snd_strm_player_ctor(this + Nw4rSndDetailStrmSound::OFFSET_UNK_110));
 
     let default = platform::read_u32(SDA2_RAMP_MIN);
-    platform::write_u32(this + 0xe28, 0);
-    platform::write_u32(this + 0xe2c, param_2);
-    platform::write_u32(this + 0xe30, default);
-    platform::write_u32(this + 0xe34, default);
-    platform::write_u32(this + 0xe38, 0);
-    platform::write_u32(this + 0xe3c, 0);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e28(0);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e2c(param_2);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e30(default);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e34(default);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e38(0);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e3c(0);
 
-    let mut slot = this + 0xe40;
-    while slot < this + 0xeb0 {
+    let mut slot = this + Nw4rSndDetailStrmSound::OFFSET_UNK_E40;
+    while slot < this + Nw4rSndDetailStrmSound::OFFSET_UNK_EB0 {
         platform::write_u32(slot, default);
         platform::write_u32(slot + 4, default);
         platform::write_u32(slot + 8, 0);
@@ -16517,10 +16512,10 @@ pub unsafe fn fn_8027f450(
 
 /// Advances the eight ramp records and applies the current level to each slot.
 ///
-/// For every slot selected by [`fn_8027f020`] the record at
+/// For every slot selected by [`nw4r_snd_strm_player_get_player_track`] the record at
 /// `this + 0xE30 + index * 0x10` is interpolated: while the position `+0x0C`
 /// is below the length `+0x08`, the level lies between the start `+0x00` and
-/// end `+0x04` values; otherwise the end value is used. [`fn_8027ef90`] then
+/// end `+0x04` values; otherwise the end value is used. [`nw4r_snd_strm_player_set_track_volume`] then
 /// receives the interpolated value and the bit mask `1 << index`.
 ///
 /// # Original
@@ -16536,7 +16531,7 @@ pub unsafe fn fn_8027f450(
 ///   copied to `r27` immediately after the prologue `bl`.
 ///
 /// # Arguments
-/// - `this`: large element player from [`fn_8027f450`].
+/// - `this`: large element player from [`nw4r_snd_strm_sound_ctor`].
 ///
 /// # Safety
 /// `this` must be a live player and its `+0x110` block armed.
@@ -16544,13 +16539,13 @@ pub unsafe fn fn_8027f450(
 /// # Confidence
 /// medium - the loop, fields and call are literal; the ramp record roles are
 /// inferred from the four words it touches.
-pub unsafe fn fn_8027f7b0(this: usize) {
+pub unsafe fn nw4r_snd_strm_sound_update_param(this: usize) {
     platform::call0(FUN_80266DC0);
 
     let mut index = 0i32;
     let mut record = this;
     while index < 8 {
-        if fn_8027f020(this + 0x110, index) != 0 {
+        if nw4r_snd_strm_player_get_player_track(this + Nw4rSndDetailStrmSound::OFFSET_UNK_110, index) != 0 {
             let position = platform::read_u32(record + 0xe3c);
             let length = platform::read_u32(record + 0xe38);
             let value = if (position as i32) < (length as i32) {
@@ -16564,7 +16559,7 @@ pub unsafe fn fn_8027f7b0(this: usize) {
             } else {
                 platform::read_f32(record + 0xe34)
             };
-            platform::in_frame(0x8027_EF90, || fn_8027ef90(value as f64, this + 0x110, 1 << index));
+            platform::in_frame(0x8027_EF90, || nw4r_snd_strm_player_set_track_volume(value as f64, this + Nw4rSndDetailStrmSound::OFFSET_UNK_110, 1 << index));
         }
         index += 1;
         record += 0x10;
@@ -16610,7 +16605,7 @@ pub unsafe fn fn_8027f7b0(this: usize) {
 /// # Confidence
 /// low - the loop, mask and four stores are literal; the `f1` argument exists
 /// only as Ghidra's `extraout_f1`, so its role is inferred.
-pub unsafe fn fn_8027f890(this: usize, mask: u32, level: f32, duration: u32) {
+pub unsafe fn nw4r_snd_strm_sound_set_track_volume(this: usize, mask: u32, level: f32, duration: u32) {
     let token = call0_r(FUN_801B1140);
     let minimum = platform::read_f32(SDA2_RAMP_MIN);
 
@@ -16618,7 +16613,7 @@ pub unsafe fn fn_8027f890(this: usize, mask: u32, level: f32, duration: u32) {
     let mut index = 0i32;
     let mut record = this;
     while index < 8 && bits != 0 {
-        if fn_8027f020(this + 0x110, index) != 0 && bits & 1 != 0 {
+        if nw4r_snd_strm_player_get_player_track(this + Nw4rSndDetailStrmSound::OFFSET_UNK_110, index) != 0 && bits & 1 != 0 {
             let mut value = level;
             if value < minimum {
                 value = minimum;
@@ -16689,7 +16684,7 @@ pub unsafe fn fn_8027f9e0(this: usize) {
 /// Deleting destructor of the large element player.
 ///
 /// The embedded sound-element block at `+0x110` is destroyed through
-/// [`fn_8027c970`] with `-1`, and a positive flag releases the player through
+/// [`nw4r_snd_strm_player_dtor`] with `-1`, and a positive flag releases the player through
 /// `0x802B9280`. The player address is returned unchanged.
 ///
 /// # Original (untabled)
@@ -16714,7 +16709,7 @@ pub unsafe fn fn_8027f9e0(this: usize) {
 /// destructor shape as [`fn_80272830`].
 pub unsafe fn fn_8027fa80(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::in_frame(0x8027_C970, || fn_8027c970(this.wrapping_add(0x110), -1));
+        platform::in_frame(0x8027_C970, || nw4r_snd_strm_player_dtor(this.wrapping_add(0x110), -1));
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
         }
@@ -16780,7 +16775,7 @@ pub unsafe fn fn_8027fae0(this: usize) {
 /// `this + 0xE28` must be readable.
 ///
 /// # Confidence
-/// high - the branchless non-zero test is literal; [`fn_8027fc50`] installs
+/// high - the branchless non-zero test is literal; [`nw4r_snd_strm_sound_handle_ctor`] installs
 /// this back-pointer.
 pub unsafe fn fn_8027fbd0(this: usize) -> u32 {
     (platform::read_u32(this + 0xe28) != 0) as u32
@@ -16792,7 +16787,7 @@ pub unsafe fn fn_8027fbd0(this: usize) -> u32 {
 
 /// Detaches the element player's `+0xE28` owner handle.
 ///
-/// The word at `+0xE28` is loaded and tail-branched to [`fn_8027fd50`], which
+/// The word at `+0xE28` is loaded and tail-branched to [`nw4r_snd_strm_sound_handle_detach_sound`], which
 /// clears the owner's matching back-pointer and then the handle itself.
 ///
 /// # Original (untabled)
@@ -16809,7 +16804,7 @@ pub unsafe fn fn_8027fbd0(this: usize) -> u32 {
 /// # Confidence
 /// high - the load and tail branch are literal.
 pub unsafe fn fn_8027fbf0(this: usize) {
-    fn_8027fd50(platform::read_u32(this + 0xe28) as usize);
+    nw4r_snd_strm_sound_handle_detach_sound(platform::read_u32(this + 0xe28) as usize);
 }
 
 // ===========================================================================
@@ -16889,7 +16884,7 @@ pub unsafe fn fn_8027fc10(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the byte load is literal; the field is written by the embedded
-/// sound-element block constructor [`fn_8027c7c0`].
+/// sound-element block constructor [`nw4r_snd_strm_player_ctor`].
 pub unsafe fn fn_8027fc20(this: usize) -> u32 {
     platform::read_u8(this + 0x213) as u32
 }
@@ -16916,7 +16911,7 @@ pub unsafe fn fn_8027fc20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the `r13` displacement is exactly `-0x4928`, the marker
-/// [`fn_8027fc50`] compares its chain links against.
+/// [`nw4r_snd_strm_sound_handle_ctor`] compares its chain links against.
 pub unsafe fn fn_8027fc30() -> u32 {
     ELEMENT_PLAYER_LIST as u32
 }
@@ -16954,11 +16949,11 @@ pub unsafe fn fn_8027fc30() -> u32 {
 /// # Confidence
 /// medium - the guards, chain walk and slots are literal; the marker at
 /// `r13 - 0x4928` is inferred to identify the element player.
-pub unsafe fn fn_8027fc50(out: usize, source: usize) -> u32 {
-    platform::write_u32(out, 0);
+pub unsafe fn nw4r_snd_strm_sound_handle_ctor(out: usize, source: usize) -> u32 {
+    Nw4rSndStrmSoundHandle::at(out).set_unk_0(0);
 
     if source != 0 {
-        let mut object = platform::read_u32(source) as usize;
+        let mut object = Nw4rSndSoundHandle::at(source).unk_0() as usize;
         if object != 0 {
             // observed: `lwz r12,0(r30)` / `+8` with r3 = object: a virtual.
             let object_vtable = platform::read_u32(object) as usize;
@@ -16976,10 +16971,10 @@ pub unsafe fn fn_8027fc50(out: usize, source: usize) -> u32 {
             }
 
             if object != 0 {
-                platform::write_u32(out, object as u32);
+                Nw4rSndStrmSoundHandle::at(out).set_unk_0(object as u32);
                 let vtable = platform::read_u32(object) as usize;
                 if platform::call1(platform::read_u32(vtable + 0x18) as usize, object as u32) != 0 {
-                    let target = platform::read_u32(out) as usize;
+                    let target = Nw4rSndStrmSoundHandle::at(out).unk_0() as usize;
                     let target_vtable = platform::read_u32(target) as usize;
                     platform::call1(platform::read_u32(target_vtable + 0x1c) as usize, (target) as u32);
                 }
@@ -17023,17 +17018,17 @@ pub unsafe fn fn_8027fc50(out: usize, source: usize) -> u32 {
 /// # Confidence
 /// medium - the list order, removals and lock balance are literal; the
 /// `-4` object offset and the two lock tokens are inferred.
-pub unsafe fn fn_8027ffe0(list: usize) -> i32 {
+pub unsafe fn nw4r_snd_task_manager_pop_task(list: usize) -> i32 {
     let outer = call0_r(FUN_801B1140);
     let mut first = call0_r(FUN_801B1140);
 
     let mut result = 0i32;
-    if platform::read_u32(list + 0x18) != 0 {
-        let mut node = crate::platform::GuestLocal::new( platform::read_u32(list + 0x1c));
+    if Nw4rSndDetailTaskManager::at(list).unk_18() != 0 {
+        let mut node = crate::platform::GuestLocal::new( Nw4rSndDetailTaskManager::at(list).unk_1c());
         result = *node as i32 - 4;
         platform::call2(
             FUN_802290C0,
-            (list + 0x18) as u32,
+            (list + Nw4rSndDetailTaskManager::OFFSET_UNK_18) as u32,
             ((node.as_mut_ptr() as *mut u32)) as u32,
         );
         platform::call1(FUN_801B1180, first);
@@ -17043,12 +17038,12 @@ pub unsafe fn fn_8027ffe0(list: usize) -> i32 {
 
     if result == 0 {
         first = call0_r(FUN_801B1140);
-        if platform::read_u32(list + 0x0c) != 0 {
-            let mut node = crate::platform::GuestLocal::new( platform::read_u32(list + 0x10));
+        if Nw4rSndDetailTaskManager::at(list).unk_c() != 0 {
+            let mut node = crate::platform::GuestLocal::new( Nw4rSndDetailTaskManager::at(list).unk_10());
             result = *node as i32 - 4;
             platform::call2(
                 FUN_802290C0,
-                (list + 0x0c) as u32,
+                (list + Nw4rSndDetailTaskManager::OFFSET_UNK_C) as u32,
                 ((node.as_mut_ptr() as *mut u32)) as u32,
             );
             platform::call1(FUN_801B1180, first);
@@ -17058,8 +17053,8 @@ pub unsafe fn fn_8027ffe0(list: usize) -> i32 {
 
         if result == 0 {
             first = call0_r(FUN_801B1140);
-            if platform::read_u32(list) != 0 {
-                let mut node = crate::platform::GuestLocal::new( platform::read_u32(list + 4));
+            if Nw4rSndDetailTaskManager::at(list).unk_0() != 0 {
+                let mut node = crate::platform::GuestLocal::new( Nw4rSndDetailTaskManager::at(list).unk_4());
                 result = *node as i32 - 4;
                 platform::call2(FUN_802290C0, list as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
                 platform::call1(FUN_801B1180, first);
@@ -17084,8 +17079,8 @@ pub unsafe fn fn_8027ffe0(list: usize) -> i32 {
 
 /// `r2 - 0x4680` → `0x8042EA00`.
 ///
-/// `// unknown:` a float divisor used by [`fn_80271e30`], [`fn_802720a0`] and
-/// [`fn_80274b90`]; its value is not recoverable from the export.
+/// `// unknown:` a float divisor used by [`nw4r_snd_seq_player_update_tick`], [`nw4r_snd_seq_player_skip_tick`] and
+/// [`nw4r_snd_sound3_d_calculator_calc_angle_and_distance`]; its value is not recoverable from the export.
 const SDA2_EA00: usize = 0x8042_EA00;
 
 /// `r2 - 0x4644` → `0x8042EA3C`: the node-mix "one" word.
@@ -17095,7 +17090,7 @@ const SDA2_EA3C: usize = 0x8042_EA3C;
 const SDA2_EA40: usize = 0x8042_EA40;
 
 /// `r2 - 0x4620` → `0x8042EA60`: the low edge of the piecewise fade in
-/// [`fn_80274a10`] and [`fn_802746d0`].
+/// [`nw4r_snd_sound3_d_calculator_calc_pan_stereo`] and [`nw4r_snd_sound3_d_calculator_calc_pan_dpl2`].
 const SDA2_EA60: usize = 0x8042_EA60;
 
 /// `r2 - 0x461C` → `0x8042EA64`: fade endpoint word.
@@ -17125,7 +17120,7 @@ const FUN_801C14C0: usize = 0x801C_14C0;
 /// `0x802E4C04` - `atan2(y, x)` in `f1`/`f2`.
 const FUN_802E4C04: usize = 0x802E_4C04;
 
-/// `0x802E7FBC` - `cos` for `f64` (`engine::main_loop::fn_802e7fbc`).
+/// `0x802E7FBC` - `cos` for `f64` (`engine::main_loop::cos`).
 const FN_COS_F64: usize = 0x802E_7FBC;
 
 /// `0x80271BB0` - advances every live track and reports its state; the
@@ -17149,7 +17144,7 @@ const FUN_80281390: usize = 0x8028_1390;
 
 /// `0x80260950` / `0x801DB840` / `0x801DB8E0` / `0x801DD450` /
 /// `0x80260FA0` - the sound-driver bring-up sequence used by
-/// [`fn_8027b360`].
+/// [`nw4r_snd_sound_system_init_sound_system_8027b360`].
 const FUN_80260950: usize = 0x8026_0950;
 const FUN_801DB840: usize = 0x801D_B840;
 const FUN_801DB8E0: usize = 0x801D_B8E0;
@@ -17177,7 +17172,7 @@ const BUS_CLOCK: usize = 0x8000_00F8;
 /// `0x803FD2D0` - the DMA stream descriptor passed to `0x80280530`.
 const DAT_803FD2D0: usize = 0x803F_D2D0;
 
-/// `0x8034F1E8` - vtable installed on an element record by [`fn_8027eaf0`].
+/// `0x8034F1E8` - vtable installed on an element record by [`nw4r_snd_strm_player_update_loading_block_index`].
 const VT_ELEMENT_RECORD: u32 = 0x8034_F1E8;
 
 /// Converts a 32-bit integer with the PowerPC `0x4330_0000` idiom.
@@ -17228,7 +17223,7 @@ unsafe fn call_ptr_f64(addr: usize, ptr: u32) -> f64 {
 /// Initialises an archive-loader block and returns it.
 ///
 /// The block keeps the archive handle at `+0x18`; the stream pointer at `+0x21C`
-/// starts null. The mutex that [`fn_802770d0`] locks at `+0x54` is initialised
+/// starts null. The mutex that [`nw4r_snd_sound_archive_loader_load_group`] locks at `+0x54` is initialised
 /// here, which is the only unprinted argument in the export.
 ///
 /// # Original
@@ -17256,9 +17251,9 @@ unsafe fn call_ptr_f64(addr: usize, ptr: u32) -> f64 {
 /// # Confidence
 /// medium - the two stores are literal; the mutex argument is inferred from the
 /// block's own lock offset.
-pub unsafe fn fn_80277050(this: usize, handle: u32) -> usize {
-    platform::write_u32(this + 0x18, handle);
-    platform::write_u32(this + 0x21c, 0);
+pub unsafe fn nw4r_snd_sound_archive_loader_ctor(this: usize, handle: u32) -> usize {
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_18(handle);
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
     // observed 0x80277068..0x80277070: no `addi r3` before `bl 0x801b2e20`,
     // so the mutex is initialised at `this` (the twin 0x802776B0 does +0x54).
     platform::call1(MUTEX_INIT, this as u32);
@@ -17301,7 +17296,7 @@ pub unsafe fn fn_80277050(this: usize, handle: u32) -> usize {
 /// # Confidence
 /// medium - every branch and store is literal; the callee identities are
 /// inferred from their exports.
-pub unsafe fn fn_80274b90(
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_angle_and_distance(
     length: f64,
     max_length: f64,
     source: usize,
@@ -17309,8 +17304,8 @@ pub unsafe fn fn_80274b90(
     ratio_out: usize,
 ) {
     let seed = platform::read_f32(SDA2_EA40);
-    let x0 = platform::read_f32(source);
-    let z0 = platform::read_f32(source + 8);
+    let x0 = Nw4rMathVEC3::at(source).unk_0();
+    let z0 = Nw4rMathVEC3::at(source).unk_8();
 
     let mut x = seed;
     let mut y = seed;
@@ -17366,7 +17361,7 @@ pub unsafe fn fn_80274b90(
 ///   `(dVar3 - +0x4C) / +0x50` product with `+0x5C`, the `+0x60 < fVar2`
 ///   clamp and `*param_4 = fVar2;`.
 /// - `// inferred:` the unprinted `0x801C14C0` argument is `param_3`, the
-///   three-float vector passed by [`fn_80274ce0`].
+///   three-float vector passed by [`nw4r_snd_sound3_d_engine_update_ambient_param`].
 ///
 /// # Arguments
 /// - `_this`: owner object; unused by the body.
@@ -17380,24 +17375,24 @@ pub unsafe fn fn_80274b90(
 /// # Confidence
 /// medium - the arithmetic and clamp are literal; the dropped callee argument
 /// is inferred from the only pointer the caller supplies.
-pub unsafe fn fn_80274630(_this: usize, node: usize, vector: u32, out: usize) {
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_biquad_filter_value(_this: usize, node: usize, vector: u32, out: usize) {
     // observed 0x80274638..0x80274670: `psq_l` of `vector` minus `psq_l` of
     // `node+0x30..0x38`, stored at `r1+8`, then `0x801C14C0(r1+8)`.
     let delta = crate::platform::GuestLocal::new([
-        platform::read_f32(vector as usize) - platform::read_f32(node + 0x30),
-        platform::read_f32(vector as usize + 4) - platform::read_f32(node + 0x34),
-        platform::read_f32(vector as usize + 8) - platform::read_f32(node + 0x38),
+        Nw4rSndSound3DParam::at(vector as usize).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
+        Nw4rSndSound3DParam::at(vector as usize).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
+        Nw4rSndSound3DParam::at(vector as usize).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
     ]);
     let distance = call_ptr_f64(FUN_801C14C0, delta.as_mut_ptr() as u32);
     let mut level = platform::read_f32(SDA2_EA40);
 
-    if (platform::read_f32(node + 0x4c) as f64) < distance {
+    if (Nw4rSndSound3DListener::at(node).unk_4c() as f64) < distance {
         // observed 0x80274688-9C: `fsubs` / `fdivs` / `fmuls` - single precision.
-        let t = (distance as f32 - platform::read_f32(node + 0x4c))
-            / platform::read_f32(node + 0x50);
-        level = t * platform::read_f32(node + 0x5c);
-        if platform::read_f32(node + 0x60) < level {
-            level = platform::read_f32(node + 0x60);
+        let t = (distance as f32 - Nw4rSndSound3DListener::at(node).unk_4c())
+            / Nw4rSndSound3DListener::at(node).unk_50();
+        level = t * Nw4rSndSound3DListener::at(node).unk_5c();
+        if Nw4rSndSound3DListener::at(node).unk_60() < level {
+            level = Nw4rSndSound3DListener::at(node).unk_60();
         }
     }
 
@@ -17410,7 +17405,7 @@ pub unsafe fn fn_80274630(_this: usize, node: usize, vector: u32, out: usize) {
 
 /// Returns one node's distance fade as a piecewise linear curve.
 ///
-/// The routine asks [`fn_80274b90`] for the angle and ratio of `vector`, then
+/// The routine asks [`nw4r_snd_sound3_d_calculator_calc_angle_and_distance`] for the angle and ratio of `vector`, then
 /// selects one of seven linear segments based on where the angle falls between
 /// `-width`, `width` and the two small-data endpoints. The selected slope is
 /// multiplied by `scale` and the ratio; the second out word receives the
@@ -17425,7 +17420,7 @@ pub unsafe fn fn_80274630(_this: usize, node: usize, vector: u32, out: usize) {
 ///   `*param_6 = (float)(dVar3 * param_3) * local_38; *param_7 = uVar1;`.
 ///
 /// # Arguments
-/// - `length`, `max_length`: forwarded to [`fn_80274b90`].
+/// - `length`, `max_length`: forwarded to [`nw4r_snd_sound3_d_calculator_calc_angle_and_distance`].
 /// - `scale`: multiplier applied to the selected slope.
 /// - `width`: half-width of the flat segment.
 /// - `vector`: three readable floats.
@@ -17438,7 +17433,7 @@ pub unsafe fn fn_80274630(_this: usize, node: usize, vector: u32, out: usize) {
 /// # Confidence
 /// medium - the branches and stores are literal; the small-data values are read
 /// at run time and the curve's physical units are inferred.
-pub unsafe fn fn_80274a10(
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_stereo(
     length: f64,
     max_length: f64,
     scale: f64,
@@ -17449,7 +17444,7 @@ pub unsafe fn fn_80274a10(
 ) {
     let mut angle = crate::platform::GuestLocal::<f32>::new( 0f32);
     let mut ratio = crate::platform::GuestLocal::<f32>::new( 0f32);
-    platform::in_frame(0x8027_4B90, || fn_80274b90(
+    platform::in_frame(0x8027_4B90, || nw4r_snd_sound3_d_calculator_calc_angle_and_distance(
         max_length,
         length,
         vector as usize,
@@ -17515,8 +17510,8 @@ pub unsafe fn fn_80274a10(
 
 /// Returns a two-word distance fade for one node.
 ///
-/// The routine asks [`fn_80274b90`] for the angle and ratio of `vector`, then
-/// selects one of ten linear segments (the same shape as [`fn_80274a10`] but
+/// The routine asks [`nw4r_snd_sound3_d_calculator_calc_angle_and_distance`] for the angle and ratio of `vector`, then
+/// selects one of ten linear segments (the same shape as [`nw4r_snd_sound3_d_calculator_calc_pan_stereo`] but
 /// with an extra split at `0x8042EA78`). The second word mixes the segment
 /// slope with `param_6` and the cosines of `param_4`/`param_5`.
 ///
@@ -17530,7 +17525,7 @@ pub unsafe fn fn_80274a10(
 ///   `*param_9 = ...` mix.
 ///
 /// # Arguments
-/// - `length`, `max_length`: forwarded to [`fn_80274b90`].
+/// - `length`, `max_length`: forwarded to [`nw4r_snd_sound3_d_calculator_calc_angle_and_distance`].
 /// - `scale`: slope multiplier.
 /// - `low`, `high`: the two fade edges.
 /// - `offset`: added to the second output.
@@ -17544,7 +17539,7 @@ pub unsafe fn fn_80274a10(
 /// # Confidence
 /// medium - every branch is literal; the small-data values and the fade's
 /// physical units are inferred.
-pub unsafe fn fn_802746d0(
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_dpl2(
     length: f64,
     max_length: f64,
     scale: f64,
@@ -17557,7 +17552,7 @@ pub unsafe fn fn_802746d0(
 ) {
     let mut angle = crate::platform::GuestLocal::<f32>::new( 0f32);
     let mut ratio = crate::platform::GuestLocal::<f32>::new( 0f32);
-    platform::in_frame(0x8027_4B90, || fn_80274b90(
+    platform::in_frame(0x8027_4B90, || nw4r_snd_sound3_d_calculator_calc_angle_and_distance(
         max_length,
         length,
         vector as usize,
@@ -17696,8 +17691,8 @@ pub unsafe fn fn_802746d0(
     platform::write_f32(out_second, second as f32);
 }
 
-/// Runs the shared control-object tear-down used by [`fn_80271e30`] and
-/// [`fn_802720a0`].
+/// Runs the shared control-object tear-down used by [`nw4r_snd_seq_player_update_tick`] and
+/// [`nw4r_snd_seq_player_skip_tick`].
 ///
 /// It takes the sequence mutex, releases the two registrations guarded by
 /// `+0xCD`/`+0xCC`, destroys and nulls every live track (one mutex pair per
@@ -17755,7 +17750,7 @@ unsafe fn seq_control_teardown(this: usize) {
 ///
 /// The step length is derived from the control object's `+0xD4` scale and the
 /// `+0xEA`/`+0xEC` beat fields. While the accumulated step is below the
-/// caller's target, [`fn_80271bb0`] is advanced once, `+0x160` is incremented
+/// caller's target, [`nw4r_snd_seq_player_parse_next_tick`] is advanced once, `+0x160` is incremented
 /// and the step length is recomputed; when the target is reached the leftover
 /// fraction is stored at `+0xD8`. A non-zero track status runs the shared
 /// tear-down and returns immediately.
@@ -17783,20 +17778,20 @@ unsafe fn seq_control_teardown(this: usize) {
 /// # Confidence
 /// medium - the loop and arithmetic are literal; the small-data values and the
 /// physical meaning of the step are inferred.
-pub unsafe fn fn_80271e30(this: usize, target: u32) {
+pub unsafe fn nw4r_snd_seq_player_update_tick(this: usize, target: u32) {
     let base = platform::read_f32(SDA2_DEFAULT_B) as f64;
     let divisor = platform::read_f32(SDA2_EA00) as f64;
     let floor = platform::read_f32(SDA2_DEFAULT_A) as f64;
-    let count = (platform::read_u8(this + 0xea) as u32)
-        .wrapping_mul(platform::read_u16(this + 0xec) as u32);
+    let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
+        .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
 
-    let mut speed = ((platform::read_f32(this + 0xd4) as f64
+    let mut speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() as f64
         * (int_to_f64(count) as f32 as f64))
         / divisor) as f32 as f64;
 
     if base != speed {
         let mut remaining = int_to_f64(target) as f32 as f64;
-        let mut step = (platform::read_f32(this + 0xd8) as f64 / speed) as f32 as f64;
+        let mut step = (Nw4rSndDetailSeqPlayer::at(this).unk_d8() as f64 / speed) as f32 as f64;
 
         loop {
             step = (step as f32) as f64;
@@ -17810,14 +17805,14 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
                 return;
             }
 
-            let counter = platform::read_u32(this + 0x160);
-            platform::write_u32(this + 0x160, counter.wrapping_add(1));
+            let counter = Nw4rSndDetailSeqPlayer::at(this).unk_160();
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_160(counter.wrapping_add(1));
 
             // observed 0x80271FF4..0x80272000: `lbz r3,0xea` / `lhz r0,0xec` /
             // `mullw r0,r3,r0` re-read the beat product after every 0x80271BB0 call.
-            let count = (platform::read_u8(this + 0xea) as u32)
-                .wrapping_mul(platform::read_u16(this + 0xec) as u32);
-            speed = ((platform::read_f32(this + 0xd4) as f64
+            let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
+                .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
+            speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() as f64
                 * (int_to_f64(count) as f32 as f64))
                 / divisor) as f32 as f64;
             if base == speed {
@@ -17827,7 +17822,7 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
         }
 
         let leftover = ((step - remaining) as f32) as f64 * speed;
-        platform::write_f32(this + 0xd8, leftover as f32);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_d8(leftover as f32);
     }
 }
 
@@ -17839,7 +17834,7 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
 ///
 /// Every live track is first degraded to `0x7F` and released. The routine then
 /// decrements the play clock (or the integer counter at `+0xDC`) once per
-/// iteration, advancing [`fn_80271bb0`] between steps, for at most `0x300`
+/// iteration, advancing [`nw4r_snd_seq_player_parse_next_tick`] between steps, for at most `0x300`
 /// iterations. A cleared clock or a track status ends the drain, runs the
 /// shared tear-down and releases the tracks.
 ///
@@ -17849,7 +17844,7 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
 /// - observed: the `FUN_80273430(track,0x7f)` / `FUN_80273ae0(track)` pairs, the
 ///   `0x2ff < iVar3` limit, the `+0xDC` decrement, the `FUN_80271bb0(param_1,0)`
 ///   call, the `+0x160` increment, and the same registration/track tear-down as
-///   [`fn_80271e30`].
+///   [`nw4r_snd_seq_player_update_tick`].
 ///
 /// # Arguments
 /// - `this`: sequence-control object.
@@ -17864,13 +17859,13 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
 /// # Confidence
 /// medium - the loop, the limit and the teardown are literal; the small-data
 /// clock scale is read at run time.
-pub unsafe fn fn_802720a0(this: usize) {
+pub unsafe fn nw4r_snd_seq_player_skip_tick(this: usize) {
     let mut slot = 0usize;
     while slot < 16 {
-        let track = platform::read_u32(this + 0x100 + slot * 4);
+        let track = platform::read_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4);
         if track != 0 {
-            platform::in_frame(0x8027_3430, || fn_80273430(track as usize, 0x7f));
-            platform::in_frame(0x8027_3AE0, || fn_80273ae0(track as usize));
+            platform::in_frame(0x8027_3430, || nw4r_snd_seq_track_release_all_channel(track as usize, 0x7f));
+            platform::in_frame(0x8027_3AE0, || nw4r_snd_seq_track_free_all_channel(track as usize));
         }
         slot += 1;
     }
@@ -17880,18 +17875,18 @@ pub unsafe fn fn_802720a0(this: usize) {
     let mut index = 0i32;
 
     loop {
-        let count = (platform::read_u8(this + 0xea) as u32)
-            .wrapping_mul(platform::read_u16(this + 0xec) as u32);
+        let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
+            .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
         // observed 0x8027215C..0x80272178: `fmuls` rounds the product and `fdivs`
         // rounds the quotient, both in single precision.
-        let inner = platform::read_f32(this + 0xd4)
+        let inner = Nw4rSndDetailSeqPlayer::at(this).unk_d4()
             * (int_to_f64(count) as f32)
             / divisor as f32;
 
-        if platform::read_u32(this + 0xdc) == 0
-            && ((platform::read_f32(this + 0xe0) * inner) as f64) < limit
+        if Nw4rSndDetailSeqPlayer::at(this).unk_dc() == 0
+            && ((Nw4rSndDetailSeqPlayer::at(this).unk_e0() * inner) as f64) < limit
         {
-            platform::write_u32(this + 0xe0, platform::read_u32(SDA2_DEFAULT_B));
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(f32::from_bits(platform::read_u32(SDA2_DEFAULT_B)));
             return;
         }
 
@@ -17899,13 +17894,13 @@ pub unsafe fn fn_802720a0(this: usize) {
             return;
         }
 
-        if platform::read_u32(this + 0xdc) == 0 {
+        if Nw4rSndDetailSeqPlayer::at(this).unk_dc() == 0 {
             let decrement = (limit / inner as f64) as f32;
-            let clock = platform::read_f32(this + 0xe0);
-            platform::write_f32(this + 0xe0, clock - decrement);
+            let clock = Nw4rSndDetailSeqPlayer::at(this).unk_e0();
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(clock - decrement);
         } else {
-            let counter = platform::read_u32(this + 0xdc);
-            platform::write_u32(this + 0xdc, counter.wrapping_sub(1));
+            let counter = Nw4rSndDetailSeqPlayer::at(this).unk_dc();
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(counter.wrapping_sub(1));
         }
 
         if platform::call2(FUN_80271BB0, this as u32, 0) != 0 {
@@ -17914,8 +17909,8 @@ pub unsafe fn fn_802720a0(this: usize) {
         }
 
         index += 1;
-        let counter = platform::read_u32(this + 0x160);
-        platform::write_u32(this + 0x160, counter.wrapping_add(1));
+        let counter = Nw4rSndDetailSeqPlayer::at(this).unk_160();
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_160(counter.wrapping_add(1));
     }
 }
 
@@ -17959,32 +17954,32 @@ pub unsafe fn fn_802720a0(this: usize) {
 /// # Confidence
 /// medium - the counters, guards and calls are literal; the field roles are
 /// inferred from the neighbouring element routines.
-pub unsafe fn fn_8027e6a0(this: usize) {
-    let mut row = platform::read_i32(this + 0x13c).wrapping_add(1);
-    platform::write_u32(this + 0x13c, row as u32);
-    if platform::read_i32(this + 0x144) < row && platform::read_u8(this + 0xc4) != 0 {
-        platform::write_u32(this + 0x13c, platform::read_u32(this + 0x140));
-        let played = platform::read_i32(this + 0x110);
+pub unsafe fn nw4r_snd_strm_player_update_playing_block_index(this: usize) {
+    let mut row = Nw4rSndDetailStrmPlayer::at(this).unk_13c().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_13c((row as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_144() < row && Nw4rSndDetailStrmPlayer::at(this).unk_c4() != 0 {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_13c(((Nw4rSndDetailStrmPlayer::at(this).unk_140() as u32)) as i32);
+        let played = Nw4rSndDetailStrmPlayer::at(this).unk_110();
         if played < 0x7fff_ffff {
-            platform::write_u32(this + 0x110, played.wrapping_add(1) as u32);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_110((played.wrapping_add(1) as u32) as i32);
         }
-        let value = platform::read_i32(this + 0x134).wrapping_mul(platform::read_i32(this + 0xe8));
-        platform::in_frame(0x8027_E590, || fn_8027e590(this, 0, value as u32));
+        let value = Nw4rSndDetailStrmPlayer::at(this).unk_134().wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8());
+        platform::in_frame(0x8027_E590, || nw4r_snd_strm_player_update_loop_address(this, 0, value as u32));
     }
 
-    let column = platform::read_i32(this + 0x138).wrapping_add(1);
-    platform::write_u32(this + 0x138, column as u32);
-    if platform::read_i32(this + 0x134) <= column {
-        platform::write_u32(this + 0x138, 0);
-        let length = platform::read_i32(this + 0x128);
-        platform::write_u32(this + 0x134, length as u32);
-        let value = length.wrapping_mul(platform::read_i32(this + 0xe8));
-        platform::in_frame(0x8027_E590, || fn_8027e590(this, 0, value as u32));
+    let column = Nw4rSndDetailStrmPlayer::at(this).unk_138().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_138((column as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_134() <= column {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_138(0);
+        let length = Nw4rSndDetailStrmPlayer::at(this).unk_128();
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_134((length as u32) as i32);
+        let value = length.wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8());
+        platform::in_frame(0x8027_E590, || nw4r_snd_strm_player_update_loop_address(this, 0, value as u32));
     }
 
-    if platform::read_i32(this + 0x138) == platform::read_i32(this + 0x134).wrapping_sub(1) {
-        if platform::read_u8(this + 0x10b) == 0 && platform::read_u8(this + 0x10c) != 0 {
-            let count = platform::read_i32(this + 0x80c);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_138() == Nw4rSndDetailStrmPlayer::at(this).unk_134().wrapping_sub(1) {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_10b() == 0 && Nw4rSndDetailStrmPlayer::at(this).unk_10c() != 0 {
+            let count = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
             let mut index = 0i32;
             while index < count {
                 let element = this + index as usize * 0x38;
@@ -18027,13 +18022,13 @@ pub unsafe fn fn_8027e6a0(this: usize) {
                 index += 1;
             }
         }
-        platform::write_u8(this + 0x10c, 0);
-        platform::write_u8(this + 0x10b, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10c(0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10b(0);
     }
 
-    if platform::read_i32(this + 0x13c) == platform::read_i32(this + 0x144).wrapping_sub(1) {
-        let next = platform::read_i32(this + 0x138).wrapping_add(1);
-        platform::in_frame(0x8027_E8A0, || fn_8027e8a0(this, next as u32));
+    if Nw4rSndDetailStrmPlayer::at(this).unk_13c() == Nw4rSndDetailStrmPlayer::at(this).unk_144().wrapping_sub(1) {
+        let next = Nw4rSndDetailStrmPlayer::at(this).unk_138().wrapping_add(1);
+        platform::in_frame(0x8027_E8A0, || nw4r_snd_strm_player_update_data_loop_address(this, next as u32));
     }
 }
 
@@ -18044,8 +18039,8 @@ pub unsafe fn fn_8027e6a0(this: usize) {
 /// Advances one column of the sound-element block.
 ///
 /// Without looping (`+0xC4 == 0`) the routine simply forwards to
-/// [`fn_8027ea00`]. Otherwise it wraps the column, pushes one step into the
-/// voices through [`fn_8027e590`], and when the block is in mode `3` restarts
+/// [`nw4r_snd_strm_player_set_loop_end_to_zero_buffer`]. Otherwise it wraps the column, pushes one step into the
+/// voices through [`nw4r_snd_strm_player_update_loop_address`], and when the block is in mode `3` restarts
 /// every live slot and re-sends each voice's three-half-word position from the
 /// slot's `+0x2C` word. The last column sets the pending flag at `+0x10B`.
 ///
@@ -18074,24 +18069,24 @@ pub unsafe fn fn_8027e6a0(this: usize) {
 /// # Confidence
 /// medium - every branch is literal; the register-passed step and the
 /// `0x80281950` pointer are inferred from the neighbouring routines.
-pub unsafe fn fn_8027e8a0(this: usize, step: u32) {
-    if platform::read_u8(this + 0xc4) == 0 {
-        platform::in_frame(0x8027_EA00, || fn_8027ea00(this, step));
+pub unsafe fn nw4r_snd_strm_player_update_data_loop_address(this: usize, step: u32) {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
+        platform::in_frame(0x8027_EA00, || nw4r_snd_strm_player_set_loop_end_to_zero_buffer(this, step));
     } else {
         let mut next = step as i32 + 1;
-        let period = platform::read_i32(this + 0x134);
+        let period = Nw4rSndDetailStrmPlayer::at(this).unk_134();
         if period <= next {
             next -= period;
         }
 
         let token = call0_r(FUN_801B1140);
-        let first = next.wrapping_mul(platform::read_i32(this + 0xe8));
-        let second = platform::read_i32(this + 0xf0)
-            .wrapping_add((step as i32).wrapping_mul(platform::read_i32(this + 0xe8)));
-        platform::in_frame(0x8027_E590, || fn_8027e590(this, first as u32, second as u32));
+        let first = next.wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8());
+        let second = Nw4rSndDetailStrmPlayer::at(this).unk_f0()
+            .wrapping_add((step as i32).wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8()));
+        platform::in_frame(0x8027_E590, || nw4r_snd_strm_player_update_loop_address(this, first as u32, second as u32));
 
-        if platform::read_i32(this + 0xc0) == 3 {
-            let count = platform::read_i32(this + 0x80c);
+        if Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
+            let count = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
             let mut index = 0i32;
             while index < count {
                 let element = this + index as usize * 0x38;
@@ -18126,8 +18121,8 @@ pub unsafe fn fn_8027e8a0(this: usize, step: u32) {
                 index += 1;
             }
 
-            if step as i32 == platform::read_i32(this + 0x134).wrapping_sub(1) {
-                platform::write_u8(this + 0x10b, 1);
+            if step as i32 == Nw4rSndDetailStrmPlayer::at(this).unk_134().wrapping_sub(1) {
+                Nw4rSndDetailStrmPlayer::at(this).set_unk_10b(1);
             }
         }
 
@@ -18177,32 +18172,32 @@ pub unsafe fn fn_8027e8a0(this: usize, step: u32) {
 /// # Confidence
 /// medium - every store, insert and counter is literal; the allocation failure
 /// path is preserved as the original writes it.
-pub unsafe fn fn_8027eaf0(this: usize) {
-    let row = platform::read_i32(this + 0x148).wrapping_add(1);
-    platform::write_u32(this + 0x148, row as u32);
+pub unsafe fn nw4r_snd_strm_player_update_loading_block_index(this: usize) {
+    let row = Nw4rSndDetailStrmPlayer::at(this).unk_148().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_148((row as u32) as i32);
 
-    if platform::read_u8(this + 0x10e) != 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_10e() != 0 {
         return;
     }
 
-    let row_index = platform::read_i32(this + 0x130);
-    let current = if row_index < platform::read_i32(this + 0xe0).wrapping_sub(1) {
-        platform::read_i32(this + 0xe4)
+    let row_index = Nw4rSndDetailStrmPlayer::at(this).unk_130();
+    let current = if row_index < Nw4rSndDetailStrmPlayer::at(this).unk_e0().wrapping_sub(1) {
+        Nw4rSndDetailStrmPlayer::at(this).unk_e4()
     } else {
-        platform::read_i32(this + 0xf4)
+        Nw4rSndDetailStrmPlayer::at(this).unk_f4()
     };
-    let stride = platform::read_i32(this + 0xe4);
+    let stride = Nw4rSndDetailStrmPlayer::at(this).unk_e4();
     let mut flag = 0u8;
-    let inner = platform::read_i32(this + 0xc8);
-    let base = platform::read_u16(this + 0xd0) as u32;
-    let outer = platform::read_i32(this + 0x810);
-    let start = platform::read_i32(this + 0xdc);
+    let inner = Nw4rSndDetailStrmPlayer::at(this).unk_c8();
+    let base = Nw4rSndDetailStrmPlayer::at(this).unk_d0() as u32;
+    let outer = Nw4rSndDetailStrmPlayer::at(this).unk_810();
+    let start = Nw4rSndDetailStrmPlayer::at(this).unk_dc();
 
-    if platform::read_i32(this + 0x12c) == 0 && platform::read_i32(this + 0xc0) == 3 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_12c() == 0 && Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
         flag = 1;
     }
 
-    let node = platform::call1(FUN_8026DAA0, (this + 0x180) as u32) as usize;
+    let node = platform::call1(FUN_8026DAA0, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32) as usize;
     if node != 0 {
         platform::write_u32(node + 4, 0);
         platform::write_u32(node + 8, 0);
@@ -18220,7 +18215,7 @@ pub unsafe fn fn_8027eaf0(this: usize) {
     }
 
     platform::write_u32(node + 0x10, this as u32);
-    platform::write_u32(node + 0x14, platform::read_u32(this + 0x808));
+    platform::write_u32(node + 0x14, Nw4rSndDetailStrmPlayer::at(this).unk_808());
     platform::write_u32(
         node + 0x18,
         base.wrapping_add((current as u32).wrapping_mul(outer as u32)),
@@ -18234,56 +18229,56 @@ pub unsafe fn fn_8027eaf0(this: usize) {
         ),
     );
     platform::write_u32(node + 0x20, current as u32);
-    platform::write_u32(node + 0x24, platform::read_u32(this + 0x12c));
+    platform::write_u32(node + 0x24, (Nw4rSndDetailStrmPlayer::at(this).unk_12c() as u32));
     platform::write_u8(node + 0x28, flag);
 
     let token = call0_r(FUN_801B1140);
-    let mut key = crate::platform::GuestLocal::new( [(this + 0x178) as u32]);
+    let mut key = crate::platform::GuestLocal::new( [(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_178) as u32]);
     platform::call3(
         FUN_80229160,
-        (this + 0x174) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_174) as u32,
         key.as_mut_ptr() as u32,
         (node + 0x2c) as u32,
     );
 
     let mut entry = 1u32;
-    if platform::read_u8(this + 0x102) != 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_102() != 0 {
         entry = 2;
     }
     let registry = call0_r(FUN_8027FDD0) as usize;
-    platform::in_frame(0x8027_FF60, || fn_8027ff60(registry, node, entry as i32));
+    platform::in_frame(0x8027_FF60, || nw4r_snd_task_manager_append_task(registry, node, entry as i32));
 
-    let next_row = platform::read_i32(this + 0x130).wrapping_add(1);
-    platform::write_u32(this + 0x130, next_row as u32);
-    if platform::read_i32(this + 0x144) < next_row {
-        if platform::read_u8(this + 0xc4) == 0 {
-            platform::write_u8(this + 0x10e, 1);
+    let next_row = Nw4rSndDetailStrmPlayer::at(this).unk_130().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_130((next_row as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_144() < next_row {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_10e(1);
             platform::call1(FUN_801B1180, token);
             return;
         }
-        platform::write_u32(this + 0x130, platform::read_u32(this + 0x140));
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_130(((Nw4rSndDetailStrmPlayer::at(this).unk_140() as u32)) as i32);
     }
 
-    let next_column = platform::read_i32(this + 0x12c).wrapping_add(1);
-    platform::write_u32(this + 0x12c, next_column as u32);
-    if platform::read_i32(this + 0x128) <= next_column {
-        platform::write_u32(this + 0x12c, 0);
-        let candidate = platform::read_i32(this + 0x124).wrapping_add(1);
+    let next_column = Nw4rSndDetailStrmPlayer::at(this).unk_12c().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_12c((next_column as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_128() <= next_column {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_12c(0);
+        let candidate = Nw4rSndDetailStrmPlayer::at(this).unk_124().wrapping_add(1);
         let wrap = candidate.wrapping_sub(
-            platform::read_i32(this + 0x144)
-                .wrapping_sub(platform::read_i32(this + 0x130))
+            Nw4rSndDetailStrmPlayer::at(this).unk_144()
+                .wrapping_sub(Nw4rSndDetailStrmPlayer::at(this).unk_130())
                 .wrapping_add(1),
         );
-        let period = platform::read_i32(this + 0x144)
-            .wrapping_sub(platform::read_i32(this + 0x140))
+        let period = Nw4rSndDetailStrmPlayer::at(this).unk_144()
+            .wrapping_sub(Nw4rSndDetailStrmPlayer::at(this).unk_140())
             .wrapping_add(1);
-        let mut length = platform::read_i32(this + 0x124);
+        let mut length = Nw4rSndDetailStrmPlayer::at(this).unk_124();
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
         let quotient = wrap.checked_div(period).unwrap_or(if wrap < 0 { -1 } else { 0 });
         if wrap == quotient.wrapping_mul(period) {
             length = candidate;
         }
-        platform::write_u32(this + 0x128, length as u32);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_128((length as u32) as i32);
     }
 
     platform::call1(FUN_801B1180, token);
@@ -18323,7 +18318,7 @@ pub unsafe fn fn_8027eaf0(this: usize) {
 ///   `0x8027B4B8` passes that `second+value+channel` sum to `0x80267D30`.
 ///   `r29 = first` is only reused by the final `0x8027B720` call.
 /// - `// inferred:` the first incoming word is the four-word descriptor and the
-///   second is the DMA base, matching the call in [`fn_8027b290`].
+///   second is the DMA base, matching the call in [`nw4r_snd_sound_system_init_sound_system`].
 ///
 /// # Arguments
 /// - `descriptor`: four words `[token, size, second, size]`.
@@ -18342,7 +18337,7 @@ pub unsafe fn fn_8027eaf0(this: usize) {
 /// medium - every call and store is literal; the descriptor/DMA split, the
 /// manager/table arguments and the global names are inferred from the call
 /// sites.
-pub unsafe fn fn_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
+pub unsafe fn nw4r_snd_sound_system_init_sound_system_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
     if platform::read_u8(SOUND_SYSTEM_READY) != 0 {
         return;
     }
@@ -18368,11 +18363,11 @@ pub unsafe fn fn_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
     };
     platform::call2(FUN_80260FA0, call0_r(FUN_80260860), setting);
 
-    let table = platform::in_frame(0x8027_0AD0, || fn_80270ad0());
+    let table = platform::in_frame(0x8027_0AD0, || nw4r_snd_remote_speaker_manager_get_instance());
     platform::call1(FUN_80270B80, table);
 
-    let first = dma_base.wrapping_add(platform::read_u32(descriptor + 0x0c));
-    let second = first.wrapping_add(platform::read_u32(descriptor + 4));
+    let first = dma_base.wrapping_add(Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_c());
+    let second = first.wrapping_add(Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_4());
 
     let tick = call0_r(FUN_801A3360);
     platform::write_u32(SDA1_SEQ_START_TICK, tick);
@@ -18408,20 +18403,20 @@ pub unsafe fn fn_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
         track_value,
     );
 
-    fn_80270e60();
+    nw4r_snd_seq_player_init_seq_player();
     platform::call4(
         FUN_80280530,
         DAT_803FD2D0 as u32,
-        platform::read_u32(descriptor + 8),
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_8(),
         dma_base,
-        platform::read_u32(descriptor + 0x0c),
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_c(),
     );
     let manager = call0_r(SEQ_MANAGER) as usize;
-    platform::in_frame(0x8027_B720, || fn_8027b720(
+    platform::in_frame(0x8027_B720, || nw4r_snd_sound_thread_create(
         manager,
-        platform::read_u32(descriptor),
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_0(),
         first as i32,
-        platform::read_u32(descriptor + 4) as i32,
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_4() as i32,
     ));
 }
 
@@ -18431,7 +18426,7 @@ pub unsafe fn fn_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
 
 /// Waits until the sound manager releases its slot word and one tick elapses.
 ///
-/// Only active after [`fn_8027b360`] set the ready byte. The loop polls the
+/// Only active after [`nw4r_snd_sound_system_init_sound_system_8027b360`] set the ready byte. The loop polls the
 /// word at `manager + 0x50` and returns as soon as it becomes zero; otherwise
 /// it keeps spinning while the time base has not advanced by at least
 /// `bus_clock / 4`.
@@ -18454,7 +18449,7 @@ pub unsafe fn fn_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
 /// # Confidence
 /// medium - the loop is literal; the two globals are inferred from the
 /// neighbouring start-up code.
-pub unsafe fn fn_8027b520() {
+pub unsafe fn nw4r_snd_sound_system_wait_for_reset_ready() {
     if platform::read_u8(SOUND_SYSTEM_READY) == 0 {
         return;
     }
@@ -18515,7 +18510,7 @@ pub unsafe fn fn_8027b520() {
 /// # Confidence
 /// medium - the loops, offsets and printed calls are literal; the dropped
 /// arguments are inferred from the loop variables.
-pub unsafe fn fn_8027d160(this: usize) {
+pub unsafe fn nw4r_snd_strm_player_stop(this: usize) {
     lock_seq_manager();
 
     let mut index = 0usize;
@@ -18528,19 +18523,19 @@ pub unsafe fn fn_8027d160(this: usize) {
         index += 1;
     }
 
-    if platform::read_u8(this + 0x101) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailStrmPlayer::at(this).unk_101() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B4 } else { this };
         platform::call2(FUN_8027BA90, call0_r(SEQ_MANAGER), object as u32);
     }
 
     unlock_seq_manager();
 
     let registry = call0_r(FUN_8027FDD0);
-    platform::call2(FUN_802802D0, registry, (this + 0x154) as u32);
+    platform::call2(FUN_802802D0, registry, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154) as u32);
 
     let token = call0_r(FUN_801B1140);
-    while platform::read_u32(this + 0x174) != 0 {
-        let node = platform::read_u32(this + 0x17c);
+    while Nw4rSndDetailStrmPlayer::at(this).unk_174() != 0 {
+        let node = Nw4rSndDetailStrmPlayer::at(this).unk_17c();
         platform::call2(
             FUN_802802D0,
             call0_r(FUN_8027FDD0),
@@ -18550,20 +18545,20 @@ pub unsafe fn fn_8027d160(this: usize) {
     platform::call1(FUN_801B1180, token);
 
     let mut slot = 0usize;
-    let slots = platform::read_i32(this + 0x810);
+    let slots = Nw4rSndDetailStrmPlayer::at(this).unk_810();
     while (slot as i32) < slots {
         let entry = this + slot * 0x34;
         let address = platform::read_u32(entry + 0x818);
         if address != 0 {
-            platform::in_frame(0x8027_BDB0, || fn_8027bdb0(platform::read_u32(this + 0x804) as usize, address));
+            platform::in_frame(0x8027_BDB0, || nw4r_snd_strm_buffer_pool_free(Nw4rSndDetailStrmPlayer::at(this).unk_804() as usize, address));
             platform::write_u32(entry + 0x818, 0);
         }
         slot += 1;
     }
 
     let token = call0_r(FUN_801B1140);
-    let mut element = this + 0xb58;
-    let elements = platform::read_i32(this + 0x80c);
+    let mut element = this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58;
+    let elements = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
     let mut index = 0i32;
     while index < elements {
         let voice = platform::read_u32(element + 4);
@@ -18580,24 +18575,24 @@ pub unsafe fn fn_8027d160(this: usize) {
     platform::call1(FUN_801B1180, token);
 
     lock_seq_manager();
-    let owned = platform::read_u32(this + 0x808) as usize;
+    let owned = Nw4rSndDetailStrmPlayer::at(this).unk_808() as usize;
     if owned != 0 {
         let vtable = platform::read_u32(owned) as usize;
         let destroy = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(destroy, owned as u32);
-        platform::write_u32(this + 0x808, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_808(0);
     }
     unlock_seq_manager();
 
-    platform::write_u8(this + 0x102, 0);
-    platform::write_u8(this + 0x103, 0);
-    platform::write_u8(this + 0x101, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_102(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_103(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_101(0);
 }
 
 // ---------------------------------------------------------------------------
 // Wave 109: the last four reconstructible entries of the `0x80270000` bucket -
 // the voice start-up that turns a request block into a voice, the two node-mix
-// inputs [`fn_80274ce0`] feeds beside [`fn_80274630`], and the per-element
+// inputs [`nw4r_snd_sound3_d_engine_update_ambient_param`] feeds beside [`nw4r_snd_sound3_d_calculator_calc_biquad_filter_value`], and the per-element
 // voice burst.
 //
 // `0x80273560` and `0x80274480` also belong to this bucket and were left open
@@ -18608,7 +18603,7 @@ pub unsafe fn fn_8027d160(this: usize) {
 
 /// `0x80272340` - allocates one voice from a request block; `r3` is the
 /// sequence object, `r4` the bank word and `r5` the request built by
-/// [`fn_80273dd0`]. Returns the voice or zero.
+/// [`nw4r_snd_seq_track_note_on`]. Returns the voice or zero.
 const FUN_80272340: usize = 0x8027_2340;
 
 /// `0x801C1160` - transforms a three-float vector into the caller's `0x30`-byte
@@ -18619,15 +18614,15 @@ const FUN_801C1160: usize = 0x801C_1160;
 const FUN_802E861C: usize = 0x802E_861C;
 
 /// `0x802610B0` - returns the active sequence mode (`0`, `1` or `2`) that
-/// selects the fade curve in [`fn_80274320`].
+/// selects the fade curve in [`nw4r_snd_sound3_d_calculator_calc_pan`].
 const FUN_802610B0: usize = 0x8026_10B0;
 
 /// `0x802688E0` - writes the key velocity of a voice (`voice`, `value`,
-/// `flag`); [`fn_80273dd0`] calls it once per start.
+/// `flag`); [`nw4r_snd_seq_track_note_on`] calls it once per start.
 const FUN_802688E0: usize = 0x8026_88E0;
 
 /// `0x802698A0` / `0x802698E0` / `0x80269980` / `0x80269990` / `0x802698C0` -
-/// the five band setters [`fn_80273dd0`] runs when the matching control byte is
+/// the five band setters [`nw4r_snd_seq_track_note_on`] runs when the matching control byte is
 /// below `0x80` (`+0x90..+0x94`).
 const FUN_802698A0: usize = 0x8026_98A0;
 const FUN_802698E0: usize = 0x8026_98E0;
@@ -18642,7 +18637,7 @@ const FUN_80265F60: usize = 0x8026_5F60;
 /// (`r3` = element, `r4` = index).
 const FUN_80265FA0: usize = 0x8026_5FA0;
 
-/// `0x802814A0` .. `0x802817D0` - the setters [`fn_8027e080`] applies to an
+/// `0x802814A0` .. `0x802817D0` - the setters [`nw4r_snd_strm_player_update_voice_params`] applies to an
 /// element's voice; each takes the value in `f1` and the voice in `r4`.
 const FUN_802814A0: usize = 0x8028_14A0;
 const FUN_80281550: usize = 0x8028_1550;
@@ -18659,11 +18654,11 @@ const FUN_80281790: usize = 0x8028_1790;
 const FUN_802817D0: usize = 0x8028_17D0;
 
 /// `0x8042EA10` = `r2 - 0x4670`: the `127.0` divisor of the level conversion in
-/// [`fn_80273dd0`].
+/// [`nw4r_snd_seq_track_note_on`].
 const SDA2_EA10: usize = 0x8042_EA10;
 
 /// `0x8042EA38` = `r2 - 0x4648`: the `1/256` scale of the blend byte in
-/// [`fn_802741e0`].
+/// [`nw4r_snd_sound3_d_calculator_calc_volume_and_priority`].
 const SDA2_EA38: usize = 0x8042_EA38;
 
 /// `0x8042EAE8` = `r2 - 0x4598`: the neutral `1.0` level base of the element
@@ -18674,13 +18669,13 @@ const SEQ_MIX_ONE: usize = 0x8042_EAE8;
 const SEQ_MIX_ZERO: usize = 0x8042_EAD0;
 
 /// `0x8042EAEC` = `r2 - 0x4594`: `0.0078125`, the divisor of the first blend
-/// byte in [`fn_8027e080`].
+/// byte in [`nw4r_snd_strm_player_update_voice_params`].
 const SDA2_EAEC: usize = 0x8042_EAEC;
 
 /// `0x8042EAF0` = `r2 - 0x4590`: `63.0`, the divisor of the second level byte.
 const SDA2_EAF0: usize = 0x8042_EAF0;
 
-/// `0x802FA788` - the nine-word voice request template [`fn_80273dd0`] copies
+/// `0x802FA788` - the nine-word voice request template [`nw4r_snd_seq_track_note_on`] copies
 /// onto its stack before filling the fields; the image holds nine zero words
 /// except word 7, the unlink callback `0x80273B50`.
 const SEQ_VOICE_REQUEST_TEMPLATE: usize = 0x802F_A788;
@@ -18806,17 +18801,17 @@ unsafe fn call_u32_u32_f32(addr: usize, first: u32, second: u32) -> f32 {
 /// # Confidence
 /// medium - the control flow, every field offset and every store are literal in
 /// the export; the request word roles and two callee names are inferred.
-pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u32) -> usize {
+pub unsafe fn nw4r_snd_seq_track_note_on(this: usize, id: u32, level: i32, value: u32, flag: u32) -> usize {
     lock_seq_manager();
 
-    let sequence = platform::read_u32(this + 0xc4) as usize;
-    let scaled = level.wrapping_mul(platform::read_u8(this + 0x89) as i32);
+    let sequence = Nw4rSndDetailSeqTrack::at(this).unk_c4() as usize;
+    let scaled = level.wrapping_mul(Nw4rSndDetailSeqTrack::at(this).unk_89() as i32);
     let quotient = scaled / 0x7f + (scaled >> 31);
     let count = quotient - (quotient >> 31);
 
     let mut voice = 0usize;
     if flag != 0 {
-        voice = platform::read_u32(this + 0xc8) as usize;
+        voice = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         if voice != 0 {
             platform::write_u32(voice + 0xa8, id & 0xff);
             let ratio = ((count as f64) / platform::read_f32(SDA2_EA10) as f64) as f32;
@@ -18824,8 +18819,8 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
         }
     }
 
-    if platform::read_u8(this + 0x27) != 0 {
-        voice = platform::read_u32(this + 0xc8) as usize;
+    if Nw4rSndDetailSeqTrack::at(this).unk_27() != 0 {
+        voice = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         if voice != 0 {
             if platform::read_u32(voice) == 4 {
                 platform::call1(FUN_80268790, voice as u32);
@@ -18848,20 +18843,20 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
             request[word] = platform::read_u32(SEQ_VOICE_REQUEST_TEMPLATE + word * 4);
             word += 1;
         }
-        request[0] = platform::read_u32(this + 0x54);
+        request[0] = Nw4rSndDetailSeqTrack::at(this).unk_54();
         request[1] = id;
         request[2] = count as u32;
         request[3] = if flag == 0 { value } else { 0xffff_ffff };
-        request[4] = (platform::read_u8(this + 0x8b) as i8 as i32) as u32;
+        request[4] = (Nw4rSndDetailSeqTrack::at(this).unk_8b() as i8 as i32) as u32;
         request[5] = platform::read_u8(sequence + 0xe9) as u32
-            + platform::read_u8(this + 0x8d) as u32;
+            + Nw4rSndDetailSeqTrack::at(this).unk_8d() as u32;
         request[6] = platform::read_u32(sequence + 0xe4);
         request[8] = this as u32;
 
         voice = platform::call3(
             FUN_80272340,
             sequence as u32,
-            platform::read_u32(this + 0x50),
+            Nw4rSndDetailSeqTrack::at(this).unk_50(),
             request.as_mut_ptr() as u32,
         ) as usize;
         if voice == 0 {
@@ -18871,7 +18866,7 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
 
         if platform::read_i32(voice + 0xbc) > 0 {
             let key = platform::read_u32(voice + 0xbc);
-            let mut node = platform::read_u32(this + 0xc8) as usize;
+            let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
             while node != 0 {
                 if platform::read_u32(node + 0xbc) == key {
                     platform::call1(FUN_802686A0, node as u32);
@@ -18881,42 +18876,42 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
         }
 
         lock_seq_manager();
-        platform::write_u32(voice + 0xd4, platform::read_u32(this + 0xc8));
-        platform::write_u32(this + 0xc8, voice as u32);
+        platform::write_u32(voice + 0xd4, Nw4rSndDetailSeqTrack::at(this).unk_c8());
+        Nw4rSndDetailSeqTrack::at(this).set_unk_c8(voice as u32);
         unlock_seq_manager();
     }
 
-    if platform::read_u8(this + 0x90) < 0x80 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_90() < 0x80 {
         platform::call2(
             FUN_802698A0,
             voice as u32,
-            platform::read_u8(this + 0x90) as u32,
+            Nw4rSndDetailSeqTrack::at(this).unk_90() as u32,
         );
     }
-    if platform::read_u8(this + 0x91) < 0x80 {
-        platform::call2(FUN_802698E0, voice as u32, platform::read_u8(this + 0x91) as u32);
+    if Nw4rSndDetailSeqTrack::at(this).unk_91() < 0x80 {
+        platform::call2(FUN_802698E0, voice as u32, Nw4rSndDetailSeqTrack::at(this).unk_91() as u32);
     }
-    if platform::read_u8(this + 0x92) < 0x80 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_92() < 0x80 {
         platform::call2(
             FUN_80269980,
             voice as u32,
-            platform::read_u8(this + 0x92) as u32,
+            Nw4rSndDetailSeqTrack::at(this).unk_92() as u32,
         );
     }
-    if platform::read_u8(this + 0x93) < 0x80 {
-        platform::call2(FUN_80269990, voice as u32, platform::read_u8(this + 0x93) as u32);
+    if Nw4rSndDetailSeqTrack::at(this).unk_93() < 0x80 {
+        platform::call2(FUN_80269990, voice as u32, Nw4rSndDetailSeqTrack::at(this).unk_93() as u32);
     }
-    if (platform::read_u16(this + 0x94) as i16) < 0x80 {
-        platform::call2(FUN_802698C0, voice as u32, platform::read_u16(this + 0x94) as i16 as i32 as u32);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_94() as i16) < 0x80 {
+        platform::call2(FUN_802698C0, voice as u32, Nw4rSndDetailSeqTrack::at(this).unk_94() as i16 as i32 as u32);
     }
 
-    let mut pitch = platform::read_f32(this + 0x6c);
-    if platform::read_u8(this + 0x4b) != 0 {
-        let delta = (platform::read_u8(this + 0x8e) as i32).wrapping_sub(id as i32);
+    let mut pitch = Nw4rSndDetailSeqTrack::at(this).unk_6c();
+    if Nw4rSndDetailSeqTrack::at(this).unk_4b() != 0 {
+        let delta = (Nw4rSndDetailSeqTrack::at(this).unk_8e() as i32).wrapping_sub(id as i32);
         pitch += delta as f32;
     }
 
-    let bend = platform::read_u8(this + 0x8f);
+    let bend = Nw4rSndDetailSeqTrack::at(this).unk_8f();
     if bend == 0 {
         let f = crate::platform::guest_fn!(FUN_802688E0, fn(u32, u32, u32, f32));
         f(voice as u32, value, 0, pitch);
@@ -18933,9 +18928,9 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
         f(voice as u32, ((key >> 5) * 5) as u32, 1, pitch);
     }
 
-    platform::write_u8(this + 0x8e, (id & 0xff) as u8);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8e((id & 0xff) as u8);
 
-    let band = platform::read_u8(this + 0x49);
+    let band = Nw4rSndDetailSeqTrack::at(this).unk_49();
     let from = platform::read_u8(voice + 0xa0) as i32;
     let to = platform::read_u8(voice + 0xa1) as i32;
     let span = platform::read_u16(voice + 0xa2) as i32;
@@ -19005,7 +19000,7 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
 /// # Confidence
 /// medium - every load, compare and store is literal in the export; the vector
 /// layout and the two callee return types are inferred from the call sites.
-pub unsafe fn fn_802741e0(
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_volume_and_priority(
     this: usize,
     node: usize,
     vector: usize,
@@ -19013,17 +19008,17 @@ pub unsafe fn fn_802741e0(
     out_count: usize,
 ) {
     let triple = crate::platform::GuestLocal::new( [
-        platform::read_f32(vector) - platform::read_f32(node + 0x30),
-        platform::read_f32(vector + 4) - platform::read_f32(node + 0x34),
-        platform::read_f32(vector + 8) - platform::read_f32(node + 0x38),
+        Nw4rSndSound3DParam::at(vector).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
+        Nw4rSndSound3DParam::at(vector).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
+        Nw4rSndSound3DParam::at(vector).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
     ]);
     let distance = call_ptr_f32(FUN_801C14C0, triple.as_ptr() as u32);
 
-    let counter = platform::read_i32(this + 0x1c);
-    let mode = platform::read_u8(vector + 0x1c);
-    let blend = (platform::read_u8(vector + 0x1d) as f32) * platform::read_f32(SDA2_EA38);
-    let start = platform::read_f32(node + 0x4c);
-    let span = platform::read_f32(node + 0x50);
+    let counter = Nw4rSndSound3DManager::at(this).unk_1c();
+    let mode = Nw4rSndSound3DParam::at(vector).unk_1c();
+    let blend = (Nw4rSndSound3DParam::at(vector).unk_1d() as f32) * platform::read_f32(SDA2_EA38);
+    let start = Nw4rSndSound3DListener::at(node).unk_4c();
+    let span = Nw4rSndSound3DListener::at(node).unk_50();
     let mut level = platform::read_f32(SDA2_EA3C);
 
     if start < distance {
@@ -19057,9 +19052,9 @@ pub unsafe fn fn_802741e0(
 /// low/high/offset triple of the ten-segment fade. The word returned by
 /// [`FUN_802610B0`] selects the route:
 ///
-/// - `1` or `2`: [`fn_802746d0`] with `node[+0x48]`, the length,
+/// - `1` or `2`: [`nw4r_snd_sound3_d_calculator_calc_pan_dpl2`] with `node[+0x48]`, the length,
 ///   `this[+0x20]` and `floats[1..4]`
-/// - `0`: [`fn_80274a10`] with `node[+0x48]`, the length, `this[+0x20]` and
+/// - `0`: [`nw4r_snd_sound3_d_calculator_calc_pan_stereo`] with `node[+0x48]`, the length, `this[+0x20]` and
 ///   `floats[0]`
 /// - anything else: both outputs receive the small-data zero
 ///
@@ -19093,7 +19088,7 @@ pub unsafe fn fn_802741e0(
 /// medium - the two callee argument lists and the dispatch are literal; the
 /// roles of the four incoming floats are read from the segment helpers they
 /// feed.
-pub unsafe fn fn_80274320(
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan(
     this: usize,
     node: usize,
     vector: u32,
@@ -19105,12 +19100,12 @@ pub unsafe fn fn_80274320(
     platform::call3(FUN_801C1160, node as u32, vector, local.as_mut_ptr() as u32);
     let length = call_ptr_f32(FUN_801C14C0, local.as_ptr() as u32) as f64;
 
-    let first = platform::read_f32(node + 0x48) as f64;
-    let scale = platform::read_f32(this + 0x20) as f64;
-    let width = platform::read_f32(floats) as f64;
-    let low = platform::read_f32(floats + 4) as f64;
-    let high = platform::read_f32(floats + 8) as f64;
-    let offset = platform::read_f32(floats + 12) as f64;
+    let first = Nw4rSndSound3DListener::at(node).unk_48() as f64;
+    let scale = Nw4rSndSound3DManager::at(this).unk_20() as f64;
+    let width = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_0() as f64;
+    let low = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_4() as f64;
+    let high = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_8() as f64;
+    let offset = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_c() as f64;
 
     // observed: `0x80260860` returns the singleton in `r3` and `0x802610B0`
     // loads its first word.
@@ -19118,7 +19113,7 @@ pub unsafe fn fn_80274320(
     let mode = platform::call1(FUN_802610B0, instance);
 
     if mode.wrapping_sub(1) < 2 {
-        platform::in_frame(0x8027_46D0, || fn_802746d0(
+        platform::in_frame(0x8027_46D0, || nw4r_snd_sound3_d_calculator_calc_pan_dpl2(
             first,
             length,
             scale,
@@ -19130,7 +19125,7 @@ pub unsafe fn fn_80274320(
             out_b,
         ));
     } else if mode == 0 {
-        platform::in_frame(0x8027_4A10, || fn_80274a10(
+        platform::in_frame(0x8027_4A10, || nw4r_snd_sound3_d_calculator_calc_pan_stereo(
             first,
             length,
             scale,
@@ -19194,37 +19189,37 @@ pub unsafe fn fn_80274320(
 /// # Confidence
 /// medium - the guard, the arithmetic and the setter order are literal; the
 /// meaning of the two selector bytes and of the row table is inferred.
-pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
-    if platform::read_u8(spec) == 0 {
+pub unsafe fn nw4r_snd_strm_player_update_voice_params(obj: usize, spec: usize) {
+    if Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_0() == 0 {
         return;
     }
 
     let one = platform::read_f32(SEQ_MIX_ONE);
     let zero = platform::read_f32(SEQ_MIX_ZERO);
-    let curve = one * platform::read_f32(obj + 8);
+    let curve = one * Nw4rSndDetailStrmPlayer::at(obj).unk_8();
     let gain = one
-        * platform::read_f32(obj + 4)
-        * (platform::read_u8(spec + 8) as f32 / platform::read_f32(SDA2_EAEC))
-        * platform::read_f32(spec + 0x30);
+        * Nw4rSndDetailStrmPlayer::at(obj).unk_4()
+        * (Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_8() as f32 / platform::read_f32(SDA2_EAEC))
+        * Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_30();
 
-    let mut level = zero + platform::read_f32(obj + 0x0c);
-    let select = platform::read_u8(spec + 9) as i32;
+    let mut level = zero + Nw4rSndDetailStrmPlayer::at(obj).unk_c();
+    let select = Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_9() as i32;
     let divisor = platform::read_f32(SDA2_EAF0);
     if select < 2 {
         level += (select - 0x3f) as f32 / divisor;
     } else {
         level += (select - 0x40) as f32 / divisor;
     }
-    level += platform::read_f32(spec + 0x34);
+    level += Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_34();
 
-    let third = zero + platform::read_f32(obj + 0x10);
-    let fourth = one + platform::read_f32(obj + 0x14);
-    let fifth = platform::read_f32(obj + 0x18);
-    let sixth = zero + platform::read_f32(obj + 0x28);
+    let third = zero + Nw4rSndDetailStrmPlayer::at(obj).unk_10();
+    let fourth = one + Nw4rSndDetailStrmPlayer::at(obj).unk_14();
+    let fifth = Nw4rSndDetailStrmPlayer::at(obj).unk_18();
+    let sixth = zero + Nw4rSndDetailStrmPlayer::at(obj).unk_28();
 
     // The three running values start from the element's +0x14 word; each call
     // receives the previous result in f1.
-    let mut running = platform::read_f32(obj + 0x14);
+    let mut running = Nw4rSndDetailStrmPlayer::at(obj).unk_14();
     let mut values = [0f32; 3];
     let mut index = 0;
     while index < 3 {
@@ -19242,7 +19237,7 @@ pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
     }
 
     let token = call0_r(FUN_801B1140);
-    let voice = platform::read_u32(spec + 4) as usize;
+    let voice = Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_4() as usize;
     if voice != 0 {
         call_f32_u32(FUN_802814A0, gain, voice as u32);
         call_f32_u32(FUN_80281550, curve, voice as u32);
@@ -19253,11 +19248,11 @@ pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
             FUN_80281610,
             fifth,
             voice as u32,
-            platform::read_u8(obj + 0x1c) as u32,
+            Nw4rSndDetailStrmPlayer::at(obj).unk_1c() as u32,
         );
-        platform::call2(FUN_80281680, voice as u32, platform::read_u8(obj + 0x1d) as u32);
-        platform::call2(FUN_802816C0, voice as u32, platform::read_u32(obj + 0x20));
-        call_f32_u32(FUN_802816E0, platform::read_f32(obj + 0x24), voice as u32);
+        platform::call2(FUN_80281680, voice as u32, Nw4rSndDetailStrmPlayer::at(obj).unk_1d() as u32);
+        platform::call2(FUN_802816C0, voice as u32, Nw4rSndDetailStrmPlayer::at(obj).unk_20());
+        call_f32_u32(FUN_802816E0, Nw4rSndDetailStrmPlayer::at(obj).unk_24(), voice as u32);
         call_f32_u32(FUN_80281710, sixth, voice as u32);
 
         index = 0;
@@ -19271,8 +19266,8 @@ pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
             index += 1;
         }
 
-        let rows = platform::read_i32(obj + 0x814);
-        let mut row = obj + 0x50;
+        let rows = Nw4rSndDetailStrmPlayer::at(obj).unk_814();
+        let mut row = obj + Nw4rSndDetailStrmPlayer::OFFSET_UNK_50;
         index = 0;
         while (index as i32) < rows {
             platform::call3(FUN_802817D0, voice as u32, index as u32, row as u32);
@@ -19294,17 +19289,17 @@ pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
 //   export touches those slots.
 // * `0x80274480` prints one `psq_l` load four times per field, once for each
 //   GQR quantisation class Ghidra cannot resolve statically. The scalar `f32`
-//   arm is the one the neighbouring mix helpers ([`fn_802741e0`],
-//   [`fn_80274630`]) use for the same loads, so the delta vector and the two
+//   arm is the one the neighbouring mix helpers ([`nw4r_snd_sound3_d_calculator_calc_volume_and_priority`],
+//   [`nw4r_snd_sound3_d_calculator_calc_biquad_filter_value`]) use for the same loads, so the delta vector and the two
 //   dot products are plain `f32`.
 // ---------------------------------------------------------------------------
 
 /// `0x8026 8900` - applies a pan value (`f1`) and a byte (`r5`) to a voice
-/// (`r4`); [`fn_80273560`] calls it once per voice.
+/// (`r4`); [`nw4r_snd_seq_track_update_channel_param`] calls it once per voice.
 const FUN_80268900: usize = 0x8026_8900;
 
 /// `0x8042EA18` = `r2 - 0x4668`: the `63.0` divisor that turns the two signed
-/// envelope bytes of [`fn_80273560`] into a `-1.0..1.0` factor.
+/// envelope bytes of [`nw4r_snd_seq_track_update_channel_param`] into a `-1.0..1.0` factor.
 const SDA2_EA18: usize = 0x8042_EA18;
 
 /// `0x8042EA1C` = `r2 - 0x4664`: the `-1.0` lower clamp of that factor.
@@ -19314,11 +19309,11 @@ const SDA2_EA1C: usize = 0x8042_EA1C;
 const SDA2_EA20: usize = 0x8042_EA20;
 
 /// `0x8042EA58` = `r2 - 0x4628`: `1/32`, the scale of the cone byte in
-/// [`fn_80274480`] and of the spread byte in [`fn_80273560`].
+/// [`nw4r_snd_sound3_d_calculator_calc_pitch`] and of the spread byte in [`nw4r_snd_seq_track_update_channel_param`].
 const SDA2_EA58: usize = 0x8042_EA58;
 
 /// `0x8042EA5C` = `r2 - 0x4624`: `65535.0`, the full-scale gain
-/// [`fn_80274480`] reports when the second cone edge is behind the listener.
+/// [`nw4r_snd_sound3_d_calculator_calc_pitch`] reports when the second cone edge is behind the listener.
 const SDA2_EA5C: usize = 0x8042_EA5C;
 
 /// Converts one of the track's 7-bit level bytes to a `0.0..2.0` factor.
@@ -19412,11 +19407,11 @@ unsafe fn track_envelope(track: usize, base: usize, signed: bool) -> i32 {
 /// - `// inferred:` the export declares the routine `void`; its object comes
 ///   from `iVar10 = FUN_802dcd70()`, whose body only spills `r26..r31` (the
 ///   ABI register-save thunk), so that word is the untouched incoming `r3`.
-///   [`fn_80272e30`] is the in-module call site and passes the track object
+///   [`nw4r_snd_seq_track_dtor`] is the in-module call site and passes the track object
 ///   there, which is the same object whose `+0xC8` list and `+0xC4` element are
 ///   walked here.
 /// - `// inferred:` the `f1` input of `FUN_80265F60` is not printed by the
-///   export; the previous result is threaded as in [`fn_8027e080`].
+///   export; the previous result is threaded as in [`nw4r_snd_strm_player_update_voice_params`].
 ///
 /// # Arguments
 /// - `this`: track object; `+5` enable byte, `+0xC4` element, `+0xC8` voice list
@@ -19434,25 +19429,25 @@ unsafe fn track_envelope(track: usize, base: usize, signed: bool) -> i32 {
 /// # Confidence
 /// medium - every offset, guard, product and store is literal in the export;
 /// the argument source and the two callee contracts are inferred as noted.
-pub unsafe fn fn_80273560(this: usize) {
+pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 5) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_5() == 0 {
         unlock_seq_manager();
         return;
     }
-    if platform::read_u32(this + 0xc8) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_c8() == 0 {
         unlock_seq_manager();
         return;
     }
 
-    let element = platform::read_u32(this + 0xc4) as usize;
+    let element = Nw4rSndDetailSeqTrack::at(this).unk_c4() as usize;
     let zero = platform::read_f32(SDA2_TRACK_DEFAULT_B);
 
     // Gain: three squared 7-bit levels times the two linear gains, multiplied
     // left to right in single precision as the original does.
     let level = seq_byte_level(track_envelope(this, 0x70, false) as u8);
-    let track_level = seq_byte_level(platform::read_u8(this + 0x88));
+    let track_level = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_88());
     let element_level = seq_byte_level(platform::read_u8(element + 0xe8));
 
     let mut gain = platform::read_f32(SDA2_TRACK_DEFAULT_A);
@@ -19462,7 +19457,7 @@ pub unsafe fn fn_80273560(this: usize) {
     gain *= track_level;
     gain *= element_level;
     gain *= element_level;
-    gain *= platform::read_f32(this + 8);
+    gain *= Nw4rSndDetailSeqTrack::at(this).unk_8();
     gain *= platform::read_f32(element + 4);
 
     // Pitch offset: `envelope / 63`, clamped to `-1.0..1.0`.
@@ -19486,32 +19481,32 @@ pub unsafe fn fn_80273560(this: usize) {
     }
 
     // Spread: the `+0x8A` byte times the unclamped trim byte, scaled by 1/32.
-    let mut spread = platform::read_u8(this + 0x8a) as f32;
+    let mut spread = Nw4rSndDetailSeqTrack::at(this).unk_8a() as f32;
     spread *= track_envelope(this, 0x82, true) as f32;
     spread *= platform::read_f32(SDA2_EA58);
 
     let curve = platform::read_f32(SDA2_TRACK_DEFAULT_A)
         * platform::read_f32(element + 8)
-        * platform::read_f32(this + 0x0c);
+        * Nw4rSndDetailSeqTrack::at(this).unk_c();
     let pitch_value = (zero + pitch_level)
-        * platform::read_f32(this + 0x18)
+        * Nw4rSndDetailSeqTrack::at(this).unk_18()
         * platform::read_f32(element + 0xd0)
-        + platform::read_f32(this + 0x10)
+        + Nw4rSndDetailSeqTrack::at(this).unk_10()
         + platform::read_f32(element + 0x0c);
     let surround_value = zero
         + surround_level
-        + platform::read_f32(this + 0x14)
+        + Nw4rSndDetailSeqTrack::at(this).unk_14()
         + platform::read_f32(element + 0x10);
-    let tail_value = zero + platform::read_f32(this + 0x9c) + platform::read_f32(element + 0x14);
+    let tail_value = zero + Nw4rSndDetailSeqTrack::at(this).unk_9c() + platform::read_f32(element + 0x14);
 
-    let mut pan = platform::read_f32(this + 0xa0);
-    let mut pan_byte = platform::read_u8(this + 0x9a) as i8;
+    let mut pan = Nw4rSndDetailSeqTrack::at(this).unk_a0();
+    let mut pan_byte = Nw4rSndDetailSeqTrack::at(this).unk_9a() as i8;
     if platform::read_u8(element + 0x1c) != 0 {
         pan = platform::read_f32(element + 0x18);
         pan_byte = platform::read_u8(element + 0x1c) as i8;
     }
     let voice_byte = platform::read_u8(element + 0x1d);
-    let attenuation = seq_byte_level(platform::read_u8(this + 0x96))
+    let attenuation = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_96())
         - platform::read_f32(SDA2_TRACK_DEFAULT_A)
         + platform::read_f32(element + 0x28);
 
@@ -19520,7 +19515,7 @@ pub unsafe fn fn_80273560(this: usize) {
     let mut values = [0f32; 3];
     let mut index = 0;
     while index < 3 {
-        let level = seq_byte_level(platform::read_u8(this + 0x97 + index));
+        let level = seq_byte_level(platform::read_u8(this + Nw4rSndDetailSeqTrack::OFFSET_UNK_97 + index));
         values[index] = zero
             + level
             + call_f32_u32_u32(FUN_80265F60, level, element as u32, index as u32);
@@ -19534,7 +19529,7 @@ pub unsafe fn fn_80273560(this: usize) {
         index += 1;
     }
 
-    let mut voice = platform::read_u32(this + 0xc8) as usize;
+    let mut voice = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while voice != 0 {
         platform::write_f32(voice + 0x40, gain);
         platform::write_f32(voice + 0x80, spread);
@@ -19573,13 +19568,13 @@ pub unsafe fn fn_80273560(this: usize) {
             index += 1;
         }
 
-        platform::write_u32(voice + 0x1c, platform::read_u32(this + 0x58));
-        platform::write_u32(voice + 0x20, platform::read_u32(this + 0x5c));
-        platform::write_u32(voice + 0x24, platform::read_u32(this + 0x60));
-        platform::write_u8(voice + 0x28, platform::read_u8(this + 0x64));
-        platform::write_u16(voice + 0x29, platform::read_u16(this + 0x65));
-        platform::write_u8(voice + 0x2b, platform::read_u8(this + 0x67));
-        platform::write_u8(voice + 0x34, platform::read_u8(this + 0x68));
+        platform::write_u32(voice + 0x1c, Nw4rSndDetailSeqTrack::at(this).unk_58());
+        platform::write_u32(voice + 0x20, Nw4rSndDetailSeqTrack::at(this).unk_5c());
+        platform::write_u32(voice + 0x24, Nw4rSndDetailSeqTrack::at(this).unk_60());
+        platform::write_u8(voice + 0x28, Nw4rSndDetailSeqTrack::at(this).unk_64());
+        platform::write_u16(voice + 0x29, Nw4rSndDetailSeqTrack::at(this).unk_65());
+        platform::write_u8(voice + 0x2b, Nw4rSndDetailSeqTrack::at(this).unk_67());
+        platform::write_u8(voice + 0x34, Nw4rSndDetailSeqTrack::at(this).unk_68());
 
         voice = platform::read_u32(voice + 0xd4) as usize;
     }
@@ -19630,7 +19625,7 @@ pub unsafe fn fn_80273560(this: usize) {
 ///   `*(float *)(r2 - 0x4624)` / `*(float *)(r2 - 0x4640)` arms.
 /// - `// inferred:` each field is printed three times, once per GQR
 ///   quantisation class (signed/unsigned byte, half-word, `f32`). The `f32`
-///   arm is the one [`fn_802741e0`] and [`fn_80274630`] take for the same
+///   arm is the one [`nw4r_snd_sound3_d_calculator_calc_volume_and_priority`] and [`nw4r_snd_sound3_d_calculator_calc_biquad_filter_value`] take for the same
 ///   `psq_l` loads in this structure, and the two vectors are plainly float.
 /// - `// inferred:` the cone limit is a cosine because the two dot products are
 ///   taken between the normalised delta and unit-length direction vectors.
@@ -19653,8 +19648,8 @@ pub unsafe fn fn_80273560(this: usize) {
 /// # Confidence
 /// medium - the guards, the two dot products and the ramp are literal; the GQR
 /// class and the physical meaning of the limit are inferred as noted.
-pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
-    let limit = platform::read_f32(this + 0x24) as f64;
+pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pitch(this: usize, node: usize, vector: usize, out: usize) {
+    let limit = Nw4rSndSound3DManager::at(this).unk_24() as f64;
     let zero = platform::read_f32(SDA2_EA40) as f64;
 
     if zero == limit {
@@ -19663,9 +19658,9 @@ pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
     }
 
     let mut delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(vector) - platform::read_f32(node + 0x30),
-        platform::read_f32(vector + 4) - platform::read_f32(node + 0x34),
-        platform::read_f32(vector + 8) - platform::read_f32(node + 0x38),
+        Nw4rSndSound3DParam::at(vector).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
+        Nw4rSndSound3DParam::at(vector).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
+        Nw4rSndSound3DParam::at(vector).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
     ]);
     let distance = call_ptr_f32(FUN_801C14C0, delta.as_ptr() as u32) as f64;
 
@@ -19677,13 +19672,13 @@ pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
     }
 
     let scale =
-        ((platform::read_u8(vector + 0x1e) as f32) * platform::read_f32(SDA2_EA58)) as f64;
+        ((Nw4rSndSound3DParam::at(vector).unk_1e() as f32) * platform::read_f32(SDA2_EA58)) as f64;
 
     // Edge A is the axis dot product, edge B the node-normal one; with no
     // distance the original substitutes the two vector lengths.
     let (edge_a, edge_b) = if distance <= zero {
-        let axis_length = call_ptr_f32(FUN_801C14C0, (vector + 0x0c) as u32) as f64;
-        let normal_length = call_ptr_f32(FUN_801C14C0, (node + 0x3c) as u32) as f64;
+        let axis_length = call_ptr_f32(FUN_801C14C0, (vector + Nw4rSndSound3DParam::OFFSET_UNK_C) as u32) as f64;
+        let normal_length = call_ptr_f32(FUN_801C14C0, (node + Nw4rSndSound3DListener::OFFSET_UNK_3C) as u32) as f64;
         (-axis_length, normal_length)
     } else {
         let x = delta[0] as f64;
@@ -19696,7 +19691,7 @@ pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
             let xy = (x * platform::read_f32(a) as f64 + yz) as f32 as f64;
             platform::fadds(xy, platform::fmuls(z, platform::read_f32(a + 8) as f64) as f64) as f64
         };
-        (-dot(vector + 0x0c), -dot(node + 0x3c))
+        (-dot(vector + Nw4rSndSound3DParam::OFFSET_UNK_C), -dot(node + Nw4rSndSound3DListener::OFFSET_UNK_3C))
     };
 
     let first = ((edge_b * scale) as f32) as f64;
@@ -19723,8 +19718,8 @@ pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
 // **What lives here.** Four of the twelve untranslated methods of the 14-slot
 // cue-object vtable `0x8032E040` (header `0x8032E038`): its slots 1..4, the
 // generic "forward one argument triple to the archive/sub-object" entries.
-// They sit in the archive front end between [`fn_80275560`]/[`fn_80275570`] and
-// [`fn_80275640`], and the same four words appear in every sibling cue table
+// They sit in the archive front end between [`nw4r_snd_sound_actor_get_playing_sound_count`]/[`nw4r_snd_sound_actor_set_playable_sound_count`] and
+// [`nw4r_snd_sound_archive_ctor`], and the same four words appear in every sibling cue table
 // (`0x803089CC`, `0x80308A4C`, `0x80312324`, `0x80321B7C`, `0x8034F0C4`).
 // The four 10-slot small-record arrays `0x8030F060`, `0x8030F090`,
 // `0x8030F0F8` and `0x8030F190` carry these same four words in slots 1..4 and

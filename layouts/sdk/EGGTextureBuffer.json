@@ -1,0 +1,133 @@
+{
+  "name": "EGGTextureBuffer",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "evidence": "accessed as u16 in cpp.rs"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6",
+      "evidence": "accessed as u16 in cpp.rs"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 25,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_19",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 26,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1a",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 27,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1b",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 28,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1c",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}

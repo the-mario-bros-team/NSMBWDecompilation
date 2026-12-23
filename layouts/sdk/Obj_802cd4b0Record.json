@@ -1,0 +1,14 @@
+{
+  "name": "Obj_802cd4b0Record",
+  "base": null,
+  "size": 30,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 29,
+      "size": 1,
+      "type": "u8",
+      "name": "bit_index"
+    }
+  ]
+}

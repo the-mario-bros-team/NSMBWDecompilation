@@ -1,0 +1,31 @@
+{
+  "name": "nw4rEfDrawStrategyImplAheadContext",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":4,"size":4,"type":"u32","name":"unk_4"},
+    {"offset":8,"size":null,"type":"object","name":"unk_8"},
+    {"offset":12,"size":4,"type":"f32","name":"unk_c"},
+    {"offset":20,"size":4,"type":"f32","name":"unk_14"},
+    {"offset":28,"size":4,"type":"f32","name":"unk_1c"},
+    {"offset":36,"size":4,"type":"f32","name":"unk_24"},
+    {"offset":44,"size":4,"type":"f32","name":"unk_2c"},
+    {"offset":52,"size":4,"type":"f32","name":"unk_34"},
+    {"offset":56,"size":null,"type":"object","name":"unk_38"},
+    {"offset":104,"size":null,"type":"object","name":"unk_68"},
+    {"offset":108,"size":4,"type":"f32","name":"unk_6c"},
+    {"offset":124,"size":4,"type":"f32","name":"unk_7c"},
+    {"offset":140,"size":4,"type":"f32","name":"unk_8c"},
+    {"offset":152,"size":4,"type":"u32","name":"unk_98"},
+    {"offset":156,"size":4,"type":"u32","name":"unk_9c"},
+    {"offset":160,"size":4,"type":"u32","name":"unk_a0"},
+    {"offset":164,"size":4,"type":"u32","name":"unk_a4"},
+    {"offset":168,"size":4,"type":"u32","name":"unk_a8"},
+    {"offset":172,"size":4,"type":"u32","name":"unk_ac"},
+    {"offset":176,"size":4,"type":"u32","name":"unk_b0"},
+    {"offset":180,"size":4,"type":"u32","name":"unk_b4"},
+    {"offset":184,"size":4,"type":"u32","name":"unk_b8"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800d1190_manager",
+  "base": null,
+  "size": 618,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 617,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_269"
+    }
+  ]
+}

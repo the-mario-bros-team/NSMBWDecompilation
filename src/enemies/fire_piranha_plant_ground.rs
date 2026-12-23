@@ -213,7 +213,7 @@ pub unsafe fn register_jimen_fpakkun_states() {
 
 /// Allocates and constructs the second `0x780`-byte jellyfish variant.
 ///
-/// Same body as [`fn_80a8f590`] except that the class vtable is `0x80B500F0`
+/// Same body as [`da_en_jimen_big_pakkun_c_class_init`] except that the class vtable is `0x80B500F0`
 /// and no variant word is written.
 ///
 /// # Original

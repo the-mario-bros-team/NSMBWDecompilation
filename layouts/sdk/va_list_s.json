@@ -1,0 +1,35 @@
+{
+  "name": "va_list_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_4",
+      "evidence": "accessed as i32 in cpp.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_8",
+      "evidence": "accessed as i32 in cpp.rs"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 //! daEnMistMan_c: the Mist Man enemy (huhu model, g3d/huhu.brres), based on dEn_c. Its file holds 31 functions and the actor block is 0xBE0 bytes.
-//! States: Wait (wait clip, fn_80ac9380/fn_80ac93e0), Mist_St (fn_80ac9540/fn_80ac95d0), Mist (fn_80ac97f0/fn_80ac9870), Mist_Ed (fn_80ac9a40/fn_80ac9aa0).
-//! Death and damage states: FumiDmg (dead_01, fn_80ac9c20/fn_80ac9d00), Vanish (dead_02, fn_80ac9d60/fn_80ac9f10), IceBreak (dead_02 second entry, fn_80ac9ff0/fn_80aca1d0).
+//! States: Wait (wait clip, da_en_mist_man_initialize_state_wait/da_en_mist_man_execute_state_wait), Mist_St (da_en_mist_man_initialize_state_mist_st/da_en_mist_man_execute_state_mist_st), Mist (da_en_mist_man_initialize_state_mist/da_en_mist_man_execute_state_mist), Mist_Ed (da_en_mist_man_initialize_state_mist_ed/da_en_mist_man_execute_state_mist_ed).
+//! Death and damage states: FumiDmg (dead_01, da_en_mist_man_initialize_state_fumi_dmg/da_en_mist_man_execute_state_fumi_dmg), Vanish (dead_02, da_en_mist_man_initialize_state_vanish/da_en_mist_man_execute_state_vanish), IceBreak (dead_02 second entry, da_en_mist_man_initialize_state_ice_break/da_en_mist_man_execute_state_ice_break).
 //! Breath, haze and float effects are EGG::Effect sub-objects on the actor; the death record at +0x414 is filled by fn_80ac8850, fn_80ac8980 or fn_80ac8a90.
-//! Start at fn_80ac8140 (entry, enters Mist), fn_80ac7fd0 (construction) and fn_80ac82b0 (resources).
+//! Start at fn_80ac8140 (entry, enters Mist), da_en_mist_man_c_class_init (construction) and fn_80ac82b0 (resources).
 
 #![allow(unused_imports)]
 
@@ -77,7 +77,7 @@ const F_NEG_0_1875_2: usize = 0x80B3_056C;
 ///
 /// # Confidence
 /// high - the name word, the rate and the timer value are literal.
-pub unsafe fn fn_80ac9380(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_wait(this: usize) {
     let mist = DaEnMistMan::at(this);
     platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
         ro_f32(F_5) as f64,
@@ -110,7 +110,7 @@ pub unsafe fn fn_80ac9380(this: usize) {
 /// # Confidence
 /// medium - every call, vector and store is literal; the two effect vectors
 /// mix two captured coordinates with the `5500.0` default z.
-pub unsafe fn fn_80ac93e0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -197,7 +197,7 @@ pub unsafe fn fn_80ac93e0(this: usize) {
 /// # Confidence
 /// high - every call and store is literal; only the wrapper's `f64` rate is
 /// restored from the `0.0` constant the sibling entries use.
-pub unsafe fn fn_80ac9540(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_mist_st(this: usize) {
     let body = DBaseActor::at(this);
     platform::in_frame(rel(0x80AC_9230u32), || fn_80ac9230(ro_f32(F_0) as f64, this));
     let zero = ro_f32(F_0);
@@ -240,7 +240,7 @@ pub unsafe fn fn_80ac9540(this: usize) {
 /// # Confidence
 /// high - every store is literal; only the wrapper's `f64` rate is restored
 /// from the `0.0` constant.
-pub unsafe fn fn_80ac97f0(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_mist(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -273,7 +273,7 @@ pub unsafe fn fn_80ac97f0(this: usize) {
 /// # Confidence
 /// high - every store is literal; only the wrapper's `f64` rate is restored
 /// from the `0.0` constant.
-pub unsafe fn fn_80ac9a40(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_mist_ed(this: usize) {
     let body = DBaseActor::at(this);
     platform::in_frame(rel(0x80AC_9310u32), || fn_80ac9310(ro_f32(F_0) as f64, this));
     let zero = ro_f32(F_0);
@@ -302,7 +302,7 @@ pub unsafe fn fn_80ac9a40(this: usize) {
 ///
 /// # Confidence
 /// high - every call, store and the two constants are literal.
-pub unsafe fn fn_80ac9c20(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_fumi_dmg(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -367,7 +367,7 @@ pub unsafe fn fn_80ac9c20(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable slot, the play test and the guarded call are literal.
-pub unsafe fn fn_80ac9d00(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_fumi_dmg(this: usize) {
     let mist = DaEnMistMan::at(this);
     let holder = this + 0x544;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
@@ -400,7 +400,7 @@ pub unsafe fn fn_80ac9d00(this: usize) {
 /// medium - every store and call is literal; the two floating-point arguments
 /// of `0x800E20A0` are read as `f32` globals cast to `f64`, which is what the
 /// export's `(double)` casts show.
-pub unsafe fn fn_80ac9d60(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_vanish(this: usize) {
     let mist = DaEnMistMan::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -501,7 +501,7 @@ pub unsafe fn fn_80ac9d60(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable slots, the angle call and the guarded retire are literal.
-pub unsafe fn fn_80ac9f10(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_vanish(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let holder = this + 0x544;
@@ -559,7 +559,7 @@ pub unsafe fn fn_80ac9f10(this: usize) {
 /// # Confidence
 /// medium - the conversion, both rate calls and the effect are literal; the
 /// integer source word's role is inferred from the conversion idiom.
-pub unsafe fn fn_80ac9ff0(this: usize) {
+pub unsafe fn da_en_mist_man_initialize_state_ice_break(this: usize) {
     let mist = DaEnMistMan::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -657,7 +657,7 @@ pub unsafe fn fn_80ac9ff0(this: usize) {
 ///
 /// # Confidence
 /// high - both vtable slots, the angle call and the teardown are literal.
-pub unsafe fn fn_80aca1d0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_ice_break(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let holder = this + 0x544;
@@ -707,7 +707,7 @@ pub unsafe fn fn_80aca1d0(this: usize) {
 /// high - all four strings, the `s16` pair and every call are literal. The
 /// branch at `0x80AC978C` tests the `mullw.` product of the yaw before and
 /// after the angle write (`r29` latched at `0x80AC96DC`), not the new sign.
-pub unsafe fn fn_80ac95d0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -839,7 +839,7 @@ pub unsafe fn fn_80ac95d0(this: usize) {
 /// # Confidence
 /// medium - every call, token and record word is literal; the emitter and
 /// position roles are inferred from the call shapes.
-pub unsafe fn fn_80ac9aa0(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_mist_ed(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -917,7 +917,7 @@ pub unsafe fn fn_80ac9aa0(this: usize) {
 /// medium - every offset, argument and table address is literal, but the three
 /// `0x80B59Dxx` objects are effect name strings; the
 /// `+0xA0` slot contract is not established anywhere in the module.
-pub unsafe fn fn_80ac9870(this: usize) {
+pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1041,7 +1041,7 @@ pub unsafe fn fn_80ac9870(this: usize) {
 /// matrix and spawns one effect.
 ///
 /// # Safety
-/// `this` must be the object returned by [`fn_80ac7fd0`] and the effect and
+/// `this` must be the object returned by [`da_en_mist_man_c_class_init`] and the effect and
 /// archive managers must be live.
 ///
 /// # Confidence
@@ -1139,7 +1139,7 @@ pub unsafe fn fn_80ac8140(this: usize) -> u32 {
 /// Loads the BRRES, binds the model and three clips and starts two of them.
 ///
 /// # Safety
-/// `this` must be the object returned by [`fn_80ac7fd0`] and the archive
+/// `this` must be the object returned by [`da_en_mist_man_c_class_init`] and the archive
 /// manager must be initialised.
 ///
 /// # Confidence
@@ -1717,7 +1717,7 @@ pub unsafe fn fn_80ac9310(rate: f64, this: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtable and every store are literal.
-pub unsafe fn fn_80ac7fd0() -> usize {
+pub unsafe fn da_en_mist_man_c_class_init() -> usize {
     // observed: 0x802DCD74/0x802DCDC0 are the section prologue/epilogue
     // fragments, not functions; they only save and restore the frame.
     let object = call1(F_BASE_NW, 0xBE0) as usize;

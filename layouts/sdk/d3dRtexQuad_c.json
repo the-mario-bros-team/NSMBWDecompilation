@@ -1,0 +1,10 @@
+{
+  "name": "d3dRtexQuad_c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":null,"type":"object","name":"unk_8"},
+    {"offset":40,"size":null,"type":"object","name":"unk_28"}
+  ]
+}

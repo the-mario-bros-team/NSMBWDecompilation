@@ -4229,7 +4229,7 @@ pub unsafe fn fn_800bfe50() {
 //
 // Four of the fourteen slots already have translated bodies elsewhere and are
 // not repeated here: slot 71 `0x800C9A10` is
-// [`crate::engine::frame::fn_800c9a10`]; slots 79-81 `0x800D7C80`,
+// [`crate::engine::frame::sinit_d_lytbase_cpp`]; slots 79-81 `0x800D7C80`,
 // `0x800DD2B0` and `0x800DE510` are the three descriptor-table builders in
 // [`crate::engine::display`]. The ten bodies below are the remaining slots,
 // all reached only through the `.ctors` table.
@@ -4708,10 +4708,10 @@ pub unsafe fn fn_800e5330() {
 //
 // Four of the fourteen slots already have translated bodies elsewhere and are
 // not repeated here: slot 86 `0x800EA060` is
-// [`crate::engine::dsys::fn_800ea060`], slot 87 `0x800F18B0` is
-// [`crate::engine::dsys::fn_800f18b0`], slot 89 `0x800F2680` is
-// [`crate::engine::dsys::fn_800f2680`] and slot 91 `0x800F33D0` is
-// [`crate::engine::dsys::fn_800f33d0`]. The ten bodies below are the
+// [`crate::engine::dsys::sinit_d_wan_kusari_cpp`], slot 87 `0x800F18B0` is
+// [`crate::engine::dsys::sinit_d_wm_map_model_cpp`], slot 89 `0x800F2680` is
+// [`crate::engine::dsys::sinit_d_wm_shadow_volume_cpp`] and slot 91 `0x800F33D0` is
+// [`crate::engine::dsys::sinit_d_wm_connect_cpp`]. The ten bodies below are the
 // remaining slots, all reached only through the `.ctors` table.
 //
 // Extents are prologue-to-`blr` inclusive, measured from the raw words in
@@ -5371,11 +5371,11 @@ pub unsafe fn fn_800fffc0() {
 //
 // Four of the fourteen slots already have translated bodies and are not
 // repeated here: slot 99 `0x80100830` is
-// [`crate::engine::globals::fn_80100830`], slot 102 `0x801025D0` is
-// [`crate::game::worldmap::fn_801025d0`], slot 103 `0x80102C10` is
+// [`crate::engine::globals::sinit_d_a_wm_map_static_cpp`], slot 102 `0x801025D0` is
+// [`crate::game::worldmap::sinit_d_s_stage_static_cpp`], slot 103 `0x80102C10` is
 // [`crate::game::worldmap::wm_projection_globals_init`] (a semantic name for
 // the same address) and slot 111 `0x8010B890` is
-// [`crate::game::worldmap::fn_8010b890`]. The ten bodies below are the
+// [`crate::game::worldmap::sinit_d_goal_manager_cpp`]. The ten bodies below are the
 // remaining slots, all reached only through the `.ctors` table.
 //
 // Extents are prologue-to-`blr` inclusive, measured by recursive descent from
@@ -6168,10 +6168,10 @@ pub unsafe fn fn_8010d0f0() {
 //
 // | slot | word | target | existing body |
 // |-----:|------|--------|---------------|
-// | 113 | `0x802EDBA4` | `0x8010E830` | [`crate::game::worldmap::fn_8010e830`] |
-// | 123 | `0x802EDBCC` | `0x80153400` | [`crate::engine::display::fn_80153400`] |
+// | 113 | `0x802EDBA4` | `0x8010E830` | [`crate::game::worldmap::sinit_d_warning_manager_cpp`] |
+// | 123 | `0x802EDBCC` | `0x80153400` | [`crate::engine::display::sinit_d_a_yoshi_cpp`] |
 // | 125 | `0x802EDBD4` | `0x80159F10` | [`crate::engine::display::dgame_display_register_states`] |
-// | 126 | `0x802EDBD8` | `0x8015B320` | [`crate::engine::display::fn_8015b320`] |
+// | 126 | `0x802EDBD8` | `0x8015B320` | [`crate::engine::display::sinit_d_pausewindow_cpp`] |
 //
 // The ten bodies below are the remaining slots. Nine of them are state-bank
 // installers of the same family as the wave-229/233 sections: each builds
@@ -7709,8 +7709,8 @@ pub unsafe fn fn_801573b0() {
 //
 // | slot | word | target | existing body |
 // |-----:|------|--------|---------------|
-// | 127 | `0x802EDBDC` | `0x8015DDD0` | [`crate::engine::display::fn_8015ddd0`] |
-// | 130 | `0x802EDBE8` | `0x80162ED0` | [`crate::resource::registry::fn_80162ed0`] |
+// | 127 | `0x802EDBDC` | `0x8015DDD0` | [`crate::engine::display::sinit_d_s_boot_cpp`] |
+// | 130 | `0x802EDBE8` | `0x80162ED0` | [`crate::resource::registry::sinit_f_manager_cpp`] |
 //
 // The twelve bodies below are the remaining slots (128, 129 and 131-140;
 // 792 bytes). None of them has a `functions.tsv` row, so all twelve are
@@ -9062,8 +9062,8 @@ pub unsafe fn fn_802753b0() {
 //
 // | slot | word | target | extent | existing owner |
 // |-----:|------|--------|-------:|----------------|
-// | 158 | `0x802EDC58` | `0x80287000` | 300 B | `render::gx_band::fn_80287000` |
-// | 160 | `0x802EDC60` | `0x80295780` |  80 B | `render::gx_band::fn_80295780` |
+// | 158 | `0x802EDC58` | `0x80287000` | 300 B | `render::gx_band::sinit_ef_effectsystem_cpp` |
+// | 160 | `0x802EDC60` | `0x80295780` |  80 B | `render::gx_band::sinit_ef_resource_cpp` |
 //
 // The other twelve have no `functions.tsv` row and had no Rust body, so they
 // are translated here:
@@ -9096,15 +9096,15 @@ pub unsafe fn fn_802753b0() {
 
 /// `0x803FD2D0`: render-thread context reset by [`fn_8027b5a0`].
 ///
-/// The same word is the `thread` argument of `render::gx_band::fn_80280530`
+/// The same word is the `thread` argument of `render::gx_band::nw4r_snd_task_thread_create`
 /// (the render-thread creator), so the object is a thread context rather than a
 /// DMA descriptor.
 const THREAD_803FD2D0_B236: usize = 0x803F_D2D0;
 /// `0x803FD2C0`: registry node written by `0x802DC780` (`context - 0x10`).
 const NODE_803FD2C0_B236: u32 = 0x803F_D2C0;
-/// `0x80280490`: `render::gx_band::fn_80280490`, clears the three control fields.
+/// `0x80280490`: `render::gx_band::nw4r_snd_task_thread_ctor`, clears the three control fields.
 const FN_80280490_B236: usize = 0x8028_0490;
-/// `0x802804B0`: `render::gx_band::fn_802804b0`, stops/detaches the thread.
+/// `0x802804B0`: `render::gx_band::nw4r_snd_task_thread_dtor`, stops/detaches the thread.
 const FN_802804B0_B236: u32 = 0x8028_04B0;
 
 /// Resets the render-thread context and pushes its shutdown node.

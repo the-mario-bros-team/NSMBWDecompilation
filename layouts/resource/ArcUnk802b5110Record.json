@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk802b5110Record",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e"
+    }
+  ]
+}

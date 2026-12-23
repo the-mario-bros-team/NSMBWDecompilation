@@ -42,7 +42,7 @@ use crate::game::bases::*;
 /// the call, while `fn_8074b880` (the same sound call) discards it, so the call
 /// is emitted here directly with the identical `(0x86, 0, &point, 0, 0)`
 /// argument list instead of through that void wrapper.
-pub unsafe fn fn_8074bb00(this: usize) {
+pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
     // observed: the four words are stored at `r1+0x18`; `lwzx` reads
     // `r1 + 0x18 + row * 4` with no bounds check.
     let delays = crate::platform::GuestLocal::at_frame(0x18, [0x3Ci32, 0x5Ai32, 0x78i32, 0x96i32]);
@@ -113,7 +113,7 @@ pub unsafe fn fn_8074bb00(this: usize) {
 /// # Confidence
 /// high - size, vtable and the null guard are explicit; only the class name is
 /// `// unknown:`.
-pub unsafe fn fn_8074b590() -> usize {
+pub unsafe fn da_waki_parabom_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0; the

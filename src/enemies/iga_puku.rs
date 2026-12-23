@@ -37,7 +37,7 @@ use crate::game::enemies::*;
 /// medium - every constant and branch is literal; the per-side sign table
 /// `0x8042C1A0` lives in `main.dol`, so its values are read at run time rather
 /// than quoted.
-pub unsafe fn fn_80a82d30(this: usize) {
+pub unsafe fn da_en_iga_puku_execute_state_swim(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
     call1(FN_8006CD90, this as u32);
     call1(FN_8006CD40, this as u32);
@@ -75,7 +75,7 @@ pub unsafe fn fn_80a82d30(this: usize) {
 
 /// Swim frame step that ends when the tilt limit is reached.
 ///
-/// Same prefix as [`fn_80a82d30`] - model step, two base updates, elapsed-time
+/// Same prefix as [`da_en_iga_puku_execute_state_swim`] - model step, two base updates, elapsed-time
 /// advance, lift, dash, aim step `0x180` - but the tail only steps the tilt
 /// through [`fn_80a82c20`] and switches to `0x80B73578` once the limit is
 /// reached.
@@ -89,7 +89,7 @@ pub unsafe fn fn_80a82d30(this: usize) {
 /// * `this` - the `fugu` actor.
 ///
 /// # Side effects
-/// Same writes as [`fn_80a82d30`] except the mode bytes; may switch the state.
+/// Same writes as [`da_en_iga_puku_execute_state_swim`] except the mode bytes; may switch the state.
 ///
 /// # Safety
 /// Every holder and the class vtable must be live.
@@ -97,7 +97,7 @@ pub unsafe fn fn_80a82d30(this: usize) {
 /// # Confidence
 /// high - the prefix is the literal call sequence and the tail is the single
 /// tilt test.
-pub unsafe fn fn_80a82f20(this: usize) {
+pub unsafe fn da_en_iga_puku_execute_state_turn(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
     call1(FN_8006CD90, this as u32);
     call1(FN_8006CD40, this as u32);
@@ -139,7 +139,7 @@ pub unsafe fn fn_80a82f20(this: usize) {
 ///
 /// # Confidence
 /// high - every constant and the clip name are literal.
-pub unsafe fn fn_80a82ff0(this: usize) {
+pub unsafe fn da_en_iga_puku_initialize_state_jump_ready(this: usize) {
     crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5c4(0x1E);
     crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5e8(0);
     platform::in_frame(crate::platform::rel(0x80A8_2BB0u32), || fn_80a82bb0(
@@ -176,7 +176,7 @@ pub unsafe fn fn_80a82ff0(this: usize) {
 ///
 /// # Confidence
 /// high - every timer step, constant and switch is literal.
-pub unsafe fn fn_80a83080(this: usize) {
+pub unsafe fn da_en_iga_puku_execute_state_jump_ready(this: usize) {
     if crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e8() > 0 {
         let timer = crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e8() - 1;
         crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5e8(timer);
@@ -234,7 +234,7 @@ pub unsafe fn fn_80a83080(this: usize) {
 /// # Confidence
 /// medium - every branch and constant is literal; the sub-state numbering is
 /// inferred from the two comparisons.
-pub unsafe fn fn_80a83200(this: usize) {
+pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
     invoke_slot(this + 0x544, 0x1C);
     call1(FN_8006CD40, this as u32);
     call1(FN_8006CE70, this as u32);
@@ -305,7 +305,7 @@ pub unsafe fn fn_80a83200(this: usize) {
 ///
 /// # Confidence
 /// high - every size, vtable, offset and store value is literal.
-pub unsafe fn fn_80a81d90() -> usize {
+pub unsafe fn da_en_iga_puku_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x848) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
@@ -771,7 +771,7 @@ pub unsafe fn fn_80a82880(this: usize) -> f64 {
 ///
 /// # Confidence
 /// medium - the two calls and the constants are literal; the return type is
-/// inferred from [`fn_80a82d30`], which tests the result.
+/// inferred from [`da_en_iga_puku_execute_state_swim`], which tests the result.
 pub unsafe fn fn_80a828c0(this: usize) -> u32 {
     call3_f64_f64(
         FN_8015F470,

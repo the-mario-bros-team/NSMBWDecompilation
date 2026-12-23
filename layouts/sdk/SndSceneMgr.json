@@ -1,0 +1,32 @@
+{
+  "name": "SndSceneMgr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":16,"size":4,"type":"u32","name":"unk_10"},
+    {"offset":20,"size":4,"type":"i32","name":"unk_14"},
+    {"offset":24,"size":4,"type":"u32","name":"unk_18"},
+    {"offset":28,"size":2,"type":"u16","name":"unk_1c"},
+    {"offset":30,"size":1,"type":"u8","name":"unk_1e"},
+    {"offset":31,"size":1,"type":"u8","name":"unk_1f"},
+    {"offset":32,"size":1,"type":"u8","name":"unk_20"},
+    {"offset":36,"size":4,"type":"u32","name":"unk_24"},
+    {"offset":40,"size":4,"type":"u32","name":"unk_28"},
+    {"offset":44,"size":4,"type":"u32","name":"unk_2c"},
+    {"offset":48,"size":1,"type":"u8","name":"unk_30"},
+    {"offset":52,"size":4,"type":"u32","name":"unk_34"},
+    {"offset":56,"size":1,"type":"u8","name":"unk_38"},
+    {"offset":57,"size":1,"type":"u8","name":"unk_39"},
+    {"offset":58,"size":1,"type":"u8","name":"unk_3a"},
+    {"offset":59,"size":1,"type":"u8","name":"unk_3b"},
+    {"offset":60,"size":1,"type":"u8","name":"unk_3c"},
+    {"offset":61,"size":1,"type":"u8","name":"unk_3d"},
+    {"offset":62,"size":1,"type":"u8","name":"unk_3e"},
+    {"offset":63,"size":1,"type":"u8","name":"unk_3f"},
+    {"offset":64,"size":4,"type":"u32","name":"unk_40"},
+    {"offset":68,"size":1,"type":"u8","name":"unk_44"},
+    {"offset":72,"size":null,"type":"object","name":"unk_48"}
+  ]
+}

@@ -38,7 +38,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - five instructions plus the frame, every operand literal.
-pub unsafe fn fn_800a7890(_first: usize, index: u32) -> u32 {
+pub unsafe fn d_enemy_mng_get_no_get_item_timer(_first: usize, index: u32) -> u32 {
     let record = platform::call1(FN_8005F900_A224, index);
     if record == 0 {
         0
@@ -90,7 +90,7 @@ pub unsafe fn fn_800a7890(_first: usize, index: u32) -> u32 {
 /// # Confidence
 /// high - the branch split, the two selector shifts, the fixed `8000.0f` and the
 /// five call arguments are all literal.
-pub unsafe fn fn_800a74c0(_context: u32, point: usize, kind: u32, mode: u32) {
+pub unsafe fn d_enemy_mng_create_revival_ballon(_context: u32, point: usize, kind: u32, mode: u32) {
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut local = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
     if kind == 0 {
@@ -149,7 +149,7 @@ pub unsafe fn fn_800a74c0(_context: u32, point: usize, kind: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - two instructions, both decoded literally.
-pub unsafe fn fn_800a7550(a: u32, b: u32, c: u32, d: u32, mode: u32, style: u32) -> u32 {
+pub unsafe fn d_enemy_mng_sanbo_eat_create_yoshi_egg(a: u32, b: u32, c: u32, d: u32, mode: u32, style: u32) -> u32 {
     platform::call6(
         W224B_FN_800A7560,
         a,
@@ -193,7 +193,7 @@ pub unsafe fn fn_800a7550(a: u32, b: u32, c: u32, d: u32, mode: u32, style: u32)
 ///
 /// # Confidence
 /// high - both calls and the guard are literal.
-pub unsafe fn fn_800a7860(_context: u32, slot: u32) {
+pub unsafe fn d_enemy_mng_set_no_get_item_timer(_context: u32, slot: u32) {
     let player = platform::call1(W224B_PLAYER_AT, slot);
     if player != 0 {
         platform::call1(W224B_FN_801474B0, player);
@@ -209,7 +209,7 @@ pub unsafe fn fn_800a7860(_context: u32, slot: u32) {
 /// The raw words are `extsb r7,r7` (`0x7CE70774`), `li r8,0` (`0x39000000`)
 /// and `b 0x800A7560` (`0x48000018`): the caller's fifth argument is narrowed
 /// to a signed byte and a sixth argument of `0` is supplied, then the body
-/// tail-branches into [`fn_800a7560`]. Nothing is saved and nothing returns, so
+/// tail-branches into [`d_enemy_mng_common_create_yoshi_egg`]. Nothing is saved and nothing returns, so
 /// the thunk is a one-call wrapper and not a separate queue step.
 ///
 /// # Original
@@ -229,25 +229,25 @@ pub unsafe fn fn_800a7860(_context: u32, slot: u32) {
 /// - `route`: signed route/category byte (`+0x38D` at the one call site).
 ///
 /// # Side effects
-/// Those of [`fn_800a7560`]: one queued effect and one position-mapped copy.
+/// Those of [`d_enemy_mng_common_create_yoshi_egg`]: one queued effect and one position-mapped copy.
 ///
 /// # Safety
 /// `position` must point at three readable floats and `owner` must be the live
-/// display owner; see [`fn_800a7560`].
+/// display owner; see [`d_enemy_mng_common_create_yoshi_egg`].
 ///
 /// # Confidence
 /// high - the three instruction words were read from `work/dol/main.elf` and
 /// the argument layout matches the one existing caller
 /// (`0x80150540`, which passes owner, vector, player, mirror, route in
 /// `r3..r7`).
-pub unsafe fn fn_800a7540(
+pub unsafe fn d_enemy_mng_create_yoshi_egg(
     owner: u32,
     position: *const f32,
     player: u32,
     mirror: u32,
     route: i32,
 ) {
-    crate::platform::in_frame(0x800A_7560, || fn_800a7560(owner, position, player, mirror, (route as i8) as i32, 0));
+    crate::platform::in_frame(0x800A_7560, || d_enemy_mng_common_create_yoshi_egg(owner, position, player, mirror, (route as i8) as i32, 0));
 }
 
 // ---------------------------------------------------------------------------
@@ -310,7 +310,7 @@ pub unsafe fn fn_800a7540(
 /// `work/dol/main.elf`; the `r2` constants were read from the image
 /// (`4.0f`/`0.0f` pair, `0x802F0888[0..3] = 0/3/1/2`) and the one caller
 /// (`0x80150540`) confirms the five live arguments.
-pub unsafe fn fn_800a7560(
+pub unsafe fn d_enemy_mng_common_create_yoshi_egg(
     owner: u32,
     position: *const f32,
     player: u32,
@@ -405,7 +405,7 @@ pub unsafe fn fn_800a7560(
 /// # Confidence
 /// high - the stack layout, the three stores and all five arguments are
 /// literal.
-pub unsafe fn fn_800a7690(_this: u32, position: usize) {
+pub unsafe fn d_enemy_mng_demo_ivy_create(_this: u32, position: usize) {
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut block = crate::platform::GuestLocal::<[f32; 3]>::at_frame(8, [
         read_f32(position),
@@ -444,7 +444,7 @@ pub unsafe fn fn_800a7690(_this: u32, position: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_800a7bf0(this: usize) {
+pub unsafe fn d_enemy_mng_clr_quake_combo_count(this: usize) {
     write_u32(this + 0x154, 0);
 }
 
@@ -497,7 +497,7 @@ pub unsafe fn fn_800a7bf0(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is one loop with a literal word assembly and one call.
-pub unsafe fn fn_800a77a0(
+pub unsafe fn d_enemy_mng_multi_item_set(
     _unused: u32,
     arg: u32,
     words: usize,
@@ -572,7 +572,7 @@ pub unsafe fn fn_800a77a0(
 /// # Confidence
 /// high - the eight-iteration `bdnz`, the four unrolled arms and the
 /// `index + 1` compare are all literal.
-pub unsafe fn fn_800a78d0(this: usize, key: u32, index: u32) -> u32 {
+pub unsafe fn d_enemy_mng_search_magkiller_line_check(this: usize, key: u32, index: u32) -> u32 {
     let wanted = index.wrapping_add(1);
     for group in 0..8usize {
         let base = this + group * 0x10;
@@ -623,7 +623,7 @@ pub unsafe fn fn_800a78d0(this: usize, key: u32, index: u32) -> u32 {
 /// # Confidence
 /// high - the pre-increment, the literal `8` at both compares and the
 /// `r13-0x56D0` load are literal.
-pub unsafe fn fn_800a7c00(this: usize) {
+pub unsafe fn d_enemy_mng_inc_quake_combo_count(this: usize) {
     let next = read_i32(this + 0x154).wrapping_add(1);
     write_u32(this + 0x154, next as u32);
     if next == 8 {
@@ -681,7 +681,7 @@ pub unsafe fn fn_800a7c00(this: usize) {
 /// # Confidence
 /// high - the guard byte, the nine literal ids, the `< 7` bound and the two
 /// call argument lists are literal.
-pub unsafe fn fn_800a7c60(_this: usize, slot: u32, position: u32) {
+pub unsafe fn d_enemy_mng_breakdown_se(_this: usize, slot: u32, position: u32) {
     if read_u8(W224_EVENT_IDS_READY_F) == 0 {
         write_u32(W224_EVENT_IDS_F, 0x19D);
         write_u32(W224_EVENT_IDS_F + 0x04, 0x19E);

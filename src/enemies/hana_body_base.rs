@@ -37,7 +37,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the base, bounds and the sign idiom are literal.
-pub unsafe fn fn_800b6be0(this: usize) -> u32 {
+pub unsafe fn d_hana_body_base_recover_proc(this: usize) -> u32 {
     let result = platform::call3(W88_BLOCK_SCAN, (this + 0x90) as u32, 0, 0x800);
     (result.wrapping_neg() | result) >> 0x1f
 }
@@ -69,7 +69,7 @@ pub unsafe fn fn_800b6be0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the slot and the sub-object base are literal, but the call prints
 /// no receiver; `r3` is the sub-object itself.
-pub unsafe fn fn_800b7a80(this: usize) -> u32 {
+pub unsafe fn d_hana_body_base_angry_proc(this: usize) -> u32 {
     // `lwzu r12,0x8(r3)`: the object is embedded at `+8`.
     let node = this + 8;
     let vtable = read_u32(node) as usize;
@@ -104,7 +104,7 @@ pub unsafe fn fn_800b7a80(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the call, the offset `-0x8000` and the three sums are literal.
-pub unsafe fn fn_800b6930(this: usize) {
+pub unsafe fn d_hana_body_base_calc_pos_angle(this: usize) {
     // `cM::atan2s(+0xB8 - +0xAC, +0xC0 - +0xB4)` in `f1`/`f2`.
     let dx = read_f32(this + 0xB8) - read_f32(this + 0xAC);
     let dz = read_f32(this + 0xC0) - read_f32(this + 0xB4);
@@ -166,7 +166,7 @@ pub unsafe fn fn_800b6930(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the two `r2` words at `-0x6AB4`
 /// are passed through as raw words because the export does not name them.
-pub unsafe fn fn_800b6830(scale: f64, this: usize, position: usize, angles: usize) {
+pub unsafe fn d_hana_body_base_set_pos_angle(scale: f64, this: usize, position: usize, angles: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 15]);
     call3_f32_ptr(
         W100_MTX_TRANSLATE,

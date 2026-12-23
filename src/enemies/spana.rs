@@ -1,8 +1,8 @@
 //! daSpana_c: the Spana board actor in src/enemies/spana.rs, a 0x468-byte dActor_c-based platform that carries a rider and follows the camera height.
 //! It has two variants (flags bit 0): the variant word sets the travel direction (angle step of plus or minus 0x800) and the starting speed.
-//! The spawned flag (flags bit 4) decides whether the board releases itself when its rider is gone or has landed (fn_8073bb50).
+//! The spawned flag (flags bit 4) decides whether the board releases itself when its rider is gone or has landed (da_spana_execute_state_wait).
 //! Its states are switched through the state holder at +0x394 with descriptors 0x80831228 and 0x808311E8.
-//! Start at fn_8073bcc0 (the per-frame camera-following update) and fn_8073b6a0 (the start-of-life reset).
+//! Start at da_spana_execute_state_move (the per-frame camera-following update) and fn_8073b6a0 (the start-of-life reset).
 
 #![allow(unused_imports)]
 
@@ -41,7 +41,7 @@ use crate::platform::rel;
 /// # Confidence
 /// medium - every branch and call is literal; the `0x80162D00` lookup returns
 /// the rider object (inferred from the `+0x390` "gone" byte).
-pub unsafe fn fn_8073bb50(actor: usize) {
+pub unsafe fn da_spana_execute_state_wait(actor: usize) {
     let sp = DaSpana::at(actor);
     if (platform::read_u32(actor + 4) >> 4) & 1 == 1 {
         let rider = abi_call1!(0x8016_2D00, sp.unk_444()) as usize;
@@ -84,7 +84,7 @@ pub unsafe fn fn_8073bb50(actor: usize) {
 /// # Confidence
 /// medium - the stores and constants are literal; `0x80068BC0` is inferred to
 /// return the camera-derived height from its single `0x80429D48` argument.
-pub unsafe fn fn_8073bc00(actor: usize) {
+pub unsafe fn da_spana_initialize_state_move(actor: usize) {
     let sp = DaSpana::at(actor);
     let body = DBaseActor::at(actor);
     let height = call_f32_1(D_ACTOR_CREATE_MNG_ADD_ZPOS_COUNT, platform::read_u32(0x8042_9D48));
@@ -138,7 +138,7 @@ pub unsafe fn fn_8073bc00(actor: usize) {
 /// # Confidence
 /// medium - every constant, offset and branch is literal; the sound context
 /// `0x80429D5C` and the `+0x458` latch role are inferred.
-pub unsafe fn fn_8073bcc0(actor: usize) {
+pub unsafe fn da_spana_execute_state_move(actor: usize) {
     let sp = DaSpana::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -226,7 +226,7 @@ pub unsafe fn fn_8073bcc0(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the class identity is not visible
 /// in the REL, so it is described by the two vtables only.
-pub unsafe fn fn_8073b5c0() -> usize {
+pub unsafe fn da_spana_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x468) as usize;
     if actor != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.

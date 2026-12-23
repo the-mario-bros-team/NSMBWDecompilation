@@ -25,7 +25,7 @@ use crate::game::layouts::{DaZoomPipeBase};
 /// | `bits >> 4 & 0xF` | `16 * n + 16` | `+0x5CC` and `+0x5D8` |
 /// | `bits >> 16 & 3` | the raw value | second `f32` argument |
 ///
-/// `+0x5D0` is also the first `f32` argument of [`fn_80045a10`].
+/// `+0x5D0` is also the first `f32` argument of [`hash_efa42_b69_2145_e248`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80063F80` at `0x80063F80` (176 bytes)
@@ -78,7 +78,7 @@ pub unsafe fn init_80063f80(this: usize, index: u32) {
 
     // observed 0x8006401C: `r5 = 1`, `r6 = 0`, `r7 = 0`, `r3 = this`,
     // `r4 = index`; `f1` carries the `+0x5D0` value, `f2` the two-bit field.
-    crate::platform::in_frame(0x8004_5A10, || fn_80045a10(high as f64, selector, this, index, 1, 0, 0));
+    crate::platform::in_frame(0x8004_5A10, || hash_efa42_b69_2145_e248(high as f64, selector, this, index, 1, 0, 0));
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,20 @@
+{
+  "name": "ArcUnk80275630OutSlot",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 35,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_23"
+    },
+    {
+      "offset": 39,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_27"
+    }
+  ]
+}

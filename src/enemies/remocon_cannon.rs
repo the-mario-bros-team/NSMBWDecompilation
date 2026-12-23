@@ -1,7 +1,7 @@
 //! daEnRemoconCannon_c: the Remocon cannon (model MG_remo_cannon), a cannon that players take over from a Dokan cannon and aim with the Remocon before it fires.
 //! Players queue in a four-slot list (slot_0..slot_3); the cannon waits, wakes, is controlled (aim), fires, ends the fire and recovers its rest angle.
 //! States (action_state 1..3 inside each): Wait, Waken, Control (aim), Fire, FireEnd, Recover.
-//! Start at fn_80af3d60 (executeState_Control) and fn_80af3f70 (initializeState_Fire); the constructor is fn_80af20f0 and the model build is fn_80af2810.
+//! Start at da_en_remocon_cannon_execute_state_control (executeState_Control) and da_en_remocon_cannon_initialize_state_fire (initializeState_Fire); the constructor is da_en_remocon_cannon_c_class_init and the model build is da_en_remocon_cannon_create_model.
 //! Sub-objects: the guide (RemoconGuide_c at +0x7BC, guide_wait and guide_st clips) and two effect parts (RemoconPart_c at +0x8FC).
 
 #![allow(unused_imports)]
@@ -255,7 +255,7 @@ pub unsafe fn fn_80af25a0(this: usize) {
 /// # Confidence
 /// medium - all calls are literal; the render-block argument and the two
 /// stack word pairs are typed from their use.
-pub unsafe fn fn_80af2810(this: usize) {
+pub unsafe fn da_en_remocon_cannon_create_model(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -355,7 +355,7 @@ pub unsafe fn fn_80af2810(this: usize) {
 /// # Confidence
 /// medium - the colour-to-rate table is literal; the rate/place calls are
 /// identified only by their argument shapes.
-pub unsafe fn fn_80af2bf0(this: usize) {
+pub unsafe fn da_en_remocon_cannon_set_body_color(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let id = (cannon.slot_0() as u32) as i32;
     if id >= 0 {
@@ -406,7 +406,7 @@ pub unsafe fn fn_80af2bf0(this: usize) {
 /// # Confidence
 /// medium - the four-slot loop and both guards are literal; the callee role is
 /// inferred from the "tail" effect names used by the block.
-pub unsafe fn fn_80af2f60(this: usize) {
+pub unsafe fn da_en_remocon_cannon_undef_80a95c00(this: usize) {
     for slot in 0..4usize {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
         if player != 0
@@ -772,7 +772,7 @@ pub unsafe fn fn_80af3350(this: usize) -> u32 {
 /// `1` when the ring was already empty or the new head is empty.
 ///
 /// # Side effects
-/// Calls [`fn_80af3400`] with the ring head as the player slot, then shifts the
+/// Calls [`da_en_remocon_cannon_fire_player`] with the ring head as the player slot, then shifts the
 /// ring through [`fn_80af3540`].
 ///
 /// # Safety
@@ -788,7 +788,7 @@ pub unsafe fn fn_80af33a0(this: usize) -> u32 {
     if slot == u32::MAX {
         return 1;
     }
-    platform::in_frame(rel(0x80AF_3400u32), || fn_80af3400(this, slot));
+    platform::in_frame(rel(0x80AF_3400u32), || da_en_remocon_cannon_fire_player(this, slot));
     fn_80af3540(this);
     let head = (cannon.slot_0() as u32).wrapping_add(1);
     // observed: `countLeadingZeros(x) >> 5`, i.e. "head == 0".
@@ -986,7 +986,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
 /// # Confidence
 /// medium - the state machine is literal; `0x8005F900`/`0x8013FAC0` have
 /// their arguments inferred, as in [`fn_80af2ff0`].
-pub unsafe fn fn_80af3a90(this: usize) {
+pub unsafe fn da_en_remocon_cannon_execute_state_wait(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let act = DActor::at(this);
     let state = act.action_state() as i32;
@@ -1033,7 +1033,7 @@ pub unsafe fn fn_80af3a90(this: usize) {
 /// # Confidence
 /// medium - the constants `24.0` and `0.75` were verified in the REL image;
 /// the timer/step roles are inferred from their use in the frame steps.
-pub unsafe fn fn_80af3b40(this: usize) {
+pub unsafe fn da_en_remocon_cannon_initialize_state_waken(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -1079,7 +1079,7 @@ pub unsafe fn fn_80af3b40(this: usize) {
 /// # Confidence
 /// medium - the angle arithmetic is literal; `0x8006CD40` is shown with no
 /// argument in the export.
-pub unsafe fn fn_80af3c00(this: usize) {
+pub unsafe fn da_en_remocon_cannon_execute_state_waken(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let en = DEn::at(this);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
@@ -1119,14 +1119,14 @@ pub unsafe fn fn_80af3c00(this: usize) {
 /// # Confidence
 /// medium - the stores and calls are literal; the stack block passed to
 /// `0x8016C890` is typed as a vec3 from its use.
-pub unsafe fn fn_80af3c80(this: usize) {
+pub unsafe fn da_en_remocon_cannon_initialize_state_control(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     body.angle().set_y((0x8000 as u16) as i16);
     cannon.set_control_timer(0xD as i32);
     act.set_action_state(1);
-    platform::in_frame(rel(0x80AF_2BF0u32), || fn_80af2bf0(this));
+    platform::in_frame(rel(0x80AF_2BF0u32), || da_en_remocon_cannon_set_body_color(this));
 
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(BURST_NAME_CHANGE_MARK));
     let mut clip_word = GuestLocal::new([clip]);
@@ -1180,7 +1180,7 @@ pub unsafe fn fn_80af3c80(this: usize) {
 /// # Confidence
 /// medium - every branch and store is literal; three callees (`0x80AF3850`,
 /// `0x800B3720`/`0x800B3750`) have inferred roles.
-pub unsafe fn fn_80af3d60(this: usize) {
+pub unsafe fn da_en_remocon_cannon_execute_state_control(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1300,7 +1300,7 @@ pub unsafe fn fn_80af3d60(this: usize) {
 /// medium - the spawn sequence is literal; when the colour field is outside
 /// 0..3 the export reuses the player pointer as the effect name, which is
 /// preserved literally.
-pub unsafe fn fn_80af3f70(this: usize) {
+pub unsafe fn da_en_remocon_cannon_initialize_state_fire(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -1415,7 +1415,7 @@ pub unsafe fn fn_80af3f70(this: usize) {
 /// # Confidence
 /// high - the two states, the timer values `3`/`0x78` and both transitions are
 /// literal.
-pub unsafe fn fn_80af4150(this: usize) {
+pub unsafe fn da_en_remocon_cannon_execute_state_fire(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -1458,7 +1458,7 @@ pub unsafe fn fn_80af4150(this: usize) {
 /// # Confidence
 /// medium - the calls and constants are literal; the two-mode pairing is
 /// inferred from `0x801680E0`/`0x80169F80` usage elsewhere in this file.
-pub unsafe fn fn_80af4210(this: usize) {
+pub unsafe fn da_en_remocon_cannon_initialize_state_fire_end(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let zero = ro_f32(F_0);
     call3_f64(ANM_TEX_PAT_SET_FRAME, zero as f64, cannon.tex_pat_addr(), 0);
@@ -1497,7 +1497,7 @@ pub unsafe fn fn_80af4210(this: usize) {
 ///
 /// # Confidence
 /// high - the mirrored arithmetic and the state switch are literal.
-pub unsafe fn fn_80af43c0(this: usize) {
+pub unsafe fn da_en_remocon_cannon_execute_state_recover(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let en = DEn::at(this);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
@@ -1585,7 +1585,7 @@ pub unsafe fn fn_80af38b0(this: usize) -> u32 {
 /// slots are literal. The colour mode is read from the player, not the actor:
 /// the raw stream loads it through `r31`, which the loop sets to the player
 /// object at `0x80AF2D5C` (`docs/SPEC_WAVE145_ENEMIES.md` has this as `this`).
-pub unsafe fn fn_80af2cf0(this: usize) {
+pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let mut position = GuestLocal::new([0u32; 3]);
     let mut slot = 0usize;
@@ -1686,7 +1686,7 @@ pub unsafe fn fn_80af2cf0(this: usize) {
 /// medium - the radius table, the `qr3` widen, the `1/256` scale and both trig
 /// calls are literal; the contracts of `0x8013FAA0` and `0x80146E20` and the
 /// meaning of the four radius words are `// inferred:`.
-pub unsafe fn fn_80af3400(this: usize, slot: u32) {
+pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
     let cannon = DaEnRemoconCannon::at(this);
     let player = call1(DA_PY_MNG_GET_PLAYER, slot) as usize;
     if player == 0 {
@@ -1744,7 +1744,7 @@ pub unsafe fn fn_80af3400(this: usize, slot: u32) {
 /// high - all four rates, both clip calls and the `guide_st` name are literal;
 /// the sole open item was the four-byte-early extent, and the trailing `blr`
 /// belongs to this body.
-pub unsafe fn fn_80af2400(actor: usize, player: u32) {
+pub unsafe fn da_en_remocon_cannon_setup_guide(actor: usize, player: u32) {
     let target = call1(DA_PY_MNG_GET_PLAYER, player) as usize;
     let mut rate = ro_f32(F_0_2);
 
@@ -1816,7 +1816,7 @@ pub unsafe fn fn_80af2400(actor: usize, player: u32) {
 /// # Confidence
 /// high - both `qr3` widens, the `32.0` radius and the three stores are
 /// literal; the trig helpers are already translated.
-pub unsafe fn fn_80af3570(out: usize, src: usize) {
+pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
     let turns = platform::read_u16(src + 0x7A4) as f32 * ro_f32(F_0_003906_2);
     let sine = w141_sin16(turns);
     let cosine = w141_cos16(turns);
@@ -1852,7 +1852,7 @@ pub unsafe fn fn_80af3570(out: usize, src: usize) {
 /// medium - the two conditions and the two stores are literal; `0x80AF3840`
 /// has no export row and is decoded as the 16-byte `0x8015F4F0` tail thunk
 /// (`extsh r4` / `li r5,0x400` / `+0x7A4`).
-pub unsafe fn fn_80af42c0(this: usize) {
+pub unsafe fn da_en_remocon_cannon_execute_state_fire_end(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let owner = cannon.body() as usize;
     call1(platform::read_u32(owner + 0x1C) as usize, (this + 0x544) as u32);
@@ -1930,7 +1930,7 @@ pub unsafe fn fn_80af3850(this: usize) -> i32 {
 /// # Confidence
 /// medium - the four instructions are literal; the callee's argument roles are
 /// inferred from the `(s16*, s16, size)` shape and its callers.
-pub unsafe fn fn_80af3840(this: usize, angle: i32) -> u32 {
+pub unsafe fn da_en_remocon_cannon_undef_80a964e0(this: usize, angle: i32) -> u32 {
     // observed: `extsh r4,r4` / `li r5,400` / `addi r3,r3,0x7A4`.
     let halfword = (angle as u16) as i16;
     call3(
@@ -2051,7 +2051,7 @@ pub unsafe fn fn_80af4d40(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - every allocation, initialiser and vtable store is literal.
-pub unsafe fn fn_80af20f0() -> usize {
+pub unsafe fn da_en_remocon_cannon_c_class_init() -> usize {
     let this = call1(F_BASE_NW, 0xB60) as usize;
     if this != 0 {
         call1(D_EN_CT, this as u32);

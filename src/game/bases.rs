@@ -277,12 +277,12 @@
 //! `manjirou` lift actor's remaining bodies (`0x806F0BC0..0x806F1560`) - the
 //! motion reset/aim writers [`fn_806f0bc0`]/[`fn_806f0d00`], the rolling-wheel
 //! angle history [`fn_806f1110`]/[`fn_806f1140`]/[`fn_806f1170`] and the
-//! start/exit handlers [`fn_806f1340`]/[`fn_806f1480`]/[`fn_806f1560`]; the
+//! start/exit handlers [`da_manta_execute_state_fly_rise`]/[`da_manta_execute_state_fly_wait`]/[`da_manta_execute_state_fly_fall`]; the
 //! respawn spawner (`0x806F1D70..0x806F1FD0`) that turns its `+0x39C` records
 //! into `0x20F` actors; the rider-count timer class
 //! (`0x806F2460..0x806F2A90`); the `0x768`-byte menu object whose constructor
 //! is [`fn_806f52b0`] (`0x806F5220..0x806F5330`); and four `0x806F8A70..0x806F8EB0`
-//! helpers. Start with [`fn_806f1340`] (the manjirou state machine) and
+//! helpers. Start with [`da_manta_execute_state_fly_rise`] (the manjirou state machine) and
 //! [`fn_806f1fd0`] (the spawn loop).
 //! Wave 64 adds 29 functions from the `0x8074` bucket. Two clusters: the
 //! multi-player marker actor at `0x80740160..0x80742800` (the `+0x430`/
@@ -796,12 +796,12 @@
 //! [`ship_cannon_load_model`], [`load_rot_large`]) to the deep-sea light loader
 //! [`light_water_load_torch_model`] and the treasure-box loader [`strong_box_load_model`]. Wave 31 adds
 //! 30 functions from `0x8074E120..0x8074FF90`: the unnamed `0x3A0`-byte actor
-//! spawner ([`fn_8074e120`] and its count/respawn methods), the
+//! spawner ([`da_waki_togetekkyu_c_class_init`] and its count/respawn methods), the
 //! `box_iron_machine` constructor/loader/update/effect pair
-//! ([`fn_8074e7d0`], [`fn_8074e8d0`], [`fn_8074e980`], [`fn_8074ea10`]), and
+//! ([`fn_8074e7d0`], [`fn_8074e8d0`], [`fn_8074e980`], [`da_waki_wood_box_execute_state_move`]), and
 //! the `warp_cannon` constructor and loader ([`class_init_8074edb0`],
 //! [`fn_8074f1a0`]) with its capture checks, player masks and five effect
-//! phases. For wave 31, start with [`fn_8074e120`] (the spawner), then read
+//! phases. For wave 31, start with [`da_waki_togetekkyu_c_class_init`] (the spawner), then read
 //! [`fn_8074e8d0`] (`box_iron_machine`) and [`fn_8074f1a0`]
 //! (`warp_cannon`); [`fn_8074f410`] and [`fn_8074f580`] are the capture
 //! eligibility and player-count checks. Wave 32 adds 30 functions from the
@@ -1071,7 +1071,7 @@
 //! mirror toggles [`execute_state_show_rule_wait_806f68f0`]/[`execute_state_move_806f6990`], the frame-change gate
 //! [`fn_806f7940`], the position-to-mover writer [`fn_806f7a40`], the
 //! mover-to-position reader [`fn_806f7ab0`] and the handle-gated release
-//! [`fn_806f4b10`]. The class layout this pass relies on is documented in the
+//! [`da_mega_hammer_execute_state_wait`]. The class layout this pass relies on is documented in the
 //! section comment above [`fn_806f2cd0`].
 //!
 //! Wave 85 adds 29 functions from the `0x8076` bucket, two neighbouring actor
@@ -1130,7 +1130,7 @@
 //! compaction, and [`fn_8074c1f0`]/[`fn_8074d940`] the duplicate-character
 //! gates. [`fn_8074b390`] walks a five-link child chain, [`fn_8074b470`]
 //! compares a class name after its last colon, and
-//! [`fn_8074b590`]/[`da_waki_puku_puku_c_class_init`]/[`fn_8074d1c0`]/[`fn_8074d6a0`] are the
+//! [`da_waki_parabom_c_class_init`]/[`da_waki_puku_puku_c_class_init`]/[`da_waki_search_mag_killer_c_class_init`]/[`da_waki_slip_penguin2_c_class_init`] are the
 //! four small allocators of the family. [`fn_8074d9d0`] returns the camera-
 //! relative height difference and [`fn_8074db10`] an eight-step counter. The
 //! paired-single (GQR) neighbours of both families are deferred; see
@@ -1358,7 +1358,7 @@
 //! `0x807A7860..0x807A80D0` adds the three state seams, the player-list walk
 //! [`fn_807a7d70`]/[`fn_807a7df0`], the counter reset and re-baseline
 //! [`fn_807a7e60`]/[`fn_807a7eb0`], the event dispatch
-//! [`fn_807a7f10`]/[`fn_807a7f80`] and the four-timer query [`d_cs_seq_mng_undef_80915630`].
+//! [`fn_807a7f10`]/[`d_cs_seq_mng_fun_80915600`] and the four-timer query [`d_cs_seq_mng_undef_80915630`].
 //! The stack-overlapped setup `0x807A7C40` is left
 //! untranslated; see `docs/COVERAGE_WAVE99_BASES.md`.
 //! Wave 100 adds 30 functions from the `0x8077` bucket, the member half of the
@@ -1509,9 +1509,9 @@
 //! collision-spawner state machine at `0x806B00F0..0x806B0C90` (release wrapper,
 //! the table-driven `0x15A` spawn [`fn_806b04e0`], the stage-rectangle scans
 //! [`fn_806b05a0`] / [`fn_806b06b0`], the gate/countdown pair
-//! [`fn_806b07e0`] / [`fn_806b0900`], the two ring initialisers
-//! [`fn_806b0a60`] / [`fn_806b0c20`] and the sixteen-column table walk
-//! [`fn_806b0c90`]); the `0x135C` actor's record lookup and rebind helpers
+//! [`da_kazan_mgr_execute_state_ready`] / [`da_kazan_mgr_execute_state_wait`], the two ring initialisers
+//! [`da_kazan_mgr_initialize_state_make`] / [`da_kazan_mgr_initialize_state_usual_make`] and the sixteen-column table walk
+//! [`da_kazan_mgr_execute_state_usual_make`]); the `0x135C` actor's record lookup and rebind helpers
 //! `0x806B3B50..0x806B42D0`; the five vtable constant getters
 //! `0x806B4D70..0x806B4DA0` and `0x806B4F40`; the four packed-nibble flag
 //! queries `0x806B77D0..0x806B7860`; and the `wendy` ring actor's child-chain
@@ -5897,14 +5897,14 @@ pub(crate) unsafe fn interface_call(interface: usize, object: u32, offset: u32) 
 ///
 /// # Confidence
 /// high - identical to the shipped dispatcher body.
-/// Delegates to [`crate::runtime::cpp::fn_802dcbfc`], the canonical owner of this address.
+/// Delegates to [`crate::runtime::cpp::ptmf_scall`], the canonical owner of this address.
 pub(crate) unsafe fn interface_call_desc(descriptor: Descriptor, object: u32) -> u32 {
-    // canonical: crate::runtime::cpp::fn_802dcbfc owns this address. Its Rust
+    // canonical: crate::runtime::cpp::ptmf_scall owns this address. Its Rust
     // parameters are `(this, pmf)`: the receiver stays first and the `r12`
     // descriptor, which Rust cannot place in `r12`, is passed as the second
     // argument. Passing them the other way round reads the object's first word
     // as the descriptor's `this_delta`.
-    crate::runtime::cpp::fn_802dcbfc(object as usize, descriptor)
+    crate::runtime::cpp::ptmf_scall(object as usize, descriptor)
 }
 
 /// Same dispatcher as [`interface_call`], with one extra register argument.

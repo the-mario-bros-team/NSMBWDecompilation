@@ -1,0 +1,26 @@
+{
+  "name": "Obj_800e4010",
+  "base": null,
+  "size": 1737,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "mask_hi"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "mask_lo"
+    },
+    {
+      "offset": 1736,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c8"
+    }
+  ]
+}

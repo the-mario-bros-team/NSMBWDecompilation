@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{HomebuttonHomeButton};
 use crate::ui::hud::*;
 
 
@@ -43,7 +44,8 @@ use crate::ui::hud::*;
 /// medium - the integer control flow and the two table walks are exact; the
 /// float constants are read from `.sdata2` at run time and the paired-single
 /// rendering is not literal.
-pub unsafe fn fn_80176410(this: usize) {
+pub unsafe fn homebutton_home_button_init_volume(this: usize) {
+    let homebutton_home_button = HomebuttonHomeButton::at(this);
     // observed: `uVar3 = FUN_801e3420();` then `uVar3 & 0xff`.
     let level = (call0_r(FN_801E3420) & 0xFF) as f32;
 
@@ -52,14 +54,14 @@ pub unsafe fn fn_80176410(this: usize) {
     let gauge = platform::read_f32(DAT_802F5DB4)
         + platform::read_f32(DAT_802F5DB8) * level;
     // observed: the result is truncated to `int` and stored at `+0x84`.
-    platform::write_u32(this + 0x84, gauge as i32 as u32);
+    homebutton_home_button.set_unk_84(((gauge as i32 as u32) as i32));
 
     platform::call1(FN_801E3460, 0x7F);
 
     // observed: four widgets, one per controller channel.
     // observed: `lwz 0x84` / `xoris 0x8000` / `lfd` of the double 2^52 + 2^31 at
     // 0x802F5DC0 / `fsubs`: the signed int as f32, then `fdivs`.
-    let value = platform::read_i32(this + 0x84) as f32;
+    let value = homebutton_home_button.unk_84() as f32;
     let normalized = value / platform::read_f32(DAT_802F5DBC);
 
     for player in 0..4usize {
@@ -70,7 +72,7 @@ pub unsafe fn fn_80176410(this: usize) {
 
     // observed: ten segments; below the gauge value = state 0x0A, else 0x09.
     for slot in 0..10u32 {
-        let state = if (slot as i32) < platform::read_i32(this + 0x84) {
+        let state = if (slot as i32) < homebutton_home_button.unk_84() {
             0x0A
         } else {
             0x09
@@ -113,27 +115,28 @@ pub unsafe fn fn_80176410(this: usize) {
 /// # Confidence
 /// high for the call sequence and the stores; medium for the callback's role
 /// (`// inferred:` a begin/end notification pair).
-pub unsafe fn fn_80176610(this: usize) {
-    let callback = platform::read_u32(platform::read_u32(this + 4) as usize + 0x14) as usize;
+pub unsafe fn homebutton_home_button_init_sound(this: usize) {
+    let homebutton_home_button = HomebuttonHomeButton::at(this);
+    let callback = platform::read_u32(homebutton_home_button.unk_4() as usize + 0x14) as usize;
     if callback != 0 {
         platform::call2(callback, 0, 0);
     }
 
-    platform::write_u16(this + 0x624, call0_r(FN_801A18C0) as u16);
-    platform::write_u16(this + 0x626, call0_r(FN_801A18D0) as u16);
-    platform::write_u16(this + 0x628, call0_r(FN_801A18E0) as u16);
+    homebutton_home_button.set_unk_624(call0_r(FN_801A18C0) as u16);
+    homebutton_home_button.set_unk_626(call0_r(FN_801A18D0) as u16);
+    homebutton_home_button.set_unk_628(call0_r(FN_801A18E0) as u16);
 
     platform::call2(FN_801A9B00, p32(this + 0x62C), p32(this + 0x630));
     platform::call2(FN_801A0DF0, p32(this + 0x794), p32(this + 0x798));
     platform::call2(FN_801A9AF0, p32(FN_80174DF0), p32(FN_80174E00));
 
     // observed: the six stores appear in this order in the Ghidra output.
-    platform::write_u32(this + 0x78C, platform::read_u32(DAT_802F5D90));
-    platform::write_u32(this + 0x784, platform::read_u32(DAT_802F5DC8));
-    platform::write_u32(this + 0x77C, platform::read_u32(DAT_802F5DCC));
-    platform::write_u32(this + 0x788, platform::read_u32(DAT_802F5D90));
-    platform::write_u32(this + 0x790, platform::read_u32(DAT_802F5D90));
-    platform::write_u32(this + 0x780, platform::read_u32(DAT_802F5D94));
+    homebutton_home_button.set_unk_78c(platform::read_u32(DAT_802F5D90));
+    homebutton_home_button.set_unk_784(platform::read_u32(DAT_802F5DC8));
+    homebutton_home_button.set_unk_77c(platform::read_u32(DAT_802F5DCC));
+    homebutton_home_button.set_unk_788(platform::read_u32(DAT_802F5D90));
+    homebutton_home_button.set_unk_790(platform::read_u32(DAT_802F5D90));
+    homebutton_home_button.set_unk_780(platform::read_u32(DAT_802F5D94));
 
     platform::call1(FN_801A33B0, p32(this + 0x634));
     platform::call2(FN_801A0CA0, p32(FN_801A3450), p32(this + 0x634));
@@ -148,7 +151,7 @@ pub unsafe fn fn_80176610(this: usize) {
 
     let controller_type = call0_r(FN_801DD450) as u8;
     platform::call1(THUNK_80191250, controller_type as u32);
-    platform::write_u8(this + 0x97, 1);
+    homebutton_home_button.set_unk_97(1);
 }
 
 /// Refreshes the `N_Trans` node and battery panes for four player slots.
@@ -183,7 +186,8 @@ pub unsafe fn fn_80176610(this: usize) {
 /// # Confidence
 /// medium - the loops and pane offsets are exact; the second argument is
 /// reconstructed from the register-save prologue.
-pub unsafe fn fn_80176740(this: usize, players: usize) {
+pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
+    let homebutton_home_button = HomebuttonHomeButton::at(this);
     for player in 0..4usize {
         let connected = platform::read_u32(players + player * 4) != 0;
 
@@ -197,7 +201,7 @@ pub unsafe fn fn_80176740(this: usize, players: usize) {
 
         // observed: the `N_Trans` update is skipped when the resource word at
         // `+0x20` is non-zero.
-        if platform::read_u32(platform::read_u32(this + 4) as usize + 0x20) == 0 {
+        if platform::read_u32(homebutton_home_button.unk_4() as usize + 0x20) == 0 {
             let trans = platform::call3(
                 vtable_method(layout, 0, 0x3C),
                 p32(layout),
@@ -229,7 +233,7 @@ pub unsafe fn fn_80176740(this: usize, players: usize) {
     }
 
     // observed: four groups of four battery-power panes, all hidden.
-    let battery_owner = platform::read_u32(this + 0x238) as usize;
+    let battery_owner = homebutton_home_button.unk_238() as usize;
     let battery_layout = platform::read_u32(battery_owner + 0x10) as usize;
     for i in 0..16usize {
         let name = platform::read_u32(TABLE_BATTERY_POWER_PANES + i * 4);
@@ -242,7 +246,7 @@ pub unsafe fn fn_80176740(this: usize, players: usize) {
         platform::write_u8(pane + 0xCF, platform::read_u8(pane + 0xCF) & 0xFE);
     }
 
-    platform::write_u32(this + 0x7C, 0);
+    homebutton_home_button.set_unk_7c(0);
 }
 
 /// Shows the four battery-power panes of one player according to its segment
@@ -275,11 +279,12 @@ pub unsafe fn fn_80176740(this: usize, players: usize) {
 /// # Confidence
 /// medium - every store is exact; the `0x15`/`0x11` state names and the
 /// battery-level meaning are inferred from the table shape.
-pub unsafe fn fn_801786b0(this: usize, player: u32) {
+pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
+    let homebutton_home_button = HomebuttonHomeButton::at(this);
     let state = this + player as usize * 0x18;
     let segments = platform::read_u8(state + 0x1C0);
 
-    let layout_owner = platform::read_u32(this + 0x238) as usize;
+    let layout_owner = homebutton_home_button.unk_238() as usize;
     let layout = platform::read_u32(layout_owner + 0x10) as usize;
 
     for segment in 0..4u32 {
@@ -306,8 +311,8 @@ pub unsafe fn fn_801786b0(this: usize, player: u32) {
     platform::call1(FN_80171400, p32(pane));
     platform::write_u32(pane + 0x14, 1);
 
-    if platform::read_i32(this + 0x7C) < 100 {
-        platform::write_u32(this + 0x7C, 0);
+    if (homebutton_home_button.unk_7c() as i32) < 100 {
+        homebutton_home_button.set_unk_7c(0);
     }
 
     platform::call1(
@@ -346,17 +351,18 @@ pub unsafe fn fn_801786b0(this: usize, player: u32) {
 /// # Confidence
 /// medium - the arithmetic and call order are exact; the GX helper identities
 /// are inferred from their arguments (`// unknown:` exact GX entry points).
-pub unsafe fn fn_801788c0(this: usize) {
+pub unsafe fn homebutton_home_button_draw(this: usize) {
+    let homebutton_home_button = HomebuttonHomeButton::at(this);
     platform::call0(FN_80175170);
 
-    let owner = platform::read_u32(this + 0x238) as usize;
+    let owner = homebutton_home_button.unk_238() as usize;
     platform::call2(
         vtable_method(owner, 0, 0x28),
         p32(owner),
         p32(this + 600),
     );
 
-    if platform::read_u32(platform::read_u32(this + 4) as usize + 0x20) == 0 {
+    if platform::read_u32(homebutton_home_button.unk_4() as usize + 0x20) == 0 {
         // observed: offsets 0x248, 0x244, 0x240, 0x23C (four players).
         for offset in [0x248usize, 0x244, 0x240, 0x23C] {
             let player_owner = platform::read_u32(this + offset) as usize;
@@ -370,8 +376,8 @@ pub unsafe fn fn_801788c0(this: usize) {
 
     // observed: `(used << 8) - used` then a signed `divw` by `total`, with no
     // guard; `divw` by zero gives -1 for a negative dividend, 0 otherwise.
-    let used = platform::read_u32(this + 0x454);
-    let total = platform::read_u32(this + 0x458);
+    let used = homebutton_home_button.unk_454();
+    let total = homebutton_home_button.unk_458();
     let scaled = used.wrapping_mul(0xFF) as i32;
     let alpha = scaled
         .checked_div(total as i32)
@@ -380,7 +386,7 @@ pub unsafe fn fn_801788c0(this: usize) {
     platform::call0(FN_80175170);
 
     // observed: `CONCAT31(*(undefined3 *)(this + 0x461), (char)alpha)`.
-    let color_word = if platform::read_u8(this + 0x460) == 0 {
+    let color_word = if homebutton_home_button.unk_460() == 0 {
         alpha & 0xFF
     } else {
         ((platform::read_u32(this + 0x460) & 0x00FF_FFFF) << 8) | (alpha & 0xFF)

@@ -34,7 +34,7 @@ use crate::game::enemies::*;
 /// medium - every size and offset is literal; the base-actor constructor's
 /// `this` argument is inferred from the sibling constructors (Ghidra shows no
 /// visible argument).
-pub unsafe fn fn_80ac0660() -> usize {
+pub unsafe fn da_en_maruta_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x5E8) as usize;
     if base != 0 {
         // inferred: the base-actor constructor takes the instance in r3, as in

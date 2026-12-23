@@ -1,0 +1,20 @@
+{
+  "name": "Obj_8026f540Child",
+  "base": null,
+  "size": 208,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 196,
+      "size": 4,
+      "type": "u32",
+      "name": "owner"
+    },
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cc"
+    }
+  ]
+}

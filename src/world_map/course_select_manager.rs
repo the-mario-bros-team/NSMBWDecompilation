@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{CourseSelectManagerUnk530, CourseSelectManagerUnk70, DCourseSelectManager, DInfo};
 use super::engine::*;
-use crate::game::layouts::{DCourseSelectManager};
 
 /// `"dCourseSelectManager_c::StateID_FadeEndWait"`
 const STR_DCOURSESELECTMANAGER_C_STATEID_FADEENDWAIT: usize = 0x8082_1FD4;
@@ -712,8 +712,9 @@ pub unsafe fn d_course_select_manager_initialize_state_save_window_open(this: us
     let manager = DCourseSelectManager::at(this);
     abi_call1!(D_WM_LIB_SAVE_PLAYER_POS_INFO, this);
     let object = manager.unk_530() as usize;
-    platform::write_u32(object + 0x28C, 1);
-    platform::write_u8(object + 0x295, 1);
+    let manager_530 = CourseSelectManagerUnk530::at(object);
+    manager_530.set_unk_28c(1);
+    manager_530.set_unk_295(1);
 }
 
 /// Dispatches one of four `0x8083xxxx` callbacks from `+0x550`.
@@ -944,8 +945,9 @@ pub unsafe fn fn_807c1fe0(this: usize) {
     fn_807c3a90(this);
     abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
     let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
     abi_call2!(
-        platform::read_u32(vtable + 0x18) as usize,
+        manager_70.unk_18() as usize,
         this + 0x70,
         crate::platform::rel(0x8083_4540u32)
     );
@@ -979,10 +981,12 @@ pub unsafe fn fn_807c1fe0(this: usize) {
 pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let object = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(object + 0xAFD, fn_807bb0c0() as u8);
+    let info = DInfo::at(object);
+    info.set_unk_afd(fn_807bb0c0() as u8);
     let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
     abi_call2!(
-        platform::read_u32(vtable + 0x18) as usize,
+        manager_70.unk_18() as usize,
         this + 0x70,
         crate::platform::rel(0x8083_4540u32)
     );
@@ -1049,14 +1053,16 @@ pub unsafe fn d_course_select_manager_initialize_state_stock_item_select_wait(th
 pub unsafe fn d_course_select_manager_execute_state_save_window_close(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let object = manager.unk_530() as usize;
-    if platform::read_u8(object + 0x295) == 0 {
-        if platform::read_u32(object + 0x284) == 1 {
+    let manager_530 = CourseSelectManagerUnk530::at(object);
+    if manager_530.unk_295() == 0 {
+        if manager_530.unk_284() == 1 {
             crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || fn_807c1fe0(this));
             manager.set_unk_542(0);
         } else {
             let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_4780u32)
             );
@@ -1091,8 +1097,9 @@ pub unsafe fn d_course_select_manager_initialize_state_interrupt_save_window_ope
     let manager = DCourseSelectManager::at(this);
     abi_call1!(D_WM_LIB_SAVE_PLAYER_POS_INFO, this);
     let object = manager.unk_530() as usize;
-    platform::write_u32(object + 0x28C, 0xF);
-    platform::write_u8(object + 0x295, 1);
+    let manager_530 = CourseSelectManagerUnk530::at(object);
+    manager_530.set_unk_28c(0xF);
+    manager_530.set_unk_295(1);
 }
 
 /// Arms the `+0xC0` controller, latches `0x807714F0` and plays cue `0x79`.
@@ -1206,15 +1213,16 @@ pub unsafe fn d_course_select_manager_execute_state_now_save(this: usize) {
     if abi_call1!(D_SAVE_MNG_IS_NAND_BUSY, platform::read_u32(0x8042_A040)) == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
         let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
         if pending == 0 {
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_47C0u32)
             );
         } else {
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_4A40u32)
             );
@@ -1265,8 +1273,9 @@ pub unsafe fn d_course_select_manager_execute_state_save_end_window_on_stage(thi
         let allocator = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(allocator, 0x20, 0x900) != 0 {
             let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_4800u32)
             );
@@ -1307,15 +1316,16 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_now_save(this: usi
     if abi_call1!(D_SAVE_MNG_IS_NAND_BUSY, platform::read_u32(0x8042_A040)) == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
         let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
         if pending == 0 {
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_4940u32)
             );
         } else {
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_4A40u32)
             );
@@ -1364,8 +1374,9 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on
         let allocator = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(allocator, 0x20, 0x900) != 0 {
             let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_4980u32)
             );
@@ -1428,8 +1439,9 @@ pub unsafe fn d_course_select_manager_execute_state_character_change_wait(this: 
         let pad = platform::read_u32(table + index * 4 + 4) as usize;
         if platform::read_u32(pad + 0x1C) & 0x10 != 0 {
             let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
             abi_call2!(
-                platform::read_u32(vtable + 0x18) as usize,
+                manager_70.unk_18() as usize,
                 this + 0x70,
                 crate::platform::rel(0x8083_4A00u32)
             );
@@ -1475,8 +1487,9 @@ pub unsafe fn d_course_select_manager_execute_state_yes_no_window_disp_end_wait(
     let allocator = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(allocator, 0x20, 0x900) != 0 {
         let vtable = manager.unk_70() as usize;
+    let manager_70 = CourseSelectManagerUnk70::at(vtable);
         abi_call2!(
-            platform::read_u32(vtable + 0x18) as usize,
+            manager_70.unk_18() as usize,
             this + 0x70,
             crate::platform::rel(0x8083_4CC0u32)
         );
@@ -1526,7 +1539,8 @@ pub unsafe fn d_course_select_manager_execute_state_yes_no_window_disp_end_wait(
 pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_select(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let state = manager.unk_530() as usize;
-    if platform::read_u8(state + 0x297) != 0 {
+    let manager_530 = CourseSelectManagerUnk530::at(state);
+    if manager_530.unk_297() != 0 {
         return;
     }
 
@@ -1536,11 +1550,11 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
     let buttons = platform::read_u32(pad + 0x1C);
 
     if buttons & 8 != 0 {
-        platform::write_u32(state + 0x284, 1);
+        manager_530.set_unk_284(1);
         return;
     }
     if buttons & 4 != 0 {
-        platform::write_u32(state + 0x284, 0);
+        manager_530.set_unk_284(0);
         return;
     }
 
@@ -1548,9 +1562,9 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
     let allocated = vmethod1(ptr_at(0x8042_A468), 0x20, 0x900);
 
     if allocated != 0 {
-        platform::write_u8(state + 0x296, 1);
-        if platform::read_u32(state + 0x284) != 1 {
-            platform::write_u8(state + 0x298, 1);
+        manager_530.set_unk_296(1);
+        if manager_530.unk_284() != 1 {
+            manager_530.set_unk_298(1);
         }
         // observed: pane vtable word at +0x70, slot +0x18, argument 0x80834B00.
         let pane_vtable = manager.unk_70() as usize;
@@ -1560,8 +1574,8 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
             crate::platform::rel(0x8083_4B00u32)
         );
     } else if abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0) != 0 {
-        platform::write_u8(state + 0x299, 1);
-        platform::write_u32(state + 0x284, 1);
+        manager_530.set_unk_299(1);
+        manager_530.set_unk_284(1);
         let pane_vtable = manager.unk_70() as usize;
         abi_call2!(
             platform::read_u32(pane_vtable + 0x18) as usize,
@@ -1618,8 +1632,9 @@ pub unsafe fn fn_807c1c80(this: usize) -> u32 {
     }
 
     let course = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(course + 0xAEC, 0);
-    platform::write_u32(course + 0xAF0, 0);
+    let info = DInfo::at(course);
+    info.set_unk_aec(0);
+    info.set_unk_af0(0);
     1
 }
 

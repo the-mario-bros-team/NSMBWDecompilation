@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800f6130",
+  "base": null,
+  "size": 284,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ec"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10c"
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_114"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_118"
+    }
+  ]
+}

@@ -1280,7 +1280,7 @@ pub unsafe fn fn_80a00ad0(actor: usize) {
 pub unsafe fn fn_80a00af0(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
-        let slot = actor + index + 0x93C;
+        let slot = actor + index + crate::game::layouts::DaEnAkoya::OFFSET_UNK_93C;
         if platform::read_u8(slot) == 1 {
             platform::write_u8(slot, 2);
             let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;
@@ -1363,7 +1363,7 @@ pub unsafe fn fn_80a00b80(base: usize) {
 pub unsafe fn fn_80a00c10(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
-        let slot = actor + index + 0x93C;
+        let slot = actor + index + crate::game::layouts::DaEnAkoya::OFFSET_UNK_93C;
         if platform::read_u8(slot) == 3 {
             platform::write_u8(slot, 0);
             let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;

@@ -11,10 +11,10 @@
 //! | address | Rust function | role |
 //! |---|---|---|
 //! | `0x8015BB60` | [`unnamed_d_s_boot_cpp_my_dylink_init_phase_2e`] | boolean controller-state query |
-//! | `0x8015BC40` | [`fn_8015bc40`] | create resource `0x26C` into `+0xF0` |
+//! | `0x8015BC40` | [`hash_ee3_e2974_17_bb32_ab`] | create resource `0x26C` into `+0xF0` |
 //! | `0x8015BDD0` | [`my_read_arc_res_snd_wait`] | poll controller readiness and latch `+0x102` |
 //! | `0x8015BE60` | [`load_save_banner`] | mount the US save-banner resource |
-//! | `0x8015C010` | [`fn_8015c010`] | create resources `0x2C0`/`0x2CF` |
+//! | `0x8015C010` | [`hash_00_b25_b93_846_bd44_c`] | create resources `0x2C0`/`0x2CF` |
 //! | `0x8015C130` | [`dsc_boot_construct`] | construct the boot scene and its two state managers |
 //! | `0x8015C5A0` | [`dsc_boot_update`] | run the task list and tick both scene interfaces |
 //! | `0x8015C630` | [`sc_boot_initialize_state_reset_wait`] | rebind the save/controller scale |
@@ -532,7 +532,7 @@ pub unsafe fn unnamed_d_s_boot_cpp_my_dylink_init_phase_2e() -> u32 {
 ///
 /// # Confidence
 /// high - the id, owner and store are explicit.
-pub unsafe fn fn_8015bc40(boot: usize) -> u32 {
+pub unsafe fn hash_ee3_e2974_17_bb32_ab(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     let handle = platform::call4(FN_80162B00, 0x26C, boot as u32, 0, 0);
     boot_view.set_unk_f0(handle);
@@ -589,7 +589,7 @@ pub unsafe fn my_read_arc_res_snd_wait(boot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both ids and both destination fields are explicit.
-pub unsafe fn fn_8015c010(boot: usize) -> u32 {
+pub unsafe fn hash_00_b25_b93_846_bd44_c(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     let first = platform::call4(FN_80162B00, 0x2C0, boot as u32, 0, 0);
     boot_view.set_unk_f4(first);
@@ -609,7 +609,7 @@ pub unsafe fn fn_8015c010(boot: usize) -> u32 {
 //
 // ## How the table is reached
 //
-// 1. `engine::display::fn_8015ddd0` (`0x8015DDD0`, the `dScBoot_c` descriptor
+// 1. `engine::display::sinit_d_s_boot_cpp` (`0x8015DDD0`, the `dScBoot_c` descriptor
 //    registration) initialises two SDA task-list headers. The second one is
 //    this table:
 //    `0x8015F600(r13 - 0x5328, 0x803280E0, 0x20)`; the first is the 3-slot
@@ -637,7 +637,7 @@ pub unsafe fn fn_8015c010(boot: usize) -> u32 {
 // | 0 | `0x803280E0` | `0x8015BBF0` | `engine::display` |
 // | 1 | `0x803280E4` | `0x800E50D0` | **lane C** -> `engine::dsys` |
 // | 2 | `0x803280E8` | `0x800E5110` | `engine::dsys` |
-// | 3 | `0x803280EC` | `0x8015C010` | [`fn_8015c010`] |
+// | 3 | `0x803280EC` | `0x8015C010` | [`hash_00_b25_b93_846_bd44_c`] |
 // | 4 | `0x803280F0` | `0x8015C100` | **lane C**, below |
 // | 5 | `0x803280F4` | `0x8015BCB0` | **lane C**, below |
 // | 6 | `0x803280F8` | `0x8015C070` | **lane C**, below |
@@ -703,10 +703,10 @@ pub unsafe fn fn_8015c010(boot: usize) -> u32 {
 // table (the `Pausewindow_c::StateID_*` strings are simply adjacent in `.data`).
 
 /// `0x8006A6A0(id)`: publishes the current sound id (see
-/// [`crate::game::player::fn_8006a6a0`]).
+/// [`crate::game::player::d_audio_fun_8006a6a0`]).
 pub(crate) const W228_FN_8006A6A0: usize = 0x8006_A6A0;
 /// `0x8006A6F0()`: opens the sound descriptor and keeps its handle (see
-/// [`crate::game::player::fn_8006a6f0`]). Takes no argument.
+/// [`crate::game::player::d_audio_load_scene_snd`]). Takes no argument.
 pub(crate) const W228_FN_8006A6F0: usize = 0x8006_A6F0;
 /// `0x8016B950(descriptor, arg)`: opens one engine descriptor and returns its
 /// handle (`b 0x8016B8D0`).
@@ -758,7 +758,7 @@ pub(crate) const W228_FN_80160020: usize = 0x8016_0020;
 /// stays live (see [`crate::engine::display::dynamic_module_control_base_link`]).
 pub(crate) const W228_FN_8015FF40: usize = 0x8015_FF40;
 /// `0x80377300`, `0x80377358`, `0x803773B0`: the three actor-list objects that
-/// `fn_8015ddd0` registers (`0x8008F870` / `0x802DC780`) with the names at
+/// `sinit_d_s_boot_cpp` registers (`0x8008F870` / `0x802DC780`) with the names at
 /// `r13 - 0x6280`, `"d_enemies"` and `"d_en_boss"`.
 pub(crate) const W228_LIST_ENV: usize = 0x8037_7300;
 pub(crate) const W228_LIST_ENEMY: usize = 0x8037_7358;
@@ -783,7 +783,7 @@ pub(crate) const W228_LIST_ENEMY_BOSS: usize = 0x8037_73B0;
 ///
 /// # Arguments
 /// * `boot` - the live `dScBoot_c` object; `+0xF4` and `+0xF8` are the two
-///   resource handles created by [`fn_8015c010`].
+///   resource handles created by [`hash_00_b25_b93_846_bd44_c`].
 ///
 /// # Returns
 /// `1` when both flags are set, `0` otherwise.
@@ -1108,7 +1108,7 @@ pub unsafe fn fn_8015bee0() -> u32 {
 /// One `0x80160020` probe and, when it is non-zero, one `0x8015FF40` advance.
 ///
 /// # Safety
-/// `0x80377300` must be the live list object that `fn_8015ddd0` registered.
+/// `0x80377300` must be the live list object that `sinit_d_s_boot_cpp` registered.
 ///
 /// # Confidence
 /// high - `lis 0x8037`/`addi 29440` resolves to the literal `0x80377300`, and
@@ -1142,7 +1142,7 @@ pub unsafe fn fn_8015b970() -> u32 {
 /// One `0x80160020` probe on `0x80377358` and one `0x8015FF40` advance.
 ///
 /// # Safety
-/// `0x80377358` must be the live `d_enemies` list from `fn_8015ddd0`.
+/// `0x80377358` must be the live `d_enemies` list from `sinit_d_s_boot_cpp`.
 ///
 /// # Confidence
 /// high - `addi r3,r31,29528` resolves to `0x80377358`; the rest is identical
@@ -1174,7 +1174,7 @@ pub unsafe fn fn_8015b9c0() -> u32 {
 /// One `0x80160020` probe on `0x803773B0` and one `0x8015FF40` advance.
 ///
 /// # Safety
-/// `0x803773B0` must be the live `d_en_boss` list from `fn_8015ddd0`.
+/// `0x803773B0` must be the live `d_en_boss` list from `sinit_d_s_boot_cpp`.
 ///
 /// # Confidence
 /// high - `addi r3,r31,29616` resolves to `0x803773B0`; the rest is identical

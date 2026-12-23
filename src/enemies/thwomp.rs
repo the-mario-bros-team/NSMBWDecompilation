@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the two name tables, the two holder calls and every store are
 /// literal; the variant names were dumped from the ELF.
-pub unsafe fn fn_80a53710(actor: usize) {
+pub unsafe fn da_en_dosun_setup_body_model(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x524) as u32,
@@ -132,7 +132,7 @@ pub unsafe fn fn_80a53710(actor: usize) {
 ///
 /// # Confidence
 /// high - every name, the scale choice and the branch are explicit.
-pub unsafe fn fn_80a539c0(actor: usize) {
+pub unsafe fn da_en_dosun_spawn_effects(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits(),
@@ -228,7 +228,7 @@ pub unsafe fn fn_80a539c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two-`f64` test, the state switch and the timer store are literal.
-pub unsafe fn fn_80a53bd0(actor: usize) {
+pub unsafe fn da_en_dosun_execute_state_up_wait(actor: usize) {
     if platform::read_u8(actor + 0x5DC) == 0 {
         let variant = platform::read_u32(actor + 0x5D0) as usize;
         // observed 0x80A53C08..0x80A53C1C: r3 is still the actor
@@ -270,7 +270,7 @@ pub unsafe fn fn_80a53bd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the finish test, the state switch and the holder call are literal.
-pub unsafe fn fn_80a53ca0(actor: usize) {
+pub unsafe fn da_en_dosun_execute_state_down_move_wait(actor: usize) {
     if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
         w90_set_state(actor, crate::platform::rel(W91_STATE_80B714B0));
     }
@@ -279,7 +279,7 @@ pub unsafe fn fn_80a53ca0(actor: usize) {
 
 /// Advances to the `0x80B71530` state once the current clip has finished.
 ///
-/// Byte-for-byte the same shape as [`fn_80a53ca0`]; only the destination state
+/// Byte-for-byte the same shape as [`da_en_dosun_execute_state_down_move_wait`]; only the destination state
 /// slot differs.
 ///
 /// # Original
@@ -297,8 +297,8 @@ pub unsafe fn fn_80a53ca0(actor: usize) {
 /// The actor, its class vtable and the holder must be valid.
 ///
 /// # Confidence
-/// high - same literal sequence as [`fn_80a53ca0`].
-pub unsafe fn fn_80a53de0(actor: usize) {
+/// high - same literal sequence as [`da_en_dosun_execute_state_down_move_wait`].
+pub unsafe fn da_en_dosun_execute_state_down_move_kameck(actor: usize) {
     if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
         w90_set_state(actor, crate::platform::rel(W91_STATE_80B71530));
     }
@@ -314,7 +314,7 @@ pub unsafe fn fn_80a53de0(actor: usize) {
 /// effect; with the bit set it sets the `+0x5BC` flag, calls `0x8006D000` on
 /// the contact block (role unknown: no export) and requests the same effect.
 /// Both paths then emit the landing effects
-/// through [`fn_80a539c0`] and the sound `0x211`/`0x212` (variant `0`/`1`).
+/// through [`da_en_dosun_spawn_effects`] and the sound `0x211`/`0x212` (variant `0`/`1`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80a53e70` at `0x80A53E70` (372 bytes)
@@ -335,7 +335,7 @@ pub unsafe fn fn_80a53de0(actor: usize) {
 /// # Confidence
 /// medium - every branch and store is literal; the base update `0x8006CDE0`
 /// prints no argument, so it is called with the actor's `r3`.
-pub unsafe fn fn_80a53e70(actor: usize) {
+pub unsafe fn da_en_dosun_execute_state_down_move(actor: usize) {
     // inferred: the export prints no argument for either base update.
     call1(FN_8006CDE0, actor as u32);
     call1(FN_8006CD40, actor as u32);
@@ -361,7 +361,7 @@ pub unsafe fn fn_80a53e70(actor: usize) {
             call1(FN_8006D000, (actor + 0x1EC) as u32);
         }
 
-        platform::in_frame(crate::platform::rel(0x80A5_39C0u32), || fn_80a539c0(actor));
+        platform::in_frame(crate::platform::rel(0x80A5_39C0u32), || da_en_dosun_spawn_effects(actor));
 
         let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
         call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
@@ -402,7 +402,7 @@ pub unsafe fn fn_80a53e70(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch, the `0x20` comparison and the holder call are literal.
-pub unsafe fn fn_80a54010(actor: usize) {
+pub unsafe fn da_en_dosun_execute_state_down_wait(actor: usize) {
     if platform::read_u8(actor + 0x5DC) == 0 {
         w90_set_state(actor, crate::platform::rel(W91_STATE_80B715B0));
     } else {
@@ -439,9 +439,9 @@ pub unsafe fn fn_80a54010(actor: usize) {
 /// medium - the probe, the state switch and both stores are literal; the base
 /// update `0x8006CD40` prints no argument in this export, so the actor is
 /// passed in `r3` as in every sibling.
-pub unsafe fn fn_80a540b0(actor: usize) {
+pub unsafe fn da_en_dosun_execute_state_up_move(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W91_DAT_80B2CE08))));
-    // inferred: same base update as fn_80a53e70; the export omits r3 here.
+    // inferred: same base update as da_en_dosun_execute_state_down_move; the export omits r3 here.
     call1(FN_8006CD40, actor as u32);
     if call2(FN_8006EF40, (actor + 0x1EC) as u32, 0) != 0 {
         w90_set_state(actor, crate::platform::rel(W91_STATE_80B71430));
@@ -475,7 +475,7 @@ pub unsafe fn fn_80a540b0(actor: usize) {
 /// # Confidence
 /// high - all nine stores, the two sound ids and the variant branch are
 /// literal; the constant values were read from the ELF.
-pub unsafe fn fn_80a54120(actor: usize) {
+pub unsafe fn da_en_dosun_die_fall_begin(actor: usize) {
     // unknown: 0x800A16A0 is a per-frame bookkeeping call with no visible
     // field writes of its own.
     call1(FN_800A16A0, actor as u32);
@@ -547,7 +547,7 @@ pub unsafe fn fn_80a54120(actor: usize) {
 /// (the specification's `+0x8FEF0`); only the *roles* of `+0x9002C`
 /// (`// inferred: stage mode`) and `+0x8FEC4` (`// inferred: surface height`)
 /// are inferred from the `== 3` gate and the max/replace arithmetic.
-pub unsafe fn fn_80a53850(this: usize) {
+pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::write_u32(point.as_mut_ptr() as usize, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     platform::write_u32(

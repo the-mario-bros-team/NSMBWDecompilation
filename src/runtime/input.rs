@@ -15,99 +15,99 @@
 //! - `0x801DF7F0` - driver bring-up for all four channels plus the periodic
 //!   sampling alarm ([`wpad_init_801df7f0`]).
 //! - `0x801DFA50`-`0x801DFBD0` - WPAD start gate and connection setup
-//!   ([`wpad_start_801dfa50`], [`fn_801dfbd0`]).
+//!   ([`wpad_start_801dfa50`], [`wpad_set_accept_connection`]).
 //! - `0x801DFB40`-`0x801DFD10` - locked field readers and the connection/reset
-//!   callbacks ([`fn_801dfb40`], [`fn_801dfb90`], [`fn_801dfc40`],
-//!   [`fn_801dfd10`]).
+//!   callbacks ([`wpad_get_radio_sensitivity`], [`wpad_get_sensor_bar_position`], [`wpad_setup_connection_callback`],
+//!   [`wpad_abort_connection_callback`]).
 //! - `0x801E0CE0`-`0x801E0F40` - HID/status helpers and the per-channel link
-//!   getter ([`fn_801e0ce0`], [`fn_801e0e40`], [`fn_801e0f40`]).
+//!   getter ([`wpad_receive_callback`], [`wpad_disconnect`], [`wpad_probe`]).
 //! - `0x801E0D30`-`0x801E1060` - accelerometer deltas, mode setter and the two
-//!   callback setters ([`fn_801e0d30`], [`fn_801e0f00`],
+//!   callback setters ([`wpad_get_acc_gravity_unit`], [`wpad_set_auto_sleep_time`],
 //!   [`kpad_set_sampling_callback_801e0fd0`],
 //!   [`kpad_set_connect_callback_801e1060`]).
 //! - `0x801E10F0`-`0x801E15F0` - KPAD callback slots and extension flags
-//!   ([`fn_801e10f0`], [`fn_801e1150`], [`fn_801e1260`],
-//!   [`fn_801e14e0`], [`fn_801e15b0`], [`fn_801e15f0`]).
+//!   ([`wpad_set_extension_callback`], [`wpad_get_data_format`], [`wpad_info_callback`],
+//!   [`wpad_control_motor`], [`wpad_enable_motor`], [`wpad_is_motor_enabled`]).
 //! - `0x801E0700`-`0x801E1DD0` - device-to-channel assignment, report-ring
 //!   producers and the double-buffered report copy
-//!   ([`fn_801e0700`], [`fn_801e11a0`], [`fn_801e12c0`], [`fn_801e1630`],
-//!   [`fn_801e1820`], [`fn_801e18d0`], [`fn_801e19c0`], [`fn_801e1b70`],
-//!   [`fn_801e1c90`], [`fn_801e1dd0`]).
+//!   ([`wpad_retrieve_channel`], [`wpad_set_data_format`], [`wpad_get_info_async`], [`wpad_control_led`],
+//!   [`wpad_save_config`], [`wpad_read`], [`wpad_set_auto_sampling_buf`], [`wpa_di_exclude_button`],
+//!   [`wpa_di_copy_out`], [`wpad_is_speaker_enabled`]).
 //! - `0x801DE9D0`-`0x801E0820` - report sampling gate and the Bluetooth
-//!   connect/disconnect handler ([`fn_801de9d0`], [`fn_801dfe00`],
-//!   [`fn_801e0820`]).
+//!   connect/disconnect handler ([`wpad_calc_controller_data`], [`wpad_init_connection_callback`],
+//!   [`wpad_connection_callback`]).
 //! - `0x801E3420`-`0x801E3920` - KPAD sampling-mode, readiness and channel
-//!   state accessors ([`fn_801e3420`], [`fn_801e3460`], [`fn_801e34b0`],
-//!   [`fn_801e35f0`], [`fn_801e3890`], [`fn_801e38d0`], [`fn_801e3920`]).
+//!   state accessors ([`wpad_get_speaker_volume`], [`wpad_set_speaker_volume`], [`wpad_is_busy_stream`],
+//!   [`wpad_can_send_stream_data`], [`wpad_get_dpd_sensitivity`], [`wpad_is_dpd_enabled`], [`wpad_get_dpd_format`]).
 //! - `0x801E4A40`-`0x801E6A30` - command queue, extension handshake, detach
-//!   callback and extension calibration ([`fn_801e4a40`], [`fn_801e4c50`],
-//!   [`fn_801e5460`], [`fn_801e60b0`], [`fn_801e65f0`], [`fn_801e6a30`]).
+//!   callback and extension calibration ([`wpad_control_blc`], [`wpa_di_send_set_report_type`],
+//!   [`wpad_abort_init_extension`], [`wpad_get_ext_config`], [`wpad_get_ext_type`], [`wpad_get_game_info`]).
 //! - `0x801E6BE0`-`0x801E8DD0` - HID report dispatch and the report decoders
 //!   for the core remote, nunchuk, classic controller and balance board
-//!   ([`fn_801e6be0`], [`fn_801e7050`], [`fn_801e74c0`], [`fn_801e7be0`],
-//!   [`fn_801e80b0`], [`fn_801e8a30`], [`fn_801e8dd0`]).
+//!   ([`wpa_di_hid_parser`], [`a1_21_user_data`], [`parse_dpd_data`], [`parse_cl_data`],
+//!   [`parse_vs_data`], [`a1_35_data_type`], [`a1_36_data_type`]).
 //! - `0x801DDA50`-`0x801F6460` - fifth pass: the WPAD/KPAD command-queue
 //!   builders, the report stability/battery counters, the Bluetooth link-key
-//!   slot accessors and the balance-board API stubs ([`fn_801de910`],
-//!   [`fn_801ddb50`], [`fn_801ddf00`], [`fn_801e4ec0`], [`fn_801e5080`],
-//!   [`fn_801e5240`], [`fn_801e53f0`], [`fn_801e7960`], [`fn_801ea520`],
-//!   [`fn_801ea7f0`], [`fn_801ea820`], [`fn_801f6160`], [`fn_801f61c0`],
-//!   [`fn_801f6220`], [`fn_801f6280`], [`fn_801f62d0`], [`fn_801f6350`],
-//!   [`fn_801f6400`], [`fn_801f6420`], [`fn_801f6440`], [`fn_801f6460`],
-//!   [`fn_801f63b0`], [`wbc_read_dummy_801ddac0`],
+//!   slot accessors and the balance-board API stubs ([`wpad_calc_recalibration`],
+//!   [`on_shutdown_801ddb50`], [`wpad_calc_radio_quality`], [`wpa_di_send_write_data_cmd`], [`wpa_di_send_write_data`],
+//!   [`wpa_di_send_read_data`], [`wpa_di_clear_queue`], [`parse_dpdex_data`], [`wpa_di_decode`],
+//!   [`wpa_di_clear_mem_block`], [`wpad_write_ext_reg`], [`wud_get_dev_addr`], [`wud_get_queued_size`],
+//!   [`wud_get_not_acked_size`], [`wud_get_link_number`], [`wud_set_device_history`], [`wud_is_latest_device`],
+//!   [`wu_di_set_dev_addr_for_handle`], [`wu_di_get_dev_addr_for_handle`], [`wu_di_set_queue_size_for_handle`], [`wu_di_set_not_ack_num_for_handle`],
+//!   [`wud_update_sc_setting`], [`wbc_read_dummy_801ddac0`],
 //!   [`wbc_set_zero_point_dummy_801ddaf0`],
 //!   [`wbc_get_tgc_weight_dummy_801ddb20`]).
 //! - `0x801DDD20`-`0x801F87C0` - sixth pass (wave 18): the WPAD report-queue
-//!   consumer ([`fn_801ddd20`]), the diagnostic stubs ([`fn_801ea8f0`],
-//!   [`fn_801f6a70`]), the Bluetooth link-state getters ([`fn_801f3530`],
-//!   [`fn_801f3570`], [`fn_801f51a0`]) and the GKI buffer-queue layer the
-//!   report path posts into ([`fn_801f6ac0`], [`fn_801f6ce0`],
-//!   [`fn_801f6f90`], [`fn_801f6fb0`], [`fn_801f7150`], [`fn_801f7240`],
-//!   [`fn_801f73b0`], [`fn_801f7400`], [`fn_801f75c0`], [`fn_801f7670`],
-//!   [`fn_801f77b0`], [`fn_801f78f0`], [`fn_801f7990`], [`fn_801f84f0`],
-//!   [`fn_801f8580`], [`fn_801f8670`], [`fn_801f8730`], [`fn_801f8760`],
-//!   [`fn_801f87c0`]).
+//!   consumer ([`wpad_send_data_sub`]), the diagnostic stubs ([`debug_print`],
+//!   [`wud_debug_print`]), the Bluetooth link-state getters ([`wud_get_status`],
+//!   [`wud_get_buffer_status`], [`wud_is_busy`]) and the GKI buffer-queue layer the
+//!   report path posts into ([`gki_init_free_queue`], [`gki_buffer_init`],
+//!   [`gki_init_q`], [`gki_getbuf`], [`gki_getpoolbuf`], [`gki_freebuf`],
+//!   [`gki_get_buf_size`], [`gki_send_msg`], [`gki_read_mbox`], [`gki_enqueue`],
+//!   [`gki_enqueue_head`], [`gki_dequeue`], [`gki_remove_from_queue`], [`gki_init`],
+//!   [`gki_shutdown`], [`gki_send_event`], [`gki_enable`], [`gki_disable`],
+//!   [`gki_os_malloc`]).
 //! - `0x801F8190`-`0x801FAAF0` - seventh pass (wave 34): the BTA SYS
 //!   registration/timer layer the HID-host stack above depends on. The five
 //!   delta-timer-list primitives share the 12-byte queue object and the
 //!   `{next, prev, callback, ticks, event, in-list}` timer node; the
 //!   `0x801FA3xx`-`0x801FA9xx` functions operate on the `0x803D1740` BTA timer
 //!   list, the `0x801D16D8` event-dispatch table and the three `0x803D1758`
-//!   notification callbacks ([`fn_801f8190`], [`fn_801f8220`], [`fn_801f8240`],
-//!   [`fn_801f82d0`], [`fn_801f83c0`], [`fn_801fa320`], [`fn_801fa390`],
-//!   [`fn_801fa3a4`], [`fn_801fa3d8`], [`fn_801fa478`], [`fn_801fa488`],
-//!   [`fn_801fa498`], [`fn_801fa4a8`], [`fn_801fa56c`], [`fn_801fa630`],
-//!   [`fn_801fa664`], [`fn_801fa698`], [`fn_801fa6cc`], [`fn_801fa730`],
-//!   [`fn_801fa81c`], [`fn_801fa83c`], [`fn_801fa850`], [`fn_801fa86c`],
-//!   [`fn_801fa88c`], [`fn_801fa8a0`], [`fn_801fa910`], [`fn_801fa95c`],
-//!   [`fn_801faa10`], [`fn_801faab0`], [`fn_801faaf0`]).
+//!   notification callbacks ([`gki_stop_timer`], [`gki_init_timer_list`], [`gki_update_timer_list`],
+//!   [`gki_add_to_timer_list`], [`gki_remove_from_timer_list`], [`btu_start_timer`], [`btu_stop_timer`],
+//!   [`bdcpy`], [`bdcmp`], [`bta_sys_rm_register`], [`bta_sys_compress_register`],
+//!   [`bta_sys_pm_register`], [`bta_sys_conn_open`], [`bta_sys_conn_close`], [`bta_sys_sco_close`],
+//!   [`bta_sys_idle`], [`bta_sys_busy`], [`bta_sys_init`], [`bta_sys_event`],
+//!   [`bta_sys_timer_update`], [`bta_sys_register`], [`bta_sys_sendmsg`], [`bta_sys_start_timer`],
+//!   [`bta_sys_stop_timer`], [`bta_sys_disable`], [`ptim_init`], [`ptim_timer_update`],
+//!   [`ptim_start_timer`], [`ptim_stop_timer`], [`utl_freebuf`]).
 //! - `0x801FB924`-`0x801FD4A4` - eighth pass (wave 50): the BTA
 //!   device-manager message builders and registration helpers. The small
 //!   builders allocate a GKI buffer, write the BTA event id in the first
-//!   halfword and post it with [`fn_801fa850`]; the helpers manage the
+//!   halfword and post it with [`bta_sys_sendmsg`]; the helpers manage the
 //!   `0x803D17xx` DM state (inquiry buffer, local name, local `BD_ADDR`), the
 //!   `0x803D1864` BTM search callback and the BTA HID service registration
-//!   ([`fn_801fb924`], [`fn_801fb970`], [`fn_801fb9b4`], [`fn_801fb9fc`],
-//!   [`fn_801fba44`], [`fn_801fba88`], [`fn_801fbacc`], [`fn_801fbdc0`],
-//!   [`fn_801fbe98`], [`fn_801fbee4`], [`fn_801fbf24`], [`fn_801fbfb0`],
-//!   [`fn_801fc03c`], [`fn_801fce00`], [`fn_801fce20`], [`fn_801fce70`],
-//!   [`fn_801fcef8`], [`fn_801fcf30`], [`fn_801fcf68`], [`fn_801fcfcc`],
-//!   [`fn_801fd024`], [`fn_801fd0a8`], [`fn_801fd25c`], [`fn_801fd2a4`],
-//!   [`fn_801fd2dc`], [`fn_801fd374`], [`fn_801fd43c`], [`fn_801fd4a4`]).
+//!   ([`bta_dm_search_timer_cback`], [`bta_dm_free_sdp_db`], [`bta_dm_queue_search`], [`bta_dm_queue_disc`],
+//!   [`bta_dm_search_clear_queue`], [`bta_dm_search_cancel_cmpl`], [`bta_dm_search_cancel_transac_cmpl`], [`bta_dm_sdp_callback`],
+//!   [`bta_dm_inq_cmpl_cb`], [`bta_dm_service_search_remname_cback`], [`bta_dm_remname_cback`], [`bta_dm_disc_remname_cback`],
+//!   [`bta_dm_authorize_cback`], [`bta_dm_immediate_disable`], [`bta_dm_send_hci_reset_801fce20`], [`bta_enable_bluetooth`],
+//!   [`bta_disable_bluetooth`], [`bta_dm_is_device_up`], [`bta_dm_set_device_name`], [`bta_dm_set_visibility_801fcfcc`],
+//!   [`bta_dm_search`], [`bta_dm_search_cancel_801fd0a8`], [`bta_dm_remove_device`], [`bta_dm_send_hci_reset_801fd2a4`],
+//!   [`bta_dm_sm_execute`], [`bta_dm_search_sm_execute`], [`bta_dm_init_pm`], [`bta_dm_disable_pm`]).
 //! - `0x801F62C0`-`0x801FFE10` - ninth pass (wave 61): the HID-host state
 //!   block at `0x803CDDE0` (reset, queue drain, idle restore), the
 //!   method-table plumbing behind `r13-0x4B00`, the `0x801F9E10` /
 //!   `0x801F9EF0` / `0x801F9F60` bring-up/teardown triad, the Bluetooth trace
 //!   level setter, and the `0x1700`..`0x170E` API request builders plus the
-//!   `0x801FFCC4` demultiplexer and its name table ([`fn_801f62c0`],
-//!   [`fn_801f6a40`], [`fn_801f6a50`], [`fn_801f6a60`], [`fn_801f7a60`],
-//!   [`fn_801f7a70`], [`fn_801f7a90`], [`fn_801f8020`], [`fn_801f8720`],
-//!   [`fn_801f8ec0`], [`fn_801f8ed0`], [`fn_801f9a50`], [`fn_801f9b00`],
-//!   [`fn_801f9b50`], [`fn_801f9b70`], [`fn_801f9be0`], [`fn_801f9c20`],
-//!   [`fn_801f9e10`], [`fn_801f9ef0`], [`fn_801f9f60`], [`fn_801fa908`],
-//!   [`fn_801ff5a0`], [`fn_801ff628`], [`fn_801ff660`], [`fn_801ff6c4`],
-//!   [`fn_801ff778`], [`fn_801ff8b0`], [`fn_801ff91c`], [`fn_801ffcc4`],
-//!   [`fn_801ffe10`]).
+//!   `0x801FFCC4` demultiplexer and its name table ([`wu_di_get_discover_device`],
+//!   [`bta_hh_co_open`], [`bta_hh_co_close`], [`bta_dm_co_get_compress_memory`], [`gki_getfirst`],
+//!   [`gki_getnext`], [`gki_queue_is_empty`], [`gki_get_tick_count`], [`gki_get_taskid`],
+//!   [`ntd_get_allocated_mem_size`], [`uusb_close_device_cb`], [`uusb_close`], [`uusb_unregister`],
+//!   [`bte_hcisu_send`], [`bte_hcisu_task`], [`bte_hcisu_close`], [`bte_init_stack`],
+//!   [`bta_init`], [`bta_clean_up`], [`btu_task_init`], [`bta_sys_set_trace_level`],
+//!   [`bta_hh_enable`], [`bta_hh_disable`], [`bta_hh_close`], [`bta_hh_open`],
+//!   [`bta_hh_send_data`], [`bta_hh_remove_dev`], [`bta_hh_get_acl_queue_info`], [`bta_hh_hdl_event`],
+//!   [`bta_hh_evt_code`]).
 //! - `0x801F1620`-`0x801FB040` - tenth pass (wave 74): the WUD device-manager
 //!   layer and the BTM event handlers it feeds. Three flush callbacks drive
 //!   the init/shutdown state bytes `0x803A3130`/`0x803A3131`, four
@@ -115,120 +115,120 @@
 //!   shape, and two poll helpers close a pending removal once. Above them sit
 //!   the GKI statistics clear, the two HID-host send pumps (in-flight counters
 //!   `0x803CDE18`/`0x803CDE28`) and the BTM bring-up with the four
-//!   remote-request handlers ([`fn_801f1620`], [`fn_801f1680`],
-//!   [`fn_801f1f20`], [`fn_801f2cc0`], [`fn_801f2d10`], [`fn_801f32b0`],
-//!   [`fn_801f35c0`], [`fn_801f3630`], [`fn_801f3690`], [`fn_801f3840`],
-//!   [`fn_801f3860`], [`fn_801f38f0`], [`fn_801f3aa0`], [`fn_801f3b90`],
-//!   [`fn_801f3bf0`], [`fn_801f3c50`], [`fn_801f3cb0`], [`fn_801f5c80`],
-//!   [`fn_801f7f60`], [`fn_801f92c0`], [`fn_801f93b0`], [`fn_801fab34`],
-//!   [`fn_801fadb8`], [`fn_801fae00`], [`fn_801fae70`], [`fn_801faf0c`],
-//!   [`fn_801fafe0`], [`fn_801fb040`]).
+//!   remote-request handlers ([`wud_delete_flush_callback`], [`wud_delete_disconnect_all`],
+//!   [`wud_init_flush_callback`], [`wud_shutdown_flush_callback`], [`wud_shutdown_handler`], [`wud_register_allocator`],
+//!   [`wud_set_sniff_mode`], [`wud_set_sync_simple_callback`], [`wud_set_clear_device_callback`], [`wud_start_fast_sync_simple`],
+//!   [`wud_cancel_sync_device`], [`wud_stop_sync_simple`], [`wud_set_disable_channel`], [`wud_set_hid_recv_callback`],
+//!   [`wud_set_hid_conn_callback`], [`wud_set_visibility`], [`wud_module_reboot_callback`], [`wud_device_status_event_stack_callback`],
+//!   [`gki_timers_init`], [`uusb_write_ctrl_data_cb`], [`uusb_write_bulk_data_cb`], [`bta_dm_enable`],
+//!   [`bta_dm_set_visibility_801fadb8`], [`bta_dm_bond`], [`bta_dm_pin_reply_801fae70`], [`bta_dm_auth_reply`],
+//!   [`bta_dm_search_start`], [`bta_dm_search_cancel_801fb040`]).
 //! - `0x801F3CE0`-`0x801FE0D0` - eleventh pass (wave 89): the firmware patch
 //!   staging chain that leads into the `0x801F4350` bring-up wave 74 reached
-//!   ([`fn_801f3ce0`], [`fn_801f3dd0`], [`fn_801f4030`], [`fn_801f41f0`],
-//!   [`fn_801f4250`], [`fn_801f4350`]), the WUD device-database builders with
-//!   their two link-list banks ([`fn_801f44c0`], [`fn_801f4620`],
-//!   [`fn_801f47a0`], [`fn_801f4880`], [`fn_801f49a0`], [`fn_801f4ac0`],
-//!   [`fn_801f4c30`], [`fn_801f4d50`], [`fn_801f4e70`], [`fn_801f5000`]), the
+//!   ([`wud_install_patch_callback`], [`wud_write_patch_callback`], [`wud_remove_patch_callback`], [`wud_super_peek_poke_callback`],
+//!   [`wud_append_runtime_patch`], [`wud_init_sub`]), the WUD device-database builders with
+//!   their two link-list banks ([`wu_di_register_device`], [`wu_di_remove_device`],
+//!   [`wu_di_get_dev_info`], [`wu_di_move_top_smp_dev_info_ptr`], [`wu_di_move_bottom_smp_dev_info_ptr`], [`wu_di_move_top_of_disconnected_smp_device`],
+//!   [`wu_di_move_top_std_dev_info_ptr`], [`wu_di_move_bottom_std_dev_info_ptr`], [`wu_di_move_top_of_disconnected_std_device`], [`wu_di_move_top_of_unused_std_device`]), the
 //!   BTM stored-link-key event handler and its power-management sibling
-//!   ([`fn_801f5cd0`], [`fn_801f6030`]), the DM disable timer pair
-//!   ([`fn_801fac44`], [`fn_801facf4`]), the two inquiry forwarders
-//!   ([`fn_801fc880`], [`fn_801fc8ec`]) and the HID-host security-entry and
-//!   teardown group ([`fn_801fdc34`], [`fn_801fdd2c`], [`fn_801fde58`],
-//!   [`fn_801fdfcc`], [`fn_801fe0d0`]).
+//!   ([`wud_link_key_event_stack_callback`], [`wud_power_mange_event_stack_callback`]), the DM disable timer pair
+//!   ([`bta_dm_disable`], [`bta_dm_disable_timer_cback`]), the two inquiry forwarders
+//!   ([`bta_dm_rssi_cback`], [`bta_dm_link_quality_cback`]) and the HID-host security-entry and
+//!   teardown group ([`bta_dm_pm_timer_cback`], [`bta_dm_pm_btm_status`], [`bta_hh_api_enable`],
+//!   [`bta_hh_api_disable`], [`bta_hh_disc_cmpl`]).
 //! - `0x801F1720`-`0x801FF808` - twelfth pass (wave 91): the BTA device-manager
 //!   name/discovery search wave 50 stopped in front of and wave 89 deferred.
 //!   The remote-name request chain and the discovery walk
-//!   ([`fn_801fb0c4`], [`fn_801fb1d8`], [`fn_801fb3fc`], [`fn_801fb568`],
-//!   [`fn_801fb5cc`], [`fn_801fbb40`], [`fn_801fbce0`], [`fn_801fb89c`],
-//!   [`fn_801fbe08`]), the PIN-code and link-key callbacks
-//!   ([`fn_801fc104`], [`fn_801fc1c4`], [`fn_801fc2fc`], [`fn_801fc398`],
-//!   [`fn_801fc574`], [`fn_801fc5e4`]), the inquiry callback registration
-//!   ([`fn_801fc480`]), the compressed-link service registry
-//!   ([`fn_801fca3c`]) and the link-mode/disable glue ([`fn_801fcd7c`],
-//!   [`fn_801fdbbc`]) form the first group; the second group is the WUD
-//!   shutdown/init handshake the same layer feeds ([`fn_801f57c0`],
-//!   [`fn_801f1720`], [`fn_801f1ca0`], [`fn_801f1db0`], [`fn_801f3310`]) and
-//!   the HID device-event bridge ([`fn_801ff308`], [`fn_801ff808`]).
+//!   ([`bta_dm_discover`], [`bta_dm_inq_cmpl`], [`bta_dm_rmt_name`], [`bta_dm_disc_rmt_name`],
+//!   [`bta_dm_sdp_result`], [`bta_dm_find_services`], [`bta_dm_discover_next_device`], [`bta_dm_search_result`],
+//!   [`bta_dm_inq_results_cb`]), the PIN-code and link-key callbacks
+//!   ([`bta_dm_pinname_cback`], [`bta_dm_pin_cback`], [`bta_dm_new_link_key_cback`], [`bta_dm_authentication_complete_cback`],
+//!   [`bta_dm_acl_change_cback`], [`bta_dm_acl_change`]), the inquiry callback registration
+//!   ([`bta_dm_signal_strength_timer_cback`]), the compressed-link service registry
+//!   ([`bta_dm_compress_cback`]) and the link-mode/disable glue ([`bta_dm_keep_acl`],
+//!   [`bta_dm_pm_btm_cback`]) form the first group; the second group is the WUD
+//!   shutdown/init handshake the same layer feeds ([`wud_search_event_stack_callback`],
+//!   [`wud_delete_cleanup_database`], [`wud_stack_check_device_info`], [`wud_stack_handler`], [`wud_shutdown`]) and
+//!   the HID device-event bridge ([`bta_hh_cback`], [`bta_hh_add_dev`]).
 //! - `0x801F0020`-`0x801FFEC4` - thirteenth pass (wave 96): the WUD pairing and
 //!   device state steps the earlier passes deferred, plus the dynamic GKI pool
 //!   helpers they allocate from. The pairing group is the state `9`/`8`
-//!   channel-request scanners ([`fn_801f0020`], [`fn_801f09a0`]), the name
-//!   probe and record registration ([`fn_801f0180`], [`fn_801f02f0`]), the
-//!   save-data store ([`fn_801f0670`]) and the nine-event cleanup callback
-//!   ([`fn_801f5260`]). The bring-up group is the device/shutdown dispatcher
-//!   ([`fn_801f1930`]), the timer step ([`fn_801f2b80`]), the control-block
-//!   clear ([`fn_801f2df0`]), the one-shot BTA init ([`fn_801f3190`]) and the
-//!   sync/delete event handler ([`fn_801f59d0`]). The allocator group is the
-//!   dynamic pool create/release pair ([`fn_801f7aa0`], [`fn_801f7df0`]), the
-//!   BTU alarm scheduler ([`fn_801f8040`]), the `0x107` message builder
-//!   ([`fn_801fd0e0`]), the HID control-block lookup ([`fn_801ffec4`]), the
-//!   report-length trampoline ([`fn_801f8e80`]), the `0`-returning stub
-//!   ([`fn_801f9830`]), the seven 20-byte trace guards
-//!   ([`fn_801f9d10`], [`fn_801f9d30`], [`fn_801f9d50`], [`fn_801f9d70`],
-//!   [`fn_801f9d90`], [`fn_801f9db0`], [`fn_801f9dd0`]) and the application-id
-//!   dispatch ([`fn_801f6a00`]).
+//!   channel-request scanners ([`wud_sync_prepare_search`], [`wud_sync_done`]), the name
+//!   probe and record registration ([`wud_sync_try_connect`], [`wud_sync_virgin_standard`]), the
+//!   save-data store ([`wud_sync_stored_dev_info_to_nand`]) and the nine-event cleanup callback
+//!   ([`wud_security_event_stack_callback`]). The bring-up group is the device/shutdown dispatcher
+//!   ([`wud_delete_handler`]), the timer step ([`wud_init_handler`]), the control-block
+//!   clear ([`wud_clear_control_block`]), the one-shot BTA init ([`wud_init`]) and the
+//!   sync/delete event handler ([`wud_vendor_specific_event_stack_callback`]). The allocator group is the
+//!   dynamic pool create/release pair ([`gki_create_pool`], [`gki_delete_pool`]), the
+//!   BTU alarm scheduler ([`gki_start_timer`]), the `0x107` message builder
+//!   ([`bta_dm_pin_reply_801fd0e0`]), the HID control-block lookup ([`bta_hh_find_cb`]), the
+//!   report-length trampoline ([`hcisu_h2_handle_event`]), the `0`-returning stub
+//!   ([`uusb_read`]), the seven 20-byte trace guards
+//!   ([`log_msg_0`], [`log_msg_1`], [`log_msg_2`], [`log_msg_3`],
+//!   [`log_msg_4`], [`log_msg_5`], [`log_msg_6`]) and the application-id
+//!   dispatch ([`bta_hh_co_data`]).
 //! - `0x801E5450`-`0x801EFFA0` - fourteenth pass (wave 97): the KPAD channel
 //!   block layer that owns the four `0x578`-byte records, the pointer-aim
 //!   filters above it and the IOS/GKI shims underneath. The block group is the
-//!   init-word setter ([`fn_801e5450`]), the block reset ([`fn_801ea9c0`]), the
-//!   two press-timer steps ([`fn_801eab90`], [`fn_801ead30`]), the asynchronous
-//!   channel reset ([`fn_801edf40`]), the locked word exchange
-//!   ([`fn_801ee0b0`]) and the three detach/flag helpers ([`fn_801ee150`],
-//!   [`fn_801ee170`], [`fn_801ee190`]). The filter group is the axis smoothing
-//!   ([`fn_801eadd0`]), the two vector normalisers ([`fn_801eae90`],
-//!   [`fn_801eb030`]), the extension-report decoder ([`fn_801eb160`]), the
-//!   dead-zone mapper ([`fn_801ec8a0`]) and the pointer-aim matchers
-//!   ([`fn_801eb5c0`], [`fn_801eb7b0`], [`fn_801eb9e0`], [`fn_801ebba0`]). The
-//!   shim group is the application alloc/free wrappers ([`fn_801eff00`],
-//!   [`fn_801eff50`]), the WUD sync completion ([`fn_801effa0`]), the WBC
-//!   personality getter ([`fn_801efef0`]) and the three IOS bulk-message
-//!   senders ([`fn_801ef6f0`], [`fn_801ef770`], [`fn_801ef810`]).
+//!   init-word setter ([`wpad_set_callback_by_kpad`]), the block reset ([`reset_kpad`]), the
+//!   two press-timer steps ([`calc_button_repeat`], [`read_kpad_button`]), the asynchronous
+//!   channel reset ([`kpa_di_connect_callback`]), the locked word exchange
+//!   ([`kpad_set_connect_callback`]) and the three detach/flag helpers ([`kpad_disable_dpd`],
+//!   [`kpad_enable_dpd`], [`kpa_di_control_dpd_callback`]). The filter group is the axis smoothing
+//!   ([`calc_acc`]), the two vector normalisers ([`calc_acc_horizon`],
+//!   [`calc_acc_vertical`]), the extension-report decoder ([`read_kpad_acc`]), the
+//!   dead-zone mapper ([`clamp_stick_cross`]) and the pointer-aim matchers
+//!   ([`select_2obj_first`], [`select_2obj_continue`], [`select_1obj_first`], [`select_1obj_continue`]). The
+//!   shim group is the application alloc/free wrappers ([`app_me_malloc`],
+//!   [`app_me_mfree`]), the WUD sync completion ([`wud_sync_flush_callback`]), the WBC
+//!   personality getter ([`wud_is_linked_wbc`]) and the three IOS bulk-message
+//!   senders ([`iusb_read_intr_msg_async`], [`iusb_read_blk_msg_async`], [`iusb_write_blk_msg_async`]).
 //! - `0x801F0B10`-`0x801FF970` - fifteenth pass (wave 102): the rest of the
 //!   HID-host receive path and the WUD/security state steps between the earlier
 //!   passes. The report group is the two IOS pumps
-//!   ([`fn_801f8f70`], [`fn_801f9120`]) with their start/stop pair
-//!   ([`fn_801f9490`], [`fn_801f96a0`]), the chunk feeder ([`fn_801f9840`]),
-//!   the ACL reassembler ([`fn_801f8bc0`]), the event pump ([`fn_801f9fa0`])
-//!   and the HID state machine ([`fn_801ff970`]). The GKI stubs are
-//!   [`fn_801f8630`], [`fn_801f8640`], [`fn_801f8650`], [`fn_801f8660`],
-//!   [`fn_801f87b0`], [`fn_801f87f0`] and the buffer constant thunk
-//!   [`fn_801f3300`]. The security group is [`fn_801fc958`], [`fn_801fcc74`],
-//!   [`fn_801fd16c`], [`fn_801fd4bc`] and [`fn_801fd83c`]. The WUD steps are
-//!   the connect arming ([`fn_801f36f0`]), the device-table migration
-//!   ([`fn_801f1f70`]), the WiiFit save-data ladder ([`fn_801f2650`]) and the
-//!   pairing state machine ([`fn_801f0b10`]).
+//!   ([`uusb_read_intr_data_cb`], [`uusb_read_bulk_data_cb`]) with their start/stop pair
+//!   ([`uusb_register`], [`uusb_open`]), the chunk feeder ([`uusb_write`]),
+//!   the ACL reassembler ([`hcisu_h2_send_msg_now`]), the event pump ([`btu_task_msg_handler`])
+//!   and the HID state machine ([`bta_hh_sm_execute`]). The GKI stubs are
+//!   [`gki_run`], [`gki_sched_lock`], [`gki_sched_unlock`], [`gki_delay`],
+//!   [`gki_exception`], [`gki_os_free`] and the buffer constant thunk
+//!   [`wud_get_allocated_mem_size`]. The security group is [`bta_dm_l2cap_server_compress_cback`], [`bta_dm_rm_cback`],
+//!   [`bta_dm_add_device`], [`bta_dm_pm_cback`] and [`bta_dm_pm_set_mode`]. The WUD steps are
+//!   the connect arming ([`wud_start_sync_device`]), the device-table migration
+//!   ([`wud_init_dev_info`]), the WiiFit save-data ladder ([`wud_get_dev_info_from_wii_fit`]) and the
+//!   pairing state machine ([`wud_sync_handler`]).
 //! - `0x801EB5C0`-`0x801EFE60` - sixteenth pass (wave 103): the IOS USB
 //!   transfer layer and the KPAD initialisation/aim path. The USB group is the
-//!   heap bring-up ([`fn_801eeb00`]), the completion handler
-//!   ([`fn_801eec10`]), `OpenDevice` ([`fn_801eedb0`]), `CloseDeviceAsync`
-//!   ([`fn_801eef00`]), the long-bulk/ interrupt senders ([`fn_801ef030`],
-//!   [`fn_801ef390`]), the control-transfer builder ([`fn_801ef8b0`]) with its
-//!   async entry point ([`fn_801efe60`]) and the `0`-returning stub
-//!   ([`fn_801eec00`]). The KPAD group is the record initialiser
-//!   ([`fn_801edaf0`]), the sensor-bar matcher ([`fn_801ec2f0`]), the aim step
-//!   it feeds ([`fn_801ebd20`]), the extension-report mapper
-//!   ([`fn_801ecad0`]) and the `0x801ED3C0` forwarder ([`fn_801ed3b0`]).
+//!   heap bring-up ([`iusb_open_lib`]), the completion handler
+//!   ([`intr_blk_ctrl_iso_cb`]), `OpenDevice` ([`iusb_open_device_ids`]), `CloseDeviceAsync`
+//!   ([`iusb_close_device_async`]), the long-bulk/ interrupt senders ([`long_blk_msg_int`],
+//!   [`intr_blk_msg_int`]), the control-transfer builder ([`ctrl_msg_int`]) with its
+//!   async entry point ([`iusb_write_ctrl_msg_async`]) and the `0`-returning stub
+//!   ([`iusb_close_lib`]). The KPAD group is the record initialiser
+//!   ([`kpad_init_ex`]), the sensor-bar matcher ([`read_kpad_dpd`]), the aim step
+//!   it feeds ([`calc_dpd_variable`]), the extension-report mapper
+//!   ([`read_kpad_ext`]) and the `0x801ED3C0` forwarder ([`kpad_read_ex`]).
 //! - `0x801E9730`-`0x801EEA50` - seventeenth pass (wave 106): the two KPAD
-//!   random self-test report builders ([`fn_801e9730`], [`fn_801e9e20`]), the
-//!   ring-flush read path ([`fn_801ed3c0`]) with its `0x801ED3A0` forwarder
-//!   ([`fn_801ed3a0`]) and the two IOS USB error forwarders
-//!   ([`fn_801ee9a0`], [`fn_801eea50`]).
+//!   random self-test report builders ([`wpa_di_create_key`], [`wpa_di_create_key_for3rd`]), the
+//!   ring-flush read path ([`kpa_di_read`]) with its `0x801ED3A0` forwarder
+//!   ([`kpad_read`]) and the two IOS USB error forwarders
+//!   ([`usb_log`], [`usb_err`]).
 //! - `0x801E55C0`-`0x801EE230` - eighteenth pass (wave 110): the DPD and
-//!   accelerometer calibration finaliser ([`fn_801e55c0`]) and the per-channel
+//!   accelerometer calibration finaliser ([`wpad_get_dev_config`]) and the per-channel
 //!   sampling callback that shares its format handshake with the classic
-//!   controller state machine ([`fn_801ee230`]). This is every remaining body
+//!   controller state machine ([`kpa_di_sampling_callback`]). This is every remaining body
 //!   of the `0x801E0000` bucket that the export supports; the two command
 //!   record writers stay skipped in `docs/COVERAGE_WAVE110_INPUT.md`.
 //! - `0x801E1E20`-`0x801E39C0` - nineteenth pass (wave 112): the two WPAD
 //!   command-record writers that close the `0x801E0000` bucket. Both map a mode
 //!   word onto fixed 0x30-byte records and push them into the `+0x160` command
-//!   ring: [`fn_801e1e20`] queues the extension enable/disable register writes,
-//!   [`fn_801e39c0`] the per-extension-kind `0x4B000xx` activation sequence.
+//!   ring: [`wpad_control_speaker`] queues the extension enable/disable register writes,
+//!   [`wpad_control_dpd`] the per-extension-kind `0x4B000xx` activation sequence.
 //! - `0x801F8820`-`0x801F9C50` - twentieth pass (wave 113): the HCI receive
 //!   state machine that reassembles a report from the three-slot block at
-//!   `0x803CDDA8` ([`fn_801f8820`]), and the variadic trace forwarder the seven
-//!   trace guards branch into ([`fn_801f9c50`]). This closes the
+//!   `0x803CDDA8` ([`hcisu_h2_receive_msg`]), and the variadic trace forwarder the seven
+//!   trace guards branch into ([`log_msg`]). This closes the
 //!   `0x801F0000` bucket; the forwarder takes the caller's register, float and
 //!   stack arguments explicitly so its `va_list` frame is complete.
 //!
@@ -237,7 +237,7 @@
 //! block layout used by every accessor in this file. [`wpad_start_801dfa50`]
 //! is the outer start gate used by game code; the two public setters at the end
 //! install sampling/connect callbacks. For the report path start at
-//! [`fn_801e0820`] (attach), then [`fn_801e6be0`] (dispatch) and the decoder it
+//! [`wpad_connection_callback`] (attach), then [`wpa_di_hid_parser`] (dispatch) and the decoder it
 //! selects.
 //!
 //! **Dependencies.** [`crate::platform`] for big-endian volatile loads/stores
@@ -325,9 +325,9 @@
 //! `partial` body, closing the `0x801F0000` bucket (see
 //! `docs/COVERAGE_WAVE113_INPUT.md`).
 //!
-//! **Naming.** [`fn_801dfb40`], [`fn_801dfb90`], [`fn_801dfc40`],
-//! [`fn_801dfd10`], [`fn_801e0d30`], [`fn_801e0f00`], [`fn_801dfbd0`],
-//! [`fn_801e0ce0`], [`fn_801e10f0`] and [`fn_801e1150`] keep address names
+//! **Naming.** [`wpad_get_radio_sensitivity`], [`wpad_get_sensor_bar_position`], [`wpad_setup_connection_callback`],
+//! [`wpad_abort_connection_callback`], [`wpad_get_acc_gravity_unit`], [`wpad_set_auto_sleep_time`], [`wpad_set_accept_connection`],
+//! [`wpad_receive_callback`], [`wpad_set_extension_callback`] and [`wpad_get_data_format`] keep address names
 //! because the field, mode or callback-trigger meaning is not proven. Their
 //! subsystem evidence is the shared 0x9C0-byte control block and the callers /
 //! registration sites cited in each doc.
@@ -404,7 +404,7 @@ const SDA_WPAD_4C08: usize = SDA_BASE - 0x4C08;
 /// `r13-0x4C04`: one byte per channel, cleared by `0x801DF570`/`0x801DF7F0`.
 const SDA_WPAD_4C04: usize = SDA_BASE - 0x4C04;
 /// `r13-0x4BC2`: byte initialised to 5 by WPAD init; later written by
-/// [`fn_801e0f00`] (a game caller passes 10).
+/// [`wpad_set_auto_sleep_time`] (a game caller passes 10).
 const SDA_WPAD_4BC2: usize = SDA_BASE - 0x4BC2;
 /// `r13-0x4BC0`: word initialised from `0x801AB1D0`; role unknown.
 const SDA_WPAD_4BC0: usize = SDA_BASE - 0x4BC0;
@@ -756,7 +756,7 @@ pub unsafe fn wpad_init_801df7f0() {
 ///
 /// # Confidence
 /// low - read is exact, meaning of the field is unknown.
-pub unsafe fn fn_801dfb40(channel: u32) -> u8 {
+pub unsafe fn wpad_get_radio_sensitivity(channel: u32) -> u8 {
     let ctl = kpad_control(channel);
     let token = disable_interrupts();
     let value = platform::read_u8(ctl + 0x983);
@@ -784,7 +784,7 @@ pub unsafe fn fn_801dfb40(channel: u32) -> u8 {
 ///
 /// # Confidence
 /// low - accessor is exact; the field's meaning is unknown.
-pub unsafe fn fn_801dfb90() -> u8 {
+pub unsafe fn wpad_get_sensor_bar_position() -> u8 {
     let token = disable_interrupts();
     let value = platform::read_u8(SDA_WPAD_4BC4);
     restore_interrupts(token);
@@ -821,7 +821,7 @@ pub unsafe fn fn_801dfb90() -> u8 {
 /// # Confidence
 /// low-medium - the branch logic is exact; the callback names are inferred from
 /// where their pointers live (`+0x8A4` is the connect slot per `0x801E1060`).
-pub unsafe fn fn_801dfc40(channel: u32, connected: u32) {
+pub unsafe fn wpad_setup_connection_callback(channel: u32, connected: u32) {
     let ctl = kpad_control(channel);
     if connected == 0 {
         platform::write_u32(ctl + 0x8DC, 1);
@@ -869,15 +869,15 @@ pub unsafe fn fn_801dfc40(channel: u32, connected: u32) {
 /// # Side effects
 /// Under the lock: clears `+0x160`/`+0x161` and memsets the report ring at
 /// `*(+0x164)` with `*(+0x168) * 0x30` bytes. Then repeats the link-key
-/// fetch/`0x80201CD8` sequence from [`fn_801dfc40`].
+/// fetch/`0x80201CD8` sequence from [`wpad_setup_connection_callback`].
 ///
 /// # Safety
-/// Same as [`fn_801dfc40`].
+/// Same as [`wpad_setup_connection_callback`].
 ///
 /// # Confidence
 /// low-medium - exact stores; field semantics inferred from shared use with
 /// [`wpad_control_init_801df570`].
-pub unsafe fn fn_801dfd10(channel: u32, reset: u32) {
+pub unsafe fn wpad_abort_connection_callback(channel: u32, reset: u32) {
     let ctl = kpad_control(channel);
     if reset != 0 {
         let token = disable_interrupts();
@@ -938,7 +938,7 @@ pub unsafe fn fn_801dfd10(channel: u32, reset: u32) {
 /// # Confidence
 /// medium - the arithmetic is exact; the units/axes are inferred from the
 /// accel-shaped six 16-bit fields it reads.
-pub unsafe fn fn_801e0d30(channel: u32, source: u32, out: usize) {
+pub unsafe fn wpad_get_acc_gravity_unit(channel: u32, source: u32, out: usize) {
     let ctl = kpad_control(channel);
     let token = disable_interrupts();
     if out != 0 {
@@ -988,7 +988,7 @@ pub unsafe fn fn_801e0d30(channel: u32, source: u32, out: usize) {
 ///
 /// # Confidence
 /// low - the write is exact; the mode's meaning is unknown.
-pub unsafe fn fn_801e0f00(value: u8) {
+pub unsafe fn wpad_set_auto_sleep_time(value: u8) {
     let token = disable_interrupts();
     platform::write_u8(SDA_WPAD_4BC2, value);
     restore_interrupts(token);
@@ -1051,7 +1051,7 @@ pub unsafe fn kpad_set_sampling_callback_801e0fd0(channel: u32, callback: u32) -
 ///
 /// # Side effects
 /// Replace `+0x8A4` under the interrupt lock; may print two reports. This is
-/// the slot invoked by [`fn_801dfc40`] on a disconnect.
+/// the slot invoked by [`wpad_setup_connection_callback`] on a disconnect.
 ///
 /// # Safety
 /// WPAD/KPAD must be initialised and the callback must be callable.
@@ -1182,7 +1182,7 @@ pub unsafe fn wpad_start_801dfa50() {
 ///
 /// # Confidence
 /// low - body exact; the state value `3` and the public role are inferred.
-pub unsafe fn fn_801dfbd0(enable: u32) -> u32 {
+pub unsafe fn wpad_set_accept_connection(enable: u32) -> u32 {
     if call0_ret(BT_CONNECTION_STATE) == 3
         && call0_ret(BT_LINK_READY) == 0
     {
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_801dfbd0(enable: u32) -> u32 {
 /// high - both argument registers are literal in the instruction stream:
 /// `lbzx r3,r5,r3` at `0x801E0CF4` overwrites `r3` with the table byte, and `r4`
 /// is never written before `bl 0x801E6BE0` at `0x801E0D00`.
-pub unsafe fn fn_801e0ce0(channel: u32, arg: u32) {
+pub unsafe fn wpad_receive_callback(channel: u32, arg: u32) {
     let status = platform::read_u8(WPAD_CHANNEL_FLAGS + channel as usize) as u32;
     if status < 4 {
         // observed: `lbzx` result in `r3`; `r4` is the caller's, untouched.
@@ -1254,7 +1254,7 @@ pub unsafe fn fn_801e0ce0(channel: u32, arg: u32) {
 /// # Confidence
 /// medium - branch logic and stores are exact; the event callback is a raw
 /// label not exported by Ghidra.
-pub unsafe fn fn_801e0e40(channel: u32) {
+pub unsafe fn wpad_disconnect(channel: u32) {
     let ctl = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -1305,7 +1305,7 @@ pub unsafe fn fn_801e0e40(channel: u32) {
 /// # Confidence
 /// medium - arithmetic and return values are exact; the field meanings are
 /// unknown.
-pub unsafe fn fn_801e0f40(channel: u32, out: usize) -> i32 {
+pub unsafe fn wpad_probe(channel: u32, out: usize) -> i32 {
     let ctl = kpad_control(channel);
     let token = disable_interrupts();
     if out != 0 {
@@ -1344,7 +1344,7 @@ pub unsafe fn fn_801e0f40(channel: u32, out: usize) -> i32 {
 ///
 /// # Confidence
 /// low - swap is exact; the callback's trigger is unknown.
-pub unsafe fn fn_801e10f0(channel: u32, value: u32) -> u32 {
+pub unsafe fn wpad_set_extension_callback(channel: u32, value: u32) -> u32 {
     let ctl = kpad_control(channel);
     let token = disable_interrupts();
     let previous = platform::read_u32(ctl + 0x8A0);
@@ -1373,7 +1373,7 @@ pub unsafe fn fn_801e10f0(channel: u32, value: u32) -> u32 {
 ///
 /// # Confidence
 /// low - read is exact; the field's meaning is unknown.
-pub unsafe fn fn_801e1150(channel: u32) -> u32 {
+pub unsafe fn wpad_get_data_format(channel: u32) -> u32 {
     let ctl = kpad_control(channel);
     let token = disable_interrupts();
     let value = platform::read_u32(ctl + 0x8B8);
@@ -1402,7 +1402,7 @@ pub unsafe fn fn_801e1150(channel: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - call and clears are exact; the callback's role is inferred.
-pub unsafe fn fn_801e1260(channel: u32) {
+pub unsafe fn wpad_info_callback(channel: u32) {
     let ctl = kpad_control(channel);
     let callback = platform::read_u32(ctl + 0x988);
     if callback != 0 {
@@ -1435,7 +1435,7 @@ pub unsafe fn fn_801e1260(channel: u32) {
 ///
 /// # Confidence
 /// medium - the gating conditions and boolean normalisation are exact.
-pub unsafe fn fn_801e14e0(channel: u32, value: u32) {
+pub unsafe fn wpad_control_motor(channel: u32, value: u32) {
     let ctl = kpad_control(channel);
     let token = disable_interrupts();
 
@@ -1481,8 +1481,8 @@ pub unsafe fn fn_801e14e0(channel: u32, value: u32) {
 ///
 /// # Confidence
 /// medium - exact setter; the flag's meaning is inferred from its use in
-/// [`fn_801e14e0`].
-pub unsafe fn fn_801e15b0(value: u32) {
+/// [`wpad_control_motor`].
+pub unsafe fn wpad_enable_motor(value: u32) {
     let token = disable_interrupts();
     platform::write_u32(SDA_WPAD_4BC8, value);
     restore_interrupts(token);
@@ -1508,8 +1508,8 @@ pub unsafe fn fn_801e15b0(value: u32) {
 ///
 /// # Confidence
 /// medium - exact getter; the flag's meaning is inferred from its use in
-/// [`fn_801e14e0`].
-pub unsafe fn fn_801e15f0() -> u32 {
+/// [`wpad_control_motor`].
+pub unsafe fn wpad_is_motor_enabled() -> u32 {
     let token = disable_interrupts();
     let value = platform::read_u32(SDA_WPAD_4BC8);
     restore_interrupts(token);
@@ -1696,7 +1696,7 @@ unsafe fn kpad_ring_push(control: usize, block: &[u8; 0x30]) -> bool {
 /// # Confidence
 /// medium - body exact; the device-name comparison and channel-pinning role are
 /// inferred from the string and the channel-3 slot check.
-pub unsafe fn fn_801e0700(device: usize) -> i32 {
+pub unsafe fn wpad_retrieve_channel(device: usize) -> i32 {
     let key = platform::call1(BT_GET_LINK_KEY, platform::read_u8(device + 0x56) as u32);
     let is_wbc = platform::call3(BT_NAME_MATCH, device as u32, MSG_BT_NAME_WBC, 0x10);
 
@@ -1766,7 +1766,7 @@ pub unsafe fn fn_801e0700(device: usize) -> i32 {
 /// `// partial:` the caller's `r4` value is unresolved; the signature exposes it
 /// explicitly so a later pass can correct the call site without rewriting the
 /// body.
-pub unsafe fn fn_801e11a0(channel: u32, value: u32) -> i32 {
+pub unsafe fn wpad_set_data_format(channel: u32, value: u32) -> i32 {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -1830,7 +1830,7 @@ pub unsafe fn fn_801e11a0(channel: u32, value: u32) -> i32 {
 /// # Confidence
 /// medium - the ring/branch logic is exact; the command block's unassigned
 /// stack bytes are zeroed (see the note in the body).
-pub unsafe fn fn_801e12c0(channel: u32, buffer: u32, callback: u32) -> i32 {
+pub unsafe fn wpad_get_info_async(channel: u32, buffer: u32, callback: u32) -> i32 {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -1882,7 +1882,7 @@ pub unsafe fn fn_801e12c0(channel: u32, buffer: u32, callback: u32) -> i32 {
 /// # Original
 /// - Ghidra: `FUN_801e1630` at `0x801E1630` (488 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e1630_FUN_801e1630.c`
-/// - Caller: [`fn_801e0e40`] passes `(channel, 0, 0x801E0E10)`.
+/// - Caller: [`wpad_disconnect`] passes `(channel, 0, 0x801E0E10)`.
 ///
 /// # Arguments
 /// * `channel` - controller index.
@@ -1904,7 +1904,7 @@ pub unsafe fn fn_801e12c0(channel: u32, buffer: u32, callback: u32) -> i32 {
 /// # Confidence
 /// medium - the ring logic is exact; the block's unassigned stack bytes are
 /// zeroed (see the note in the body).
-pub unsafe fn fn_801e1630(channel: u32, value: u32, callback: u32) -> i32 {
+pub unsafe fn wpad_control_led(channel: u32, value: u32, callback: u32) -> i32 {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -1959,7 +1959,7 @@ pub unsafe fn fn_801e1630(channel: u32, value: u32, callback: u32) -> i32 {
 /// # Confidence
 /// medium - body exact; the extension/gate roles are inferred from the values
 /// read by WPAD init.
-pub unsafe fn fn_801e1820(callback: u32) -> u32 {
+pub unsafe fn wpad_save_config(callback: u32) -> u32 {
     let ready = call0_ret(WPAD_NOT_READY);
     if ready != 0 {
         return 0;
@@ -2012,7 +2012,7 @@ pub unsafe fn fn_801e1820(callback: u32) -> u32 {
 ///
 /// # Confidence
 /// high - selector, table and copy are exact.
-pub unsafe fn fn_801e18d0(channel: u32, out: usize) {
+pub unsafe fn wpad_read(channel: u32, out: usize) {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     let report = kpad_report_block(control);
@@ -2050,7 +2050,7 @@ pub unsafe fn fn_801e18d0(channel: u32, out: usize) {
 ///
 /// # Confidence
 /// high - every store and the unrolled fill reduce to the same loop.
-pub unsafe fn fn_801e19c0(channel: u32, buffer: u32, count: u32) {
+pub unsafe fn wpad_set_auto_sampling_buf(channel: u32, buffer: u32, count: u32) {
     let control = kpad_control(channel);
     let token = disable_interrupts();
 
@@ -2099,7 +2099,7 @@ pub unsafe fn fn_801e19c0(channel: u32, buffer: u32, count: u32) {
 ///
 /// # Confidence
 /// medium - the bit tests are exact; the field meanings are unknown.
-pub unsafe fn fn_801e1b70(channel: u32) {
+pub unsafe fn wpa_di_exclude_button(channel: u32) {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     let report = kpad_report_block(control);
@@ -2153,7 +2153,7 @@ pub unsafe fn fn_801e1b70(channel: u32) {
 /// # Confidence
 /// high - every store and both calls are transcribed; the callback slot is the
 /// one installed by [`kpad_set_sampling_callback_801e0fd0`].
-pub unsafe fn fn_801e1c90(channel: u32) {
+pub unsafe fn wpa_di_copy_out(channel: u32) {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     let report = kpad_report_block(control);
@@ -2208,7 +2208,7 @@ pub unsafe fn fn_801e1c90(channel: u32) {
 ///
 /// # Confidence
 /// low - read is exact; the field's meaning is unknown.
-pub unsafe fn fn_801e1dd0(channel: u32) -> u32 {
+pub unsafe fn wpad_is_speaker_enabled(channel: u32) -> u32 {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     let value = platform::read_u32(control + 0x83C);
@@ -2360,13 +2360,13 @@ const MSG_CR_X: u32 = 0x8034_4200;
 const MSG_CR_Y: u32 = 0x8034_4228;
 const MSG_LR: u32 = 0x8034_4250;
 
-/// Address of `fn_801dfc40`, used as a callback word in queued commands.
+/// Address of `wpad_setup_connection_callback`, used as a callback word in queued commands.
 const FN_801DFC40: u32 = 0x801D_FC40;
-/// Address of `fn_801dfd10`, used as a callback word in queued commands.
+/// Address of `wpad_abort_connection_callback`, used as a callback word in queued commands.
 const FN_801DFD10: u32 = 0x801D_FD10;
-/// Address of `fn_801dfe00`, queued as the attach-sequence completion.
+/// Address of `wpad_init_connection_callback`, queued as the attach-sequence completion.
 const FN_801DFE00: u32 = 0x801D_FE00;
-/// Address of `fn_801e5460`, queued as the extension-detach completion.
+/// Address of `wpad_abort_init_extension`, queued as the extension-detach completion.
 const FN_801E5460: u32 = 0x801E_5460;
 
 /// Builds a zeroed 0x30-byte command block with its kind at byte `+3`.
@@ -2466,7 +2466,7 @@ unsafe fn call_f64_1(addr: usize, value: f64) -> f64 {
 /// # Confidence
 /// medium - the report accept/branch logic is exact; the time-based retry is
 /// reconstructed from the 64-bit subtraction and the `bus_clock >> 2` divisor.
-pub unsafe fn fn_801de9d0(channel: u32) {
+pub unsafe fn wpad_calc_controller_data(channel: u32) {
     let control = kpad_control(channel);
 
     if platform::read_u8(SDA_WPAD_4C0C) != 5 {
@@ -2543,7 +2543,7 @@ pub unsafe fn fn_801de9d0(channel: u32) {
 /// - Ghidra: `FUN_801dfe00` at `0x801DFE00` (2292 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801dfe00_FUN_801dfe00.c`
 /// - Registered as the completion callback of the attach block in
-///   [`fn_801e0820`]. It is the `local_1d4` callback noted by wave 4.
+///   [`wpad_connection_callback`]. It is the `local_1d4` callback noted by wave 4.
 ///
 /// # Arguments
 /// * `channel` - controller index.
@@ -2566,7 +2566,7 @@ pub unsafe fn fn_801de9d0(channel: u32) {
 /// # Confidence
 /// medium - the queue writes are exact; the meaning of each command kind is
 /// not proven and is documented only by its observed byte values.
-pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
+pub unsafe fn wpad_init_connection_callback(channel: u32, result: i32) {
     let control = kpad_control(channel);
     if result == -1 {
         return;
@@ -2589,7 +2589,7 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
         mask = 1u32 << channel;
     }
 
-    let _ = platform::in_frame(0x801E_4C50, || fn_801e4c50(
+    let _ = platform::in_frame(0x801E_4C50, || wpa_di_send_set_report_type(
         (control + 0x160) as usize,
         0,
         platform::read_u8(control + 0x98E) as u32,
@@ -2690,8 +2690,8 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
 /// (invoking each block's `+0x2C` callback with `-1`), resets the report ring
 /// and the channel, and calls the public connect callback with `-1`.
 ///
-/// On connect it assigns a channel through [`fn_801e0700`], resets the channel
-/// and queues the attach sequence whose completion is [`fn_801dfe00`]. The
+/// On connect it assigns a channel through [`wpad_retrieve_channel`], resets the channel
+/// and queues the attach sequence whose completion is [`wpad_init_connection_callback`]. The
 /// device name `"Nintendo RVL CNT"` is the standard remote and
 /// `"Nintendo RVL WBC"` is the balance board.
 ///
@@ -2718,7 +2718,7 @@ pub unsafe fn fn_801dfe00(channel: u32, result: i32) {
 /// # Confidence
 /// high - both branches and the device-name comparisons are explicit in the
 /// Ghidra body; only the official callback name is unresolved.
-pub unsafe fn fn_801e0820(device: usize, connected: u32) {
+pub unsafe fn wpad_connection_callback(device: usize, connected: u32) {
     let device_id = platform::read_u8(device + 0x56);
     let label = if connected != 0 {
         SDA_WPAD_5E74
@@ -2792,7 +2792,7 @@ pub unsafe fn fn_801e0820(device: usize, connected: u32) {
         platform::call1(OS_REPORT, MSG_CLEANUP_QUEUE);
         let report_buffer = platform::read_u32(control + 0x8AC);
         if report_buffer != 0 {
-            platform::in_frame(0x801E_19C0, || fn_801e19c0(
+            platform::in_frame(0x801E_19C0, || wpad_set_auto_sampling_buf(
                 channel,
                 report_buffer,
                 platform::read_u32(control + 0x8B4),
@@ -2807,7 +2807,7 @@ pub unsafe fn fn_801e0820(device: usize, connected: u32) {
         return;
     }
 
-    let assigned = platform::in_frame(0x801E_0700, || fn_801e0700(device));
+    let assigned = platform::in_frame(0x801E_0700, || wpad_retrieve_channel(device));
     if assigned < 0 {
         return;
     }
@@ -2871,8 +2871,8 @@ pub unsafe fn fn_801e0820(device: usize, connected: u32) {
 /// None beyond a valid SDA.
 ///
 /// # Confidence
-/// high - exact getter paired with [`fn_801e3460`].
-pub unsafe fn fn_801e3420() -> u8 {
+/// high - exact getter paired with [`wpad_set_speaker_volume`].
+pub unsafe fn wpad_get_speaker_volume() -> u8 {
     let token = disable_interrupts();
     let value = platform::read_u8(SDA_WPAD_4BC9);
     restore_interrupts(token);
@@ -2900,7 +2900,7 @@ pub unsafe fn fn_801e3420() -> u8 {
 ///
 /// # Confidence
 /// high - the clamp is explicit in the Ghidra body.
-pub unsafe fn fn_801e3460(value: u32) {
+pub unsafe fn wpad_set_speaker_volume(value: u32) {
     let clamped = if value == 0 {
         0
     } else if value > 0x7E {
@@ -2941,7 +2941,7 @@ pub unsafe fn fn_801e3460(value: u32) {
 /// # Confidence
 /// medium - the gate is a direct transcription; the individual Bluetooth
 /// counters are named by shape only.
-pub unsafe fn fn_801e34b0(channel: u32) -> u32 {
+pub unsafe fn wpad_is_busy_stream(channel: u32) -> u32 {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -3000,7 +3000,7 @@ pub unsafe fn fn_801e34b0(channel: u32) -> u32 {
 ///
 /// # Returns
 /// `1` when the link exists, the channel is connected and
-/// [`fn_801e34b0`] allows sampling; otherwise `0`.
+/// [`wpad_is_busy_stream`] allows sampling; otherwise `0`.
 ///
 /// # Side effects
 /// None beyond the interrupt-lock reads.
@@ -3010,14 +3010,14 @@ pub unsafe fn fn_801e34b0(channel: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the three-part condition is explicit.
-pub unsafe fn fn_801e35f0(channel: u32) -> u32 {
+pub unsafe fn wpad_can_send_stream_data(channel: u32) -> u32 {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     let link = platform::read_i32(control + 0x8BC);
     let connected = platform::read_u32(control + 0x8DC);
     restore_interrupts(token);
 
-    if link == -1 || connected == 0 || platform::in_frame(0x801E_34B0, || fn_801e34b0(channel)) != 0 {
+    if link == -1 || connected == 0 || platform::in_frame(0x801E_34B0, || wpad_is_busy_stream(channel)) != 0 {
         0
     } else {
         1
@@ -3053,7 +3053,7 @@ pub unsafe fn fn_801e35f0(channel: u32) -> u32 {
 /// # Confidence
 /// medium - the queue shape and status values are exact; the command kind is
 /// observed only.
-pub unsafe fn fn_801e3680(channel: u32, buffer: usize, len: u32) -> i32 {
+pub unsafe fn wpad_send_stream_data(channel: u32, buffer: usize, len: u32) -> i32 {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -3064,7 +3064,7 @@ pub unsafe fn fn_801e3680(channel: u32, buffer: usize, len: u32) -> i32 {
     if link == -1 {
         return -1;
     }
-    if connected == 0 || platform::in_frame(0x801E_34B0, || fn_801e34b0(channel)) != 0 {
+    if connected == 0 || platform::in_frame(0x801E_34B0, || wpad_is_busy_stream(channel)) != 0 {
         return -2;
     }
 
@@ -3109,7 +3109,7 @@ pub unsafe fn fn_801e3680(channel: u32, buffer: usize, len: u32) -> i32 {
 ///
 /// # Confidence
 /// high - exact getter for the value written by [`wpad_init_801df7f0`].
-pub unsafe fn fn_801e3890() -> u8 {
+pub unsafe fn wpad_get_dpd_sensitivity() -> u8 {
     let token = disable_interrupts();
     let value = platform::read_u8(SDA_WPAD_4BC3);
     restore_interrupts(token);
@@ -3136,7 +3136,7 @@ pub unsafe fn fn_801e3890() -> u8 {
 ///
 /// # Confidence
 /// low - the read is exact; the field meaning is unknown.
-pub unsafe fn fn_801e38d0(channel: u32) -> u32 {
+pub unsafe fn wpad_is_dpd_enabled(channel: u32) -> u32 {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     let value = platform::read_u32(control + 0x838);
@@ -3164,8 +3164,8 @@ pub unsafe fn fn_801e38d0(channel: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the guard and read are exact; `+0x8CB` is the extension sub-mode
-/// used by [`fn_801e8dd0`].
-pub unsafe fn fn_801e3920(channel: u32) -> u8 {
+/// used by [`a1_36_data_type`].
+pub unsafe fn wpad_get_dpd_format(channel: u32) -> u8 {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     let value = if platform::read_u32(control + 0x838) == 0 {
@@ -3188,8 +3188,8 @@ pub unsafe fn fn_801e3920(channel: u32) -> u8 {
 /// # Original
 /// - Ghidra: `FUN_801e4c50` at `0x801E4C50` (616 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e4c50_FUN_801e4c50.c`
-/// - Callers include [`fn_801dfe00`], [`fn_801e5460`] and wave 4's
-///   `fn_801e11a0` (recorded there as `0x801E4C50`).
+/// - Callers include [`wpad_init_connection_callback`], [`wpad_abort_init_extension`] and wave 4's
+///   `wpad_set_data_format` (recorded there as `0x801E4C50`).
 ///
 /// # Arguments
 /// * `ring` - address of the ring header (`control + 0x160` or `+0x5EC`).
@@ -3207,7 +3207,7 @@ pub unsafe fn fn_801e3920(channel: u32) -> u8 {
 ///
 /// # Confidence
 /// high - the count test, slot clear/copy and wrap are exact.
-pub unsafe fn fn_801e4c50(ring: usize, command: u32, flag: u32, callback: u32) -> bool {
+pub unsafe fn wpa_di_send_set_report_type(ring: usize, command: u32, flag: u32, callback: u32) -> bool {
     // The original builds this block at r1+0x38 in its frame and copies
     // all 0x30 bytes to the slot (801E4D74..801E4DD0), stale words
     // included: adopt the frame slot via `at_frame_unwritten` (the
@@ -3295,7 +3295,7 @@ pub unsafe fn fn_801e4c50(ring: usize, command: u32, flag: u32, callback: u32) -
 /// # Confidence
 /// medium - the split and the space test are exact; the byte meaning of the
 /// handshake is not established.
-pub unsafe fn fn_801e4a40(channel: u32, value: u32, callback: u32) -> i32 {
+pub unsafe fn wpad_control_blc(channel: u32, value: u32, callback: u32) -> i32 {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -3406,7 +3406,7 @@ pub unsafe fn fn_801e4a40(channel: u32, value: u32, callback: u32) -> i32 {
 /// - Ghidra: `FUN_801e5460` at `0x801E5460` (348 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e5460_FUN_801e5460.c`
 /// - Registered as the completion of the `0x4A400FA` / `0x55` commands in
-///   [`fn_801e65f0`].
+///   [`wpad_get_ext_type`].
 ///
 /// # Arguments
 /// * `channel` - controller index (from the `0x802DCD74` artifact).
@@ -3426,7 +3426,7 @@ pub unsafe fn fn_801e4a40(channel: u32, value: u32, callback: u32) -> i32 {
 /// medium - the retry loop and terminal states are exact; the `+0x8A0`
 /// callback's public role is inferred from its shared use with
 /// [`kpad_set_sampling_callback_801e0fd0`].
-pub unsafe fn fn_801e5460(channel: u32, result: i32) {
+pub unsafe fn wpad_abort_init_extension(channel: u32, result: i32) {
     if result == 0 {
         return;
     }
@@ -3440,7 +3440,7 @@ pub unsafe fn fn_801e5460(channel: u32, result: i32) {
         status = 0xFD;
     } else if platform::read_u32(control + 0x840) == 0 {
         platform::call1(OS_REPORT, MSG_DETACH_DURING_INIT);
-        let _ = platform::in_frame(0x801E_4C50, || fn_801e4c50(
+        let _ = platform::in_frame(0x801E_4C50, || wpa_di_send_set_report_type(
             (control + 0x5EC) as usize,
             platform::read_u32(control + 0x8B8),
             platform::read_u8(control + 0x98E) as u32,
@@ -3453,7 +3453,7 @@ pub unsafe fn fn_801e5460(channel: u32, result: i32) {
         if retries < 0x20 {
             let control = kpad_control(channel);
             platform::call1(KPAD_RING_CLEAR, (control + 0x5EC) as u32);
-            let _ = platform::in_frame(0x801E_4C50, || fn_801e4c50(
+            let _ = platform::in_frame(0x801E_4C50, || wpa_di_send_set_report_type(
                 (control + 0x5EC) as usize,
                 platform::read_u32(control + 0x8B8),
                 platform::read_u8(control + 0x98E) as u32,
@@ -3509,7 +3509,7 @@ pub unsafe fn fn_801e5460(channel: u32, result: i32) {
 /// # Original
 /// - Ghidra: `FUN_801e60b0` at `0x801E60B0` (1340 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e60b0_FUN_801e60b0.c`
-/// - Called by [`fn_801e7050`] when the read address is `0x4A40020`.
+/// - Called by [`a1_21_user_data`] when the read address is `0x4A40020`.
 ///
 /// # Arguments
 /// * `channel` - controller index (from the `0x802DCD70` artifact).
@@ -3531,7 +3531,7 @@ pub unsafe fn fn_801e5460(channel: u32, result: i32) {
 /// # Confidence
 /// high - both record layouts and the checksum are explicit in the Ghidra
 /// body; the printed unit labels are quoted from the string table.
-pub unsafe fn fn_801e60b0(channel: u32, result: u32) {
+pub unsafe fn wpad_get_ext_config(channel: u32, result: u32) {
     let control = kpad_control(channel);
     let base = platform::read_u32(control + 0x974) as usize;
 
@@ -3768,7 +3768,7 @@ pub unsafe fn fn_801e60b0(channel: u32, result: u32) {
 /// # Original
 /// - Ghidra: `FUN_801e65f0` at `0x801E65F0` (1080 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e65f0_FUN_801e65f0.c`
-/// - Called by [`fn_801e7050`] when the read address is `0x4A400FA`.
+/// - Called by [`a1_21_user_data`] when the read address is `0x4A400FA`.
 ///
 /// # Arguments
 /// * `channel` - controller index (from the `0x802DCD70` artifact).
@@ -3789,7 +3789,7 @@ pub unsafe fn fn_801e60b0(channel: u32, result: u32) {
 /// # Confidence
 /// medium-high - every kind branch and queue call is explicit; the official
 /// names of the `0x801DDAxx` extension probes are not recovered.
-pub unsafe fn fn_801e65f0(channel: u32, result: i32) {
+pub unsafe fn wpad_get_ext_type(channel: u32, result: i32) {
     let control = kpad_control(channel);
     let info = platform::read_u32(control + 0x974) as usize;
     let ring = control + 0x5EC;
@@ -3976,7 +3976,7 @@ pub unsafe fn fn_801e65f0(channel: u32, result: i32) {
 /// # Original
 /// - Ghidra: `FUN_801e6a30` at `0x801E6A30` (420 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e6a30_FUN_801e6a30.c`
-/// - Called by [`fn_801e7050`] for read addresses `0x2A` (`index` 0) and
+/// - Called by [`a1_21_user_data`] for read addresses `0x2A` (`index` 0) and
 ///   `0x62` (`index` 1).
 ///
 /// # Arguments
@@ -3995,7 +3995,7 @@ pub unsafe fn fn_801e65f0(channel: u32, result: i32) {
 ///
 /// # Confidence
 /// high - the checksum and copy are a direct transcription.
-pub unsafe fn fn_801e6a30(channel: u32, result: u32, index: u32) {
+pub unsafe fn wpad_get_game_info(channel: u32, result: u32, index: u32) {
     let control = kpad_control(channel);
     let base = platform::read_u32(control + 0x974) as usize;
 
@@ -4034,7 +4034,7 @@ pub unsafe fn fn_801e6a30(channel: u32, result: u32, index: u32) {
 /// - Ghidra: `FUN_801e6be0` at `0x801E6BE0` (296 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e6be0_FUN_801e6be0.c`
 /// - The table entries are report-specific decoders such as
-///   [`fn_801e7050`], [`fn_801e8a30`] and [`fn_801e8dd0`].
+///   [`a1_21_user_data`], [`a1_35_data_type`] and [`a1_36_data_type`].
 ///
 /// # Arguments
 /// * `channel` - controller index (from the `0x802DCD68` artifact).
@@ -4055,7 +4055,7 @@ pub unsafe fn fn_801e6a30(channel: u32, result: u32, index: u32) {
 /// # Confidence
 /// high - the range test, table indexing and post-processing are exact. The
 /// table's official per-id names are not recovered.
-pub unsafe fn fn_801e6be0(channel: u32, report: usize) -> i32 {
+pub unsafe fn wpa_di_hid_parser(channel: u32, report: usize) -> i32 {
     let report_id = platform::read_u8(report);
     if report_id.wrapping_sub(0x20) >= 0x20 {
         return -1;
@@ -4085,8 +4085,8 @@ pub unsafe fn fn_801e6be0(channel: u32, report: usize) -> i32 {
     }
     restore_interrupts(token);
 
-    platform::in_frame(0x801E_1B70, || fn_801e1b70(channel));
-    platform::in_frame(0x801E_1C90, || fn_801e1c90(channel));
+    platform::in_frame(0x801E_1B70, || wpa_di_exclude_button(channel));
+    platform::in_frame(0x801E_1C90, || wpa_di_copy_out(channel));
     0
 }
 
@@ -4097,13 +4097,13 @@ pub unsafe fn fn_801e6be0(channel: u32, report: usize) -> i32 {
 /// flag and the payload length in its high nibble; the 16-bit address is at
 /// `+4` and the payload starts at `+6`. A successful read is copied into the
 /// calibration/extension buffer, the matching calibration decoder is called
-/// (`0x801E55C0`, [`fn_801e60b0`], [`fn_801e65f0`] or [`fn_801e6a30`]), and
+/// (`0x801E55C0`, [`wpad_get_ext_config`], [`wpad_get_ext_type`] or [`wpad_get_game_info`]), and
 /// the selected 0x60-byte report block is refreshed for the caller.
 ///
 /// # Original
 /// - Ghidra: `FUN_801e7050` at `0x801E7050` (808 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e7050_FUN_801e7050.c`
-/// - Selected by [`fn_801e6be0`] for the extension-register report id.
+/// - Selected by [`wpa_di_hid_parser`] for the extension-register report id.
 ///
 /// # Arguments
 /// * `channel` - controller index (from the `0x802DCD58` artifact).
@@ -4125,7 +4125,7 @@ pub unsafe fn fn_801e6be0(channel: u32, report: usize) -> i32 {
 /// # Confidence
 /// high - the address/range checks and all calibration dispatch addresses are
 /// explicit; the printed labels are quoted from the string table.
-pub unsafe fn fn_801e7050(channel: u32, report: usize, out: usize) {
+pub unsafe fn a1_21_user_data(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let token = disable_interrupts();
 
@@ -4192,16 +4192,16 @@ pub unsafe fn fn_801e7050(channel: u32, report: usize, out: usize) {
                 platform::call2(KPAD_CALIBRATION_FINALIZE, channel, result);
             }
             if base == 0x4A40_0020 {
-                platform::in_frame(0x801E_60B0, || fn_801e60b0(channel, result));
+                platform::in_frame(0x801E_60B0, || wpad_get_ext_config(channel, result));
             }
             if base == 0x4A40_00FA {
-                platform::in_frame(0x801E_65F0, || fn_801e65f0(channel, result as i32));
+                platform::in_frame(0x801E_65F0, || wpad_get_ext_type(channel, result as i32));
             }
             if base == 0x2A {
-                platform::in_frame(0x801E_6A30, || fn_801e6a30(channel, result, 0));
+                platform::in_frame(0x801E_6A30, || wpad_get_game_info(channel, result, 0));
             }
             if base == 0x62 {
-                platform::in_frame(0x801E_6A30, || fn_801e6a30(channel, result, 1));
+                platform::in_frame(0x801E_6A30, || wpad_get_game_info(channel, result, 1));
             }
 
             let callback = platform::read_u32(control + 0x89C);
@@ -4243,7 +4243,7 @@ pub unsafe fn fn_801e7050(channel: u32, report: usize, out: usize) {
 /// # Original
 /// - Ghidra: `FUN_801e74c0` at `0x801E74C0` (1172 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e74c0_FUN_801e74c0.c`
-/// - Called by [`fn_801e8dd0`] with the extraction sub-mode from `+0x8CB`.
+/// - Called by [`a1_36_data_type`] with the extraction sub-mode from `+0x8CB`.
 ///
 /// # Arguments
 /// * `channel` - controller index (from the `0x802DCD60` artifact).
@@ -4269,7 +4269,7 @@ pub unsafe fn fn_801e7050(channel: u32, report: usize, out: usize) {
 /// medium - the load-cell packing is exact; the `ldexpf` calls emitted by
 /// Ghidra at entry/exit are paired-single GQR artifacts whose results are
 /// unused, so they are not reproduced.
-pub unsafe fn fn_801e74c0(
+pub unsafe fn parse_dpd_data(
     channel: u32,
     out: usize,
     kind: u32,
@@ -4404,7 +4404,7 @@ fn clamp_i32(value: i32, min: i32, max: i32) -> i32 {
 /// # Original
 /// - Ghidra: `FUN_801e7be0` at `0x801E7BE0` (1228 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e7be0_FUN_801e7be0.c`
-/// - Called by [`fn_801e8a30`] for extension kind `2`.
+/// - Called by [`a1_35_data_type`] for extension kind `2`.
 ///
 /// # Arguments
 /// * `channel` - controller index.
@@ -4427,7 +4427,7 @@ fn clamp_i32(value: i32, min: i32, max: i32) -> i32 {
 ///
 /// # Confidence
 /// high - every packing shift and clamp is explicit in the Ghidra body.
-pub unsafe fn fn_801e7be0(
+pub unsafe fn parse_cl_data(
     channel: u32,
     out: usize,
     kind: u32,
@@ -4575,7 +4575,7 @@ pub unsafe fn fn_801e7be0(
 /// # Original
 /// - Ghidra: `FUN_801e80b0` at `0x801E80B0` (444 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e80b0_FUN_801e80b0.c`
-/// - Called by [`fn_801e8a30`] for extension kind `4`.
+/// - Called by [`a1_35_data_type`] for extension kind `4`.
 ///
 /// # Arguments
 /// * `channel` - controller index (unused by the body but kept for the shared
@@ -4596,7 +4596,7 @@ pub unsafe fn fn_801e7be0(
 ///
 /// # Confidence
 /// high - all bit fields are explicit.
-pub unsafe fn fn_801e80b0(
+pub unsafe fn parse_vs_data(
     _channel: u32,
     out: usize,
     _kind: u32,
@@ -4662,14 +4662,14 @@ pub unsafe fn fn_801e80b0(
 /// deltas at `out + 2..6` and the stale marker at `out + 0x29`. Bytes `+6..+0x15`
 /// are copied to `0x803A1AB0` and then XOR-decoded in place. For extension kind
 /// `1` the nunchuk stick/trigger bytes are unpacked; kind `2` is delegated to
-/// [`fn_801e7be0`]; kind `4` is delegated to [`fn_801e80b0`]. When the decoded
+/// [`parse_cl_data`]; kind `4` is delegated to [`parse_vs_data`]. When the decoded
 /// extension block equals the identity at `0x802F6D18` and the report was not
 /// already marked stale, the marker becomes `0xF9`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801e8a30` at `0x801E8A30` (928 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e8a30_FUN_801e8a30.c`
-/// - Selected by [`fn_801e6be0`] for the core report ids.
+/// - Selected by [`wpa_di_hid_parser`] for the core report ids.
 ///
 /// # Arguments
 /// * `channel` - controller index (from the `0x802DCD70` artifact).
@@ -4689,7 +4689,7 @@ pub unsafe fn fn_801e80b0(
 ///
 /// # Confidence
 /// high - every field and both extension dispatch paths are explicit.
-pub unsafe fn fn_801e8a30(channel: u32, report: usize, out: usize) {
+pub unsafe fn a1_35_data_type(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
 
     let buttons = ((platform::read_u8(report + 2) as u16) << 8)
@@ -4779,7 +4779,7 @@ pub unsafe fn fn_801e8a30(channel: u32, report: usize, out: usize) {
                 - (platform::read_u16(control + 0x888) & 0xFF) as i32;
             platform::write_u8(out + 0x31, clamp_i32(dy, -0x80, 0x7F) as i8 as u8);
         } else if extension == 2 {
-            fn_801e7be0(
+            parse_cl_data(
                 channel,
                 out,
                 platform::read_u8(control + 0x8C2) as u32,
@@ -4787,7 +4787,7 @@ pub unsafe fn fn_801e8a30(channel: u32, report: usize, out: usize) {
                 0x10,
             );
         } else if extension == 4 {
-            fn_801e80b0(channel, out, state & 0xFF, report + 6, 0x10);
+            parse_vs_data(channel, out, state & 0xFF, report + 6, 0x10);
         }
 
         let same = platform::call3(
@@ -4805,15 +4805,15 @@ pub unsafe fn fn_801e8a30(channel: u32, report: usize, out: usize) {
 /// Decodes the alternate core report that carries a 9-byte extension block.
 ///
 /// The core button word, stale marker and accelerometer snapshot index are
-/// filled exactly as in [`fn_801e8a30`]. The extension bytes at `report + 3`
-/// are passed to [`fn_801e74c0`] (balance-board load cells); the identity block
+/// filled exactly as in [`a1_35_data_type`]. The extension bytes at `report + 3`
+/// are passed to [`parse_dpd_data`] (balance-board load cells); the identity block
 /// at `report + 0xD` is copied to `0x803A1AB0` and XOR-decoded, and a match with
 /// `0x802F6D18` upgrades a clean marker to `0xF9`.
 ///
 /// # Original
 /// - Ghidra: `FUN_801e8dd0` at `0x801E8DD0` (268 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e8dd0_FUN_801e8dd0.c`
-/// - Selected by [`fn_801e6be0`] for the balance-board report id.
+/// - Selected by [`wpa_di_hid_parser`] for the balance-board report id.
 ///
 /// # Arguments
 /// * `channel` - controller index (`r3`).
@@ -4825,14 +4825,14 @@ pub unsafe fn fn_801e8a30(channel: u32, report: usize, out: usize) {
 ///
 /// # Side effects
 /// Writes `out + 0`/`+0x28`/`+0x29`, `control + 0x848`, and the four
-/// load-cell samples through [`fn_801e74c0`].
+/// load-cell samples through [`parse_dpd_data`].
 ///
 /// # Safety
 /// `report` must be readable for the full report; `out` must be writable.
 ///
 /// # Confidence
 /// high - the decode and identity check are explicit.
-pub unsafe fn fn_801e8dd0(channel: u32, report: usize, out: usize) {
+pub unsafe fn a1_36_data_type(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
 
     let buttons = ((platform::read_u8(report + 2) as u16) << 8)
@@ -4845,7 +4845,7 @@ pub unsafe fn fn_801e8dd0(channel: u32, report: usize, out: usize) {
         (platform::read_u8(report + 1) >> 7) as u32,
     );
 
-    platform::in_frame(0x801E_74C0, || fn_801e74c0(
+    platform::in_frame(0x801E_74C0, || parse_dpd_data(
         channel,
         out,
         platform::read_u8(control + 0x8CB) as u32,
@@ -5118,7 +5118,7 @@ fn bta_hh_state_name(state: u8) -> usize {
 /// # Confidence
 /// medium - the table shapes and event ids are exact; the higher-level meaning
 /// of the device records is inferred from their callers.
-pub unsafe fn fn_801f6480(event: u32, data: usize) {
+pub unsafe fn wu_di_hid_host_event_callback(event: u32, data: usize) {
     match event {
         0 => {
             platform::call1(BTA_TRACE_LOG, 0x8034_7160); // "BTA_HH_ENABLE_EVT"
@@ -5358,7 +5358,7 @@ pub unsafe fn fn_801f6480(event: u32, data: usize) {
 ///
 /// # Side effects
 /// Writes `BTA_HH_DEVICE_BY_HANDLE[handle]`, clears `+0x15` on failure, frees
-/// the SDP buffer and calls [`fn_801ff970`].
+/// the SDP buffer and calls [`bta_hh_sm_execute`].
 ///
 /// # Safety
 /// `event` must be readable through `+0x68`; the SDP callback must only run
@@ -5367,7 +5367,7 @@ pub unsafe fn fn_801f6480(event: u32, data: usize) {
 /// # Confidence
 /// medium - every call and field is explicit; the SDP result bit `0x8000` is
 /// observed but not named by a string.
-pub unsafe fn fn_801fe174(status: u32, result: u16, event: usize) {
+pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
     let control = platform::read_u32(BTA_HH_SDP_CB) as usize;
     let mut message = crate::platform::GuestLocal::new( [0u8; 12]);
     message[0] = 0x10;
@@ -5423,20 +5423,20 @@ pub unsafe fn fn_801fe174(status: u32, result: u16, event: usize) {
     }
 
     platform::call1(BTA_HH_FREEBUF, BTA_HH_SDP_BUFFER as u32);
-    platform::in_frame(0x801F_F970, || fn_801ff970(control, 0x1707, message.as_ptr() as usize));
+    platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize));
 }
 
 /// Starts SDP for a new HID device, or binds a known device without SDP.
 ///
 /// The first branch allocates the SDP request buffer from the configuration
-/// block's `+8` size and calls `0x8020F8B4` with [`fn_801fe174`]. The second
+/// block's `+8` size and calls `0x8020F8B4` with [`bta_hh_sdp_cback`]. The second
 /// branch (control `+0x15` non-zero) skips SDP and converts the stored
 /// handle/address pair directly.
 ///
 /// # Original
 /// - Ghidra: `FUN_801fe2a8` at `0x801FE2A8` (404 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801fe2a8_FUN_801fe2a8.c`
-/// - Called by [`fn_801fe734`] after an open event.
+/// - Called by [`bta_hh_open_act`] after an open event.
 ///
 /// # Arguments
 /// * `control` - HID-host control block.
@@ -5456,7 +5456,7 @@ pub unsafe fn fn_801fe174(status: u32, result: u16, event: usize) {
 /// # Confidence
 /// medium - the SDP call and buffer size are exact; the control fields are
 /// named by their observed use.
-pub unsafe fn fn_801fe2a8(control: usize, event: usize) {
+pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
     let mut message = crate::platform::GuestLocal::new( [0u8; 11]);
     message[0] = 0x10;
     platform::write_u8(control + 0x14, platform::read_u8(event + 0x0E));
@@ -5474,7 +5474,7 @@ pub unsafe fn fn_801fe2a8(control: usize, event: usize) {
                 (event + 8) as u32,
                 buffer,
                 size,
-                0x801F_E174u32 /* the original `fn_801fe174` */,
+                0x801F_E174u32 /* the original `bta_hh_sdp_cback` */,
             ) as u8;
             if message[0] != 0 {
                 if bta_trace_level() > 4 {
@@ -5489,7 +5489,7 @@ pub unsafe fn fn_801fe2a8(control: usize, event: usize) {
             }
         }
         if message[0] != 0 {
-            platform::in_frame(0x801F_F970, || fn_801ff970(control, 0x1707, message.as_ptr() as usize));
+            platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize));
         }
     } else {
         message[0] = 0;
@@ -5524,7 +5524,7 @@ pub unsafe fn fn_801fe2a8(control: usize, event: usize) {
                 );
             }
         }
-        platform::in_frame(0x801F_F970, || fn_801ff970(control, 0x1707, message.as_ptr() as usize));
+        platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1707, message.as_ptr() as usize));
     }
 }
 
@@ -5558,7 +5558,7 @@ pub unsafe fn fn_801fe2a8(control: usize, event: usize) {
 ///
 /// # Confidence
 /// high - the branch conditions and callback payload layout are explicit.
-pub unsafe fn fn_801fe43c(control: usize, status: usize) {
+pub unsafe fn bta_hh_sdp_cmpl(control: usize, status: usize) {
     if bta_trace_level() > 4 {
         platform::call4(
             BTA_TRACE_2,
@@ -5604,7 +5604,7 @@ pub unsafe fn fn_801fe43c(control: usize, status: usize) {
                 );
             }
         } else {
-            platform::in_frame(0x801F_F970, || fn_801ff970(control, 0x170B, 0));
+            platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x170B, 0));
         }
     }
 
@@ -5618,7 +5618,7 @@ pub unsafe fn fn_801fe43c(control: usize, status: usize) {
         if callback != 0 {
             platform::call2(callback as usize, 2, payload.as_ptr() as u32);
         }
-        platform::in_frame(0x801F_F970, || fn_801ff970(control, 0x1701, 0));
+        platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x1701, 0));
         if platform::read_u8(control + 0x15) == 0
             && platform::read_u8(control + 0x19) == 0
         {
@@ -5652,7 +5652,7 @@ pub unsafe fn fn_801fe43c(control: usize, status: usize) {
 /// # Confidence
 /// medium - the call argument is inferred because Ghidra dropped the register
 /// that receives the computed handle.
-pub unsafe fn fn_801fe5a4(control: usize, event: usize) {
+pub unsafe fn bta_hh_api_disc_act(control: usize, event: usize) {
     let handle = if event == 0 {
         platform::read_u8(control + 0x16)
     } else {
@@ -5693,7 +5693,7 @@ pub unsafe fn fn_801fe5a4(control: usize, event: usize) {
 ///
 /// # Confidence
 /// high - every call and payload write is explicit.
-pub unsafe fn fn_801fe60c(control: usize, event: usize) {
+pub unsafe fn bta_hh_open_cmpl_act(control: usize, event: usize) {
     let handle = if event == 0 {
         platform::read_u8(control + 0x16) as u16
     } else {
@@ -5767,7 +5767,7 @@ pub unsafe fn fn_801fe60c(control: usize, event: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// Sets `control+0x19` and calls [`fn_801fe2a8`] with a 16-byte payload whose
+/// Sets `control+0x19` and calls [`bta_hh_start_sdp`] with a 16-byte payload whose
 /// first 8 bytes are zero and whose `+8` holds the peer `BD_ADDR`; otherwise
 /// queues event `0x170B`.
 ///
@@ -5776,7 +5776,7 @@ pub unsafe fn fn_801fe60c(control: usize, event: usize) {
 ///
 /// # Confidence
 /// high - the stack layout and both branches are explicit.
-pub unsafe fn fn_801fe734(control: usize, event: usize) {
+pub unsafe fn bta_hh_open_act(control: usize, event: usize) {
     let handle = if event == 0 {
         platform::read_u8(control + 0x16) as u16
     } else {
@@ -5800,9 +5800,9 @@ pub unsafe fn fn_801fe734(control: usize, event: usize) {
             payload.elem_ptr(8) as u32,
             (control + 8) as u32,
         );
-        platform::in_frame(0x801F_E2A8, || fn_801fe2a8(control, payload.as_ptr() as usize));
+        platform::in_frame(0x801F_E2A8, || bta_hh_start_sdp(control, payload.as_ptr() as usize));
     } else {
-        platform::in_frame(0x801F_F970, || fn_801ff970(control, 0x170B, event as usize));
+        platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, 0x170B, event as usize));
     }
 }
 
@@ -5829,7 +5829,7 @@ pub unsafe fn fn_801fe734(control: usize, event: usize) {
 /// # Confidence
 /// medium - the record pointer and its `+2`/`+4` words are observed; their
 /// official names are not recovered.
-pub unsafe fn fn_801fe7ec(control: usize, event: usize) {
+pub unsafe fn bta_hh_data_act(control: usize, event: usize) {
     let mut record = crate::platform::GuestLocal::new( platform::read_u32(event + 0x0C));
     let payload = record
         .wrapping_add(platform::read_u16(*record as usize + 4) as u32)
@@ -5869,7 +5869,7 @@ pub unsafe fn fn_801fe7ec(control: usize, event: usize) {
 ///
 /// # Confidence
 /// high - the switch arms, clamp and payload layouts are explicit.
-pub unsafe fn fn_801fe844(control: usize, event: usize) {
+pub unsafe fn bta_hh_handsk_act(control: usize, event: usize) {
     if bta_trace_level() > 4 {
         let event_name: u32 = match platform::read_u16(control + 0x10) {
             2 => 0x8034_7968,  // "BTA_HH_OPEN_EVT"
@@ -5991,7 +5991,7 @@ pub unsafe fn fn_801fe844(control: usize, event: usize) {
 /// # Confidence
 /// medium - the copy sizes are exact; the transaction-type values are
 /// observed only.
-pub unsafe fn fn_801feaac(control: usize, event: usize) {
+pub unsafe fn bta_hh_ctrl_dat_act(control: usize, event: usize) {
     let record = platform::read_u32(event + 0x0C) as usize;
     let data_start = record.wrapping_add(platform::read_u16(record + 4) as usize);
 
@@ -6109,7 +6109,7 @@ pub unsafe fn fn_801feaac(control: usize, event: usize) {
 /// # Confidence
 /// medium - the two arms are exact; the meaning of reason bits
 /// `0x700`/`0xF`/`0xE` is not named.
-pub unsafe fn fn_801feca4(control: usize, event: usize) {
+pub unsafe fn bta_hh_close_act(control: usize, event: usize) {
     let reason = platform::read_u32(event + 8);
     let callback_event = if platform::read_u8(control + 0x17) != 0 {
         0x0D
@@ -6212,7 +6212,7 @@ pub unsafe fn fn_801feca4(control: usize, event: usize) {
 /// # Confidence
 /// medium - the record shape is exact; `0x80217F88` and the name fields are
 /// called by address and their official meanings are not recovered.
-pub unsafe fn fn_801ff024() {
+pub unsafe fn bta_hh_get_acl_q_info() {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x1E]);
     let mut count = 0u32;
 
@@ -6280,7 +6280,7 @@ pub unsafe fn fn_801ff024() {
 /// # Confidence
 /// medium - the command mapping is observed; the selector meanings are not
 /// named by strings.
-pub unsafe fn fn_801ff140(control: usize, event: usize) {
+pub unsafe fn bta_hh_write_dev_act(control: usize, event: usize) {
     let handle = platform::read_u8(control + 0x16);
     let mut payload = crate::platform::GuestLocal::new( [0u8; 2]);
     payload[1] = handle;
@@ -6385,7 +6385,7 @@ pub unsafe fn fn_801ff140(control: usize, event: usize) {
 //
 // * command-queue builders `0x801E4EC0`/`0x801E5080`/`0x801E5240` and the
 //   queue reset `0x801E53F0` (all operate on the same 0x0C-byte ring header
-//   used by `fn_801e4c50`: `tail u8`, `head u8`, `base u32`, `capacity u32`);
+//   used by `wpa_di_send_set_report_type`: `tail u8`, `head u8`, `base u32`, `capacity u32`);
 // * the queue submitter `0x801EA820` (link/attached check plus `0x801E5080`);
 // * report/extension state helpers `0x801DE910`, `0x801DDF00`,
 //   `0x801E7960` (balance-board load cells), `0x801EA520` (XOR decoder) and
@@ -6401,23 +6401,23 @@ pub unsafe fn fn_801ff140(control: usize, event: usize) {
 
 // --- SDA fields (fifth pass) ----------------------------------------------
 
-/// `r13-0x4F8C`: word tested by [`fn_801ddb50`] when its mode argument is `5`;
+/// `r13-0x4F8C`: word tested by [`on_shutdown_801ddb50`] when its mode argument is `5`;
 /// the link is enabled only when this word is non-zero.
 const SDA_WPAD_4F8C: usize = SDA_BASE - 0x4F8C;
-/// `r13-0x4B1C`: set by [`fn_801f62d0`] when a link key changes, cleared by
-/// [`fn_801f63b0`] after the pending key is flushed.
+/// `r13-0x4B1C`: set by [`wud_set_device_history`] when a link key changes, cleared by
+/// [`wud_update_sc_setting`] after the pending key is flushed.
 const SDA_BTA_LINK_KEY_PENDING: usize = SDA_BASE - 0x4B1C;
 
 // --- external call targets (fifth pass) -----------------------------------
 
 /// `0x8039E300`: WPAD alarm/queue object used by init and by
-/// [`fn_801ddb50`] when the link is enabled.
+/// [`on_shutdown_801ddb50`] when the link is enabled.
 const WPAD_ALARM_OBJECT: u32 = 0x8039_E300;
 /// `0x801AB640`: stops the WPAD periodic alarm (one object pointer).
 const WPAD_ALARM_STOP: usize = 0x801A_B640;
 /// `0x801F32B0`: installs the two Bluetooth event callbacks.
 const BT_SET_EVENT_CALLBACKS: usize = 0x801F_32B0;
-/// `0x801F3860`: Bluetooth state-change notification used by [`fn_801ddb50`].
+/// `0x801F3860`: Bluetooth state-change notification used by [`on_shutdown_801ddb50`].
 const BT_STATE_CHANGE_801F3860: usize = 0x801F_3860;
 /// `0x801F3B90`: Bluetooth teardown step (one zero argument).
 const BT_STEP_801F3B90: usize = 0x801F_3B90;
@@ -6437,7 +6437,7 @@ const MSG_WBC_GET_TGC_WEIGHT_DUMMY: u32 = 0x8034_3AD8;
 
 /// Inserts one prepared 0x30-byte block into a `tail/head/base/capacity` ring.
 ///
-/// The ring has the same shape used by [`fn_801e4c50`]: byte `+0` is the tail,
+/// The ring has the same shape used by [`wpa_di_send_set_report_type`]: byte `+0` is the tail,
 /// byte `+1` the head, word `+4` the slot base and word `+8` the capacity. The
 /// slot at `head` is cleared and overwritten, then the head advances with a
 /// wrap at `capacity - 1`. The insert is rejected when the ring already holds
@@ -6458,7 +6458,7 @@ const MSG_WBC_GET_TGC_WEIGHT_DUMMY: u32 = 0x8034_3AD8;
 ///
 /// # Confidence
 /// high - the count test, clear/copy and head wrap are identical in all three
-/// bodies and match [`fn_801e4c50`].
+/// bodies and match [`wpa_di_send_set_report_type`].
 unsafe fn kpad_ring_insert_block(ring: usize, block: &[u8; 0x30]) -> bool {
     // The game reads these through their addresses: guest copies.
     let block = crate::platform::GuestLocal::new(*block);
@@ -6518,7 +6518,7 @@ unsafe fn kpad_ring_insert_block(ring: usize, block: &[u8; 0x30]) -> bool {
 /// # Confidence
 /// medium - both family tests and the reset are exact; the counter's public
 /// name is not recovered.
-pub unsafe fn fn_801de910(channel: u32, report: usize) {
+pub unsafe fn wpad_calc_recalibration(channel: u32, report: usize) {
     let control = kpad_control(channel);
     let mut stable = 0u16;
 
@@ -6579,7 +6579,7 @@ pub unsafe fn fn_801de910(channel: u32, report: usize) {
 /// # Confidence
 /// medium - every branch and call is exact; the numeric modes and
 /// `r13-0x4F8C` meaning are not named by strings.
-pub unsafe fn fn_801ddb50(flag: i32, mode: i32) -> i32 {
+pub unsafe fn on_shutdown_801ddb50(flag: i32, mode: i32) -> i32 {
     let state = call0_ret(BT_CONNECTION_STATE);
     if flag != 0 || state == 0 {
         return 1;
@@ -6673,7 +6673,7 @@ pub unsafe fn fn_801ddb50(flag: i32, mode: i32) -> i32 {
 /// # Confidence
 /// medium - the arithmetic and all thresholds are exact; the physical unit of
 /// the two battery fields is not proven by a string.
-pub unsafe fn fn_801ddf00(channel: u32) {
+pub unsafe fn wpad_calc_radio_quality(channel: u32) {
     let control = kpad_control(channel);
     if platform::read_u16(SDA_WPAD_4C0E) != 10 {
         return;
@@ -6755,7 +6755,7 @@ pub unsafe fn fn_801ddf00(channel: u32) {
 /// # Confidence
 /// high - the block layout is proven by the sibling read/write builders and the
 /// call sites.
-pub unsafe fn fn_801e4ec0(ring: usize, value: u8, register: u32, callback: u32) -> bool {
+pub unsafe fn wpa_di_send_write_data_cmd(ring: usize, value: u8, register: u32, callback: u32) -> bool {
     let mut block = kpad_cmd_block(0x16);
     kpad_block_set_u32(&mut block, 4, register);
     block[8] = 1;
@@ -6778,7 +6778,7 @@ pub unsafe fn fn_801e4ec0(ring: usize, value: u8, register: u32, callback: u32) 
 /// - Ghidra: `FUN_801e5080` at `0x801E5080` (440 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e5080_FUN_801e5080.c`
 /// - Called by `0x801E65F0` with 4- and 6-byte calibration writes and by
-///   [`fn_801ea820`] with the caller's raw command.
+///   [`wpad_write_ext_reg`] with the caller's raw command.
 ///
 /// # Arguments
 /// * `ring` - ring header.
@@ -6801,7 +6801,7 @@ pub unsafe fn fn_801e4ec0(ring: usize, value: u8, register: u32, callback: u32) 
 ///
 /// # Confidence
 /// high - the block layout and the two length fields are exact.
-pub unsafe fn fn_801e5080(
+pub unsafe fn wpa_di_send_write_data(
     ring: usize,
     buffer: u32,
     len: u32,
@@ -6855,7 +6855,7 @@ pub unsafe fn fn_801e5080(
 /// # Confidence
 /// high - the duplicated address/length fields and the read sub-command are
 /// explicit in the Ghidra body.
-pub unsafe fn fn_801e5240(
+pub unsafe fn wpa_di_send_read_data(
     ring: usize,
     buffer: u32,
     len: u16,
@@ -6897,7 +6897,7 @@ pub unsafe fn fn_801e5240(
 ///
 /// # Confidence
 /// high - the index clears and the memset are exact.
-pub unsafe fn fn_801e53f0(ring: usize) {
+pub unsafe fn wpa_di_clear_queue(ring: usize) {
     let token = disable_interrupts();
     platform::write_u8(ring, 0);
     platform::write_u8(ring + 1, 0);
@@ -6945,7 +6945,7 @@ pub unsafe fn fn_801e53f0(ring: usize) {
 /// # Confidence
 /// medium - every field and scale is exact; the physical axes and the constant
 /// at `0x8042E338` are not named by the image.
-pub unsafe fn fn_801e7960(_channel: u32, out_slot: usize, index: u32, data: usize) {
+pub unsafe fn parse_dpdex_data(_channel: u32, out_slot: usize, index: u32, data: usize) {
     let block = platform::read_u32(out_slot) as usize;
     let sample = (index & 0xFF) as usize * 8;
     let field = index as usize * 0xC;
@@ -7025,7 +7025,7 @@ pub unsafe fn fn_801e7960(_channel: u32, out_slot: usize, index: u32, data: usiz
 /// # Original
 /// - Ghidra: `FUN_801ea520` at `0x801EA520` (720 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801ea520_FUN_801ea520.c`
-/// - Called by `0x801E7050`, [`fn_801e8a30`] and [`fn_801e8dd0`].
+/// - Called by `0x801E7050`, [`a1_35_data_type`] and [`a1_36_data_type`].
 ///
 /// # Arguments
 /// * `channel` - controller index.
@@ -7047,7 +7047,7 @@ pub unsafe fn fn_801e7960(_channel: u32, out_slot: usize, index: u32, data: usiz
 /// medium - the two eight-byte key tables and the operation are exact; the
 /// eight-byte phase is inferred from the table size and the byte loop
 /// (`// inferred:`).
-pub unsafe fn fn_801ea520(channel: u32, buffer: u32, len: u32, base: u32) {
+pub unsafe fn wpa_di_decode(channel: u32, buffer: u32, len: u32, base: u32) {
     let control = kpad_control(channel);
     let mut index = 0u32;
     while index < len {
@@ -7084,7 +7084,7 @@ pub unsafe fn fn_801ea520(channel: u32, buffer: u32, len: u32, base: u32) {
 ///
 /// # Confidence
 /// high - the five clears are exact.
-pub unsafe fn fn_801ea7f0(channel: u32) {
+pub unsafe fn wpa_di_clear_mem_block(channel: u32) {
     let control = kpad_control(channel);
     platform::write_u32(control + 0x998, 0);
     platform::write_u32(control + 0x99C, 0);
@@ -7097,7 +7097,7 @@ pub unsafe fn fn_801ea7f0(channel: u32) {
 ///
 /// If the link word `+0x8BC` is `-1` that value is returned (and forwarded to
 /// the callback). Otherwise a disconnected channel (`+0x8DC == 0`) yields
-/// `-2`; a connected channel builds a write block through [`fn_801e5080`]
+/// `-2`; a connected channel builds a write block through [`wpa_di_send_write_data`]
 /// with the register address OR-ed with `0x4A40000`. Ring success returns `0`,
 /// ring failure `-2`. A non-zero result is passed to the callback as
 /// `callback(channel, result)`.
@@ -7127,7 +7127,7 @@ pub unsafe fn fn_801ea7f0(channel: u32) {
 ///
 /// # Confidence
 /// high - every branch and the `0x4A40000` register base are exact.
-pub unsafe fn fn_801ea820(
+pub unsafe fn wpad_write_ext_reg(
     channel: u32,
     buffer: u32,
     len: u32,
@@ -7145,7 +7145,7 @@ pub unsafe fn fn_801ea820(
         if connected == 0 {
             result = 0xFFFF_FFFE;
         } else {
-            let queued = platform::in_frame(0x801E_5080, || fn_801e5080(
+            let queued = platform::in_frame(0x801E_5080, || wpa_di_send_write_data(
                 (control + 0x160) as usize,
                 buffer,
                 len,
@@ -7183,7 +7183,7 @@ pub unsafe fn fn_801ea820(
 ///
 /// # Confidence
 /// high - the range test and table stride are exact.
-pub unsafe fn fn_801f6160(index: u32) -> u32 {
+pub unsafe fn wud_get_dev_addr(index: u32) -> u32 {
     let token = disable_interrupts();
     let value = if index < 0x10 {
         platform::read_u32(BTA_HH_LINK_PTR_TABLE + (index & 0xFF) as usize * 4)
@@ -7215,7 +7215,7 @@ pub unsafe fn fn_801f6160(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the range test and table stride are exact.
-pub unsafe fn fn_801f61c0(index: u8) -> u16 {
+pub unsafe fn wud_get_queued_size(index: u8) -> u16 {
     let token = disable_interrupts();
     let value = if index < 0x10 {
         platform::read_u16(BTA_HH_LINK_VALUE_TABLE + index as usize * 2)
@@ -7247,7 +7247,7 @@ pub unsafe fn fn_801f61c0(index: u8) -> u16 {
 ///
 /// # Confidence
 /// high - the range test and table stride are exact.
-pub unsafe fn fn_801f6220(index: u8) -> u16 {
+pub unsafe fn wud_get_not_acked_size(index: u8) -> u16 {
     let token = disable_interrupts();
     let value = if index < 0x10 {
         platform::read_u16(BTA_HH_LINK_VALUE_TABLE_2 + index as usize * 2)
@@ -7277,7 +7277,7 @@ pub unsafe fn fn_801f6220(index: u8) -> u16 {
 ///
 /// # Confidence
 /// high - the load and lock are exact.
-pub unsafe fn fn_801f6280() -> u8 {
+pub unsafe fn wud_get_link_number() -> u8 {
     let token = disable_interrupts();
     let value = platform::read_u8(BTA_HH_LINK_COUNT);
     restore_interrupts(token);
@@ -7289,7 +7289,7 @@ pub unsafe fn fn_801f6280() -> u8 {
 /// The key lives in the `0x46`-byte record at
 /// `0x803A39D9 + (channel + 10) * 0x46`. A null `key` clears the whole record
 /// with `memset(..., 0, 0x46)`; otherwise six bytes are copied. Either path
-/// latches `r13-0x4B1C` so [`fn_801f63b0`] flushes the change.
+/// latches `r13-0x4B1C` so [`wud_update_sc_setting`] flushes the change.
 ///
 /// # Original
 /// - Ghidra: `FUN_801f62d0` at `0x801F62D0` (116 bytes)
@@ -7312,7 +7312,7 @@ pub unsafe fn fn_801f6280() -> u8 {
 ///
 /// # Confidence
 /// high - both paths and the record stride are explicit.
-pub unsafe fn fn_801f62d0(channel: i32, key: usize) {
+pub unsafe fn wud_set_device_history(channel: i32, key: usize) {
     let record = BTA_HH_LINK_KEY_TABLE + (channel + 10) as usize * 0x46;
     if key == 0 {
         platform::call3(MEMSET, record as u32, 0, 0x46);
@@ -7344,7 +7344,7 @@ pub unsafe fn fn_801f62d0(channel: i32, key: usize) {
 ///
 /// # Confidence
 /// high - the compare and the `CLZ >> 5` equality test are exact.
-pub unsafe fn fn_801f6350(channel: i32, key: usize) -> u32 {
+pub unsafe fn wud_is_latest_device(channel: i32, key: usize) -> u32 {
     if key == 0 {
         return 0;
     }
@@ -7358,7 +7358,7 @@ pub unsafe fn fn_801f6350(channel: i32, key: usize) -> u32 {
 /// # Original
 /// - Ghidra: `FUN_801f6400` at `0x801F6400` (20 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f6400_FUN_801f6400.c`
-/// - Table `0x803A3EE0`; the same table read by [`fn_801f6160`].
+/// - Table `0x803A3EE0`; the same table read by [`wud_get_dev_addr`].
 ///
 /// # Arguments
 /// * `index` - device/handle index; the original masks it with `0xFF`.
@@ -7375,7 +7375,7 @@ pub unsafe fn fn_801f6350(channel: i32, key: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the table and mask are the whole body.
-pub unsafe fn fn_801f6400(index: u32, value: u32) {
+pub unsafe fn wu_di_set_dev_addr_for_handle(index: u32, value: u32) {
     platform::write_u32(BTA_HH_LINK_PTR_TABLE + (index & 0xFF) as usize * 4, value);
 }
 
@@ -7384,7 +7384,7 @@ pub unsafe fn fn_801f6400(index: u32, value: u32) {
 /// # Original
 /// - Ghidra: `FUN_801f6420` at `0x801F6420` (20 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f6420_FUN_801f6420.c`
-/// - Table `0x803A3EE0`; the same table written by [`fn_801f6400`].
+/// - Table `0x803A3EE0`; the same table written by [`wu_di_set_dev_addr_for_handle`].
 ///
 /// # Arguments
 /// * `index` - device/handle index; the original masks it with `0xFF`.
@@ -7400,7 +7400,7 @@ pub unsafe fn fn_801f6400(index: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the table and mask are the whole body.
-pub unsafe fn fn_801f6420(index: u32) -> u32 {
+pub unsafe fn wu_di_get_dev_addr_for_handle(index: u32) -> u32 {
     platform::read_u32(BTA_HH_LINK_PTR_TABLE + (index & 0xFF) as usize * 4)
 }
 
@@ -7409,7 +7409,7 @@ pub unsafe fn fn_801f6420(index: u32) -> u32 {
 /// # Original
 /// - Ghidra: `FUN_801f6440` at `0x801F6440` (20 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f6440_FUN_801f6440.c`
-/// - Table `0x803A5288`; the same table read by [`fn_801f61c0`].
+/// - Table `0x803A5288`; the same table read by [`wud_get_queued_size`].
 ///
 /// # Arguments
 /// * `index` - device/handle index; the original masks it with `0xFF`.
@@ -7426,7 +7426,7 @@ pub unsafe fn fn_801f6420(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the table and mask are the whole body.
-pub unsafe fn fn_801f6440(index: u32, value: u16) {
+pub unsafe fn wu_di_set_queue_size_for_handle(index: u32, value: u16) {
     platform::write_u16(BTA_HH_LINK_VALUE_TABLE + (index & 0xFF) as usize * 2, value);
 }
 
@@ -7435,7 +7435,7 @@ pub unsafe fn fn_801f6440(index: u32, value: u16) {
 /// # Original
 /// - Ghidra: `FUN_801f6460` at `0x801F6460` (20 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f6460_FUN_801f6460.c`
-/// - Table `0x803A52A8`; the same table read by [`fn_801f6220`].
+/// - Table `0x803A52A8`; the same table read by [`wud_get_not_acked_size`].
 ///
 /// # Arguments
 /// * `index` - device/handle index; the original masks it with `0xFF`.
@@ -7452,7 +7452,7 @@ pub unsafe fn fn_801f6440(index: u32, value: u16) {
 ///
 /// # Confidence
 /// high - the table and mask are the whole body.
-pub unsafe fn fn_801f6460(index: u32, value: u16) {
+pub unsafe fn wu_di_set_not_ack_num_for_handle(index: u32, value: u16) {
     platform::write_u16(BTA_HH_LINK_VALUE_TABLE_2 + (index & 0xFF) as usize * 2, value);
 }
 
@@ -7477,7 +7477,7 @@ pub unsafe fn fn_801f6460(index: u32, value: u16) {
 /// # Confidence
 /// medium - the guard and both calls are exact; the two call targets are
 /// identified only by their addresses.
-pub unsafe fn fn_801f63b0() {
+pub unsafe fn wud_update_sc_setting() {
     if platform::read_u8(SDA_BTA_LINK_KEY_PENDING) != 0
         && platform::call1(BT_CONFIG_FLUSH, 0x803A_39D8) != 0
     {
@@ -7639,7 +7639,7 @@ const GKI_QUEUE_EVENTS_1: usize = 0x803C_DAD4;
 /// `0x803CDB10`: GKI statistics word cleared by `0x801F84F0`.
 const GKI_STATS_WORD: usize = 0x803C_DB10;
 
-/// `0x803A3828`: Bluetooth link state shared with [`fn_801ddb50`].
+/// `0x803A3828`: Bluetooth link state shared with [`on_shutdown_801ddb50`].
 const BT_LINK_STATE: usize = 0x803A_3828;
 /// `0x803A312D`..`0x803A3130`: open-attempt state bytes. `0x803A312C` is
 /// already [`BTA_HH_PENDING_MODE`]; these are the three bytes after it.
@@ -7724,8 +7724,8 @@ fn gki_pool_offset(pool: u32) -> usize {
 /// high - four identical inline copies plus the standalone body.
 #[inline]
 unsafe fn gki_buf_size(buf: usize) -> u32 {
-    // canonical: fn_801f73b0 is the standalone 0x801F73B0 body.
-    fn_801f73b0(buf) as u32
+    // canonical: gki_get_buf_size is the standalone 0x801F73B0 body.
+    gki_get_buf_size(buf) as u32
 }
 
 /// Returns non-zero when a buffer's guard word is not [`GKI_BUF_MAGIC`].
@@ -7774,7 +7774,7 @@ unsafe fn gki_buf_corrupted(buf: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is the mask push and nothing else.
-pub unsafe fn fn_801f8760() {
+pub unsafe fn gki_disable() {
     let mask = disable_interrupts();
     let depth = platform::read_u8(GKI_CRITICAL_DEPTH);
     platform::write_u32(GKI_CRITICAL_STACK + depth as usize * 4, mask);
@@ -7797,12 +7797,12 @@ pub unsafe fn fn_801f8760() {
 /// re-enables interrupts at the outermost level.
 ///
 /// # Safety
-/// Must be called once per [`fn_801f8760`]; an unbalanced pop reads a stale
+/// Must be called once per [`gki_disable`]; an unbalanced pop reads a stale
 /// slot and restores an arbitrary mask.
 ///
 /// # Confidence
 /// high - the body is the mask pop and nothing else.
-pub unsafe fn fn_801f8730() {
+pub unsafe fn gki_enable() {
     let depth = platform::read_u8(GKI_CRITICAL_DEPTH);
     platform::write_u8(GKI_CRITICAL_DEPTH, depth.wrapping_sub(1));
     let slot = (depth.wrapping_sub(1) as usize * 4) & 0x3FC;
@@ -7856,7 +7856,7 @@ pub unsafe fn fn_801f8730() {
 /// medium - every branch and store is transcribed; the meaning of the
 /// `+0x8BC`/`+0x8D4` words and of the id-specific fields is not named by any
 /// string.
-pub unsafe fn fn_801ddd20(channel: u32, block: usize) {
+pub unsafe fn wpad_send_data_sub(channel: u32, block: usize) {
     let control = kpad_control(channel);
     let first_word = platform::read_u32(block);
     let length = platform::read_u16(block + 0x1A);
@@ -7961,14 +7961,14 @@ pub unsafe fn fn_801ddd20(channel: u32, block: usize) {
 ///
 /// # Confidence
 /// high - the body is a bare return; the address is proven by its callers.
-pub unsafe fn fn_801ea8f0() {}
+pub unsafe fn debug_print() {}
 
 /// Reads the Bluetooth link state byte.
 ///
 /// # Original
 /// - Ghidra: `FUN_801f3530` at `0x801F3530` (60 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f3530_FUN_801f3530.c`
-/// - Called by [`fn_801ddb50`]'s neighbours; git `0x803A3828` is the state
+/// - Called by [`on_shutdown_801ddb50`]'s neighbours; git `0x803A3828` is the state
 ///   compared against `3` by `0x801F3860`.
 ///
 /// # Returns
@@ -7982,7 +7982,7 @@ pub unsafe fn fn_801ea8f0() {}
 ///
 /// # Confidence
 /// high - the byte address and lock pair are explicit.
-pub unsafe fn fn_801f3530() -> i32 {
+pub unsafe fn wud_get_status() -> i32 {
     let mask = disable_interrupts();
     let state = platform::read_u8(BT_LINK_STATE) as i8;
     restore_interrupts(mask);
@@ -8009,7 +8009,7 @@ pub unsafe fn fn_801f3530() -> i32 {
 ///
 /// # Confidence
 /// high - two loads, one subtraction and the `& 0xFF` are the whole body.
-pub unsafe fn fn_801f3570() -> u16 {
+pub unsafe fn wud_get_buffer_status() -> u16 {
     let mask = disable_interrupts();
     let high = platform::read_u16(BTA_HH_LINK_HIGH);
     let low = platform::read_u16(BTA_HH_LINK_LOW);
@@ -8023,7 +8023,7 @@ pub unsafe fn fn_801f3570() -> u16 {
 /// # Original
 /// - Ghidra: `FUN_801f51a0` at `0x801F51A0` (116 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f51a0_FUN_801f51a0.c`
-/// - Called by [`fn_801ddb50`] before it decides whether to start or stop the
+/// - Called by [`on_shutdown_801ddb50`] before it decides whether to start or stop the
 ///   link.
 ///
 /// # Returns
@@ -8038,7 +8038,7 @@ pub unsafe fn fn_801f3570() -> u16 {
 ///
 /// # Confidence
 /// high - the four comparisons and both return constants are explicit.
-pub unsafe fn fn_801f51a0() -> u32 {
+pub unsafe fn wud_is_busy() -> u32 {
     let mask = disable_interrupts();
     let idle = platform::read_u8(BTA_HH_PENDING_MODE) == 0
         && platform::read_u8(BT_OPEN_STATE_312D) == 0
@@ -8072,7 +8072,7 @@ pub unsafe fn fn_801f51a0() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a bare return.
-pub unsafe fn fn_801f6a70() {}
+pub unsafe fn wud_debug_print() {}
 
 /// Builds the free list of one GKI buffer pool.
 ///
@@ -8084,7 +8084,7 @@ pub unsafe fn fn_801f6a70() {}
 /// # Original
 /// - Ghidra: `FUN_801f6ac0` at `0x801F6AC0` (544 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f6ac0_FUN_801f6ac0.c`
-/// - Called by the pool table in [`fn_801f6ce0`] and by the dynamic pool
+/// - Called by the pool table in [`gki_buffer_init`] and by the dynamic pool
 ///   creator `0x801F7AA0`.
 /// - Recovers `(pool, block_size)` from the `0x802DCD50` prologue artifact,
 ///   which returns the saved `r4` (block size) and `r3` (pool) pair.
@@ -8110,7 +8110,7 @@ pub unsafe fn fn_801f6a70() {}
 ///
 /// # Confidence
 /// high - the header layout, guard word and stride arithmetic are literal.
-pub unsafe fn fn_801f6ac0(pool: u32, block_size: u32, count: u32, arena: usize) {
+pub unsafe fn gki_init_free_queue(pool: u32, block_size: u32, count: u32, arena: usize) {
     let aligned = block_size.wrapping_add(3) & !3;
     let stride = aligned.wrapping_add(0xC) & 0xFFFF;
     let record = gki_pool_offset(pool);
@@ -8159,7 +8159,7 @@ pub unsafe fn fn_801f6ac0(pool: u32, block_size: u32, count: u32, arena: usize) 
 /// # Original
 /// - Ghidra: `FUN_801f6ce0` at `0x801F6CE0` (684 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f6ce0_FUN_801f6ce0.c`
-/// - Called by [`fn_801f84f0`].
+/// - Called by [`gki_init`].
 ///
 /// # Returns
 /// `()`.
@@ -8176,7 +8176,7 @@ pub unsafe fn fn_801f6ac0(pool: u32, block_size: u32, count: u32, arena: usize) 
 ///
 /// # Confidence
 /// high - the pool sizes/counts/arenas and the id table are literal.
-pub unsafe fn fn_801f6ce0() {
+pub unsafe fn gki_buffer_init() {
     for i in 0..32 {
         platform::write_u32(GKI_QUEUE_HEAD + i * 4, 0);
         platform::write_u32(GKI_QUEUE_TAIL + i * 4, 0);
@@ -8196,11 +8196,11 @@ pub unsafe fn fn_801f6ce0() {
     }
     platform::write_u16(GKI_POOL_EXCLUDE, 0xFFF0);
 
-    platform::in_frame(0x801F_6AC0, || fn_801f6ac0(0, 0x40, 0x30, 0x803A_531C));
-    platform::in_frame(0x801F_6AC0, || fn_801f6ac0(1, 0x80, 0x1A, 0x803A_615C));
-    platform::in_frame(0x801F_6AC0, || fn_801f6ac0(2, 0x294, 0x2D, 0x803A_6F94));
-    platform::in_frame(0x801F_6AC0, || fn_801f6ac0(3, 0x708, 0x1E, 0x803A_E5B4));
-    platform::in_frame(0x801F_6AC0, || fn_801f6ac0(4, 0x2000, 9, 0x803B_BA0C));
+    platform::in_frame(0x801F_6AC0, || gki_init_free_queue(0, 0x40, 0x30, 0x803A_531C));
+    platform::in_frame(0x801F_6AC0, || gki_init_free_queue(1, 0x80, 0x1A, 0x803A_615C));
+    platform::in_frame(0x801F_6AC0, || gki_init_free_queue(2, 0x294, 0x2D, 0x803A_6F94));
+    platform::in_frame(0x801F_6AC0, || gki_init_free_queue(3, 0x708, 0x1E, 0x803A_E5B4));
+    platform::in_frame(0x801F_6AC0, || gki_init_free_queue(4, 0x2000, 9, 0x803B_BA0C));
 
     platform::write_u8(GKI_POOL_ORDER, 0);
     platform::write_u8(GKI_POOL_ORDER + 1, 1);
@@ -8231,7 +8231,7 @@ pub unsafe fn fn_801f6ce0() {
 ///
 /// # Confidence
 /// high - the three stores are the whole body.
-pub unsafe fn fn_801f6f90(list: usize) {
+pub unsafe fn gki_init_q(list: usize) {
     platform::write_u32(list, 0);
     platform::write_u32(list + 4, 0);
     platform::write_u16(list + 8, 0);
@@ -8253,16 +8253,16 @@ pub unsafe fn fn_801f6f90(list: usize) {
 ///
 /// # Side effects
 /// Logs `0xFFF6`/`0xFFF7` on the two size errors. On success it pops the head
-/// of the chosen free list under [`fn_801f8760`], bumps the used/high-water
+/// of the chosen free list under [`gki_disable`], bumps the used/high-water
 /// counters, and marks the header `state = 1` with the current task as owner.
 ///
 /// # Safety
-/// The pool table must have been created by [`fn_801f6ce0`]; the returned
+/// The pool table must have been created by [`gki_buffer_init`]; the returned
 /// buffer is writable for the pool's block size.
 ///
 /// # Confidence
 /// high - the two loops, the counters and the header writes are literal.
-pub unsafe fn fn_801f6fb0(size: u32) -> usize {
+pub unsafe fn gki_getbuf(size: u32) -> usize {
     if size == 0 {
         platform::call2(GKI_LOG, 0xFFF6, MSG_GETBUF_ZERO);
         return 0;
@@ -8282,7 +8282,7 @@ pub unsafe fn fn_801f6fb0(size: u32) -> usize {
         return 0;
     }
 
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     while index < order_count {
         let pool = platform::read_u8(GKI_POOL_ORDER + index as usize) as u32;
         let record = gki_pool_offset(pool);
@@ -8304,7 +8304,7 @@ pub unsafe fn fn_801f6fb0(size: u32) -> usize {
             if platform::read_u16(GKI_POOL_HIGH + record) < used {
                 platform::write_u16(GKI_POOL_HIGH + record, used);
             }
-            fn_801f8730();
+            gki_enable();
 
             platform::write_u8(block + 5, call0_ret(GKI_CURRENT_TASK) as u8);
             platform::write_u8(block + 6, 1);
@@ -8314,7 +8314,7 @@ pub unsafe fn fn_801f6fb0(size: u32) -> usize {
         }
         index += 1;
     }
-    fn_801f8730();
+    gki_enable();
     0
 }
 
@@ -8331,9 +8331,9 @@ pub unsafe fn fn_801f6fb0(size: u32) -> usize {
 /// The payload pointer, or `0` when the pool is unknown.
 ///
 /// # Side effects
-/// Takes the head of the pool's free list under [`fn_801f8760`] and marks the
+/// Takes the head of the pool's free list under [`gki_disable`] and marks the
 /// header. When the pool is exhausted it unlocks and falls back to
-/// [`fn_801f6fb0`] with the pool's block size, which may allocate from a
+/// [`gki_getbuf`] with the pool's block size, which may allocate from a
 /// larger pool.
 ///
 /// # Safety
@@ -8341,12 +8341,12 @@ pub unsafe fn fn_801f6fb0(size: u32) -> usize {
 ///
 /// # Confidence
 /// high - the exhaustion fallback and the two header-write sites are literal.
-pub unsafe fn fn_801f7150(pool: u32) -> usize {
+pub unsafe fn gki_getpoolbuf(pool: u32) -> usize {
     if pool >= 9 {
         return 0;
     }
 
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     let pool = pool & 0xFF;
     let record = gki_pool_offset(pool);
     if platform::read_u16(GKI_POOL_USED + record) < platform::read_u16(GKI_POOL_COUNT + record)
@@ -8364,7 +8364,7 @@ pub unsafe fn fn_801f7150(pool: u32) -> usize {
         if platform::read_u16(GKI_POOL_HIGH + record) < used {
             platform::write_u16(GKI_POOL_HIGH + record, used);
         }
-        fn_801f8730();
+        gki_enable();
 
         platform::write_u8(block + 5, call0_ret(GKI_CURRENT_TASK) as u8);
         platform::write_u8(block + 6, 1);
@@ -8372,8 +8372,8 @@ pub unsafe fn fn_801f7150(pool: u32) -> usize {
         platform::write_u8(block + 7, 0);
         return block + 8;
     }
-    fn_801f8730();
-    platform::in_frame(0x801F_6FB0, || fn_801f6fb0(platform::read_u16(GKI_POOL_SIZE + record) as u32))
+    gki_enable();
+    platform::in_frame(0x801F_6FB0, || gki_getbuf(platform::read_u16(GKI_POOL_SIZE + record) as u32))
 }
 
 /// Returns one buffer to its pool's free list.
@@ -8393,7 +8393,7 @@ pub unsafe fn fn_801f7150(pool: u32) -> usize {
 /// # Side effects
 /// Logs `0xFFFC` when the buffer is still linked, `0xFFFD` for a bad pool id
 /// and `0xFFFF` for a corrupt guard/alignment. On success it appends the block
-/// to the pool free list under [`fn_801f8760`], sets `state = 0` and the free
+/// to the pool free list under [`gki_disable`], sets `state = 0` and the free
 /// owner tag `0xF0`, and decrements the used counter.
 ///
 /// # Safety
@@ -8403,7 +8403,7 @@ pub unsafe fn fn_801f7150(pool: u32) -> usize {
 /// # Confidence
 /// high - the double free-list assignment and all four diagnostics are
 /// transcribed.
-pub unsafe fn fn_801f7240(buffer: usize) {
+pub unsafe fn gki_freebuf(buffer: usize) {
     if buffer != 0 {
         let block = buffer.wrapping_sub(8);
         if gki_buf_corrupted(buffer) == 0 {
@@ -8416,7 +8416,7 @@ pub unsafe fn fn_801f7240(buffer: usize) {
                 return;
             }
 
-            platform::in_frame(0x801F_8760, || fn_801f8760());
+            platform::in_frame(0x801F_8760, || gki_disable());
             let pool = platform::read_u8(buffer - 4) as u32;
             let record = gki_pool_offset(pool);
             // observed 0x801F7354..0x801F736C: a non-empty pool links the block
@@ -8435,7 +8435,7 @@ pub unsafe fn fn_801f7240(buffer: usize) {
             if used != 0 {
                 platform::write_u16(GKI_POOL_USED + record, used.wrapping_sub(1));
             }
-            fn_801f8730();
+            gki_enable();
             return;
         }
     }
@@ -8463,7 +8463,7 @@ pub unsafe fn fn_801f7240(buffer: usize) {
 ///
 /// # Confidence
 /// high - two guards and one table read.
-pub unsafe fn fn_801f73b0(buffer: usize) -> u16 {
+pub unsafe fn gki_get_buf_size(buffer: usize) -> u16 {
     if buffer.wrapping_sub(8) & 1 != 0 {
         return 0;
     }
@@ -8493,9 +8493,9 @@ pub unsafe fn fn_801f73b0(buffer: usize) -> u16 {
 /// # Side effects
 /// On a bad route or a corrupt/linked buffer it logs and frees the buffer
 /// (`0xFFFB` route, `0xFFFF` guard, `0xFFFA` already linked). On success it
-/// appends the block to the tail of the FIFO under [`fn_801f8760`], sets
+/// appends the block to the tail of the FIFO under [`gki_disable`], sets
 /// `state = 2`, records the owner byte before the payload, and posts the
-/// destination bit through [`fn_801f8670`].
+/// destination bit through [`gki_send_event`].
 ///
 /// # Safety
 /// The queue tables must be initialised and `buffer` must be a live pool
@@ -8503,13 +8503,13 @@ pub unsafe fn fn_801f73b0(buffer: usize) -> u16 {
 ///
 /// # Confidence
 /// high - the two-way head/tail update and the event post are literal.
-pub unsafe fn fn_801f7400(owner: u32, destination: u32, buffer: usize) {
+pub unsafe fn gki_send_msg(owner: u32, destination: u32, buffer: usize) {
     if owner > 7
         || destination > 3
         || platform::read_u8(GKI_QUEUE_READY + owner as usize) == 0
     {
         platform::call2(GKI_LOG, 0xFFFB, MSG_SEND_UNKNOWN_DEST);
-        platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+        platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
         return;
     }
     if gki_buf_corrupted(buffer) != 0 {
@@ -8522,7 +8522,7 @@ pub unsafe fn fn_801f7400(owner: u32, destination: u32, buffer: usize) {
     }
 
     let block = buffer.wrapping_sub(8);
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     let index = owner as usize * 0x10 + destination as usize * 4;
     let slot = GKI_QUEUE_HEAD + index;
     if platform::read_u32(slot) == 0 {
@@ -8535,9 +8535,9 @@ pub unsafe fn fn_801f7400(owner: u32, destination: u32, buffer: usize) {
     platform::write_u32(block, 0);
     platform::write_u8(buffer - 2, 2);
     platform::write_u8(buffer - 3, owner as u8);
-    fn_801f8730();
+    gki_enable();
 
-    platform::in_frame(0x801F_8670, || fn_801f8670(owner, (1u32 << destination & 0xFFFF) as u16));
+    platform::in_frame(0x801F_8670, || gki_send_event(owner, (1u32 << destination & 0xFFFF) as u16));
 }
 
 /// Dequeues one buffer from the current task's `destination` FIFO.
@@ -8554,7 +8554,7 @@ pub unsafe fn fn_801f7400(owner: u32, destination: u32, buffer: usize) {
 /// or the FIFO is empty.
 ///
 /// # Side effects
-/// Pops the head under [`fn_801f8760`], clears the block's next pointer and
+/// Pops the head under [`gki_disable`], clears the block's next pointer and
 /// sets `state = 1` (allocated, unlinked).
 ///
 /// # Safety
@@ -8563,13 +8563,13 @@ pub unsafe fn fn_801f7400(owner: u32, destination: u32, buffer: usize) {
 /// # Confidence
 /// high - the owner check via `0x801F8720` and the two list updates are
 /// literal.
-pub unsafe fn fn_801f75c0(destination: u32) -> usize {
+pub unsafe fn gki_read_mbox(destination: u32) -> usize {
     let owner = (call0_ret(GKI_CURRENT_TASK) & 0xFF) as u32;
     if owner >= 8 || destination >= 4 {
         return 0;
     }
 
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     let slot = GKI_QUEUE_HEAD + owner as usize * 0x10 + destination as usize * 4;
     let block = platform::read_u32(slot) as usize;
     let mut result = 0usize;
@@ -8579,7 +8579,7 @@ pub unsafe fn fn_801f75c0(destination: u32) -> usize {
         platform::write_u32(block, 0);
         platform::write_u8(block + 6, 1);
     }
-    fn_801f8730();
+    gki_enable();
     result
 }
 
@@ -8608,7 +8608,7 @@ pub unsafe fn fn_801f75c0(destination: u32) -> usize {
 ///
 /// # Confidence
 /// high - the head/tail/count updates are literal.
-pub unsafe fn fn_801f7670(list: usize, buffer: usize) {
+pub unsafe fn gki_enqueue(list: usize, buffer: usize) {
     if gki_buf_corrupted(buffer) != 0 {
         platform::call2(GKI_LOG, 0xFFFF, MSG_ENQUEUE_CORRUPTED);
         return;
@@ -8619,7 +8619,7 @@ pub unsafe fn fn_801f7670(list: usize, buffer: usize) {
     }
 
     let block = buffer.wrapping_sub(8);
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     if platform::read_u32(list) == 0 {
         platform::write_u32(list, buffer as u32);
     } else {
@@ -8631,7 +8631,7 @@ pub unsafe fn fn_801f7670(list: usize, buffer: usize) {
     platform::write_u16(list + 8, count.wrapping_add(1));
     platform::write_u32(block, 0);
     platform::write_u8(buffer - 2, 2);
-    fn_801f8730();
+    gki_enable();
 }
 
 /// Inserts a buffer at the head of a caller-owned list object.
@@ -8658,7 +8658,7 @@ pub unsafe fn fn_801f7670(list: usize, buffer: usize) {
 ///
 /// # Confidence
 /// high - the two head cases and the count update are literal.
-pub unsafe fn fn_801f77b0(list: usize, buffer: usize) {
+pub unsafe fn gki_enqueue_head(list: usize, buffer: usize) {
     if gki_buf_corrupted(buffer) != 0 {
         platform::call2(GKI_LOG, 0xFFFF, MSG_ENQUEUE_CORRUPTED);
         return;
@@ -8669,7 +8669,7 @@ pub unsafe fn fn_801f77b0(list: usize, buffer: usize) {
     }
 
     let block = buffer.wrapping_sub(8);
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     if platform::read_u32(list) == 0 {
         platform::write_u32(list, buffer as u32);
         platform::write_u32(list + 4, buffer as u32);
@@ -8682,7 +8682,7 @@ pub unsafe fn fn_801f77b0(list: usize, buffer: usize) {
     let count = platform::read_u16(list + 8);
     platform::write_u16(list + 8, count.wrapping_add(1));
     platform::write_u8(buffer - 2, 2);
-    fn_801f8730();
+    gki_enable();
 }
 
 /// Removes and returns the head buffer of a caller-owned list object.
@@ -8698,7 +8698,7 @@ pub unsafe fn fn_801f77b0(list: usize, buffer: usize) {
 /// The payload pointer, or `0` for a null/empty list.
 ///
 /// # Side effects
-/// Under [`fn_801f8760`]: advances the head, clears head/tail when the list
+/// Under [`gki_disable`]: advances the head, clears head/tail when the list
 /// empties, decrements the count, clears the block's next pointer and sets
 /// `state = 1`.
 ///
@@ -8707,10 +8707,10 @@ pub unsafe fn fn_801f77b0(list: usize, buffer: usize) {
 ///
 /// # Confidence
 /// high - the empty-list shortcut and the four updates are literal.
-pub unsafe fn fn_801f78f0(list: usize) -> usize {
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+pub unsafe fn gki_dequeue(list: usize) -> usize {
+    platform::in_frame(0x801F_8760, || gki_disable());
     if list == 0 || platform::read_u16(list + 8) == 0 {
-        fn_801f8730();
+        gki_enable();
         return 0;
     }
 
@@ -8726,7 +8726,7 @@ pub unsafe fn fn_801f78f0(list: usize) -> usize {
     platform::write_u16(list + 8, count.wrapping_sub(1));
     platform::write_u32(buffer.wrapping_sub(8), 0);
     platform::write_u8(buffer - 2, 1);
-    fn_801f8730();
+    gki_enable();
     buffer
 }
 
@@ -8742,10 +8742,10 @@ pub unsafe fn fn_801f78f0(list: usize) -> usize {
 ///
 /// # Returns
 /// `buffer` when it was removed, the head when it happened to be the head
-/// (delegated to [`fn_801f78f0`]), or `0` when it is not in the list.
+/// (delegated to [`gki_dequeue`]), or `0` when it is not in the list.
 ///
 /// # Side effects
-/// Walks the list under [`fn_801f8760`]; on a hit it splices the block out,
+/// Walks the list under [`gki_disable`]; on a hit it splices the block out,
 /// repairs the tail pointer when needed, decrements the count, clears the
 /// block's next pointer and sets `state = 1`.
 ///
@@ -8755,18 +8755,18 @@ pub unsafe fn fn_801f78f0(list: usize) -> usize {
 ///
 /// # Confidence
 /// high - the do/while walk and the tail repair are literal.
-pub unsafe fn fn_801f7990(list: usize, buffer: usize) -> usize {
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+pub unsafe fn gki_remove_from_queue(list: usize, buffer: usize) -> usize {
+    platform::in_frame(0x801F_8760, || gki_disable());
     if buffer == platform::read_u32(list) as usize {
-        fn_801f8730();
-        return platform::in_frame(0x801F_78F0, || fn_801f78f0(list));
+        gki_enable();
+        return platform::in_frame(0x801F_78F0, || gki_dequeue(list));
     }
 
     let target = buffer.wrapping_sub(8);
     let mut previous = (platform::read_u32(list) as usize).wrapping_sub(8);
     loop {
         if previous == 0 {
-            fn_801f8730();
+            gki_enable();
             return 0;
         }
         let next = platform::read_u32(previous) as usize;
@@ -8783,7 +8783,7 @@ pub unsafe fn fn_801f7990(list: usize, buffer: usize) -> usize {
     platform::write_u16(list + 8, count.wrapping_sub(1));
     platform::write_u32(target, 0);
     platform::write_u8(buffer - 2, 1);
-    fn_801f8730();
+    gki_enable();
     buffer
 }
 
@@ -8793,7 +8793,7 @@ pub unsafe fn fn_801f7990(list: usize, buffer: usize) -> usize {
 /// # Original
 /// - Ghidra: `FUN_801f84f0` at `0x801F84F0` (144 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f84f0_FUN_801f84f0.c`
-/// - Calls `0x800046B4` (`memset`), [`fn_801f6ce0`] and `0x801F7F60`.
+/// - Calls `0x800046B4` (`memset`), [`gki_buffer_init`] and `0x801F7F60`.
 ///
 /// # Returns
 /// `()`.
@@ -8810,9 +8810,9 @@ pub unsafe fn fn_801f7990(list: usize, buffer: usize) -> usize {
 ///
 /// # Confidence
 /// high - the memset length, the three cleared words and the push are literal.
-pub unsafe fn fn_801f84f0() {
+pub unsafe fn gki_init() {
     platform::call3(MEMSET, GKI_CRITICAL_DEPTH as u32, 0, 0x28AE0);
-    platform::in_frame(0x801F_6CE0, || fn_801f6ce0());
+    platform::in_frame(0x801F_6CE0, || gki_buffer_init());
     platform::call0(GKI_CLEAR_STATS);
     platform::write_u8(GKI_INITIALISED, 1);
     platform::write_u32(GKI_CONFIG_WORD, 0);
@@ -8840,11 +8840,11 @@ pub unsafe fn fn_801f84f0() {
 /// through `0x801B1180`, so the last pop re-enables interrupts.
 ///
 /// # Safety
-/// Must run after [`fn_801f84f0`] and while no queue user is still active.
+/// Must run after [`gki_init`] and while no queue user is still active.
 ///
 /// # Confidence
 /// high - the byte-wide depth arithmetic is transcribed as in the original.
-pub unsafe fn fn_801f8580() {
+pub unsafe fn gki_shutdown() {
     let mask = disable_interrupts();
     let depth = platform::read_u8(GKI_CRITICAL_DEPTH);
     platform::write_u32(GKI_CRITICAL_STACK + depth as usize * 4, mask);
@@ -8869,7 +8869,7 @@ pub unsafe fn fn_801f8580() {
 /// # Original
 /// - Ghidra: `FUN_801f8670` at `0x801F8670` (164 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f8670_FUN_801f8670.c`
-/// - Called by [`fn_801f7400`] with `1 << destination`.
+/// - Called by [`gki_send_msg`] with `1 << destination`.
 ///
 /// # Arguments
 /// * `owner` - 0..=7; queue owner.
@@ -8882,14 +8882,14 @@ pub unsafe fn fn_801f8580() {
 /// # Side effects
 /// Pushes the current mask, ORs the bits into the owner's event word, pops and
 /// restores the mask. The push/pop is inlined here rather than calling
-/// [`fn_801f8760`]/[`fn_801f8730`], exactly as Ghidra shows.
+/// [`gki_disable`]/[`gki_enable`], exactly as Ghidra shows.
 ///
 /// # Safety
 /// The GKI area must be initialised; the stack index must stay below 256.
 ///
 /// # Confidence
 /// high - the inlined push/pop and the mask update are literal.
-pub unsafe fn fn_801f8670(owner: u32, mask: u16) -> bool {
+pub unsafe fn gki_send_event(owner: u32, mask: u16) -> bool {
     if owner < 8 {
         let saved = disable_interrupts();
         let depth = platform::read_u8(GKI_CRITICAL_DEPTH);
@@ -8936,7 +8936,7 @@ pub unsafe fn fn_801f8670(owner: u32, mask: u16) -> bool {
 /// # Confidence
 /// medium - `0x801EFF00` is `void` in the Ghidra output, so the returned value
 /// is recovered from the pass-through register rather than a declared return.
-pub unsafe fn fn_801f87c0(size: u32) -> u32 {
+pub unsafe fn gki_os_malloc(size: u32) -> u32 {
     let result = platform::call1(APP_MEM_ALLOC, size);
     if result == 0 {
         0
@@ -8955,28 +8955,28 @@ pub unsafe fn fn_801f87c0(size: u32) -> u32 {
 // HID-host stack runs on. Three shared data structures appear throughout:
 //
 // * A 12-byte timer-list object `{head (+0), tail (+4), ticks-left (+8)}`,
-//   shared with the bar queue object ([fn_801f8220] zeroes it).
+//   shared with the bar queue object ([gki_init_timer_list] zeroes it).
 // * A 0x18-byte timer node `{next (+0), prev (+4), callback (+8),
 //   ticks (+0xC), event id u16 (+0x14), in-list flag (+0x16)}`.
 // * Four 8-entry (`0x20`-byte) u32 task tables at `0x803CDB28`, `0x803CDB48`,
 //   `0x803CDB68` and `0x803CDB88`, which the BTU alarm setter `0x801f8040`
-//   fills and [fn_801f8190] clears.
+//   fills and [gki_stop_timer] clears.
 
 /// `0x803D1690`: the second delta-timer list, scanned inline by the BTU task
-/// loop at `0x801f9fa0` (untranslated). Used by [fn_801fa320]/[fn_801fa390].
+/// loop at `0x801f9fa0` (untranslated). Used by [btu_start_timer]/[btu_stop_timer].
 /// // inferred: separate from `0x803D1740`; both hold the same timer-node type.
 const BTA_TIMER_LIST_BTU: usize = 0x803D_1690;
 
 /// `0x803D1740`: the BTA SYS timer list `{head, tail, ticks-left,
 /// pending-ticks (+0xC), timer-kind byte (+0x10)}` initialised by
-/// [fn_801fa6cc] / [fn_801fa910].
+/// [bta_sys_init] / [ptim_init].
 const BTA_TIMER_LIST: usize = 0x803D_1740;
 
-/// `0x803D1754`: byte gate; when non-zero [fn_801fa81c] returns without
+/// `0x803D1754`: byte gate; when non-zero [bta_sys_timer_update] returns without
 /// running the expiry scan. // inferred: "shutting down / flushing" flag.
 const BTA_TIMER_DISABLE_GATE: usize = 0x803D_1754;
 
-/// `0x803D1756`: byte flag checked by [fn_801fa730]; when set it switches the
+/// `0x803D1756`: byte flag checked by [bta_sys_event]; when set it switches the
 /// dispatcher into the shutdown path. // inferred: shutdown flag.
 const BTA_EVENT_SHUTDOWN: usize = 0x803D_1756;
 
@@ -9034,7 +9034,7 @@ const BTA_TRACE_UNREG_MSG: u32 = 0x8034_75C4;
 /// high - the kind tests, the two zero stores and the task-id read are
 /// literal in the export; the per-task element stride is proven by the
 /// 32-word clear in `0x801f7f60` (same tables, 4-byte offsets).
-pub unsafe fn fn_801f8190(timer_kind: u32) {
+pub unsafe fn gki_stop_timer(timer_kind: u32) {
     let task = (call0_ret(GKI_CURRENT_TASK) & 0xFF) as usize;
     if timer_kind == 0 {
         platform::write_u32(BTA_ALARM_TICK_0 + task * 4, 0);
@@ -9050,7 +9050,7 @@ pub unsafe fn fn_801f8190(timer_kind: u32) {
 /// # Original
 /// - Ghidra: `FUN_801f8220` at `0x801F8220` (20 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f8220_FUN_801f8220.c`
-/// - Called by [fn_801fa910] (args carried in registers; the pointer is the
+/// - Called by [ptim_init] (args carried in registers; the pointer is the
 ///   same list object).
 ///
 /// # Arguments
@@ -9067,7 +9067,7 @@ pub unsafe fn fn_801f8190(timer_kind: u32) {
 ///
 /// # Confidence
 /// high - three literal zero stores.
-pub unsafe fn fn_801f8220(queue: usize) {
+pub unsafe fn gki_init_timer_list(queue: usize) {
     platform::write_u32(queue, 0);
     platform::write_u32(queue + 4, 0);
     platform::write_u32(queue + 8, 0);
@@ -9103,7 +9103,7 @@ pub unsafe fn fn_801f8220(queue: usize) {
 ///
 /// # Confidence
 /// high - the two loops and the clamp are literal in the export.
-pub unsafe fn fn_801f8240(list: usize, ticks: i32) -> u32 {
+pub unsafe fn gki_update_timer_list(list: usize, ticks: i32) -> u32 {
     let mut count: u32 = 0;
     let mut remaining = ticks;
     let mut node = platform::read_u32(list) as usize;
@@ -9172,7 +9172,7 @@ pub unsafe fn fn_801f8240(list: usize, ticks: i32) -> u32 {
 /// # Confidence
 /// high - both link paths, the count arithmetic and the flag store are
 /// literal in the export.
-pub unsafe fn fn_801f82d0(list: usize, node: usize) {
+pub unsafe fn gki_add_to_timer_list(list: usize, node: usize) {
     if (platform::read_u32(node + 0xC) as i32) < 0 {
         return;
     }
@@ -9276,7 +9276,7 @@ pub unsafe fn fn_801f82d0(list: usize, node: usize) {
 ///
 /// # Confidence
 /// high - the three unlink cases and the final reset are literal.
-pub unsafe fn fn_801f83c0(list: usize, node: usize) {
+pub unsafe fn gki_remove_from_timer_list(list: usize, node: usize) {
     if node == 0 {
         return;
     }
@@ -9362,11 +9362,11 @@ pub unsafe fn fn_801f83c0(list: usize, node: usize) {
 /// medium - remove/set/insert are literal; the list object at `0x803D1690`
 /// is a second timer list whose ownership (BTU task loop) is inferred from
 /// `0x801f9fa0`'s inline scan.
-pub unsafe fn fn_801fa320(timer: usize, event: u32, ticks: u32) {
-    fn_801f83c0(BTA_TIMER_LIST_BTU, timer);
+pub unsafe fn btu_start_timer(timer: usize, event: u32, ticks: u32) {
+    gki_remove_from_timer_list(BTA_TIMER_LIST_BTU, timer);
     platform::write_u16(timer + 0x14, event as u16);
     platform::write_u32(timer + 0xC, ticks);
-    fn_801f82d0(BTA_TIMER_LIST_BTU, timer);
+    gki_add_to_timer_list(BTA_TIMER_LIST_BTU, timer);
 }
 
 /// Removes a timer node from the BTU task's delta list (`0x803D1690`).
@@ -9376,21 +9376,21 @@ pub unsafe fn fn_801fa320(timer: usize, event: u32, ticks: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/801fa390_FUN_801fa390.c`
 ///
 /// # Arguments
-/// * `timer` - timer node previously inserted with [fn_801fa320].
+/// * `timer` - timer node previously inserted with [btu_start_timer].
 ///
 /// # Returns
 /// `()`.
 ///
 /// # Side effects
-/// Mutates the `0x803D1690` list and the node (`[fn_801f83c0]`).
+/// Mutates the `0x803D1690` list and the node (`[gki_remove_from_timer_list]`).
 ///
 /// # Safety
-/// See [fn_801f83c0].
+/// See [gki_remove_from_timer_list].
 ///
 /// # Confidence
 /// medium - the removed call is literal; the list's role is inferred.
-pub unsafe fn fn_801fa390(timer: usize) {
-    fn_801f83c0(BTA_TIMER_LIST_BTU, timer);
+pub unsafe fn btu_stop_timer(timer: usize) {
+    gki_remove_from_timer_list(BTA_TIMER_LIST_BTU, timer);
 }
 
 /// Copies one six-byte Bluetooth device address.
@@ -9417,7 +9417,7 @@ pub unsafe fn fn_801fa390(timer: usize) {
 ///
 /// # Confidence
 /// high - six literal byte load/store pairs.
-pub unsafe fn fn_801fa3a4(dst: usize, src: usize) {
+pub unsafe fn bdcpy(dst: usize, src: usize) {
     let mut i = 0;
     while i < 6 {
         platform::write_u8(dst + i, platform::read_u8(src + i));
@@ -9450,7 +9450,7 @@ pub unsafe fn fn_801fa3a4(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - six literal compares with the early `0xFFFFFFFF` returns.
-pub unsafe fn fn_801fa3d8(a: usize, b: usize) -> u32 {
+pub unsafe fn bdcmp(a: usize, b: usize) -> u32 {
     let mut i = 0;
     while i < 6 {
         if platform::read_u8(a + i) != platform::read_u8(b + i) {
@@ -9463,7 +9463,7 @@ pub unsafe fn fn_801fa3d8(a: usize, b: usize) -> u32 {
 
 /// Installs the first HID-host notification callback (`0x803D1758`).
 ///
-/// The dispatcher [fn_801fa4a8]/[fn_801fa56c] call this slot first with the
+/// The dispatcher [bta_sys_conn_open]/[bta_sys_conn_close] call this slot first with the
 /// raw connection/disconnection triplet.
 ///
 /// # Original
@@ -9484,7 +9484,7 @@ pub unsafe fn fn_801fa3d8(a: usize, b: usize) -> u32 {
 ///
 /// # Confidence
 /// high - single literal store.
-pub unsafe fn fn_801fa478(callback: usize) {
+pub unsafe fn bta_sys_rm_register(callback: usize) {
     platform::write_u32(HID_HOST_CALLBACKS, callback as u32);
 }
 
@@ -9504,18 +9504,18 @@ pub unsafe fn fn_801fa478(callback: usize) {
 /// One word store.
 ///
 /// # Safety
-/// See [fn_801fa478].
+/// See [bta_sys_rm_register].
 ///
 /// # Confidence
 /// high - single literal store.
-pub unsafe fn fn_801fa488(callback: usize) {
+pub unsafe fn bta_sys_compress_register(callback: usize) {
     platform::write_u32(HID_HOST_CALLBACKS + 8, callback as u32);
 }
 
 /// Installs the third HID-host notification callback (`0x803D175C`).
 ///
 /// This middle slot is also the target of the three "stop" notifications
-/// ([fn_801fa630], [fn_801fa664], [fn_801fa698]).
+/// ([bta_sys_sco_close], [bta_sys_idle], [bta_sys_busy]).
 ///
 /// # Original
 /// - Ghidra: `FUN_801fa498` at `0x801FA498` (16 bytes)
@@ -9531,11 +9531,11 @@ pub unsafe fn fn_801fa488(callback: usize) {
 /// One word store.
 ///
 /// # Safety
-/// See [fn_801fa478].
+/// See [bta_sys_rm_register].
 ///
 /// # Confidence
 /// high - single literal store.
-pub unsafe fn fn_801fa498(callback: usize) {
+pub unsafe fn bta_sys_pm_register(callback: usize) {
     platform::write_u32(HID_HOST_CALLBACKS + 4, callback as u32);
 }
 
@@ -9567,7 +9567,7 @@ pub unsafe fn fn_801fa498(callback: usize) {
 ///
 /// # Confidence
 /// high - three guarded `call` sequences with constant type `0`.
-pub unsafe fn fn_801fa4a8(arg0: u32, arg1: u32, arg2: u32) {
+pub unsafe fn bta_sys_conn_open(arg0: u32, arg1: u32, arg2: u32) {
     let slot = platform::read_u32(HID_HOST_CALLBACKS);
     if slot != 0 {
         platform::call4(slot as usize, 0, arg0, arg1, arg2);
@@ -9583,7 +9583,7 @@ pub unsafe fn fn_801fa4a8(arg0: u32, arg1: u32, arg2: u32) {
 }
 
 /// Fans a disconnect event out to every installed HID-host notification
-/// callback (same shapes as [fn_801fa4a8] but with type `1`).
+/// callback (same shapes as [bta_sys_conn_open] but with type `1`).
 ///
 /// # Original
 /// - Ghidra: `FUN_801fa56c` at `0x801FA56C` (196 bytes)
@@ -9602,11 +9602,11 @@ pub unsafe fn fn_801fa4a8(arg0: u32, arg1: u32, arg2: u32) {
 /// Whatever the three installed callbacks do.
 ///
 /// # Safety
-/// See [fn_801fa4a8].
+/// See [bta_sys_conn_open].
 ///
 /// # Confidence
-/// high - same three-guard shape as [fn_801fa4a8], literal in the export.
-pub unsafe fn fn_801fa56c(arg0: u32, arg1: u32, arg2: u32) {
+/// high - same three-guard shape as [bta_sys_conn_open], literal in the export.
+pub unsafe fn bta_sys_conn_close(arg0: u32, arg1: u32, arg2: u32) {
     let slot = platform::read_u32(HID_HOST_CALLBACKS);
     if slot != 0 {
         platform::call4(slot as usize, 1, arg0, arg1, arg2);
@@ -9647,7 +9647,7 @@ pub unsafe fn fn_801fa56c(arg0: u32, arg1: u32, arg2: u32) {
 ///
 /// # Confidence
 /// high - guarded call with constant type `5`.
-pub unsafe fn fn_801fa630(arg0: u32, arg1: u32, arg2: u32) {
+pub unsafe fn bta_sys_sco_close(arg0: u32, arg1: u32, arg2: u32) {
     let slot = platform::read_u32(HID_HOST_CALLBACKS + 4);
     if slot != 0 {
         platform::call4(slot as usize, 5, arg0, arg1, arg2);
@@ -9673,11 +9673,11 @@ pub unsafe fn fn_801fa630(arg0: u32, arg1: u32, arg2: u32) {
 /// Whatever the callback does.
 ///
 /// # Safety
-/// See [fn_801fa630].
+/// See [bta_sys_sco_close].
 ///
 /// # Confidence
 /// high - guarded call with constant type `6`.
-pub unsafe fn fn_801fa664(arg0: u32, arg1: u32, arg2: u32) {
+pub unsafe fn bta_sys_idle(arg0: u32, arg1: u32, arg2: u32) {
     let slot = platform::read_u32(HID_HOST_CALLBACKS + 4);
     if slot != 0 {
         platform::call4(slot as usize, 6, arg0, arg1, arg2);
@@ -9703,11 +9703,11 @@ pub unsafe fn fn_801fa664(arg0: u32, arg1: u32, arg2: u32) {
 /// Whatever the callback does.
 ///
 /// # Safety
-/// See [fn_801fa630].
+/// See [bta_sys_sco_close].
 ///
 /// # Confidence
 /// high - guarded call with constant type `7`.
-pub unsafe fn fn_801fa698(arg0: u32, arg1: u32, arg2: u32) {
+pub unsafe fn bta_sys_busy(arg0: u32, arg1: u32, arg2: u32) {
     let slot = platform::read_u32(HID_HOST_CALLBACKS + 4);
     if slot != 0 {
         platform::call4(slot as usize, 7, arg0, arg1, arg2);
@@ -9735,7 +9735,7 @@ pub unsafe fn fn_801fa698(arg0: u32, arg1: u32, arg2: u32) {
 ///
 /// # Side effects
 /// One `memset` through `0x800046b4` and three field stores (through
-/// [fn_801fa910], [`HID_HOST_QUEUE_ID`] and [`SDA_BTA_TRACE_LEVEL`]). Reads
+/// [ptim_init], [`HID_HOST_QUEUE_ID`] and [`SDA_BTA_TRACE_LEVEL`]). Reads
 /// two bytes from the queue-config block behind `r13-0x5D80`.
 ///
 /// # Safety
@@ -9744,10 +9744,10 @@ pub unsafe fn fn_801fa698(arg0: u32, arg1: u32, arg2: u32) {
 /// # Confidence
 /// high - the `0x8C` clear, the two config reads and the task-id read are
 /// literal.
-pub unsafe fn fn_801fa6cc() {
+pub unsafe fn bta_sys_init() {
     platform::call3(MEMSET, HID_HOST_EVENT_QUEUE as u32, 0, 0x8C);
     let config = platform::read_u32(SDA_BTA_QUEUE_CONFIG) as usize;
-    platform::in_frame(0x801F_A910, || fn_801fa910(
+    platform::in_frame(0x801F_A910, || ptim_init(
         BTA_TIMER_LIST,
         1000,
         platform::read_u8(config + 3),
@@ -9761,7 +9761,7 @@ pub unsafe fn fn_801fa6cc() {
 /// The message's event id is the high byte of the embedded u16. When the
 /// "normal" flag `0x803D1756` is clear the dispatcher looks the id up in
 /// `0x803D16D8` (ids below `0x1A` with a non-null handler) and calls
-/// `handler(message)`; the buffer is freed with [`fn_801f7240`] unless the
+/// `handler(message)`; the buffer is freed with [`gki_freebuf`] unless the
 /// handler returns `0` (consumed). An unknown id frees the buffer as well,
 /// and (when trace verbosity exceeds 1) logs
 /// `"BTA got unregistered event id: %d"`; verbosity above 3 logs
@@ -9783,14 +9783,14 @@ pub unsafe fn fn_801fa6cc() {
 /// # Side effects
 /// Two trace calls through `0x801F9D30` (conditionally), one registered
 /// handler call, one shutdown hook call through `0x801fce00` and possibly
-/// one buffer free through [`fn_801f7240`].
+/// one buffer free through [`gki_freebuf`].
 ///
 /// # Safety
 /// `msg` must be a live GKI buffer pointer of the kind `0x801fa850` sends.
 ///
 /// # Confidence
 /// high - the id shift, table lookup, shutdown branch and free are literal.
-pub unsafe fn fn_801fa730(msg: usize) {
+pub unsafe fn bta_sys_event(msg: usize) {
     let trace = platform::read_u8(SDA_BTA_TRACE_LEVEL);
     if trace > 3 {
         platform::call3(
@@ -9821,14 +9821,14 @@ pub unsafe fn fn_801fa730(msg: usize) {
             platform::call3(BTA_TRACE_1, 0x501, BTA_TRACE_UNREG_MSG, event);
         }
         if consumed {
-            platform::in_frame(0x801F_7240, || fn_801f7240(msg));
+            platform::in_frame(0x801F_7240, || gki_freebuf(msg));
         }
         return;
     }
     if platform::read_u16(msg) == 0x101 {
         platform::call0(BTA_SHUTDOWN_HOOK_801FCE00);
     }
-    platform::in_frame(0x801F_7240, || fn_801f7240(msg));
+    platform::in_frame(0x801F_7240, || gki_freebuf(msg));
 }
 
 /// Runs the timer expiry scan unless the disable gate is closed.
@@ -9844,7 +9844,7 @@ pub unsafe fn fn_801fa730(msg: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// Whatever [fn_801fa95c]. Skipped entirely when the `0x803D1754` byte is
+/// Whatever [ptim_timer_update]. Skipped entirely when the `0x803D1754` byte is
 /// non-zero (`// inferred:` shutdown/disable flag).
 ///
 /// # Safety
@@ -9852,11 +9852,11 @@ pub unsafe fn fn_801fa730(msg: usize) {
 ///
 /// # Confidence
 /// high - the gate test and the single call are literal.
-pub unsafe fn fn_801fa81c() {
+pub unsafe fn bta_sys_timer_update() {
     if platform::read_u8(BTA_TIMER_DISABLE_GATE) != 0 {
         return;
     }
-    fn_801fa95c(BTA_TIMER_LIST);
+    ptim_timer_update(BTA_TIMER_LIST);
 }
 
 /// Registers a queue object for one event id in the dispatch table.
@@ -9868,7 +9868,7 @@ pub unsafe fn fn_801fa81c() {
 ///
 /// # Arguments
 /// * `event` - event id; only the low byte is used and the table is
-///   dispatched up to `0x1A` entries by [fn_801fa730].
+///   dispatched up to `0x1A` entries by [bta_sys_event].
 /// * `queue` - handler/queue-object pointer to store (`0` unregisters).
 ///
 /// # Returns
@@ -9879,11 +9879,11 @@ pub unsafe fn fn_801fa81c() {
 ///
 /// # Safety
 /// `event` must be below `0x1A`; the table lives inside the `0x8C`-byte
-/// block cleared by [fn_801fa6cc]. Larger ids write past the table end.
+/// block cleared by [bta_sys_init]. Larger ids write past the table end.
 ///
 /// # Confidence
 /// high - single indexed store, literal.
-pub unsafe fn fn_801fa83c(event: u32, queue: usize) {
+pub unsafe fn bta_sys_register(event: u32, queue: usize) {
     let index = (event & 0xFF) as usize;
     platform::write_u32(HID_HOST_EVENT_QUEUE + index * 4, queue as u32);
 }
@@ -9891,8 +9891,8 @@ pub unsafe fn fn_801fa83c(event: u32, queue: usize) {
 /// Sends one message buffer to the HID-host queue.
 ///
 /// The owner task id comes from the byte at `0x803D1755` (set by
-/// [fn_801fa6cc]) and the destination slot index from queue-config byte
-/// `+2`, exactly the `(owner, destination)` routing [fn_801f7400] validates.
+/// [bta_sys_init]) and the destination slot index from queue-config byte
+/// `+2`, exactly the `(owner, destination)` routing [gki_send_msg] validates.
 ///
 /// # Original
 /// - Ghidra: `FUN_801fa850` at `0x801FA850` (28 bytes)
@@ -9906,15 +9906,15 @@ pub unsafe fn fn_801fa83c(event: u32, queue: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// Whatever [fn_801f7400] does (route validation may free the buffer).
+/// Whatever [gki_send_msg] does (route validation may free the buffer).
 ///
 /// # Safety
 /// `buffer` must be a live GKI pool buffer.
 ///
 /// # Confidence
 /// high - single call with two config loads and the passed buffer.
-pub unsafe fn fn_801fa850(buffer: usize) {
-    fn_801f7400(
+pub unsafe fn bta_sys_sendmsg(buffer: usize) {
+    gki_send_msg(
         platform::read_u8(HID_HOST_QUEUE_ID) as u32,
         platform::read_u8(platform::read_u32(SDA_BTA_QUEUE_CONFIG) as usize + 2)
             as u32,
@@ -9922,7 +9922,7 @@ pub unsafe fn fn_801fa850(buffer: usize) {
     );
 }
 
-/// Starts (or restarts) one BTA timer: forwards to [fn_801faa10] on the
+/// Starts (or restarts) one BTA timer: forwards to [ptim_start_timer] on the
 /// `0x803D1740` list.
 ///
 /// # Original
@@ -9938,20 +9938,20 @@ pub unsafe fn fn_801fa850(buffer: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// See [fn_801faa10].
+/// See [ptim_start_timer].
 ///
 /// # Safety
-/// See [fn_801faa10].
+/// See [ptim_start_timer].
 ///
 /// # Confidence
 /// high - pure forwarding call, literal.
-pub unsafe fn fn_801fa86c(timer: usize, event: u32, ticks: u32) {
-    fn_801faa10(BTA_TIMER_LIST, timer, event, ticks);
+pub unsafe fn bta_sys_start_timer(timer: usize, event: u32, ticks: u32) {
+    ptim_start_timer(BTA_TIMER_LIST, timer, event, ticks);
 }
 
-/// Stops one BTA timer: forwards to [fn_801faab0] on the `0x803D1740` list.
+/// Stops one BTA timer: forwards to [ptim_stop_timer] on the `0x803D1740` list.
 /// The timer argument is forwarded in the second register (see the inferred
-/// note on [fn_801faab0]).
+/// note on [ptim_stop_timer]).
 ///
 /// # Original
 /// - Ghidra: `FUN_801fa88c` at `0x801FA88C` (20 bytes)
@@ -9964,7 +9964,7 @@ pub unsafe fn fn_801fa86c(timer: usize, event: u32, ticks: u32) {
 /// `()`.
 ///
 /// # Side effects
-/// See [fn_801faab0].
+/// See [ptim_stop_timer].
 ///
 /// # Safety
 /// The BTA timer object must be initialised.
@@ -9972,8 +9972,8 @@ pub unsafe fn fn_801fa86c(timer: usize, event: u32, ticks: u32) {
 /// # Confidence
 /// medium - the call is literal, but the forwarded function's effective
 /// argument list is recovered from context (Ghidra dropped `r4`).
-pub unsafe fn fn_801fa88c(timer: usize) {
-    fn_801faab0(BTA_TIMER_LIST, timer);
+pub unsafe fn bta_sys_stop_timer(timer: usize) {
+    ptim_stop_timer(BTA_TIMER_LIST, timer);
 }
 
 /// Runs every registered handler's system-disable callback.
@@ -10001,7 +10001,7 @@ pub unsafe fn fn_801fa88c(timer: usize) {
 ///
 /// # Confidence
 /// high - the 0x1A-iteration loop with two null guards is literal.
-pub unsafe fn fn_801fa8a0() {
+pub unsafe fn bta_sys_disable() {
     let mut index = 0;
     while index < 0x1A {
         let entry = platform::read_u32(HID_HOST_EVENT_QUEUE + index * 4);
@@ -10017,7 +10017,7 @@ pub unsafe fn fn_801fa8a0() {
 
 /// Initialises a BTA timer list object.
 ///
-/// Zeroes `{head, tail, ticks-left}` with [fn_801f8220], then stores the
+/// Zeroes `{head, tail, ticks-left}` with [gki_init_timer_list], then stores the
 /// pending tick count (`+0xC`) and the timer-kind byte (`+0x10`).
 ///
 /// # Original
@@ -10028,7 +10028,7 @@ pub unsafe fn fn_801fa8a0() {
 /// * `list` - pointer to the timer object.
 /// * `period` - pending tick count stored at `+0xC`.
 /// * `kind` - timer-kind byte stored at `+0x10`; forwarded unchanged to the
-///   per-task alarm tables ([fn_801f8190], `0x801f8040`).
+///   per-task alarm tables ([gki_stop_timer], `0x801f8040`).
 ///
 /// # Returns
 /// `()`.
@@ -10041,20 +10041,20 @@ pub unsafe fn fn_801fa8a0() {
 ///
 /// # Confidence
 /// high - the forwarded `FUN_801f8220` and the two stores are literal.
-pub unsafe fn fn_801fa910(list: usize, period: u32, kind: u8) {
-    fn_801f8220(list);
+pub unsafe fn ptim_init(list: usize, period: u32, kind: u8) {
+    gki_init_timer_list(list);
     platform::write_u32(list + 0xC, period);
     platform::write_u8(list + 0x10, kind);
 }
 
 /// Drains every expired timer from a BTA timer list.
 ///
-/// Advances the list by the pending tick count ([fn_801f8240]), then pops
+/// Advances the list by the pending tick count ([gki_update_timer_list]), then pops
 /// and removes every node whose tick count has reached zero. A node with
 /// no callback (`+8`) gets its event id (`+0x14`) posted through a fresh
-/// 8-byte GKI buffer ([fn_801f6fb0] plus [fn_801fa850]); a node with a
+/// 8-byte GKI buffer ([gki_getbuf] plus [bta_sys_sendmsg]); a node with a
 /// callback is called with the node pointer. When the list ends up empty
-/// the current task's alarm counters are cleared ([fn_801f8190]).
+/// the current task's alarm counters are cleared ([gki_stop_timer]).
 ///
 /// # Original
 /// - Ghidra: `FUN_801fa95c` at `0x801FA95C` (180 bytes)
@@ -10079,19 +10079,19 @@ pub unsafe fn fn_801fa910(list: usize, period: u32, kind: u8) {
 /// # Confidence
 /// medium - the loop shapes are literal, but the send's implicit `r3`
 /// argument and the `+4` byte's task-id role are inferred.
-pub unsafe fn fn_801fa95c(list: usize) {
-    fn_801f8240(list, platform::read_u32(list + 0xC) as i32);
+pub unsafe fn ptim_timer_update(list: usize) {
+    gki_update_timer_list(list, platform::read_u32(list + 0xC) as i32);
     let mut head = platform::read_u32(list) as usize;
     while head != 0 && (platform::read_u32(head + 0xC) as i32) < 1 {
-        fn_801f83c0(list, head);
+        gki_remove_from_timer_list(list, head);
         let callback = platform::read_u32(head + 8);
         if callback == 0 {
             let event = platform::read_u16(head + 0x14);
             if event != 0 {
-                let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(8));
+                let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(8));
                 if buffer != 0 {
                     platform::write_u16(buffer, event);
-                    fn_801fa850(buffer);
+                    bta_sys_sendmsg(buffer);
                 }
             }
         } else {
@@ -10100,7 +10100,7 @@ pub unsafe fn fn_801fa95c(list: usize) {
         head = platform::read_u32(list) as usize;
     }
     if head == 0 {
-        platform::in_frame(0x801F_8190, || fn_801f8190(platform::read_u8(list + 0x10) as u32));
+        platform::in_frame(0x801F_8190, || gki_stop_timer(platform::read_u8(list + 0x10) as u32));
     }
 }
 
@@ -10124,17 +10124,17 @@ pub unsafe fn fn_801fa95c(list: usize) {
 /// When the list was empty it schedules the eventual expiry scan by
 /// calling `0x801f8040` (`// inferred:` per-task alarm setter) with the
 /// timer-kind byte and the pending count divided by ten (`// observed:`:
-/// the pending count is stored in tenth-ticks by [fn_801fa910], e.g.
+/// the pending count is stored in tenth-ticks by [ptim_init], e.g.
 /// `1000`). Unlinks the node, refreshes its fields and inserts it.
 ///
 /// # Safety
-/// Every field must be writable; like [fn_801f82d0], an inconsistent list
+/// Every field must be writable; like [gki_add_to_timer_list], an inconsistent list
 /// object can fault inside the callee.
 ///
 /// # Confidence
 /// high - the divide-and-call, unlink, two stores and insert are literal;
 /// the role of the `0x801f8040` arguments is inferred from its body.
-pub unsafe fn fn_801faa10(list: usize, timer: usize, event: u32, ticks: u32) {
+pub unsafe fn ptim_start_timer(list: usize, timer: usize, event: u32, ticks: u32) {
     if platform::read_u32(list) == 0 {
         // observed: scale the pending tenth-ticks down before asking the
         // OS alarm layer for the expiry scan.
@@ -10148,16 +10148,16 @@ pub unsafe fn fn_801faa10(list: usize, timer: usize, event: u32, ticks: u32) {
             1,
         );
     }
-    fn_801f83c0(list, timer);
+    gki_remove_from_timer_list(list, timer);
     platform::write_u16(timer + 0x14, event as u16);
     platform::write_u32(timer + 0xC, ticks);
-    fn_801f82d0(list, timer);
+    gki_add_to_timer_list(list, timer);
 }
 
 /// Removes a timer node from a BTA timer list.
 ///
-/// Unlinks the requested timer node ([fn_801f83c0]); when the list drains
-/// the per-task alarm counters are cleared ([fn_801f8190]).
+/// Unlinks the requested timer node ([gki_remove_from_timer_list]); when the list drains
+/// the per-task alarm counters are cleared ([gki_stop_timer]).
 ///
 /// # Original
 /// - Ghidra: `FUN_801faab0` at `0x801FAAB0` (64 bytes)
@@ -10172,7 +10172,7 @@ pub unsafe fn fn_801faa10(list: usize, timer: usize, event: u32, ticks: u32) {
 ///
 /// # Side effects
 /// Unlinks the node; when nothing remains the alarm counters for the
-/// timer-kind byte task are cleared ([fn_801f8190]). // inferred: Ghidra
+/// timer-kind byte task are cleared ([gki_stop_timer]). // inferred: Ghidra
 /// dropped the forwarded `FUN_801f83c0` call's arguments; the wrapper
 /// `0x801fa88c` forwards `(list, timer)` in `r3`/`r4`, which matches both
 /// the callee's `list.head == 0` follow-up test and real stop-timer
@@ -10184,10 +10184,10 @@ pub unsafe fn fn_801faa10(list: usize, timer: usize, event: u32, ticks: u32) {
 /// # Confidence
 /// medium - the zero-test and alarm clear are literal, but the forwarded
 /// remove call's two arguments come from the wrapper's forwarding shape.
-pub unsafe fn fn_801faab0(list: usize, timer: usize) {
-    fn_801f83c0(list, timer);
+pub unsafe fn ptim_stop_timer(list: usize, timer: usize) {
+    gki_remove_from_timer_list(list, timer);
     if platform::read_u32(list) == 0 {
-        platform::in_frame(0x801F_8190, || fn_801f8190(platform::read_u8(list + 0x10) as u32));
+        platform::in_frame(0x801F_8190, || gki_stop_timer(platform::read_u8(list + 0x10) as u32));
     }
 }
 
@@ -10206,7 +10206,7 @@ pub unsafe fn fn_801faab0(list: usize, timer: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// Returns the buffer to its pool ([fn_801f7240]) and clears the slot
+/// Returns the buffer to its pool ([gki_freebuf]) and clears the slot
 /// word. Skipped entirely when the slot already holds `0`.
 ///
 /// # Safety
@@ -10214,9 +10214,9 @@ pub unsafe fn fn_801faab0(list: usize, timer: usize) {
 ///
 /// # Confidence
 /// high - guard, free call and clear store are literal.
-pub unsafe fn fn_801faaf0(slot: usize) {
+pub unsafe fn utl_freebuf(slot: usize) {
     if platform::read_u32(slot) != 0 {
-        platform::in_frame(0x801F_7240, || fn_801f7240(platform::read_u32(slot) as usize));
+        platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(slot) as usize));
         platform::write_u32(slot, 0);
     }
 }
@@ -10253,31 +10253,31 @@ const BTA_DM_APP_CALLBACK: usize = 0x803D_1798;
 const BTA_DM_INQUIRY_RECORD: usize = 0x803D_179C;
 
 /// `0x803D17AC`: pending inquiry-result buffer, allocated and freed by
-/// [fn_801fb970] / [fn_801fbacc].
+/// [bta_dm_free_sdp_db] / [bta_dm_search_cancel_transac_cmpl].
 const BTA_DM_INQUIRY_BUFFER: usize = 0x803D_17AC;
 
-/// `0x803D17B0`: index of the 3-byte search record used by [fn_801fd374].
+/// `0x803D17B0`: index of the 3-byte search record used by [bta_dm_search_sm_execute].
 const BTA_DM_SEARCH_STATE: usize = 0x803D_17B0;
 
 /// `0x803D17B2`: the local adapter's six-byte `BD_ADDR`.
 const BTA_DM_LOCAL_BDADDR: usize = 0x803D_17B2;
 
 /// `0x803D17B8`: local device-name buffer (`0x1F` bytes copied by
-/// [fn_801fbee4]).
+/// [bta_dm_service_search_remname_cback]).
 const BTA_DM_LOCAL_NAME: usize = 0x803D_17B8;
 
-/// `0x803D17F0`: timer node used by [fn_801fbf24] / [fn_801fbfb0].
+/// `0x803D17F0`: timer node used by [bta_dm_remname_cback] / [bta_dm_disc_remname_cback].
 /// `0x801FB0C4` arms the same node with event `0x205`.
 const BTA_DM_TIMER_NODE: usize = 0x803D_17F0;
 
 /// `0x803D180C`: pending remote-name record buffer, allocated by
-/// [fn_801fb9b4] / [fn_801fb9fc] and freed by [fn_801fba44].
+/// [bta_dm_queue_search] / [bta_dm_queue_disc] and freed by [bta_dm_search_clear_queue].
 const BTA_DM_NAME_BUFFER: usize = 0x803D_180C;
 
-/// `0x803D1810`: "search completed" byte cleared by [fn_801fb924].
+/// `0x803D1810`: "search completed" byte cleared by [bta_dm_search_timer_cback].
 const BTA_DM_SEARCH_DONE: usize = 0x803D_1810;
 
-/// `0x803D1814`: `0x104`-byte BTA DM state area cleared by [fn_801fce70].
+/// `0x803D1814`: `0x104`-byte BTA DM state area cleared by [bta_enable_bluetooth].
 /// // inferred: the DM enable path resets the whole discovery/security block.
 const BTA_DM_STATE_AREA: usize = 0x803D_1814;
 
@@ -10289,7 +10289,7 @@ const BTA_DM_SEARCH_CALLBACK: usize = 0x803D_1864;
 const BTA_DM_SERVICE_HANDLE: usize = 0x803D_18A9;
 
 /// `0x803D1918`: `0x2E`-byte BTA HID registration area cleared by
-/// [fn_801fd43c] and refilled by the untranslated `0x801FD4BC`.
+/// [bta_dm_init_pm] and refilled by the untranslated `0x801FD4BC`.
 const BTA_DM_HID_AREA: usize = 0x803D_1918;
 
 /// `r13-0x5DA0`: pointer to the Bluetooth configuration block whose byte
@@ -10299,7 +10299,7 @@ const BTA_DM_HID_AREA: usize = 0x803D_1918;
 const SDA_BTA_HID_CONFIG: usize = SDA_BASE - 0x5DA0;
 
 /// `r2-0x4CA0` / `r2-0x4C98`: the two eight-byte BTA event-queue objects
-/// registered for event ids `1` and `2` by [fn_801fce70].
+/// registered for event ids `1` and `2` by [bta_enable_bluetooth].
 const SDA2_BTA_QUEUE_1: usize = SDA2_BASE - 0x4CA0;
 const SDA2_BTA_QUEUE_2: usize = SDA2_BASE - 0x4C98;
 
@@ -10336,22 +10336,22 @@ const BTA_CMD_HEADER: usize = 0x8020_E784;
 /// `0x801F7150`: GKI `getbuf` by pool id (`2` = the BTA command pool).
 const GKI_GETBUF_POOL: usize = 0x801F_7150;
 
-/// `0x802F6E18`: BTA service-id table scanned by [fn_801fc03c] (indices
+/// `0x802F6E18`: BTA service-id table scanned by [bta_dm_authorize_cback] (indices
 /// `1..=0x17`).
 const BTA_SERVICE_ID_TABLE: usize = 0x802F_6E18;
 
 /// `0x802F6EC4`: three bytes per DM event id, each a small action index or
-/// the `0x0D` terminator. Used by [fn_801fd2dc].
+/// the `0x0D` terminator. Used by [bta_dm_sm_execute].
 const BTA_DM_HANDLER_TABLE: usize = 0x802F_6EC4;
 
 /// `0x802F6E90`: action-handler pointer table indexed by the bytes above.
 const BTA_DM_ACTION_TABLE: usize = 0x802F_6E90;
 
 /// `0x802F6FA8`: DM search state -> pointer to a three-byte record
-/// `{action0, action1, next_state}`. Used by [fn_801fd374].
+/// `{action0, action1, next_state}`. Used by [bta_dm_search_sm_execute].
 const BTA_DM_STATE_RECORDS: usize = 0x802F_6FA8;
 
-/// `0x802F6EF0`: action-handler pointer table used by [fn_801fd374].
+/// `0x802F6EF0`: action-handler pointer table used by [bta_dm_search_sm_execute].
 const BTA_DM_STATE_ACTIONS: usize = 0x802F_6EF0;
 
 /// `0x80347608`: `"bta_dm_search_timer_cback"`.
@@ -10384,7 +10384,7 @@ const BTA_MSG_SEARCH_TIMER: u32 = 0x8034_7608;
 /// # Confidence
 /// high - the trace threshold, the string argument, the byte reset and the
 /// tail call are literal in the export.
-pub unsafe fn fn_801fb924() {
+pub unsafe fn bta_dm_search_timer_cback() {
     if bta_trace_level() > 3 {
         platform::call2(BTA_TRACE_0, 0x503, BTA_MSG_SEARCH_TIMER);
     }
@@ -10412,9 +10412,9 @@ pub unsafe fn fn_801fb924() {
 ///
 /// # Confidence
 /// high - guard, free call and clear store are literal.
-pub unsafe fn fn_801fb970() {
+pub unsafe fn bta_dm_free_sdp_db() {
     if platform::read_u32(BTA_DM_INQUIRY_BUFFER) != 0 {
-        platform::in_frame(0x801F_7240, || fn_801f7240(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
+        platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
         platform::write_u32(BTA_DM_INQUIRY_BUFFER, 0);
     }
 }
@@ -10442,7 +10442,7 @@ pub unsafe fn fn_801fb970() {
 ///
 /// # Confidence
 /// high - the size, the store and the `memcpy` are literal.
-pub unsafe fn fn_801fb9b4(src: usize) {
+pub unsafe fn bta_dm_queue_search(src: usize) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x1C) as usize;
     platform::write_u32(BTA_DM_NAME_BUFFER, buffer as u32);
     platform::call3(MEMCPY, buffer as u32, src as u32, 0x1C);
@@ -10461,14 +10461,14 @@ pub unsafe fn fn_801fb9b4(src: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// Same shape as [fn_801fb9b4] with a smaller record.
+/// Same shape as [bta_dm_queue_search] with a smaller record.
 ///
 /// # Safety
 /// `src` must be readable for `0x18` bytes.
 ///
 /// # Confidence
 /// high - the size, the store and the `memcpy` are literal.
-pub unsafe fn fn_801fb9fc(src: usize) {
+pub unsafe fn bta_dm_queue_disc(src: usize) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x18) as usize;
     platform::write_u32(BTA_DM_NAME_BUFFER, buffer as u32);
     platform::call3(MEMCPY, buffer as u32, src as u32, 0x18);
@@ -10494,9 +10494,9 @@ pub unsafe fn fn_801fb9fc(src: usize) {
 ///
 /// # Confidence
 /// high - guard, free and clear are literal.
-pub unsafe fn fn_801fba44() {
+pub unsafe fn bta_dm_search_clear_queue() {
     if platform::read_u32(BTA_DM_NAME_BUFFER) != 0 {
-        platform::in_frame(0x801F_7240, || fn_801f7240(platform::read_u32(BTA_DM_NAME_BUFFER) as usize));
+        platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(BTA_DM_NAME_BUFFER) as usize));
         platform::write_u32(BTA_DM_NAME_BUFFER, 0);
     }
 }
@@ -10524,10 +10524,10 @@ pub unsafe fn fn_801fba44() {
 /// # Confidence
 /// medium - the guard, the send and the clear are literal; the send
 /// argument is recovered from the register convention (same shape as
-/// [fn_801fa95c]).
-pub unsafe fn fn_801fba88() {
+/// [ptim_timer_update]).
+pub unsafe fn bta_dm_search_cancel_cmpl() {
     if platform::read_u32(BTA_DM_NAME_BUFFER) != 0 {
-        fn_801fa850(platform::read_u32(BTA_DM_NAME_BUFFER) as usize);
+        bta_sys_sendmsg(platform::read_u32(BTA_DM_NAME_BUFFER) as usize);
         platform::write_u32(BTA_DM_NAME_BUFFER, 0);
     }
 }
@@ -10558,9 +10558,9 @@ pub unsafe fn fn_801fba88() {
 /// # Confidence
 /// medium - the free/clear and the two constant arguments are literal; the
 /// callback's event meaning is inferred from its install sites.
-pub unsafe fn fn_801fbacc() {
+pub unsafe fn bta_dm_search_cancel_transac_cmpl() {
     if platform::read_u32(BTA_DM_INQUIRY_BUFFER) != 0 {
-        platform::in_frame(0x801F_7240, || fn_801f7240(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
+        platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
         platform::write_u32(BTA_DM_INQUIRY_BUFFER, 0);
     }
     platform::call2(
@@ -10590,12 +10590,12 @@ pub unsafe fn fn_801fbacc() {
 ///
 /// # Confidence
 /// high - the constants, the offset and the guarded send are literal.
-pub unsafe fn fn_801fbdc0(value: u16) {
+pub unsafe fn bta_dm_sdp_callback(value: u16) {
     let buffer = platform::call1(BTA_HH_GETBUF, 10) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x206);
         platform::write_u16(buffer + 8, value);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -10619,12 +10619,12 @@ pub unsafe fn fn_801fbdc0(value: u16) {
 ///
 /// # Confidence
 /// high - the event id, the byte load and the guarded send are literal.
-pub unsafe fn fn_801fbe98(src: usize) {
+pub unsafe fn bta_dm_inq_cmpl_cb(src: usize) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x110) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x203);
         platform::write_u8(buffer + 8, platform::read_u8(src + 1));
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -10657,9 +10657,9 @@ pub unsafe fn fn_801fbe98(src: usize) {
 /// medium - the copy, the bound, the registry call and the self-pointer are
 /// literal; the callback's three-argument prototype is inferred from its
 /// registration sites.
-pub unsafe fn fn_801fbee4(_arg0: u32, _arg1: u32, name: usize) {
+pub unsafe fn bta_dm_service_search_remname_cback(_arg0: u32, _arg1: u32, name: usize) {
     platform::call3(BTA_STRNCPY, BTA_DM_LOCAL_NAME as u32, name as u32, 0x1F);
-    platform::call1(BTA_CALLBACK_REMOVE, 0x801F_BEE4u32 /* the original `fn_801fbee4` */);
+    platform::call1(BTA_CALLBACK_REMOVE, 0x801F_BEE4u32 /* the original `bta_dm_service_search_remname_cback` */);
 }
 
 /// Stops the DM timer and posts a `0x204` event with the inquiry record.
@@ -10689,21 +10689,21 @@ pub unsafe fn fn_801fbee4(_arg0: u32, _arg1: u32, name: usize) {
 /// # Confidence
 /// medium - offsets, sizes and the send are literal; the two global roles
 /// are inferred from `0x801FB0C4`/`0x801FBCE0`.
-pub unsafe fn fn_801fbf24(src: usize) {
-    fn_801fa88c(BTA_DM_TIMER_NODE);
+pub unsafe fn bta_dm_remname_cback(src: usize) {
+    bta_sys_stop_timer(BTA_DM_TIMER_NODE);
     let buffer = platform::call1(BTA_HH_GETBUF, 0x110) as usize;
     if buffer != 0 {
         let record = platform::read_u32(BTA_DM_INQUIRY_RECORD) as usize;
         platform::call2(BTA_HH_COPY_BDA, (buffer + 8) as u32, (record + 2) as u32);
         platform::call3(BTA_STRNCPY, (buffer + 0x0E) as u32, (src + 4) as u32, 0x20);
         platform::write_u16(buffer, 0x204);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
 /// Stops the DM timer and posts a `0x204` event with the local address.
 ///
-/// Same as [fn_801fbf24], but the peer address is the local adapter address
+/// Same as [bta_dm_remname_cback], but the peer address is the local adapter address
 /// [`BTA_DM_LOCAL_BDADDR`].
 ///
 /// # Original
@@ -10717,17 +10717,17 @@ pub unsafe fn fn_801fbf24(src: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// See [fn_801fbf24].
+/// See [bta_dm_remname_cback].
 ///
 /// # Safety
-/// See [fn_801fbf24]; the local address global is always valid once the
+/// See [bta_dm_remname_cback]; the local address global is always valid once the
 /// Bluetooth task is up.
 ///
 /// # Confidence
 /// medium - every operation is literal; the local-address role is inferred
 /// from the six-byte copy source.
-pub unsafe fn fn_801fbfb0(src: usize) {
-    fn_801fa88c(BTA_DM_TIMER_NODE);
+pub unsafe fn bta_dm_disc_remname_cback(src: usize) {
+    bta_sys_stop_timer(BTA_DM_TIMER_NODE);
     let buffer = platform::call1(BTA_HH_GETBUF, 0x110) as usize;
     if buffer != 0 {
         platform::call2(
@@ -10737,7 +10737,7 @@ pub unsafe fn fn_801fbfb0(src: usize) {
         );
         platform::call3(BTA_STRNCPY, (buffer + 0x0E) as u32, (src + 4) as u32, 0x20);
         platform::write_u16(buffer, 0x204);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -10775,7 +10775,7 @@ pub unsafe fn fn_801fbfb0(src: usize) {
 /// medium - the record layout, table scan and callback call are literal;
 /// the service-id and event meanings are inferred from the surrounding
 /// callbacks (`0x801FC104` uses event `2`).
-pub unsafe fn fn_801fc03c(
+pub unsafe fn bta_dm_authorize_cback(
     addr: usize,
     _arg1: u32,
     name: usize,
@@ -10831,7 +10831,7 @@ pub unsafe fn fn_801fc03c(
 /// # Confidence
 /// high - the constant arguments and the indirect call are literal; only
 /// the callee identity is by address.
-pub unsafe fn fn_801fce00() {
+pub unsafe fn bta_dm_immediate_disable() {
     platform::call2(
         platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize,
         1,
@@ -10842,7 +10842,7 @@ pub unsafe fn fn_801fce00() {
 /// Raises the BTA shutdown flag and starts the BTM teardown handshake.
 ///
 /// Sets the HID-host dispatcher's shutdown byte (`0x803D1756`, consumed by
-/// [fn_801fa730]), takes one buffer from the BTA command pool (`2`),
+/// [bta_sys_event]), takes one buffer from the BTA command pool (`2`),
 /// initialises its header with `0x8020E784` and starts the teardown state
 /// machine with the completion handler address `0x801FCE1C`.
 ///
@@ -10866,7 +10866,7 @@ pub unsafe fn fn_801fce00() {
 /// # Confidence
 /// medium - the flag, pool id, header call and callback address are
 /// literal; the buffer/header roles are inferred from `0x8020E784`.
-pub unsafe fn fn_801fce20() {
+pub unsafe fn bta_dm_send_hci_reset_801fce20() {
     platform::write_u8(BTA_EVENT_SHUTDOWN, 1);
     let buffer = platform::call1(GKI_GETBUF_POOL, 2) as usize;
     if buffer != 0 {
@@ -10903,8 +10903,8 @@ pub unsafe fn fn_801fce20() {
 /// # Confidence
 /// medium - the clear, both registrations, the event id and the payload are
 /// literal; the queue objects are `r2`-relative and their role is inferred
-/// from [fn_801fa83c].
-pub unsafe fn fn_801fce70(callback: usize) -> u32 {
+/// from [bta_sys_register].
+pub unsafe fn bta_enable_bluetooth(callback: usize) -> u32 {
     platform::call3(MEMSET, BTA_DM_STATE_AREA as u32, 0, 0x104);
     platform::call0(GKI_ENTER_CRITICAL);
     platform::call2(BTA_HH_SET_EVENT_QUEUE, 1, SDA2_BTA_QUEUE_1 as u32);
@@ -10915,7 +10915,7 @@ pub unsafe fn fn_801fce70(callback: usize) -> u32 {
     if buffer != 0 {
         platform::write_u16(buffer, 0x100);
         platform::write_u32(buffer + 8, callback as u32);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
     if buffer == 0 {
         1
@@ -10944,11 +10944,11 @@ pub unsafe fn fn_801fce70(callback: usize) -> u32 {
 ///
 /// # Confidence
 /// high - constant id, guarded allocation and send are literal.
-pub unsafe fn fn_801fcef8() {
+pub unsafe fn bta_disable_bluetooth() {
     let buffer = platform::call1(BTA_HH_GETBUF, 8) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x101);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -10977,7 +10977,7 @@ pub unsafe fn fn_801fcef8() {
 /// # Confidence
 /// medium - the lock pair and the call are literal; the state value is
 /// inferred from the callee.
-pub unsafe fn fn_801fcf30() -> u32 {
+pub unsafe fn bta_dm_is_device_up() -> u32 {
     platform::call0(GKI_ENTER_CRITICAL);
     let state = call0_ret(BTA_STATE_IS_5);
     platform::call0(GKI_EXIT_CRITICAL);
@@ -11006,12 +11006,12 @@ pub unsafe fn fn_801fcf30() -> u32 {
 /// # Confidence
 /// high - event id, copy call and send are literal; the name role is
 /// inferred from the `0x20` bound.
-pub unsafe fn fn_801fcf68(name: usize) {
+pub unsafe fn bta_dm_set_device_name(name: usize) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x28) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x102);
         platform::call3(BTA_STRNCPY, (buffer + 8) as u32, name as u32, 0x20);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -11040,13 +11040,13 @@ pub unsafe fn fn_801fcf68(name: usize) {
 ///
 /// # Confidence
 /// high - both stores and the event id are literal.
-pub unsafe fn fn_801fcfcc(mode_a: u8, mode_b: u8) {
+pub unsafe fn bta_dm_set_visibility_801fcfcc(mode_a: u8, mode_b: u8) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x110) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x103);
         platform::write_u8(buffer + 8, mode_a);
         platform::write_u8(buffer + 9, mode_b);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -11075,14 +11075,14 @@ pub unsafe fn fn_801fcfcc(mode_a: u8, mode_b: u8) {
 /// # Confidence
 /// high - the copy, both stores and the send are literal; the callback role
 /// is inferred from the call site.
-pub unsafe fn fn_801fd024(addr: usize, word0: u32, word1: u32) {
+pub unsafe fn bta_dm_search(addr: usize, word0: u32, word1: u32) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x1C) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x200);
         platform::call3(MEMCPY, (buffer + 8) as u32, addr as u32, 10);
         platform::write_u32(buffer + 20, word0);
         platform::write_u32(buffer + 24, word1);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -11109,11 +11109,11 @@ pub unsafe fn fn_801fd024(addr: usize, word0: u32, word1: u32) {
 ///
 /// # Confidence
 /// high - constant id, guarded allocation and send are literal.
-pub unsafe fn fn_801fd0a8() {
+pub unsafe fn bta_dm_search_cancel_801fd0a8() {
     let buffer = platform::call1(BTA_HH_GETBUF, 8) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x201);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -11145,7 +11145,7 @@ pub unsafe fn fn_801fd0a8() {
 /// high - the caller `0x801F4620` logs this path as
 /// `"BTA_DmRemoveDevice"`, and the lock pair, call and flag inversion are
 /// literal.
-pub unsafe fn fn_801fd25c(addr: usize) -> u32 {
+pub unsafe fn bta_dm_remove_device(addr: usize) -> u32 {
     platform::call0(GKI_ENTER_CRITICAL);
     let removed = platform::call1(BTM_DEVICE_REMOVE, addr as u32);
     platform::call0(GKI_EXIT_CRITICAL);
@@ -11179,11 +11179,11 @@ pub unsafe fn fn_801fd25c(addr: usize) -> u32 {
 ///
 /// # Confidence
 /// high - constant id, guarded allocation and send are literal.
-pub unsafe fn fn_801fd2a4() {
+pub unsafe fn bta_dm_send_hci_reset_801fd2a4() {
     let buffer = platform::call1(BTA_HH_GETBUF, 8) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x10C);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -11211,7 +11211,7 @@ pub unsafe fn fn_801fd2a4() {
 /// # Confidence
 /// medium - the `3 * id + i` indexing, terminator and indirect calls are
 /// literal; the table meanings are inferred from their use.
-pub unsafe fn fn_801fd2dc(msg: usize) -> u32 {
+pub unsafe fn bta_dm_sm_execute(msg: usize) -> u32 {
     let id = (platform::read_u16(msg) & 0xFF) as usize;
     let mut i = 0;
     while i < 2 {
@@ -11250,7 +11250,7 @@ pub unsafe fn fn_801fd2dc(msg: usize) -> u32 {
 /// # Confidence
 /// medium - the state store, `3 * id + i` indexing, terminator and indirect
 /// calls are literal; the record meanings are inferred from their use.
-pub unsafe fn fn_801fd374(msg: usize) -> u32 {
+pub unsafe fn bta_dm_search_sm_execute(msg: usize) -> u32 {
     let id = (platform::read_u16(msg) & 0xFF) as usize;
     // observed: the state is a halfword (`lhz`/`sth` at `0x803D17B0`).
     let state = platform::read_u16(BTA_DM_SEARCH_STATE) as usize;
@@ -11301,7 +11301,7 @@ pub unsafe fn fn_801fd374(msg: usize) -> u32 {
 /// medium - the clear, the config test and both registrations are literal;
 /// the config byte's "HID enabled" role is inferred from the call site in
 /// `0x801FAB34`.
-pub unsafe fn fn_801fd43c() {
+pub unsafe fn bta_dm_init_pm() {
     platform::call3(MEMSET, BTA_DM_HID_AREA as u32, 0, 0x2E);
     let config = platform::read_u32(SDA_BTA_HID_CONFIG) as usize;
     if platform::read_u8(config + 1) != 0 {
@@ -11317,7 +11317,7 @@ pub unsafe fn fn_801fd43c() {
 
 /// Deregisters the BTA HID service slot.
 ///
-/// Calls the same `0x80205C30` service registrar as [fn_801fd43c] with mode
+/// Calls the same `0x80205C30` service registrar as [bta_dm_init_pm] with mode
 /// `4` (bit `4` set = deregister).
 ///
 /// # Original
@@ -11338,7 +11338,7 @@ pub unsafe fn fn_801fd43c() {
 ///
 /// # Confidence
 /// high - single mode-`4` call with the same handle address, literal.
-pub unsafe fn fn_801fd4a4() {
+pub unsafe fn bta_dm_disable_pm() {
     platform::call3(BTM_SERVICE_REGISTER, 4, BTA_DM_SERVICE_HANDLE as u32, 0);
 }
 
@@ -11370,12 +11370,12 @@ pub unsafe fn fn_801fd4a4() {
 const BTA_HH_DEFAULT_DEVICE_ADDR: usize = BTA_HH_DEFAULT_DEVICE;
 
 /// `0x802F6D30`: pointer table handed to the HID-host transport as its method
-/// table by [fn_801f9e10].
+/// table by [bta_init].
 const BTA_HH_METHOD_TABLE: usize = 0x802F_6D30;
 /// `0x803D1620`: alarm/timer object owned by the HID-host bring-up.
 const HID_ALARM_OBJECT: usize = 0x803D_1620;
 /// `0x801F9DF0`: periodic handler armed on [`HID_ALARM_OBJECT`] by
-/// [fn_801f9e10].
+/// [bta_init].
 const BTA_HID_ALARM_HANDLER: u32 = 0x801F_9DF0;
 /// `0x801F8660`: GKI "delay this task" entry point. It is a bare `blr` in this
 /// build, so the millisecond argument is not observable.
@@ -11385,10 +11385,10 @@ const GKI_YIELD: usize = 0x801F_8630;
 
 /// `r13-0x4AF8`: non-zero disables the HID-host trace entry points.
 const SDA_HID_TRACE_OFF: usize = SDA_BASE - 0x4AF8;
-/// `r13-0x4AF4`: mode word set to `0` by [fn_801f9e10] and to the caller's
-/// value by [fn_801f9ef0].
+/// `r13-0x4AF4`: mode word set to `0` by [bta_init] and to the caller's
+/// value by [bta_clean_up].
 const SDA_HID_MODE_4AF4: usize = SDA_BASE - 0x4AF4;
-/// `r13-0x4AF0` / `r13-0x4AEC`: two words cleared by [fn_801f9f60].
+/// `r13-0x4AF0` / `r13-0x4AEC`: two words cleared by [btu_task_init].
 const SDA_HID_4AF0: usize = SDA_BASE - 0x4AF0;
 const SDA_HID_4AEC: usize = SDA_BASE - 0x4AEC;
 /// `r13-0x4B00`: pointer to the HID-host method table (see
@@ -11396,20 +11396,20 @@ const SDA_HID_4AEC: usize = SDA_BASE - 0x4AEC;
 const SDA_HID_METHOD_TABLE: usize = SDA_BASE - 0x4B00;
 /// `r13-0x4AFC`: context pointer passed to method-table slot `+4`.
 const SDA_HID_CONTEXT: usize = SDA_BASE - 0x4AFC;
-/// `r13-0x5DB8`: word polled by [fn_801f9e10] until the stack reports ready.
+/// `r13-0x5DB8`: word polled by [bta_init] until the stack reports ready.
 const SDA_HID_START_FLAG: usize = SDA_BASE - 0x5DB8;
-/// `r13-0x5D64` / `r13-0x5D68`: shutdown state written by [fn_801f9f60].
+/// `r13-0x5D64` / `r13-0x5D68`: shutdown state written by [btu_task_init].
 const SDA_HID_SHUTDOWN_WORD: usize = SDA_BASE - 0x5D64;
 const SDA_HID_SHUTDOWN_BYTE: usize = SDA_BASE - 0x5D68;
 /// `r13-0x5D70`: the context object stored in [`SDA_HID_CONTEXT`].
 const SDA_HID_CONTEXT_OBJECT: usize = SDA_BASE - 0x5D70;
 /// `r13-0x4B18` / `r13-0x4B17`: "reset done" byte and its "already set"
-/// companion, both managed by [fn_801f8ed0] / [fn_801f9b00].
+/// companion, both managed by [uusb_close_device_cb] / [uusb_unregister].
 const SDA_HID_RESET_DONE: usize = SDA_BASE - 0x4B18;
 const SDA_HID_RESET_SET: usize = SDA_BASE - 0x4B17;
 
 /// `r2-0x4C90`: eight-byte event-queue object registered for event `0x17` by
-/// [fn_801ff5a0].
+/// [bta_hh_enable].
 const SDA2_HID_QUEUE_17: usize = SDA2_BASE - 0x4C90;
 
 /// `0x803CDDE0`: first word of the 0x4C-byte HID-host state block that
@@ -11418,7 +11418,7 @@ const SDA2_HID_QUEUE_17: usize = SDA2_BASE - 0x4C90;
 /// the block argument to `0x801EEF00`.
 const HID_STATE_BLOCK: usize = 0x803C_DDE0;
 /// `0x803CDE00`: optional `(event, value)` notification callback of the state
-/// block, called with event `4` by [fn_801f8ed0].
+/// block, called with event `4` by [uusb_close_device_cb].
 const HID_STATE_CALLBACK: usize = 0x803C_DE00;
 /// `0x803CDE08`: byte flag cleared by the start/reset paths.
 const HID_STATE_FLAG: usize = 0x803C_DE08;
@@ -11426,7 +11426,7 @@ const HID_STATE_FLAG: usize = 0x803C_DE08;
 /// (`0x801F9490` uses the same two values).
 const HID_STATE_STATUS: usize = 0x803C_DE09;
 /// `0x803CDE0C` / `0x803CDE1C`: two GKI list objects (head `+0`, tail `+4`,
-/// 16-bit count `+8`, see [fn_801f78f0]).
+/// 16-bit count `+8`, see [gki_dequeue]).
 const HID_TX_QUEUE: usize = 0x803C_DE0C;
 const HID_TX_QUEUE_COUNT: usize = 0x803C_DE14;
 const HID_RX_QUEUE: usize = 0x803C_DE1C;
@@ -11465,7 +11465,7 @@ const MSG_BTA_HH_CO_CLOSE: usize = 0x8034_73E4;
 /// # Confidence
 /// high - the body is one address constant and `0x801F6480` stores the result
 /// straight into its device-record slot.
-pub unsafe fn fn_801f62c0() -> usize {
+pub unsafe fn wu_di_get_discover_device() -> usize {
     BTA_HH_DEFAULT_DEVICE_ADDR
 }
 
@@ -11492,13 +11492,13 @@ pub unsafe fn fn_801f62c0() -> usize {
 ///
 /// # Confidence
 /// high - the call and the string address are literal.
-pub unsafe fn fn_801f6a40() {
+pub unsafe fn bta_hh_co_open() {
     platform::call1(BTA_TRACE_LOG, MSG_BTA_HH_CO_OPEN as u32);
 }
 
 /// Diagnostic stub for the HID-host "co_close" callback.
 ///
-/// Same shape as [fn_801f6a40] with the `"bta_hh_co_close()"` string.
+/// Same shape as [bta_hh_co_open] with the `"bta_hh_co_close()"` string.
 ///
 /// # Original
 /// - Ghidra: `FUN_801f6a50` at `0x801F6A50` (16 bytes)
@@ -11518,7 +11518,7 @@ pub unsafe fn fn_801f6a40() {
 ///
 /// # Confidence
 /// high - the call and the string address are literal.
-pub unsafe fn fn_801f6a50() {
+pub unsafe fn bta_hh_co_close() {
     platform::call1(BTA_TRACE_LOG, MSG_BTA_HH_CO_CLOSE as u32);
 }
 
@@ -11546,7 +11546,7 @@ pub unsafe fn fn_801f6a50() {
 /// # Confidence
 /// medium - the constant return is literal; the fact that the original
 /// signature carries three arguments is inferred from the call site.
-pub unsafe fn fn_801f6a60() -> u32 {
+pub unsafe fn bta_dm_co_get_compress_memory() -> u32 {
     0
 }
 
@@ -11570,7 +11570,7 @@ pub unsafe fn fn_801f6a60() -> u32 {
 ///
 /// # Confidence
 /// high - single load.
-pub unsafe fn fn_801f7a60(buffer: usize) -> u32 {
+pub unsafe fn gki_getfirst(buffer: usize) -> u32 {
     platform::read_u32(buffer)
 }
 
@@ -11599,8 +11599,8 @@ pub unsafe fn fn_801f7a60(buffer: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the `-8` load, the `+8` add and the two exits are literal; the
-/// block-header role comes from the GKI pool layout in [fn_801f77b0].
-pub unsafe fn fn_801f7a70(buffer: usize) -> usize {
+/// block-header role comes from the GKI pool layout in [gki_enqueue_head].
+pub unsafe fn gki_getnext(buffer: usize) -> usize {
     let next = platform::read_u32(buffer - 8);
     if next != 0 {
         (next + 8) as usize
@@ -11632,7 +11632,7 @@ pub unsafe fn fn_801f7a70(buffer: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `CLZ(x) >> 5` idiom is an exact zero test.
-pub unsafe fn fn_801f7a90(buffer: usize) -> bool {
+pub unsafe fn gki_queue_is_empty(buffer: usize) -> bool {
     platform::read_u16(buffer + 8) == 0
 }
 
@@ -11659,7 +11659,7 @@ pub unsafe fn fn_801f7a90(buffer: usize) -> bool {
 ///
 /// # Confidence
 /// high - single global load; only the word's meaning is unknown.
-pub unsafe fn fn_801f8020() -> u32 {
+pub unsafe fn gki_get_tick_count() -> u32 {
     platform::read_u32(HID_TX_HEADER_WORD)
 }
 
@@ -11686,7 +11686,7 @@ pub unsafe fn fn_801f8020() -> u32 {
 ///
 /// # Confidence
 /// high - the body is one constant and every caller uses it as an owner id.
-pub unsafe fn fn_801f8720() -> u32 {
+pub unsafe fn gki_get_taskid() -> u32 {
     2
 }
 
@@ -11711,7 +11711,7 @@ pub unsafe fn fn_801f8720() -> u32 {
 /// # Confidence
 /// medium - the constant is literal; no caller in the export names what it
 /// measures.
-pub unsafe fn fn_801f8ec0() -> u32 {
+pub unsafe fn ntd_get_allocated_mem_size() -> u32 {
     0x14_A78
 }
 
@@ -11744,7 +11744,7 @@ pub unsafe fn fn_801f8ec0() -> u32 {
 /// # Confidence
 /// medium - every store and the call are literal; the block word's width is
 /// inferred (see [`HID_STATE_BLOCK`]) and event `4` is unnamed.
-pub unsafe fn fn_801f8ed0(mode: u8) {
+pub unsafe fn uusb_close_device_cb(mode: u8) {
     platform::write_u32(HID_STATE_BLOCK, 0);
     platform::write_u8(HID_STATE_BLOCK + 0x10, 0);
     platform::write_u8(HID_STATE_BLOCK + 0x11, 0);
@@ -11752,11 +11752,11 @@ pub unsafe fn fn_801f8ed0(mode: u8) {
     platform::write_u8(HID_STATE_BLOCK + 0x13, 0);
     platform::write_u8(SDA_HID_RESET_DONE, 0);
     platform::call0(0x801E_EC00);
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     platform::write_u8(HID_STATE_STATUS, 5);
     platform::write_u8(HID_STATE_FLAG, 0);
     platform::write_u8(SDA_HID_RESET_SET, 0);
-    fn_801f8730();
+    gki_enable();
     let callback = platform::read_u32(HID_STATE_CALLBACK);
     if callback != 0 {
         // observed 0x801F8F38 `extsb r4,r29` + `li r3,4` before the `bcctr`.
@@ -11768,7 +11768,7 @@ pub unsafe fn fn_801f8ed0(mode: u8) {
 ///
 /// Sets the state byte to `5`, pops every buffer from the transmit and receive
 /// lists (freeing each payload with `0x801F7240`), then calls `0x801EEF00`
-/// with the state block, the reset handler [fn_801f8ed0] and a `0` context.
+/// with the state block, the reset handler [uusb_close_device_cb] and a `0` context.
 ///
 /// # Original
 /// - Ghidra: `FUN_801f9a50` at `0x801F9A50` (172 bytes)
@@ -11790,18 +11790,18 @@ pub unsafe fn fn_801f8ed0(mode: u8) {
 ///
 /// # Confidence
 /// medium - the drain loops and the three call arguments are literal; the
-/// list-count reads use the 16-bit `+8` field proven by [fn_801f78f0].
-pub unsafe fn fn_801f9a50() {
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+/// list-count reads use the 16-bit `+8` field proven by [gki_dequeue].
+pub unsafe fn uusb_close() {
+    platform::in_frame(0x801F_8760, || gki_disable());
     platform::write_u8(HID_STATE_STATUS, 0);
-    fn_801f8730();
+    gki_enable();
     while platform::read_u16(HID_TX_QUEUE_COUNT) != 0 {
-        let payload = platform::in_frame(0x801F_78F0, || fn_801f78f0(HID_TX_QUEUE));
-        platform::in_frame(0x801F_7240, || fn_801f7240(payload));
+        let payload = platform::in_frame(0x801F_78F0, || gki_dequeue(HID_TX_QUEUE));
+        platform::in_frame(0x801F_7240, || gki_freebuf(payload));
     }
     while platform::read_u16(HID_RX_QUEUE_COUNT) != 0 {
-        let payload = platform::in_frame(0x801F_78F0, || fn_801f78f0(HID_RX_QUEUE));
-        platform::in_frame(0x801F_7240, || fn_801f7240(payload));
+        let payload = platform::in_frame(0x801F_78F0, || gki_dequeue(HID_RX_QUEUE));
+        platform::in_frame(0x801F_7240, || gki_freebuf(payload));
     }
     platform::call3(
         0x801E_EF00,
@@ -11834,13 +11834,13 @@ pub unsafe fn fn_801f9a50() {
 ///
 /// # Confidence
 /// high - every write and both calls are literal.
-pub unsafe fn fn_801f9b00() {
+pub unsafe fn uusb_unregister() {
     platform::call0(0x801E_EC00);
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     platform::write_u8(HID_STATE_STATUS, 5);
     platform::write_u8(HID_STATE_FLAG, 0);
     platform::write_u8(SDA_HID_RESET_SET, 0);
-    fn_801f8730();
+    gki_enable();
 }
 
 /// Stores a 16-bit value into an event object, or frees it.
@@ -11868,7 +11868,7 @@ pub unsafe fn fn_801f9b00() {
 /// # Confidence
 /// medium - the store and the two exits are literal; the indirect slot's
 /// arguments are inferred from the ABI (`r3 = event`, `r4 = value`).
-pub unsafe fn fn_801f9b50(event: usize, value: u16) {
+pub unsafe fn bte_hcisu_send(event: usize, value: u16) {
     platform::write_u16(event, value);
     let methods = platform::read_u32(SDA_HID_METHOD_TABLE);
     if methods != 0 {
@@ -11876,7 +11876,7 @@ pub unsafe fn fn_801f9b50(event: usize, value: u16) {
         platform::call2(slot as usize, event as u32, value as u32);
         return;
     }
-    fn_801f7240(event);
+    gki_freebuf(event);
 }
 
 /// Opens the HID-host transport through method-table slots `+0` and `+4`.
@@ -11890,7 +11890,7 @@ pub unsafe fn fn_801f9b50(event: usize, value: u16) {
 /// - Evidence: `work/ghidra/main-gb/export/801f9b70_FUN_801f9b70.c`
 ///
 /// # Arguments
-/// None. The caller in [fn_801f9e10] passes `0`, which the body ignores.
+/// None. The caller in [bta_init] passes `0`, which the body ignores.
 ///
 /// # Returns
 /// `()`.
@@ -11904,7 +11904,7 @@ pub unsafe fn fn_801f9b50(event: usize, value: u16) {
 /// # Confidence
 /// medium - the argument triples are literal; the slot roles
 /// (open/configure) are inferred from the call site.
-pub unsafe fn fn_801f9b70() {
+pub unsafe fn bte_hcisu_task() {
     let methods = platform::read_u32(SDA_HID_METHOD_TABLE);
     if methods == 0 {
         return;
@@ -11940,7 +11940,7 @@ pub unsafe fn fn_801f9b70() {
 /// # Confidence
 /// medium - the null checks and the slot offset are literal; the slot's role
 /// is inferred from its position between open and event handlers.
-pub unsafe fn fn_801f9be0() {
+pub unsafe fn bte_hcisu_close() {
     let methods = platform::read_u32(SDA_HID_METHOD_TABLE);
     if methods == 0 {
         return;
@@ -11974,7 +11974,7 @@ pub unsafe fn fn_801f9be0() {
 ///
 /// # Confidence
 /// medium - the four calls are literal; the callee roles are unnamed.
-pub unsafe fn fn_801f9c20() {
+pub unsafe fn bte_init_stack() {
     platform::call0(0x8021_879C);
     platform::call0(0x8020_BA74);
     platform::call0(0x8020_F348);
@@ -11987,7 +11987,7 @@ pub unsafe fn fn_801f9c20() {
 /// (`0x801F8730`), runs the transport init `0x8020B948`, installs
 /// [`BTA_HH_METHOD_TABLE`] as the method table and the `r13-0x5D70` object as
 /// its context, opens the transport, then spins on the start flag with the
-/// `0x801F8660` delay. It finishes by resetting the stack ([fn_801f9f60]),
+/// `0x801F8660` delay. It finishes by resetting the stack ([btu_task_init]),
 /// arming the periodic alarm [`HID_ALARM_OBJECT`] at
 /// `bus_clock / 2000` ticks with handler [`BTA_HID_ALARM_HANDLER`], and
 /// spinning until `0x801FCF30` reports a connected state.
@@ -12013,18 +12013,18 @@ pub unsafe fn fn_801f9c20() {
 /// # Confidence
 /// medium - every call, store and constant is literal; the alarm object and
 /// the delay stubs are identified by their addresses only.
-pub unsafe fn fn_801f9e10() -> u32 {
+pub unsafe fn bta_init() -> u32 {
     platform::write_u32(SDA_HID_MODE_4AF4, 0);
-    platform::in_frame(0x801F_84F0, || fn_801f84f0());
-    fn_801f8730();
+    platform::in_frame(0x801F_84F0, || gki_init());
+    gki_enable();
     platform::call0(0x8020_B948);
     platform::write_u32(SDA_HID_METHOD_TABLE, BTA_HH_METHOD_TABLE as u32);
     platform::write_u32(SDA_HID_CONTEXT, SDA_HID_CONTEXT_OBJECT as u32);
-    platform::in_frame(0x801F_9B70, || fn_801f9b70());
+    platform::in_frame(0x801F_9B70, || bte_hcisu_task());
     while platform::read_u32(SDA_HID_START_FLAG) != 0 {
         platform::call1(GKI_DELAY_MS, 100);
     }
-    platform::in_frame(0x801F_9F60, || fn_801f9f60());
+    platform::in_frame(0x801F_9F60, || btu_task_init());
     platform::call1(OS_ALARM_INIT, HID_ALARM_OBJECT as u32);
     let time = read_time_base();
     let period = (platform::read_u32(LOW_MEM_BUS_CLOCK) / 2000) & 0x07FF_FFFE;
@@ -12039,7 +12039,7 @@ pub unsafe fn fn_801f9e10() -> u32 {
         BTA_HID_ALARM_HANDLER,
     );
     platform::call1(GKI_YIELD, 0);
-    while platform::in_frame(0x801F_CF30, || fn_801fcf30()) == 0 {
+    while platform::in_frame(0x801F_CF30, || bta_dm_is_device_up()) == 0 {
         platform::call1(GKI_DELAY_MS, 2000);
     }
     0
@@ -12048,7 +12048,7 @@ pub unsafe fn fn_801f9e10() -> u32 {
 /// Shuts the HID-host stack down.
 ///
 /// Stores the caller's mode word at `r13-0x4AF4`, stops the periodic alarm with
-/// `0x801AB640`, closes the transport through [fn_801f9be0] and finalises the
+/// `0x801AB640`, closes the transport through [bte_hcisu_close] and finalises the
 /// GKI queue layer with `0x801F8580`.
 ///
 /// # Original
@@ -12069,17 +12069,17 @@ pub unsafe fn fn_801f9e10() -> u32 {
 ///
 /// # Confidence
 /// high - all four actions are literal.
-pub unsafe fn fn_801f9ef0(mode: u32) {
+pub unsafe fn bta_clean_up(mode: u32) {
     platform::write_u32(SDA_HID_MODE_4AF4, mode);
     platform::call1(WPAD_ALARM_STOP, HID_ALARM_OBJECT as u32);
-    fn_801f9be0();
-    platform::in_frame(0x801F_8580, || fn_801f8580());
+    bte_hcisu_close();
+    platform::in_frame(0x801F_8580, || gki_shutdown());
 }
 
 /// Resets the HID-host transport counters and re-arms the sub-modules.
 ///
 /// Sets the shutdown byte, the shutdown word and the two `0x4AF0`/`0x4AEC`
-/// words, then calls `0x8020B91C`, [fn_801f9c20] and [fn_801fa6cc] to rebuild
+/// words, then calls `0x8020B91C`, [bte_init_stack] and [bta_sys_init] to rebuild
 /// the queues and the event table.
 ///
 /// # Original
@@ -12100,14 +12100,14 @@ pub unsafe fn fn_801f9ef0(mode: u32) {
 ///
 /// # Confidence
 /// high - every store and call is literal.
-pub unsafe fn fn_801f9f60() {
+pub unsafe fn btu_task_init() {
     platform::write_u8(SDA_HID_SHUTDOWN_BYTE, 1);
     platform::write_u32(SDA_HID_SHUTDOWN_WORD, 1);
     platform::write_u32(SDA_HID_4AF0, 0);
     platform::write_u32(SDA_HID_4AEC, 0);
     platform::call0(0x8020_B91C);
-    platform::in_frame(0x801F_9C20, || fn_801f9c20());
-    platform::in_frame(0x801F_A6CC, || fn_801fa6cc());
+    platform::in_frame(0x801F_9C20, || bte_init_stack());
+    platform::in_frame(0x801F_A6CC, || bta_sys_init());
 }
 
 /// Writes the Bluetooth trace verbosity byte.
@@ -12134,7 +12134,7 @@ pub unsafe fn fn_801f9f60() {
 ///
 /// # Confidence
 /// high - single store to the level byte read by every trace guard.
-pub unsafe fn fn_801fa908(level: u8) {
+pub unsafe fn bta_sys_set_trace_level(level: u8) {
     platform::write_u8(SDA_BTA_TRACE_LEVEL, level);
 }
 
@@ -12165,9 +12165,9 @@ pub unsafe fn fn_801fa908(level: u8) {
 /// # Confidence
 /// high - the event id, both offsets, the size and the guarded post are
 /// literal.
-pub unsafe fn fn_801ff5a0(mode: u8, value: u32) {
+pub unsafe fn bta_hh_enable(mode: u8, value: u32) {
     platform::call0(GKI_ENTER_CRITICAL);
-    fn_801fa83c(0x17, SDA2_HID_QUEUE_17);
+    bta_sys_register(0x17, SDA2_HID_QUEUE_17);
     platform::call0(GKI_EXIT_CRITICAL);
     let buffer = platform::call1(BTA_HH_GETBUF, 0x34) as usize;
     if buffer != 0 {
@@ -12175,7 +12175,7 @@ pub unsafe fn fn_801ff5a0(mode: u8, value: u32) {
         platform::write_u16(buffer, 0x170C);
         platform::write_u8(buffer + 8, mode);
         platform::write_u32(buffer + 0x30, value);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -12199,11 +12199,11 @@ pub unsafe fn fn_801ff5a0(mode: u8, value: u32) {
 ///
 /// # Confidence
 /// high - event id, size and guarded post are literal.
-pub unsafe fn fn_801ff628() {
+pub unsafe fn bta_hh_disable() {
     let buffer = platform::call1(BTA_HH_GETBUF, 8) as usize;
     if buffer != 0 {
         platform::write_u16(buffer, 0x170D);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -12227,13 +12227,13 @@ pub unsafe fn fn_801ff628() {
 ///
 /// # Confidence
 /// high - event id, size, offset and guarded post are literal.
-pub unsafe fn fn_801ff660(handle: u16) {
+pub unsafe fn bta_hh_close(handle: u16) {
     let buffer = platform::call1(BTA_HH_GETBUF, 8) as usize;
     if buffer != 0 {
         platform::call3(MEMSET, buffer as u32, 0, 8);
         platform::write_u16(buffer, 0x1701);
         platform::write_u16(buffer + 6, handle);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -12261,7 +12261,7 @@ pub unsafe fn fn_801ff660(handle: u16) {
 /// # Confidence
 /// high - the offsets, the `0xFF` handle, the copy and both branches are
 /// literal.
-pub unsafe fn fn_801ff6c4(bdaddr: usize, kind: u8, mode: u8) {
+pub unsafe fn bta_hh_open(bdaddr: usize, kind: u8, mode: u8) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x10) as usize;
     if buffer == 0 {
         if bta_trace_level() != 0 {
@@ -12274,8 +12274,8 @@ pub unsafe fn fn_801ff6c4(bdaddr: usize, kind: u8, mode: u8) {
         platform::write_u16(buffer + 6, 0x00FF);
         platform::write_u8(buffer + 0x0E, mode);
         platform::write_u8(buffer + 0x0F, kind);
-        fn_801fa3a4(buffer + 8, bdaddr);
-        fn_801fa850(buffer);
+        bdcpy(buffer + 8, bdaddr);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -12304,7 +12304,7 @@ pub unsafe fn fn_801ff6c4(bdaddr: usize, kind: u8, mode: u8) {
 ///
 /// # Confidence
 /// high - the event id, size and every constant/offset are literal.
-pub unsafe fn fn_801ff778(handle: u16, value: u32) {
+pub unsafe fn bta_hh_send_data(handle: u16, value: u32) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x14) as usize;
     if buffer != 0 {
         platform::call3(MEMSET, buffer as u32, 0, 0x14);
@@ -12315,7 +12315,7 @@ pub unsafe fn fn_801ff778(handle: u16, value: u32) {
         platform::write_u8(buffer + 0x0A, 0);
         platform::write_u16(buffer + 0x0C, 0);
         platform::write_u32(buffer + 0x10, value);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -12343,14 +12343,14 @@ pub unsafe fn fn_801ff778(handle: u16, value: u32) {
 ///
 /// # Confidence
 /// high - event id, size, operation and offsets are literal.
-pub unsafe fn fn_801ff8b0(handle: u16) {
+pub unsafe fn bta_hh_remove_dev(handle: u16) {
     let buffer = platform::call1(BTA_HH_GETBUF, 0x1C) as usize;
     if buffer != 0 {
         platform::call3(MEMSET, buffer as u32, 0, 0x1C);
         platform::write_u16(buffer, 0x170A);
         platform::write_u16(buffer + 6, handle);
         platform::write_u16(buffer + 0x10, 0x0C);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -12374,12 +12374,12 @@ pub unsafe fn fn_801ff8b0(handle: u16) {
 ///
 /// # Confidence
 /// high - event id, size and guarded post are literal.
-pub unsafe fn fn_801ff91c() {
+pub unsafe fn bta_hh_get_acl_queue_info() {
     let buffer = platform::call1(BTA_HH_GETBUF, 8) as usize;
     if buffer != 0 {
         platform::call3(MEMSET, buffer as u32, 0, 8);
         platform::write_u16(buffer, 0x170E);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -12391,7 +12391,7 @@ pub unsafe fn fn_801ff91c() {
 /// mapped to a device handle (from the `0x803D1B5C` table, or resolved by
 /// `0x801FFEC4` for API open / maintenance), the handle selects one of the 16
 /// control blocks at [`BTA_HH_CB_BASE`], and the event is passed to the state
-/// machine [`fn_801ff970`].
+/// machine [`bta_hh_sm_execute`].
 ///
 /// # Original
 /// - Ghidra: `FUN_801ffcc4` at `0x801FFCC4` (332 bytes)
@@ -12416,7 +12416,7 @@ pub unsafe fn fn_801ff91c() {
 /// medium - the compare chain, table indexing and calls are literal;
 /// `0x801FFEC4` recovers its argument and return value through a split
 /// prologue, so its byte result is inferred from the ABI.
-pub unsafe fn fn_801ffcc4(msg: usize) -> u32 {
+pub unsafe fn bta_hh_hdl_event(msg: usize) -> u32 {
     let mut handle: u8 = 0x10;
     let mut control: usize = 0;
     let event = platform::read_u16(msg);
@@ -12464,7 +12464,7 @@ pub unsafe fn fn_801ffcc4(msg: usize) -> u32 {
             handle as u32,
         );
     }
-    platform::in_frame(0x801F_F970, || fn_801ff970(control, event as u32, msg));
+    platform::in_frame(0x801F_F970, || bta_hh_sm_execute(control, event as u32, msg));
     1
 }
 
@@ -12493,7 +12493,7 @@ pub unsafe fn fn_801ffcc4(msg: usize) -> u32 {
 /// # Confidence
 /// high - the switch and all sixteen string addresses are literal; the
 /// addresses are taken from the `s_..._8034xxxx` symbols.
-pub unsafe fn fn_801ffe10(event: u32) -> usize {
+pub unsafe fn bta_hh_evt_code(event: u32) -> usize {
     match event {
         0x1700 => 0x8034_7DD8, // "BTA_HH_API_OPEN_EVT"
         0x1701 => 0x8034_7DEC, // "BTA_HH_API_CLOSE_EVT"
@@ -12545,8 +12545,8 @@ pub unsafe fn fn_801ffe10(event: u32) -> usize {
 /// `0x803A380C`: WUD HID receive callback. `0x801F6A00` calls it with no
 /// arguments when the application id is `3`.
 const WUD_HID_RECV_CALLBACK: usize = 0x803A_380C;
-/// `0x803A380B` / `0x803A380A`: the two mode bytes stored by [fn_801f3c50]
-/// and forwarded to [`fn_801fcfcc`]. // unknown: the individual roles are not
+/// `0x803A380B` / `0x803A380A`: the two mode bytes stored by [wud_set_visibility]
+/// and forwarded to [`bta_dm_set_visibility_801fcfcc`]. // unknown: the individual roles are not
 /// stated by the export; both are byte-wide.
 const WUD_MODE_380B: usize = 0x803A_380B;
 const WUD_MODE_380A: usize = 0x803A_380A;
@@ -12557,10 +12557,10 @@ const WUD_PENDING_REMOVE: usize = 0x803A_3808;
 const WUD_SYNC_CALLBACK: usize = 0x803A_3124;
 const WUD_CLEAR_CALLBACK: usize = 0x803A_3128;
 /// `0x803A3131`: WUD shutdown state byte: `1` active, `2` draining, `3`
-/// closed ([fn_801f2d10] is the only transition point).
+/// closed ([wud_shutdown_handler] is the only transition point).
 const WUD_SHUTDOWN_STATE: usize = 0x803A_3131;
 /// `0x803A382A`: 16-bit HCI handle handed to the channel-request builder by
-/// [fn_801f35c0]. // inferred: the low half of the word is what the export
+/// [wud_set_sniff_mode]. // inferred: the low half of the word is what the export
 /// loads; no other reference fixes the width.
 const WUD_HCI_HANDLE: usize = 0x803A_382A;
 /// `0x803A3830`: alarm object shared by the WUD bring-up (initialised by
@@ -12576,10 +12576,10 @@ const WUD_LINK_OBJECT_B: usize = 0x803A_5080;
 const APP_MEM_ALLOC_CB: usize = 0x803A_3814;
 const APP_MEM_FREE_CB: usize = 0x803A_3818;
 
-/// `r13-0x4B48`: word set to `1` by [fn_801f3860] only.
+/// `r13-0x4B48`: word set to `1` by [wud_cancel_sync_device] only.
 const SDA_WUD_4B48: usize = SDA_BASE - 0x4B48;
 /// `r13-0x4B4C`: feature mask AND-ed with both link queries by
-/// [fn_801f2d10]. // unknown: who fills it.
+/// [wud_shutdown_handler]. // unknown: who fills it.
 const SDA_WUD_4B4C: usize = SDA_BASE - 0x4B4C;
 
 /// `0x801F36F0`: starts a connection attempt `(channel, arg, mode, flag)`.
@@ -12589,14 +12589,14 @@ const WUD_CONNECT_START: usize = 0x801F_36F0;
 const WUD_REMOVE_DEVICE: usize = 0x801F_D0A8;
 /// `0x801F4350`: BCM2045 firmware initialisation entry point.
 const WUD_FIRMWARE_INIT: usize = 0x801F_4350;
-/// `0x801DD520`: second link-activity query used by [fn_801f2d10]; takes the
+/// `0x801DD520`: second link-activity query used by [wud_shutdown_handler]; takes the
 /// [`WUD_LINK_OBJECT_B`] object and returns a 32-bit mask.
 const BT_ACTIVITY_MASK_B: usize = 0x801D_D520;
 /// `0x80202930`: `BTM_SetAfhChannels(low, high)`, named by the trace string
-/// `"BTM_SetAfhChannels() %d"` in [fn_801f3aa0].
+/// `"BTM_SetAfhChannels() %d"` in [wud_set_disable_channel].
 const BTM_SET_AFH_CHANNELS: usize = 0x8020_2930;
 /// `0x80205CEC`: builds and sends one channel request from the 9-byte record
-/// [fn_801f35c0] assembles. // inferred: the record carries two copies of the
+/// [wud_set_sniff_mode] assembles. // inferred: the record carries two copies of the
 /// count, a `1`, a `0` and one flag byte.
 const BTM_CHANNEL_REQUEST: usize = 0x8020_5CEC;
 /// `"*** WARNING: USB FATAL ERROR ***"` at `0x80346E0C`.
@@ -12605,23 +12605,23 @@ const MSG_USB_FATAL: usize = 0x8034_6E0C;
 // --- HID-host transmit / BTM event-handler constants -----------------------
 
 /// `0x803CDB00`: first word of the 0xA8-byte GKI per-owner statistics block
-/// cleared by [fn_801f7f60]; [`GKI_STATS_WORD`] is one of its fields.
+/// cleared by [gki_timers_init]; [`GKI_STATS_WORD`] is one of its fields.
 const GKI_STATS_BLOCK: usize = 0x803C_DB00;
 /// `0x803CDE18`: number of buffers in flight on the [`HID_TX_QUEUE`] list.
 const HID_TX_INFLIGHT: usize = 0x803C_DE18;
 /// `0x803CDE28`: number of buffers in flight on the [`HID_RX_QUEUE`] list.
 const HID_RX_INFLIGHT: usize = 0x803C_DE28;
-/// `0x803CDDF0`: byte argument 2 of the transmit call in [fn_801f93b0];
+/// `0x803CDDF0`: byte argument 2 of the transmit call in [uusb_write_bulk_data_cb];
 /// `0x801F9490` writes it as `2` when the host comes up.
 const HID_STATE_CHANNEL: usize = 0x803C_DDF0;
 /// `0x801EFE60`: nine-argument HID-host transmit entry used with opcode
-/// `0x20` by [fn_801f92c0].
+/// `0x20` by [uusb_write_ctrl_data_cb].
 const HID_SEND_EVENT_32: usize = 0x801E_FE60;
-/// `0x801EF810`: six-argument HID-host transmit entry used by [fn_801f93b0].
+/// `0x801EF810`: six-argument HID-host transmit entry used by [uusb_write_bulk_data_cb].
 const HID_SEND_EVENT_TX: usize = 0x801E_F810;
 
 /// `0x8020413C` / `0x802045B8`: BTM event relays called with the connection
-/// byte of the event record by [fn_801fadb8]. // unknown: which BTM
+/// byte of the event record by [bta_dm_set_visibility_801fadb8]. // unknown: which BTM
 /// submodule each one forwards to.
 const BTM_RELAY_A: usize = 0x8020_413C;
 const BTM_RELAY_B: usize = 0x8020_45B8;
@@ -12635,7 +12635,7 @@ const BTM_REQUEST_7AF0: usize = 0x8020_7AF0;
 /// `0x80207BB4`: request builder taking `(peer, opcode, key)`.
 const BTM_REQUEST_7BB4: usize = 0x8020_7BB4;
 /// `0x802F6E18`: 24-byte table of bit numbers indexed by the event record's
-/// `+0xE` byte in [fn_801faf0c].
+/// `+0xE` byte in [bta_dm_auth_reply].
 const BTM_FEATURE_BIT_TABLE: usize = 0x802F_6E18;
 
 /// `0x80204E20`: BTM core event-mask reset.
@@ -12649,11 +12649,11 @@ const BTA_DM_DISCOVERY_STOP: usize = 0x8020_4750;
 /// `0x80204AF4`: starts the deferred discovery.
 const BTA_DM_DISCOVERY_START: usize = 0x8020_4AF4;
 /// `0x803D17A0`: second DM callback slot, `0x803D1798 + 8`; written by
-/// [fn_801fafe0] and tested by [fn_801fb040].
+/// [bta_dm_search_start] and tested by [bta_dm_search_cancel_801fb040].
 const BTA_DM_DISCOVERY_CALLBACK: usize = BTA_DM_APP_CALLBACK + 8;
 
 /// `0x802F6D48`: three-byte device-class prefix copied onto the stack by
-/// [fn_801fab34] before `0x80203714` publishes it.
+/// [bta_dm_enable] before `0x80203714` publishes it.
 const BTA_DM_CLASS_PREFIX: usize = 0x802F_6D48;
 /// `0x802F6D50` / `0x802F6D4E` / `0x802F6D4C`: three configuration
 /// halfwords forwarded to the three BTM setters below. // inferred: they are
@@ -12668,7 +12668,7 @@ const BTA_DM_SET_CLASS: usize = 0x8020_3714;
 /// `0x802076FC`: installs a callback pointer table.
 const BTA_DM_SET_CALLBACK_TABLE: usize = 0x8020_76FC;
 /// `0x80201094` / `0x80203A04` / `0x80200CC8`: three one-argument BTM
-/// configuration setters called once by [fn_801fab34]. // unknown: the
+/// configuration setters called once by [bta_dm_enable]. // unknown: the
 /// setting each one writes.
 const BTA_DM_CONFIG_SETTER_A: usize = 0x8020_1094;
 const BTA_DM_CONFIG_SETTER_B: usize = 0x8020_3A04;
@@ -12678,7 +12678,7 @@ const BTA_DM_CONFIG_SETTER_C: usize = 0x8020_0CC8;
 const BTA_DM_INSTALL_CALLBACK: usize = 0x8020_1710;
 const BTA_DM_INSTALL_TABLE: usize = 0x8020_3640;
 /// `0x803D1768`: `0x2D`-byte BTM discovery database cleared by
-/// [fn_801fab34] right before the last registration.
+/// [bta_dm_enable] right before the last registration.
 const BTA_DM_DISCOVERY_DB: usize = 0x803D_1768;
 /// `0x8021323C`: registers the HID service record `(sdp_record, 0)`.
 const BTA_DM_REGISTER_SERVICE: usize = 0x8021_323C;
@@ -12734,9 +12734,9 @@ unsafe fn call9(
 ///
 /// # Confidence
 /// high - the guard and the single byte store are literal.
-pub unsafe fn fn_801f1620(_state: u32) {
+pub unsafe fn wud_delete_flush_callback(_state: u32) {
     // observed: "__wudDeleteFlushCallback() %d %d", arg, 0x803A312D.
-    fn_801f6a70();
+    wud_debug_print();
     if platform::read_u8(BT_OPEN_STATE_312D) != 0 {
         platform::write_u8(BT_OPEN_STATE_312D, 8);
     }
@@ -12768,7 +12768,7 @@ pub unsafe fn fn_801f1620(_state: u32) {
 /// # Confidence
 /// high - both loop bounds, the stride, the guard byte and the key offset are
 /// literal; the `3` result is returned unconditionally.
-pub unsafe fn fn_801f1680() -> u32 {
+pub unsafe fn wud_delete_disconnect_all() -> u32 {
     for index in 0..10 {
         let record = BTA_HH_DEVICE_TABLE + index * 0x60;
         if platform::read_u8(record + 0x59) > 1 {
@@ -12805,9 +12805,9 @@ pub unsafe fn fn_801f1680() -> u32 {
 ///
 /// # Confidence
 /// high - one store, value literal.
-pub unsafe fn fn_801f1f20(_state: u32) {
+pub unsafe fn wud_init_flush_callback(_state: u32) {
     // observed: "__wudInitFlushCallback() %d, I=%d", arg, 0x803A3130.
-    fn_801f6a70();
+    wud_debug_print();
     platform::write_u8(BT_OPEN_STATE_3130, 5);
 }
 
@@ -12833,9 +12833,9 @@ pub unsafe fn fn_801f1f20(_state: u32) {
 ///
 /// # Confidence
 /// high - one store, value literal.
-pub unsafe fn fn_801f2cc0(_state: u32) {
+pub unsafe fn wud_shutdown_flush_callback(_state: u32) {
     // observed: "__wudShutdownFlushCallback() %d", arg.
-    fn_801f6a70();
+    wud_debug_print();
     platform::write_u8(WUD_SHUTDOWN_STATE, 3);
 }
 
@@ -12844,7 +12844,7 @@ pub unsafe fn fn_801f2cc0(_state: u32) {
 /// With the state at `1` (active) it checks that the Bluetooth stack is ready
 /// and that the link-activity masks of both objects are clear; a clear result
 /// jumps straight to `3` (closed), otherwise the state moves to `2` (draining)
-/// and `0x801DCC70` installs [fn_801f2cc0] as the flush callback. With the
+/// and `0x801DCC70` installs [wud_shutdown_flush_callback] as the flush callback. With the
 /// state at `3` it stops the WUD alarm and tears the timer layer down.
 ///
 /// # Original
@@ -12869,7 +12869,7 @@ pub unsafe fn fn_801f2cc0(_state: u32) {
 /// medium - every comparison and call is literal; the meaning of the three
 /// mask sources (`r13-0x4B4C` and the two query results) is inferred from the
 /// AND test.
-pub unsafe fn fn_801f2d10() {
+pub unsafe fn wud_shutdown_handler() {
     let state = platform::read_u8(WUD_SHUTDOWN_STATE);
     if state == 1 {
         let mask = platform::read_u32(SDA_WUD_4B4C);
@@ -12880,13 +12880,13 @@ pub unsafe fn fn_801f2d10() {
                 platform::write_u8(WUD_SHUTDOWN_STATE, 3);
             } else {
                 platform::write_u8(WUD_SHUTDOWN_STATE, 2);
-                // fn_801f2cc0 as the flush callback, passed by address.
+                // wud_shutdown_flush_callback as the flush callback, passed by address.
                 platform::call1(WPAD_START_SAMPLING, 0x801F_2CC0);
             }
         }
     } else if state == 3 {
         platform::call1(WPAD_ALARM_STOP, WUD_ALARM_OBJECT as u32);
-        platform::in_frame(0x801F_CEF8, || fn_801fcef8());
+        platform::in_frame(0x801F_CEF8, || bta_disable_bluetooth());
     }
 }
 
@@ -12911,7 +12911,7 @@ pub unsafe fn fn_801f2d10() {
 ///
 /// # Confidence
 /// high - both stores and the lock pair are literal.
-pub unsafe fn fn_801f32b0(alloc: u32, free: u32) {
+pub unsafe fn wud_register_allocator(alloc: u32, free: u32) {
     let token = disable_interrupts();
     platform::write_u32(APP_MEM_ALLOC_CB, alloc);
     platform::write_u32(APP_MEM_FREE_CB, free);
@@ -12944,7 +12944,7 @@ pub unsafe fn fn_801f32b0(alloc: u32, free: u32) {
 /// # Confidence
 /// medium - every field write is literal; the width of `0x803A382A` is
 /// inferred from its even address and from the 16-bit field it feeds.
-pub unsafe fn fn_801f35c0(handle: u32, count: i32) {
+pub unsafe fn wud_set_sniff_mode(handle: u32, count: i32) {
     // 12 bytes are reserved so the halfword stores below stay 4-byte aligned;
     // the callee only reads the first nine.
     let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -12983,9 +12983,9 @@ pub unsafe fn fn_801f35c0(handle: u32, count: i32) {
 ///
 /// # Confidence
 /// high - the read/modify/write and both lock calls are literal.
-pub unsafe fn fn_801f3630(callback: u32) -> u32 {
+pub unsafe fn wud_set_sync_simple_callback(callback: u32) -> u32 {
     // observed: "WUDSetSyncDeviceCallback".
-    fn_801f6a70();
+    wud_debug_print();
     let token = disable_interrupts();
     let previous = platform::read_u32(WUD_SYNC_CALLBACK);
     platform::write_u32(WUD_SYNC_CALLBACK, callback);
@@ -13013,10 +13013,10 @@ pub unsafe fn fn_801f3630(callback: u32) -> u32 {
 /// The stored word must be a valid function pointer (or zero).
 ///
 /// # Confidence
-/// high - identical shape to [fn_801f3630].
-pub unsafe fn fn_801f3690(callback: u32) -> u32 {
+/// high - identical shape to [wud_set_sync_simple_callback].
+pub unsafe fn wud_set_clear_device_callback(callback: u32) -> u32 {
     // observed: "WUDSetClearDeviceCallback".
-    fn_801f6a70();
+    wud_debug_print();
     let token = disable_interrupts();
     let previous = platform::read_u32(WUD_CLEAR_CALLBACK);
     platform::write_u32(WUD_CLEAR_CALLBACK, callback);
@@ -13044,7 +13044,7 @@ pub unsafe fn fn_801f3690(callback: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four arguments are literal.
-pub unsafe fn fn_801f3840() {
+pub unsafe fn wud_start_fast_sync_simple() {
     platform::call4(WUD_CONNECT_START, 1, 0xFFFF_FFFF, 0, 1);
 }
 
@@ -13071,7 +13071,7 @@ pub unsafe fn fn_801f3840() {
 ///
 /// # Confidence
 /// high - the guard chain and the unlock argument are literal.
-pub unsafe fn fn_801f3860() -> u32 {
+pub unsafe fn wud_cancel_sync_device() -> u32 {
     platform::write_u32(SDA_WUD_4B48, 1);
     let token = disable_interrupts();
     let mut result = 0;
@@ -13088,7 +13088,7 @@ pub unsafe fn fn_801f3860() -> u32 {
     result
 }
 
-/// Same link-up check and pending-removal close as [fn_801f3860], without the
+/// Same link-up check and pending-removal close as [wud_cancel_sync_device], without the
 /// `r13-0x4B48` marker.
 ///
 /// # Original
@@ -13108,9 +13108,9 @@ pub unsafe fn fn_801f3860() -> u32 {
 /// The HID host must be initialised when the removal path runs.
 ///
 /// # Confidence
-/// high - the body is [fn_801f3860] minus its first store, exactly as the
+/// high - the body is [wud_cancel_sync_device] minus its first store, exactly as the
 /// export shows.
-pub unsafe fn fn_801f38f0() -> u32 {
+pub unsafe fn wud_stop_sync_simple() -> u32 {
     let token = disable_interrupts();
     let mut result = 0;
     if platform::read_u8(BT_LINK_STATE) == 3 {
@@ -13153,9 +13153,9 @@ pub unsafe fn fn_801f38f0() -> u32 {
 /// medium - the window arithmetic is literal; the trace argument is dropped
 /// because the printer is a no-op, and the byte result of the call is only
 /// used for that trace.
-pub unsafe fn fn_801f3aa0(channel: u8) -> u32 {
+pub unsafe fn wud_set_disable_channel(channel: u8) -> u32 {
     // observed: "WUDSetDisableChannel()".
-    fn_801f6a70();
+    wud_debug_print();
     if channel >= 0x0E {
         return 0;
     }
@@ -13181,7 +13181,7 @@ pub unsafe fn fn_801f3aa0(channel: u8) -> u32 {
     };
     let _selected = platform::call2(BTM_SET_AFH_CHANNELS, low & 0xFF, high & 0xFF) as u8;
     // observed: "BTM_SetAfhChannels() %d" is traced with that byte.
-    fn_801f6a70();
+    wud_debug_print();
     1
 }
 
@@ -13206,9 +13206,9 @@ pub unsafe fn fn_801f3aa0(channel: u8) -> u32 {
 ///
 /// # Confidence
 /// high - the read/modify/write and both lock calls are literal.
-pub unsafe fn fn_801f3b90(callback: u32) -> u32 {
+pub unsafe fn wud_set_hid_recv_callback(callback: u32) -> u32 {
     // observed: "WUDSetHidRecvCallback()".
-    fn_801f6a70();
+    wud_debug_print();
     let token = disable_interrupts();
     let previous = platform::read_u32(WUD_HID_RECV_CALLBACK);
     platform::write_u32(WUD_HID_RECV_CALLBACK, callback);
@@ -13236,10 +13236,10 @@ pub unsafe fn fn_801f3b90(callback: u32) -> u32 {
 /// The stored word must be a valid function pointer (or zero).
 ///
 /// # Confidence
-/// high - identical shape to [fn_801f3b90].
-pub unsafe fn fn_801f3bf0(callback: u32) -> u32 {
+/// high - identical shape to [wud_set_hid_recv_callback].
+pub unsafe fn wud_set_hid_conn_callback(callback: u32) -> u32 {
     // observed: "WUDSetHidConnCallback()".
-    fn_801f6a70();
+    wud_debug_print();
     let token = disable_interrupts();
     let previous = platform::read_u32(WUD_HID_CONNECT_CALLBACK);
     platform::write_u32(WUD_HID_CONNECT_CALLBACK, callback);
@@ -13248,7 +13248,7 @@ pub unsafe fn fn_801f3bf0(callback: u32) -> u32 {
 }
 
 /// Stores the two WUD mode bytes under the interrupt lock and forwards them to
-/// [fn_801fcfcc].
+/// [bta_dm_set_visibility_801fcfcc].
 ///
 /// # Original
 /// - Ghidra: `FUN_801f3c50` at `0x801F3C50` (88 bytes)
@@ -13271,12 +13271,12 @@ pub unsafe fn fn_801f3bf0(callback: u32) -> u32 {
 /// # Confidence
 /// high - the store order, the two lock calls and the forwarded arguments are
 /// literal.
-pub unsafe fn fn_801f3c50(mode_b: u32, mode_a: u32) {
+pub unsafe fn wud_set_visibility(mode_b: u32, mode_a: u32) {
     let token = disable_interrupts();
     platform::write_u8(WUD_MODE_380B, mode_b as u8);
     platform::write_u8(WUD_MODE_380A, mode_a as u8);
     restore_interrupts(token);
-    platform::in_frame(0x801F_CFCC, || fn_801fcfcc(mode_b as u8, mode_a as u8));
+    platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(mode_b as u8, mode_a as u8));
 }
 
 /// Logs the BCM2045 firmware banner and starts the firmware download.
@@ -13301,9 +13301,9 @@ pub unsafe fn fn_801f3c50(mode_b: u32, mode_a: u32) {
 ///
 /// # Confidence
 /// high - the string and the single call are literal.
-pub unsafe fn fn_801f3cb0() {
+pub unsafe fn wud_module_reboot_callback() {
     // observed: "Initialize the BCM2045 firmware configuration".
-    fn_801f6a70();
+    wud_debug_print();
     platform::call0(WUD_FIRMWARE_INIT);
 }
 
@@ -13312,7 +13312,7 @@ pub unsafe fn fn_801f3cb0() {
 // ---------------------------------------------------------------------------
 //
 // This band sits directly under the `0x801F4350` firmware bring-up that wave 74
-// reached from [fn_801f3cb0]. Two layers interleave:
+// reached from [wud_module_reboot_callback]. Two layers interleave:
 //
 // * `0x801F3CE0`-`0x801F4250` stage, download and install the BCM2045 patch
 //   records. The destination address and the length come from the two words at
@@ -13336,12 +13336,12 @@ pub unsafe fn fn_801f3cb0() {
 // --- patch staging constants ----------------------------------------------
 
 /// `0x803460A0` / `0x803460A4`: two big-endian words that hold the patch
-/// destination address and the patch length ([fn_801f4250] copies them into
+/// destination address and the patch length ([wud_append_runtime_patch] copies them into
 /// the `r13-0x4B28` / `r13-0x4B20` pair).
 const WUD_PATCH_HEADER: usize = 0x8034_60A0;
 /// `0x803460A8`: patch payload copied into the download requests.
 const WUD_PATCH_DATA: usize = 0x8034_60A8;
-/// `0x80346094`: nine-byte body posted with opcode `0xFC0A` by [fn_801f4250].
+/// `0x80346094`: nine-byte body posted with opcode `0xFC0A` by [wud_append_runtime_patch].
 const WUD_PEEKPOKE_REQUEST: usize = 0x8034_6094;
 /// `0x8034615C`: byte holding the number of staged patch records.
 const WUD_PATCH_COUNT: usize = 0x8034_615C;
@@ -13367,18 +13367,18 @@ const SDA_WUD_PATCH_POS: usize = SDA_BASE - 0x4B24;
 const SDA_WUD_PATCH_RECORDS: usize = SDA_BASE - 0x4B2A;
 /// `r13-0x4B2B`: index of the next patch record to install (byte).
 const SDA_WUD_PATCH_CURSOR: usize = SDA_BASE - 0x4B2B;
-/// `r13-0x4B44`: one-byte staging slot posted by [fn_801f41f0] and
-/// [fn_801f4250] as the body of the `0xFC4F` request.
+/// `r13-0x4B44`: one-byte staging slot posted by [wud_super_peek_poke_callback] and
+/// [wud_append_runtime_patch] as the body of the `0xFC4F` request.
 const SDA_WUD_PATCH_STAGE: usize = SDA_BASE - 0x4B44;
-/// `r13-0x5048`: non-zero selects the SuperPeekPoke path in [fn_801f4250].
+/// `r13-0x5048`: non-zero selects the SuperPeekPoke path in [wud_append_runtime_patch].
 /// // unknown: who writes it.
 const SDA_WUD_5048: usize = SDA_BASE - 0x5048;
 
 /// `r2-0x4CC4` / `r2-0x4CC2` / `r2-0x4CC8`: the three small-data fields
-/// [fn_801f4350] copies onto the stack before the bring-up.
+/// [wud_init_sub] copies onto the stack before the bring-up.
 /// // unknown: Ghidra reports the base register as `unaff_r2`, so the `r2`
 /// small-data area is assumed rather than proven; the four-byte field is
-/// handed to [fn_801fcf68] as a NUL-terminated name.
+/// handed to [bta_dm_set_device_name] as a NUL-terminated name.
 const SDA2_WUD_BOOT_CLASS: usize = SDA2_BASE - 0x4CC4;
 const SDA2_WUD_BOOT_SUB: usize = SDA2_BASE - 0x4CC2;
 const SDA2_WUD_BOOT_NAME: usize = SDA2_BASE - 0x4CC8;
@@ -13414,12 +13414,12 @@ const SDA2_WUD_BOOT_NAME: usize = SDA2_BASE - 0x4CC8;
 /// # Confidence
 /// high - the guard, the `0x13` cap, the `0x0D` stride, the `+1` count byte
 /// and the posted length are all literal.
-pub unsafe fn fn_801f3ce0(status: u32) {
+pub unsafe fn wud_install_patch_callback(status: u32) {
     let cursor = platform::read_u8(SDA_WUD_PATCH_CURSOR);
     let records = platform::read_u8(SDA_WUD_PATCH_RECORDS);
     if (records == cursor && status != 0) || status == 0 {
         // observed: "Reset again?".
-        fn_801f6a70();
+        wud_debug_print();
         platform::call1(WUD_FIRMWARE_RESTART, 0x801F_3CB0);
         return;
     }
@@ -13438,7 +13438,7 @@ pub unsafe fn fn_801f3ce0(status: u32) {
     }
     platform::write_u8(SDA_WUD_PATCH_CURSOR, cursor.wrapping_add(batch));
     // observed: "Install the patches".
-    fn_801f6a70();
+    wud_debug_print();
     platform::call4(
         WUD_PATCH_REQUEST,
         0xFC4F,
@@ -13454,7 +13454,7 @@ pub unsafe fn fn_801f3ce0(status: u32) {
 /// chunk of at most `0xFB` payload bytes, prefixed by the little-endian patch
 /// address (the export stores the low byte first, unlike every other word in
 /// this layer). Once the whole image is across it resets the install cursor
-/// and starts [fn_801f3ce0] with the first batch of records.
+/// and starts [wud_install_patch_callback] with the first batch of records.
 ///
 /// # Original
 /// - Ghidra: `FUN_801f3dd0` at `0x801F3DD0` (596 bytes)
@@ -13481,11 +13481,11 @@ pub unsafe fn fn_801f3ce0(status: u32) {
 /// high - both branches, the two caps and the posted lengths are literal; the
 /// unrolled copies are the compiler's 8-byte `memcpy` inlining, written here as
 /// byte loops over the same ranges.
-pub unsafe fn fn_801f3dd0(status: u32) {
+pub unsafe fn wud_write_patch_callback(status: u32) {
     let max_records = platform::read_u8(WUD_PATCH_COUNT);
     if status == 0 {
         // observed: "Reset again?".
-        fn_801f6a70();
+        wud_debug_print();
         platform::call1(WUD_FIRMWARE_RESTART, 0x801F_3CB0);
         return;
     }
@@ -13511,7 +13511,7 @@ pub unsafe fn fn_801f3dd0(status: u32) {
             platform::read_u8(SDA_WUD_PATCH_CURSOR).wrapping_add(batch),
         );
         // observed: "Install the patches".
-        fn_801f6a70();
+        wud_debug_print();
         platform::call4(
             WUD_PATCH_REQUEST,
             0xFC4F,
@@ -13543,7 +13543,7 @@ pub unsafe fn fn_801f3dd0(status: u32) {
         position.wrapping_add(chunk as u32),
     );
     // observed: "Download the patch codes (%d)".
-    fn_801f6a70();
+    wud_debug_print();
     platform::call4(
         WUD_PATCH_REQUEST,
         0xFC4C,
@@ -13554,7 +13554,7 @@ pub unsafe fn fn_801f3dd0(status: u32) {
 }
 
 /// Sends the first `0xFB`-byte slice of the staged patch and chains
-/// [fn_801f3dd0].
+/// [wud_write_patch_callback].
 ///
 /// # Original
 /// - Ghidra: `FUN_801f4030` at `0x801F4030` (436 bytes)
@@ -13578,13 +13578,13 @@ pub unsafe fn fn_801f3dd0(status: u32) {
 /// # Confidence
 /// high - the clamp, the four little-endian address bytes and the posted
 /// length are literal; the copy is the same inlined `memcpy` as in
-/// [fn_801f3dd0].
-pub unsafe fn fn_801f4030(status: u32) {
+/// [wud_write_patch_callback].
+pub unsafe fn wud_remove_patch_callback(status: u32) {
     // observed: "RemovePatch_Callback()".
-    fn_801f6a70();
+    wud_debug_print();
     if status == 0 {
         // observed: "Reset again?".
-        fn_801f6a70();
+        wud_debug_print();
         platform::call1(WUD_FIRMWARE_RESTART, 0x801F_3CB0);
         return;
     }
@@ -13606,7 +13606,7 @@ pub unsafe fn fn_801f4030(status: u32) {
     }
     platform::write_u32(SDA_WUD_PATCH_POS, chunk as u32);
     // observed: "Download the patch codes (%d)".
-    fn_801f6a70();
+    wud_debug_print();
     platform::call4(
         WUD_PATCH_REQUEST,
         0xFC4C,
@@ -13632,18 +13632,18 @@ pub unsafe fn fn_801f4030(status: u32) {
 ///
 /// # Side effects
 /// Posts one `0xFC4F` request of one byte, taken from
-/// [`SDA_WUD_PATCH_STAGE`], with [fn_801f4030] as the continuation.
+/// [`SDA_WUD_PATCH_STAGE`], with [wud_remove_patch_callback] as the continuation.
 ///
 /// # Safety
 /// The staging byte must be readable.
 ///
 /// # Confidence
 /// high - two trace calls and one four-argument post are literal.
-pub unsafe fn fn_801f41f0() {
+pub unsafe fn wud_super_peek_poke_callback() {
     // observed: "SuperPeekPoke_Callback()".
-    fn_801f6a70();
+    wud_debug_print();
     // observed: "RemovePatch()".
-    fn_801f6a70();
+    wud_debug_print();
     platform::call4(
         WUD_PATCH_REQUEST,
         0xFC4F,
@@ -13657,8 +13657,8 @@ pub unsafe fn fn_801f41f0() {
 ///
 /// The two words at [`WUD_PATCH_HEADER`] become the patch address and length.
 /// When `r13-0x5048` is clear the staged byte is sent with opcode `0xFC4F` and
-/// [fn_801f4030] continues; otherwise the nine-byte request at
-/// [`WUD_PEEKPOKE_REQUEST`] is posted with opcode `0xFC0A` and [fn_801f41f0]
+/// [wud_remove_patch_callback] continues; otherwise the nine-byte request at
+/// [`WUD_PEEKPOKE_REQUEST`] is posted with opcode `0xFC0A` and [wud_super_peek_poke_callback]
 /// continues.
 ///
 /// # Original
@@ -13682,9 +13682,9 @@ pub unsafe fn fn_801f41f0() {
 /// # Confidence
 /// high - the split, the guard and both posts are literal; the two header
 /// words are assembled big-endian, which is what [`platform::read_u32`] does.
-pub unsafe fn fn_801f4250() {
+pub unsafe fn wud_append_runtime_patch() {
     // observed: "__wudAppendRuntimePatch()".
-    fn_801f6a70();
+    wud_debug_print();
     // observed: both words are assembled byte by byte, little-endian
     // (`b3 << 24 | b2 << 16 | b1 << 8 | b0`, `0x801F427C..0x801F42D0`).
     platform::write_u32(
@@ -13697,7 +13697,7 @@ pub unsafe fn fn_801f4250() {
     );
     if platform::read_u32(SDA_WUD_5048) == 0 {
         // observed: "RemovePatch()".
-        fn_801f6a70();
+        wud_debug_print();
         platform::call4(
             WUD_PATCH_REQUEST,
             0xFC4F,
@@ -13707,7 +13707,7 @@ pub unsafe fn fn_801f4250() {
         );
     } else {
         // observed: "SuperPeekPoke()".
-        fn_801f6a70();
+        wud_debug_print();
         platform::call4(
             WUD_PATCH_REQUEST,
             0xFC0A,
@@ -13739,8 +13739,8 @@ pub unsafe fn fn_801f4250() {
 /// `()`.
 ///
 /// # Side effects
-/// Calls [fn_801fcf68], [fn_801f44c0] up to sixteen times, six registration
-/// helpers, the interrupt lock pair and [fn_801fcfcc].
+/// Calls [bta_dm_set_device_name], [wu_di_register_device] up to sixteen times, six registration
+/// helpers, the interrupt lock pair and [bta_dm_set_visibility_801fcfcc].
 ///
 /// # Safety
 /// The device tables must be initialised and the BTM task must be running
@@ -13750,7 +13750,7 @@ pub unsafe fn fn_801f4250() {
 /// medium - every call, constant and store is literal; the three-field stack
 /// block is read from the `r2` small-data area through a base register Ghidra
 /// reports as unproven, and the field roles are inferred from the two callees.
-pub unsafe fn fn_801f4350() {
+pub unsafe fn wud_init_sub() {
     // Ghidra splits the block into a halfword, a byte and a word; the offsets
     // below keep the original relative layout so both callees see the same
     // bytes.
@@ -13760,11 +13760,11 @@ pub unsafe fn fn_801f4350() {
     platform::write_u8(base + 2, platform::read_u8(SDA2_WUD_BOOT_SUB));
     platform::write_u32(base + 4, platform::read_u32(SDA2_WUD_BOOT_NAME));
     // observed: "start __wudInitSub()".
-    fn_801f6a70();
+    wud_debug_print();
     // observed: the word field is handed over as a NUL-terminated name.
-    platform::in_frame(0x801F_CF68, || fn_801fcf68(base + 4));
+    platform::in_frame(0x801F_CF68, || bta_dm_set_device_name(base + 4));
     platform::call1(BTA_DM_SET_CLASS, base as u32);
-    // fn_801f59d0 and fn_801f5c80 are the two DM callbacks installed here.
+    // wud_vendor_specific_event_stack_callback and wud_device_status_event_stack_callback are the two DM callbacks installed here.
     platform::call1(WUD_INSTALL_STATUS_CB, 0x801F_59D0);
     platform::call1(WUD_INSTALL_EVENT_CB, 0x801F_5C80);
     platform::call3(
@@ -13779,13 +13779,13 @@ pub unsafe fn fn_801f4350() {
     for index in 0..10 {
         let record = BTA_HH_DEVICE_TABLE + index * 0x60;
         if platform::read_u8(record + 0x59) == 1 {
-            platform::in_frame(0x801F_44C0, || fn_801f44c0((record + 0x40) as u32));
+            platform::in_frame(0x801F_44C0, || wu_di_register_device((record + 0x40) as u32));
         }
     }
     for index in 0..6 {
         let record = BTA_HH_DEVICE_TABLE_2 + index * 0x60;
         if platform::read_u8(record + 0x59) == 1 {
-            platform::in_frame(0x801F_44C0, || fn_801f44c0((record + 0x40) as u32));
+            platform::in_frame(0x801F_44C0, || wu_di_register_device((record + 0x40) as u32));
         }
     }
     let token = disable_interrupts();
@@ -13796,7 +13796,7 @@ pub unsafe fn fn_801f4350() {
     platform::write_u8(WUD_MODE_380B, 0);
     platform::write_u8(WUD_MODE_380A, 1);
     restore_interrupts(token);
-    platform::in_frame(0x801F_CFCC, || fn_801fcfcc(0, 1));
+    platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(0, 1));
 }
 
 // --- device-database constants ---------------------------------------------
@@ -13876,7 +13876,7 @@ unsafe fn wud_slot(base: usize, index: usize) -> usize {
 /// increment, all under the interrupt lock.
 ///
 /// # Safety
-/// The record lookup must succeed; [fn_801f47a0] always returns a record from
+/// The record lookup must succeed; [wu_di_get_dev_info] always returns a record from
 /// one of the two tables for a device the stack knows about.
 ///
 /// # Confidence
@@ -13884,9 +13884,9 @@ unsafe fn wud_slot(base: usize, index: usize) -> usize {
 /// literal; the eight-byte `BTA_HhAddDev` parameter block starts with a
 /// halfword `0x00D9` whose low half is uninitialised in the export, so the
 /// body reproduces only the half the C writes.
-pub unsafe fn fn_801f44c0(bd_addr: u32) {
+pub unsafe fn wu_di_register_device(bd_addr: u32) {
     let token = disable_interrupts();
-    let record = platform::in_frame(0x801F_47A0, || fn_801f47a0(bd_addr)) as usize;
+    let record = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(bd_addr)) as usize;
     let status = platform::call4(
         WUD_DM_ADD_DEVICE,
         (record + 0x40) as u32,
@@ -13895,7 +13895,7 @@ pub unsafe fn fn_801f44c0(bd_addr: u32) {
         0,
     );
     // observed: "BTA_DmAddDevice(): %d".
-    fn_801f6a70();
+    wud_debug_print();
     let _ = status;
     let is_remote = platform::call3(
         BTA_MEMCMP,
@@ -13917,7 +13917,7 @@ pub unsafe fn fn_801f44c0(bd_addr: u32) {
         platform::write_u16(base, 0x00D9);
         platform::write_u32(base + 4, WUD_DEVICE_PARAMS as u32);
         // observed: "BTA_HhAddDev()".
-        fn_801f6a70();
+        wud_debug_print();
         platform::call5(
             WUD_HH_ADD_DEVICE,
             (record + 0x40) as u32,
@@ -13974,11 +13974,11 @@ pub unsafe fn fn_801f44c0(bd_addr: u32) {
 /// # Confidence
 /// high - every guard, call and store is literal, including the wrapped
 /// `(class - 4) < 2` test in the second counter branch.
-pub unsafe fn fn_801f4620(bd_addr: u32) {
+pub unsafe fn wu_di_remove_device(bd_addr: u32) {
     let token = disable_interrupts();
     // observed: "WUDiRemoveDevice()".
-    fn_801f6a70();
-    let record = platform::in_frame(0x801F_47A0, || fn_801f47a0(bd_addr)) as usize;
+    wud_debug_print();
+    let record = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(bd_addr)) as usize;
     if record != 0 {
         let is_remote = platform::call3(
             BTA_MEMCMP,
@@ -13994,13 +13994,13 @@ pub unsafe fn fn_801f4620(bd_addr: u32) {
         ) == 0;
         if is_remote || (is_board && platform::read_u32(SDA_WUD_4B38) != 0) {
             // observed: "BTA_HhRemoveDev()" then "handle = %d".
-            fn_801f6a70();
-            fn_801f6a70();
-            platform::in_frame(0x801F_F8B0, || fn_801ff8b0(platform::read_u8(record + 0x56) as u16));
+            wud_debug_print();
+            wud_debug_print();
+            platform::in_frame(0x801F_F8B0, || bta_hh_remove_dev(platform::read_u8(record + 0x56) as u16));
         }
         // observed: "BTA_DmRemoveDevice() = %d".
-        let _ = platform::in_frame(0x801F_D25C, || fn_801fd25c(record + 0x40));
-        fn_801f6a70();
+        let _ = platform::in_frame(0x801F_D25C, || bta_dm_remove_device(record + 0x40));
+        wud_debug_print();
         let class = platform::read_u8(record + 0x5B);
         if class == 0 || class == 2 || class.wrapping_sub(4) < 2 {
             platform::write_u8(
@@ -14048,7 +14048,7 @@ pub unsafe fn fn_801f4620(bd_addr: u32) {
 /// # Confidence
 /// high - both loops, both bounds, the `+0x40` offset and the release call are
 /// literal.
-pub unsafe fn fn_801f47a0(bd_addr: u32) -> u32 {
+pub unsafe fn wu_di_get_dev_info(bd_addr: u32) -> u32 {
     let addr = bd_addr as usize;
     let mut record = 0usize;
     let token = disable_interrupts();
@@ -14109,7 +14109,7 @@ pub unsafe fn fn_801f47a0(bd_addr: u32) -> u32 {
 /// medium - every compare, offset and store is literal; the meaning of the two
 /// link words (`+4` and `+8`) is inferred from the three routine bodies that
 /// manipulate them, and stays `// unknown:` at the slot table.
-pub unsafe fn fn_801f4880(device: usize) {
+pub unsafe fn wu_di_move_top_smp_dev_info_ptr(device: usize) {
     let token = disable_interrupts();
     let mut index = 0usize;
     while index < 6 {
@@ -14147,7 +14147,7 @@ pub unsafe fn fn_801f4880(device: usize) {
 /// Moves the device that is already linked into the six-slot bank to the tail
 /// of that list.
 ///
-/// Mirror image of [fn_801f4880]: same lookup, but the slot is unlinked from
+/// Mirror image of [wu_di_move_top_smp_dev_info_ptr]: same lookup, but the slot is unlinked from
 /// its neighbours and appended behind the old tail, and the head is repointed
 /// when the moved slot was the head.
 ///
@@ -14168,12 +14168,12 @@ pub unsafe fn fn_801f4880(device: usize) {
 /// interrupt lock.
 ///
 /// # Safety
-/// See [fn_801f4880].
+/// See [wu_di_move_top_smp_dev_info_ptr].
 ///
 /// # Confidence
 /// medium - literal transcription of the mirror body; the link roles are the
-/// same inference as in [fn_801f4880].
-pub unsafe fn fn_801f49a0(device: usize) {
+/// same inference as in [wu_di_move_top_smp_dev_info_ptr].
+pub unsafe fn wu_di_move_bottom_smp_dev_info_ptr(device: usize) {
     let token = disable_interrupts();
     let mut index = 0usize;
     while index < 6 {
@@ -14238,7 +14238,7 @@ pub unsafe fn fn_801f49a0(device: usize) {
 /// which neighbour link is "next" is inferred, and the C's reuse of one
 /// variable for the cursor and a second for the head makes the splice order
 /// easy to misread, so the code re-reads each global exactly where the C does.
-pub unsafe fn fn_801f4ac0(device: usize) {
+pub unsafe fn wu_di_move_top_of_disconnected_smp_device(device: usize) {
     let token = disable_interrupts();
     let mut index = 0usize;
     loop {
@@ -14308,7 +14308,7 @@ pub unsafe fn fn_801f4ac0(device: usize) {
     }
 }
 
-/// Ten-slot twin of [fn_801f4880]: moves a linked device to the head of the
+/// Ten-slot twin of [wu_di_move_top_smp_dev_info_ptr]: moves a linked device to the head of the
 /// second bank.
 ///
 /// # Original
@@ -14328,12 +14328,12 @@ pub unsafe fn fn_801f4ac0(device: usize) {
 /// interrupt lock.
 ///
 /// # Safety
-/// See [fn_801f4880]; this bank has ten slots.
+/// See [wu_di_move_top_smp_dev_info_ptr]; this bank has ten slots.
 ///
 /// # Confidence
-/// medium - identical shape to [fn_801f4880] with the ten-slot bank and the
+/// medium - identical shape to [wu_di_move_top_smp_dev_info_ptr] with the ten-slot bank and the
 /// `+0x6C` slot base.
-pub unsafe fn fn_801f4c30(device: usize) {
+pub unsafe fn wu_di_move_top_std_dev_info_ptr(device: usize) {
     let token = disable_interrupts();
     let mut index = 0usize;
     while index < 10 {
@@ -14367,7 +14367,7 @@ pub unsafe fn fn_801f4c30(device: usize) {
     restore_interrupts(token);
 }
 
-/// Ten-slot twin of [fn_801f49a0]: moves a linked device to the tail of the
+/// Ten-slot twin of [wu_di_move_bottom_smp_dev_info_ptr]: moves a linked device to the tail of the
 /// second bank.
 ///
 /// # Original
@@ -14387,11 +14387,11 @@ pub unsafe fn fn_801f4c30(device: usize) {
 /// interrupt lock.
 ///
 /// # Safety
-/// See [fn_801f4880]; this bank has ten slots.
+/// See [wu_di_move_top_smp_dev_info_ptr]; this bank has ten slots.
 ///
 /// # Confidence
-/// medium - identical shape to [fn_801f49a0] with the ten-slot bank.
-pub unsafe fn fn_801f4d50(device: usize) {
+/// medium - identical shape to [wu_di_move_bottom_smp_dev_info_ptr] with the ten-slot bank.
+pub unsafe fn wu_di_move_bottom_std_dev_info_ptr(device: usize) {
     let token = disable_interrupts();
     let mut index = 0usize;
     while index < 10 {
@@ -14425,7 +14425,7 @@ pub unsafe fn fn_801f4d50(device: usize) {
     restore_interrupts(token);
 }
 
-/// Ten-slot twin of [fn_801f4ac0], with one extra condition.
+/// Ten-slot twin of [wu_di_move_top_of_disconnected_smp_device], with one extra condition.
 ///
 /// The insertion point is the first node that is a different device and either
 /// has a state byte below `2`, or is not a Wii Remote while `r13-0x4B38` is
@@ -14449,12 +14449,12 @@ pub unsafe fn fn_801f4d50(device: usize) {
 /// lock; the release call runs after the lock is dropped.
 ///
 /// # Safety
-/// See [fn_801f4ac0].
+/// See [wu_di_move_top_of_disconnected_smp_device].
 ///
 /// # Confidence
 /// medium - the extended insertion test and all four splice cases are literal;
-/// the link roles are the same inference as in [fn_801f4ac0].
-pub unsafe fn fn_801f4e70(device: usize) {
+/// the link roles are the same inference as in [wu_di_move_top_of_disconnected_smp_device].
+pub unsafe fn wu_di_move_top_of_disconnected_std_device(device: usize) {
     let token = disable_interrupts();
     let mut index = 0usize;
     loop {
@@ -14555,12 +14555,12 @@ pub unsafe fn fn_801f4e70(device: usize) {
 /// lock; the release call runs after the lock is dropped.
 ///
 /// # Safety
-/// See [fn_801f4ac0].
+/// See [wu_di_move_top_of_disconnected_smp_device].
 ///
 /// # Confidence
 /// medium - the three splice branches and the tail test are literal; the link
-/// roles are the same inference as in [fn_801f4ac0].
-pub unsafe fn fn_801f5000(device: usize) {
+/// roles are the same inference as in [wu_di_move_top_of_disconnected_smp_device].
+pub unsafe fn wu_di_move_top_of_unused_std_device(device: usize) {
     let token = disable_interrupts();
     let mut index = 0usize;
     loop {
@@ -14693,22 +14693,22 @@ const SDA_BTA_ERROR_CONTEXT: usize = SDA_BASE - 0x5DC0;
 /// # Confidence
 /// high - the event switch, all four payload copies and the two free-slot
 /// scans are literal; only the `+0x59`/`+0x5C` record field roles are inferred.
-pub unsafe fn fn_801f5cd0(event: usize) {
+pub unsafe fn wud_link_key_event_stack_callback(event: usize) {
     let code = platform::read_u8(event);
     if code == 1 {
         // observed: "BTM_CB_EVT_RETURN_LINK_KEYS".
-        fn_801f6a70();
+        wud_debug_print();
         let count = platform::read_u8(event + 1);
         let mut entry = event + 2;
         let mut index = 0u32;
         while index < count as u32 {
-            let record = platform::in_frame(0x801F_47A0, || fn_801f47a0(entry as u32)) as usize;
+            let record = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(entry as u32)) as usize;
             // observed: "BD_ADDR: %02x..." then "LINKKEY: %02x...".
-            fn_801f6a70();
-            fn_801f6a70();
+            wud_debug_print();
+            wud_debug_print();
             if record == 0 {
                 // observed: "this device is not stored in NAN".
-                fn_801f6a70();
+                wud_debug_print();
                 let token = disable_interrupts();
                 let mut slot = 0usize;
                 if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
@@ -14716,7 +14716,7 @@ pub unsafe fn fn_801f5cd0(event: usize) {
                     while scan < 10 {
                         if platform::read_u8(BTA_HH_DEVICE_TABLE + scan * 0x60 + 0x59) == 0 {
                             // observed: "new entry index is %d".
-                            fn_801f6a70();
+                            wud_debug_print();
                             slot = BTA_HH_DEVICE_TABLE + scan * 0x60;
                             break;
                         }
@@ -14751,7 +14751,7 @@ pub unsafe fn fn_801f5cd0(event: usize) {
                 }
                 platform::call3(MEMCPY, WUD_LAST_KEY_ADDR as u32, entry as u32, 6);
                 // observed: "LAST: %02x:...".
-                fn_801f6a70();
+                wud_debug_print();
             }
             entry += 0x16;
             index += 1;
@@ -14759,23 +14759,23 @@ pub unsafe fn fn_801f5cd0(event: usize) {
     } else if code == 2 {
         // observed: "BTM_CB_EVT_READ_STORED_LINK_KEYS" and
         // "status = %d max_keys = %d num_keys = %d".
-        fn_801f6a70();
-        fn_801f6a70();
+        wud_debug_print();
+        wud_debug_print();
         platform::write_u8(WUD_KEY_REQUEST, 0);
     } else if code == 3 {
         // observed: "BTM_CB_EVT_WRITE_STORED_LINK_KEY" and
         // "status = %d num_keys = %d".
-        fn_801f6a70();
-        fn_801f6a70();
+        wud_debug_print();
+        wud_debug_print();
         platform::write_u8(WUD_KEY_REQUEST, 0);
     } else if code == 4 {
         // observed: "BTM_CB_EVT_DELETE_STORED_LINK_KEY", then the same
         // "status = %d num_keys = %d" line.
-        fn_801f6a70();
-        fn_801f6a70();
+        wud_debug_print();
+        wud_debug_print();
         if platform::read_u16(event + 2) == 0 {
             // observed: "WARNING: no entry is deleted".
-            fn_801f6a70();
+            wud_debug_print();
         }
         platform::write_u8(WUD_KEY_REQUEST, 0);
     } else {
@@ -14823,12 +14823,12 @@ pub unsafe fn fn_801f5cd0(event: usize) {
 /// # Confidence
 /// high - the fallback, the default-record compare, both state values and the
 /// early return are literal.
-pub unsafe fn fn_801f6030(addr: u32, event: i32, _arg: u32, hci_status: u32) {
+pub unsafe fn wud_power_mange_event_stack_callback(addr: u32, event: i32, _arg: u32, hci_status: u32) {
     // observed: "__wudPowerMangeEventStackCallback()" and "hci_status = %d".
-    fn_801f6a70();
-    fn_801f6a70();
+    wud_debug_print();
+    wud_debug_print();
     let _ = hci_status;
-    let mut record = platform::in_frame(0x801F_47A0, || fn_801f47a0(addr)) as usize;
+    let mut record = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(addr)) as usize;
     if record == 0 {
         record = BTA_HH_DEFAULT_DEVICE;
         if platform::call3(
@@ -14840,8 +14840,8 @@ pub unsafe fn fn_801f6030(addr: u32, event: i32, _arg: u32, hci_status: u32) {
         {
             // observed: "Unknown device is connected and c..." then the
             // address line; the event is dropped.
-            fn_801f6a70();
-            fn_801f6a70();
+            wud_debug_print();
+            wud_debug_print();
             return;
         }
     }
@@ -14851,7 +14851,7 @@ pub unsafe fn fn_801f6030(addr: u32, event: i32, _arg: u32, hci_status: u32) {
         platform::write_u8(record + 0x59, 9);
     }
     // observed: "addr: %02x:... %d" with the record address and its state.
-    fn_801f6a70();
+    wud_debug_print();
 }
 
 // --- BTM search / security-area constants ---------------------------------
@@ -14863,11 +14863,11 @@ const BTA_DM_SEC_ENTRY: usize = 0x803D_18AC;
 const BTA_DM_SEARCH_COUNT: usize = 0x803D_1861;
 /// `0x803D1886`: "disable timer pending" byte.
 const BTA_DM_DISABLE_PENDING: usize = 0x803D_1886;
-/// `0x803D1888`: timer node armed with 1 s or 5 s by [fn_801fac44].
+/// `0x803D1888`: timer node armed with 1 s or 5 s by [bta_dm_disable].
 const BTA_DM_DISABLE_TIMER: usize = 0x803D_1888;
 /// `0x803D1890`: continuation run when the disable timer fires.
 const BTA_DM_DISABLE_CALLBACK: usize = 0x803D_1890;
-/// `0x803D1915`: byte that forces the disable completion in [fn_801facf4].
+/// `0x803D1915`: byte that forces the disable completion in [bta_dm_disable_timer_cback].
 /// // unknown: who writes it.
 const BTA_DM_DISABLE_FORCE: usize = 0x803D_1915;
 /// `0x801FC864`: the disable continuation used when the stack is already idle.
@@ -14924,12 +14924,12 @@ const SDA2_BTA_STATE_4C70: usize = SDA2_BASE - 0x4C70;
 ///
 /// # Confidence
 /// high - the guard, the six-byte copy and the two payload bytes are literal.
-pub unsafe fn fn_801fc880(record: u32) {
+pub unsafe fn bta_dm_rssi_cback(record: u32) {
     let record = record as usize;
     if platform::read_u8(record) == 0 {
         let mut payload = crate::platform::GuestLocal::new( [0u8; 8]);
         let base = payload.as_mut_ptr() as usize;
-        fn_801fa3a4(base, record + 3);
+        bdcpy(base, record + 3);
         platform::write_u8(base + 6, 1);
         platform::write_u8(base + 7, platform::read_u8(record + 2));
         let callback = platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize;
@@ -14937,7 +14937,7 @@ pub unsafe fn fn_801fc880(record: u32) {
     }
 }
 
-/// Second inquiry-result forwarder; same shape as [fn_801fc880] but with type
+/// Second inquiry-result forwarder; same shape as [bta_dm_rssi_cback] but with type
 /// byte `2`.
 ///
 /// # Original
@@ -14955,18 +14955,18 @@ pub unsafe fn fn_801fc880(record: u32) {
 /// One indirect call through [`BTA_DM_SEARCH_CALLBACK`].
 ///
 /// # Safety
-/// See [fn_801fc880].
+/// See [bta_dm_rssi_cback].
 ///
 /// # Confidence
-/// medium - the body is identical to [fn_801fc880] except for the type byte;
+/// medium - the body is identical to [bta_dm_rssi_cback] except for the type byte;
 /// the record's `+2` byte lands at payload `+8` here (Ghidra gives it a
 /// separate stack slot), so the payload is one byte longer than its twin.
-pub unsafe fn fn_801fc8ec(record: u32) {
+pub unsafe fn bta_dm_link_quality_cback(record: u32) {
     let record = record as usize;
     if platform::read_u8(record) == 0 {
         let mut payload = crate::platform::GuestLocal::new( [0u8; 9]);
         let base = payload.as_mut_ptr() as usize;
-        fn_801fa3a4(base, record + 3);
+        bdcpy(base, record + 3);
         platform::write_u8(base + 6, 2);
         platform::write_u8(base + 8, platform::read_u8(record + 2));
         let callback = platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize;
@@ -14993,7 +14993,7 @@ pub unsafe fn fn_801fc8ec(record: u32) {
 ///
 /// # Side effects
 /// One byte store in the entry table and one `0x10A` message posted through
-/// [fn_801fa850].
+/// [bta_sys_sendmsg].
 ///
 /// # Safety
 /// `entry` must come from the same table the handler compares against.
@@ -15002,7 +15002,7 @@ pub unsafe fn fn_801fc8ec(record: u32) {
 /// high - the nested guard, the three flag clears and the `0x10A` body are
 /// literal; the `+0x18` / `+0x1E` roles are inferred from the three bodies
 /// that share this table.
-pub unsafe fn fn_801fdc34(entry: u32) {
+pub unsafe fn bta_dm_pm_timer_cback(entry: u32) {
     let entry = entry as usize;
     let mut index = 0usize;
     if platform::read_u8(BTA_DM_SEC_ENTRY + 0x1E) == 0 || entry != BTA_DM_SEC_ENTRY {
@@ -15025,11 +15025,11 @@ pub unsafe fn fn_801fdc34(entry: u32) {
         platform::write_u8(BTA_DM_SEC_ENTRY + 0x1E, 0);
     }
     if index != 3 {
-        let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0xE));
+        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0xE));
         if buffer != 0 {
             platform::write_u16(buffer, 0x10A);
-            fn_801fa3a4(buffer + 8, BTA_DM_SEC_ENTRY + index * 0x20 + 0x18);
-            fn_801fa850(buffer);
+            bdcpy(buffer + 8, BTA_DM_SEC_ENTRY + index * 0x20 + 0x18);
+            bta_sys_sendmsg(buffer);
         }
     }
 }
@@ -15062,15 +15062,15 @@ pub unsafe fn fn_801fdc34(entry: u32) {
 ///
 /// # Confidence
 /// low - the entry scan and the flag merge are literal, but this body reads the
-/// peer address at record `+8` while [fn_801f4880] reads the same getter at
+/// peer address at record `+8` while [wu_di_move_top_smp_dev_info_ptr] reads the same getter at
 /// `+0x40`; the record identity is therefore unproven and the offsets are kept
 /// exactly as the export shows them.
-pub unsafe fn fn_801fdd2c(record: usize) {
+pub unsafe fn bta_dm_pm_btm_status(record: usize) {
     let mut index = 0u32;
     while index < 3 {
         let slot = BTA_DM_SEC_ENTRY + index as usize * 0x20;
-        if platform::read_u8(slot + 0x1E) != 0 && fn_801fa3d8(slot + 0x18, record + 8) == 0 {
-            fn_801fa88c(slot);
+        if platform::read_u8(slot + 0x1E) != 0 && bdcmp(slot + 0x18, record + 8) == 0 {
+            bta_sys_stop_timer(slot);
             platform::write_u8(slot + 0x1E, 0);
             break;
         }
@@ -15084,7 +15084,7 @@ pub unsafe fn fn_801fdd2c(record: usize) {
             let mut i = 0u32;
             while i < count as u32 {
                 let state = BTA_DM_STATE_AREA + i as usize * 0xB;
-                if fn_801fa3d8(state, record + 8) == 0 {
+                if bdcmp(state, record + 8) == 0 {
                     let flags = platform::read_u8(state + 9);
                     if flags & 3 != 0 {
                         platform::write_u8(
@@ -15133,7 +15133,7 @@ pub unsafe fn fn_801fdd2c(record: usize) {
 /// medium - the clear, the store layout and the call are literal; the export
 /// unrolls the block initialisation eight ways, and the loop below covers the
 /// same sixteen records (`+0x12`, `+0x16`, `+0x1C`) in the same order.
-pub unsafe fn fn_801fde58(record: u32) {
+pub unsafe fn bta_hh_api_enable(record: u32) {
     let record = record as usize;
     let mut payload = crate::platform::GuestLocal::new( [0u8; 12]);
     let base = payload.as_mut_ptr() as usize;
@@ -15193,7 +15193,7 @@ pub unsafe fn fn_801fde58(record: u32) {
 /// # Confidence
 /// high - both branches, the `0x1C == 3` test and the `0x1701` request are
 /// literal.
-pub unsafe fn fn_801fdfcc() {
+pub unsafe fn bta_hh_api_disable() {
     if platform::read_u32(BTA_HH_APP_CALLBACK) == 0 {
         return;
     }
@@ -15206,10 +15206,10 @@ pub unsafe fn fn_801fdfcc() {
         }
         let mut index = 0u32;
         while index < 16 {
-            platform::in_frame(0x801F_AAF0, || fn_801faaf0(bta_hh_cb(index) + 4));
+            platform::in_frame(0x801F_AAF0, || utl_freebuf(bta_hh_cb(index) + 4));
             index += 1;
         }
-        platform::in_frame(0x801F_AAF0, || fn_801faaf0(BTA_HH_SDP_BUFFER));
+        platform::in_frame(0x801F_AAF0, || utl_freebuf(BTA_HH_SDP_BUFFER));
         let callback = platform::read_u32(BTA_HH_APP_CALLBACK) as usize;
         platform::call2(callback, 1, base as u32);
         platform::call3(MEMSET, BTA_HH_CLEAR_BASE as u32, 0, 0x230);
@@ -15230,7 +15230,7 @@ pub unsafe fn fn_801fdfcc() {
 ///
 /// Frees the sixteen control blocks and the SDP buffer, notifies the
 /// application with event `1` and clears the `0x230`-byte block. This is the
-/// same body as the idle branch of [fn_801fdfcc], without the open-device test.
+/// same body as the idle branch of [bta_hh_api_disable], without the open-device test.
 ///
 /// # Original
 /// - Ghidra: `FUN_801fe0d0` at `0x801FE0D0` (164 bytes)
@@ -15251,7 +15251,7 @@ pub unsafe fn fn_801fdfcc() {
 ///
 /// # Confidence
 /// high - the loop bound, the frees and the payload byte are literal.
-pub unsafe fn fn_801fe0d0() {
+pub unsafe fn bta_hh_disc_cmpl() {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 16]);
     let base = payload.as_mut_ptr() as usize;
     platform::write_u8(base, 0);
@@ -15260,10 +15260,10 @@ pub unsafe fn fn_801fe0d0() {
     }
     let mut index = 0u32;
     while index < 16 {
-        platform::in_frame(0x801F_AAF0, || fn_801faaf0(bta_hh_cb(index) + 4));
+        platform::in_frame(0x801F_AAF0, || utl_freebuf(bta_hh_cb(index) + 4));
         index += 1;
     }
-    platform::in_frame(0x801F_AAF0, || fn_801faaf0(BTA_HH_SDP_BUFFER));
+    platform::in_frame(0x801F_AAF0, || utl_freebuf(BTA_HH_SDP_BUFFER));
     let callback = platform::read_u32(BTA_HH_APP_CALLBACK) as usize;
     platform::call2(callback, 1, base as u32);
     platform::call3(MEMSET, BTA_HH_CLEAR_BASE as u32, 0, 0x230);
@@ -15274,7 +15274,7 @@ pub unsafe fn fn_801fe0d0() {
 /// Resets the state record, clears the notification and relay paths, and then
 /// arms the timer node with a 1-second delay when nothing is pending or with
 /// 5 seconds otherwise; the second case also points the callback at
-/// [fn_801facf4] and raises the pending byte.
+/// [bta_dm_disable_timer_cback] and raises the pending byte.
 ///
 /// # Original
 /// - Ghidra: `FUN_801fac44` at `0x801FAC44` (176 bytes)
@@ -15296,21 +15296,21 @@ pub unsafe fn fn_801fe0d0() {
 /// # Confidence
 /// medium - every call and both timer values are literal; `0x80213120`'s record
 /// type and the meaning of `0x8020117C`'s return are inferred.
-pub unsafe fn fn_801fac44() {
+pub unsafe fn bta_dm_disable() {
     platform::call2(BTA_DM_STATE_RESET, SDA2_BTA_STATE_4C70 as u32, 0);
-    platform::in_frame(0x801F_A8A0, || fn_801fa8a0());
+    platform::in_frame(0x801F_A8A0, || bta_sys_disable());
     platform::call3(BTM_RELAY_A, 0, 0, 0);
     platform::call3(BTM_RELAY_B, 0, 0, 0);
-    fn_801fd4a4();
+    bta_dm_disable_pm();
     // observed 0x801FAC88 `rlwinm. r0,r3,0,16,31`: only the low halfword is tested.
     if call0_ret(BTA_DM_PENDING) & 0xffff == 0 {
         // observed: a bare label inside 0x801FC5E4.
         platform::write_u32(BTA_DM_DISABLE_CALLBACK, BTA_DM_DISABLE_LABEL as u32);
-        fn_801fa86c(BTA_DM_DISABLE_TIMER, 0, 1000);
+        bta_sys_start_timer(BTA_DM_DISABLE_TIMER, 0, 1000);
     } else {
         platform::write_u8(BTA_DM_DISABLE_PENDING, 1);
         platform::write_u32(BTA_DM_DISABLE_CALLBACK, 0x801F_ACF4);
-        fn_801fa86c(BTA_DM_DISABLE_TIMER, 0, 5000);
+        bta_sys_start_timer(BTA_DM_DISABLE_TIMER, 0, 5000);
     }
 }
 
@@ -15344,7 +15344,7 @@ pub unsafe fn fn_801fac44() {
 /// medium - the guard, the loop bound and the stride are literal; the two
 /// `0x0B`-byte record fields are called by address and their meanings are
 /// inferred.
-pub unsafe fn fn_801facf4() {
+pub unsafe fn bta_dm_disable_timer_cback() {
     if bta_trace_level() > 3 {
         platform::call2(BTA_LOG_ASSERT, 0x503, MSG_DM_DISABLE_TIMER as u32);
     }
@@ -15389,9 +15389,9 @@ pub unsafe fn fn_801facf4() {
 ///
 /// # Confidence
 /// high - the comparison and the string address are literal.
-pub unsafe fn fn_801f5c80(status: u32) {
+pub unsafe fn wud_device_status_event_stack_callback(status: u32) {
     // observed: "__wudDeviceStatusEventStackCallback()".
-    fn_801f6a70();
+    wud_debug_print();
     if status == 2 {
         platform::call1(OS_REPORT_KPAD, MSG_USB_FATAL as u32);
     }
@@ -15420,7 +15420,7 @@ pub unsafe fn fn_801f5c80(status: u32) {
 /// high - the export lists 42 consecutive word stores with the literal value
 /// `0` and no other statement, so the loop below is the same write set in the
 /// same order.
-pub unsafe fn fn_801f7f60() {
+pub unsafe fn gki_timers_init() {
     // observed: 0x803CDB00, 0x803CDB04 .. 0x803CDBA4 (0xA8 bytes), all zero.
     for offset in (0..0xA8).step_by(4) {
         platform::write_u32(GKI_STATS_BLOCK + offset, 0);
@@ -15458,16 +15458,16 @@ pub unsafe fn fn_801f7f60() {
 /// medium - all fields, the `5` limit and the nine call arguments are literal;
 /// the meaning of opcode `0x20` and of the first argument is not stated by the
 /// export.
-pub unsafe fn fn_801f92c0(_context: u32, buffer: usize) {
+pub unsafe fn uusb_write_ctrl_data_cb(_context: u32, buffer: usize) {
     if buffer != 0 {
-        platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
-        platform::in_frame(0x801F_8760, || fn_801f8760());
+        platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
+        platform::in_frame(0x801F_8760, || gki_disable());
         let inflight = platform::read_u8(HID_RX_INFLIGHT);
         platform::write_u8(HID_RX_INFLIGHT, inflight.wrapping_sub(1));
-        fn_801f8730();
+        gki_enable();
     }
     if platform::read_u8(HID_RX_INFLIGHT) < 5 && platform::read_u16(HID_RX_QUEUE_COUNT) != 0 {
-        let entry = platform::in_frame(0x801F_78F0, || fn_801f78f0(HID_RX_QUEUE));
+        let entry = platform::in_frame(0x801F_78F0, || gki_dequeue(HID_RX_QUEUE));
         let length = platform::read_u16(entry + 2) as u32;
         let payload = entry + platform::read_u16(entry + 4) as usize + 8;
         let result = call9(
@@ -15479,17 +15479,17 @@ pub unsafe fn fn_801f92c0(_context: u32, buffer: usize) {
             0,
             length,
             payload as u32,
-            // fn_801f92c0 as the completion callback, passed by address.
+            // uusb_write_ctrl_data_cb as the completion callback, passed by address.
             0x801F_92C0,
             entry as u32,
         ) as i32;
         if result < 0 {
-            platform::in_frame(0x801F_77B0, || fn_801f77b0(HID_RX_QUEUE, entry));
+            platform::in_frame(0x801F_77B0, || gki_enqueue_head(HID_RX_QUEUE, entry));
         } else {
-            platform::in_frame(0x801F_8760, || fn_801f8760());
+            platform::in_frame(0x801F_8760, || gki_disable());
             let inflight = platform::read_u8(HID_RX_INFLIGHT);
             platform::write_u8(HID_RX_INFLIGHT, inflight.wrapping_add(1));
-            fn_801f8730();
+            gki_enable();
         }
     }
 }
@@ -15513,21 +15513,21 @@ pub unsafe fn fn_801f92c0(_context: u32, buffer: usize) {
 /// either re-queues it or posts it with the channel byte `0x803CDDF0`.
 ///
 /// # Safety
-/// Same payload layout as [fn_801f92c0]; the HID host must be started.
+/// Same payload layout as [uusb_write_ctrl_data_cb]; the HID host must be started.
 ///
 /// # Confidence
 /// medium - the six call arguments and both list tests are literal; the width
 /// of `0x803CDDF0` is inferred (byte, written as `2` by `0x801F9490`).
-pub unsafe fn fn_801f93b0(_context: u32, buffer: usize) {
+pub unsafe fn uusb_write_bulk_data_cb(_context: u32, buffer: usize) {
     if buffer != 0 {
-        platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
-        platform::in_frame(0x801F_8760, || fn_801f8760());
+        platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
+        platform::in_frame(0x801F_8760, || gki_disable());
         let inflight = platform::read_u8(HID_TX_INFLIGHT);
         platform::write_u8(HID_TX_INFLIGHT, inflight.wrapping_sub(1));
-        fn_801f8730();
+        gki_enable();
     }
     if platform::read_u8(HID_TX_INFLIGHT) < 5 && platform::read_u16(HID_TX_QUEUE_COUNT) != 0 {
-        let entry = platform::in_frame(0x801F_78F0, || fn_801f78f0(HID_TX_QUEUE));
+        let entry = platform::in_frame(0x801F_78F0, || gki_dequeue(HID_TX_QUEUE));
         let payload = entry + platform::read_u16(entry + 4) as usize + 8;
         let result = platform::call6(
             HID_SEND_EVENT_TX,
@@ -15535,17 +15535,17 @@ pub unsafe fn fn_801f93b0(_context: u32, buffer: usize) {
             platform::read_u8(HID_STATE_CHANNEL) as u32,
             platform::read_u16(entry + 2) as u32,
             payload as u32,
-            // fn_801f93b0 as the completion callback, passed by address.
+            // uusb_write_bulk_data_cb as the completion callback, passed by address.
             0x801F_93B0,
             entry as u32,
         ) as i32;
         if result < 0 {
-            platform::in_frame(0x801F_77B0, || fn_801f77b0(HID_TX_QUEUE, entry));
+            platform::in_frame(0x801F_77B0, || gki_enqueue_head(HID_TX_QUEUE, entry));
         } else {
-            platform::in_frame(0x801F_8760, || fn_801f8760());
+            platform::in_frame(0x801F_8760, || gki_disable());
             let inflight = platform::read_u8(HID_TX_INFLIGHT);
             platform::write_u8(HID_TX_INFLIGHT, inflight.wrapping_add(1));
-            fn_801f8730();
+            gki_enable();
         }
     }
 }
@@ -15582,7 +15582,7 @@ pub unsafe fn fn_801f93b0(_context: u32, buffer: usize) {
 /// medium - the call order and every literal length are exact; the three
 /// configuration halfwords are inferred to be 16-bit from their addresses, and
 /// the role of each BTM setter is taken from its position in the bring-up.
-pub unsafe fn fn_801fab34(config: usize) {
+pub unsafe fn bta_dm_enable(config: usize) {
     platform::call3(MEMSET, BTA_DM_APP_CALLBACK as u32, 0, 0x7C);
     platform::call3(MEMSET, BTA_DM_HID_AREA as u32, 0, 0x2E);
 
@@ -15614,13 +15614,13 @@ pub unsafe fn fn_801fab34(config: usize) {
     platform::call1(BTA_DM_INSTALL_CALLBACK, 0x801F_C574);
     platform::call1(BTA_DM_INSTALL_TABLE, 0x801F_C41C);
 
-    fn_801fa478(0x801F_CC74);
-    fn_801fa488(0x801F_CA3C);
-    platform::in_frame(0x801F_D43C, || fn_801fd43c());
+    bta_sys_rm_register(0x801F_CC74);
+    bta_sys_compress_register(0x801F_CA3C);
+    platform::in_frame(0x801F_D43C, || bta_dm_init_pm());
 
     platform::call3(MEMSET, BTA_DM_DISCOVERY_DB as u32, 0, 0x2D);
 
-    fn_801fa488(0x801F_CA3C);
+    bta_sys_compress_register(0x801F_CA3C);
     platform::call2(BTA_DM_REGISTER_SERVICE, 0x801F_C958, 0);
     platform::call0(BTA_DM_ENABLE);
 }
@@ -15646,7 +15646,7 @@ pub unsafe fn fn_801fab34(config: usize) {
 /// # Confidence
 /// medium - the offsets and both calls are literal; which BTM submodule each
 /// relay belongs to is not visible in the export.
-pub unsafe fn fn_801fadb8(event: usize) {
+pub unsafe fn bta_dm_set_visibility_801fadb8(event: usize) {
     platform::call3(
         BTM_RELAY_A,
         platform::read_u8(event + 8) as u32,
@@ -15683,7 +15683,7 @@ pub unsafe fn fn_801fadb8(event: usize) {
 /// # Confidence
 /// medium - the key buffer is exactly the eight bytes copied in the export;
 /// the roles of the two bytes are not named by the image.
-pub unsafe fn fn_801fae00(event: usize) {
+pub unsafe fn bta_dm_bond(event: usize) {
     let mut key = crate::platform::GuestLocal::new( [0u32; 2]);
     let stored = platform::call1(BTM_PEER_KEY, (event + 8) as u32) as usize;
     if stored == 0 {
@@ -15700,7 +15700,7 @@ pub unsafe fn fn_801fae00(event: usize) {
     );
 }
 
-/// Same peer-key setup as [fn_801fae00], issuing the two-form request.
+/// Same peer-key setup as [bta_dm_bond], issuing the two-form request.
 ///
 /// With byte `+0xE` clear the request uses opcode `0x0B` and no payload;
 /// otherwise it uses opcode `0`, the byte at `+0xF` and the buffer at `+0x10`.
@@ -15726,7 +15726,7 @@ pub unsafe fn fn_801fae00(event: usize) {
 /// # Confidence
 /// medium - both call forms and the `0x0B` opcode are literal; the selector
 /// meaning is inferred from the branch.
-pub unsafe fn fn_801fae70(event: usize) {
+pub unsafe fn bta_dm_pin_reply_801fae70(event: usize) {
     let mut key = crate::platform::GuestLocal::new( [0u32; 2]);
     let stored = platform::call1(BTM_PEER_KEY, (event + 8) as u32) as usize;
     if stored == 0 {
@@ -15755,7 +15755,7 @@ pub unsafe fn fn_801fae70(event: usize) {
     }
 }
 
-/// Same peer-key setup as [fn_801fae00], setting one feature bit first.
+/// Same peer-key setup as [bta_dm_bond], setting one feature bit first.
 ///
 /// When byte `+0xF` is `2` the request is issued directly with opcode `0x0B`.
 /// Otherwise, if byte `+0xF` is clear and byte `+0xE` is below `0x18`, the
@@ -15784,7 +15784,7 @@ pub unsafe fn fn_801fae70(event: usize) {
 /// medium - the bit arithmetic is literal (`(bit >> 3) & 0x3FC` is the byte
 /// offset of word `bit >> 5`, and `bit - (bit & 0x1FE0)` is `bit & 31`); the
 /// index table's contents are not visible here.
-pub unsafe fn fn_801faf0c(event: usize) {
+pub unsafe fn bta_dm_auth_reply(event: usize) {
     let mut key = crate::platform::GuestLocal::new( [0u32; 2]);
     let stored = platform::call1(BTM_PEER_KEY, (event + 8) as u32) as usize;
     if stored == 0 {
@@ -15829,7 +15829,7 @@ pub unsafe fn fn_801faf0c(event: usize) {
 /// # Confidence
 /// high - the three field offsets, the two callback addresses and the reset
 /// call are literal.
-pub unsafe fn fn_801fafe0(event: usize) {
+pub unsafe fn bta_dm_search_start(event: usize) {
     platform::call1(BTA_DM_CORE_RESET, 0);
     platform::write_u32(BTA_DM_APP_CALLBACK, platform::read_u32(event + 0x18));
     platform::write_u32(
@@ -15872,7 +15872,7 @@ pub unsafe fn fn_801fafe0(event: usize) {
 /// medium - every call and the `0x207` event word are literal; the identity of
 /// the application callback is read at run time from `0x803D1798`, so its
 /// arguments (`4`, `0`) are inferred from the C.
-pub unsafe fn fn_801fb040() {
+pub unsafe fn bta_dm_search_cancel_801fb040() {
     platform::call1(BTA_DM_CORE_RESET, 0);
     if call0_ret(BTA_DM_DISCOVERY_ACTIVE) == 0 {
         if platform::read_u32(BTA_DM_DISCOVERY_CALLBACK) == 0 {
@@ -15883,10 +15883,10 @@ pub unsafe fn fn_801fb040() {
     platform::call0(BTA_DM_DISCOVERY_STOP);
     let callback = platform::read_u32(BTA_DM_APP_CALLBACK) as usize;
     platform::call2(callback, 4, 0);
-    let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+    let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
     if buffer != 0 {
         platform::write_u16(buffer, 0x207);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -15917,7 +15917,7 @@ pub unsafe fn fn_801fb040() {
 // Every body ends through one of the `0x802DCDxx` epilogue helpers. As in the
 // wave-89 pass those helpers return the word the caller left in `r3`, so a
 // function that "returns" a state through them still has an explicit Rust
-// return value (see [fn_801f1ca0]).
+// return value (see [wud_stack_check_device_info]).
 
 /// `0x803D17A0`: number of addresses to query; `0` selects the single-address
 /// mode used by the HID open paths. // inferred: `0x801FB0C4` stores the
@@ -15934,18 +15934,18 @@ const BTA_DM_SCAN_INDEX: usize = 0x803D_1808;
 /// `0x803D1811`: "search completion is deferred to the timer" byte.
 const BTA_DM_SEARCH_DEFERRED: usize = 0x803D_1811;
 /// `0x803D17D8` / `0x803D17E0`: three-second timer that resumes the deferred
-/// search, and the callback it runs ([fn_801fb924]).
+/// search, and the callback it runs ([bta_dm_search_timer_cback]).
 const BTA_DM_DEFER_TIMER: usize = 0x803D_17D8;
 const BTA_DM_DEFER_CALLBACK: usize = 0x803D_17E0;
 /// `0x803D21C4`: BTA system tick counter, milliseconds.
 const BTA_SYSTEM_TICKS: usize = 0x803D_21C4;
 /// `0x803D1880`: discovery flags; bit `0` registers the add callback
-/// ([fn_801fc880]), bit `1` the remove callback ([fn_801fc8ec]).
+/// ([bta_dm_rssi_cback]), bit `1` the remove callback ([bta_dm_link_quality_cback]).
 const BTA_DM_SEARCH_FLAGS: usize = 0x803D_1880;
 /// `0x803D1884`: search timeout in seconds; `0` leaves the timer disarmed.
 const BTA_DM_SEARCH_TIMEOUT: usize = 0x803D_1884;
 /// `0x803D1868` / `0x803D1870`: timeout node and its continuation, which is
-/// [fn_801fc480] itself.
+/// [bta_dm_signal_strength_timer_cback] itself.
 const BTA_DM_SEARCH_TIMER: usize = 0x803D_1868;
 const BTA_DM_SEARCH_TIMER_CB: usize = 0x803D_1870;
 /// `0x802F6DE8`: 16-bit clock offsets, one per scan entry.
@@ -15958,7 +15958,7 @@ const BTA_DM_PIN_CODE: usize = 0x803D_1912;
 /// `0x803D1915`: low byte of the PIN reply's 16-bit length field.
 const BTA_DM_PIN_LENGTH: usize = 0x803D_1915;
 /// `r2-0x4CA8`: four-byte descriptor handed to the connection request in
-/// [fn_801fbb40]. // unknown: what its two halfwords select.
+/// [bta_dm_find_services]. // unknown: what its two halfwords select.
 const SDA2_BTA_CONN_DESCRIPTOR: usize = SDA2_BASE - 0x4CA8;
 
 /// `0x80207774`: add one callback to the three-slot registry at `0x803D34A4`
@@ -15971,7 +15971,7 @@ const BTM_READ_REMOTE_NAME: usize = 0x8020_4A0C;
 /// `0x80204B6C`: inquiry-database lookup by `BD_ADDR`; `0` when unknown.
 const BTM_INQUIRY_LOOKUP: usize = 0x8020_4B6C;
 /// `0x80204C2C` / `0x80204CE4`: first and next record of the inquiry database.
-/// The first-record half is translated as [`crate::runtime::bt::fn_80204c2c`]
+/// The first-record half is translated as [`crate::runtime::bt::btm_inq_db_first`]
 /// and is called through that function rather than by address.
 const BTM_INQUIRY_NEXT: usize = 0x8020_4CE4;
 /// `0x802010A4`: non-zero while the peer's remote name is not cached yet.
@@ -15994,7 +15994,7 @@ const HCI_CONNECTION_EVENTS: usize = 0x8021_F000;
 const BT_INQUIRY_ADD_CALLBACK: usize = 0x8020_182C;
 const BT_INQUIRY_REMOVE_CALLBACK: usize = 0x8020_1968;
 /// `r13-0x5DA4`: pointer to the three-byte-per-entry device/service table
-/// scanned by [fn_801fca3c]: `{id, class, kind}` with `kind` `1` = open
+/// scanned by [bta_dm_compress_cback]: `{id, class, kind}` with `kind` `1` = open
 /// request, `2` = already open.
 const SDA_BTA_DEVICE_DB: usize = SDA_BASE - 0x5DA4;
 /// `0x802011D8`: one-byte progress value copied into the event-6 payload.
@@ -16003,12 +16003,12 @@ const BTM_PENDING_STATE: usize = 0x8020_11D8;
 /// `0x80213058`: BTM flow-control setter `(0, value, 1)`.
 /// // unknown: the first and third arguments are fixed at this one call site.
 const BTM_FLOW_CONTROL_13058: usize = 0x8021_3058;
-/// `"bta_dm_compress_cback: ..."` messages used by [fn_801fca3c].
+/// `"bta_dm_compress_cback: ..."` messages used by [bta_dm_compress_cback].
 const MSG_COMPRESS_OPEN: usize = 0x8034_76AC;
 const MSG_COMPRESS_CLOSE: usize = 0x8034_76E8;
 /// `"bta_dm_pin_cback(): > Failed to s..."` at `0x80347628`.
 const MSG_PIN_FAILED: usize = 0x8034_7628;
-/// `"timer stopped"` at `0x80347668`, logged by [fn_801fc5e4].
+/// `"timer stopped"` at `0x80347668`, logged by [bta_dm_acl_change].
 const MSG_TIMER_STOPPED: usize = 0x8034_7668;
 
 /// Reads the application callback installed at [`BTA_DM_APP_CALLBACK`].
@@ -16029,7 +16029,7 @@ unsafe fn bta_dm_app_callback() -> usize {
 /// Publishes the caller's callback (`+0x14`) and record count (`+0x10`),
 /// installs the local `BD_ADDR` from `+8`, resets the scan index, the found
 /// mask and the pending mask, and then either reads one remote name (count
-/// `0`) or walks the address list with [fn_801fbb40].
+/// `0`) or walks the address list with [bta_dm_find_services].
 ///
 /// # Original
 /// - Ghidra: `FUN_801fb0c4` at `0x801FB0C4` (276 bytes)
@@ -16055,7 +16055,7 @@ unsafe fn bta_dm_app_callback() -> usize {
 /// medium - every offset, the timer event `0x205`, the `0x204` message and the
 /// guarded send are literal; the request layout is inferred from the two call
 /// sites in the HID open path.
-pub unsafe fn fn_801fb0c4(request: usize) {
+pub unsafe fn bta_dm_discover(request: usize) {
     let callback = platform::read_u32(request + 0x14);
     let count = platform::read_u32(request + 0x10);
     platform::write_u32(BTA_DM_APP_CALLBACK, callback);
@@ -16065,11 +16065,11 @@ pub unsafe fn fn_801fb0c4(request: usize) {
     platform::write_u8(BTA_DM_LOCAL_NAME, 0);
     platform::write_u32(BTA_DM_PENDING_MASK, count);
     platform::call1(BTA_CALLBACK_INSTALL, 0x801F_BEE4usize as u32);
-    fn_801fa3a4(BTA_DM_LOCAL_BDADDR, request + 8);
+    bdcpy(BTA_DM_LOCAL_BDADDR, request + 8);
 
     if count == 0 {
         if platform::read_u16(BTA_SYSTEM_TICKS) < 30000 {
-            fn_801fa86c(
+            bta_sys_start_timer(
                 BTA_DM_TIMER_NODE,
                 0x205,
                 platform::read_u16(BTA_SYSTEM_TICKS) as u32 + 100,
@@ -16081,17 +16081,17 @@ pub unsafe fn fn_801fb0c4(request: usize) {
             0x801F_BFB0usize as u32,
         ) != 1
         {
-            fn_801fa88c(BTA_DM_TIMER_NODE);
-            let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+            bta_sys_stop_timer(BTA_DM_TIMER_NODE);
+            let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
             if buffer != 0 {
-                fn_801fa3a4(buffer + 8, BTA_DM_LOCAL_BDADDR);
+                bdcpy(buffer + 8, BTA_DM_LOCAL_BDADDR);
                 platform::write_u8(buffer + 0x0E, 0);
                 platform::write_u16(buffer, 0x204);
-                fn_801fa850(buffer);
+                bta_sys_sendmsg(buffer);
             }
         }
     } else {
-        platform::in_frame(0x801F_BB40, || fn_801fbb40(BTA_DM_LOCAL_BDADDR));
+        platform::in_frame(0x801F_BB40, || bta_dm_find_services(BTA_DM_LOCAL_BDADDR));
     }
 }
 
@@ -16102,7 +16102,7 @@ pub unsafe fn fn_801fb0c4(request: usize) {
 /// record with `+0x10 == 0`: that one gets a remote-name request, and the
 /// `0x204` failure event is posted when the controller refuses it. With a
 /// record count of `0` the whole database is first copied into the local
-/// adapter state and [fn_801fbb40] runs the address-list scan instead.
+/// adapter state and [bta_dm_find_services] runs the address-list scan instead.
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the `_restgpr_27` epilogue call (`0x802DCDC0`).
@@ -16129,12 +16129,12 @@ pub unsafe fn fn_801fb0c4(request: usize) {
 /// # Confidence
 /// medium - the walks, offsets and event ids are literal; the meaning of the
 /// `+0x10` byte is inferred from its role as the name-pending flag.
-pub unsafe fn fn_801fb1d8(record: usize) {
+pub unsafe fn bta_dm_inq_cmpl(record: usize) {
     let mut finished = true;
 
     // observed: `0x80204C2C` takes no arguments and returns the pair
     // `(payload, index)` in `r3:r4`; only the payload word is stored here.
-    let (first_record, _index) = crate::runtime::bt::fn_80204c2c();
+    let (first_record, _index) = crate::runtime::bt::btm_inq_db_first();
     platform::write_u32(BTA_DM_INQUIRY_RECORD, first_record as u32);
     let mut cur = platform::read_u32(BTA_DM_INQUIRY_RECORD) as usize;
     if cur != 0 {
@@ -16150,7 +16150,7 @@ pub unsafe fn fn_801fb1d8(record: usize) {
                 }
                 if platform::read_u8(cur + 0x10) == 0 {
                     if platform::read_u16(BTA_SYSTEM_TICKS) < 30000 {
-                        fn_801fa86c(
+                        bta_sys_start_timer(
                             BTA_DM_TIMER_NODE,
                             0x205,
                             platform::read_u16(BTA_SYSTEM_TICKS) as u32 + 100,
@@ -16162,19 +16162,19 @@ pub unsafe fn fn_801fb1d8(record: usize) {
                         0x801F_BF24usize as u32,
                     ) != 1
                     {
-                        fn_801fa88c(BTA_DM_TIMER_NODE);
-                        let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+                        bta_sys_stop_timer(BTA_DM_TIMER_NODE);
+                        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
                         if buffer != 0 {
-                            fn_801fa3a4(buffer + 8, cur + 2);
+                            bdcpy(buffer + 8, cur + 2);
                             platform::write_u8(buffer + 0x0E, 0);
                             platform::write_u16(buffer, 0x204);
-                            fn_801fa850(buffer);
+                            bta_sys_sendmsg(buffer);
                         }
                     }
                     finished = false;
                     break;
                 }
-                fn_801fa3a4(base, cur + 2);
+                bdcpy(base, cur + 2);
                 platform::write_u8(base + 6, 0);
                 platform::write_u32(base + 0x100, 0);
                 platform::call2(bta_dm_app_callback(), 2, base as u32);
@@ -16195,17 +16195,17 @@ pub unsafe fn fn_801fb1d8(record: usize) {
             platform::write_u32(BTA_DM_FOUND_MASK, 0);
             platform::write_u32(BTA_DM_PENDING_MASK, platform::read_u32(BTA_DM_QUERY_COUNT));
             platform::write_u8(BTA_DM_LOCAL_NAME, 0);
-            fn_801fa3a4(BTA_DM_LOCAL_BDADDR, cur + 2);
-            platform::in_frame(0x801F_BB40, || fn_801fbb40(BTA_DM_LOCAL_BDADDR));
+            bdcpy(BTA_DM_LOCAL_BDADDR, cur + 2);
+            platform::in_frame(0x801F_BB40, || bta_dm_find_services(BTA_DM_LOCAL_BDADDR));
         }
     }
 
     if finished {
         platform::write_u32(BTA_DM_QUERY_COUNT, 0);
-        let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
         if buffer != 0 {
             platform::write_u16(buffer, 0x207);
-            fn_801fa850(buffer);
+            bta_sys_sendmsg(buffer);
         }
     }
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x120]);
@@ -16217,10 +16217,10 @@ pub unsafe fn fn_801fb1d8(record: usize) {
     );
 }
 
-/// Continues the inquiry-database walk started by [fn_801fb1d8].
+/// Continues the inquiry-database walk started by [bta_dm_inq_cmpl].
 ///
 /// Advances the inquiry cursor first and then behaves like the walk inside
-/// [fn_801fb1d8]: records with `+0x10 != 0` are reported as event `2`, the
+/// [bta_dm_inq_cmpl]: records with `+0x10 != 0` are reported as event `2`, the
 /// first pending record gets a remote-name request, and the search ends with
 /// a `0x207` post and one event-2 notification carrying the current link
 /// state from record `+8`.
@@ -16238,16 +16238,16 @@ pub unsafe fn fn_801fb1d8(record: usize) {
 /// `()`.
 ///
 /// # Side effects
-/// See [fn_801fb1d8]; the `0x207` post happens only when the walk ends without
+/// See [bta_dm_inq_cmpl]; the `0x207` post happens only when the walk ends without
 /// a pending record.
 ///
 /// # Safety
-/// See [fn_801fb1d8].
+/// See [bta_dm_inq_cmpl].
 ///
 /// # Confidence
 /// medium - the cursor advance, the tests and the events are literal; the
-/// `+0x10` role is inferred as in [fn_801fb1d8].
-pub unsafe fn fn_801fb3fc(record: usize) {
+/// `+0x10` role is inferred as in [bta_dm_inq_cmpl].
+pub unsafe fn bta_dm_rmt_name(record: usize) {
     let mut finished = true;
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x104]);
     let base = payload.as_mut_ptr() as usize;
@@ -16266,7 +16266,7 @@ pub unsafe fn fn_801fb3fc(record: usize) {
         }
         if platform::read_u8(cur + 0x10) == 0 {
             if platform::read_u16(BTA_SYSTEM_TICKS) < 30000 {
-                fn_801fa86c(
+                bta_sys_start_timer(
                     BTA_DM_TIMER_NODE,
                     0x205,
                     platform::read_u16(BTA_SYSTEM_TICKS) as u32 + 100,
@@ -16278,29 +16278,29 @@ pub unsafe fn fn_801fb3fc(record: usize) {
                 0x801F_BF24usize as u32,
             ) != 1
             {
-                fn_801fa88c(BTA_DM_TIMER_NODE);
-                let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+                bta_sys_stop_timer(BTA_DM_TIMER_NODE);
+                let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
                 if buffer != 0 {
-                    fn_801fa3a4(buffer + 8, cur + 2);
+                    bdcpy(buffer + 8, cur + 2);
                     platform::write_u8(buffer + 0x0E, 0);
                     platform::write_u16(buffer, 0x204);
-                    fn_801fa850(buffer);
+                    bta_sys_sendmsg(buffer);
                 }
             }
             finished = false;
             break;
         }
-        fn_801fa3a4(base, cur + 2);
+        bdcpy(base, cur + 2);
         platform::write_u8(base + 6, 0);
         platform::write_u32(base + 0x100, 0);
         platform::call2(bta_dm_app_callback(), 2, base as u32);
     }
 
     if finished {
-        let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
         if buffer != 0 {
             platform::write_u16(buffer, 0x207);
-            fn_801fa850(buffer);
+            bta_sys_sendmsg(buffer);
         }
     }
     platform::call2(bta_dm_app_callback(), 2, (record + 8) as u32);
@@ -16328,11 +16328,11 @@ pub unsafe fn fn_801fb3fc(record: usize) {
 ///
 /// # Confidence
 /// high - the event word, the clear and the callback arguments are literal.
-pub unsafe fn fn_801fb568(request: usize) {
-    let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+pub unsafe fn bta_dm_disc_rmt_name(request: usize) {
+    let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
     if buffer != 0 {
         platform::write_u16(buffer, 0x207);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
     platform::write_u32(request + 0x108, 0);
     platform::call2(bta_dm_app_callback(), 2, (request + 8) as u32);
@@ -16346,7 +16346,7 @@ pub unsafe fn fn_801fb568(request: usize) {
 /// `[BTA_DM_SCAN_INDEX] - 1`. A successful attempt sets the entry's bit in
 /// `[BTA_DM_FOUND_MASK]`; when the pending mask is then empty the search ends
 /// with a `0x208` success event carrying the local address and name, otherwise
-/// the next address is started through [fn_801fbb40].
+/// the next address is started through [bta_dm_find_services].
 ///
 /// # Original
 /// - Ghidra: `FUN_801fb5cc` at `0x801FB5CC` (616 bytes)
@@ -16360,7 +16360,7 @@ pub unsafe fn fn_801fb568(request: usize) {
 ///
 /// # Side effects
 /// Frees the inquiry buffer, re-arms or stops the `0x205` timer indirectly
-/// through [fn_801fbb40], copies the local name (`0x20` bytes) into the
+/// through [bta_dm_find_services], copies the local name (`0x20` bytes) into the
 /// message payload and posts it.
 ///
 /// # Safety
@@ -16372,7 +16372,7 @@ pub unsafe fn fn_801fb568(request: usize) {
 /// payload layout are literal; the `0x1200` clock value is only special-cased
 /// at this one call site, and the event record's `+8` status is inferred from
 /// the HCI status word.
-pub unsafe fn fn_801fb5cc(event: usize) {
+pub unsafe fn bta_dm_sdp_result(event: usize) {
     let status = platform::read_u16(event + 8) as i16;
     let mut found = false;
 
@@ -16412,17 +16412,17 @@ pub unsafe fn fn_801fb5cc(event: usize) {
             }
         }
 
-        platform::in_frame(0x801F_7240, || fn_801f7240(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
+        platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
         platform::write_u32(BTA_DM_INQUIRY_BUFFER, 0);
 
         if platform::read_u32(BTA_DM_PENDING_MASK) == 0 {
             platform::call1(BTA_CALLBACK_REMOVE, 0x801F_BEE4usize as u32);
-            let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+            let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
             if buffer != 0 {
                 platform::write_u16(buffer, 0x208);
                 platform::write_u8(buffer + 0x10C, 0);
                 platform::write_u32(buffer + 0x108, platform::read_u32(BTA_DM_FOUND_MASK));
-                fn_801fa3a4(buffer + 8, BTA_DM_LOCAL_BDADDR);
+                bdcpy(buffer + 8, BTA_DM_LOCAL_BDADDR);
                 let mut name = BTA_DM_LOCAL_NAME;
                 if platform::read_u8(BTA_DM_LOCAL_NAME) == 0 {
                     let stored =
@@ -16432,25 +16432,25 @@ pub unsafe fn fn_801fb5cc(event: usize) {
                     }
                 }
                 platform::call3(BTA_STRNCPY, (buffer + 0x0E) as u32, name as u32, 0x20);
-                fn_801fa850(buffer);
+                bta_sys_sendmsg(buffer);
             }
         } else {
-            platform::in_frame(0x801F_BB40, || fn_801fbb40(BTA_DM_LOCAL_BDADDR));
+            platform::in_frame(0x801F_BB40, || bta_dm_find_services(BTA_DM_LOCAL_BDADDR));
         }
     } else {
         // observed: statuses -0x0F, -0x0A and -0x09 mean "no link".
         if status == -0x0F || (status as u16).wrapping_add(10) < 2 {
             platform::write_u8(BTA_DM_SEARCH_DONE, 0);
         }
-        platform::in_frame(0x801F_7240, || fn_801f7240(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
+        platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(BTA_DM_INQUIRY_BUFFER) as usize));
         platform::write_u32(BTA_DM_INQUIRY_BUFFER, 0);
         platform::call1(BTA_CALLBACK_REMOVE, 0x801F_BEE4usize as u32);
-        let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
         if buffer != 0 {
             platform::write_u16(buffer, 0x208);
             platform::write_u8(buffer + 0x10C, 1);
             platform::write_u32(buffer + 0x108, platform::read_u32(BTA_DM_FOUND_MASK));
-            fn_801fa3a4(buffer + 8, BTA_DM_LOCAL_BDADDR);
+            bdcpy(buffer + 8, BTA_DM_LOCAL_BDADDR);
             let mut name = BTA_DM_LOCAL_NAME;
             if platform::read_u8(BTA_DM_LOCAL_NAME) == 0 {
                 let stored =
@@ -16460,7 +16460,7 @@ pub unsafe fn fn_801fb5cc(event: usize) {
                 }
             }
             platform::call3(BTA_STRNCPY, (buffer + 0x0E) as u32, name as u32, 0x20);
-            fn_801fa850(buffer);
+            bta_sys_sendmsg(buffer);
         }
     }
 }
@@ -16470,7 +16470,7 @@ pub unsafe fn fn_801fb5cc(event: usize) {
 /// If the report record's `+0x108` word is non-zero the device is reported to
 /// the application as event `2`. Then, when `[BTA_DM_SEARCH_DONE]` is already
 /// clear, the DM search-complete path runs; otherwise the completion is
-/// deferred: `[BTA_DM_SEARCH_DEFERRED]` is set, [fn_801fb924] is installed as
+/// deferred: `[BTA_DM_SEARCH_DEFERRED]` is set, [bta_dm_search_timer_cback] is installed as
 /// the `0x803D17E0` callback and the `0x803D17D8` timer is armed for 3000
 /// ticks.
 ///
@@ -16494,17 +16494,17 @@ pub unsafe fn fn_801fb5cc(event: usize) {
 /// # Confidence
 /// high - the guard, the two globals, the callback address and the 3000-tick
 /// arm are literal.
-pub unsafe fn fn_801fb89c(report: usize) {
+pub unsafe fn bta_dm_search_result(report: usize) {
     if platform::read_u32(report + 0x108) != 0 {
         platform::call2(bta_dm_app_callback(), 2, (report + 8) as u32);
     }
     if platform::read_u8(BTA_DM_SEARCH_DONE) == 0 {
         platform::write_u8(BTA_DM_SEARCH_DONE, 0);
-        platform::in_frame(0x801F_BCE0, || fn_801fbce0());
+        platform::in_frame(0x801F_BCE0, || bta_dm_discover_next_device());
     } else {
         platform::write_u8(BTA_DM_SEARCH_DEFERRED, 1);
         platform::write_u32(BTA_DM_DEFER_CALLBACK, 0x801F_B924usize as u32);
-        fn_801fa86c(BTA_DM_DEFER_TIMER, 0, 3000);
+        bta_sys_start_timer(BTA_DM_DEFER_TIMER, 0, 3000);
     }
 }
 
@@ -16514,7 +16514,7 @@ pub unsafe fn fn_801fb89c(report: usize) {
 /// whose bit is clear in [`BTA_DM_PENDING_MASK`]. For a pending entry it takes
 /// a `0xFA`-byte inquiry buffer, clears the bit, starts the connection with
 /// [HCI_CONNECT_DESCRIPTOR] (attempt class `2` for the `0x1200` clock value,
-/// `1` otherwise) and attaches [fn_801fbdc0] as the completion callback. When
+/// `1` otherwise) and attaches [bta_dm_sdp_callback] as the completion callback. When
 /// the attach fails the buffer is freed and the index is forced past the table
 /// so the success message is posted on the next iteration. The success message
 /// is `0x208` with the found mask, the local address and the local name.
@@ -16543,8 +16543,8 @@ pub unsafe fn fn_801fb89c(report: usize) {
 /// # Confidence
 /// medium - the table walk, the two attempt classes, the failure reset to
 /// `0x17` and the success payload are literal; the connection arguments are
-/// inferred from the HCI call sites in [fn_801fb5cc].
-pub unsafe fn fn_801fbb40(bd_addr: usize) {
+/// inferred from the HCI call sites in [bta_dm_sdp_result].
+pub unsafe fn bta_dm_find_services(bd_addr: usize) {
     let handle = bd_addr;
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 4]);
     let descriptor_base = descriptor.as_mut_ptr() as usize;
@@ -16563,7 +16563,7 @@ pub unsafe fn fn_801fbb40(bd_addr: usize) {
             break;
         }
         if (platform::read_u32(BTA_DM_PENDING_MASK) & (1u32 << index)) != 0 {
-            let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0xFA));
+            let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0xFA));
             platform::write_u32(BTA_DM_INQUIRY_BUFFER, buffer as u32);
             if buffer != 0 {
                 let clock =
@@ -16598,7 +16598,7 @@ pub unsafe fn fn_801fbb40(bd_addr: usize) {
                     platform::write_u8(BTA_DM_SCAN_INDEX, index + 1);
                     return;
                 }
-                platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+                platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
                 platform::write_u32(BTA_DM_INQUIRY_BUFFER, 0);
                 platform::write_u8(BTA_DM_SCAN_INDEX, 0x17);
             }
@@ -16609,11 +16609,11 @@ pub unsafe fn fn_801fbb40(bd_addr: usize) {
         );
     }
 
-    let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+    let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
     if buffer != 0 {
         platform::write_u16(buffer, 0x208);
         platform::write_u32(buffer + 0x108, platform::read_u32(BTA_DM_FOUND_MASK));
-        fn_801fa3a4(buffer + 8, BTA_DM_LOCAL_BDADDR);
+        bdcpy(buffer + 8, BTA_DM_LOCAL_BDADDR);
         let mut name = BTA_DM_LOCAL_NAME;
         if platform::read_u8(BTA_DM_LOCAL_NAME) == 0 {
             let stored = platform::call1(BTM_DEVICE_NAME, BTA_DM_LOCAL_BDADDR as u32) as usize;
@@ -16622,7 +16622,7 @@ pub unsafe fn fn_801fbb40(bd_addr: usize) {
             }
         }
         platform::call3(BTA_STRNCPY, (buffer + 0x0E) as u32, name as u32, 0x20);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -16631,8 +16631,8 @@ pub unsafe fn fn_801fbb40(bd_addr: usize) {
 /// When the inquiry database has no further record the query count is cleared
 /// and a `0x207` post ends the search. Otherwise this record's `+2` address
 /// becomes the current search target: the "done" byte is set from the
-/// remote-name cache, the deferred-completion byte is cleared, [fn_801fbee4]
-/// is registered again as the name callback and [fn_801fbb40] starts the
+/// remote-name cache, the deferred-completion byte is cleared, [bta_dm_service_search_remname_cback]
+/// is registered again as the name callback and [bta_dm_find_services] starts the
 /// address scan.
 ///
 /// # Original
@@ -16655,7 +16655,7 @@ pub unsafe fn fn_801fbb40(bd_addr: usize) {
 /// # Confidence
 /// high - the cursor advance, the reset block and the two branches are
 /// literal.
-pub unsafe fn fn_801fbce0() {
+pub unsafe fn bta_dm_discover_next_device() {
     platform::write_u32(
         BTA_DM_INQUIRY_RECORD,
         platform::call1(
@@ -16666,10 +16666,10 @@ pub unsafe fn fn_801fbce0() {
     let cur = platform::read_u32(BTA_DM_INQUIRY_RECORD) as usize;
     if cur == 0 {
         platform::write_u32(BTA_DM_QUERY_COUNT, 0);
-        let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x110));
+        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x110));
         if buffer != 0 {
             platform::write_u16(buffer, 0x207);
-            fn_801fa850(buffer);
+            bta_sys_sendmsg(buffer);
         }
     } else {
         let known = platform::call1(BTM_REMOTE_NAME_KNOWN, (cur + 2) as u32) as u8;
@@ -16680,8 +16680,8 @@ pub unsafe fn fn_801fbce0() {
         platform::write_u32(BTA_DM_FOUND_MASK, 0);
         platform::write_u32(BTA_DM_PENDING_MASK, platform::read_u32(BTA_DM_QUERY_COUNT));
         platform::write_u8(BTA_DM_LOCAL_NAME, 0);
-        fn_801fa3a4(BTA_DM_LOCAL_BDADDR, cur + 2);
-        platform::in_frame(0x801F_BB40, || fn_801fbb40(BTA_DM_LOCAL_BDADDR));
+        bdcpy(BTA_DM_LOCAL_BDADDR, cur + 2);
+        platform::in_frame(0x801F_BB40, || bta_dm_find_services(BTA_DM_LOCAL_BDADDR));
     }
 }
 
@@ -16713,10 +16713,10 @@ pub unsafe fn fn_801fbce0() {
 /// medium - every copy and the store are literal; payload byte `+0x0A` is
 /// never written when the lookup fails (the original leaves it undefined), so
 /// this body writes the `0` the found path uses and says so here.
-pub unsafe fn fn_801fbe08(record: usize) {
+pub unsafe fn bta_dm_inq_results_cb(record: usize) {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x0C]);
     let base = payload.as_mut_ptr() as usize;
-    fn_801fa3a4(base, record + 2);
+    bdcpy(base, record + 2);
     platform::call3(MEMCPY, (base + 6) as u32, (record + 8) as u32, 3);
     platform::write_u8(base + 9, platform::read_u8(record + 0x0E));
 
@@ -16760,10 +16760,10 @@ pub unsafe fn fn_801fbe08(record: usize) {
 /// medium - the copies, the `0x20` clamp and the callback are literal; the
 /// payload offsets `+0x26` and `+0xFE` come from the two overlapping stack
 /// locals, whose roles are inferred as name terminator and stored PIN.
-pub unsafe fn fn_801fc104(reply: usize) {
+pub unsafe fn bta_dm_pinname_cback(reply: usize) {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x101]);
     let base = payload.as_mut_ptr() as usize;
-    fn_801fa3a4(base, BTA_DM_PIN_BDADDR);
+    bdcpy(base, BTA_DM_PIN_BDADDR);
     platform::write_u8(base + 0xFE, platform::read_u8(BTA_DM_PIN_CODE));
     platform::write_u8(base + 0xFF, platform::read_u8(BTA_DM_PIN_CODE + 1));
     platform::write_u8(base + 0x100, platform::read_u8(BTA_DM_PIN_CODE + 2));
@@ -16817,12 +16817,12 @@ pub unsafe fn fn_801fc104(reply: usize) {
 /// medium - the guard, the stores, the trace and the callback are literal; the
 /// pointer derived from `r13-0x4AE8` is the trace level already modelled as
 /// [`SDA_BTA_TRACE_LEVEL`].
-pub unsafe fn fn_801fc1c4(addr: u32, code: usize, name: usize) -> u32 {
+pub unsafe fn bta_dm_pin_cback(addr: u32, code: usize, name: usize) -> u32 {
     if platform::read_u32(BTA_DM_SEARCH_CALLBACK) == 0 {
         return 0x0B;
     }
     if platform::read_u8(name) == 0 {
-        fn_801fa3a4(BTA_DM_PIN_BDADDR, addr as usize);
+        bdcpy(BTA_DM_PIN_BDADDR, addr as usize);
         platform::write_u8(BTA_DM_PIN_CODE, platform::read_u8(code));
         platform::write_u8(BTA_DM_PIN_CODE + 1, platform::read_u8(code + 1));
         platform::write_u8(BTA_DM_PIN_CODE + 2, platform::read_u8(code + 2));
@@ -16837,7 +16837,7 @@ pub unsafe fn fn_801fc1c4(addr: u32, code: usize, name: usize) -> u32 {
 
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x101]);
     let base = payload.as_mut_ptr() as usize;
-    fn_801fa3a4(base, addr as usize);
+    bdcpy(base, addr as usize);
     platform::write_u8(base + 0xFE, platform::read_u8(code));
     platform::write_u8(base + 0xFF, platform::read_u8(code + 1));
     platform::write_u8(base + 0x100, platform::read_u8(code + 2));
@@ -16881,10 +16881,10 @@ pub unsafe fn fn_801fc1c4(addr: u32, code: usize, name: usize) -> u32 {
 /// medium - every copy and flag is literal; the payload offsets follow the
 /// overlapping stack locals, and the meaning of the `0x10`-byte block is
 /// unknown.
-pub unsafe fn fn_801fc2fc(addr: u32, _arg1: u32, key: u32, extra: u32) -> u32 {
+pub unsafe fn bta_dm_new_link_key_cback(addr: u32, _arg1: u32, key: u32, extra: u32) -> u32 {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x110]);
     let base = payload.as_mut_ptr() as usize;
-    fn_801fa3a4(base, addr as usize);
+    bdcpy(base, addr as usize);
     platform::call3(MEMCPY, (base + 6) as u32, key, 0x1F);
     platform::write_u8(base + 0x25, 0);
     platform::call3(MEMCPY, (base + 0xFF) as u32, extra, 0x10);
@@ -16899,7 +16899,7 @@ pub unsafe fn fn_801fc2fc(addr: u32, _arg1: u32, key: u32, extra: u32) -> u32 {
 
 /// Reports a rejected link-key request to the BTM search callback.
 ///
-/// With a non-zero fourth argument the payload is built like [fn_801fc2fc]
+/// With a non-zero fourth argument the payload is built like [bta_dm_new_link_key_cback]
 /// but with all three flag bytes cleared; the callback is only called when it
 /// is installed. The result is always `0`.
 ///
@@ -16924,11 +16924,11 @@ pub unsafe fn fn_801fc2fc(addr: u32, _arg1: u32, key: u32, extra: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the copy and the three cleared flags are literal.
-pub unsafe fn fn_801fc398(addr: u32, _arg1: u32, key: u32, report: u32) -> u32 {
+pub unsafe fn bta_dm_authentication_complete_cback(addr: u32, _arg1: u32, key: u32, report: u32) -> u32 {
     if report != 0 {
         let mut payload = crate::platform::GuestLocal::new( [0u8; 0x110]);
         let base = payload.as_mut_ptr() as usize;
-        fn_801fa3a4(base, addr as usize);
+        bdcpy(base, addr as usize);
         platform::call3(MEMCPY, (base + 6) as u32, key, 0x1F);
         platform::write_u8(base + 0x25, 0);
         platform::write_u8(base + 0x10F, 0);
@@ -16943,8 +16943,8 @@ pub unsafe fn fn_801fc398(addr: u32, _arg1: u32, key: u32, report: u32) -> u32 {
 
 /// Registers or unregisters the inquiry callbacks and re-arms the search timer.
 ///
-/// Bit `0` of [`BTA_DM_SEARCH_FLAGS`] registers [fn_801fc880] on every
-/// discovery-slot record, bit `1` removes [fn_801fc8ec] from every record.
+/// Bit `0` of [`BTA_DM_SEARCH_FLAGS`] registers [bta_dm_rssi_cback] on every
+/// discovery-slot record, bit `1` removes [bta_dm_link_quality_cback] from every record.
 /// Finally, when [`BTA_DM_SEARCH_TIMEOUT`] is non-zero, this same function is
 /// installed at [`BTA_DM_SEARCH_TIMER_CB`] and the timer is armed for that many
 /// seconds.
@@ -16968,7 +16968,7 @@ pub unsafe fn fn_801fc398(addr: u32, _arg1: u32, key: u32, report: u32) -> u32 {
 /// # Confidence
 /// high - both flag tests, the `0x0B` stride, the callback addresses and the
 /// `seconds * 1000` arm are literal.
-pub unsafe fn fn_801fc480() {
+pub unsafe fn bta_dm_signal_strength_timer_cback() {
     let flags = platform::read_u8(BTA_DM_SEARCH_FLAGS);
     if (flags & 1) != 0 {
         let mut index = 0u8;
@@ -16995,7 +16995,7 @@ pub unsafe fn fn_801fc480() {
     let timeout = platform::read_u16(BTA_DM_SEARCH_TIMEOUT);
     if timeout != 0 {
         platform::write_u32(BTA_DM_SEARCH_TIMER_CB, 0x801F_C480usize as u32);
-        fn_801fa86c(BTA_DM_SEARCH_TIMER, 0, timeout as u32 * 1000);
+        bta_sys_start_timer(BTA_DM_SEARCH_TIMER, 0, timeout as u32 * 1000);
     }
 }
 
@@ -17022,13 +17022,13 @@ pub unsafe fn fn_801fc480() {
 /// # Confidence
 /// medium - the size, both stores and the post are literal; the state byte is
 /// recovered from the register convention only.
-pub unsafe fn fn_801fc574(addr: usize, state: u8) {
-    let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x12));
+pub unsafe fn bta_dm_acl_change_cback(addr: usize, state: u8) {
+    let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x12));
     if buffer != 0 {
-        fn_801fa3a4(buffer + 0x0B, addr);
+        bdcpy(buffer + 0x0B, addr);
         platform::write_u8(buffer + 0x0A, state);
         platform::write_u16(buffer, 0x105);
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -17039,7 +17039,7 @@ pub unsafe fn fn_801fc574(addr: usize, state: u8) {
 /// set to `1`/`0` and event `5` is reported. Otherwise the matching slot is
 /// removed by shifting the following slots down; the removal then clears the
 /// "search done" byte and, when a completion was deferred, stops the defer
-/// timer and runs [fn_801fbce0]. A pending DM disable is completed by arming
+/// timer and runs [bta_dm_discover_next_device]. A pending DM disable is completed by arming
 /// the `0x803D1888` timer when the BTM layer reports no outstanding work.
 /// Every path ends with event `6` and the current pending-state byte.
 ///
@@ -17067,26 +17067,26 @@ pub unsafe fn fn_801fc574(addr: usize, state: u8) {
 /// medium - the insert, the shift-down, both timer paths and the two events
 /// are literal; `0x802011D8` is only known to return the byte stored in the
 /// event-6 payload.
-pub unsafe fn fn_801fc5e4(report: usize) {
+pub unsafe fn bta_dm_acl_change(report: usize) {
     let addr = report + 0x0B;
     let count = platform::read_u8(BTA_DM_SEARCH_COUNT);
 
     if platform::read_u8(report + 0x0A) != 0 {
         let mut index = 0usize;
         while index < count as usize
-            && fn_801fa3d8(BTA_DM_STATE_AREA + index * 0xB, addr) != 0
+            && bdcmp(BTA_DM_STATE_AREA + index * 0xB, addr) != 0
         {
             index += 1;
         }
         if index == count as usize {
-            fn_801fa3a4(BTA_DM_STATE_AREA + count as usize * 0xB, addr);
+            bdcpy(BTA_DM_STATE_AREA + count as usize * 0xB, addr);
             platform::write_u8(BTA_DM_SEARCH_COUNT, count + 1);
         }
         let slot = BTA_DM_STATE_AREA + index * 0xB;
         platform::write_u8(slot + 6, 1);
         platform::write_u8(slot + 7, 0);
         let mut payload = crate::platform::GuestLocal::new( [0u8; 8]);
-        fn_801fa3a4(payload.as_mut_ptr() as usize, addr);
+        bdcpy(payload.as_mut_ptr() as usize, addr);
         platform::call2(
             platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize,
             5,
@@ -17097,7 +17097,7 @@ pub unsafe fn fn_801fc5e4(report: usize) {
 
     let mut index = 0usize;
     while index < count as usize {
-        if fn_801fa3d8(BTA_DM_STATE_AREA + index * 0xB, addr) == 0 {
+        if bdcmp(BTA_DM_STATE_AREA + index * 0xB, addr) == 0 {
             break;
         }
         index += 1;
@@ -17116,7 +17116,7 @@ pub unsafe fn fn_801fc5e4(report: usize) {
     platform::write_u8(BTA_DM_SEARCH_COUNT, platform::read_u8(BTA_DM_SEARCH_COUNT) - 1);
 
     if platform::read_u8(BTA_DM_SEARCH_DONE) != 0
-        && fn_801fa3d8(BTA_DM_LOCAL_BDADDR, addr) == 0
+        && bdcmp(BTA_DM_LOCAL_BDADDR, addr) == 0
     {
         platform::write_u8(BTA_DM_SEARCH_DONE, 0);
         if platform::read_u8(BTA_DM_SEARCH_DEFERRED) != 0 {
@@ -17124,21 +17124,21 @@ pub unsafe fn fn_801fc5e4(report: usize) {
                 // observed: "timer stopped".
                 platform::call2(BTA_TRACE_0, 0x503, MSG_TIMER_STOPPED as u32);
             }
-            fn_801fa88c(BTA_DM_DEFER_TIMER);
-            platform::in_frame(0x801F_BCE0, || fn_801fbce0());
+            bta_sys_stop_timer(BTA_DM_DEFER_TIMER);
+            platform::in_frame(0x801F_BCE0, || bta_dm_discover_next_device());
         }
     }
     if platform::read_u8(BTA_DM_DISABLE_PENDING) != 0
         && (call0_ret(BTA_DM_PENDING) as u16) == 0
     {
         platform::write_u8(BTA_DM_DISABLE_PENDING, 0);
-        fn_801fa88c(BTA_DM_DISABLE_TIMER);
+        bta_sys_stop_timer(BTA_DM_DISABLE_TIMER);
         platform::write_u32(BTA_DM_DISABLE_CALLBACK, BTA_DM_DISABLE_LABEL as u32);
-        fn_801fa86c(BTA_DM_DISABLE_TIMER, 0, 1000);
+        bta_sys_start_timer(BTA_DM_DISABLE_TIMER, 0, 1000);
     }
 
     let mut payload = crate::platform::GuestLocal::new( [0u8; 8]);
-    fn_801fa3a4(payload.as_mut_ptr() as usize, addr);
+    bdcpy(payload.as_mut_ptr() as usize, addr);
     platform::write_u8(payload.as_mut_ptr() as usize + 6, call0_ret(BTM_PENDING_STATE) as u8);
     platform::call2(
         platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize,
@@ -17182,7 +17182,7 @@ pub unsafe fn fn_801fc5e4(report: usize) {
 /// medium - the two scans, the registry test and every offset are literal; the
 /// role of the table's third byte (`1` = open request, `2` = already open) is
 /// inferred from the two branches that read it.
-pub unsafe fn fn_801fca3c(event: u32, id: u32, class: u32, bd_addr: usize) {
+pub unsafe fn bta_dm_compress_cback(event: u32, id: u32, class: u32, bd_addr: usize) {
     if event == 0 {
         let table = platform::read_u32(SDA_BTA_DEVICE_DB) as usize;
         let count = platform::read_u8(table + 1);
@@ -17218,7 +17218,7 @@ pub unsafe fn fn_801fca3c(event: u32, id: u32, class: u32, bd_addr: usize) {
                 let record = BTA_DM_DISCOVERY_DB + (index as usize - 1) * 9;
                 platform::write_u8(record + 7, class as u8);
                 platform::write_u8(record + 6, id as u8);
-                fn_801fa3a4(record, bd_addr);
+                bdcpy(record, bd_addr);
                 platform::write_u8(record + 8, 1);
                 if platform::read_u8(SDA_BTA_TRACE_LEVEL) >= 4 {
                     platform::call5(
@@ -17289,7 +17289,7 @@ pub unsafe fn fn_801fca3c(event: u32, id: u32, class: u32, bd_addr: usize) {
 /// # Confidence
 /// medium - the store, the zero test and the two value pairs are literal;
 /// `0x80213058`'s role is inferred from its argument shape.
-pub unsafe fn fn_801fcd7c(event: usize) {
+pub unsafe fn bta_dm_keep_acl(event: usize) {
     let mode = platform::read_u16(event + 6);
     platform::write_u8(BTA_DM_DISABLE_FORCE, mode as u8);
     if (mode & 0xFF) == 0 {
@@ -17330,21 +17330,21 @@ pub unsafe fn fn_801fcd7c(event: usize) {
 /// # Confidence
 /// medium - every store is literal; the argument order is recovered from the
 /// register names (`extraout_r4` = second argument), which Ghidra lost.
-pub unsafe fn fn_801fdbbc(_arg0: u32, handle: u8, value: u16, flag: u8) {
+pub unsafe fn bta_dm_pm_btm_cback(_arg0: u32, handle: u8, value: u16, flag: u8) {
     let record = _arg0 as usize;
-    let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x14));
+    let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x14));
     if buffer != 0 {
         platform::write_u16(buffer, 0x109);
         platform::write_u8(buffer + 0x0E, handle);
         platform::write_u16(buffer + 0x10, value);
         platform::write_u8(buffer + 0x12, flag);
-        fn_801fa3a4(buffer + 8, record);
-        fn_801fa850(buffer);
+        bdcpy(buffer + 8, record);
+        bta_sys_sendmsg(buffer);
     }
 }
 
-/// `0x803A3807`: link-mode flag read by [fn_801f57c0] and written by
-/// [fn_801f36f0]. // inferred: values `0`/`1` select the inquiry scan window.
+/// `0x803A3807`: link-mode flag read by [wud_search_event_stack_callback] and written by
+/// [wud_start_sync_device]. // inferred: values `0`/`1` select the inquiry scan window.
 const WUD_LINK_MODE_3807: usize = 0x803A_3807;
 /// `0x803A3870`: 0x108-byte inquiry-result record (`BD_ADDR` at `+0`, name at
 /// `+6`, extra word at `+0x100`).
@@ -17352,7 +17352,7 @@ const WUD_SEARCH_RESULT: usize = 0x803A_3870;
 /// `0x803A3970`: word copied from inquiry result `+0x100`.
 const WUD_SEARCH_RESULT_EXTRA: usize = 0x803A_3970;
 /// `0x803A3E40`: 0x80-byte device-class block whose last 16 bytes are part of
-/// the checksum in [fn_801f1720].
+/// the checksum in [wud_delete_cleanup_database].
 const WUD_SEARCH_CLASS: usize = 0x803A_3E40;
 /// `0x803A3EC0`: four-byte checksum written at the end of that block.
 const WUD_CHECKSUM: usize = 0x803A_3EC0;
@@ -17381,11 +17381,11 @@ const BTM_LOCAL_VERSION_INFO: usize = 0x8020_36C8;
 /// `0x80203AA4`: starts discovery with a completion callback.
 const BTM_DISCOVERY_START_CB: usize = 0x8020_3AA4;
 /// `0x801DD940`: non-zero once the Balance Board link is established.
-/// // inferred: the same test guards the WBC checksum paths in [fn_801f02f0].
+/// // inferred: the same test guards the WBC checksum paths in [wud_sync_virgin_standard].
 const WUD_BOARD_ACTIVE: usize = 0x801D_D940;
 /// `0x80203C4C`: security grant for one address with a completion callback.
 /// // inferred: the callback is the stored-link-key event handler
-/// [fn_801f5cd0].
+/// [wud_link_key_event_stack_callback].
 const BTM_SECURITY_REQUEST: usize = 0x8020_3C4C;
 /// `0x803D1960`: sixteen 0x20-byte HID device blocks; `+0x0E` is the handle
 /// and `+0x0F` the "unplugged" byte.
@@ -17396,7 +17396,7 @@ const WUD_LINK_LIST_10: usize = 0x803A_3184;
 const WUD_LINK_LIST_6: usize = 0x803A_3134;
 /// `0x803A5081`: second link-key table (six 0x56-byte records).
 const WUD_KEY_TABLE_2: usize = 0x803A_5081;
-/// The ten `HID_HDEV_EVT_*` trace strings printed by [fn_801ff308].
+/// The ten `HID_HDEV_EVT_*` trace strings printed by [bta_hh_cback].
 const MSG_HID_EVT_OPEN: usize = 0x8034_7B24;
 const MSG_HID_EVT_CLOSE: usize = 0x8034_7B38;
 const MSG_HID_EVT_RETRYING: usize = 0x8034_7B4C;
@@ -17444,11 +17444,11 @@ const MSG_HID_EVENT_CBACK: usize = 0x8034_7C08;
 /// # Confidence
 /// medium - every branch, copy and constant is literal; the two-argument group
 /// callback and the `0x80203A04` setter are identified by address only.
-pub unsafe fn fn_801f57c0(event: u32, payload: usize) {
+pub unsafe fn wud_search_event_stack_callback(event: u32, payload: usize) {
     match event {
         0 => {
             // observed: "INQUIRY_RESULT ..." with the ten payload bytes.
-            fn_801f6a70();
+            wud_debug_print();
             platform::write_u8(SDA_WUD_4B1A, platform::read_u8(payload + 9));
             let mode_flag = platform::read_u8(WUD_LINK_MODE_3807);
             let mode = if mode_flag == 1 {
@@ -17471,7 +17471,7 @@ pub unsafe fn fn_801f57c0(event: u32, payload: usize) {
         }
         1 => {
             // observed: "INQUIRY COMPLETED".
-            fn_801f6a70();
+            wud_debug_print();
         }
         2 => {
             platform::call3(MEMCPY, WUD_SEARCH_RESULT as u32, payload as u32, 6);
@@ -17487,16 +17487,16 @@ pub unsafe fn fn_801f57c0(event: u32, payload: usize) {
                 platform::read_u8(SDA_WUD_4B19).wrapping_add(1),
             );
             // observed: "DISCOVER_RESULT ..." with the address, name and word.
-            fn_801f6a70();
+            wud_debug_print();
         }
         3 => {
             // observed: "DISCOVER_COMPLETED".
-            fn_801f6a70();
+            wud_debug_print();
             platform::write_u8(BTA_HH_PENDING_MODE, 4);
         }
         4 => {
             // observed: "SEARCH_CANCEL".
-            fn_801f6a70();
+            wud_debug_print();
             platform::call4(
                 WUD_SEARCH_ABORT_REQUEST,
                 0xFC4C,
@@ -17510,7 +17510,7 @@ pub unsafe fn fn_801f57c0(event: u32, payload: usize) {
         }
         _ => {
             // observed: "Warning: Search Callback returns ...".
-            fn_801f6a70();
+            wud_debug_print();
         }
     }
 }
@@ -17545,7 +17545,7 @@ pub unsafe fn fn_801f57c0(event: u32, payload: usize) {
 /// medium - the two removal loops, the three results and the checksum fold are
 /// literal; the seed halves and the `0x803A3E40` block are named from their
 /// use only.
-pub unsafe fn fn_801f1720() -> u32 {
+pub unsafe fn wud_delete_cleanup_database() -> u32 {
     let token = disable_interrupts();
     let connected = platform::read_u8(BTA_HH_LINK_COUNT);
     restore_interrupts(token);
@@ -17557,13 +17557,13 @@ pub unsafe fn fn_801f1720() -> u32 {
     for index in 0..10 {
         let record = BTA_HH_DEVICE_TABLE + index * 0x60;
         if platform::read_u8(record + 0x59) == 1 {
-            platform::in_frame(0x801F_4620, || fn_801f4620((record + 0x40) as u32));
+            platform::in_frame(0x801F_4620, || wu_di_remove_device((record + 0x40) as u32));
         }
     }
     for index in 0..6 {
         let record = BTA_HH_DEVICE_TABLE_2 + index * 0x60;
         if platform::read_u8(record + 0x59) == 1 {
-            platform::in_frame(0x801F_4620, || fn_801f4620((record + 0x40) as u32));
+            platform::in_frame(0x801F_4620, || wu_di_remove_device((record + 0x40) as u32));
         }
     }
 
@@ -17602,7 +17602,7 @@ pub unsafe fn fn_801f1720() -> u32 {
 /// With the search state idle this scans the sixteen device records: the first
 /// one whose `+0x5C` byte is `1` starts a security grant and clears that byte,
 /// and any other live record whose `+0x5C` is not `3` is looked up and cleared
-/// through [fn_801f47a0]. The function returns `2` when a grant started,
+/// through [wu_di_get_dev_info]. The function returns `2` when a grant started,
 /// `3` when the scan completed, and `2` when the search state is busy.
 ///
 /// # Original
@@ -17627,7 +17627,7 @@ pub unsafe fn fn_801f1720() -> u32 {
 /// medium - the scan, the `0x5C` states, the clear and the security call are
 /// literal; the return value travels through the `0x802DCDC0` epilogue helper,
 /// which the export prints as a call with the state word.
-pub unsafe fn fn_801f1ca0() -> u32 {
+pub unsafe fn wud_stack_check_device_info() -> u32 {
 
     if platform::read_u8(BTA_HH_SEARCH_STATE_312E) != 0 {
         return 2;
@@ -17648,7 +17648,7 @@ pub unsafe fn fn_801f1ca0() -> u32 {
                 return 2;
             }
             if platform::read_u8(record + 0x5C) != 3 {
-                let target = platform::in_frame(0x801F_47A0, || fn_801f47a0((record + 0x40) as u32)) as usize;
+                let target = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info((record + 0x40) as u32)) as usize;
                 if target != 0 {
                     let token = disable_interrupts();
                     platform::call3(MEMSET, target as u32, 0, 0x60);
@@ -17664,10 +17664,10 @@ pub unsafe fn fn_801f1ca0() -> u32 {
 /// Advances the WUD bring-up handshake by one state.
 ///
 /// State `1` arms discovery (only when the enable flags are `1`) and moves to
-/// `2`; state `2` runs [fn_801f1ca0] and adopts its result; state `3` stops
+/// `2`; state `2` runs [wud_stack_check_device_info] and adopts its result; state `3` stops
 /// the WUD alarm, reads the local version block and either starts the BCM2045
-/// patch download ([fn_801f4250], firmware `0x0A7`) or the normal bring-up
-/// ([fn_801f4350]) before moving to `4`. A non-zero search state at `3`
+/// patch download ([wud_append_runtime_patch], firmware `0x0A7`) or the normal bring-up
+/// ([wud_init_sub]) before moving to `4`. A non-zero search state at `3`
 /// returns to `2` instead.
 ///
 /// # Original
@@ -17694,7 +17694,7 @@ pub unsafe fn fn_801f1ca0() -> u32 {
 /// # Confidence
 /// medium - the state machine and the `0x0A7` firmware compare are literal;
 /// the ten-byte version block layout is inferred from the five trace arguments.
-pub unsafe fn fn_801f1db0() {
+pub unsafe fn wud_stack_handler() {
     let state = platform::read_u8(BT_OPEN_STATE_312F);
     if state == 1 {
         if platform::read_u32(BTA_HH_ENABLE_FLAGS) == 1 {
@@ -17707,7 +17707,7 @@ pub unsafe fn fn_801f1db0() {
         }
         platform::write_u8(BT_OPEN_STATE_312F, 2);
     } else if state == 2 {
-        let next = platform::in_frame(0x801F_1CA0, || fn_801f1ca0()) as u8;
+        let next = platform::in_frame(0x801F_1CA0, || wud_stack_check_device_info()) as u8;
         platform::write_u8(BT_OPEN_STATE_312F, next);
     } else if state == 3 {
         if platform::read_u8(BTA_HH_SEARCH_STATE_312E) == 0 {
@@ -17716,16 +17716,16 @@ pub unsafe fn fn_801f1db0() {
             let base = version.as_mut_ptr() as usize;
             platform::call1(BTM_LOCAL_VERSION_INFO, base as u32);
             // observed: the five version traces, in this order.
-            fn_801f6a70();
-            fn_801f6a70();
-            fn_801f6a70();
-            fn_801f6a70();
-            fn_801f6a70();
-            fn_801f6a70();
+            wud_debug_print();
+            wud_debug_print();
+            wud_debug_print();
+            wud_debug_print();
+            wud_debug_print();
+            wud_debug_print();
             if (platform::read_u16(base + 2) & 0x0FFF) == 0x0A7 {
-                platform::in_frame(0x801F_4250, || fn_801f4250());
+                platform::in_frame(0x801F_4250, || wud_append_runtime_patch());
             } else {
-                platform::in_frame(0x801F_4350, || fn_801f4350());
+                platform::in_frame(0x801F_4350, || wud_init_sub());
             }
             platform::write_u8(BT_OPEN_STATE_312F, 4);
         } else {
@@ -17769,9 +17769,9 @@ pub unsafe fn fn_801f1db0() {
 /// medium - every loop, stride and copy is literal; the counter bytes at
 /// `0x803A3132`/`0x803A3133` are the counters wave 89 documented, and the
 /// alarm callback is a label inside the next function.
-pub unsafe fn fn_801f3310(record: usize) {
+pub unsafe fn wud_shutdown(record: usize) {
     // observed: "WUDShutdown ...".
-    fn_801f6a70();
+    wud_debug_print();
 
     let token = disable_interrupts();
     disable_interrupts();
@@ -17848,7 +17848,7 @@ pub unsafe fn fn_801f3310(record: usize) {
 ///
 /// A trace string is chosen per event id, then the event is translated into
 /// one of the `0x170x` API request ids; events `4` and `6` hand the caller's
-/// word to [fn_801faaf0] instead, and event `8` (virtual-cable unplug) marks
+/// word to [utl_freebuf] instead, and event `8` (virtual-cable unplug) marks
 /// the matching device block's `+0x0F` byte and posts nothing. When an id was
 /// produced, a `0x18`-byte message carrying the handle, two words and the
 /// event word is posted.
@@ -17864,14 +17864,14 @@ pub unsafe fn fn_801f3310(record: usize) {
 /// * `event` - `HID_HDEV_EVT_*` id (`0`..`8`).
 /// * `word0` - stored at message `+8`.
 /// * `word1` - stored at message `+12`; also the word passed to
-///   [fn_801faaf0] for events `4`/`6`.
+///   [utl_freebuf] for events `4`/`6`.
 ///
 /// # Returns
 /// `()`.
 ///
 /// # Side effects
 /// One trace, possibly one device-block byte store, one optional
-/// [fn_801faaf0] call and one `0x18`-byte post.
+/// [utl_freebuf] call and one `0x18`-byte post.
 ///
 /// # Safety
 /// `handle` must index an existing device block for event `8`; the GKI pool
@@ -17881,7 +17881,7 @@ pub unsafe fn fn_801f3310(record: usize) {
 /// medium - every id mapping and store is literal; the `0x1710` sentinel that
 /// suppresses the post is an unassigned id, and the `+0x0F` byte is named from
 /// its only writer here.
-pub unsafe fn fn_801ff308(handle: u32, event: u32, word0: u32, word1: u32) {
+pub unsafe fn bta_hh_cback(handle: u32, event: u32, word0: u32, word1: u32) {
     if platform::read_u8(SDA_BTA_TRACE_LEVEL) > 4 {
         let message = match event {
             0 => MSG_HID_EVT_OPEN,
@@ -17906,7 +17906,7 @@ pub unsafe fn fn_801ff308(handle: u32, event: u32, word0: u32, word1: u32) {
         4 | 6 => {
             let mut word = crate::platform::GuestLocal::new( [0u8; 4]);
             platform::write_u32(word.as_mut_ptr() as usize, word1);
-            platform::in_frame(0x801F_AAF0, || fn_801faaf0(word.as_mut_ptr() as usize));
+            platform::in_frame(0x801F_AAF0, || utl_freebuf(word.as_mut_ptr() as usize));
         }
         5 => request = 0x1705,
         7 => request = 0x1706,
@@ -17925,13 +17925,13 @@ pub unsafe fn fn_801ff308(handle: u32, event: u32, word0: u32, word1: u32) {
     }
 
     if request != 0x1710 {
-        let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x18));
+        let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x18));
         if buffer != 0 {
             platform::write_u16(buffer, request);
             platform::write_u16(buffer + 6, handle as u16);
             platform::write_u32(buffer + 8, word0);
             platform::write_u32(buffer + 12, word1);
-            fn_801fa850(buffer);
+            bta_sys_sendmsg(buffer);
         }
     }
 }
@@ -17972,9 +17972,9 @@ pub unsafe fn fn_801ff308(handle: u32, event: u32, word0: u32, word1: u32) {
 /// medium - the clear, every store and the size are literal; `attr` is
 /// recovered from the lost `r4` register only, and the address source is the
 /// record getter.
-pub unsafe fn fn_801ff808(record: u32, attr: u16, subclass: u8, app_id: u8, params: usize) {
+pub unsafe fn bta_hh_add_dev(record: u32, attr: u16, subclass: u8, app_id: u8, params: usize) {
     let record = record as usize;
-    let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x1C));
+    let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x1C));
     if buffer != 0 {
         platform::call3(MEMSET, buffer as u32, 0, 0x1C);
         platform::write_u16(buffer, 0x170A);
@@ -17984,8 +17984,8 @@ pub unsafe fn fn_801ff808(record: u32, attr: u16, subclass: u8, app_id: u8, para
         platform::write_u8(buffer + 0x12, subclass);
         platform::write_u8(buffer + 0x13, app_id);
         platform::call3(MEMCPY, (buffer + 0x14) as u32, params as u32, 8);
-        fn_801fa3a4(buffer + 8, record);
-        fn_801fa850(buffer);
+        bdcpy(buffer + 8, record);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -18007,7 +18007,7 @@ pub unsafe fn fn_801ff808(record: u32, attr: u16, subclass: u8, app_id: u8, para
 
 /// `r13-0x4B30`: word cleared together with [SDA_WUD_4B2C]. // unknown: role.
 const SDA_WUD_4B30: usize = SDA_BASE - 0x4B30;
-/// `r13-0x4B50`: BTA-init "already started" word owned by [fn_801f3190].
+/// `r13-0x4B50`: BTA-init "already started" word owned by [wud_init].
 const SDA_BTA_INIT_DONE: usize = SDA_BASE - 0x4B50;
 /// `r13-0x4B43`: byte forwarded to the three 0x8021/0x801F bring-up calls.
 /// // unknown: queue/task id, or the HID host instance number.
@@ -18020,7 +18020,7 @@ const SDA_BTA_INIT_CB: usize = SDA_BASE - 0x4B3C;
 const SDA_BOOT_TICKS_5004: usize = SDA_BASE - 0x5004;
 
 /// `0x803A3868`: scan timer reload value (`0x32` ticks) written by
-/// [fn_801f0020]. // inferred: only ever stored together with the 0x1D state.
+/// [wud_sync_prepare_search]. // inferred: only ever stored together with the 0x1D state.
 const WUD_SCAN_TIMER_TICKS: usize = 0x803A_3868;
 /// `0x803A3806`: one-byte mode handed to the pairing callback.
 const WUD_MODE_3806: usize = 0x803A_3806;
@@ -18029,7 +18029,7 @@ const WUD_MODE_3806: usize = 0x803A_3806;
 /// // inferred: both are `(flag, mode)` callbacks of the same shape.
 const WUD_PAIR_CALLBACK_3120: usize = 0x803A_3120;
 /// `0x803A39D1`: BTA connection state byte written by the name/pairing steps
-/// ([fn_801f0180], [fn_801f02f0]). // unknown: only values `2` and `0x0C` are
+/// ([wud_sync_try_connect], [wud_sync_virgin_standard]). // unknown: only values `2` and `0x0C` are
 /// observed in this band.
 const BTA_DM_STATE_39D1: usize = 0x803A_39D1;
 /// `0x803A3876`: name field (`+6`) of the inquiry-result record
@@ -18084,13 +18084,13 @@ const BT_FATAL_REPORT: usize = 0x801A_D4E0;
 /// set by the link-down handler. // inferred: forces a save on the next pass.
 const SDA_WUD_4B1C: usize = SDA_BASE - 0x4B1C;
 /// `0x803A3829`: second sync-event parameter (`event[1]`), stored by
-/// [fn_801f59d0]. // unknown: role.
+/// [wud_vendor_specific_event_stack_callback]. // unknown: role.
 const WUD_SYNC_PARAM_3829: usize = 0x803A_3829;
 /// `0x803463E0`: `"title/00010004/52464E4A/data/RP"` save path.
 const WUD_SAVE_PATH: usize = 0x8034_63E0;
 /// `0x801F2650`: WUD state-`2` step (not translated in this lane).
 const WUD_STATE_STEP_2650: usize = 0x801F_2650;
-/// `0x801F5260`: WUD cleanup-stack callback installed by [fn_801f2b80].
+/// `0x801F5260`: WUD cleanup-stack callback installed by [wud_init_handler].
 const WUD_CLEANUP_CALLBACK: usize = 0x801F_5260;
 /// `0x801F1F70`: device-table migration step run from state `3`.
 const WUD_DEVICE_MIGRATE: usize = 0x801F_1F70;
@@ -18113,7 +18113,7 @@ const BTA_DM_STATE_39D2: usize = 0x803A_39D2;
 const BTA_DM_STATE_39D3: usize = 0x803A_39D3;
 /// `0x803A3822`: six-byte host address copied out of the cleanup event.
 const WUD_HOST_ADDR: usize = 0x803A_3822;
-/// `0x801F6480`: BTA enable callback passed to [fn_801ff5a0].
+/// `0x801F6480`: BTA enable callback passed to [bta_hh_enable].
 const BTA_ENABLE_CALLBACK: usize = 0x801F_6480;
 /// `0x801F9EF0`: BTA disable hook; called with the `0x801F5220` continuation.
 const BTA_DISABLE_HOOK: usize = 0x801F_9EF0;
@@ -18123,7 +18123,7 @@ const MSG_LINK_COUNT_RESET: usize = 0x8034_6C38;
 
 /// `0x803D1960`: first of sixteen `0x20`-byte HID control blocks.
 const HID_CONTROL_BLOCK: usize = 0x803D_1960;
-/// `r2-0x3460`: second six-byte address compared by [fn_801ffec4]; a record
+/// `r2-0x3460`: second six-byte address compared by [bta_hh_find_cb]; a record
 /// matching it is not reported as found. // unknown: probably the "no device"
 /// sentinel.
 const HID_NULL_ADDR: usize = SDA2_BASE - 0x3460;
@@ -18154,8 +18154,8 @@ const HID_TRACE_6: usize = 0x801F_9D90;
 /// `0x801F87B0`: pool error reporter `(code, message)`.
 const GKI_POOL_ERROR: usize = 0x801F_87B0;
 
-/// Packs the nine-byte channel-request record used by [fn_801f0020] and
-/// [fn_801f09a0]: two zero halfwords, the `1` field, a zero halfword and the
+/// Packs the nine-byte channel-request record used by [wud_sync_prepare_search] and
+/// [wud_sync_done]: two zero halfwords, the `1` field, a zero halfword and the
 /// trailing flag byte. Big-endian order, exactly as Ghidra lays out the stack
 /// locals `local_28`..`local_20`.
 fn channel_request_record(a: u16, b: u16, c: u16, d: u16, e: u8) -> [u8; 9] {
@@ -18171,7 +18171,7 @@ fn channel_request_record(a: u16, b: u16, c: u16, d: u16, e: u8) -> [u8; 9] {
 /// Scans the sixteen device records for state `9` and starts one channel
 /// request for it.
 ///
-/// Clears the two WUD mode bytes and forwards `(0, 0)` to [`fn_801fcfcc`].
+/// Clears the two WUD mode bytes and forwards `(0, 0)` to [`bta_dm_set_visibility_801fcfcc`].
 /// When a removal is pending it first checks for the fully connected state
 /// (link count `4` and active handles `4`), then walks the ten records at
 /// `0x803A3204` followed by the six at `0x803A35C4` looking for byte `+0x59`
@@ -18204,12 +18204,12 @@ fn channel_request_record(a: u16, b: u16, c: u16, d: u16, e: u8) -> [u8; 9] {
 /// # Confidence
 /// high - every branch, the state `9` test, the nine-byte record values and
 /// the two return constants are literal in the export.
-pub unsafe fn fn_801f0020() -> u32 {
+pub unsafe fn wud_sync_prepare_search() -> u32 {
     let token = disable_interrupts();
     platform::write_u8(WUD_MODE_380B, 0);
     platform::write_u8(WUD_MODE_380A, 0);
     restore_interrupts(token);
-    platform::in_frame(0x801F_CFCC, || fn_801fcfcc(0, 0));
+    platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(0, 0));
 
     let mut result = 0x0E;
     if platform::read_u8(WUD_PENDING_REMOVE) != 0 {
@@ -18273,7 +18273,7 @@ pub unsafe fn fn_801f0020() -> u32 {
 /// at `0x803A3184` for the first record whose own name is the WBC name. When
 /// that record is found and its state byte is `0` or `1`, and the local
 /// address matches its `+0x40` address, the record is removed through
-/// [`fn_801f4d50`] / [`fn_801f4620`]. The same `2`/`0x12`/`6` result is then
+/// [`wu_di_move_bottom_std_dev_info_ptr`] / [`wu_di_remove_device`]. The same `2`/`0x12`/`6` result is then
 /// produced. Otherwise returns `0xFF`.
 ///
 /// # Original
@@ -18303,12 +18303,12 @@ pub unsafe fn fn_801f0020() -> u32 {
 /// medium - the compares, the state test and the two posts are literal; the
 /// callee `0x801F4D50` takes its record from the `0x802DCD5C` getter, so the
 /// Rust call passes no argument even though the export shows one.
-pub unsafe fn fn_801f0180() -> u32 {
+pub unsafe fn wud_sync_try_connect() -> u32 {
     let mut result = 0xFF;
 
     if platform::call3(BT_NAME_MATCH, WUD_SEARCH_RESULT_NAME as u32, WUD_NAME_RVL_CNT as u32, 0x10) == 0 {
         platform::write_u8(BTA_DM_STATE_39D1, 2);
-        platform::in_frame(0x801F_F6C4, || fn_801ff6c4(WUD_DEFAULT_ADDR, 0, 0x12));
+        platform::in_frame(0x801F_F6C4, || bta_hh_open(WUD_DEFAULT_ADDR, 0, 0x12));
         result = 6;
     }
 
@@ -18328,7 +18328,7 @@ pub unsafe fn fn_801f0180() -> u32 {
         restore_interrupts(token);
         if found != 0 {
             // observed: "Found the registered WBC in database".
-            fn_801f6a70();
+            wud_debug_print();
             if platform::read_u8(found + 0x59) >= 2 {
                 return result;
             }
@@ -18340,13 +18340,13 @@ pub unsafe fn fn_801f0180() -> u32 {
             ) != 0
             {
                 // observed: "Removed WBC data".
-                fn_801f6a70();
-                platform::in_frame(0x801F_4D50, || fn_801f4d50(found));
-                platform::in_frame(0x801F_4620, || fn_801f4620((found + 0x40) as u32));
+                wud_debug_print();
+                platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(found));
+                platform::in_frame(0x801F_4620, || wu_di_remove_device((found + 0x40) as u32));
             }
         }
         platform::write_u8(BTA_DM_STATE_39D1, 2);
-        platform::in_frame(0x801F_F6C4, || fn_801ff6c4(WUD_DEFAULT_ADDR, 0, 0x12));
+        platform::in_frame(0x801F_F6C4, || bta_hh_open(WUD_DEFAULT_ADDR, 0, 0x12));
         result = 6;
     }
 
@@ -18388,7 +18388,7 @@ pub unsafe fn fn_801f0180() -> u32 {
 /// # Confidence
 /// high - the `count != 1` gate (printed as a leading-zero test), the `0x46`
 /// stride, both copy offsets and the three result values are literal.
-pub unsafe fn fn_801f0670() -> u32 {
+pub unsafe fn wud_sync_stored_dev_info_to_nand() -> u32 {
     let extensions = call0_ret(BT_EXTENSION_COUNT);
     let mut result;
     // observed: `countLeadingZeros(count - 1) >> 5 == 0`, i.e. `count != 1`.
@@ -18419,7 +18419,7 @@ pub unsafe fn fn_801f0670() -> u32 {
             node = platform::read_u32(node + 8) as usize;
         }
         // observed: "%d devices is stored into SC", index.
-        fn_801f6a70();
+        wud_debug_print();
 
         if platform::call1(BT_CONFIG_FLUSH, WUD_LINK_OBJECT_A as u32) == 0 {
             result = 0x16;
@@ -18449,7 +18449,7 @@ pub unsafe fn fn_801f0670() -> u32 {
 /// for state byte `+0x59 == 8`. A hit posts a second channel request built
 /// from `{8, 8, 1, 0, 2}` and returns `0x0E`. Otherwise it stops the WUD alarm,
 /// and when the "already started" word `0x803A4B48` is zero it re-arms the mode
-/// bytes (`0x803A380B = 0`, `0x803A380A = 1`) and calls [`fn_801fcfcc`] with
+/// bytes (`0x803A380B = 0`, `0x803A380A = 1`) and calls [`bta_dm_set_visibility_801fcfcc`] with
 /// `(0, 1)`. It then invokes the pairing-complete callback (`0x803A3120`, or
 /// the sync callback `0x803A3124` when the tail-reuse flag is set) with
 /// `(1, 0x803A3806)`, traces `"Pairing Done"` and returns `0`.
@@ -18467,7 +18467,7 @@ pub unsafe fn fn_801f0670() -> u32 {
 ///
 /// # Side effects
 /// Optional `0x80205CEC` request, alarm stop, two mode-byte writes, one
-/// [`fn_801fcfcc`] call, one callback and one trace.
+/// [`bta_dm_set_visibility_801fcfcc`] call, one callback and one trace.
 ///
 /// # Safety
 /// The device tables, the alarm object and any installed callback must be
@@ -18476,7 +18476,7 @@ pub unsafe fn fn_801f0670() -> u32 {
 /// # Confidence
 /// high - the state test, the nine-byte record values, the callback selection
 /// and the two return values are literal.
-pub unsafe fn fn_801f09a0() -> u32 {
+pub unsafe fn wud_sync_done() -> u32 {
     if platform::read_u8(WUD_LINK_MODE_3807) != 0 {
         // observed: `{8, 8, 1, 0, 2}` laid out as the five stack locals.
         let record = crate::platform::GuestLocal::new( channel_request_record(8, 8, 1, 0, 2));
@@ -18507,7 +18507,7 @@ pub unsafe fn fn_801f09a0() -> u32 {
         platform::write_u8(WUD_MODE_380B, 0);
         platform::write_u8(WUD_MODE_380A, 1);
         restore_interrupts(token);
-        platform::in_frame(0x801F_CFCC, || fn_801fcfcc(0, 1));
+        platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(0, 1));
     }
 
     let callback = if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
@@ -18523,7 +18523,7 @@ pub unsafe fn fn_801f09a0() -> u32 {
         );
     }
     // observed: "Pairing Done".
-    fn_801f6a70();
+    wud_debug_print();
     0
 }
 
@@ -18536,7 +18536,7 @@ pub unsafe fn fn_801f09a0() -> u32 {
 /// Under the interrupt lock it picks a free record from the ten at
 /// `0x803A3204` (or the tail slot when the reuse flag is set). A free record is
 /// filled from the default record (`0x60` bytes), registered through
-/// [`fn_801f44c0`] / [`fn_801f4c30`] and returned with state `7`. On the WBC
+/// [`wu_di_register_device`] / [`wu_di_move_top_std_dev_info_ptr`] and returned with state `7`. On the WBC
 /// path the record is also spliced into the six-slot list, its key/name/extra
 /// bytes are staged at `0x803A3DAD`, and the identity block at `0x803A3E40` is
 /// folded into the checksum at `0x803A3EC0`. The record pointer is finally
@@ -18568,9 +18568,9 @@ pub unsafe fn fn_801f09a0() -> u32 {
 ///
 /// # Confidence
 /// medium - every branch, copy size and offset is literal; the eight-by-eight
-/// halfword fold reproduces the same checksum shape as [fn_801f1720], and the
+/// halfword fold reproduces the same checksum shape as [wud_delete_cleanup_database], and the
 /// `0x802DCD70` value is discarded exactly as in the export.
-pub unsafe fn fn_801f02f0() -> u32 {
+pub unsafe fn wud_sync_virgin_standard() -> u32 {
 
     if platform::read_u32(SDA_WUD_4B38) != 0
         && platform::call3(
@@ -18600,8 +18600,8 @@ pub unsafe fn fn_801f02f0() -> u32 {
                 let tail_slot = platform::read_u32(WUD_TAIL_B) as usize;
                 let previous_slot = platform::read_u32(tail_slot + 4) as usize;
                 let previous = platform::read_u32(previous_slot) as usize;
-    platform::in_frame(0x801F_4D50, || fn_801f4d50(previous));
-                platform::in_frame(0x801F_4620, || fn_801f4620((previous + 0x40) as u32));
+    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(previous));
+                platform::in_frame(0x801F_4620, || wu_di_remove_device((previous + 0x40) as u32));
             }
         }
     }
@@ -18613,7 +18613,7 @@ pub unsafe fn fn_801f02f0() -> u32 {
         // observed: `*DAT_803a3188` = device pointer of the ten-slot tail.
         let tail_slot = platform::read_u32(WUD_TAIL_B) as usize;
         let tail = platform::read_u32(tail_slot) as usize;
-        platform::in_frame(0x801F_4620, || fn_801f4620((tail + 0x40) as u32));
+        platform::in_frame(0x801F_4620, || wu_di_remove_device((tail + 0x40) as u32));
     }
 
     let token = disable_interrupts();
@@ -18623,7 +18623,7 @@ pub unsafe fn fn_801f02f0() -> u32 {
             let candidate = BTA_HH_DEVICE_TABLE + index * 0x60;
             if platform::read_u8(candidate + 0x59) == 0 {
                 // observed: "new entry index is %d", index.
-                fn_801f6a70();
+                wud_debug_print();
                 slot = candidate;
                 break;
             }
@@ -18637,13 +18637,13 @@ pub unsafe fn fn_801f02f0() -> u32 {
     let mut result = 0xFF;
     if slot != 0 && platform::read_u8(slot + 0x59) == 0 {
         platform::call3(MEMCPY, slot as u32, BTA_HH_DEFAULT_DEVICE as u32, 0x60);
-        platform::in_frame(0x801F_44C0, || fn_801f44c0((slot + 0x40) as u32));
-    platform::in_frame(0x801F_4C30, || fn_801f4c30(slot));
+        platform::in_frame(0x801F_44C0, || wu_di_register_device((slot + 0x40) as u32));
+    platform::in_frame(0x801F_4C30, || wu_di_move_top_std_dev_info_ptr(slot));
 
         if platform::read_u32(SDA_WUD_4B38) != 0
             && platform::call3(BT_NAME_MATCH, slot as u32, WUD_NAME_RVL_WBC as u32, 0x10) == 0
         {
-    platform::in_frame(0x801F_5000, || fn_801f5000(slot));
+    platform::in_frame(0x801F_5000, || wu_di_move_top_of_unused_std_device(slot));
             platform::call3(MEMSET, WUD_STAGE_KEY as u32, 0, 0x46);
             platform::call3(MEMCPY, WUD_STAGE_KEY as u32, (slot + 0x40) as u32, 6);
             platform::call3(MEMCPY, WUD_STAGE_DEVICE as u32, slot as u32, 0x40);
@@ -18681,11 +18681,11 @@ pub unsafe fn fn_801f02f0() -> u32 {
 ///
 /// Clears the pending open mode `0x803A312C`, then dispatches on
 /// `0x803A312D`:
-/// `0` does nothing; `1` forwards `(0, 0)` to [`fn_801fcfcc`] and moves to `2`;
-/// `2` adopts [`fn_801f1680`]; `3` adopts [`fn_801f1720`]; `5` (when the
+/// `0` does nothing; `1` forwards `(0, 0)` to [`bta_dm_set_visibility_801fcfcc`] and moves to `2`;
+/// `2` adopts [`wud_delete_disconnect_all`]; `3` adopts [`wud_delete_cleanup_database`]; `5` (when the
 /// extension count is not `1`) clears both link-activity objects and either
 /// moves to `8` when both queries return `0`, or to `6` and re-arms the
-/// sampling callback [`fn_801f1620`]; `8` restarts the alarm with the saved
+/// sampling callback [`wud_delete_flush_callback`]; `8` restarts the alarm with the saved
 /// mode bytes and invokes the sync callback; `9`..`99` start the first save
 /// write; `100`..`0x64` start the second; `0x65` starts the create call;
 /// `0x66` traces the WBC identity block and stores the calibration; `0x67`
@@ -18718,7 +18718,7 @@ pub unsafe fn fn_801f02f0() -> u32 {
 /// arguments and the alarm period are literal; the `0x801D8C70`/`0x801D96D0`/
 /// `0x801D98C0`/`0x801D8B50` save calls are identified only by their argument
 /// shape and the strings next to them.
-pub unsafe fn fn_801f1930() {
+pub unsafe fn wud_delete_handler() {
     platform::write_u8(BTA_HH_PENDING_MODE, 0);
     let state = platform::read_u8(BT_OPEN_STATE_312D);
 
@@ -18728,13 +18728,13 @@ pub unsafe fn fn_801f1930() {
 
     if state < 7 {
         if state == 3 {
-            platform::write_u8(BT_OPEN_STATE_312D, platform::in_frame(0x801F_1720, || fn_801f1720()) as u8);
+            platform::write_u8(BT_OPEN_STATE_312D, platform::in_frame(0x801F_1720, || wud_delete_cleanup_database()) as u8);
         } else if state < 3 {
             if state == 1 {
-                platform::in_frame(0x801F_CFCC, || fn_801fcfcc(0, 0));
+                platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(0, 0));
                 platform::write_u8(BT_OPEN_STATE_312D, 2);
             } else if state != 0 {
-                platform::write_u8(BT_OPEN_STATE_312D, platform::in_frame(0x801F_1680, || fn_801f1680()) as u8);
+                platform::write_u8(BT_OPEN_STATE_312D, platform::in_frame(0x801F_1680, || wud_delete_disconnect_all()) as u8);
             }
         } else if state == 5 && call0_ret(WPAD_NOT_READY) != 1 {
             platform::call3(MEMSET, WUD_LINK_OBJECT_A as u32, 0, 0x461);
@@ -18773,7 +18773,7 @@ pub unsafe fn fn_801f1930() {
             platform::write_u8(WUD_MODE_380B, 0);
             platform::write_u8(WUD_MODE_380A, mode);
             restore_interrupts(token);
-            platform::in_frame(0x801F_CFCC, || fn_801fcfcc(0, mode));
+            platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(0, mode));
             platform::call1(WPAD_ALARM_STOP, WUD_ALARM_OBJECT as u32);
             platform::write_u8(BT_OPEN_STATE_312D, 0);
             let callback = platform::read_u32(WUD_CLEAR_CALLBACK);
@@ -18783,7 +18783,7 @@ pub unsafe fn fn_801f1930() {
             platform::write_u8(BT_OPEN_STATE_312D, 0);
         } else if platform::read_u8(SDA_WUD_4B2C) == 0 {
             // observed: "WbcSaveData: %s", WUD_SAVE_PATH.
-            fn_801f6a70();
+            wud_debug_print();
             platform::write_u8(SDA_WUD_4B2C, 1);
             platform::call5(
                 BT_SAVE_WRITE,
@@ -18806,11 +18806,11 @@ pub unsafe fn fn_801f1930() {
         }
     } else if state < 0x67 && platform::read_u8(SDA_WUD_4B2C) == 0 {
         // observed: "WBC to WiiFit" plus five hex dumps of the staged block.
-        fn_801f6a70();
-        fn_801f6a70();
-        fn_801f6a70();
-        fn_801f6a70();
-        fn_801f6a70();
+        wud_debug_print();
+        wud_debug_print();
+        wud_debug_print();
+        wud_debug_print();
+        wud_debug_print();
         platform::write_u8(SDA_WUD_4B2C, 1);
         platform::call5(
             BT_SAVE_WBC,
@@ -18827,7 +18827,7 @@ pub unsafe fn fn_801f1930() {
 ///
 /// State `1` waits until `500` microseconds-worth of ticks have elapsed since
 /// boot and the extension count is not `1`, then clears the control block
-/// ([`fn_801f2df0`]) and moves to `3` (or to `2` on the WBC path when the board
+/// ([`wud_clear_control_block`]) and moves to `3` (or to `2` on the WBC path when the board
 /// is idle). State `3` runs the device-table migration
 /// (`0x801F1F70`) and keeps the state. State `5` stops the alarm, marks the
 /// link state `1`, installs the cleanup callback and moves to `6`. State `2`
@@ -18855,7 +18855,7 @@ pub unsafe fn fn_801f1930() {
 /// state transitions are literal; the elapsed value comes from the low word of
 /// `0x801B5FB0` (Ghidra's `extraout_r4`), which the Rust reads through
 /// [`get_time`].
-pub unsafe fn fn_801f2b80() {
+pub unsafe fn wud_init_handler() {
     let state = platform::read_u8(BT_OPEN_STATE_3130);
     let mut next = state;
 
@@ -18866,7 +18866,7 @@ pub unsafe fn fn_801f2b80() {
             .wrapping_sub(platform::read_u32(SDA_BOOT_TICKS_5004))
             / (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000);
         if (500u32.wrapping_sub(elapsed) as i32) < 0 && call0_ret(WPAD_NOT_READY) != 1 {
-            platform::in_frame(0x801F_2DF0, || fn_801f2df0());
+            platform::in_frame(0x801F_2DF0, || wud_clear_control_block());
             next = 3;
             if platform::read_u32(SDA_WUD_4B38) != 0
                 && (call0_ret(WUD_BOARD_ACTIVE) as u8) == 0
@@ -18926,9 +18926,9 @@ pub unsafe fn fn_801f2b80() {
 /// # Confidence
 /// high - the unrolled eight-way zero loop is rewritten as two counted loops,
 /// and every table base, stride, slot link and state store is literal.
-pub unsafe fn fn_801f2df0() {
+pub unsafe fn wud_clear_control_block() {
     // observed: "__wudClearControlBlock".
-    fn_801f6a70();
+    wud_debug_print();
 
     for index in 0..16usize {
         platform::write_u32(BTA_HH_LINK_PTR_TABLE + index * 4, 0);
@@ -19017,7 +19017,7 @@ pub unsafe fn fn_801f2df0() {
 /// Starts the BTA system layer once.
 ///
 /// If `0x803A4B50` is still zero it traces `"BTA_Init() is started"`, runs the
-/// HID-host stack bring-up ([`fn_801f9e10`]), sets the trace level from the
+/// HID-host stack bring-up ([`bta_init`]), sets the trace level from the
 /// instance byte, and starts the HID-host and device-manager instances
 /// (`0x80213220`, `0x8021FA70`). It then clears the three WUD callbacks, the
 /// HID connect/receive callbacks and the state bytes, starts the device
@@ -19046,20 +19046,20 @@ pub unsafe fn fn_801f2df0() {
 /// # Confidence
 /// medium - every call, store and the `10`-tick period are literal; the
 /// instance byte's role is inferred from its reuse by two bring-up entries.
-pub unsafe fn fn_801f3190() -> u32 {
+pub unsafe fn wud_init() -> u32 {
     if platform::read_u32(SDA_BTA_INIT_DONE) != 0 {
         return 0;
     }
 
     // observed: "BTA_Init() is started".
-    fn_801f6a70();
-    platform::in_frame(0x801F_9E10, || fn_801f9e10());
+    wud_debug_print();
+    platform::in_frame(0x801F_9E10, || bta_init());
     let instance = platform::read_u8(SDA_BTA_INSTANCE);
-    fn_801fa908(instance);
+    bta_sys_set_trace_level(instance);
     platform::call1(HID_HOST_INIT, instance as u32);
     platform::call1(BT_DEVICE_MGR_INIT, instance as u32);
     // observed: "BTA_Init() is done".
-    fn_801f6a70();
+    wud_debug_print();
 
     platform::write_u32(WUD_PAIR_CALLBACK_3120, 0);
     platform::write_u32(WUD_SYNC_CALLBACK, 0);
@@ -19134,11 +19134,11 @@ pub unsafe fn fn_801f3190() -> u32 {
 /// medium - the four event ids, the idle tests, the callback arguments and the
 /// alarm period are literal; the outer interrupt save/restore pair is folded
 /// into one token because the export's nested lock is an artifact.
-pub unsafe fn fn_801f59d0(_context: u32, event: usize) {
+pub unsafe fn wud_vendor_specific_event_stack_callback(_context: u32, event: usize) {
     let kind = platform::read_u8(event);
     if kind == 8 {
         // observed: "__wudProcSyncEvent()".
-        fn_801f6a70();
+        wud_debug_print();
         let token = disable_interrupts();
         let idle = platform::read_u8(BTA_HH_PENDING_MODE) == 0
             && platform::read_u8(BT_OPEN_STATE_312D) == 0
@@ -19157,7 +19157,7 @@ pub unsafe fn fn_801f59d0(_context: u32, event: usize) {
         }
     } else if kind == 9 {
         // observed: "__wudProcDeleteEvent()".
-        fn_801f6a70();
+        wud_debug_print();
         let outer = disable_interrupts();
         let callback = platform::read_u32(WUD_CLEAR_CALLBACK);
         let inner = disable_interrupts();
@@ -19170,7 +19170,7 @@ pub unsafe fn fn_801f59d0(_context: u32, event: usize) {
 
         if callback == 0 {
             // observed: "WUDStartClearDevice".
-            fn_801f6a70();
+            wud_debug_print();
             let token = disable_interrupts();
             let link_state = platform::read_u8(BT_LINK_STATE);
             restore_interrupts(token);
@@ -19220,8 +19220,8 @@ pub unsafe fn fn_801f59d0(_context: u32, event: usize) {
 /// The request arrives through the `0x802DCD74` split return (low word =
 /// block count, high word = block size). When the size is under `0xFFF4` the
 /// first free pool index `0..8` is chosen by an empty arena pointer; a caller
-/// buffer is used when supplied, otherwise [`fn_801f87c0`] allocates
-/// `((size + 3) & !3 + 12) * count` bytes. [`fn_801f6ac0`] then builds the
+/// buffer is used when supplied, otherwise [`gki_os_malloc`] allocates
+/// `((size + 3) & !3 + 12) * count` bytes. [`gki_init_free_queue`] then builds the
 /// pool. The index is inserted into the 9-entry size-ordered pool list, the
 /// exclusion bit for the requested flag is set or cleared, and the list count
 /// grows. Returns the new pool index, or `0xFF` when the size is too large, no
@@ -19242,7 +19242,7 @@ pub unsafe fn fn_801f59d0(_context: u32, event: usize) {
 /// The pool index (`0`..`8`) or `0xFF`.
 ///
 /// # Side effects
-/// One `0x801F87C0` allocation, one [`fn_801f6ac0`] pool build, the pool order
+/// One `0x801F87C0` allocation, one [`gki_init_free_queue`] pool build, the pool order
 /// list shift, the exclusion word and the order count.
 ///
 /// # Safety
@@ -19253,7 +19253,7 @@ pub unsafe fn fn_801f59d0(_context: u32, event: usize) {
 /// and the exclusion bit are literal; the two request words come from the
 /// established `0x802DCD74` split-return artifact, read once through
 /// [`platform::call_u64`].
-pub unsafe fn fn_801f7aa0(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u32 {
+pub unsafe fn gki_create_pool(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u32 {
     let block_size = _arg0;
     let count = _arg1;
 
@@ -19270,12 +19270,12 @@ pub unsafe fn fn_801f7aa0(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u
             let mut arena = buffer;
             if arena == 0 {
                 let stride = (block_size.wrapping_add(3) & !3).wrapping_add(0xC);
-                arena = platform::in_frame(0x801F_87C0, || fn_801f87c0(stride.wrapping_mul(count))) as usize;
+                arena = platform::in_frame(0x801F_87C0, || gki_os_malloc(stride.wrapping_mul(count))) as usize;
             }
             if arena == 0 {
                 result = 0xFF;
             } else {
-                platform::in_frame(0x801F_6AC0, || fn_801f6ac0(index as u32, block_size, count, arena));
+                platform::in_frame(0x801F_6AC0, || gki_init_free_queue(index as u32, block_size, count, arena));
 
                 let order_count = platform::read_u8(GKI_POOL_ORDER_COUNT) as usize;
                 // observed 0x801F7B90 `rlwinm r5,r31,4,20,27` (index*16) feeding the
@@ -19321,11 +19321,11 @@ pub unsafe fn fn_801f7aa0(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u
 ///
 /// The pool index is the low word of the `0x802DCD70` split return. When the
 /// index is under `9` and the arena pointer is non-zero, the pool is taken
-/// under [`fn_801f8760`]. If the pool has no blocks in use its four size/count
+/// under [`gki_disable`]. If the pool has no blocks in use its four size/count
 /// counters and its head/tail words are cleared, the arena is freed through
 /// `0x801EFF50`, the stride entry is zeroed and the index is removed from the
 /// size-ordered pool list. A pool with blocks still in use is reported as
-/// `"Deleting bad pool"`. The lock is released through [`fn_801f8730`].
+/// `"Deleting bad pool"`. The lock is released through [`gki_enable`].
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_26` prologue call (`0x802DCD70`).
@@ -19352,9 +19352,9 @@ pub unsafe fn fn_801f7aa0(_arg0: u32, _arg1: u32, flag: u32, buffer: usize) -> u
 /// medium - the `used == 0` guard, the six clears, the free call and the list
 /// removal are literal; the `0x802DCD70` word is the established split-return
 /// artifact and only its low half is used here.
-pub unsafe fn fn_801f7df0(index: usize) {
+pub unsafe fn gki_delete_pool(index: usize) {
     if index < 9 && platform::read_u32(GKI_POOL_ARENA + index * 4) != 0 {
-        platform::in_frame(0x801F_8760, || fn_801f8760());
+        platform::in_frame(0x801F_8760, || gki_disable());
         // observed 0x801F7E40/0x801F7E48..68: the pool block is `index*16` (size/count/used/
         // high at +8/+A/+C/+E, head/tail at +0/+4); the body used 8 and 4.
         if platform::read_u16(GKI_POOL_USED + index * GKI_POOL_STRIDE) == 0 {
@@ -19390,7 +19390,7 @@ pub unsafe fn fn_801f7df0(index: usize) {
         } else {
             platform::call2(GKI_POOL_ERROR, 0xFFF8, MSG_BAD_POOL as u32);
         }
-        fn_801f8730();
+        gki_enable();
     }
 }
 
@@ -19419,7 +19419,7 @@ pub unsafe fn fn_801f7df0(index: usize) {
 /// # Confidence
 /// high - the two subtractions and the constant return are literal; only the
 /// bias word's meaning is unknown.
-pub unsafe fn fn_801f8e80(length: i16) -> u32 {
+pub unsafe fn hcisu_h2_handle_event(length: i16) -> u32 {
     let adjusted = length
         .wrapping_sub(8)
         .wrapping_sub(platform::read_u16(HID_LENGTH_BIAS) as i16);
@@ -19449,7 +19449,7 @@ pub unsafe fn fn_801f8e80(length: i16) -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single `li r3, 0; blr`.
-pub unsafe fn fn_801f9830() -> u32 {
+pub unsafe fn uusb_read() -> u32 {
     0
 }
 
@@ -19474,7 +19474,7 @@ pub unsafe fn fn_801f9830() -> u32 {
 ///
 /// # Confidence
 /// high - the guard byte read and the tail call are literal.
-pub unsafe fn fn_801f9d10() {
+pub unsafe fn log_msg_0() {
     if platform::read_u8(SDA_HID_TRACE_OFF) != 0 {
         return;
     }
@@ -19497,11 +19497,11 @@ pub unsafe fn fn_801f9d10() {
 /// One `0x801F9C50` call when logging is enabled.
 ///
 /// # Safety
-/// See [fn_801f9d10].
+/// See [log_msg_0].
 ///
 /// # Confidence
-/// high - identical to [fn_801f9d10].
-pub unsafe fn fn_801f9d30() {
+/// high - identical to [log_msg_0].
+pub unsafe fn log_msg_1() {
     if platform::read_u8(SDA_HID_TRACE_OFF) != 0 {
         return;
     }
@@ -19524,11 +19524,11 @@ pub unsafe fn fn_801f9d30() {
 /// One `0x801F9C50` call when logging is enabled.
 ///
 /// # Safety
-/// See [fn_801f9d10].
+/// See [log_msg_0].
 ///
 /// # Confidence
-/// high - identical to [fn_801f9d10].
-pub unsafe fn fn_801f9d50() {
+/// high - identical to [log_msg_0].
+pub unsafe fn log_msg_2() {
     if platform::read_u8(SDA_HID_TRACE_OFF) != 0 {
         return;
     }
@@ -19551,11 +19551,11 @@ pub unsafe fn fn_801f9d50() {
 /// One `0x801F9C50` call when logging is enabled.
 ///
 /// # Safety
-/// See [fn_801f9d10].
+/// See [log_msg_0].
 ///
 /// # Confidence
-/// high - identical to [fn_801f9d10].
-pub unsafe fn fn_801f9d70() {
+/// high - identical to [log_msg_0].
+pub unsafe fn log_msg_3() {
     if platform::read_u8(SDA_HID_TRACE_OFF) != 0 {
         return;
     }
@@ -19578,11 +19578,11 @@ pub unsafe fn fn_801f9d70() {
 /// One `0x801F9C50` call when logging is enabled.
 ///
 /// # Safety
-/// See [fn_801f9d10].
+/// See [log_msg_0].
 ///
 /// # Confidence
-/// high - identical to [fn_801f9d10].
-pub unsafe fn fn_801f9d90() {
+/// high - identical to [log_msg_0].
+pub unsafe fn log_msg_4() {
     if platform::read_u8(SDA_HID_TRACE_OFF) != 0 {
         return;
     }
@@ -19605,11 +19605,11 @@ pub unsafe fn fn_801f9d90() {
 /// One `0x801F9C50` call when logging is enabled.
 ///
 /// # Safety
-/// See [fn_801f9d10].
+/// See [log_msg_0].
 ///
 /// # Confidence
-/// high - identical to [fn_801f9d10].
-pub unsafe fn fn_801f9db0() {
+/// high - identical to [log_msg_0].
+pub unsafe fn log_msg_5() {
     if platform::read_u8(SDA_HID_TRACE_OFF) != 0 {
         return;
     }
@@ -19632,11 +19632,11 @@ pub unsafe fn fn_801f9db0() {
 /// One `0x801F9C50` call when logging is enabled.
 ///
 /// # Safety
-/// See [fn_801f9d10].
+/// See [log_msg_0].
 ///
 /// # Confidence
-/// high - identical to [fn_801f9d10].
-pub unsafe fn fn_801f9dd0() {
+/// high - identical to [log_msg_0].
+pub unsafe fn log_msg_6() {
     if platform::read_u8(SDA_HID_TRACE_OFF) != 0 {
         return;
     }
@@ -19679,15 +19679,15 @@ pub unsafe fn fn_801f9dd0() {
 /// medium - the two scans, the `+0x10` free test, the copy and the three
 /// traces are literal; the `r2-0x3460` sentinel role and the block field
 /// meanings are inferred from the trace arguments.
-pub unsafe fn fn_801ffec4(address: usize) -> u32 {
+pub unsafe fn bta_hh_find_cb(address: usize) -> u32 {
     let trace_level = platform::read_u8(SDA_BTA_TRACE_LEVEL);
     let mut index = 0u32;
     let mut found = false;
 
     while index < 0x10 {
         let block = HID_CONTROL_BLOCK + index as usize * 0x20;
-        let different = fn_801fa3d8(address, block);
-        if different == 0 && fn_801fa3d8(address, HID_NULL_ADDR) != 0 {
+        let different = bdcmp(address, block);
+        if different == 0 && bdcmp(address, HID_NULL_ADDR) != 0 {
             if trace_level > 4 {
                 platform::call4(
                     HID_TRACE_4,
@@ -19720,7 +19720,7 @@ pub unsafe fn fn_801ffec4(address: usize) -> u32 {
         loop {
             let block = HID_CONTROL_BLOCK + index as usize * 0x20;
             if platform::read_u8(block + 0x10) == 0 {
-                fn_801fa3a4(block, address);
+                bdcpy(block, address);
                 break;
             }
             index += 1;
@@ -19775,20 +19775,20 @@ pub unsafe fn fn_801ffec4(address: usize) -> u32 {
 /// medium - the id, the offsets and the flag test are literal; the two request
 /// words are the established `0x802DCD74` split-return artifact, read once
 /// through [`platform::call_u64`].
-pub unsafe fn fn_801fd0e0(_arg0: u32, _arg1: u32, length: u32, payload: usize) {
+pub unsafe fn bta_dm_pin_reply_801fd0e0(_arg0: u32, _arg1: u32, length: u32, payload: usize) {
     let address = _arg0 as usize;
     let flag = _arg1;
 
-    let buffer = platform::in_frame(0x801F_6FB0, || fn_801f6fb0(0x20));
+    let buffer = platform::in_frame(0x801F_6FB0, || gki_getbuf(0x20));
     if buffer != 0 {
         platform::write_u16(buffer, 0x0107);
-        fn_801fa3a4(buffer + 8, address);
+        bdcpy(buffer + 8, address);
         platform::write_u8(buffer + 0x0E, flag as u8);
         if flag != 0 {
             platform::write_u8(buffer + 0x0F, length as u8);
             platform::call3(MEMCPY, (buffer + 0x10) as u32, payload as u32, length);
         }
-        fn_801fa850(buffer);
+        bta_sys_sendmsg(buffer);
     }
 }
 
@@ -19797,7 +19797,7 @@ pub unsafe fn fn_801fd0e0(_arg0: u32, _arg1: u32, length: u32, payload: usize) {
 /// The request comes from the `0x802DCD74` split return: the low word is the
 /// one-shot tick value and the high word is the timer kind. The tick is clamped
 /// to at least `1` and masked to zero when the flag argument is `0`. Under
-/// [`fn_801f8760`] the deadline is computed as the tick plus the current
+/// [`gki_disable`] the deadline is computed as the tick plus the current
 /// `0x803CDB04 - 0x803CDB00` span (saturating at `0x7FFFFFFF`). The tick and
 /// deadline are stored in the kind-`0` or kind-`1` table pair; any other kind
 /// is an error. Finally the shared base words are advanced when the new tick is
@@ -19821,13 +19821,13 @@ pub unsafe fn fn_801fd0e0(_arg0: u32, _arg1: u32, length: u32, payload: usize) {
 ///
 /// # Safety
 /// The four per-task tables and the two base words must be initialised (they
-/// are cleared by [fn_801f7f60]).
+/// are cleared by [gki_timers_init]).
 ///
 /// # Confidence
 /// medium - the two kind tables, the clamp and the saturating deadline are
 /// literal; the `0x802DCD74` halves are the split-return artifact and
 /// `0x803CDB00`/`04` are named only from their arithmetic role.
-pub unsafe fn fn_801f8040(_arg0: u32, _arg1: u32, flag: u32) {
+pub unsafe fn gki_start_timer(_arg0: u32, _arg1: u32, flag: u32) {
     let kind = _arg0;
     let raw_tick = _arg1;
 
@@ -19835,7 +19835,7 @@ pub unsafe fn fn_801f8040(_arg0: u32, _arg1: u32, flag: u32) {
     let tick = if (raw_tick as i32) < 1 { 1 } else { raw_tick };
     let value = if flag != 0 { tick } else { 0 };
 
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     let span = platform::read_u32(BTA_ALARM_BASE_TICK)
         .wrapping_sub(platform::read_u32(BTA_ALARM_MIN_TICK));
     let mut deadline = 0x7FFF_FFFFu32;
@@ -19865,7 +19865,7 @@ pub unsafe fn fn_801f8040(_arg0: u32, _arg1: u32, flag: u32) {
         }
     }
 
-    fn_801f8730();
+    gki_enable();
 }
 
 /// Dispatches the WUD receive callback for application id `3`.
@@ -19896,12 +19896,12 @@ pub unsafe fn fn_801f8040(_arg0: u32, _arg1: u32, flag: u32) {
 /// # Confidence
 /// medium - the id test and both call sites are literal; `app_id` is recovered
 /// from `in_r8` only, which is why this body takes it as a parameter.
-pub unsafe fn fn_801f6a00(_r3: u32, _r4: u32, _r5: u32, _r6: u32, _r7: u32, app_id: u32) {
+pub unsafe fn bta_hh_co_data(_r3: u32, _r4: u32, _r5: u32, _r6: u32, _r7: u32, app_id: u32) {
     // observed 0x801F6A00: `cmpli cr0,8,r8,0x3` - the app id arrives in r8
     // (the sixth argument register), not r3.
     if app_id != 3 {
         // observed: "Invalid app_id = %d".
-        fn_801f6a70();
+        wud_debug_print();
         return;
     }
     let callback = platform::read_u32(WUD_HID_RECV_CALLBACK);
@@ -19919,7 +19919,7 @@ pub unsafe fn fn_801f6a00(_r3: u32, _r4: u32, _r5: u32, _r6: u32, _r7: u32, app_
 /// the stack, sets the open state to `1`, arms the ten-tick alarm and sets the
 /// link state to `2`. Event `1` runs the disable hook. Event `2` handles the PIN
 /// request: it optionally drops the stored key, sets `0x803A39D2`, and posts
-/// the six-byte address reversed through [`fn_801fd0e0`]. Event `3` consumes
+/// the six-byte address reversed through [`bta_dm_pin_reply_801fd0e0`]. Event `3` consumes
 /// the authentication result and copies the 16-byte key into the record's
 /// `+0x46` field. Events `4` and `7` only trace. Event `5` (link up) marks the
 /// record state `3` or `0x0C`, bumps the link count, or stores the key when four
@@ -19954,16 +19954,16 @@ pub unsafe fn fn_801f6a00(_r3: u32, _r4: u32, _r5: u32, _r6: u32, _r7: u32, app_
 /// medium - every switch arm, the reversed address copy and the state values
 /// are literal; the event id/payload split is the established `0x802DCD6C`
 /// artifact, read once through [`platform::call_u64`].
-pub unsafe fn fn_801f5260(event: u32, data: usize) {
+pub unsafe fn wud_security_event_stack_callback(event: u32, data: usize) {
     // observed: "__wudCleanupStackCallback()".
-    fn_801f6a70();
+    wud_debug_print();
 
     match event {
         0 => {
             platform::call3(MEMCPY, WUD_HOST_ADDR as u32, data as u32, 6);
             // observed: "BTA_ENABLE_EVT" and the six-byte host dump.
-            fn_801f6a70();
-            fn_801f6a70();
+            wud_debug_print();
+            wud_debug_print();
             platform::call2(
                 0x801F_F5A0usize,
                 0x12,
@@ -19987,19 +19987,19 @@ pub unsafe fn fn_801f5260(event: u32, data: usize) {
         }
         1 => {
             // observed: "BTA_DISABLE_EVT".
-            fn_801f6a70();
+            wud_debug_print();
             platform::call1(BTA_DISABLE_HOOK, WUD_DISABLE_CONTINUATION as u32);
         }
         2 => {
             // observed: "BTA_DM_PIN_REQ_EVT".
-            fn_801f6a70();
+            wud_debug_print();
             let address = if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
                 WUD_HOST_ADDR
             } else {
                 data
             };
             if platform::read_u8(BTA_DM_STATE_39D3) == 4 {
-                platform::in_frame(0x801F_4620, || fn_801f4620(WUD_DEFAULT_ADDR as u32));
+                platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
                 platform::call1(BT_STORE_LINK_KEY, WUD_DEFAULT_ADDR as u32);
             }
             platform::write_u8(BTA_DM_STATE_39D2, 1);
@@ -20009,16 +20009,16 @@ pub unsafe fn fn_801f5260(event: u32, data: usize) {
                 reversed[index] = platform::read_u8(address + 5 - index);
             }
             restore_interrupts(token);
-            platform::in_frame(0x801F_D0E0, || fn_801fd0e0(data as u32, 1, 6, reversed.as_ptr() as usize));
+            platform::in_frame(0x801F_D0E0, || bta_dm_pin_reply_801fd0e0(data as u32, 1, 6, reversed.as_ptr() as usize));
         }
         3 => {
             // observed: "BTA_DM_AUTH_CMPL_EVT", address, key and result dumps.
-            fn_801f6a70();
-            fn_801f6a70();
-            fn_801f6a70();
-            fn_801f6a70();
+            wud_debug_print();
+            wud_debug_print();
+            wud_debug_print();
+            wud_debug_print();
             if platform::read_u8(data + 0x10F) != 0 {
-                let mut record = platform::in_frame(0x801F_47A0, || fn_801f47a0(data as u32)) as usize;
+                let mut record = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(data as u32)) as usize;
                 if platform::call3(
                     BT_NAME_MATCH,
                     WUD_DEFAULT_ADDR as u32,
@@ -20036,13 +20036,13 @@ pub unsafe fn fn_801f5260(event: u32, data: usize) {
         }
         4 => {
             // observed: "BTA_DM_AUTHORIZE_EVT".
-            fn_801f6a70();
+            wud_debug_print();
         }
         5 => 'link_up: {
             // observed: "BTA_DM_LINK_UP_EVT" and the address dump.
-            fn_801f6a70();
-            fn_801f6a70();
-            let mut record = platform::in_frame(0x801F_47A0, || fn_801f47a0(data as u32)) as usize;
+            wud_debug_print();
+            wud_debug_print();
+            let mut record = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(data as u32)) as usize;
             if record == 0
                 && platform::call3(
                     BT_NAME_MATCH,
@@ -20070,14 +20070,14 @@ pub unsafe fn fn_801f5260(event: u32, data: usize) {
             }
             platform::call1(BT_STORE_LINK_KEY, data as u32);
             // observed: "%s -> %02x..." with "not paired" / "4 links exist".
-            fn_801f6a70();
+            wud_debug_print();
         }
         6 => {
             // observed: "BTA_DM_LINK_DOWN_EVT", address and result dumps.
-            fn_801f6a70();
-            fn_801f6a70();
-            fn_801f6a70();
-            let record = platform::in_frame(0x801F_47A0, || fn_801f47a0(data as u32)) as usize;
+            wud_debug_print();
+            wud_debug_print();
+            wud_debug_print();
+            let record = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(data as u32)) as usize;
             if record == 0 {
                 if platform::call3(
                     BT_NAME_MATCH,
@@ -20091,7 +20091,7 @@ pub unsafe fn fn_801f5260(event: u32, data: usize) {
                     platform::write_u8(BTA_HH_LINK_COUNT, links.wrapping_sub(1));
                 } else {
                     // observed: "this device in not paired".
-                    fn_801f6a70();
+                    wud_debug_print();
                 }
             } else {
                 platform::write_u8(record + 0x59, 1);
@@ -20129,11 +20129,11 @@ pub unsafe fn fn_801f5260(event: u32, data: usize) {
         }
         7 => {
             // observed: "BTA_DM_SIG_STRENGTH_EVT".
-            fn_801f6a70();
+            wud_debug_print();
         }
         8 => {
             // observed: "BTA_DM_BUSY_LEVEL_EVT" (event 8).
-            fn_801f6a70();
+            wud_debug_print();
         }
         // observed: `cmplwi 8; bgt` skips the table: events above 8 do nothing.
         _ => {}
@@ -20249,7 +20249,7 @@ unsafe fn call8(
 ///
 /// # Confidence
 /// high - the single store is the whole body.
-pub unsafe fn fn_801e5450(value: u32) {
+pub unsafe fn wpad_set_callback_by_kpad(value: u32) {
     platform::write_u32(SDA_KPAD_INITIALISED, value);
 }
 
@@ -20283,7 +20283,7 @@ pub unsafe fn fn_801e5450(value: u32) {
 /// high - every store and both clear loops are literal; the `r2`/`r13` words
 /// are read from their original small-data addresses, so their numeric values
 /// stay in the image rather than in this file.
-pub unsafe fn fn_801ea9c0(block: usize) {
+pub unsafe fn reset_kpad(block: usize) {
     let c_4d30 = platform::read_f32(SDA2_F32_4D30);
     let c_4d2c = platform::read_f32(SDA2_F32_4D2C);
     let c_4d28 = platform::read_f32(SDA2_F32_4D28);
@@ -20403,7 +20403,7 @@ pub unsafe fn fn_801ea9c0(block: usize) {
 /// # Confidence
 /// high - the two timer machines are literal; `0x63C0`/`0xB1E0` are the
 /// 16-bit two's complements of 40000 and 20000.
-pub unsafe fn fn_801eab90(block: usize, mode: i32, delta: i32) {
+pub unsafe fn calc_button_repeat(block: usize, mode: i32, delta: i32) {
     if platform::read_u32(block + 4) == 0 && platform::read_u32(block + 8) == 0 {
         if platform::read_u32(block) != 0 {
             let mut value = platform::read_u16(block + 0x500)
@@ -20494,7 +20494,7 @@ pub unsafe fn fn_801eab90(block: usize, mode: i32, delta: i32) {
 /// # Arguments
 /// * `block` - one of the four `0x578`-byte channel blocks.
 /// * `mode` - button-source selector.
-/// * `delta` - tick increment forwarded to [`fn_801eab90`].
+/// * `delta` - tick increment forwarded to [`calc_button_repeat`].
 /// * `buttons` - core remote button bits.
 /// * `extra` - `0x6000`-bit source used by mode `1`.
 /// * `buttons2` - extension button bits.
@@ -20503,7 +20503,7 @@ pub unsafe fn fn_801eab90(block: usize, mode: i32, delta: i32) {
 /// `()`.
 ///
 /// # Side effects
-/// Six word stores and one [`fn_801eab90`] call.
+/// Six word stores and one [`calc_button_repeat`] call.
 ///
 /// # Safety
 /// `block` must be a live channel block.
@@ -20512,7 +20512,7 @@ pub unsafe fn fn_801eab90(block: usize, mode: i32, delta: i32) {
 /// medium - the masks, the `+0x555` gate and the edge arithmetic are literal;
 /// the timer call is passed `(block, mode, delta)`, which the export leaves
 /// implicit because the callee prototype is unknown.
-pub unsafe fn fn_801ead30(
+pub unsafe fn read_kpad_button(
     block: usize,
     mode: i32,
     delta: u32,
@@ -20547,7 +20547,7 @@ pub unsafe fn fn_801ead30(
         platform::write_u32(block + 0x68, old & 0xFFFF & diff);
     }
 
-    fn_801eab90(block, mode, delta as i32);
+    calc_button_repeat(block, mode, delta as i32);
 }
 
 /// Pulls one filtered axis toward a new sample.
@@ -20577,7 +20577,7 @@ pub unsafe fn fn_801ead30(
 ///
 /// # Confidence
 /// high - the curve, the clamp and the two gain words are literal.
-pub unsafe fn fn_801eadd0(sample: f64, block: usize, value: usize) {
+pub unsafe fn calc_acc(sample: f64, block: usize, value: usize) {
     let previous = platform::read_f32(value) as f64;
     let delta = (sample - previous) as f32;
     let radius = platform::read_f32(block + 0xC8);
@@ -20640,7 +20640,7 @@ pub unsafe fn fn_801eadd0(sample: f64, block: usize, value: usize) {
 /// medium - the two normalisations and the blend are literal; the two
 /// `r13-0x5E44`/`r13-0x5E3C` gain words and the hold counter's unit are read
 /// from the image and their meaning is not proven.
-pub unsafe fn fn_801eae90(block: usize) {
+pub unsafe fn calc_acc_horizon(block: usize) {
     let x = platform::read_f32(block + 0x4D8);
     let y = platform::read_f32(block + 0x4DC);
     let length = call_f64_1(KPAD_SQRT_802E8620, (x * x + y * y) as f64) as f32;
@@ -20656,7 +20656,7 @@ pub unsafe fn fn_801eae90(block: usize) {
         weight = platform::read_f32(SDA2_F32_4D20) - length;
     }
     // observed 0x801EAF34 `fmuls f6,f8,f7` (weight*gain) then 0x801EAF40
-    // `fmuls f8,f8,f6` (weight * that), as the sibling fn_801eb030 does.
+    // `fmuls f8,f8,f6` (weight * that), as the sibling calc_acc_vertical does.
     weight = weight * (weight * platform::read_f32(SDA_KPAD_5E44));
 
     let target_x = platform::read_f32(block + 0xD4) * unit_x
@@ -20701,7 +20701,7 @@ pub unsafe fn fn_801eae90(block: usize) {
 /// Normalises the three-axis sample into the body-frame direction words.
 ///
 /// The raw vector is normalised, blended toward the stored direction with the
-/// same quadratic weight as [`fn_801eae90`], then normalised again before it is
+/// same quadratic weight as [`calc_acc_horizon`], then normalised again before it is
 /// written to `+0x54`/`+0x58`.
 ///
 /// # Original
@@ -20722,7 +20722,7 @@ pub unsafe fn fn_801eae90(block: usize) {
 ///
 /// # Confidence
 /// medium - the arithmetic is literal; the two gains come from the image.
-pub unsafe fn fn_801eb030(block: usize) {
+pub unsafe fn calc_acc_vertical(block: usize) {
     let x = platform::read_f32(block + 0x4D8);
     let y = platform::read_f32(block + 0x4DC);
     let z = platform::read_f32(block + 0x4E0);
@@ -20766,7 +20766,7 @@ pub unsafe fn fn_801eb030(block: usize) {
 /// The sample kind selects which report fields are read: kinds `1`/`2`, `4`/`5`
 /// and `7`/`8` use the `+2`/`+4`/`+6` halfwords with the `+0x510`/`+0x514`/
 /// `+0x518` scales. The two horizontal axes are inverted and clamped to the
-/// `r13-0x5DFC` limit before [`fn_801eadd0`] smooths them into `+0xC`/`+0x10`/
+/// `r13-0x5DFC` limit before [`calc_acc`] smooths them into `+0xC`/`+0x10`/
 /// `+0x14`; the resulting magnitude and the magnitude of the change are stored
 /// at `+0x18`/`+0x1C`. Kinds `4`/`5` then decode the `+0x2A`/`+0x2C`/`+0x2E`
 /// control-stick triplet into `+0x68`/`+0x6C`/`+0x70`, optionally rotating it
@@ -20794,7 +20794,7 @@ pub unsafe fn fn_801eb030(block: usize) {
 /// medium - every field offset and the kind gate are literal; the three scale
 /// words and the `r13-0x5DF8`/`r13-0x5DFC` clamps are read from the image and
 /// the `0x801C1160` rotation's meaning is inferred from its three pointers.
-pub unsafe fn fn_801eb160(block: usize, report: usize) {
+pub unsafe fn read_kpad_acc(block: usize, report: usize) {
     let kind = platform::read_u8(report + 0x36) as u32;
     // observed: kinds 1, 2, 4, 5, 7, 8 and 0x0B carry a usable sample.
     if !(kind.wrapping_sub(1) <= 1
@@ -20860,9 +20860,9 @@ pub unsafe fn fn_801eb160(block: usize, report: usize) {
     let old_x = platform::read_f32(block + 0xC);
     let old_y = platform::read_f32(block + 0x10);
     let old_z = platform::read_f32(block + 0x14);
-    fn_801eadd0(axis_0 as f64, block, block + 0xC);
-    fn_801eadd0(axis_1 as f64, block, block + 0x10);
-    fn_801eadd0(axis_2 as f64, block, block + 0x14);
+    calc_acc(axis_0 as f64, block, block + 0xC);
+    calc_acc(axis_1 as f64, block, block + 0x10);
+    calc_acc(axis_2 as f64, block, block + 0x14);
 
     let magnitude = call_f64_1(
         KPAD_SQRT_802E8620,
@@ -20880,8 +20880,8 @@ pub unsafe fn fn_801eb160(block: usize, report: usize) {
     ) as f32;
     platform::write_f32(block + 0x1C, change);
 
-    platform::in_frame(0x801E_AE90, || fn_801eae90(block));
-    platform::in_frame(0x801E_B030, || fn_801eb030(block));
+    platform::in_frame(0x801E_AE90, || calc_acc_horizon(block));
+    platform::in_frame(0x801E_B030, || calc_acc_vertical(block));
 
     if platform::read_u8(report + 0x29) != 0 {
         return;
@@ -20950,9 +20950,9 @@ pub unsafe fn fn_801eb160(block: usize, report: usize) {
     let old_stick_x = platform::read_f32(block + 0x68);
     let old_stick_y = platform::read_f32(block + 0x6C);
     let old_stick_z = platform::read_f32(block + 0x70);
-    fn_801eadd0(*stick_0 as f64, block, block + 0x68);
-    fn_801eadd0(stick_1 as f64, block, block + 0x6C);
-    fn_801eadd0(stick_2 as f64, block, block + 0x70);
+    calc_acc(*stick_0 as f64, block, block + 0x68);
+    calc_acc(stick_1 as f64, block, block + 0x6C);
+    calc_acc(stick_2 as f64, block, block + 0x70);
 
     let stick_length = call_f64_1(
         KPAD_SQRT_802E8620,
@@ -21001,7 +21001,7 @@ pub unsafe fn fn_801eb160(block: usize, report: usize) {
 /// medium - the pair search, the two comparisons and the six stores are
 /// literal; the `0x802DCD6C` word is the established split-return artifact and
 /// is read once through [`call0_ret`].
-pub unsafe fn fn_801eb5c0(block: usize) {
+pub unsafe fn select_2obj_first(block: usize) {
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
     let initial = platform::read_f32(SDA_KPAD_5E28);
@@ -21063,7 +21063,7 @@ pub unsafe fn fn_801eb5c0(block: usize) {
 
 /// Pairs the sensor-bar points with the weighted importance of each pair.
 ///
-/// The pair search is the same as [`fn_801eb5c0`], but the score is reduced by
+/// The pair search is the same as [`select_2obj_first`], but the score is reduced by
 /// the `+0x4D0` bias, scaled by `+0x538` or `+0x53C` depending on the sign, and
 /// combined with `(1 - |dot|) / (1 - r13-0x5E24)`. Pairs below that cosine
 /// limit are ignored. The winning pair is written to `+0x120`/`+0x12C`.
@@ -21090,7 +21090,7 @@ pub unsafe fn fn_801eb5c0(block: usize) {
 /// medium - the search and the two comparison gates are literal; the compound
 /// assignment that flips the pair order when the dot product is negative is
 /// reconstructed from the `bVar7` flag the export carries through the test.
-pub unsafe fn fn_801eb7b0(block: usize) {
+pub unsafe fn select_2obj_continue(block: usize) {
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
     let limit = platform::read_f32(SDA2_F32_4D20);
@@ -21183,7 +21183,7 @@ pub unsafe fn fn_801eb7b0(block: usize) {
 /// # Confidence
 /// medium - the four bounds, the two displacement tests and the stores are
 /// literal; the meaning of the `+0x128`/`+0x129` byte pair is unknown.
-pub unsafe fn fn_801eb9e0(block: usize) -> u32 {
+pub unsafe fn select_1obj_first(block: usize) -> u32 {
     let cos = platform::read_f32(block + 0x4EC);
     let sin = platform::read_f32(block + 0x4F0);
     let scale = platform::read_f32(block + 0x4D4);
@@ -21262,7 +21262,7 @@ pub unsafe fn fn_801eb9e0(block: usize) -> u32 {
 /// # Confidence
 /// medium - the nearest-point search and both displacement branches are
 /// literal; the `+0x129`/`+0x135` `0xFF` marks have unknown meaning.
-pub unsafe fn fn_801ebba0(block: usize) -> u32 {
+pub unsafe fn select_1obj_continue(block: usize) -> u32 {
     let radius = platform::read_f32(SDA_KPAD_5E18);
     let mut best = radius * radius;
     let mut matched_aim = 0usize;
@@ -21399,7 +21399,7 @@ fn kpad_axis_deadzone(value: i32, deadzone: i32, limit: i32) -> f32 {
 /// medium - both axis blocks and the final radial clamp are literal; the
 /// square root call takes the magnitude computed by the guard, which the
 /// export leaves implicit.
-pub unsafe fn fn_801ec8a0(out: usize, x: i32, y: i32, deadzone: i32, limit: i32) {
+pub unsafe fn clamp_stick_cross(out: usize, x: i32, y: i32, deadzone: i32, limit: i32) {
     platform::write_f32(out, kpad_axis_deadzone(x, deadzone, limit));
     platform::write_f32(out + 4, kpad_axis_deadzone(y, deadzone, limit));
 
@@ -21417,7 +21417,7 @@ pub unsafe fn fn_801ec8a0(out: usize, x: i32, y: i32, deadzone: i32, limit: i32)
 ///
 /// The reset mode and channel are the two halves of the `0x802DCD74` split
 /// return. Mode `0` (connect) clears the repeat word, arms the flag at `+0x68`,
-/// brackets the sampling-callback registration with [`fn_801e5450`] calls, and
+/// brackets the sampling-callback registration with [`wpad_set_callback_by_kpad`] calls, and
 /// for channel `3` also clears the eight shared 64-bit filters and the five
 /// extension check bytes. Any other mode posts `0xFF` into the sixteen fixed
 /// status records and into every record of the variable bank. The per-channel
@@ -21447,15 +21447,15 @@ pub unsafe fn fn_801ec8a0(out: usize, x: i32, y: i32, deadzone: i32, limit: i32)
 /// medium - the two arms and the `0xFF` fills are literal; the
 /// `0x802DCD74` halves are the established split-return artifact, and the
 /// sampling callback it installs (`0x801EE230`) is still untranslated.
-pub unsafe fn fn_801edf40(channel: u32, mode: u32) {
+pub unsafe fn kpa_di_connect_callback(channel: u32, mode: u32) {
     let block = KPAD_CHANNEL_BASE + channel as usize * KPAD_CHANNEL_STRIDE;
 
     if mode == 0 {
         platform::write_u32(block + 0x64, 0);
         platform::write_u8(block + 0x68, 1);
-        fn_801e5450(0);
+        wpad_set_callback_by_kpad(0);
         kpad_set_sampling_callback_801e0fd0(channel, 0x801E_E230);
-        fn_801e5450(1);
+        wpad_set_callback_by_kpad(1);
         platform::write_u8(block + 0x4B, 0);
         platform::write_u8(block + 0x4D, 0);
         if channel == 3 {
@@ -21520,7 +21520,7 @@ pub unsafe fn fn_801edf40(channel: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - the lock bracket, the load and the store are literal.
-pub unsafe fn fn_801ee0b0(channel: i32, value: u32) -> u32 {
+pub unsafe fn kpad_set_connect_callback(channel: i32, value: u32) -> u32 {
     let token = disable_interrupts();
     let slot = KPAD_CHANNEL_BASE + channel as usize * KPAD_CHANNEL_STRIDE + 0x44;
     let previous = platform::read_u32(slot);
@@ -21549,7 +21549,7 @@ pub unsafe fn fn_801ee0b0(channel: i32, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the single store is the whole body.
-pub unsafe fn fn_801ee150(channel: i32) {
+pub unsafe fn kpad_disable_dpd(channel: i32) {
     platform::write_u8(
         KPAD_CHANNEL_BASE + channel as usize * KPAD_CHANNEL_STRIDE + 0x4A,
         0,
@@ -21576,7 +21576,7 @@ pub unsafe fn fn_801ee150(channel: i32) {
 ///
 /// # Confidence
 /// high - the single store is the whole body.
-pub unsafe fn fn_801ee170(channel: i32) {
+pub unsafe fn kpad_enable_dpd(channel: i32) {
     platform::write_u8(
         KPAD_CHANNEL_BASE + channel as usize * KPAD_CHANNEL_STRIDE + 0x4A,
         1,
@@ -21588,7 +21588,7 @@ pub unsafe fn fn_801ee170(channel: i32) {
 /// With `mode == 0` and an installed `+0` callback that has not been notified
 /// yet (`+0x4F` clear), the callback is invoked with `(channel, 1)`, `+0x4F`
 /// is set and `+0x4E` is cleared. The channel state word returned by
-/// [`fn_801e38d0`] is then latched at `+0x4B` and the `+0x4C` busy byte is
+/// [`wpad_is_dpd_enabled`] is then latched at `+0x4B` and the `+0x4C` busy byte is
 /// cleared.
 ///
 /// # Original
@@ -21612,7 +21612,7 @@ pub unsafe fn fn_801ee170(channel: i32) {
 /// # Confidence
 /// medium - the guard, the callback and the three stores are literal; the
 /// `+0x4B`..`+0x4F` byte roles are inferred from the two callers that set them.
-pub unsafe fn fn_801ee190(channel: i32, mode: i32) {
+pub unsafe fn kpa_di_control_dpd_callback(channel: i32, mode: i32) {
     let block = KPAD_CHANNEL_BASE + channel as usize * KPAD_CHANNEL_STRIDE;
     let callback = platform::read_u32(block);
     if mode == 0 && callback != 0 && platform::read_u8(block + 0x4F) == 0 {
@@ -21620,7 +21620,7 @@ pub unsafe fn fn_801ee190(channel: i32, mode: i32) {
         platform::call2(callback as usize, channel as u32, 1);
         platform::write_u8(block + 0x4E, 0);
     }
-    platform::write_u8(block + 0x4B, platform::in_frame(0x801E_38D0, || fn_801e38d0(channel as u32)) as u8);
+    platform::write_u8(block + 0x4B, platform::in_frame(0x801E_38D0, || wpad_is_dpd_enabled(channel as u32)) as u8);
     platform::write_u8(block + 0x4C, 0);
 }
 
@@ -21657,7 +21657,7 @@ pub unsafe fn fn_801ee190(channel: i32, mode: i32) {
 /// medium - the invalidate/message/release sequence is literal; the two
 /// request words are the established split-return artifact and `arg4`/`arg5`
 /// only appear in the tail of the call.
-pub unsafe fn fn_801ef6f0(
+pub unsafe fn iusb_read_intr_msg_async(
     _arg0: u32,
     _arg1: u32,
     length: u32,
@@ -21683,7 +21683,7 @@ pub unsafe fn fn_801ef6f0(
 
 /// Sends an IOS bulk control message, picking the long or short form.
 ///
-/// Same shape as [`fn_801ef6f0`] but the message tag is `1`, and a payload of
+/// Same shape as [`iusb_read_intr_msg_async`] but the message tag is `1`, and a payload of
 /// `0x10000` bytes or more takes the long-buffer sender `0x801EF030`.
 ///
 /// # Original
@@ -21711,7 +21711,7 @@ pub unsafe fn fn_801ef6f0(
 /// # Confidence
 /// medium - both senders and the `0x10000` threshold are literal; the split
 /// words follow the established `0x802DCD70` convention.
-pub unsafe fn fn_801ef770(
+pub unsafe fn iusb_read_blk_msg_async(
     _arg0: u32,
     _arg1: u32,
     length: u32,
@@ -21741,7 +21741,7 @@ pub unsafe fn fn_801ef770(
 
 /// Sends an IOS bulk control message after flushing the cache.
 ///
-/// Same as [`fn_801ef770`] but the range is flushed and synced instead of
+/// Same as [`iusb_read_blk_msg_async`] but the range is flushed and synced instead of
 /// invalidated.
 ///
 /// # Original
@@ -21767,8 +21767,8 @@ pub unsafe fn fn_801ef770(
 /// `buffer` must be readable for `length` bytes.
 ///
 /// # Confidence
-/// medium - identical to [`fn_801ef770`] except for the `0x801AC470` flush.
-pub unsafe fn fn_801ef810(
+/// medium - identical to [`iusb_read_blk_msg_async`] except for the `0x801AC470` flush.
+pub unsafe fn iusb_write_blk_msg_async(
     _arg0: u32,
     _arg1: u32,
     length: u32,
@@ -21817,7 +21817,7 @@ pub unsafe fn fn_801ef810(
 /// # Confidence
 /// high - a single small-data load; the flag's role comes from the callers
 /// already translated in this file.
-pub unsafe fn fn_801efef0() -> u32 {
+pub unsafe fn wud_is_linked_wbc() -> u32 {
     platform::read_u32(SDA_WUD_4B38)
 }
 
@@ -21842,9 +21842,9 @@ pub unsafe fn fn_801efef0() -> u32 {
 ///
 /// # Confidence
 /// high - the trace, the callback load and the tail call are literal.
-pub unsafe fn fn_801eff00(size: u32) -> u32 {
+pub unsafe fn app_me_malloc(size: u32) -> u32 {
     // observed: "App_MEMalloc".
-    fn_801f6a70();
+    wud_debug_print();
     let callback = platform::read_u32(APP_MEM_ALLOC_CB);
     platform::call1(callback as usize, size)
 }
@@ -21857,7 +21857,7 @@ pub unsafe fn fn_801eff00(size: u32) -> u32 {
 /// - String: `"App_MEMfree"` at `0x803461E4`.
 ///
 /// # Arguments
-/// * `pointer` - block returned by [`fn_801eff00`].
+/// * `pointer` - block returned by [`app_me_malloc`].
 ///
 /// # Returns
 /// `()`.
@@ -21866,14 +21866,14 @@ pub unsafe fn fn_801eff00(size: u32) -> u32 {
 /// One diagnostic trace and one free call.
 ///
 /// # Safety
-/// `pointer` must come from [`fn_801eff00`] and the free callback must be
+/// `pointer` must come from [`app_me_malloc`] and the free callback must be
 /// installed.
 ///
 /// # Confidence
 /// high - the trace, the callback load and the tail call are literal.
-pub unsafe fn fn_801eff50(pointer: u32) {
+pub unsafe fn app_me_mfree(pointer: u32) {
     // observed: "App_MEMfree".
-    fn_801f6a70();
+    wud_debug_print();
     let callback = platform::read_u32(APP_MEM_FREE_CB);
     platform::call1(callback as usize, pointer);
 }
@@ -21904,9 +21904,9 @@ pub unsafe fn fn_801eff50(pointer: u32) {
 /// # Confidence
 /// high - the trace arguments, the pending-state guard and both constants are
 /// literal.
-pub unsafe fn fn_801effa0(result: i32) {
+pub unsafe fn wud_sync_flush_callback(result: i32) {
     // observed: "__wudSyncFlushCallback() = %d, state %02X".
-    fn_801f6a70();
+    wud_debug_print();
     if platform::read_u8(BTA_HH_PENDING_MODE) != 0 {
         let state = if result == 0 { 0x17 } else { 0xFF };
         platform::write_u8(BTA_HH_PENDING_MODE, state);
@@ -21934,7 +21934,7 @@ const HID_STATE_MODE: usize = HID_STATE_BLOCK + 0x10;
 const HID_TX_TAG: usize = HID_STATE_BLOCK + 0x11;
 /// `0x803CDDF2`: IOS bulk tag of the receive pump (`0x81` after init).
 const HID_RX_TAG: usize = HID_STATE_BLOCK + 0x12;
-/// `0x803CDDF3`: fourth byte of the mode quad, cleared by [fn_801f9490].
+/// `0x803CDDF3`: fourth byte of the mode quad, cleared by [uusb_register].
 /// // unknown: not read anywhere in the band.
 const HID_STATE_TAIL: usize = HID_STATE_BLOCK + 0x13;
 /// `0x803CDDF4`: transmit buffer length (0x57E unless the caller supplied one).
@@ -21942,15 +21942,15 @@ const HID_TX_BUFFER_LENGTH: usize = HID_STATE_BLOCK + 0x14;
 /// `0x803CDDF8`: receive buffer length (0x305 unless the caller supplied one).
 const HID_RX_BUFFER_LENGTH: usize = HID_STATE_BLOCK + 0x18;
 /// `0x803CDDFC`: first dynamic GKI pool id (used by the `0x1000` pump, which
-/// is armed through [fn_801f8f70]).
+/// is armed through [uusb_read_intr_data_cb]).
 const HID_POOL_A: usize = HID_STATE_BLOCK + 0x1C;
 /// `0x803CDDFD`: second dynamic GKI pool id (used by the `0x1100` pump, which
-/// is armed through [fn_801f9120]).
+/// is armed through [uusb_read_bulk_data_cb]).
 const HID_POOL_B: usize = HID_STATE_BLOCK + 0x1D;
-/// `0x803CDE04`: word stored from the caller's argument by [fn_801f9490].
+/// `0x803CDE04`: word stored from the caller's argument by [uusb_register].
 /// // unknown: the export only shows the copy.
 const HID_STATE_PARAM: usize = HID_STATE_BLOCK + 0x24;
-/// `0x803CDE0B`: set once [fn_801f8f70] has armed the receive pump.
+/// `0x803CDE0B`: set once [uusb_read_intr_data_cb] has armed the receive pump.
 const HID_RX_ARMED: usize = HID_STATE_BLOCK + 0x2B;
 
 /// `0x803CDDC7`: GKI queue id the assembled reports are posted to.
@@ -21967,20 +21967,20 @@ const HID_EVENT_TABLE: usize = 0x803D_1650;
 /// `0xNN00` type followed by a handler pointer.
 const HID_EVENT_HANDLERS: usize = 0x803D_1660;
 /// `r13-0x5DA8`: pointer to the three-byte-per-handle link-value table walked by
-/// [fn_801fcc74]. Byte `+1` holds the entry count.
+/// [bta_dm_rm_cback]. Byte `+1` holds the entry count.
 const SDA_DM_LINK_TABLE: usize = SDA_BASE - 0x5DA8;
 
-/// `0x803A386A`: open-retry countdown written to 200 by [fn_801f36f0] and
+/// `0x803A386A`: open-retry countdown written to 200 by [wud_start_sync_device] and
 /// decremented by the pairing state machine. // inferred: only ever `200` or
 /// `200-n`, and the decrement tests for a negative result.
 const WUD_OPEN_TIMER_TICKS: usize = 0x803A_386A;
 /// `r13-0x4B1B`: byte copied from the caller's third argument by
-/// [fn_801f36f0]. // unknown: role.
+/// [wud_start_sync_device]. // unknown: role.
 const SDA_WUD_4B1B: usize = SDA_BASE - 0x4B1B;
 
 /// `0x803A3830`: WUD connection alarm object (shared with the wave-89 cluster).
 const WUD_CONNECT_ALARM: usize = 0x803A_3830;
-/// `0x801F1600`: continuation armed on [`WUD_CONNECT_ALARM`] by [fn_801f36f0].
+/// `0x801F1600`: continuation armed on [`WUD_CONNECT_ALARM`] by [wud_start_sync_device].
 const WUD_CONNECT_CONTINUATION: u32 = 0x801F_1600;
 
 /// `0x801AAC50`: posts one buffer to the stack's completion handler.
@@ -21996,14 +21996,14 @@ const IOS_TX_CONTEXT: usize = 0x803C_FE40;
 const IOS_REPORT_CALLBACK: u32 = 0x801F_9C10;
 
 /// `0x801FEF6F0`: IOS bulk sender behind the six-argument pump call. The
-/// translated [`fn_801ef6f0`] returns nothing, so the status is read from an
+/// translated [`iusb_read_intr_msg_async`] returns nothing, so the status is read from an
 /// address call where the pump tests it.
 const IOS_SEND_6: usize = 0x801E_F6F0;
 /// `0x801FEF770`: IOS bulk sender used by the transmit pump (tag `1`).
 const IOS_SEND_7: usize = 0x801E_F770;
 /// `0x801FEF810`: short-form IOS sender used by the receive pump.
 const IOS_SEND_8: usize = 0x801E_F810;
-/// `0x801FEFE60`: nine-argument IOS sender behind [fn_801f9840].
+/// `0x801FEFE60`: nine-argument IOS sender behind [uusb_write].
 const IOS_SEND_9: usize = 0x801E_FE60;
 
 /// `0x801F7DF0`: releases a dynamic pool; the index is passed in `r3` by the
@@ -22042,7 +22042,7 @@ const SDA_HID_USB_HANDLE: usize = SDA_BASE - 0x5DB4;
 
 /// Returns the fixed HCI "large buffer" size constant.
 ///
-/// The value is the same `0x14A78` returned by [`fn_801f8ec0`]; Ghidra splits
+/// The value is the same `0x14A78` returned by [`ntd_get_allocated_mem_size`]; Ghidra splits
 /// the two entry points because this one is a four-byte thunk in the middle of
 /// the GKI pool code.
 ///
@@ -22064,7 +22064,7 @@ const SDA_HID_USB_HANDLE: usize = SDA_BASE - 0x5DB4;
 ///
 /// # Confidence
 /// high - the body is one `li r3, 0x14a78; blr`.
-pub unsafe fn fn_801f3300() -> u32 {
+pub unsafe fn wud_get_allocated_mem_size() -> u32 {
     0x14_A78
 }
 
@@ -22109,7 +22109,7 @@ pub unsafe fn fn_801f3300() -> u32 {
 /// role names (`mode`/`value`) are inferred from the surrounding state
 /// machine.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn fn_801f36f0(_arg0: u32, mode: u32, value: u8, sign_source: i32) {
+pub unsafe fn wud_start_sync_device(_arg0: u32, mode: u32, value: u8, sign_source: i32) {
     let key_reuse = _arg0 as u8;
     let mut armed = 0u32;
 
@@ -22162,7 +22162,7 @@ pub unsafe fn fn_801f36f0(_arg0: u32, mode: u32, value: u8, sign_source: i32) {
 /// # Original
 /// - Ghidra: `FUN_801f8630` at `0x801F8630` (4 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801f8630_FUN_801f8630.c`
-/// - Already called by address from [fn_801f9e10] (`[GKI_YIELD]`).
+/// - Already called by address from [bta_init] (`[GKI_YIELD]`).
 ///
 /// # Arguments
 /// None (the original may take a delay word, which is not read).
@@ -22178,7 +22178,7 @@ pub unsafe fn fn_801f36f0(_arg0: u32, mode: u32, value: u8, sign_source: i32) {
 ///
 /// # Confidence
 /// high - the whole body is a bare `blr`.
-pub unsafe fn fn_801f8630() {}
+pub unsafe fn gki_run() {}
 
 /// GKI critical-section enter; a no-op in this build.
 ///
@@ -22201,7 +22201,7 @@ pub unsafe fn fn_801f8630() {}
 ///
 /// # Confidence
 /// high - the whole body is a bare `blr`.
-pub unsafe fn fn_801f8640() {}
+pub unsafe fn gki_sched_lock() {}
 
 /// GKI critical-section exit; a no-op in this build.
 ///
@@ -22224,7 +22224,7 @@ pub unsafe fn fn_801f8640() {}
 ///
 /// # Confidence
 /// high - the whole body is a bare `blr`.
-pub unsafe fn fn_801f8650() {}
+pub unsafe fn gki_sched_unlock() {}
 
 /// GKI "delay this task" entry point; a no-op in this build.
 ///
@@ -22247,7 +22247,7 @@ pub unsafe fn fn_801f8650() {}
 ///
 /// # Confidence
 /// high - the whole body is a bare `blr`.
-pub unsafe fn fn_801f8660() {}
+pub unsafe fn gki_delay() {}
 
 /// Reports a GKI pool error; a no-op in this build.
 ///
@@ -22270,12 +22270,12 @@ pub unsafe fn fn_801f8660() {}
 ///
 /// # Confidence
 /// high for the literal body - the export is a bare `blr`; the two arguments
-/// come from the call sites in [fn_801f6ac0] and [fn_801f7df0].
-pub unsafe fn fn_801f87b0(_code: u32, _message: u32) {}
+/// come from the call sites in [gki_init_free_queue] and [gki_delete_pool].
+pub unsafe fn gki_exception(_code: u32, _message: u32) {}
 
 /// Frees one application buffer through the `App_MEMfree` callback.
 ///
-/// Thin thunk over [`fn_801eff50`]: traces, then calls `(*0x803A3818)(buf)`.
+/// Thin thunk over [`app_me_mfree`]: traces, then calls `(*0x803A3818)(buf)`.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_801eff50` at `0x801F87F0` (4 bytes)
@@ -22295,9 +22295,9 @@ pub unsafe fn fn_801f87b0(_code: u32, _message: u32) {}
 /// installed.
 ///
 /// # Confidence
-/// high - the export is the two-call sequence of [`fn_801eff50`].
-pub unsafe fn fn_801f87f0(pointer: u32) {
-    fn_801eff50(pointer);
+/// high - the export is the two-call sequence of [`app_me_mfree`].
+pub unsafe fn gki_os_free(pointer: u32) {
+    app_me_mfree(pointer);
 }
 
 /// Arms the HID-host receive pump with a caller buffer and one IOS read.
@@ -22328,23 +22328,23 @@ pub unsafe fn fn_801f87f0(pointer: u32) {
 ///
 /// # Safety
 /// `buffer` must be a live GKI payload. The pool ids must already have been
-/// created by [fn_801f9490].
+/// created by [uusb_register].
 ///
 /// # Confidence
 /// medium - the buffer arithmetic and the IOS call shape are literal; the IOS
 /// sender is called by address so that its status survives, and the
 /// `0x803D16xx`/`0x803CEE40` roles are unknown.
-pub unsafe fn fn_801f8f70(length: i32, buffer: usize) {
+pub unsafe fn uusb_read_intr_data_cb(length: i32, buffer: usize) {
     platform::write_u8(HID_RX_ARMED, 0);
 
     if platform::read_u8(HID_STATE_STATUS) == 2 {
         if buffer != 0 {
             if length < 1 {
-                platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+                platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
             } else {
-                let pool = platform::in_frame(0x801F_7150, || fn_801f7150(2)) as usize;
+                let pool = platform::in_frame(0x801F_7150, || gki_getpoolbuf(2)) as usize;
                 if pool == 0 {
-                    platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+                    platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
                 } else {
                     platform::write_u16(buffer, 0x1000);
                     platform::write_u16(buffer + 2, length as u16);
@@ -22363,14 +22363,14 @@ pub unsafe fn fn_801f8f70(length: i32, buffer: usize) {
                         IOS_REPORT_CALLBACK,
                         IOS_RX_CONTEXT as u32,
                     );
-                    platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+                    platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
                 }
             }
         }
 
         let mut reply;
         loop {
-            reply = platform::in_frame(0x801F_7150, || fn_801f7150(platform::read_u8(HID_POOL_A) as u32));
+            reply = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_A) as u32));
             if reply != 0 {
                 break;
             }
@@ -22382,7 +22382,7 @@ pub unsafe fn fn_801f8f70(length: i32, buffer: usize) {
             reply + 4,
             (aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)),
         );
-        let capacity = fn_801f73b0(reply) as u32;
+        let capacity = gki_get_buf_size(reply) as u32;
         let payload_length = ((capacity & 0xFFFF).wrapping_sub(0x28))
             .wrapping_sub(platform::read_u16(reply + 4) as u32);
         let status = platform::call6(
@@ -22395,11 +22395,11 @@ pub unsafe fn fn_801f8f70(length: i32, buffer: usize) {
             reply as u32,
         );
         if status != 0 {
-            platform::in_frame(0x801F_7240, || fn_801f7240(reply));
+            platform::in_frame(0x801F_7240, || gki_freebuf(reply));
         }
         platform::write_u8(HID_RX_ARMED, 1);
     } else {
-        platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+        platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
         platform::call1(GKI_POOL_RELEASE, platform::read_u8(HID_POOL_A) as u32);
         platform::write_u8(HID_POOL_A, 0xFF);
     }
@@ -22437,15 +22437,15 @@ pub unsafe fn fn_801f8f70(length: i32, buffer: usize) {
 /// medium - the copy lengths, the parser pair and the two headers are literal;
 /// the IOS sender is called by address to keep its status and the
 /// `0x803CFE40` context role is unknown.
-pub unsafe fn fn_801f9120(length: i32, buffer: usize) {
+pub unsafe fn uusb_read_bulk_data_cb(length: i32, buffer: usize) {
     if platform::read_u8(HID_STATE_STATUS) == 2 {
         if length < 1 {
-            platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+            platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
         } else {
             platform::write_u16(buffer + 2, length as u16);
-            let pool = platform::in_frame(0x801F_7150, || fn_801f7150(3)) as usize;
+            let pool = platform::in_frame(0x801F_7150, || gki_getpoolbuf(3)) as usize;
             if pool == 0 {
-                platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+                platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
             } else {
                 let total = ((platform::read_u16(buffer + 2) as u32
                     + platform::read_u16(buffer + 4) as u32
@@ -22465,13 +22465,13 @@ pub unsafe fn fn_801f9120(length: i32, buffer: usize) {
                         IOS_TX_CONTEXT as u32,
                     );
                 }
-                platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+                platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
             }
         }
 
         let mut reply;
         loop {
-            reply = platform::in_frame(0x801F_7150, || fn_801f7150(platform::read_u8(HID_POOL_B) as u32));
+            reply = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_B) as u32));
             if reply != 0 {
                 break;
             }
@@ -22483,7 +22483,7 @@ pub unsafe fn fn_801f9120(length: i32, buffer: usize) {
             reply + 4,
             (aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)),
         );
-        let capacity = fn_801f73b0(reply) as u32;
+        let capacity = gki_get_buf_size(reply) as u32;
         let payload_length = ((capacity & 0xFFFF).wrapping_sub(0x28))
             .wrapping_sub(platform::read_u16(reply + 4) as u32);
         let status = platform::call6(
@@ -22496,10 +22496,10 @@ pub unsafe fn fn_801f9120(length: i32, buffer: usize) {
             reply as u32,
         );
         if status != 0 {
-            platform::in_frame(0x801F_7240, || fn_801f7240(reply));
+            platform::in_frame(0x801F_7240, || gki_freebuf(reply));
         }
     } else {
-        platform::in_frame(0x801F_7240, || fn_801f7240(buffer));
+        platform::in_frame(0x801F_7240, || gki_freebuf(buffer));
         platform::call1(GKI_POOL_RELEASE, platform::read_u8(HID_POOL_B) as u32);
         platform::write_u8(HID_POOL_B, 0xFF);
     }
@@ -22539,11 +22539,11 @@ pub unsafe fn fn_801f9120(length: i32, buffer: usize) {
 /// medium - the clear, the length selection, the pool calls and the two states
 /// are literal; only the `0x803CDE04` argument and the endpoint contexts are
 /// unnamed.
-pub unsafe fn fn_801f9490(arg: u32) {
+pub unsafe fn uusb_register(arg: u32) {
     platform::call3(MEMSET, HID_STATE_BLOCK as u32, 0, 0x4C);
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     platform::write_u8(HID_STATE_STATUS, 5);
-    fn_801f8730();
+    gki_enable();
 
     if platform::read_u8(SDA_HID_RESET_SET) == 0 {
         platform::write_u8(HID_STATE_FLAG, 0);
@@ -22613,18 +22613,18 @@ pub unsafe fn fn_801f9490(arg: u32) {
             platform::write_u8(HID_TX_TAG, 0x82);
             platform::write_u8(HID_RX_TAG, 0x81);
             platform::write_u8(HID_RX_ARMED, 0);
-            fn_801f6f90(HID_TX_QUEUE);
+            gki_init_q(HID_TX_QUEUE);
             platform::write_u8(HID_TX_INFLIGHT, 0);
-            fn_801f6f90(HID_RX_QUEUE);
+            gki_init_q(HID_RX_QUEUE);
             platform::write_u8(HID_RX_INFLIGHT, 0);
-            let tx_pool = platform::in_frame(0x801F_7AA0, || fn_801f7aa0(0x294, 0x2D, 1, 0));
+            let tx_pool = platform::in_frame(0x801F_7AA0, || gki_create_pool(0x294, 0x2D, 1, 0));
             platform::write_u8(HID_POOL_A, tx_pool as u8);
-            let rx_pool = platform::in_frame(0x801F_7AA0, || fn_801f7aa0(0x708, 0x1E, 1, 0));
+            let rx_pool = platform::in_frame(0x801F_7AA0, || gki_create_pool(0x708, 0x1E, 1, 0));
             platform::write_u8(HID_POOL_B, rx_pool as u8);
             if tx_pool != u32::MAX && rx_pool != u32::MAX {
-                platform::in_frame(0x801F_8760, || fn_801f8760());
+                platform::in_frame(0x801F_8760, || gki_disable());
                 platform::write_u8(HID_STATE_STATUS, 4);
-                fn_801f8730();
+                gki_enable();
                 platform::write_u32(SDA_HID_START_FLAG, 1);
             }
         }
@@ -22661,19 +22661,19 @@ pub unsafe fn fn_801f9490(arg: u32) {
 /// medium - the guard, both buffer headers and both IOS calls are literal; the
 /// IOS senders are called by address so their status survives, and the
 /// `0x803CDE00` role is taken from the state-block layout.
-pub unsafe fn fn_801f96a0(_arg0: u32, arg: u32) {
+pub unsafe fn uusb_open(_arg0: u32, arg: u32) {
     if platform::read_u8(HID_STATE_STATUS) == 4
         && platform::read_u8(HID_POOL_A) != 0xFF
         && platform::read_u8(HID_POOL_B) != 0xFF
     {
-        platform::in_frame(0x801F_8760, || fn_801f8760());
+        platform::in_frame(0x801F_8760, || gki_disable());
         platform::write_u8(HID_STATE_STATUS, 2);
         platform::write_u32(HID_STATE_CALLBACK, arg);
-        fn_801f8730();
+        gki_enable();
 
         let mut reply;
         loop {
-            reply = platform::in_frame(0x801F_7150, || fn_801f7150(platform::read_u8(HID_POOL_A) as u32));
+            reply = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_A) as u32));
             if reply != 0 {
                 break;
             }
@@ -22685,7 +22685,7 @@ pub unsafe fn fn_801f96a0(_arg0: u32, arg: u32) {
             reply + 4,
             (aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)),
         );
-        let capacity = fn_801f73b0(reply) as u32;
+        let capacity = gki_get_buf_size(reply) as u32;
         let payload_length = ((capacity & 0xFFFF).wrapping_sub(0x28))
             .wrapping_sub(platform::read_u16(reply + 4) as u32);
         let status = platform::call6(
@@ -22698,12 +22698,12 @@ pub unsafe fn fn_801f96a0(_arg0: u32, arg: u32) {
             reply as u32,
         );
         if status != 0 {
-            platform::in_frame(0x801F_7240, || fn_801f7240(reply));
+            platform::in_frame(0x801F_7240, || gki_freebuf(reply));
         }
         platform::write_u8(HID_RX_ARMED, 1);
 
         loop {
-            reply = platform::in_frame(0x801F_7150, || fn_801f7150(platform::read_u8(HID_POOL_B) as u32));
+            reply = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_B) as u32));
             if reply != 0 {
                 break;
             }
@@ -22715,7 +22715,7 @@ pub unsafe fn fn_801f96a0(_arg0: u32, arg: u32) {
             reply + 4,
             (aligned as u16).wrapping_sub((reply as u16).wrapping_add(8)),
         );
-        let capacity = fn_801f73b0(reply) as u32;
+        let capacity = gki_get_buf_size(reply) as u32;
         let payload_length = ((capacity & 0xFFFF).wrapping_sub(0x28))
             .wrapping_sub(platform::read_u16(reply + 4) as u32);
         let status = platform::call6(
@@ -22728,7 +22728,7 @@ pub unsafe fn fn_801f96a0(_arg0: u32, arg: u32) {
             reply as u32,
         );
         if status != 0 {
-            platform::in_frame(0x801F_7240, || fn_801f7240(reply));
+            platform::in_frame(0x801F_7240, || gki_freebuf(reply));
         }
 
         platform::write_u32(SDA_HID_START_FLAG, 0);
@@ -22774,7 +22774,7 @@ pub unsafe fn fn_801f96a0(_arg0: u32, arg: u32) {
 /// medium - both branches, the queue guards and the call shapes are literal;
 /// the IOS sender is called by address so its status survives, and the
 /// `0x803CDE00`-relative field roles follow the state-block layout.
-pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
+pub unsafe fn uusb_write(channel: u32, source: usize, length: u32) -> u32 {
     let mut result = 0u32;
 
     if platform::read_u8(HID_STATE_STATUS) != 2 {
@@ -22782,7 +22782,7 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
     }
 
     if channel == 0 {
-        let block = platform::in_frame(0x801F_7150, || fn_801f7150(platform::read_u8(HID_POOL_A) as u32));
+        let block = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_A) as u32));
         if block == 0 {
             return 0;
         }
@@ -22794,7 +22794,7 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
         if platform::read_u8(HID_RX_INFLIGHT) > 4
             || platform::read_u16(HID_RX_QUEUE_COUNT) != 0
         {
-            platform::in_frame(0x801F_7670, || fn_801f7670(HID_RX_QUEUE, block));
+            platform::in_frame(0x801F_7670, || gki_enqueue(HID_RX_QUEUE, block));
             return 0;
         }
 
@@ -22811,17 +22811,17 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
             block as u32,
         );
         if result == 0 {
-            platform::in_frame(0x801F_8760, || fn_801f8760());
+            platform::in_frame(0x801F_8760, || gki_disable());
             platform::write_u8(
                 HID_RX_INFLIGHT,
                 platform::read_u8(HID_RX_INFLIGHT).wrapping_add(1),
             );
-            fn_801f8730();
+            gki_enable();
         } else {
-            platform::in_frame(0x801F_7240, || fn_801f7240(block));
+            platform::in_frame(0x801F_7240, || gki_freebuf(block));
         }
     } else if channel == 2 {
-        let block = platform::in_frame(0x801F_7150, || fn_801f7150(platform::read_u8(HID_POOL_B) as u32));
+        let block = platform::in_frame(0x801F_7150, || gki_getpoolbuf(platform::read_u8(HID_POOL_B) as u32));
         if block == 0 {
             return 0;
         }
@@ -22833,7 +22833,7 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
         if platform::read_u8(HID_TX_INFLIGHT) > 4
             || platform::read_u16(HID_TX_QUEUE_COUNT) != 0
         {
-            platform::in_frame(0x801F_7670, || fn_801f7670(HID_TX_QUEUE, block));
+            platform::in_frame(0x801F_7670, || gki_enqueue(HID_TX_QUEUE, block));
             return 0;
         }
 
@@ -22847,14 +22847,14 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
             block as u32,
         );
         if result == 0 {
-            platform::in_frame(0x801F_8760, || fn_801f8760());
+            platform::in_frame(0x801F_8760, || gki_disable());
             platform::write_u8(
                 HID_TX_INFLIGHT,
                 platform::read_u8(HID_TX_INFLIGHT).wrapping_add(1),
             );
-            fn_801f8730();
+            gki_enable();
         } else {
-            platform::in_frame(0x801F_7240, || fn_801f7240(block));
+            platform::in_frame(0x801F_7240, || gki_freebuf(block));
         }
     }
 
@@ -22867,9 +22867,9 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
 /// the published offset at `+4` and a repeat counter at `+6`. For an ACL
 /// packet (`0x2100`) whose remaining length exceeds the fragment threshold, the
 /// function walks the fragment table writing one continuation header per piece,
-/// feeding each payload through [fn_801f9840], and re-posts the packet as
+/// feeding each payload through [uusb_write], and re-posts the packet as
 /// `0x1900` when the counter is exhausted. Every other packet is handed to
-/// [fn_801f9840] unchanged and freed.
+/// [uusb_write] unchanged and freed.
 ///
 /// # Original
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the `_restgpr_27` epilogue call (`0x802DCDC0`).
@@ -22885,7 +22885,7 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
 /// `()`.
 ///
 /// # Side effects
-/// Writes the per-fragment headers, one [fn_801f9840] call per fragment, and
+/// Writes the per-fragment headers, one [uusb_write] call per fragment, and
 /// either one queue post or one free.
 ///
 /// # Safety
@@ -22896,7 +22896,7 @@ pub unsafe fn fn_801f9840(channel: u32, source: usize, length: u32) -> u32 {
 /// medium - the type switch, the header arithmetic and the loop are literal;
 /// the channel word for the three known types is `0`/`2`/`3`, and Ghidra
 /// leaves `r28` stale for other types, so `0` is used here.
-pub unsafe fn fn_801f8bc0(_arg0: u32, packet: usize) {
+pub unsafe fn hcisu_h2_send_msg_now(_arg0: u32, packet: usize) {
     let packet_type = platform::read_u16(packet);
     let mut offset = platform::read_u16(packet + 4) as usize;
     let mut payload = packet + offset + 8;
@@ -22922,11 +22922,11 @@ pub unsafe fn fn_801f8bc0(_arg0: u32, packet: usize) {
             if platform::read_u16(packet + 2) <= platform::read_u16(HID_ACL_THRESHOLD) {
                 // observed: the "last fragment" path re-enters the shared tail
                 // instead of posting the packet.
-                platform::in_frame(0x801F_9840, || fn_801f9840(channel, payload, platform::read_u16(packet + 2) as u32));
-                platform::in_frame(0x801F_7240, || fn_801f7240(packet));
+                platform::in_frame(0x801F_9840, || uusb_write(channel, payload, platform::read_u16(packet + 2) as u32));
+                platform::in_frame(0x801F_7240, || gki_freebuf(packet));
                 return;
             }
-            platform::in_frame(0x801F_9840, || fn_801f9840(
+            platform::in_frame(0x801F_9840, || uusb_write(
                 channel,
                 payload,
                 platform::read_u16(HID_ACL_THRESHOLD) as u32,
@@ -22977,10 +22977,10 @@ pub unsafe fn fn_801f8bc0(_arg0: u32, packet: usize) {
         }
 
         platform::write_u16(packet, 0x1900);
-        platform::in_frame(0x801F_7400, || fn_801f7400(HID_REPORT_QUEUE_ID as u32, 0, packet));
+        platform::in_frame(0x801F_7400, || gki_send_msg(HID_REPORT_QUEUE_ID as u32, 0, packet));
     } else {
-        platform::in_frame(0x801F_9840, || fn_801f9840(channel, payload, platform::read_u16(packet + 2) as u32));
-        platform::in_frame(0x801F_7240, || fn_801f7240(packet));
+        platform::in_frame(0x801F_9840, || uusb_write(channel, payload, platform::read_u16(packet + 2) as u32));
+        platform::in_frame(0x801F_7240, || gki_freebuf(packet));
     }
 
 }
@@ -23022,21 +23022,21 @@ pub unsafe fn fn_801f8bc0(_arg0: u32, packet: usize) {
 /// medium - the nesting, the masks and the dispatch tables are literal; the
 /// `0x803D1650`/`0x803D1660` table entry roles are inferred from their shape
 /// and the timer-list fields from the sibling timer functions.
-pub unsafe fn fn_801f9fa0() {
+pub unsafe fn btu_task_msg_handler() {
     let mut drained = false;
     read_time_base();
     let tick = platform::read_u32(SDA_HID_4AF0).wrapping_add(1);
     platform::write_u32(SDA_HID_4AF0, tick);
 
-    platform::in_frame(0x801F_8760, || fn_801f8760());
+    platform::in_frame(0x801F_8760, || gki_disable());
     if platform::read_u32(SDA_HID_SHUTDOWN_WORD) == 0 {
         let count = platform::read_u8(SDA_HID_SHUTDOWN_BYTE).wrapping_add(1);
         platform::write_u8(SDA_HID_SHUTDOWN_BYTE, count);
-        fn_801f8730();
+        gki_enable();
     } else {
         platform::write_u32(SDA_HID_SHUTDOWN_WORD, 0);
         platform::write_u8(SDA_HID_SHUTDOWN_BYTE, 1);
-        fn_801f8730();
+        gki_enable();
 
         let mut timeout = platform::read_u32(SDA_HID_4AEC).wrapping_add(500) < tick;
         let mut arm_shutdown = timeout;
@@ -23051,7 +23051,7 @@ pub unsafe fn fn_801f9fa0() {
             drained = true;
 
             loop {
-                let message = platform::in_frame(0x801F_75C0, || fn_801f75c0(0));
+                let message = platform::in_frame(0x801F_75C0, || gki_read_mbox(0));
                 if message == 0 {
                     break;
                 }
@@ -23062,10 +23062,10 @@ pub unsafe fn fn_801f9fa0() {
                 } else if kind == 0x1900 {
                     platform::call1(0x8021_5788, message as u32);
                 } else if kind == 0x1200 {
-                    platform::in_frame(0x801F_7240, || fn_801f7240(message));
+                    platform::in_frame(0x801F_7240, || gki_freebuf(message));
                 } else if kind == 0x1000 {
                     platform::call1(0x8020_A6C0, message as u32);
-                    platform::in_frame(0x801F_7240, || fn_801f7240(message));
+                    platform::in_frame(0x801F_7240, || gki_freebuf(message));
                 } else if kind == 0x1600 {
                     platform::call1(0x8020_AC78, message as u32);
                 } else {
@@ -23080,13 +23080,13 @@ pub unsafe fn fn_801f9fa0() {
                         }
                     }
                     if !handled {
-                        platform::in_frame(0x801F_7240, || fn_801f7240(message));
+                        platform::in_frame(0x801F_7240, || gki_freebuf(message));
                     }
                 }
             }
 
             if timeout {
-                fn_801f8240(BTA_TIMER_LIST_BTU, 1);
+                gki_update_timer_list(BTA_TIMER_LIST_BTU, 1);
                 timeout = false;
 
                 loop {
@@ -23095,7 +23095,7 @@ pub unsafe fn fn_801f9fa0() {
                         break;
                     }
                     drained = false;
-                    fn_801f83c0(BTA_TIMER_LIST_BTU, node);
+                    gki_remove_from_timer_list(BTA_TIMER_LIST_BTU, node);
                     let event = platform::read_u16(node + 0x14);
                     if event == 10 {
                         platform::call0(0x8020_5B94);
@@ -23153,17 +23153,17 @@ pub unsafe fn fn_801f9fa0() {
             }
 
             loop {
-                let message = platform::in_frame(0x801F_75C0, || fn_801f75c0(2));
+                let message = platform::in_frame(0x801F_75C0, || gki_read_mbox(2));
                 if message == 0 {
                     break;
                 }
                 drained = false;
-                platform::in_frame(0x801F_A730, || fn_801fa730(message));
+                platform::in_frame(0x801F_A730, || bta_sys_event(message));
             }
 
             if arm_shutdown {
                 arm_shutdown = false;
-                fn_801fa81c();
+                bta_sys_timer_update();
             }
         }
 
@@ -23200,14 +23200,14 @@ pub unsafe fn fn_801f9fa0() {
 /// medium - the scan and the trace are literal; the final forwarder is a
 /// `return 0` stub, so the two extra stack arguments Ghidra lost cannot change
 /// the result.
-pub unsafe fn fn_801fc958(bd_addr: usize) -> u32 {
+pub unsafe fn bta_dm_l2cap_server_compress_cback(bd_addr: usize) -> u32 {
     let mut index = 0usize;
     let mut slot = BTA_DM_DISCOVERY_DB;
     let mut result = 0u32;
 
     loop {
         if platform::read_u8(slot + 8) == 1
-            && fn_801fa3d8(slot, bd_addr) == 0
+            && bdcmp(slot, bd_addr) == 0
         {
             break;
         }
@@ -23267,7 +23267,7 @@ pub unsafe fn fn_801fc958(bd_addr: usize) -> u32 {
 /// the function's `r3` (checked zero here) and the low word its `r4` (the
 /// handle), so both are named arguments and the second scan's start index `1`
 /// is reproduced exactly as Ghidra prints it.
-pub unsafe fn fn_801fcc74(arg0: u32, handle: u32, requested: u32, bd_addr: usize) {
+pub unsafe fn bta_dm_rm_cback(arg0: u32, handle: u32, requested: u32, bd_addr: usize) {
     if arg0 == 0 {
         let mut slot_index = 0usize;
         loop {
@@ -23275,7 +23275,7 @@ pub unsafe fn fn_801fcc74(arg0: u32, handle: u32, requested: u32, bd_addr: usize
                 break;
             }
             let offset = slot_index * 0xB;
-            if fn_801fa3d8(BTA_DM_STATE_AREA + offset, bd_addr) == 0 {
+            if bdcmp(BTA_DM_STATE_AREA + offset, bd_addr) == 0 {
                 platform::write_u8(BTA_DM_STATE_AREA + offset + 6, 1);
 
                 let table = platform::read_u32(SDA_DM_LINK_TABLE) as usize;
@@ -23341,7 +23341,7 @@ pub unsafe fn fn_801fcc74(arg0: u32, handle: u32, requested: u32, bd_addr: usize
 /// medium - the bit translation, the table and the result test are literal;
 /// the two arguments are recovered from the `0x802DCD74` split return, which
 /// is the established artifact for this prologue shape.
-pub unsafe fn fn_801fd16c(arg0: u32, arg1: u32, mask: u32, flag: u32) -> u32 {
+pub unsafe fn bta_dm_add_device(arg0: u32, arg1: u32, mask: u32, flag: u32) -> u32 {
     let mut map = crate::platform::GuestLocal::new( [0u8; 8]);
     let mut remaining = mask;
     let mut bit = 0u32;
@@ -23365,7 +23365,7 @@ pub unsafe fn fn_801fd16c(arg0: u32, arg1: u32, mask: u32, flag: u32) -> u32 {
         }
     }
 
-    fn_801f8640();
+    gki_sched_lock();
     let result = platform::call6(
         0x8020_1FB4,
         arg0,
@@ -23375,7 +23375,7 @@ pub unsafe fn fn_801fd16c(arg0: u32, arg1: u32, mask: u32, flag: u32) -> u32 {
         map.as_ptr() as u32,
         arg1,
     );
-    fn_801f8650();
+    gki_sched_unlock();
 
     let zero = (result & 0xFF).leading_zeros() >> 5 & 0xFF;
     zero
@@ -23436,7 +23436,7 @@ const MSG_NO_MORE_TIMERS: usize = 0x8034_7754;
 /// [`BTA_DM_CONFIG_6D4C`] (masked with `0x0B` for mode `4`). It then walks the
 /// link table, releases the first matching security timer, fills or shifts the
 /// HID service entry for the peer, clears the discovery slot's two flag bytes,
-/// records the quality byte and finally calls [fn_801fd83c] with the peer
+/// records the quality byte and finally calls [bta_dm_pm_set_mode] with the peer
 /// address.
 ///
 /// # Original
@@ -23458,7 +23458,7 @@ const MSG_NO_MORE_TIMERS: usize = 0x8034_7754;
 ///
 /// # Side effects
 /// At most one setting write, one timer release, memcpy/shift over the service
-/// table, two discovery-slot clears and one recursive call to [fn_801fd83c].
+/// table, two discovery-slot clears and one recursive call to [bta_dm_pm_set_mode].
 ///
 /// # Safety
 /// The `r13` tables and the five service entries must be live; `bd_addr` must
@@ -23468,7 +23468,7 @@ const MSG_NO_MORE_TIMERS: usize = 0x8034_7754;
 /// medium - every branch and store is literal; the entry-role names come from
 /// the stride and the sibling handlers, and the two split-return halves are
 /// mapped by the mode check (`4`/`5`) and the handle comparisons.
-pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
+pub unsafe fn bta_dm_pm_cback(mode: u32, handle: u32, value: u32, bd_addr: u32) {
     let mut info = crate::platform::GuestLocal::new( [0u8; 8]);
     let version_ok = platform::call1(BTM_LOCAL_VERSION_INFO, info.as_mut_ptr() as u32) as u8;
     let extra = u16::from_be_bytes([info[6], info[7]]);
@@ -23506,9 +23506,9 @@ pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
     for timer in 0..3usize {
         let base = BTA_DM_SEC_ENTRY + timer * 0x20;
         if platform::read_u8(BTA_DM_SEC_IN_USE + timer * 0x20) != 0
-            && fn_801fa3d8(BTA_DM_SEC_ADDR + timer * 0x20, bd_addr as usize) == 0
+            && bdcmp(BTA_DM_SEC_ADDR + timer * 0x20, bd_addr as usize) == 0
         {
-            fn_801fa88c(base);
+            bta_sys_stop_timer(base);
             platform::write_u8(BTA_DM_SEC_IN_USE + timer * 0x20, 0);
             break;
         }
@@ -23528,7 +23528,7 @@ pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
                 handle == platform::read_u8(BTA_DM_HID_HANDLE + offset) as u32;
             let same_value =
                 value == platform::read_u8(BTA_DM_HID_VALUE + offset) as u32;
-            let same_addr = fn_801fa3d8(BTA_DM_HID_SERVICE + offset, bd_addr as usize) == 0;
+            let same_addr = bdcmp(BTA_DM_HID_SERVICE + offset, bd_addr as usize) == 0;
             if same_handle && same_value && same_addr {
                 break;
             }
@@ -23561,7 +23561,7 @@ pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
             let offset = index * 9;
             platform::write_u8(BTA_DM_HID_HANDLE + offset, handle as u8);
             platform::write_u8(BTA_DM_HID_VALUE + offset, value as u8);
-            fn_801fa3a4(BTA_DM_HID_SERVICE + offset, bd_addr as usize);
+            bdcpy(BTA_DM_HID_SERVICE + offset, bd_addr as usize);
             platform::write_u8(
                 BTA_DM_HID_AREA,
                 platform::read_u8(BTA_DM_HID_AREA).wrapping_add(1),
@@ -23571,7 +23571,7 @@ pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
         let mut slot = 0usize;
         while slot < platform::read_u8(BTA_DM_SEARCH_COUNT) as usize {
             let offset = slot * 0xB;
-            if fn_801fa3d8(BTA_DM_STATE_AREA + offset, bd_addr as usize) == 0 {
+            if bdcmp(BTA_DM_STATE_AREA + offset, bd_addr as usize) == 0 {
                 platform::write_u8(BTA_DM_STATE_AREA + offset + 9, 0);
                 platform::write_u8(BTA_DM_STATE_AREA + offset + 10, 0);
                 break;
@@ -23580,7 +23580,7 @@ pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
         }
 
         platform::write_u8(BTA_DM_HID_QUALITY + index * 9, mode as u8);
-        platform::in_frame(0x801F_D83C, || fn_801fd83c(bd_addr, 0));
+        platform::in_frame(0x801F_D83C, || bta_dm_pm_set_mode(bd_addr, 0));
     }
 
 }
@@ -23593,7 +23593,7 @@ pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
 /// its timer with the quality delay and returns. Otherwise the best quality
 /// value decides whether the link mode is set to `1`, `2` or `4` and the
 /// corresponding mode byte/feature block is written. `0x801FD83C` is also the
-/// callback installed by [fn_801fd4bc].
+/// callback installed by [bta_dm_pm_cback].
 ///
 /// # Original
 /// - Removed: the `_restgpr_20` epilogue call (`0x802DCDA4`).
@@ -23619,7 +23619,7 @@ pub unsafe fn fn_801fd4bc(mode: u32, handle: u32, value: u32, bd_addr: u32) {
 /// medium - the mask arithmetic and the three mode branches are literal; the
 /// 13-byte scratch frame (`local_48`..`local_3c`) is modelled as one buffer and
 /// the mask bits `1`/`2`/`4` are named by their effect only.
-pub unsafe fn fn_801fd83c(bd_addr: u32, flag: u32) {
+pub unsafe fn bta_dm_pm_set_mode(bd_addr: u32, flag: u32) {
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 16]);
     let mut best_quality = 0u8;
     let mut best_delay: i16 = 0;
@@ -23633,7 +23633,7 @@ pub unsafe fn fn_801fd83c(bd_addr: u32, flag: u32) {
     if count != 0 {
         for index in 0..count {
             let offset = index * 0xB;
-            if fn_801fa3d8(BTA_DM_STATE_AREA + offset, bd_addr as usize) == 0 {
+            if bdcmp(BTA_DM_STATE_AREA + offset, bd_addr as usize) == 0 {
                 found_slot = true;
                 slot_base = offset;
                 any_quality = platform::read_u8(BTA_DM_STATE_AREA + offset + 10);
@@ -23646,7 +23646,7 @@ pub unsafe fn fn_801fd83c(bd_addr: u32, flag: u32) {
             let mut hid = 0usize;
             while hid < platform::read_u8(BTA_DM_HID_AREA) as usize {
                 let offset = hid * 9;
-                if fn_801fa3d8(BTA_DM_HID_SERVICE + offset, bd_addr as usize) == 0 {
+                if bdcmp(BTA_DM_HID_SERVICE + offset, bd_addr as usize) == 0 {
                     let mut link = 1u8;
                     while link <= platform::read_u8(link_table + 1) {
                         let link_offset = link as usize * 3;
@@ -23706,12 +23706,12 @@ pub unsafe fn fn_801fd83c(bd_addr: u32, flag: u32) {
                     let offset = timer * 0x20;
                     if platform::read_u8(BTA_DM_SEC_IN_USE + offset) == 0 {
                         platform::write_u8(BTA_DM_SEC_IN_USE + offset, 1);
-                        fn_801fa3a4(BTA_DM_SEC_ADDR + offset, bd_addr as usize);
+                        bdcpy(BTA_DM_SEC_ADDR + offset, bd_addr as usize);
                         platform::write_u32(
                             BTA_DM_SEC_TIMEOUT + timer * 0x20,
                             BTA_DM_SEC_TIMEOUT_CB,
                         );
-                        fn_801fa86c(
+                        bta_sys_start_timer(
                             BTA_DM_SEC_ENTRY + offset,
                             0,
                             best_delay as u32,
@@ -23812,7 +23812,7 @@ pub unsafe fn fn_801fd83c(bd_addr: u32, flag: u32) {
 /// medium - the state transition, the action table and the four notification
 /// shapes are literal; the seven `0x803D16xx` action ids are passed by address
 /// and the notification byte roles are inferred from their offsets.
-pub unsafe fn fn_801ff970(control: usize, event: u32, data: usize) {
+pub unsafe fn bta_hh_sm_execute(control: usize, event: u32, data: usize) {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let mut notification: u16 = 0;
 
@@ -23825,7 +23825,7 @@ pub unsafe fn fn_801ff970(control: usize, event: u32, data: usize) {
                 0x8034_7D18,
                 state as u32,
                 bta_hh_state_name(state) as u32,
-                fn_801ffe10(event) as u32,
+                bta_hh_evt_code(event) as u32,
             );
         }
 
@@ -23853,7 +23853,7 @@ pub unsafe fn fn_801ff970(control: usize, event: u32, data: usize) {
                 0x8034_7D4C,
                 bta_hh_state_name(state) as u32,
                 bta_hh_state_name(next_state) as u32,
-                fn_801ffe10(event & 0xFF) as u32,
+                bta_hh_evt_code(event & 0xFF) as u32,
             );
         }
 
@@ -23880,7 +23880,7 @@ pub unsafe fn fn_801ff970(control: usize, event: u32, data: usize) {
             payload[1] = platform::read_u16(data + 6) as u8;
         } else if event == 0x1700 {
             notification = 2;
-            fn_801fa3a4(
+            bdcpy(
                 payload.as_mut_ptr() as usize,
                 data + 8,
             );
@@ -23899,7 +23899,7 @@ pub unsafe fn fn_801ff970(control: usize, event: u32, data: usize) {
     } else if event == 0x170A {
         notification = platform::read_u16(data + 0x10);
         if notification == 0x0B {
-            fn_801fa3a4(
+            bdcpy(
                 payload.as_mut_ptr() as usize,
                 data + 8,
             );
@@ -23944,13 +23944,13 @@ const MSG_CNT_01_NAME: usize = 0x8034_65B4;
 // The remaining trace texts of this pass are referenced only by the no-op
 // diagnostic printer, whose argument lists are dropped:
 // `0x80346284` "new entry index is %d", `0x80346330` "addr = %02x...",
-// `0x803465A8` "name = %s" in [fn_801f1f70]; `0x8034640C`
+// `0x803465A8` "name = %s" in [wud_init_dev_info]; `0x8034640C`
 // "WbcSaveData : %s", `0x80346620` "NANDInit = %d", `0x80346630`
 // "CRC = %d (%08x)", `0x80346640` "CRC: %d (%08x)", `0x80346650`
 // "CRC Error on WiiFit SaveData.", `0x80346670` "WiiFit does not register
 // WBC yet", `0x80346694` "LinkKey saved in WiiFit SaveData", `0x803466C4`
 // "WBC from WiiFit", `0x80346430`/`0x80346450`/`0x8034647C` hex dumps and
-// `0x803465C8` "Error: the workarea ..." in [fn_801f2650].
+// `0x803465C8` "Error: the workarea ..." in [wud_get_dev_info_from_wii_fit].
 /// `"Nintendo RVL WBC"` at `0x80346234`, compared as a 0x10-byte name.
 const BTA_NAME_NINTENDO_WBC: usize = 0x8034_6234;
 
@@ -23989,7 +23989,7 @@ unsafe fn wud_alloc_device_record() -> usize {
         let mut index = 0usize;
         while index < 10 {
             if platform::read_u8(WUD_DEVICE_FREE_FLAG + index * 0x18) == 0 {
-                fn_801f6a70();
+                wud_debug_print();
                 record = BTA_HH_DEVICE_TABLE + index * 0x60;
                 break;
             }
@@ -24040,7 +24040,7 @@ unsafe fn wud_alloc_device_record() -> usize {
 /// medium - every loop bound, offset and copy is literal; the record field
 /// roles (address/name/key) come from the copy sizes and the two name strings,
 /// and the device-table scan is factored into [`wud_alloc_device_record`].
-pub unsafe fn fn_801f1f70() {
+pub unsafe fn wud_init_dev_info() {
     platform::call3(MEMSET, WUD_LINK_OBJECT_A as u32, 0, 0x461);
     platform::call3(MEMSET, WUD_LINK_OBJECT_B as u32, 0, 0x205);
     let zero_addr = crate::platform::GuestLocal::new( [0u8; 6]);
@@ -24117,8 +24117,8 @@ pub unsafe fn fn_801f1f70() {
                 platform::write_u8(record + 0x57, 2);
                 platform::write_u16(record + 0x5E, 0x8074);
                 platform::write_u8(record + 0x58, 3);
-                fn_801f6a70();
-                fn_801f6a70();
+                wud_debug_print();
+                wud_debug_print();
                 published = published.wrapping_add(1);
                 count_a -= 1;
             }
@@ -24153,8 +24153,8 @@ pub unsafe fn fn_801f1f70() {
         platform::write_u16(record + 0x5E, 0x8074);
         platform::write_u8(record + 0x58, 3);
         platform::write_u8(record + 0x5C, 3);
-        fn_801f6a70();
-        fn_801f6a70();
+        wud_debug_print();
+        wud_debug_print();
         platform::call3(
             MEMSET,
             (WUD_LINK_OBJECT_A + 1 + published as usize * 0x46) as u32,
@@ -24225,9 +24225,9 @@ pub unsafe fn fn_801f1f70() {
                         platform::write_u16(record + 0x5E, 0x8074);
                         platform::write_u8(record + 0x58, 3);
                     }
-                    fn_801f6a70();
-                    fn_801f6a70();
-    platform::in_frame(0x801F_4880, || fn_801f4880(record));
+                    wud_debug_print();
+                    wud_debug_print();
+    platform::in_frame(0x801F_4880, || wu_di_move_top_smp_dev_info_ptr(record));
                     count_b = count_b.wrapping_sub(1);
                 }
             }
@@ -24298,7 +24298,7 @@ unsafe fn wud_save_finish(value: u32) -> u32 {
 /// literal; the checksum is the 16-bit sum plus folded one's complement printed
 /// as `sum << 16 | folded`, and the WiiFit adoption test keeps Ghidra's
 /// "first key equal OR 16-byte key different" polarity.
-pub unsafe fn fn_801f2650() {
+pub unsafe fn wud_get_dev_info_from_wii_fit() {
     let mut header = crate::platform::GuestLocal::new( [0u8; 16]);
 
     if platform::read_u8(SDA_WUD_4B2C) != 0 {
@@ -24330,7 +24330,7 @@ pub unsafe fn fn_801f2650() {
     } else if state < 3 {
         if state == 1 {
             if call0_ret(WUD_BOARD_ACTIVE) as u8 == 0 {
-                fn_801f6a70();
+                wud_debug_print();
                 platform::write_u8(SDA_WUD_4B2C, 1);
                 platform::write_u32(SDA_WUD_4B34, 0);
                 platform::call5(
@@ -24366,7 +24366,7 @@ pub unsafe fn fn_801f2650() {
                 SDA_WUD_4B30,
                 if result == 0 { 1 } else { 0xFF },
             );
-            fn_801f6a70();
+            wud_debug_print();
             wud_save_finish(2);
             return;
         }
@@ -24395,7 +24395,7 @@ pub unsafe fn fn_801f2650() {
                 (work + 0x4AF98) as u32,
                 4,
             );
-            fn_801f6a70();
+            wud_debug_print();
 
             let stored_crc = u32::from_be_bytes([header[0], header[1], header[2], header[3]]);
 
@@ -24423,7 +24423,7 @@ pub unsafe fn fn_801f2650() {
                 }
             }
             let crc = (low_sum << 16) | folded;
-            fn_801f6a70();
+            wud_debug_print();
 
             if stored_crc == crc {
                 if platform::call3(
@@ -24434,7 +24434,7 @@ pub unsafe fn fn_801f2650() {
                 ) == 0
                 {
                     platform::write_u32(SDA_WUD_4B30, 5);
-                    fn_801f6a70();
+                    wud_debug_print();
                 } else {
                     // observed: adopt when the local key matches, or when the
                     // stored 16-byte link key differs from the save data.
@@ -24478,20 +24478,20 @@ pub unsafe fn fn_801f2650() {
                             WUD_LINK_KEY_STAGE as u32,
                             0x10,
                         );
-                        fn_801f6a70();
-                        fn_801f6a70();
-                        fn_801f6a70();
-                        fn_801f6a70();
+                        wud_debug_print();
+                        wud_debug_print();
+                        wud_debug_print();
+                        wud_debug_print();
                         platform::write_u8(SDA_WUD_4B2C, 1);
                         platform::call1(WPAD_START_SAMPLING, WUD_SAVE_RESTART);
                     } else {
                         platform::write_u32(SDA_WUD_4B30, 5);
-                        fn_801f6a70();
+                        wud_debug_print();
                     }
                 }
             } else {
                 platform::write_u32(SDA_WUD_4B30, 5);
-                fn_801f6a70();
+                wud_debug_print();
             }
 
             wud_save_finish(2);
@@ -24549,7 +24549,7 @@ const BTM_WRITE_STORED_KEY: usize = 0x8020_3B7C;
 /// medium - every state branch, store and call is literal; the trace argument
 /// lists are dropped because the printer is a no-op, and the roles of the two
 /// `r13-0x4B19`/`-0x4B1A` bytes are inferred from their guard usage.
-pub unsafe fn fn_801f0b10() {
+pub unsafe fn wud_sync_handler() {
     let state = platform::read_u8(WUD_STATE_312C);
     let mut next = state;
 
@@ -24558,7 +24558,7 @@ pub unsafe fn fn_801f0b10() {
         let removed = platform::read_u8(WUD_REMOVE_COUNT);
         restore_interrupts(token);
         if removed == 6 {
-            platform::in_frame(0x801F_4620, || fn_801f4620(
+            platform::in_frame(0x801F_4620, || wu_di_remove_device(
                 platform::read_u32(WUD_TAIL_A).wrapping_add(0x40),
             ));
         }
@@ -24569,7 +24569,7 @@ pub unsafe fn fn_801f0b10() {
             let mut index = 0usize;
             while index < 10 {
                 if platform::read_u8(WUD_DEVICE_FREE_FLAG + index * 0x60) == 0 {
-                    fn_801f6a70();
+                    wud_debug_print();
                     record = BTA_HH_DEVICE_TABLE + index * 0x60;
                     break;
                 }
@@ -24589,8 +24589,8 @@ pub unsafe fn fn_801f0b10() {
                 BTA_HH_DEFAULT_DEVICE as u32,
                 0x60,
             );
-            platform::in_frame(0x801F_44C0, || fn_801f44c0((record + 0x40) as u32));
-    platform::in_frame(0x801F_4880, || fn_801f4880(record));
+            platform::in_frame(0x801F_44C0, || wu_di_register_device((record + 0x40) as u32));
+    platform::in_frame(0x801F_4880, || wu_di_move_top_smp_dev_info_ptr(record));
             platform::write_u32(
                 BTA_HH_LINK_PTR_TABLE + platform::read_u8(record + 0x56) as usize * 4,
                 (record + 0x40) as u32,
@@ -24643,7 +24643,7 @@ pub unsafe fn fn_801f0b10() {
                         platform::write_u8(WUD_MODE_380B, 0);
                         platform::write_u8(WUD_MODE_380A, 1);
                         restore_interrupts(token);
-                        platform::in_frame(0x801F_CFCC, || fn_801fcfcc(0, 1));
+                        platform::in_frame(0x801F_CFCC, || bta_dm_set_visibility_801fcfcc(0, 1));
                         chosen = 0x18;
                     }
                     next = chosen;
@@ -24658,9 +24658,9 @@ pub unsafe fn fn_801f0b10() {
                                     0x10,
                                 ) != 0
                             {
-                                let device = platform::in_frame(0x801F_47A0, || fn_801f47a0(WUD_DEFAULT_ADDR as u32)) as usize;
-                                fn_801f6a70();
-                                fn_801f6a70();
+                                let device = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(WUD_DEFAULT_ADDR as u32)) as usize;
+                                wud_debug_print();
+                                wud_debug_print();
                                 platform::write_u8(BTA_HH_SEARCH_STATE_312E, 2);
                                 platform::call4(
                                     BTM_WRITE_STORED_KEY,
@@ -24678,7 +24678,7 @@ pub unsafe fn fn_801f0b10() {
                         }
                     } else if state < 7 {
                         if state < 6 {
-                            let device = platform::in_frame(0x801F_47A0, || fn_801f47a0(WUD_SEARCH_RESULT as u32)) as usize;
+                            let device = platform::in_frame(0x801F_47A0, || wu_di_get_dev_info(WUD_SEARCH_RESULT as u32)) as usize;
                             next = 0x11;
                             if device != 0 {
                                 platform::call3(
@@ -24722,7 +24722,7 @@ pub unsafe fn fn_801f0b10() {
 
                     platform::write_u8(SDA_WUD_4B19, 0);
                     platform::call3(MEMSET, WUD_SEARCH_RESULT as u32, 0, 0x108);
-                    platform::in_frame(0x801F_D024, || fn_801fd024(record.as_ptr() as usize, 0, 0x801F_57C0));
+                    platform::in_frame(0x801F_D024, || bta_dm_search(record.as_ptr() as usize, 0, 0x801F_57C0));
                     platform::write_u8(WUD_STATE_312C, 3);
                     next = 3;
                 } else if state > 1 {
@@ -24734,8 +24734,8 @@ pub unsafe fn fn_801f0b10() {
                         let handles = platform::read_u8(BTA_HH_ACTIVE_HANDLES);
                         restore_interrupts(token);
                         if handles == 4 {
-                            fn_801f6a70();
-                            platform::in_frame(0x801F_D0A8, || fn_801fd0a8());
+                            wud_debug_print();
+                            platform::in_frame(0x801F_D0A8, || bta_dm_search_cancel_801fd0a8());
                             next = 0x1A;
                         } else {
                             next = 3;
@@ -24744,10 +24744,10 @@ pub unsafe fn fn_801f0b10() {
                         next = 3;
                     }
                 } else if state != 0 {
-                    next = platform::in_frame(0x801F_0020, || fn_801f0020()) as u8;
+                    next = platform::in_frame(0x801F_0020, || wud_sync_prepare_search()) as u8;
                 }
             } else if state == 0xF {
-                next = platform::in_frame(0x801F_0180, || fn_801f0180()) as u8;
+                next = platform::in_frame(0x801F_0180, || wud_sync_try_connect()) as u8;
             } else if state > 0xE {
                 if state == 0x11 {
                     platform::write_u8(BTA_DM_STATE_39D1, 1);
@@ -24794,8 +24794,8 @@ pub unsafe fn fn_801f0b10() {
                     let pin = platform::read_u8(BTA_DM_STATE_39D3);
                     if pin == 2 {
                         if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
-    platform::in_frame(0x801F_4D50, || fn_801f4d50(BTA_HH_DEFAULT_DEVICE));
-                            platform::in_frame(0x801F_4620, || fn_801f4620(WUD_DEFAULT_ADDR as u32));
+    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
+                            platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
                             next = 0x11;
                         } else {
                             platform::write_u8(BTA_DM_STATE_39D3, 4);
@@ -24803,26 +24803,26 @@ pub unsafe fn fn_801f0b10() {
                         }
                     } else if pin == 0 {
                         if platform::read_u8(WUD_KEY_REUSE_TAIL) == 0 {
-    platform::in_frame(0x801F_4D50, || fn_801f4d50(BTA_HH_DEFAULT_DEVICE));
-                            platform::in_frame(0x801F_4620, || fn_801f4620(WUD_DEFAULT_ADDR as u32));
+    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
+                            platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
                             next = 0x11;
                         } else {
                             platform::write_u8(BTA_DM_STATE_39D3, 4);
                             next = 0xF;
                         }
                     } else if pin > 2 && pin < 4 {
-    platform::in_frame(0x801F_4D50, || fn_801f4d50(BTA_HH_DEFAULT_DEVICE));
-                        platform::in_frame(0x801F_4620, || fn_801f4620(WUD_DEFAULT_ADDR as u32));
+    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
+                        platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
                         next = 0x11;
                     } else if pin > 5 {
                         next = 0xF;
                     } else if pin > 3 {
-    platform::in_frame(0x801F_4D50, || fn_801f4d50(BTA_HH_DEFAULT_DEVICE));
-                        platform::in_frame(0x801F_4620, || fn_801f4620(WUD_DEFAULT_ADDR as u32));
+    platform::in_frame(0x801F_4D50, || wu_di_move_bottom_std_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
+                        platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_DEFAULT_ADDR as u32));
                         next = 0x11;
                     } else {
-    platform::in_frame(0x801F_49A0, || fn_801f49a0(BTA_HH_DEFAULT_DEVICE));
-                        platform::in_frame(0x801F_4620, || fn_801f4620(
+    platform::in_frame(0x801F_49A0, || wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
+                        platform::in_frame(0x801F_4620, || wu_di_remove_device(
                             platform::read_u32(WUD_TAIL_A).wrapping_add(0x40),
                         ));
                         next = 0x11;
@@ -24831,11 +24831,11 @@ pub unsafe fn fn_801f0b10() {
             } else if state == 0xD {
                 next = state;
             } else if state > 0xC {
-                next = platform::in_frame(0x801F_09A0, || fn_801f09a0()) as u8;
+                next = platform::in_frame(0x801F_09A0, || wud_sync_done()) as u8;
             } else if state < 0xB {
                 next = 10;
                 if platform::read_u8(BTA_HH_SEARCH_STATE_312E) == 0 {
-                    platform::in_frame(0x801F_4620, || fn_801f4620(WUD_LAST_KEY_ADDR as u32));
+                    platform::in_frame(0x801F_4620, || wu_di_remove_device(WUD_LAST_KEY_ADDR as u32));
                     next = 0x14;
                 }
             }
@@ -24884,16 +24884,16 @@ pub unsafe fn fn_801f0b10() {
             }
         } else if state < 0x18 {
             if state == 0x16 {
-                next = platform::in_frame(0x801F_0670, || fn_801f0670()) as u8;
+                next = platform::in_frame(0x801F_0670, || wud_sync_stored_dev_info_to_nand()) as u8;
             } else if state < 0x16 {
                 if state < 0x15 {
-                    next = platform::in_frame(0x801F_02F0, || fn_801f02f0()) as u8;
+                    next = platform::in_frame(0x801F_02F0, || wud_sync_virgin_standard()) as u8;
                 } else {
-    platform::in_frame(0x801F_49A0, || fn_801f49a0(BTA_HH_DEFAULT_DEVICE));
-                    platform::in_frame(0x801F_4620, || fn_801f4620(
+    platform::in_frame(0x801F_49A0, || wu_di_move_bottom_smp_dev_info_ptr(BTA_HH_DEFAULT_DEVICE));
+                    platform::in_frame(0x801F_4620, || wu_di_remove_device(
                         platform::read_u32(WUD_TAIL_A).wrapping_add(0x40),
                     ));
-                    next = platform::in_frame(0x801F_02F0, || fn_801f02f0()) as u8;
+                    next = platform::in_frame(0x801F_02F0, || wud_sync_virgin_standard()) as u8;
                 }
             } else {
                 platform::write_u8(
@@ -24943,10 +24943,10 @@ pub unsafe fn fn_801f0b10() {
             }
         } else if state > 0x64 {
             if platform::read_u8(SDA_WUD_4B2C) == 0 {
-                fn_801f6a70();
-                fn_801f6a70();
-                fn_801f6a70();
-                fn_801f6a70();
+                wud_debug_print();
+                wud_debug_print();
+                wud_debug_print();
+                wud_debug_print();
                 platform::write_u8(SDA_WUD_4B2C, 1);
                 platform::call5(
                     BT_SAVE_WBC,
@@ -24960,7 +24960,7 @@ pub unsafe fn fn_801f0b10() {
             }
         } else if state > 0x63 {
             if platform::read_u8(SDA_WUD_4B2C) == 0 {
-                fn_801f6a70();
+                wud_debug_print();
                 platform::write_u8(SDA_WUD_4B2C, 1);
                 platform::call5(
                     BT_SAVE_WRITE,
@@ -24990,10 +24990,10 @@ pub unsafe fn fn_801f0b10() {
 // ---------------------------------------------------------------------------
 
 /// `r13-0x5DE0`: the IOS heap id owned by the USB library. It holds `-1` until
-/// [`fn_801eeb00`] creates the `0x4000`-byte heap.
+/// [`iusb_open_lib`] creates the `0x4000`-byte heap.
 const IUSB_HEAP: usize = SDA_BASE - 0x5DE0;
 /// `r13-0x4B60` / `r13-0x4B5C`: the arena start and size captured once by
-/// [`fn_801eeb00`] from the two `0x8022436x` queries.
+/// [`iusb_open_lib`] from the two `0x8022436x` queries.
 const SDA_IUSB_ARENA_START: usize = SDA_BASE - 0x4B60;
 const SDA_IUSB_ARENA_SIZE: usize = SDA_BASE - 0x4B5C;
 
@@ -25010,7 +25010,7 @@ const IOS_OPEN_DEVICE: usize = 0x8022_4C70;
 /// `0x80224DA0`: `iosCloseAsync(fd, callback, argument)`.
 const IOS_CLOSE_ASYNC: usize = 0x8022_4DA0;
 /// `0x80224370` / `0x80224360` / `0x80224380`: arena start, arena size and the
-/// arena commit call used while [`fn_801eeb00`] creates its heap.
+/// arena commit call used while [`iusb_open_lib`] creates its heap.
 const IOS_ARENA_START: usize = 0x8022_4370;
 const IOS_ARENA_SIZE: usize = 0x8022_4360;
 const IOS_ARENA_COMMIT: usize = 0x8022_4380;
@@ -25020,13 +25020,13 @@ const IOS_CREATE_HEAP: usize = 0x8022_5D80;
 /// `0x802E16E8`: the formatted-string builder (six arguments in this body).
 const SPRINTF: usize = 0x802E_16E8;
 /// `0x801EEC10`: the completion callback shared by the three asynchronous
-/// transfer helpers below (the body is [`fn_801eec10`]).
+/// transfer helpers below (the body is [`intr_blk_ctrl_iso_cb`]).
 const IOS_USB_COMPLETION: u32 = 0x801E_EC10;
 /// `0x80345924`: the `"/dev/usb/%s/%x/%x"` device-path format passed to
 /// [`SPRINTF`]. The bytes are kept as an address because the export only
 /// exposes the Ghidra label `s__dev_usb__s__x__x_80345924`.
 const IOS_USB_DEVICE_PATH: u32 = 0x8034_5924;
-/// The heap size requested by [`fn_801eeb00`]; the arena must hold at least
+/// The heap size requested by [`iusb_open_lib`]; the arena must hold at least
 /// this much after the captured start pointer.
 const IUSB_HEAP_BYTES: u32 = 0x4000;
 
@@ -25077,7 +25077,7 @@ unsafe fn iusb_free(block: usize) {
 /// high - the guard, the two captured words, the `0x4000` threshold, the heap
 /// call and both stores are literal. The three trace calls are omitted because
 /// their printer is a no-op in this build.
-pub unsafe fn fn_801eeb00() -> u32 {
+pub unsafe fn iusb_open_lib() -> u32 {
     let token = disable_interrupts();
     let mut result = 0u32;
 
@@ -25140,14 +25140,14 @@ pub unsafe fn fn_801eeb00() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the constant return.
-pub unsafe fn fn_801eec00() -> u32 {
+pub unsafe fn iusb_close_lib() -> u32 {
     0
 }
 
 /// Completes one IOS USB interrupt/bulk transfer and releases its descriptors.
 ///
 /// Called by IOS with the transfer's file descriptor and the `0x80`-byte record
-/// built by [`fn_801ef030`] / [`fn_801ef390`] / [`fn_801ef8b0`]. The record
+/// built by [`long_blk_msg_int`] / [`intr_blk_msg_int`] / [`ctrl_msg_int`]. The record
 /// word `+0x34` counts the buffers at `+0x14`; the allowed completion counts are
 /// `0`, `2`..`4` and `7`. Every non-null buffer is freed, the count is cleared,
 /// and the user callback is invoked: a record with a non-zero `+0` word uses it
@@ -25177,7 +25177,7 @@ pub unsafe fn fn_801eec00() -> u32 {
 /// medium - the count test, the free loop, both callback shapes and the final
 /// release are literal; the two values arrive through the established split
 /// return and the trace calls are omitted (their printer is a no-op).
-pub unsafe fn fn_801eec10(fd: u32, record: usize) {
+pub unsafe fn intr_blk_ctrl_iso_cb(fd: u32, record: usize) {
     let heap = platform::read_u32(IUSB_HEAP);
 
     let count = platform::read_u32(record + 0x34);
@@ -25250,7 +25250,7 @@ pub unsafe fn fn_801eec10(fd: u32, record: usize) {
 /// and the free are literal; the three path arguments are the `0x802DCD70`
 /// split pair plus `r5`, which fixes their order.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn fn_801eedb0(name: u32, vendor: u32, product: u32, out: u32) {
+pub unsafe fn iusb_open_device_ids(name: u32, vendor: u32, product: u32, out: u32) {
     let heap = platform::read_u32(IUSB_HEAP);
     let mut record = 0usize;
     let mut result;
@@ -25287,7 +25287,7 @@ pub unsafe fn fn_801eedb0(name: u32, vendor: u32, product: u32, out: u32) {
 ///
 /// Allocates a `0x80`-byte record, stores the descriptor at `+0` (the callback
 /// slot) and the caller's word at `+8`, and calls `iosCloseAsync` with
-/// [`fn_801eec10`] as the completion. The record is released only when the
+/// [`intr_blk_ctrl_iso_cb`] as the completion. The record is released only when the
 /// close call fails.
 ///
 /// # Original
@@ -25316,7 +25316,7 @@ pub unsafe fn fn_801eedb0(name: u32, vendor: u32, product: u32, out: u32) {
 /// status test are literal; the callback/argument roles follow the two stores
 /// and the completion body.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn fn_801eef00(fd: u32, completion: u32, argument: u32) {
+pub unsafe fn iusb_close_device_async(fd: u32, completion: u32, argument: u32) {
     let heap = platform::read_u32(IUSB_HEAP);
     let result;
 
@@ -25373,7 +25373,7 @@ pub unsafe fn fn_801eef00(fd: u32, completion: u32, argument: u32) {
 /// free ladder are literal; the tag/length roles come from the vector layout
 /// and from the two callers that pass the message length at `r5`.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn fn_801ef030(
+pub unsafe fn long_blk_msg_int(
     fd: u32,
     tag: u32,
     length: u32,
@@ -25454,7 +25454,7 @@ pub unsafe fn fn_801ef030(
 
 /// Sends one short interrupt request over the USB descriptor.
 ///
-/// Same shape as [`fn_801ef030`] but with two-byte and one-byte descriptor
+/// Same shape as [`long_blk_msg_int`] but with two-byte and one-byte descriptor
 /// fields and a caller-selected IOS request code (`request`), which the two
 /// bulk senders set to `1` or `2`.
 ///
@@ -25487,7 +25487,7 @@ pub unsafe fn fn_801ef030(
 /// ladder are literal; the request code is the word the two translated senders
 /// pass as the fifth argument.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn fn_801ef390(
+pub unsafe fn intr_blk_msg_int(
     fd: u32,
     tag: u32,
     length: u32,
@@ -25607,7 +25607,7 @@ pub unsafe fn fn_801ef390(
 /// forms and the cleanup path are literal; the setup-field roles follow the
 /// vector lengths (`1,1,2,2,2,1`) and the two translated callers.
 #[allow(unused_assignments)] // observed: the final status stays in r3.
-pub unsafe fn fn_801ef8b0(
+pub unsafe fn ctrl_msg_int(
     fd: u32,
     request_type: u32,
     request: u32,
@@ -25730,7 +25730,7 @@ pub unsafe fn fn_801ef8b0(
 /// Forwards a nine-argument control transfer with the asynchronous flag set.
 ///
 /// The export shows a bare forwarder: the two leading words are read back
-/// through the `0x802DCD64` split and the body calls [`fn_801ef8b0`] with the
+/// through the `0x802DCD64` split and the body calls [`ctrl_msg_int`] with the
 /// same nine arguments plus `1`. It is the async entry point used by the HID
 /// report sender at `0x801F9840`.
 ///
@@ -25739,23 +25739,23 @@ pub unsafe fn fn_801ef8b0(
 /// - Evidence: `work/ghidra/main-gb/export/801efe60_FUN_801efe60.c`
 ///
 /// # Arguments
-/// Same nine words as [`fn_801ef8b0`]: descriptor, `bmRequestType`, `bRequest`,
+/// Same nine words as [`ctrl_msg_int`]: descriptor, `bmRequestType`, `bRequest`,
 /// `wValue`, `wIndex`, length, buffer, callback and callback argument.
 ///
 /// # Returns
 /// `()`; the callee's status travels through its own epilogue helper.
 ///
 /// # Side effects
-/// Exactly those of [`fn_801ef8b0`] on its asynchronous path.
+/// Exactly those of [`ctrl_msg_int`] on its asynchronous path.
 ///
 /// # Safety
-/// See [`fn_801ef8b0`].
+/// See [`ctrl_msg_int`].
 ///
 /// # Confidence
 /// medium - the forward and the trailing `1` are literal; the two leading
 /// arguments are reassembled from the `0x802DCD64` split, which is the
 /// established way this export loses its first register pair.
-pub unsafe fn fn_801efe60(
+pub unsafe fn iusb_write_ctrl_msg_async(
     fd: u32,
     request_type: u32,
     request: u32,
@@ -25766,7 +25766,7 @@ pub unsafe fn fn_801efe60(
     callback: u32,
     callback_argument: u32,
 ) {
-    platform::in_frame(0x801E_F8B0, || fn_801ef8b0(
+    platform::in_frame(0x801E_F8B0, || ctrl_msg_int(
         fd,
         request_type,
         request,
@@ -25874,7 +25874,7 @@ const SDA_KPAD_5E20: usize = SDA_BASE - 0x5E20;
 /// medium - every offset, branch and store is literal; the three field groups
 /// are named after their use (aim point, scroll, camera point) and the two
 /// `r13-0x4B80`/`-0x4B7C` words are reused from the wave-97 constants.
-pub unsafe fn fn_801ebd20(block: usize, enable: i32) {
+pub unsafe fn calc_dpd_variable(block: usize, enable: i32) {
     if enable == 0 {
         platform::write_u8(block + 0x5E, 0);
         return;
@@ -26107,7 +26107,7 @@ pub unsafe fn fn_801ebd20(block: usize, enable: i32) {
 /// signature is recovered from the sole caller (`0x802BD4A0`), because the
 /// export declares the body `void` and reads both words through the
 /// `0x802DCD40` split. The trace calls are omitted (their printer is a no-op).
-pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
+pub unsafe fn kpad_init_ex(status_bank: u32, size: u32) {
     if platform::read_u8(SDA_KPAD_4B84) != 0 {
         return;
     }
@@ -26115,7 +26115,7 @@ pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
     wpad_start_801dfa50();
     platform::call3(MEMSET, KPAD_BLOCK_BASE as u32, 0, 0x15E0);
 
-    let period = platform::in_frame(0x801E_3890, || fn_801e3890());
+    let period = platform::in_frame(0x801E_3890, || wpad_get_dpd_sensitivity());
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
     let diagonal = platform::read_f32(SDA2_F32_4D24);
@@ -26153,7 +26153,7 @@ pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
         }
 
         platform::write_u8(block + 0x556, 1);
-        platform::write_u32(block + 0x559, platform::in_frame(0x801E_3920, || fn_801e3920(channel)) as u32);
+        platform::write_u32(block + 0x559, platform::in_frame(0x801E_3920, || wpad_get_dpd_format(channel)) as u32);
         platform::write_u8(block + 0x5C, 0xFD);
         platform::write_u8(block + 0x5F, 0);
         platform::write_u32(block + 0xD0, platform::read_u32(SDA_KPAD_5E5C));
@@ -26241,7 +26241,7 @@ pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
         channel += 1;
     }
 
-    fn_801e5450(1);
+    wpad_set_callback_by_kpad(1);
 
     let raw_scale = platform::read_f32(SDA_KPAD_5E48);
     let divisor = platform::read_f32(SDA2_F32_4CE8);
@@ -26255,8 +26255,8 @@ pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
     let mut channel = 3i32;
     let mut block = 0x803A_2B30usize;
     loop {
-        if fn_801f3530() == 3 {
-            platform::in_frame(0x801E_14E0, || fn_801e14e0(channel as u32, 0));
+        if wud_get_status() == 3 {
+            platform::in_frame(0x801E_14E0, || wpad_control_motor(channel as u32, 0));
         }
         platform::write_u8(block + 0x554, 1);
         channel -= 1;
@@ -26288,7 +26288,7 @@ pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
     platform::call1(WPAD_ARG_HOOK, platform::read_u32(SDA_KPAD_5E60));
 }
 
-/// `KPADReadEx`: [`fn_801ed3c0`] with `keep` set.
+/// `KPADReadEx`: [`kpa_di_read`] with `keep` set.
 ///
 /// The body is `li r7,1; b 0x801ED3C0`: the caller's channel, buffer, length
 /// and status pointer pass through and the caller's leading record is kept.
@@ -26307,14 +26307,14 @@ pub unsafe fn fn_801edaf0(status_bank: u32, size: u32) {
 /// The number of records read.
 ///
 /// # Side effects
-/// Everything [`fn_801ed3c0`] does.
+/// Everything [`kpa_di_read`] does.
 ///
 /// # Safety
-/// Same contract as [`fn_801ed3c0`].
+/// Same contract as [`kpa_di_read`].
 ///
 /// # Confidence
 /// high - two instructions.
-pub unsafe fn fn_801ed3b0(channel: u32, buffer: u32, length: u32, status_out: u32) -> u32 {
+pub unsafe fn kpad_read_ex(channel: u32, buffer: u32, length: u32, status_out: u32) -> u32 {
     platform::call5(0x801E_D3C0, channel, buffer, length, status_out, 1)
 }
 
@@ -26327,7 +26327,7 @@ pub unsafe fn fn_801ed3b0(channel: u32, buffer: u32, length: u32, status_out: u3
 /// marked with status `2`, and the surviving points are counted at `+0x138`.
 /// Above the `r13-0x5E1C` trigger level the matcher picks a pair with
 /// `0x801EB5C0`/`0x801EB7B0`/`0x801EB9E0`/`0x801EBBA0`, recomputes the
-/// sensor-bar direction, and hands the verdict to [`fn_801ebd20`]. Any other
+/// sensor-bar direction, and hands the verdict to [`calc_dpd_variable`]. Any other
 /// report type marks all four points invalid.
 ///
 /// # Original
@@ -26345,7 +26345,7 @@ pub unsafe fn fn_801ed3b0(channel: u32, buffer: u32, length: u32, status_out: u3
 /// # Side effects
 /// The four point slots, their status bytes, the hit count `+0x138`, the
 /// direction/scale words `+0x4C4`..`+0x4F0`, the press flag `+0x128` and the
-/// aim filter banks through [`fn_801ebd20`].
+/// aim filter banks through [`calc_dpd_variable`].
 ///
 /// # Safety
 /// `block` must be a live channel record and `sample` readable through
@@ -26355,7 +26355,7 @@ pub unsafe fn fn_801ed3b0(channel: u32, buffer: u32, length: u32, status_out: u3
 /// medium - the conversion loop, both status passes, the pair count and every
 /// matcher call are literal; the four matcher results are read back through
 /// `0x802DCDB8` because the translated bodies return `()`.
-pub unsafe fn fn_801ec2f0(block: usize, sample: usize) {
+pub unsafe fn read_kpad_dpd(block: usize, sample: usize) {
     let one = platform::read_f32(SDA2_F32_4D2C);
     let report_type = platform::read_u8(sample + 0x36) as i8;
 
@@ -26519,11 +26519,11 @@ pub unsafe fn fn_801ec2f0(block: usize, sample: usize) {
         }
     }
 
-    platform::in_frame(0x801E_BD20, || fn_801ebd20(block, verdict as i32));
+    platform::in_frame(0x801E_BD20, || calc_dpd_variable(block, verdict as i32));
 }
 
 /// `r13-0x4B90`: selects the alternate axis mapper `0x801EC8A0` instead of
-/// `0x801EC770` in [`fn_801ecad0`]. // unknown: what sets it.
+/// `0x801EC770` in [`read_kpad_ext`]. // unknown: what sets it.
 const SDA_KPAD_4B90: usize = SDA_BASE - 0x4B90;
 /// `r13-0x4B88`: lower bound of the two stick axes of the `0x0B` report.
 const SDA_KPAD_4B88: usize = SDA_BASE - 0x4B88;
@@ -26576,7 +26576,7 @@ unsafe fn kpad_write_f64(addr: usize, value: f64) {
 /// Below or at `low` the result is `0.0`, at or above `high` it is `1.0`, and
 /// in between it is the linear ratio. This is the clamp the export spells with
 /// the integer-to-double magic sequence in each of the four report branches of
-/// [`fn_801ecad0`].
+/// [`read_kpad_ext`].
 ///
 /// # Safety
 /// None; all three values are plain integers.
@@ -26651,7 +26651,7 @@ unsafe fn call_f64_2ptr(addr: usize, value: f64, a: u32, b: u32) -> u32 {
 /// are inferred from the report ids (only type `3` is proven by the
 /// balance-board calls), and the balance-board ladder is unreachable in this
 /// build because `0x801DDAB0` always returns `0`.
-pub unsafe fn fn_801ecad0(block: usize, sample: usize) {
+pub unsafe fn read_kpad_ext(block: usize, sample: usize) {
     let zero = platform::read_f32(SDA2_F32_4D38);
     let one = platform::read_f32(SDA2_F32_4D2C);
     let extension_type = platform::read_u8(sample + 0x28) as i8;
@@ -26927,7 +26927,7 @@ pub unsafe fn fn_801ecad0(block: usize, sample: usize) {
 // and the ring/flush path they feed.
 // ===========================================================================
 
-/// `KPADRead`: [`fn_801ed3c0`] with no status pointer and `keep` clear.
+/// `KPADRead`: [`kpa_di_read`] with no status pointer and `keep` clear.
 ///
 /// The body is `li r6,0; li r7,0; b 0x801ED3C0`: the caller's channel, buffer
 /// and length pass through.
@@ -26945,14 +26945,14 @@ pub unsafe fn fn_801ecad0(block: usize, sample: usize) {
 /// The number of records read.
 ///
 /// # Side effects
-/// Everything [`fn_801ed3c0`] does.
+/// Everything [`kpa_di_read`] does.
 ///
 /// # Safety
-/// Same contract as [`fn_801ed3c0`].
+/// Same contract as [`kpa_di_read`].
 ///
 /// # Confidence
 /// high - three instructions.
-pub unsafe fn fn_801ed3a0(channel: u32, buffer: u32, length: u32) -> u32 {
+pub unsafe fn kpad_read(channel: u32, buffer: u32, length: u32) -> u32 {
     platform::call5(0x801E_D3C0, channel, buffer, length, 0, 0)
 }
 
@@ -27025,7 +27025,7 @@ unsafe fn kpad_ring_slot(block: usize, index: i32) -> usize {
 /// other than `0`, `-2` and `-7` (the export's only consistent reading is the
 /// `0xFFFF` default); the export drops the inner lock pair's level, which the
 /// listing keeps in `r3`.
-pub unsafe fn fn_801ed3c0(
+pub unsafe fn kpa_di_read(
     channel: u32,
     buffer: u32,
     length: u32,
@@ -27040,14 +27040,14 @@ pub unsafe fn fn_801ed3c0(
 
     if platform::read_u8(SDA_KPAD_4B84) == 0 {
         status = -5;
-    } else if fn_801f3530() != 3 {
+    } else if wud_get_status() != 3 {
         status = -3;
     } else {
         let token = disable_interrupts();
         if platform::read_u8(block + 0x4FF) == 0 {
             platform::write_u8(block + 0x4FF, 1);
-            if platform::in_frame(0x801E_0F40, || fn_801e0f40(channel, 0)) == -1 {
-                fn_801ea9c0(block);
+            if platform::in_frame(0x801E_0F40, || wpad_probe(channel, 0)) == -1 {
+                reset_kpad(block);
                 if platform::read_u32(block + 0x50C) != 0
                     && platform::read_u8(block + 0x55A) != 0
                     && platform::read_u8(block + 0x55B) == 0
@@ -27055,7 +27055,7 @@ pub unsafe fn fn_801ed3c0(
                     platform::write_u8(block + 0x55B, 1);
                     platform::call2(platform::read_u32(block + 0x50C) as usize, channel, 1);
                     platform::write_u8(block + 0x55A, 0);
-                    platform::write_u8(block + 0x557, platform::in_frame(0x801E_38D0, || fn_801e38d0(channel)) as u8);
+                    platform::write_u8(block + 0x557, platform::in_frame(0x801E_38D0, || wpad_is_dpd_enabled(channel)) as u8);
                     platform::write_u8(block + 0x558, 0);
                 }
                 platform::write_u8(block + 0x4FF, 0);
@@ -27065,7 +27065,7 @@ pub unsafe fn fn_801ed3c0(
                 restore_interrupts(token);
                 if platform::read_u8(block + 0x554) != 0 {
                     platform::write_u8(block + 0x5D, 0xFC);
-                    fn_801ea9c0(block);
+                    reset_kpad(block);
                 }
 
                 // observed: 44 words from the caller's record into the stack
@@ -27196,16 +27196,16 @@ pub unsafe fn fn_801ed3c0(
                             } else {
                                 buttons2
                             };
-                            fn_801ead30(block, report_type as i32, 1, buttons, extra, buttons2);
+                            read_kpad_button(block, report_type as i32, 1, buttons, extra, buttons2);
 
                             let sample_kind = platform::read_u8(sample + 0x29);
                             // observed: 0 runs all three; 0xF9 (-7) skips the first.
                             if sample_kind == 0 || sample_kind == 0xF9 {
                                 if sample_kind == 0 {
-                                    platform::in_frame(0x801E_CAD0, || fn_801ecad0(block, sample));
+                                    platform::in_frame(0x801E_CAD0, || read_kpad_ext(block, sample));
                                 }
-                                platform::in_frame(0x801E_B160, || fn_801eb160(block, sample));
-                                platform::in_frame(0x801E_C2F0, || fn_801ec2f0(block, sample));
+                                platform::in_frame(0x801E_B160, || read_kpad_acc(block, sample));
+                                platform::in_frame(0x801E_C2F0, || read_kpad_dpd(block, sample));
                             } else if keep == 0 {
                                 platform::write_u8(block + 0x5E, 0);
                             }
@@ -27268,7 +27268,7 @@ pub unsafe fn fn_801ed3c0(
                         } else {
                             buttons2
                         };
-                        fn_801ead30(
+                        read_kpad_button(
                             block,
                             report_type as i32,
                             copied as u32,
@@ -27287,10 +27287,10 @@ pub unsafe fn fn_801ed3c0(
                             // observed: 0 runs all three; 0xF9 (-7) skips the first.
                             if kind == 0 || kind == 0xF9 {
                                 if kind == 0 {
-                                    platform::in_frame(0x801E_CAD0, || fn_801ecad0(block, sample));
+                                    platform::in_frame(0x801E_CAD0, || read_kpad_ext(block, sample));
                                 }
-                                platform::in_frame(0x801E_B160, || fn_801eb160(block, sample));
-                                platform::in_frame(0x801E_C2F0, || fn_801ec2f0(block, sample));
+                                platform::in_frame(0x801E_B160, || read_kpad_acc(block, sample));
+                                platform::in_frame(0x801E_C2F0, || read_kpad_dpd(block, sample));
                             } else if keep == 0 {
                                 platform::write_u8(block + 0x5E, 0);
                             }
@@ -27338,7 +27338,7 @@ pub unsafe fn fn_801ed3c0(
 /// The `va_list` is now reproduced exactly: the descriptor is
 /// `{0x01000000, &stack_args, &save_area}`, the save area holds `r3..r10`
 /// followed by `f1..f8`, and the overflow area holds arguments nine to sixteen.
-/// `crate::engine::main_loop::fn_802e1560` is already translated, so the
+/// `crate::engine::main_loop::vprintf` is already translated, so the
 /// formatted line is no longer dropped.
 ///
 /// # Original
@@ -27366,13 +27366,13 @@ pub unsafe fn fn_801ed3c0(
 /// `0x802E1560(fmt, &va_list)` call are literal; the `$cr1` guard only skips
 /// the FPR save when no float argument was passed, and always storing the eight
 /// doubles cannot change a format that never reads them.
-pub unsafe fn fn_801ee9a0(fmt: u32, gpr: [u32; 7], fpr: [f64; 8], stack: [u32; 8]) {
+pub unsafe fn usb_log(fmt: u32, gpr: [u32; 7], fpr: [f64; 8], stack: [u32; 8]) {
     kpad_trace_forward(SDA_KPAD_4B58, SDA_KPAD_5DD8 as u32, fmt, gpr, fpr, stack);
 }
 
 /// Forwards the IOS USB error trace of the second sender when its gate is clear.
 ///
-/// Same trampoline shape as [`fn_801ee9a0`]: eight register words and eight
+/// Same trampoline shape as [`usb_log`]: eight register words and eight
 /// stack words are saved into a `va_list` frame, the fixed text
 /// `s_USB_ERR__80345787 + 1` is printed through `0x8015F730`, and the caller's
 /// format runs through `0x802E1560`. The gate byte is `r13-0x5DDC`.
@@ -27397,9 +27397,9 @@ pub unsafe fn fn_801ee9a0(fmt: u32, gpr: [u32; 7], fpr: [f64; 8], stack: [u32; 8
 /// The trace gate must be readable and `fmt` must match the supplied words.
 ///
 /// # Confidence
-/// high - identical body to [`fn_801ee9a0`] with the `r13-0x5DDC` gate and the
+/// high - identical body to [`usb_log`] with the `r13-0x5DDC` gate and the
 /// `"USB_ERR_"` text, both read from the shipped words.
-pub unsafe fn fn_801eea50(fmt: u32, gpr: [u32; 7], fpr: [f64; 8], stack: [u32; 8]) {
+pub unsafe fn usb_err(fmt: u32, gpr: [u32; 7], fpr: [f64; 8], stack: [u32; 8]) {
     kpad_trace_forward(
         SDA_KPAD_5DDC,
         (KPAD_STRING_USB_80345787 + 1) as u32,
@@ -27446,7 +27446,7 @@ unsafe fn kpad_trace_forward(
         overflow.as_mut_ptr() as u32,
         save as u32,
     ]);
-    crate::engine::main_loop::fn_802e1560(fmt, descriptor.as_mut_ptr() as u32);
+    crate::engine::main_loop::vprintf(fmt, descriptor.as_mut_ptr() as u32);
 }
 
 /// `0x801B5FA0`: the 32-bit tick read used to seed both self-test builders.
@@ -27457,11 +27457,11 @@ const KPAD_PRINTF_802E1560: usize = 0x802E_1560;
 const KPAD_STRING_USB_80345787: usize = 0x8034_5787;
 
 /// `0x80344400`: the six expected answer bytes per selector of
-/// [`fn_801e9730`]; its `0x80344430` neighbour is the 0x900-byte byte table it
+/// [`wpa_di_create_key`]; its `0x80344430` neighbour is the 0x900-byte byte table it
 /// indexes.
 const KPAD_SELFTEST_ANS_80344400: usize = 0x8034_4400;
 const KPAD_SELFTEST_T0_80344430: usize = 0x8034_4430;
-/// `0x80344D30`/`0x80344D60`: the same pair for [`fn_801e9e20`].
+/// `0x80344D30`/`0x80344D60`: the same pair for [`wpa_di_create_key_for3rd`].
 const KPAD_SELFTEST_ANS_80344D30: usize = 0x8034_4D30;
 const KPAD_SELFTEST_T0_80344D60: usize = 0x8034_4D60;
 
@@ -27475,19 +27475,19 @@ const SDA_KPAD_4BA0: usize = SDA_BASE - 0x4BA0;
 /// `r13-0x4B58`: gate byte of the `0x801EE9A0` trace forwarder.
 const SDA_KPAD_4B58: usize = SDA_BASE - 0x4B58;
 /// `r13-0x5DD8`: fixed banner text handed to the print helper by
-/// [`fn_801ee9a0`].
+/// [`usb_log`].
 const SDA_KPAD_5DD8: usize = SDA_BASE - 0x5DD8;
 /// `r13-0x5DDC`: gate byte of the `0x801EEA50` trace forwarder.
 const SDA_KPAD_5DDC: usize = SDA_BASE - 0x5DDC;
 
 /// Rotates the low byte of `value` right by `n` (`0..=7`), as Ghidra spells the
-/// `x >> n | x << (8 - n)` pair in [`fn_801e9730`].
+/// `x >> n | x << (8 - n)` pair in [`wpa_di_create_key`].
 fn rot_right8(value: u32, n: u32) -> u32 {
     ((value >> n) | (value << (8 - n))) & 0xFF
 }
 
 /// Rotates the low byte of `value` left by `n` (`0..=7`), the spelling the same
-/// instruction gets in [`fn_801e9e20`].
+/// instruction gets in [`wpa_di_create_key_for3rd`].
 fn rot_left8(value: u32, n: u32) -> u32 {
     ((value << n) | (value >> (8 - n))) & 0xFF
 }
@@ -27571,8 +27571,8 @@ unsafe fn kpad_self_test_frames(
 /// three seeds arrive as Ghidra's `extraout_var`/`extraout_var_00` because it
 /// declares `0x801B5FA0` as returning nothing, so they are read as the low
 /// bytes of the repo's tick call, and the two `ft`/`sb` index maps are shared
-/// with [`fn_801e9e20`] on the evidence that the export is identical.
-pub unsafe fn fn_801e9730(channel: u32) {
+/// with [`wpa_di_create_key_for3rd`] on the evidence that the export is identical.
+pub unsafe fn wpa_di_create_key(channel: u32) {
     let block = platform::read_u32(KPAD_CONTROL_TABLE + channel as usize * 4) as usize;
 
     // observed: the first two seeds are stored from `extraout_var_00` and
@@ -27649,7 +27649,7 @@ pub unsafe fn fn_801e9730(channel: u32) {
 
 /// Runs the second extension self-test generator and publishes its report block.
 ///
-/// The same generator and report layout as [`fn_801e9730`], but drawing from
+/// The same generator and report layout as [`wpa_di_create_key`], but drawing from
 /// the `0x80344D60` byte table with the `0x80344D30` answer rows, and mixing the
 /// key bytes with additions instead of subtractions. The output lands in the
 /// same channel-block span `+0x914`..`+0x933`.
@@ -27675,10 +27675,10 @@ pub unsafe fn fn_801e9730(channel: u32) {
 /// bytes.
 ///
 /// # Confidence
-/// medium - as [`fn_801e9730`]: the body is literal, the seeds come from the
+/// medium - as [`wpa_di_create_key`]: the body is literal, the seeds come from the
 /// tick read that Ghidra prints as `extraout_var`, and the byte rotation is the
 /// left-rotate spelling of the same instruction.
-pub unsafe fn fn_801e9e20(channel: u32) {
+pub unsafe fn wpa_di_create_key_for3rd(channel: u32) {
     let block = platform::read_u32(KPAD_CONTROL_TABLE + channel as usize * 4) as usize;
 
     let seed_a = call0_ret(TICK_801B5FA0) as u8;
@@ -27765,14 +27765,14 @@ const KPAD_STATUS_COUNT: usize = 0x803A_1C03;
 const KPAD_ACCEL_CAL_803A1BAC: usize = 0x803A_1BAC;
 /// `0x80345770`: pairs of `{format-status id, expected report id}` selected by
 /// `extension-format * 2`. // inferred: the roles come from the two comparisons
-/// in [`fn_801ee230`] (the status id against `+0x4D`, the report id against the
-/// ring slot's `+0x36`) and from the `+0x8B8` write of [`fn_801e11a0`].
+/// in [`kpa_di_sampling_callback`] (the status id against `+0x4D`, the report id against the
+/// ring slot's `+0x36`) and from the `+0x8B8` write of [`wpad_set_data_format`].
 const KPAD_FORMAT_TABLE: usize = 0x8034_5770;
 /// `0x801E39C0`: the extension command-record writer (still untranslated; its
 /// `0x30`-byte record payload cannot be recovered from the export).
 const KPAD_COMMAND_WRITER_801E39C0: usize = 0x801E_39C0;
 /// `0x801EE190`: completion callback handed to [`KPAD_COMMAND_WRITER_801E39C0`]
-/// (see [`fn_801ee190`]); its address is passed as data.
+/// (see [`kpa_di_control_dpd_callback`]); its address is passed as data.
 const KPAD_COMMAND_DONE_801EE190: u32 = 0x801E_E190;
 /// `0x801EE110` / `0x801EE130`: the two 32-byte completion callbacks handed to
 /// `0x801E4A40` for the classic-controller handshake. // unknown: Ghidra created
@@ -27780,7 +27780,7 @@ const KPAD_COMMAND_DONE_801EE190: u32 = 0x801E_E190;
 const KPAD_CLASSIC_DETECT_801EE110: u32 = 0x801E_E110;
 const KPAD_CLASSIC_INIT_801EE130: u32 = 0x801E_E130;
 /// `0x801DDA90` / `0x801DDAA0`: the two zero-returning probes of the classic
-/// controller path (translated as `runtime::dvd::fn_801dda90`/`fn_801ddaa0`).
+/// controller path (translated as `runtime::dvd::wbc_setup_calibration`/`wbc_get_calibration_status`).
 const KPAD_PROBE_801DDA90: usize = 0x801D_DA90;
 const KPAD_PROBE_801DDAA0: usize = 0x801D_DAA0;
 
@@ -27825,7 +27825,7 @@ unsafe fn write_f64(addr: usize, value: f64) {
 ///
 /// # Arguments
 /// * `dst` - first of the three `f32` slots (`+0x04` or `+0x10` of the block).
-/// * `sample` - the three signed deltas [`fn_801e0d30`] produced.
+/// * `sample` - the three signed deltas [`wpad_get_acc_gravity_unit`] produced.
 ///
 /// # Safety
 /// `dst` must be twelve writable bytes inside a KPAD channel block.
@@ -27851,7 +27851,7 @@ unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3], zero_word_addr: usize)
 ///
 /// In plain English, once per accepted report on one channel:
 ///
-/// 1. Reads the channel's extension/report byte through [`fn_801e0f40`] and
+/// 1. Reads the channel's extension/report byte through [`wpad_probe`] and
 ///    stops early when the Bluetooth link is gone (`-1`).
 /// 2. Copies the newest report into the next slot of the fixed sixteen-entry
 ///    status ring (or into the variable bank past slot `0x10`), stores the
@@ -27864,7 +27864,7 @@ unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3], zero_word_addr: usize)
 ///    (zero, `-offset`, and `sqrt(1 + tilt^2) / min(1, tilt)`).
 /// 5. Maps the report id to an extension-format index, compares its
 ///    `0x80345770` status/id pair with the channel state, and either re-queues
-///    the expected report id through [`fn_801e11a0`] or starts the
+///    the expected report id through [`wpad_set_data_format`] or starts the
 ///    `0x801E39C0` format command after firing the `+0x00` callback.
 /// 6. For the classic-controller id `3`, walks the neutral-point state machine
 ///    (`r13-0x4B6E`) and folds the four stick samples into the running means at
@@ -27878,7 +27878,7 @@ unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3], zero_word_addr: usize)
 /// - Ghidra: `FUN_801ee230` at `0x801EE230` (1,896 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801ee230_FUN_801ee230.c`
 /// - Installed at `+0x54C` by [`kpad_set_sampling_callback_801e0fd0`] from
-///   [`fn_801edf40`] and [`fn_801edaf0`].
+///   [`kpa_di_connect_callback`] and [`kpad_init_ex`].
 ///
 /// # Arguments
 /// * `channel` - controller index. The export prints it as the 32-bit value the
@@ -27902,17 +27902,17 @@ unsafe fn kpad_accel_scale(dst: usize, sample: &[u16; 3], zero_word_addr: usize)
 /// # Confidence
 /// medium - every offset, branch, store and call is literal. Two inferences:
 /// the class of the dead paired-single prologue (it spills `f30`/`f31` into
-/// slots that are never read, exactly like [`fn_801e74c0`]) and the second
+/// slots that are never read, exactly like [`parse_dpd_data`]) and the second
 /// argument of the `0x801E11A0` call, which the export drops; the expected
 /// report id from the same table entry is the only in-scope value that matches
 /// that function's `+0x8B8` write.
-pub unsafe fn fn_801ee230(channel: u32) {
+pub unsafe fn kpa_di_sampling_callback(channel: u32) {
     let block = KPAD_CHANNEL_BASE + channel as usize * KPAD_CHANNEL_STRIDE;
     let head_addr = KPAD_STATUS_HEAD + channel as usize * KPAD_CHANNEL_STRIDE;
     let count_addr = KPAD_STATUS_COUNT + channel as usize * KPAD_CHANNEL_STRIDE;
 
     let mut kind = crate::platform::GuestLocal::<u32>::new( 0);
-    let link = platform::in_frame(0x801E_0F40, || fn_801e0f40(channel, (kind.as_mut_ptr() as *mut u32) as usize));
+    let link = platform::in_frame(0x801E_0F40, || wpad_probe(channel, (kind.as_mut_ptr() as *mut u32) as usize));
     let kind = *kind as i32;
 
     if link != -1 {
@@ -27931,9 +27931,9 @@ pub unsafe fn fn_801ee230(channel: u32) {
             platform::read_u32(KPAD_EXTRA_SLOTS + channel as usize * KPAD_CHANNEL_STRIDE) as usize
                 + (index as usize - 0x10) * KPAD_STATUS_STRIDE
         };
-        platform::in_frame(0x801E_18D0, || fn_801e18d0(channel, slot));
+        platform::in_frame(0x801E_18D0, || wpad_read(channel, slot));
         // observed: the report id byte is stored from the 32-bit `+0x8B8` word.
-        platform::write_u8(slot + 0x36, platform::in_frame(0x801E_1150, || fn_801e1150(channel)) as u8);
+        platform::write_u8(slot + 0x36, platform::in_frame(0x801E_1150, || wpad_get_data_format(channel)) as u8);
         platform::write_u8(head_addr, index.wrapping_add(1) as u8);
         if (platform::read_u8(count_addr) as u32) < capacity.wrapping_add(0x10) {
             platform::write_u8(count_addr, platform::read_u8(count_addr).wrapping_add(1));
@@ -27945,9 +27945,9 @@ pub unsafe fn fn_801ee230(channel: u32) {
         }
         if platform::read_u8(block + 0x68) != 0 {
             let mut sample = crate::platform::GuestLocal::new( [0u16; 3]);
-            platform::in_frame(0x801E_0D30, || fn_801e0d30(channel, 0, sample.as_mut_ptr() as usize));
+            platform::in_frame(0x801E_0D30, || wpad_get_acc_gravity_unit(channel, 0, sample.as_mut_ptr() as usize));
             kpad_accel_scale(block + 0x04, &sample, SDA2_ACCEL_ZERO_WORD);
-            platform::in_frame(0x801E_0D30, || fn_801e0d30(channel, 1, sample.as_mut_ptr() as usize));
+            platform::in_frame(0x801E_0D30, || wpad_get_acc_gravity_unit(channel, 1, sample.as_mut_ptr() as usize));
             kpad_accel_scale(block + 0x10, &sample, SDA2_ACCEL_ZERO_WORD_2);
             platform::write_u8(block + 0x68, 0);
         }
@@ -27956,7 +27956,7 @@ pub unsafe fn fn_801ee230(channel: u32) {
         if platform::read_u8(block + 0x50) != 0 {
             let offset = if platform::read_u8(block + 0x51) == 0 {
                 platform::read_f32(SDA2_F32_4D38)
-            } else if platform::in_frame(0x801D_FB90, || fn_801dfb90()) == 1 {
+            } else if platform::in_frame(0x801D_FB90, || wpad_get_sensor_bar_position()) == 1 {
                 platform::read_f32(SDA2_F32_4CD0)
             } else {
                 platform::read_f32(SDA2_F32_4CCC)
@@ -28036,7 +28036,7 @@ pub unsafe fn fn_801ee230(channel: u32) {
             let index = format as usize * 2;
             let expected_status = platform::read_u8(KPAD_FORMAT_TABLE + index);
             let expected_id = platform::read_u8(KPAD_FORMAT_TABLE + index + 1);
-            let current = if platform::in_frame(0x801E_38D0, || fn_801e38d0(channel)) == 0 {
+            let current = if platform::in_frame(0x801E_38D0, || wpad_is_dpd_enabled(channel)) == 0 {
                 0
             } else {
                 platform::read_u8(block + 0x4D)
@@ -28046,7 +28046,7 @@ pub unsafe fn fn_801ee230(channel: u32) {
                 if platform::read_u8(slot + 0x36) != expected_id {
                     // inferred: the export prints only the channel; the
                     // expected id is the value `0x801E11A0` re-queues.
-                    platform::in_frame(0x801E_11A0, || fn_801e11a0(channel, expected_id as u32));
+                    platform::in_frame(0x801E_11A0, || wpad_set_data_format(channel, expected_id as u32));
                 }
             } else {
                 let pending = platform::read_u32(block);
@@ -28074,7 +28074,7 @@ pub unsafe fn fn_801ee230(channel: u32) {
         if kind == 3 {
             let armed = platform::read_u8(SDA_KPAD_4B6A);
             if armed == 0 && platform::read_u8(SDA_KPAD_4B6B) == 0 {
-                if platform::in_frame(0x801E_4A40, || fn_801e4a40(channel, 0xAA, KPAD_CLASSIC_DETECT_801EE110)) == 0 {
+                if platform::in_frame(0x801E_4A40, || wpad_control_blc(channel, 0xAA, KPAD_CLASSIC_DETECT_801EE110)) == 0 {
                     platform::write_u8(SDA_KPAD_4B6A, 1);
                 }
             } else if platform::read_u8(SDA_KPAD_4B6B) == 0
@@ -28084,7 +28084,7 @@ pub unsafe fn fn_801ee230(channel: u32) {
                     let state = platform::read_u8(SDA_KPAD_4B6E);
                     if state < 3 {
                         if state == 0 {
-                            if platform::in_frame(0x801E_4A40, || fn_801e4a40(channel, 0, KPAD_CLASSIC_INIT_801EE130)) == 0 {
+                            if platform::in_frame(0x801E_4A40, || wpad_control_blc(channel, 0, KPAD_CLASSIC_INIT_801EE130)) == 0 {
                                 platform::write_u8(SDA_KPAD_4B6A, 1);
                             }
                         } else if state == 1 {
@@ -28149,8 +28149,8 @@ pub unsafe fn fn_801ee230(channel: u32) {
 }
 
 /// `0x802E7C14` (`atan`) and `0x802E8590` (`tan`), both `f64`-in/`f64`-out;
-/// translated in [`crate::engine::main_loop`] as `fn_802e7c14` /
-/// `fn_802e8590`.
+/// translated in [`crate::engine::main_loop`] as `atan` /
+/// `tan`.
 const KPAD_ATAN_802E7C14: usize = 0x802E_7C14;
 const KPAD_TAN_802E8590: usize = 0x802E_8590;
 
@@ -28273,7 +28273,7 @@ unsafe fn kpad_checksum_55(addr: usize, len: usize) -> u8 {
 ///   The save `bl` returns no value; the value it appeared to return is the incoming `r3`/`r4` argument pair (channel then result).
 /// - Ghidra: `FUN_801e55c0` at `0x801E55C0` (2,792 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801e55c0_FUN_801e55c0.c`
-/// - Called by [`fn_801e7050`] for the `0x0` / `0x176C` calibration reads with
+/// - Called by [`a1_21_user_data`] for the `0x0` / `0x176C` calibration reads with
 ///   `(channel, result)`.
 ///
 /// # Arguments
@@ -28298,7 +28298,7 @@ unsafe fn kpad_checksum_55(addr: usize, len: usize) -> u8 {
 /// the [`crate::engine::main_loop`] translations, the dead paired-single
 /// prologue/epilogue is not reproduced, and the `centX` report drops its second
 /// value in the export (the Rust prints both centres).
-pub unsafe fn fn_801e55c0(channel: u32, result: u32) {
+pub unsafe fn wpad_get_dev_config(channel: u32, result: u32) {
     // observed: the caller at 0x801E7050 passes `(channel, result)`; the fold
     // hands them back as the high and low halves.
 
@@ -28776,11 +28776,11 @@ fn kpad_single_byte_block(kind: u8, data: u8, callback: u32) -> [u8; 0x30] {
 ///
 /// # Confidence
 /// medium - every branch, record id, length, register, size and payload byte is
-/// literal; the block field roles come from the consumer [`fn_801ddd20`]. The
+/// literal; the block field roles come from the consumer [`wpad_send_data_sub`]. The
 /// bytes of a `0x16` record beyond `9 + size` (and beyond `+4` for the
 /// one-byte records) are never written by the export, are not data for the
 /// declared size, and are left zero here (see the coverage doc).
-pub unsafe fn fn_801e1e20(channel: u32, mode: u32, callback: u32) {
+pub unsafe fn wpad_control_speaker(channel: u32, mode: u32, callback: u32) {
     let control = kpad_control(channel);
 
     // observed: seven bytes are copied from r2-0x4DA0 before the lock; the
@@ -28890,8 +28890,8 @@ pub unsafe fn fn_801e1e20(channel: u32, mode: u32, callback: u32) {
 
 /// Writes the per-extension-kind activation sequence for a channel mode change.
 ///
-/// This is the second command-record writer; [`fn_801ee230`] queues it for the
-/// extension-format change and [`fn_801e5460`]'s retry path re-queues it. A
+/// This is the second command-record writer; [`kpa_di_sampling_callback`] queues it for the
+/// extension-format change and [`wpad_abort_init_extension`]'s retry path re-queues it. A
 /// mode of `0` disables the extension (`+0x838` non-zero) by clearing the mode
 /// latch `+0x8CC` and queueing `0x13`→`00`, `0x1A`→`00` (completion
 /// `0x801E3980`) and `0x15`→`00` (the caller's completion). Any other mode that
@@ -28946,7 +28946,7 @@ pub unsafe fn fn_801e1e20(channel: u32, mode: u32, callback: u32) {
 /// strides are literal; `0x801E3980` is a code label rather than a Ghidra
 /// function, and the record bytes beyond the declared size are left zero (see
 /// the coverage doc). The `0x4B000xx` register roles are `// unknown:`.
-pub unsafe fn fn_801e39c0(channel: u32, mode: u32, callback: u32) {
+pub unsafe fn wpad_control_dpd(channel: u32, mode: u32, callback: u32) {
     let control = kpad_control(channel);
 
     let token = disable_interrupts();
@@ -29068,7 +29068,7 @@ const HID_RX_HEADER_SIZE: usize = SDA2_BASE - 0x4CC0;
 const HID_RX_PACKET_ID: usize = SDA2_BASE - 0x4CBA;
 
 /// `0x801F9830`: single-byte read from one receive pipe. Its shipped body is
-/// the 8-byte `return 0` stub ([`fn_801f9830`]), so the receive loop below never
+/// the 8-byte `return 0` stub ([`uusb_read`]), so the receive loop below never
 /// runs in the original image; the call is kept with all three arguments.
 const HID_BYTE_READ: usize = 0x801F_9830;
 
@@ -29128,9 +29128,9 @@ const SDA_HID_TRACE_LINE_5D78: usize = SDA_BASE - 0x5D78;
 ///
 /// # Side effects
 /// Reads from the pipe, rewrites the slot's buffer, count, type, saved byte and
-/// state, prints the two `"HCIS: ..."` diagnostics through [`fn_801f9d10`], and
-/// either posts a finished packet with [`fn_801f7400`] or frees it with
-/// [`fn_801f7240`].
+/// state, prints the two `"HCIS: ..."` diagnostics through [`log_msg_0`], and
+/// either posts a finished packet with [`gki_send_msg`] or frees it with
+/// [`gki_freebuf`].
 ///
 /// # Safety
 /// `control` must be the live block and `index` must be below `3`, so that the
@@ -29145,7 +29145,7 @@ const SDA_HID_TRACE_LINE_5D78: usize = SDA_BASE - 0x5D78;
 /// roles and the `0..=2` bound are inferred from the layout, the packet-id and
 /// header-size tables have no name in the export, and the read callee is an
 /// 8-byte stub that makes the loop dead in the shipped image.
-pub unsafe fn fn_801f8820(index: u32, control: usize) -> u32 {
+pub unsafe fn hcisu_h2_receive_msg(index: u32, control: usize) -> u32 {
     if platform::read_u8(control + 0x1E) != 2 {
         return 0;
     }
@@ -29189,12 +29189,12 @@ pub unsafe fn fn_801f8820(index: u32, control: usize) -> u32 {
                     break 'step;
                 };
 
-                let buffer = platform::in_frame(0x801F_7150, || fn_801f7150(pool));
+                let buffer = platform::in_frame(0x801F_7150, || gki_getpoolbuf(pool));
                 platform::write_u32(buffer_slot, buffer as u32);
                 platform::write_u8(fields + 0x14, packet_type);
 
                 if platform::read_u32(buffer_slot) == 0 {
-                    fn_801f9d10();
+                    log_msg_0();
                     platform::write_u8(fields + 0x1A, 2);
                 } else {
                     let buffer = platform::read_u32(buffer_slot) as usize;
@@ -29244,14 +29244,14 @@ pub unsafe fn fn_801f8820(index: u32, control: usize) -> u32 {
 
                     platform::write_u16(count_slot, length as u16);
                     let capacity =
-                        fn_801f73b0(platform::read_u32(buffer_slot) as usize) as u32;
+                        gki_get_buf_size(platform::read_u32(buffer_slot) as usize) as u32;
                     let packet_type = platform::read_u8(fields + 0x14) as usize;
                     let header = platform::read_u8(HID_RX_HEADER_SIZE + packet_type - 1) as u32;
                     if (capacity & 0xFFFF) < length + header + 8 {
-                        platform::in_frame(0x801F_7240, || fn_801f7240(platform::read_u32(buffer_slot) as usize));
+                        platform::in_frame(0x801F_7240, || gki_freebuf(platform::read_u32(buffer_slot) as usize));
                         platform::write_u32(buffer_slot, 0);
                         platform::write_u8(fields + 0x1A, 4);
-                        fn_801f9d10();
+                        log_msg_0();
                     } else if length == 0 {
                         platform::write_u8(fields + 0x1A, 0);
                         deliver = true;
@@ -29316,7 +29316,7 @@ pub unsafe fn fn_801f8820(index: u32, control: usize) -> u32 {
         }
 
         if deliver {
-            platform::in_frame(0x801F_7400, || fn_801f7400(
+            platform::in_frame(0x801F_7400, || gki_send_msg(
                 platform::read_u8(HID_REPORT_QUEUE_ID) as u32,
                 0,
                 platform::read_u32(buffer_slot) as usize,
@@ -29371,8 +29371,8 @@ pub unsafe fn fn_801f8820(index: u32, control: usize) -> u32 {
 /// call targets are literal. The `CR1` guard only skips the FPR save when no
 /// float argument was passed, and always storing the eight doubles cannot
 /// change a format that never reads them (same argument as
-/// [`fn_801ee9a0`]).
-pub unsafe fn fn_801f9c50(gpr: [u32; 8], fpr: [f64; 8], stack: [u32; 8]) {
+/// [`usb_log`]).
+pub unsafe fn log_msg(gpr: [u32; 8], fpr: [f64; 8], stack: [u32; 8]) {
     // The save area is `r3..r10` followed after 0x20 bytes by `f1..f8`; the
     // descriptor's register word points at the GPR half.
     let mut save_area = crate::platform::GuestLocal::new( [0u8; 0x60]);
@@ -29412,7 +29412,7 @@ pub unsafe fn fn_801f9c50(gpr: [u32; 8], fpr: [f64; 8], stack: [u32; 8]) {
 // ---------------------------------------------------------------------------
 //
 // `0x802F6D30` is a 5-word run (20 B, `0x802F6D30..0x802F6D44`, then one zero
-// word) that [`fn_801f9e10`] installs into the SDA word [`SDA_HID_METHOD_TABLE`]
+// word) that [`bta_init`] installs into the SDA word [`SDA_HID_METHOD_TABLE`]
 // (`r13 - 0x4B00`). The image shows which slot is which:
 //
 // | slot | word | body | role |
@@ -29421,12 +29421,12 @@ pub unsafe fn fn_801f9c50(gpr: [u32; 8], fpr: [f64; 8], stack: [u32; 8]) {
 // | `1` | `0x802F6D34` | `0x801F8DA0` | untabled 104 B, [`fn_801f8da0`]: open the transport and register the receive callback |
 // | `2` | `0x802F6D38` | `0x801F8E10` | untabled 52 B, [`fn_801f8e10`]: stop, drain both queues, return to idle |
 // | `3` | `0x802F6D3C` | `0x801F8E50` | untabled 48 B, [`fn_801f8e50`]: feed one ACL event into the reassembler |
-// | `4` | `0x802F6D40` | `0x801F8E80` | tabled 60 B, [`fn_801f8e80`]: report-length trampoline |
+// | `4` | `0x802F6D40` | `0x801F8E80` | tabled 60 B, [`hcisu_h2_handle_event`]: report-length trampoline |
 //
 // The three callers are the wrappers `0x801F9B50`..`0x801F9BE0`, all already
-// translated: [`fn_801f9b50`] calls slot `+0xC` as `(event, value)`,
-// [`fn_801f9b70`] calls slot `+0` as `(2, 1, 0x800)` and slot `+4` as
-// `(context)`, and [`fn_801f9be0`] calls slot `+8` with no arguments. No direct
+// translated: [`bte_hcisu_send`] calls slot `+0xC` as `(event, value)`,
+// [`bte_hcisu_task`] calls slot `+0` as `(2, 1, 0x800)` and slot `+4` as
+// `(context)`, and [`bte_hcisu_close`] calls slot `+8` with no arguments. No direct
 // branch to any of the four bodies exists in the image (`laneA_refs.mjs`).
 //
 // Measured from `work/dol/main.elf`: the three slots of this lane are 104 B
@@ -29438,7 +29438,7 @@ pub unsafe fn fn_801f9c50(gpr: [u32; 8], fpr: [f64; 8], stack: [u32; 8]) {
 //
 // The block they all use is [`HID_RX_BLOCK`] (`0x803CDDA8`): byte `+0x1E` gates
 // the reassembler (it only runs while the byte is `2`), byte `+0x1F` is the
-// report queue id, halfword `+0x12` is the length bias that [`fn_801f8e80`]
+// report queue id, halfword `+0x12` is the length bias that [`hcisu_h2_handle_event`]
 // subtracts, and `+0x1A..+0x1C` are the three slots' receive states.
 
 // ---------------------------------------------------------------------------
@@ -29470,7 +29470,7 @@ const HID_RX_EVENT_THUNK_A228: usize = 0x801F_8800;
 ///
 /// Writes `0` to the gate byte and to the three per-slot states, then stores the
 /// first argument in the queue-id byte, the second in `+0x20` and the third
-/// (16-bit) as the length bias at `+0x12`. Called by [`fn_801f9b70`] as
+/// (16-bit) as the length bias at `+0x12`. Called by [`bte_hcisu_task`] as
 /// `(2, 1, 0x800)` before the transport is opened, so the shipped configuration
 /// is "queue id 2, byte `+0x20` = 1, bias `0x800`".
 ///
@@ -29478,8 +29478,8 @@ const HID_RX_EVENT_THUNK_A228: usize = 0x801F_8800;
 /// - Address: `0x801F8D70`, 44 B (11 instructions, `blr` at `0x801F8D98`; the
 ///   next entry `0x801F8DA0` is [`fn_801f8da0`])
 /// - Table: slot 0 of `0x802F6D30` (`0x802F6D30`)
-/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`fn_801f9e10`] and
-///   called from [`fn_801f9b70`]
+/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`bta_init`] and
+///   called from [`bte_hcisu_task`]
 /// - Not in `functions.tsv`: it has no stack frame, so the prologue scan in
 ///   `docs/UNTABLED_POINTER_TABLES.md` did not see it
 ///
@@ -29487,7 +29487,7 @@ const HID_RX_EVENT_THUNK_A228: usize = 0x801F_8800;
 /// - `queue_id`: stored at the queue-id byte (`r3 & 0xFF`).
 /// - `extra`: stored at `+0x20` (`r4 & 0xFF`); meaning unknown.
 /// - `bias`: stored as the `+0x12` halfword (`r5 & 0xFFFF`), the value
-///   [`fn_801f8e80`] later subtracts from every report length.
+///   [`hcisu_h2_handle_event`] later subtracts from every report length.
 ///
 /// # Returns
 /// Nothing.
@@ -29535,8 +29535,8 @@ pub unsafe fn fn_801f8d70(queue_id: u8, extra: u8, bias: u16) {
 /// - Address: `0x801F8DA0`, 104 B (26 instructions, `blr` at `0x801F8E04`; the
 ///   next entry `0x801F8E10` is [`fn_801f8e10`])
 /// - Table: slot 1 of `0x802F6D30` (`0x802F6D34`)
-/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`fn_801f9e10`] and
-///   called from [`fn_801f9b70`] with the context object at `r13 - 0x4AFC`
+/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`bta_init`] and
+///   called from [`bte_hcisu_task`] with the context object at `r13 - 0x4AFC`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -29544,7 +29544,7 @@ pub unsafe fn fn_801f8d70(queue_id: u8, extra: u8, bias: u16) {
 ///   descriptor fields `+4`/`+6`.
 ///
 /// # Returns
-/// The literal `1` - the "opened" answer [`fn_801f9b70`] ignores.
+/// The literal `1` - the "opened" answer [`bte_hcisu_task`] ignores.
 ///
 /// # Side effects
 /// One 12-byte stack descriptor, the gate store, and the two transport calls
@@ -29568,8 +29568,8 @@ pub unsafe fn fn_801f8da0(context: usize) -> u32 {
         u16::from(platform::read_u8(HID_RX_QUEUE_ID_A228)),
     );
     platform::write_u8(HID_RX_GATE_A228, 2);
-    platform::in_frame(0x801F_9490, || fn_801f9490(base as u32));
-    platform::in_frame(0x801F_96A0, || fn_801f96a0(base as u32, HID_RX_EVENT_THUNK_A228 as u32));
+    platform::in_frame(0x801F_9490, || uusb_register(base as u32));
+    platform::in_frame(0x801F_96A0, || uusb_open(base as u32, HID_RX_EVENT_THUNK_A228 as u32));
     1
 }
 
@@ -29580,16 +29580,16 @@ pub unsafe fn fn_801f8da0(context: usize) -> u32 {
 /// Stops the HID-host receive path.
 ///
 /// Clears the gate byte so the reassembler stops taking packets, then runs the
-/// two shutdown steps: [`fn_801f9a50`] (drain both GKI queues and unregister the
-/// reset callback) and [`fn_801f9b00`] (restart the transport and put the state
+/// two shutdown steps: [`uusb_close`] (drain both GKI queues and unregister the
+/// reset callback) and [`uusb_unregister`] (restart the transport and put the state
 /// block back to idle `5`).
 ///
 /// # Original (untabled)
 /// - Address: `0x801F8E10`, 52 B (13 instructions, `blr` at `0x801F8E40`; the
 ///   next entry `0x801F8E50` is [`fn_801f8e50`])
 /// - Table: slot 2 of `0x802F6D30` (`0x802F6D38`)
-/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`fn_801f9e10`] and
-///   called from [`fn_801f9be0`]
+/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`bta_init`] and
+///   called from [`bte_hcisu_close`]
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -29597,8 +29597,8 @@ pub unsafe fn fn_801f8da0(context: usize) -> u32 {
 ///
 /// # Returns
 /// `0`. `// observed:` the body never loads `r3`, so the exported function would
-/// hand back whatever [`fn_801f9b00`] left there; the sole caller
-/// ([`fn_801f9be0`]) ignores the value, and `0` is the trampoline convention the
+/// hand back whatever [`uusb_unregister`] left there; the sole caller
+/// ([`bte_hcisu_close`]) ignores the value, and `0` is the trampoline convention the
 /// neighbouring slots use.
 ///
 /// # Side effects
@@ -29611,8 +29611,8 @@ pub unsafe fn fn_801f8da0(context: usize) -> u32 {
 /// high - the gate store and both calls are literal.
 pub unsafe fn fn_801f8e10() -> u32 {
     platform::write_u8(HID_RX_GATE_A228, 0);
-    platform::in_frame(0x801F_9A50, || fn_801f9a50());
-    platform::in_frame(0x801F_9B00, || fn_801f9b00());
+    platform::in_frame(0x801F_9A50, || uusb_close());
+    platform::in_frame(0x801F_9B00, || uusb_unregister());
     0
 }
 
@@ -29622,22 +29622,22 @@ pub unsafe fn fn_801f8e10() -> u32 {
 
 /// Hands one received event object to the ACL reassembler and reports success.
 ///
-/// [`fn_801f9b50`] stores the 16-bit HCI opcode at `event + 0` and then calls
+/// [`bte_hcisu_send`] stores the 16-bit HCI opcode at `event + 0` and then calls
 /// this slot with `(event, value)`. The body drops `r4` (the value is already in
 /// the object) and calls `0x801F8BC0` with the receive block in `r3` and the
 /// event in `r4`, which is exactly the `(_arg0, packet)` shape of
-/// [`fn_801f8bc0`].
+/// [`hcisu_h2_send_msg_now`].
 ///
 /// # Original (untabled)
 /// - Address: `0x801F8E50`, 48 B (12 instructions, `blr` at `0x801F8E7C`; the
-///   next entry `0x801F8E80` is the tabled [`fn_801f8e80`])
+///   next entry `0x801F8E80` is the tabled [`hcisu_h2_handle_event`])
 /// - Table: slot 3 of `0x802F6D30` (`0x802F6D3C`)
-/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`fn_801f9e10`] and
-///   called from [`fn_801f9b50`] as `(event, value)`
+/// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`bta_init`] and
+///   called from [`bte_hcisu_send`] as `(event, value)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// - `event`: the queued message object read by [`fn_801f8bc0`] (`u16` opcode at
+/// - `event`: the queued message object read by [`hcisu_h2_send_msg_now`] (`u16` opcode at
 ///   `+0`, `u16` remaining length at `+2`, `u16` payload cursor at `+4`); it is
 ///   forwarded as the callee's `packet`.
 ///
@@ -29649,13 +29649,13 @@ pub unsafe fn fn_801f8e10() -> u32 {
 /// report queue or free it.
 ///
 /// # Safety
-/// `event` must be a live GKI payload laid out for [`fn_801f8bc0`].
+/// `event` must be a live GKI payload laid out for [`hcisu_h2_send_msg_now`].
 ///
 /// # Confidence
 /// high - the register shuffle and the constant return are literal, and the
 /// callee's translated signature fixes the argument order.
 pub unsafe fn fn_801f8e50(event: usize) -> u32 {
-    platform::in_frame(0x801F_8BC0, || fn_801f8bc0(HID_RX_BLOCK as u32, event));
+    platform::in_frame(0x801F_8BC0, || hcisu_h2_send_msg_now(HID_RX_BLOCK as u32, event));
     1
 }
 
@@ -29666,13 +29666,13 @@ pub unsafe fn fn_801f8e50(event: usize) -> u32 {
 // `0x80343E90` is a 32-word table of report decoders indexed by the low byte of
 // a Bluetooth input report id: `0x80343E90 + (id - 0x20) * 4` for ids
 // `0x20..=0x3F`. It is installed nowhere - it is a static `const` array - and
-// reached only through [`fn_801e6be0`], which validates the id and calls
+// reached only through [`wpa_di_hid_parser`], which validates the id and calls
 // `entry(channel, report, out)` with the decoded 0x60-byte report block.
 //
 // | slot | id | target | role |
 // |---:|---|---|---|
 // | 0 | `0x20` | `0x801E6D10` | status/extension handshake report (this pass) |
-// | 1 | `0x21` | `0x801E7050` | extension-register reply ([`fn_801e7050`]) |
+// | 1 | `0x21` | `0x801E7050` | extension-register reply ([`a1_21_user_data`]) |
 // | 2 | `0x22` | `0x801E7380` | ack report (this pass) |
 // | 3..15 | `0x23`..`0x2F` | `0x801E9720` | no-op ([`fn_801e9720`]) |
 // | 16 | `0x30` | `0x801E8270` | buttons + stale marker only (this pass) |
@@ -29680,8 +29680,8 @@ pub unsafe fn fn_801f8e50(event: usize) -> u32 {
 // | 18 | `0x32` | `0x801E83E0` | 8-byte core/extension report (this pass) |
 // | 19 | `0x33` | `0x801E8700` | accelerometer + load-cell report (this pass) |
 // | 20 | `0x34` | `0x801E8850` | 19-byte classic-controller report (this pass) |
-// | 21 | `0x35` | `0x801E8A30` | core report ([`fn_801e8a30`]) |
-// | 22 | `0x36` | `0x801E8DD0` | balance-board report ([`fn_801e8dd0`]) |
+// | 21 | `0x35` | `0x801E8A30` | core report ([`a1_35_data_type`]) |
+// | 22 | `0x36` | `0x801E8DD0` | balance-board report ([`a1_36_data_type`]) |
 // | 23 | `0x37` | `0x801E8EE0` | 10-byte balance-board + accel report (this pass) |
 // | 24..28 | `0x38`..`0x3C` | `0x801E9720` | no-op ([`fn_801e9720`]) |
 // | 29 | `0x3D` | `0x801E9290` | 21-byte classic/Nunchuk report (this pass) |
@@ -29736,9 +29736,9 @@ const MSG_INVALID_ACK_E228: u32 = 0x8034_43EC;
 ///
 /// # Original (untabled)
 /// - Address: `0x801E6D10`, 832 B (`blr` at `0x801E704C`; the previous entry
-///   `0x801E6BE0` is the tabled [`fn_801e6be0`])
+///   `0x801E6BE0` is the tabled [`wpa_di_hid_parser`])
 /// - Table: slot 0 of `0x80343E90` (`0x80343E90`), selected by report id `0x20`
-/// - Reach: [`fn_801e6be0`] indexes the table with `id - 0x20` and calls
+/// - Reach: [`wpa_di_hid_parser`] indexes the table with `id - 0x20` and calls
 ///   `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
@@ -29818,8 +29818,8 @@ pub unsafe fn fn_801e6d10(channel: u32, report: usize, out: usize) {
             platform::call1(OS_REPORT, MSG_INIT_ATTACHMENT_E228);
             platform::write_u8(SDA_WPAD_4BB0 + channel as usize, 0);
             let callback = platform::read_u32(control + 0x8A0);
-            platform::in_frame(0x801E_53F0, || fn_801e53f0(ring));
-            platform::in_frame(0x801E_4C50, || fn_801e4c50(
+            platform::in_frame(0x801E_53F0, || wpa_di_clear_queue(ring));
+            platform::in_frame(0x801E_4C50, || wpa_di_send_set_report_type(
                 ring,
                 platform::read_u32(control + 0x8B8),
                 platform::read_u8(control + 0x98E) as u32,
@@ -29828,9 +29828,9 @@ pub unsafe fn fn_801e6d10(channel: u32, report: usize, out: usize) {
             platform::write_u8(control + 0x98D, 1);
             // observed: `lis r27,0x4A4` + `addi`, i.e. the extension register
             // addresses below `0x4A40000`.
-            platform::in_frame(0x801E_4EC0, || fn_801e4ec0(ring, 0x55, 0x4A40_00F0, FN_801E5460));
-            platform::in_frame(0x801E_4EC0, || fn_801e4ec0(ring, 0x00, 0x4A40_00FB, FN_801E5460));
-            platform::in_frame(0x801E_5240, || fn_801e5240(ring, (control + 0x934) as u32, 6, 0x4A40_00FA, FN_801E5460));
+            platform::in_frame(0x801E_4EC0, || wpa_di_send_write_data_cmd(ring, 0x55, 0x4A40_00F0, FN_801E5460));
+            platform::in_frame(0x801E_4EC0, || wpa_di_send_write_data_cmd(ring, 0x00, 0x4A40_00FB, FN_801E5460));
+            platform::in_frame(0x801E_5240, || wpa_di_send_read_data(ring, (control + 0x934) as u32, 6, 0x4A40_00FA, FN_801E5460));
             platform::write_u8(control + 0x8C1, 0xFF);
             platform::write_u8(control + 0x8C2, 0);
             if callback != 0 {
@@ -29840,8 +29840,8 @@ pub unsafe fn fn_801e6d10(channel: u32, report: usize, out: usize) {
     } else {
         platform::write_u8(control + 0x8C1, 0);
         platform::write_u8(control + 0x8C2, 0);
-        platform::in_frame(0x801E_53F0, || fn_801e53f0(ring));
-        platform::in_frame(0x801E_4C50, || fn_801e4c50(
+        platform::in_frame(0x801E_53F0, || wpa_di_clear_queue(ring));
+        platform::in_frame(0x801E_4C50, || wpa_di_send_set_report_type(
             ring,
             platform::read_u32(control + 0x8B8),
             platform::read_u8(control + 0x98E) as u32,
@@ -29909,9 +29909,9 @@ pub unsafe fn fn_801e6d10(channel: u32, report: usize, out: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801E7380`, 320 B (`blr` at `0x801E74BC`; the next entry
-///   `0x801E74C0` is the tabled [`fn_801e74c0`])
+///   `0x801E74C0` is the tabled [`parse_dpd_data`])
 /// - Table: slot 2 of `0x80343E90` (`0x80343E98`), selected by report id `0x22`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; the `0x801E7390` operand load is the only
 ///   untabled-code reference to the table base
 ///
@@ -29989,13 +29989,13 @@ pub unsafe fn fn_801e7380(channel: u32, report: usize, out: usize) {
 ///
 /// Sixteen ids (`0x23`..`0x2F` and `0x38`..`0x3C`) have no payload the pad layer
 /// models; they all point at a bare `bclr 20,0`. The report block is therefore
-/// left exactly as [`fn_801e6be0`] handed it over (cleared, for these ids).
+/// left exactly as [`wpa_di_hid_parser`] handed it over (cleared, for these ids).
 ///
 /// # Original (untabled)
 /// - Address: `0x801E9720`, 4 B - the single instruction `blr` at `0x801E9720`
 /// - Table: slots 3..15 (`0x80343E9C`..`0x80343ECC`) and 24..28
 ///   (`0x80343EF0`..`0x80343F00`), report ids `0x23`..`0x2F` and `0x38`..`0x3C`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`: it has no prologue, so the prologue scan in
 ///   `docs/UNTABLED_POINTER_TABLES.md` did not see it
 ///
@@ -30022,7 +30022,7 @@ pub unsafe fn fn_801e9720(_channel: u32, _report: usize, _out: usize) {}
 /// # Original (untabled)
 /// - Address: `0x801E8270`, 92 B (`blr` at `0x801E82C8`)
 /// - Table: slot 16 of `0x80343E90` (`0x80343ED0`), report id `0x30`
-/// - Reach: [`fn_801e6be0`]
+/// - Reach: [`wpa_di_hid_parser`]
 /// - Not in `functions.tsv`: no stack frame
 ///
 /// # Arguments
@@ -30073,7 +30073,7 @@ pub unsafe fn fn_801e8270(channel: u32, report: usize, out: usize) {
 /// - Address: `0x801E82D0`, 260 B (`blr` at `0x801E83D0`; the next entry
 ///   `0x801E83E0` is [`fn_801e83e0`])
 /// - Table: slot 17 of `0x80343E90` (`0x80343ED4`), report id `0x31`
-/// - Reach: [`fn_801e6be0`]
+/// - Reach: [`wpa_di_hid_parser`]
 /// - Not in `functions.tsv`: no stack frame
 ///
 /// # Arguments
@@ -30147,7 +30147,7 @@ pub unsafe fn fn_801e82d0(channel: u32, report: usize, out: usize) {
 /// `0x803A1AB0` and XOR-decoded. The extension is then dispatched on
 /// `control + 0x8C1`: kind `1` is unpacked inline (two signed bytes plus the
 /// three 10-bit axes at `out + 0x2A`..`+0x2E`, biased by `+0x88E`/`+0x890`/
-/// `+0x892`), kind `2` is delegated to [`fn_801e7be0`] with the sub-mode from
+/// `+0x892`), kind `2` is delegated to [`parse_cl_data`] with the sub-mode from
 /// `+0x8C2`, and kind `0x10` copies the two trigger bytes and the inverted
 /// 16-bit checksum. A final compare with the extension identity upgrades a clean
 /// marker to `0xF9`.
@@ -30159,7 +30159,7 @@ pub unsafe fn fn_801e82d0(channel: u32, report: usize, out: usize) {
 /// - Address: `0x801E83E0`, 792 B (`blr` at `0x801E86F4`; the next entry
 ///   `0x801E8700` is [`fn_801e8700`])
 /// - Table: slot 18 of `0x80343E90` (`0x80343ED8`), report id `0x32`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -30255,7 +30255,7 @@ pub unsafe fn fn_801e83e0(channel: u32, report: usize, out: usize) {
                 - (platform::read_u16(control + 0x888) & 0xFF) as i32;
             platform::write_u8(out + 0x31, clamp_i32(dy, -0x80, 0x7F) as i8 as u8);
         } else if extension == 2 {
-            fn_801e7be0(
+            parse_cl_data(
                 channel,
                 out,
                 platform::read_u8(control + 0x8C2) as u32,
@@ -30293,14 +30293,14 @@ pub unsafe fn fn_801e83e0(channel: u32, report: usize, out: usize) {
 ///
 /// The axes are the same 10-bit packing as [`fn_801e82d0`]; the twelve bytes at
 /// `report + 6` are then decoded into the four balance-board samples by
-/// [`fn_801e74c0`] with the extraction sub-mode from `control + 0x8CB`. The
+/// [`parse_dpd_data`] with the extraction sub-mode from `control + 0x8CB`. The
 /// stale marker is `0` only once `control + 0x8B8` reaches `2`.
 ///
 /// # Original (untabled)
 /// - Address: `0x801E8700`, 332 B (`blr` at `0x801E8848`; the next entry
 ///   `0x801E8850` is [`fn_801e8850`])
 /// - Table: slot 19 of `0x80343E90` (`0x80343EDC`), report id `0x33`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -30310,7 +30310,7 @@ pub unsafe fn fn_801e83e0(channel: u32, report: usize, out: usize) {
 ///
 /// # Side effects
 /// Writes `out + 0`..`+6`, `+0x28`, `+0x29`, `control + 0x848` and the four
-/// load-cell samples through [`fn_801e74c0`].
+/// load-cell samples through [`parse_dpd_data`].
 ///
 /// # Safety
 /// `report` must be readable for 0x12 bytes.
@@ -30360,7 +30360,7 @@ pub unsafe fn fn_801e8700(channel: u32, report: usize, out: usize) {
         ),
     );
 
-    platform::in_frame(0x801E_74C0, || fn_801e74c0(
+    platform::in_frame(0x801E_74C0, || parse_dpd_data(
         channel,
         out,
         platform::read_u8(control + 0x8CB) as u32,
@@ -30387,9 +30387,9 @@ pub unsafe fn fn_801e8700(channel: u32, report: usize, out: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801E8850`, 480 B (`blr` at `0x801E8A2C`; the next entry
-///   `0x801E8A30` is the tabled [`fn_801e8a30`])
+///   `0x801E8A30` is the tabled [`a1_35_data_type`])
 /// - Table: slot 20 of `0x80343E90` (`0x80343EE0`), report id `0x34`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -30480,10 +30480,10 @@ pub unsafe fn fn_801e8850(channel: u32, report: usize, out: usize) {
 /// Decodes the ten-byte balance-board report.
 ///
 /// The axes at `report + 3` are biased by `+0x874`/`+0x876`/`+0x878`, the ten
-/// load-cell bytes at `report + 6` go through [`fn_801e74c0`], and the six bytes
+/// load-cell bytes at `report + 6` go through [`parse_dpd_data`], and the six bytes
 /// at `report + 0x10` are XOR-decoded and dispatched on `control + 0x8C1`: kind
 /// `1` unpacks the Nunchuk axes at `out + 0x2A`..`+0x2E` inline, kinds `2`,
-/// `0x11` and `0x12` are delegated to [`fn_801e7be0`]. A final identity compare
+/// `0x11` and `0x12` are delegated to [`parse_cl_data`]. A final identity compare
 /// sets `0xF9`.
 ///
 /// `// observed:` the marker is clean for states `0..=8`, `0x0B` and `0x0F`, and
@@ -30493,7 +30493,7 @@ pub unsafe fn fn_801e8850(channel: u32, report: usize, out: usize) {
 /// - Address: `0x801E8EE0`, 940 B (`blr` at `0x801E9288`; the next entry
 ///   `0x801E9290` is [`fn_801e9290`])
 /// - Table: slot 23 of `0x80343E90` (`0x80343EEC`), report id `0x37`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -30552,7 +30552,7 @@ pub unsafe fn fn_801e8ee0(channel: u32, report: usize, out: usize) {
         ),
     );
 
-    platform::in_frame(0x801E_74C0, || fn_801e74c0(
+    platform::in_frame(0x801E_74C0, || parse_dpd_data(
         channel,
         out,
         platform::read_u8(control + 0x8CB) as u32,
@@ -30620,7 +30620,7 @@ pub unsafe fn fn_801e8ee0(channel: u32, report: usize, out: usize) {
                 - (platform::read_u16(control + 0x888) & 0xFF) as i32;
             platform::write_u8(out + 0x31, clamp_i32(dy, -0x80, 0x7F) as i8 as u8);
         } else if extension == 2 || extension == 0x11 || extension == 0x12 {
-            fn_801e7be0(
+            parse_cl_data(
                 channel,
                 out,
                 platform::read_u8(control + 0x8C2) as u32,
@@ -30649,14 +30649,14 @@ pub unsafe fn fn_801e8ee0(channel: u32, report: usize, out: usize) {
 ///
 /// Unlike [`fn_801e8850`] this decoder writes no button word and copies no
 /// packed axes: it hands the whole XOR-decoded block at `report + 1` to
-/// [`fn_801e80b0`] when `control + 0x8C1` is `4`. The stale marker is clean only
+/// [`parse_vs_data`] when `control + 0x8C1` is `4`. The stale marker is clean only
 /// when `control + 0x8B8` is exactly `0x0E`.
 ///
 /// # Original (untabled)
 /// - Address: `0x801E9290`, 276 B (`blr` at `0x801E93A0`; the next entry
 ///   `0x801E93B0` is [`fn_801e93b0`])
 /// - Table: slot 29 of `0x80343E90` (`0x80343F04`), report id `0x3D`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -30692,7 +30692,7 @@ pub unsafe fn fn_801e9290(channel: u32, report: usize, out: usize) {
 
     if platform::read_u32(control + 0x840) != 0 {
         if platform::read_u8(control + 0x8C1) == 4 {
-            fn_801e80b0(
+            parse_vs_data(
                 channel,
                 out,
                 platform::read_u32(control + 0x8B8) & 0xFF,
@@ -30719,10 +30719,10 @@ pub unsafe fn fn_801e9290(channel: u32, report: usize, out: usize) {
 
 /// Decodes the first half of the split load-cell report.
 ///
-/// This pair (`0x3E`/`0x3F`) is the only one [`fn_801e6be0`] does not clear
+/// This pair (`0x3E`/`0x3F`) is the only one [`wpa_di_hid_parser`] does not clear
 /// `out` for, so the two halves accumulate into one block. The decoder rewrites
 /// the button word, the marker and the X axis, merges the Z low bits into
-/// `out + 6`, decodes samples `0` and `1` through [`fn_801e7960`], and then runs
+/// `out + 6`, decodes samples `0` and `1` through [`parse_dpdex_data`], and then runs
 /// the handshake with the `0x3F` half: it raises
 /// [`SDA_WPAD_4BB8_E228`], and if the `0x3F` half has already raised
 /// [`SDA_WPAD_4BB4_E228`] it subtracts `control + 0x878` from `out + 6`, toggles
@@ -30735,7 +30735,7 @@ pub unsafe fn fn_801e9290(channel: u32, report: usize, out: usize) {
 /// - Address: `0x801E93B0`, 436 B (`blr` at `0x801E9560`; the next entry
 ///   `0x801E9570` is [`fn_801e9570`])
 /// - Table: slot 30 of `0x80343E90` (`0x80343F08`), report id `0x3E`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -30786,8 +30786,8 @@ pub unsafe fn fn_801e93b0(channel: u32, report: usize, out: usize) {
 
     let mut out_slot = crate::platform::GuestLocal::new( out as u32);
     let slot = (out_slot.as_mut_ptr() as *mut u32) as usize;
-    fn_801e7960(channel, slot, 0, report + 4);
-    fn_801e7960(channel, slot, 1, report + 0x0D);
+    parse_dpdex_data(channel, slot, 0, report + 4);
+    parse_dpdex_data(channel, slot, 1, report + 0x0D);
 
     let token = disable_interrupts();
     platform::write_u8(flag_self, 1);
@@ -30820,7 +30820,7 @@ pub unsafe fn fn_801e93b0(channel: u32, report: usize, out: usize) {
 /// - Address: `0x801E9570`, 432 B (`blr` at `0x801E971C`; the next body
 ///   `0x801E9720` is the no-op [`fn_801e9720`])
 /// - Table: slot 31 of `0x80343E90` (`0x80343F0C`), report id `0x3F`
-/// - Reach: [`fn_801e6be0`] as `(channel, report, out)`
+/// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -30867,8 +30867,8 @@ pub unsafe fn fn_801e9570(channel: u32, report: usize, out: usize) {
 
     let mut out_slot = crate::platform::GuestLocal::new( out as u32);
     let slot = (out_slot.as_mut_ptr() as *mut u32) as usize;
-    fn_801e7960(channel, slot, 2, report + 4);
-    fn_801e7960(channel, slot, 3, report + 0x0D);
+    parse_dpdex_data(channel, slot, 2, report + 4);
+    parse_dpdex_data(channel, slot, 3, report + 0x0D);
 
     let token = disable_interrupts();
     platform::write_u8(flag_self, 1);
@@ -30882,4 +30882,395 @@ pub unsafe fn fn_801e9570(channel: u32, report: usize, out: usize) {
         platform::write_u8(flag_peer, 0);
     }
     restore_interrupts(token);
+}
+
+// ---------------------------------------------------------------------------
+// Functions the earlier passes left without a body (found by walking the listing).
+// ---------------------------------------------------------------------------
+/// Runs `0x801DEB70` on the WPAD callback stack through the stack-switching call at `0x801ACF50`.
+///
+/// # Original
+/// - `0x801DF550` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801df550(a: u32, b: u32) {
+    crate::platform::call6(0x801A_CF50, a, b, 0, 0, 0x801D_EB70, 0x803A_0000 - 0x1CC0 + 0x1000);
+}
+
+/// Returns a channel's control block pointer for `mode == -1`, else calls `0x801FF660` on its handle byte at `+0x8C3`.
+///
+/// # Original
+/// - `0x801E0E10` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801e0e10(channel: u32, mode: i32) -> u32 {
+    let control = crate::platform::read_u32((0x803A_0000 - 0x1CD0 + (channel << 2)) as usize);
+    if mode == -1 {
+        return control;
+    }
+    let handle = crate::platform::read_u8(control as usize + 0x8C3) as u32;
+    crate::platform::call1(0x801F_F660, handle)
+}
+
+/// Copies a channel's byte `+0x8CC` to `+0x8CB`, clears `+0x994` and records whether the byte is non-zero at `+0x838`.
+///
+/// # Original
+/// - `0x801E3980` (56 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801e3980(channel: u32) -> u32 {
+    let control = crate::platform::read_u32((0x803A_0000 - 0x1CD0 + (channel << 2)) as usize) as usize;
+    let value = crate::platform::read_u8(control + 0x8CC);
+    crate::platform::write_u8(control + 0x8CB, value);
+    crate::platform::write_u8(control + 0x994, 0);
+    let value = crate::platform::read_u8(control + 0x8CC);
+    crate::platform::write_u32(control + 0x838, (value != 0) as u32);
+    value as u32
+}
+
+/// Stores whether the second argument is zero at `r13-0x4B6B` and clears `r13-0x4B6A`.
+///
+/// # Original
+/// - `0x801EE110` (24 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801ee110(_unused: u32, value: u32) {
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6B), (value == 0) as u8);
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6A), 0);
+}
+
+/// Stores whether the second argument is zero at `r13-0x4B6E` and clears `r13-0x4B6A`.
+///
+/// # Original
+/// - `0x801EE130` (24 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801ee130(_unused: u32, value: u32) {
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6E), (value == 0) as u8);
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B6A), 0);
+}
+
+/// Records failure codes for a zero result in the two pending report bytes.
+///
+/// # Original
+/// - `0x801F07B0` (124 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f07b0(result: u32) {
+    const REPORT: usize = 0x803A_3120;
+    if crate::platform::read_u8(REPORT + 0xC) != 0 {
+        crate::platform::write_u8(REPORT + 0xC, if result == 0 { 101 } else { 25 });
+    }
+    if crate::platform::read_u8(REPORT + 0xD) != 0 {
+        crate::platform::write_u8(REPORT + 0xD, if result == 0 { 101 } else { 5 });
+    }
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    // tail call to the print stub with format `0x803462C0`
+    wud_debug_print();
+}
+
+/// Records failure codes for result `0x4AF18` in the two pending report bytes.
+///
+/// # Original
+/// - `0x801F0830` (132 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f0830(result: u32) {
+    const REPORT: usize = 0x803A_3120;
+    if crate::platform::read_u8(REPORT + 0xC) != 0 {
+        crate::platform::write_u8(REPORT + 0xC, if result == 0x4_AF18 { 102 } else { 25 });
+    }
+    if crate::platform::read_u8(REPORT + 0xD) != 0 {
+        crate::platform::write_u8(REPORT + 0xD, if result == 0x4_AF18 { 102 } else { 5 });
+    }
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    // tail call to the print stub with format `0x803462D0`
+    wud_debug_print();
+}
+
+/// Records failure codes for result 132 in the two pending report bytes.
+///
+/// # Original
+/// - `0x801F08C0` (124 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f08c0(result: u32) {
+    const REPORT: usize = 0x803A_3120;
+    if crate::platform::read_u8(REPORT + 0xC) != 0 {
+        crate::platform::write_u8(REPORT + 0xC, if result == 132 { 103 } else { 25 });
+    }
+    if crate::platform::read_u8(REPORT + 0xD) != 0 {
+        crate::platform::write_u8(REPORT + 0xD, if result == 132 { 103 } else { 5 });
+    }
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    // tail call to the print stub with format `0x803462E0`
+    wud_debug_print();
+}
+
+/// Marks the two pending report bytes with their default codes.
+///
+/// # Original
+/// - `0x801F0940` (84 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f0940(result: u32) {
+    const REPORT: usize = 0x803A_3120;
+    if crate::platform::read_u8(REPORT + 0xC) != 0 {
+        crate::platform::write_u8(REPORT + 0xC, 25);
+    }
+    if crate::platform::read_u8(REPORT + 0xD) != 0 {
+        crate::platform::write_u8(REPORT + 0xD, 5);
+    }
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    // tail call to the print stub with format `0x803462F4`
+    wud_debug_print();
+}
+
+/// Runs `0x801F0B10` on the shared callback stack through the stack-switching call at `0x801ACF50`.
+///
+/// # Original
+/// - `0x801F1600` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f1600(a: u32, b: u32) {
+    crate::platform::call6(0x801A_CF50, a, b, 0, 0, 0x801F_0B10, 0x803A_4080 + 0x1000);
+}
+
+/// Runs `0x801F1930` on the shared callback stack through the stack-switching call at `0x801ACF50`.
+///
+/// # Original
+/// - `0x801F1C80` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f1c80(a: u32, b: u32) {
+    crate::platform::call6(0x801A_CF50, a, b, 0, 0, 0x801F_1930, 0x803A_4080 + 0x1000);
+}
+
+/// Runs `0x801F1DB0` on the shared callback stack through the stack-switching call at `0x801ACF50`.
+///
+/// # Original
+/// - `0x801F1F00` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f1f00(a: u32, b: u32) {
+    crate::platform::call6(0x801A_CF50, a, b, 0, 0, 0x801F_1DB0, 0x803A_4080 + 0x1000);
+}
+
+/// Advances the state word at `r13-0x4B30` for a result, according to which of states 1 to 3 it is in.
+///
+/// # Original
+/// - `0x801F25B0` (128 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f25b0(result: u32) {
+    let state = crate::runtime::os::sda(-0x4B30);
+    let current = crate::platform::read_u32(state);
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    let next = current.wrapping_add(1);
+    let value = match current {
+        1 => if result == 0 { next } else { 0xFF },
+        2 => if result == 0 { next } else { 5 },
+        3 => if result == 0x4_B000 { next } else { 5 },
+        _ => 6,
+    };
+    crate::platform::write_u32(state, value);
+}
+
+/// Clears the byte at `r13-0x4B2C` and advances the state word at `r13-0x4B30`.
+///
+/// # Original
+/// - `0x801F2630` (24 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f2630() {
+    let state = crate::runtime::os::sda(-0x4B30);
+    let current = crate::platform::read_u32(state);
+    crate::platform::write_u8(crate::runtime::os::sda(-0x4B2C), 0);
+    crate::platform::write_u32(state, current.wrapping_add(1));
+}
+
+/// Runs `0x801F2B80` on the shared callback stack through the stack-switching call at `0x801ACF50`.
+///
+/// # Original
+/// - `0x801F2CA0` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f2ca0(a: u32, b: u32) {
+    crate::platform::call6(0x801A_CF50, a, b, 0, 0, 0x801F_2B80, 0x803A_4080 + 0x1000);
+}
+
+/// Runs `0x801F2D10` on the shared callback stack through the stack-switching call at `0x801ACF50`.
+///
+/// # Original
+/// - `0x801F2DD0` (32 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f2dd0(a: u32, b: u32) {
+    crate::platform::call6(0x801A_CF50, a, b, 0, 0, 0x801F_2D10, 0x803A_4080 + 0x1000);
+}
+
+/// Clears the report state for a zero result, else calls the print stub.
+///
+/// # Original
+/// - `0x801F5220` (48 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f5220(result: u32) {
+    if result == 0 {
+        crate::platform::write_u32(crate::runtime::os::sda(-0x4B50), 0);
+        crate::platform::write_u8(0x803A_3120 + 0x708, 0);
+    } else {
+        wud_debug_print();
+    }
+}
+
+/// Passes the second argument, sign-extended from a byte, to `0x801F9F30` when the first is 4.
+///
+/// # Original
+/// - `0x801F8800` (60 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f8800(event: i32, value: u32) {
+    if event == 4 {
+        crate::platform::call1(0x801F_9F30, value as i8 as u32);
+    }
+}
+
+/// Empty function.
+///
+/// # Original
+/// - `0x801F9C00` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f9c00() {
+}
+
+/// Calls `0x801F7400` with owner 2, no destination and `buffer`.
+///
+/// # Original
+/// - `0x801F9C10` (16 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f9c10(buffer: usize) {
+    crate::platform::call3(0x801F_7400, 2, 0, buffer as u32);
+}
+
+/// Switches to the fiber that runs `0x801F9FA0` on the stack ending at `0x803D1620`.
+///
+/// # Original
+/// - `0x801F9DF0` (24 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801f9df0() {
+    crate::platform::call2(0x801A_CF20, 0x801F_9FA0, 0x803D_0620 + 0x1000);
+}
+
+/// Empty function.
+///
+/// # Original
+/// - `0x801FA660` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801fa660() {
+}
+
+/// Empty function.
+///
+/// # Original
+/// - `0x801FC440` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801fc440() {
 }

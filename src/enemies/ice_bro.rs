@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - every lookup, constant and store is explicit.
-pub unsafe fn fn_80a7d6b0(actor: usize) {
+pub unsafe fn da_en_ice_bros_initialize_state_jump_attack(actor: usize) {
     let mut clip = call2(FN_8023A0B0,
         (actor + 0x540) as u32,
         crate::platform::rel(STR_THROW_80B4CD5C) as u32,
@@ -90,7 +90,7 @@ pub unsafe fn fn_80a7d6b0(actor: usize) {
 /// argument of the second `0x801680E0` call, which is forwarded from the
 /// `0.0` constant used by the adjacent call and marked `// inferred:`, and the
 /// `+0x2CC`/`+0x2F0` slot roles are inferred from their position.
-pub unsafe fn fn_80a7d760(actor: usize) {
+pub unsafe fn da_en_ice_bros_execute_state_jump_attack(actor: usize) {
     let holder_vtable = platform::read_u32(actor + 0x544) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
@@ -185,7 +185,7 @@ pub unsafe fn fn_80a7d760(actor: usize) {
 /// # Confidence
 /// high for the construction flow - every store and argument is explicit;
 /// medium for the class label.
-pub unsafe fn fn_80a7d330() -> usize {
+pub unsafe fn da_en_ice_bros_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x850) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);

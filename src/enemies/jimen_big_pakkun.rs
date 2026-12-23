@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, both vtables and every sub-object call are explicit; the
 /// base-constructor receiver is inferred as in the wave-27 constructor.
-pub unsafe fn fn_80a8f590() -> usize {
+pub unsafe fn da_en_jimen_big_pakkun_c_class_init() -> usize {
     let actor = call1(FN_801628C0, 0x780) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
