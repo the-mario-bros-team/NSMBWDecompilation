@@ -20262,6 +20262,30 @@ impl FireBlitzWorldRecord {
     #[inline] pub unsafe fn set_window_span(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_WINDOW_SPAN, v) }
 }
 
+/// `fireSnakeFirst_c`
+#[derive(Clone, Copy)]
+pub struct FireSnakeFirst { pub addr: u32 }
+impl FireSnakeFirst {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_63C: usize = 0x63c;
+    #[inline] pub unsafe fn unk_63c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_63C) }
+    #[inline] pub unsafe fn set_unk_63c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
+}
+
+/// `fireSnakeSecond_c`
+#[derive(Clone, Copy)]
+pub struct FireSnakeSecond { pub addr: u32 }
+impl FireSnakeSecond {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_63C: usize = 0x63c;
+    #[inline] pub unsafe fn unk_63c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_63C) }
+    #[inline] pub unsafe fn set_unk_63c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_63C, v) }
+}
+
 /// `fireSnakeSegment_c`
 #[derive(Clone, Copy)]
 pub struct FireSnakeSegment { pub addr: u32 }
@@ -55691,6 +55715,16 @@ mod tests {
     fn fire_blitz_world_record_c_layout() {
         assert_eq!(FireBlitzWorldRecord::OFFSET_WINDOW_LOW, 0x38);
         assert_eq!(FireBlitzWorldRecord::OFFSET_WINDOW_SPAN, 0x40);
+    }
+
+    #[test]
+    fn fire_snake_first_c_layout() {
+        assert_eq!(FireSnakeFirst::OFFSET_UNK_63C, 0x63c);
+    }
+
+    #[test]
+    fn fire_snake_second_c_layout() {
+        assert_eq!(FireSnakeSecond::OFFSET_UNK_63C, 0x63c);
     }
 
     #[test]
