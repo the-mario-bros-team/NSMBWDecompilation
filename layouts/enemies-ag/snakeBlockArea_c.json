@@ -1,0 +1,17 @@
+{
+  "name": "snakeBlockArea_c",
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    }
+  ]
+}

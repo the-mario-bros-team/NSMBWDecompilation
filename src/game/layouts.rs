@@ -22731,6 +22731,86 @@ impl SlipPenguinIce {
     #[inline] pub unsafe fn set_phase(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PHASE, v) }
 }
 
+/// `snakeBlockArea_c`
+#[derive(Clone, Copy)]
+pub struct SnakeBlockArea { pub addr: u32 }
+impl SnakeBlockArea {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+}
+
+/// `snakeBlockFollow_c`
+#[derive(Clone, Copy)]
+pub struct SnakeBlockFollow { pub addr: u32 }
+impl SnakeBlockFollow {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+}
+
+/// `snakeBlockFrame_c`
+#[derive(Clone, Copy)]
+pub struct SnakeBlockFrame { pub addr: u32 }
+impl SnakeBlockFrame {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+    pub const OFFSET_UNK_44: usize = 0x44;
+    #[inline] pub unsafe fn unk_44(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_44) }
+    #[inline] pub unsafe fn set_unk_44(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_44, v) }
+}
+
+/// `snakeBlockOther_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct SnakeBlockOther { pub addr: u32 }
+impl SnakeBlockOther {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
+/// `snakeBlockSection_c`
+#[derive(Clone, Copy)]
+pub struct SnakeBlockSection { pub addr: u32 }
+impl SnakeBlockSection {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_2: usize = 0x2;
+    #[inline] pub unsafe fn unk_2(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_2) }
+    #[inline] pub unsafe fn set_unk_2(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_2, v) }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+}
+
 /// `spawnerGlobal_c`
 #[derive(Clone, Copy)]
 pub struct SpawnerGlobal { pub addr: u32 }
@@ -124953,6 +125033,37 @@ mod tests {
         assert_eq!(SlipPenguinIce::OFFSET_PHASE_TIMER, 0x8e0);
         assert_eq!(SlipPenguinIce::OFFSET_VISIBLE, 0x8e2);
         assert_eq!(SlipPenguinIce::OFFSET_PHASE, 0x8e3);
+    }
+
+    #[test]
+    fn snake_block_area_c_layout() {
+        assert_eq!(SnakeBlockArea::OFFSET_UNK_2C, 0x2c);
+        assert_eq!(SnakeBlockArea::OFFSET_UNK_3C, 0x3c);
+    }
+
+    #[test]
+    fn snake_block_follow_c_layout() {
+        assert_eq!(SnakeBlockFollow::OFFSET_UNK_AC, 0xac);
+        assert_eq!(SnakeBlockFollow::OFFSET_UNK_B0, 0xb0);
+    }
+
+    #[test]
+    fn snake_block_frame_c_layout() {
+        assert_eq!(SnakeBlockFrame::OFFSET_UNK_38, 0x38);
+        assert_eq!(SnakeBlockFrame::OFFSET_UNK_3C, 0x3c);
+        assert_eq!(SnakeBlockFrame::OFFSET_UNK_40, 0x40);
+        assert_eq!(SnakeBlockFrame::OFFSET_UNK_44, 0x44);
+    }
+
+    #[test]
+    fn snake_block_other_c_layout() {
+    }
+
+    #[test]
+    fn snake_block_section_c_layout() {
+        assert_eq!(SnakeBlockSection::OFFSET_UNK_2, 0x2);
+        assert_eq!(SnakeBlockSection::OFFSET_UNK_2C, 0x2c);
+        assert_eq!(SnakeBlockSection::OFFSET_UNK_3C, 0x3c);
     }
 
     #[test]
