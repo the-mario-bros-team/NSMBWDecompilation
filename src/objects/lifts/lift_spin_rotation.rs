@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSpinRotation, FBase};
+use crate::game::layouts::{DaLiftSpinRotationFirst, DaLiftSpinRotationSubject};
 
 
 /// Snaps the second model back and enters the reset state when the frame
@@ -1038,14 +1039,14 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
 
     while child != 0 {
         let subject = platform::read_u32(child + 4) as usize;
-        if platform::read_u8(subject + 0x38C) == 1
+        if DaLiftSpinRotationSubject::at(subject).unk_38c() == 1
             && subject != 0
             && abi_call1!(0x8013_AAA0, subject) == 0
             && abi_call2!(0x8005_6CF0, subject, 0x32) == 0
         {
             // observed: the vtable is at `subject+0x60`, but `this` is
             // `subject`; `vmethod0` cannot express that split.
-            let vtable = platform::read_u32(subject + 0x60) as usize;
+            let vtable = DaLiftSpinRotationSubject::at(subject).unk_60() as usize;
             let blocked = abi_call1!(platform::read_u32(vtable + 0xE0) as usize, subject);
             if blocked == 0 {
                 let tag_pointer =
@@ -1061,7 +1062,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                     subject as u32,
                 );
                 if abi_call2!(0x8005_6CF0, subject, 0x2B) != 0 {
-                    let value = (platform::read_u16(subject + 0x2520) as i16) as i32;
+                    let value = (DaLiftSpinRotationSubject::at(subject).unk_2520()) as i32;
                     // unknown: 0x802DE514 is `abs` (`srawi`/`xor`/`subf`).
                     if (best as i16 as i32).abs() <= value.abs() {
                         best = value;
@@ -1191,13 +1192,13 @@ pub unsafe fn fn_806dfa60(this: usize) {
             changed = 1;
         }
         platform::write_u32(first, occupied[wanted]);
-        if platform::read_u32(first + 4) == 0 && occupied[wanted + 1] == 1 {
+        if DaLiftSpinRotationFirst::at(first as usize).unk_4() == 0 && occupied[wanted + 1] == 1 {
             changed = 1;
         }
-        if platform::read_u32(first + 4) == 1 && occupied[wanted + 1] == 0 {
+        if DaLiftSpinRotationFirst::at(first as usize).unk_4() == 1 && occupied[wanted + 1] == 0 {
             changed = 1;
         }
-        platform::write_u32(first + 4, occupied[wanted + 1]);
+        DaLiftSpinRotationFirst::at(first as usize).set_unk_4(occupied[wanted + 1]);
     }
 
     if changed != 0 {
