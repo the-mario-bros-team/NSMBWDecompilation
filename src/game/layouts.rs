@@ -10153,8 +10153,8 @@ impl DaEnBossLudwig {
     pub const OFFSET_UNK_6A8: usize = 0x6a8;
     #[inline] pub unsafe fn unk_6a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6A8) }
     #[inline] pub unsafe fn set_unk_6a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6A8, v) }
-    pub const OFFSET_UNK_6AC: usize = 0x6ac;
-    #[inline] pub fn unk_6ac_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6AC as u32 }
+    pub const OFFSET_TEX_PAT_ANIM: usize = 0x6ac;
+    #[inline] pub fn tex_pat_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT_ANIM as u32 }
     pub const OFFSET_UNK_750: usize = 0x750;
     #[inline] pub unsafe fn unk_750(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_750) }
     #[inline] pub unsafe fn set_unk_750(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_750, v) }
@@ -22701,7 +22701,7 @@ mod tests {
     #[test]
     fn da_en_boss_ludwig_c_layout() {
         assert_eq!(DaEnBossLudwig::OFFSET_UNK_6A8, 0x6a8);
-        assert_eq!(DaEnBossLudwig::OFFSET_UNK_6AC, 0x6ac);
+        assert_eq!(DaEnBossLudwig::OFFSET_TEX_PAT_ANIM, 0x6ac);
         assert_eq!(DaEnBossLudwig::OFFSET_UNK_750, 0x750);
         assert_eq!(DaEnBossLudwig::OFFSET_UNK_760, 0x760);
         assert_eq!(DaEnBossLudwig::OFFSET_UNK_794, 0x794);
