@@ -1,0 +1,9 @@
+{
+  "name": "Rec80c05200Manager",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":3756,"size":4,"type":"u32","name":"unk_eac"}
+  ]
+}

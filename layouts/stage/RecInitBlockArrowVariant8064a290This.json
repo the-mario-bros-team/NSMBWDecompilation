@@ -1,0 +1,28 @@
+{
+  "name": "RecInitBlockArrowVariant8064a290This",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "scale",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4",
+      "evidence": "accessed as u32 in auto_scrool_swich.rs"
+    }
+  ]
+}

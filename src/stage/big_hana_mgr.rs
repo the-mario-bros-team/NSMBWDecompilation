@@ -226,7 +226,7 @@ pub unsafe fn da_big_hana_mgr_c_class_init() -> usize {
 
     // observed: 0x807C8758 is a float constant; store its raw bits without
     // changing the value.
-    platform::write_u32(object + DaBigHanaMgr::OFFSET_UNK_3D4, platform::read_u32(crate::platform::rel(0x807C_8758)));
+    crate::game::layouts::RecDaBigHanaMgrCClassInitObject::at(object as usize).set_unk_3d4( platform::read_u32(crate::platform::rel(0x807C_8758)));
     DaBigHanaMgr::at(object as usize).set_unk_3d8(0);
 
     object
@@ -264,7 +264,7 @@ pub unsafe fn big_hana_mgr_advance_state_on_clock(actor: usize) -> bool {
     let camera = platform::read_u32(0x8042_9DD0) as usize;
 
     let expired = platform::read_f32(crate::platform::rel(0x807C_8758))
-        <= DBg::at(scene as usize).unk_38() - platform::read_f32(camera + DBg::OFFSET_UNK_8FEA8);
+        <= DBg::at(scene as usize).unk_38() - crate::game::layouts::RecBigHanaMgrAdvanceStateOnClockCamera::at(camera as usize).unk_8fea8();
 
     if expired {
         crate::game::layouts::DaBigHanaMgr::at(actor as usize).set_unk_3d0(FBase::at(actor).params() & 0xF);
@@ -642,7 +642,7 @@ pub unsafe fn big_hana_mgr_scan_spawn_grid(this: usize, out: usize) -> u32 {
 
     let mut scene = platform::read_u32(0x8042_9E98)
         + SStageInfoS::at(platform::read_u32(0x8042_A1C8) as usize).stage_index() as u32 * 0x3B0;
-    if platform::read_i32(scene as usize + SStageObjectS::OFFSET_VALID) == 0 {
+    if crate::game::layouts::RecBigHanaMgrScanSpawnGridScene::at(scene as usize).valid() == 0 {
         scene = 0;
     }
 

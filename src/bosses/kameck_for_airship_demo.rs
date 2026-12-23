@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806a9ea0Interface, Rec806ab480Object, RecDaKameckForAirshipDemoModel544, RecDaKameckForAirshipDemoModel5bc, RecDaKameckForAirshipDemoModel638};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaKameckForAirshipDemo};
 use crate::game::bases::*;
@@ -240,12 +241,12 @@ pub unsafe fn get_mode2_flag_806a99f0(actor: usize) -> u32 {
 /// the state test reuses the interface shape recorded in [`actor_state_is`].
 pub unsafe fn call_models_slot_14_806a9ea0(actor: usize) -> u32 {
     let model = DaKameckForAirshipDemo::at(actor).model_544() as usize;
-    abi_call1!(platform::read_u32(model + 0x14) as usize, actor + DaKameckForAirshipDemo::OFFSET_MODEL_544);
+    abi_call1!(RecDaKameckForAirshipDemoModel544::at(model).unk_14() as usize, actor + DaKameckForAirshipDemo::OFFSET_MODEL_544);
     let second = DaKameckForAirshipDemo::at(actor).model_5bc() as usize;
-    abi_call1!(platform::read_u32(second + 0x14) as usize, actor + DaKameckForAirshipDemo::OFFSET_MODEL_5BC);
+    abi_call1!(RecDaKameckForAirshipDemoModel5bc::at(second).unk_14() as usize, actor + DaKameckForAirshipDemo::OFFSET_MODEL_5BC);
 
     let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
-    let machine = abi_call1!(platform::read_u32(interface + 0x28) as usize, actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
+    let machine = abi_call1!(Rec806a9ea0Interface::at(interface).unk_28() as usize, actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let matched = abi_call2!(
         object_method(machine, 0x18),
         machine,
@@ -253,7 +254,7 @@ pub unsafe fn call_models_slot_14_806a9ea0(actor: usize) -> u32 {
     );
     if matched != 0 {
         let third = DaKameckForAirshipDemo::at(actor).model_638() as usize;
-        abi_call1!(platform::read_u32(third + 0x14) as usize, actor + DaKameckForAirshipDemo::OFFSET_MODEL_638);
+        abi_call1!(RecDaKameckForAirshipDemoModel638::at(third).unk_14() as usize, actor + DaKameckForAirshipDemo::OFFSET_MODEL_638);
     }
     1
 }
@@ -714,7 +715,7 @@ pub unsafe fn compare_name_suffix_806ab560(object: usize, name: usize) -> bool {
 pub unsafe fn find_ancestor_with_child_806ab480(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec806ab480Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }

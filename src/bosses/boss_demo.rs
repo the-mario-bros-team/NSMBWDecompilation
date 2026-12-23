@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecSFStateVirtualIdDaBossDemoSuperIdParent};
 use crate::ui::hud::*;
 
 
@@ -97,14 +98,14 @@ pub unsafe fn s_f_state_virtual_id_da_boss_demo_destruct(this: usize, flag: i32)
 pub unsafe fn s_f_state_virtual_id_da_boss_demo_super_id(this: usize) -> usize {
     let mut parent = this;
     for _ in 0..4 {
-        let child = platform::read_u32(parent + 0x30) as usize;
+        let child = RecSFStateVirtualIdDaBossDemoSuperIdParent::at(parent).unk_30() as usize;
         let test = vtable_method(parent, 0x30, 0xC);
         if platform::call1(test, p32(child)) != 0 {
             return parent;
         }
         parent = child;
     }
-    let child = platform::read_u32(parent + 0x30) as usize;
+    let child = RecSFStateVirtualIdDaBossDemoSuperIdParent::at(parent).unk_30() as usize;
     let test = vtable_method(parent, 0x30, 0xC);
     if platform::call1(test, p32(child)) != 0 {
         return parent;

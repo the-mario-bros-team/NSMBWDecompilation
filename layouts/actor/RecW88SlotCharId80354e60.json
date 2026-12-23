@@ -1,0 +1,33 @@
+{
+  "name": "RecW88SlotCharId80354e60",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_0_x4",
+      "stride": 4
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    }
+  ]
+}

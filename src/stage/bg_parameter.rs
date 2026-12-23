@@ -56,22 +56,22 @@ pub unsafe fn create_bg_scene(scene: usize) -> usize {
     write_u32(G_BG_SCENE, scene as u32);
     // observed: dwords 1..=0xC zeroed (emitted interleaved in the evidence).
     for index in 1..=0x0cusize {
-        write_u32(scene + index * 4, 0);
+        crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_0(index, 0);
     }
     // observed: dwords 0xD..=0xF = 0.0f.
     for index in 0x0d..=0x0fusize {
-        write_u32(scene + index * 4, zero.to_bits());
+        crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_0(index, zero.to_bits());
     }
-    write_u32(scene + DBg::OFFSET_UNK_40, col_a.to_bits());
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_40( col_a.to_bits());
  // [0x10]
-    write_u32(scene + DBg::OFFSET_UNK_44, col_b.to_bits());
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_44( col_b.to_bits());
  // [0x11]
     let half_a = zero + half * col_a;
  // [0x12]
     let half_b = zero + half * col_b;
  // [0x13]
-    write_u32(scene + DBg::OFFSET_UNK_48, half_a.to_bits());
-    write_u32(scene + DBg::OFFSET_UNK_4C, half_b.to_bits());
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_48( half_a.to_bits());
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_4c( half_b.to_bits());
     bg.set_unk_50(half_a.to_bits());
  // [0x14]
     bg.set_unk_54(half_b.to_bits());
@@ -81,11 +81,11 @@ pub unsafe fn create_bg_scene(scene: usize) -> usize {
     FBase::at(scene).set_heap(no_limit);
  // [0x17]
     for index in 0x18..=0x1busize {
-        write_u32(scene + index * 4, zero.to_bits());
+        crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_unk_0(index, zero.to_bits());
     }
     bg.set_cell_table(col_a.to_bits());
  // [0x1C]
-    write_u32(scene + DBg::OFFSET_WAKU_COIN_COUNT, col_b.to_bits());
+    crate::game::layouts::RecCreateBgSceneScene::at(scene as usize).set_waku_coin_count( col_b.to_bits());
  // [0x1D]
     bg.set_waku_coins(zero.to_bits());
  // [0x1E]
@@ -159,7 +159,7 @@ pub unsafe fn alloc_tile_buffers(scene: usize) {
             let mut cursor = buffer;
             for _block in 0..0x400usize {
                 for word in 0..0x20usize {
-                    write_u16(cursor + word * 2, 0);
+                    crate::game::layouts::RecAllocTileBuffersCursor::at(cursor as usize).set_unk_0(word, 0);
                 }
                 cursor += 0x40;
             }
@@ -290,7 +290,7 @@ pub unsafe fn bg_scene_update_x_direction(scene: usize) {
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     // inferred: +0x38 is the scene's x origin (the same field is adjusted by
     // bg_scene_wrap_x), +0x8FEA8 the camera-side comparison value.
-    let camera_x = read_f32(camera + DBg::OFFSET_UNK_8FEA8);
+    let camera_x = crate::game::layouts::RecBgSceneUpdateXDirectionCamera::at(camera as usize).unk_8fea8();
     let origin_x = bg.unk_38();
     if (origin_x - camera_x).abs() < read_f32(F_DIR_EPSILON) {
         bg.set_unk_80(0);
@@ -330,7 +330,7 @@ pub unsafe fn bg_scene_update_z_direction(scene: usize) {
     let bg = DBg::at(scene);
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     // inferred: +0x3C is the scene's z origin, +0x8FEAC the camera-side value.
-    let camera_z = read_f32(camera + DBg::OFFSET_UNK_8FEAC);
+    let camera_z = crate::game::layouts::RecBgSceneUpdateZDirectionCamera::at(camera as usize).unk_8feac();
     let origin_z = bg.unk_3c();
     if (origin_z - camera_z).abs() < read_f32(F_DIR_EPSILON) {
         bg.set_unk_81(0);

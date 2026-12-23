@@ -47,6 +47,13 @@
       "name": "unk_4e4"
     },
     {
+      "offset": 1252,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_4e4",
+      "stride": 2
+    },
+    {
       "offset": 1316,
       "size": 2,
       "type": "i16",

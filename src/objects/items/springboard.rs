@@ -674,7 +674,7 @@ pub unsafe fn initialize_state_carry_up_throw(actor: usize) {
         (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32,
     ) as usize;
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let base = read_f32(crate::platform::rel(DAT_80B2EDF0) + side * 4);
+    let base = crate::game::layouts::Dat80b2edf0Record::at(crate::platform::rel(DAT_80B2EDF0)).entry(side);
     let add = read_f32(crate::platform::rel(DAT_80B2EDF8)) * DBaseActor::at(player).speed().x();
 
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EDFC))));
@@ -1060,7 +1060,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
     let mut armed = false;
 
     if call1(W146_FN_8005E6F0, (player + DaPlBase::OFFSET_UNK_EA4) as u32) != 0 {
-        if read_i16(this + index * 2 + 0x624) != 3 {
+        if crate::game::layouts::DaEnJumpdai::at(this).arr_624(index) != 3 {
             let speed = if DaEnJumpdai::at(this).collapse_timer() < 7 {
                 let difference =
                     (DBaseActor::at(player).pos().y() - DaEnJumpdai::at(this).base_height()) as i32;
@@ -1074,14 +1074,14 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
             } else {
                 read_f32(crate::platform::rel(W146_F32_80B2EDD4))
             };
-            write_f32(this + index * 4 + 0x5B0, speed);
-            platform::write_u16(this + index * 2 + 0x624, 1);
+            crate::game::layouts::DaEnJumpdai::at(this).set_arr_5b0(index, speed);
+            crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 1);
             armed = true;
         }
     } else if DaEnJumpdai::at(this).collapse_timer() == 6 {
-        if read_i16(this + index * 2 + 0x624) == 0 {
-            write_f32(this + index * 4 + 0x5B0, read_f32(crate::platform::rel(W146_F32_80B2EDD0)));
-            platform::write_u16(this + index * 2 + 0x624, 2);
+        if crate::game::layouts::DaEnJumpdai::at(this).arr_624(index) == 0 {
+            crate::game::layouts::DaEnJumpdai::at(this).set_arr_5b0(index, read_f32(crate::platform::rel(W146_F32_80B2EDD0)));
+            crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 2);
         }
         // observed: the export sets the breadcrumb outside the phase test.
         armed = true;
@@ -1089,7 +1089,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
 
     if DaEnJumpdai::at(this).collapse_timer() < 7 && armed {
         DBaseActor::at(player).set_forward_speed(read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
-        let phase = read_i16(this + index * 2 + 0x624);
+        let phase = crate::game::layouts::DaEnJumpdai::at(this).arr_624(index);
         if phase == 2 {
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
             call2(FN_8006A4B0, point.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
@@ -1103,7 +1103,7 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
             let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             call6_f64x2(
                 platform::read_u32(vtable + 0x3FC) as usize,
-                read_f32(this + index * 4 + 0x5B0) as f64,
+                crate::game::layouts::DaEnJumpdai::at(this).arr_5b0(index) as f64,
                 DaEnJumpdai::at(this).blend_rate() as f64,
                 player as u32,
                 1,
@@ -1123,20 +1123,20 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
             let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             call6_f64x2(
                 platform::read_u32(vtable + 0x3FC) as usize,
-                read_f32(this + index * 4 + 0x5B0) as f64,
+                crate::game::layouts::DaEnJumpdai::at(this).arr_5b0(index) as f64,
                 DaEnJumpdai::at(this).blend_rate() as f64,
                 player as u32,
                 1,
                 1,
                 0,
             );
-            platform::write_u16(this + index * 2 + 0x624, 3);
+            crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 3);
         }
     }
 
-    if read_i16(this + index * 2 + 0x624) == 0 {
-        DBaseActor::at(player).pos().set_x(read_f32(this + index * 4 + 0x5C0)
-                + (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(this + index * 4 + 0x5DC)));
+    if crate::game::layouts::DaEnJumpdai::at(this).arr_624(index) == 0 {
+        DBaseActor::at(player).pos().set_x(crate::game::layouts::DaEnJumpdai::at(this).arr_5c0(index)
+                + (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - crate::game::layouts::DaEnJumpdai::at(this).arr_5dc(index)));
     }
     if DBaseActor::at(player).pos().y() < DaEnJumpdai::at(this).landing_y() {
         DBaseActor::at(player).pos().set_y(DaEnJumpdai::at(this).landing_y());
@@ -1145,10 +1145,10 @@ pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
     call2(W146_FN_80056C70, player as u32, 0x86);
 
     if DaEnJumpdai::at(this).collapse_timer() == 1 {
-        platform::write_u16(this + index * 2 + 0x624, 0);
-        platform::write_u16(this + index * 2 + 0x61C, 0);
-        platform::write_u16(this + index * 2 + 0x608, 0);
-        write_f32(this + index * 4 + 0x5B0, read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
+        crate::game::layouts::DaEnJumpdai::at(this).set_arr_624_u16(index, 0);
+        crate::game::layouts::DaEnJumpdai::at(this).set_arr_61c(index, 0);
+        crate::game::layouts::DaEnJumpdai::at(this).set_arr_608(index, 0);
+        crate::game::layouts::DaEnJumpdai::at(this).set_arr_5b0(index, read_f32(crate::platform::rel(W146_F32_80B2ECD4)));
     }
 }
 
@@ -1194,7 +1194,7 @@ pub unsafe fn animate_jumpdai_squash_80a97180(this: usize) {
     if timer != 0 {
         for i in 0..4usize {
             // observed: `lhz r4,0x61c(r29)` — zero-extended, not `lha`.
-            let slot = platform::read_u16(this + DaEnJumpdai::OFFSET_SLOT_MODE + i * 2);
+            let slot = crate::game::layouts::DaEnJumpdai::at(this).arr_61c(i);
             if slot != 0 {
                 crate::platform::in_frame(crate::platform::rel(0x80A9_6DC0u32), || launch_jumpdai_slot_80a96dc0(this, slot as i32 as u32, i as i32));
             }

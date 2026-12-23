@@ -1,0 +1,29 @@
+{
+  "name": "RecNw4rEfDrawStrategyImplSetupTevRegSelectors",
+  "fields": [
+    {
+      "offset": 97,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_61"
+    },
+    {
+      "offset": 100,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_64"
+    },
+    {
+      "offset": 105,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_69"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c"
+    }
+  ]
+}

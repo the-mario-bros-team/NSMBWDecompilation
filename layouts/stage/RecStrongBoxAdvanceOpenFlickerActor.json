@@ -1,0 +1,21 @@
+{
+  "name": "RecStrongBoxAdvanceOpenFlickerActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8ec",
+      "evidence": "accessed as u32 in strong_box.rs"
+    },
+    {
+      "offset": 2288,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8f0",
+      "evidence": "accessed as u32 in strong_box.rs"
+    }
+  ]
+}

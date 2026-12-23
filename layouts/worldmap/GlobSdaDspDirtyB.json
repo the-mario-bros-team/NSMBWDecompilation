@@ -1,0 +1,12 @@
+{
+  "name": "GlobSdaDspDirtyB",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0",
+      "stride": 1
+    }
+  ]
+}

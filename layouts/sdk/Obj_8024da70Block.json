@@ -1,7 +1,7 @@
 {
   "name": "Obj_8024da70Block",
   "base": null,
-  "size": 20,
+  "size": 37,
   "vptr": null,
   "fields": [
     {
@@ -9,6 +9,20 @@
       "size": 4,
       "type": "u32",
       "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 36,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_24_by_1",
+      "stride": 1
     }
   ]
 }

@@ -1,0 +1,11 @@
+{
+  "name": "RecBandRampBytePair",
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    }
+  ]
+}

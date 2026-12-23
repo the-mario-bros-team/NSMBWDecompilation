@@ -24,6 +24,7 @@
 //! range owner. Per-function promotion records live in
 //! `docs/COVERAGE_r801c0_80200.md` and `ledger/agents/r801c0_80200.csv`.
 
+use crate::game::layouts::{Dat803d1948};
 use crate::game::layouts::{Obj801ca624Param3, Obj801d0cf0, Obj801fc444Block, Obj801feec0EventPtr, Obj801feec0Table};
 use crate::game::layouts::{Obj801c44f8, Obj801ca624, Obj801d0f20, Obj801d0f20Pointer, Obj801d50b0, Obj801d9d20, Obj801fc444, Obj801feec0, Obj801feec0This};
 use crate::platform::{self, read_u8, read_u16, read_u32, write_f32, write_u8, write_u32, GuestLocal, write_u16, call0, call1, call2, call3, call5, call6, call7};
@@ -1272,7 +1273,7 @@ pub unsafe fn forward_to_bta_dm_pm_set_mode_801fde4c(this: usize) -> u32 {
 /// # Confidence
 /// high - the three argument words and the slot are literal.
 pub unsafe fn dispatch_event_code_10_801feea4(this: usize) -> u32 {
-    let dispatch = read_u32(0x803D_1948 + 0x224) as usize;
+    let dispatch = Dat803d1948::at(0x803D_1948).unk_224() as usize;
     platform::call3(dispatch, 10, this as u32, 0x803D_1948)
 }
 

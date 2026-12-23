@@ -462,7 +462,7 @@ pub unsafe fn set_sound_voice_params_80a5c660(this: usize, position: usize) {
 
     let count = ActUnk80a5c660::at(this).unk_54() as usize;
     for index in 0..count {
-        let reference = platform::read_u32(this + DBaseActor::OFFSET_ACTOR_LINK_NEXT + index * 8) as usize;
+        let reference = crate::game::layouts::DaEnFruit::at(this).arr_74(index) as usize;
         if reference == 0 {
             continue;
         }

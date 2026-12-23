@@ -1,0 +1,49 @@
+{
+  "name": "RecDBcSetBreakBlockHitBase",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in bc.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in bc.rs"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c",
+      "evidence": "accessed as u8 in bc.rs"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d",
+      "evidence": "accessed as u8 in bc.rs"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e",
+      "evidence": "accessed as u8 in bc.rs"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_f",
+      "evidence": "accessed as u8 in bc.rs"
+    }
+  ]
+}

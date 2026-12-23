@@ -1,0 +1,21 @@
+{
+  "name": "RecDWipeCircleCenterPosSetPane",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "evidence": "accessed as f32 in wipe_circle.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "evidence": "accessed as f32 in wipe_circle.rs"
+    }
+  ]
+}

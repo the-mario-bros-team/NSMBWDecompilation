@@ -11,6 +11,13 @@
       "name": "unk_0"
     },
     {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c_by_4",
+      "stride": 4
+    },
+    {
       "offset": 48,
       "size": 4,
       "type": "u32",

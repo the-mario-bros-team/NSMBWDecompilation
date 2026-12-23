@@ -1,0 +1,23 @@
+{
+  "name": "GlbW61WeightTableAt802ef598",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "i32",
+      "name": "unk_0",
+      "evidence": "accessed as i32 in bc.rs",
+      "stride": 1
+    },
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_0_i32",
+      "evidence": "accessed as i32 in bc.rs",
+      "stride": 4
+    }
+  ]
+}

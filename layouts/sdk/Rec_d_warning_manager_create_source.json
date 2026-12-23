@@ -1,0 +1,15 @@
+{
+  "name": "Rec_d_warning_manager_create_source",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4_by_4",
+      "stride": 4
+    }
+  ]
+}

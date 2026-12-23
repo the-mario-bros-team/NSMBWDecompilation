@@ -1,0 +1,12 @@
+{
+  "name": "GlobD243Offsets802f4e40",
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c",
+      "stride": 4
+    }
+  ]
+}

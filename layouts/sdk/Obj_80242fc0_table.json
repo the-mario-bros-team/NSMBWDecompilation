@@ -1,0 +1,15 @@
+{
+  "name": "Obj_80242fc0_table",
+  "base": null,
+  "size": 2,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0_by_2",
+      "stride": 2
+    }
+  ]
+}

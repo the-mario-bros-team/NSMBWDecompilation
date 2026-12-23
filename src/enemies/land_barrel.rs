@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B2FC98};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnLandBarrel};
@@ -97,7 +98,7 @@ pub unsafe fn da_en_land_barrel_execute_state_air_1st(actor: usize) {
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
         if ro_f32(F_0) == body.speed().x() {
             let index = act.facing() as usize;
-            body.speed_target().set_x(read_f32(rel(F_1) + index * 4) * ro_f32(F_2));
+            body.speed_target().set_x(Tbl80B2FC98::at(rel(F_1)).arr_0(index) * ro_f32(F_2));
         }
         body.speed().set_y(ro_f32(F_NEG_0_75) * body.speed().y());
 

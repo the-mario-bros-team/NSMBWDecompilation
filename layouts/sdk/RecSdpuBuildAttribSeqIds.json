@@ -1,0 +1,15 @@
+{
+  "name": "RecSdpuBuildAttribSeqIds",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in bt.rs",
+      "stride": 2
+    }
+  ]
+}

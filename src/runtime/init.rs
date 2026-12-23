@@ -427,7 +427,7 @@ pub unsafe fn os_init() {
 
     value = read_u32(0x8000_3110);
     if value == 0 {
-        value = read_u32(read_u32(sda(SLOT_BOOT_INFO)) as usize + 0x34);
+        value = crate::game::layouts::RecOsInitBlock::at(read_u32(sda(SLOT_BOOT_INFO)) as usize).unk_34();
         if value == 0 {
             value = DEFAULT_MEM1_ARENA_HI;
         }

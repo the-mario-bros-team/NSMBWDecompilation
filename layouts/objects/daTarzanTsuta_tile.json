@@ -2,6 +2,13 @@
   "name": "daTarzanTsuta_tile",
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "entry",
+      "stride": 4
+    },
+    {
       "offset": 2,
       "size": 2,
       "type": "i16",

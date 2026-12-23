@@ -39,8 +39,8 @@ pub unsafe fn da_yogan_intermittent_initialize_state_appear(actor: usize) {
     yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03AC)));
     let zero = platform::read_u32(crate::platform::rel(0x807D_0388));
     yogan_intermittent.set_unk_170(zero);
-    platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, zero);
-    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_49C, 0x3C);
+    crate::game::layouts::RecDaYoganIntermittentInitializeStateAppearActor::at(actor as usize).set_scale( zero);
+    crate::game::layouts::RecDaYoganIntermittentInitializeStateAppearActor::at(actor as usize).set_unk_49c( 0x3C);
 }
 
 /// Counts the firepillar's rising timer down and switches state at zero.
@@ -114,8 +114,8 @@ pub unsafe fn da_yogan_intermittent_initialize_state_wait(actor: usize) {
     yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03AC)));
     let zero = platform::read_u32(crate::platform::rel(0x807D_0388));
     yogan_intermittent.set_unk_170(zero);
-    platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, zero);
-    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_49C, 0x96);
+    crate::game::layouts::RecDaYoganIntermittentInitializeStateWaitActor::at(actor as usize).set_scale( zero);
+    crate::game::layouts::RecDaYoganIntermittentInitializeStateWaitActor::at(actor as usize).set_unk_49c( 0x96);
     yogan_intermittent.set_unk_4b8(0);
 }
 
@@ -202,9 +202,9 @@ pub unsafe fn da_yogan_intermittent_initialize_state_splush_begin(actor: usize) 
         (actor + DaYoganIntermittent::OFFSET_UNK_46C) as u32,
     );
     let start = platform::read_u32(crate::platform::rel(0x807D_0300));
-    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_4A8, start);
-    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_4A0, start);
-    platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, platform::read_u32(crate::platform::rel(0x807D_0388)));
+    crate::game::layouts::RecDaYoganIntermittentInitializeStateSplushBeginActor::at(actor as usize).set_unk_4a8( start);
+    crate::game::layouts::RecDaYoganIntermittentInitializeStateSplushBeginActor::at(actor as usize).set_unk_4a0( start);
+    crate::game::layouts::RecDaYoganIntermittentInitializeStateSplushBeginActor::at(actor as usize).set_scale( platform::read_u32(crate::platform::rel(0x807D_0388)));
 }
 
 /// Raises the firepillar until it reaches the ceiling constant.
@@ -388,7 +388,7 @@ pub unsafe fn da_yogan_intermittent_execute_state_splush_end(actor: usize) {
     yogan_intermittent_write_firepillar_scale(actor);
 
     if height <= platform::read_f32(crate::platform::rel(0x807D_0388)) {
-        platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, platform::read_u32(crate::platform::rel(0x807D_0388)));
+        crate::game::layouts::RecDaYoganIntermittentExecuteStateSplushEndActor::at(actor as usize).set_scale( platform::read_u32(crate::platform::rel(0x807D_0388)));
         vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_2F60));
     }
 }
@@ -909,7 +909,7 @@ pub unsafe fn yogan_intermittent_write_firepillar_scale(actor: usize) {
     yogan_intermittent.set_unk_164(platform::read_u32(crate::platform::rel(0x807D_0388)));
     yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03A4)));
     yogan_intermittent.set_unk_168(scale);
-    platform::write_f32(actor + DaYoganIntermittent::OFFSET_UNK_170, scale);
+    crate::game::layouts::RecYoganIntermittentWriteFirepillarScaleActor::at(actor as usize).set_unk_170( scale);
 }
 
 /// Samples the `ef_firepillar` model node and records the burst vector.

@@ -1,0 +1,10 @@
+{
+  "name": "RecDaJrClownForPlayerPlayerEnterOther",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":96,"size":4,"type":"u32","name":"unk_60"},
+    {"offset":5332,"size":4,"type":"u32","name":"unk_14d4"}
+  ]
+}

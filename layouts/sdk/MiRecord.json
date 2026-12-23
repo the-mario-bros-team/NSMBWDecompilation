@@ -1,0 +1,32 @@
+{
+  "name": "MiRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16414,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_401e"
+    },
+    {
+      "offset": 16416,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4020"
+    },
+    {
+      "offset": 16418,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4022"
+    },
+    {
+      "offset": 16420,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4024"
+    }
+  ],
+  "note": "Static data used by src/runtime/os.rs."
+}

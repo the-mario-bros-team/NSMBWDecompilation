@@ -1,0 +1,11 @@
+{
+  "name": "Rec80c22ca0Entry",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1060,"size":4,"type":"u32","name":"unk_424"},
+    {"offset":1064,"size":4,"type":"u32","name":"unk_428"},
+    {"offset":1068,"size":4,"type":"i32","name":"unk_42c"}
+  ]
+}

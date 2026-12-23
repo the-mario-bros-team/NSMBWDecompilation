@@ -1,0 +1,14 @@
+{
+  "name": "RecDaMaskIsYoshiObject",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 914,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_392",
+      "evidence": "accessed as u8 in da_mask.rs"
+    }
+  ]
+}

@@ -225,7 +225,7 @@ pub unsafe fn spawn_swich_burst_80a238b0(actor: usize, tag: u32) {
     platform::write_u32(0x8042_9D20, saved_358);
 
     let variant = DaEnBlockSwich::at(actor).variant() as usize;
-    let effect_id = platform::read_u16(crate::platform::rel(W76_TBL_80B2B7F0) + variant * 2) as u32;
+    let effect_id = crate::game::layouts::W76Tbl80b2b7f0Record::at(crate::platform::rel(W76_TBL_80B2B7F0)).entry(variant) as u32;
     let effect = call5(
         FN_80064610,
         effect_id,

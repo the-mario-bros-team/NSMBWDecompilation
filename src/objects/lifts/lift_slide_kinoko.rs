@@ -486,7 +486,7 @@ pub unsafe fn rescale_lift_slide_riders_806ddba0(actor: usize) {
 
     let mut index = 0usize;
     while index < 2 {
-        let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
+        let offset = crate::game::layouts::Rel807CB9F0Record::at(crate::platform::rel(0x807C_B9F0)).entry(index) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
@@ -577,7 +577,7 @@ pub unsafe fn refresh_lift_slide_presence_806ddd40(actor: usize) {
 
     let mut index = 0usize;
     while index < 2 {
-        let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
+        let offset = crate::game::layouts::Rel807CB9F0Record::at(crate::platform::rel(0x807C_B9F0)).entry(index) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;

@@ -1,0 +1,49 @@
+{
+  "name": "GlbRfMcbAt803d57c4",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_mcb_timer_ctx",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_mcb_queue",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 32,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_20",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_mcb_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 109,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_mcb_role",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

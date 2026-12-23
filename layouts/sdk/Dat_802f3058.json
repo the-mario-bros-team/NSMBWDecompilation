@@ -1,0 +1,20 @@
+{
+  "name": "Dat_802f3058",
+  "base": null,
+  "size": 708,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2bc"
+    },
+    {
+      "offset": 704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c0"
+    }
+  ]
+}

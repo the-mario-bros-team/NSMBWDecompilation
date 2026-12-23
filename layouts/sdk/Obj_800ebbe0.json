@@ -47,6 +47,62 @@
       "name": "unk_ceda"
     },
     {
+      "offset": 53348,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d064_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 53352,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d068_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 53356,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d06c_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 53588,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d154_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 53668,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d1a4_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 53688,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d1b8_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 53708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d1cc_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 53788,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d21c_by_4",
+      "stride": 4
+    },
+    {
       "offset": 53868,
       "size": 4,
       "type": "f32",

@@ -1,0 +1,21 @@
+{
+  "name": "RecBattleItemEmitTreasureboxEffectsThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "pos",
+      "evidence": "accessed as u32 in battle_item.rs"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4",
+      "evidence": "accessed as u32 in battle_item.rs"
+    }
+  ]
+}

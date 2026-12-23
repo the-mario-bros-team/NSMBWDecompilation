@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c15a20Current};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossCastleRoy};
 use crate::game::bosses::*;
 
@@ -51,7 +52,7 @@ pub unsafe fn da_en_boss_castle_roy_execute_state_die_fumi(actor: usize) {
                 let argument = platform::read_f32(crate::platform::rel(0x80C5_777C)) as f64;
                 DBaseActor::at(actor).speed().set_y(platform::read_f32(crate::platform::rel(0x80C5_D3A4)) * -DBaseActor::at(actor).speed().y());
                 DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_D3A8))));
-                platform::write_u32(actor + DActor::OFFSET_BC + 0x88, 0);
+                DBaseActor::at(actor).set_unk_274(0);
 
                 vcall_f64_1(actor + DaEnBossCastleRoy::OFFSET_VPTR, 0x550, argument, actor as u32);
                 vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, (actor + DEnBoss::OFFSET_SOUND) as u32, 0x52D, 0);
@@ -732,13 +733,13 @@ pub unsafe fn find_pending_chain_node_80c15a20(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c15a20Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C1_5A20u32), || find_pending_chain_node_80c15a20(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C1_5A20u32), || find_pending_chain_node_80c15a20(Rec80c15a20Current::at(current).unk_30() as usize))
     }
 }
 

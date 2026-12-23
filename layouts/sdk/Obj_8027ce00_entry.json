@@ -1,0 +1,15 @@
+{
+  "name": "Obj_8027ce00_entry",
+  "base": null,
+  "size": 17,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_10_by_1",
+      "stride": 1
+    }
+  ]
+}

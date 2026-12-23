@@ -1,0 +1,21 @@
+{
+  "name": "RecSandPillarRecordTargetSlot",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "pos_y",
+      "evidence": "accessed as u32 in intermittent.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "age",
+      "evidence": "accessed as u32 in intermittent.rs"
+    }
+  ]
+}

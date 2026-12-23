@@ -164,8 +164,8 @@ pub unsafe fn d_ka_dr_calc_vtx_pos(this: usize) {
         let y = height / denominator;
         let x = (one * horizontal as f32) / denominator;
         DKADr::at(cursor).set_unk_0(x);
-        write_f32(cursor + DKADr::OFFSET_UNK_4, y);
-        write_f32(cursor + DKADr::OFFSET_UNK_8, -z as f32);
+        crate::game::layouts::RecDKaDrCalcVtxPosCursor::at(cursor as usize).set_unk_4( y);
+        crate::game::layouts::RecDKaDrCalcVtxPosCursor::at(cursor as usize).set_unk_8( -z as f32);
         DKADr::at(cursor).set_unk_c(x);
         DKADr::at(cursor).set_unk_10(-y);
         DKADr::at(cursor).set_unk_14(-z as f32);
@@ -239,7 +239,7 @@ pub unsafe fn d_ka_dr_node_callback_timing_b(this: usize, index: u32, matrix: us
         let name = if entry == 0 {
             0
         } else {
-            let offset = read_i32(entry + SResDictNodeS::OFFSET_NAME_OFFSET);
+            let offset = crate::game::layouts::RecDKaDrNodeCallbackTimingBEntry::at(entry as usize).name_offset();
             if offset == 0 {
                 0
             } else {

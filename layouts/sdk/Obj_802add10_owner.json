@@ -1,0 +1,15 @@
+{
+  "name": "Obj_802add10_owner",
+  "base": null,
+  "size": 220,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 216,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d8_by_4",
+      "stride": 4
+    }
+  ]
+}

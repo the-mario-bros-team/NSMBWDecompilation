@@ -36,11 +36,11 @@ use crate::game::bases::*;
 /// high - the counter, the guard and the call are literal.
 pub unsafe fn da_water_xinfinit_move_execute_state_move(this: usize) {
     let base_actor = DBaseActor::at(this);
-    let timer = platform::read_i32(this + DaWaterXinfinitMove::OFFSET_UNK_1A498);
+    let timer = crate::game::layouts::RecDaWaterXinfinitMoveExecuteStateMoveThis::at(this as usize).unk_1a498();
     if timer != 0 {
-        platform::write_i32(this + DaWaterXinfinitMove::OFFSET_UNK_1A498, timer - 1);
+        crate::game::layouts::RecDaWaterXinfinitMoveExecuteStateMoveThis::at(this as usize).set_unk_1a498( timer - 1);
     }
-    if platform::read_i32(this + DaWaterXinfinitMove::OFFSET_UNK_1A498) == 0 {
+    if crate::game::layouts::RecDaWaterXinfinitMoveExecuteStateMoveThis::at(this as usize).unk_1a498() == 0 {
         let value = base_actor.pos().y();
         base_actor.pos().set_y(call_f32_ret_u32(crate::platform::rel(0x8075_37D0), value, this as u32));
     }
@@ -82,10 +82,10 @@ pub unsafe fn da_water_xinfinit_move_execute_state_switch_wait(this: usize) {
     // observed 0x807538F8..0x80753914: both words are ANDed with the pair at
     // `[0x8042A078]` before the OR - `and r0,r5,r0` / `and r4,r6,r4`.
     let table = platform::read_u32(0x8042_A078) as usize;
-    let masks = (platform::read_u32(this + DActor::OFFSET_UNK_358) & SSelectionRecordS::at(table).unk_0())
+    let masks = (crate::game::layouts::RecDaWaterXinfinitMoveExecuteStateSwitchWaitThis::at(this as usize).unk_358() & SSelectionRecordS::at(table).unk_0())
         | (water_xinfinit_move.unk_35c() & SSelectionRecordS::at(table as usize).hi());
     if masks != 0 {
-        let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+        let interface = crate::game::layouts::RecDaWaterXinfinitMoveExecuteStateSwitchWaitThis::at(this as usize).state_mgr() as usize;
         abi_call2!(
             SFStateMgr::at(interface as usize).unk_18() as usize,
             this + DActorState::OFFSET_STATE_MGR,
@@ -145,7 +145,7 @@ pub unsafe fn da_water_xinfinit_move_execute_state_switch_move(this: usize) {
 
     let pad = platform::read_u32(0x8042_A078) as usize;
     let pressed = SSelectionRecordS::at(pad as usize).hi() & water_xinfinit_move.unk_35c();
-    let held = SSelectionRecordS::at(pad).unk_0() & platform::read_u32(this + DActor::OFFSET_UNK_358);
+    let held = SSelectionRecordS::at(pad).unk_0() & crate::game::layouts::RecDaWaterXinfinitMoveExecuteStateSwitchMoveThis::at(this as usize).unk_358();
     if (pressed | held) == 0 {
         let mode = water_xinfinit_move.unk_1a4a4();
         if mode == 0 {
@@ -153,7 +153,7 @@ pub unsafe fn da_water_xinfinit_move_execute_state_switch_move(this: usize) {
         } else if mode == 1 {
             actor.set_facing(0);
         }
-        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+        let vtable = crate::game::layouts::RecDaWaterXinfinitMoveExecuteStateSwitchMoveThis::at(this as usize).state_mgr() as usize;
         let function = platform::read_u32(vtable + 0x18) as usize;
         abi_call2!(function, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8083_1F90u32));
     } else if water_xinfinit_move.unk_1a4a4() == 0 && actor.facing() == 1 {
@@ -505,7 +505,7 @@ pub unsafe fn water_xinfinit_move_step_window_latch(x: f32, this: usize) -> f32 
         water_xinfinit_move.set_unk_1a498(water_xinfinit_move.unk_1a490());
         edge
     } else {
-        let edge = platform::read_f32(this + DaWaterXinfinitMove::OFFSET_UNK_1A4A8 + edge_index * 4);
+        let edge = crate::game::layouts::RecWaterXinfinitMoveStepWindowLatchThis::at(this as usize).unk_1a4a8(edge_index);
         if edge < moved {
             return moved;
         }

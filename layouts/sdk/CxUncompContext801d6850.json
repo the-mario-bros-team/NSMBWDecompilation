@@ -22,6 +22,13 @@
       "name": "unk_c"
     },
     {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_c",
+      "stride": 2
+    },
+    {
       "offset": 16,
       "size": 1,
       "type": "u8",
@@ -56,6 +63,13 @@
       "size": 2,
       "type": "u16",
       "name": "unk_80c"
+    },
+    {
+      "offset": 2060,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_80c",
+      "stride": 2
     },
     {
       "offset": 2188,

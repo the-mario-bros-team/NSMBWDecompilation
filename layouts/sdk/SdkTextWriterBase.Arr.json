@@ -1,0 +1,28 @@
+{
+  "name": "SdkTextWriterBase",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c_u32",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50_u32",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54_u32",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

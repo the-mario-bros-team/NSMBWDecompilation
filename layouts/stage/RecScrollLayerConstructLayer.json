@@ -1,0 +1,14 @@
+{
+  "name": "RecScrollLayerConstructLayer",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "u32",
+      "name": "shape",
+      "evidence": "accessed as u32 in stage.rs"
+    }
+  ]
+}

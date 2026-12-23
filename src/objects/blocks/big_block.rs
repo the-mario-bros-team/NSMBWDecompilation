@@ -49,7 +49,7 @@ use crate::game::layouts::{DaEnBigBlockCurrent};
 /// established by the export.
 pub unsafe fn da_en_big_block_fun_809_b90_b0(this: usize) {
     let brick = DaEnBigBlock::at(this).brick_type();
-    if platform::read_u32(crate::platform::rel(W68_TABLE_80B2B178) + brick as usize * 4) == 6 {
+    if crate::game::layouts::W68Table80b2b178Record::at(crate::platform::rel(W68_TABLE_80B2B178)).entry(brick as usize) == 6 {
         return;
     }
 
@@ -58,7 +58,7 @@ pub unsafe fn da_en_big_block_fun_809_b90_b0(this: usize) {
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     position[1] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y()
-        + read_f32(crate::platform::rel(W68_TABLE_80B2B1B8) + brick as usize * 4))
+        + crate::game::layouts::W68Table80b2b1b8Record::at(crate::platform::rel(W68_TABLE_80B2B1B8)).entry(brick as usize))
     .to_bits();
     position[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
 
@@ -408,7 +408,7 @@ pub unsafe fn load_big_renga_model_80a160d0(this: usize) {
         node[0] = call2(
             FN_80239E30,
             (this + DaEnBigBlock::OFFSET_ARCHIVE_HANDLE) as u32,
-            platform::read_u32(crate::platform::rel(W68_NODES_80B36438) + index * 4),
+            crate::game::layouts::W68Nodes80b36438Record::at(crate::platform::rel(W68_NODES_80B36438)).entry(index),
         );
         call6(
             FN_80169D90,

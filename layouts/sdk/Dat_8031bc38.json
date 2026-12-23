@@ -1,0 +1,32 @@
+{
+  "name": "Dat_8031bc38",
+  "base": null,
+  "size": 36,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20"
+    }
+  ]
+}

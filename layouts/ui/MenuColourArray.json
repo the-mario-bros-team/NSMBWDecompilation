@@ -1,0 +1,16 @@
+{
+  "name": "MenuColourArray",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed at this offset per element, 0x1 apart",
+      "stride": 1
+    }
+  ]
+}

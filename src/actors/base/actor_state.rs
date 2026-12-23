@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80066fc0ThisArr};
 use crate::game::layouts::{ActUnkSFStateVirtualIdDActorStateNumberVtableView, ActUnkSFStateVirtualIdDActorStateSuperIdVtableView};
 use crate::game::layouts::{ActUnkSFStateVirtualIdDActorStateNumberParent, ActUnkSFStateVirtualIdDActorStateSuperIdParent};
 use crate::game::layouts::{DActorStateC};
@@ -50,7 +51,7 @@ pub unsafe fn d_actor_state_ctor(this: usize) -> usize {
     platform::call1(W92_BASE_CTOR_80064110, this as u32);
 
     platform::write_u32(this + DActorState::OFFSET_VPTR, VTABLE_8030ECA0_B);
-    platform::write_u32(this + DActorState::OFFSET_STATE_MGR, VTABLE_8030EDB0_B);
+    ActUnk80066fc0ThisArr::at(this).set_unk_394(VTABLE_8030EDB0_B);
     DActorStateC::at(this).set_unk_398(W92_INTERFACE_DESC_802FEAF8);
     DActorStateC::at(this).set_unk_39c(VTABLE_8030EDE0_B);
     DActorStateC::at(this).set_unk_3a0(VTABLE_8030EDF8_B);
@@ -65,7 +66,7 @@ pub unsafe fn d_actor_state_ctor(this: usize) -> usize {
         W92_DEFAULT_HANDLER_80377A04 as u32,
     );
 
-    platform::write_u32(this + DActorState::OFFSET_STATE_MGR, VTABLE_8030ED80_B);
+    ActUnk80066fc0ThisArr::at(this).set_unk_394(VTABLE_8030ED80_B);
     this
 }
 

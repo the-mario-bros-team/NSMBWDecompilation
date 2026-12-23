@@ -110,11 +110,25 @@
       "note": "4-slot array (index*4); fn_80a96dc0 writes the chosen bounce speed per slot."
     },
     {
+      "offset": 1456,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_5b0",
+      "stride": 4
+    },
+    {
       "offset": 1472,
       "size": 4,
       "type": "sub",
       "name": "slot_player_x",
       "note": "4-slot array (index*4); fn_80a965d0 stores the player x bits here at ride start; fn_80a96dc0 reads it to place the player."
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_5c0",
+      "stride": 4
     },
     {
       "offset": 1488,
@@ -143,6 +157,13 @@
       "type": "sub",
       "name": "slot_platform_x",
       "note": "4-slot array (index*4); fn_80a965d0 stores the platform pos.x bits here at ride start; fn_80a96dc0 uses it as the anchor."
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_5dc",
+      "stride": 4
     },
     {
       "offset": 1516,
@@ -199,6 +220,13 @@
       "type": "u16",
       "name": "slot_armed",
       "note": "4-slot array (index*2); fn_80a965d0 sets it when the rider is still linked; fn_80a96990 and fn_80a96dc0 clear it."
+    },
+    {
+      "offset": 1544,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_608",
+      "stride": 2
     },
     {
       "offset": 1546,
@@ -265,11 +293,32 @@
       "note": "4-slot array (index*2); fn_80a965d0 writes 1 (player) or 2 (carried object); fn_80a97180 passes each non-zero value to fn_80a96dc0 as its mode."
     },
     {
+      "offset": 1564,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_61c",
+      "stride": 2
+    },
+    {
       "offset": 1572,
       "size": 4,
       "type": "sub",
       "name": "slot_phase",
       "note": "4-slot array (index*2); fn_80a96dc0 reads it as the bounce phase (1, 2, 3); fn_80a96990 clears it."
+    },
+    {
+      "offset": 1572,
+      "size": 2,
+      "type": "i16",
+      "name": "arr_624",
+      "stride": 2
+    },
+    {
+      "offset": 1572,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_624_u16",
+      "stride": 2
     },
     {
       "offset": 1580,

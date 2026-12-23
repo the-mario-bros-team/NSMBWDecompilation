@@ -1,0 +1,15 @@
+{
+  "name": "ArcUnk802c8840LookupArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 60,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_3c_x1",
+      "stride": 1
+    }
+  ]
+}

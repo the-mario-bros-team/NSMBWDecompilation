@@ -457,7 +457,7 @@ pub unsafe fn execute_state_all_turn_up(this: usize) {
                     let base = this + block * 0x90;
                     let mut lane = 0usize;
                     while lane < 9 {
-                        if platform::read_u8(base + DaMiniGameWireMeshMgrObj::OFFSET_UNK_7D + lane * 0x10) != 0 {
+                        if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(base).arr_7d(lane) != 0 {
                             filled += 1;
                         }
                         lane += 1;
@@ -1022,7 +1022,7 @@ pub unsafe fn update_stock_item(this: usize) {
         return;
     }
     for row in 0..7usize {
-        let bound = platform::read_i32(this + DActor::OFFSET_BC + row * 4);
+        let bound = crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this).arr_1ec(row);
         let mut column = 0i32;
         while column < bound {
             let next = platform::read_u8(handle as usize + row + 9).wrapping_add(1);

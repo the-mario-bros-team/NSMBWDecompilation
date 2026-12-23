@@ -55,7 +55,7 @@ pub unsafe fn ship_gear_load_model(actor: usize) {
     ship_gear.set_unk_3ec(resource);
 
     let variant = ship_gear.unk_514() as usize;
-    let pane = platform::read_u32(crate::platform::rel(0x8080_D8C8) + variant * 4);
+    let pane = crate::game::layouts::RecShipGearLoadModelBlock::at(crate::platform::rel(0x8080_D8C8)).unk_0(variant);
     let model = abi_call2!(0x8023_9E30, actor + DaShipGear::OFFSET_UNK_3EC, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
@@ -118,8 +118,8 @@ pub unsafe fn da_ship_gear_execute_ride(this: usize) {
     let half = platform::read_f32(crate::platform::rel(0x807C_D8E4));
 
     for slot in 0..4usize {
-        if platform::read_u8(this + DaShipGear::OFFSET_UNK_538 + slot) == 1
-            && platform::read_u8(this + DaShipGear::OFFSET_UNK_534 + slot) == 0
+        if crate::game::layouts::RecDaShipGearExecuteRideThis::at(this as usize).unk_538(slot) == 1
+            && crate::game::layouts::RecDaShipGearExecuteRideThis::at(this as usize).unk_534(slot) == 0
         {
             // observed: `lha 0x51C` -> `sth` -> `psq_l f0,0x0(r30),1,3`.
             let sample = crate::game::layouts::DaShipGear::at(this as usize).unk_51c() as f32;
@@ -128,7 +128,7 @@ pub unsafe fn da_ship_gear_execute_ride(this: usize) {
             if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + DaShipGear::OFFSET_UNK_524 + slot * 4, half * value);
+            crate::game::layouts::RecDaShipGearExecuteRideThis::at(this as usize).set_unk_524(slot, half * value);
             crate::game::layouts::DaShipGear::at(this as usize).set_unk_518(1);
         }
     }
@@ -142,8 +142,8 @@ pub unsafe fn da_ship_gear_execute_ride(this: usize) {
         crate::game::layouts::DaShipGear::at(this as usize).unk_537(),
     ];
     for slot in 0..4usize {
-        platform::write_u8(this + DaShipGear::OFFSET_UNK_538 + slot, pending[slot]);
-        platform::write_u8(this + DaShipGear::OFFSET_UNK_534 + slot, 0);
+        crate::game::layouts::RecDaShipGearExecuteRideThis::at(this as usize).set_unk_538(slot, pending[slot]);
+        crate::game::layouts::RecDaShipGearExecuteRideThis::at(this as usize).set_unk_534(slot, 0);
     }
 }
 
@@ -355,7 +355,7 @@ pub unsafe fn ship_gear_run_audio_emitter(this: usize) -> u32 {
     if (crate::game::layouts::DaShipGear::at(this as usize).unk_518() as i32) != 0 {
         let zero = platform::read_f32(crate::platform::rel(0x807C_D8D0));
         for slot in 0..4usize {
-            let value = platform::read_f32(this + DaShipGear::OFFSET_UNK_524 + slot * 4);
+            let value = crate::game::layouts::RecShipGearRunAudioEmitterThis::at(this as usize).unk_524(slot);
             if value != zero {
                 abi_call1!(0x8005_F900, slot as u32);
                 call_f32_u32(0x8005_7820, value, slot as u32);

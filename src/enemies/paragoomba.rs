@@ -8,6 +8,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042BB20, Tbl8042C1A4};
 use crate::game::enemies::*;
 use crate::game::layouts::{DEn};
 use crate::game::layouts::{MdlNode};
@@ -277,7 +278,7 @@ pub unsafe fn da_en_pata_kuribo_execute_state_pata_turn(this: usize) {
     call3_f64(DO_STUFF_AND_MARK_DEAD, f64::from(ro_f32(F_1_2)), this as u32, body.pos().addr);
 
     let side = act.facing() as usize;
-    let target = platform::read_u16(W111_WING_YAW + side * 2) as i16 as i32 as u32;
+    let target = Tbl8042C1A4::at(W111_WING_YAW).arr_0(side) as i16 as i32 as u32;
     let step = ((platform::read_u16(W111_WING_TURN_STEP) as i16 as i32) << 2) as i16;
     if call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, target, step as i32 as u32) != 0 {
         w111_switch_state(this, rel(STATE_PATA_WALK));
@@ -402,7 +403,7 @@ pub unsafe fn paragoomba_setup_wing_box_and_walk_80adec50(this: usize) {
     body.center_offset().set_y(ro_f32(F_8));
     body.center_offset().set_z(ro_f32(F_0));
     let variant = platform::read_u8(this + 0x391) as usize;
-    body.pos().set_z(f32::from_bits(platform::read_u32(W111_WING_HEIGHT + variant * 4)));
+    body.pos().set_z(f32::from_bits(Tbl8042BB20::at(W111_WING_HEIGHT).arr_0_u32x4(variant)));
     act.visible_offset().set_x(ro_f32(F_0));
     act.visible_offset().set_y(ro_f32(F_8));
     act.visible_size().set_x(ro_f32(F_16));
@@ -602,7 +603,7 @@ pub unsafe fn paragoomba_set_side_from_other_and_leave_turn_80adf030(this: usize
 
     act.set_facing(side as u8);
     body.speed().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + side * 4)));
-    body.angle().set_y((platform::read_u16(W111_WING_YAW + side * 2)) as i16);
+    body.angle().set_y((Tbl8042C1A4::at(W111_WING_YAW).arr_0(side)) as i16);
 
     if kuri.wing_armed() == 0 {
         if w111_has_state(this, W111_STATE_8035352C) {

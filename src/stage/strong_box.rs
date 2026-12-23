@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// high - the guard, the constant, the id and the descriptor are literal.
 pub unsafe fn da_strong_box_execute_state_coin_wait(actor: usize) {
     if SSceneStepManagerS::at(platform::read_u32(0x8042_9F10) as usize).unk_134() == 8 {
-        platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_u32(crate::platform::rel(0x807C_DE94)));
+        crate::game::layouts::RecDaStrongBoxExecuteStateCoinWaitActor::at(actor as usize).set_speed( platform::read_u32(crate::platform::rel(0x807C_DE94)));
         DaStrongBox::at(actor).set_unk_902(0);
         let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -148,7 +148,7 @@ pub unsafe fn da_strong_box_execute_state_appear_wait(actor: usize) {
                 abi_call2!(
                     0x800B_B2E0,
                     platform::read_u32(0x8042_9F7C),
-                    platform::read_u32(crate::platform::rel(0x807C_DE98) + item as usize * 4)
+                    crate::game::layouts::RecDaStrongBoxExecuteStateAppearWaitBlock::at(crate::platform::rel(0x807C_DE98)).unk_0(item as usize)
                 );
             }
             let player = platform::read_u32(0x8042_9C94) as usize;
@@ -195,7 +195,7 @@ pub unsafe fn da_strong_box_execute_state_appear_wait(actor: usize) {
 /// high - the guard and all three actions are literal.
 pub unsafe fn da_strong_box_initialize_state_open(actor: usize) {
     if DaStrongBox::at(actor).unk_8e0() == 1 {
-        platform::write_u32(actor + DaStrongBox::OFFSET_UNK_8F4, 0x1B);
+        crate::game::layouts::RecDaStrongBoxInitializeStateOpenActor::at(actor as usize).set_unk_8f4( 0x1B);
         abi_call2!(0x8019_C150, platform::read_u32(0x8042_A4A8), 1);
         crate::platform::in_frame(crate::platform::rel(0x8073_D6B0u32), || strong_box_rebind_open_clip(actor));
     }
@@ -280,9 +280,9 @@ pub unsafe fn da_strong_box_initialize_state_kinopio_appear(actor: usize) {
     DActor::at(actor).set_unk_380(0);
 
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    position[2] = platform::read_u32(actor + DBaseActor::OFFSET_POS + 8);
+    position[2] = crate::game::layouts::RecDaStrongBoxInitializeStateKinopioAppearActor::at(actor as usize).pos();
     base_actor.set_flags_120(base_actor.flags_120() | 8);
-    position[0] = platform::read_u32(actor + DBaseActor::OFFSET_POS);
+    position[0] = crate::game::layouts::RecDaStrongBoxInitializeStateKinopioAppearActor::at(actor as usize).unk_ac();
     position[1] = (base_actor.pos().y() - strong_box.unk_8d8()).to_bits();
 
     let record = abi_call5!(
@@ -869,8 +869,8 @@ pub unsafe fn strong_box_build_item_actor(actor: usize, slot: usize) {
         let model_holder = abi_call3!(
             0x800D_F180,
             platform::read_u32(0x8042_A038) + 4,
-            platform::read_u32(crate::platform::rel(0x8080_EE84) + index * 4),
-            platform::read_u32(crate::platform::rel(0x8080_EF24) + index * 4),
+            crate::game::layouts::RecStrongBoxBuildItemActorBlock::at(crate::platform::rel(0x8080_EE84)).unk_0(index),
+            crate::game::layouts::RecStrongBoxBuildItemActorBlock::at(crate::platform::rel(0x8080_EF24)).unk_0(index),
         );
         strong_box.set_unk_40c(model_holder);
 
@@ -878,14 +878,14 @@ pub unsafe fn strong_box_build_item_actor(actor: usize, slot: usize) {
         let mut model = crate::platform::GuestLocal::new( abi_call2!(
             0x8023_9E30,
             actor + DaStrongBox::OFFSET_UNK_40C,
-            platform::read_u32(crate::platform::rel(0x8080_EF54) + index * 4),
+            crate::game::layouts::RecStrongBoxBuildItemActorBlock::at(crate::platform::rel(0x8080_EF54)).unk_0(index),
         ));
         abi_call6!(
             0x8016_9D90,
             actor + DaStrongBox::OFFSET_UNK_450,
             (model.as_mut_ptr() as *mut u32) as u32,
             actor + DaStrongBox::OFFSET_UNK_3EC,
-            platform::read_u32(crate::platform::rel(0x807C_DE24) + index * 4),
+            crate::game::layouts::RecStrongBoxBuildItemActorBlock::at(crate::platform::rel(0x807C_DE24)).unk_0(index),
             1,
             0,
         );
@@ -1215,8 +1215,8 @@ pub unsafe fn strong_box_play_coin_cue(actor: usize) {
     abi_call2!(0x800B_B2E0, platform::read_u32(0x8042_9F7C), 0);
 
     let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32; 3]);
-    position[2] = platform::read_u32(actor + DBaseActor::OFFSET_POS + 8);
-    position[0] = platform::read_u32(actor + DBaseActor::OFFSET_POS);
+    position[2] = crate::game::layouts::RecStrongBoxPlayCoinCueActor::at(actor as usize).pos();
+    position[0] = crate::game::layouts::RecStrongBoxPlayCoinCueActor::at(actor as usize).unk_ac();
     position[1] = (DBaseActor::at(actor).pos().y() - strong_box.unk_8d8()).to_bits();
     // unknown: 0x80064610 spawns effect id 0x25; the second argument is the
     // packed slot number (count * 16).
@@ -1322,9 +1322,8 @@ pub unsafe fn strong_box_advance_open_flicker(actor: usize) {
     if strong_box.unk_8f0() != 0 {
         let step = strong_box.unk_900();
         let next = step.wrapping_add(1);
-        platform::write_u32(
-            actor + DaStrongBox::OFFSET_UNK_8EC,
-            platform::read_u32(crate::platform::rel(0x807C_DE80) + step as usize * 4),
+        crate::game::layouts::RecStrongBoxAdvanceOpenFlickerActor::at(actor as usize).set_unk_8ec(
+            crate::game::layouts::RecStrongBoxAdvanceOpenFlickerBlock::at(crate::platform::rel(0x807C_DE80)).unk_0(step as usize),
         );
         strong_box.set_unk_900(next);
         if 4 < next {
@@ -1334,7 +1333,7 @@ pub unsafe fn strong_box_advance_open_flicker(actor: usize) {
         return;
     }
     strong_box.set_unk_900(0);
-    platform::write_u32(actor + DaStrongBox::OFFSET_UNK_8F0, 1);
+    crate::game::layouts::RecStrongBoxAdvanceOpenFlickerActor::at(actor as usize).set_unk_8f0( 1);
     strong_box_drop_anim_weight(actor);
 }
 

@@ -1,0 +1,22 @@
+{
+  "name": "ArcUnkStoreVoiceWord102HandleArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_0_x1",
+      "stride": 1
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_2_x1",
+      "stride": 1
+    }
+  ]
+}

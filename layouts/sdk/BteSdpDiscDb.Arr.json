@@ -1,0 +1,23 @@
+{
+  "name": "BteSdpDiscDb",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 20,
+      "type": "BteSdpDiscDbElem10x14",
+      "name": "unk_10_x14",
+      "evidence": "accessed as BteSdpDiscDbElem10x14 in bt.rs",
+      "stride": 20
+    },
+    {
+      "offset": 78,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e_u16",
+      "evidence": "accessed as u16 in bt.rs",
+      "stride": 2
+    }
+  ]
+}

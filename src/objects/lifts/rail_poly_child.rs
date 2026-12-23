@@ -260,10 +260,7 @@ pub unsafe fn refresh_rail_poly_latches_80aec610(actor: usize) {
 
     for i in 0..4usize {
         if platform::read_u8(actor + DaEnRailPolyChild::OFFSET_UNK_726 + i) != 0 && platform::read_u8(actor + DaEnRailPolyChild::OFFSET_PLAYER_LATCH_0 + i) == 0 {
-            write_f32(
-                actor + DaEnRailPolyChild::OFFSET_PLAYER_TIMER_0 + i * 4,
-                DaEnRailPolyChild::at(actor).latch_timer_init(),
-            );
+            crate::game::layouts::DaEnRailPolyChild::at(actor).set_arr_70c(i, DaEnRailPolyChild::at(actor).latch_timer_init());
             DaEnRailPolyChild::at(actor).set_latch_dirty(1);
         }
     }

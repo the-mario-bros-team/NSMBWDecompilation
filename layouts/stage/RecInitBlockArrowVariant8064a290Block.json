@@ -1,0 +1,15 @@
+{
+  "name": "RecInitBlockArrowVariant8064a290Block",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in auto_scrool_swich.rs",
+      "stride": 2
+    }
+  ]
+}

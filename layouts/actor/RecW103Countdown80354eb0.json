@@ -1,0 +1,22 @@
+{
+  "name": "RecW103Countdown80354eb0",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_0_x4",
+      "stride": 4
+    },
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "i32",
+      "name": "arr_0_x4_i32",
+      "stride": 4
+    }
+  ]
+}

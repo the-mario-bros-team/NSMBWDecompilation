@@ -149,7 +149,7 @@ pub unsafe fn sync_mover_position_806f7a40(actor: usize) {
         0.0f32,
     ]);
     let variant = (FBase::at(actor).params() & 1) as usize;
-    DaMiniGameBalloonStick::at(actor).set_unk_58c(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C294) + variant * 0x20)));
+    DaMiniGameBalloonStick::at(actor).set_unk_58c(f32::from_bits(crate::game::layouts::Rel807CC294Record::at(crate::platform::rel(0x807C_C294)).entry(variant)));
     // observed: the four integer arguments are r3..r6; f1 is the `+0x58C`
     // value just stored (`lfs f1` / `stfs f1,0x58C`).
     crate::platform::guest_fn!(0x800C_10F0usize, fn(u32, u32, u32, u32, f32) -> u32)(

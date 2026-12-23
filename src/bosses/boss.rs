@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDEnBossPostExecuteSoundHandle, RecGlobalW113G51d8, RecGlobalW113G51f8, RecGlobalW69GInputState, RecGlobalW84GResourceManager, RecSFStateVirtualIdDEnBossSuperIdNode};
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DActor, DBaseActor, DEnBoss};
 use crate::game::stage::*;
@@ -143,7 +144,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_boss_destruct(this: usize, size: i32) ->
 pub unsafe fn s_f_state_virtual_id_d_en_boss_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let parent = read_u32(node + 0x30) as usize;
+        let parent = RecSFStateVirtualIdDEnBossSuperIdNode::at(node).unk_30() as usize;
         if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
@@ -221,7 +222,7 @@ pub unsafe fn d_en_boss_construct(this: usize) -> usize {
     boss.set_hit_timer(0);
     let sound = boss.sound_addr();
     let manager = read_u32(W84_G_RESOURCE_MANAGER) as usize;
-    platform::call3(0x8019_7300, sound, 0, read_u32(manager + 0x5BC));
+    platform::call3(0x8019_7300, sound, 0, RecGlobalW84GResourceManager::at(manager).unk_5bc());
     let one = read_u32(W84_W_VEC_A);
     let other = read_u32(W84_W_VEC_B);
     write_u32(sound as usize, SOUND_BASE_VTABLE);
@@ -362,7 +363,7 @@ pub unsafe fn d_en_boss_pre_execute(this: usize) -> u32 {
     }
     if boss.quake_taken() != 0 {
         let input = read_u32(W69_G_INPUT_STATE) as usize;
-        if read_u32(input + 0x30) & 2 == 0 {
+        if RecGlobalW69GInputState::at(input).unk_30() & 2 == 0 {
             boss.set_quake_taken(0);
         }
     }
@@ -657,23 +658,23 @@ pub unsafe fn d_en_boss_post_execute(this: usize, mode: u32) {
                 if sound_handle == 0 {
                     continue;
                 }
-                let sound_id = read_u32(sound_handle + 0x9C);
+                let sound_id = RecDEnBossPostExecuteSoundHandle::at(sound_handle).unk_9c();
                 let clear_flags = !platform::call2(W113_CALL_80196660, manager, sound_id);
                 if clear_flags & 1 == 0 {
                     let state = read_u32(W113_G_51D8) as usize;
-                    let kind = read_u32(state + 0x14);
-                    if kind == 3 || (kind == 2 && read_u32(state + 0x10) == 3) {
+                    let kind = RecGlobalW113G51d8::at(state).unk_14();
+                    if kind == 3 || (kind == 2 && RecGlobalW113G51d8::at(state).unk_10() == 3) {
                         call1_f64_ptr2(W113_CALL_80267420, boss.volume() as f64, sound_handle as u32, 0);
                     }
                 } else {
                     call1_f64_ptr2(W113_CALL_80267420, boss.volume() as f64, sound_handle as u32, 0);
                 }
                 if clear_flags & 8 != 0 {
-                    let id = read_u32(sound_handle + 0x9C);
+                    let id = RecDEnBossPostExecuteSoundHandle::at(sound_handle).unk_9c();
                     let mut info = crate::platform::GuestLocal::new([0u32; 8]);
                     platform::call3(
                         W113_CALL_80275780,
-                        read_u32(manager as usize + 0x100),
+                        RecGlobalW113G51f8::at(manager as usize).unk_100(),
                         id,
                         info.as_mut_ptr() as u32,
                     );

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDSimpleCaptureConstructThis};
 use crate::game::layouts::DSimpleCapture;
 use crate::game::actor::*;
 
@@ -40,7 +41,7 @@ use crate::game::actor::*;
 pub unsafe fn d_simple_capture_construct(this: usize) -> usize {
     // observed 0x80014984: Ghidra prints no argument, but r3 is still `this`.
     let _ = call1(FN_8016A010, this as u32);
-    platform::write_u32(this + DSimpleCapture::OFFSET_VPTR, VTABLE_802FF690);
+    RecDSimpleCaptureConstructThis::at(this).set_unk_0_by_1(DSimpleCapture::OFFSET_VPTR, VTABLE_802FF690);
     DSimpleCapture::at(this).set_unk_08(0);
     this
 }

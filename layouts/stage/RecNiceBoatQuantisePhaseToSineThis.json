@@ -1,0 +1,14 @@
+{
+  "name": "RecNiceBoatQuantisePhaseToSineThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 260,
+      "size": 2,
+      "type": "u16",
+      "name": "angle",
+      "evidence": "accessed as u16 in nice_boat.rs"
+    }
+  ]
+}

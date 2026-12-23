@@ -10,6 +10,12 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::GlobTbl80354e60;
+use crate::game::layouts::GlobTbl80354e70;
+use crate::game::layouts::GlobTbl80354e80;
+use crate::game::layouts::RecFitArcThroughThreePoints807813f0A;
+use crate::game::layouts::RecFitArcThroughThreePoints807813f0B;
+use crate::game::layouts::RecFitArcThroughThreePoints807813f0C;
 use crate::game::layouts::RecAddRotatedOffsetOut;
 use crate::game::layouts::RecDaWmSubPlayerCalcWalkSpeedFirst;
 use crate::game::layouts::RecExecuteSubPlayerFrameEntry;
@@ -743,7 +749,7 @@ pub unsafe fn da_wm_sub_player_is_player_star(this: usize) -> u32 {
     let object = sub_member_1cc.unk_4() as usize;
     let object_obj = WmSubPlayerUnk1ccUnk4::at(object);
     let character = object_obj.unk_151() as usize;
-    platform::read_u32(TBL_80354E80 + character * 4) & 1
+    GlobTbl80354e80::at(TBL_80354E80).unk_0(character) & 1
 }
 
 /// Switches the actor to a new anchor handle and copies its position.
@@ -932,8 +938,8 @@ pub unsafe fn da_wm_sub_player_load_model(actor: usize) {
     let slot = (flags & 0xF) as usize;
     // unknown: 0x80354E60 maps the slot to an index into 0x80354E70; the byte
     // taken from the second table selects the view variant.
-    let table_index = platform::read_u32(TBL_80354E60 + slot * 4) as usize;
-    let variant = platform::read_u32(TBL_80354E70 + table_index * 4) & 0xFF;
+    let table_index = GlobTbl80354e60::at(TBL_80354E60).unk_0(slot) as usize;
+    let variant = GlobTbl80354e70::at(TBL_80354E70).unk_0(table_index) & 0xFF;
 
     let storage = abi_call1!(0x802B_9210, 0xC);
     let mut view = 0u32;
@@ -2077,8 +2083,8 @@ pub unsafe fn fit_arc_through_three_points_807813f0(this: usize, a: usize, b: us
     let mut v = crate::platform::GuestLocal::new( [0f32; 3]);
     let mut lane = 0usize;
     while lane < 3 {
-        u[lane] = platform::read_f32(a + lane * 4) - platform::read_f32(b + lane * 4);
-        v[lane] = platform::read_f32(c + lane * 4) - platform::read_f32(b + lane * 4);
+        u[lane] = RecFitArcThroughThreePoints807813f0A::at(a).unk_0(lane) - RecFitArcThroughThreePoints807813f0B::at(b).unk_0(lane);
+        v[lane] = RecFitArcThroughThreePoints807813f0C::at(c).unk_0(lane) - RecFitArcThroughThreePoints807813f0B::at(b).unk_0(lane);
         lane += 1;
     }
 
@@ -2113,8 +2119,8 @@ pub unsafe fn fit_arc_through_three_points_807813f0(this: usize, a: usize, b: us
     let mut far = crate::platform::GuestLocal::new( [0f32; 3]);
     let mut lane = 0usize;
     while lane < 3 {
-        near[lane] = platform::read_f32(a + lane * 4) - platform::read_f32(b + lane * 4);
-        far[lane] = platform::read_f32(c + lane * 4) - platform::read_f32(b + lane * 4);
+        near[lane] = RecFitArcThroughThreePoints807813f0A::at(a).unk_0(lane) - RecFitArcThroughThreePoints807813f0B::at(b).unk_0(lane);
+        far[lane] = RecFitArcThroughThreePoints807813f0C::at(c).unk_0(lane) - RecFitArcThroughThreePoints807813f0B::at(b).unk_0(lane);
         lane += 1;
     }
     let near_length = call_f32_1(0x801C_14C0, near.as_ptr() as u32);

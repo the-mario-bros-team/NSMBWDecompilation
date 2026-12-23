@@ -617,6 +617,7 @@
 //!
 //! No lib.rs, mod.rs, Cargo.toml or platform.rs edits are part of this module.
 
+use crate::game::layouts::{Rec8009b3d0Record, Rec8009cff0Record, Rec80c00160Node, RecChainProbeNode, RecMarkEffectSlotsActor, RecMarkEffectSlotsHandle, RecRegisterStateState};
 use crate::game::layouts::{DCc, DEnBossHitPoints, GlobalB260GSwitchBlock, GlobalB260GSwitchBlockUnk18, GlobalC258GActorManager, GlobalStateListHead};
 use crate::game::layouts::{DActorMultiState, DEn, DEnBoss, DEnBossKoopaJrBase};
 use crate::bosses::boss::{actor_method, object_method};
@@ -713,11 +714,11 @@ pub(crate) unsafe fn register_state(
     };
 
     platform::call2(STATE_NAME_CTOR, state as u32, name as u32);
-    platform::write_u32(state, vtable as u32);
+    RecRegisterStateState::at(state).set_unk_0(vtable as u32);
     copy_state_descriptor(state, desc);
 
     if callback_factory != 0 {
-        platform::write_u32(state + 0x30, callback_value);
+        RecRegisterStateState::at(state).set_unk_30(callback_value);
     }
 
     push_state_node_80c00160(state, runner, node);
@@ -777,9 +778,9 @@ pub unsafe fn register_constructors_80c000f0() {
 /// high - the four stores are exact.
 pub unsafe fn push_state_node_80c00160(state: usize, runner: usize, node: usize) {
     let head = platform::read_u32(crate::platform::rel(STATE_LIST_HEAD));
-    platform::write_u32(node, head);
-    platform::write_u32(node + 0x04, runner as u32);
-    platform::write_u32(node + 0x08, state as u32);
+    Rec80c00160Node::at(node).set_unk_0(head);
+    Rec80c00160Node::at(node).set_unk_4(runner as u32);
+    Rec80c00160Node::at(node).set_unk_8(state as u32);
     platform::write_u32(crate::platform::rel(STATE_LIST_HEAD), node as u32);
 }
 
@@ -1016,7 +1017,7 @@ pub unsafe fn free_when_flagged_80c00200(this: usize, free_it: i32) -> usize {
 /// # Safety
 /// `node + 0x30` must point to a readable object with a valid vtable.
 pub(crate) unsafe fn chain_probe(node: usize) -> i32 {
-    let object = platform::read_u32(node + 0x30) as usize;
+    let object = RecChainProbeNode::at(node).unk_30() as usize;
     vcall1(object, 0x0C, object as u32) as i32
 }
 
@@ -1339,9 +1340,9 @@ pub(crate) unsafe fn call_fff_uu(addr: usize, a: f64, b: f64, c: f64, d: u32, e:
 pub(crate) unsafe fn mark_effect_slots(actor: usize, count: i32, table_base: usize) {
     if count < 2 {
         let index = platform::read_u32(crate::platform::rel(0x80C5_91F8) + table_base) as usize;
-        let handle = platform::read_u32(actor + 0x20C + index * 4) as usize;
-        let flags = platform::read_u8(handle + 0xBB);
-        platform::write_u8(handle + 0xBB, (flags & 0xFE) | 1);
+        let handle = platform::read_u32(actor + RecMarkEffectSlotsActor::OFFSET_UNK_20C + index * 4) as usize;
+        let flags = RecMarkEffectSlotsHandle::at(handle).unk_bb();
+        RecMarkEffectSlotsHandle::at(handle).set_unk_bb((flags & 0xFE) | 1);
         return;
     }
 
@@ -1351,9 +1352,9 @@ pub(crate) unsafe fn mark_effect_slots(actor: usize, count: i32, table_base: usi
         let index = platform::read_u32(entry) as usize;
         remaining -= 1;
         entry -= 4;
-        let handle = platform::read_u32(actor + 0x20C + index * 4) as usize;
-        let flags = platform::read_u8(handle + 0xBB);
-        platform::write_u8(handle + 0xBB, (flags & 0xFE) | 1);
+        let handle = platform::read_u32(actor + RecMarkEffectSlotsActor::OFFSET_UNK_20C + index * 4) as usize;
+        let flags = RecMarkEffectSlotsHandle::at(handle).unk_bb();
+        RecMarkEffectSlotsHandle::at(handle).set_unk_bb((flags & 0xFE) | 1);
     }
 }
 
@@ -2630,9 +2631,9 @@ pub unsafe fn save_pos_reset_look_fields_8009b400(this: usize) -> u32 {
     DBaseActor::at(this).angle().set_y((read_i16(D257_TABLE_ANGLE_LIMITS + 2) as u16) as i16);
 
     platform::write_u16(this + DEnBossKoopaJrBase::OFFSET_NECK_ANGLES, 0);
-    platform::write_u16(this + DEnBossKoopaJrBase::OFFSET_NECK_ANGLES + 0x2, 0);
-    platform::write_u16(this + DEnBossKoopaJrBase::OFFSET_UNK_75A + 0x2, 0);
-    platform::write_u16(this + DEnBossKoopaJrBase::OFFSET_UNK_75C + 0x2, 0);
+    DEnBossKoopaJrBase::at(this).set_unk_75a_u16(0);
+    DEnBossKoopaJrBase::at(this).set_unk_75c_u16(0);
+    DEnBossKoopaJrBase::at(this).set_unk_75e_u16(0);
     DEnBossKoopaJrBase::at(this).set_look_yaw(0);
     DEnBossKoopaJrBase::at(this).set_look_pitch(0);
 
@@ -2702,7 +2703,7 @@ pub unsafe fn save_pos_reset_look_fields_8009b400(this: usize) -> u32 {
 /// high - the guard, the owner offset and the tail target are literal.
 pub unsafe fn play_mat_clr_anim_8009cff0(this: usize) {
     let record = platform::read_u32(this + DEnBossKoopaJrBase::OFFSET_UNK_6A4) as usize;
-    if platform::read_u32(record + 0x04) == 0 {
+    if Rec8009cff0Record::at(record).unk_4() == 0 {
         return;
     }
     crate::resource::registry::m3d_anm_mat_clr_play(this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_67C, 0);
@@ -2747,7 +2748,7 @@ pub unsafe fn play_mat_clr_anim_8009cff0(this: usize) {
 /// [`crate::resource::registry::m3d_anm_mat_clr_set_frame`] wrapper omits `f1`.
 pub unsafe fn zero_anim_element_8009b3d0(this: usize) {
     let record = platform::read_u32(this + DEnBossKoopaJrBase::OFFSET_UNK_6A4) as usize;
-    if platform::read_u32(record + 0x04) == 0 {
+    if Rec8009b3d0Record::at(record).unk_4() == 0 {
         return;
     }
     call_f64_2(
@@ -5640,14 +5641,8 @@ pub unsafe fn write_attachment_offset_8009b850(this: usize) {
         translation.as_mut_ptr() as usize,
     );
 
-    platform::write_f32(
-        this + DActor::OFFSET_CC + 0x1c,
-        translation[0] - DBaseActor::at(this).pos().x(),
-    );
-    platform::write_f32(
-        this + DActor::OFFSET_CC + 0x20,
-        translation[1] - DBaseActor::at(this).pos().y(),
-    );
+    DBaseActor::at(this).set_unk_164(translation[0] - DBaseActor::at(this).pos().x());
+    DBaseActor::at(this).set_unk_168(translation[1] - DBaseActor::at(this).pos().y());
     // observed: the z difference is computed into the scratch frame at
     // r1+0x10/r1+0x1C and never read.
     let _z = translation[2] - DBaseActor::at(this).pos().z();

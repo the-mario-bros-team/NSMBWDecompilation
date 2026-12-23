@@ -1,7 +1,7 @@
 {
   "name": "dSwitchFlagMng_c",
   "base": null,
-  "size": 8,
+  "size": 1484,
   "vptr": null,
   "fields": [
     {
@@ -11,10 +11,38 @@
       "name": "mask_hi"
     },
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_by_4",
+      "stride": 4
+    },
+    {
       "offset": 4,
       "size": 4,
       "type": "u32",
       "name": "unk_4"
+    },
+    {
+      "offset": 1160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_488_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 1416,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_588_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8_by_4",
+      "stride": 4
     }
   ]
 }

@@ -64,7 +64,7 @@ pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_small_wait(actor: 
 /// high - the table, the clamp and the descriptor are literal.
 pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_big_zoom(actor: usize) {
     let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
-    let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + rotarion_ghost_parent.unk_438() as usize * 4);
+    let step = crate::game::layouts::RecDaRotarionGhostParentExecuteStateRotetionBigZoomBlock::at(crate::platform::rel(0x807C_D7B8)).unk_0(rotarion_ghost_parent.unk_438() as usize);
     let value = rotarion_ghost_parent.unk_454() + step;
     rotarion_ghost_parent.set_unk_454(value);
     if rotarion_ghost_parent.unk_450() <= value {
@@ -129,7 +129,7 @@ pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_big_wait(actor: us
 /// high - the table, the clamp and the descriptor are literal.
 pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_small_zoom(actor: usize) {
     let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
-    let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + rotarion_ghost_parent.unk_438() as usize * 4);
+    let step = crate::game::layouts::RecDaRotarionGhostParentExecuteStateRotetionSmallZoomBlock::at(crate::platform::rel(0x807C_D7B8)).unk_0(rotarion_ghost_parent.unk_438() as usize);
     let value = rotarion_ghost_parent.unk_454() - step;
     rotarion_ghost_parent.set_unk_454(value);
     if value <= rotarion_ghost_parent.unk_44c() {
@@ -259,7 +259,7 @@ pub unsafe fn rotarion_ghost_parent_spawn_child(actor: usize, param: u32, slot: 
 /// literal.
 pub unsafe fn rotarion_ghost_parent_step_angle(actor: usize) {
     let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
-    let step = platform::read_u16(crate::platform::rel(0x807C_D7B0) + rotarion_ghost_parent.unk_434() as usize * 2) as i16;
+    let step = crate::game::layouts::RecRotarionGhostParentStepAngleBlock::at(crate::platform::rel(0x807C_D7B0)).unk_0(rotarion_ghost_parent.unk_434() as usize) as i16;
     let angle = rotarion_ghost_parent.unk_448() as i16;
     let next = if rotarion_ghost_parent.unk_430() != 0 {
         angle.wrapping_add(step)

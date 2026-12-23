@@ -41,7 +41,7 @@ use crate::game::stage::*;
 pub unsafe fn stage_block_extras_release(this: usize) {
     if DEffBigBlockFrag::at(this).unk_2d8().wrapping_sub(4) < 2 {
         let mut entry = this + DEffBigBlockFrag::OFFSET_UNK_2A0;
-        let count = read_u32(this + DEffBigBlockFrag::OFFSET_UNK_2D0) as i32;
+        let count = crate::game::layouts::RecStageBlockExtrasReleaseThis::at(this as usize).unk_2d0() as i32;
         let mut index = 0i32;
         while index < count {
             platform::call1(STAGE_BLOCK_RELEASE_ONE, entry as u32);
@@ -203,16 +203,16 @@ pub unsafe fn stage_block_advance_segments(this: usize) {
             let mut entry = this + DEffBigBlockFrag::OFFSET_UNK_230;
             let mut index = 0i32;
             while index < eff_big_block_frag.unk_2d0() {
-                eff_big_block_frag.set_unk_4(read_u32(entry + SBlockFragSegmentS::OFFSET_UNK_0));
+                eff_big_block_frag.set_unk_4(crate::game::layouts::RecStageBlockAdvanceSegmentsEntry::at(entry as usize).unk_0());
                 eff_big_block_frag.set_unk_8(SBlockFragSegmentS::at(entry as usize).seg_b());
                 eff_big_block_frag.set_unk_c(SBlockFragSegmentS::at(entry as usize).seg_c());
                 eff_big_block_frag.set_unk_10(SBlockFragSegmentS::at(entry as usize).unk_c());
                 eff_big_block_frag.set_unk_14(SBlockFragSegmentS::at(entry as usize).unk_10());
                 eff_big_block_frag.set_unk_18(SBlockFragSegmentS::at(entry as usize).unk_14());
                 stage_block_vertical_advance(this);
-                let mut x = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_10);
-                let mut y = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_14);
-                let mut z = read_f32(this + DEffBigBlockFrag::OFFSET_UNK_18);
+                let mut x = crate::game::layouts::RecStageBlockAdvanceSegmentsThis::at(this as usize).unk_10();
+                let mut y = crate::game::layouts::RecStageBlockAdvanceSegmentsThis::at(this as usize).unk_14();
+                let mut z = crate::game::layouts::RecStageBlockAdvanceSegmentsThis::at(this as usize).unk_18();
                 if (eff_big_block_frag.unk_44() >> 4) & 1 != 0 {
                     x = (x as f64 * scale) as f32;
                     y = (y as f64 * scale) as f32;
@@ -223,7 +223,7 @@ pub unsafe fn stage_block_advance_segments(this: usize) {
                 SBlockFragSegmentS::at(entry as usize).set_unk_c(eff_big_block_frag.unk_10());
                 SBlockFragSegmentS::at(entry as usize).set_unk_10(eff_big_block_frag.unk_14());
                 SBlockFragSegmentS::at(entry as usize).set_unk_14(eff_big_block_frag.unk_18());
-                write_u32(entry + SBlockFragSegmentS::OFFSET_UNK_0, eff_big_block_frag.unk_4());
+                crate::game::layouts::RecStageBlockAdvanceSegmentsEntry::at(entry as usize).set_unk_0( eff_big_block_frag.unk_4());
                 SBlockFragSegmentS::at(entry as usize).set_seg_b(eff_big_block_frag.unk_8());
                 SBlockFragSegmentS::at(entry as usize).set_seg_c(eff_big_block_frag.unk_c());
                 entry += 0x1C;
@@ -282,17 +282,17 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
     let resource = platform::call3(
         ARC_LOAD_SUB,
         (read_u32(G_ARC_MANAGER) + 4) as u32,
-        read_u32(W31_BIG_RENGA_NAMES + kind * 4),
-        read_u32(W31_BIG_RENGA_BRRES + kind * 4),
+        crate::game::layouts::GlbW31BigRengaNamesAt80310ff8::at(W31_BIG_RENGA_NAMES as usize).unk_0(kind),
+        crate::game::layouts::GlbW31BigRengaBrresAt803110b8::at(W31_BIG_RENGA_BRRES as usize).unk_0(kind),
     );
     eff_big_block_frag.set_unk_7c(resource);
-    let count = read_u32(this + DEffBigBlockFrag::OFFSET_UNK_2D0) as usize;
+    let count = crate::game::layouts::RecStageBigRengaBlockSetupThis::at(this as usize).unk_2d0() as usize;
     let mut model_offset = 0usize;
     let mut mesh_offset = 0usize;
     let mut name_offset = 0usize;
     let mut index = 0usize;
     while index < count {
-        let name = read_u32(W31_BLOCK_PARTS_NAMES + name_offset + kind * 0x10);
+        let name = crate::game::layouts::GlbW31BlockPartsNamesAt80311268::at(W31_BLOCK_PARTS_NAMES as usize).unk_0(kind).unk_0(name_offset);
         let mesh = platform::call2(0x8023_9E30, (this + DEffBigBlockFrag::OFFSET_UNK_7C) as u32, name);
         let model = this + model_offset + 0x80;
         // observed: the call site passes a 16-word stack buffer with the mesh
@@ -305,7 +305,7 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
             model as u32,
             mesh_word.as_mut_ptr() as u32,
             (this + DEffBigBlockFrag::OFFSET_UNK_60) as u32,
-            read_u32(W31_BLOCK_MODEL_SIZE_TABLE + kind * 4),
+            crate::game::layouts::GlbW31BlockModelSizeTableAt802f0130::at(W31_BLOCK_MODEL_SIZE_TABLE as usize).unk_0(kind),
             1,
             0,
         );
@@ -413,8 +413,8 @@ pub unsafe fn d_eff_big_block_frag_draw_calc(this: usize) {
     while index < count {
         let mut point = crate::platform::GuestLocal::new( [
             SBlockFragSegmentS::at(position).unk_0(),
-            read_f32(position + SBlockFragSegmentS::OFFSET_SEG_B),
-            read_f32(position + SBlockFragSegmentS::OFFSET_SEG_C),
+            crate::game::layouts::RecDEffBigBlockFragDrawCalcPosition::at(position as usize).seg_b(),
+            crate::game::layouts::RecDEffBigBlockFragDrawCalcPosition::at(position as usize).seg_c(),
         ]);
         let angles = crate::platform::GuestLocal::new( [
             eff_big_block_frag.unk_34(),

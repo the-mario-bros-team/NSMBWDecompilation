@@ -1,0 +1,12 @@
+{
+  "name": "nw4rEfCreationQueueElem30",
+  "fields": [
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a_x1",
+      "stride": 1
+    }
+  ]
+}

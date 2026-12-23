@@ -1,0 +1,9 @@
+{
+  "name": "RecDaObjKameckExecuteStateChangeBase",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":16,"size":4,"type":"f32","name":"unk_10"}
+  ]
+}

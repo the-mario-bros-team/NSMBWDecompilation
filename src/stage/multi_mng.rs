@@ -199,7 +199,7 @@ pub unsafe fn d_multi_mng_set_clap_se() {
 /// # Confidence
 /// high - the store is literal; the table source is inferred from the callers.
 pub unsafe fn d_multi_mng_set_rest(this: usize, value: u32, slot: u32) {
-    write_u32(this + DMultiMng::OFFSET_SLOTS + slot as usize * 4, value);
+    crate::game::layouts::RecDMultiMngSetRestThis::at(this as usize).set_slots(slot as usize, value);
 }
 
 // ---------------------------------------------------------------------------

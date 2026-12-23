@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806b7340Entry, Rec806b7890Data, RecDaKokoopaRingExecuteStateMoveCursor, RecDaKokoopaRingExecuteStateMoveNode, RecGlobal80429e00};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKokoopaRing};
 use crate::game::bases::*;
@@ -494,7 +495,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
     let mut cursor = this;
     let count = (DaKokoopaRing::at(this as usize).record_count() as u32) as usize;
     for i in 0..count {
-        let index = platform::read_u32(cursor + 0xCC0) as usize;
+        let index = RecDaKokoopaRingExecuteStateMoveCursor::at(cursor).unk_cc0() as usize;
         cursor += 4;
         let history = this + DaKokoopaRing::OFFSET_POINTS + index * 12;
         let dx = platform::read_f32(history) - DBaseActor::at(this as usize).pos().x();
@@ -502,19 +503,19 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         // observed: the z difference is computed into a stack slot but never
         // stored in the node record.
         let dz = platform::read_f32(history + 8) - DBaseActor::at(this as usize).pos().z();
-        platform::write_f32(node + 0xCF0, dx);
-        platform::write_f32(node + 0xCF4, dy);
+        RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cf0(dx);
+        RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cf4(dy);
         let scaled = platform::read_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + index * 4)
             * platform::read_f32(crate::platform::rel(0x807C_ABCC))
             * platform::read_f32(crate::platform::rel(0x807C_AB84) + i * 4);
-        platform::write_f32(node + 0xCF8, scaled);
-        platform::write_f32(node + 0xCFC, scaled);
+        RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cf8(scaled);
+        RecDaKokoopaRingExecuteStateMoveNode::at(node).set_unk_cfc(scaled);
         node += 0xA4;
         let _ = dz;
     }
 
     let ceiling_object = platform::read_u32(0x8042_9E00) as usize;
-    let ceiling = platform::read_f32(ceiling_object + 0x3C);
+    let ceiling = RecGlobal80429e00::at(ceiling_object).unk_3c();
     let vertical = DBaseActor::at(this as usize).speed().y();
     let bounced = (vertical > platform::read_f32(crate::platform::rel(0x807C_AB48))
         && abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0) != 0)
@@ -606,7 +607,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
         let surface = call_f32x2_u32x2(
             0x8007_5270,
             DBaseActor::at(this as usize).pos().x(),
-            ceiling - platform::read_f32(ceiling_object + 0x44),
+            ceiling - RecGlobal80429e00::at(ceiling_object).unk_44(),
             DActor::at(this as usize).layer() as u32,
             (height.as_mut_ptr() as *mut f32) as u32,
         );
@@ -1155,9 +1156,9 @@ pub unsafe fn reorient_display_objects_806b7340(this: usize) {
         if threshold < weight {
             let entry = this + 12 * sel;
             let mut value = crate::platform::GuestLocal::new( [
-                platform::read_f32(entry + 0x540),
-                platform::read_f32(entry + 0x544),
-                platform::read_f32(entry + 0x548),
+                Rec806b7340Entry::at(entry).unk_540(),
+                Rec806b7340Entry::at(entry).unk_544(),
+                Rec806b7340Entry::at(entry).unk_548(),
             ]);
             let angles = crate::platform::GuestLocal::new( [
                 (DBaseActor::at(this as usize).angle().x() as u16),
@@ -1236,20 +1237,20 @@ pub unsafe fn follow_four_effects_806b7890(this: usize) {
 
     while slot < 4 {
         if slot <= 1 {
-            let mut probe = platform::read_f32(data + 0x14B0);
+            let mut probe = Rec806b7890Data::at(data).unk_14b0();
             let mut attempt = 0u32;
             loop {
                 let mut value = crate::platform::GuestLocal::new( zero);
                 // unknown: 0x80075270(actor_byte, start, probe, &out) -> accept.
                 let accepted = call_f32x2_u32x2(
                     0x8007_5270,
-                    platform::read_f32(data + 0x14AC),
+                    Rec806b7890Data::at(data).unk_14ac(),
                     probe,
                     DActor::at(this as usize).layer() as u32,
                     (value.as_mut_ptr() as *mut f32) as u32,
                 );
                 if accepted != 0 {
-                    platform::write_f32(data + 0x14B0, *value);
+                    Rec806b7890Data::at(data).set_unk_14b0(*value);
                     break;
                 }
                 attempt += 1;
@@ -1330,7 +1331,7 @@ pub unsafe fn emit_ringburst_effects_806b7690(this: usize) {
     let count = (DaKokoopaRing::at(this as usize).record_count() as u32);
     let mut slot = 0u32;
     while slot < count {
-        let index = platform::read_u32(this + slot as usize * 4 + 0xCC0) as usize;
+        let index = DaKokoopaRing::at(this).unk_cc0_list(slot as usize) as usize;
         let record = this + index * 12 + 0x540;
         let position = crate::platform::GuestLocal::new( [
             platform::read_u32(record),

@@ -1,0 +1,14 @@
+{
+  "name": "RecRotBarnarReleaseCollisionRecordsActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1228,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_4cc",
+      "evidence": "accessed as i32 in rot_barnar.rs"
+    }
+  ]
+}

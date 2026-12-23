@@ -40,10 +40,24 @@
       "name": "unk_18"
     },
     {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_18",
+      "stride": 16
+    },
+    {
       "offset": 28,
       "size": 4,
       "type": "u32",
       "name": "unk_1c"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_1c",
+      "stride": 16
     },
     {
       "offset": 32,
@@ -52,10 +66,24 @@
       "name": "unk_20"
     },
     {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_20",
+      "stride": 16
+    },
+    {
       "offset": 36,
       "size": 4,
       "type": "f32",
       "name": "unk_24"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_24",
+      "stride": 16
     }
   ],
   "note": "Record reached through a pointer in src/runtime/os.rs."

@@ -1,0 +1,15 @@
+{
+  "name": "RecBgUnitModelManager",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 52,
+      "size": 12,
+      "type": "RecBgUnitModelManagerElem34xc",
+      "name": "unk_34",
+      "evidence": "accessed as RecBgUnitModelManagerElem34xc in bg_global.rs",
+      "stride": 12
+    }
+  ]
+}

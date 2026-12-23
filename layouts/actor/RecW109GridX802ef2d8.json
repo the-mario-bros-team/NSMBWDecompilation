@@ -1,0 +1,15 @@
+{
+  "name": "RecW109GridX802ef2d8",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_0_x4",
+      "stride": 4
+    }
+  ]
+}

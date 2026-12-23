@@ -35,6 +35,15 @@ and a few record accesses whose width overlaps a field. Record and constant
 names are analysis results and have not been reviewed; most fields are
 `unk_<offset>`. Matrices, vectors and quaternions use the SDK field names.
 
+## Indexed accesses
+
+Array fields (`stride`) now cover indexed accesses whose address is a base,
+constants and one `index * literal` term with an unsigned index. By the counts
+of `rawkinds.py` over these files and `src/objects`: variable + offset 118,
+computed 132, named constant + offset 12. The indexed ones left raw have an
+expression as base or index, a signed or unknown index, two indices, or a base
+with no view.
+
 ## Without a Rust body (hand-written assembly)
 
 Privileged registers, `rfi` or paired singles; a body that dispatched to its own

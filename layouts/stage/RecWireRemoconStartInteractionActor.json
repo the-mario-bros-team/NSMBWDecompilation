@@ -1,0 +1,14 @@
+{
+  "name": "RecWireRemoconStartInteractionActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_608",
+      "evidence": "accessed as u32 in wire_remocon.rs"
+    }
+  ]
+}

@@ -90,11 +90,46 @@
       "note": "fn_80642250 mounts 14 N_forUse_1PPos panes here (count 0xE, address this+0x24C). fn_80642df0 and fn_80642f30 read entry `table`/`column` as a pane whose +0x84..+0xB0 hold a transform; fn_80642540 reads entries 4..10 (+0x25C..+0x274) as its seven-pane source table. Entry 13 is the +0x280 pane (bc.unk_94) cleared by fn_806420b0."
     },
     {
+      "offset": 588,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_24c",
+      "stride": 4
+    },
+    {
+      "offset": 604,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_25c",
+      "stride": 4
+    },
+    {
+      "offset": 640,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_280",
+      "stride": 4
+    },
+    {
       "offset": 644,
       "size": 96,
       "type": "u32[24]",
       "name": "icon_pane",
       "note": "fn_80642250 mounts 24 P_iconKinoko_00 panes here (count 0x18, address this+0x284). fn_80642540 reads entry source_index as a matrix source (+0x90, +0xA0). fn_806420b0 clears the panes at +0x284..+0x29C."
+    },
+    {
+      "offset": 644,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_284",
+      "stride": 4
+    },
+    {
+      "offset": 672,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_2a0",
+      "stride": 4
     },
     {
       "offset": 740,
@@ -104,11 +139,25 @@
       "note": "Pointers indexed by player id or slot (fn_80643350 pane +0x261/+0x267, fn_80642a20 obj, fn_80643d40 pane +0x269, fn_80642d20 actor). fn_80642d20 reads position +0xAC..+0xB4 through them (dBaseActor_c.pos is at 0xAC), so each entry is another actor, not this object."
     },
     {
+      "offset": 740,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_2e4",
+      "stride": 4
+    },
+    {
       "offset": 756,
       "size": 28,
       "type": "u32[7]",
       "name": "slot_record",
       "note": "Seven pointers to slot records. fn_80642540 writes +0xAC..+0xB4 and +0x1F4/+0x1F8/+0x1FC; fn_80643470 and fn_80643d40 write +0x209; fn_80643470 writes +0x204 = (item_slot_word == 0); fn_80642a20 sets +0x204 = 1 through entry mode."
+    },
+    {
+      "offset": 756,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_2f4",
+      "stride": 4
     },
     {
       "offset": 784,
@@ -153,6 +202,13 @@
       "note": "Set to 4 (unused) in fn_806420b0. fn_80642a20 stores each player's object id here; fn_80642d20 reads it as the state that selects the actor (4 = skip)."
     },
     {
+      "offset": 2192,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_890",
+      "stride": 4
+    },
+    {
       "offset": 2208,
       "size": 4,
       "type": "i32",
@@ -193,6 +249,20 @@
       "type": "u32[7]",
       "name": "item_slot_word",
       "note": "Seven words, one per item id 0..6. fn_806420b0 stores the 0x800BB380 ownership answer per id; fn_80643560, fn_80643260 and fn_80643ac0 probe them as non-zero (owned); fn_80642a20 decrements entry mode as a counter, and fn_80643470 reads them as (== 0) flags."
+    },
+    {
+      "offset": 2228,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_8b4",
+      "stride": 4
+    },
+    {
+      "offset": 2228,
+      "size": 4,
+      "type": "i32",
+      "name": "arr_8b4_i32",
+      "stride": 4
     },
     {
       "offset": 2256,

@@ -96,6 +96,41 @@
 //! GPU. See `docs/GLOSSARY.md`.
 
 use crate::game::layouts::VtableObject;
+use crate::game::layouts::GlobGlobalFillBlock;
+use crate::game::layouts::RecD2dResAccMultLoaderCRequestExAllocatorOwner;
+use crate::game::layouts::RecD3dCreateLightMgrResource;
+use crate::game::layouts::RecD3dCreateLightMgrTarget;
+use crate::game::layouts::RecD3dDrawScreenSetupDescPtr;
+use crate::game::layouts::RecD3dDrawScreenSetupGlobal;
+use crate::game::layouts::RecD3dDrawScreenSetupOffset;
+use crate::game::layouts::RecD3dDrawScreenSetupScale;
+use crate::game::layouts::RecD3dRtexMovePipeCDrawTexMovePipeBasePtr;
+use crate::game::layouts::RecD3dRtexMovePipeCDrawTexMovePipeCursor;
+use crate::game::layouts::RecD3dRtexMovePipeCDrawTexMovePipeRecords;
+use crate::game::layouts::RecD3dRtexMovePipeCDrawTexMovePipeThis;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCCreateOwner;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiBasePtr;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner0;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner1;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner2;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner3;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonBasePtr;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonFar;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonMiddle;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonNear0;
+use crate::game::layouts::RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonNear1;
+use crate::game::layouts::RecD3dTexQuadSnowCDrawTexQuadBasePtr;
+use crate::game::layouts::RecD3dTexQuadSnowCDrawTexQuadRecord;
+use crate::game::layouts::RecHash44F47Ace25Cfe4F9LastPoint;
+use crate::game::layouts::RecHash44F47Ace25Cfe4F9Pivot;
+use crate::game::layouts::RecHash44F47Ace25Cfe4F9Point;
+use crate::game::layouts::RecStoreFourLaneVerticesS;
+use crate::game::layouts::RecTailCallViaMemberObject;
+use crate::game::layouts::RecTailCallViaMemberTable;
+use crate::game::layouts::RecVec2LengthA;
+use crate::game::layouts::RecVec2LengthB;
+use crate::game::layouts::RecVec2SubA;
+use crate::game::layouts::RecVec2SubB;
 use crate::game::layouts::{D2dMulti, D2dResAccMult, D2dResAccMultLoader, D3dRtexKinokoKuki, D3dRtexMagaDeco, D3dRtexQuad, D3dRtexQuadManyTwin, D3dTexQuadSnow, DProcShareProc};
 use crate::boot::entry::SDA1_BASE;
 use crate::platform;
@@ -520,9 +555,9 @@ pub unsafe fn vec2_sub(out: usize, a: usize, b: usize) {
     // observed 0x8000D87C..0x8000D88C: load a.x/a.y and b.x/b.y, subtract
     // b - a, store x at +0 then y at +4.
     let bx = read_f32(b);
-    let by = read_f32(b + 4);
+    let by = RecVec2SubB::at(b).unk_4();
     let ax = read_f32(a);
-    let ay = read_f32(a + 4);
+    let ay = RecVec2SubA::at(a).unk_4();
     write_f32(out + 4, by - ay);
     write_f32(out, bx - ax);
 }
@@ -595,7 +630,7 @@ pub unsafe fn vec2_differs_from(a: usize, b: usize) -> bool {
 /// high for the arithmetic; medium for the name of `0x802BE470`.
 pub unsafe fn vec2_length(a: usize, b: usize) -> f64 {
     let dx = read_f32(b) - read_f32(a);
-    let dy = read_f32(b + 4) - read_f32(a + 4);
+    let dy = RecVec2LengthB::at(b).unk_4() - RecVec2LengthA::at(a).unk_4();
     // observed 0x8000F924..0x8000F934: fmuls/fadds in single precision.
     let sum_of_squares = dx * dx + dy * dy;
     call_f64(FN_802BE470, sum_of_squares as f64)
@@ -651,8 +686,8 @@ pub unsafe fn store_four_lane_vertices(object: usize, src: usize, index: u32) {
         let dst = object + LANES_BASE + lane * LANE_STRIDE + index as usize * 12;
         let s = src + lane * 12;
         write_f32(dst, read_f32(s));
-        write_f32(dst + 4, read_f32(s + 4));
-        write_f32(dst + 8, read_f32(s + 8));
+        write_f32(dst + 4, RecStoreFourLaneVerticesS::at(s).unk_4());
+        write_f32(dst + 8, RecStoreFourLaneVerticesS::at(s).unk_8());
         lane += 1;
     }
 }
@@ -999,10 +1034,10 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_create(
     // observed 0x8000B4F4..0x8000B510: `addis r4,r26,1` then the four stores
     // at -0x3170..-0x3166, i.e. owner + 0xCE90..+0xCE9A.
     let owner = owner as usize;
-    platform::write_u32(owner + 0xCE90, 0x44C);
-    platform::write_i32(owner + 0xCE94, mode);
-    platform::write_u16(owner + 0xCE98, 0);
-    platform::write_u16(owner + 0xCE9A, 0);
+    RecD3dRtexQuadManyTwinCCreateOwner::at(owner).set_unk_ce90(0x44C);
+    RecD3dRtexQuadManyTwinCCreateOwner::at(owner).set_unk_ce94(mode);
+    RecD3dRtexQuadManyTwinCCreateOwner::at(owner).set_unk_ce98(0);
+    RecD3dRtexQuadManyTwinCCreateOwner::at(owner).set_unk_ce9a(0);
 
     1
 }
@@ -1159,7 +1194,7 @@ pub unsafe fn d3d_create_light_mgr(
         return 0;
     }
 
-    let table = platform::read_u32(resource as usize + 0x14);
+    let table = RecD3dCreateLightMgrResource::at(resource as usize).unk_14();
     let token = platform::call1(FN_802B9170, p1);
 
     let mut i = 0;
@@ -1173,8 +1208,8 @@ pub unsafe fn d3d_create_light_mgr(
 
     platform::call1(FN_802B9170, token);
 
-    let target = platform::read_u32(resource as usize + 8) as usize;
-    write_f32(target + 0x30, read_f32(F32_ONE_8042B0A4));
+    let target = RecD3dCreateLightMgrResource::at(resource as usize).unk_8() as usize;
+    RecD3dCreateLightMgrTarget::at(target).set_unk_30(read_f32(F32_ONE_8042B0A4));
 
     1
 }
@@ -1447,7 +1482,7 @@ pub unsafe fn d2d_res_acc_mult_loader_c_request_ex(this: usize, param_2: u32, pa
 
     // observed 0x80006B88: `lwz r6,-23232(r13)` -> r13-0x5AC0 = 0x80429BC0.
     let allocator_owner = platform::read_u32(sda1(0x5AC0)) as usize;
-    let allocator = platform::read_u32(allocator_owner + 0x14);
+    let allocator = RecD2dResAccMultLoaderCRequestExAllocatorOwner::at(allocator_owner).unk_14();
 
     let handle = platform::call4(
         FN_8008F1B0,
@@ -2452,8 +2487,8 @@ unsafe fn call_f32_5u32(
 /// `object` and the table must be readable at the listed offsets.
 #[inline]
 unsafe fn tail_call_via_member(object: usize, table_offset: usize, slot: usize, receiver: u32) -> u32 {
-    let table = platform::read_u32(object + table_offset) as usize;
-    let code = platform::read_u32(table + slot) as usize;
+    let table = RecTailCallViaMemberObject::at(object).unk_0(table_offset) as usize;
+    let code = RecTailCallViaMemberTable::at(table).unk_0(slot) as usize;
     platform::call1(code, receiver)
 }
 
@@ -2660,8 +2695,8 @@ pub unsafe fn d3d_draw_screen_setup(
     if platform::read_u8(sda1(SDA_FILL_FLAG)) == 0 {
         let one = read_f32(F32_ONE_B118);
         write_f32(GLOBAL_FILL_BLOCK, one);
-        write_f32(GLOBAL_FILL_BLOCK + 4, one);
-        write_f32(GLOBAL_FILL_BLOCK + 8, one);
+        GlobGlobalFillBlock::at(GLOBAL_FILL_BLOCK).set_unk_4(one);
+        GlobGlobalFillBlock::at(GLOBAL_FILL_BLOCK).set_unk_8(one);
         platform::write_u8(sda1(SDA_FILL_FLAG), 1);
     }
     if platform::read_u8(sda1(SDA_E910_PAIR_FLAG)) == 0 {
@@ -2677,35 +2712,35 @@ pub unsafe fn d3d_draw_screen_setup(
     platform::call2(FN_802D0E50, desc_ptr as u32, global as u32);
 
     // observed 0x8000E9FC..0x8000EA48: bit 0x40 plus the flag-dependent 0x41.
-    let mut flags = platform::read_u16(desc_ptr + 0x34) | 0x40;
+    let mut flags = RecD3dDrawScreenSetupDescPtr::at(desc_ptr).unk_34() | 0x40;
     if flag == 0 {
-        if platform::read_u32(desc_ptr + 0x04) != 0 {
-            platform::write_u32(desc_ptr + 0x04, 0);
+        if RecD3dDrawScreenSetupDescPtr::at(desc_ptr).unk_4() != 0 {
+            RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_4(0);
             flags |= 0x01;
         }
-    } else if platform::read_u32(desc_ptr + 0x04) != 1 {
-        platform::write_u32(desc_ptr + 0x04, 1);
+    } else if RecD3dDrawScreenSetupDescPtr::at(desc_ptr).unk_4() != 1 {
+        RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_4(1);
         flags |= 0x01;
     }
-    platform::write_u16(desc_ptr + 0x34, flags);
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_34(flags);
 
     // observed 0x8000EA4C..0x8000EA9C: descriptor field overrides + submit.
     platform::write_u32(desc_ptr, 0);                                  // +0x00
-    platform::write_u32(desc_ptr + 0x18, read_f32(F32_ONE_B118).to_bits());
-    platform::write_u32(desc_ptr + 0x1C, read_f32(F32_20000_B120).to_bits());
-    platform::write_u32(desc_ptr + 0x20, platform::read_u32(sda1(SDA_E910_PAIR)));
-    platform::write_u32(desc_ptr + 0x24, platform::read_u32(sda1(SDA_E910_PAIR) + 4));
-    platform::write_u32(desc_ptr + 0x28, platform::read_u32(GLOBAL_FILL_BLOCK));
-    platform::write_u32(desc_ptr + 0x2C, platform::read_u32(GLOBAL_FILL_BLOCK + 4));
-    platform::write_u32(desc_ptr + 0x30, platform::read_u32(GLOBAL_FILL_BLOCK + 8));
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_18(read_f32(F32_ONE_B118).to_bits());
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_1c(read_f32(F32_20000_B120).to_bits());
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_20(platform::read_u32(sda1(SDA_E910_PAIR)));
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_24(platform::read_u32(sda1(SDA_E910_PAIR) + 4));
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_28(platform::read_u32(GLOBAL_FILL_BLOCK));
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_2c(GlobGlobalFillBlock::at(GLOBAL_FILL_BLOCK).unk_4_u32());
+    RecD3dDrawScreenSetupDescPtr::at(desc_ptr).set_unk_30(GlobGlobalFillBlock::at(GLOBAL_FILL_BLOCK).unk_8_u32());
     platform::call1(FN_802D0F40, desc_ptr as u32);
 
     // observed 0x8000EAA0..0x8000EB10: `(u16)` of the two float fields at
     // `global+8` / `global+0xC`, scaled by `offset[0]` / `offset[1]` (r6/r30).
     let x = read_f32(offset)
-        * ((read_f32(global + 0x08) as i32) as u16 as f32);
-    let y = read_f32(offset + 4)
-        * ((read_f32(global + 0x0C) as i32) as u16 as f32);
+        * ((RecD3dDrawScreenSetupGlobal::at(global).unk_8() as i32) as u16 as f32);
+    let y = RecD3dDrawScreenSetupOffset::at(offset).unk_4()
+        * ((RecD3dDrawScreenSetupGlobal::at(global).unk_c() as i32) as u16 as f32);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     let matrix_ptr = matrix.as_mut_ptr() as usize;
@@ -2757,7 +2792,7 @@ pub unsafe fn d3d_draw_screen_setup(
     call_f64x3_ptr2(
         FN_801C0C10,
         read_f32(scale) as f64,
-        read_f32(scale + 4) as f64,
+        RecD3dDrawScreenSetupScale::at(scale).unk_4() as f64,
         0.0,
         matrix_ptr,
         matrix_ptr,
@@ -2908,7 +2943,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
         ) as usize;
         // observed 0xF9F4..0xFA18: `0.5*pivot[0] + 0.5*pivot[1]` (two fmuls,
         // one fadds), re-read for each segment.
-        let span = half * read_f32(pivot) + half * read_f32(pivot + 4);
+        let span = half * read_f32(pivot) + half * RecHash44F47Ace25Cfe4F9Pivot::at(pivot).unk_4();
 
         // observed 0xFA1C..0xFA44: the first pair is skipped (`b 0xFA3C`), so
         // the length array starts with the segment `[0]..[1]`.
@@ -2932,7 +2967,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
         let mut point = start + D3dRtexKinokoKuki::OFFSET_UNK_C38;
         if total >= flat_threshold {
             write_f32(dst, read_f32(point));
-            write_f32(dst + 4, read_f32(point + 4));
+            write_f32(dst + 4, RecHash44F47Ace25Cfe4F9Point::at(point).unk_4());
             platform::write_u16(dst + 8, call_f64_to_i32(
                 FN_802DCC4C,
                 (phase * height_scale) as f64,
@@ -2943,7 +2978,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
             let mut length_ptr = start + D3dRtexKinokoKuki::OFFSET_UNK_C80;
             loop {
                 write_f32(dst, read_f32(point));
-                write_f32(dst + 4, read_f32(point + 4));
+                write_f32(dst + 4, RecHash44F47Ace25Cfe4F9Point::at(point).unk_4());
                 let fraction = read_f32(length_ptr) / total;
                 platform::write_u16(dst + 8, call_f64_to_i32(
                     FN_802DCC4C,
@@ -2961,7 +2996,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
             phase *= height_scale;
             loop {
                 write_f32(dst, read_f32(point));
-                write_f32(dst + 4, read_f32(point + 4));
+                write_f32(dst + 4, RecHash44F47Ace25Cfe4F9Point::at(point).unk_4());
                 platform::write_u16(dst + 8, call_f64_to_i32(
                     FN_802DCC4C,
                     phase as f64,
@@ -2989,7 +3024,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
     // observed 0xFB18..0xFB34: the closing record is emitted once, after the
     // outer loop, and copies the final `r29` (`point` above).
     write_f32(dst, read_f32(last_point));
-    write_f32(dst + 4, read_f32(last_point + 4));
+    write_f32(dst + 4, RecHash44F47Ace25Cfe4F9LastPoint::at(last_point).unk_4());
     platform::write_u16(dst + 8, call_f64_to_i32(
         FN_802DCC4C,
         (phase * height_scale) as f64,
@@ -3454,9 +3489,9 @@ pub unsafe fn d3d_tex_quad_snow_c_draw_tex_quad(this: usize) {
     let view_word = crate::platform::GuestLocal::new(view);
     platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
     platform::call2(FN_801C07A0, base_ptr as u32, base_ptr as u32);
-    write_f32(base_ptr + 0x0C, zero);
-    write_f32(base_ptr + 0x1C, zero);
-    write_f32(base_ptr + 0x2C, zero);
+    RecD3dTexQuadSnowCDrawTexQuadBasePtr::at(base_ptr).set_unk_c(zero);
+    RecD3dTexQuadSnowCDrawTexQuadBasePtr::at(base_ptr).set_unk_1c(zero);
+    RecD3dTexQuadSnowCDrawTexQuadBasePtr::at(base_ptr).set_unk_2c(zero);
     platform::call2(FN_8016A190, this as u32, model_ptr as u32);
     platform::call3(FN_801C0540, model_ptr as u32, base_ptr as u32, model_ptr as u32);
     platform::call2(FN_801C9940, model_ptr as u32, 0);
@@ -3468,7 +3503,7 @@ pub unsafe fn d3d_tex_quad_snow_c_draw_tex_quad(this: usize) {
         // observed 0x800080DC..0x8000811C: the 2^52 conversion idiom yields
         // `index & 7`; `r17` is the record pointer.
         let step = (index & 7) as f32;
-        let mut radius = read_f32(record + 8)
+        let mut radius = RecD3dTexQuadSnowCDrawTexQuadRecord::at(record).unk_8()
             * (D3dTexQuadSnow::at(this).unk_68() + read_f32(F32_TENTH_B0B0) * step);
 
         let mut color0 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_70());
@@ -3537,7 +3572,7 @@ pub unsafe fn d3d_tex_quad_snow_c_draw_tex_quad(this: usize) {
 
         // observed 0x80008320..0x800083C4: one quad, four uv8 vertices.
         let x = read_f32(record);
-        let y = read_f32(record + 4);
+        let y = RecD3dTexQuadSnowCDrawTexQuadRecord::at(record).unk_4();
         platform::call3(FN_801C5570, 0x80, 0, 4);
         write_uv8_vertex(x + radius * sin0, y + radius * cos0, 0, 0);
         write_uv8_vertex(x + radius * sin1, y + radius * cos1, 1, 0);
@@ -3652,9 +3687,9 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi(this: u
     // the camera (`stw r3,..(r1)` then `addi r3,r1,..`).
     let view_word = crate::platform::GuestLocal::new(view);
     platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
-    write_f32(base_ptr + 0x0C, zero);
-    write_f32(base_ptr + 0x1C, zero);
-    write_f32(base_ptr + 0x2C, zero);
+    RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiBasePtr::at(base_ptr).set_unk_c(zero);
+    RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiBasePtr::at(base_ptr).set_unk_1c(zero);
+    RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiBasePtr::at(base_ptr).set_unk_2c(zero);
     platform::call2(FN_8016A190, this as u32, model_ptr as u32);
     platform::call3(FN_801C0540, model_ptr as u32, base_ptr as u32, model_ptr as u32);
     platform::call2(FN_801C9940, model_ptr as u32, 0);
@@ -3691,8 +3726,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi(this: u
         // observed 0x8000C944..0x8000C9CC: near pair, texture 0 at v = 0.
         write_xyz_uv16_vertex(
             read_f32(corner0),
-            read_f32(corner0 + 4),
-            read_f32(corner0 + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner0::at(corner0).unk_4(),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner0::at(corner0).unk_8(),
             edge as u16,
             0,
             edge as u16,
@@ -3700,8 +3735,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi(this: u
         );
         write_xyz_uv16_vertex(
             read_f32(corner1),
-            read_f32(corner1 + 4),
-            read_f32(corner1 + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner1::at(corner1).unk_4(),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner1::at(corner1).unk_8(),
             far as u16,
             0,
             far as u16,
@@ -3712,8 +3747,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi(this: u
         // texture 0 at v = 1023.
         write_xyz_uv16_vertex(
             read_f32(corner2),
-            read_f32(corner2 + 4) - lift,
-            read_f32(corner2 + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner2::at(corner2).unk_4() - lift,
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner2::at(corner2).unk_8(),
             far as u16,
             1023,
             far as u16,
@@ -3721,8 +3756,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi(this: u
         );
         write_xyz_uv16_vertex(
             read_f32(corner3),
-            read_f32(corner3 + 4) - lift,
-            read_f32(corner3 + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner3::at(corner3).unk_4() - lift,
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinMagmaHiCorner3::at(corner3).unk_8(),
             edge as u16,
             1023,
             edge as u16,
@@ -3845,9 +3880,9 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
     // the camera (`stw r3,..(r1)` then `addi r3,r1,..`).
     let view_word = crate::platform::GuestLocal::new(view);
     platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
-    write_f32(base_ptr + 0x0C, zero);
-    write_f32(base_ptr + 0x1C, zero);
-    write_f32(base_ptr + 0x2C, zero);
+    RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonBasePtr::at(base_ptr).set_unk_c(zero);
+    RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonBasePtr::at(base_ptr).set_unk_1c(zero);
+    RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonBasePtr::at(base_ptr).set_unk_2c(zero);
     platform::call2(FN_8016A190, this as u32, model_ptr as u32);
     platform::call3(FN_801C0540, model_ptr as u32, base_ptr as u32, model_ptr as u32);
     platform::call2(FN_801C9940, model_ptr as u32, 0);
@@ -3877,8 +3912,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
         // observed 0x8000CE28..0x8000CE64: near pair, texture 0 at v = 0.
         write_xyz_color_uv16_vertex(
             read_f32(near0),
-            read_f32(near0 + 4),
-            read_f32(near0 + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonNear0::at(near0).unk_4(),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonNear0::at(near0).unk_8(),
             0,
             0,
             0,
@@ -3890,8 +3925,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
         );
         write_xyz_color_uv16_vertex(
             read_f32(near1),
-            read_f32(near1 + 4),
-            read_f32(near1 + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonNear1::at(near1).unk_4(),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonNear1::at(near1).unk_8(),
             0,
             0,
             0,
@@ -3906,8 +3941,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
         // texture 0 at v = 511.
         write_xyz_color_uv16_vertex(
             read_f32(far),
-            read_f32(far + 4),
-            read_f32(far + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonFar::at(far).unk_4(),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonFar::at(far).unk_8(),
             0xFF,
             0xFF,
             0xFF,
@@ -3919,8 +3954,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
         );
         write_xyz_color_uv16_vertex(
             read_f32(middle),
-            read_f32(middle + 4),
-            read_f32(middle + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonMiddle::at(middle).unk_4(),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonMiddle::at(middle).unk_8(),
             0xFF,
             0xFF,
             0xFF,
@@ -3935,8 +3970,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
         // texture 0 at v = 1023.
         write_xyz_color_uv16_vertex(
             read_f32(far),
-            read_f32(far + 4) - lift,
-            read_f32(far + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonFar::at(far).unk_4() - lift,
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonFar::at(far).unk_8(),
             0xFF,
             0xFF,
             0xFF,
@@ -3948,8 +3983,8 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
         );
         write_xyz_color_uv16_vertex(
             read_f32(middle),
-            read_f32(middle + 4) - lift,
-            read_f32(middle + 8),
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonMiddle::at(middle).unk_4() - lift,
+            RecD3dRtexQuadManyTwinCDrawTexQuadManyTwinPoisonMiddle::at(middle).unk_8(),
             0xFF,
             0xFF,
             0xFF,
@@ -4010,7 +4045,7 @@ pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usi
 /// rail-length helper, and the `0x801Cxxxx` callees plus the `psq_l` phase
 /// conversion are modelled as `// inferred:`.
 pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
-    let count = platform::read_u8(this + 0x38);
+    let count = RecD3dRtexMovePipeCDrawTexMovePipeThis::at(this).unk_38();
     if count < 2 {
         return;
     }
@@ -4060,9 +4095,9 @@ pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
     platform::call1(FN_801C8F90, 1);
 
     // observed 0x8000E290..0x8000E2B4: colours at +0x28/+0x2C.
-    let color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x28));
+    let color0 = crate::platform::GuestLocal::new( RecD3dRtexMovePipeCDrawTexMovePipeThis::at(this).unk_28());
     platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
-    let color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x2C));
+    let color1 = crate::platform::GuestLocal::new( RecD3dRtexMovePipeCDrawTexMovePipeThis::at(this).unk_2c());
     platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
 
     // observed 0x8000E2B8..0x8000E308: view matrix and model-matrix concat.
@@ -4075,9 +4110,9 @@ pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
     // the camera (`stw r3,0x34(r1)` then `addi r3,r1,0x34`).
     let view_word = crate::platform::GuestLocal::new(view);
     platform::call2(FN_802540B0, view_word.as_ptr() as u32, base_ptr as u32);
-    write_f32(base_ptr + 0x0C, zero);
-    write_f32(base_ptr + 0x1C, zero);
-    write_f32(base_ptr + 0x2C, zero);
+    RecD3dRtexMovePipeCDrawTexMovePipeBasePtr::at(base_ptr).set_unk_c(zero);
+    RecD3dRtexMovePipeCDrawTexMovePipeBasePtr::at(base_ptr).set_unk_1c(zero);
+    RecD3dRtexMovePipeCDrawTexMovePipeBasePtr::at(base_ptr).set_unk_2c(zero);
     platform::call2(FN_8016A190, this as u32, model_ptr as u32);
     platform::call3(FN_801C0540, model_ptr as u32, base_ptr as u32, model_ptr as u32);
     platform::call2(FN_801C9940, model_ptr as u32, 0);
@@ -4085,11 +4120,11 @@ pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
 
     // observed 0x8000E30C..0x8000E330: the rail length left to draw.
     let mut remaining = crate::game::path::d3d_rtex_move_pipe_acm_l_len_total(this) + sixteen;
-    let records = platform::read_u32(this + 0x30) as usize;
+    let records = RecD3dRtexMovePipeCDrawTexMovePipeThis::at(this).unk_30() as usize;
     let end = records + count as usize * 8;
     // observed: `lwz r31,0x30(r28)` / `lha r0,0x4(r31)`: the first record's
     // angle, not an object field.
-    let angle = platform::read_u16(records + 4);
+    let angle = RecD3dRtexMovePipeCDrawTexMovePipeRecords::at(records).unk_4();
     let mut length = read_f32(records);
     let mut cursor = records + 8;
     let mut center_x = zero;
@@ -4111,7 +4146,7 @@ pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
     let mut edge_angle = angle;
     while cursor < end {
         remaining -= length;
-        let next_angle = platform::read_u16(cursor + 4);
+        let next_angle = RecD3dRtexMovePipeCDrawTexMovePipeCursor::at(cursor).unk_4();
         let cos_a = call_f32(FN_80237C40, edge_angle as f32 * phase_scale);
         let sin_a = call_f32(FN_80237BD0, edge_angle as f32 * phase_scale);
         let mid_x = center_x + length * cos_a;
@@ -4140,7 +4175,7 @@ pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
     }
 
     // observed 0x8000E544..0x8000E6CC: eight rings closing the end.
-    let width = read_f32(this + 0x34);
+    let width = RecD3dRtexMovePipeCDrawTexMovePipeThis::at(this).unk_34();
     let last_angle = platform::read_u16(cursor - 4);
     let cap_radius = (length - width) * read_f32(F32_HALF_B098);
     let tie_angle = last_angle.wrapping_add(0x4000);

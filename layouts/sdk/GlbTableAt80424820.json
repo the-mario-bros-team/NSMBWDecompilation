@@ -1,0 +1,23 @@
+{
+  "name": "GlbTableAt80424820",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in cpp.rs",
+      "stride": 1
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0_x1",
+      "evidence": "accessed as f32 in cpp.rs",
+      "stride": 1
+    }
+  ]
+}

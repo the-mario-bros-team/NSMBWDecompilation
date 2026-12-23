@@ -65,6 +65,7 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
+    use crate::game::layouts::GlobPlayerBitTable8042b170;
     use crate::game::layouts::RecDCourseSelectGuideControllerConnectCheckSource;
     use crate::game::layouts::RecDCourseSelectGuideCtorBase;
     use crate::game::layouts::WmWordCell;
@@ -360,7 +361,7 @@ pub unsafe fn d_course_select_guide_rest_alpha_disp(this: usize) {
 /// image.
 pub unsafe fn d_course_select_guide_is_arrow_disp_request(this: usize, index: u32) -> u32 {
     let guide = DCourseSelectGuide::at(this);
-    let bit = platform::read_u8(PLAYER_BIT_TABLE_8042B170 + index as usize);
+    let bit = GlobPlayerBitTable8042b170::at(PLAYER_BIT_TABLE_8042B170).unk_0(index as usize);
     let present = guide.unk_434() & bit;
     (present != 0) as u32
 }
@@ -737,6 +738,11 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::GlobTablePanelChannels;
+    use crate::game::layouts::GlobTablePanelMessageCodes;
+    use crate::game::layouts::GlobTablePanelMessagePanes;
+    use crate::game::layouts::GlobTablePanelPanes;
+    use crate::game::layouts::GlobTablePanelStates;
     use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetOuter;
     use crate::game::layouts::WmWordCell;
     use crate::game::layouts::RecDCourseSelectGuideWaKuPosSetRoot;
@@ -1564,7 +1570,7 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
     let mut last_connected: i32 = -1;
     let mut widget_cursor = root;
     for index in 0..4usize {
-        let channel = platform::read_u32(TABLE_PANEL_CHANNELS + index * 4) as usize;
+        let channel = GlobTablePanelChannels::at(TABLE_PANEL_CHANNELS).unk_0(index) as usize;
         // observed: 0x800B4710 reads r3, the player index 0x80060110 returned.
         let player = platform::call1(DA_PY_MNG_GET_PLAYER_INDEX, p32(channel));
         if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, player) != 0 {
@@ -1574,7 +1580,7 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
             let y = RecDCourseSelectGuideWaKuPosSetWidget::at(widget).unk_30();
             let z = RecDCourseSelectGuideWaKuPosSetWidget::at(widget).unk_34();
             last_connected += 1;
-            let slot = platform::read_u32(TABLE_PANEL_PANES + channel * 4) as usize;
+            let slot = GlobTablePanelPanes::at(TABLE_PANEL_PANES).unk_0(channel) as usize;
             let pane = WmWordCell::at(root + RecDCourseSelectGuideWaKuPosSetRoot::OFFSET_UNK_3D4 + slot * 4).value() as usize;
             RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_2c(x);
             RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_30(y);
@@ -1628,12 +1634,12 @@ pub unsafe fn d_course_select_guide_rest_number_disp(param_1: usize) {
     let root = param_1;
 
     for index in 0..4usize {
-        let channel = platform::read_u32(TABLE_PANEL_CHANNELS + index * 4) as usize;
+        let channel = GlobTablePanelChannels::at(TABLE_PANEL_CHANNELS).unk_0(index) as usize;
         platform::call1(DA_PY_MNG_GET_PLAYER_INDEX, p32(channel));
-        let mut state = crate::platform::GuestLocal::new(platform::read_u32(TABLE_PANEL_STATES + channel * 4));
+        let mut state = crate::platform::GuestLocal::new(GlobTablePanelStates::at(TABLE_PANEL_STATES).unk_0(channel));
         let cache = root + 0x414 + index * 4;
         if *state != platform::read_u32(cache) {
-            let slot = platform::read_u32(TABLE_PANEL_MESSAGE_PANES + index * 4) as usize;
+            let slot = GlobTablePanelMessagePanes::at(TABLE_PANEL_MESSAGE_PANES).unk_0(index) as usize;
             platform::write_u32(cache, *state);
             platform::call4(
                 D_GAME_COM_LAYOUT_DISP_NUMBER,
@@ -1833,7 +1839,7 @@ pub unsafe fn d_course_select_guide_course_number_set(this: usize, kind: u32) {
             if call0_r(D_WM_LIB_GET_START_POINT_KINOKO_HOUSE_KIND_NUM) as u8 == 0
                 || platform::call2(D_WM_LIB_IS_COURSE_CLEAR, guide.unk_408() as u32, 0x26) != 0
             {
-                platform::read_u32(TABLE_PANEL_MESSAGE_CODES + index * 4)
+                GlobTablePanelMessageCodes::at(TABLE_PANEL_MESSAGE_CODES).unk_0(index)
             } else if call0_r(D_WM_LIB_IS_START_POINT_KINOKO_HOUSE_STAR) != 0 {
                 0x2A
             } else if call0_r(D_WM_LIB_IS_START_POINT_KINOKO_HOUSE_RED) != 0 {

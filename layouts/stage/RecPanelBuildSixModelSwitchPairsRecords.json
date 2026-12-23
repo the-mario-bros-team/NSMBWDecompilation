@@ -1,0 +1,15 @@
+{
+  "name": "RecPanelBuildSixModelSwitchPairsRecords",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in stage.rs",
+      "stride": 1
+    }
+  ]
+}

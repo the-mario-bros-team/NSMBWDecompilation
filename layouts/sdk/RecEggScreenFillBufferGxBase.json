@@ -1,0 +1,28 @@
+{
+  "name": "RecEggScreenFillBufferGxBase",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_50",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_54",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 108,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6c",
+      "evidence": "accessed as u16 in cpp.rs"
+    }
+  ]
+}

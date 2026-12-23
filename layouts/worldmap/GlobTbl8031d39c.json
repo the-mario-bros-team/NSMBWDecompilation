@@ -1,0 +1,47 @@
+{
+  "name": "GlobTbl8031d39c",
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_bc"
+    },
+    {
+      "offset": 428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1ac"
+    },
+    {
+      "offset": 432,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1b0"
+    },
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b4"
+    },
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b8"
+    },
+    {
+      "offset": 528,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_210"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "name": "RecCameraWriteCutsceneLayersThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 348,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_15c",
+      "evidence": "accessed as f32 in camera.rs",
+      "stride": 4
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_244",
+      "evidence": "accessed as f32 in camera.rs",
+      "stride": 4
+    },
+    {
+      "offset": 600,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_258",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 604,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_25c",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 608,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_260",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 612,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_264",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 812,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_32c",
+      "evidence": "accessed as f32 in camera.rs",
+      "stride": 4
+    },
+    {
+      "offset": 824,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_338",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 828,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_33c",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 832,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_340",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 836,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_344",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 840,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_348",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 844,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_34c",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 852,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_354",
+      "evidence": "accessed as f32 in camera.rs",
+      "stride": 4
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{MessageOutArray};
 use crate::game::stage::*;
 use crate::game::layouts::{DMessageRecordS};
 use crate::game::layouts::{MessageMask};
@@ -411,7 +412,7 @@ pub unsafe fn message_itoa(
             break;
         }
     }
-    write_u16(out + written as usize * 2, 0);
+    MessageOutArray::at(out).set_unk_0(written as usize, 0);
 }
 
 // ---------------------------------------------------------------------------

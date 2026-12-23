@@ -5,6 +5,12 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18_u32"
+    },
+    {
       "offset": 296,
       "size": 4,
       "type": "i32",
@@ -29,10 +35,22 @@
       "name": "padding"
     },
     {
+      "offset": 305,
+      "size": 3,
+      "type": "pad",
+      "name": "padding"
+    },
+    {
       "offset": 308,
       "size": 4,
       "type": "u32",
       "name": "unk_134"
+    },
+    {
+      "offset": 309,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_135_u8"
     },
     {
       "offset": 312,
@@ -63,6 +81,18 @@
       "size": 164,
       "type": "dCc_c",
       "name": "cc"
+    },
+    {
+      "offset": 352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_160_u32"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_170_u32"
     },
     {
       "offset": 492,
@@ -231,12 +261,6 @@
       "name": "unk_36d"
     },
     {
-      "offset": 878,
-      "size": 2,
-      "type": "pad",
-      "name": "padding"
-    },
-    {
       "offset": 880,
       "size": 12,
       "type": "mVec3_c",
@@ -309,6 +333,79 @@
       "size": 2,
       "type": "u8[2]",
       "name": "unk_392"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3a0"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_3d0",
+      "stride": 4
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f8"
+    },
+    {
+      "offset": 1920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_780"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_844"
+    },
+    {
+      "offset": 3773,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ebd"
+    },
+    {
+      "offset": 3800,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ed8"
+    },
+    {
+      "offset": 4148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1034"
+    },
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1090"
+    },
+    {
+      "offset": 4308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d4"
+    },
+    {
+      "offset": 4312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d8"
+    },
+    {
+      "offset": 10872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a78"
     }
   ]
 }

@@ -198,7 +198,7 @@ pub unsafe fn create_mdl_800630b0(this: usize) {
     let mut main_name = crate::platform::GuestLocal::new( platform::call2(
         W92_ANIM_RESOLVE_80239E30,
         (this + DaSinkDokan::OFFSET_UNK_3B0) as u32,
-        platform::read_u32(DOKAN_A_TABLE_80309C54_F + mode * 4),
+        crate::game::layouts::DokanATable80309c54FRecord::at(DOKAN_A_TABLE_80309C54_F).entry(mode),
     ));
     platform::call6(
         W92_MODEL_BUILD_8016A3A0,
@@ -239,7 +239,7 @@ pub unsafe fn create_mdl_800630b0(this: usize) {
     let mut cap_name = crate::platform::GuestLocal::new( platform::call2(
         W92_ANIM_RESOLVE_80239E30,
         (this + DaSinkDokan::OFFSET_UNK_3B0) as u32,
-        platform::read_u32(DOKAN_CAP_TABLE_80309C6C_F + mode * 4),
+        crate::game::layouts::DokanCapTable80309c6cFRecord::at(DOKAN_CAP_TABLE_80309C6C_F).entry(mode),
     ));
     platform::call6(
         W92_MODEL_BUILD_8016A3A0,
@@ -419,7 +419,7 @@ pub unsafe fn draw_80063270(this: usize) -> u32 {
 
     // 3. cap: `offset = table[mode]`.
     let mode = DaSinkDokan::at(this).unk_640() as usize;
-    let cap_offset = platform::read_f32(W211A_CAP_OFFSET_TABLE_802EF318_A + mode * 4);
+    let cap_offset = crate::game::layouts::W211aCapOffsetTable802ef318ARecord::at(W211A_CAP_OFFSET_TABLE_802EF318_A).entry(mode);
     w211a_bind_part(
         this,
         this + W211A_CAP_MODEL,

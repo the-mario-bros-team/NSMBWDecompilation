@@ -1,0 +1,15 @@
+{
+  "name": "RecBgUnitU16Manager",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 100,
+      "size": 16,
+      "type": "RecBgUnitU16ManagerElem64x10",
+      "name": "unk_64",
+      "evidence": "accessed as RecBgUnitU16ManagerElem64x10 in bg_global.rs",
+      "stride": 16
+    }
+  ]
+}

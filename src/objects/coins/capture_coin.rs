@@ -418,7 +418,7 @@ pub unsafe fn stage_block_render_apply(this: usize) {
     // `r1 + 0x20 + (+0x24) * 4` with no bounds check.
     let selector = crate::platform::GuestLocal::at_frame(
         0x20,
-        [read_u32(W31_COLOUR_WORDS), read_u32(W31_COLOUR_WORDS + 4)],
+        [read_u32(W31_COLOUR_WORDS), crate::game::layouts::W31ColourWordsRecord::at(W31_COLOUR_WORDS).unk_4()],
     );
     let chosen =
         read_u32((selector.as_ptr() as u32).wrapping_add(DCaptureCoin::at(this).unk_24() << 2) as usize);

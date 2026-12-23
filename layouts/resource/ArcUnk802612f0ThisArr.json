@@ -1,0 +1,15 @@
+{
+  "name": "ArcUnk802612f0ThisArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 240,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_f0_x1",
+      "stride": 1
+    }
+  ]
+}

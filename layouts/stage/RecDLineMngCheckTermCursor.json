@@ -1,0 +1,14 @@
+{
+  "name": "RecDLineMngCheckTermCursor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in line_mng.rs"
+    }
+  ]
+}

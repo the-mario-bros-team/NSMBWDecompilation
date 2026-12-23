@@ -1,0 +1,29 @@
+{
+  "name": "Rec_g3d_billboard_col_len_base",
+  "base": null,
+  "size": 36,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20_by_1",
+      "stride": 1
+    }
+  ]
+}

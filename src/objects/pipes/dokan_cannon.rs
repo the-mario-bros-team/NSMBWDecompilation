@@ -301,13 +301,13 @@ pub unsafe fn spawn_burst(actor: usize) {
 
     // observed: the three tables are read with `lfsx`/`lwzx` at
     // `index * 4` (0x807C92F8, 0x807C9308, 0x807C9318), not `index * 8`.
-    let x = DBaseActor::at(actor).pos().x() + platform::read_f32(crate::platform::rel(0x807C_92F8) + index * 4);
-    let y = DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807C_9308) + index * 4);
+    let x = DBaseActor::at(actor).pos().x() + crate::game::layouts::Rel807C92F8Record::at(crate::platform::rel(0x807C_92F8)).entry(index);
+    let y = DBaseActor::at(actor).pos().y() + crate::game::layouts::Rel807C9308Record::at(crate::platform::rel(0x807C_9308)).entry(index);
     // observed: third position word is DAT_807C92E4, which decodes to 0.0.
     // `addi r5,r1,0x24`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x24, [x, y, 0.0f32]);
 
-    let variant = (platform::read_i32(crate::platform::rel(0x807C_9318) + index * 4) << 4) as u32;
+    let variant = (crate::game::layouts::Rel807C9318Record::at(crate::platform::rel(0x807C_9318)).entry(index) << 4) as u32;
     let flags = (FBase::at(actor).params() & 0x0030_0000) | 0x100 | count as u32;
     abi_call5!(
         0x8006_4610,
@@ -579,7 +579,7 @@ pub unsafe fn update_scale_anim_806771c0(actor: usize) {
     // observed: `(idx - 2) * 4 & 0xC` is the cursor rotated by two.
     let index = DaDokanCannon::at(actor).ring_cursor() as usize;
     DaDokanCannon::at(actor).set_scale_out_a(DaDokanCannon::at(actor).scale_track_a());
-    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + index * 4, DaDokanCannon::at(actor).scale_track_b());
+    crate::game::layouts::DaDokanCannon::at(actor).set_arr_63c(index, DaDokanCannon::at(actor).scale_track_b());
     DaDokanCannon::at(actor).set_scale_out_b(platform::read_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + ((index + 2) & 3) * 4));
     DaDokanCannon::at(actor).set_ring_cursor(((index + 1) & 3) as u8);
 }
@@ -788,7 +788,7 @@ pub unsafe fn place_from_params(this: usize) -> u32 {
     let y = DBaseActor::at(this).pos().y()
         + platform::read_f32(crate::platform::rel(0x807C_92B0) + ((2 * f1 + f0) as usize) * 4);
     // observed: halfword read at 0x807C92C0 + 2*f0 (see the confidence note).
-    let poly = platform::read_u16(crate::platform::rel(0x807C_92C0) + (f0 as usize) * 2);
+    let poly = crate::game::layouts::Rel807C92C0Record::at(crate::platform::rel(0x807C_92C0)).entry(f0 as usize);
     let mut count = ((flags >> 8) & 0xF) as i32 + 1;
 
     DaDokanCannon::at(this).set_grid_column((f0) as i32);

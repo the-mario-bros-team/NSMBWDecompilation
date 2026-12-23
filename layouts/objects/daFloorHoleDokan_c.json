@@ -95,6 +95,13 @@
       "name": "unk_abc"
     },
     {
+      "offset": 2748,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_abc",
+      "stride": 4
+    },
+    {
       "offset": 2752,
       "size": 4,
       "type": "f32",

@@ -47,7 +47,7 @@ pub unsafe fn d_mask_get_mask_tex(index: u32) -> u32 {
         W85_ARC_LOAD,
         archive as u32,
         W85_CAVE_PATH as u32,
-        read_u32(W85_CAVE_BTI + index as usize * 4),
+        crate::game::layouts::GlbW85CaveBtiAt80317708::at(W85_CAVE_BTI as usize).unk_0(index as usize),
     )
 }
 

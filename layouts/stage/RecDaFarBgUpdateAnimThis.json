@@ -1,0 +1,15 @@
+{
+  "name": "RecDaFarBgUpdateAnimThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 964,
+      "size": 36,
+      "type": "RecDaFarBgUpdateAnimThisElem3c4x24",
+      "name": "unk_3c4",
+      "evidence": "accessed as RecDaFarBgUpdateAnimThisElem3c4x24 in far_bg.rs",
+      "stride": 36
+    }
+  ]
+}

@@ -139,6 +139,7 @@
 //! The wave-20 trio is also `translated` with `high` confidence; see the
 //! per-function notes for the two inferred details.
 
+use crate::game::layouts::{RecReadFloatBaseAt, RecReadWordBaseAt, RecWriteWordBaseAt};
 use crate::game::layouts::{RecDPadEndPadBr};
 use crate::game::layouts::{DDvdErr, DSpline, DisplayMgr, MPad, SplineVertex};
 use crate::engine::dsys;
@@ -928,19 +929,19 @@ pub unsafe fn d_spline_construct(object: usize, count: u16, byte_6: u8, byte_7: 
 /// Reads the big-endian word at `base + offset`.
 #[inline]
 unsafe fn read_word(base: usize, offset: usize) -> u32 {
-    platform::read_u32(base + offset)
+    RecReadWordBaseAt::at(base).unk_0_by_1(offset)
 }
 
 /// Writes the big-endian word `value` at `base + offset`.
 #[inline]
 unsafe fn write_word(base: usize, offset: usize, value: u32) {
-    platform::write_u32(base + offset, value);
+    RecWriteWordBaseAt::at(base).set_unk_0_by_1(offset, value);
 }
 
 /// Reads an `f32` at `base + offset`.
 #[inline]
 unsafe fn read_float(base: usize, offset: usize) -> f32 {
-    platform::read_f32(base + offset)
+    RecReadFloatBaseAt::at(base).unk_0_by_1(offset)
 }
 
 /// Reads the big-endian word at an absolute global address.

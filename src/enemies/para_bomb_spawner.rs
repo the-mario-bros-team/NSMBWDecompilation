@@ -250,7 +250,7 @@ pub unsafe fn para_bomb_spawner_is_x_free_8074ba10(actor: usize, x: usize) -> u3
         let half = platform::read_f32(rel(0x807C_E600)) * platform::read_f32(rel(0x807C_E5E8));
         let floor = platform::read_f32(rel(0x807C_E610));
         for slot in 0..slots as usize {
-            let value = platform::read_f32(actor + slot * 4 + 0x3E4);
+            let value = DaWakiParabom::at(actor).arr_3e4(slot);
             if floor <= value && reference - half <= value && value <= reference + half {
                 return 0;
             }

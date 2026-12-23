@@ -1,0 +1,10 @@
+{
+  "name": "RecDaEnBossCastleLemmyExecuteStateFillAirPhase",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":2208,"size":4,"type":"f32","name":"unk_8a0"},
+    {"offset":2212,"size":4,"type":"f32","name":"unk_8a4"}
+  ]
+}

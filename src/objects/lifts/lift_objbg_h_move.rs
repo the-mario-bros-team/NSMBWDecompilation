@@ -46,7 +46,7 @@ pub unsafe fn execute_state_move_806cd950(actor: usize) {
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
         DaLiftObjbgHMove::at(actor).unk_9b18(),
-        platform::read_u32(actor + DaLiftObjbgHMove::OFFSET_UNK_9B04 + index as usize * 4),
+        crate::game::layouts::DaLiftObjbgHMove::at(actor).arr_9b04(index as usize),
         platform::read_u32(actor + DaLiftObjbgHMove::OFFSET_UNK_9B04 + ((next as usize * 4) & 4)),
     ]);
     if abi_call3!(

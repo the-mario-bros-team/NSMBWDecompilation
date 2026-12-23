@@ -1,0 +1,62 @@
+{
+  "name": "ArcUnk802c3d80BlockPtrArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 44,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c_u32"
+    },
+    {
+      "offset": 45,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d"
+    },
+    {
+      "offset": 46,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e"
+    },
+    {
+      "offset": 47,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2f"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806c2e10Node, RecResultOf8023b200LarryFire};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLarryFire};
 use crate::game::bases::*;
@@ -81,7 +82,7 @@ pub unsafe fn find_chain_node_806c2e10(this: usize) -> usize {
     let mut node = this;
     let mut probe = 0usize;
     while probe < 5 {
-        let object = platform::read_u32(node + 0x30) as usize;
+        let object = Rec806c2e10Node::at(node).unk_30() as usize;
         let method = object_method(object, 0xC);
         if abi_call1!(method, object) != 0 {
             return node;
@@ -391,7 +392,7 @@ pub unsafe fn copy_attack_bone_transform_806c1cc0(actor: usize) {
     let value = if bone == 0 {
         0
     } else {
-        platform::read_u32(bone as usize + 0xC)
+        RecResultOf8023b200LarryFire::at(bone as usize).unk_c()
     };
 
     let mut transform = crate::platform::GuestLocal::new( [0u8; 60]);

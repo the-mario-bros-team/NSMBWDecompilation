@@ -1,0 +1,14 @@
+{
+  "name": "RecStageActorPlaceEffectBase",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a",
+      "evidence": "accessed as u16 in stage.rs"
+    }
+  ]
+}

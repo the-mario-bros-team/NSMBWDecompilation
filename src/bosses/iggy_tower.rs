@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c1c490Object, RecDEnTorideKokoopaEffectNames, RecDaEnBossIggyClipTable};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossIggy};
 use crate::game::bosses::*;
 
@@ -284,8 +285,8 @@ pub unsafe fn da_en_boss_iggy_initialize_state_demo_escape_ready(actor: usize) {
 /// printed with one argument in this export, like [`da_en_boss_iggy_initialize_state_demo_awake`].
 pub unsafe fn da_en_boss_iggy_initialize_state_demo_ikaku(actor: usize) {
     let table = DaEnBossIggy::at(actor).clip_table() as usize;
-    if platform::read_u32(table + 0x0C) != 0 {
-        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table + 0x0C))]);
+    if RecDaEnBossIggyClipTable::at(table).unk_c() != 0 {
+        let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, RecDaEnBossIggyClipTable::at(table).unk_c())]);
         platform::call4(
             0x8016_51F0,
             (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32,
@@ -465,7 +466,7 @@ pub unsafe fn init_iggy_tower_actor_80c18640(actor: usize) -> u32 {
     platform::call0(0x800B_30C0);
 
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT, platform::read_u32(crate::platform::rel(0x80C5_7A2C)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, platform::read_u32(crate::platform::rel(0x80C5_7A30)));
+    DBaseActor::at(actor).set_unk_844(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7A30))));
     DaEnBossIggy::at(actor).set_unk_750(crate::platform::rel(0x80C5_EDE8)); // &PTR_DAT_80c5ede8
     DEnTorideKokoopa::at(actor).set_unk_754(crate::platform::rel(0x80C5_EE10)); // &PTR_s_jump_st_80c5ee10
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C5_EE84)); // &PTR_s_throw_st_80c5ee84
@@ -526,13 +527,13 @@ pub unsafe fn emit_speed_based_effects_80c18e40(actor: usize, landing: i32) {
     let threshold = platform::read_f32(crate::platform::rel(0x80C5_7A1C));
     if DBaseActor::at(actor).speed().x() <= threshold {
         if DBaseActor::at(actor).speed().x() < threshold
-            && platform::read_u32(effects + 0x28) != 0
+            && (RecDEnTorideKokoopaEffectNames::at(effects).unk_28() as u32) != 0
         {
             vcall6(
                 actor + DaEnBossIggy::OFFSET_UNK_C1C,
                 0xA0,
                 (actor + DaEnBossIggy::OFFSET_UNK_C1C) as u32,
-                platform::read_u32(effects + 0x2C),
+                RecDEnTorideKokoopaEffectNames::at(effects).unk_2c(),
                 0,
                 (actor + DEnTorideKokoopa::OFFSET_SHELL_JOINT_POS) as u32,
                 0,
@@ -540,7 +541,7 @@ pub unsafe fn emit_speed_based_effects_80c18e40(actor: usize, landing: i32) {
             );
         }
     } else {
-        let name = platform::read_u32(effects + 0x28);
+        let name = (RecDEnTorideKokoopaEffectNames::at(effects).unk_28() as u32);
         if name != 0 {
             vcall6(
                 actor + DaEnBossIggy::OFFSET_UNK_C1C,
@@ -557,10 +558,10 @@ pub unsafe fn emit_speed_based_effects_80c18e40(actor: usize, landing: i32) {
 
     if landing != 0 {
         if DBaseActor::at(actor).speed_target().x() < threshold {
-            if platform::read_u32(effects + 0x30) != 0 {
+            if (RecDEnTorideKokoopaEffectNames::at(effects).unk_30() as u32) != 0 {
                 platform::call5(
                     0x8016_C890,
-                    platform::read_u32(effects + 0x34),
+                    RecDEnTorideKokoopaEffectNames::at(effects).unk_34(),
                     0,
                     (actor + DEnTorideKokoopa::OFFSET_SHELL_JOINT_POS) as u32,
                     0,
@@ -568,14 +569,14 @@ pub unsafe fn emit_speed_based_effects_80c18e40(actor: usize, landing: i32) {
                 );
             }
         } else {
-            let name = platform::read_u32(effects + 0x30);
+            let name = (RecDEnTorideKokoopaEffectNames::at(effects).unk_30() as u32);
             if name != 0 {
                 platform::call5(0x8016_C890, name, 0, (actor + DEnTorideKokoopa::OFFSET_SHELL_JOINT_POS) as u32, 0, 0);
             }
         }
     }
 
-    let name = platform::read_u32(effects + 0x38);
+    let name = (RecDEnTorideKokoopaEffectNames::at(effects).unk_38() as u32);
     if name != 0 {
         vcall6(
             actor + DaEnBossIggy::OFFSET_UNK_D44,
@@ -684,10 +685,10 @@ pub unsafe fn play_sound_496_or_497_80c194e0(actor: usize) {
 /// high - the table base, the index and the store order are literal.
 pub unsafe fn set_collision_words_by_facing_80c19560(actor: usize) {
     let side = DActor::at(actor).facing() as usize;
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_COLLISION + 0x1c, platform::read_u32(crate::platform::rel(0x80C5_7A60) + side * 4));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_COLLISION + 0x20, platform::read_u32(crate::platform::rel(0x80C5_7A68)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_COLLISION + 0x24, platform::read_u32(crate::platform::rel(0x80C5_7A6C)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_COLLISION + 0x28, platform::read_u32(crate::platform::rel(0x80C5_7A68)));
+    DEnTorideKokoopa::at(actor).set_unk_7b8_u32(platform::read_u32(crate::platform::rel(0x80C5_7A60) + side * 4));
+    DEnTorideKokoopa::at(actor).set_unk_7bc_u32(platform::read_u32(crate::platform::rel(0x80C5_7A68)));
+    DEnTorideKokoopa::at(actor).set_unk_7c0_u32(platform::read_u32(crate::platform::rel(0x80C5_7A6C)));
+    DEnTorideKokoopa::at(actor).set_unk_7c4_u32(platform::read_u32(crate::platform::rel(0x80C5_7A68)));
 }
 
 /// Returns half of the signed class value from slot `+0x4A4`.
@@ -788,7 +789,7 @@ pub unsafe fn clear_base_and_release_80c1c280(this: usize, free_it: i32) -> usiz
 pub unsafe fn find_ancestor_with_child_80c1c490(start: usize) -> usize {
     let mut object = start;
     for _ in 0..5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec80c1c490Object::at(object).unk_30() as usize;
         if vcall1(child, 0x0C, child as u32) != 0 {
             return object;
         }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase, Rec807160b0Effect};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaObjMorton};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -181,10 +182,10 @@ pub unsafe fn react_to_player_contact_80715a60(actor: usize, player: usize) {
             platform::in_frame(crate::platform::rel(0x8071_5F20u32), || arm_pillar_dent_80715f20(actor, 1));
         }
         abi_call3!(0x8005_6370, player, actor, 3);
-    } else if platform::read_u16(player + 0x08) == 0xFE
-        && platform::read_u8(player + 0xED8) != 0
+    } else if FBase::at(player).profile_name() == 0xFE
+        && DActor::at(player).unk_ed8() != 0
     {
-        let holder = platform::read_u32(player + 0x5F8) as usize;
+        let holder = DActor::at(player).unk_5f8() as usize;
         let armed = vmethod0(holder, 0x14);
         platform::in_frame(crate::platform::rel(0x8071_5F20u32), || arm_pillar_dent_80715f20(actor, if armed == 0 { 0 } else { 1 }));
     }
@@ -422,28 +423,22 @@ pub unsafe fn arm_pillar_dent_80715f20(actor: usize, mode: i32) {
 /// medium - all calls and constants are literal; the pane name and the record
 /// fields are `// unknown:`.
 pub unsafe fn start_pillar_state_807160b0(effect: usize, mode: i32) {
-    let view = vmethod0(effect + 0x394, 0x28) as usize;
+    let view = vmethod0(effect + Rec807160b0Effect::OFFSET_UNK_394, 0x28) as usize;
     if vmethod1(view, 0x14, crate::platform::rel(0x8082_FAE0)) == 0 {
         return;
     }
     if mode == 0 {
-        platform::write_u32(effect + 0x684, platform::read_u32(crate::platform::rel(0x807C_CCEC)));
-        platform::write_u32(effect + 0x688, platform::read_u32(crate::platform::rel(0x807C_CCF0)));
-        platform::write_u32(effect + 0x68C, 3);
-        platform::write_f32(
-            effect + 0x690,
-            platform::read_f32(effect + 0x670) + platform::read_f32(crate::platform::rel(0x807C_CCF8)),
-        );
+        Rec807160b0Effect::at(effect).set_unk_684(platform::read_u32(crate::platform::rel(0x807C_CCEC)));
+        Rec807160b0Effect::at(effect).set_unk_688(platform::read_u32(crate::platform::rel(0x807C_CCF0)));
+        Rec807160b0Effect::at(effect).set_unk_68c(3);
+        Rec807160b0Effect::at(effect).set_unk_690(Rec807160b0Effect::at(effect).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CCF8)));
     } else {
-        platform::write_u32(effect + 0x684, platform::read_u32(crate::platform::rel(0x807C_CCFC)));
-        platform::write_u32(effect + 0x688, platform::read_u32(crate::platform::rel(0x807C_CD00)));
-        platform::write_u32(effect + 0x68C, 3);
-        platform::write_f32(
-            effect + 0x690,
-            platform::read_f32(effect + 0x670) + platform::read_f32(crate::platform::rel(0x807C_CD08)),
-        );
+        Rec807160b0Effect::at(effect).set_unk_684(platform::read_u32(crate::platform::rel(0x807C_CCFC)));
+        Rec807160b0Effect::at(effect).set_unk_688(platform::read_u32(crate::platform::rel(0x807C_CD00)));
+        Rec807160b0Effect::at(effect).set_unk_68c(3);
+        Rec807160b0Effect::at(effect).set_unk_690(Rec807160b0Effect::at(effect).unk_670() + platform::read_f32(crate::platform::rel(0x807C_CD08)));
     }
-    let dispatch = ptr_at(ptr_at(effect + 0x60) + 0xD4);
+    let dispatch = ptr_at((Rec807160b0Effect::at(effect).unk_60() as usize) + 0xD4);
     abi_call2!(dispatch, effect, crate::platform::rel(0x8082_FE60u32));
 }
 

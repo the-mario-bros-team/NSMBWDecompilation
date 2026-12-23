@@ -97,8 +97,8 @@ pub unsafe fn spawn_dokan_wakidashi_actor_80b189c0(this: usize) {
 
     let direction = DActor::at(this).facing() as usize;
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    position[0] = (DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(DAT_80B32360) + direction * 4)).to_bits();
-    position[1] = (DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(DAT_80B32370) + direction * 4)).to_bits();
+    position[0] = (DBaseActor::at(this).pos().x() + crate::game::layouts::Dat80b32360Record::at(crate::platform::rel(DAT_80B32360)).entry(direction)).to_bits();
+    position[1] = (DBaseActor::at(this).pos().y() + crate::game::layouts::Dat80b32370Record::at(crate::platform::rel(DAT_80B32370)).entry(direction)).to_bits();
     position[2] = platform::read_u32(crate::platform::rel(DAT_80B32380));
 
     let flags = (DaDokanWakidashi::at(this).unk_3a8() << 24)
@@ -147,8 +147,8 @@ pub unsafe fn spawn_dokan_wakidashi_actor_80b18a60(this: usize) {
     let direction = DActor::at(this).facing() as usize;
     // `addi r5,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    position[0] = (DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(DAT_80B32388) + direction * 4)).to_bits();
-    position[1] = (DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(DAT_80B32398) + direction * 4)).to_bits();
+    position[0] = (DBaseActor::at(this).pos().x() + crate::game::layouts::Dat80b32388Record::at(crate::platform::rel(DAT_80B32388)).entry(direction)).to_bits();
+    position[1] = (DBaseActor::at(this).pos().y() + crate::game::layouts::Dat80b32398Record::at(crate::platform::rel(DAT_80B32398)).entry(direction)).to_bits();
     position[2] = platform::read_u32(crate::platform::rel(DAT_80B32380));
 
     let flags = (DaDokanWakidashi::at(this).unk_3a8() << 24)

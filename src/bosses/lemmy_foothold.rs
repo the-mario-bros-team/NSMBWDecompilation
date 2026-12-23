@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806c7040Owner};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActorMultiState, DaLemmyFoothold};
 use crate::game::bases::*;
@@ -150,7 +151,7 @@ pub unsafe fn destroy_object_806c6f00(this: usize, free: i32) -> usize {
 pub unsafe fn find_chain_node_806c7040(this: usize) -> usize {
     let mut owner = this;
     for _ in 0..5 {
-        let next = platform::read_u32(owner + 0x30) as usize;
+        let next = Rec806c7040Owner::at(owner).unk_30() as usize;
         if vmethod0(next, 0xC) != 0 {
             return owner;
         }

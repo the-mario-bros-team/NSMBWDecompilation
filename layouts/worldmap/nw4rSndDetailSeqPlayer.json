@@ -1,0 +1,19 @@
+{
+  "name": "nw4rSndDetailSeqPlayer",
+  "fields": [
+    {
+      "offset": 256,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_100_x4",
+      "stride": 4
+    },
+    {
+      "offset": 320,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_140_x2",
+      "stride": 2
+    }
+  ]
+}

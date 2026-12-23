@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl807CC1A0, Tbl807CC1B4};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DBaseActor, DEn};
@@ -96,7 +97,7 @@ pub unsafe fn da_mega_hammer_initialize_state_move(this: usize) {
     let speed = DBaseActor::at(this).speed();
     let en = DEn::at(this);
     let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    speed.set_x(platform::read_f32(rel(0x807C_C1A0) + variant * 4));
+    speed.set_x(Tbl807CC1A0::at(rel(0x807C_C1A0)).arr_0(variant));
     speed.set_y(platform::read_f32(rel(0x807C_C1A8)));
     speed.set_z(platform::read_f32(rel(0x807C_C160)));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(platform::read_f32(rel(0x807C_C1AC)));
@@ -136,7 +137,7 @@ pub unsafe fn da_mega_hammer_initialize_state_move(this: usize) {
 /// high - the `lhax`/`add`/`sth` angle update, the `addic.` countdown, the
 /// `0x200` mask, the `493` cue and the five call arguments are literal.
 pub unsafe fn da_mega_hammer_execute_state_move(this: usize) {
-    let step = platform::read_u16(rel(0x807C_C1B4) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 2)
+    let step = Tbl807CC1B4::at(rel(0x807C_C1B4)).arr_0(crate::game::layouts::DActor::at(this as usize).facing() as usize)
         as i16;
     let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16).wrapping_add(step);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);

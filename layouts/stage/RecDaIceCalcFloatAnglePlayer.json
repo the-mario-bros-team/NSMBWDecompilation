@@ -1,0 +1,14 @@
+{
+  "name": "RecDaIceCalcFloatAnglePlayer",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1152,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_480",
+      "evidence": "accessed as u8 in ice.rs"
+    }
+  ]
+}

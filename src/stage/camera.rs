@@ -187,9 +187,9 @@ pub unsafe fn camera_construct_two_body_actor(actor: usize) -> usize {
     camera.set_unk_354(first);
     camera.set_unk_358(first);
     camera.set_unk_35c(third);
-    platform::write_u32(actor + DCamera::OFFSET_UNK_36C, first);
-    platform::write_u32(actor + DCamera::OFFSET_UNK_370, third);
-    platform::write_u32(actor + DCamera::OFFSET_UNK_374, first);
+    crate::game::layouts::RecCameraConstructTwoBodyActorActor::at(actor as usize).set_unk_36c( first);
+    crate::game::layouts::RecCameraConstructTwoBodyActorActor::at(actor as usize).set_unk_370( third);
+    crate::game::layouts::RecCameraConstructTwoBodyActorActor::at(actor as usize).set_unk_374( first);
     camera.set_unk_1c8(third);
     camera.set_unk_1cc(fourth);
     camera.set_unk_2b0(third);
@@ -273,10 +273,10 @@ pub unsafe fn camera_write_info_positions(offset: f32, object: usize) {
 
     camera_view.set_unk_368(base as f32);
     camera_view.set_unk_364(y);
-    platform::write_f32(object + DCamera::OFFSET_UNK_358, y);
+    crate::game::layouts::RecCameraWriteInfoPositionsObject::at(object as usize).set_unk_358( y);
     camera_view.set_unk_360(x);
-    platform::write_f32(object + DCamera::OFFSET_UNK_354, x);
-    platform::write_f32(object + DCamera::OFFSET_UNK_35C, lifted);
+    crate::game::layouts::RecCameraWriteInfoPositionsObject::at(object as usize).set_unk_354( x);
+    crate::game::layouts::RecCameraWriteInfoPositionsObject::at(object as usize).set_unk_35c( lifted);
     camera_view.set_unk_378(// observed 0x807A6B9C..0x807A6BAC: f4 is reloaded as `camera+0x38`
         // before `fadds f0,f4,f0`.
         DBg::at(camera as usize).unk_38() + scale * DBg::at(camera as usize).unk_40(),
@@ -336,9 +336,8 @@ pub unsafe fn camera_write_cutscene_layers(this: usize) {
 
     // 1. Publish the nine-float source pose.
     for i in 0..9 {
-        platform::write_f32(
-            this + DCamera::OFFSET_UNK_15C + i * 4,
-            platform::read_f32(this + DCamera::OFFSET_UNK_354 + i * 4),
+        crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_15c(i,
+            crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).unk_354(i),
         );
     }
 
@@ -346,7 +345,7 @@ pub unsafe fn camera_write_cutscene_layers(this: usize) {
     vmethod0(this + DCamera::OFFSET_UNK_F8, 0x14);
 
     // 3. Camera-relative quad: 0.5 * (cy, -cx) and its negations.
-    let half = platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x20); // 0.5
+    let half = crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(SEQ_BLOCK) as usize).unk_20(); // 0.5
     let cx = DBg::at(camera as usize).unk_40();
     let cy = DBg::at(camera as usize).unk_44();
     let f31 = half * cy;
@@ -359,8 +358,8 @@ pub unsafe fn camera_write_cutscene_layers(this: usize) {
         f30,
         f29,
         f28,
-        platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x08),
-        platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x0C),
+        crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(SEQ_BLOCK) as usize).unk_8(),
+        crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(SEQ_BLOCK) as usize).unk_c(),
         (this + DCamera::OFFSET_UNK_70) as u32,
     );
 
@@ -390,17 +389,17 @@ pub unsafe fn camera_write_cutscene_layers(this: usize) {
     camera_view.set_unk_9c(quad[1]);
     camera_view.set_unk_a0(quad[2]);
     camera_view.set_unk_a4(camera_view.unk_a4() | 1);
-    let offset = platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x24); // 100.0
+    let offset = crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(SEQ_BLOCK) as usize).unk_24(); // 100.0
     let plane_z = camera_view.unk_36c();
     let plane_y = camera_view.unk_370();
     let plane_x = camera_view.unk_374();
     for i in 0..5 {
-        platform::write_f32(this + DCamera::OFFSET_UNK_244 + i * 4, zero);
+        crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_244(i, zero);
     }
-    platform::write_f32(this + DCamera::OFFSET_UNK_258, zero - offset); // -100.0
-    platform::write_f32(this + DCamera::OFFSET_UNK_25C, plane_z);
-    platform::write_f32(this + DCamera::OFFSET_UNK_260, plane_y);
-    platform::write_f32(this + DCamera::OFFSET_UNK_264, plane_x);
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_258( zero - offset); // -100.0
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_25c( plane_z);
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_260( plane_y);
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_264( plane_x);
 
     // 6. Update the matrix node and push screen A.
     vmethod0(this + DCamera::OFFSET_UNK_1E0, 0x14);
@@ -416,28 +415,27 @@ pub unsafe fn camera_write_cutscene_layers(this: usize) {
 
     // 7. One-time global layer cache.
     if platform::read_u8(crate::platform::rel(LAYER_CACHE)) == 0 {
-        platform::write_f32(crate::platform::rel(LAYER_CACHE) + 4, platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x28)); // 512.0
-        platform::write_f32(crate::platform::rel(LAYER_CACHE) + 8, platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x2C)); // -640.0
-        platform::write_f32(crate::platform::rel(LAYER_CACHE) + 0x0C, zero);
+        crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(LAYER_CACHE) as usize).set_unk_4( crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(SEQ_BLOCK) as usize).unk_28()); // 512.0
+        crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(LAYER_CACHE) as usize).set_unk_8( crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(SEQ_BLOCK) as usize).unk_2c()); // -640.0
+        crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(LAYER_CACHE) as usize).set_unk_c( zero);
         platform::write_u8(crate::platform::rel(LAYER_CACHE), 1);
     }
 
     // 8. Cached layer vector, its z - 100 tail and screen B.
-    let a = platform::read_f32(crate::platform::rel(LAYER_CACHE) + 4);
-    let b = platform::read_f32(crate::platform::rel(LAYER_CACHE) + 8);
-    let c = platform::read_f32(crate::platform::rel(LAYER_CACHE) + 0x0C);
+    let a = crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(LAYER_CACHE) as usize).unk_4();
+    let b = crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(LAYER_CACHE) as usize).unk_8();
+    let c = crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(LAYER_CACHE) as usize).unk_c();
     for i in 0..3 {
-        platform::write_f32(this + DCamera::OFFSET_UNK_32C + i * 4, [a, b, c][i]);
+        crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_32c(i, [a, b, c][i]);
     }
-    platform::write_f32(this + DCamera::OFFSET_UNK_338, a);
-    platform::write_f32(this + DCamera::OFFSET_UNK_33C, b);
-    platform::write_f32(
-        this + DCamera::OFFSET_UNK_340,
-        c - platform::read_f32(crate::platform::rel(SEQ_BLOCK) + 0x24),
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_338( a);
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_33c( b);
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_340(
+        c - crate::game::layouts::RecCameraWriteCutsceneLayersBlock::at(crate::platform::rel(SEQ_BLOCK) as usize).unk_24(),
     );
-    platform::write_f32(this + DCamera::OFFSET_UNK_344, camera_view.unk_36c());
-    platform::write_f32(this + DCamera::OFFSET_UNK_348, camera_view.unk_370());
-    platform::write_f32(this + DCamera::OFFSET_UNK_34C, camera_view.unk_374());
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_344( camera_view.unk_36c());
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_348( camera_view.unk_370());
+    crate::game::layouts::RecCameraWriteCutsceneLayersThis::at(this as usize).set_unk_34c( camera_view.unk_374());
     vmethod0(this + DCamera::OFFSET_UNK_2C8, 0x14);
     let fade = platform::read_f32(0x8042_A0F0);
     call_f32x4_u32(

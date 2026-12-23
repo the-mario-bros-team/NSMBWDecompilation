@@ -222,9 +222,9 @@ pub unsafe fn create_801102d0(object: usize) -> u32 {
     // observed 0x80110470: `stfs f7,0x320(r30)` - the four words start at +0x320;
     // +0x800 is only zeroed later at 0x8011057C.
     crate::game::layouts::DActor::at(object as usize).visible_offset().set_x(f32::from_bits(platform::read_u32(DATA_802F4B70)));
-    crate::game::layouts::DActor::at(object as usize).visible_offset().set_y(f32::from_bits(platform::read_u32(DATA_802F4B70 + 4)));
-    crate::game::layouts::DActor::at(object as usize).visible_size().set_x(f32::from_bits(platform::read_u32(DATA_802F4B70 + 8)));
-    crate::game::layouts::DActor::at(object as usize).visible_size().set_y(f32::from_bits(platform::read_u32(DATA_802F4B70 + 0xC)));
+    crate::game::layouts::DActor::at(object as usize).visible_offset().set_y(f32::from_bits(crate::game::layouts::Data802f4b70Record::at(DATA_802F4B70).unk_4()));
+    crate::game::layouts::DActor::at(object as usize).visible_size().set_x(f32::from_bits(crate::game::layouts::Data802f4b70Record::at(DATA_802F4B70).unk_8()));
+    crate::game::layouts::DActor::at(object as usize).visible_size().set_y(f32::from_bits(crate::game::layouts::Data802f4b70Record::at(DATA_802F4B70).unk_c()));
     crate::game::layouts::DActor::at(object as usize).set_unk_36d(0);
     if (crate::game::layouts::DaEnHatenaBalloon::at(object as usize).entry_class() as u32) == 0 {
         let player = platform::call1(FUN_8005F900, crate::game::layouts::DaEnHatenaBalloon::at(object as usize).player_index()) as usize;
@@ -564,7 +564,7 @@ pub unsafe fn anm_set(object: usize, index: usize) {
     let mut id = crate::platform::GuestLocal::new( [platform::call2(
         FUN_8023A0B0,
         (object + DaEnHatenaBalloon::OFFSET_ARCHIVE) as u32,
-        platform::read_u32(SDA_63C8_TABLE + index * 4),
+        crate::game::layouts::Sda63c8TableRecord::at(SDA_63C8_TABLE).entry(index),
     )]);
     platform::call4(
         FUN_801651F0,
@@ -583,7 +583,7 @@ pub unsafe fn anm_set(object: usize, index: usize) {
     id[0] = platform::call2(
         FUN_8023A0B0,
         (object + DaEnHatenaBalloon::OFFSET_ARCHIVE) as u32,
-        platform::read_u32(SDA_63C0_TABLE + index * 4),
+        crate::game::layouts::Sda63c0TableRecord::at(SDA_63C0_TABLE).entry(index),
     );
     platform::call4(
         FUN_801651F0,
@@ -1625,7 +1625,7 @@ pub unsafe fn point_bg_check(
     let mut saved_box = [0u32; 12];
     let mut index = 0;
     while index < 12 {
-        saved_box[index] = platform::read_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + index * 4);
+        saved_box[index] = crate::game::layouts::DBaseActor::at(actor).arr_75c(index);
         index += 1;
     }
     let saved_x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
@@ -1689,7 +1689,7 @@ pub unsafe fn point_bg_check(
     }
     index = 0;
     while index < 12 {
-        platform::write_u32(actor + DaEnHatenaBalloon::OFFSET_COLLISION_BOXES + index * 4, saved_box[index]);
+        crate::game::layouts::DBaseActor::at(actor).set_arr_75c(index, saved_box[index]);
         index += 1;
     }
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(saved_x));
@@ -2613,8 +2613,8 @@ pub unsafe fn normal_vs_en_hit_check(this: usize, first: usize, second: usize) {
     if length <= read_f32(R2_5D10_ZERO) as f64 {
         *delta = [
             read_f32(W106_DATA_80377DD4),
-            read_f32(W106_DATA_80377DD4 + 4),
-            read_f32(W106_DATA_80377DD4 + 8),
+            crate::game::layouts::W106Data80377dd4Record::at(W106_DATA_80377DD4).unk_4(),
+            crate::game::layouts::W106Data80377dd4Record::at(W106_DATA_80377DD4).unk_8(),
         ];
     } else {
         platform::call1(W106_FUN_80170980, delta.as_mut_ptr() as u32);
@@ -2993,7 +2993,7 @@ pub unsafe fn all_bgcheck(object: usize, out: usize) -> u32 {
     for group in 0..4usize {
         // observed: the mask word is loaded as a float and used through
         // `(uint)`, so its bit pattern is the mask.
-        let mask = platform::read_u32(W106_TBL_802F4B20 + group * 0x14 + 0x10);
+        let mask = crate::game::layouts::W106Tbl802f4b20Record::at(W106_TBL_802F4B20).arr_10(group);
         let mut sub_mask = 0u32;
         for point in 0..2usize {
             let base = W106_TBL_802F4B20 + group * 0x14 + point * 8;

@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1A4, Tbl8042C1A8};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
@@ -1589,8 +1590,8 @@ pub unsafe fn monty_mole_create_body_model_80a360d0(this: usize) {
 /// the body reads it at run time instead of transcribing it.
 pub unsafe fn monty_mole_face_player_and_step_angle_y_to_limit_80a369b0(this: usize) -> u32 {
     let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
-    let step = platform::read_u16(W135_TABLE_8042C1A8 + 2 * side as usize) as i16;
-    let limit = platform::read_u16(W135_TABLE_8042C1A4 + 2 * side as usize) as i16;
+    let step = Tbl8042C1A8::at(W135_TABLE_8042C1A8).arr_0_u16x2(side as usize) as i16;
+    let limit = Tbl8042C1A4::at(W135_TABLE_8042C1A4).arr_0(side as usize) as i16;
 
     crate::game::layouts::DActor::at(this as usize).set_facing(side);
     let current = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16).wrapping_add(step);
@@ -1633,7 +1634,7 @@ pub unsafe fn monty_mole_face_player_and_step_angle_y_to_limit_80a369b0(this: us
 pub unsafe fn monty_mole_chase_angle_y_to_side_limit_80a36a50(this: usize) -> u32 {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: `rlwinm r0,r0,1,0,30` doubles the side byte for the i16 table.
-    let target = read_i16(W139_TABLE_8042C1A4 + side * 2) as i32;
+    let target = Tbl8042C1A4::at(W139_TABLE_8042C1A4).arr_0_i16x2(side) as i32;
     call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,

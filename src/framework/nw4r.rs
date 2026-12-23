@@ -9,6 +9,7 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{RecNw4rSndRemoteSpeakerCtorSlot, RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot, RecNw4rSndRemoteSpeakerSetupSlot, RecNw4rSndRemoteSpeakerShutdownSlot, RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot, RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot, RecNw4rSndRemoteSpeakerUpdateSlot, RecNw4rSndRemoteSpeakerUpdateStreamDataSlot};
     use crate::game::player::*;
     use crate::game::layouts::Nw4rSndDetailPlayerHeap;
 
@@ -140,12 +141,12 @@ pub unsafe fn nw4r_snd_detail_player_heap_clear(pool: usize) {
 /// set/get/cancel pattern in the sibling functions.
 pub unsafe fn nw4r_snd_remote_speaker_ctor(slot: usize) -> usize {
     for offset in 0..6 {
-        platform::write_u8(slot + offset, 0);
+        RecNw4rSndRemoteSpeakerCtorSlot::at(slot).set_unk_0_by_1_u8(offset, 0);
     }
-    platform::write_u32(slot + SLOT_STATE, 0);
-    platform::write_u32(slot + SLOT_REQUEST, 0);
-    platform::write_u32(slot + SLOT_REQUEST_ALT, 0);
-    platform::write_u32(slot + SLOT_COMPLETION, 0);
+    RecNw4rSndRemoteSpeakerCtorSlot::at(slot).set_unk_0_by_1(SLOT_STATE, 0);
+    RecNw4rSndRemoteSpeakerCtorSlot::at(slot).set_unk_0_by_1(SLOT_REQUEST, 0);
+    RecNw4rSndRemoteSpeakerCtorSlot::at(slot).set_unk_0_by_1(SLOT_REQUEST_ALT, 0);
+    RecNw4rSndRemoteSpeakerCtorSlot::at(slot).set_unk_0_by_1(SLOT_COMPLETION, 0);
 
     platform::call1(ALARM_INIT, (slot + SLOT_ALARM_A_OBJ) as u32);
     platform::call2(ALARM_SET_USER, (slot + SLOT_ALARM_A_OBJ) as u32, slot as u32);
@@ -191,29 +192,29 @@ pub unsafe fn nw4r_snd_remote_speaker_ctor(slot: usize) -> usize {
 pub unsafe fn nw4r_snd_remote_speaker_setup(slot: usize, completion: u32) -> u32 {
     let token = call0_u32(IRQ_DISABLE);
 
-    platform::write_u8(slot + SLOT_RUNNING, 0);
-    platform::write_u8(slot + SLOT_SCAN_ENABLE, 0);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_RUNNING, 0);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_SCAN_ENABLE, 0);
     platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_A_OBJ) as u32);
-    platform::write_u8(slot + SLOT_ALARM_A, 0);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
     platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_B_OBJ) as u32);
-    platform::write_u8(slot + SLOT_ALARM_B, 0);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 0);
 
     // observed: the C clears +6 and +7 a second time before publishing state.
-    platform::write_u8(slot + SLOT_ALARM_A, 0);
-    platform::write_u8(slot + SLOT_RUNNING, 0);
-    platform::write_u8(slot + SLOT_SCAN_ENABLE, 1);
-    platform::write_u8(slot + SLOT_ALARM_B, 0);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_RUNNING, 0);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_SCAN_ENABLE, 1);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 0);
 
-    let callback = platform::read_u32(slot + SLOT_COMPLETION);
+    let callback = RecNw4rSndRemoteSpeakerSetupSlot::at(slot).unk_0_by_1_u32(SLOT_COMPLETION);
     if callback != 0 {
-        let index = platform::read_u32(slot + SLOT_INDEX);
+        let index = RecNw4rSndRemoteSpeakerSetupSlot::at(slot).unk_0_by_1_u32(SLOT_INDEX);
         platform::call2(callback as usize, index, 0);
-        platform::write_u8(slot + SLOT_CALLBACK_ENABLE, 0);
+        RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_CALLBACK_ENABLE, 0);
     }
 
-    platform::write_u32(slot + SLOT_REQUEST, 1);
-    platform::write_u32(slot + SLOT_COMPLETION, completion);
-    platform::write_u8(slot + SLOT_STARTED, 1);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1_u32(SLOT_REQUEST, 1);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1_u32(SLOT_COMPLETION, completion);
+    RecNw4rSndRemoteSpeakerSetupSlot::at(slot).set_unk_0_by_1(SLOT_STARTED, 1);
 
     platform::call1(IRQ_RESTORE, token);
     1
@@ -248,23 +249,23 @@ pub unsafe fn nw4r_snd_remote_speaker_setup(slot: usize, completion: u32) -> u32
 pub unsafe fn nw4r_snd_remote_speaker_shutdown(slot: usize, completion: u32) {
     let token = call0_u32(IRQ_DISABLE);
 
-    platform::write_u8(slot + SLOT_RUNNING, 0);
-    platform::write_u8(slot + SLOT_SCAN_ENABLE, 0);
+    RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1(SLOT_RUNNING, 0);
+    RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1(SLOT_SCAN_ENABLE, 0);
     platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_A_OBJ) as u32);
-    platform::write_u8(slot + SLOT_ALARM_A, 0);
+    RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
     platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_B_OBJ) as u32);
-    platform::write_u8(slot + SLOT_ALARM_B, 0);
+    RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 0);
 
-    let callback = platform::read_u32(slot + SLOT_COMPLETION);
+    let callback = RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).unk_0_by_1_u32(SLOT_COMPLETION);
     if callback != 0 {
-        let index = platform::read_u32(slot + SLOT_INDEX);
+        let index = RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).unk_0_by_1_u32(SLOT_INDEX);
         platform::call2(callback as usize, index, 0);
-        platform::write_u8(slot + SLOT_CALLBACK_ENABLE, 0);
+        RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1(SLOT_CALLBACK_ENABLE, 0);
     }
 
-    platform::write_u32(slot + SLOT_REQUEST, 3);
-    platform::write_u32(slot + SLOT_COMPLETION, completion);
-    platform::write_u8(slot + SLOT_STARTED, 0);
+    RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1_u32(SLOT_REQUEST, 3);
+    RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1_u32(SLOT_COMPLETION, completion);
+    RecNw4rSndRemoteSpeakerShutdownSlot::at(slot).set_unk_0_by_1(SLOT_STARTED, 0);
 
     platform::call1(IRQ_RESTORE, token);
 }
@@ -306,35 +307,35 @@ pub unsafe fn nw4r_snd_remote_speaker_shutdown(slot: usize, completion: u32) {
 /// # Confidence
 /// high - the three arms are explicit. The meaning of "mode" 1/4/0 is unknown.
 pub unsafe fn nw4r_snd_remote_speaker_update(slot: usize) {
-    if platform::read_u8(slot + SLOT_BUSY) != 0 {
+    if RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).unk_0_by_1_u8(SLOT_BUSY) != 0 {
         return;
     }
 
-    let mut request = platform::read_u32(slot + SLOT_REQUEST);
+    let mut request = RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).unk_0_by_1(SLOT_REQUEST);
     if request == 0 {
-        request = platform::read_u32(slot + SLOT_REQUEST_ALT);
+        request = RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).unk_0_by_1(SLOT_REQUEST_ALT);
     }
-    platform::write_u32(slot + SLOT_REQUEST, 0);
-    platform::write_u32(slot + SLOT_REQUEST_ALT, 0);
+    RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1(SLOT_REQUEST, 0);
+    RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1(SLOT_REQUEST_ALT, 0);
 
-    let handle = platform::read_u32(slot + SLOT_INDEX);
+    let handle = RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).unk_0_by_1(SLOT_INDEX);
     match request {
         1 => {
-            platform::write_u8(slot + SLOT_CALLBACK_ENABLE, 1);
-            platform::write_u8(slot + SLOT_BUSY, 1);
-            platform::write_u32(slot + SLOT_STATE, 1);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1_u8(SLOT_CALLBACK_ENABLE, 1);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1_u8(SLOT_BUSY, 1);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1(SLOT_STATE, 1);
             platform::call3(ASYNC_START, handle, 1, 0x8027_0720);
         }
         2 => {
-            platform::write_u8(slot + SLOT_CALLBACK_ENABLE, 1);
-            platform::write_u8(slot + SLOT_BUSY, 1);
-            platform::write_u32(slot + SLOT_STATE, 3);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1_u8(SLOT_CALLBACK_ENABLE, 1);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1_u8(SLOT_BUSY, 1);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1(SLOT_STATE, 3);
             platform::call3(ASYNC_START, handle, 4, 0x8027_0830);
         }
         3 => {
-            platform::write_u8(slot + SLOT_CALLBACK_ENABLE, 1);
-            platform::write_u8(slot + SLOT_BUSY, 1);
-            platform::write_u32(slot + SLOT_STATE, 5);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1_u8(SLOT_CALLBACK_ENABLE, 1);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1_u8(SLOT_BUSY, 1);
+            RecNw4rSndRemoteSpeakerUpdateSlot::at(slot).set_unk_0_by_1(SLOT_STATE, 5);
             platform::call3(ASYNC_START, handle, 0, 0x8027_0920);
         }
         _ => {}
@@ -402,7 +403,7 @@ pub unsafe fn nw4r_snd_remote_speaker_update(slot: usize) {
 /// scan over-reads, and the body reproduces that faithfully.
 pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: usize) {
     // observed: `bl 0x802DCD6C` - outlined save of r25..r31; no data effect.
-    if platform::read_u32(slot + SLOT_STATE) != 4 {
+    if RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).unk_0_by_1_u32(SLOT_STATE) != 4 {
         return;
     }
 
@@ -410,7 +411,7 @@ pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: us
     // Two unrolled blocks of ten words: `mtspr CTR,2`, ten `lwz` at
     // `0x80270460..0x80270514`, then `r6 += 0x28` and `bdnz`.
     let mut has_work = false;
-    if platform::read_u8(slot + SLOT_SCAN_ENABLE) != 0 {
+    if RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).unk_0_by_1(SLOT_SCAN_ENABLE) != 0 {
         'scan: for block in 0..2 {
             for word in 0..10 {
                 let address = params + (block * 10 + word) * 4;
@@ -422,12 +423,12 @@ pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: us
         }
     }
 
-    let rising_edge = platform::read_u8(slot + SLOT_RUNNING) == 0 && has_work;
-    let falling_edge = platform::read_u8(slot + SLOT_RUNNING) != 0 && !has_work;
+    let rising_edge = RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).unk_0_by_1(SLOT_RUNNING) == 0 && has_work;
+    let falling_edge = RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).unk_0_by_1(SLOT_RUNNING) != 0 && !has_work;
 
     if has_work {
         let token = call0_u32(IRQ_DISABLE);
-        let handle = platform::read_u32(slot + SLOT_INDEX);
+        let handle = RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).unk_0_by_1_u32(SLOT_INDEX);
         if platform::call1(ASYNC_READY, handle) == 0 {
             platform::call1(IRQ_RESTORE, token);
             return;
@@ -435,8 +436,8 @@ pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: us
 
         // observed: `flag = countLeadingZeros(byte) >> 5` - 1 when the byte is
         // 0, else 0 - then the byte is cleared before it is used.
-        let flag = (platform::read_u8(slot + SLOT_PENDING) as u32).leading_zeros() >> 5;
-        platform::write_u8(slot + SLOT_PENDING, 0);
+        let flag = (RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).unk_0_by_1(SLOT_PENDING) as u32).leading_zeros() >> 5;
+        RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_PENDING, 0);
 
         let mut built = crate::platform::GuestLocal::new( [0u8; 56]);
         let built_addr = built.as_mut_ptr() as usize;
@@ -450,18 +451,18 @@ pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: us
         );
 
         if platform::call3(ASYNC_SUBMIT, handle, built_addr as u32, 0x14) != 0 {
-            platform::write_u32(slot + SLOT_REQUEST_ALT, 1);
-            platform::write_u32(slot + SLOT_STATE, 0);
-            platform::write_u8(slot + SLOT_RUNNING, 0);
-            platform::write_u8(slot + SLOT_SCAN_ENABLE, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1_u32(SLOT_REQUEST_ALT, 1);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1_u32(SLOT_STATE, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_RUNNING, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_SCAN_ENABLE, 0);
             platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_A_OBJ) as u32);
-            platform::write_u8(slot + SLOT_ALARM_A, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
             platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_B_OBJ) as u32);
-            platform::write_u8(slot + SLOT_ALARM_B, 0);
-            platform::write_u8(slot + SLOT_ALARM_A, 0);
-            platform::write_u8(slot + SLOT_RUNNING, 0);
-            platform::write_u8(slot + SLOT_SCAN_ENABLE, 1);
-            platform::write_u8(slot + SLOT_ALARM_B, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_RUNNING, 0);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_SCAN_ENABLE, 1);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 0);
             platform::call1(IRQ_RESTORE, token);
             return;
         }
@@ -470,7 +471,7 @@ pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: us
 
     if rising_edge {
         let token = call0_u32(IRQ_DISABLE);
-        if platform::read_u8(slot + SLOT_ALARM_A) == 0 {
+        if RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).unk_0_by_1(SLOT_ALARM_A) == 0 {
             // observed: `(OS_BUS_CLOCK >> 2) * 0x1E0` as a 64-bit tick count.
             // `OSSecondsToTicks(s) = s * (OS_BUS_CLOCK / 4)`, so this is 480 s.
             let bus = platform::read_u32(OS_BUS_CLOCK);
@@ -485,18 +486,18 @@ pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: us
             );
             // observed: `*(u64 *)(slot + 0xA0) = OSGetTime()`.
             let now = call_u64(OS_GET_TIME);
-            platform::write_u32(slot + SLOT_TIME, (now >> 32) as u32);
-            platform::write_u32(slot + SLOT_TIME + 4, now as u32);
-            platform::write_u8(slot + SLOT_ALARM_A, 1);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1_u32(SLOT_TIME, (now >> 32) as u32);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_4_by_1(SLOT_TIME, now as u32);
+            RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 1);
         }
         platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_B_OBJ) as u32);
-        platform::write_u8(slot + SLOT_ALARM_B, 0);
+        RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 0);
         platform::call1(IRQ_RESTORE, token);
     }
 
     if falling_edge {
         let token = call0_u32(IRQ_DISABLE);
-        platform::write_u8(slot + SLOT_ALARM_B, 1);
+        RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 1);
         platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_B_OBJ) as u32);
         // observed: `FUN_801ab540(alarm + 0x70, r4, 0, bus >> 2, 0x80270A60)`
         // - a one-shot alarm of `bus / 4` ticks, i.e. one second
@@ -513,7 +514,7 @@ pub unsafe fn nw4r_snd_remote_speaker_update_stream_data(slot: usize, params: us
         platform::call1(IRQ_RESTORE, token);
     }
 
-    platform::write_u8(slot + SLOT_RUNNING, has_work as u8);
+    RecNw4rSndRemoteSpeakerUpdateStreamDataSlot::at(slot).set_unk_0_by_1(SLOT_RUNNING, has_work as u8);
     // observed: `bl 0x802DCDB8` - outlined restore of r25..r31; no data effect.
 }
 
@@ -560,26 +561,26 @@ pub unsafe fn nw4r_snd_remote_speaker_speaker_on_callback(index: u32, result: i3
     let slot = nw4r_snd_detail_remote_speaker_manager_get_remote_speaker(table, index) as usize;
 
     if result == 0 {
-        platform::write_u8(slot + SLOT_PENDING, 1);
+        RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).set_unk_0_by_1(SLOT_PENDING, 1);
         platform::call3(MEMSET, (slot + SLOT_PARAMS) as u32, 0, 0x20);
-        platform::write_u32(slot + SLOT_STATE, 2);
-        platform::write_u32(slot + SLOT_REQUEST_ALT, 2);
+        RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_STATE, 2);
+        RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_REQUEST_ALT, 2);
     } else if result == -2 {
-        platform::write_u32(slot + SLOT_REQUEST_ALT, 1);
+        RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_REQUEST_ALT, 1);
     } else {
         // observed: -1, -3 and every other code share the same store.
-        platform::write_u32(slot + SLOT_STATE, 0);
+        RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_STATE, 0);
     }
 
     if result != 0 && result != -2 {
-        let callback = platform::read_u32(slot + SLOT_COMPLETION);
-        if platform::read_u8(slot + SLOT_CALLBACK_ENABLE) != 0 && callback != 0 {
+        let callback = RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).unk_0_by_1_u32(SLOT_COMPLETION);
+        if RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).unk_0_by_1(SLOT_CALLBACK_ENABLE) != 0 && callback != 0 {
             platform::call2(callback as usize, index, result as u32);
-            platform::write_u32(slot + SLOT_COMPLETION, 0);
+            RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_COMPLETION, 0);
         }
     }
 
-    platform::write_u8(slot + SLOT_BUSY, 0);
+    RecNw4rSndRemoteSpeakerSpeakerOnCallbackSlot::at(slot).set_unk_0_by_1(SLOT_BUSY, 0);
 }
 
 /// Completion handler B: applies the result of the "mode 4" request.
@@ -613,22 +614,22 @@ pub unsafe fn nw4r_snd_remote_speaker_speaker_play_callback(index: u32, result: 
     let slot = nw4r_snd_detail_remote_speaker_manager_get_remote_speaker(table, index) as usize;
 
     if result == 0 {
-        platform::write_u32(slot + SLOT_STATE, 4);
+        RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_STATE, 4);
     } else if result == -2 {
-        platform::write_u32(slot + SLOT_REQUEST_ALT, 2);
+        RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_REQUEST_ALT, 2);
     } else {
-        platform::write_u32(slot + SLOT_STATE, 0);
+        RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_STATE, 0);
     }
 
     if result != -2 {
-        let callback = platform::read_u32(slot + SLOT_COMPLETION);
-        if platform::read_u8(slot + SLOT_CALLBACK_ENABLE) != 0 && callback != 0 {
+        let callback = RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot::at(slot).unk_0_by_1_u32(SLOT_COMPLETION);
+        if RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot::at(slot).unk_0_by_1(SLOT_CALLBACK_ENABLE) != 0 && callback != 0 {
             platform::call2(callback as usize, index, result as u32);
-            platform::write_u32(slot + SLOT_COMPLETION, 0);
+            RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot::at(slot).set_unk_0_by_1_u32(SLOT_COMPLETION, 0);
         }
     }
 
-    platform::write_u8(slot + SLOT_BUSY, 0);
+    RecNw4rSndRemoteSpeakerSpeakerPlayCallbackSlot::at(slot).set_unk_0_by_1(SLOT_BUSY, 0);
 }
 
 /// Alarm A handler: takes the interrupt lock and reads the alarm's user data.
@@ -695,11 +696,11 @@ pub unsafe fn nw4r_snd_remote_speaker_interval_alarm_handler(alarm: u32) {
     let token = call0_u32(IRQ_DISABLE);
     let slot = platform::call1(ALARM_GET_USER, alarm) as usize;
 
-    if platform::read_u8(slot + SLOT_ALARM_A) != 0 {
+    if RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).unk_0_by_1(SLOT_ALARM_A) != 0 {
         platform::call1(ALARM_CANCEL, (slot + SLOT_ALARM_A_OBJ) as u32);
-        platform::write_u8(slot + SLOT_ALARM_A, 0);
+        RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_A, 0);
     }
-    platform::write_u8(slot + SLOT_ALARM_B, 0);
+    RecNw4rSndRemoteSpeakerIntervalAlarmHandlerSlot::at(slot).set_unk_0_by_1(SLOT_ALARM_B, 0);
 
     platform::call1(IRQ_RESTORE, token);
 }

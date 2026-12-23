@@ -1,0 +1,15 @@
+{
+  "name": "ArcUnk802b1c30ArrayArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_4_x8",
+      "stride": 8
+    }
+  ]
+}

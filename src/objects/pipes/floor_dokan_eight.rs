@@ -111,7 +111,7 @@ pub unsafe fn execute_state_move_80680fd0(this: usize) {
     if DaFloorDokanEight::at(this).unk_372c() != 0 {
         let neutral = zero;
         for i in 0..4usize {
-            let w = platform::read_f32(this + DaFloorDokanEight::OFFSET_UNK_3734 + i * 4);
+            let w = crate::game::layouts::DBaseActor::at(this).arr_3734(i);
             if w != neutral {
                 let player = abi_call1!(0x8005_F900, i) as usize;
                 if player != 0 {
@@ -580,10 +580,10 @@ pub unsafe fn set_player_dokan_in_80680e80(this: usize) {
     let z = DBaseActor::at(this).pos().z();
 
     // observed: the same phase is recomputed for the two calls.
-    let raw_phase = platform::read_u16(this + DaFloorDokanEight::OFFSET_UNK_36F4 + index * 2) as i16;
+    let raw_phase = crate::game::layouts::DaFloorDokanEight::at(this).arr_36f4(index) as i16;
     let cosine_phase = raw_phase.wrapping_add(0x4000) as u16;
     let cosine = f32_of_f32(0x8023_7C40, cosine_phase as f32 * inverse256);
-    let sine_phase = (platform::read_u16(this + DaFloorDokanEight::OFFSET_UNK_36F4 + index * 2) as i16)
+    let sine_phase = (crate::game::layouts::DaFloorDokanEight::at(this).arr_36f4(index) as i16)
         .wrapping_add(0x4000) as u16;
     let sine = f32_of_f32(0x8023_7BD0, sine_phase as f32 * inverse256);
 
@@ -689,9 +689,9 @@ pub unsafe fn create_floor_dokan_eight_8067fc80(this: usize) -> u32 {
             1,
             1,
         );
-        platform::write_u8(this + index * 0x74 + 0x41E, platform::read_u8(0x8042_9D28));
-        platform::write_u8(this + index * 0x74 + 0x41B, 0x0D);
-        platform::write_u32(this + index * 0x74 + 0x410, 0x10000);
+        crate::game::layouts::DBaseActor::at(this).set_arr_41e(index, platform::read_u8(0x8042_9D28));
+        crate::game::layouts::DBaseActor::at(this).set_arr_41b(index, 0x0D);
+        crate::game::layouts::DBaseActor::at(this).set_arr_410(index, 0x10000);
         abi_call1!(0x800D_AE80, segment);
     }
 
@@ -929,7 +929,7 @@ pub unsafe fn rebuild_floor_dokan_slot_levels_80680cd0(this: usize) {
 
     let mut block = 0usize;
     while block < 8 {
-        let mut node = platform::read_u32(this + block * 0x74 + 0x3E4) as usize;
+        let mut node = crate::game::layouts::DaFloorDokanEight::at(this).arr_3e4(block) as usize;
         while node != 0 {
             let element = DaFloorDokanEightNode::at(node).unk_4() as usize;
             if element != 0 {
@@ -971,7 +971,7 @@ pub unsafe fn rebuild_floor_dokan_slot_levels_80680cd0(this: usize) {
             if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + DaFloorDokanEight::OFFSET_UNK_3734 + index * 4, half * value);
+            crate::game::layouts::DaFloorDokanEight::at(this).set_arr_3734(index, half * value);
             DaFloorDokanEight::at(this).set_unk_372c(1);
         }
         index += 1;

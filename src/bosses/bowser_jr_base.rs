@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDEnBossKoopaJrBasePartner, RecSFStateVirtualIdDEnBossKoopaJrBaseSuperIdNode};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnBossKoopaJrBase};
 use crate::game::stage::*;
@@ -1051,7 +1052,7 @@ pub unsafe fn s_f_state_virtual_id_d_en_boss_koopa_jr_base_destruct(this: usize,
 pub unsafe fn s_f_state_virtual_id_d_en_boss_koopa_jr_base_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let parent = read_u32(node + 0x30) as usize;
+        let parent = RecSFStateVirtualIdDEnBossKoopaJrBaseSuperIdNode::at(node).unk_30() as usize;
         if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
@@ -1595,7 +1596,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_calc_look_angle(this: usize) {
     let mut pitch = call2_f64_i16(0x8016_11C0, dz as f64, length)
         .wrapping_sub(
             ((DBaseActor::at(this as usize).angle().z() as u16) as i16)
-                .wrapping_add(read_u16(partner + 0x104) as i16),
+                .wrapping_add(RecDEnBossKoopaJrBasePartner::at(partner).unk_104() as i16),
         ) as i32;
     DEnBossKoopaJrBase::at(this).set_look_pitch(pitch as i16);
     let lowest = platform::call1(actor_method(this, 0x400), this as u32) as i16 as i32;
@@ -1620,7 +1621,7 @@ pub unsafe fn d_en_boss_koopa_jr_base_calc_look_angle(this: usize) {
     yaw = (yaw as i16)
         .wrapping_sub(
             ((DBaseActor::at(this as usize).angle().y() as u16) as i16)
-                .wrapping_add(read_u16(partner + 0x102) as i16),
+                .wrapping_add(RecDEnBossKoopaJrBasePartner::at(partner).unk_102() as i16),
         ) as i32;
     DEnBossKoopaJrBase::at(this).set_look_yaw(yaw as i16);
     let low = table[(side + 2) & 3] as i32;

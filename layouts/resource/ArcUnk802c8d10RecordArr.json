@@ -1,0 +1,29 @@
+{
+  "name": "ArcUnk802c8d10RecordArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_14_x1",
+      "stride": 1
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_18_x1",
+      "stride": 1
+    },
+    {
+      "offset": 52,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_34_x1",
+      "stride": 1
+    }
+  ]
+}

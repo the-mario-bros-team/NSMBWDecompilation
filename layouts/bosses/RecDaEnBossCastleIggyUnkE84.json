@@ -1,0 +1,16 @@
+{
+  "name": "RecDaEnBossCastleIggyUnkE84",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":916,"size":null,"type":"object","name":"unk_394"},
+    {"offset":1564,"size":1,"type":"u8","name":"unk_61c"},
+    {"offset":1652,"size":null,"type":"object","name":"unk_674"},
+    {"offset":1756,"size":4,"type":"i32","name":"unk_6dc"},
+    {"offset":1760,"size":4,"type":"u32","name":"unk_6e0"},
+    {"offset":1772,"size":1,"type":"u8","name":"unk_6ec"},
+    {"offset":1773,"size":1,"type":"u8","name":"unk_6ed"},
+    {"offset":1937,"size":1,"type":"u8","name":"unk_791"}
+  ]
+}

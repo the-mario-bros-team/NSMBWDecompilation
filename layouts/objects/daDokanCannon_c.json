@@ -200,6 +200,13 @@
       "note": "Four-entry ring indexed by ring_cursor (+0x654): fn_806771c0 writes scale_track_b into it and reads the entry two steps back into 0x5D4; fn_80677110 sets all four to 1.0."
     },
     {
+      "offset": 1596,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_63c",
+      "stride": 4
+    },
+    {
       "offset": 1612,
       "size": 4,
       "type": "u32",

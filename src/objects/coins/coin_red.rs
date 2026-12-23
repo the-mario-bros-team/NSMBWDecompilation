@@ -51,7 +51,7 @@ use crate::game::layouts::{DaEnRedcoinEventRecord};
 /// are literal; the meaning of the item ids is inferred from the drop path.
 pub unsafe fn select_items(owner: usize) {
     for index in 0..4usize {
-        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_67C + index * 4, 0);
+        crate::game::layouts::DaEnRedcoin::at(owner).set_arr_67c(index, 0);
 
         let player = call1(FN_8005F900, index as u32);
         if player == 0 {
@@ -68,7 +68,7 @@ pub unsafe fn select_items(owner: usize) {
             continue;
         }
 
-        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_67C + index * 4, 1);
+        crate::game::layouts::DaEnRedcoin::at(owner).set_arr_67c(index, 1);
         let stage = DaPlBase::at(player as usize).powerup();
         let item = if stage.wrapping_sub(2) < 5 {
             7
@@ -77,7 +77,7 @@ pub unsafe fn select_items(owner: usize) {
                 crate::platform::rel(0x80B3_1328) + DaEnRedcoin::at(owner).unk_66c() as usize * 4,
             )
         };
-        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_68C + index * 4, item);
+        crate::game::layouts::DaEnRedcoin::at(owner).set_arr_68c(index, item);
     }
 }
 
@@ -262,7 +262,7 @@ pub unsafe fn award_items(this: usize) {
     let zero = read_f32(crate::platform::rel(0x80B3_12F8));
 
     for slot in 0..4usize {
-        if platform::read_i32(this + slot * 4 + 0x67C) == 0 {
+        if crate::game::layouts::DaEnRedcoin::at(this).arr_67c_i32(slot) == 0 {
             continue;
         }
         let player = call1(FN_8005F900, slot as u32) as usize;

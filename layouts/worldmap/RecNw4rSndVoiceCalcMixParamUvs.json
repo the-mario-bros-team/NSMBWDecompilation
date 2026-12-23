@@ -1,0 +1,19 @@
+{
+  "name": "RecNw4rSndVoiceCalcMixParamUvs",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "stride": 4
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2",
+      "stride": 4
+    }
+  ]
+}

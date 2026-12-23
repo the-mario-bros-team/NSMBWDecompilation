@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c42a80Current};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossLudwig};
 use crate::game::bosses::*;
 
@@ -490,7 +491,7 @@ pub unsafe fn init_ludwig_actor_80c3d730(actor: usize) -> u32 {
     platform::call0(0x800B_30C0);
 
     platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT, platform::read_u32(crate::platform::rel(0x80C5_8830)));
-    platform::write_u32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4, platform::read_u32(crate::platform::rel(0x80C5_8834)));
+    DBaseActor::at(actor).set_unk_844(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_8834))));
     DaEnBossLudwig::at(actor).set_unk_750(crate::platform::rel(0x80C6_71D8)); // &PTR_DAT_80c671d8
     DEnTorideKokoopa::at(actor).set_unk_754(crate::platform::rel(0x80C6_7200)); // &PTR_s_jump_st_80c67200
     DEnTorideKokoopa::at(actor).set_unk_758(crate::platform::rel(0x80C6_7274)); // &PTR_s_throw_st_80c67274
@@ -507,10 +508,10 @@ pub unsafe fn init_ludwig_actor_80c3d730(actor: usize) -> u32 {
         actor as u32,
         crate::platform::rel(0x80C5_87AC),
     );
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x1c, platform::read_u32(crate::platform::rel(0x80C6_75AC)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x20, platform::read_u32(crate::platform::rel(0x80C6_75B0)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x24, platform::read_u32(crate::platform::rel(0x80C6_75B4)));
-    platform::write_u32(actor + DActor::OFFSET_CC + 0x28, platform::read_u32(crate::platform::rel(0x80C6_75B8)));
+    DBaseActor::at(actor).set_unk_164(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_75AC))));
+    DBaseActor::at(actor).set_unk_168(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_75B0))));
+    DBaseActor::at(actor).set_unk_16c(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C6_75B4))));
+    DActor::at(actor).set_unk_170_u32(platform::read_u32(crate::platform::rel(0x80C6_75B8)));
     platform::call1(0x8008_C330, (actor + DActor::OFFSET_CC) as u32);
 
     platform::call5(
@@ -666,7 +667,7 @@ pub unsafe fn search_player_and_check_x_range_80c3e270(actor: usize, out_byte: u
 
         let second = call_f32_0(0x800B_30C0);
         let lower = (2.0f64
-            + (((platform::read_f32(actor + DEnTorideKokoopa::OFFSET_MOVE_LIMIT + 0x4) as f64 + second as f64) as f32) as f64))
+            + (((DBaseActor::at(actor).unk_844() as f64 + second as f64) as f32) as f64))
             as f32;
         let margin = platform::read_f32(crate::platform::rel(0x80C5_8844)); // 2.0
 
@@ -957,13 +958,13 @@ pub unsafe fn find_chain_node_before_flagged_80c42a80(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c42a80Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_2A80u32), || find_chain_node_before_flagged_80c42a80(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_2A80u32), || find_chain_node_before_flagged_80c42a80(Rec80c42a80Current::at(current).unk_30() as usize))
     }
 }
 
@@ -1787,10 +1788,10 @@ pub unsafe fn return_data_80358244_80c42990() -> u32 {
 /// confirms the four float stores.
 pub unsafe fn copy_floats_and_bind_80c3dfe0(this: usize) {
     // observed: r8 = 0x80C67550; lfs 0x5C/0x60/0x64/0x68(r8).
-    platform::write_f32(this + DActor::OFFSET_CC + 0x1c, platform::read_f32(crate::platform::rel(0x80C6_75AC)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x20, platform::read_f32(crate::platform::rel(0x80C6_75B0)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x24, platform::read_f32(crate::platform::rel(0x80C6_75B4)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x28, platform::read_f32(crate::platform::rel(0x80C6_75B8)));
+    DBaseActor::at(this).set_unk_164(platform::read_f32(crate::platform::rel(0x80C6_75AC)));
+    DBaseActor::at(this).set_unk_168(platform::read_f32(crate::platform::rel(0x80C6_75B0)));
+    DBaseActor::at(this).set_unk_16c(platform::read_f32(crate::platform::rel(0x80C6_75B4)));
+    DActor::at(this).set_unk_170_u32(platform::read_f32(crate::platform::rel(0x80C6_75B8)).to_bits());
 
     // observed: `lis r7,0x80c6; addi r7,r7,-0x78B8` = 0x80C58748; r5 = +0x10,
     // r6 = +0x00, r7 = +0x28.
@@ -1834,10 +1835,10 @@ pub unsafe fn copy_floats_and_bind_80c3dfe0(this: usize) {
 /// confirms the four float stores.
 pub unsafe fn copy_floats_and_bind_80c3e030(this: usize) {
     // observed: r8 = 0x80C67550; lfs 0x6C/0x70/0x74/0x78(r8).
-    platform::write_f32(this + DActor::OFFSET_CC + 0x1c, platform::read_f32(crate::platform::rel(0x80C6_75BC)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x20, platform::read_f32(crate::platform::rel(0x80C6_75C0)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x24, platform::read_f32(crate::platform::rel(0x80C6_75C4)));
-    platform::write_f32(this + DActor::OFFSET_CC + 0x28, platform::read_f32(crate::platform::rel(0x80C6_75C8)));
+    DBaseActor::at(this).set_unk_164(platform::read_f32(crate::platform::rel(0x80C6_75BC)));
+    DBaseActor::at(this).set_unk_168(platform::read_f32(crate::platform::rel(0x80C6_75C0)));
+    DBaseActor::at(this).set_unk_16c(platform::read_f32(crate::platform::rel(0x80C6_75C4)));
+    DActor::at(this).set_unk_170_u32(platform::read_f32(crate::platform::rel(0x80C6_75C8)).to_bits());
 
     // observed: r7 base 0x80C58748 (`addi r7,r7,-0x78B8`); r5 = +0x40,
     // r6 = +0x34, r7 = +0x58.

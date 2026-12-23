@@ -1,0 +1,9 @@
+{
+  "name": "RecDaEnBossCastleMortonExecuteStateDemoAwakeEndObject",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1636,"size":1,"type":"u8","name":"unk_664"}
+  ]
+}

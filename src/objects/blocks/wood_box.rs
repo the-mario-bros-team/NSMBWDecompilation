@@ -279,7 +279,7 @@ pub unsafe fn bind_wood_box_model_80b292d0(this: usize) {
     );
     DaEnWoodBox::at(this).set_model_handle(model);
     let variant = DaEnWoodBox::at(this).variant() as usize;
-    let name = platform::read_u32(crate::platform::rel(W129_TABLE_80B6DAC0) + variant * 4);
+    let name = crate::game::layouts::W129Table80b6dac0Record::at(crate::platform::rel(W129_TABLE_80B6DAC0)).entry(variant);
     let mut node = crate::platform::GuestLocal::new(call2(W129_FN_80239E30, (this + DaEnWoodBox::OFFSET_MODEL_HANDLE) as u32, name));
     call6(
         W129_FN_80169D90,
@@ -360,7 +360,7 @@ pub unsafe fn bind_iron_box_model_80b29390(this: usize) {
     );
     DaEnWoodBox::at(this).set_model_handle(model);
     let variant = DaEnWoodBox::at(this).variant() as usize;
-    let name = platform::read_u32(crate::platform::rel(W137_TABLE_80B6DB30) + variant * 4);
+    let name = crate::game::layouts::W137Table80b6db30Record::at(crate::platform::rel(W137_TABLE_80B6DB30)).entry(variant);
     let mut node = crate::platform::GuestLocal::new(call2(W137_FN_80239E30, (this + DaEnWoodBox::OFFSET_MODEL_HANDLE) as u32, name));
     call6(
         W137_FN_80169D90,
@@ -459,8 +459,8 @@ pub unsafe fn update_wood_box_break_80b29450(this: usize) {
     if state != 0 && !launched {
         let sound_index = DaEnBlockMain::at(this).hit_player() as i8;
         let sound_index = if sound_index == -1 { 0 } else { sound_index as u32 };
-        let table_entry = platform::read_u32(crate::platform::rel(W137_TABLE_80B32D08) + (state as usize) * 4);
-        let lift = read_f32(crate::platform::rel(W137_TABLE_80B32D48) + (state as usize) * 4);
+        let table_entry = crate::game::layouts::W137Table80b32d08Record::at(crate::platform::rel(W137_TABLE_80B32D08)).entry(state as usize);
+        let lift = crate::game::layouts::W137Table80b32d48Record::at(crate::platform::rel(W137_TABLE_80B32D48)).entry(state as usize);
         let y = f32::from_bits(position[1]) + lift;
         position[1] = y.to_bits();
 

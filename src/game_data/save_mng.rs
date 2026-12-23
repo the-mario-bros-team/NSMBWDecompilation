@@ -8,6 +8,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{GPlayerSlotOfIdData};
+use crate::game::layouts::{GCoinData, GCreateItemData, GPlayerModeData, GRestData};
 use crate::game::layouts::{DMj2dGame, DSaveMng};
 use crate::game::scene::*;
 // The player globals `initLoadGame` fills (named for what they receive).
@@ -66,19 +68,19 @@ pub unsafe fn save_manager_init(manager: usize, file_no: i32) {
     let mut slot: u32 = 0;
     while slot < PLAYERS {
         let id = platform::call2(GET_PLR_ID, save, slot);
-        platform::write_u32(G_PLAYER_SLOT_OF_ID + id as usize * 4, slot);
+        GPlayerSlotOfIdData::at(G_PLAYER_SLOT_OF_ID).set_unk_0(id as usize, slot);
 
         let mode = platform::call2(GET_PLR_MODE, save, slot);
-        platform::write_u32(G_PLAYER_MODE + slot as usize * 4, mode & 0xFF);
+        GPlayerModeData::at(G_PLAYER_MODE).set_unk_0(slot as usize, mode & 0xFF);
 
         let lives = platform::call2(GET_REST, save, slot);
-        platform::write_u32(G_REST + slot as usize * 4, lives & 0xFF);
+        GRestData::at(G_REST).set_unk_0(slot as usize, lives & 0xFF);
 
         let create_item = platform::call2(GET_CREATE_ITEM, save, slot);
-        platform::write_u32(G_CREATE_ITEM + slot as usize * 4, create_item & 0xFF);
+        GCreateItemData::at(G_CREATE_ITEM).set_unk_0(slot as usize, create_item & 0xFF);
 
         let coins = platform::call2(GET_COIN, save, slot) as i8;
-        platform::write_i32(G_COIN + slot as usize * 4, coins as i32);
+        GCoinData::at(G_COIN).set_unk_0(slot as usize, coins as i32);
 
         slot += 1;
     }

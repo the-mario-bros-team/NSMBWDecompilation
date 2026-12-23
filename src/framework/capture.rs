@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatW31GridRounding};
 use crate::game::layouts::{DCapture, GXRenderModeObj, M3dCaptureTarget};
 use crate::game::stage::*;
 
@@ -109,9 +110,9 @@ pub unsafe fn stage_capture_render(this: usize, split: i32, create_target: i32) 
         rect_y = (read_f32(W31_F_HALF) * ((height as f32) - scale * base as f32)) as u32;
     }
     let mut left =
-        width.wrapping_add(read_u32(W31_GRID_ROUNDING + (width & 3) as usize * 4) & 0xFFFF);
+        width.wrapping_add(DatW31GridRounding::at(W31_GRID_ROUNDING).unk_0_by_4((width & 3) as usize) & 0xFFFF);
     let mut right =
-        y_limit.wrapping_add(read_u32(W31_GRID_ROUNDING + (y_limit & 3) as usize * 4) & 0xFFFF);
+        y_limit.wrapping_add(DatW31GridRounding::at(W31_GRID_ROUNDING).unk_0_by_4((y_limit & 3) as usize) & 0xFFFF);
     let mut tex_w = right;
     let mut tex_h = left;
     if split == 2 {

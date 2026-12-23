@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806ba530Entry};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DaKokoopaThreewayBlitz};
 use crate::game::layouts::{DBaseActor};
@@ -104,8 +105,8 @@ pub unsafe fn da_kokoopa_threeway_blitz_c_class_init() -> usize {
 /// # Confidence
 /// high - both gates and the virtual call are explicit.
 pub unsafe fn report_valid_hit_806ba530(record: usize, entry: usize) {
-    let other = platform::read_u32(entry + 4) as usize;
-    if DActor::at(other).kind() == 1 && platform::read_u8(entry + 0x2D) != 0x0B {
+    let other = Rec806ba530Entry::at(entry).unk_4() as usize;
+    if DActor::at(other).kind() == 1 && Rec806ba530Entry::at(entry).unk_2d() != 0x0B {
         let owner = platform::read_u32(record + 4);
         let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
@@ -142,7 +143,7 @@ pub unsafe fn report_valid_hit_806ba530(record: usize, entry: usize) {
 pub unsafe fn set_parent_flag_780_806ba5a0(owner: usize) {
     let player = abi_call1!(0x8016_2590, owner) as usize;
     if player != 0 && platform::read_u8(player + DActor::OFFSET_UNK_390) == 0 {
-        platform::write_u32(player + 0x780, 1);
+        DActor::at(player).set_unk_780(1);
     }
 }
 

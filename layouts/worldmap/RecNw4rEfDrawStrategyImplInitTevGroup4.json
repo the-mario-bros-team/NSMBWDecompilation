@@ -1,0 +1,53 @@
+{
+  "name": "RecNw4rEfDrawStrategyImplInitTevGroup4",
+  "fields": [
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_f"
+    },
+    {
+      "offset": 48,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_30"
+    },
+    {
+      "offset": 49,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_31"
+    },
+    {
+      "offset": 50,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_32"
+    },
+    {
+      "offset": 51,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_33"
+    }
+  ]
+}

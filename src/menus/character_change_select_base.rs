@@ -9,6 +9,7 @@ pub use from_bases::*;
 
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
+    use crate::game::layouts::{CharacterChangeSelectBaseCharactersArray, CharacterChangeSelectBaseChosenArray, CharacterChangeSelectBaseChosenArrayI32, CharacterChangeSelectBaseChosenArrayI324, CharacterChangeSelectBaseStatesArray, CharacterChangeSelectBaseUnk284Array, CharacterChangeSelectBaseUnk284ArrayI32};
     use crate::game::layouts::{CharacterChangeSelectBaseRow4};
     use crate::game::layouts::{UiStateMgr};
     use crate::game::bases::*;
@@ -188,8 +189,8 @@ pub unsafe fn character_change_select_base_clear_player_no(screen: usize) {
     let mut offset = 0usize;
     let mut remaining = 4;
     while remaining != 0 {
-        if selected == platform::read_i32(chosen + offset) {
-            platform::write_u32(chosen + index * 4, 0xFFFF_FFFF);
+        if selected == CharacterChangeSelectBaseChosenArrayI32::at(chosen).unk_0(offset as usize) {
+            CharacterChangeSelectBaseChosenArray::at(chosen).set_unk_0(index as usize, 0xFFFF_FFFF);
             break;
         }
         offset += 4;
@@ -262,7 +263,7 @@ pub unsafe fn character_change_select_base_update_remocon(screen: usize) -> u32 
                 // chosen entries; 4 means "not present".
                 let mut position = 4u32;
                 for slot in 0..4 {
-                    if index as i32 == platform::read_i32(chosen + slot * 4) {
+                    if index as i32 == CharacterChangeSelectBaseChosenArrayI324::at(chosen).unk_0(slot as usize) {
                         position = slot as u32;
                         break;
                     }
@@ -273,14 +274,9 @@ pub unsafe fn character_change_select_base_update_remocon(screen: usize) -> u32 
                     let mut free_index = 0usize;
                     let mut remaining = 4;
                     loop {
-                        if platform::read_i32(
-                            character_change_select_base.unk_284() as usize + free_offset,
-                        ) < 0
+                        if CharacterChangeSelectBaseUnk284ArrayI32::at(character_change_select_base.unk_284() as usize).unk_0(free_offset as usize) < 0
                         {
-                            platform::write_u32(
-                                character_change_select_base.unk_284() as usize + free_index * 4,
-                                index as u32,
-                            );
+                            CharacterChangeSelectBaseUnk284Array::at(character_change_select_base.unk_284() as usize).set_unk_0(free_index as usize, index as u32);
                             character_change_select_base.set_unk_2d8(index as u32);
                             return 1;
                         }
@@ -341,8 +337,8 @@ pub unsafe fn character_change_select_base_is_character_locked(screen: usize, ch
 
     for slot in 0..4 {
         if selected != slot as i32
-            && platform::read_i32(states + slot * 4) == 3
-            && platform::read_i32(characters + slot * 4) == character
+            && CharacterChangeSelectBaseStatesArray::at(states).unk_0(slot as usize) == 3
+            && CharacterChangeSelectBaseCharactersArray::at(characters).unk_0(slot as usize) == character
         {
             return true;
         }

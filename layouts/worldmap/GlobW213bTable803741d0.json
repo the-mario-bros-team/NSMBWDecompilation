@@ -1,0 +1,11 @@
+{
+  "name": "GlobW213bTable803741d0",
+  "fields": [
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a0"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Rec8066fa10Cursor",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1056,"size":4,"type":"u32","name":"unk_420"},
+    {"offset":1060,"size":4,"type":"u32","name":"unk_424"}
+  ]
+}

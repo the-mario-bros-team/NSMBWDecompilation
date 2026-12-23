@@ -8,6 +8,7 @@
 //! `0x80614D40`. Layouts: `layouts/ui/dInfo_c.json`, `dInfo_enemy_s.json`,
 //! `dInfo_StartGameInfo_s.json`.
 
+use crate::game::layouts::{CourseOrderBData, CourseStateData, InfoIbaraNowAddrArray, InfoIbaraOldAddrArray, InfoUnkB56AddrArray};
 use crate::game::layouts::{DInfo, DInfoEnemyS, DInfoStartGameInfoS};
 use crate::game::stage::{
     stage_slot_construct, stage_slot_refresh, stage_slot_reset, COURSE_ID_70, COURSE_ID_80,
@@ -149,12 +150,12 @@ pub unsafe fn course_manager_construct(this: usize) -> usize {
 /// index loops.
 pub unsafe fn course_manager_set_defaults(this: usize) {
     let info = DInfo::at(this);
-    write_u32(COURSE_ORDER_B + 4, 1);
+    CourseOrderBData::at(COURSE_ORDER_B).set_unk_4(1);
     write_u32(COURSE_ORDER_B, 0);
     info.set_unk_388(0);
-    write_u32(COURSE_ORDER_B + 8, 3);
+    CourseOrderBData::at(COURSE_ORDER_B).set_unk_8(3);
     info.set_unk_38c(0);
-    write_u32(COURSE_ORDER_B + 0xC, 2);
+    CourseOrderBData::at(COURSE_ORDER_B).set_unk_c(2);
     info.set_unk_390(0);
     info.set_unk_384(3);
 }
@@ -258,8 +259,8 @@ pub unsafe fn course_manager_reset(this: usize) {
         for byte in 0..44usize {
             write_u8(info.unk_afe_addr() as usize + i * 44 + byte, 0);
         }
-        write_u8(info.unk_b56_addr() as usize + i * 2, 0);
-        write_u8(info.unk_b56_addr() as usize + i * 2 + 1, 0);
+        InfoUnkB56AddrArray::at(info.unk_b56_addr() as usize).set_unk_0(i as usize, 0);
+        InfoUnkB56AddrArray::at(info.unk_b56_addr() as usize).set_unk_1(i as usize, 0);
     }
     info.set_unk_aec(0);
     info.set_unk_af0(0);
@@ -410,13 +411,13 @@ pub unsafe fn course_manager_load_course(this: usize) {
     let slot_fields = UirInfoSlot::at(slot);
     // Copy the slot's fields (slot + 4 .. slot + 0x34) into the course state.
     for i in 0..5usize {
-        write_u32(COURSE_STATE + i * 4, InfoRow4::at(slot + i * 4).unk_4());
+        CourseStateData::at(COURSE_STATE).set_unk_0(i as usize, InfoRow4::at(slot + i * 4).unk_4());
     }
     for i in 0..5usize {
-        write_u8(COURSE_STATE + 0x14 + i, read_u8(slot + 0x18 + i));
+        CourseStateData::at(COURSE_STATE).set_unk_14(i as usize, UirInfoSlot::at(slot).unk_18(i as usize));
     }
     for i in 0..5usize {
-        write_u32(COURSE_STATE + 0x1C + i * 4, InfoRow4::at(slot + i * 4).unk_20());
+        CourseStateData::at(COURSE_STATE).set_unk_1c(i as usize, InfoRow4::at(slot + i * 4).unk_20());
     }
     write_u8(COURSE_STATE + STATE_UNK_380, info.unk_380());
 
@@ -710,7 +711,7 @@ pub unsafe fn info_get_map_enemy_info(this: usize, x: u32, y: u32, dst: usize) {
 /// [`course_manager_clear_entries`], which clears the same `+0x320`
 /// table as index `2` words.
 pub unsafe fn info_set_ibara_now(this: usize, index: u32, value: u32) {
-    write_u32(DInfo::at(this).ibara_now_addr() as usize + index as usize * 4, value);
+    InfoIbaraNowAddrArray::at(DInfo::at(this).ibara_now_addr() as usize).set_unk_0(index as usize, value);
 }
 
 /// Sets an entry's previous warp-pipe mode (`dInfo_c::SetIbaraOld`).
@@ -735,7 +736,7 @@ pub unsafe fn info_set_ibara_now(this: usize, index: u32, value: u32) {
 /// high - the single store is explicit; the table role is inferred as in
 /// [`info_set_ibara_now`].
 pub unsafe fn info_set_ibara_old(this: usize, index: u32, value: u32) {
-    write_u32(DInfo::at(this).ibara_old_addr() as usize + index as usize * 4, value);
+    InfoIbaraOldAddrArray::at(DInfo::at(this).ibara_old_addr() as usize).set_unk_0(index as usize, value);
 }
 
 /// Returns an entry's current warp-pipe mode (`dInfo_c::GetIbaraNow`).
@@ -762,7 +763,7 @@ pub unsafe fn info_set_ibara_old(this: usize, index: u32, value: u32) {
 /// # Confidence
 /// high - the single load is explicit.
 pub unsafe fn info_get_ibara_now(this: usize, index: u32) -> u32 {
-    read_u32(DInfo::at(this).ibara_now_addr() as usize + index as usize * 4)
+    InfoIbaraNowAddrArray::at(DInfo::at(this).ibara_now_addr() as usize).unk_0(index as usize)
 }
 
 /// Empties one stock-item count of the current save slot

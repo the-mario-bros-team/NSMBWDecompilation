@@ -64,6 +64,7 @@
 //! so they keep the `# Original (untabled)` evidence block and their
 //! `fn_<address>` names. They have no ledger row and no generated adapter.
 
+use crate::game::layouts::{Obj80009bd0G, Obj8000afa0This};
 use crate::game::layouts::{Obj80007010ProjAddr, Obj80007010RectAddr, Obj80007010SAddr, Obj800086c0, Obj80008c50, Obj80008c50B, Obj80009400, Obj80009400B, Obj8000a3d0, Obj8000a3d0R17, Obj8000a3d0R18, Obj8000a3d0R20, Obj8000a3d0R21, Obj8000a3d0R3, Obj8000b530ColourPtr, Obj8000b530Pos, Obj8000ba70Pos, Obj8000c020Pos, Obj8000d930, Obj8000d930DiffIAddr, Obj8000d930MtxBAddr, Obj8000d930Ptr};
 use crate::game::layouts::{D2dMulti, DCourseSelectGuide, EGGResTIMG, LytPane, Nw4rG3dResMat, Obj80007010, Obj800077a0This, Obj80007860This, Obj80007bc0This, Obj800086c0This, Obj80008a70This, Obj80008c50G, Obj80009220This, Obj80009400G, Obj8000a0c0This, Obj8000a3d0This, Obj8000ab50This, Obj8000b530, Obj8000ba70, Obj8000c020, Obj8000d930This, Obj8000f300, Obj8000f320This, Obj8000f3e0, Obj8000f410This, Obj80012560, Obj80012560Second, Obj80012560Third, Obj800125c0, Obj800125c0Current, Obj80012780, Obj800127f0, Obj80012810, Obj80012830};
 use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_f32, call0, call1, call2, call3, call4, call5, call6, call7};
@@ -1367,12 +1368,12 @@ pub unsafe fn init_nodes_and_scene_sub_objects_80007bc0(
     }
     let mut i = 0usize;
     while i < 200 {
-        platform::write_f32(this + 0x780 + i * 12, 0.0);
-        platform::write_f32(this + 0x784 + i * 12, 0.0);
-        platform::write_f32(this + 0x788 + i * 12, 0.0);
-        platform::write_f32(this + 0x140 + i * 4, 0.0);
-        platform::write_f32(this + 0x460 + i * 4, 0.0);
-        platform::write_u8(this + 0x78 + i, 0);
+        Obj80007bc0This::at(this).set_unk_780_by_c(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_784_by_c(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_788_by_c(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_140_by_4(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_460_by_4(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_78_by_1(i, 0);
         i += 1;
     }
     // observed 0x80007DB0..0x80007DC4: `lfs` of `1.0f` at 0x8042B0A4 into
@@ -1477,28 +1478,28 @@ pub unsafe fn init_nodes_and_colour_arrays_80008a70(
     let zero = 0.0f32;
     let mut i = 0usize;
     while i < 500 {
-        platform::write_f32(this + 0x3EEC + i * 12, zero);
-        platform::write_f32(this + 0x3EF0 + i * 12, zero);
-        platform::write_f32(this + 0x3EF4 + i * 12, zero);
-        platform::write_f32(this + 0x565C + i * 12, zero);
-        platform::write_f32(this + 0x5660 + i * 12, zero);
-        platform::write_f32(this + 0x5664 + i * 12, zero);
-        platform::write_f32(this + 0x2F4C + i * 4, zero);
-        platform::write_f32(this + 0x371C + i * 4, zero);
-        platform::write_u32(this + 0x277C + i * 4, 0);
-        platform::write_u32(this + 0x100C + i * 4, 0);
-        platform::write_u8(this + 0x17DC + i, bytes[0]);
-        platform::write_u8(this + 0x17DD + i, bytes[1]);
-        platform::write_u8(this + 0x17DE + i, bytes[2]);
-        platform::write_u8(this + 0x17DF + i, bytes[3]);
-        platform::write_u8(this + 0x1FAC + i, bytes[0]);
-        platform::write_u8(this + 0x1FAD + i, bytes[1]);
-        platform::write_u8(this + 0x1FAE + i, bytes[2]);
-        platform::write_u8(this + 0x1FAF + i, bytes[3]);
-        platform::write_u16(this + 0x6DCC + i * 2, 0);
-        platform::write_u16(this + 0x71B4 + i * 2, 0);
-        platform::write_f32(this + 0x6C + i * 8, zero);
-        platform::write_f32(this + 0x70 + i * 8, zero);
+        Obj80008a70This::at(this).set_unk_3eec_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_3ef0_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_3ef4_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_565c_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_5660_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_5664_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_2f4c_by_4(i, zero);
+        Obj80008a70This::at(this).set_unk_371c_by_4(i, zero);
+        Obj80008a70This::at(this).set_unk_277c_by_4(i, 0);
+        Obj80008a70This::at(this).set_unk_100c_by_4(i, 0);
+        Obj80008a70This::at(this).set_unk_17dc_by_1(i, bytes[0]);
+        Obj80008a70This::at(this).set_unk_17dd_by_1(i, bytes[1]);
+        Obj80008a70This::at(this).set_unk_17de_by_1(i, bytes[2]);
+        Obj80008a70This::at(this).set_unk_17df_by_1(i, bytes[3]);
+        Obj80008a70This::at(this).set_unk_1fac_by_1(i, bytes[0]);
+        Obj80008a70This::at(this).set_unk_1fad_by_1(i, bytes[1]);
+        Obj80008a70This::at(this).set_unk_1fae_by_1(i, bytes[2]);
+        Obj80008a70This::at(this).set_unk_1faf_by_1(i, bytes[3]);
+        Obj80008a70This::at(this).set_unk_6dcc_by_2(i, 0);
+        Obj80008a70This::at(this).set_unk_71b4_by_2(i, 0);
+        Obj80008a70This::at(this).set_unk_6c_by_8(i, zero);
+        Obj80008a70This::at(this).set_unk_70_by_8(i, zero);
         i += 1;
     }
     obj80008a70_this.set_unk_8(500);
@@ -1594,28 +1595,28 @@ pub unsafe fn init_nodes_and_colour_arrays_80009220(
     let zero = 0.0f32;
     let mut i = 0usize;
     while i < 75 {
-        platform::write_f32(this + 0x9CC + i * 12, zero);
-        platform::write_f32(this + 0x9D0 + i * 12, zero);
-        platform::write_f32(this + 0x9D4 + i * 12, zero);
-        platform::write_f32(this + 0xD50 + i * 12, zero);
-        platform::write_f32(this + 0xD54 + i * 12, zero);
-        platform::write_f32(this + 0xD58 + i * 12, zero);
-        platform::write_f32(this + 0x774 + i * 4, zero);
-        platform::write_f32(this + 0x8A0 + i * 4, zero);
-        platform::write_u32(this + 0x648 + i * 4, 0);
-        platform::write_u32(this + 0x2C4 + i * 4, 0);
-        platform::write_u8(this + 0x3F0 + i * 4, bytes[0]);
-        platform::write_u8(this + 0x3F1 + i * 4, bytes[1]);
-        platform::write_u8(this + 0x3F2 + i * 4, bytes[2]);
-        platform::write_u8(this + 0x3F3 + i * 4, bytes[3]);
-        platform::write_u8(this + 0x51C + i * 4, bytes[0]);
-        platform::write_u8(this + 0x51D + i * 4, bytes[1]);
-        platform::write_u8(this + 0x51E + i * 4, bytes[2]);
-        platform::write_u8(this + 0x51F + i * 4, bytes[3]);
-        platform::write_u16(this + 0x10D4 + i * 2, 0);
-        platform::write_u16(this + 0x116A + i * 2, 0);
-        platform::write_f32(this + 0x6C + i * 8, zero);
-        platform::write_f32(this + 0x70 + i * 8, zero);
+        Obj80009220This::at(this).set_unk_9cc_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_9d0_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_9d4_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_d50_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_d54_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_d58_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_774_by_4(i, zero);
+        Obj80009220This::at(this).set_unk_8a0_by_4(i, zero);
+        Obj80009220This::at(this).set_unk_648_by_4(i, 0);
+        Obj80009220This::at(this).set_unk_2c4_by_4(i, 0);
+        Obj80009220This::at(this).set_unk_3f0_by_4(i, bytes[0]);
+        Obj80009220This::at(this).set_unk_3f1_by_4(i, bytes[1]);
+        Obj80009220This::at(this).set_unk_3f2_by_4(i, bytes[2]);
+        Obj80009220This::at(this).set_unk_3f3_by_4(i, bytes[3]);
+        Obj80009220This::at(this).set_unk_51c_by_4(i, bytes[0]);
+        Obj80009220This::at(this).set_unk_51d_by_4(i, bytes[1]);
+        Obj80009220This::at(this).set_unk_51e_by_4(i, bytes[2]);
+        Obj80009220This::at(this).set_unk_51f_by_4(i, bytes[3]);
+        Obj80009220This::at(this).set_unk_10d4_by_2(i, 0);
+        Obj80009220This::at(this).set_unk_116a_by_2(i, 0);
+        Obj80009220This::at(this).set_unk_6c_by_8(i, zero);
+        Obj80009220This::at(this).set_unk_70_by_8(i, zero);
         i += 1;
     }
     obj80009220_this.set_unk_8(75);
@@ -1704,13 +1705,13 @@ pub unsafe fn init_five_scene_sub_objects_8000a0c0(
     let zero = 0.0f32;
     let mut i = 0usize;
     while i < 100 {
-        platform::write_f32(this + 0xB9C + i * 12, zero);
-        platform::write_f32(this + 0xBA0 + i * 12, zero);
-        platform::write_f32(this + 0xBA4 + i * 12, zero);
-        platform::write_f32(this + 0x55C + i * 4, zero);
-        platform::write_f32(this + 0x6EC + i * 4, zero);
-        platform::write_u32(this + 0x3CC + i * 4, 0);
-        platform::write_u8(this + 0x1114 + i, 0);
+        Obj8000a0c0This::at(this).set_unk_b9c_by_c(i, zero);
+        Obj8000a0c0This::at(this).set_unk_ba0_by_c(i, zero);
+        Obj8000a0c0This::at(this).set_unk_ba4_by_c(i, zero);
+        Obj8000a0c0This::at(this).set_unk_55c_by_4(i, zero);
+        Obj8000a0c0This::at(this).set_unk_6ec_by_4(i, zero);
+        Obj8000a0c0This::at(this).set_unk_3cc_by_4(i, 0);
+        Obj8000a0c0This::at(this).set_unk_1114_by_1(i, 0);
         i += 1;
     }
     obj8000a0c0_this.set_unk_a8(0);
@@ -1864,9 +1865,9 @@ pub unsafe fn draw_four_textured_quads_8000ab50(this: usize) {
     // Four quads: (x, y, z, attr0, attr1).  The attribute bytes come from
     // r31 = 0 and r0 = 1, set at 0x8000ACDC and 0x8000ADB4.
     let quad = |offset: usize| {
-        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset));
-        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset + 4));
-        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset + 8));
+        platform::write_f32(0xCC00_8000, Obj8000ab50This::at(this).unk_0_by_1(offset));
+        platform::write_f32(0xCC00_8000, Obj8000ab50This::at(this).unk_4_by_1(offset));
+        platform::write_f32(0xCC00_8000, Obj8000ab50This::at(this).unk_8_by_1(offset));
     };
     quad(0x28);
     platform::write_u8(0xCC00_8000, 0);
@@ -2081,7 +2082,7 @@ pub unsafe fn draw_quads_800086c0(this: usize) {
         let tri = this + 0x580 + i * 12;
         let tri_view = Obj800086c0::at(tri);
         let f3 = tri_view.unk_8();
-        let f2raw = platform::read_f32(this + 0xD0 + i * 4);
+        let f2raw = Obj800086c0This::at(this).unk_d0_by_4(i);
         let f2 = platform::fmuls(
             platform::fmuls(scale as f64, f3 as f64) as f64,
             f2raw as f64,
@@ -2190,10 +2191,10 @@ pub unsafe fn draw_twenty_quads_8000afa0(this: usize) {
     platform::call1(0x801C_9A60, 0);
     let mut i = 0usize;
     while i < 20 {
-        let f2 = platform::read_f32(this + 0x188 + i * 12);
-        let f1v = platform::read_f32(this + 0x278 + i * 4);
-        let f0v = platform::read_f32(this + 0x18C + i * 12);
-        let slot = platform::read_u8(this + 0x2DC + i) as usize * 32;
+        let f2 = Obj8000afa0This::at(this).unk_188_by_c(i);
+        let f1v = Obj8000afa0This::at(this).unk_278_by_4(i);
+        let f0v = Obj8000afa0This::at(this).unk_18c_by_c(i);
+        let slot = Obj8000afa0This::at(this).unk_2dc_by_1(i) as usize * 32;
         platform::call2(0x801C_74C0, (this + slot + 8) as u32, 0);
         let f31 = platform::fadds(f2 as f64, f1v as f64);
         let f30 = platform::fsubs(f2 as f64, f1v as f64);
@@ -2201,12 +2202,12 @@ pub unsafe fn draw_twenty_quads_8000afa0(this: usize) {
         let f28 = platform::fsubs(f0v as f64, f1v as f64);
         platform::write_u32(
             at(0x0C) as usize,
-            platform::read_u32(this + 0x2F0 + i * 4),
+            Obj8000afa0This::at(this).unk_2f0_by_4(i),
         );
         platform::call2(0x801C_8430, 1, at(0x0C));
         platform::write_u32(
             at(0x08) as usize,
-            platform::read_u32(this + 0x340 + i * 4),
+            Obj8000afa0This::at(this).unk_340_by_4(i),
         );
         platform::call2(0x801C_8430, 2, at(0x08));
         platform::call3(0x801C_5570, 128, 0, 4);
@@ -2359,7 +2360,7 @@ pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
     let count = g_view.unk_8() as usize;
     let mut i = 0usize;
     while i < count {
-        if platform::read_u8(g + 0x17DF + i * 4) != 0 {
+        if Obj80008c50G::at(g).unk_17df_by_4(i) != 0 {
             match i % 3 {
                  0 => { platform::call4(0x801C_8790, 0, 0, 0, 4); }
                  1 => { platform::call4(0x801C_8790, 0, 0, 1, 4); }
@@ -2380,22 +2381,22 @@ pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
                 Obj80008c50::at(a).unk_0() as f64,
                 b_view.unk_0() as f64,
             );
-            let radius = platform::read_f32(g + 0x6C + i * 8);
+            let radius = Obj80008c50G::at(g).unk_6c_by_8(i);
             platform::write_u32(
                 at(0x1C) as usize,
-                platform::read_u32(g + 0x17DC + i * 4),
+                Obj80008c50G::at(g).unk_17dc_by_4(i),
             );
             platform::call2(0x801C_8430, 1, at(0x1C));
             platform::write_u32(
                 at(0x18) as usize,
-                platform::read_u32(g + 0x1FAC + i * 4),
+                Obj80008c50G::at(g).unk_1fac_by_4(i),
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
             platform::write_f32(at(0x28) as usize, x);
             platform::write_f32(at(0x2C) as usize, y);
             platform::write_f32(at(0x30) as usize, z);
-            let raw = platform::read_u16(g + 0x71B4 + i * 2);
+            let raw = Obj80008c50G::at(g).unk_71b4_by_2(i);
             let angle = |a: u16| platform::fmuls(a as f64, 1.0 / 256.0);
             let s0 = platform::fmuls(radius as f64, p70_sin(angle(raw)) as f64);
             let c0 = platform::fmuls(radius as f64, p70_cos(angle(raw)) as f64);
@@ -2533,7 +2534,7 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     let count = g_view.unk_8() as usize;
     let mut i = 0usize;
     while i < count {
-        if platform::read_u8(g + 0x3F3 + i * 4) != 0 {
+        if Obj80009400G::at(g).unk_3f3_by_4(i) != 0 {
             match i % 3 {
                  0 => { platform::call4(0x801C_8790, 0, 0, 0, 4); }
                  1 => { platform::call4(0x801C_8790, 0, 0, 1, 4); }
@@ -2555,24 +2556,24 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
                 b_view.unk_0() as f64,
             );
             let radius = platform::fadds(
-                platform::read_f32(g + 0x6C + i * 8) as f64,
-                platform::read_f32(g + 0x70 + i * 8) as f64,
+                Obj80009400G::at(g).unk_6c_by_8(i) as f64,
+                Obj80009400G::at(g).unk_70_by_8(i) as f64,
             );
             platform::write_u32(
                 at(0x1C) as usize,
-                platform::read_u32(g + 0x3F0 + i * 4),
+                Obj80009400G::at(g).unk_3f0_by_4(i),
             );
             platform::call2(0x801C_8430, 1, at(0x1C));
             platform::write_u32(
                 at(0x18) as usize,
-                platform::read_u32(g + 0x51C + i * 4),
+                Obj80009400G::at(g).unk_51c_by_4(i),
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
             platform::write_f32(at(0x28) as usize, x);
             platform::write_f32(at(0x2C) as usize, y);
             platform::write_f32(at(0x30) as usize, z);
-            let raw = platform::read_u16(g + 0x116A + i * 2);
+            let raw = Obj80009400G::at(g).unk_116a_by_2(i);
             let angle = |a: u16| platform::fmuls(a as f64, 1.0 / 256.0);
             let s0 = platform::fmuls(radius as f64, p70_sin(angle(raw)) as f64);
             let c0 = platform::fmuls(radius as f64, p70_cos(angle(raw)) as f64);
@@ -2677,21 +2678,21 @@ pub unsafe fn draw_rotated_quads_80009bd0(this: usize) {
     platform::call1(0x801C_9A60, 0);
     let mut i = 0usize;
     while i < 500 {
-        if platform::read_u8(g + 0x273B + i * 4) != 0
-            && platform::read_u32(g + 0x36D8 + i * 4) != 0
+        if Obj80009bd0G::at(g).unk_273b_by_4(i) != 0
+            && Obj80009bd0G::at(g).unk_36d8_by_4(i) != 0
         {
-            let x = platform::read_f32(g + 0x4678 + i * 12);
-            let y = platform::read_f32(g + 0x467C + i * 12);
-            let rx = platform::read_f32(g + 0x0FC8 + i * 8);
-            let ry = platform::read_f32(g + 0x0FCC + i * 8);
+            let x = Obj80009bd0G::at(g).unk_4678_by_c(i);
+            let y = Obj80009bd0G::at(g).unk_467c_by_c(i);
+            let rx = Obj80009bd0G::at(g).unk_fc8_by_8(i);
+            let ry = Obj80009bd0G::at(g).unk_fcc_by_8(i);
             platform::write_u32(
                 at(0x1C) as usize,
-                platform::read_u32(g + 0x2738 + i * 4),
+                Obj80009bd0G::at(g).unk_2738_by_4(i),
             );
             platform::call2(0x801C_8430, 1, at(0x1C));
             platform::write_u32(
                 at(0x18) as usize,
-                platform::read_u32(g + 0x2F08 + i * 4),
+                Obj80009bd0G::at(g).unk_2f08_by_4(i),
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
@@ -2820,7 +2821,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
     );
     d_course_select_guide.set_unk_14(2);
     for pointer in [0x380usize, 0x394] {
-        let object = platform::read_u32(this + pointer);
+        let object = DCourseSelectGuide::at(this).unk_0_by_1(pointer);
         let flags = LytPane::at(object as usize).flags_bb();
         LytPane::at(object as usize).set_flags_bb((flags & 0xFE) | 1);
     }
@@ -2853,7 +2854,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
         0x43Fusize, 0x440, 0x442, 0x443, 0x444, 0x446, 0x447, 0x448, 0x449, 0x44A, 0x44B, 0x44C,
         0x44D, 0x44E,
     ] {
-        platform::write_u8(this + offset, 0);
+        DCourseSelectGuide::at(this).set_unk_0_by_1_u8(offset, 0);
     }
     d_course_select_guide.set_unk_424(0);
     d_course_select_guide.set_unk_428(0);
@@ -2879,7 +2880,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
     let fx = platform::read_f32(vector.as_ptr() as usize);
     let fy = platform::read_f32(vector.as_ptr() as usize + 4);
     for pointer in [0x398usize, 0x39C, 0x3A0] {
-        let object = platform::read_u32(this + pointer) as usize;
+        let object = DCourseSelectGuide::at(this).unk_0_by_1(pointer) as usize;
         LytPane::at(object as usize).scale().set_x(fx);
         LytPane::at(object as usize).scale().set_y(fy);
     }
@@ -3362,10 +3363,7 @@ pub unsafe fn copy_translated_matrix_80006eb0(this: u32) -> u32 {
     );
     let mut word = 0;
     while word < 12 {
-        platform::write_u32(
-            this as usize + 0x34 + word * 4,
-            platform::read_u32(matrix.as_ptr() as usize + word * 4),
-        );
+        D2dMulti::at(this as usize).set_unk_34_by_4(word, platform::read_u32(matrix.as_ptr() as usize + word * 4));
         word += 1;
     }
     platform::call1(0x8000_6FA0, this)

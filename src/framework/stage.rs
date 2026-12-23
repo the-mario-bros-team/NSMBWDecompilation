@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatStageResourceTables, RecStageResourcesReadyIds};
 use crate::game::layouts::{RecStageResourcesReady};
 use crate::game::layouts::{StageResList};
 use crate::game::stage::*;
@@ -35,7 +36,7 @@ pub unsafe fn stage_resource_table_entry(id: u32) -> u32 {
     } else {
         id
     };
-    read_u32(STAGE_RESOURCE_TABLES + (id & 0xff) as usize * 8)
+    DatStageResourceTables::at(STAGE_RESOURCE_TABLES).unk_0_by_8((id & 0xff) as usize)
 }
 
 /// Checks that every dDyl id of the selected stage-resource table is ready.
@@ -76,7 +77,7 @@ pub unsafe fn stage_resources_ready() -> u32 {
             let ids = entry_view.ids() as usize;
             let id_count = entry_view.id_count() as u32;
             for i in 0..id_count {
-                let id = read_u16(ids + i as usize * 2) as u32;
+                let id = RecStageResourcesReadyIds::at(ids).unk_0_by_2(i as usize) as u32;
                 if platform::call1(DDYL_READY, id) != 1 {
                     ready = 0;
                     break;

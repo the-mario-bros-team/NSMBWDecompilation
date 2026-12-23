@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecBindEffectInstances807900b0Record;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmIntCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmIbara, Rec80790280ClipObject};
@@ -116,7 +117,7 @@ pub unsafe fn bind_effect_instances_807900b0(this: usize) {
     let record = crate::platform::rel(0x8081_AA40) + ibara.unk_214() as usize * 0x44;
     let mut slot = 0usize;
     while slot < 0x11 {
-        let name = platform::read_u32(record + slot * 4);
+        let name = RecBindEffectInstances807900b0Record::at(record).unk_0(slot);
         // observed: 0x802E1AB4 returns 0 when `name` matches 0x8081AB94 and
         // the loop then stops before creating that entry's effect.
         if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8081_AB94u32)) == 0 {

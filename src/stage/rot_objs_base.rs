@@ -280,7 +280,7 @@ pub unsafe fn da_rot_objs_base_rotation_move(this: usize, source: usize) {
     let rot_objs_base = DaRotObjsBase::at(this);
     let base_actor = DBaseActor::at(this);
     let angle = ((base_actor_view.angle().z() as u16) as i16).wrapping_add(0x4000);
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, angle as u16);
+    crate::game::layouts::RecDaRotObjsBaseRotationMoveThis::at(this as usize).set_angle( angle as u16);
 
     let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAB8_E);
     // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.

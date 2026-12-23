@@ -1,0 +1,15 @@
+{
+  "name": "RecG80261740Ticks",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_0_x4",
+      "stride": 4
+    }
+  ]
+}

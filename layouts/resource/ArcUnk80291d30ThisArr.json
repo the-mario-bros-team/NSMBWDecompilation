@@ -1,0 +1,36 @@
+{
+  "name": "ArcUnk80291d30ThisArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 154,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_9a_x1",
+      "stride": 1
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_a0_x4",
+      "stride": 4
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_ac_x4",
+      "stride": 4
+    },
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_b8_x4",
+      "stride": 4
+    }
+  ]
+}

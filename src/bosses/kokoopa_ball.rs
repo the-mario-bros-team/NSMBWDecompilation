@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806b6be0Current};
 use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{DActor, DBaseActor, DaKokoopaBall};
 use crate::bosses::boss::actor_method;
@@ -255,7 +256,7 @@ pub unsafe fn find_ancestor_with_child_806b6be0(object: usize) -> usize {
     let mut current = object;
     let mut depth = 0;
     while depth < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806b6be0Current::at(current).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }
@@ -1180,7 +1181,7 @@ pub unsafe fn bounce_player_806b4a10(this: usize, player: usize) {
     abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1);
 
     let x = DBaseActor::at(player).speed().x();
-    let height = if platform::read_u32(player + 0x1090) == 3 {
+    let height = if DActor::at(player).unk_1090() == 3 {
         actor_method0_f32(this, 0x29C)
     } else {
         actor_method0_f32(this, 0x298)

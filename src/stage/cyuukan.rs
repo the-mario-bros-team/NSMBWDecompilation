@@ -181,7 +181,7 @@ pub unsafe fn stage_slot_matches(this: usize, slot: u32, id_x: u32, id_y: u32) -
         return 0;
     }
     if id_x != 0xff && id_y != 0xff {
-        if read_u32(this + slot as usize * 4 + DCyuukan::OFFSET_UNK_2C) != 4
+        if crate::game::layouts::RecStageSlotMatchesThis::at(this as usize).unk_2c(slot as usize) != 4
             && id_y == cyuukan.unk_19() as u32
             && id_x == cyuukan.unk_18() as u32
         {

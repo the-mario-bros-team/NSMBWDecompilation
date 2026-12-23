@@ -5836,9 +5836,9 @@ pub(crate) const W284_F32_ZERO_66E8: usize = 0x8042_C998;
 pub unsafe fn construct_bases_np_800cd710(this: usize) {
     let _ = crate::platform::in_frame(0x8006_C6D0, || crate::game::player::d_base_actor_ctor(this));
     platform::write_u32(this + crate::game::layouts::DBase::OFFSET_VPTR, W284_VT_80317918);
-    platform::write_u32(this + DBasesNP::OFFSET_UNK_12C, platform::read_u32(W284_VEC_80377DC8 + 4));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_12C, crate::game::layouts::W284Vec80377dc8Record::at(W284_VEC_80377DC8).unk_4());
     DBasesNP::at(this).set_unk_128(platform::read_u32(W284_VEC_80377DC8));
-    platform::write_u32(this + DBasesNP::OFFSET_UNK_130, platform::read_u32(W284_VEC_80377DC8 + 8));
+    platform::write_u32(this + DBasesNP::OFFSET_UNK_130, crate::game::layouts::W284Vec80377dc8Record::at(W284_VEC_80377DC8).unk_8());
     DBasesNP::at(this).set_unk_134(platform::read_f32(W284_F32_ZERO_66E8));
 }
 

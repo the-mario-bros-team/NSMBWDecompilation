@@ -32,6 +32,7 @@
 //! `80004600_FUN_80004600.c`, `800046b4_FUN_800046b4.c`, plus the DOL
 //! instruction stream for the block sizes and the `lfd`/`stfd` moves.
 
+use crate::game::layouts::{RecCopyBlock16ForwardDst, RecCopyBlock16ForwardSrc, RecCopyBlock32ForwardDst, RecCopyBlock32ForwardSrc};
 use crate::boot::cache;
 use crate::platform;
 
@@ -82,10 +83,10 @@ const ALIGNED_MIN_LEN: u32 = 0x14;
 unsafe fn copy_block_16_forward(dst: usize, src: usize) {
     let mut words = [0u32; 4];
     for (i, word) in words.iter_mut().enumerate() {
-        *word = platform::read_u32(src + i * 4);
+        *word = RecCopyBlock16ForwardSrc::at(src).unk_0_by_4(i);
     }
     for (i, word) in words.iter().enumerate() {
-        platform::write_u32(dst + i * 4, *word);
+        RecCopyBlock16ForwardDst::at(dst).set_unk_0_by_4(i, *word);
     }
 }
 
@@ -117,10 +118,10 @@ unsafe fn copy_block_16_forward(dst: usize, src: usize) {
 unsafe fn copy_block_32_forward(dst: usize, src: usize) {
     let mut words = [0u32; 8];
     for (i, word) in words.iter_mut().enumerate() {
-        *word = platform::read_u32(src + i * 4);
+        *word = RecCopyBlock32ForwardSrc::at(src).unk_0_by_4(i);
     }
     for (i, word) in words.iter().enumerate() {
-        platform::write_u32(dst + i * 4, *word);
+        RecCopyBlock32ForwardDst::at(dst).set_unk_0_by_4(i, *word);
     }
 }
 

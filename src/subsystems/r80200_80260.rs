@@ -87,6 +87,7 @@
 //! `work/ghidra/main-gb/export/<addr>_<name>.c`; addresses are virtual
 //! addresses of the unrelocated `main.dol` (image base `0x80004000`).
 
+use crate::game::layouts::{Obj8022e880Base, Obj8022e880Stream, Obj8022e9d0Base, Obj8022e9d0Stream, Obj8022f1f0Stream, Obj80231220Base, Obj80231220Stream, Obj80231370Base, Obj80231370Stream, Obj80242fc0Table, Obj8024d900Dest, Obj80259560Base, Obj8025a150Array, Obj8025a1e0Array, RecG3dBillboardColLenBase, RecP84CopyStreamCopy, RecP84CopyStreamThis, RecScnMdlSimpleCallbackVtbl, RecWriteTableRowDestination, RecWriteTableRowRow};
 use crate::game::layouts::{Obj8021328c, Obj8021328cRcb, Obj8021328cRcbCur, Obj80213520, Obj80213690, Obj802137f8, Obj802137f8Record, Obj80213a3c, Obj80213a3cRecord, Obj80213c14, Obj80213fdc, Obj80213fdcCtx, Obj80214238, Obj8021441c, Obj8021ab38, Obj8021ad4c, Obj8021bde4, Obj80229240, Obj80229300, Obj8022dea0Table, Obj8022ed10Base, Obj8022f1f0, Obj80230840Table, Obj80230950, Obj80230b60, Obj80231490Base, Obj802316b0Base, Obj80231b90, Obj80231b90Edges, Obj80238540, Obj8024d750PointPtr, Obj8024d750Vector, Obj8024ebd0, Obj8024f1a0, Obj8024f1a0Entry, Obj8024f1a0Table, Obj8024f4b0Base, Obj8024f4b0Dest, Obj8024f4b0TableEntry, Obj8024f8c0, Obj8024fbc0, RecG3dBillboardStoreBasis, RecLaneP116AxisMatrix, RecLaneP116AxisMatrixDest};
 use crate::game::layouts::{L2capCcb, L2capLcb, Nw4rG3dAnmObj, Nw4rG3dG3dObj, Nw4rG3dResNode, Nw4rG3dScnGroup, Nw4rG3dScnMdlSimple, Nw4rUtCharWriter, Obj802294e0, Obj80229740, Obj80229bf0, Obj8022a280, Obj8022a3c0, Obj8022af70, Obj8022b020, Obj8022b0a0, Obj8022b1a0, Obj8022b1b0, Obj8022b1e0, Obj8022b1f0, Obj8022b200, Obj8022dea0, Obj8022ed10, Obj80230840, Obj80231490, Obj802316b0, Obj80235f50, Obj80236ce0, Obj8023f250, Obj8023f250Record, Obj802426d0, Obj802426d0Node, Obj80242df0, Obj80242e00, Obj80242e10, Obj80242e20, Obj80242eb0, Obj80242eb0Header, Obj80242fc0, Obj8024d750, Obj8024d8b0, Obj8024d900, Obj8024f4b0, Obj80257870, Obj802578b0, Obj80259560, Obj8025a150, Obj8025a1e0, Obj8025a280, Obj8025b3e0, RfcChan, RfcPort};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
@@ -818,7 +819,7 @@ pub unsafe fn send_code6_to_array_8025a150(this: usize, value: u32) {
     let array = obj8025a150.array() as usize;
     let mut index = 0u32;
     while index < count {
-        let object = read_u32(array + (index as usize) * 4) as usize;
+        let object = Obj8025a150Array::at(array).unk_0_by_4((index as usize)) as usize;
         let vtable = read_u32(object) as usize;
         let target = read_u32(vtable + 0x0C) as usize;
         platform::call4(target, object as u32, 6, 0, value);
@@ -873,7 +874,7 @@ pub unsafe fn send_code7_to_array_8025a1e0(this: usize, context: u32) -> u32 {
     let mut offset = 0u32;
     let mut index = 0u32;
     while index != count {
-        let element = read_u32(array + offset as usize) as usize;
+        let element = Obj8025a1e0Array::at(array).unk_0_by_1(offset as usize) as usize;
         let vtable = read_u32(element) as usize;
         let target = read_u32(vtable + 0x0C) as usize;
         last = platform::call4(target, element as u32, 7, 0, context);
@@ -1054,7 +1055,7 @@ unsafe fn write_table_row(base: usize, bound: i32, scale: f32, destination: usiz
     } as usize;
     let row = base + index * 10;
     for lane in 0..5 {
-        write_u16(destination + lane * 2, read_u16(row + lane * 2));
+        RecWriteTableRowDestination::at(destination).set_unk_0_by_2(lane, RecWriteTableRowRow::at(row).unk_0_by_2(lane));
     }
 }
 
@@ -1402,7 +1403,7 @@ pub unsafe fn measure_text_height_8022e880(stream: usize, start: u32, count: u32
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
-        write_u8(base + offset, read_u8(stream + offset));
+        Obj8022e880Base::at(base).set_unk_0_by_1(offset, Obj8022e880Stream::at(stream).unk_0_by_1(offset));
     }
     let rect_ptr = rect.as_mut_ptr() as usize;
     platform::call4(
@@ -1448,7 +1449,7 @@ pub unsafe fn measure_text_rect_8022e9d0(stream: usize, rect: usize, start: u32,
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
-        write_u8(base + offset, read_u8(stream + offset));
+        Obj8022e9d0Base::at(base).set_unk_0_by_1(offset, Obj8022e9d0Stream::at(stream).unk_0_by_1(offset));
     }
     platform::call4(
         P53_TEXT_MEASURE,
@@ -1497,7 +1498,7 @@ pub unsafe fn measure_text_line_width_8022f1f0(stream: usize, start: u32, count:
     let base = snapshot.as_mut_ptr() as usize;
     let base_view = Obj8022f1f0::at(base);
     for offset in 0..0x64 {
-        write_u8(base + offset, read_u8(stream + offset));
+        Obj8022f1f0::at(base).set_unk_0_by_1(offset, Obj8022f1f0Stream::at(stream).unk_0_by_1(offset));
     }
     base_view.set_unk_2c(seed);
     base_view.set_unk_30(seed);
@@ -1593,7 +1594,7 @@ pub unsafe fn measure_text_height_80231220(stream: usize, start: u32, count: u32
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
-        write_u8(base + offset, read_u8(stream + offset));
+        Obj80231220Base::at(base).set_unk_0_by_1(offset, Obj80231220Stream::at(stream).unk_0_by_1(offset));
     }
     let rect_ptr = rect.as_mut_ptr() as usize;
     platform::in_frame(0x8023_22C0, || {
@@ -1635,7 +1636,7 @@ pub unsafe fn measure_text_rect_80231370(stream: usize, rect: usize, start: u32,
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
-        write_u8(base + offset, read_u8(stream + offset));
+        Obj80231370Base::at(base).set_unk_0_by_1(offset, Obj80231370Stream::at(stream).unk_0_by_1(offset));
     }
     platform::in_frame(0x8023_22C0, || {
         crate::resource::bres::nw4r_ut_text_writer_base_calc_string_rect_impl(base, rect, start, count as i32);
@@ -3942,7 +3943,7 @@ pub unsafe fn register_entry_in_lists_80259560(this: u32, entry: u32, flag5: u32
             return result;
         }
         let base = obj80259560.unk_4();
-        write_u32(base as usize + (count as usize) * 4, entry);
+        Obj80259560Base::at(base as usize).set_unk_0_by_4((count as usize), entry);
         obj80259560.set_unk_10(count + 1);
     }
     if flag6 != 0 {
@@ -3952,7 +3953,7 @@ pub unsafe fn register_entry_in_lists_80259560(this: u32, entry: u32, flag5: u32
             return result;
         }
         let base = obj80259560.unk_8();
-        write_u32(base as usize + (count as usize) * 4, entry);
+        Obj80259560Base::at(base as usize).set_unk_0_by_4((count as usize), entry);
         obj80259560.set_unk_14(count + 1);
     }
     result
@@ -4883,7 +4884,7 @@ const P84_QUEUE_SINK_A: usize = 0x8023_6420;
 #[inline]
 unsafe fn p84_copy_stream(this: usize, copy: usize) {
     for index in 0..0x19 {
-        write_u32(copy + index * 4, read_u32(this + index * 4));
+        RecP84CopyStreamCopy::at(copy).set_unk_0_by_4(index, RecP84CopyStreamThis::at(this).unk_0_by_4(index));
     }
 }
 
@@ -6606,9 +6607,9 @@ pub unsafe fn dispatch_l2cap_closed_event_8021328c(ccb: u32, event: u32, p_data:
 /// used across `0x8024F4B0`, `0x8024F8C0` and `0x8024FBC0`.
 unsafe fn g3d_billboard_col_len(base: usize, col: usize) -> f32 {
     let off = col * 4;
-    let a = read_f32(base + off);
-    let b = read_f32(base + 0x10 + off);
-    let c = read_f32(base + 0x20 + off);
+    let a = RecG3dBillboardColLenBase::at(base).unk_0_by_1(off);
+    let b = RecG3dBillboardColLenBase::at(base).unk_10_by_1(off);
+    let c = RecG3dBillboardColLenBase::at(base).unk_20_by_1(off);
     let sum = (a * a + b * b) + c * c;
     let zero = read_f32(0x8042_E6C8);
     if !(sum <= zero) {
@@ -7006,7 +7007,7 @@ unsafe fn scn_mdl_simple_callback(
         && (nw4r_g3d_scn_mdl_simple.unk_d8() & timing_mask) != 0
     {
         let vtbl = read_u32(cb as usize);
-        let func = read_u32(vtbl as usize + vtbl_off);
+        let func = RecScnMdlSimpleCallbackVtbl::at(vtbl as usize).unk_0_by_1(vtbl_off);
         platform::call5(func as usize, cb, timing_arg, this, param, info);
     }
 }
@@ -7025,7 +7026,7 @@ unsafe fn scn_mdl_simple_callback(
 /// sequence repeated in `0x8025AB10`.
 unsafe fn scn_mdl_simple_buf_slice(this: u32, field_off: usize, elem_size: u32) -> u32 {
     let nw4r_g3d_scn_mdl_simple = Nw4rG3dScnMdlSimple::at(this as usize);
-    let base = read_u32(this as usize + field_off);
+    let base = Nw4rG3dScnMdlSimple::at(this as usize).unk_0_by_1(field_off);
     if base == 0 {
         return 0;
     }
@@ -7250,7 +7251,7 @@ pub unsafe fn dispatch_scn_mdl_simple_task_8025ab10(this: u32, task: u32, param:
         }
         8 => {
             for off in [0x124usize, 0x128, 0x12C, 0x130, 0x134] {
-                let obj = read_u32(this as usize + off);
+                let obj = Nw4rG3dScnMdlSimple::at(this as usize).unk_0_by_1(off);
                 if obj != 0 {
                     let vtbl = read_u32(obj as usize);
                     let func = read_u32(vtbl as usize + 0x24);
@@ -8292,7 +8293,7 @@ pub unsafe fn get_unk_1c_80242e10(this: usize) -> f32 {
 pub unsafe fn dispatch_visible_slot_80242fc0(this: usize, index: u32) -> u32 {
     let obj80242fc0 = Obj80242fc0::at(this);
     let table = obj80242fc0.unk_14() as usize;
-    let slot = platform::read_u16(table + index as usize * 2) as u32;
+    let slot = Obj80242fc0Table::at(table).unk_0_by_2(index as usize) as u32;
     if slot & 0x4000 == 0 && slot & 0x8000 == 0 {
         let value = obj80242fc0.unk_18();
         // observed 0x80242FEC: tail `b 0x8023F250` with `r3 = this + 0x2C`.
@@ -8604,10 +8605,7 @@ pub unsafe fn copy_flagged_word_blocks_8024d900(source: usize, dest: usize) {
     if source_view.unk_4() != 0 {
         let mut block = 0;
         while block < 12 {
-            platform::write_u32(
-                dest + 0x04 + block * 4,
-                platform::read_u32(source + 0x08 + block * 4),
-            );
+            Obj8024d900Dest::at(dest).set_unk_4_by_4(block, Obj8024d900::at(source).unk_8_by_4(block));
             block += 1;
         }
         let flags = platform::read_u32(dest) | 1;
@@ -8616,10 +8614,7 @@ pub unsafe fn copy_flagged_word_blocks_8024d900(source: usize, dest: usize) {
     if source_view.unk_5() != 0 {
         let mut block = 0;
         while block < 12 {
-            platform::write_u32(
-                dest + 0x34 + block * 4,
-                platform::read_u32(source + 0x38 + block * 4),
-            );
+            Obj8024d900Dest::at(dest).set_unk_34_by_4(block, Obj8024d900::at(source).unk_38_by_4(block));
             block += 1;
         }
         let flags = platform::read_u32(dest) | 2;
@@ -8631,10 +8626,7 @@ pub unsafe fn copy_flagged_word_blocks_8024d900(source: usize, dest: usize) {
     }
     let mut block = 0;
     while block < 12 {
-        platform::write_u32(
-            dest + 0x64 + block * 4,
-            platform::read_u32(source + 0x68 + block * 4),
-        );
+        Obj8024d900Dest::at(dest).set_unk_64_by_4(block, Obj8024d900::at(source).unk_68_by_4(block));
         block += 1;
     }
     let flags = platform::read_u32(dest) | 4;

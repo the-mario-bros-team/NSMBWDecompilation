@@ -205,7 +205,7 @@ pub unsafe fn set_ami_roll_pos(actor: usize) {
         }
         let player = abi_call1!(0x8005_F900, index as u32);
         let scaled = scale_angle(
-            platform::read_f32(actor + index * 4 + 0x744),
+            crate::game::layouts::DBaseActor::at(actor).arr_744(index),
             actor as u32,
             DBaseActor::at(actor).angle().y() as i32 as u32,
         );
@@ -952,7 +952,7 @@ pub unsafe fn position_wire_slot_806fb610(this: usize, angle: i16, index: i32) {
 pub unsafe fn reaim_child_slots_806fb740(this: usize, angle: i16) {
     let mut index = 0u32;
     while index < 0x11 {
-        if platform::read_u32(this + DaMiniGameWireMesh::OFFSET_UNK_6E8 + index as usize * 4) == 0 {
+        if crate::game::layouts::DaMiniGameWireMesh::at(this).arr_6e8(index as usize) == 0 {
             return;
         }
         crate::platform::in_frame(crate::platform::rel(0x806F_B610u32), || position_wire_slot_806fb610(this, angle, index as i32));
@@ -998,16 +998,16 @@ pub unsafe fn reaim_child_slots_806fb740(this: usize, angle: i16) {
 pub unsafe fn reset_child_slots_806fb7c0(this: usize, heading: i32) {
     let one = platform::read_f32(crate::platform::rel(0x807C_C3B4));
     for index in 0..0x11usize {
-        if platform::read_u32(this + DaMiniGameWireMesh::OFFSET_UNK_6E8 + index * 4) == 0 {
+        if crate::game::layouts::DaMiniGameWireMesh::at(this).arr_6e8(index) == 0 {
             continue;
         }
-        let target = abi_call1!(0x8016_2D00, platform::read_u32(this + DaMiniGameWireMesh::OFFSET_UNK_6E8 + index * 4)) as usize;
+        let target = abi_call1!(0x8016_2D00, crate::game::layouts::DaMiniGameWireMesh::at(this).arr_6e8(index)) as usize;
         if target == 0 {
             continue;
         }
-        let base = platform::read_u16(this + DaMiniGameWireMesh::OFFSET_UNK_884 + index * 2) as i16;
+        let base = crate::game::layouts::DaMiniGameWireMesh::at(this).arr_884(index) as i16;
         DBaseActor::at(target).angle().set_y(((base as i32).wrapping_add(heading) as u16) as i16);
-        DBaseActor::at(target).pos().set_y(platform::read_f32(this + DaMiniGameWireMesh::OFFSET_UNK_840 + index * 4));
+        DBaseActor::at(target).pos().set_y(crate::game::layouts::DaMiniGameWireMesh::at(this).arr_840(index));
         DaMiniGameWireMeshTarget::at(target).set_unk_524(0);
         DBaseActor::at(target).scale().set_x(one);
         DBaseActor::at(target).scale().set_y(one);

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806a4410Target, Rec806a44a0Sub, Rec806a44a0Target, Rec806a5ee0Object, RecDaJrClownForPlayerPlayerEnterOther, RecDaJrClownForPlayerRider, RecJrClownForPlayerSlot3b4};
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaJrClownForPlayer};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -334,10 +335,10 @@ pub unsafe fn da_jr_clown_for_player_player_enter(this: usize, other: usize) -> 
     }
 
     DaJrClownForPlayer::at(this).set_rider(other as u32);
-    let attach = ptr_at(ptr_at(other + 0x60) + 0x3B0);
+    let attach = ptr_at((RecDaJrClownForPlayerPlayerEnterOther::at(other).unk_60() as usize) + 0x3B0);
     abi_call2!(attach, other, this);
     let rider = DaJrClownForPlayer::at(this).rider() as usize;
-    DaJrClownForPlayer::at(this).set_unk_d4a(platform::read_u16(rider + 0x102));
+    DaJrClownForPlayer::at(this).set_unk_d4a(RecDaJrClownForPlayerRider::at(rider).unk_102());
 
     let switch = actor_method(this, 0xD4);
     abi_call2!(switch, this, 0x8035_7E5C);
@@ -346,7 +347,7 @@ pub unsafe fn da_jr_clown_for_player_player_enter(this: usize, other: usize) -> 
     abi_call2!(
         variant,
         this,
-        platform::read_u32(other + 0x14D4)
+        RecDaJrClownForPlayerPlayerEnterOther::at(other).unk_14d4()
     );
     DaJrClownForPlayer::at(this).set_unk_e94(0);
 
@@ -368,7 +369,7 @@ pub unsafe fn da_jr_clown_for_player_player_enter(this: usize, other: usize) -> 
     ]);
     // observed: four string pointers at 0x807CA3C8..0x807CA3D4, selected by
     // the mounted actor's variant word.
-    let effect = platform::read_u32(crate::platform::rel(0x807C_A3C8) + platform::read_u32(other + 0x14D4) as usize * 4);
+    let effect = platform::read_u32(crate::platform::rel(0x807C_A3C8) + RecDaJrClownForPlayerPlayerEnterOther::at(other).unk_14d4() as usize * 4);
     abi_call5!(
         0x8016_C890,
         effect,
@@ -887,15 +888,15 @@ pub unsafe fn test_point_overlap_box_806a42c0(this: usize, point: usize, angles:
 /// the meaning of state `0x15`/`0x14`/`0x9F` is `// inferred:`.
 pub unsafe fn advance_mounted_state_806a4410(this: usize) {
     let rider = DaJrClownForPlayer::at(this).rider() as usize;
-    let holder = platform::read_u32(rider + 0xDE8) as usize;
+    let holder = RecDaJrClownForPlayerRider::at(rider).unk_de8() as usize;
     let target = platform::read_u32(holder + 4) as usize;
-    let state = platform::read_u32(target + 0x154) as i32;
+    let state = Rec806a4410Target::at(target).unk_154() as i32;
 
     if state == 0x9F {
-        let set_state = ptr_at(ptr_at(rider + 0x60) + 0x3BC);
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
         abi_call2!(set_state, rider, 0x15);
-    } else if state == 0x15 && abi_call1!(0x8016_9020, target + 0x28) != 0 {
-        let set_state = ptr_at(ptr_at(rider + 0x60) + 0x3BC);
+    } else if state == 0x15 && abi_call1!(0x8016_9020, target + Rec806a4410Target::OFFSET_UNK_28) != 0 {
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
         abi_call2!(set_state, rider, 0x14);
     }
 }
@@ -928,25 +929,25 @@ pub unsafe fn advance_mounted_state_806a4410(this: usize) {
 /// dropped `this` register of the two virtuals is restored from the call site.
 pub unsafe fn cycle_rider_motion_ids_806a44a0(this: usize) {
     let rider = DaJrClownForPlayer::at(this).rider() as usize;
-    let holder = platform::read_u32(rider + 0xDE8) as usize;
+    let holder = RecDaJrClownForPlayerRider::at(rider).unk_de8() as usize;
     let target = platform::read_u32(holder + 4) as usize;
-    let state = platform::read_u32(target + 0x154) as i32;
+    let state = Rec806a44a0Target::at(target).unk_154() as i32;
 
     if state == 0x14 {
-        let set_state = ptr_at(ptr_at(rider + 0x60) + 0x3BC);
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
         abi_call2!(set_state, rider, 0x15);
 
         let sub = platform::read_u32(holder + 4) as usize;
         // observed: Ghidra prints these two calls without `this`; the
         // instruction stream passes the sub-object in r3.
-        let raise = ptr_at(ptr_at(sub) + 0x84);
-        call_f32_u32(raise, platform::read_f32(sub + 0x50) - 1.0, sub as u32);
-        let sway = ptr_at(ptr_at(sub) + 0x8C);
+        let raise = ptr_at((Rec806a44a0Sub::at(sub).unk_0() as usize) + 0x84);
+        call_f32_u32(raise, Rec806a44a0Sub::at(sub).unk_50() - 1.0, sub as u32);
+        let sway = ptr_at((Rec806a44a0Sub::at(sub).unk_0() as usize) + 0x8C);
         call_f32_u32(sway, -1.0, sub as u32);
     } else if state == 0x15
         && abi_call1!(0x8016_9020, platform::read_u32(holder + 4) as usize + 0x28) != 0
     {
-        let set_state = ptr_at(ptr_at(rider + 0x60) + 0x3BC);
+        let set_state = ptr_at((RecDaJrClownForPlayerRider::at(rider).unk_60() as usize) + 0x3BC);
         abi_call2!(set_state, rider, 0x9F);
     }
 }
@@ -1107,7 +1108,7 @@ pub unsafe fn da_jr_clown_for_player_execute_state_end_demo(this: usize) {
                     ((tag.as_mut_ptr() as *mut u16)) as u32
                 );
                 let body = DaJrClownForPlayer::at(this).rider() as usize;
-                let method = ptr_at(ptr_at(body + 0x60) + 0x3B8);
+                let method = ptr_at((RecDaJrClownForPlayerRider::at(body).unk_60() as usize) + 0x3B8);
                 abi_call2!(method, body, (this + DaJrClownForPlayer::OFFSET_CROSS_X) as u32);
             }
 
@@ -1139,7 +1140,7 @@ pub unsafe fn da_jr_clown_for_player_execute_state_end_demo(this: usize) {
             } else {
                 let reach = actor_method0_f32(this, 0x314);
                 let delta =
-                    platform::read_f32(body as usize + 0xB0) - DBaseActor::at(this as usize).pos().y();
+                    RecDaJrClownForPlayerRider::at(body as usize).unk_b0() - DBaseActor::at(this as usize).pos().y();
                 if reach < delta {
                     DBaseActor::at(this as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_A400)));
                     DaJrClownForPlayer::at(this).set_rider(0);
@@ -1540,7 +1541,7 @@ pub unsafe fn push_actor_along_x_806a23b0(this: usize, other: usize) {
 
     let magnitude = if delta <= zero { -delta } else { delta };
     let method = actor_method(this, 0x314);
-    let radius = call_f32_1(method, this as u32) + platform::read_f32(other + DActor::OFFSET_CC + 0x24);
+    let radius = call_f32_1(method, this as u32) + DBaseActor::at(other).unk_16c();
 
     let mut penetration = radius - magnitude;
     if penetration > platform::read_f32(crate::platform::rel(0x807C_A394)) {
@@ -1754,7 +1755,7 @@ pub unsafe fn compare_name_suffix_806a5fc0(object: usize, name: usize) -> bool {
 pub unsafe fn find_ancestor_with_child_806a5ee0(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec806a5ee0Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }
@@ -1951,7 +1952,7 @@ pub unsafe fn separate_actor_pair_806a24f0(this: usize, other: usize) {
     }
     if actor_method0(other, 0x320) == 1 && variant == 2 {
         let owner = actor_method0(other, 0x3B4) as usize;
-        let probe = platform::read_u32(owner + 0x5F8) as usize;
+        let probe = RecJrClownForPlayerSlot3b4::at(owner).unk_5f8() as usize;
         if vmethod0(probe, 0x14) != 0 {
             count_down_remaining_8069a910(other);
         }

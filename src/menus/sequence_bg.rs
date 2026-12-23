@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{SequenceBgRelArray};
 use crate::game::bases::*;
 use crate::game::layouts::{DSequenceBG};
 use crate::game::layouts::{SequenceBgRow4};
@@ -148,7 +149,7 @@ pub unsafe fn apply_sequence_bg_masks_80640240(screen: usize) {
     let mut index = 0usize;
 
     loop {
-        let texture_name = platform::read_u32(crate::platform::rel(0x807E_1970) + index * 4);
+        let texture_name = SequenceBgRelArray::at(crate::platform::rel(0x807E_1970)).unk_0(index as usize);
         if texture_name == 0 {
             break;
         }
@@ -174,7 +175,7 @@ pub unsafe fn apply_sequence_bg_masks_80640240(screen: usize) {
             name.as_mut_ptr() as u32
         );
 
-        let pane_index = platform::read_u32(crate::platform::rel(0x807C_81A4) + index * 4) as usize;
+        let pane_index = SequenceBgRelArray::at(crate::platform::rel(0x807C_81A4)).unk_0(index as usize) as usize;
         let pane = SequenceBgRow4::at(screen + pane_index * 4).unk_210() as usize;
         let material = vmethod0(pane, 0x68);
 

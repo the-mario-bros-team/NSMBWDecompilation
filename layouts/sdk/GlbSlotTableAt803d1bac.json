@@ -1,0 +1,59 @@
+{
+  "name": "GlbSlotTableAt803d1bac",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "id",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 0,
+      "size": 284,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in bt.rs",
+      "stride": 284
+    },
+    {
+      "offset": 6,
+      "size": 284,
+      "type": "u16",
+      "name": "unk_6",
+      "evidence": "accessed as u16 in bt.rs",
+      "stride": 284
+    },
+    {
+      "offset": 281,
+      "size": 1,
+      "type": "u8",
+      "name": "in_use",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 281,
+      "size": 284,
+      "type": "u8",
+      "name": "unk_119",
+      "evidence": "accessed as u8 in bt.rs",
+      "stride": 284
+    },
+    {
+      "offset": 284,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_11c",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 565,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_235",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

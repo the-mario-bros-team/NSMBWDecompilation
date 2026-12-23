@@ -1,0 +1,11 @@
+{
+  "name": "RecWave99ForEachGroupManager",
+  "fields": [
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    }
+  ]
+}

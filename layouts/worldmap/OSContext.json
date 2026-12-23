@@ -1,0 +1,26 @@
+{
+  "name": "OSContext",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "stride": 4
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4_x4",
+      "stride": 4
+    },
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b4",
+      "stride": 4
+    }
+  ]
+}

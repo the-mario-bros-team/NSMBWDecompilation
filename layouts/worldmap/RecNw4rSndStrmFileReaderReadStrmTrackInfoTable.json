@@ -1,0 +1,11 @@
+{
+  "name": "RecNw4rSndStrmFileReaderReadStrmTrackInfoTable",
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    }
+  ]
+}

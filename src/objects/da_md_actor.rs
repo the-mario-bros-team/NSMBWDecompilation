@@ -233,7 +233,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                 let offset_d = 0x0C + slot * 16;
 
                 let field_a = platform::read_u32(entry + offset_a);
-                platform::write_u32(this + pane * 4 + 0xBC34, field_a);
+                crate::game::layouts::DaMdActor::at(this).set_arr_bc34(pane, field_a);
                 if field_a != 0 {
                     // observed: `r4` still holds the field value the branch
                     // tested; the export drops it from the printed arguments.
@@ -262,7 +262,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                 }
 
                 let field_b = platform::read_u32(entry + offset_b);
-                platform::write_u32(this + pane * 4 + 0xBCD4, field_b);
+                crate::game::layouts::DaMdActor::at(this).set_arr_bcd4(pane, field_b);
                 if field_b != 0 {
                     let object = crate::platform::GuestLocal::new( abi_call2!(0x8023_A200, this + DaMdActor::OFFSET_UNK_154 + pane * 4, field_b));
                     let mut pair = crate::platform::GuestLocal::new( [binding, *object]);
@@ -291,7 +291,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                 }
 
                 let field_c = platform::read_u32(entry + offset_c);
-                platform::write_u32(this + pane * 4 + 0xBE14, field_c);
+                crate::game::layouts::DaMdActor::at(this).set_arr_be14(pane, field_c);
                 if field_c != 0 {
                     let object = crate::platform::GuestLocal::new( abi_call2!(0x8023_A270, this + DaMdActor::OFFSET_UNK_154 + pane * 4, field_c));
                     let mut pair = crate::platform::GuestLocal::new( [binding, *object]);
@@ -320,7 +320,7 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
                 }
 
                 let field_d = platform::read_u32(entry + offset_d);
-                platform::write_u32(this + pane * 4 + 0xBD74, field_d);
+                crate::game::layouts::DaMdActor::at(this).set_arr_bd74(pane, field_d);
                 if field_d != 0 {
                     let object = crate::platform::GuestLocal::new( abi_call2!(0x8023_A190, this + DaMdActor::OFFSET_UNK_154 + pane * 4, field_d));
                     let mut pair = crate::platform::GuestLocal::new( [binding, *object]);
@@ -352,22 +352,10 @@ pub unsafe fn load_md_actor_field_models_806f3350(this: usize) {
             }
 
             // observed: the export re-writes slot 0's four fields after the loop.
-            platform::write_u32(
-                this + pane * 4 + 0xBC34,
-                ActUnk806f2e50Entry::at(entry as usize).unk_4(),
-            );
-            platform::write_u32(
-                this + pane * 4 + 0xBCD4,
-                ActUnk806f2e50Entry::at(entry as usize).unk_8(),
-            );
-            platform::write_u32(
-                this + pane * 4 + 0xBE14,
-                ActUnk806f2e50Entry::at(entry as usize).unk_10(),
-            );
-            platform::write_u32(
-                this + pane * 4 + 0xBD74,
-                ActUnk806f2e50Entry::at(entry as usize).unk_c(),
-            );
+            crate::game::layouts::DaMdActor::at(this).set_arr_bc34(pane, ActUnk806f2e50Entry::at(entry as usize).unk_4());
+            crate::game::layouts::DaMdActor::at(this).set_arr_bcd4(pane, ActUnk806f2e50Entry::at(entry as usize).unk_8());
+            crate::game::layouts::DaMdActor::at(this).set_arr_be14(pane, ActUnk806f2e50Entry::at(entry as usize).unk_10());
+            crate::game::layouts::DaMdActor::at(this).set_arr_bd74(pane, ActUnk806f2e50Entry::at(entry as usize).unk_c());
         }
         pane += 1;
     }

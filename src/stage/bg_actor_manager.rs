@@ -123,7 +123,7 @@ pub unsafe fn d_bg_actor_manager_destruct(this: usize, flag: i32) -> usize {
     let bg_actor_manager = DBgActorManager::at(this);
     if this != 0 {
         bg_actor_manager.set_unk_0(W70_ACTOR_VTABLE as u32);
-        let count = read_i32(this + DBgActorManager::OFFSET_UNK_3C);
+        let count = crate::game::layouts::RecDBgActorManagerDestructThis::at(this as usize).unk_3c();
         let base = bg_actor_manager.unk_38() as usize;
         for index in 0..count.max(0) as usize {
             let entry = base + index * 0xc;
@@ -203,7 +203,7 @@ pub unsafe fn d_bg_actor_manager_initialize(this: usize) {
     DBgActorManager::at(this).set_unk_40(kind);
     write_u32(
         W70_G_ACTOR_DESCRIPTORS,
-        read_u32(W70_ACTOR_DESCRIPTOR_TABLE + kind as usize * 4),
+        crate::game::layouts::GlbW70ActorDescriptorTableAt8030fce0::at(W70_ACTOR_DESCRIPTOR_TABLE as usize).unk_0(kind as usize),
     );
 }
 
@@ -343,7 +343,7 @@ pub unsafe fn d_bg_actor_manager_add_obj(
     cell_x: u16,
     cell_y: u16,
     state: u8,) -> u32 {
-    let count = read_i32(manager + DBgActorManager::OFFSET_UNK_3C);
+    let count = crate::game::layouts::RecDBgActorManagerAddObjManager::at(manager as usize).unk_3c();
     let base = DBgActorManager::at(manager).unk_38() as usize;
     for index in 0..count.max(0) as usize {
         let entry = base + index * 0xc;
@@ -472,10 +472,10 @@ pub unsafe fn d_bg_actor_manager_bg_obj_create_actor(marker: usize, _arg2: u32, 
  3]);
     d_bg_actor_manager_bg_obj_get_offset(record.as_mut_ptr() as usize, marker);
     match bg_actor_manager_c_bg_obj.state() {
-        0 => write_u32(out + MVec3::OFFSET_Z, record[2]),
+        0 => crate::game::layouts::RecDBgActorManagerBgObjCreateActorOut::at(out as usize).set_z( record[2]),
         1 => MVec3::at(out).set_z(read_f32(W70_F_MARKER_OFFSET) + f32::from_bits(record[2]),
         ),
-        2 => write_u32(out + MVec3::OFFSET_Z, record[2]),
+        2 => crate::game::layouts::RecDBgActorManagerBgObjCreateActorOut::at(out as usize).set_z( record[2]),
         _ => {}
     }
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
@@ -488,7 +488,7 @@ pub unsafe fn d_bg_actor_manager_bg_obj_create_actor(marker: usize, _arg2: u32, 
         0,
     );
     if handle == 0 {
-        write_u16(marker + DBgActorManagerCBgObj::OFFSET_ACTOR_HANDLE, 0);
+        crate::game::layouts::RecDBgActorManagerBgObjCreateActorMarker::at(marker as usize).set_actor_handle( 0);
         bg_actor_manager_c_bg_obj.set_unk_a(0);
     } else {
         bg_actor_manager_c_bg_obj.set_actor_handle(read_u32(handle as usize));
@@ -563,9 +563,9 @@ pub unsafe fn d_bg_actor_manager_bg_obj_delete_actor(entry: usize) {
 pub unsafe fn d_bg_actor_manager_bg_obj_get_offset(out: usize, marker: usize) {
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
         + DBgActorManagerCBgObj::at(marker).unk_0() as usize * 0x20;
-    write_u32(out + MVec3::OFFSET_X, SActorDescriptorS::at(descriptor as usize).offset_x());
-    write_u32(out + MVec3::OFFSET_Y, SActorDescriptorS::at(descriptor as usize).offset_y());
-    write_u32(out + MVec3::OFFSET_Z, SActorDescriptorS::at(descriptor as usize).offset_z());
+    crate::game::layouts::RecDBgActorManagerBgObjGetOffsetOut::at(out as usize).set_x( SActorDescriptorS::at(descriptor as usize).offset_x());
+    crate::game::layouts::RecDBgActorManagerBgObjGetOffsetOut::at(out as usize).set_y( SActorDescriptorS::at(descriptor as usize).offset_y());
+    crate::game::layouts::RecDBgActorManagerBgObjGetOffsetOut::at(out as usize).set_z( SActorDescriptorS::at(descriptor as usize).offset_z());
 }
 
 // ---------------------------------------------------------------------------
@@ -598,8 +598,8 @@ pub unsafe fn d_bg_actor_manager_bg_obj_get_offset(out: usize, marker: usize) {
 pub unsafe fn d_bg_actor_manager_bg_obj_get_size(out: usize, marker: usize) {
     let descriptor = read_u32(W70_G_ACTOR_DESCRIPTORS) as usize
         + DBgActorManagerCBgObj::at(marker).unk_0() as usize * 0x20;
-    write_u32(out + MVec3::OFFSET_X, SActorDescriptorS::at(descriptor as usize).size_x());
-    write_u32(out + MVec3::OFFSET_Y, SActorDescriptorS::at(descriptor as usize).size_y());
+    crate::game::layouts::RecDBgActorManagerBgObjGetSizeOut::at(out as usize).set_x( SActorDescriptorS::at(descriptor as usize).size_x());
+    crate::game::layouts::RecDBgActorManagerBgObjGetSizeOut::at(out as usize).set_y( SActorDescriptorS::at(descriptor as usize).size_y());
 }
 
 // ---------------------------------------------------------------------------
@@ -820,14 +820,14 @@ pub unsafe fn d_bg_actor_manager_execute(this: usize) {
             return;
         }
         let mut first = crate::platform::GuestLocal::new( [
-            read_u32(manager + DBgActorManager::OFFSET_UNK_20),
-            read_u32(manager + DBgActorManager::OFFSET_UNK_24),
-            read_u32(manager + DBgActorManager::OFFSET_UNK_28),
+            crate::game::layouts::RecDBgActorManagerExecuteManager::at(manager as usize).unk_20(),
+            crate::game::layouts::RecDBgActorManagerExecuteManager::at(manager as usize).unk_24(),
+            crate::game::layouts::RecDBgActorManagerExecuteManager::at(manager as usize).unk_28(),
         ]);
         let mut second = crate::platform::GuestLocal::new( [
-            read_u32(manager + DBgActorManager::OFFSET_UNK_2C),
-            read_u32(manager + DBgActorManager::OFFSET_UNK_30),
-            read_u32(manager + DBgActorManager::OFFSET_UNK_34),
+            crate::game::layouts::RecDBgActorManagerExecuteManager::at(manager as usize).unk_2c(),
+            crate::game::layouts::RecDBgActorManagerExecuteManager::at(manager as usize).unk_30(),
+            crate::game::layouts::RecDBgActorManagerExecuteManager::at(manager as usize).unk_34(),
         ]);
         let grid = read_f32(W91_F_GRID_PITCH);
         let camera = read_u32(G_CAMERA_OWNER) as usize;
@@ -835,7 +835,7 @@ pub unsafe fn d_bg_actor_manager_execute(this: usize) {
         let origin_y = (DBg::at(camera as usize).area_top() * grid) as i32;
         let pad = read_f32(W103_F_7228);
         let frame_scale = read_f32(W103_F_7230);
-        let count = read_i32(manager + DBgActorManager::OFFSET_UNK_3C);
+        let count = crate::game::layouts::RecDBgActorManagerExecuteManager::at(manager as usize).unk_3c();
         let mut offset = 0usize;
         let mut index = 0i32;
         while index < count {

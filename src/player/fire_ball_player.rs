@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8011aa50EventArr, ActUnk8011aa50ObjectArr};
+use crate::game::layouts::{RecTbl80375540, RecTbl80375550};
 use crate::game::layouts::{ActUnk8011b1b0Current};
 use crate::game::layouts::{DActor, DBaseActor, FBase};
 use crate::game::worldmap::*;
@@ -218,11 +220,11 @@ pub unsafe fn da_fire_ball_player_bound_check(object: usize) -> u32 {
 /// # Confidence
 /// medium - the comparisons are literal; what the two tables mean is unknown.
 pub unsafe fn da_fire_ball_player_is_fire_ball_enable(index: usize, mode: i32) -> bool {
-    if platform::read_i32(TBL_80375540 + index * 4) < 6 {
+    if RecTbl80375540::at(TBL_80375540).arr_0_x4(index) < 6 {
         if mode == 1 {
             return true;
         }
-        if platform::read_i32(TBL_80375550 + index * 4) < 2 {
+        if RecTbl80375550::at(TBL_80375550).arr_0_x4(index) < 2 {
             return true;
         }
     }
@@ -521,7 +523,7 @@ pub unsafe fn da_fire_ball_player_fireball_collcheck(object: usize, event: usize
     }
     let source = FBase::at(event).params() as usize;
     let target = FBase::at(object).params() as usize;
-    platform::write_u8(object + DBaseActor::OFFSET_MATRIX + 0x25, platform::read_u8(object + DBaseActor::OFFSET_MATRIX + 0x25) | 2);
+    ActUnk8011aa50ObjectArr::at(object).set_unk_a1(ActUnk8011aa50ObjectArr::at(object).unk_a1() | 2);
     if DActor::at(source).kind() as i8 == 3 {
         if FBase::at(source).profile_name() == 0x1F5 {
             if DBaseActor::at(target).speed().y() < read_f32(R2_5BA0_ZERO) {
@@ -532,7 +534,7 @@ pub unsafe fn da_fire_ball_player_fireball_collcheck(object: usize, event: usize
             platform::call1(W94_FUN_80040EC0, target as u32);
         }
     } else if DActor::at(source).kind() as i8 != 1 {
-        if platform::read_u8(event + FBase::OFFSET_MANAGER + 0x1D) == 6 {
+        if ActUnk8011aa50EventArr::at(event).unk_2d() == 6 {
             let bank = platform::read_u32(SDA_5920_WORD);
             let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
             platform::call2(
@@ -548,7 +550,7 @@ pub unsafe fn da_fire_ball_player_fireball_collcheck(object: usize, event: usize
                 0,
             );
             platform::call1(W94_FUN_80040EC0, target as u32);
-        } else if platform::read_u8(event + FBase::OFFSET_MANAGER + 0x1C) == 3 {
+        } else if ActUnk8011aa50EventArr::at(event).unk_2c() == 3 {
             platform::call1(W94_FUN_80040EC0, target as u32);
         }
     }

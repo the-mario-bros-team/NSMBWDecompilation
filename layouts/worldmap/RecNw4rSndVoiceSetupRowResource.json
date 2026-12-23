@@ -1,0 +1,42 @@
+{
+  "name": "RecNw4rSndVoiceSetupRowResource",
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "stride": 4
+    },
+    {
+      "offset": 60,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 62,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3e"
+    },
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_40"
+    },
+    {
+      "offset": 66,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_42"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase, Rec806eeca0This, Rec806ef4a0Current};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLudwigFire};
 use crate::game::bases::*;
@@ -136,14 +137,14 @@ pub unsafe fn find_active_parent_806ef4a0(this: usize) -> usize {
     let mut current = this;
     let mut descents = 0u32;
     loop {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = Rec806ef4a0Current::at(current).unk_30() as usize;
         if abi_call1!(object_method(owner, 0xC), owner) != 0 {
             return current;
         }
         if descents == 4 {
-            return platform::in_frame(crate::platform::rel(0x806E_F4A0u32), || find_active_parent_806ef4a0(platform::read_u32(current + 0x30) as usize));
+            return platform::in_frame(crate::platform::rel(0x806E_F4A0u32), || find_active_parent_806ef4a0(Rec806ef4a0Current::at(current).unk_30() as usize));
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec806ef4a0Current::at(current).unk_30() as usize;
         descents += 1;
     }
 }
@@ -279,46 +280,46 @@ pub unsafe fn copy_position_to_children_806eee20(owner: usize, source: usize) {
 /// spacing step is the low half of `divw` then `extsh`; `checked_div` keeps the
 /// zero-divisor case from panicking even though the loop would not run.
 pub unsafe fn build_cart_chain_806eeca0(this: usize) -> u32 {
-    let span = platform::read_u16(this + 0x14) as i16 as i32;
-    let count = platform::read_u16(this + 0x16) as i16 as i32;
+    let span = Rec806eeca0This::at(this).unk_14() as i16 as i32;
+    let count = Rec806eeca0This::at(this).unk_16() as i16 as i32;
     let step = span.checked_div(count).unwrap_or(0) as i16 as i32;
     // observed: `rlwinm r0,r5,1,31,31` is always zero, so `add` + `srawi`
     // folds to an arithmetic `>> 1`.
     let half = span >> 1;
 
-    let object = abi_call6!(0x8006_4680, 0x116, platform::read_u32(this + 0x28), 0, 0, 0, 0) as usize;
-    platform::write_u32(object + 0x394, count as u32);
-    DBaseActor::at(object).pos().set_x(platform::read_f32(this));
-    DBaseActor::at(object).pos().set_y(platform::read_f32(this + 4));
-    DBaseActor::at(object).pos().set_z(platform::read_f32(this + 8));
+    let object = abi_call6!(0x8006_4680, 0x116, Rec806eeca0This::at(this).unk_28(), 0, 0, 0, 0) as usize;
+    DBaseActor::at(object).set_unk_394((count as u32) as i32);
+    DBaseActor::at(object).pos().set_x(Rec806eeca0This::at(this).unk_0());
+    DBaseActor::at(object).pos().set_y(Rec806eeca0This::at(this).unk_4());
+    DBaseActor::at(object).pos().set_z(Rec806eeca0This::at(this).unk_8());
 
     let mut offset = 0i32;
     let mut index = 0i32;
     // observed: the bound is re-read from `+0x394` each iteration.
-    while index < platform::read_i32(object + 0x394) {
-        let child = abi_call6!(0x8006_4680, 0x115, platform::read_u32(this + 0x28), 0x400, this, 0, 0) as usize;
+    while index < DBaseActor::at(object).unk_394() {
+        let child = abi_call6!(0x8006_4680, 0x115, Rec806eeca0This::at(this).unk_28(), 0x400, this, 0, 0) as usize;
         // observed: `[u8; 0x20]` written with the big-endian helpers so the
         // reader `0x806ee8f0` sees the same byte order on any host.
         let mut record = crate::platform::GuestLocal::new( [0u8; 0x20]);
         let rec = record.as_mut_ptr() as usize;
         platform::write_u32(rec, index as u32);
-        platform::write_u32(rec + 0x04, platform::read_u32(this + 0x0C));
-        platform::write_u32(rec + 0x08, platform::read_u32(this + 0x10));
+        platform::write_u32(rec + 0x04, Rec806eeca0This::at(this).unk_c());
+        platform::write_u32(rec + 0x08, Rec806eeca0This::at(this).unk_10());
         platform::write_u16(rec + 0x0C, (offset - half) as u16);
-        platform::write_u32(rec + 0x10, platform::read_u32(this + 0x18));
-        platform::write_u16(rec + 0x14, platform::read_u16(this + 0x1C));
-        platform::write_u16(rec + 0x16, platform::read_u16(this + 0x1E));
-        platform::write_u32(rec + 0x18, platform::read_u32(this + 0x20));
-        platform::write_u32(rec + 0x1C, platform::read_u32(this + 0x24));
+        platform::write_u32(rec + 0x10, Rec806eeca0This::at(this).unk_18());
+        platform::write_u16(rec + 0x14, Rec806eeca0This::at(this).unk_1c());
+        platform::write_u16(rec + 0x16, Rec806eeca0This::at(this).unk_1e());
+        platform::write_u32(rec + 0x18, Rec806eeca0This::at(this).unk_20());
+        platform::write_u32(rec + 0x1C, Rec806eeca0This::at(this).unk_24());
         copy_spawn_record_806ee8f0(child, rec);
         offset += step;
         platform::write_u32(
-            object + 0x398 + index as usize * 4,
+            object + DBaseActor::OFFSET_UNK_398 + index as usize * 4,
             platform::read_u32(child),
         );
         index += 1;
     }
-    platform::read_u32(object)
+    FBase::at(object).id()
 }
 
 /// Forwards both register arguments to the interface embedded at

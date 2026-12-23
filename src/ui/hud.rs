@@ -454,6 +454,9 @@
 //! - **SDA / `r13` / `r2`** - PowerPC small-data areas; see [`crate::ui::lyt`].
 //! - **DOL** - the Wii executable container (`sys/main.dol`).
 
+use crate::game::layouts::{B262TableI86ee0Data, B262TableS167ce0Data, D261Table80353220Data, D261Table8042c1b0Data, Dat8042c1a0A262Data, Dat8042c1a4A262Data, TableF3279d0EData, TableF328042C1b0A268Data, TableFacing7a90EData, TableS168042B4c4A268Data, TableS16Sda27990A262Data, TableS16Sda279c4A263Data, TableS16TurnBF269Data, TableS16TurnF269Data, TableS88042c1a0A263Data, TableSda27ad8A263Data, TableSda2LaneOffsetE264Data, W203TableStateAltData, W203TableStateData};
+use crate::game::layouts::{C261Desc802ee3f0Data, C261Desc802ee430Data, D261Desc802ee558Data, D262Table80353200Data, Dat802ee710A262Data, Dat80304da8E262Data, Dat803539a0CData, Dat803539bcCData, HudSourceArray, HudThisArray, SdaErrorStateGuardData, StateBatteryDispErrorData, StateBatteryDispWaitData, StateBatteryExitAData, StateBatteryLowBatteryData, StateBatteryOpenAData, TableAngleLimitsData, TableAngleLimitsE262Data, TableS168042c1a4D264Data};
+use crate::game::layouts::{D262TableSide7c88Data, Dat8042c1b0A262Data, TableHitColoursData, TableSbyte8042c1a0EData, TableStepPairs802ee790A267Data, W292Table802fe2f0Data};
 pub(crate) use crate::game::bases::interface_call;
 pub(crate) use crate::game::bases::interface_call2;
 pub(crate) use super::lyt::{
@@ -1275,15 +1278,15 @@ pub unsafe fn sinit_d_warning_battery_cpp() {
     // State 0: dWarningBattery_c::StateID_DispWait.
     platform::call2(FN_8015F7C0, p32(STATE_BATTERY_DISP_WAIT), 0x802F_FCAC);
     platform::write_u32(STATE_BATTERY_DISP_WAIT, VT_BATTERY_STATE);
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x0C, platform::read_u32(0x802F_FC10));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x10, platform::read_u32(0x802F_FC14));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x14, platform::read_u32(0x802F_FC18));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x18, platform::read_u32(0x802F_FC04));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x1C, platform::read_u32(0x802F_FC08));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x20, platform::read_u32(0x802F_FC0C));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x24, platform::read_u32(0x802F_FBF8));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x28, platform::read_u32(0x802F_FBFC));
-    platform::write_u32(STATE_BATTERY_DISP_WAIT + 0x2C, platform::read_u32(0x802F_FC00));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_c(platform::read_u32(0x802F_FC10));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_10(platform::read_u32(0x802F_FC14));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_14(platform::read_u32(0x802F_FC18));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_18(platform::read_u32(0x802F_FC04));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_1c(platform::read_u32(0x802F_FC08));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_20(platform::read_u32(0x802F_FC0C));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_24(platform::read_u32(0x802F_FBF8));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_28(platform::read_u32(0x802F_FBFC));
+    StateBatteryDispWaitData::at(STATE_BATTERY_DISP_WAIT).set_unk_2c(platform::read_u32(0x802F_FC00));
     platform::call3(
         FN_802DC780,
         p32(STATE_BATTERY_DISP_WAIT),
@@ -1294,15 +1297,15 @@ pub unsafe fn sinit_d_warning_battery_cpp() {
     // State 1: dWarningBattery_c::StateID_OpenA.
     platform::call2(FN_8015F7C0, p32(STATE_BATTERY_OPEN_A), 0x802F_FCD0);
     platform::write_u32(STATE_BATTERY_OPEN_A, VT_BATTERY_STATE);
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x0C, platform::read_u32(0x802F_FC34));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x10, platform::read_u32(0x802F_FC38));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x14, platform::read_u32(0x802F_FC3C));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x18, platform::read_u32(0x802F_FC28));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x1C, platform::read_u32(0x802F_FC2C));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x20, platform::read_u32(0x802F_FC30));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x24, platform::read_u32(0x802F_FC1C));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x28, platform::read_u32(0x802F_FC20));
-    platform::write_u32(STATE_BATTERY_OPEN_A + 0x2C, platform::read_u32(0x802F_FC24));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_c(platform::read_u32(0x802F_FC34));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_10(platform::read_u32(0x802F_FC38));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_14(platform::read_u32(0x802F_FC3C));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_18(platform::read_u32(0x802F_FC28));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_1c(platform::read_u32(0x802F_FC2C));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_20(platform::read_u32(0x802F_FC30));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_24(platform::read_u32(0x802F_FC1C));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_28(platform::read_u32(0x802F_FC20));
+    StateBatteryOpenAData::at(STATE_BATTERY_OPEN_A).set_unk_2c(platform::read_u32(0x802F_FC24));
     platform::call3(
         FN_802DC780,
         p32(STATE_BATTERY_OPEN_A),
@@ -1313,15 +1316,15 @@ pub unsafe fn sinit_d_warning_battery_cpp() {
     // State 2: dWarningBattery_c::StateID_LowBattery.
     platform::call2(FN_8015F7C0, p32(STATE_BATTERY_LOW_BATTERY), 0x802F_FCFC);
     platform::write_u32(STATE_BATTERY_LOW_BATTERY, VT_BATTERY_STATE);
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x0C, platform::read_u32(0x802F_FC58));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x10, platform::read_u32(0x802F_FC5C));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x14, platform::read_u32(0x802F_FC60));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x18, platform::read_u32(0x802F_FC4C));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x1C, platform::read_u32(0x802F_FC50));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x20, platform::read_u32(0x802F_FC54));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x24, platform::read_u32(0x802F_FC40));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x28, platform::read_u32(0x802F_FC44));
-    platform::write_u32(STATE_BATTERY_LOW_BATTERY + 0x2C, platform::read_u32(0x802F_FC48));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_c(platform::read_u32(0x802F_FC58));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_10(platform::read_u32(0x802F_FC5C));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_14(platform::read_u32(0x802F_FC60));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_18(platform::read_u32(0x802F_FC4C));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_1c(platform::read_u32(0x802F_FC50));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_20(platform::read_u32(0x802F_FC54));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_24(platform::read_u32(0x802F_FC40));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_28(platform::read_u32(0x802F_FC44));
+    StateBatteryLowBatteryData::at(STATE_BATTERY_LOW_BATTERY).set_unk_2c(platform::read_u32(0x802F_FC48));
     platform::call3(
         FN_802DC780,
         p32(STATE_BATTERY_LOW_BATTERY),
@@ -1332,15 +1335,15 @@ pub unsafe fn sinit_d_warning_battery_cpp() {
     // State 3: dWarningBattery_c::StateID_DispError.
     platform::call2(FN_8015F7C0, p32(STATE_BATTERY_DISP_ERROR), 0x802F_FD30);
     platform::write_u32(STATE_BATTERY_DISP_ERROR, VT_BATTERY_STATE);
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x0C, platform::read_u32(0x802F_FC7C));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x10, platform::read_u32(0x802F_FC80));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x14, platform::read_u32(0x802F_FC84));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x18, platform::read_u32(0x802F_FC70));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x1C, platform::read_u32(0x802F_FC74));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x20, platform::read_u32(0x802F_FC78));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x24, platform::read_u32(0x802F_FC64));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x28, platform::read_u32(0x802F_FC68));
-    platform::write_u32(STATE_BATTERY_DISP_ERROR + 0x2C, platform::read_u32(0x802F_FC6C));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_c(platform::read_u32(0x802F_FC7C));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_10(platform::read_u32(0x802F_FC80));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_14(platform::read_u32(0x802F_FC84));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_18(platform::read_u32(0x802F_FC70));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_1c(platform::read_u32(0x802F_FC74));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_20(platform::read_u32(0x802F_FC78));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_24(platform::read_u32(0x802F_FC64));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_28(platform::read_u32(0x802F_FC68));
+    StateBatteryDispErrorData::at(STATE_BATTERY_DISP_ERROR).set_unk_2c(platform::read_u32(0x802F_FC6C));
     platform::call3(
         FN_802DC780,
         p32(STATE_BATTERY_DISP_ERROR),
@@ -1351,15 +1354,15 @@ pub unsafe fn sinit_d_warning_battery_cpp() {
     // State 4: dWarningBattery_c::StateID_ExitA.
     platform::call2(FN_8015F7C0, p32(STATE_BATTERY_EXIT_A), 0x802F_FD58);
     platform::write_u32(STATE_BATTERY_EXIT_A, VT_BATTERY_STATE);
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x0C, platform::read_u32(0x802F_FCA0));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x10, platform::read_u32(0x802F_FCA4));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x14, platform::read_u32(0x802F_FCA8));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x18, platform::read_u32(0x802F_FC94));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x1C, platform::read_u32(0x802F_FC98));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x20, platform::read_u32(0x802F_FC9C));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x24, platform::read_u32(0x802F_FC88));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x28, platform::read_u32(0x802F_FC8C));
-    platform::write_u32(STATE_BATTERY_EXIT_A + 0x2C, platform::read_u32(0x802F_FC90));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_c(platform::read_u32(0x802F_FCA0));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_10(platform::read_u32(0x802F_FCA4));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_14(platform::read_u32(0x802F_FCA8));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_18(platform::read_u32(0x802F_FC94));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_1c(platform::read_u32(0x802F_FC98));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_20(platform::read_u32(0x802F_FC9C));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_24(platform::read_u32(0x802F_FC88));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_28(platform::read_u32(0x802F_FC8C));
+    StateBatteryExitAData::at(STATE_BATTERY_EXIT_A).set_unk_2c(platform::read_u32(0x802F_FC90));
     platform::call3(
         FN_802DC780,
         p32(STATE_BATTERY_EXIT_A),
@@ -1667,9 +1670,9 @@ pub(crate) unsafe fn build_nunchuk_state(state: usize, name: usize, data: usize,
 pub unsafe fn sinit_d_warning_error_info_cpp() {
     // observed: 0x802DCD74/0x802DCDC0 are the compiler's save/restore-register
     // helpers; they have no observable effect and are omitted.
-    if platform::read_u8(SDA_ERROR_STATE_GUARD + 2) == 0 {
+    if SdaErrorStateGuardData::at(SDA_ERROR_STATE_GUARD).unk_2() == 0 {
         platform::write_u16(SDA_ERROR_STATE_GUARD, 0x1E);
-        platform::write_u8(SDA_ERROR_STATE_GUARD + 2, 1);
+        SdaErrorStateGuardData::at(SDA_ERROR_STATE_GUARD).set_unk_2(1);
     }
 
     // State 0: dWarningErrorInfo_c::StateID_Display.
@@ -3691,7 +3694,7 @@ pub unsafe fn hash_4575_ca38_5_a92_e34_b(this: usize, player: u8) {
         0,
     );
 
-    platform::write_u8(this + player as usize + 0x675, 1);
+    HudThisArray::at(this).set_unk_675(player as usize, 1);
 }
 
 // ===========================================================================
@@ -4050,10 +4053,10 @@ pub unsafe fn hash_b29_e855_b_0_cd80100(this: usize, info: usize, count: i32, ar
     let mut high = 0u32;
     let index = info_view.unk_10() as usize;
     let state = if info_view.unk_14() == 0 {
-        platform::read_u32(W203_TABLE_STATE + index * 4)
+        W203TableStateData::at(W203_TABLE_STATE).unk_0(index as usize)
     } else {
         high = 0x1000;
-        platform::read_u32(W203_TABLE_STATE_ALT + index * 4)
+        W203TableStateAltData::at(W203_TABLE_STATE_ALT).unk_0(index as usize)
     };
 
     if state == 0xF || state == 6 {
@@ -7997,15 +8000,15 @@ pub unsafe fn sinit_d_a_en_obj_coinblock_cpp() {
 
     // First vector: (a, b, b, c) at 0x803539A0.
     write_f32(DAT_803539A0_C, a);
-    write_f32(DAT_803539A0_C + 0x04, b);
-    write_f32(DAT_803539A0_C + 0x08, b);
-    write_f32(DAT_803539A0_C + 0x0C, c);
+    Dat803539a0CData::at(DAT_803539A0_C).set_unk_4(b);
+    Dat803539a0CData::at(DAT_803539A0_C).set_unk_8(b);
+    Dat803539a0CData::at(DAT_803539A0_C).set_unk_c(c);
 
     // Second vector: (a, d, b, e) at 0x803539BC.
     write_f32(DAT_803539BC_C, a);
-    write_f32(DAT_803539BC_C + 0x04, d);
-    write_f32(DAT_803539BC_C + 0x08, b);
-    write_f32(DAT_803539BC_C + 0x0C, e);
+    Dat803539bcCData::at(DAT_803539BC_C).set_unk_4(d);
+    Dat803539bcCData::at(DAT_803539BC_C).set_unk_8(b);
+    Dat803539bcCData::at(DAT_803539BC_C).set_unk_c(e);
 }
 
 // ===========================================================================
@@ -8438,7 +8441,7 @@ pub(crate) const FN_800D9900_E: usize = 0x800D_9900;
 /// sites.
 #[inline]
 pub(crate) unsafe fn w207e_side_angle(side: u8) -> u16 {
-    let value = platform::read_u8(TABLE_SBYTE_8042C1A0_E + side as usize) as i8 as i32;
+    let value = TableSbyte8042c1a0EData::at(TABLE_SBYTE_8042C1A0_E).unk_0(side as usize) as i8 as i32;
     (value << 14) as u16
 }
 
@@ -8496,7 +8499,7 @@ pub unsafe fn hash_62_a3_f107_942_ac5_c2(this: usize, other: usize) -> u32 {
     // `other.x < this.x` to table index 0 (+1.0) and everything else to 1
     // (-1.0), so the flag is the negation of the comparison.
     let right = (sides_view.unk_ac() >= body.pos().x()) as usize;
-    let facing = read_f32(TABLE_FACING_7A90_E + right * 4);
+    let facing = TableFacing7a90EData::at(TABLE_FACING_7A90_E).unk_0(right as usize);
     if body.speed().x() * facing < read_f32(F32_SDA2_7AD0_E) {
         0
     } else {
@@ -8826,7 +8829,7 @@ pub unsafe fn sinit_d_a_en_shell_cpp() {
         let mut words = [0u32; 9];
         let mut index = 0usize;
         while index < words.len() {
-            words[index] = platform::read_u32(source + index * 4);
+            words[index] = HudSourceArray::at(source).unk_0(index as usize);
             index += 1;
         }
 
@@ -10848,12 +10851,12 @@ pub unsafe fn update_freeze_state_frame_80029a20(this: usize) {
     let class = act.facing();
     if (next as i32) >= 4 {
         let index = freeze_actor.unk_754() as usize;
-        let step = (platform::read_u8(B262_TABLE_I8_6EE0 + index) as i8 as i32) * 2340;
+        let step = (B262TableI86ee0Data::at(B262_TABLE_I8_6EE0).unk_0(index as usize) as i8 as i32) * 2340;
         let angle = body.angle().y() as i32;
         body.angle().set_y(angle.wrapping_add(step) as i16);
     } else {
         let target =
-            platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+            B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
         crate::game::task::step_short_clamped_wrap(
             (this + 0x102) as *mut i16,
             target,
@@ -10999,7 +11002,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
             crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11019,7 +11022,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
             crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11045,7 +11048,7 @@ pub unsafe fn update_pakkun_fire_attack_state_80029c20(this: usize) {
             let class = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
             act.set_facing(class as u8);
             let target =
-                platform::read_u16(B262_TABLE_S16_7CE0 + class as usize * 2) as i16 as i32;
+                B262TableS167ce0Data::at(B262_TABLE_S16_7CE0).unk_0(class as usize) as i16 as i32;
             let stepped = crate::game::task::step_short_clamped_wrap(
                 (this + 0x102) as *mut i16,
                 target,
@@ -11181,7 +11184,7 @@ pub unsafe fn update_disappear_state_frame_8002a030(this: usize) {
     crate::game::task::step_short_clamped_wrap((this + 0x6C0) as *mut i16, 0, 0x200);
 
     let class = actor.facing();
-    let step = (platform::read_u8(B262_TABLE_I8_6EE0 + class as usize) as i8 as i32) * 2340;
+    let step = (B262TableI86ee0Data::at(B262_TABLE_I8_6EE0).unk_0(class as usize) as i8 as i32) * 2340;
     let angle = body.angle().y() as i32;
     body.angle().set_y(angle.wrapping_add(step) as i16);
 
@@ -11882,7 +11885,7 @@ pub unsafe fn set_shell_popout_motion_8003e940(this: usize) {
     );
 
     let side = act.facing() as usize;
-    let gain = read_f32(F32_SDA2_699C_A261) * read_f32(TABLE_HIT_COLOURS + side * 4);
+    let gain = read_f32(F32_SDA2_699C_A261) * TableHitColoursData::at(TABLE_HIT_COLOURS).unk_0(side as usize);
     shell_actor.set_unk_7c4(1);
     body.speed().set_x(gain);
     body.speed().set_y(read_f32(F32_SDA2_6994_A261));
@@ -12235,7 +12238,7 @@ pub unsafe fn init_en_bros_actor_80023cc0(this: usize) -> u32 {
     let direction = platform::call2(FN_80096240_A, p32(this), p32(this + 0xAC)) as u8;
     actor.set_facing(direction);
     bros_actor.set_unk_714(direction);
-    body.angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + direction as usize * 2)) as i16);
+    body.angle().set_y((TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(direction as usize)) as i16);
     en.set_unk_4fc(2);
 
     platform::call2(C261_FN_8016A000, p32(this + 0x544), p32(this + 0x71C));
@@ -12534,7 +12537,7 @@ pub unsafe fn dispatch_collision_mode_effect_80024340(this: usize, arg2: u32, co
     if mode == 0 {
         platform::call3(FN_80095C20_D, p32(this), arg2, p32(contact));
     } else if mode == 1 {
-        let flip = read_f32(TABLE_HIT_COLOURS + ((side as usize) ^ 1) * 4);
+        let flip = TableHitColoursData::at(TABLE_HIT_COLOURS).unk_0(((side as usize) ^ 1) as usize);
         let mut record = crate::platform::GuestLocal::new( [
             read_f32(C261_F32_SDA2_7D60) * flip,
             read_f32(C261_F32_SDA2_7D5C),
@@ -12665,7 +12668,7 @@ pub unsafe fn set_death_info_from_contact_800245a0(this: usize, _arg2: u32, cont
     en.set_death_accel(read_f32(F32_SDA2_6DB0));
     en.set_death_state(DAT_80357BB4);
     en.set_death_unk_428(resolved);
-    en.set_death_unk_42c(platform::read_u32(C261_DESC_802EE3F0 + 0x18));
+    en.set_death_unk_42c(C261Desc802ee3f0Data::at(C261_DESC_802EE3F0).unk_18());
     en.set_death_variant(side);
     en.set_death_killer_slot(class_byte);
     en.set_death_pending(1);
@@ -12829,7 +12832,7 @@ pub unsafe fn spawn_hit_contact_effect_800248c0(this: usize, contact: usize, tar
     en.set_death_accel(read_f32(F32_SDA2_6DB0));
     en.set_death_state(DAT_80357BF4);
     en.set_death_unk_428(handle);
-    en.set_death_unk_42c(platform::read_u32(C261_DESC_802EE430 + 0x18));
+    en.set_death_unk_42c(C261Desc802ee430Data::at(C261_DESC_802EE430).unk_18());
     en.set_death_variant(side);
     en.set_death_killer_slot(class_byte);
     en.set_death_pending(1);
@@ -13268,9 +13271,9 @@ pub unsafe fn set_pakkun_death_info_8002e020(this: usize, mode: u32) {
     let entry = burst_actor.unk_6a8() as usize;
     let mut point = crate::platform::GuestLocal::new([
         burst_actor.unk_6c8()
-            + platform::read_f32(D261_TABLE_80353220 + entry * 8),
+            + D261Table80353220Data::at(D261_TABLE_80353220).unk_0(entry as usize),
         burst_actor.unk_6cc()
-            + platform::read_f32(D261_TABLE_80353220 + entry * 8 + 4),
+            + D261Table80353220Data::at(D261_TABLE_80353220).unk_4(entry as usize),
         read_f32(D261_F32_5500_7C50),
     ]);
 
@@ -13376,7 +13379,7 @@ pub unsafe fn stamp_burst_death_params_8002df30(this: usize) {
     platform::call1(D261_FN_800A8170, p32(this));
 
     let side = en.unk_459();
-    let first = read_f32(D261_TABLE_8042C1B0 + side as usize * 4);
+    let first = D261Table8042c1b0Data::at(D261_TABLE_8042C1B0).unk_0(side as usize);
 
     pakkun_actor.set_unk_6ac(1);
     en.set_death_pending(1);
@@ -13384,9 +13387,9 @@ pub unsafe fn stamp_burst_death_params_8002df30(this: usize) {
     en.set_death_speed_y(read_f32(D261_F32_3P9_6DAC));
     en.set_death_fall_limit(read_f32(D261_F32_M4_6DA8));
     en.set_death_accel(read_f32(D261_F32_M0P24375_6DB0));
-    en.set_death_state(platform::read_u32(D261_DESC_802EE558 + 0x10));
-    en.set_death_unk_428(platform::read_u32(D261_DESC_802EE558 + 0x14));
-    en.set_death_unk_42c(platform::read_u32(D261_DESC_802EE558 + 0x18));
+    en.set_death_state(D261Desc802ee558Data::at(D261_DESC_802EE558).unk_10());
+    en.set_death_unk_428(D261Desc802ee558Data::at(D261_DESC_802EE558).unk_14());
+    en.set_death_unk_42c(D261Desc802ee558Data::at(D261_DESC_802EE558).unk_18());
     en.set_death_variant(side);
     en.set_death_killer_slot(act.owner_player() as u8);
 }
@@ -14025,7 +14028,7 @@ pub unsafe fn seed_facing_from_contact_80024a70(this: usize, other: usize) -> u3
         0,
     ) as u8;
     act.set_facing(side);
-    body.angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS + (side as usize) * 2)) as i16);
+    body.angle().set_y((TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize)) as i16);
     1
 }
 
@@ -15045,7 +15048,7 @@ pub unsafe fn set_speed_from_variant_side_8002bf60(this: usize, side: u32) {
         let init = [0.0f32, 1.0, 0.0, -1.0, 1.0, 0.0, -1.0, 0.0];
         let mut i = 0;
         while i < init.len() {
-            write_f32(D262_TABLE_80353200 + i * 4, init[i]);
+            D262Table80353200Data::at(D262_TABLE_80353200).set_unk_0(i as usize, init[i]);
             i += 1;
         }
         platform::write_u8(D262_G_SDA_5A20, 1);
@@ -15056,7 +15059,7 @@ pub unsafe fn set_speed_from_variant_side_8002bf60(this: usize, side: u32) {
     let offset = (index.rotate_left(3) & 0xFFFF_FFF8) as usize;
     let base = D262_TABLE_80353200 + offset;
     let base_fields = UirHudBase::at(base);
-    let factor = read_f32(D262_TABLE_SIDE_7C88 + side as usize * 4);
+    let factor = D262TableSide7c88Data::at(D262_TABLE_SIDE_7C88).unk_0(side as usize);
     let x = base_fields.unk_0();
     let y = base_fields.unk_4();
 
@@ -16002,7 +16005,7 @@ pub unsafe fn create_kuribo_big_actor_80033230(this: usize) -> u32 {
 
     let direction = platform::call2(FN_80096240_E262, p32(this), p32(this + 0xAC)) as u8;
     act.set_facing(direction);
-    body.angle().set_y((platform::read_u16(TABLE_ANGLE_LIMITS_E262 + direction as usize * 2)) as i16);
+    body.angle().set_y((TableAngleLimitsE262Data::at(TABLE_ANGLE_LIMITS_E262).unk_0(direction as usize)) as i16);
     en.set_unk_518(2);
 
     platform::call3(
@@ -16019,8 +16022,8 @@ pub unsafe fn create_kuribo_big_actor_80033230(this: usize) -> u32 {
     // the stack; `da_en_lkuribo_base_set_boyo_func` then reads them back in order.
     let mut record = crate::platform::GuestLocal::new([
         platform::read_u32(DAT_80304DA8_E262),
-        platform::read_u32(DAT_80304DA8_E262 + 4),
-        platform::read_u32(DAT_80304DA8_E262 + 8),
+        Dat80304da8E262Data::at(DAT_80304DA8_E262).unk_4(),
+        Dat80304da8E262Data::at(DAT_80304DA8_E262).unk_8(),
     ]);
     crate::platform::in_frame(0x8003_4060, || da_en_lkuribo_base_set_boyo_func(this, record.as_mut_ptr() as usize));
 
@@ -17081,7 +17084,7 @@ pub unsafe fn dispatch_shell_contact_event_800389e0(this: usize, other: usize, c
             body.set_accel(read_f32(F32_SDA2_8560_A262));
 
             let side = act.facing();
-            let offset = platform::read_u8(DAT_8042C1A0_A262 + side as usize) as i8 as i32;
+            let offset = Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
             body.speed().set_x(read_f32(F32_SDA2_853C_A262) * offset as f32);
         }
         1 => {
@@ -17314,7 +17317,7 @@ pub unsafe fn build_contact_hit_block_80039bf0(this: usize, _other: usize, conta
     let class = platform::read_u8(class_word);
 
     // observed: the original loads `0x8042C1B0 + 4*side` here and drops it.
-    let _ = platform::read_u32(DAT_8042C1B0_A262 + side as usize * 4);
+    let _ = Dat8042c1b0A262Data::at(DAT_8042C1B0_A262).unk_0(side as usize);
 
     let mut scratch = crate::platform::GuestLocal::new([0u32; 10]);
     let scratch_ptr = scratch.as_mut_ptr() as usize;
@@ -17427,9 +17430,9 @@ pub unsafe fn build_carry_hit_block_800393a0(this: usize, other: usize, contact:
     en.set_death_speed_y(read_f32(F32_SDA2_9254_A262));
     en.set_death_fall_limit(read_f32(F32_SDA2_9258_A262));
     en.set_death_accel(read_f32(F32_SDA2_9250_A262));
-    en.set_death_state(platform::read_u32(DAT_802EE710_A262 + 0x10));
+    en.set_death_state(Dat802ee710A262Data::at(DAT_802EE710_A262).unk_10());
     en.set_death_unk_428(handle as u32);
-    en.set_death_unk_42c(platform::read_u32(DAT_802EE710_A262 + 0x18));
+    en.set_death_unk_42c(Dat802ee710A262Data::at(DAT_802EE710_A262).unk_18());
     en.set_death_variant(side);
     en.set_death_killer_slot(status as u8);
 
@@ -17441,9 +17444,9 @@ pub unsafe fn build_carry_hit_block_800393a0(this: usize, other: usize, contact:
     write_f32(scratch_ptr + 0x14, read_f32(F32_SDA2_9254_A262));
     write_f32(scratch_ptr + 0x18, read_f32(F32_SDA2_9258_A262));
     write_f32(scratch_ptr + 0x1C, read_f32(F32_SDA2_9250_A262));
-    platform::write_u32(scratch_ptr + 0x20, platform::read_u32(DAT_802EE710_A262 + 0x10));
+    platform::write_u32(scratch_ptr + 0x20, Dat802ee710A262Data::at(DAT_802EE710_A262).unk_10());
     platform::write_u32(scratch_ptr + 0x24, handle as u32);
-    platform::write_u32(scratch_ptr + 0x28, platform::read_u32(DAT_802EE710_A262 + 0x18));
+    platform::write_u32(scratch_ptr + 0x28, Dat802ee710A262Data::at(DAT_802EE710_A262).unk_18());
     platform::write_u8(scratch_ptr + 0x2C, side);
     platform::write_u8(scratch_ptr + 0x2D, status as u8);
     let _ = scratch;
@@ -17602,7 +17605,7 @@ pub unsafe fn step_die_fall_walk_angles_8003ec90(this: usize) {
     let mut x_step = platform::read_u16(S16_SDA2_925C_A262) as i16 as i32;
     let row = en.unk_459() as usize;
     let mut y_step =
-        platform::read_u16(TABLE_S16_SDA2_7990_A262 + row * 2) as i16 as i32;
+        TableS16Sda27990A262Data::at(TABLE_S16_SDA2_7990_A262).unk_0(row as usize) as i16 as i32;
 
     if en.in_water() {
         x_step = (x_step as f32 * read_f32(F32_SDA2_9144_A262)) as i32;
@@ -17769,7 +17772,7 @@ pub unsafe fn update_shell_side_flags_8003b200(this: usize) {
     if (actor.unk_12c() & 1) != 0 {
         let side = actor.unk_130();
         actor.set_facing(side);
-        let angle = platform::read_u16(DAT_8042C1A4_A262 + side as usize * 2) as i16;
+        let angle = Dat8042c1a4A262Data::at(DAT_8042C1A4_A262).unk_0(side as usize) as i16;
         body.angle().set_y((angle) as i16);
 
         if platform::call1(FN_800963B0_A262, p32(this)) != 0 {
@@ -17780,7 +17783,7 @@ pub unsafe fn update_shell_side_flags_8003b200(this: usize) {
         let side = actor.facing();
         let mask = actor.bc().unk_88();
         if ((21u32 << (side & 31)) & mask) == 0 {
-            let offset = platform::read_u8(DAT_8042C1A0_A262 + side as usize) as i8 as i32;
+            let offset = Dat8042c1a0A262Data::at(DAT_8042C1A0_A262).unk_0(side as usize) as i8 as i32;
             let x = body.pos().x();
             body.pos().set_x(x + read_f32(F32_SDA2_854C_A262) * offset as f32);
         }
@@ -19569,7 +19572,7 @@ pub unsafe fn step_angle_limit_side_reset_800345e0(this: usize) {
     let side = act.facing() as usize;
     let _ = crate::game::task::step_short_clamped_wrap(
         (this + 0x102) as *mut i16,
-        platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16 as i32,
+        TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16 as i32,
         0x200,
     );
 
@@ -19670,7 +19673,7 @@ pub unsafe fn step_angle_finish_flags_80034750(this: usize) {
     let side = act.facing() as usize;
     let arrived = crate::game::task::step_short_clamped_wrap(
         (this + 0x102) as *mut i16,
-        platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16 as i32,
+        TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16 as i32,
         0x200,
     );
 
@@ -20415,7 +20418,7 @@ pub unsafe fn enter_shell_carry_state_8003b3e0(this: usize) {
                 read_f32(F32_802EE704_A263)
             };
             let side = py_mng.unk_348();
-            let lane = platform::read_u8(TABLE_S8_8042C1A0_A263 + side as usize) as i8;
+            let lane = TableS88042c1a0A263Data::at(TABLE_S8_8042C1A0_A263).unk_0(side as usize) as i8;
             py_mng.set_unk_e8(lane as f32 * scale);
 
             let state_slot = this + 0x504 + (digit as i8 as i32 as u32) as usize * 2;
@@ -20708,7 +20711,7 @@ pub(crate) unsafe fn install_shell_reset_pose(this: usize) {
     state_slot_fields.set_unk_0(16);
 
     let side = actor.facing();
-    body.speed_target().set_x(read_f32(TABLE_SDA2_7AD8_A263 + side as usize * 4));
+    body.speed_target().set_x(TableSda27ad8A263Data::at(TABLE_SDA2_7AD8_A263).unk_0(side as usize));
 }
 
 /// Releases the `+0x7FC` pane and runs the shared shell tick.
@@ -20899,7 +20902,7 @@ pub unsafe fn tick_heading_aligned_carry_8003fb10(this: usize) {
     }
 
     let side = act.facing();
-    let target = platform::read_u16(TABLE_S16_SDA2_79C4_A263 + side as usize * 2) as i16;
+    let target = TableS16Sda279c4A263Data::at(TABLE_S16_SDA2_79C4_A263).unk_0(side as usize) as i16;
     let angle = body.angle().y();
     let mut aligned = false;
     if angle > target {
@@ -23221,7 +23224,7 @@ pub unsafe fn enter_side_speed_state_8003e2c0(this: usize) {
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
     let index = actor.facing() as usize;
-    body.speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
+    body.speed().set_x(TableF3279d0EData::at(TABLE_F32_79D0_E).unk_0(index as usize));
     let state = vtable_method(this, 0x60, 0xD4);
     platform::call2(state, p32(this), p32(DAT_80353CA8_A263));
 }
@@ -23541,7 +23544,7 @@ pub unsafe fn init_jimen_pakkun_class_80031210(this: usize) -> u32 {
 
     let direction = platform::call2(FN_80096240_D264, p32(this), p32(this + 0xAC)) as u8;
     let heading =
-        platform::read_u16(TABLE_S16_8042C1A4_D264 + direction as usize * 2) as i16;
+        TableS168042c1a4D264Data::at(TABLE_S16_8042C1A4_D264).unk_0(direction as usize) as i16;
     let side = ((en_jimen_pakkun_base.unk_4() >> 15) & 1) as u8;
 
     en_jimen_pakkun_base.set_unk_348(direction);
@@ -24263,7 +24266,7 @@ pub unsafe fn start_shell_slide_from_source_8003a5d0(this: usize, source: usize)
 
     if platform::call2(FN_80056CF0, p32(source), 0x30) != 0 {
         let direction = actor.facing() as usize;
-        let lane = read_f32(TABLE_SDA2_LANE_OFFSET_E264 + direction * 4) * 2.0;
+        let lane = TableSda2LaneOffsetE264Data::at(TABLE_SDA2_LANE_OFFSET_E264).unk_0(direction as usize) * 2.0;
         body.pos().set_x(lane);
     }
 
@@ -25903,7 +25906,7 @@ pub unsafe fn update_airborne_walk_80032170(this: usize) {
     platform::call1(FN_800955F0, p32(this));
 
     let side = actor.facing() as usize;
-    let limit = platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16;
+    let limit = TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16;
     let _ = platform::call3(
         FN_8015F4F0_D265,
         p32(this + 0x102),
@@ -26085,7 +26088,7 @@ pub unsafe fn update_walk_state_frame_800323f0(this: usize) {
     );
 
     let side = actor.facing() as usize;
-    let limit = platform::read_u16(TABLE_ANGLE_LIMITS + side * 2) as i16;
+    let limit = TableAngleLimitsData::at(TABLE_ANGLE_LIMITS).unk_0(side as usize) as i16;
     let stepped = platform::call3(
         FN_8015F4F0_D265,
         p32(this + 0x102),
@@ -27998,7 +28001,7 @@ pub unsafe fn get_f32_sda2_zero_79e4_a267_8003cff0() -> f32 {
 /// `0x8015F470`.
 pub unsafe fn step_pose_f32_toward_15_8003d010(this: usize) -> u32 {
     let step = read_f32(TABLE_STEP_PAIRS_802EE790_A267);
-    let target = read_f32(TABLE_STEP_PAIRS_802EE790_A267 + 4);
+    let target = TableStepPairs802ee790A267Data::at(TABLE_STEP_PAIRS_802EE790_A267).unk_4();
     crate::engine::display::s_lib_chase_8015f470(target as f64, step as f64, (this + 0x10C) as *mut f32)
 }
 
@@ -28030,8 +28033,8 @@ pub unsafe fn step_pose_f32_toward_15_8003d010(this: usize) -> u32 {
 /// high - both constants, both `lfs` offsets and the destination are literal;
 /// the body differs from [`step_pose_f32_toward_15_8003d010`] only in the pair it selects.
 pub unsafe fn step_pose_f32_toward_6_8003d030(this: usize) -> u32 {
-    let step = read_f32(TABLE_STEP_PAIRS_802EE790_A267 + 8);
-    let target = read_f32(TABLE_STEP_PAIRS_802EE790_A267 + 12);
+    let step = TableStepPairs802ee790A267Data::at(TABLE_STEP_PAIRS_802EE790_A267).unk_8();
+    let target = TableStepPairs802ee790A267Data::at(TABLE_STEP_PAIRS_802EE790_A267).unk_c();
     crate::engine::display::s_lib_chase_8015f470(target as f64, step as f64, (this + 0x10C) as *mut f32)
 }
 
@@ -29759,7 +29762,7 @@ pub unsafe fn build_death_descriptor_80030230(this: usize) {
     platform::call1(FN_800A8170_A268, p32(this));
 
     let index = en.unk_459() as usize;
-    let scale = read_f32(TABLE_F32_8042_C1B0_A268 + index * 4);
+    let scale = TableF328042C1b0A268Data::at(TABLE_F32_8042_C1B0_A268).unk_0(index as usize);
     let descriptor = DAT_802E_E5C8_A268;
     let descriptor_fields = UirHudDescriptor::at(descriptor);
     let first = descriptor_fields.unk_10();
@@ -30064,7 +30067,7 @@ pub unsafe fn apply_side_angle_change_800307b0(this: usize) {
 
     let side = actor.facing();
     let target = this_fields.unk_459();
-    let delta = platform::read_u16(TABLE_S16_8042_B4C4_A268 + target as usize * 2) as i16 as i32;
+    let delta = TableS168042B4c4A268Data::at(TABLE_S16_8042_B4C4_A268).unk_0(target as usize) as i16 as i32;
     let yaw = body.angle().x() as i32;
     let pitch = body.angle().y() as i32;
 
@@ -31074,7 +31077,7 @@ pub unsafe fn update_turn_angle_frame_80035fa0(this: usize) {
     let animator_100 = body.angle().x();
     body.angle().set_x((animator_100.wrapping_sub(768)) as i16);
 
-    let step = platform::read_u16(TABLE_S16_TURN_F269 + side * 2) as i16;
+    let step = TableS16TurnF269Data::at(TABLE_S16_TURN_F269).unk_0(side as usize) as i16;
     let animator_102 = body.angle().y();
     if owner as usize == side {
         body.angle().set_y((animator_102.wrapping_sub(step)) as i16);
@@ -31201,7 +31204,7 @@ pub unsafe fn update_turn_scale_frame_80036120(this: usize) {
     let animator_100 = body.angle().x();
     body.angle().set_x((animator_100.wrapping_sub(1536)) as i16);
 
-    let step = platform::read_u16(TABLE_S16_TURN_B_F269 + side * 2) as i16;
+    let step = TableS16TurnBF269Data::at(TABLE_S16_TURN_B_F269).unk_0(side as usize) as i16;
     let animator_102 = body.angle().y();
     if owner as usize == side {
         body.angle().set_y((animator_102.wrapping_sub(step)) as i16);
@@ -37659,7 +37662,7 @@ pub unsafe fn register_positional_effect_offset_80022080(this: usize, index: u32
         position[1] -= offset;
         1
     };
-    let handle = platform::read_u32(W292_TABLE_802FE2F0 + index as usize * 4);
+    let handle = W292Table802fe2f0Data::at(W292_TABLE_802FE2F0).unk_0(index as usize);
     platform::call3(
         W292_FN_8005F4D0,
         p32(position.as_mut_ptr() as usize),

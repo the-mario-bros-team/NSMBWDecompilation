@@ -1,0 +1,12 @@
+{
+  "name": "nw4rSndSoundArchivePlayerUnk14",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "stride": 8
+    }
+  ]
+}

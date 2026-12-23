@@ -1,0 +1,21 @@
+{
+  "name": "RecNw4rUtTextWriterBaseCharPrintImplInner",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c0e4c0Cursor, Rec80c0e4c0First, Rec80c0e4c0Second, Rec80c0e4c0Third, Rec80c11a70Current, RecDEnTorideKokoopaUnk754, RecDaEnBossCastleMortonExecuteStateDemoAwakeEndObject};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossCastleMorton};
 use crate::game::bosses::*;
 
@@ -58,9 +59,9 @@ pub unsafe fn da_en_boss_castle_morton_execute_state_demo_awake_end(actor: usize
     let scale = platform::read_f32(crate::platform::rel(0x807C_CD2C));
     for offset in [0xEA0usize, 0xEA4, 0xEA8, 0xEAC, 0xEB0, 0xEB4] {
         let object = platform::read_u32(actor + offset) as usize;
-        let current = platform::read_u8(object + 0x664);
+        let current = RecDaEnBossCastleMortonExecuteStateDemoAwakeEndObject::at(object).unk_664();
         let converted = u32_to_f64(current as u32, crate::platform::rel(0x80C5_76E8));
-        platform::write_u8(object + 0x664, ((converted as f32) * scale) as i32 as u8);
+        RecDaEnBossCastleMortonExecuteStateDemoAwakeEndObject::at(object).set_unk_664(((converted as f32) * scale) as i32 as u8);
     }
 
     match DActor::at(actor as usize).action_state() as i32 {
@@ -401,26 +402,26 @@ pub unsafe fn spawn_and_link_six_actors_80c0e4c0(actor: usize) -> u32 {
     let mut cursor = actor;
     let mut group = 0i32;
     while group < 6 {
-        let first = platform::read_u32(cursor + 0xEA0) as usize;
-        let second = platform::read_u32(cursor + 0xEA4) as usize;
-        let third = platform::read_u32(cursor + 0xEA8) as usize;
+        let first = Rec80c0e4c0Cursor::at(cursor).unk_ea0() as usize;
+        let second = Rec80c0e4c0Cursor::at(cursor).unk_ea4() as usize;
+        let third = Rec80c0e4c0Cursor::at(cursor).unk_ea8() as usize;
         if group > 0 {
-            platform::write_u32(first + 0x66C, platform::read_u32(cursor + 0xE9C));
+            Rec80c0e4c0First::at(first).set_unk_66c(Rec80c0e4c0Cursor::at(cursor).unk_e9c());
         }
         if group + 1 < 6 {
-            platform::write_u32(first + 0x668, platform::read_u32(cursor + 0xEA4));
+            Rec80c0e4c0First::at(first).set_unk_668(Rec80c0e4c0Cursor::at(cursor).unk_ea4());
         }
         if group > -1 {
-            platform::write_u32(second + 0x66C, platform::read_u32(cursor + 0xEA0));
+            Rec80c0e4c0Second::at(second).set_unk_66c(Rec80c0e4c0Cursor::at(cursor).unk_ea0());
         }
         if group + 2 < 6 {
-            platform::write_u32(second + 0x668, platform::read_u32(cursor + 0xEA8));
+            Rec80c0e4c0Second::at(second).set_unk_668(Rec80c0e4c0Cursor::at(cursor).unk_ea8());
         }
         if group + 1 > -1 {
-            platform::write_u32(third + 0x66C, platform::read_u32(cursor + 0xEA4));
+            Rec80c0e4c0Third::at(third).set_unk_66c(Rec80c0e4c0Cursor::at(cursor).unk_ea4());
         }
         if group + 3 < 6 {
-            platform::write_u32(third + 0x668, platform::read_u32(cursor + 0xEAC));
+            Rec80c0e4c0Third::at(third).set_unk_668(Rec80c0e4c0Cursor::at(cursor).unk_eac());
         }
         cursor += 0xC;
         group += 3;
@@ -899,7 +900,7 @@ pub unsafe fn convert_height_to_slot_80c0eb30(height: f64, actor: usize) -> i32 
 pub unsafe fn count_accel_steps_80c0eba0(actor: usize) -> i32 {
     let zero = platform::read_f32(crate::platform::rel(0x80C5_7690)); // 0.0
     let table = DEnTorideKokoopa::at(actor).unk_754() as usize;
-    let mut value = platform::read_f32(table + 0x20);
+    let mut value = RecDEnTorideKokoopaUnk754::at(table).unk_20();
     let acceleration = DBaseActor::at(actor).gravity();
     let mut steps = 0i32;
 
@@ -1178,13 +1179,13 @@ pub unsafe fn find_pending_chain_node_80c11a70(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c11a70Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C1_1A70u32), || find_pending_chain_node_80c11a70(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C1_1A70u32), || find_pending_chain_node_80c11a70(Rec80c11a70Current::at(current).unk_30() as usize))
     }
 }
 

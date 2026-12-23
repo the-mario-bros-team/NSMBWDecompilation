@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8065bc80Current};
 use crate::game::layouts::{DActorState, DBaseActor, DaBossKoopaBGEffect};
 use crate::game::bases::*;
 
@@ -338,7 +339,7 @@ pub unsafe fn release_heap_object_8065bb40(object: usize, free: i32) -> usize {
 pub unsafe fn follow_links_until_slot_c_8065bc80(object: usize) -> usize {
     let mut current = object;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec8065bc80Current::at(current).unk_30() as usize;
         if vmethod0(child, 0x0C) != 0 {
             return current;
         }

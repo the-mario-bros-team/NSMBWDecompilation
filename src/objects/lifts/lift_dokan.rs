@@ -147,7 +147,7 @@ pub unsafe fn load_lift_dokan_models_806c85d0(actor: usize) {
     let mut slot = actor + 0x3F0;
     let mut index = 0usize;
     while slot < actor + 0x408 {
-        let name = platform::read_u32(crate::platform::rel(0x807F_9398) + index * 4);
+        let name = crate::game::layouts::Rel807F9398Record::at(crate::platform::rel(0x807F_9398)).entry(index);
         let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaLiftDokan::OFFSET_UNK_3EC, name)]);
         abi_call6!(
             0x8016_A3A0,

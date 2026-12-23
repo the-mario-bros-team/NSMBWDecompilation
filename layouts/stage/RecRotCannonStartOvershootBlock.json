@@ -1,0 +1,31 @@
+{
+  "name": "RecRotCannonStartOvershootBlock",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in rot_cannon.rs",
+      "stride": 2
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u16",
+      "name": "unk_0_x1",
+      "evidence": "accessed as u16 in rot_cannon.rs",
+      "stride": 1
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0_x1_f32_arr",
+      "evidence": "accessed as f32 in rot_cannon.rs",
+      "stride": 1
+    }
+  ]
+}

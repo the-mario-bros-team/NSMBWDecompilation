@@ -1,0 +1,10 @@
+{
+  "name": "Rec80c47340Base",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":841,"size":1,"type":"u8","name":"unk_349"},
+    {"offset":3732,"size":4,"type":"i32","name":"unk_e94"}
+  ]
+}

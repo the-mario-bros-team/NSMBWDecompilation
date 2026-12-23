@@ -1,0 +1,35 @@
+{
+  "name": "GlobWmPopTiming",
+  "fields": [
+    {
+      "offset": 84,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_54"
+    },
+    {
+      "offset": 86,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_56"
+    },
+    {
+      "offset": 88,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_58"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_60"
+    }
+  ]
+}

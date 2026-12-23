@@ -1,0 +1,14 @@
+{
+  "name": "RecNw4rUtCharWriterPrintTable",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

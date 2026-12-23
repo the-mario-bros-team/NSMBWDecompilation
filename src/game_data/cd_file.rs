@@ -13,6 +13,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{CdFileCountsArray, CdFileFirstsArray, CdFileStartsArray};
 use crate::game::layouts::DCdFile;
 use crate::game::stage::*;
 use crate::game::stage::SECTION_DIVISORS as BLOCK_ENTRY_SIZES;
@@ -145,9 +146,9 @@ pub unsafe fn parse_course_file(this: usize, course: i32) {
         let mut cursor = read_u32(block_ptr + BLOCK_OBJECTS * 4) as usize;
         let mut index = 0u32;
         for id in 0..AREA_IDS {
-            write_u32(starts + id * 4, cursor as u32);
-            write_u32(firsts + id * 4, index);
-            let count = read_u32(counts + id * 4);
+            CdFileStartsArray::at(starts).set_unk_0(id as usize, cursor as u32);
+            CdFileFirstsArray::at(firsts).set_unk_0(id as usize, index);
+            let count = CdFileCountsArray::at(counts).unk_0(id as usize);
             cursor += count as usize * OBJECT_SIZE;
             index = index.wrapping_add(count);
         }

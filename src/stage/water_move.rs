@@ -287,7 +287,7 @@ pub unsafe fn water_move_load_model(actor: usize) {
     water_move.set_unk_3f0(resource);
 
     let variant = water_move.unk_4b4() as usize;
-    let pane = platform::read_u32(crate::platform::rel(0x8081_2D7C) + variant * 4);
+    let pane = crate::game::layouts::RecWaterMoveLoadModelBlock::at(crate::platform::rel(0x8081_2D7C)).unk_0(variant);
     let model = abi_call2!(0x8023_9E30, actor + DaWaterMove::OFFSET_UNK_3F0, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
@@ -301,7 +301,7 @@ pub unsafe fn water_move_load_model(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + DaWaterMove::OFFSET_UNK_3F4);
 
-    let animation_name = platform::read_u32(crate::platform::rel(0x8081_2D88) + variant * 4);
+    let animation_name = crate::game::layouts::RecWaterMoveLoadModelBlock::at(crate::platform::rel(0x8081_2D88)).unk_0(variant);
     let animation = abi_call2!(0x8023_A270, actor + DaWaterMove::OFFSET_UNK_3F0, animation_name);
     water_move.set_unk_434(animation);
 
@@ -563,7 +563,7 @@ pub unsafe fn water_move_step_bounce_window(x: f32, this: usize) -> f32 {
         actor.set_facing(1);
         edge
     } else {
-        let edge = platform::read_f32(this + DaWaterMove::OFFSET_UNK_47C + edge_index * 4);
+        let edge = crate::game::layouts::RecWaterMoveStepBounceWindowThis::at(this as usize).unk_47c(edge_index);
         if edge < moved {
             return moved;
         }
@@ -636,7 +636,7 @@ pub unsafe fn water_move_reevaluate_player_mask(this: usize) {
     }
 
     if water_move.unk_4b8() != mask {
-        platform::write_u32(this + DaWaterMove::OFFSET_UNK_4A8, 3);
+        crate::game::layouts::RecWaterMoveReevaluatePlayerMaskThis::at(this as usize).set_unk_4a8( 3);
     }
     water_move.set_unk_4b8(mask);
 }

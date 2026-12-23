@@ -1,0 +1,134 @@
+{
+  "name": "Dat_8031d39c",
+  "base": null,
+  "size": 568,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 30,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7c"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_80"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_84"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_88"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8c"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_94"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_98"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9c"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_a0"
+    },
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_a4"
+    },
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_a8"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_220"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_224"
+    },
+    {
+      "offset": 552,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_228"
+    },
+    {
+      "offset": 556,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_22c"
+    },
+    {
+      "offset": 560,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_230"
+    },
+    {
+      "offset": 564,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_234"
+    }
+  ]
+}

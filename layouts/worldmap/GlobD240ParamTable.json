@@ -1,0 +1,107 @@
+{
+  "name": "GlobD240ParamTable",
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_80"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_84"
+    },
+    {
+      "offset": 284,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_11c"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_120"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_464"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_468"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_470"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_474"
+    },
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_47c"
+    },
+    {
+      "offset": 1152,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_480"
+    },
+    {
+      "offset": 1496,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5d8"
+    },
+    {
+      "offset": 2108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_83c"
+    },
+    {
+      "offset": 2112,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_840"
+    },
+    {
+      "offset": 2144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_860"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_864"
+    }
+  ]
+}
