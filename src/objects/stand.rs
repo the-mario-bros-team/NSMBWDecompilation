@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaStand};
 
 
 /// Releases the board actor's `+0x430` model holder.
@@ -137,9 +138,9 @@ pub unsafe fn fn_8073c810(actor: usize) {
         crate::platform::rel(0x8080_EC84u32),
         crate::platform::rel(0x8080_EC6Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaStand::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_EC90u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaStand::OFFSET_UNK_3EC, crate::platform::rel(0x8080_EC90u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
