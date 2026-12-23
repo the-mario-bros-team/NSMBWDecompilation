@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorState, DaKinokoLift, FBase};
 
 
 /// Refreshes the cached halfword from the actor named by `+0x1328`.
@@ -36,11 +37,11 @@ use crate::game::layouts::DBase;
 /// high - the lookup, both branches and both offsets are literal.
 pub unsafe fn fn_806b42d0(actor: usize) {
     // unknown: 0x80162D00 resolves a stored actor id to its object.
-    let record = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x1328)) as usize;
+    let record = abi_call1!(0x8016_2D00, DaKinokoLift::at(actor).unk_1328()) as usize;
     if record == 0 {
-        platform::write_u8(actor + 0x135A, 1);
+        DaKinokoLift::at(actor).set_unk_135a(1);
     } else {
-        platform::write_u16(actor + 0x1356, platform::read_u16(record + 0x394));
+        platform::write_u16(actor + DaKinokoLift::OFFSET_UNK_1356, platform::read_u16(record + 0x394));
     }
 }
 
@@ -104,11 +105,11 @@ pub unsafe fn fn_806b33c0() -> usize {
 
         // observed: +0x528 is initialised once, then its vtable is replaced
         // before each following array is built.
-        platform::write_u32(actor + 0x524, 0);
-        abi_call1!(0x8016_A010, actor + 0x528);
-        platform::write_u32(actor + 0x528, crate::platform::rel(0x807F_55D0));
-        platform::write_u32(actor + 0x550, 0xFFFF_FFFF);
-        platform::write_u32(actor + 0x554, 0xFF);
+        DaKinokoLift::at(actor).set_unk_524(0);
+        abi_call1!(0x8016_A010, actor + DaKinokoLift::OFFSET_UNK_528);
+        DaKinokoLift::at(actor).set_unk_528(crate::platform::rel(0x807F_55D0));
+        DaKinokoLift::at(actor).set_unk_550(0xFFFF_FFFF);
+        DaKinokoLift::at(actor).set_unk_554(0xFF);
 
         // 0x100 elements of 0xC bytes.
         abi_call5!(
@@ -119,9 +120,9 @@ pub unsafe fn fn_806b33c0() -> usize {
             0x0C,
             0x100
         );
-        platform::write_u16(actor + 0x115C, 0);
+        DaKinokoLift::at(actor).set_unk_115c(0);
 
-        platform::write_u32(actor + 0x528, crate::platform::rel(0x807F_55B0));
+        DaKinokoLift::at(actor).set_unk_528(crate::platform::rel(0x807F_55B0));
         // 9 elements of 8 bytes: constructor/destructor 0x80601D10.
         abi_call5!(
             0x802D_C9A0,
@@ -132,7 +133,7 @@ pub unsafe fn fn_806b33c0() -> usize {
             9
         );
 
-        platform::write_u32(actor + 0x528, crate::platform::rel(0x807F_5590));
+        DaKinokoLift::at(actor).set_unk_528(crate::platform::rel(0x807F_5590));
         // 9 elements of 0xC bytes.
         abi_call5!(
             0x802D_C9A0,
@@ -219,7 +220,7 @@ pub unsafe fn fn_806b3530(element: usize, free: i32) -> usize {
 /// high - the array descriptor, base call and optional free are explicit.
 pub unsafe fn fn_806b3570(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        abi_call4!(0x802D_CA98, actor + 0x30, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
+        abi_call4!(0x802D_CA98, actor + FBase::OFFSET_MANAGER + 32, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
         // observed: the repeated `param_1 != 0` tests are Ghidra copies of the
         // same guard; the base teardown is unconditional here.
         abi_call2!(0x8016_A030, actor, 0);
@@ -257,7 +258,7 @@ pub unsafe fn fn_806b3570(actor: usize, free: i32) -> usize {
 pub unsafe fn fn_806b35f0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + 0xC38, crate::platform::rel(0x8060_1D10u32), 8, 9);
-        abi_call4!(0x802D_CA98, actor + 0x30, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
+        abi_call4!(0x802D_CA98, actor + FBase::OFFSET_MANAGER + 32, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
         abi_call2!(0x8016_A030, actor, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, actor);
@@ -296,7 +297,7 @@ pub unsafe fn fn_806b3690(actor: usize, free: i32) -> usize {
         abi_call4!(0x802D_CA98, actor + 0xD0C, crate::platform::rel(0x8060_1D10u32), 8, 3);
         abi_call4!(0x802D_CA98, actor + 0xCA0, crate::platform::rel(0x806B_3530u32), 0x0C, 9);
         abi_call4!(0x802D_CA98, actor + 0xC38, crate::platform::rel(0x8060_1D10u32), 8, 9);
-        abi_call4!(0x802D_CA98, actor + 0x30, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
+        abi_call4!(0x802D_CA98, actor + FBase::OFFSET_MANAGER + 32, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
         abi_call2!(0x8016_A030, actor, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, actor);
@@ -476,9 +477,9 @@ pub unsafe fn fn_806b3b50(kind: u32) -> usize {
 /// at `0x806B3BD4` is this indirect call, not a table.
 pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
     let value = platform::read_u16(record + 0x394);
-    platform::write_u32(actor + 0x1328, platform::read_u32(record));
-    platform::write_u16(actor + 0x1356, value);
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_C2D8));
+    DaKinokoLift::at(actor).set_unk_1328(platform::read_u32(record));
+    DaKinokoLift::at(actor).set_unk_1356(value);
+    vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C2D8));
 }
 
 /// Looks up the record named by `+0x135C` and copies its header onto the
@@ -504,7 +505,7 @@ pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
 /// # Confidence
 /// high - the lookup, the null guard and the follow-up call are literal.
 pub unsafe fn fn_806b3be0(actor: usize) -> usize {
-    let record = crate::platform::in_frame(crate::platform::rel(0x806B_3B50u32), || fn_806b3b50(platform::read_u8(actor + 0x135C) as u32));
+    let record = crate::platform::in_frame(crate::platform::rel(0x806B_3B50u32), || fn_806b3b50(DaKinokoLift::at(actor).unk_135c() as u32));
     if record != 0 {
         fn_806b3bb0(actor, record);
     }
@@ -632,7 +633,7 @@ pub unsafe fn fn_806b3ac0(this: usize, arg: usize, a: f32, b: f32) {
         0x800B_C950,
         a,
         b,
-        (this + 0x524) as u32,
+        (this + DaKinokoLift::OFFSET_UNK_524) as u32,
         (this + 0x3D4) as u32,
         arg as u32,
     );
@@ -682,10 +683,10 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
     let input_z = platform::read_f32(pos as usize + 4);
 
     // observed: a plain `f32` copy, not a pointer store.
-    platform::write_f32(this + 0x444, platform::read_f32(this + 0x134C));
-    platform::write_f32(this + 0x43C, input_x);
-    platform::write_f32(this + 0x440, input_z);
-    platform::write_u16(this + 0x430, angle as u16);
+    platform::write_f32(this + DaKinokoLift::OFFSET_UNK_444, DaKinokoLift::at(this).unk_134c());
+    DaKinokoLift::at(this).set_unk_43c(input_x);
+    DaKinokoLift::at(this).set_unk_440(input_z);
+    DaKinokoLift::at(this).set_unk_430(angle as u16);
 
     // observed: the halfword is staged at r1+0x0A and read through `qr3`
     // (GQR3 = 0x00050005: type 5 = u16, scale 0).
@@ -694,19 +695,19 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
     let cosine = f32_of_f32(0x8023_7C40, radians);
     let sine = f32_of_f32(0x8023_7BD0, radians);
 
-    let width = platform::read_f32(this + 0x1350);
-    let radius = platform::read_f32(this + 0x134C);
+    let width = DaKinokoLift::at(this).unk_1350();
+    let radius = DaKinokoLift::at(this).unk_134c();
 
-    platform::write_u16(this + 0x490, (angle as u16).wrapping_sub(0x2000));
-    platform::write_u16(this + 0x4F0, (angle as u16).wrapping_add(0x2000));
+    DaKinokoLift::at(this).set_unk_490((angle as u16).wrapping_sub(0x2000));
+    DaKinokoLift::at(this).set_unk_4f0((angle as u16).wrapping_add(0x2000));
 
     let x = platform::read_f32(pos as usize);
     let z = platform::read_f32(pos as usize + 4);
     // observed: `fneg` on the width word, then the four `fmuls`/`fadds` pairs.
-    platform::write_f32(this + 0x49C, x + (width * cosine - radius * sine));
-    platform::write_f32(this + 0x4A0, z + (width * sine + radius * cosine));
-    platform::write_f32(this + 0x4FC, x + (-width * cosine - radius * sine));
-    platform::write_f32(this + 0x500, z + (-width * sine + radius * cosine));
+    DaKinokoLift::at(this).set_unk_49c(x + (width * cosine - radius * sine));
+    DaKinokoLift::at(this).set_unk_4a0(z + (width * sine + radius * cosine));
+    DaKinokoLift::at(this).set_unk_4fc(x + (-width * cosine - radius * sine));
+    DaKinokoLift::at(this).set_unk_500(z + (-width * sine + radius * cosine));
 }
 
 /// Deleting destructor: runs the `0x8015_F800` teardown and optionally frees.
