@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaFloorJrCMgr};
 use crate::game::bases::*;
 
@@ -699,10 +700,10 @@ pub unsafe fn fn_80686240(this: usize, other: usize, state: usize) -> u32 {
     let index = platform::read_u32(state + 0x8) as usize;
     let variant = platform::read_u8(0x8042_C1A0 + index) as i8;
 
-    let dx = platform::read_f32(other + 0xAC) - platform::read_f32(state + 0x4);
+    let dx = DBaseActor::at(other).pos().x() - platform::read_f32(state + 0x4);
     if 0.0 <= variant as f32 * dx {
         let previous = fn_806861e0(this, state);
-        if 0.0 <= variant as f32 * (previous - platform::read_f32(other + 0xAC)) {
+        if 0.0 <= variant as f32 * (previous - DBaseActor::at(other).pos().x()) {
             let accepted = platform::read_u32(state + 0x10) as usize;
             let delta = platform::read_u32(other + 0x668)
                 .wrapping_sub(platform::read_u32(accepted + 0x668));
