@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaBlockLight};
 
 
 /// Destroys one registered object and optionally frees it.
@@ -238,9 +239,9 @@ pub unsafe fn fn_80652c70(actor: usize) {
         crate::platform::rel(0x807E_5894u32),
         crate::platform::rel(0x807E_587Cu32)
     );
-    platform::write_u32(actor + 0x43C, resource);
+    DaBlockLight::at(actor).set_unk_43c(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaBlockLight::OFFSET_UNK_43C, crate::platform::rel(0x807E_5894u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
@@ -254,7 +255,7 @@ pub unsafe fn fn_80652c70(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x440);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let clip = abi_call2!(0x8023_A0B0, actor + DaBlockLight::OFFSET_UNK_43C, crate::platform::rel(0x807E_5894u32));
     let mut first = crate::platform::GuestLocal::new( [model; 1]);
     let mut second = crate::platform::GuestLocal::new( [clip; 1]);
     abi_call5!(
@@ -278,7 +279,7 @@ pub unsafe fn fn_80652c70(actor: usize) {
     // unknown: 0x80168FE0 applies the speed at 0x807C87A8.
     call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_87A8)), (actor + 0x44C) as u32);
 
-    let other = abi_call2!(0x8023_A190, actor + 0x43C, crate::platform::rel(0x807E_5894u32));
+    let other = abi_call2!(0x8023_A190, actor + DaBlockLight::OFFSET_UNK_43C, crate::platform::rel(0x807E_5894u32));
     let mut third = crate::platform::GuestLocal::new( [other; 1]);
     let mut fourth = crate::platform::GuestLocal::new( [model; 1]);
     abi_call6!(
