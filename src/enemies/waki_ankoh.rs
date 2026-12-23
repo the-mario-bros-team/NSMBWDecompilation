@@ -315,7 +315,7 @@ pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
         let camera_y = platform::read_f32(camera + 0x38);
         let camera_scale = platform::read_f32(camera + 0x40);
         for index in 0..count as usize {
-            let record = platform::read_u32(actor + 0x3E4 + index * 4) as usize;
+            let record = platform::read_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + index * 4) as usize;
             let y = DBaseActor::at(record).pos().y();
             let upper = y + half;
             let lower = y - half;
@@ -368,7 +368,7 @@ pub unsafe fn fn_80746890(actor: usize) {
             return;
         }
         let count = wa.unk_3e0();
-        platform::write_u32(actor + 0x3E4 + count as usize * 4, spawned as u32);
+        platform::write_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + count as usize * 4, spawned as u32);
         wa.set_unk_3e0(count + 1);
         previous = spawned;
     }
@@ -410,7 +410,7 @@ pub unsafe fn fn_80746640(actor: usize) {
     wa.set_unk_3e0(0 as i32);
     for pass in 0..2usize {
         for k in 0..48usize {
-            platform::write_u32(actor + 0x3E4 + pass * 0xC0 + k * 4, 0);
+            platform::write_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + pass * 0xC0 + k * 4, 0);
         }
     }
     wa.set_unk_564(0);
