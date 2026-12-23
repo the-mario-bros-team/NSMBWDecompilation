@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DDrawShadowModel};
 use crate::game::stage::*;
 
@@ -61,7 +62,7 @@ pub unsafe fn stage_block_render_setup(this: usize) {
     DDrawShadowModel::at(this).set_unk_8(0);
     platform::call1(0x8024_D5E0, 0x7ff);
     let owner = call0_ret(0x8016_4B10) as usize;
-    let vtable = read_u32(owner) as usize;
+    let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
     let register = read_u32(vtable + 0x1c) as usize;
     platform::call4(
         register,

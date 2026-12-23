@@ -22,7 +22,6 @@ use crate::game::stage::*;
 /// Offset of `dBaseActor_c::mAngle.z`, the angle a body follows by default.
 const ACTOR_ANGLE_Z: u32 = 0x104;
 /// Offset of the next-rider link inside `dBc_c`.
-const DBC_NEXT_RIDER: usize = 0x6C;
 /// Entries in each of the two rider-pointer arrays.
 const RIDER_SLOTS: usize = 4;
 
@@ -87,7 +86,7 @@ pub unsafe fn bg_scene_follow_layers(scene: usize) {
     let mut rider = body.first_rider() as usize;
     while rider != 0 {
         revise_rider(rider, 0);
-        rider = read_u32(rider + DBC_NEXT_RIDER) as usize;
+        rider = DBgCtr::at(rider).next_rider() as usize;
     }
     for index in 0..RIDER_SLOTS {
         let rider = read_u32(rider_slot(body, DBgCtr::OFFSET_NET_PLAYERS, index)) as usize;
@@ -595,7 +594,7 @@ pub unsafe fn fn_8007f9b0(
     let zero = read_u32(W33_F_ZERO_WORD);
     body.set_owner(owner as u32);
     body.set_angle_ptr(owner as u32 + ACTOR_ANGLE_Z);
-    body.set_prev_angle(read_u16(owner + ACTOR_ANGLE_Z as usize));
+    body.set_prev_angle(DBaseActor::at(owner).angle().z() as u16);
     write_u32(layer + DBgCtr::OFFSET_MOVE_X, zero);
     write_u32(layer + DBgCtr::OFFSET_MOVE_Y, zero);
     body.set_contact_callback_0(a3);

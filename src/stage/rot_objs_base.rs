@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DaRotObjsBase, FBase, SFStateVirtualID};
 use crate::game::player::*;
 
@@ -425,7 +426,7 @@ pub unsafe fn fn_80062610(this: usize) -> u32 {
 
     if platform::call2(FN_80062520_F, this as u32, params & 0xFF) == 0 {
         let context = this + DaRotObjsBase::OFFSET_UNK_394;
-        let context_vtable = platform::read_u32(context) as usize;
+        let context_vtable = SVtableObjectS::at(context as usize).vtable() as usize;
         let bind = platform::read_u32(context_vtable + 0x18) as usize;
         platform::call2(bind, context as u32, DAT_80355D4C_F as u32);
     }
@@ -542,7 +543,7 @@ pub unsafe fn fn_80062d00(this: usize) -> usize {
     // observed: five unrolled probes, each advancing to the child it tested.
     while probe < 5 {
         let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
-        let vtable = platform::read_u32(child) as usize;
+        let vtable = SVtableObjectS::at(child as usize).vtable() as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
             return node;
@@ -594,7 +595,7 @@ pub unsafe fn fn_80062de0(object: usize, path: u32) -> bool {
     if colon != 0 {
         other = colon + 1;
     }
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     let name = platform::call1(method, object as u32) as usize;
     let name_colon = crate::engine::main_loop::fn_802e1c40(name, 0x3A);

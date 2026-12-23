@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DActorStageFieldsS, DBaseActor, DaLightBase, FBase, SFStateVirtualID};
 use crate::game::player::*;
 
@@ -333,7 +334,7 @@ pub unsafe fn fn_80061950(object: usize) -> u32 {
 pub unsafe fn fn_80061a80(object: usize) {
     if crate::platform::in_frame(0x8006_1950, || fn_80061950(object)) != 0 {
         let receiver = object + DaLightBase::OFFSET_UNK_394;
-        let vtable = platform::read_u32(receiver) as usize;
+        let vtable = SVtableObjectS::at(receiver as usize).vtable() as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
         platform::call2(method, receiver as u32, DAT_80355D0C_D as u32);
     }
@@ -450,7 +451,7 @@ pub unsafe fn fn_80061ef0(object: usize) -> usize {
     let mut stage = 0u32;
     while stage < 5 {
         let child = SFStateVirtualID::at(parent as usize).unk_30() as usize;
-        let vtable = platform::read_u32(child) as usize;
+        let vtable = SVtableObjectS::at(child as usize).vtable() as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
             return parent;
@@ -499,7 +500,7 @@ pub unsafe fn fn_80061fd0(object: usize, name: usize) -> bool {
     if colon != 0 {
         reference = colon + 1;
     }
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     let own_name = platform::call1(method, object as u32) as usize;
     let own_colon = platform::call2(FN_802E1C40_D, own_name as u32, 0x3A) as usize;

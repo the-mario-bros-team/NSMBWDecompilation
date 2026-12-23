@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DRailScnGroup};
 use crate::game::actor::*;
 
@@ -104,7 +105,7 @@ pub unsafe fn fn_8000f4b0(owner: usize, size_out: u32, index: i32, label: u32) -
     // observed 0x8000F4F0..0x8000F508: load allocator from [owner+0x14], take
     // vtable slot +0x14, call it as `(allocator, size, 4)`.
     let allocator = DRailScnGroup::at(owner).unk_14();
-    let vtable = platform::read_u32(allocator as usize);
+    let vtable = SVtableObjectS::at(allocator as usize).vtable();
     let allocate = platform::read_u32(vtable as usize + 0x14);
 
     let memory = call3(allocate as usize, allocator, size, 4);
@@ -197,7 +198,7 @@ pub unsafe fn fn_8000f570(
     if kind == 5 {
         // observed: `(**(code **)(*param_4 + 0x0C))(param_4, this,
         // (flags >> 29) & 1, (flags >> 30) & 1)`.
-        let vtable = platform::read_u32(vtable_owner) as usize;
+        let vtable = SVtableObjectS::at(vtable_owner as usize).vtable() as usize;
         let entry = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(
             entry,
@@ -233,20 +234,20 @@ pub unsafe fn fn_8000f570(
         let entry_object = platform::read_u32(array + offset as usize) as usize;
 
         if (*local_44 & 4) == 0 {
-            let vtable = platform::read_u32(entry_object) as usize;
+            let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
             let call = platform::read_u32(vtable + 0x0C) as usize;
             platform::call4(call, entry_object as u32, 2, 0, 0);
         }
 
-        let vtable = platform::read_u32(entry_object) as usize;
+        let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(call, entry_object as u32, 1, 0, 0);
 
-        let vtable = platform::read_u32(entry_object) as usize;
+        let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(call, entry_object as u32, 4, 0, block.addr());
 
-        let vtable = platform::read_u32(entry_object) as usize;
+        let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(
             call,

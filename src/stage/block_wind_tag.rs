@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DBg, DaBlockWindTag, SStageInfoS, SStageObjectS};
 use crate::game::bases::*;
 
@@ -142,7 +143,7 @@ pub unsafe fn fn_80656570(this: usize) {
     // observed: `0x394(r31)` is the interface pointer and `0x18(r12)` its slot,
     // so the receiver is the embedded object at `this + 0x394`.
     let interface = this + DActorState::OFFSET_STATE_MGR;
-    let vtable = platform::read_u32(interface) as usize;
+    let vtable = SVtableObjectS::at(interface as usize).vtable() as usize;
     let entry = platform::read_u32(vtable + 0x18) as usize;
     let tag = if crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e8() == 1 {
         crate::platform::rel(0x8082_8920u32)

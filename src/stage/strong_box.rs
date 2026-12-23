@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SStrongBoxTargetS;
 use crate::game::layouts::{DActor, DActorMng, DActorState, DBaseActor, DaStrongBox, SPeachCastlePoolS, SSceneStepManagerS, SValueObjectS};
 use crate::game::bases::*;
 
@@ -324,7 +325,7 @@ pub unsafe fn fn_8073dfe0(actor: usize) {
 /// `0x8073DA10` is translated in wave 167.
 pub unsafe fn fn_8073e080(actor: usize) {
     let target = abi_call1!(0x8016_2D00, DaStrongBox::at(actor).unk_8d4());
-    if target != 0 && platform::read_i32(target as usize + 0x498) == 2 {
+    if target != 0 && SStrongBoxTargetS::at(target as usize).unk_498() == 2 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1408));
     }
     vmethod0(actor + DaStrongBox::OFFSET_UNK_410, 0x1C);

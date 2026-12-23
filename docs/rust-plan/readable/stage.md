@@ -23,8 +23,9 @@ pass had made write one pointer's vector through the other (`eacb451c`).
 
 ## Left
 
-- 63 function-and-pointer pairs still address an object without a view, and 265 rows are not
-  object fields. All are listed in [`stage-raw.md`](stage-raw.md).
+- No object field is left as an unexplained raw offset in the stage files. The 238
+  function-and-pointer pairs that still use `read_*`/`write_*` on an address are listed with their
+  reason in [`stage-raw.md`](stage-raw.md). `src/stage/bc.rs` and `cc.rs` are not counted.
 - 145 `fn_<address>` functions have no rename row: nothing but offsets to name them by.
 - Local names and `unk_` fields: `bg.rs`, `ice.rs`, `far_bg.rs` and `nice_boat.rs` have the most.
 

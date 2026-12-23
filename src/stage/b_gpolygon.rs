@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaBGpolygon, FBase, SSceneColliderS, SSelectionRecordS};
 use crate::game::bases::*;
 
@@ -261,7 +262,7 @@ pub unsafe fn fn_806488e0(this: usize) {
 
     if DBg::at(screen as usize).unk_9002c() == 3 && b_gpolygon.unk_1a4b4() != 0.0 {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let cue_height = DBg::at(camera as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
@@ -310,7 +311,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let camera = platform::read_u32(0x8042_9E00) as usize;
         let height = DBg::at(camera as usize).unk_4c()
@@ -1076,7 +1077,7 @@ pub unsafe fn fn_806485c0(this: usize, silent: u32) -> u32 {
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let height = DBg::at(platform::read_u32(0x8042_9E00) as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());

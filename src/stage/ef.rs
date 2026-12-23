@@ -5,11 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DEfFollowEffect};
 pub use from_stage::*;
 
 /// The functions that came from `src/game/stage.rs`.
 mod from_stage {
+    use crate::game::layouts::{SVtableObjectS};
     use crate::game::layouts::{DEfFollowEffect};
     use crate::game::stage::*;
 
@@ -128,7 +130,7 @@ pub unsafe fn ddyl_path_vtable_call(
     let mut path = crate::platform::GuestLocal::new( [0u8;
  56]);
     ddyl_path_build(name as usize, path.as_mut_ptr() as usize);
-    let vtable = read_u32(owner as usize) as usize;
+    let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
     let function = read_u32(vtable + 0xa0) as usize;
     platform::call6(
         function,
@@ -166,7 +168,7 @@ pub unsafe fn ddyl_path_vtable_call_b(
     let mut path = crate::platform::GuestLocal::new( [0u8;
  56]);
     ddyl_path_build(name as usize, path.as_mut_ptr() as usize);
-    let vtable = read_u32(owner as usize) as usize;
+    let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
     let function = read_u32(vtable + 0xa0) as usize;
     platform::call6(
         function,
@@ -232,7 +234,7 @@ pub unsafe fn ddyl_loader_vtable_call(
     a6: u32,
     a7: u32,) {
     write_u32(G_DDYL_CURRENT_PATH, path_id);
-    let vtable = read_u32(owner as usize) as usize;
+    let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
     let function = read_u32(vtable + 0xa0) as usize;
     platform::call6(function, owner, a3, a4, a5, a6, a7);
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);
@@ -262,7 +264,7 @@ pub unsafe fn ddyl_loader_vtable_call_b(
     a6: u32,
     a7: u32,) {
     write_u32(G_DDYL_CURRENT_PATH, path_id);
-    let vtable = read_u32(owner as usize) as usize;
+    let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
     let function = read_u32(vtable + 0xa0) as usize;
     platform::call6(function, owner, a3, a4, a5, a6, a7);
     write_u32(G_DDYL_CURRENT_PATH, 0xffff_ffff);

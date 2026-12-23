@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::{DActor, DBaseActor, DaYoganIntermittent, FBase};
 use crate::game::bases::*;
 
@@ -948,7 +949,7 @@ pub unsafe fn fn_807a2450(actor: usize) {
     let value = if node == 0 {
         0
     } else {
-        platform::read_u32(node as usize + 0xC)
+        SResLookupEntryS::at(node as usize).unk_c()
     };
 
     // 60-byte transform block, matching the C's auStack_40[60] scratch.

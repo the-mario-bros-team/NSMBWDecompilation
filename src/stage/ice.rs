@@ -1400,7 +1400,7 @@ pub unsafe fn fn_8011f630(object: usize) {
     crate::game::layouts::DBaseActor::at(object as usize).set_gravity(read_f32(R2_5AC0_NEG0_1875));
     crate::game::layouts::DaIce::at(object as usize).set_unk_604(3);
     crate::game::layouts::DaIce::at(object as usize).set_unk_608(crate::game::layouts::DaIce::at(object as usize).unk_608() & 0xFFFF_FFFD);
-    for offset in [0x554usize, 0x564, 0x574] {
+    for offset in [DaIce::OFFSET_UNK_554, DaIce::OFFSET_UNK_564, DaIce::OFFSET_UNK_574] {
         platform::write_u32(object + offset, platform::read_u32(object + offset) | 0x44);
     }
     crate::game::layouts::DBaseActor::at(object as usize).pos().set_z(read_f32(R2_5ABC_1000));
