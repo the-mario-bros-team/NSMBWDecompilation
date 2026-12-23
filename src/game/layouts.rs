@@ -3096,36 +3096,6 @@ impl DaEnJugem {
     #[inline] pub unsafe fn set_unk_727(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_727, v) }
 }
 
-/// `daEnJumpPuku_c` : `dEn_c`
-#[derive(Clone, Copy)]
-pub struct DaEnJumpPuku { pub addr: u32 }
-impl DaEnJumpPuku {
-    pub const SIZE: usize = 0x608;
-    pub const OFFSET_VPTR: usize = 0x60;
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
-    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
-    pub const OFFSET_UNK_5F4: usize = 0x5f4;
-    #[inline] pub unsafe fn unk_5f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5F4) }
-    #[inline] pub unsafe fn set_unk_5f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5F4, v) }
-    pub const OFFSET_UNK_5F8: usize = 0x5f8;
-    #[inline] pub unsafe fn unk_5f8(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_5F8) }
-    #[inline] pub unsafe fn set_unk_5f8(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_5F8, v) }
-    pub const OFFSET_UNK_5FE: usize = 0x5fe;
-    #[inline] pub unsafe fn unk_5fe(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5FE) as i16 }
-    #[inline] pub unsafe fn set_unk_5fe(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5FE, v as u16) }
-    pub const OFFSET_UNK_600: usize = 0x600;
-    #[inline] pub unsafe fn unk_600(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_600) }
-    #[inline] pub unsafe fn set_unk_600(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_600, v) }
-    pub const OFFSET_UNK_601: usize = 0x601;
-    #[inline] pub unsafe fn unk_601(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_601) }
-    #[inline] pub unsafe fn set_unk_601(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_601, v) }
-}
-
 /// `daEnKuriboBase_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnKuriboBase { pub addr: u32 }
@@ -9659,6 +9629,64 @@ impl DaEnIbaramushi {
     #[inline] pub unsafe fn set_footstep_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FOOTSTEP_FLAG, v) }
 }
 
+/// `daEnJumpPuku_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnJumpPuku { pub addr: u32 }
+impl DaEnJumpPuku {
+    pub const SIZE: usize = 0x608;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_LOADER: usize = 0x524;
+    #[inline] pub fn model_loader_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_LOADER as u32 }
+    pub const OFFSET_BRRES: usize = 0x540;
+    #[inline] pub unsafe fn brres(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BRRES) }
+    #[inline] pub unsafe fn set_brres(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BRRES, v) }
+    pub const OFFSET_HOLDER: usize = 0x544;
+    #[inline] pub fn holder_addr(&self) -> u32 { self.addr + Self::OFFSET_HOLDER as u32 }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x584;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_ANIM_PART: usize = 0x5bc;
+    #[inline] pub unsafe fn anim_part(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ANIM_PART) }
+    #[inline] pub unsafe fn set_anim_part(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ANIM_PART, v) }
+    pub const OFFSET_PART_HOLDER: usize = 0x5c0;
+    #[inline] pub fn part_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_PART_HOLDER as u32 }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub unsafe fn unk_5c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C4) }
+    #[inline] pub unsafe fn set_unk_5c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C4, v) }
+    pub const OFFSET_UNK_5C8: usize = 0x5c8;
+    #[inline] pub unsafe fn unk_5c8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C8) }
+    #[inline] pub unsafe fn set_unk_5c8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C8, v) }
+    pub const OFFSET_UNK_5CC: usize = 0x5cc;
+    #[inline] pub fn unk_5cc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5CC as u32 }
+    pub const OFFSET_UNK_5E8: usize = 0x5e8;
+    #[inline] pub unsafe fn unk_5e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E8) }
+    #[inline] pub unsafe fn set_unk_5e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
+    pub const OFFSET_USE_SHARED_SPEED: usize = 0x5f0;
+    #[inline] pub unsafe fn use_shared_speed(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_USE_SHARED_SPEED) }
+    #[inline] pub unsafe fn set_use_shared_speed(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_USE_SHARED_SPEED, v) }
+    pub const OFFSET_UNK_5F4: usize = 0x5f4;
+    #[inline] pub unsafe fn unk_5f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5F4) }
+    #[inline] pub unsafe fn set_unk_5f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5F4, v) }
+    pub const OFFSET_STATE_TIMER: usize = 0x5f8;
+    #[inline] pub unsafe fn state_timer(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_STATE_TIMER) }
+    #[inline] pub unsafe fn set_state_timer(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_STATE_TIMER, v) }
+    pub const OFFSET_TABLE_ROW: usize = 0x5fc;
+    #[inline] pub unsafe fn table_row(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_TABLE_ROW) }
+    #[inline] pub unsafe fn set_table_row(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_TABLE_ROW, v) }
+    pub const OFFSET_SCALE_MODE: usize = 0x5fe;
+    #[inline] pub unsafe fn scale_mode(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SCALE_MODE) as i16 }
+    #[inline] pub unsafe fn set_scale_mode(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SCALE_MODE, v as u16) }
+    pub const OFFSET_HIT_LATCH: usize = 0x600;
+    #[inline] pub unsafe fn hit_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_HIT_LATCH) }
+    #[inline] pub unsafe fn set_hit_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_HIT_LATCH, v) }
+    pub const OFFSET_LANDING_SOUND_ARMED: usize = 0x601;
+    #[inline] pub unsafe fn landing_sound_armed(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LANDING_SOUND_ARMED) }
+    #[inline] pub unsafe fn set_landing_sound_armed(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LANDING_SOUND_ARMED, v) }
+}
+
 /// `daEnKanon_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnKanon { pub addr: u32 }
@@ -10596,6 +10624,77 @@ impl DaEnWanWan {
     #[inline] pub fn contact_addr(&self) -> u32 { self.addr + Self::OFFSET_CONTACT as u32 }
     pub const OFFSET_STATE_CONTROLLER: usize = 0x694;
     #[inline] pub fn state_controller_addr(&self) -> u32 { self.addr + Self::OFFSET_STATE_CONTROLLER as u32 }
+}
+
+/// `jumpPukuContact_c`
+#[derive(Clone, Copy)]
+pub struct JumpPukuContact { pub addr: u32 }
+impl JumpPukuContact {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_POINT_X: usize = 0x90;
+    #[inline] pub unsafe fn point_x(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_POINT_X) }
+    #[inline] pub unsafe fn set_point_x(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_POINT_X, v) }
+    pub const OFFSET_POINT_Y: usize = 0x94;
+    #[inline] pub unsafe fn point_y(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_POINT_Y) }
+    #[inline] pub unsafe fn set_point_y(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_POINT_Y, v) }
+}
+
+/// `jumpPukuEvent_c`
+#[derive(Clone, Copy)]
+pub struct JumpPukuEvent { pub addr: u32 }
+impl JumpPukuEvent {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_ATTACKER: usize = 0x4;
+    #[inline] pub unsafe fn attacker(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ATTACKER) }
+    #[inline] pub unsafe fn set_attacker(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ATTACKER, v) }
+}
+
+/// `jumpPukuGrid_c`
+#[derive(Clone, Copy)]
+pub struct JumpPukuGrid { pub addr: u32 }
+impl JumpPukuGrid {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_GROUND_SURFACE: usize = 0x8fea8;
+    #[inline] pub unsafe fn ground_surface(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GROUND_SURFACE) }
+    #[inline] pub unsafe fn set_ground_surface(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GROUND_SURFACE, v) }
+    pub const OFFSET_GROUND_HEIGHT: usize = 0x8fec4;
+    #[inline] pub unsafe fn ground_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GROUND_HEIGHT) }
+    #[inline] pub unsafe fn set_ground_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GROUND_HEIGHT, v) }
+}
+
+/// `jumpPukuReference_c`
+#[derive(Clone, Copy)]
+pub struct JumpPukuReference { pub addr: u32 }
+impl JumpPukuReference {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_GROUND_ORIGIN: usize = 0x38;
+    #[inline] pub unsafe fn ground_origin(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_GROUND_ORIGIN) }
+    #[inline] pub unsafe fn set_ground_origin(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_GROUND_ORIGIN, v) }
+}
+
+/// `jumpPukuShared_c`
+#[derive(Clone, Copy)]
+pub struct JumpPukuShared { pub addr: u32 }
+impl JumpPukuShared {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_SHARED_SPEED: usize = 0x8c0;
+    #[inline] pub unsafe fn shared_speed(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SHARED_SPEED) }
+    #[inline] pub unsafe fn set_shared_speed(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SHARED_SPEED, v) }
 }
 
 /// `killerContact_c`
@@ -14303,17 +14402,6 @@ mod tests {
     }
 
     #[test]
-    fn da_en_jump_puku_c_layout() {
-        assert_eq!(DaEnJumpPuku::SIZE, 0x608);
-        assert_eq!(DaEnJumpPuku::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5F4, 0x5f4);
-        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5F8, 0x5f8);
-        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5FE, 0x5fe);
-        assert_eq!(DaEnJumpPuku::OFFSET_UNK_600, 0x600);
-        assert_eq!(DaEnJumpPuku::OFFSET_UNK_601, 0x601);
-    }
-
-    #[test]
     fn da_en_kuribo_base_c_layout() {
         assert_eq!(DaEnKuriboBase::OFFSET_UNK_5EC, 0x5ec);
     }
@@ -16620,6 +16708,28 @@ mod tests {
     }
 
     #[test]
+    fn da_en_jump_puku_c_layout() {
+        assert_eq!(DaEnJumpPuku::SIZE, 0x608);
+        assert_eq!(DaEnJumpPuku::OFFSET_MODEL_LOADER, 0x524);
+        assert_eq!(DaEnJumpPuku::OFFSET_BRRES, 0x540);
+        assert_eq!(DaEnJumpPuku::OFFSET_HOLDER, 0x544);
+        assert_eq!(DaEnJumpPuku::OFFSET_ANIM_HOLDER, 0x584);
+        assert_eq!(DaEnJumpPuku::OFFSET_ANIM_PART, 0x5bc);
+        assert_eq!(DaEnJumpPuku::OFFSET_PART_HOLDER, 0x5c0);
+        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5C4, 0x5c4);
+        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5C8, 0x5c8);
+        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5CC, 0x5cc);
+        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5E8, 0x5e8);
+        assert_eq!(DaEnJumpPuku::OFFSET_USE_SHARED_SPEED, 0x5f0);
+        assert_eq!(DaEnJumpPuku::OFFSET_UNK_5F4, 0x5f4);
+        assert_eq!(DaEnJumpPuku::OFFSET_STATE_TIMER, 0x5f8);
+        assert_eq!(DaEnJumpPuku::OFFSET_TABLE_ROW, 0x5fc);
+        assert_eq!(DaEnJumpPuku::OFFSET_SCALE_MODE, 0x5fe);
+        assert_eq!(DaEnJumpPuku::OFFSET_HIT_LATCH, 0x600);
+        assert_eq!(DaEnJumpPuku::OFFSET_LANDING_SOUND_ARMED, 0x601);
+    }
+
+    #[test]
     fn da_en_kanon_c_layout() {
         assert_eq!(DaEnKanon::OFFSET_BRRES, 0x548);
         assert_eq!(DaEnKanon::OFFSET_HOLDER, 0x54c);
@@ -16955,6 +17065,33 @@ mod tests {
         assert_eq!(DaEnWanWan::OFFSET_HOP_COUNTER, 0x664);
         assert_eq!(DaEnWanWan::OFFSET_CONTACT, 0x668);
         assert_eq!(DaEnWanWan::OFFSET_STATE_CONTROLLER, 0x694);
+    }
+
+    #[test]
+    fn jump_puku_contact_c_layout() {
+        assert_eq!(JumpPukuContact::OFFSET_POINT_X, 0x90);
+        assert_eq!(JumpPukuContact::OFFSET_POINT_Y, 0x94);
+    }
+
+    #[test]
+    fn jump_puku_event_c_layout() {
+        assert_eq!(JumpPukuEvent::OFFSET_ATTACKER, 0x4);
+    }
+
+    #[test]
+    fn jump_puku_grid_c_layout() {
+        assert_eq!(JumpPukuGrid::OFFSET_GROUND_SURFACE, 0x8fea8);
+        assert_eq!(JumpPukuGrid::OFFSET_GROUND_HEIGHT, 0x8fec4);
+    }
+
+    #[test]
+    fn jump_puku_reference_c_layout() {
+        assert_eq!(JumpPukuReference::OFFSET_GROUND_ORIGIN, 0x38);
+    }
+
+    #[test]
+    fn jump_puku_shared_c_layout() {
+        assert_eq!(JumpPukuShared::OFFSET_SHARED_SPEED, 0x8c0);
     }
 
     #[test]

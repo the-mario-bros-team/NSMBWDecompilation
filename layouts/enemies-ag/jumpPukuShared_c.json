@@ -1,0 +1,12 @@
+{
+  "name": "jumpPukuShared_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2240,
+      "size": 4,
+      "type": "u32",
+      "name": "shared_speed"
+    }
+  ]
+}
