@@ -9288,16 +9288,16 @@ pub unsafe fn fn_80092db0(this: usize) -> u32 {
 ///   `5406083C rlwinm r6,r0,1,0,30`; `A8040000 lha r0,0x0(r4)`;
 ///   `7CA532AE lhax r5,r5,r6`; `7CA72A14 add r5,r7,r5`;
 ///   `B0A30102 sth r5,0x102(r3)`; `7CA50734 extsh r5,r5`;
-///   `7C002800 cmp cr0,r0,r5`; `40810010 bc 4,1,+0x10` (bge to the clamp);
+///   `7C002800 cmp cr0,r0,r5`; `40810010 bc 4,1,+0x10` (ble to the clamp);
 ///   `A8040002 lha r0,0x2(r4)`; `7C050000 cmp cr0,r5,r0`;
-///   `4181001C bc 12,1,+0x1C` (blt to the `0` return); then the clamp
+///   `4181001C bc 12,1,+0x1C` (bgt to the `0` return); then the clamp
 ///   `88030348`/`5400083C`/`7C0402AE lhax r0,r4,r0`/`B0030102 sth r0,0x102(r3)`
 ///   with `38600001 li r3,1`, and the `0` path `38600000 li r3,0`.
 ///
 /// # Arguments
 /// * `this` - actor; `+0x348` is the band index byte and `+0x102` the signed
 ///   heading.
-/// * `band` - two signed halfwords: `[0]` is the low limit, `[2]` the high
+/// * `band` - two signed halfwords: `[0]` is the high limit, `[2]` the low
 ///   limit; the same array is also the clamp source, indexed by the byte.
 /// * `table` - halfword step table, indexed by the `+0x348` byte.
 ///
