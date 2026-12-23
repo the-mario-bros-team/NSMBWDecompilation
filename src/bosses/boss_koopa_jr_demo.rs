@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPlBase};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorState, DaBossKoopaJrDemo};
@@ -1010,7 +1011,7 @@ pub unsafe fn fn_806639a0(this: usize) {
                 // observed: the registration test re-runs the actor lookup.
                 let actor = abi_call1!(0x8006_01E0, index);
                 if abi_call2!(crate::platform::rel(0x8066_3180), this, actor) != 0 {
-                    if (platform::read_u32(state + 0x10D4) & 1) == 0
+                    if (DaPlBase::at(state).flags_10d4() & 1) == 0
                         || (call0_ret(crate::platform::rel(0x8066_3290)) == 0
                             && (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) != 0)
                     {
@@ -1072,7 +1073,7 @@ pub unsafe fn fn_806639a0(this: usize) {
                         all = false;
                     }
                     if abi_call1!(0x8005_2030, state) != 0
-                        && (platform::read_u32(state + 0x10D4) & 1) != 0
+                        && (DaPlBase::at(state).flags_10d4() & 1) != 0
                     {
                         abi_call2!(0x8005_1F30, state, 0u32);
                         abi_call2!(0x8005_2170, state, 0x93u32); // 147

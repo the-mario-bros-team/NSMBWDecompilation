@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPlBase, FBase};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor};
 use crate::bosses::boss::actor_method;
@@ -81,16 +82,13 @@ pub unsafe fn fn_8065f910(this: usize) {
             if DaBossKoopaDemo::at(this).unk_3d0() >= 330 || skip {
                 abi_call2!(0x8006_A730, 0x1A, 0);
                 let p102 = abi_call2!(0x8016_2D50, 0x102, 0) as usize;
-                platform::write_u32(
-                    p102 + 0x120,
-                    platform::read_u32(p102 + 0x120) | 8,
-                );
-                platform::write_i32(p102 + 0x380, 3);
+                DBaseActor::at(p102).set_flags_120(DBaseActor::at(p102).flags_120() | 8);
+                DActor::at(p102).set_unk_380(3);
                 if abi_call1!(crate::platform::rel(0x8065_DCA0), this) == 0 {
                     DaBossKoopaDemo::at(this).set_unk_3d0(-1);
                     DaBossKoopaDemo::at(this).set_unk_3e0(1);
                 } else {
-                    let f = ptr_at(ptr_at(p102 + 0x60) + 0xD4);
+                    let f = actor_method(p102, 0xD4);
                     abi_call2!(f, p102, crate::platform::rel(0x80C6_F11Cu32));
                     DaBossKoopaDemo::at(this).set_unk_3d0(-1);
                     DaBossKoopaDemo::at(this).set_unk_3e0(2);
@@ -106,14 +104,14 @@ pub unsafe fn fn_8065f910(this: usize) {
                     if players & (1u8 << slot) != 0 {
                         let p = abi_call1!(0x8005_F900, slot as u32) as usize;
                         let offset = platform::read_f32(crate::platform::rel(0x807E_7304) + offset_index * 4);
-                        let x = crate::platform::GuestLocal::new( offset + platform::read_f32(p102 + 0xAC));
-                        if platform::read_f32(p + 0xAC) == *x {
+                        let x = crate::platform::GuestLocal::new( offset + DBaseActor::at(p102).pos().x());
+                        if DBaseActor::at(p).pos().x() == *x {
                             // observed: the facing bit follows the sign of the
                             // rail offset, not of the final position.
                             // observed: the facing (`li r4,0`/`li r4,1`) is
                             // left in r4, which 0x80051F30 stores at `+0x348`.
                             let facing = if offset < 0.0f32 { 0u32 } else { 1u32 };
-                            if facing != platform::read_u8(p + 0x348) as u32 {
+                            if facing != DActor::at(p).facing() as u32 {
                                 abi_call2!(0x8005_1F30, p, facing);
                             }
                         } else {
@@ -131,7 +129,7 @@ pub unsafe fn fn_8065f910(this: usize) {
                 }
             }
             if aligned && DaBossKoopaDemo::at(this).unk_3d0() >= 60 {
-                let f = ptr_at(ptr_at(p102 + 0x60) + 0xD4);
+                let f = actor_method(p102, 0xD4);
                 abi_call2!(f, p102, crate::platform::rel(0x80C6_F11Cu32));
                 abi_call2!(0x8019_C250, input, 5);
                 DaBossKoopaDemo::at(this).set_unk_3d0(-1);
@@ -193,22 +191,10 @@ pub unsafe fn fn_8065f910(this: usize) {
             if done || skip {
                 abi_call2!(0x8019_BC50, input, 1);
                 DaBossKoopaDemo::at(this).set_unk_9cc4(0.0);
-                platform::write_u32(
-                    p102 + 0x120,
-                    platform::read_u32(p102 + 0x120) & !8,
-                );
-                platform::write_f32(
-                    p101 + 0xAC,
-                    DBaseActor::at(this as usize).pos().x() + platform::read_f32(crate::platform::rel(0x807E_732C)),
-                );
-                platform::write_f32(
-                    p101 + 0xB0,
-                    DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807E_7330)),
-                );
-                platform::write_f32(
-                    p101 + 0xB4,
-                    DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807E_7334)),
-                );
+                DBaseActor::at(p102).set_flags_120(DBaseActor::at(p102).flags_120() & !8);
+                DBaseActor::at(p101).pos().set_x(DBaseActor::at(this as usize).pos().x() + platform::read_f32(crate::platform::rel(0x807E_732C)));
+                DBaseActor::at(p101).pos().set_y(DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807E_7330)));
+                DBaseActor::at(p101).pos().set_z(DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807E_7334)));
                 // observed: the five `0x101` rectangle words, x then y.
                 platform::write_f32(
                     p101 + 0x758,
@@ -231,13 +217,10 @@ pub unsafe fn fn_8065f910(this: usize) {
                     platform::read_f32(crate::platform::rel(0x807E_737C)) + DBaseActor::at(this as usize).pos().y(),
                 );
 
-                let f = ptr_at(ptr_at(p101 + 0x60) + 0xD4);
+                let f = actor_method(p101, 0xD4);
                 abi_call2!(f, p101, crate::platform::rel(0x80C6_EE4Cu32));
-                platform::write_u32(
-                    p101 + 0x120,
-                    platform::read_u32(p101 + 0x120) | 8,
-                );
-                platform::write_i32(p101 + 0x380, 2);
+                DBaseActor::at(p101).set_flags_120(DBaseActor::at(p101).flags_120() | 8);
+                DActor::at(p101).set_unk_380(2);
 
                 let viewport = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
                 DaBossKoopaDemo::at(this).set_unk_9c2c(call_f32_1(0x800E_7E20, viewport as u32));
@@ -259,7 +242,7 @@ pub unsafe fn fn_8065f910(this: usize) {
         6 => {
             if DaBossKoopaDemo::at(this).unk_3d0() == 4 {
                 let p102 = abi_call2!(0x8016_2D50, 0x102, 0) as usize;
-                let f = ptr_at(ptr_at(p102 + 0x60) + 0xD4);
+                let f = actor_method(p102, 0xD4);
                 abi_call2!(f, p102, crate::platform::rel(0x80C6_F15Cu32));
             }
             if DaBossKoopaDemo::at(this).unk_3d0() == 6 {
@@ -711,7 +694,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
                     let count = DaBossKoopaDemo::at(this).unk_9cd0() as usize;
                     platform::write_u32(
                         this + count * 4 + 0x9CD4,
-                        platform::read_u32(actor + 4) & 0xF,
+                        FBase::at(actor).params() & 0xF,
                     );
                     DaBossKoopaDemo::at(this).set_unk_9cd0((count as u32) + 1);
                 }
@@ -801,7 +784,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
                 0x8005_F900,
                 platform::read_u32(this + index * 4 + 0x9CD4),
             ) as usize;
-            if platform::read_u32(actor + 0x10D4) & 1 != 0 {
+            if DaPlBase::at(actor).flags_10d4() & 1 != 0 {
                 let target = top - step * (index as f32 + 1.0);
                 // observed: the "previous actor" read is `+0x9CD0 + 4*index`,
                 // i.e. the entry one slot earlier in the sorted list.
@@ -1516,7 +1499,7 @@ pub unsafe fn fn_80661070(this: usize) {
                     // observed: byte gate at 0x807E7408
                     if platform::read_u8(crate::platform::rel(0x807E_7408)) == 0 {
                         if call0_f32(0x800B_2EF0) < 0.5 {
-                            abi_call2!(0x8005_E960, player + 0xEA4, 0x100);
+                            abi_call2!(0x8005_E960, player + DaPlBase::OFFSET_UNK_EA4, 0x100);
                         }
                     } else {
                         abi_call2!(0x8005_2170, player, 0xAE);
