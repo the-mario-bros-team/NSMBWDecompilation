@@ -1,6 +1,6 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the seventh batch. Layouts are in `layouts/ui/`, suggested names in
+State after the eighth batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
@@ -25,9 +25,12 @@ Most fields are still `unk_<offset>`.
 
 ## Rename table
 
-One row for each function that `docs/rust-plan/phase1-name-table.tsv` names.
-1,379 functions in these folders have no entry there; the raw symbol maps have
-not been matched against them.
+Symbol-table names are applied. 1,189 functions in these folders are still
+`fn_<address>`. `renames/ui.tsv` adds 16 whose name is proven by their vtable
+slot (an override inside a table layout shared with named classes; script
+`vtable_names.js` in the shared scratch folder). The rest have no symbol and no
+such proof: most are not in a vtable, or in one with no named sibling at that
+slot.
 
 ## Views shared with other systems
 
@@ -75,10 +78,10 @@ objects still to be typed.
 | Folder | Global | Pointer |
 |---|---|---|
 | `src/game_data/` | 77 | 180 |
-| `src/scenes/` | 462 | 200 |
+| `src/scenes/` | 462 | 171 |
 | `src/game/` (boot_scene, scene) | 11 | 20 |
-| `src/hud/` | 202 | 215 |
-| `src/menus/` | 470 | 1026 |
+| `src/hud/` | 202 | 187 |
+| `src/menus/` | 470 | 855 |
 | `src/ui/` | 912 | 1589 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
@@ -110,7 +113,7 @@ In the shared scratch folder, `readable/ui/`:
   without changing it.
 
 - `gen_lyt.js`, `gen_hud2.js`, `gen_menu3.js`, `gen_lets.js`, `gen_lets2.js`,
-  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`. A spec with `lets` uses a view on a
+  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`. A spec with `lets` uses a view on a
   local, found by the expression that binds it.
 
 Run `shadow_views.py` from the shared work folder before each commit. It does
