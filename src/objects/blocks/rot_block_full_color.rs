@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaRotBlock, DaRotBlockFullColor};
 
 
 /// Constructs the unnamed `0x4A38`-byte underground-pori lift actor.
@@ -51,7 +52,7 @@ pub unsafe fn fn_8072cdb0() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x4D0,
+            actor + DaRotBlock::OFFSET_UNK_4D0,
             crate::platform::rel(0x8072_CAA0u32),
             crate::platform::rel(0x8066_8CA0u32),
             0x10,
@@ -134,8 +135,8 @@ pub unsafe fn fn_8072cf80(this: usize) -> u32 {
 /// `+0x4A30`/`+0x4A34` are `// inferred:` (the same pairing is labelled in the
 /// translated [`fn_80734e30`] and [`fn_807669b0`]).
 pub unsafe fn fn_8072ce80(this: usize) {
-    let offset_x = platform::read_f32(this + 0x4A30);
-    let offset_z = platform::read_f32(this + 0x4A34);
+    let offset_x = DaRotBlockFullColor::at(this).offset_x();
+    let offset_z = DaRotBlockFullColor::at(this).offset_z();
     let raw_angle = DBaseActor::at(this).angle().z() as u16;
     let radians = platform::read_f32(crate::platform::rel(0x807C_D530)) * raw_angle as f32;
     // inferred: 0x80237C40 is the cosine helper here (it weights the x term).
@@ -143,17 +144,8 @@ pub unsafe fn fn_8072ce80(this: usize) {
     // inferred: 0x80237BD0 is the sine helper (it weights the z term).
     let sine = f32_of_f32(0x8023_7BD0, radians);
 
-    platform::write_u16(this + 0x4A28, raw_angle);
-    platform::write_f32(
-        this + 0x4A24,
-        platform::read_f32(crate::platform::rel(0x807C_D534)) + DBaseActor::at(this).pos().z(),
-    );
-    platform::write_f32(
-        this + 0x4A1C,
-        (offset_x * cosine - offset_z * sine) + DBaseActor::at(this).pos().x(),
-    );
-    platform::write_f32(
-        this + 0x4A20,
-        (offset_x * sine + offset_z * cosine) + DBaseActor::at(this).pos().y(),
-    );
+    DaRotBlockFullColor::at(this).set_published_angle(raw_angle);
+    DaRotBlockFullColor::at(this).rotated_pos().set_z(platform::read_f32(crate::platform::rel(0x807C_D534)) + DBaseActor::at(this).pos().z());
+    DaRotBlockFullColor::at(this).rotated_pos().set_x((offset_x * cosine - offset_z * sine) + DBaseActor::at(this).pos().x());
+    DaRotBlockFullColor::at(this).rotated_pos().set_y((offset_x * sine + offset_z * cosine) + DBaseActor::at(this).pos().y());
 }
