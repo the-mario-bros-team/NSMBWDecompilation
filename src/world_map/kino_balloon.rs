@@ -1,11 +1,26 @@
-//! `daWmKinoBalloon_c`: 17 functions.
+//! `daWmKinoBalloon_c`: the balloon-carried Toad of the map (`cobKinopio`), 17
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8076a560`] (it loads the model resources). The fields are
+//! typed by the [`DaWmKinoBalloon`] view of guest memory
+//! (`layouts/worldmap/daWmKinoBalloon_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmKinoBalloon, FBase};
+
+/// `"cobKinopio"`
+const STR_COBKINOPIO: usize = 0x8081_6290;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_6280;
+/// `daWmKinoBalloon_c`'s vtable.
+const VTABLE: u32 = 0x8081_62A0;
 
 
 /// Constructs the `cobKinopio` actor shell.
@@ -33,14 +48,15 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the vtable, the constructors and the array parameters are literal.
 pub unsafe fn fn_8076a270(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_62A0));
-    abi_call1!(0x8006_9020, actor + 0x188);
-    platform::write_u32(actor + 0x1A4, 0);
-    abi_call1!(0x8016_A2F0, actor + 0x1A8);
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    kino_balloon.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmKinoBalloon::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, kino_balloon.heap_allocator_addr());
+    kino_balloon.set_unk_1a4(0);
+    abi_call1!(SMDL_CT, kino_balloon.model_addr());
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         actor + 0x1B4,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
@@ -76,17 +92,20 @@ pub unsafe fn fn_8076a270(actor: usize) -> usize {
 /// high - the store chain, the two handle invalidations and the three calls are
 /// literal.
 pub unsafe fn fn_8076a3a0(actor: usize) -> u32 {
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    let wm = DWmActor::at(actor);
+    let body = DBaseActor::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8076_A560u32), || fn_8076a560(actor));
-    platform::write_u32(actor + 0x128, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x12C, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x130, platform::read_u32(actor + 0xB4));
-    platform::write_u32(actor + 0x134, platform::read_u32(crate::platform::rel(0x807C_F050)));
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F050))));
     crate::platform::in_frame(crate::platform::rel(0x8076_A6A0u32), || fn_8076a6a0(actor));
-    platform::write_u32(actor + 0x1FC, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x200, 0xFFFF_FFFF);
+    kino_balloon.set_unk_1fc(-1);
+    kino_balloon.set_unk_200(0xFFFF_FFFF);
     crate::platform::in_frame(crate::platform::rel(0x8076_A750u32), || fn_8076a750(actor));
-    abi_call3!(0x8016_A2A0, actor + 0x1A8, 0xFFFF_FFFF, 0x81);
-    platform::write_u32(actor + 0x204, 0);
+    abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, kino_balloon.model_addr(), 0xFFFF_FFFF, 0x81);
+    kino_balloon.set_unk_204(0);
     1
 }
 
@@ -145,37 +164,38 @@ pub unsafe fn fn_8076a530(actor: usize) -> u32 {
 /// medium - the resource names, the binding calls and the stores are literal;
 /// the missing `actor` argument is recovered from `0x802DCD74`.
 pub unsafe fn fn_8076a560(actor: usize) {
+    let kino_balloon = DaWmKinoBalloon::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x188,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        kino_balloon.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let resource = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_6290u32),
-        crate::platform::rel(0x8081_6280u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBKINOPIO),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(actor + 0x1A4, resource);
+    kino_balloon.set_unk_1a4(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x1A4, crate::platform::rel(0x8081_6290u32));
+    let model = abi_call2!(RES_FILE_GET_RES_MDL, actor + 0x1A4, crate::platform::rel(STR_COBKINOPIO));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 1]);
     binding[0] = model;
     abi_call6!(
-        0x8016_A3A0,
-        actor + 0x1A8,
+        SMDL_CREATE,
+        kino_balloon.model_addr(),
         binding.as_mut_ptr() as u32,
-        actor + 0x188,
+        kino_balloon.heap_allocator_addr(),
         0x20,
         1,
         0
     );
 
     let clip = abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         actor + 0x1A4,
         platform::read_u32(crate::platform::rel(0x8081_627C))
     );
@@ -184,21 +204,21 @@ pub unsafe fn fn_8076a560(actor: usize) {
     let mut model_slot = crate::platform::GuestLocal::new( [0u32; 1]);
     model_slot[0] = model;
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         actor + 0x1B4,
         model_slot.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
-        actor + 0x188,
+        kino_balloon.heap_allocator_addr(),
         0
     );
 
-    platform::write_u8(actor + 0x1E8, platform::read_u8(crate::platform::rel(0x807C_F07C)));
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+    kino_balloon.set_unk_1e8(platform::read_u8(crate::platform::rel(0x807C_F07C)));
+    call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+    call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+    call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
     vmethod1(actor + 0x1A8, 0x18, (actor + 0x1B4) as u32);
-    abi_call1!(0x800F_2A20, actor + 0x1A8);
-    abi_call1!(0x8006_90E0, actor + 0x188);
+    abi_call1!(0x800F_2A20, kino_balloon.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, kino_balloon.heap_allocator_addr());
 }
 
 /// Builds the actor transform from its position, angle halfwords and colour.
@@ -226,18 +246,20 @@ pub unsafe fn fn_8076a560(actor: usize) {
 /// high - the local layout and the five calls match the sibling transform
 /// writer [`fn_8075aa50`] statement for statement.
 pub unsafe fn fn_8076a6a0(actor: usize) {
-    let source_x = platform::read_u16(actor + 0x100);
-    let source_y = platform::read_u16(actor + 0x102);
-    let source_z = platform::read_u16(actor + 0x104);
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    let body = DBaseActor::at(actor);
+    let source_x = (body.angle().x() as u16);
+    let source_y = (body.angle().y() as u16);
+    let source_z = (body.angle().z() as u16);
 
     // observed: the three position words the C loads are the lost arguments of
     // 0x801C0BD0; Ghidra printed only the matrix.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
 
     let mut x = crate::platform::GuestLocal::new( [0u16; 2]);
@@ -247,16 +269,16 @@ pub unsafe fn fn_8076a6a0(actor: usize) {
     y[0] = source_y;
     z[0] = source_z;
     abi_call4!(
-        0x8016_EF50,
-        actor + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         x.as_mut_ptr() as u32,
         y.as_mut_ptr() as u32,
         z.as_mut_ptr() as u32
     );
 
-    abi_call2!(0x8016_A170, actor + 0x1A8, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x1A8, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x1A8, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, kino_balloon.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, kino_balloon.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, kino_balloon.model_addr(), 0);
 }
 
 /// Selects the `cobKinopio` variant model and colour.
@@ -286,32 +308,35 @@ pub unsafe fn fn_8076a6a0(actor: usize) {
 /// medium - the four literal branches are explicit; the variant meanings are
 /// inferred from the calls they make.
 pub unsafe fn fn_8076a750(actor: usize) {
-    let variant = platform::read_u32(actor + 4) >> 16 & 0xFF;
-    platform::write_u32(actor + 0x1F8, platform::read_u32(actor + 0xDC));
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    let variant = fbase.params() >> 16 & 0xFF;
+    kino_balloon.set_unk_1f8(body.scale().x());
     let white = platform::read_u32(crate::platform::rel(0x807C_F088));
 
     if variant == 0 {
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+        call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
         crate::platform::in_frame(crate::platform::rel(0x8076_AFE0u32), || fn_8076afe0(actor));
     } else if variant == 1 {
-        platform::write_u8(actor + 0x124, 0);
-        platform::write_u32(actor + 0xDC, white);
-        platform::write_u32(actor + 0xE0, white);
-        platform::write_u32(actor + 0xE4, white);
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        body.set_draw_enabled(false);
+        body.scale().set_x(f32::from_bits(white));
+        body.scale().set_y(f32::from_bits(white));
+        body.scale().set_z(f32::from_bits(white));
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
     } else if variant == 2 {
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+        call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
         fn_8076ae20(actor);
     } else if variant == 3 {
-        platform::write_u8(actor + 0x124, 0);
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
-        call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-        platform::write_u32(actor + 0xDC, platform::read_u32(crate::platform::rel(0x807C_F088)));
-        platform::write_u32(actor + 0xE0, platform::read_u32(crate::platform::rel(0x807C_F088)));
-        platform::write_u32(actor + 0xE4, platform::read_u32(crate::platform::rel(0x807C_F088)));
+        body.set_draw_enabled(false);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+        call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
+        body.scale().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F088))));
+        body.scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F088))));
+        body.scale().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F088))));
     }
     fn_8076a890(actor);
 }
@@ -338,7 +363,8 @@ pub unsafe fn fn_8076a750(actor: usize) {
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_8076a890(actor: usize) {
-    platform::write_u32(actor + 0x1F0, 0);
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    kino_balloon.set_unk_1f0(0);
 }
 
 /// Spawns the actor at the current player's position or clears it.
@@ -370,10 +396,9 @@ pub unsafe fn fn_8076a890(actor: usize) {
 /// medium - the arithmetic, table reads and stores are literal; the spawn helper
 /// pair `0x800F9370`/`0x80100200` has inferred roles.
 pub unsafe fn fn_8076a8b0(actor: usize) {
-    platform::write_f32(
-        actor + 0x1F4,
-        platform::read_f32(actor + 0x1F8) / platform::read_f32(crate::platform::rel(0x807C_F08C)),
-    );
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    let body = DBaseActor::at(actor);
+    kino_balloon.set_unk_1f4(kino_balloon.unk_1f8() / platform::read_f32(crate::platform::rel(0x807C_F08C)));
 
     let player_index = platform::read_u8(0x8042_A24D) as usize;
     let player_table = platform::read_u32(0x8042_9F7C) as usize;
@@ -382,26 +407,26 @@ pub unsafe fn fn_8076a8b0(actor: usize) {
     if character == 0x2A {
         fn_8076a890(actor);
     } else {
-        platform::write_u8(actor + 0x124, 1);
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
+        body.set_draw_enabled(true);
+        call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
 
         let scene = platform::read_u32(0x8042_A18C);
         let mut scratch = crate::platform::GuestLocal::new( [0u8; 8]);
         let handle = abi_call3!(
-            0x800F_9370,
+            D_WM_LIB_MAKE_POINT_NAME_FROM_COURSE_NO,
             player_index as u32,
             character as u32,
             scratch.as_mut_ptr() as u32
         );
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call3!(0x8010_0200, position.as_mut_ptr() as u32, scene, handle);
-        platform::write_u32(actor + 0xAC, position[0]);
-        platform::write_u32(actor + 0xB0, position[1]);
-        platform::write_u32(actor + 0xB4, position[2]);
+        body.pos().set_x(f32::from_bits(position[0]));
+        body.pos().set_y(f32::from_bits(position[1]));
+        body.pos().set_z(f32::from_bits(position[2]));
 
         let spawned = abi_call3!(0x8010_04B0, scene, scratch.as_mut_ptr() as u32, 0);
-        platform::write_u32(actor + 0x184, spawned);
-        platform::write_u32(actor + 0x1F0, 1);
+        kino_balloon.set_unk_184(spawned);
+        kino_balloon.set_unk_1f0(1);
     }
 }
 
@@ -429,16 +454,15 @@ pub unsafe fn fn_8076a8b0(actor: usize) {
 /// # Confidence
 /// high - the two stores, the division and the two calls are literal.
 pub unsafe fn fn_8076aa40(actor: usize) {
-    platform::write_u32(actor + 0x1F0, 2);
-    platform::write_f32(
-        actor + 0x1F4,
-        -platform::read_f32(actor + 0x1F8) / platform::read_f32(crate::platform::rel(0x807C_F08C)),
-    );
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    let body = DBaseActor::at(actor);
+    kino_balloon.set_unk_1f0(2);
+    kino_balloon.set_unk_1f4(-kino_balloon.unk_1f8() / platform::read_f32(crate::platform::rel(0x807C_F08C)));
     abi_call4!(
-        0x8010_5240,
+        D_WM_SE_MANAGER_PLAY_SOUND,
         platform::read_u32(0x8042_A27C),
         0x70,
-        actor + 0xAC,
+        body.pos().addr,
         1
     );
     crate::platform::in_frame(crate::platform::rel(0x8076_B040u32), || fn_8076b040(actor));
@@ -469,10 +493,11 @@ pub unsafe fn fn_8076aa40(actor: usize) {
 /// medium - the guards and stores are literal; `0x2A` is inferred to mean "no
 /// character" from its reuse in [`fn_8076a8b0`].
 pub unsafe fn fn_8076ae20(actor: usize) {
-    if platform::read_u32(actor + 4) >> 16 & 0xFF != 2 {
+    let fbase = FBase::at(actor);
+    if fbase.params() >> 16 & 0xFF != 2 {
         return;
     }
-    let character = platform::read_u32(actor + 4) & 0xFF;
+    let character = fbase.params() & 0xFF;
     let row = platform::read_u32(0x8042_9F7C) as usize
         + platform::read_u8(0x8042_A24D) as usize;
 
@@ -508,13 +533,13 @@ pub unsafe fn fn_8076ae20(actor: usize) {
 /// medium - the walk is literal; the C prints `void` but every call site uses
 /// the result, so the return type is recovered from the callers.
 pub unsafe fn fn_8076ae80(kind: u32) -> usize {
-    let mut actor = abi_call2!(0x8016_2D50, 0x2A7, 0);
+    let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, 0);
     while actor != 0 {
         let candidate = actor as usize;
         if kind == platform::read_u32(candidate + 4) >> 16 & 0xFF {
             return candidate;
         }
-        actor = abi_call2!(0x8016_2D50, 0x2A7, actor);
+        actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, actor);
     }
     0
 }
@@ -621,17 +646,18 @@ pub unsafe fn fn_8076af60() {
 /// high - the negative-handle guard, the six call arguments and the store are
 /// literal.
 pub unsafe fn fn_8076afe0(actor: usize) {
-    if platform::read_i32(actor + 0x1FC) < 0 {
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    if kino_balloon.unk_1fc() < 0 {
         let handle = abi_call6!(
             0x8010_3410,
             platform::read_u32(0x8042_A26C),
             0x22,
-            actor + 0x1A8,
-            crate::platform::rel(0x8081_6290u32),
+            kino_balloon.model_addr(),
+            crate::platform::rel(STR_COBKINOPIO),
             0,
             0
         );
-        platform::write_u32(actor + 0x1FC, handle);
+        kino_balloon.set_unk_1fc((handle) as i32);
     }
 }
 
@@ -658,9 +684,10 @@ pub unsafe fn fn_8076afe0(actor: usize) {
 /// # Confidence
 /// high - the guard and the two stores are literal.
 pub unsafe fn fn_8076b040(actor: usize) {
-    if platform::read_i32(actor + 0x1FC) >= 0 {
-        abi_call2!(0x8010_34E0, platform::read_u32(0x8042_A26C), platform::read_u32(actor + 0x1FC));
-        platform::write_u32(actor + 0x1FC, 0xFFFF_FFFF);
+    let kino_balloon = DaWmKinoBalloon::at(actor);
+    if kino_balloon.unk_1fc() >= 0 {
+        abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), (kino_balloon.unk_1fc() as u32));
+        kino_balloon.set_unk_1fc(-1);
     }
 }
 
@@ -688,13 +715,13 @@ pub unsafe fn fn_8076b040(actor: usize) {
 /// medium - the walk, the two cue ids and the store are literal; the cue
 /// meanings are unknown.
 pub unsafe fn fn_8076b0a0() {
-    let mut actor = abi_call2!(0x8016_2D50, 0x2A7, 0);
+    let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, 0);
     while actor != 0 {
         let candidate = actor as usize;
         abi_call2!(0x8010_5370, platform::read_u32(0x8042_A27C), 0x36);
         abi_call2!(0x8010_5370, platform::read_u32(0x8042_A27C), 0x37);
         platform::write_u32(candidate + 0x200, 0xFFFF_FFFF);
-        actor = abi_call2!(0x8016_2D50, 0x2A7, actor);
+        actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, actor);
     }
 }
 
