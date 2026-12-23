@@ -11404,13 +11404,13 @@ impl DaKameckMagic {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
-    pub const OFFSET_UNK_3D0: usize = 0x3d0;
-    #[inline] pub fn unk_3d0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3D0 as u32 }
-    pub const OFFSET_UNK_3EC: usize = 0x3ec;
-    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
-    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
-    pub const OFFSET_UNK_3F0: usize = 0x3f0;
-    #[inline] pub fn unk_3f0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3F0 as u32 }
+    pub const OFFSET_ALLOCATOR_3D0: usize = 0x3d0;
+    #[inline] pub fn allocator_3d0_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_3D0 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x3ec;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x3f0;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
     pub const OFFSET_UNK_430: usize = 0x430;
     #[inline] pub unsafe fn unk_430(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_430) }
     #[inline] pub unsafe fn set_unk_430(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_430, v) }
@@ -11423,8 +11423,8 @@ impl DaKameckMagic {
     pub const OFFSET_UNK_43C: usize = 0x43c;
     #[inline] pub unsafe fn unk_43c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_43C) }
     #[inline] pub unsafe fn set_unk_43c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_43C, v) }
-    pub const OFFSET_UNK_440: usize = 0x440;
-    #[inline] pub fn unk_440_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_440 as u32 }
+    pub const OFFSET_ALLOCATOR_440: usize = 0x440;
+    #[inline] pub fn allocator_440_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_440 as u32 }
     pub const OFFSET_UNK_45C: usize = 0x45c;
     #[inline] pub unsafe fn unk_45c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_45C) }
     #[inline] pub unsafe fn set_unk_45c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_45C, v) }
@@ -11434,9 +11434,9 @@ impl DaKameckMagic {
     pub const OFFSET_UNK_480: usize = 0x480;
     #[inline] pub unsafe fn unk_480(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_480) }
     #[inline] pub unsafe fn set_unk_480(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_480, v) }
-    pub const OFFSET_UNK_488: usize = 0x488;
-    #[inline] pub unsafe fn unk_488(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_488) }
-    #[inline] pub unsafe fn set_unk_488(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_488, v) }
+    pub const OFFSET_EFFECT_488: usize = 0x488;
+    #[inline] pub unsafe fn effect_488(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_488) }
+    #[inline] pub unsafe fn set_effect_488(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_488, v) }
     pub const OFFSET_UNK_59C: usize = 0x59c;
     #[inline] pub unsafe fn unk_59c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_59C) }
     #[inline] pub unsafe fn set_unk_59c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_59C, v) }
@@ -11455,9 +11455,9 @@ impl DaKameckMagic {
     pub const OFFSET_UNK_5AC: usize = 0x5ac;
     #[inline] pub unsafe fn unk_5ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5AC) }
     #[inline] pub unsafe fn set_unk_5ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5AC, v) }
-    pub const OFFSET_UNK_5B0: usize = 0x5b0;
-    #[inline] pub unsafe fn unk_5b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5B0) }
-    #[inline] pub unsafe fn set_unk_5b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5B0, v) }
+    pub const OFFSET_EFFECT_5B0: usize = 0x5b0;
+    #[inline] pub unsafe fn effect_5b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_5B0) }
+    #[inline] pub unsafe fn set_effect_5b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_5B0, v) }
     pub const OFFSET_UNK_6C4: usize = 0x6c4;
     #[inline] pub unsafe fn unk_6c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C4) }
     #[inline] pub unsafe fn set_unk_6c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
@@ -23145,25 +23145,25 @@ mod tests {
 
     #[test]
     fn da_kameck_magic_c_layout() {
-        assert_eq!(DaKameckMagic::OFFSET_UNK_3D0, 0x3d0);
-        assert_eq!(DaKameckMagic::OFFSET_UNK_3EC, 0x3ec);
-        assert_eq!(DaKameckMagic::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaKameckMagic::OFFSET_ALLOCATOR_3D0, 0x3d0);
+        assert_eq!(DaKameckMagic::OFFSET_RES_FILE, 0x3ec);
+        assert_eq!(DaKameckMagic::OFFSET_MODEL, 0x3f0);
         assert_eq!(DaKameckMagic::OFFSET_UNK_430, 0x430);
         assert_eq!(DaKameckMagic::OFFSET_UNK_434, 0x434);
         assert_eq!(DaKameckMagic::OFFSET_UNK_438, 0x438);
         assert_eq!(DaKameckMagic::OFFSET_UNK_43C, 0x43c);
-        assert_eq!(DaKameckMagic::OFFSET_UNK_440, 0x440);
+        assert_eq!(DaKameckMagic::OFFSET_ALLOCATOR_440, 0x440);
         assert_eq!(DaKameckMagic::OFFSET_UNK_45C, 0x45c);
         assert_eq!(DaKameckMagic::OFFSET_UNK_460, 0x460);
         assert_eq!(DaKameckMagic::OFFSET_UNK_480, 0x480);
-        assert_eq!(DaKameckMagic::OFFSET_UNK_488, 0x488);
+        assert_eq!(DaKameckMagic::OFFSET_EFFECT_488, 0x488);
         assert_eq!(DaKameckMagic::OFFSET_UNK_59C, 0x59c);
         assert_eq!(DaKameckMagic::OFFSET_UNK_5A0, 0x5a0);
         assert_eq!(DaKameckMagic::OFFSET_UNK_5A4, 0x5a4);
         assert_eq!(DaKameckMagic::OFFSET_UNK_5A5, 0x5a5);
         assert_eq!(DaKameckMagic::OFFSET_UNK_5A8, 0x5a8);
         assert_eq!(DaKameckMagic::OFFSET_UNK_5AC, 0x5ac);
-        assert_eq!(DaKameckMagic::OFFSET_UNK_5B0, 0x5b0);
+        assert_eq!(DaKameckMagic::OFFSET_EFFECT_5B0, 0x5b0);
         assert_eq!(DaKameckMagic::OFFSET_UNK_6C4, 0x6c4);
         assert_eq!(DaKameckMagic::OFFSET_UNK_6C8, 0x6c8);
         assert_eq!(DaKameckMagic::OFFSET_UNK_6CC, 0x6cc);
