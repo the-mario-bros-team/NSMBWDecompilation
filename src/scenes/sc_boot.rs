@@ -200,7 +200,7 @@ pub unsafe fn dsc_boot_begin_reset(boot: usize) {
 /// * While `+0x104` is zero, re-polls `0x800B0A90(0x1E)`.
 /// * Once polled, waits for `0x80108330` to report the controller ready and
 ///   sets `+0x101`.
-/// * When the player manager has a player, `+0xFC` is live and its `+0x208`
+/// * When the player manager reports no player, `+0xFC` is live and its `+0x208`
 ///   byte is set: optionally resets the save-progress object, then either
 ///   requests `ResetFadeIn` (`+0x105 == 0`) or runs `0x8015CB20`, requests
 ///   `ProcEnd`, clears the save handle and returns to `ResetWait`.
@@ -235,7 +235,7 @@ pub unsafe fn dsc_boot_update_reset(boot: usize) {
     let players = vcall0(manager, 0x10);
     let save_object = read_word(boot, 0xFC) as usize;
 
-    if positive_test(players)
+    if players == 0
         && save_object != 0
         && read_byte(save_object, 0x208) != 0
     {
