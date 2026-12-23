@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftSeesaw};
+use crate::game::layouts::{DaLiftSeesawNode};
 
 
 /// Restores the lift's steering constants and clears its steering state.
@@ -342,7 +343,7 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
 
     let mut node = DaLiftSeesaw::at(this).child_list() as usize;
     while node != 0 {
-        let other = platform::read_u32(node + 4) as usize;
+        let other = DaLiftSeesawNode::at(node).unk_4() as usize;
         let kind = DActor::at(other).kind();
         if kind == 1 || kind == 2 {
             seen = 0;
@@ -363,7 +364,7 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
             vote += seen;
             seen = 1;
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftSeesawNode::at(node).unk_c() as usize;
     }
 
     if seen != 0 {
