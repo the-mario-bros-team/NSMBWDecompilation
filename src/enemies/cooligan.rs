@@ -2459,10 +2459,12 @@ pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
                 || (platform::read_u8(actor + 0x348) == 0
                     && read_f32(other + 0x5C) < read_f32(crate::platform::rel(0x80B3_18C0))))
         {
+            let facing = platform::read_u8(actor + 0x348) ^ 1;
             platform::write_u8(actor + 0x10B8, 1);
             write_f32(actor + 0xE8, read_f32(crate::platform::rel(0x80B3_18C0)));
-            let facing = platform::read_u8(actor + 0x348) ^ 1;
             platform::write_u8(actor + 0x348, facing);
+            // observed 0x80B01898: `b 0x80B01A04`, past the shared call.
+            return;
         }
     } else if in_third {
         // observed: the third state inspects the colliding actor first.
