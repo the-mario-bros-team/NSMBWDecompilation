@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8005e040FrameView};
 use crate::game::layouts::{DAcPyKeyCBase, DAcPyKeyCCursor, DAcPyKeyCEntry, DAcPyKeyCLink, DAcPyKeyCRecord};
 use crate::game::layouts::{DAcPyKeyC};
 use crate::game::layouts::{DAcPyKey};
@@ -1537,8 +1538,8 @@ pub unsafe fn d_ac_py_key_update(record: usize) {
         DAcPyKeyCRecord::at(record).set_unk_6(0);
     } else {
         let frame = frame_object((DAcPyKeyCRecord::at(record).unk_0()) as i32);
-        DAcPyKeyCRecord::at(record).set_unk_4(platform::read_u32(frame + 0x14) as u16);
-        DAcPyKeyCRecord::at(record).set_unk_6(platform::read_u32(frame + 0x1C) as u16);
+        DAcPyKeyCRecord::at(record).set_unk_4(ActUnk8005e040FrameView::at(frame as usize).unk_14() as u16);
+        DAcPyKeyCRecord::at(record).set_unk_6(ActUnk8005e040FrameView::at(frame as usize).unk_1c() as u16);
         if flags & 2 != 0 {
             d_ac_py_key_clear_cross_key(record);
         }

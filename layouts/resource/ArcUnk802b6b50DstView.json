@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk802b6b50DstView",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3"
+    }
+  ]
+}

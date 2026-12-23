@@ -9,6 +9,7 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{ActUnk8014ba20VtableView, ActUnk8014c020VtableView, ActUnk8014c330VtableView};
     use crate::game::layouts::{ActUnk80154550Child};
     use crate::game::layouts::{DPyMdlBase, FBase};
     use crate::game::layouts::{DaYoshi};
@@ -350,7 +351,7 @@ pub unsafe fn wm_player_update_facing_angle(player: usize) {
         crate::game::layouts::DActor::at(player as usize).facing()
     };
     let vtable = platform::read_u32(player + crate::game::layouts::DaYoshi::OFFSET_VPTR) as usize;
-    let entry = platform::read_u32(vtable + 0x444) as usize;
+    let entry = ActUnk8014ba20VtableView::at(vtable).unk_444() as usize;
     let angle = platform::call2(entry, player as u32, facing as u32) as u16;
     platform::call3(
         FUN_8015F340,
@@ -703,7 +704,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
         if crate::game::layouts::DaPlBase::at(player as usize).unk_14a8() == 0 {
             let facing = crate::game::layouts::DActor::at(player as usize).facing();
             let vtable = platform::read_u32(player + crate::game::layouts::DaYoshi::OFFSET_VPTR) as usize;
-            let entry = platform::read_u32(vtable + 0x444) as usize;
+            let entry = ActUnk8014c020VtableView::at(vtable).unk_444() as usize;
             let angle = platform::call2(entry, player as u32, facing as u32) as u16;
             crate::game::layouts::DBaseActor::at(player as usize).angle().set_y((angle) as i16);
             vcall2(player, 0x294, WM_EVENT_DATA_A as u32, 0);
@@ -731,7 +732,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
     } else if state == 2 && platform::call1(FUN_80169020, (target + 0x28) as u32) != 0 {
         let facing = crate::game::layouts::DActor::at(player as usize).facing();
         let vtable = platform::read_u32(player + crate::game::layouts::DaYoshi::OFFSET_VPTR) as usize;
-        let entry = platform::read_u32(vtable + 0x444) as usize;
+        let entry = ActUnk8014c020VtableView::at(vtable).unk_444() as usize;
         let angle = platform::call2(entry, player as u32, facing as u32) as u16;
         crate::game::layouts::DBaseActor::at(player as usize).angle().set_y((angle) as i16);
         vcall2(player, 0x294, WM_EVENT_DATA_A as u32, 0);
@@ -900,7 +901,7 @@ pub unsafe fn wm_player_sweat_effect(player: usize) {
     );
     let sub = player + 0x156C;
     let vtable = platform::read_u32(sub) as usize;
-    let entry = platform::read_u32(vtable + 0xA0) as usize;
+    let entry = ActUnk8014c330VtableView::at(vtable).unk_a0() as usize;
     platform::call6(
         entry,
         sub as u32,

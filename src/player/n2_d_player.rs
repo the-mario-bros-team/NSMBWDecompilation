@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80758310VtableView};
 use crate::game::layouts::{PlUnk80429f50Item, PlUnk8042a480, PlUnk8042a488, PlUnk80759860};
 use crate::game::layouts::{Da2DPlayer, FBase};
 use crate::game::bases::*;
@@ -1467,7 +1468,7 @@ pub unsafe fn da2_d_player_load_player(this: usize) {
     // `*(this + 0x128) + 4`, and the receiver is that same object.
     let inner = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let vtable = platform::read_u32(inner) as usize;
-    let method = platform::read_u32(vtable + 0x5C) as usize;
+    let method = ActUnk80758310VtableView::at(vtable).unk_5c() as usize;
     call_f32x3_u32x2(
         method,
         platform::read_f32(crate::platform::rel(0x807C_EA90)),

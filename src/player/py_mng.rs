@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8005e9a0VtableView, ActUnk8005fa60VtableView};
 use crate::game::layouts::{PlUnk8008e3d0, PlUnk8042a008, PlUnk8042a070};
 use crate::game::layouts::{DBgParameter, DInfo, DScStage, PlUnk80429fc0, PlUnkRecord3b0};
 use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
@@ -72,7 +73,7 @@ pub unsafe fn da_py_mng_create_yoshi(object: usize, mode: u32, source: usize) ->
             && crate::game::worldmap::wm_attach_complete(handle as usize, source, 1) != 0
         {
             let vtable = platform::read_u32(handle as usize + DActor::OFFSET_VPTR) as usize;
-            let method = platform::read_u32(vtable + 0x270) as usize;
+            let method = ActUnk8005e9a0VtableView::at(vtable).unk_270() as usize;
             platform::call2(method, handle, (flags >> 0x10) & 0xFF);
         }
     }
@@ -522,7 +523,7 @@ pub unsafe fn da_py_mng_get_yoshi(id: u8) -> usize {
 
         if actor != 0 {
             let vtable = platform::read_u32(actor + DAcPy::OFFSET_VPTR) as usize;
-            let method = platform::read_u32(vtable + 0x6C) as usize;
+            let method = ActUnk8005fa60VtableView::at(vtable).unk_6c() as usize;
             let name = platform::call1(method, actor as u32) as usize;
             if platform::read_u8(name) == id {
                 return actor;

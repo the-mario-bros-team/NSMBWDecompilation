@@ -1,0 +1,14 @@
+{
+  "name": "ActUnkW91CallEffect3fcVtableView",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    }
+  ]
+}

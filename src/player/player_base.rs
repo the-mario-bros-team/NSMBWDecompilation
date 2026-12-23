@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk800460d0VtableView, ActUnk80046a50VtableView, ActUnk80047190VtableView, ActUnk80047390VtableView, ActUnk80047440VtableView, ActUnk80047c40VtableView, ActUnk80047dc0VtableView, ActUnk80047f10VtableView, ActUnk80049c70SpeedDataView, ActUnk80049d70SpeedDataView, ActUnk8004b730SpeedDataView, ActUnk8004b9a0SpeedDataView, ActUnk8004ba50SpeedDataView, ActUnk8004bac0SpeedDataView, ActUnk8004bc80SpeedDataView, ActUnk8004c310SpeedDataView, ActUnk8004d040VtableView, ActUnk80052080SpeedDataView, ActUnk800540f0VtableView, ActUnk8005b230VtableView, ActUnk8005b310VtableView, ActUnkDaPlBaseDemoAnmBossGladVtableView, ActUnkDaPlBaseDemoAnmNormalVtableView, ActUnkDaPlBaseExecuteDemoInDokanVtableView, ActUnkDaPlBaseExecuteDemoOutDokanLrVtableView, ActUnkDaPlBaseExecuteDemoOutDokanUdVtableView, ActUnkDaPlBaseHipActionAttackFallVtableView, ActUnkDaPlBaseInitDemoInDokanLrVtableView, ActUnkDaPlBaseInitDemoOutDokanLrVtableView, ActUnkDaPlBaseSetCloudOnVtableView, ActUnkDaPlBaseSetControlDemoKinopioWalkVtableView, ActUnkDaPlBaseSetFunsuiVtableView, ActUnkDaPlBaseSetItemCompleteVoiceVtableView, ActUnkPlbaseModelSlot5cVtableView};
 use crate::game::layouts::{ActUnkDaPlBaseExecuteDemoInDokanMachine, ActUnkDaPlBaseExecuteDemoInDokanMachineVtable, ActUnkDaPlBaseExecuteDemoInDokanObject, ActUnkDaPlBaseExecuteDemoInDokanObjectVtable, ActUnkDaPlBaseExecuteDemoInDokanState, ActUnkDaPlBaseExecuteDemoInDokanStateVtable, ActUnkDaPlBaseHipActionAttackFallEntry, ActUnkDaPlBaseHipActionAttackFallPtr, ActUnkDaPlBaseInitDemoInDokanLrModel, ActUnkDaPlBaseInitDemoInDokanLrModelVtable, ActUnkDaPlBaseInitDemoInDokanUdModel, ActUnkDaPlBaseInitDemoInDokanUdModelVtable, ActUnkDaPlBaseInitGoalJumpTargetPtr, ActUnkDaPlBaseReleaseFunsuiMachine, ActUnkDaPlBaseReleaseFunsuiMachineVtable, ActUnkDaPlBaseReleaseFunsuiState, ActUnkDaPlBaseReleaseFunsuiStateVtable, ActUnkDaPlBaseSetControlDemoKinopioWalkVt2, ActUnkDaPlBaseSetFunsuiMachine, ActUnkDaPlBaseSetFunsuiMachineVtable, ActUnkDaPlBaseSetFunsuiState, ActUnkDaPlBaseSetFunsuiStateVtable, ActUnkDaPlBaseSetObjDokanInAnglePtr};
 use crate::game::layouts::{PlUnk8008e3d0};
 use crate::game::layouts::{MVec3, SFStateVirtualID};
@@ -792,7 +793,7 @@ pub unsafe fn da_pl_base_simple_move_speed_set(player: usize) {
         crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(scale * platform::read_f32(speed_data));
     } else {
         let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-        crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(scale * platform::read_f32(speed_data + 0x08));
+        crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(scale * ActUnk8004b9a0SpeedDataView::at(speed_data).unk_8());
     }
 }
 
@@ -835,7 +836,7 @@ pub unsafe fn da_pl_base_grand_power_set(player: usize) {
         platform::call2(0x8004_BAC0, player as u32, flag as u32);
     } else {
         let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-        crate::game::layouts::DBaseActor::at(player as usize).set_accel(f32::from_bits(platform::read_u32(speed_data + 0x1C)));
+        crate::game::layouts::DBaseActor::at(player as usize).set_accel(f32::from_bits(ActUnk8004ba50SpeedDataView::at(speed_data).unk_1c()));
     }
 }
 
@@ -1265,7 +1266,7 @@ pub unsafe fn da_pl_base_slip_power_set(player: usize, param_2: u32) {
                 * platform::read_f32(ANIM_DIR_SCALE + terrain * 4);
             if scaled < 0.0 {
                 let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-                crate::game::layouts::DBaseActor::at(player as usize).set_accel(platform::read_f32(speed_data + 0x18));
+                crate::game::layouts::DBaseActor::at(player as usize).set_accel(ActUnk8004bac0SpeedDataView::at(speed_data).unk_18());
                 if platform::call2(0x8005_6CF0, player as u32, 0x89) == 0 {
                     return;
                 }
@@ -1793,7 +1794,7 @@ pub unsafe fn da_pl_base_set_turn_smoke_effect(player: usize) {
         // `+0xB0` slot; `r3` is the interface at `player + 0x494`.
         let interface = player + 0x494;
         let vtable = platform::read_u32(interface) as usize;
-        let method = platform::read_u32(vtable + 0xB0) as usize;
+        let method = ActUnk8004d040VtableView::at(vtable).unk_b0() as usize;
         platform::call4(
             method,
             interface as u32,
@@ -2957,7 +2958,7 @@ pub unsafe fn da_pl_base_move_speed_set(player: usize) {
             platform::call1(0x8005_E610, (player + ACTOR_MOVE_STATE) as u32) != 0;
         let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
         let model_value = if alternate {
-            platform::read_f32(speed_data + 8)
+            ActUnk8004b730SpeedDataView::at(speed_data).unk_8()
         } else {
             platform::read_f32(speed_data)
         };
@@ -2972,7 +2973,7 @@ pub unsafe fn da_pl_base_move_speed_set(player: usize) {
     {
         let abs_speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
         let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-        let limit = platform::read_f32(speed_data + 8);
+        let limit = ActUnk8004b730SpeedDataView::at(speed_data).unk_8();
         if limit < abs_speed {
             let speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed();
             if 0.0 <= speed {
@@ -3027,7 +3028,7 @@ pub unsafe fn da_pl_base_move_speed_set(player: usize) {
 pub unsafe fn da_pl_base_normal_power_set(player: usize) {
     let abs_speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
     let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-    if read_f32(speed_data + 8) < abs_speed {
+    if ActUnk8004bc80SpeedDataView::at(speed_data).unk_8() < abs_speed {
         crate::game::layouts::DBaseActor::at(player as usize).set_accel(ANIM_RATE_075);
         return;
     }
@@ -3082,16 +3083,16 @@ pub unsafe fn da_pl_base_normal_power_set(player: usize) {
             let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
             if platform::read_f32(speed_data) <= abs_speed {
                 let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-                if platform::read_f32(speed_data + 4) <= abs_speed {
+                if ActUnk8004bc80SpeedDataView::at(speed_data).unk_4() <= abs_speed {
                     let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-                    if platform::read_f32(speed_data + 4) <= abs_target {
+                    if ActUnk8004bc80SpeedDataView::at(speed_data).unk_4() <= abs_target {
                         pose[8]
                     } else {
                         pose[0]
                     }
                 } else {
                     let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-                    if platform::read_f32(speed_data + 4) <= abs_target {
+                    if ActUnk8004bc80SpeedDataView::at(speed_data).unk_4() <= abs_target {
                         pose[7]
                     } else {
                         pose[0]
@@ -3182,7 +3183,7 @@ pub unsafe fn da_pl_base_air_power_set(player: usize) {
     let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
     if platform::read_f32(speed_data) <= abs_speed {
         let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
-        let offset = if platform::read_f32(speed_data + 4) <= abs_speed {
+        let offset = if ActUnk8004c310SpeedDataView::at(speed_data).unk_4() <= abs_speed {
             0x14
         } else {
             0x10
@@ -4340,7 +4341,7 @@ pub unsafe fn da_pl_base_set_control_demo_kinopio_walk(player: usize) {
     let iface = DaPlBase::at(player as usize).unk_1418() as usize;
     if iface != 0 {
         let vtable = platform::read_u32(iface) as usize;
-        let method = platform::read_u32(vtable + 0x28) as usize;
+        let method = ActUnkDaPlBaseSetControlDemoKinopioWalkVtableView::at(vtable).unk_28() as usize;
         let obj = platform::call1(method, iface as u32) as usize;
         let vt2 = platform::read_u32(obj) as usize;
         let m2 = ActUnkDaPlBaseSetControlDemoKinopioWalkVt2::at(vt2).unk_10() as usize;
@@ -6621,9 +6622,9 @@ pub unsafe fn da_pl_base_set_control_demo_walk(player: usize, value: *const f32,
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_45c(magnitude);
 
         let speed_data = da_pl_base_get_speed_data(player) as usize;
-        if read_f32(speed_data + 8) < crate::game::layouts::DaPlBase::at(player as usize).unk_45c() {
+        if ActUnk80052080SpeedDataView::at(speed_data).unk_8() < crate::game::layouts::DaPlBase::at(player as usize).unk_45c() {
             let speed_data = da_pl_base_get_speed_data(player) as usize;
-            crate::game::layouts::DaPlBase::at(player as usize).set_unk_45c(read_f32(speed_data + 8));
+            crate::game::layouts::DaPlBase::at(player as usize).set_unk_45c(ActUnk80052080SpeedDataView::at(speed_data).unk_8());
         }
     }
 }
@@ -7584,7 +7585,7 @@ pub unsafe fn da_pl_base_set_player_jump_dai(player: usize, hit: usize) -> u32 {
     // observed 0x80049CA0: the method table is at `[hit + 0x60]`, not at
     // `[hit]`, so this uses the actor-vtable helper and passes `hit` in r3.
     let speed_data = call_actor_slot1(hit, 0x3C0) as usize;
-    let adjusted = read_f32(speed_data + 4) - W22_FOUR;
+    let adjusted = ActUnk80049c70SpeedDataView::at(speed_data).unk_4() - W22_FOUR;
     let position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(player as usize).pos().x(),
         adjusted,
@@ -7644,7 +7645,7 @@ pub unsafe fn da_pl_base_set_player_jumo_dai_pos(player: usize) {
 
     let z = crate::game::layouts::DaPlBase::at(player as usize).unk_6e4() + DBaseActor::at(other).pos().z();
     let speed_data = call_actor_slot1(other, 0x3C0) as usize;
-    let y = read_f32(speed_data + 4) - W22_FOUR;
+    let y = ActUnk80049d70SpeedDataView::at(speed_data).unk_4() - W22_FOUR;
     let x = crate::game::layouts::DaPlBase::at(player as usize).unk_6dc() + DBaseActor::at(other).pos().x();
 
     crate::game::layouts::DBaseActor::at(player as usize).pos().set_z(z);
@@ -8553,7 +8554,7 @@ pub unsafe fn da_pl_base_calc_reduction_scale(player: usize) {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_394(2);
     } else if state == 2 {
         let vtable = platform::read_u32(player + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let method = platform::read_u32(vtable + 0x114) as usize;
+        let method = ActUnk800540f0VtableView::at(vtable).unk_114() as usize;
         // observed 0x80054130: `r3` is still the player.
         platform::call1(method, player as u32);
     } else if state == 3 {
@@ -10349,7 +10350,7 @@ pub unsafe fn s_f_state_virtual_id_da_pl_base_super_id(this: usize) -> usize {
     while probe < 4 {
         let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
-        let method = platform::read_u32(vtable + 0xC) as usize;
+        let method = ActUnk8005b230VtableView::at(vtable).unk_c() as usize;
         if platform::call1(method, child as u32) != 0 {
             return node;
         }
@@ -10360,7 +10361,7 @@ pub unsafe fn s_f_state_virtual_id_da_pl_base_super_id(this: usize) -> usize {
     // on the child it just tested.
     let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
     let vtable = platform::read_u32(child) as usize;
-    let method = platform::read_u32(vtable + 0xC) as usize;
+    let method = ActUnk8005b230VtableView::at(vtable).unk_c() as usize;
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
@@ -10407,7 +10408,7 @@ pub unsafe fn s_f_state_id_da_pl_base_is_same_name(this: usize, path: usize) -> 
         other = colon + 1;
     }
     let vtable = platform::read_u32(this) as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = ActUnk8005b310VtableView::at(vtable).unk_20() as usize;
     let name = platform::call1(method, this as u32) as usize;
     let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);
     crate::engine::main_loop::strcmp_802e1ab4(name_colon + 1, other) == 0
@@ -10447,7 +10448,7 @@ pub unsafe fn da_pl_base_create(this: usize) -> u32 {
         platform::call2(W87_MOVE_MODE_8005E3B0, (this + ACTOR_MOVE_STATE) as u32, 8);
     }
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x424) as usize;
+    let method = ActUnk80046a50VtableView::at(vtable).unk_424() as usize;
     platform::call1(method, this as u32);
     1
 }
@@ -10545,7 +10546,7 @@ pub unsafe fn da_pl_base_do_delete(this: usize) -> u32 {
     da_pl_base_on_status(this, 0xB5);
     let interface = this + W87_ACTOR_INTERFACE;
     let vtable = platform::read_u32(interface) as usize;
-    let method = platform::read_u32(vtable + 0x14) as usize;
+    let method = ActUnk80047190VtableView::at(vtable).unk_14() as usize;
     platform::call1(method, interface as u32);
     1
 }
@@ -10593,7 +10594,7 @@ pub unsafe fn da_pl_base_change_state(this: usize, param_2: u32, param_3: u32) {
         crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a0(param_3);
         let interface = this + W87_ACTOR_INTERFACE;
         let vtable = platform::read_u32(interface) as usize;
-        let method = platform::read_u32(vtable + 0x18) as usize;
+        let method = ActUnk80047390VtableView::at(vtable).unk_18() as usize;
         platform::call2(method, interface as u32, param_2);
     }
 }
@@ -10634,7 +10635,7 @@ pub unsafe fn da_pl_base_execute_state(this: usize) {
     }
     let interface = this + W87_ACTOR_INTERFACE;
     let vtable = platform::read_u32(interface) as usize;
-    let method = platform::read_u32(vtable + 0x10) as usize;
+    let method = ActUnk80047440VtableView::at(vtable).unk_10() as usize;
     platform::call1(method, interface as u32);
 }
 
@@ -11728,7 +11729,7 @@ pub unsafe fn da_pl_base_ctor(this: usize) {
 
     da_pl_base_change_demo_state(this, IFACE_8035476C, 0);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let animate = platform::read_u32(vtable + 0x294) as usize;
+    let animate = ActUnk800460d0VtableView::at(vtable).unk_294() as usize;
     platform::call3(animate, this as u32, W92_ANIM_NAME_8035421C as u32, 0);
 
     crate::game::layouts::DActor::at(this as usize).set_unk_380(3);
@@ -12007,7 +12008,7 @@ pub unsafe fn da_pl_base_initialize_state_fall(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_14a0() == 0 {
         let interface = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model() as usize;
         let vtable = platform::read_u32(interface) as usize;
-        let method = platform::read_u32(vtable + 0x5C) as usize;
+        let method = ActUnk80047c40VtableView::at(vtable).unk_5c() as usize;
         w92_call_f64_f64_f64(
             method,
             w92_read_f64(W92_SLOT56_DOUBLE_80370E14),
@@ -12066,7 +12067,7 @@ pub unsafe fn da_pl_base_set_cancel_crouch(this: usize) -> u32 {
         crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(this as usize).model_mng() as usize).model() as usize;
     if DPyMdlBase::at(interface as usize).unk_154() != 0x15 {
         let vtable = platform::read_u32(interface) as usize;
-        let start = platform::read_u32(vtable + 0x5C) as usize;
+        let start = ActUnk80047dc0VtableView::at(vtable).unk_5c() as usize;
         w92_call_f64_f64_f64(
             start,
             w92_read_f64(W92_SLOT5C_DOUBLE_A_80370EC8),
@@ -12148,13 +12149,13 @@ pub unsafe fn da_pl_base_check_stand_up_roof(this: usize) -> u32 {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
 
     // observed: slot +0xEC is called with the receiver implicit in r3.
-    let record_slot = platform::read_u32(vtable + 0xEC) as usize;
+    let record_slot = ActUnk80047f10VtableView::at(vtable).unk_ec() as usize;
     let record = platform::call1(record_slot, this as u32) as usize;
     if record == 0 {
         return 0;
     }
 
-    let angle_slot = platform::read_u32(vtable + 0xF8) as usize;
+    let angle_slot = ActUnk80047f10VtableView::at(vtable).unk_f8() as usize;
     let angle: f64 =
         crate::platform::guest_fn!(angle_slot, fn(u32) -> f64)(this as u32);
 
@@ -14713,7 +14714,7 @@ unsafe fn plbase_model_slot_5c(this: usize, id: u32, f1: f32, f2: f32, f3: f32) 
     let holder = DaPlBase::at(this as usize).model_mng() as usize;
     let model = DPyMdlMng::at(holder).model() as usize;
     let vtable = crate::platform::read_u32(model) as usize;
-    let method = crate::platform::read_u32(vtable + 0x5C) as usize;
+    let method = ActUnkPlbaseModelSlot5cVtableView::at(vtable).unk_5c() as usize;
     let function = crate::platform::guest_fn!(method, fn(u32, u32, u32, f32, f32, f32));
     function(model as u32, id, 0x8037_0DA0, f1, f2, f3);
 }
@@ -14767,7 +14768,7 @@ pub unsafe fn da_pl_base_hip_action_attack_fall(this: usize) {
         }
 
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-        let ptr = crate::platform::call1(crate::platform::read_u32(vtable + 0x3C4) as usize, t) as usize;
+        let ptr = crate::platform::call1(ActUnkDaPlBaseHipActionAttackFallVtableView::at(vtable).unk_3c4() as usize, t) as usize;
         DBaseActor::at(this as usize).set_gravity(ActUnkDaPlBaseHipActionAttackFallPtr::at(ptr).unk_0());
 
         let side = crate::platform::GuestLocal::at_frame_unwritten(8, 0u32);
@@ -14799,7 +14800,7 @@ pub unsafe fn da_pl_base_hip_action_attack_fall(this: usize) {
         }
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
         let _ = crate::platform::call3(
-            crate::platform::read_u32(vtable + 0x294) as usize,
+            ActUnkDaPlBaseHipActionAttackFallVtableView::at(vtable).unk_294() as usize,
             t,
             0x8035_431C,
             0,
@@ -14811,7 +14812,7 @@ pub unsafe fn da_pl_base_hip_action_attack_fall(this: usize) {
         let _ = crate::platform::call2(0x8005_6CB0, t, 0xC4);
     }
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-    let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x420) as usize, t);
+    let _ = crate::platform::call1(ActUnkDaPlBaseHipActionAttackFallVtableView::at(vtable).unk_420() as usize, t);
 
     let kind = if DaPlBase::at(this as usize).powerup() == 3 { 2 } else { 0 };
     let _ = crate::platform::call2(0x8006_0C10, kind, u32::from((DActor::at(this as usize).owner_player() as u8)));
@@ -14821,7 +14822,7 @@ pub unsafe fn da_pl_base_hip_action_attack_fall(this: usize) {
     if DaPlBase::at(this as usize).flags_10d8() & 0x100 != 0 {
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
         let _ = crate::platform::call3(
-            crate::platform::read_u32(vtable + 0x294) as usize,
+            ActUnkDaPlBaseHipActionAttackFallVtableView::at(vtable).unk_294() as usize,
             t,
             0x8035_459C,
             2,
@@ -14853,7 +14854,7 @@ pub unsafe fn da_pl_base_hip_action_attack_fall(this: usize) {
         }
     }
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-    let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x398) as usize, t);
+    let _ = crate::platform::call1(ActUnkDaPlBaseHipActionAttackFallVtableView::at(vtable).unk_398() as usize, t);
 }
 
 /// Enters the fountain (`Funsui`) state unless `0x8004DD00` refuses; `1` when
@@ -14887,7 +14888,7 @@ pub unsafe fn da_pl_base_set_funsui(this: usize) -> u32 {
     if same == 0 {
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
         let _ = crate::platform::call3(
-            crate::platform::read_u32(vtable + 0x294) as usize,
+            ActUnkDaPlBaseSetFunsuiVtableView::at(vtable).unk_294() as usize,
             t,
             0x8035_455C,
             0,
@@ -14952,7 +14953,7 @@ pub unsafe fn da_pl_base_set_cloud_on(this: usize, cloud: usize) -> u32 {
         return 0;
     }
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-    let method = crate::platform::read_u32(vtable + 0x3AC) as usize;
+    let method = ActUnkDaPlBaseSetCloudOnVtableView::at(vtable).unk_3ac() as usize;
     let offset = crate::platform::guest_fn!(method, fn(u32) -> f64);
     let value = offset(t);
     // fadds f1,f2,f1 with f2 = cloud +0xB0
@@ -14970,7 +14971,7 @@ pub unsafe fn da_pl_base_set_cloud_on(this: usize, cloud: usize) -> u32 {
     DaPlBase::at(this as usize).set_unk_1008(crate::game::layouts::FBase::at(cloud).id());
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
     let _ = crate::platform::call3(
-        crate::platform::read_u32(vtable + 0x294) as usize,
+        ActUnkDaPlBaseSetCloudOnVtableView::at(vtable).unk_294() as usize,
         t,
         0x8035_45DC,
         0,
@@ -14994,7 +14995,7 @@ pub unsafe fn da_pl_base_demo_anm_normal(this: usize) {
         let _ = crate::platform::call3(0x8004_74E0, t, 0, 10);
     } else {
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-        let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x448) as usize, t);
+        let _ = crate::platform::call1(ActUnkDaPlBaseDemoAnmNormalVtableView::at(vtable).unk_448() as usize, t);
     }
     let holder = DaPlBase::at(this as usize).model_mng() as usize;
     let model = DPyMdlMng::at(holder).model() as usize;
@@ -15032,7 +15033,7 @@ pub unsafe fn da_pl_base_demo_anm_boss_glad(this: usize) {
     } else if step == 2 {
         let kind = if DaPlBase::at(this as usize).unk_6f0() == 5 { 2 } else { 1 };
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-        if crate::platform::call2(crate::platform::read_u32(vtable + 0x284) as usize, t, kind) == 0 {
+        if crate::platform::call2(ActUnkDaPlBaseDemoAnmBossGladVtableView::at(vtable).unk_284() as usize, t, kind) == 0 {
             return;
         }
         // f1 = [0x80370DCC], f2 = r2-0x7780 (5.0), f3 = r2-0x7808 (0.0)
@@ -15224,7 +15225,7 @@ pub unsafe fn da_pl_base_execute_demo_in_dokan(this: usize, dir: u32) {
         if crate::platform::call2(0x8005_E7A0, (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) == 0 {
             let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
             let angle = crate::platform::call2(
-                crate::platform::read_u32(vtable + 0x444) as usize,
+                ActUnkDaPlBaseExecuteDemoInDokanVtableView::at(vtable).unk_444() as usize,
                 t,
                 u32::from(DActor::at(this as usize).facing()),
             );
@@ -15418,7 +15419,7 @@ pub unsafe fn da_pl_base_init_demo_in_dokan_lr(this: usize, dir: u32) {
     DActor::at(this as usize).set_facing(if dir == 3 { 1 } else { 0 });
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
     let angle = crate::platform::call2(
-        crate::platform::read_u32(vtable + 0x444) as usize,
+        ActUnkDaPlBaseInitDemoInDokanLrVtableView::at(vtable).unk_444() as usize,
         t,
         u32::from(DActor::at(this as usize).facing()),
     );
@@ -15451,7 +15452,7 @@ pub unsafe fn da_pl_base_execute_demo_out_dokan_ud(this: usize) {
         } else {
             let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
             let angle = crate::platform::call2(
-                crate::platform::read_u32(vtable + 0x444) as usize,
+                ActUnkDaPlBaseExecuteDemoOutDokanUdVtableView::at(vtable).unk_444() as usize,
                 t,
                 u32::from(DActor::at(this as usize).facing()),
             );
@@ -15500,7 +15501,7 @@ pub unsafe fn da_pl_base_execute_demo_out_dokan_ud(this: usize) {
             DaPlBase::at(this as usize).set_unk_1458(2);
         } else {
             let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-            let _ = crate::platform::call2(crate::platform::read_u32(vtable + 0x124) as usize, t, 1);
+            let _ = crate::platform::call2(ActUnkDaPlBaseExecuteDemoOutDokanUdVtableView::at(vtable).unk_124() as usize, t, 1);
             DaPlBase::at(this as usize).set_unk_1458(3);
         }
     } else if phase == 2 {
@@ -15516,7 +15517,7 @@ pub unsafe fn da_pl_base_execute_demo_out_dokan_ud(this: usize) {
         }
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
         let _ = crate::platform::call3(
-            crate::platform::read_u32(vtable + 0x294) as usize,
+            ActUnkDaPlBaseExecuteDemoOutDokanUdVtableView::at(vtable).unk_294() as usize,
             t,
             0x8035_425C,
             0,
@@ -15580,7 +15581,7 @@ pub unsafe fn da_pl_base_init_demo_out_dokan_lr(this: usize, dir: u32) {
         DaPlBase::at(this as usize).set_unk_3fc(x);
     }
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-    let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x280) as usize, t);
+    let _ = crate::platform::call1(ActUnkDaPlBaseInitDemoOutDokanLrVtableView::at(vtable).unk_280() as usize, t);
 }
 
 /// Steps the "leave a horizontal pipe" demo (`+0x1458` is the phase).
@@ -15615,7 +15616,7 @@ pub unsafe fn da_pl_base_execute_demo_out_dokan_lr(this: usize) {
         let mut moved = 0u32;
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
         let angle = crate::platform::call2(
-            crate::platform::read_u32(vtable + 0x444) as usize,
+            ActUnkDaPlBaseExecuteDemoOutDokanLrVtableView::at(vtable).unk_444() as usize,
             t,
             u32::from(DActor::at(this as usize).facing()),
         );
@@ -15657,7 +15658,7 @@ pub unsafe fn da_pl_base_execute_demo_out_dokan_lr(this: usize) {
             DaPlBase::at(this as usize).set_unk_3fc(crate::platform::fadds(f64::from(x), f64::from(offset)));
         } else {
             let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-            let _ = crate::platform::call2(crate::platform::read_u32(vtable + 0x124) as usize, t, 1);
+            let _ = crate::platform::call2(ActUnkDaPlBaseExecuteDemoOutDokanLrVtableView::at(vtable).unk_124() as usize, t, 1);
         }
     } else if phase == 1 {
         // f1 = +0x3FC, f2 = r2-0x780C (1.0)
@@ -15703,7 +15704,7 @@ pub unsafe fn da_pl_base_execute_demo_out_dokan_lr(this: usize) {
         }
         let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
         let _ = crate::platform::call3(
-            crate::platform::read_u32(vtable + 0x294) as usize,
+            ActUnkDaPlBaseExecuteDemoOutDokanLrVtableView::at(vtable).unk_294() as usize,
             t,
             0x8035_425C,
             0,
@@ -15835,7 +15836,7 @@ pub unsafe fn da_pl_base_is_bg_press(this: usize, other: usize) -> u32 {
 /// Symbol: `daPlBase_c::setItemCompleteVoice()`
 pub unsafe fn da_pl_base_set_item_complete_voice(this: usize) {
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
-    let _ = crate::platform::call3(crate::platform::read_u32(vtable + 0x434) as usize, this as u32, 0x38, 0);
+    let _ = crate::platform::call3(ActUnkDaPlBaseSetItemCompleteVoiceVtableView::at(vtable).unk_434() as usize, this as u32, 0x38, 0);
 }
 
 /// Sets status `0x60` on every active player and starts the enemy stage-clear

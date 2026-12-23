@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80132340VtableView, ActUnk801336e0PositionView, ActUnk801386b0PositionView, ActUnk801396c0VtableView, ActUnk8013bb90VtableView, ActUnk8013ce00VtableView, ActUnk8013d3b0VtableView, ActUnk80140670VtableView, ActUnk80140cd0VtableView, ActUnk80140db0VtableView, ActUnk80141140VtableView, ActUnk80141640VtableView, ActUnk801416f0VtableView, ActUnk801436f0VtableView, ActUnk80145bd0VtableView, ActUnk80145cc0VtableView, ActUnk801461d0VtableView, ActUnk80147250VtableView, ActUnkAcpyAAnimVtableView, ActUnkAcpyAK64AddrView, ActUnkDAcPyEndDemoDokanCannonPositionView, ActUnkDAcPyVineActionAttackVtableView};
 use crate::game::layouts::{DAcPyCBank, DAcPyCBase, DAcPyCCurrentVtable, DAcPyCCurve, DAcPyCEntry, DAcPyCFirst, DAcPyCHandle, DAcPyCHolder, DAcPyCObjectVtable, DAcPyCPartnerVtable, DAcPyCPort, DAcPyCPortVtable, DAcPyCProbe, DAcPyCRecord, DAcPyCRide, DAcPyCSecond, DAcPyCSlot, DAcPyCSource, DAcPyCSrc, DAcPyCSub, DAcPyCSubVtable, DAcPyCVelocity};
 use crate::game::layouts::{JmpInf, PlUnk1508Member28, PlUnk388};
 use crate::game::layouts::{SFStateVirtualID};
@@ -125,7 +126,7 @@ pub unsafe fn wm_start_anim(wm: usize, immediate: u32, anim_id: u32) {
         // observed: effect id 0x37, second argument 0. The actor virtual base
         // is a member at +0x60, so `this` stays the actor pointer.
         let vtable = platform::read_u32(wm + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let entry = platform::read_u32(vtable + 0x434) as usize;
+        let entry = ActUnk80145bd0VtableView::at(vtable).unk_434() as usize;
         let _ = platform::call3(entry, wm as u32, 0x37, 0);
     }
     if anim_id != 0 {
@@ -330,7 +331,7 @@ pub unsafe fn wm_anim_frame_update(actor: usize) {
     let _ = vcall0(controller, 0x4C);
     if crate::game::layouts::DaPlBase::at(actor as usize).unk_1070() == 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let entry = platform::read_u32(vtable + 0x3E4) as usize;
+        let entry = ActUnk80145cc0VtableView::at(vtable).unk_3e4() as usize;
         let _ = platform::call1(entry, actor as u32);
         return;
     }
@@ -541,7 +542,7 @@ pub unsafe fn wm_get_motion_table(actor: usize) -> usize {
 /// high - the branch and byte store are explicit.
 pub unsafe fn wm_set_mode_byte(actor: usize, mode: u8) {
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let entry = platform::read_u32(vtable + 0xE0) as usize;
+    let entry = ActUnk80147250VtableView::at(vtable).unk_e0() as usize;
     let veto = platform::call1(entry, actor as u32);
     DAcPy::at(actor).set_unk_153c(if veto == 0 { mode } else { 1 });
 }
@@ -2620,7 +2621,7 @@ pub unsafe fn wm_spin_enter(actor: usize) {
 pub unsafe fn wm_spin_release(actor: usize) {
     let sub_object = actor + crate::game::layouts::DAcPy::OFFSET_UNK_18FC;
     let vtable = platform::read_u32(sub_object) as usize;
-    let entry = platform::read_u32(vtable + 0x18) as usize;
+    let entry = ActUnk8013d3b0VtableView::at(vtable).unk_18() as usize;
     platform::call1(entry, sub_object as u32);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1a14(0);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1a10(0);
@@ -7429,7 +7430,7 @@ pub unsafe fn d_ac_py_update_propel_parts(actor: usize) {
     let controller = crate::game::layouts::DAcPy::at(actor as usize).model() as usize;
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 52]);
     let vtable = platform::read_u32(controller) as usize;
-    let entry = platform::read_u32(vtable + 0x54) as usize;
+    let entry = ActUnk8013ce00VtableView::at(vtable).unk_54() as usize;
     let fill = crate::platform::guest_fn!(entry, fn(usize, *mut u8));
     fill(controller, buffer.as_mut_ptr());
     let record = crate::game::layouts::DActor::at(actor as usize).unk_388();
@@ -8930,8 +8931,8 @@ pub unsafe fn d_ac_py_set_ami_roll_action(actor: usize, position: usize) -> u32 
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(R2_5928_ZERO)));
     let x = read_f32(position);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c7c(x);
-    crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c80(read_f32(position + 4));
-    crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c84(read_f32(position + 8));
+    crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c80(ActUnk801336e0PositionView::at(position).unk_4());
+    crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c84(ActUnk801336e0PositionView::at(position).unk_8());
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c90(crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c88(crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - x);
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_1c8c(read_f32(R2_58C0_0_7));
@@ -9937,7 +9938,7 @@ pub unsafe fn d_ac_py_initialize_demo_control(object: usize) {
 pub unsafe fn d_ac_py_initialize_state_demo_cannon_warp(object: usize) {
     let controller = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
     let vtable = platform::read_u32(controller) as usize;
-    let slot = platform::read_u32(vtable + 0x5C) as usize;
+    let slot = ActUnk80140670VtableView::at(vtable).unk_5c() as usize;
     let apply = crate::platform::guest_fn!(slot, fn(f64, f64, f64, usize, u32));
     apply(
         read_f32(W90_DATA_803713C0) as f64,
@@ -10044,7 +10045,7 @@ pub unsafe fn d_ac_py_set_dokan_in(object: usize, mode: i32) -> u32 {
 /// high - all calls and the `-1.0` store are literal.
 pub unsafe fn d_ac_py_initial_swim(object: usize) {
     let vtable = platform::read_u32(object + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let slot = platform::read_u32(vtable + 0x294) as usize;
+    let slot = ActUnk80140cd0VtableView::at(vtable).unk_294() as usize;
     let post = crate::platform::guest_fn!(slot, fn(usize, u32, u32));
     post(object, W90_DATA_80375E6C as u32, 0);
     platform::call3(FUN_8004E290, object as u32, W90_DATA_8035476C as u32, 0);
@@ -10080,7 +10081,7 @@ pub unsafe fn d_ac_py_initial_block_jump_below(object: usize) {
     // observed 0x80140DC4: `r3` is still the actor.
     platform::call1(FUN_8004E100, object as u32);
     let vtable = platform::read_u32(object + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let slot = platform::read_u32(vtable + 0x294) as usize;
+    let slot = ActUnk80140db0VtableView::at(vtable).unk_294() as usize;
     let post = crate::platform::guest_fn!(slot, fn(usize, u32, u32));
     post(object, W90_DATA_803765B0 as u32, 1);
     platform::call3(FUN_8004E290, object as u32, W90_DATA_80354BEC as u32, 0);
@@ -10202,7 +10203,7 @@ pub unsafe fn d_ac_py_init_change_init(object: usize) {
 pub unsafe fn d_ac_py_init_change_normal(object: usize) {
     crate::game::layouts::DAcPy::at(object as usize).set_unk_153e(0x1E);
     let vtable = platform::read_u32(object + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let slot = platform::read_u32(vtable + 0xE8) as usize;
+    let slot = ActUnk80141140VtableView::at(vtable).unk_e8() as usize;
     let select = crate::platform::guest_fn!(slot, fn(usize, i32) -> u32);
     let first = select(object, crate::game::layouts::DAcPy::at(object as usize).unk_14dc() as u8 as i8 as i32);
     let second = select(object, -1);
@@ -10370,7 +10371,7 @@ pub unsafe fn d_ac_py_update_change(object: usize) -> u32 {
 /// literal.
 pub unsafe fn d_ac_py_set_fire_ball_damage(object: usize, mode: i32) {
     let vtable = platform::read_u32(object + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let slot = platform::read_u32(vtable + 0x434) as usize;
+    let slot = ActUnk80141640VtableView::at(vtable).unk_434() as usize;
     let post = crate::platform::guest_fn!(slot, fn(usize, u32, u32));
     let event = if mode == 1 {
         0x2D
@@ -10448,7 +10449,7 @@ pub unsafe fn d_ac_py_cc_check_attack(second: usize, first: usize) -> u32 {
             break 'done 1;
         }
         let vtable = platform::read_u32(partner + DAcPy::OFFSET_VPTR) as usize;
-        if platform::call1(platform::read_u32(vtable + 0x3F0) as usize, partner as u32) != 0 {
+        if platform::call1(ActUnk801416f0VtableView::at(vtable).unk_3f0() as usize, partner as u32) != 0 {
             break 'done 0;
         }
         let move_id = DCc::at(first).unk_2d() as u32;
@@ -10507,7 +10508,7 @@ pub unsafe fn d_ac_py_cc_check_attack(second: usize, first: usize) -> u32 {
                 || platform::call2(FUN_80056CF0, partner as u32, 0x35) != 0;
             let level = if boosted { 5 } else { 3 };
             let vtable = platform::read_u32(partner + DAcPy::OFFSET_VPTR) as usize;
-            let start = crate::platform::guest_fn!(platform::read_u32(vtable + 0x3F4) as usize, fn(usize, usize, u32) -> u32);
+            let start = crate::platform::guest_fn!(ActUnk801416f0VtableView::at(vtable).unk_3f4() as usize, fn(usize, usize, u32) -> u32);
             if start(partner, object, level) != 0 {
                 if DCc::at(first).unk_2d() == 7 {
                     platform::call1(W90_FUN_80048C40, object as u32);
@@ -10518,7 +10519,7 @@ pub unsafe fn d_ac_py_cc_check_attack(second: usize, first: usize) -> u32 {
         }
         if move_id == 8 {
             let vtable = platform::read_u32(partner + DAcPy::OFFSET_VPTR) as usize;
-            let start = crate::platform::guest_fn!(platform::read_u32(vtable + 0x3F4) as usize, fn(usize, u32, u32) -> u32);
+            let start = crate::platform::guest_fn!(ActUnk801416f0VtableView::at(vtable).unk_3f4() as usize, fn(usize, u32, u32) -> u32);
             start(partner, DCc::at(first).owner(), 5);
             break 'done 1;
         }
@@ -11009,7 +11010,7 @@ pub unsafe fn d_ac_py_update_follow_effect(object: usize) {
     let mut record = crate::platform::GuestLocal::new( [colour, colour, colour]);
     let receiver = object + 0x2A94;
     let vtable = platform::read_u32(receiver) as usize;
-    let slot = platform::read_u32(vtable + 0xB0) as usize;
+    let slot = ActUnk801436f0VtableView::at(vtable).unk_b0() as usize;
     let update = crate::platform::guest_fn!(slot, fn(usize, usize, u32, usize) -> u32);
     if update(
         receiver,
@@ -11053,9 +11054,9 @@ pub unsafe fn d_ac_py_set_forced_damage(object: usize, arg2: u32, arg3: u32) -> 
         && crate::game::layouts::DaPlBase::at(object).powerup() == crate::game::layouts::DAcPy::at(object as usize).unk_14e0()
     {
         let vtable = platform::read_u32(object + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let test = crate::platform::guest_fn!(platform::read_u32(vtable + 0x120) as usize, fn(usize) -> u32);
+        let test = crate::platform::guest_fn!(ActUnk801461d0VtableView::at(vtable).unk_120() as usize, fn(usize) -> u32);
         if test(object) == 0 {
-            let perform = crate::platform::guest_fn!(platform::read_u32(vtable + 0x450) as usize, fn(usize, u32, u32) -> u32);
+            let perform = crate::platform::guest_fn!(ActUnk801461d0VtableView::at(vtable).unk_450() as usize, fn(usize, u32, u32) -> u32);
             if perform(object, arg2, arg3) != 0 {
                 platform::call5(
                     FUN_800D8BB0,
@@ -11843,9 +11844,9 @@ pub unsafe fn d_ac_py_set_draw_balloon_in_player(this: usize, position: usize) {
         platform::call2(FUN_80056C70, this as u32, 0x54);
         let first = platform::read_u32(position);
         let player = crate::game::layouts::DaPlBase::at(this as usize).powerup() as usize;
-        let second = read_f32(position + 4) + read_f32(W93_TBL_802F4ED0 + player * 4);
-        write_f32(position + 4, second);
-        let third = platform::read_u32(position + 8);
+        let second = ActUnk801386b0PositionView::at(position).unk_4() + read_f32(W93_TBL_802F4ED0 + player * 4);
+        ActUnk801386b0PositionView::at(position).set_unk_4(second);
+        let third = ActUnk801386b0PositionView::at(position).unk_8();
         crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_x(f32::from_bits(first));
         crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_y(f32::from_bits(second.to_bits()));
         crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_z(f32::from_bits(third));
@@ -19161,7 +19162,7 @@ pub unsafe fn d_ac_py_calc_penguin_swim_ground_rev(object: usize) {
 pub unsafe fn d_ac_py_set_ivy_hang_effect(object: usize) {
     let ride = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
     let vtable = platform::read_u32(ride) as usize;
-    let bind = crate::platform::guest_fn!(platform::read_u32(vtable + 0x50) as usize, fn(usize, usize, u32));
+    let bind = crate::platform::guest_fn!(ActUnk80132340VtableView::at(vtable).unk_50() as usize, fn(usize, usize, u32));
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
     let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -20052,7 +20053,7 @@ pub unsafe fn d_ac_py_set_ride_off_player_jump(height: f64, speed: f64, object: 
     ) != 0
     {
         let vtable = platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_VPTR) as usize;
-        let entry = platform::read_u32(vtable + 0xF8) as usize;
+        let entry = ActUnk801396c0VtableView::at(vtable).unk_f8() as usize;
         let height_of = crate::platform::guest_fn!(entry, fn(usize) -> f64);
         let drop = height_of(object);
         *surface -= (read_f32(W98_R2_58FC_ONE) as f64 + drop) as f32;
@@ -20146,7 +20147,7 @@ pub unsafe fn d_ac_py_set_carry_player_mode_move(value: f64, object: usize) {
 pub unsafe fn d_ac_py_create_fire_ball(object: usize, variant: u32) {
     let ride = crate::game::layouts::DAcPy::at(object as usize).model() as usize;
     let vtable = platform::read_u32(ride) as usize;
-    let bind = crate::platform::guest_fn!(platform::read_u32(vtable + 0x50) as usize, fn(usize, usize, u32));
+    let bind = crate::platform::guest_fn!(ActUnk8013bb90VtableView::at(vtable).unk_50() as usize, fn(usize, usize, u32));
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 0x30]);
     let mut tilt = crate::platform::GuestLocal::new( [0u8; 0x30]);
     let mut first = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -22497,7 +22498,7 @@ unsafe fn acpy_a_k(off: usize) -> f32 {
 unsafe fn acpy_a_k64(off: usize) -> f64 {
     let addr = ACPY_A_SDA2 - off;
     f64::from_bits(
-        (u64::from(crate::platform::read_u32(addr)) << 32) | u64::from(crate::platform::read_u32(addr + 4)),
+        (u64::from(crate::platform::read_u32(addr)) << 32) | u64::from(ActUnkAcpyAK64AddrView::at(addr as usize).unk_4()),
     )
 }
 
@@ -22556,7 +22557,7 @@ unsafe fn acpy_a_vcall60_2(this: usize, slot: usize, a: u32, b: u32) -> u32 {
 unsafe fn acpy_a_anim(this: usize, id: u32, f1: f32, f2: f32, f3: f32) {
     let model = DAcPy::at(this as usize).model() as usize;
     let vtable = crate::platform::read_u32(model) as usize;
-    let entry = crate::platform::read_u32(vtable + 0x5C) as usize;
+    let entry = ActUnkAcpyAAnimVtableView::at(vtable).unk_5c() as usize;
     let call = crate::platform::guest_fn!(entry, fn(usize, u32, f32, f32, f32) -> u32);
     let _ = call(model, id, f1, f2, f3);
 }
@@ -23151,7 +23152,7 @@ pub unsafe fn d_ac_py_vine_action_attack(this: usize) {
         let point_at = point.as_mut_ptr() as usize as u32;
         let model = DAcPy::at(this as usize).model() as usize;
         let vtable = crate::platform::read_u32(model) as usize;
-        let entry = crate::platform::read_u32(vtable + 0x50) as usize;
+        let entry = ActUnkDAcPyVineActionAttackVtableView::at(vtable).unk_50() as usize;
         crate::platform::call3(entry, model as u32, joint_at, 14);
         let make = crate::platform::guest_fn!(0x801C_0BD0usize, fn(u32, f32, f32, f32));
         make(scale_at, acpy_a_k(0x5904), acpy_a_k(0x5928), acpy_a_k(0x5928));
@@ -24278,7 +24279,7 @@ pub unsafe fn d_ac_py_exe_demo_out_door_wait_close(this: usize) {
 /// Symbol: `dAcPy_c::endDemoDokanCannon(mVec3_c&)`
 pub unsafe fn d_ac_py_end_demo_dokan_cannon(this: usize, position: usize) {
     DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::platform::read_u32(position)));
-    DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::platform::read_u32(position + 4)));
+    DBaseActor::at(this as usize).pos().set_y(f32::from_bits(ActUnkDAcPyEndDemoDokanCannonPositionView::at(position).unk_4()));
     crate::platform::call4(0x8004_E290, this as u32, 0x8035_476C, 0, 0x8035_0000);
 }
 
