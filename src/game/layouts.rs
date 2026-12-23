@@ -20178,6 +20178,44 @@ impl DaWakiTobiPuku {
     #[inline] pub unsafe fn set_view_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_VIEW_INDEX, v) }
 }
 
+/// `doorRecord_c`
+#[derive(Clone, Copy)]
+pub struct DoorRecord { pub addr: u32 }
+impl DoorRecord {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_39C: usize = 0x39c;
+    #[inline] pub unsafe fn unk_39c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_39C) }
+    #[inline] pub unsafe fn set_unk_39c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_39C, v) }
+    pub const OFFSET_UNK_3E2: usize = 0x3e2;
+    #[inline] pub unsafe fn unk_3e2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_3E2) }
+    #[inline] pub unsafe fn set_unk_3e2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_3E2, v) }
+}
+
+/// `doorReference_c`
+#[derive(Clone, Copy)]
+pub struct DoorReference { pub addr: u32 }
+impl DoorReference {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_104: usize = 0x104;
+    #[inline] pub unsafe fn unk_104(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_104) }
+    #[inline] pub unsafe fn set_unk_104(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_104, v) }
+}
+
+/// `doorSource_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DoorSource { pub addr: u32 }
+impl DoorSource {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
 /// `fireBlitzWorldRecord_c`
 #[derive(Clone, Copy)]
 pub struct FireBlitzWorldRecord { pub addr: u32 }
@@ -55590,6 +55628,21 @@ mod tests {
         assert_eq!(DaWakiTobiPuku::OFFSET_COUNTDOWN, 0x3d4);
         assert_eq!(DaWakiTobiPuku::OFFSET_CHAIN_INDEX, 0x3d8);
         assert_eq!(DaWakiTobiPuku::OFFSET_VIEW_INDEX, 0x3dc);
+    }
+
+    #[test]
+    fn door_record_c_layout() {
+        assert_eq!(DoorRecord::OFFSET_UNK_39C, 0x39c);
+        assert_eq!(DoorRecord::OFFSET_UNK_3E2, 0x3e2);
+    }
+
+    #[test]
+    fn door_reference_c_layout() {
+        assert_eq!(DoorReference::OFFSET_UNK_104, 0x104);
+    }
+
+    #[test]
+    fn door_source_c_layout() {
     }
 
     #[test]
