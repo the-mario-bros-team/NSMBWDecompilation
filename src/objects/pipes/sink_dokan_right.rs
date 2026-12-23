@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaSinkDokanRight};
 
 
 /// Steps a downward probe until both side probes hit, then stores the swept
@@ -53,5 +54,5 @@ pub unsafe fn fn_80736890(this: usize) {
         steps += 1;
     }
 
-    platform::write_f32(this + 0x64C, 16.0 * steps as f32);
+    DaSinkDokanRight::at(this).set_unk_64c(16.0 * steps as f32);
 }
