@@ -10,6 +10,7 @@ pub use from_player::*;
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
     use crate::game::player::*;
+    use crate::game::layouts::Nw4rSndDetailPlayerHeap;
 
 
 // ===========================================================================
@@ -45,13 +46,14 @@ mod from_player {
 /// # Confidence
 /// high - every operation is a plain store/compare.
 pub unsafe fn nw4r_snd_detail_player_heap_create(pool: usize, base: u32, size: u32) -> u32 {
+    let pool_view = Nw4rSndDetailPlayerHeap::at(pool);
     let aligned = base.wrapping_add(0x1F) & 0xFFFF_FFE0;
     if size.wrapping_add(base) < aligned {
         return 0;
     }
-    platform::write_u32(pool + 0x0C, aligned);
-    platform::write_u32(pool + 0x10, size.wrapping_add(base));
-    platform::write_u32(pool + 0x14, aligned);
+    pool_view.set_unk_c(aligned);
+    pool_view.set_unk_10(size.wrapping_add(base));
+    pool_view.set_unk_14(aligned);
     1
 }
 
@@ -85,23 +87,24 @@ pub unsafe fn nw4r_snd_detail_player_heap_create(pool: usize, base: u32, size: u
 /// medium - the two calls and their arguments are explicit, but the roles of
 /// `0x80268D90`/`0x80268EC0` are inferred from their identical shape.
 pub unsafe fn nw4r_snd_detail_player_heap_clear(pool: usize) {
+    let pool_view = Nw4rSndDetailPlayerHeap::at(pool);
     let manager = call0_u32(MANAGER);
     // observed: the manager keeps its mutex at +0x354 (same offset used for the
     // unlock below).
     platform::call1(MUTEX_LOCK, (manager + 0x354) as u32);
 
-    let start = platform::read_u32(pool + 0x0C);
-    let length = platform::read_u32(pool + 0x14).wrapping_sub(start);
+    let start = pool_view.unk_c();
+    let length = pool_view.unk_14().wrapping_sub(start);
     let handle = call0_u32(STREAM_HANDLE);
     call4(STREAM_STORE, handle, start, length, 0);
 
     // observed: the header is re-read for the second operation.
-    let start = platform::read_u32(pool + 0x0C);
-    let length = platform::read_u32(pool + 0x14).wrapping_sub(start);
+    let start = pool_view.unk_c();
+    let length = pool_view.unk_14().wrapping_sub(start);
     let handle = call0_u32(STREAM_HANDLE);
     call4(STREAM_FLUSH, handle, start, length, 0);
 
-    platform::write_u32(pool + 0x14, platform::read_u32(pool + 0x0C));
+    pool_view.set_unk_14(pool_view.unk_c());
 
     let manager = call0_u32(MANAGER);
     platform::call1(MUTEX_UNLOCK, (manager + 0x354) as u32);

@@ -1,0 +1,20 @@
+{
+  "name": "Obj_801045a0Secondary",
+  "base": null,
+  "size": 172,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 164,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_a4"
+    },
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_a8"
+    }
+  ]
+}
