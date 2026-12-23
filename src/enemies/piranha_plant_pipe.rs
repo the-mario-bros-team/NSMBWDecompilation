@@ -218,10 +218,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_super_id(node: usize) -> usize 
         current = child;
     }
 
-    // Recursion head: the child of the fifth node, matching `lwz r3,0x30(r31)`
-    // at `0x8002CA24` followed by `bl 0x8002c970`.
-    let child = platform::read_u32(current + 0x30) as usize;
-    platform::in_frame(0x8002_C970u32, || s_f_state_virtual_id_da_en_dpakkun_super_id(child))
+    // `lwz r3,0x30(r31)` at 0x8002CA24 with r31 = the fourth link: the fifth link.
+    platform::in_frame(0x8002_C970u32, || s_f_state_virtual_id_da_en_dpakkun_super_id(current))
 }
 
 /// Compares the tail of `name` after the first `':'` against this object's
