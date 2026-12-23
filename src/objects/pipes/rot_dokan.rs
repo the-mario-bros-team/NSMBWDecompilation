@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DActorState, DaRotDokan, FBase};
+use crate::game::layouts::{DaRotDokanObject, DaRotDokanTarget, DaRotDokanWatched};
 
 
 /// Same hit-test step as [`fn_80730440`], then switches to the second state.
@@ -420,8 +421,8 @@ pub unsafe fn fn_8072fc60(this: usize) -> bool {
     let mut changed = false;
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     if watched != 0 {
-        changed = DaRotDokan::at(this).unk_4f4() != platform::read_u16(watched + 0x104);
-        platform::write_u16(this + DaRotDokan::OFFSET_UNK_4F4, platform::read_u16(watched + 0x104));
+        changed = DaRotDokan::at(this).unk_4f4() != DBaseActor::at(watched).angle().z() as u16;
+        platform::write_u16(this + DaRotDokan::OFFSET_UNK_4F4, DBaseActor::at(watched).angle().z() as u16);
     }
     changed
 }
@@ -452,8 +453,8 @@ pub unsafe fn fn_8072fcc0(this: usize) -> bool {
     let mut unchanged = false;
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     if watched != 0 {
-        unchanged = DaRotDokan::at(this).unk_4f4() == platform::read_u16(watched + 0x104);
-        platform::write_u16(this + DaRotDokan::OFFSET_UNK_4F4, platform::read_u16(watched + 0x104));
+        unchanged = DaRotDokan::at(this).unk_4f4() == DBaseActor::at(watched).angle().z() as u16;
+        platform::write_u16(this + DaRotDokan::OFFSET_UNK_4F4, DBaseActor::at(watched).angle().z() as u16);
     }
     unchanged
 }
@@ -485,7 +486,7 @@ pub unsafe fn fn_8072fcc0(this: usize) -> bool {
 /// per-player step table's meaning is `// unknown:`.
 pub unsafe fn fn_8072fd20(this: usize) {
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
-    let flags = platform::read_u32(watched + 4);
+    let flags = DaRotDokanWatched::at(watched).unk_4();
     let step = ((flags >> 26) & 3) as i32;
     let index = DaRotDokan::at(this).unk_4f8() as usize;
     // observed 0x8072FD58: `lwzx` + `mullw`, i.e. the whole table word.
@@ -732,7 +733,7 @@ pub unsafe fn fn_8072fb30(this: usize, start: usize) -> usize {
     let object = abi_call2!(0x8016_2D50, 0x1A4, start) as usize;
     if object == 0 {
         0
-    } else if platform::read_u8(object + 0x3E2)
+    } else if DaRotDokanObject::at(object).unk_3e2()
         != (FBase::at(this).params() & 0xFF) as u8
     {
         crate::platform::in_frame(crate::platform::rel(0x8072_FB30u32), || fn_8072fb30(this, object))
@@ -956,7 +957,7 @@ pub unsafe fn fn_8072fba0(this: usize, target: usize) {
     let target_aim = fn_807073d0(target);
     DaRotDokan::at(this).set_unk_4f2((aim.wrapping_sub(target_aim as u32) as u16) as i16);
 
-    platform::write_u32(this + DaRotDokan::OFFSET_UNK_4F8, platform::read_u8(target + 0x3E1) as u32);
+    platform::write_u32(this + DaRotDokan::OFFSET_UNK_4F8, DaRotDokanTarget::at(target).unk_3e1() as u32);
     DaRotDokan::at(this).set_unk_4f4(DBaseActor::at(target).angle().z() as u16);
 }
 
