@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnDosun};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnDosun};
 
 /// Module data at `0x80B4_550C`.
 const STR_DOSSUN: usize = 0x80B4_550C;
@@ -334,10 +334,11 @@ pub unsafe fn da_en_dosun_execute_state_up_wait(actor: usize) {
 /// # Confidence
 /// high - the finish test, the state switch and the holder call are literal.
 pub unsafe fn da_en_dosun_execute_state_down_move_wait(actor: usize) {
-    if call1(FANM_IS_STOP, (actor + 0x584) as u32) != 0 {
+    let dosun = DaEnDosun::at(actor);
+    if call1(FANM_IS_STOP, dosun.unk_584_addr()) != 0 {
         w90_set_state(actor, crate::platform::rel(STATE_80B714B0));
     }
-    w91_holder_release(actor + 0x584);
+    w91_holder_release(dosun.unk_584_addr() as usize);
 }
 
 /// Advances to the `0x80B71530` state once the current clip has finished.
@@ -362,10 +363,11 @@ pub unsafe fn da_en_dosun_execute_state_down_move_wait(actor: usize) {
 /// # Confidence
 /// high - same literal sequence as [`da_en_dosun_execute_state_down_move_wait`].
 pub unsafe fn da_en_dosun_execute_state_down_move_kameck(actor: usize) {
-    if call1(FANM_IS_STOP, (actor + 0x584) as u32) != 0 {
+    let dosun = DaEnDosun::at(actor);
+    if call1(FANM_IS_STOP, dosun.unk_584_addr()) != 0 {
         w90_set_state(actor, crate::platform::rel(STATE_80B71530));
     }
-    w91_holder_release(actor + 0x584);
+    w91_holder_release(dosun.unk_584_addr() as usize);
 }
 
 /// Resolves the wall/ground contact of the falling `dossun`.
@@ -819,7 +821,7 @@ pub unsafe fn fn_80a54dc0(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3.
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
