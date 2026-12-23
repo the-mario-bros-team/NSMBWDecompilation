@@ -9259,15 +9259,15 @@ impl DaEnBossCastleMorton {
     pub const OFFSET_UNK_E74: usize = 0xe74;
     #[inline] pub unsafe fn unk_e74(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E74) }
     #[inline] pub unsafe fn set_unk_e74(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E74, v) }
-    pub const OFFSET_UNK_E78: usize = 0xe78;
-    #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
-    #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
-    pub const OFFSET_UNK_E7C: usize = 0xe7c;
-    #[inline] pub unsafe fn unk_e7c(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_E7C) }
-    #[inline] pub unsafe fn set_unk_e7c(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_E7C, v) }
-    pub const OFFSET_UNK_EA0: usize = 0xea0;
-    #[inline] pub unsafe fn unk_ea0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EA0) }
-    #[inline] pub unsafe fn set_unk_ea0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EA0, v) }
+    pub const OFFSET_SELF_PTR: usize = 0xe78;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0xe7c;
+    #[inline] pub unsafe fn countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_LEFT_BOUND_EFFECT: usize = 0xea0;
+    #[inline] pub unsafe fn left_bound_effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LEFT_BOUND_EFFECT) }
+    #[inline] pub unsafe fn set_left_bound_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LEFT_BOUND_EFFECT, v) }
     pub const OFFSET_UNK_EA4: usize = 0xea4;
     #[inline] pub unsafe fn unk_ea4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EA4) }
     #[inline] pub unsafe fn set_unk_ea4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EA4, v) }
@@ -9280,24 +9280,24 @@ impl DaEnBossCastleMorton {
     pub const OFFSET_UNK_EB0: usize = 0xeb0;
     #[inline] pub unsafe fn unk_eb0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EB0) }
     #[inline] pub unsafe fn set_unk_eb0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EB0, v) }
-    pub const OFFSET_UNK_EB4: usize = 0xeb4;
-    #[inline] pub unsafe fn unk_eb4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EB4) }
-    #[inline] pub unsafe fn set_unk_eb4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EB4, v) }
+    pub const OFFSET_RIGHT_BOUND_EFFECT: usize = 0xeb4;
+    #[inline] pub unsafe fn right_bound_effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RIGHT_BOUND_EFFECT) }
+    #[inline] pub unsafe fn set_right_bound_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RIGHT_BOUND_EFFECT, v) }
     pub const OFFSET_UNK_EC4: usize = 0xec4;
     #[inline] pub unsafe fn unk_ec4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_EC4) }
     #[inline] pub unsafe fn set_unk_ec4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_EC4, v) }
     pub const OFFSET_UNK_EC8: usize = 0xec8;
     #[inline] pub unsafe fn unk_ec8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_EC8) }
     #[inline] pub unsafe fn set_unk_ec8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_EC8, v) }
-    pub const OFFSET_UNK_ED0: usize = 0xed0;
-    #[inline] pub unsafe fn unk_ed0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_ED0) }
-    #[inline] pub unsafe fn set_unk_ed0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_ED0, v) }
-    pub const OFFSET_UNK_ED8: usize = 0xed8;
-    #[inline] pub unsafe fn unk_ed8(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ED8) }
-    #[inline] pub unsafe fn set_unk_ed8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ED8, v) }
-    pub const OFFSET_UNK_ED9: usize = 0xed9;
-    #[inline] pub unsafe fn unk_ed9(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_ED9) }
-    #[inline] pub unsafe fn set_unk_ed9(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_ED9, v) }
+    pub const OFFSET_BASE_HEIGHT: usize = 0xed0;
+    #[inline] pub unsafe fn base_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT) }
+    #[inline] pub unsafe fn set_base_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT, v) }
+    pub const OFFSET_LANDED_THIS_FRAME: usize = 0xed8;
+    #[inline] pub unsafe fn landed_this_frame(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LANDED_THIS_FRAME) }
+    #[inline] pub unsafe fn set_landed_this_frame(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LANDED_THIS_FRAME, v) }
+    pub const OFFSET_FOOT_CONTACT: usize = 0xed9;
+    #[inline] pub unsafe fn foot_contact(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_FOOT_CONTACT) }
+    #[inline] pub unsafe fn set_foot_contact(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FOOT_CONTACT, v) }
     pub const OFFSET_EFFECT: usize = 0xee0;
     #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
     #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
@@ -22380,19 +22380,19 @@ mod tests {
     fn da_en_boss_castle_morton_c_layout() {
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_794, 0x794);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_E78, 0xe78);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_E7C, 0xe7c);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EA0, 0xea0);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_SELF_PTR, 0xe78);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_COUNTDOWN, 0xe7c);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_LEFT_BOUND_EFFECT, 0xea0);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EA4, 0xea4);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EA8, 0xea8);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EAC, 0xeac);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EB0, 0xeb0);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EB4, 0xeb4);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_RIGHT_BOUND_EFFECT, 0xeb4);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EC4, 0xec4);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_EC8, 0xec8);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_ED0, 0xed0);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_ED8, 0xed8);
-        assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_ED9, 0xed9);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_BASE_HEIGHT, 0xed0);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_LANDED_THIS_FRAME, 0xed8);
+        assert_eq!(DaEnBossCastleMorton::OFFSET_FOOT_CONTACT, 0xed9);
         assert_eq!(DaEnBossCastleMorton::OFFSET_EFFECT, 0xee0);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_FF4, 0xff4);
         assert_eq!(DaEnBossCastleMorton::OFFSET_UNK_FF8, 0xff8);
