@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftRemoconXline, FBase};
+use crate::game::layouts::{DBg, DBgParameter, DaLiftRemoconXlineChild, DaPlBase, Unk80429F7C};
 
 
 /// Constructs the `0x650`-byte `remo_lift_line` actor in place.
@@ -303,7 +304,7 @@ pub unsafe fn fn_806d3540(actor: usize) {
     if rider != -1 {
         // observed: the C drops the index argument of 0x8005F900.
         let player = abi_call1!(0x8005_F900, rider as i32 as u32) as usize;
-        let raw = platform::read_u32(player + 0x14D4) as u8 as i8;
+        let raw = DaPlBase::at(player).unk_14d4() as u8 as i8;
         count = raw.wrapping_add(1) as u32;
     }
 
@@ -572,7 +573,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
     let mut node = DaLiftRemoconXline::at(actor).child_list() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(child + 0x38C) as i8;
+        let kind = DaLiftRemoconXlineChild::at(child).unk_38c();
         if kind == 1 {
             if actor_method0(child, 0xE0) == 0 {
                 count += 1;
@@ -583,10 +584,10 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
         } else if kind == 3 && abi_call2!(0x8006_EF40, child + 0x1EC, 0) != 0 {
             let height =
                 platform::read_f32(node + 0x24) + DaLiftRemoconXline::at(actor).unk_774();
-            platform::write_u8(child + 0x459, (height < threshold) as u8);
+            DaLiftRemoconXlineChild::at(child).set_unk_459((height < threshold) as u8);
 
             // observed: the C tests 0x193, then 0x191, then 0x3C.
-            let child_kind = platform::read_u16(child + 8) as i16;
+            let child_kind = DaLiftRemoconXlineChild::at(child).unk_8();
             let flag = if child_kind == 0x193 || child_kind == 0x191 || child_kind == 0x3C {
                 1
             } else {
@@ -713,8 +714,8 @@ pub unsafe fn fn_806d3840(actor: usize, delta: i16) -> i32 {
 pub unsafe fn fn_806d3890(value: f32) -> u32 {
     // `lwz r3,-0x6200(r3)`: `0x80429E00` holds a pointer to the record.
     let record = platform::read_u32(0x8042_9E00) as usize;
-    let low = platform::read_f32(record + 0x38);
-    let high = low + platform::read_f32(record + 0x40);
+    let low = DBgParameter::at(record).x();
+    let high = low + DBgParameter::at(record).width();
     (low <= value && value <= high) as u32
 }
 
@@ -964,7 +965,7 @@ pub unsafe fn fn_806d29c0(this: usize) -> u32 {
 
     if (packed & 0x10_0000) != 0 {
         let global = platform::read_u32(0x8042_9F7C) as usize;
-        if platform::read_i32(global + 0xAF4) < 0 {
+        if Unk80429F7C::at(global).unk_af4() < 0 {
             return 2;
         }
     }
@@ -1176,8 +1177,8 @@ pub unsafe fn fn_806d3370(this: usize) {
 
     let scene = platform::read_u32(0x8042_9DD0) as usize;
     let mut override_height = 0f32;
-    if platform::read_u8(scene + 0x9002C) == 3 {
-        override_height = platform::read_f32(scene + 0x8FEC4);
+    if DBg::at(scene).unk_9002c() == 3 {
+        override_height = DBg::at(scene).unk_8fec4();
         flags |= 2;
     }
     if flags == 2 {
