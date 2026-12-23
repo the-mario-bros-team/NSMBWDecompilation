@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DInfo, DMultiCourseSelect, Obj80429F50, Obj80429F50Unk4, Obj8042A040, Rec8062b5c0Pane, Rec8062b5c0Screen, RecDMultiCourseSelectFinalizeStateNextPageScrollEntry, RecDMultiCourseSelectInitializeStateArrowOnStageExitAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateChangeAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrow, RecDMultiCourseSelectInitializeStateDispWaitCell, RecDMultiCourseSelectInitializeStateDispWaitRecord, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrow, RecDMultiCourseSelectSetFavoriteCourseRecord, RecDMultiCourseSelectSetPlayerPosTarget};
+use crate::game::layouts::{DInfo, DMultiCourseSelect, Obj80429F50, Obj80429F50Unk4, Obj8042A040, Rec8062b5c0Pane, Rec8062b5c0Screen, Rec8062c270Pane, Rec8062c270Target, Rec8062c4b0Context, RecDMultiCourseSelectExecuteStateDispWaitPane, RecDMultiCourseSelectExecuteStateExitAnimeEndWaitPane, RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer, RecDMultiCourseSelectExecuteStateNextPageBeforeButtonReturnPane, RecDMultiCourseSelectExecuteStateSuccessionKeyWaitPerPlayer, RecDMultiCourseSelectExecuteStateSuccessionWorldSelectPerPlayer, RecDMultiCourseSelectExecuteStateWorldSelectBeforeButtonReturnPane, RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer, RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows, RecDMultiCourseSelectFinalizeStateCrossMarkToReturnArrowArrows, RecDMultiCourseSelectFinalizeStateNextPageScrollEntry, RecDMultiCourseSelectFinalizeStateNextPageScrollFirst, RecDMultiCourseSelectFinalizeStateNextPageScrollPane, RecDMultiCourseSelectFinalizeStateNextPageScrollSecond, RecDMultiCourseSelectFinalizeStateWorldSelectBeforeButtonReturnArrows, RecDMultiCourseSelectGetContentCourseNoRecord, RecDMultiCourseSelectInitializeStateArrowOnStageExitAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateChangeAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrow, RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrows, RecDMultiCourseSelectInitializeStateDispWaitCell, RecDMultiCourseSelectInitializeStateDispWaitRecord, RecDMultiCourseSelectInitializeStateDispWaitSelected, RecDMultiCourseSelectInitializeStateNextPageBeforeButtonReturnPane, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrow, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrows, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnPane, RecDMultiCourseSelectSetContentCourseNoEntry, RecDMultiCourseSelectSetFavoriteCourseRecord, RecDMultiCourseSelectSetFavoriteCourseSlot, RecDMultiCourseSelectSetPlayerPosPane, RecDMultiCourseSelectSetPlayerPosTarget};
 use super::engine::*;
 
 /// `"Layout/MultiCourseSelectContents/MultiCourseSelectContents.arc"`
@@ -568,7 +568,7 @@ pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
     let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
     if cursor >= 0
         && cursor < 5
-        && (platform::read_u32(per_player + 0x1C) & 2) != 0
+        && (RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer::at(per_player).unk_1c() & 2) != 0
     {
         // inferred: 0x8062BCF0 reports whether the cursor may move by -1/+1.
         let back = abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF);
@@ -593,7 +593,7 @@ pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
         let hit = vmethod1(scene, 0x20, 0x900);
         if hit == 0 {
             let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
-            if paused != 0 || (platform::read_u32(per_player + 0x1C) & 0x10) != 0 {
+            if paused != 0 || (RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer::at(per_player).unk_1c() & 0x10) != 0 {
                 vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8)); // StateID_PauseWait
             }
         } else if select.unk_500() == 10
@@ -649,7 +649,7 @@ pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: us
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
     let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
-    if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
+    if paused == 0 && (RecDMultiCourseSelectExecuteStateSuccessionKeyWaitPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
         let pad0 = pad_obj.unk_4() as usize;
     let pad0_obj = Obj80429F50Unk4::at(pad0);
         if (pad0_obj.unk_14() & 0xF) == (select.unk_508() as u32) {
@@ -717,7 +717,7 @@ pub unsafe fn d_multi_course_select_initialize_state_world_select_before_button_
     select.set_unk_520(1);
     let cursor = select.unk_4f4() as usize;
     let pane = platform::read_u32(screen + cursor * 4 + 0x2DC) as usize;
-    platform::write_u32(pane + 0x28C, 3);
+    RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnPane::at(pane).set_unk_28c(3);
 
     if select.unk_513() != 0 {
         abi_call3!(LYT_BASE_ANIME_START_SETUP, select.layout().addr(), 7, 0);
@@ -731,10 +731,10 @@ pub unsafe fn d_multi_course_select_initialize_state_world_select_before_button_
     select.set_unk_4f0(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_7AD8))));
     let arrows = select.layout().groups() as usize;
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xF) != 0 {
-        let arrow = platform::read_u32(arrows + 0x258) as usize;
+        let arrow = RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrows::at(arrows).unk_258() as usize;
         select.set_unk_4f0(f32::from_bits(RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrow::at(arrow).unk_8()));
     } else if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x10) != 0 {
-        let arrow = platform::read_u32(arrows + 0x280) as usize;
+        let arrow = RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrows::at(arrows).unk_280() as usize;
         select.set_unk_4f0(f32::from_bits(RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrow::at(arrow).unk_8()));
     }
     abi_call2!(LYT_BASE_ANIME_END_SETUP, select.layout().addr(), 0xF);
@@ -768,7 +768,7 @@ pub unsafe fn d_multi_course_select_execute_state_world_select_before_button_ret
     let select = DMultiCourseSelect::at(screen);
     let cursor = select.unk_4f4() as usize;
     let pane = platform::read_u32(screen + cursor * 4 + 0x2DC) as usize;
-    if platform::read_u8(pane + 0x293) == 0
+    if RecDMultiCourseSelectExecuteStateWorldSelectBeforeButtonReturnPane::at(pane).unk_293() == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 7) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 9) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 8) == 0
@@ -814,13 +814,13 @@ pub unsafe fn d_multi_course_select_finalize_state_world_select_before_button_re
     let set_float = crate::platform::guest_fn!(0x8016_37D0usize, fn(f32, u32));
     if select.unk_513() != 0 {
         abi_call2!(LYT_BASE_LOOP_ANIME_START_SETUP, select.layout().addr(), 0x11);
-        let channel = platform::read_u32(arrows + 0x2A8);
+        let channel = RecDMultiCourseSelectFinalizeStateWorldSelectBeforeButtonReturnArrows::at(arrows).unk_2a8();
         set_float(select.unk_4f0(), channel);
         abi_call1!(ANM_GROUP_BASE_UPDATE_FRAME, (arrows + 0x2A8) as u32);
     }
     if select.unk_514() != 0 {
         abi_call2!(LYT_BASE_LOOP_ANIME_START_SETUP, select.layout().addr(), 0x12);
-        let channel = platform::read_u32(arrows + 0x2D0);
+        let channel = RecDMultiCourseSelectFinalizeStateWorldSelectBeforeButtonReturnArrows::at(arrows).unk_2d0();
         set_float(select.unk_4f0(), channel);
         abi_call1!(ANM_GROUP_BASE_UPDATE_FRAME, (arrows + 0x2D0) as u32);
     }
@@ -863,7 +863,7 @@ pub unsafe fn d_multi_course_select_execute_state_world_select(screen: usize) {
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
     let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
-    if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
+    if paused == 0 && (RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
         let sample = select.unk_508();
         if sample == 8 && abi_call2!(crate::platform::rel(0x8062_BCF0), screen, 0xFFFF_FFFF) != 0 {
             vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_6248)); // StateID_WorldSelectArrowAnimeEndWait
@@ -913,7 +913,7 @@ pub unsafe fn d_multi_course_select_execute_state_succession_world_select(screen
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
     let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
-    if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
+    if paused == 0 && (RecDMultiCourseSelectExecuteStateSuccessionWorldSelectPerPlayer::at(per_player).unk_1c() & 0x10) == 0 {
         let pad0 = pad_obj.unk_4() as usize;
     let pad0_obj = Obj80429F50Unk4::at(pad0);
         let sample = pad0_obj.unk_14() & 0xF;
@@ -974,10 +974,10 @@ pub unsafe fn d_multi_course_select_initialize_state_cross_mark_to_return_arrow(
     select.set_unk_4f0(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_7AD8))));
     let arrows = select.layout().groups() as usize;
     if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x11) != 0 {
-        let arrow = platform::read_u32(arrows + 0x2A8) as usize;
+        let arrow = RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrows::at(arrows).unk_2a8() as usize;
         select.set_unk_4f0(f32::from_bits(RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrow::at(arrow).unk_8()));
     } else if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x12) != 0 {
-        let arrow = platform::read_u32(arrows + 0x2D0) as usize;
+        let arrow = RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrows::at(arrows).unk_2d0() as usize;
         select.set_unk_4f0(f32::from_bits(RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrow::at(arrow).unk_8()));
     }
     if select.unk_513() != 0 {
@@ -1056,13 +1056,13 @@ pub unsafe fn d_multi_course_select_finalize_state_cross_mark_to_return_arrow(sc
     let set_float = crate::platform::guest_fn!(0x8016_37D0usize, fn(f32, u32));
     if select.unk_513() != 0 {
         abi_call2!(LYT_BASE_LOOP_ANIME_START_SETUP, select.layout().addr(), 0xF);
-        let channel = platform::read_u32(arrows + 0x258);
+        let channel = RecDMultiCourseSelectFinalizeStateCrossMarkToReturnArrowArrows::at(arrows).unk_258();
         set_float(select.unk_4f0(), channel);
         abi_call1!(ANM_GROUP_BASE_UPDATE_FRAME, (arrows + 0x258) as u32);
     }
     if select.unk_514() != 0 {
         abi_call2!(LYT_BASE_LOOP_ANIME_START_SETUP, select.layout().addr(), 0x10);
-        let channel = platform::read_u32(arrows + 0x280);
+        let channel = RecDMultiCourseSelectFinalizeStateCrossMarkToReturnArrowArrows::at(arrows).unk_280();
         set_float(select.unk_4f0(), channel);
         abi_call1!(ANM_GROUP_BASE_UPDATE_FRAME, (arrows + 0x280) as u32);
     }
@@ -1131,7 +1131,7 @@ pub unsafe fn d_multi_course_select_initialize_state_next_page_before_button_ret
     }
     let previous = select.unk_4f8() as usize;
     let pane = platform::read_u32(screen + previous * 4 + 0x2DC) as usize;
-    platform::write_u32(pane + 0x28C, 3);
+    RecDMultiCourseSelectInitializeStateNextPageBeforeButtonReturnPane::at(pane).set_unk_28c(3);
 }
 
 /// Ends the scroll when the target pane is ready and both scroll clips idle.
@@ -1167,7 +1167,7 @@ pub unsafe fn d_multi_course_select_execute_state_next_page_before_button_return
         cursor - 4
     };
     let pane = platform::read_u32(screen + target as usize * 4 + 0x2DC) as usize;
-    if platform::read_u8(pane + 0x293) == 0
+    if RecDMultiCourseSelectExecuteStateNextPageBeforeButtonReturnPane::at(pane).unk_293() == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x14) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x13) == 0
     {
@@ -1301,10 +1301,10 @@ pub unsafe fn d_multi_course_select_finalize_state_next_page_scroll(screen: usiz
     let mut entry = screen + index as usize * 4;
     loop {
         let pane = RecDMultiCourseSelectFinalizeStateNextPageScrollEntry::at(entry).unk_304() as usize;
-        let first = platform::read_u32(pane + 0x248) as usize;
-        let second = platform::read_u32(pane + 0x24C) as usize;
-        if (platform::read_u8(first + 0xBB) & 1) != 0
-            || (platform::read_u8(second + 0xBB) & 1) != 0
+        let first = RecDMultiCourseSelectFinalizeStateNextPageScrollPane::at(pane).unk_248() as usize;
+        let second = RecDMultiCourseSelectFinalizeStateNextPageScrollPane::at(pane).unk_24c() as usize;
+        if (RecDMultiCourseSelectFinalizeStateNextPageScrollFirst::at(first).unk_bb() & 1) != 0
+            || (RecDMultiCourseSelectFinalizeStateNextPageScrollSecond::at(second).unk_bb() & 1) != 0
         {
             break;
         }
@@ -1345,7 +1345,7 @@ pub unsafe fn d_multi_course_select_execute_state_exit_anime_end_wait(screen: us
     select.set_unk_50d(0);
     for i in 0..20usize {
         let pane = platform::read_u32(screen + 0x2DC + i * 4) as usize;
-        platform::write_u8(pane + 0x291, 0);
+        RecDMultiCourseSelectExecuteStateExitAnimeEndWaitPane::at(pane).set_unk_291(0);
     }
 }
 
@@ -1600,7 +1600,7 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
     let bank = course + bank_offset;
     let selected = bank + index * 8;
     let selected_x = platform::read_u8(selected);
-    let selected_y = platform::read_u8(selected + 1);
+    let selected_y = RecDMultiCourseSelectInitializeStateDispWaitSelected::at(selected).unk_1();
 
     // Step 7: snapshot the ten source cells at `+100..+109` and clear them.
     let mut snapshot = [(0u8, 0u8, 0u32); 10];
@@ -1998,7 +1998,7 @@ pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
             crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 1));
         }
         other => {
-            platform::write_u32(context + 0x3B4, other);
+            Rec8062c4b0Context::at(context).set_unk_3b4(other);
             abi_call5!(LYT_TEXT_BOX_SET_MESSAGE, renderer, sound, 0x32, 0x1D, 0);
             crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 0));
         }
@@ -2100,13 +2100,13 @@ pub unsafe fn d_multi_course_select_finalize_state_arrow_on_stage_exit_anime_end
     let arrows = select.layout().groups() as usize;
 
     let value = if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xF) != 0 {
-        platform::read_f32(platform::read_u32(arrows + 0x258) as usize + 8)
+        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_258() as usize + 8)
     } else if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x10) != 0 {
-        platform::read_f32(platform::read_u32(arrows + 0x280) as usize + 8)
+        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_280() as usize + 8)
     } else if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x11) != 0 {
-        platform::read_f32(platform::read_u32(arrows + 0x2A8) as usize + 8)
+        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_2a8() as usize + 8)
     } else {
-        platform::read_f32(platform::read_u32(arrows + 0x2D0) as usize + 8)
+        platform::read_f32(RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows::at(arrows).unk_2d0() as usize + 8)
     };
 
     let mirrored = select.unk_520() != 0;
@@ -2173,13 +2173,10 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
         let number = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, slot);
         let pane = ptr_at(this + slot as usize * 4 + 0x380);
         if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, number) == 0 {
-            platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+            RecDMultiCourseSelectSetPlayerPosPane::at(pane).set_unk_bb(RecDMultiCourseSelectSetPlayerPosPane::at(pane).unk_bb() & 0xFE);
         } else {
             present += 1;
-            platform::write_u8(
-                pane + 0xBB,
-                (platform::read_u8(pane + 0xBB) & 0xFE) | 1,
-            );
+            RecDMultiCourseSelectSetPlayerPosPane::at(pane).set_unk_bb((RecDMultiCourseSelectSetPlayerPosPane::at(pane).unk_bb() & 0xFE) | 1);
         }
     }
 
@@ -2292,9 +2289,9 @@ pub unsafe fn d_multi_course_select_set_favorite_course(screen: usize, record_wo
         if RecDMultiCourseSelectSetFavoriteCourseRecord::at(record).unk_448() as u32 <= key {
             fn_8062c690(screen, index);
             let slot = screen + index as usize * 0x10;
-            platform::write_u32(slot + 0x440, record_word);
-            platform::write_u32(slot + 0x444, record_payload);
-            platform::write_u16(slot + 0x448, key as u16);
+            RecDMultiCourseSelectSetFavoriteCourseSlot::at(slot).set_unk_440(record_word);
+            RecDMultiCourseSelectSetFavoriteCourseSlot::at(slot).set_unk_444(record_payload);
+            RecDMultiCourseSelectSetFavoriteCourseSlot::at(slot).set_unk_448(key as u16);
             return;
         }
         record += 0x10;
@@ -2384,14 +2381,14 @@ pub unsafe fn fn_8062c270(this: usize) {
     let mut base = this;
     for _ in 0..20usize {
         let pane = platform::read_u32(base + 0x2DC) as usize;
-        if platform::read_u8(pane + 0x291) != 0 {
+        if Rec8062c270Pane::at(pane).unk_291() != 0 {
             let source = platform::read_u32(base + 0x3B0) as usize;
-            let target = platform::read_u32(pane + 0x244) as usize;
-            platform::write_f32(target + 0x2C, platform::read_f32(source + 0x90));
-            platform::write_f32(target + 0x30, platform::read_f32(source + 0xA0));
-            platform::write_f32(target + 0x34, platform::read_f32(crate::platform::rel(0x807C_7AD8)));
-            platform::write_f32(target + 0x44, platform::read_f32(source + 0x84));
-            platform::write_f32(target + 0x48, platform::read_f32(source + 0x98));
+            let target = Rec8062c270Pane::at(pane).unk_244() as usize;
+            Rec8062c270Target::at(target).set_unk_2c(platform::read_f32(source + 0x90));
+            Rec8062c270Target::at(target).set_unk_30(platform::read_f32(source + 0xA0));
+            Rec8062c270Target::at(target).set_unk_34(platform::read_f32(crate::platform::rel(0x807C_7AD8)));
+            Rec8062c270Target::at(target).set_unk_44(platform::read_f32(source + 0x84));
+            Rec8062c270Target::at(target).set_unk_48(platform::read_f32(source + 0x98));
         }
         base += 4;
     }
@@ -2438,7 +2435,7 @@ pub unsafe fn d_multi_course_select_set_content_course_no(this: usize, start: i3
     let mut slot = 0u32;
     while position < end {
         let entry = platform::read_u32(base + 0x2DC) as usize;
-        platform::write_u32(entry + 0x2A0, select.unk_500() as u32);
+        RecDMultiCourseSelectSetContentCourseNoEntry::at(entry).set_unk_2a0(select.unk_500() as u32);
 
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);
         let mut column = crate::platform::GuestLocal::<u8>::new( 0u8);
@@ -2462,8 +2459,8 @@ pub unsafe fn d_multi_course_select_set_content_course_no(this: usize, start: i3
 
         slot += 1;
         position += 1;
-        platform::write_u32(entry + 0x2AC, *page as u32);
-        platform::write_u32(entry + 0x2B0, *column as u32);
+        RecDMultiCourseSelectSetContentCourseNoEntry::at(entry).set_unk_2ac(*page as u32);
+        RecDMultiCourseSelectSetContentCourseNoEntry::at(entry).set_unk_2b0(*column as u32);
         base += 4;
     }
 }
@@ -2577,8 +2574,8 @@ pub unsafe fn d_multi_course_select_get_content_course_no(this: usize, page: usi
         }
     } else if mode == 10 {
         let record = this + index as usize * 0x10;
-        platform::write_u8(page, platform::read_u32(record + 0x440) as u8);
-        platform::write_u8(column, platform::read_u32(record + 0x444) as u8);
+        platform::write_u8(page, RecDMultiCourseSelectGetContentCourseNoRecord::at(record).unk_440() as u8);
+        platform::write_u8(column, RecDMultiCourseSelectGetContentCourseNoRecord::at(record).unk_444() as u8);
     } else {
         platform::write_u8(page, fn_8062ed60(this, mode - 1));
         platform::write_u8(column, fn_8062ed70(this, mode - 1, index as i32));
@@ -2717,7 +2714,7 @@ pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
     }
     for slot in 0..20usize {
         let pane = platform::read_u32(this + 0x2DC + slot * 4) as usize;
-        platform::write_u8(pane + 0x291, 1);
+        RecDMultiCourseSelectExecuteStateDispWaitPane::at(pane).set_unk_291(1);
     }
     if platform::read_u32(0x8042_9F80) & 0x40 != 0 {
         platform::call1(crate::platform::rel(0x8062_C0B0), this as u32);

@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf296, DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmTreasureShip, FBase};
+use crate::game::layouts::{ActorProf296, DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmTreasureShip, FBase, Rec80786000Course, Rec80786290Course};
 use super::engine::*;
 
 /// `"g3d/model.brres"`
@@ -255,11 +255,8 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
             body.pos().set_z(point[2]);
             body.pos().set_y(point[1] + platform::read_f32(crate::platform::rel(0x807C_F934)));
             let course = platform::read_u32(0x8042_9F7C) as usize;
-            platform::write_u32(course + 0x37C, treasure_ship.unk_1c4());
-            platform::write_u32(
-                course + 0x378,
-                platform::read_u8(0x8042_A24E) as u32,
-            );
+            Rec80786000Course::at(course).set_unk_37c(treasure_ship.unk_1c4());
+            Rec80786000Course::at(course).set_unk_378(platform::read_u8(0x8042_A24E) as u32);
             treasure_ship.set_unk_1ad(0);
         } else if event == 0x22 {
             fn_80786170(actor);
@@ -350,8 +347,8 @@ pub unsafe fn fn_80786290(actor: usize) {
     treasure_ship.set_unk_1b8(point[0].to_bits());
     treasure_ship.set_unk_1bc(point[1]);
     treasure_ship.set_unk_1c0(point[2].to_bits());
-    platform::write_u32(course + 0x37C, treasure_ship.unk_1b4());
-    platform::write_u32(course + 0x378, platform::read_u8(0x8042_A24E) as u32);
+    Rec80786290Course::at(course).set_unk_37c(treasure_ship.unk_1b4());
+    Rec80786290Course::at(course).set_unk_378(platform::read_u8(0x8042_A24E) as u32);
     treasure_ship.set_unk_1b0((0) as i32);
 }
 

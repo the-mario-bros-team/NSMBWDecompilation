@@ -17,7 +17,7 @@ pub use from_actor::*;
 mod from_actor {
     use crate::game::actor::*;
 use crate::world_map::engine::*;
-use crate::game::layouts::{DCourseSelectGuide, DInfo, RecDCourseSelectGuideCollectionCoinSetSlotCursor, RecDCourseSelectGuideCollectionCoinSetStateCursor, RecDCourseSelectGuideCourseNumberSetHidden, RecDCourseSelectGuideCourseNumberSetShown, RecDCourseSelectGuideWaKuPosSetPane, RecDCourseSelectGuideWaKuPosSetWidgetCursor};
+use crate::game::layouts::{DCourseSelectGuide, DInfo, RecDCourseSelectGuideCollectionCoinSetGlobal, RecDCourseSelectGuideCollectionCoinSetInner, RecDCourseSelectGuideCollectionCoinSetPane, RecDCourseSelectGuideCollectionCoinSetRoot, RecDCourseSelectGuideCollectionCoinSetSlotCursor, RecDCourseSelectGuideCollectionCoinSetStateCursor, RecDCourseSelectGuideControllerConnectCheckManager, RecDCourseSelectGuideCourseNumberSetGlobal, RecDCourseSelectGuideCourseNumberSetHidden, RecDCourseSelectGuideCourseNumberSetShown, RecDCourseSelectGuideInitializeStateScrollGuideOnStageAnimeEndCheckPane, RecDCourseSelectGuideRestAlphaDispElement, RecDCourseSelectGuideRestNumberDispRoot, RecDCourseSelectGuideScissorMaskSetRecord, RecDCourseSelectGuideWaKuPosSetPane, RecDCourseSelectGuideWaKuPosSetWidget, RecDCourseSelectGuideWaKuPosSetWidgetCursor};
 
 
 /// Releases `this` after calling the release-if-positive helper.
@@ -64,6 +64,9 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
+    use crate::game::layouts::RecDCourseSelectGuideControllerConnectCheckManager;
+    use crate::game::layouts::RecDCourseSelectGuideRestAlphaDispElement;
+    use crate::game::layouts::RecDCourseSelectGuideScissorMaskSetRecord;
     use crate::game::layouts::DInfo;
 use crate::game::layouts::{DCourseSelectGuide};
 use crate::world_map::engine::*;
@@ -256,7 +259,7 @@ pub unsafe fn d_course_select_guide_scissor_mask_set(this: usize) {
         // then `0.5 * (count - 330.0)` and the 640.0/330.0 extents.
         let players = platform::read_u32(G_CURSOR_PLAYERS) as usize;
         let record = platform::read_u32(players) as usize;
-        let count = platform::read_u16(record + 6) as f32;
+        let count = RecDCourseSelectGuideScissorMaskSetRecord::at(record).unk_6() as f32;
         local_20 = read_f32(F32_640_8042B160);
         local_1c = read_f32(F32_330_8042B15C);
         local_24 = read_f32(F32_HALF_8042B158) * (count - local_1c);
@@ -320,7 +323,7 @@ pub unsafe fn d_course_select_guide_rest_alpha_disp(this: usize) {
     let byte = new_value as u8;
     for &offset in &[0x384usize, 0x3F0, 0x388, 0x3F4, 0x38C, 0x3F8, 0x390, 0x3FC] {
         let element = platform::read_u32(this + offset) as usize;
-        platform::write_u8(element + 0xB8, byte);
+        RecDCourseSelectGuideRestAlphaDispElement::at(element).set_unk_b8(byte);
     }
 }
 
@@ -699,7 +702,7 @@ pub unsafe fn d_course_select_guide_execute_state_up_on_stage_wait(this: usize) 
 pub unsafe fn d_course_select_guide_controller_connect_check(this: usize) {
     let guide = DCourseSelectGuide::at(this);
     let manager = platform::read_u32(G_COURSE_MANAGER) as usize;
-    let source = platform::read_u32(manager + 4) as usize;
+    let source = RecDCourseSelectGuideControllerConnectCheckManager::at(manager).unk_4() as usize;
     let course_id = platform::read_i32(source + 8);
 
     if course_id != guide.unk_404() {
@@ -730,6 +733,14 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetGlobal;
+    use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetInner;
+    use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetPane;
+    use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetRoot;
+    use crate::game::layouts::RecDCourseSelectGuideCourseNumberSetGlobal;
+    use crate::game::layouts::RecDCourseSelectGuideInitializeStateScrollGuideOnStageAnimeEndCheckPane;
+    use crate::game::layouts::RecDCourseSelectGuideRestNumberDispRoot;
+    use crate::game::layouts::RecDCourseSelectGuideWaKuPosSetWidget;
     use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetSlotCursor;
     use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetStateCursor;
     use crate::game::layouts::RecDCourseSelectGuideCourseNumberSetHidden;
@@ -1405,7 +1416,7 @@ pub unsafe fn d_course_select_guide_initialize_state_scroll_guide_on_stage_anime
     guide.set_unk_445(1);
     for slot in [0x3A4usize, 0x3A8, 0x3AC] {
         let pane = platform::read_u32(this + slot) as usize;
-        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+        RecDCourseSelectGuideInitializeStateScrollGuideOnStageAnimeEndCheckPane::at(pane).set_unk_bb(RecDCourseSelectGuideInitializeStateScrollGuideOnStageAnimeEndCheckPane::at(pane).unk_bb() & 0xFE);
     }
     platform::call3(LYT_BASE_ANIME_START_SETUP, p32(this + 8), 0, 0);
     guide.set_unk_448(1);
@@ -1552,9 +1563,9 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
         if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, player) != 0 {
             let widget = RecDCourseSelectGuideWaKuPosSetWidgetCursor::at(widget_cursor).unk_384() as usize;
             widget_cursor += 4;
-            let x = platform::read_u32(widget + 0x2C);
-            let y = platform::read_u32(widget + 0x30);
-            let z = platform::read_u32(widget + 0x34);
+            let x = RecDCourseSelectGuideWaKuPosSetWidget::at(widget).unk_2c();
+            let y = RecDCourseSelectGuideWaKuPosSetWidget::at(widget).unk_30();
+            let z = RecDCourseSelectGuideWaKuPosSetWidget::at(widget).unk_34();
             last_connected += 1;
             let slot = platform::read_u32(TABLE_PANEL_PANES + channel * 4) as usize;
             let pane = platform::read_u32(root + 0x3D4 + slot * 4) as usize;
@@ -1627,7 +1638,7 @@ pub unsafe fn d_course_select_guide_rest_number_disp(param_1: usize) {
         }
     }
 
-    platform::write_u8(root + 0x44E, 0);
+    RecDCourseSelectGuideRestNumberDispRoot::at(root).set_unk_44e(0);
 }
 
 /// Closes the four-player panel and tears down its layouts.
@@ -1762,7 +1773,7 @@ pub unsafe fn d_course_select_guide_course_number_set(this: usize, kind: u32) {
         guide.set_unk_410(5);
     }
 
-    platform::write_u32(global + 0x3B4, (guide.unk_408() as u32) + 1);
+    RecDCourseSelectGuideCourseNumberSetGlobal::at(global).set_unk_3b4((guide.unk_408() as u32) + 1);
     platform::call5(LYT_TEXT_BOX_SET_MESSAGE, guide.unk_3b0(), handle, 4, 0x3D, 0);
     guide.set_unk_430((0xFF) as i32);
 
@@ -1828,7 +1839,7 @@ pub unsafe fn d_course_select_guide_course_number_set(this: usize, kind: u32) {
         // kind, start animation 0x32 on the `+0x3B4` pane, show it, hide the
         // `+0x3B8` pane and return before the shared tail.
         _ => {
-            platform::write_u32(global + 0x3B8, kind);
+            RecDCourseSelectGuideCourseNumberSetGlobal::at(global).set_unk_3b8(kind);
             platform::call5(LYT_TEXT_BOX_SET_MESSAGE, guide.unk_3b4(), handle, 4, 0x32, 0);
             let shown = guide.unk_3b4() as usize;
             RecDCourseSelectGuideCourseNumberSetShown::at(shown).set_unk_bb(RecDCourseSelectGuideCourseNumberSetShown::at(shown).unk_bb() & 0xFE | 1);
@@ -1890,14 +1901,14 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
         platform::write_u8(outer + 0xBB, platform::read_u8(outer + 0xBB) & 0xFE | 1);
         platform::write_u8(outer + 0xB8, 0xFF);
         let inner = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3d4() as usize;
-        platform::write_u8(inner + 0xB8, 0xFF);
+        RecDCourseSelectGuideCollectionCoinSetInner::at(inner).set_unk_b8(0xFF);
 
         let mut keep_outer = false;
-        if platform::read_i32(root + 0x40C) >= 0 {
+        if RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_40c() >= 0 {
             let valid = platform::call3(
                 D_SC_W_MAP_IS_COURSE_TYPE,
-                platform::read_u32(root + 0x408),
-                platform::read_u32(root + 0x40C),
+                RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_408(),
+                (RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_40c() as u32),
                 2,
             );
             if valid != 0 {
@@ -1905,25 +1916,25 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
                 let selected = platform::call4(
                     D_MJ2D_GAME_IS_COLLECT_COIN,
                     handle,
-                    platform::read_u32(root + 0x408),
-                    platform::read_u32(root + 0x40C),
+                    RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_408(),
+                    (RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_40c() as u32),
                     index,
                 );
                 let pane = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3d4() as usize;
                 if selected as u8 == 0 {
-                    let same_player = platform::read_u32(root + 0x408)
-                        == platform::read_u8(global + 0x20) as u32
-                        && platform::read_u32(root + 0x40C)
-                            == platform::read_u8(global + 0x21) as u32;
+                    let same_player = RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_408()
+                        == RecDCourseSelectGuideCollectionCoinSetGlobal::at(global).unk_20() as u32
+                        && (RecDCourseSelectGuideCollectionCoinSetRoot::at(root).unk_40c() as u32)
+                            == RecDCourseSelectGuideCollectionCoinSetGlobal::at(global).unk_21() as u32;
                     if same_player && RecDCourseSelectGuideCollectionCoinSetStateCursor::at(state_cursor).unk_20() != 4 {
                         platform::write_u8(outer + 0xB8, 0);
-                        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
-                        platform::write_u8(pane + 0xB8, 0x46);
+                        RecDCourseSelectGuideCollectionCoinSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideCollectionCoinSetPane::at(pane).unk_bb() & 0xFE | 1);
+                        RecDCourseSelectGuideCollectionCoinSetPane::at(pane).set_unk_b8(0x46);
                     } else {
-                        platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
+                        RecDCourseSelectGuideCollectionCoinSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideCollectionCoinSetPane::at(pane).unk_bb() & 0xFE);
                     }
                 } else {
-                    platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE | 1);
+                    RecDCourseSelectGuideCollectionCoinSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideCollectionCoinSetPane::at(pane).unk_bb() & 0xFE | 1);
                 }
             }
         }

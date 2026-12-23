@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf272, ActorProf280, DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase, Obj808327E0, Obj808327EC, Rec8076ef80Object, Rec80770aa0Actor, Rec80770c50Owner, RecDaWmKoopaShipSetupActor, WmKoopaShipUnk1e0, WmKoopaShipUnk4b4};
+use crate::game::layouts::{ActorProf272, ActorProf280, DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase, Obj808327E0, Obj808327EC, Rec8076e660Found, Rec8076eaa0Manager, Rec8076ef80First, Rec8076ef80Object, Rec8076ef80Second, Rec8076ff80Record, Rec807706b0Owner, Rec80770aa0Actor, Rec80770c50Owner, RecDaWmKoopaShipSetupActor, WmKoopaShipUnk1e0, WmKoopaShipUnk4b4};
 use super::engine::*;
 
 /// `"cobKoopaShip"`
@@ -437,7 +437,7 @@ pub unsafe fn fn_807706b0(actor: usize) {
         }
     } else if state == 8 {
         let owner = platform::read_u32(0x8042_9F7C) as usize;
-        platform::write_i32(owner + 0x370, 2);
+        Rec807706b0Owner::at(owner).set_unk_370(2);
         demo.set_unk_139(1);
     }
 }
@@ -922,7 +922,7 @@ pub unsafe fn fn_8076ff80(this: usize) {
     }
 
     let record = found as usize;
-    let offset = platform::read_i32(record + 8);
+    let offset = Rec8076ff80Record::at(record).unk_8();
     let text = if offset == 0 {
         0usize
     } else {
@@ -1014,7 +1014,7 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
                 platform::read_u32(vtable + 0x60) as usize,
                 this,
                 value,
-                platform::read_u8(manager as usize + 0x164)
+                Rec8076eaa0Manager::at(manager as usize).unk_164()
             );
             crate::platform::in_frame(crate::platform::rel(0x8077_02A0u32), || fn_807702a0(this));
         } else if kind == 1 {
@@ -1023,7 +1023,7 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
                 crate::platform::rel(0x8076_F970),
                 this,
                 value,
-                platform::read_u8(manager as usize + 0x164)
+                Rec8076eaa0Manager::at(manager as usize).unk_164()
             );
             if koopa_ship.unk_3a0() != 0 {
                 koopa_ship.set_unk_39c(koopa_ship.unk_39c() + 1);
@@ -1036,7 +1036,7 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
             crate::platform::rel(0x8076_F970),
             this,
             value,
-            platform::read_u8(manager as usize + 0x164)
+            Rec8076eaa0Manager::at(manager as usize).unk_164()
         );
         body.pos().set_y(body.pos().y() + koopa_ship.unk_4bc());
     }
@@ -2007,15 +2007,15 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 if armed {
                     let first = koopa_ship.unk_1e4();
                     if first != 0 {
-                        koopa_ship.set_unk_3bc(platform::read_u32(first as usize + 0xAC));
-                        koopa_ship.set_unk_3c0(platform::read_u32(first as usize + 0xB0));
-                        koopa_ship.set_unk_3c4(platform::read_u32(first as usize + 0xB4));
+                        koopa_ship.set_unk_3bc(Rec8076ef80First::at(first as usize).unk_ac());
+                        koopa_ship.set_unk_3c0(Rec8076ef80First::at(first as usize).unk_b0());
+                        koopa_ship.set_unk_3c4(Rec8076ef80First::at(first as usize).unk_b4());
                     } else {
                         let second = koopa_ship.unk_1e8();
                         if second != 0 {
-                            koopa_ship.set_unk_3bc(platform::read_u32(second as usize + 0xAC));
-                            koopa_ship.set_unk_3c0(platform::read_u32(second as usize + 0xB0));
-                            koopa_ship.set_unk_3c4(platform::read_u32(second as usize + 0xB4));
+                            koopa_ship.set_unk_3bc(Rec8076ef80Second::at(second as usize).unk_ac());
+                            koopa_ship.set_unk_3c0(Rec8076ef80Second::at(second as usize).unk_b0());
+                            koopa_ship.set_unk_3c4(Rec8076ef80Second::at(second as usize).unk_b4());
                         }
                     }
                     wm_camera.set_unk_604((2) as i32);
@@ -2374,7 +2374,7 @@ pub unsafe fn fn_8076e660(kind: u32) -> u32 {
             return 0;
         }
         previous = found;
-        if (platform::read_u32(found as usize + 4) & 0xF) == kind {
+        if (Rec8076e660Found::at(found as usize).unk_4() & 0xF) == kind {
             return found;
         }
     }

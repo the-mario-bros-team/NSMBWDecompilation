@@ -1,0 +1,11 @@
+{
+  "name": "Rec807b9f40Scene",
+  "fields": [
+    {
+      "offset": 947,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3b3"
+    }
+  ]
+}

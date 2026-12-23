@@ -6,8 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DCsvData, DInfo, DPnt, DWmMapModel, DaWmMap, DaWmPlayer, Rec80773bb0Player, WmMapModelAnim, WmNameList, WmPlayerUnk29c, WmPointLink, WmSpawnedActor, WmViewClipOwner};
 use super::engine::*;
-use crate::game::layouts::{DCsvData, DInfo, DPnt, DWmMapModel, WmMapModelAnim, WmNameList, WmPlayerUnk29c, WmPointLink, WmSpawnedActor, WmViewClipOwner, DaWmPlayer, DBaseActor, DaWmMap};
 
 /// `"Rstone"`
 const STR_RSTONE: usize = 0x8081_7248;
@@ -658,8 +658,8 @@ pub unsafe fn fn_80773bb0(out: usize, this: usize) {
     } else {
         let player = DBaseActor::at(platform::read_u32(G_WM_PLAYER) as usize).pos().addr as usize;
         platform::write_u32(out, platform::read_u32(player));
-        platform::write_u32(out + 4, platform::read_u32(player + 4));
-        platform::write_u32(out + 8, platform::read_u32(player + 8));
+        platform::write_u32(out + 4, Rec80773bb0Player::at(player).unk_4());
+        platform::write_u32(out + 8, Rec80773bb0Player::at(player).unk_8());
     }
 }
 

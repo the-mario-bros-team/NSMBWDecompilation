@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmKinoBalloon, FBase, Rec8076ae20Row, Rec8076ae80Candidate, RecDaWmKinoBalloonUndef808D8720Candidate};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmKinoBalloon, FBase};
 
 /// `"cobKinopio"`
 const STR_COBKINOPIO: usize = 0x8081_6290;
@@ -501,12 +501,12 @@ pub unsafe fn fn_8076ae20(actor: usize) {
     let row = platform::read_u32(0x8042_9F7C) as usize
         + platform::read_u8(0x8042_A24D) as usize;
 
-    if platform::read_u8(row + 0x395) as u32 == character {
-        platform::write_u8(row + 0x395, 0x2A);
+    if Rec8076ae20Row::at(row).unk_395() as u32 == character {
+        Rec8076ae20Row::at(row).set_unk_395(0x2A);
         return;
     }
-    if platform::read_u8(row + 0x39F) as u32 == character {
-        platform::write_u8(row + 0x39F, 0x2A);
+    if Rec8076ae20Row::at(row).unk_39f() as u32 == character {
+        Rec8076ae20Row::at(row).set_unk_39f(0x2A);
     }
 }
 
@@ -536,7 +536,7 @@ pub unsafe fn fn_8076ae80(kind: u32) -> usize {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, 0);
     while actor != 0 {
         let candidate = actor as usize;
-        if kind == platform::read_u32(candidate + 4) >> 16 & 0xFF {
+        if kind == Rec8076ae80Candidate::at(candidate).unk_4() >> 16 & 0xFF {
             return candidate;
         }
         actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, actor);
@@ -720,7 +720,7 @@ pub unsafe fn da_wm_kino_balloon_undef_808_d8720() {
         let candidate = actor as usize;
         abi_call2!(0x8010_5370, platform::read_u32(0x8042_A27C), 0x36);
         abi_call2!(0x8010_5370, platform::read_u32(0x8042_A27C), 0x37);
-        platform::write_u32(candidate + 0x200, 0xFFFF_FFFF);
+        RecDaWmKinoBalloonUndef808D8720Candidate::at(candidate).set_unk_200(0xFFFF_FFFF);
         actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, actor);
     }
 }

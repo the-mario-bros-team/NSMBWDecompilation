@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmKoopaCastle, FBase, RecDaWmKoopaCastleCtorObject};
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmKoopaCastle, FBase, Rec80791ce0Actor, RecDaWmKoopaCastleCtorObject};
 use super::engine::*;
 
 /// `"cobKoopaCastle"`
@@ -462,6 +462,6 @@ pub unsafe fn fn_80791ce0() -> u8 {
     if actor == 0 {
         0
     } else {
-        platform::read_u8(actor as usize + 0x284)
+        Rec80791ce0Actor::at(actor as usize).unk_284()
     }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "Rec807706b0Owner",
+  "fields": [
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_370"
+    }
+  ]
+}

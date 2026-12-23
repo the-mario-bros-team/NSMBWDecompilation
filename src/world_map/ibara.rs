@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmIbara};
+use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmIbara, Rec80790280ClipObject};
 use super::engine::*;
 
 /// `"g3d/model.brres"`
@@ -728,15 +728,12 @@ pub unsafe fn fn_80790280(this: usize) {
         ) != 0;
 
         if clip_object != 0 {
-            let flags = platform::read_u32(clip_object + 0x14);
-            platform::write_u32(
-                clip_object + 0x14,
-                if overlap {
+            let flags = Rec80790280ClipObject::at(clip_object).unk_14();
+            Rec80790280ClipObject::at(clip_object).set_unk_14(if overlap {
                     flags | 0x100
                 } else {
                     flags & !0x100
-                },
-            );
+                });
         }
     }
 }

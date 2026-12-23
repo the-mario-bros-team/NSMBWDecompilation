@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, Rec807694b0Candidate, Rec807698a0Record, WmKillerBulletUnk1b4, WmKillerBulletUnk1fc};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, Rec80769040Entry, Rec80769290Entry, Rec807694b0Candidate, Rec807698a0Record, WmKillerBulletUnk1b4, WmKillerBulletUnk1fc};
 use super::engine::*;
 
 /// `"killer"`
@@ -419,7 +419,7 @@ pub unsafe fn fn_80769040(actor: usize) {
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
         let entry = fn_80769600(actor);
-        let countdown = platform::read_f32(entry + 0x14);
+        let countdown = Rec80769040Entry::at(entry).unk_14();
         killer_bullet.set_unk_1b0(1);
         killer_bullet.set_unk_1b8(countdown as i32);
         if killer_bullet.unk_1e4() >= 0 {
@@ -560,7 +560,7 @@ pub unsafe fn fn_80769290(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let entry = fn_80769600(actor);
-    body.set_forward_speed(f32::from_bits(platform::read_u32(entry + 0xC)));
+    body.set_forward_speed(f32::from_bits(Rec80769290Entry::at(entry).unk_c()));
 
     let colour = platform::read_u32(crate::platform::rel(0x8081_602C));
     body.scale().set_x(f32::from_bits(colour));

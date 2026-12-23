@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, Rec80789c60Record, RecDaWmBossBaseCtorCursor, Ret802B9210, WmBossBaseUnk420};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, Rec80789c60Record, RecDaWmBossBaseCreateModelPart, RecDaWmBossBaseCtorCursor, Ret802B9210, WmBossBaseUnk420};
 use super::engine::*;
 
 /// `"?fff?"`
@@ -1245,7 +1245,7 @@ pub unsafe fn da_wm_boss_base_create_model(actor: usize) {
             );
             // observed: `0x807CFA38` holds five words {0,0,1,1,1}; the body
             // stores the low byte of each.
-            platform::write_u8(part + 0x34, platform::read_u32(crate::platform::rel(0x807C_FA38) + i * 4) as u8);
+            RecDaWmBossBaseCreateModelPart::at(part).set_unk_34(platform::read_u32(crate::platform::rel(0x807C_FA38) + i * 4) as u8);
             call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_FA50)), part as u32);
         }
     }

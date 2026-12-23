@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
-use crate::game::layouts::{DWmSeManager, RecWmEffectPoolFindFreeCursor, RecWmEffectRecordDispatchObject, RetFun802b9210};
+use crate::game::layouts::{DWmSeManager, RecWmEffectPoolFindFreeCursor, RecWmEffectPoolInitManager, RecWmEffectRecordDispatchObject, RecWmEffectRecordDispatchRecord, RecWmEffectRecordPlayObject, RecWmEffectRecordPlayPositionObject, RetFun802b9210};
 
 
 /// Runs the teardown/free call for `base` when both it and the count are
@@ -195,7 +195,7 @@ pub unsafe fn wm_effect_pool_init(base: usize) {
     let scale_x = platform::read_u32(R2_5E90_WORD);
     let scale_w = platform::read_u32(R2_5E8C_ZERO);
     let manager = platform::read_u32(EFFECT_RENDER_MANAGER) as usize;
-    let manager_word = platform::read_u32(manager + 0x5BC);
+    let manager_word = RecWmEffectPoolInitManager::at(manager).unk_5bc();
     let mut i = 0usize;
     let mut slot_ptr = base + 0x10;
     while (i as i32) < 4 {
@@ -791,12 +791,12 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
     let record = (base as isize + (index as isize) * EFFECT_POOL_STRIDE as isize) as usize;
     // local_28 / local_24: two floats passed by pointer to the renderers.
     let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
-    if platform::read_u32(record + 0x28) == 0 || platform::read_u32(record + 0x2C) == 0 {
-        let src = platform::read_u32(record + 0x30) as usize;
+    if RecWmEffectRecordDispatchRecord::at(record).unk_28() == 0 || RecWmEffectRecordDispatchRecord::at(record).unk_2c() == 0 {
+        let src = RecWmEffectRecordDispatchRecord::at(record).unk_30() as usize;
         if src != 0 {
-            platform::write_u32(record + 0x34, platform::read_u32(src));
-            platform::write_u32(record + 0x38, platform::read_u32(src + 4));
-            platform::write_u32(record + 0x3C, platform::read_u32(src + 8));
+            RecWmEffectRecordDispatchRecord::at(record).set_unk_34(platform::read_u32(src));
+            RecWmEffectRecordDispatchRecord::at(record).set_unk_38(platform::read_u32(src + 4));
+            RecWmEffectRecordDispatchRecord::at(record).set_unk_3c(platform::read_u32(src + 8));
             platform::call2(
                 FUN_8006A5E0,
                 projected.as_mut_ptr() as u32,
@@ -810,19 +810,19 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
         platform::call3(
             FUN_800FC4F0,
             transform.as_mut_ptr() as u32,
-            platform::read_u32(record + 0x28),
-            platform::read_u32(record + 0x2C),
+            RecWmEffectRecordDispatchRecord::at(record).unk_28(),
+            RecWmEffectRecordDispatchRecord::at(record).unk_2c(),
         );
-        platform::write_u32(record + 0x34, transform[0]);
-        platform::write_u32(record + 0x38, transform[1]);
-        platform::write_u32(record + 0x3C, transform[2]);
+        RecWmEffectRecordDispatchRecord::at(record).set_unk_34(transform[0]);
+        RecWmEffectRecordDispatchRecord::at(record).set_unk_38(transform[1]);
+        RecWmEffectRecordDispatchRecord::at(record).set_unk_3c(transform[2]);
         platform::call2(
             FUN_8006A5E0,
             projected.as_mut_ptr() as u32,
             (record + 0x34) as u32,
         );
     }
-    let tag = platform::read_u32(record + 0x24);
+    let tag = RecWmEffectRecordDispatchRecord::at(record).unk_24();
     let id = wm_effect_resource_id(base, tag);
     if id == 0 {
         return;
@@ -830,10 +830,10 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
     let kind = wm_effect_kind(base, tag);
     let vec_ptr = projected.as_ptr() as u32;
     if kind == 0 {
-        let short_ptr = platform::read_u32(record + 0x40) as usize;
+        let short_ptr = RecWmEffectRecordDispatchRecord::at(record).unk_40() as usize;
         if tag == 0x0C {
             let object = sounds.unk_20() as usize;
-            let channel = wm_effect_channel(base, platform::read_u32(record + 0x4C));
+            let channel = wm_effect_channel(base, RecWmEffectRecordDispatchRecord::at(record).unk_4c());
             RecWmEffectRecordDispatchObject::at(object).set_unk_b0(channel);
             let vtable = platform::read_u32(object) as usize;
             let entry = platform::read_u32(vtable + 0x34) as usize;
@@ -845,9 +845,9 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
                 0,
             );
         } else {
-            let slot = platform::read_u32(record + 0x48) as usize;
+            let slot = RecWmEffectRecordDispatchRecord::at(record).unk_48() as usize;
             let object = platform::read_u32(base + slot * 4 + 0x10) as usize;
-            let channel = wm_effect_channel(base, platform::read_u32(record + 0x4C));
+            let channel = wm_effect_channel(base, RecWmEffectRecordDispatchRecord::at(record).unk_4c());
             RecWmEffectRecordDispatchObject::at(object).set_unk_b0(channel);
             let vtable = platform::read_u32(object) as usize;
             if short_ptr == 0 {
@@ -867,7 +867,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
     } else if kind == 2 {
         let object = sounds.unk_c() as usize;
         let vtable = platform::read_u32(object) as usize;
-        let short_ptr = platform::read_u32(record + 0x40) as usize;
+        let short_ptr = RecWmEffectRecordDispatchRecord::at(record).unk_40() as usize;
         if short_ptr == 0 {
             let entry = platform::read_u32(vtable + 0x2C) as usize;
             platform::call5(
@@ -876,7 +876,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
                 id,
                 1,
                 vec_ptr,
-                platform::read_u32(record + 0x44),
+                RecWmEffectRecordDispatchRecord::at(record).unk_44(),
             );
         } else {
             let entry = platform::read_u32(vtable + 0x30) as usize;
@@ -887,20 +887,20 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
                 1,
                 vec_ptr,
                 short_arg(short_ptr),
-                platform::read_u32(record + 0x44),
+                RecWmEffectRecordDispatchRecord::at(record).unk_44(),
             );
         }
     } else if kind == 3 {
         let object = sounds.unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
-        let short_ptr = platform::read_u32(record + 0x40) as usize;
+        let short_ptr = RecWmEffectRecordDispatchRecord::at(record).unk_40() as usize;
         if short_ptr == 0 {
             let entry = platform::read_u32(vtable + 0x28) as usize;
             platform::call3(
                 entry,
                 object as u32,
                 id,
-                platform::read_u32(record + 0x44),
+                RecWmEffectRecordDispatchRecord::at(record).unk_44(),
             );
         } else {
             let entry = platform::read_u32(vtable + 0x34) as usize;
@@ -909,7 +909,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
                 object as u32,
                 id,
                 short_arg(short_ptr),
-                platform::read_u32(record + 0x44),
+                RecWmEffectRecordDispatchRecord::at(record).unk_44(),
             );
         }
     } else if kind == 4 {
@@ -920,9 +920,9 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
             entry,
             object as u32,
             id,
-            platform::read_u32(record + 0x54),
+            RecWmEffectRecordDispatchRecord::at(record).unk_54(),
             vec_ptr,
-            platform::read_u32(record + 0x44),
+            RecWmEffectRecordDispatchRecord::at(record).unk_44(),
         );
     } else if kind == 5 {
         platform::call3(
@@ -968,7 +968,7 @@ pub unsafe fn wm_effect_record_play(base: usize, tag: u32, index: i32, action: u
     if voice != 0x47 {
         let channel = wm_effect_channel(base, action);
         let object = platform::read_u32(base + (index as usize) * 4 + 0x10) as usize;
-        platform::write_u32(object + 0xB0, channel);
+        RecWmEffectRecordPlayObject::at(object).set_unk_b0(channel);
         platform::call3(FUN_8019A970, object as u32, voice, 0);
     }
 }
@@ -1017,7 +1017,7 @@ pub unsafe fn wm_effect_record_play_position(
     }
     let channel = wm_effect_channel(base, action);
     let object = platform::read_u32(base + (index as usize) * 4 + 0x10) as usize;
-    platform::write_u32(object + 0xB0, channel);
+    RecWmEffectRecordPlayPositionObject::at(object).set_unk_b0(channel);
     let kind = wm_effect_kind(base, tag);
     if kind == 0 {
         if tag == 1 {

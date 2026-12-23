@@ -14,7 +14,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
-use crate::game::layouts::{DInfo, DScWMap, DScene, Rec807b9f40This, Rec807bab20Object, Rec807bae90Token, Rec807baf50Object, RetM3dGetLightMgr};
+use crate::game::layouts::{DInfo, DScWMap, DScene, Rec807b9f40Scene, Rec807b9f40This, Rec807ba750Screen, Rec807ba810Manager, Rec807ba830Manager, Rec807ba850Manager, Rec807bab20Object, Rec807bab20Owner, Rec807bae90Token, Rec807baf50Object, RecWorldMapDrawFuncScreen, RetM3dGetLightMgr};
 use crate::world_map::engine::*;
 
 /// `"W%X/pointW%X.csv"`
@@ -139,7 +139,7 @@ pub unsafe fn fn_807ba5d0(screen: usize) {
 /// high - the cell, the offset and the value are literal.
 pub unsafe fn fn_807ba810() {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(manager + 0x380, 1);
+    Rec807ba810Manager::at(manager).set_unk_380(1);
 }
 
 /// Clears the door manager's attached flag at `+0x380`.
@@ -165,7 +165,7 @@ pub unsafe fn fn_807ba810() {
 /// high - the cell, the offset and the value are literal.
 pub unsafe fn fn_807ba830() {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(manager + 0x380, 0);
+    Rec807ba830Manager::at(manager).set_unk_380(0);
 }
 
 /// Returns the door manager's attached flag at `+0x380`.
@@ -191,7 +191,7 @@ pub unsafe fn fn_807ba830() {
 /// high - the cell and the offset are literal.
 pub unsafe fn fn_807ba850() -> u8 {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    platform::read_u8(manager + 0x380)
+    Rec807ba850Manager::at(manager).unk_380()
 }
 
 /// Reads the `RouteInfo` point files of one world and folds their tokens into
@@ -486,7 +486,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
     let scene_now = platform::read_u32(0x8042_9F7C) as usize;
     let scene_now_obj = DInfo::at(scene_now);
     scene_now_obj.set_unk_5c(0);
-    platform::write_u8(scene + 0x3B3, 0);
+    Rec807b9f40Scene::at(scene).set_unk_3b3(0);
 
     if platform::read_u8(0x8042_A24E) != platform::read_u8(0x8042_9046) {
         platform::write_u32(crate::platform::rel(0x8083_2EB0), 0);
@@ -718,8 +718,8 @@ pub unsafe fn fn_807ba750() {
     );
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let dim_a = platform::read_u16(screen + 4) as f32;
-    let dim_b = platform::read_u16(screen + 6) as f32;
+    let dim_a = Rec807ba750Screen::at(screen).unk_4() as f32;
+    let dim_b = Rec807ba750Screen::at(screen).unk_6() as f32;
     let zero = platform::read_f32(crate::platform::rel(0x807D_0950));
 
     call_f32x6_u32(
@@ -870,9 +870,9 @@ pub unsafe fn fn_807bab20(_this: usize, world: u32, character: u32) -> u32 {
             0
         };
         if owner != 0 {
-            let count = platform::read_u32(owner + 0x98) as i32;
+            let count = Rec807bab20Owner::at(owner).unk_98() as i32;
             if count > 0 {
-                let mut entry = platform::read_u32(owner + 0x28) as usize;
+                let mut entry = Rec807bab20Owner::at(owner).unk_28() as usize;
                 let mut left = count;
                 while left > 0 {
                     if platform::read_u16(entry) == 0x1A6 {
@@ -1309,7 +1309,7 @@ pub unsafe fn world_map_draw_func() {
 
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(screen);
-    if platform::read_u8(screen + 0x394) != 0 {
+    if RecWorldMapDrawFuncScreen::at(screen).unk_394() != 0 {
         platform::call0(0x801C_4EA0);
         platform::call0(0x8016_4E70);
         platform::call0(0x8016_4EC0);

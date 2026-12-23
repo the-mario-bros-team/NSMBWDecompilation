@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf284, DBaseActor, DCsSeqMng, DWmDemoActor, DaWmPlayer, DaWmSubPlayer, FBase, Rec8077b450Manager, Rec8077b450Sub, Rec8077cd80Offset, Rec8077cd80Target, Rec8077ced0Record, Rec8077dc80This, Rec8077ede0Target, Rec807807e0Model, Rec807816b0Ctx, RecDaWmSubPlayerGetAheadPlayerNode, RecDaWmSubPlayerGetPlayerOrderNode, SceneA18C, WmSubPlayerUnk1cc, WmSubPlayerUnk1ccUnk4, WmSubPlayerUnk294};
+use crate::game::layouts::{ActorProf284, DBaseActor, DCsSeqMng, DWmDemoActor, DaWmPlayer, DaWmSubPlayer, FBase, Rec8077b450Manager, Rec8077b450Primary, Rec8077b450Sub, Rec8077c670Screen, Rec8077cd80Offset, Rec8077cd80Target, Rec8077ced0Record, Rec8077dc80Owner, Rec8077dc80This, Rec8077dc80Vertex, Rec8077e410Record, Rec8077ede0Target, Rec8077f4a0Spawned, Rec807807e0Model, Rec80780f50Slot, Rec807816b0Ctx, RecDaWmSubPlayerGetAheadPlayerNode, RecDaWmSubPlayerGetDistanceToAheadPlayerOther, RecDaWmSubPlayerGetPlayerOrderNode, SceneA18C, WmSubPlayerUnk1cc, WmSubPlayerUnk1ccUnk4, WmSubPlayerUnk294};
 use super::engine::*;
 
 /// `"character_SV"`
@@ -356,7 +356,7 @@ pub unsafe fn fn_80780f50(this: usize, first: u32, second: u32) {
     // observed: the C stores unconditionally, even when the ring is full and
     // node_trail_push_next returns 0.
     platform::write_u32(slot, first);
-    platform::write_u32(slot + 4, second);
+    Rec80780f50Slot::at(slot).set_unk_4(second);
 }
 
 /// Empty 4-byte body (`blr`).
@@ -1472,9 +1472,9 @@ pub unsafe fn fn_8077f4a0(actor: usize) {
     let spawned =
         abi_call2!(0x800F_9BE0, 0x282, sub_player.unk_1f4()) as usize;
     let scale = platform::read_f32(crate::platform::rel(0x807C_F6B0));
-    let x = platform::read_u32(spawned + 0xAC);
-    let z = platform::read_u32(spawned + 0xB4);
-    let mut y = platform::read_f32(spawned + 0xB0);
+    let x = Rec8077f4a0Spawned::at(spawned).unk_ac();
+    let z = Rec8077f4a0Spawned::at(spawned).unk_b4();
+    let mut y = Rec8077f4a0Spawned::at(spawned).unk_b0();
     body.scale().set_x(scale);
     body.scale().set_y(scale);
     body.scale().set_z(scale);
@@ -3084,7 +3084,7 @@ pub unsafe fn da_wm_sub_player_get_distance_to_ahead_player(this: usize) -> f32 
         } else {
             two_leg
         }
-    } else if (sub_player.unk_200() as u32) == platform::read_u32(other + 0x200)
+    } else if (sub_player.unk_200() as u32) == RecDaWmSubPlayerGetDistanceToAheadPlayerOther::at(other).unk_200()
         || (sub_player.unk_1d0() as u32) == 3
     {
         d1
@@ -3337,11 +3337,11 @@ pub unsafe fn da_wm_sub_player_get_sub_player_num(this: usize) -> u32 {
 pub unsafe fn fn_8077e410(value: f32, this: usize, index: u32, mode: u32) {
     let sub_player = DaWmSubPlayer::at(this);
     let record = sub_player.unk_294() as usize + index as usize * 0xC;
-    let first = platform::read_f32(record + 0x29C);
-    let second = platform::read_f32(record + 0x2A0);
+    let first = Rec8077e410Record::at(record).unk_29c();
+    let second = Rec8077e410Record::at(record).unk_2a0();
     let mut mode = mode;
     if mode == 0xFFFF_FFFF {
-        mode = platform::read_u32(record + 0x298);
+        mode = Rec8077e410Record::at(record).unk_298();
     }
     // observed: the `cmpwi r5,2` at 0x8077E474 has no consumer - the next
     // instruction overwrites both the register and cr0.
@@ -4118,7 +4118,7 @@ pub unsafe fn fn_8077dc80(this: usize) -> u32 {
     if !submit {
         submit = call_f32x2_u32x3(
             0x8010_0CA0,
-            platform::read_f32(owner + 0x58),
+            Rec8077dc80Owner::at(owner).unk_58(),
             call_f32_1(BANM_GET_FRAME, (owner + 0x28) as u32),
             sub_player.unk_2d8() as u32,
             sub_player.unk_1f0() as u32,
@@ -4135,8 +4135,8 @@ pub unsafe fn fn_8077dc80(this: usize) -> u32 {
                 (sub_player.unk_2d8() as u32),
                 (sub_player.unk_1f0() as u32)
             ),
-            platform::read_u8(owner + 0x151) as u32,
-            platform::read_u8(owner + 0x152) as u32,
+            Rec8077dc80Owner::at(owner).unk_151() as u32,
+            Rec8077dc80Owner::at(owner).unk_152() as u32,
         );
     }
 
@@ -4151,8 +4151,8 @@ pub unsafe fn fn_8077dc80(this: usize) -> u32 {
                 platform::read_u32(0x8042_A27C),
                 0x0Bu32,
                 0u32,
-                platform::read_u8(owner + 0x151) as u32,
-                platform::read_u8(owner + 0x152) as u32
+                Rec8077dc80Owner::at(owner).unk_151() as u32,
+                Rec8077dc80Owner::at(owner).unk_152() as u32
             );
             sub_player.set_unk_1c8(handle as i32);
         }
@@ -4161,7 +4161,7 @@ pub unsafe fn fn_8077dc80(this: usize) -> u32 {
     }
 
     // observed: model submit - three scale copies, transform, then the 3D entry.
-    let scale = call_f32_1(0x8010_0A00, platform::read_u8(owner + 0x152) as u32);
+    let scale = call_f32_1(0x8010_0A00, Rec8077dc80Owner::at(owner).unk_152() as u32);
     sub_player.set_unk_2ec(scale);
     sub_player.set_unk_2f0(scale);
     sub_player.set_unk_2f4(scale);
@@ -4192,13 +4192,13 @@ pub unsafe fn fn_8077dc80(this: usize) -> u32 {
 
     let model = sub_player.unk_294() as usize;
     let sub_member_294 = WmSubPlayerUnk294::at(model);
-    let vertex = model + platform::read_u8(owner + 0x152) as usize * 12 + 0x24;
+    let vertex = model + Rec8077dc80Owner::at(owner).unk_152() as usize * 12 + 0x24;
     call_f32x4_u32(
         D_WM_DEMO_ACTOR_CALC_SHADOW_800F6810,
         sub_member_294.unk_b0(),
         platform::read_f32(vertex),
-        platform::read_f32(vertex + 4),
-        platform::read_f32(vertex + 8),
+        Rec8077dc80Vertex::at(vertex).unk_4(),
+        Rec8077dc80Vertex::at(vertex).unk_8(),
         this as u32,
     );
     sub_player.set_unk_268(Rec8077dc80This::at(this).unk_124());
@@ -4320,7 +4320,7 @@ pub unsafe fn fn_8077c670(this: usize) {
         // observed 0x8077C8D0/0x8077C8E0: `lwz r5,-0x5A80(r3)` then
         // `lwz r5,0x0(r5)` - the screen cell is dereferenced twice.
         let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-        let limit = 200.0 + platform::read_u16(screen + 4) as f32;
+        let limit = 200.0 + Rec8077c670Screen::at(screen).unk_4() as f32;
         if out[0] > limit {
             body.set_forward_speed(zero);
             abi_call1!(crate::platform::rel(0x8077_E570), this);
@@ -4802,9 +4802,9 @@ pub unsafe fn fn_8077b450(this: usize, state: i32, run_state_machine: u32) {
             // observed: 0x32/0x34/0x36 -> 0x8077B4EC (r5 = [manager + 0x1AC])
             0x32 | 0x34 | 0x36 => {
                 let primary = Rec8077b450Manager::at(manager).unk_1ac() as usize;
-                body.pos().set_x(platform::read_f32(primary + 0xAC));
-                body.pos().set_y(platform::read_f32(primary + 0xB0));
-                body.pos().set_z(platform::read_f32(primary + 0xB4));
+                body.pos().set_x(Rec8077b450Primary::at(primary).unk_ac());
+                body.pos().set_y(Rec8077b450Primary::at(primary).unk_b0());
+                body.pos().set_z(Rec8077b450Primary::at(primary).unk_b4());
                 sub_player.set_unk_2d8((18) as i32);
             }
             // observed: 0x37 -> 0x8077B510

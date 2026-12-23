@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, Rec80768470Actor, WmAnmChr};
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, Rec80768350Slot, Rec807683a0Slot, Rec807683c0Slot, Rec80768470Actor, Rec80768680Candidate, WmAnmChr};
 use super::engine::*;
 
 /// `"cobKiller"`
@@ -556,7 +556,7 @@ pub unsafe fn fn_80768350(actor: usize, index: i32) -> u32 {
         return 1;
     }
     let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
-    if platform::read_u32(slot + 0x1B0) == 2 && platform::read_u8(slot + 0x1F9) != 0 {
+    if Rec80768350Slot::at(slot).unk_1b0() == 2 && Rec80768350Slot::at(slot).unk_1f9() != 0 {
         1
     } else {
         0
@@ -590,7 +590,7 @@ pub unsafe fn fn_807683a0(actor: usize, index: i32) {
         return;
     }
     let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
-    platform::write_u8(slot + 0x204, 1);
+    Rec807683a0Slot::at(slot).set_unk_204(1);
 }
 
 /// Writes the per-slot flag byte at `+0x1F8`.
@@ -621,7 +621,7 @@ pub unsafe fn fn_807683c0(actor: usize, index: i32, value: u8) {
         return;
     }
     let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
-    platform::write_u8(slot + 0x1F8, value);
+    Rec807683c0Slot::at(slot).set_unk_1f8(value);
 }
 
 /// Plays the projectile's burst: animation reset, smoke effect and sound.
@@ -771,7 +771,7 @@ pub unsafe fn fn_80768680() -> u32 {
             return 0;
         }
         let candidate = actor as usize;
-        if platform::read_u32(candidate + 4) & 0xFF != 0
+        if Rec80768680Candidate::at(candidate).unk_4() & 0xFF != 0
             && abi_call2!(
                 D_WM_VIEW_CLIP_CHECK_CLIP_SPHERE,
                 platform::read_u32(0x8042_A284) + 0x4F8,

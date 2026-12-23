@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, Rec8076c900Record, Rec8076d1f0Record, Ret80100530, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
+use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, Rec8076c900Record, Rec8076c900Reference, Rec8076d140Object, Rec8076d1f0Record, Ret80100530, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
 use super::engine::*;
 
 /// `"kinopio_all_root"`
@@ -382,7 +382,7 @@ pub unsafe fn fn_8076c900(this: usize) {
         0x12 => {
             let reference = (kinopio.unk_1b8() as u32) as usize;
             if kinopio.unk_1b4() == 0
-                && platform::read_f32(reference + 0xAC) <= body.pos().x()
+                && Rec8076c900Reference::at(reference).unk_ac() <= body.pos().x()
             {
                 abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x67, body.pos().addr, 1);
                 kinopio.set_unk_1b4(1);
@@ -397,7 +397,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                     sub as u32,
                     0x54,
                 );
-                body.pos().set_x(platform::read_f32(reference + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_F170)));
+                body.pos().set_x(Rec8076c900Reference::at(reference).unk_ac() - platform::read_f32(crate::platform::rel(0x807C_F170)));
             }
             if abi_call1!(crate::platform::rel(0x8079_2A20), (kinopio.unk_1b8() as u32)) != 0 {
                 body.set_draw_enabled(false);
@@ -747,7 +747,7 @@ pub unsafe fn fn_8076d140(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     if (kinopio.unk_1a8() as u32).wrapping_sub(2) < 8 {
         let object = platform::read_u32(kinopio.unk_188() as usize + 4) as usize;
-        let end = platform::read_f32(object + 0x50);
+        let end = Rec8076d140Object::at(object).unk_50();
         let current = call_f32_1(BANM_GET_FRAME, (object + 0x28) as u32);
         if current == end - 1.0f32 {
             let slot = platform::read_u32(platform::read_u32(object) as usize + 0x84);

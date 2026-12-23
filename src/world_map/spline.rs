@@ -6,7 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
-use crate::game::layouts::{RecDWmSplineCalcCurrentPointTrack, RecDWmSplineCalcSplinePointCursor, RecDWmSplineCalcSplinePointCurve, RecDWmSplineCreateDummyPointRecord, RecDWmSplineGetLengthToParam1, RecDWmSplineGetLengthToParam2, RecWmObjectReleaseObject};
+use crate::game::layouts::{RecDWmSplineCalcCurrentPointTrack, RecDWmSplineCalcSplinePointCurrent, RecDWmSplineCalcSplinePointCursor, RecDWmSplineCalcSplinePointCurve, RecDWmSplineCalcSplinePointExtra, RecDWmSplineCalcSplinePointNext, RecDWmSplineCalcSplinePointPrev, RecDWmSplineCreateDummyPointCurrent, RecDWmSplineCreateDummyPointNextBase, RecDWmSplineCreateDummyPointPrev, RecDWmSplineCreateDummyPointPrev2, RecDWmSplineCreateDummyPointRecord, RecDWmSplineGetLengthToParam1, RecDWmSplineGetLengthToParam2, RecWmObjectReleaseObject};
 
 
 /// Scans a vector table for a match and returns an accumulated weight.
@@ -296,17 +296,17 @@ pub unsafe fn d_wm_spline_calc_spline_point(t: f64, out: usize, curve: usize, cu
     let current = (base as isize + index as isize * 0xC) as usize;
     let extra = (base as isize + (index + 2) as isize * 0xC) as usize;
     let p0x = read_f32(prev);
-    let p0y = read_f32(prev + 4);
-    let p0z = read_f32(prev + 8);
+    let p0y = RecDWmSplineCalcSplinePointPrev::at(prev).unk_4();
+    let p0z = RecDWmSplineCalcSplinePointPrev::at(prev).unk_8();
     let p1x = read_f32(next);
-    let p1y = read_f32(next + 4);
-    let p1z = read_f32(next + 8);
+    let p1y = RecDWmSplineCalcSplinePointNext::at(next).unk_4();
+    let p1z = RecDWmSplineCalcSplinePointNext::at(next).unk_8();
     let p2x = read_f32(current);
-    let p2y = read_f32(current + 4);
-    let p2z = read_f32(current + 8);
+    let p2y = RecDWmSplineCalcSplinePointCurrent::at(current).unk_4();
+    let p2z = RecDWmSplineCalcSplinePointCurrent::at(current).unk_8();
     let p3x = read_f32(extra);
-    let p3y = read_f32(extra + 4);
-    let p3z = read_f32(extra + 8);
+    let p3y = RecDWmSplineCalcSplinePointExtra::at(extra).unk_4();
+    let p3z = RecDWmSplineCalcSplinePointExtra::at(extra).unk_8();
     let curve_a = w103_call_f64_f64_f64(
         W103_FUN_802E55A4,
         t,
@@ -379,14 +379,14 @@ pub unsafe fn d_wm_spline_create_dummy_point(record: usize) {
     let angle = read_f32(W103_R2_5E4C);
     let mut offset = crate::platform::GuestLocal::new( [0f32; 3]);
     offset[0] = read_f32(current) * scale - read_f32(prev);
-    offset[1] = read_f32(current + 4) * scale - read_f32(prev + 4);
-    offset[2] = read_f32(current + 8) * scale - read_f32(prev + 8);
+    offset[1] = RecDWmSplineCreateDummyPointCurrent::at(current).unk_4() * scale - RecDWmSplineCreateDummyPointPrev::at(prev).unk_4();
+    offset[2] = RecDWmSplineCreateDummyPointCurrent::at(current).unk_8() * scale - RecDWmSplineCreateDummyPointPrev::at(prev).unk_8();
     let cx = read_f32(current) - read_f32(prev);
-    let cy = read_f32(current + 4) - read_f32(prev + 4);
-    let cz = read_f32(current + 8) - read_f32(prev + 8);
+    let cy = RecDWmSplineCreateDummyPointCurrent::at(current).unk_4() - RecDWmSplineCreateDummyPointPrev::at(prev).unk_4();
+    let cz = RecDWmSplineCreateDummyPointCurrent::at(current).unk_8() - RecDWmSplineCreateDummyPointPrev::at(prev).unk_8();
     let bx = read_f32(prev2) - read_f32(prev);
-    let by = read_f32(prev2 + 4) - read_f32(prev + 4);
-    let bz = read_f32(prev2 + 8) - read_f32(prev + 8);
+    let by = RecDWmSplineCreateDummyPointPrev2::at(prev2).unk_4() - RecDWmSplineCreateDummyPointPrev::at(prev).unk_4();
+    let bz = RecDWmSplineCreateDummyPointPrev2::at(prev2).unk_8() - RecDWmSplineCreateDummyPointPrev::at(prev).unk_8();
     let mut cross = crate::platform::GuestLocal::new( [cy * bz - cz * by, cz * bx - cx * bz, cx * by - cy * bx]);
     let mut rotation = crate::platform::GuestLocal::new( [0u8; 0x30]);
     call_f64_u32_u32(
@@ -403,6 +403,6 @@ pub unsafe fn d_wm_spline_create_dummy_point(record: usize) {
     );
     let next_base = (base as isize + (cursor + 1) as isize * 0xC) as usize;
     write_f32(next_base, offset[0] + read_f32(current));
-    write_f32(next_base + 4, offset[1] + read_f32(current + 4));
-    write_f32(next_base + 8, offset[2] + read_f32(current + 8));
+    RecDWmSplineCreateDummyPointNextBase::at(next_base).set_unk_4(offset[1] + RecDWmSplineCreateDummyPointCurrent::at(current).unk_4());
+    RecDWmSplineCreateDummyPointNextBase::at(next_base).set_unk_8(offset[2] + RecDWmSplineCreateDummyPointCurrent::at(current).unk_8());
 }

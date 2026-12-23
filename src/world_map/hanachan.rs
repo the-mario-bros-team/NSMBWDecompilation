@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmHanachan, Rec80765ba0Slot, RecDaWmHanachanCalcModel80764c80Element, RecDaWmHanachanCalcModel80765a90Record};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmHanachan, Rec80764e00Entry, Rec80765ba0Slot, RecDaWmHanachanCalcModel80764c80Element, RecDaWmHanachanCalcModel80765a90Record};
 use super::engine::*;
 
 /// `"hanachan_body"`
@@ -953,17 +953,17 @@ pub unsafe fn fn_80764e00(this: usize) {
     for i in 0..6usize {
         let entry = this + 0xDE8 + i * 0x38;
         platform::write_u32(entry, 0);
-        platform::write_f32(entry + 4, hanachan.unk_460());
-        platform::write_f32(entry + 8, hanachan.unk_464());
-        platform::write_f32(entry + 0xC, hanachan.unk_468());
+        Rec80764e00Entry::at(entry).set_unk_4(hanachan.unk_460());
+        Rec80764e00Entry::at(entry).set_unk_8(hanachan.unk_464());
+        Rec80764e00Entry::at(entry).set_unk_c(hanachan.unk_468());
         let y = body.pos().x() + i as f32 * step;
-        platform::write_f32(entry + 0x10, y);
-        platform::write_f32(entry + 0x14, body.pos().y());
-        platform::write_f32(entry + 0x18, body.pos().z());
-        platform::write_u8(entry + 0x1C, 1);
-        platform::write_u32(entry + 0x20, 0);
-        platform::write_u32(entry + 0x24, 0);
-        platform::write_u32(entry + 0x28, 0);
+        Rec80764e00Entry::at(entry).set_unk_10(y);
+        Rec80764e00Entry::at(entry).set_unk_14(body.pos().y());
+        Rec80764e00Entry::at(entry).set_unk_18(body.pos().z());
+        Rec80764e00Entry::at(entry).set_unk_1c(1);
+        Rec80764e00Entry::at(entry).set_unk_20(0);
+        Rec80764e00Entry::at(entry).set_unk_24(0);
+        Rec80764e00Entry::at(entry).set_unk_28(0);
     }
     let default = platform::read_f32(crate::platform::rel(0x8081_5960));
     body.scale().set_x(default);

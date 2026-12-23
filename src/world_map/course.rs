@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase, Rec80761260Door, Ret800F9BE0};
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase, Rec80761260Door, Rec807616e0Manager, Ret800F9BE0};
 use super::engine::*;
 
 /// `"cobCourse"`
@@ -859,7 +859,7 @@ pub unsafe fn fn_807616e0(this: usize, mirrored: u32) {
     // `lfd 0x807CEDD8` is `43300000_80000000`, so `fsubs` yields exactly 0.0.
     let huge = 0.0f32;
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    if platform::read_u8(manager + 0x380) == 0 {
+    if Rec807616e0Manager::at(manager).unk_380() == 0 {
         if abi_call1!(0x800F_D980, this) != 0 {
             call_f32x2_u32x2(crate::platform::rel(0x8076_1260), zero, one, this as u32, 0);
         } else if abi_call1!(0x800F_D9A0, this) != 0 {

@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
-use crate::game::layouts::{EffectParamT, RecDWmEffectManagerInitializeRecord};
+use crate::game::layouts::{EffectParamT, RecDWmEffectManagerInitializeRecord, RecWmEffectSlotSpawnSlot};
 
 
 // ===========================================================================
@@ -298,12 +298,12 @@ pub unsafe fn d_wm_effect_manager_get_empty_effect_slot(base: usize) -> i32 {
 /// inferred from the neighbouring slot functions.
 pub unsafe fn wm_effect_slot_spawn(base: usize, index: i32) {
     let slot = (base as isize + (index as isize) * SLOT_STRIDE as isize) as usize;
-    if platform::read_u32(slot + 0x08) == 0 || platform::read_u32(slot + 0x0C) == 0 {
-        let src = platform::read_u32(slot + 0x18) as usize;
+    if RecWmEffectSlotSpawnSlot::at(slot).unk_8() == 0 || RecWmEffectSlotSpawnSlot::at(slot).unk_c() == 0 {
+        let src = RecWmEffectSlotSpawnSlot::at(slot).unk_18() as usize;
         if src != 0 {
-            platform::write_u32(slot + 0x1C, platform::read_u32(src));
-            platform::write_u32(slot + 0x20, platform::read_u32(src + 4));
-            platform::write_u32(slot + 0x24, platform::read_u32(src + 8));
+            RecWmEffectSlotSpawnSlot::at(slot).set_unk_1c(platform::read_u32(src));
+            RecWmEffectSlotSpawnSlot::at(slot).set_unk_20(platform::read_u32(src + 4));
+            RecWmEffectSlotSpawnSlot::at(slot).set_unk_24(platform::read_u32(src + 8));
         }
     } else {
         let mut transform = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -312,14 +312,14 @@ pub unsafe fn wm_effect_slot_spawn(base: usize, index: i32) {
         platform::call3(
             FUN_800FC4F0,
             transform.as_mut_ptr() as u32,
-            platform::read_u32(slot + 0x08),
-            platform::read_u32(slot + 0x0C),
+            RecWmEffectSlotSpawnSlot::at(slot).unk_8(),
+            RecWmEffectSlotSpawnSlot::at(slot).unk_c(),
         );
-        platform::write_u32(slot + 0x1C, transform[0]);
-        platform::write_u32(slot + 0x20, transform[1]);
-        platform::write_u32(slot + 0x24, transform[2]);
+        RecWmEffectSlotSpawnSlot::at(slot).set_unk_1c(transform[0]);
+        RecWmEffectSlotSpawnSlot::at(slot).set_unk_20(transform[1]);
+        RecWmEffectSlotSpawnSlot::at(slot).set_unk_24(transform[2]);
     }
-    let name = wm_effect_name(base, platform::read_u32(slot + 0x04));
+    let name = wm_effect_name(base, RecWmEffectSlotSpawnSlot::at(slot).unk_4());
     if platform::call3(
         FUN_802E1BD0,
         name as u32,
@@ -336,8 +336,8 @@ pub unsafe fn wm_effect_slot_spawn(base: usize, index: i32) {
             name as u32,
             0,
             (slot + 0x1C) as u32,
-            platform::read_u32(slot + 0x10),
-            platform::read_u32(slot + 0x14),
+            RecWmEffectSlotSpawnSlot::at(slot).unk_10(),
+            RecWmEffectSlotSpawnSlot::at(slot).unk_14(),
         );
     }
 }
