@@ -2,6 +2,18 @@
   "name": "daLiftRideOff_record",
   "fields": [
     {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2"
+    },
+    {
       "offset": 16,
       "size": 4,
       "type": "u32",

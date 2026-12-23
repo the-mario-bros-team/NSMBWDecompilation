@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState, DEn};
 use crate::game::layouts::{DaEnLiftRemoconTrpln, FBase};
+use crate::game::layouts::{DaEnLiftRemoconTrplnNode, DaEnLiftRemoconTrplnRecord};
 
 
 /// Allocates the `0x548`-byte `lift_trampoline` actor and installs class
@@ -36,7 +37,7 @@ use crate::game::layouts::{DaEnLiftRemoconTrpln, FBase};
 ///
 /// # Confidence
 /// high - the size, the vtable and all the stores are literal.
-pub unsafe fn fn_80ab9a30() -> usize {
+pub unsafe fn class_init_80ab9a30() -> usize {
     let object = call1(FN_801628C0, 0x548) as usize;
     if object != 0 {
         call1(FN_80064110, object as u32);
@@ -119,7 +120,7 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
     );
     call1(FN_80064BF0, (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32);
 
-    let node = platform::read_u32(record + 4);
+    let node = DaEnLiftRemoconTrplnRecord::at(record).unk_4();
     DaEnLiftRemoconTrpln::at(actor).set_node_name(node);
 
     let mut clip = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (actor + DaEnLiftRemoconTrpln::OFFSET_ARCHIVE) as u32, node)]);
@@ -282,7 +283,7 @@ pub unsafe fn fn_80ab9fe0(actor: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = DEn::at(actor).boyo_scale().x().to_bits() as usize;
     while node != 0 {
-        let owner = platform::read_u32(node + 4) as usize;
+        let owner = DaEnLiftRemoconTrplnNode::at(node).unk_4() as usize;
         if owner != 0 && DActor::at(owner).kind() == 1 {
             let vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
             let get_index = platform::read_u32(vtable + 0x6C) as usize;
@@ -292,7 +293,7 @@ pub unsafe fn fn_80ab9fe0(actor: usize) -> u32 {
                 mask |= 1 << slot;
             }
         }
-        node = platform::read_u32(node + 0x6C) as usize;
+        node = DaEnLiftRemoconTrplnNode::at(node).unk_6c() as usize;
     }
     mask
 }

@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - all five call sites and their `r3` values are literal; the first
 /// `0x8071FB70` target is still untranslated, so it is an `abi` call.
-pub unsafe fn fn_8071faa0(this: usize) -> u32 {
+pub unsafe fn peach_castle_block_run_frame_resets(this: usize) -> u32 {
     vmethod0(this + DaPeachCastleBlock::OFFSET_UNK_394, 0x10);
     abi_call1!(0x8007_FDA0, this + DaPeachCastleBlock::OFFSET_UNK_534);
     abi_call1!(crate::platform::rel(0x8071_FB70), this);
@@ -90,7 +90,7 @@ pub unsafe fn fn_8071fb10(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call and `li r3,1`.
-pub unsafe fn fn_8071fb40(this: usize) -> u32 {
+pub unsafe fn peach_castle_block_reset_534(this: usize) -> u32 {
     abi_call1!(0x8007_F950, this + DaPeachCastleBlock::OFFSET_UNK_534);
     1
 }
@@ -122,7 +122,7 @@ pub unsafe fn fn_8071fb40(this: usize) -> u32 {
 /// # Confidence
 /// medium - all 51 words decode; the called vector/transform helpers are
 /// identified by address only.
-pub unsafe fn fn_8071fb70(this: usize) {
+pub unsafe fn peach_castle_block_rebuild_transform(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x20]);
     let base = scratch.as_mut_ptr() as usize;
@@ -171,7 +171,7 @@ pub unsafe fn fn_8071fb70(this: usize) {
 ///
 /// # Confidence
 /// high - both strings and every call are explicit.
-pub unsafe fn fn_8071fc40(actor: usize) {
+pub unsafe fn peach_castle_block_load_model(actor: usize) {
     let peach_castle_block = DaPeachCastleBlock::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -271,7 +271,7 @@ pub unsafe fn fn_8071fc40(actor: usize) {
 ///
 /// # Confidence
 /// high - both state tables and the extra `+0x30` word are explicit.
-pub unsafe fn fn_80720050() {
+pub unsafe fn da_peach_castle_block_register_states() {
     // observed: 0x8071F940 is a two-instruction constant getter returning
     // 0x80377A04; it is called to preserve the original call.
     let extra = call0_ret(crate::platform::rel(0x8071_F940));
@@ -317,7 +317,7 @@ pub unsafe fn fn_80720050() {
 ///
 /// # Side effects
 /// `0x8015F800(this, 0)` runs the destructor chain; `0x802B9280(this)` frees the
-/// block when `free > 0`. This is the same shape as [`fn_80720290`], the state
+/// block when `free > 0`. This is the same shape as [`da_peach_castle_block_state_destruct`], the state
 /// cleanup registered beside it.
 ///
 /// # Safety
@@ -325,7 +325,7 @@ pub unsafe fn fn_80720050() {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are literal.
-pub unsafe fn fn_80720230(this: usize, free: i32) -> usize {
+pub unsafe fn peach_castle_block_release_object(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -357,7 +357,7 @@ pub unsafe fn fn_80720230(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80720290(state: usize, free: i32) -> usize {
+pub unsafe fn da_peach_castle_block_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -401,7 +401,7 @@ pub unsafe fn fn_80720290(state: usize, free: i32) -> usize {
 /// `lwz r12,0xc(r12)`, so the receiver and the slot are explicit, and the tail
 /// `bl 0x807203d0` after the fifth level is the same unrolled walk as
 /// [`fn_806990b0`].
-pub unsafe fn fn_807203d0(mut object: usize) -> usize {
+pub unsafe fn peach_castle_block_walk_child_chain(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = DaPeachCastleBlock::at(object).unk_30() as usize;
@@ -411,7 +411,7 @@ pub unsafe fn fn_807203d0(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    crate::platform::in_frame(crate::platform::rel(0x8072_03D0u32), || fn_807203d0(object))
+    crate::platform::in_frame(crate::platform::rel(0x8072_03D0u32), || peach_castle_block_walk_child_chain(object))
 }
 
 /// Compares the part of a name after its `:` separator with this object's own
@@ -442,7 +442,7 @@ pub unsafe fn fn_807203d0(mut object: usize) -> usize {
 /// high - the `0x3A` separator, both lookups and the equality test are literal;
 /// the helper identities (`strchr`/`strcmp`) are the same ones used by the
 /// sibling `fn_80700ed0`.
-pub unsafe fn fn_807204b0(this: usize, name: usize) -> bool {
+pub unsafe fn peach_castle_block_compare_name_suffix(this: usize, name: usize) -> bool {
     let mut wanted = name;
     let separator = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if separator != 0 {
@@ -575,6 +575,6 @@ pub unsafe fn fn_807205a0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_8071f940() -> u32 {
+pub unsafe fn peach_castle_block_get_shared_object() -> u32 {
     0x8037_7A04
 }

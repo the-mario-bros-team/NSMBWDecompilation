@@ -13,7 +13,7 @@ use crate::ui::hud::*;
 ///
 /// Two accepted shapes:
 /// - state byte `+0x38C` equals `3` and bit `0` of the flags word `+0x4FC` is
-///   set (the same pair [`fn_80020f40`] gates on), or
+///   set (the same pair [`shell_call_back_w`] gates on), or
 /// - the stage id at `+0x08` is `0x87` or `0x85`.
 ///
 /// # Original
@@ -52,7 +52,7 @@ pub unsafe fn fn_80026bc0(this: usize) -> bool {
 /// descriptor `0x80352DB4`. A non-zero answer selects the record's own target
 /// byte `+0x38D`; a zero answer selects the first byte of the `other` record's
 /// virtual `+0x6C` digit getter (the `+0x60` vtable slot used by
-/// [`fn_80020ed0`]).
+/// [`side_block_moveset`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80026c00` at `0x80026C00` (152 bytes)
@@ -117,7 +117,7 @@ pub unsafe fn fn_80026c00(this: usize, other: usize) -> i32 {
 /// A non-null `this` must be a live record accepted by `0x8015F800`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8001d710`]: null guard, destructor call and
+/// high - byte-identical to [`s_f_state_virtual_id_da_boss_demo_destruct`]: null guard, destructor call and
 /// free guard are literal.
 pub unsafe fn fn_80026fb0(this: usize, flag: i32) -> usize {
     if this != 0 {
@@ -198,7 +198,7 @@ pub unsafe fn fn_800270f0(this: usize) -> usize {
 ///   with `node ppc159.js work/dol/main.elf 800271D0`)
 /// - observed: the sequel `cmpi`/`li r3,1`/`li r3,0` returns the boolean
 ///   equality, and `addi r3,r3,1` is applied to the second scan result without
-///   a null test, exactly as in [`fn_8001d930`].
+///   a null test, exactly as in [`s_f_state_id_da_boss_demo_is_same_name`].
 ///
 /// # Arguments
 /// - `this`: object whose virtual slot `+0x20` returns its name.
@@ -214,7 +214,7 @@ pub unsafe fn fn_800270f0(this: usize) -> usize {
 /// `name` and the returned name must be readable C strings containing a `':'`.
 ///
 /// # Confidence
-/// high - the 34 words are identical to [`fn_8001d930`] apart from the two
+/// high - the 34 words are identical to [`s_f_state_id_da_boss_demo_is_same_name`] apart from the two
 /// `bl` displacements.
 pub unsafe fn fn_800271d0(this: usize, name: usize) -> bool {
     let mut key = name;
@@ -249,7 +249,7 @@ pub unsafe fn fn_800271d0(this: usize, name: usize) -> bool {
 /// `a + 0x18` must address a live three-word descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80026b50`].
+/// high - byte-identical to [`s_f_state_id_da_en_bros_base_execute_state`].
 pub unsafe fn fn_80027290(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
@@ -276,7 +276,7 @@ pub unsafe fn fn_80027290(a: u32, b: u32) {
 /// `a + 0x24` must address a live three-word descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80026b80`].
+/// high - byte-identical to [`s_f_state_id_da_en_bros_base_finalize_state`].
 pub unsafe fn fn_800272c0(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

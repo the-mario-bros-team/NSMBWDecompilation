@@ -90,7 +90,7 @@ pub unsafe fn stage_effect_entry_destroy(entry: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - the call, the vtable address and all six clear offsets are literal.
-pub unsafe fn fn_800a8ab0(this: usize) -> usize {
+pub unsafe fn m_ef_level_effect_construct(this: usize) -> usize {
     platform::call1(W29_SUBOBJECT_CTOR, this as u32);
     let effect = LevelEffect::at(this);
     write_u32(this + LevelEffect::OFFSET_VPTR, W88_VT_80329958 as u32);
@@ -145,7 +145,7 @@ mod from_hud {
 /// high - the vtable word, both calls, the free guard and the return value are
 /// literal; the class itself is unidentified (`// unknown:` which class owns
 /// `0x80329958`).
-pub unsafe fn fn_80025f60(this: usize, mode: i32) -> usize {
+pub unsafe fn m_ef_level_effect_destroy(this: usize, mode: i32) -> usize {
     if this != 0 {
         platform::write_u32(this + LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
         platform::call1(FN_8016D4B0, p32(this));
@@ -161,7 +161,7 @@ pub unsafe fn fn_80025f60(this: usize, mode: i32) -> usize {
 
 /// Deleting destructor that installs the `0x80329958` vtable.
 ///
-/// Byte-identical to [`fn_80025f60`]: write the base vtable, unlink through
+/// Byte-identical to [`m_ef_level_effect_destroy`]: write the base vtable, unlink through
 /// `0x8016D4B0`, release the base sub-object through `0x802D7B20(this, 0)`
 /// and, for a positive `mode`, free through `0x802B9280(this)`. The redundant
 /// null test at `0x80032A68` is compiler-emitted even though the outer guard
@@ -194,10 +194,10 @@ pub unsafe fn fn_80025f60(this: usize, mode: i32) -> usize {
 /// that `0x8016D4B0`/`0x802D7B20` accept.
 ///
 /// # Confidence
-/// high - same instruction sequence as the translated [`fn_80025f60`]; the
+/// high - same instruction sequence as the translated [`m_ef_level_effect_destroy`]; the
 /// vtable word, both calls, the free guard and the return value are literal.
 /// `// unknown:` which class owns `0x80329958`.
-pub unsafe fn fn_80032a30(this: usize, mode: i32) -> usize {
+pub unsafe fn m_ef_level_one_effect_destroy(this: usize, mode: i32) -> usize {
     if this != 0 {
         platform::write_u32(this + LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
         platform::call1(FN_8016D4B0, p32(this));

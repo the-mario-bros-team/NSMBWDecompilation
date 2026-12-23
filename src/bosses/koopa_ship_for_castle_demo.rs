@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor, DaKoopaShipForCastleDemo};
 use crate::game::bases::*;
 
@@ -37,7 +38,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every table, vtable and constructor call is explicit; the class name
 /// is `// inferred:` from the `KoopaShip` BRRES loaded by [`fn_806bfb80`].
-pub unsafe fn fn_806bf680(actor: usize) {
+pub unsafe fn da_koopa_ship_for_castle_demo_da_koopa_ship_for_castle_demo_c(actor: usize) {
     // observed: 0x802DCD64 saves the callee-saved registers and leaves the
     // incoming object pointer in r3; the C uses that value as `iVar1`.
     abi_call1!(0x8009_4E80, actor);
@@ -650,8 +651,7 @@ pub unsafe fn fn_806c0a50(object: usize, name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name as usize };
 
-    let vtable = platform::read_u32(object) as usize;
-    let own_name = abi_call1!(platform::read_u32(vtable + 0x20) as usize, object);
+    let own_name = abi_call1!(object_method(object, 0x20), object);
     let own_colon = abi_call2!(0x802E_1C40, own_name, 0x3A) as usize;
 
     abi_call2!(0x802E_1AB4, own_colon + 1, tail as u32) == 0
@@ -717,7 +717,7 @@ pub unsafe fn fn_806bf670() -> u32 {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806bf630() -> usize {
+pub unsafe fn da_koopa_ship_for_castle_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x948) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x806B_F680), object);

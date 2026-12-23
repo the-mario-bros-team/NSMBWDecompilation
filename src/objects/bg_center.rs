@@ -32,7 +32,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - allocation and both stores are explicit; the class name is
 /// `// inferred:` from the adjacent `BGM_anim_dummy` loader.
-pub unsafe fn fn_8064e5f0() -> usize {
+pub unsafe fn class_init_8064e5f0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);

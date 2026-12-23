@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameBalloonStick, FBase};
 use crate::game::layouts::{DaMiniGameBalloonStickCreated, DaMiniGameBalloonStickCurrent, DaMiniGameBalloonStickTarget, Unk8082ED60};
+use crate::game::layouts::{DaMiniGameBalloonStickEntry};
 
 
 /// Loads `g3d/MG_balloon.brres` for the balloon pole or its centre model.
@@ -219,7 +220,7 @@ pub unsafe fn fn_806f7ab0(actor: usize) {
 /// high - the four clamp constants come from the pool at `0x807CC2E0..0x807CC328`
 /// and every branch is literal; the mode-3 `0x4330` ladder is a signed
 /// short-to-float conversion.
-pub unsafe fn fn_806f7bb0(this: usize) {
+pub unsafe fn execute_state_move_806f7bb0(this: usize) {
     let mode = crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_56c();
     if mode == 1 {
         let step = platform::read_f32(crate::platform::rel(0x807C_C300)); // 0.04
@@ -436,7 +437,7 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `actor` - writable `0x718`-byte storage (the size requested by
-///   [`fn_806f7400`]).
+///   [`class_init_806f7400`]).
 ///
 /// # Returns
 /// `actor`, matching the C.
@@ -450,8 +451,8 @@ pub unsafe fn fn_806f7500(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every vtable, offset and callee is explicit in the raw words; the
-/// `0x718` allocation is already recorded in [`fn_806f7400`].
-pub unsafe fn fn_806f7430(actor: usize) -> usize {
+/// `0x718` allocation is already recorded in [`class_init_806f7400`].
+pub unsafe fn da_mini_game_balloon_stick_c(actor: usize) -> usize {
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_20A0));
     DaMiniGameBalloonStick::at(actor).set_unk_524(crate::platform::rel(0x8080_2320));
@@ -563,7 +564,7 @@ pub unsafe fn fn_806f80d0(actor: usize) {
     let value = if entry == 0 {
         0
     } else {
-        platform::read_u32(entry as usize + 0xC)
+        DaMiniGameBalloonStickEntry::at(entry as usize).unk_c()
     };
     abi_call3!(0x8016_8180, actor + 0x5B0, value, actor + 0x538);
     abi_call2!(0x8016_F130, actor + 0x538, actor + DaMiniGameBalloonStick::OFFSET_UNK_52C);
@@ -591,7 +592,7 @@ pub unsafe fn fn_806f80d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the size and the constructor address are literal.
-pub unsafe fn fn_806f7400() -> usize {
+pub unsafe fn class_init_806f7400() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x718) as usize;
     if object != 0 {
         // unknown: 0x806F7430 is the in-place constructor for this class; it is

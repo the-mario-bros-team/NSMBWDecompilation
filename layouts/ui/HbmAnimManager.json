@@ -1,0 +1,38 @@
+{
+  "name": "HbmAnimManager",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 82740,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14334"
+    },
+    {
+      "offset": 82748,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1433c"
+    },
+    {
+      "offset": 82760,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14348"
+    },
+    {
+      "offset": 83636,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_146b4"
+    },
+    {
+      "offset": 83640,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_146b8"
+    }
+  ]
+}

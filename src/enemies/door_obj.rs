@@ -6,6 +6,21 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DaEnDoor, DaEnDoorObj};
+
+/// Intermediate vtable of the daEnDoor_c base, stored at +0x60 before the final vtable.
+const BASE_VTABLE: usize = 0x8030_3658;
+/// Final vtable of daEnDoorObj_c, stored at +0x60 last.
+const CLASS_VTABLE: usize = 0x80B4_51E8;
+/// Vtable written into the +0x584 animation holder by the constructor.
+const BLEND_HOLDER_VTABLE: usize = 0x80B3_30E0;
+/// Clip name 's_obj_doorA', looked up on the model bank and attached to the animation holder.
+const CLIP_NAME: usize = 0x80B4_51DC;
+/// The float 0.0 used as the blend and rate reset (fn_80a52ae0, fn_80a52c00).
+const ZERO: usize = 0x80B2_CCA4;
+/// The float 1.0 used as the door clip rate (fn_80a52bc0).
+const ONE: usize = 0x80B2_CCA8;
 
 
 /// Allocates and constructs the `0x5E0`-byte `s_obj_doorA` actor.
@@ -33,18 +48,20 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the size, stores and call order are literal; the base
 /// constructor's receiver is implicit in `r3`.
-pub unsafe fn fn_80a52980() -> usize {
-    let actor = call1(FN_801628C0, 0x5E0) as usize;
+pub unsafe fn da_en_door_obj_c_class_init() -> usize {
+    let actor = call1(F_BASE_NW, 0x5E0) as usize;
+    let sup = DaEnDoor::at(actor as usize);
+    let door = DaEnDoorObj::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, EN65_VT_80303658);
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(W77_VT_80B330E0));
-        platform::write_u32(actor + 0x5D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W78_VT_80B451E8));
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, BASE_VTABLE as u32);
+        call1(D_HEAP_ALLOCATOR_CT, door.model_holder_addr());
+        door.set_model(0);
+        call1(MDL_CT, door.owner_holder_addr());
+        call1(FANM_CT, door.blend_holder_addr());
+        platform::write_u32(door.blend_holder_addr() as usize, crate::platform::rel(BLEND_HOLDER_VTABLE as u32));
+        sup.set_unk_5d0(0);
+        platform::write_u32(actor + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
     }
     actor
 }
@@ -73,25 +90,26 @@ pub unsafe fn fn_80a52980() -> usize {
 /// # Confidence
 /// high - the clip name, the weight and all four calls are literal.
 pub unsafe fn fn_80a52ae0(actor: usize) {
+    let door = DaEnDoorObj::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
-    clip[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(W78_DAT_80B451DC) as u32);
+    clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnDoorObj::OFFSET_MODEL) as u32, crate::platform::rel(CLIP_NAME) as u32);
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        door.blend_holder_addr(),
+        door.owner_holder_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W78_DAT_80B2CCA4)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(ZERO)) as f64,
+        door.owner_holder_addr(),
+        door.blend_holder_addr(),
     );
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W78_DAT_80B2CCA4)) as f64,
-        (actor + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ZERO)) as f64,
+        door.blend_holder_addr(),
     );
 }
 
@@ -117,12 +135,13 @@ pub unsafe fn fn_80a52ae0(actor: usize) {
 /// # Confidence
 /// high - the literal rate word and the phase store are explicit.
 pub unsafe fn fn_80a52bc0(actor: usize) {
+    let door = DaEnDoorObj::at(actor);
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W78_DAT_80B2CCA8)) as f64,
-        (actor + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ONE)) as f64,
+        door.blend_holder_addr(),
     );
-    platform::write_u8(actor + 0x5B8, 3);
+    door.set_phase(3);
 }
 
 /// Stops the door actor's animation: rate and blend both reset to `0.0f`.
@@ -146,15 +165,16 @@ pub unsafe fn fn_80a52bc0(actor: usize) {
 /// # Confidence
 /// high - both calls and the shared zero word are explicit.
 pub unsafe fn fn_80a52c00(actor: usize) {
+    let door = DaEnDoorObj::at(actor);
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W78_DAT_80B2CCA4)) as f64,
-        (actor + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ZERO)) as f64,
+        door.blend_holder_addr(),
     );
     call2_f64(
-        FN_80168FE0,
-        read_f32(crate::platform::rel(W78_DAT_80B2CCA4)) as f64,
-        (actor + 0x584) as u32,
+        FANM_SET_FRAME,
+        read_f32(crate::platform::rel(ZERO)) as f64,
+        door.blend_holder_addr(),
     );
 }
 
@@ -182,10 +202,11 @@ pub unsafe fn fn_80a52c00(actor: usize) {
 /// medium - the id and the vector copy are literal; the sound helper is
 /// identified only by its call shape and the shared manager pointer.
 pub unsafe fn fn_80a52cc0(actor: usize) {
+    let body = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
-    call2(0x8006_A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        FN_80198C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         platform::read_u32(DAT_80429D60),
         0x28D,
         position.as_mut_ptr() as u32,
@@ -222,7 +243,7 @@ pub unsafe fn fn_80a52cc0(actor: usize) {
 /// identified from their method offsets.
 pub unsafe fn fn_80a52d10(actor: usize) -> u32 {
     // `lwzu r12,0x394(r3)`: the state holder is embedded at `+0x394`.
-    let owner = actor + 0x394;
+    let owner = actor + STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let target = call1(getter, owner as u32) as usize;
     let test = platform::read_u32(platform::read_u32(target) as usize + 0x14) as usize;
@@ -255,18 +276,19 @@ pub unsafe fn fn_80a52d10(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every call, the sentinel arguments and the mode test are literal.
-pub unsafe fn fn_80a52d60(actor: usize, mode: i32) -> usize {
+pub unsafe fn da_en_door_obj_destruct(actor: usize, mode: i32) -> usize {
+    let door = DaEnDoorObj::at(actor);
     if actor != 0 {
         // observed: the export still tests actor + 0x584, which cannot be null
         // once actor is non-null; kept for fidelity.
-        if actor + 0x584 != 0 {
-            call2(FN_80168D80, (actor + 0x584) as u32, 0);
+        if door.blend_holder_addr() as usize != 0 {
+            call2(FANM_DT, door.blend_holder_addr(), 0);
         }
-        call2(FN_80169D20, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, actor as u32, 0);
+        call2(MDL_DT, door.owner_holder_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, door.model_holder_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor

@@ -1,0 +1,20 @@
+{
+  "name": "RemoconPlayerView",
+  "base": null,
+  "size": 2845,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_74"
+    },
+    {
+      "offset": 2844,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b1c"
+    }
+  ]
+}

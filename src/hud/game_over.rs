@@ -42,7 +42,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dFileSelect_c` table and vtable family.
-pub unsafe fn fn_8061aec0(actor: usize) -> usize {
+pub unsafe fn game_over_construct(actor: usize) -> usize {
     let game_over = DGameOver::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -79,7 +79,7 @@ pub unsafe fn fn_8061aec0(actor: usize) -> usize {
 
 /// Shows the `+0x330` interface wrapper when the singleton reports one entry.
 ///
-/// The same `count == 1` gate as [`fn_806149a0`], with the wrapper at `+0x330`
+/// The same `count == 1` gate as [`event_opening_title_execute_state_wipe_out_end_wait`], with the wrapper at `+0x330`
 /// and the block `0x80824B80`.
 ///
 /// # Original
@@ -102,7 +102,7 @@ pub unsafe fn fn_8061aec0(actor: usize) -> usize {
 /// # Confidence
 /// medium - the `cntlzw` pair is `count == 1`; the block address and slot are
 /// literal, their meaning stays `// unknown:`.
-pub unsafe fn fn_8061b630(this: usize) {
+pub unsafe fn game_over_execute_state_fade_in_end_wait(this: usize) {
     let game_over = DGameOver::at(this);
     let singleton = platform::read_u32(0x8042_A440) as usize;
     let vtable = ptr_at(singleton);
@@ -178,7 +178,7 @@ pub unsafe fn fn_8061b450(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two calls and one store; `0x800C9380` stays address-only.
-pub unsafe fn fn_8061b790(this: usize) {
+pub unsafe fn game_over_initialize_state_disp_end_wait(this: usize) {
     let game_over = DGameOver::at(this);
     abi_call2!(0x800C_9380, this + DGameOver::OFFSET_LAYOUT, 1u32);
     game_over.set_unk_378((0) as u32);
@@ -205,7 +205,7 @@ pub unsafe fn fn_8061b790(this: usize) {
 ///
 /// # Confidence
 /// high - one call, one load and the flag update are literal.
-pub unsafe fn fn_8061b6d0(this: usize) {
+pub unsafe fn game_over_initialize_state_on_stage_anime_end_wait(this: usize) {
     let game_over = DGameOver::at(this);
     abi_call3!(0x800C_92F0, this + DGameOver::OFFSET_LAYOUT, 0u32, 0u32);
     let pane = game_over.pane() as usize;
@@ -253,7 +253,7 @@ pub unsafe fn fn_8061b6d0(this: usize) {
 /// medium - every call site, loop bound and store is literal; the record layout
 /// (`+0x1A` palette, `+0x7C4` 10 x 42 body) is inferred from the `main.dol`
 /// accessors `0x800CE260..0x800CE320`, not provable from this body alone.
-pub unsafe fn fn_8061b890() {
+pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
     let manager = platform::read_u32(0x8042_A040);
     let players = platform::read_u32(0x8042_9F7C);
     // `0x800E0380(manager, -1)` returns the record of the current slot.
@@ -469,8 +469,8 @@ pub unsafe fn fn_8061b260(this: usize) -> bool {
 /// # Confidence
 /// high - the query arguments, the vtable slot `+0x18`, the block address
 /// `0x8082_4B80` and both byte stores are literal in the raw words. Same
-/// wrapper/block pair as [`fn_8061b630`], gated differently.
-pub unsafe fn fn_8061b820(this: usize) {
+/// wrapper/block pair as [`game_over_execute_state_fade_in_end_wait`], gated differently.
+pub unsafe fn game_over_execute_state_exit_anime_end_wait(this: usize) {
     let game_over = DGameOver::at(this);
     if abi_call2!(0x800C_9610, this + DGameOver::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         let wrapper = game_over.state_mgr_addr() as usize;
@@ -574,11 +574,11 @@ pub unsafe fn fn_8061b090(this: usize, free: i32) -> usize {
 /// `screen`, its layout and the interface object at `+0x330` must be live.
 ///
 /// # Confidence
-/// high - same shape as the translated [`fn_80617860`]; the guard branch
+/// high - same shape as the translated [`file_select_execute_state_copy_decision_window_exit`]; the guard branch
 /// (`40820020 bc 4,2,0x8061b764`), the `0x18` vtable slot load
 /// (`lwz r12,0x18(r12)`) and the descriptor `addi r4,r4,19392` with
 /// `r4 = 0x80820000` are literal.
-pub unsafe fn fn_8061b720(screen: usize) {
+pub unsafe fn game_over_execute_state_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DGameOver::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DGameOver::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4BC0));
     }

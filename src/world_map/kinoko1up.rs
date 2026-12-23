@@ -1,7 +1,7 @@
 //! `daWmKinoko1up_c`: the 1-Up Toad House, a thin class over
 //! `daWmKinokoBase_c`, 1 function.
 //!
-//! Start at [`fn_8076b210`] (its only function). The fields are typed by the
+//! Start at [`da_wm_kinoko1up_ctor`] (its only function). The fields are typed by the
 //! [`DaWmKinoko1up`] view of guest memory
 //! (`layouts/worldmap/daWmKinoko1up_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -32,16 +32,16 @@ const VTABLE: u32 = 0x8081_6418;
 /// `actor`.
 ///
 /// # Side effects
-/// Runs [`fn_8076b3f0`], installs vtable `0x80816418` and clears `+0x290`.
+/// Runs [`da_wm_kinoko_base_ctor`], installs vtable `0x80816418` and clears `+0x290`.
 ///
 /// # Safety
 /// `actor` must be writable storage for the object.
 ///
 /// # Confidence
 /// high - the base call, the vtable and the store are literal.
-pub unsafe fn fn_8076b210(actor: usize) -> usize {
+pub unsafe fn da_wm_kinoko1up_ctor(actor: usize) -> usize {
     let kinoko1up = DaWmKinoko1up::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8076_B3F0u32), || fn_8076b3f0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_B3F0u32), || da_wm_kinoko_base_ctor(actor));
     platform::write_u32(actor + DaWmKinoko1up::OFFSET_VPTR, crate::platform::rel(VTABLE));
     kinoko1up.set_unk_290(0);
     actor

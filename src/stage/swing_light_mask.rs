@@ -36,7 +36,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the guard and the store are literal; `0x802B9280` is printed with
 /// no arguments, so only its first slot (the object) is supplied.
-pub unsafe fn fn_800cd0d0(this: usize, owned: i32) -> usize {
+pub unsafe fn d_swing_light_mask_destruct(this: usize, owned: i32) -> usize {
     if this != 0 && owned > 0 {
         platform::call1(W71_DELETE_ONE, this as u32);
     }

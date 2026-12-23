@@ -1,18 +1,24 @@
-//! `dWmSeManager_c`: 16 functions.
+//! `dWmSeManager_c`: the world-map sound manager, 16 functions.
 //!
-//! Moved from `src/game/worldmap.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`se_param_t_dtor`] (its first function). The fields are typed by the
+//! [`DWmSeManager`] view of guest memory
+//! (`layouts/worldmap/dWmSeManager_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DWmSeManager};
 
 
 /// Runs the teardown/free call for `base` when both it and the count are
 /// positive.
 ///
 /// `// unknown:` Ghidra shows `FUN_802B9280()` with no arguments. The sibling
-/// destructor [`fn_80103000`] calls `FUN_802B9280(param_1)`, so the object
+/// destructor [`effect_param_t_dtor`] calls `FUN_802B9280(param_1)`, so the object
 /// pointer is the probable `r3` value, but this body does not prove it. The
 /// translation preserves the evidence call0.
 ///
@@ -35,7 +41,7 @@ use crate::game::worldmap::*;
 ///
 /// # Confidence
 /// high - control flow is clear and `r3` is `base` at the call.
-pub unsafe fn fn_80103ed0(base: usize, count: i32) -> usize {
+pub unsafe fn se_param_t_dtor(base: usize, count: i32) -> usize {
     if base != 0 && count > 0 {
         // observed 0x80103EF4: `r3` is still `base` (the delete takes it).
         platform::call1(FUN_802B9280, base as u32);
@@ -95,7 +101,7 @@ pub unsafe fn wm_effect_manager_destroy() {
 /// Runs the effect-slot destructor and optionally frees the base.
 ///
 /// Calls `0x802DCA98(base + 0x24, 0x80103ED0, 0x34, 0x1E)`, which walks
-/// `0x1E` objects of `0x34` bytes and invokes [`fn_80103ed0`] on each. When
+/// `0x1E` objects of `0x34` bytes and invokes [`se_param_t_dtor`] on each. When
 /// `free_base > 0` it then calls `0x802B9280(base)`. Returns `base` unchanged.
 ///
 /// # Original
@@ -171,6 +177,7 @@ pub unsafe fn wm_effect_slot_release(base: usize, free_base: i32) -> usize {
 /// high - every store, allocation size and call order is explicit. The roles
 /// of the six child objects are `// inferred:` from their vtable slots only.
 pub unsafe fn wm_effect_pool_init(base: usize) {
+    let sounds = DWmSeManager::at(base);
     let mut group = base;
     let mut remaining = 10;
     loop {
@@ -232,7 +239,7 @@ pub unsafe fn wm_effect_pool_init(base: usize) {
         platform::write_u8(shared + 0xB4, 0);
         platform::write_u32(shared, 0x8032_1B70);
     }
-    platform::write_u32(base + 0x20, shared as u32);
+    sounds.set_unk_20(shared as u32);
     let shared_index = wm_effect_slot_index(base, 0);
     platform::write_u32(shared + 0xAC, shared_index);
     let aux = platform::call1(FUN_802B9210, 0xAC) as usize;
@@ -249,7 +256,7 @@ pub unsafe fn wm_effect_pool_init(base: usize) {
         platform::write_u32(aux + 0x58, 1);
         platform::write_u32(aux, 0x8032_E038);
     }
-    platform::write_u32(base + 0x04, aux as u32);
+    sounds.set_unk_4(aux as u32);
     let mut k = 0usize;
     let mut dst = base + 0x08;
     while k < 2 {
@@ -276,7 +283,7 @@ pub unsafe fn wm_effect_pool_init(base: usize) {
 ///
 /// The byte is `base + index * 0x34 + 0x50`. This is the pool that
 /// [`wm_effect_pool_init`] fills; it is unrelated to the `0x150`-byte pool's
-/// [`fn_801034e0`].
+/// [`d_wm_effect_manager_end_effect`].
 ///
 /// # Original
 /// - Ghidra: `FUN_801055D0` at `0x801055D0` (20 bytes)
@@ -776,6 +783,7 @@ pub unsafe fn wm_effect_mode_resource_id(_base: usize, tag: u32) -> u32 {
 /// buffers are sized from the callee's write pattern (`0x800FC4F0` writes three
 /// words, `0x8006A5E0` reads three and writes two).
 pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
+    let sounds = DWmSeManager::at(base);
     let record = (base as isize + (index as isize) * EFFECT_POOL_STRIDE as isize) as usize;
     // local_28 / local_24: two floats passed by pointer to the renderers.
     let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -820,7 +828,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
     if kind == 0 {
         let short_ptr = platform::read_u32(record + 0x40) as usize;
         if tag == 0x0C {
-            let object = platform::read_u32(base + 0x20) as usize;
+            let object = sounds.unk_20() as usize;
             let channel = wm_effect_channel(base, platform::read_u32(record + 0x4C));
             platform::write_u32(object + 0xB0, channel);
             let vtable = platform::read_u32(object) as usize;
@@ -853,7 +861,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
             }
         }
     } else if kind == 2 {
-        let object = platform::read_u32(base + 0x0C) as usize;
+        let object = sounds.unk_c() as usize;
         let vtable = platform::read_u32(object) as usize;
         let short_ptr = platform::read_u32(record + 0x40) as usize;
         if short_ptr == 0 {
@@ -879,7 +887,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
             );
         }
     } else if kind == 3 {
-        let object = platform::read_u32(base + 0x04) as usize;
+        let object = sounds.unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
         let short_ptr = platform::read_u32(record + 0x40) as usize;
         if short_ptr == 0 {
@@ -901,7 +909,7 @@ pub unsafe fn wm_effect_record_dispatch(base: usize, index: i32) {
             );
         }
     } else if kind == 4 {
-        let object = platform::read_u32(base + 0x08) as usize;
+        let object = sounds.unk_8() as usize;
         let vtable = platform::read_u32(object) as usize;
         let entry = platform::read_u32(vtable + 0x2C) as usize;
         platform::call5(
@@ -1068,6 +1076,7 @@ pub unsafe fn wm_effect_record_play_position(
 /// medium - the call sequence is explicit; the local two-float projection is
 /// sized from `0x8006A5E0`'s write pattern.
 pub unsafe fn wm_effect_record_submit(base: usize, tag: u32, transform: usize, action: u32) {
+    let sounds = DWmSeManager::at(base);
     let id = wm_effect_resource_id(base, tag);
     if id == 0 {
         return;
@@ -1076,7 +1085,7 @@ pub unsafe fn wm_effect_record_submit(base: usize, tag: u32, transform: usize, a
     if kind == 2 {
         let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
         platform::call2(FUN_8006A5E0, projected.as_mut_ptr() as u32, transform as u32);
-        let object = platform::read_u32(base + 0x0C) as usize;
+        let object = sounds.unk_c() as usize;
         let vtable = platform::read_u32(object) as usize;
         let entry = platform::read_u32(vtable + 0x20) as usize;
         platform::call4(
@@ -1087,14 +1096,14 @@ pub unsafe fn wm_effect_record_submit(base: usize, tag: u32, transform: usize, a
             action,
         );
     } else if kind == 3 {
-        let object = platform::read_u32(base + 0x04) as usize;
+        let object = sounds.unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
         let entry = platform::read_u32(vtable + 0x24) as usize;
         platform::call3(entry, object as u32, id, action);
     } else if kind == 4 {
         let mut projected = crate::platform::GuestLocal::new( [0u32; 2]);
         platform::call2(FUN_8006A5E0, projected.as_mut_ptr() as u32, transform as u32);
-        let object = platform::read_u32(base + 0x08) as usize;
+        let object = sounds.unk_8() as usize;
         let vtable = platform::read_u32(object) as usize;
         let entry = platform::read_u32(vtable + 0x20) as usize;
         platform::call4(

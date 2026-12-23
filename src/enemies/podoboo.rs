@@ -2,9 +2,9 @@
 //! A rising bubble with a fog halo (bubble_fog, bubble_fog2) and eight bubble_tail segments.
 //! Two phases: ramp (phase 0, a countdown and water probe seed the rise) and arming (phase 1, a hit pops it).
 //! After the rise, a fade (fade_ramp) steps the two fog alphas.
-//! Impacts: an ice impact (fn_80a2dcc0) and forwarders to a child's impact handler (fn_80a2dc00, fn_80a2dc30).
+//! Impacts: an ice impact (da_en_bubble_hit_callback_ice) and forwarders to a child's impact handler (da_en_bubble_normal_vs_pl_hit_check, da_en_bubble_normal_vs_yoshi_hit_check).
 //! Magma-wave band check (fn_80a2ec00) and water probe (fn_80a2eb40) sit beside the rise logic.
-//! Start at fn_80a2ef70 (per-frame update) and fn_80a2dfe0 (model build).
+//! Start at da_en_bubble_execute_state_up_move (per-frame update) and fn_80a2dfe0 (model build).
 
 #![allow(unused_imports)]
 
@@ -77,7 +77,7 @@ const STR_WM_EN_MAGMAWAVE: u32 = 0x80B3_C378;
 /// `0x80A2EA60`/`EA60`/`E970`/`EC00` helpers are called by address because
 /// their own exports are distorted, and the `+0xB58` random call is inferred to
 /// be a bounded `0..=arg` draw.
-pub unsafe fn fn_80a2ef70(actor: usize) {
+pub unsafe fn da_en_bubble_execute_state_up_move(actor: usize) {
     let bubble = DaEnBubble::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -177,7 +177,7 @@ pub unsafe fn fn_80a2ef70(actor: usize) {
 /// # Confidence
 /// medium - the compare and both stores are literal; the leading call has no
 /// visible argument or role in the export.
-pub unsafe fn fn_80a2f170(actor: usize) {
+pub unsafe fn da_en_bubble_initialize_state_die_fall(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_EN_INITIALIZE_STATE_DIE_FALL, actor as u32);
     if !(body.speed().x() > ro_f32(F_0)) {
@@ -260,7 +260,7 @@ pub unsafe fn fn_80a2f830(this: usize) -> usize {
 /// # Confidence
 /// high - the two `strrchr` calls, the `+1` skips and the `strcmp` are literal.
 /// The second `strrchr` result is not null-checked, exactly as in the stream.
-pub unsafe fn fn_80a2f910(this: usize, name: *const u8) -> u32 {
+pub unsafe fn da_en_bubble_post_delete(this: usize, name: *const u8) -> u32 {
     let mut candidate = name as u32;
     let first = call2(STRRCHR, candidate, 0x3A);
     if first != 0 {
@@ -295,7 +295,7 @@ pub unsafe fn fn_80a2f910(this: usize, name: *const u8) -> u32 {
 ///
 /// # Confidence
 /// high - the single null guard, the sign test and both calls are literal.
-pub unsafe fn fn_80a2f670(this: usize, free_count: i32) -> usize {
+pub unsafe fn da_en_bubble_create_80a2f670(this: usize, free_count: i32) -> usize {
     if this != 0 {
         let _ = call2(S_STATE_ID_DT, this as u32, 0);
         if free_count > 0 {
@@ -328,8 +328,8 @@ pub unsafe fn fn_80a2f670(this: usize, free_count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the second `beq` at `0x80A2F6F4` re-tests the `CR0` of the first and
-/// is never taken; the live path matches [`fn_80a2f670`].
-pub unsafe fn fn_80a2f6d0(this: usize, free_count: i32) -> usize {
+/// is never taken; the live path matches [`da_en_bubble_create_80a2f670`].
+pub unsafe fn da_en_bubble_create_80a2f6d0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         // observed: `0x80A2F6F4` is a second `beq` on the same compare as
         // `0x80A2F6F0`, so only the live path is modelled.
@@ -410,7 +410,7 @@ pub unsafe fn fn_80a2f740() -> u32 {
 /// # Confidence
 /// medium - byte-identical to [`fn_80a25f00`] apart from the `+0x18` adjust;
 /// `interface_call` models the hidden `r12` operand.
-pub unsafe fn fn_80a2f9d0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_bubble_draw(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x18` at 0x80A2F9E4.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -437,7 +437,7 @@ pub unsafe fn fn_80a2f9d0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the offset is literal and `interface_call` models the hidden `r12` operand.
-pub unsafe fn fn_80a2fa00(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_bubble_pre_draw(param_1: u32, param_2: u32) {
     // observed: `addi r12,r5,0x24` at 0x80A2FA14.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -529,7 +529,7 @@ pub unsafe fn fn_80a2d9b0(this: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the guard and the slot are literal; the slot's role is inferred.
-pub unsafe fn fn_80a2dc00(id: u32, _context: u32, holder: usize) {
+pub unsafe fn da_en_bubble_normal_vs_pl_hit_check(id: u32, _context: u32, holder: usize) {
     let child = platform::read_u32(holder + 4) as usize;
     if child == 0 {
         return;
@@ -542,7 +542,7 @@ pub unsafe fn fn_80a2dc00(id: u32, _context: u32, holder: usize) {
     );
 }
 
-/// Same impact forwarder as fn_80a2dc00; the two are identical.
+/// Same impact forwarder as da_en_bubble_normal_vs_pl_hit_check; the two are identical.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2dc30` at `0x80A2DC30` (40 bytes)
@@ -559,8 +559,8 @@ pub unsafe fn fn_80a2dc00(id: u32, _context: u32, holder: usize) {
 /// The child, when non-null, must be a live actor with a valid vtable.
 ///
 /// # Confidence
-/// medium - same literal sequence as [`fn_80a2dc00`].
-pub unsafe fn fn_80a2dc30(id: u32, _context: u32, holder: usize) {
+/// medium - same literal sequence as [`da_en_bubble_normal_vs_pl_hit_check`].
+pub unsafe fn da_en_bubble_normal_vs_yoshi_hit_check(id: u32, _context: u32, holder: usize) {
     let child = platform::read_u32(holder + 4) as usize;
     if child == 0 {
         return;
@@ -601,7 +601,7 @@ pub unsafe fn fn_80a2dc30(id: u32, _context: u32, holder: usize) {
 /// # Confidence
 /// medium - every call, string and store is literal; `0x80097EA0`'s dropped
 /// argument and the slot `+0x6C`'s zero-argument shape are inferred.
-pub unsafe fn fn_80a2dcc0(this: usize, _context: u32, holder: usize) -> u32 {
+pub unsafe fn da_en_bubble_hit_callback_ice(this: usize, _context: u32, holder: usize) -> u32 {
     let bubble = DaEnBubble::at(this);
     let body = DBaseActor::at(this);
     // observed 0x80A2DCDC: r3 = this, r4 = context and r5 = holder are still

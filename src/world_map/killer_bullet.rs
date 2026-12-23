@@ -1,7 +1,7 @@
 //! `daWmKillerBullet_c`: the Bullet Bill of the map that is launched at the
 //! player (`killer` model), 27 functions.
 //!
-//! Start at [`fn_80768d70`] (it loads the models). The fields are typed by the
+//! Start at [`da_wm_killer_bullet_create_model`] (it loads the models). The fields are typed by the
 //! [`DaWmKillerBullet`] view of guest memory
 //! (`layouts/worldmap/daWmKillerBullet_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -51,7 +51,7 @@ const VTABLE: u32 = 0x8081_61C0;
 ///
 /// # Confidence
 /// high - the vtable, the two helper calls and the store are literal.
-pub unsafe fn fn_80768800(actor: usize) -> usize {
+pub unsafe fn da_wm_killer_bullet_ctor(actor: usize) -> usize {
     let killer_bullet = DaWmKillerBullet::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     platform::write_u32(actor + DaWmKillerBullet::OFFSET_VPTR, crate::platform::rel(VTABLE));
@@ -190,7 +190,7 @@ pub unsafe fn fn_80768cf0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all three resource strings and every call are literal.
-pub unsafe fn fn_80768d70(actor: usize) {
+pub unsafe fn da_wm_killer_bullet_create_model(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -254,7 +254,7 @@ pub unsafe fn fn_80768d70(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; the meaning of the model `+0xC` scale
 /// field and of `0x807CF034` are inferred.
-pub unsafe fn fn_80768e40(actor: usize) {
+pub unsafe fn da_wm_killer_bullet_calc_model(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let model = killer_bullet.unk_1fc() as usize;

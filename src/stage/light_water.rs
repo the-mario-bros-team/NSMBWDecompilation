@@ -32,7 +32,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the two `lwz r12,0x430/0x45C` + `lwz r12,0x14` dispatches and their
 /// receiver-adjusted `addi` arguments are literal.
-pub unsafe fn fn_8073b240(this: usize) {
+pub unsafe fn da_light_water_execute_state_wait(this: usize) {
     vmethod0(this + DaLightWater::OFFSET_UNK_430, 0x14);
     vmethod0(this + DaLightWater::OFFSET_UNK_45C, 0x14);
 }
@@ -63,7 +63,7 @@ pub unsafe fn fn_8073b240(this: usize) {
 /// # Confidence
 /// high - the null test, the `free > 0` guard (`cmpi cr0,r31,0` + `bge` over the
 /// release call) and both calls are explicit.
-pub unsafe fn fn_8073b440(this: usize, free: i32) -> usize {
+pub unsafe fn light_water_destroy_name_state(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -103,7 +103,7 @@ pub unsafe fn fn_8073b440(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the null guard, all five sub-object offsets, the base destructor and
 /// the `free > 0` test are explicit; the class name is `// unknown:`.
-pub unsafe fn fn_8073b290(object: usize, free: i32) -> usize {
+pub unsafe fn light_water_destroy_inline_subobjects(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_A780, object + DaLightWater::OFFSET_UNK_488, 0xFFFF_FFFF);
         abi_call2!(0x8016_5E70, object + DaLightWater::OFFSET_UNK_45C, 0xFFFF_FFFF);
@@ -252,7 +252,7 @@ pub unsafe fn fn_8073b590(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - both pane names, the virtual slot and all three animation calls are
 /// explicit.
-pub unsafe fn fn_8073b020(actor: usize) {
+pub unsafe fn light_water_load_torch_model(actor: usize) {
     abi_call6!(
         0x8016_A7F0,
         actor + DaLightWater::OFFSET_UNK_3D0,
@@ -371,7 +371,7 @@ pub unsafe fn fn_8073b020(actor: usize) {
 /// callee reads from the outgoing parameter area; Ghidra renders the dispatch
 /// without arguments and no existing helper passes an aggregate by value, so the
 /// call is modelled receiver-only, like the other `lwzu` wrappers.
-pub unsafe fn fn_8073b1b0(this: usize) {
+pub unsafe fn light_water_copy_position_notify(this: usize) {
     let base_actor = DBaseActor::at(this);
     let light_water = DaLightWater::at(this);
     let x = base_actor.pos().x();
@@ -418,7 +418,7 @@ pub unsafe fn fn_8073b1b0(this: usize) {
 /// high - the stack slots are the lost by-pointer position/angle pair of
 /// `0x80064AF0`; the three angle setters and the `+0x10` virtual are literal,
 /// and `0x807CDCAC` is `8.0`.
-pub unsafe fn fn_8073af20(this: usize) {
+pub unsafe fn light_water_rebuild_raised_transform(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),

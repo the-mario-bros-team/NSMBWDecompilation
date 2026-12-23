@@ -45,7 +45,7 @@ use crate::game::layouts::{DaEnBlockSwichEffect};
 /// # Confidence
 /// high - the size, both vtable words and every call are literal; only the
 /// class name is inferred.
-pub unsafe fn fn_80a23300() -> usize {
+pub unsafe fn class_init_80a23300() -> usize {
     let actor = call1(FN_801628C0, 0x700) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
@@ -205,8 +205,8 @@ pub unsafe fn fn_80a23850(actor: usize) -> u32 {
 /// plays one sound.
 ///
 /// # Safety
-/// `actor` must be a live actor with `+0x6F8` in `0..3` and a readable `+0x38F`
-/// player byte.
+/// `actor` must be a live actor with `+0x6F8` in `0..3`; the spawn latch globals
+/// `0x80429D18`/`0x80429D20`/`0x80429D24` must be writable.
 ///
 /// # Confidence
 /// medium - every constant, index and call is literal; the five-argument shape
@@ -322,7 +322,7 @@ pub unsafe fn fn_80a23ec0(state: usize, free_flag: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa6240`].
+/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
 ///
 /// # Confidence
 /// medium - the call is literal; the `r12` receiver shuffle is outside the
@@ -347,7 +347,7 @@ pub unsafe fn fn_80a23fe0(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa6240`].
+/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
 ///
 /// # Confidence
 /// medium - identical to [`fn_80a23fe0`]; the call itself is literal.

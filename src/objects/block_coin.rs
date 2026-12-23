@@ -31,7 +31,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - allocation size, base call and vtable store are literal; Ghidra drops
 /// the base constructor's `this`, restored as `object`.
-pub unsafe fn fn_80652760() -> usize {
+pub unsafe fn class_init_80652760() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object == 0 {
         return 0;

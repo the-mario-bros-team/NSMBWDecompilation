@@ -1,7 +1,7 @@
 //! `daWmItem_c`: the item that sits on the world map (mushroom, fire flower,
 //! propeller, ice flower, penguin suit, star, ...), 7 functions.
 //!
-//! Start at [`fn_80767390`] (the actor's `create`); the layout is
+//! Start at [`da_wm_item_create`] (the actor's `create`); the layout is
 //! [`DaWmItem`] (`layouts/worldmap/daWmItem_c.json`). The actor derives from
 //! `dBaseActor_c` directly. Its `execute` (`0x80767440`), `doDelete`
 //! (`0x80767590`) and two draw methods (`0x807674B0`, `0x80767520`, vtable
@@ -69,7 +69,7 @@ const FLOAT_FRONT_Z: usize = 0x807C_EFB4;
 ///
 /// # Confidence
 /// high - every vtable, offset and callee address is literal.
-pub unsafe fn fn_80767240(actor: usize) -> usize {
+pub unsafe fn da_wm_item_ctor(actor: usize) -> usize {
     let item = DaWmItem::at(actor);
     abi_call1!(0x8006_C6D0, actor); // dBaseActor_c::dBaseActor_c
     platform::write_u32(actor + DaWmItem::OFFSET_VPTR, crate::platform::rel(VTABLE));
@@ -115,7 +115,7 @@ pub unsafe fn fn_80767240(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, the five releases and the free gate are literal.
-pub unsafe fn fn_80767300(actor: usize, free: i32) -> usize {
+pub unsafe fn da_wm_item_dtor(actor: usize, free: i32) -> usize {
     if actor != 0 {
         let item = DaWmItem::at(actor);
         abi_call2!(0x8016_6A70, item.tex_pat_anim_addr(), 0xFFFF_FFFF); // ~anmTexPat_c
@@ -138,14 +138,14 @@ pub unsafe fn fn_80767300(actor: usize, free: i32) -> usize {
 /// - `daWmItem_c::create` at `0x80767390` (164 bytes), vtable slot 0.
 ///
 /// # Arguments
-/// * `actor` - the actor built by [`fn_80767240`].
+/// * `actor` - the actor built by [`da_wm_item_ctor`].
 ///
 /// # Returns
 /// `1`.
 ///
 /// # Side effects
 /// Sets the position to `(0, 1000, 0)`, the scale rate to 1, loads the model
-/// ([`fn_807675a0`]), pre-tints a star's scale, and sets the state flags and
+/// ([`da_wm_item_create_model`]), pre-tints a star's scale, and sets the state flags and
 /// clip ids.
 ///
 /// # Safety
@@ -153,7 +153,7 @@ pub unsafe fn fn_80767300(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every constant, store and call is literal.
-pub unsafe fn fn_80767390(actor: usize) -> u32 {
+pub unsafe fn da_wm_item_create(actor: usize) -> u32 {
     let item = DaWmItem::at(actor);
     let pos = item.as_d_base_actor().pos();
     pos.set_x(platform::read_f32(crate::platform::rel(FLOAT_ZERO)));
@@ -163,7 +163,7 @@ pub unsafe fn fn_80767390(actor: usize) -> u32 {
     rate.set_x(platform::read_f32(crate::platform::rel(FLOAT_ONE)));
     rate.set_y(platform::read_f32(crate::platform::rel(FLOAT_ONE)));
     rate.set_z(platform::read_f32(crate::platform::rel(FLOAT_ONE)));
-    crate::platform::in_frame(crate::platform::rel(0x8076_75A0u32), || fn_807675a0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_75A0u32), || da_wm_item_create_model(actor));
     if item.item_type() == ITEM_STAR {
         let tint = platform::read_f32(crate::platform::rel(FLOAT_STAR_SCALE));
         let scale = item.as_d_base_actor().scale();
@@ -205,7 +205,7 @@ pub unsafe fn fn_80767390(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the tables and calls are literal; the 100-byte path buffer is
 /// rebuilt from `0x800046B4` (`memset`) and three `0x802E1A68` appends.
-pub unsafe fn fn_807675a0(actor: usize) {
+pub unsafe fn da_wm_item_create_model(actor: usize) {
     let item = DaWmItem::at(actor);
     let item_type = item.item_type();
     let kind = item_type as usize;
@@ -359,7 +359,7 @@ pub unsafe fn fn_807675a0(actor: usize) {
 ///
 /// # Confidence
 /// high - every load, store and call is literal.
-pub unsafe fn fn_80767840(actor: usize) {
+pub unsafe fn da_wm_item_update_anim(actor: usize) {
     let item = DaWmItem::at(actor);
     let request = item.anim_request();
     if item.anim_id() == request {
@@ -408,7 +408,7 @@ pub unsafe fn fn_80767840(actor: usize) {
 ///
 /// # Confidence
 /// high - every constant, store and call is literal.
-pub unsafe fn fn_807678c0(actor: usize) {
+pub unsafe fn da_wm_item_update_visiblity(actor: usize) {
     let item = DaWmItem::at(actor);
     let scale = item.as_d_base_actor().scale();
     let rate = item.scale_rate();
@@ -454,17 +454,17 @@ pub unsafe fn fn_807678c0(actor: usize) {
 /// The new actor, or `0` if the allocation failed.
 ///
 /// # Side effects
-/// `fBase_c::operator new` of `0x210` bytes, then [`fn_80767240`].
+/// `fBase_c::operator new` of `0x210` bytes, then [`da_wm_item_ctor`].
 ///
 /// # Safety
 /// Must run inside the game's actor creation.
 ///
 /// # Confidence
 /// high - the size and both calls are literal.
-pub unsafe fn fn_80767210() -> usize {
+pub unsafe fn da_wm_item_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, DaWmItem::SIZE) as usize; // fBase_c::operator new
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8076_7240u32), || fn_80767240(object));
+        crate::platform::in_frame(crate::platform::rel(0x8076_7240u32), || da_wm_item_ctor(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }

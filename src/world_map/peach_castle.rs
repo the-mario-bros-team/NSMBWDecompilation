@@ -1,6 +1,6 @@
 //! `daWmPeachCastle_c`: Peach's Castle on the world map, 11 functions.
 //!
-//! Start at [`fn_80777150`] (it loads the model resources). The fields are
+//! Start at [`da_wm_peach_castle_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmPeachCastle`] view of guest memory
 //! (`layouts/worldmap/daWmPeachCastle_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -45,7 +45,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_75C8;
 ///
 /// # Confidence
 /// high - every call, vtable and store is literal.
-pub unsafe fn fn_80776df0(this: usize) -> usize {
+pub unsafe fn da_wm_peach_castle_ctor(this: usize) -> usize {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     peach_castle.set_unk_184(0xFFFF_FFFF);
@@ -77,7 +77,7 @@ pub unsafe fn fn_80776df0(this: usize) -> usize {
 /// Always `1` (the "actor started" result consumed by the state machine).
 ///
 /// # Side effects
-/// Calls [`fn_80777150`] (model load), [`fn_807772a0`] (transform) and
+/// Calls [`da_wm_peach_castle_create_model`] (model load), [`da_wm_peach_castle_calc_model`] (transform) and
 /// [`fn_807770b0`] (per-frame), copies the position `+0xAC..+0xB4` to
 /// `+0x128..+0x130` and writes the constant `0x807CF4D0` to `+0x134`.
 ///
@@ -89,8 +89,8 @@ pub unsafe fn fn_80776df0(this: usize) -> usize {
 pub unsafe fn fn_80776f60(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8077_7150u32), || fn_80777150(this));
-    crate::platform::in_frame(crate::platform::rel(0x8077_72A0u32), || fn_807772a0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_7150u32), || da_wm_peach_castle_create_model(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_72A0u32), || da_wm_peach_castle_calc_model(this));
     crate::platform::in_frame(crate::platform::rel(0x8077_70B0u32), || fn_807770b0(this));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
@@ -197,7 +197,7 @@ pub unsafe fn fn_80777130(this: usize) {
 ///
 /// # Confidence
 /// high - every address, pool size and loop bound is literal.
-pub unsafe fn fn_80777150(this: usize) {
+pub unsafe fn da_wm_peach_castle_create_model(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -279,7 +279,7 @@ pub unsafe fn fn_80777150(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Identical sequence to [`fn_80776b50`] but with the model at `+0x1A8`.
+/// Identical sequence to [`da_wm_peach_calc_model`] but with the model at `+0x1A8`.
 ///
 /// # Safety
 /// The actor and its model must be live.
@@ -287,7 +287,7 @@ pub unsafe fn fn_80777150(this: usize) {
 /// # Confidence
 /// high - the position words are the lost `f32` arguments of `0x801C0BD0`;
 /// all other calls are literal.
-pub unsafe fn fn_807772a0(this: usize) {
+pub unsafe fn da_wm_peach_castle_calc_model(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     let body = DBaseActor::at(this);
     // observed: the three position words are the lost arguments of 0x801C0BD0.

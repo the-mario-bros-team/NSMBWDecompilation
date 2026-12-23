@@ -7,9 +7,9 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnBirikyu, DaEnLineBirikyu, FBase};
+use crate::game::layouts::{AmpLineController, AmpLineHolder, AmpLineLinked, DActor, DBaseActor, DaEnBirikyu, DaEnLineBirikyu, FBase};
 
-/// The clip name body_wait, bound to the model by fn_80abca30.
+/// The clip name body_wait, bound to the model by da_en_line_birikyu_initialize_state_appear.
 const CLIP_BODY_WAIT: usize = 0x80B5_776C;
 /// The float 1.0: the first body_wait rate and the rate of the grow step outside sub-state 1.
 const RATE_ONE: usize = 0x80B3_0060;
@@ -19,9 +19,9 @@ const GROWTH_RATE: usize = 0x80B3_0064;
 const STEP_LIMIT_A: usize = 0x80B3_0068;
 /// The float 0.0625: the second step limit of the grow step outside sub-state 1.
 const STEP_LIMIT_B: usize = 0x80B3_006C;
-/// The float 0.0: the animation restart rate of fn_80abc7e0; its word also seeds the +0x724 field.
+/// The float 0.0: the animation restart rate of da_en_line_birikyu_execute; its word also seeds the +0x724 field.
 const ZERO: usize = 0x80B3_0010;
-/// The twelve-byte zero block installed at +0x148 by fn_80abcab0.
+/// The twelve-byte zero block installed at +0x148 by da_en_line_birikyu_finalize_state_appear.
 const ZERO_POSE_RECORD: usize = 0x80B2_B4C4;
 /// State descriptor (states.txt: Wait) entered through vtable slot +0xD4 when the grow completes.
 const STATE_WAIT: usize = 0x80B6_F558;
@@ -57,7 +57,7 @@ const STR_80358004: usize = 0x8035_8004;
 ///
 /// # Confidence
 /// high - the clip name, the rates and the sub-state store are literal.
-pub unsafe fn fn_80abca30(actor: usize) {
+pub unsafe fn da_en_line_birikyu_initialize_state_appear(actor: usize) {
     let sup = DaEnBirikyu::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
@@ -109,7 +109,7 @@ pub unsafe fn fn_80abca30(actor: usize) {
 /// # Confidence
 /// medium - the installer pair and the table read are literal; the table's
 /// element meaning is not established.
-pub unsafe fn fn_80abcab0(actor: usize) {
+pub unsafe fn da_en_line_birikyu_finalize_state_appear(actor: usize) {
     let act = DActor::at(actor);
     call3(
         D_CC_SET,
@@ -150,11 +150,12 @@ pub unsafe fn fn_80abcab0(actor: usize) {
 /// medium - the two rate pairs, the guard and the state switch are literal;
 /// the `0x8015F470` interpolation contract is inferred from its two-rate
 /// argument pair.
-pub unsafe fn fn_80abcb10(actor: usize) {
+pub unsafe fn da_en_line_birikyu_execute_state_appear(actor: usize) {
     let sup = DaEnBirikyu::at(actor);
     let holder = platform::read_u32(sup.model_addr() as usize) as usize;
+    let holder_obj = AmpLineHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_obj.unk_1c() as usize,
         sup.model_addr(),
     );
 
@@ -419,11 +420,12 @@ pub unsafe fn fn_80abc610(actor: usize, requested: u32) {
 /// # Confidence
 /// medium - every call and store is literal; the meaning of the `+0x390`
 /// dormancy byte and of the virtual `+0x14` result is inferred.
-pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
+pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let line = DaEnLineBirikyu::at(actor);
     let sup = DaEnBirikyu::at(actor);
     let linked = fn_80abc9a0(actor) as usize;
+    let linked_obj = AmpLineLinked::at(linked as usize);
     if linked == 0 {
         call1(F_BASE_DELETE_REQUEST, actor as u32);
         return 1;
@@ -431,7 +433,7 @@ pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
 
     let controller = platform::read_u32(actor + STATE_MGR) as usize;
     call1(
-        platform::read_u32(controller + 0x10) as usize,
+        AmpLineController::at(controller as usize).unk_10() as usize,
         (actor + STATE_MGR) as u32,
     );
 
@@ -444,7 +446,7 @@ pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
     if !act.unk_390() {
         let controller = platform::read_u32(actor + STATE_MGR) as usize;
         let record = call1(
-            platform::read_u32(controller + 0x28) as usize,
+            AmpLineController::at(controller as usize).unk_28() as usize,
             (actor + STATE_MGR) as u32,
         ) as usize;
         let vtable = platform::read_u32(record) as usize;
@@ -455,8 +457,9 @@ pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
         );
         if hits == 0 {
             let holder = platform::read_u32(sup.anm_clr_addr() as usize) as usize;
+            let holder_obj = AmpLineHolder::at(holder as usize);
             call1(
-                platform::read_u32(holder + 0x14) as usize,
+                holder_obj.unk_14() as usize,
                 sup.anm_clr_addr(),
             );
             restart = false;
@@ -473,10 +476,10 @@ pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
 
     let shift = line.player_bit() & 0x1F;
     let bit = 1u16 << shift;
-    let mask = platform::read_u16(linked + 0x614);
-    platform::write_u16(linked + 0x614, mask & !bit);
+    let mask = linked_obj.unk_614();
+    linked_obj.set_unk_614(mask & !bit);
     if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 1) != 0 {
-        platform::write_u16(linked + 0x614, platform::read_u16(linked + 0x614) | bit);
+        linked_obj.set_unk_614(linked_obj.unk_614() | bit);
     }
     1
 }

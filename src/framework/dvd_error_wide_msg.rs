@@ -39,8 +39,8 @@ impl DDvdErrorWideMsg {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Resets `+0xE0` through [`fn_80107c70`], installs the pointer table through
-/// [`fn_80107ad0`], then clears `0xE0` bytes starting at `+0x00`.
+/// Resets `+0xE0` through [`lang_loc_construct`], installs the pointer table through
+/// [`lang_loc_string_construct`], then clears `0xE0` bytes starting at `+0x00`.
 ///
 /// # Safety
 /// `this` must be writable for `0x150` bytes.
@@ -48,11 +48,11 @@ impl DDvdErrorWideMsg {
 /// # Confidence
 /// high - the two calls and the two interleaved clear loops are literal; the
 /// loops cover `0x00..0xE0` exactly.
-pub unsafe fn fn_80107890(this: usize) -> usize {
+pub unsafe fn d_dvd_error_wide_msg_construct(this: usize) -> usize {
     let msg = DDvdErrorWideMsg::at(this);
-    fn_80107c70(msg.language().addr() as usize);
+    lang_loc_construct(msg.language().addr() as usize);
     let names = msg.language_names().addr() as usize;
-    crate::platform::in_frame(0x8010_7AD0, || fn_80107ad0(names));
+    crate::platform::in_frame(0x8010_7AD0, || lang_loc_string_construct(names));
     // Unrolled by two column sets per pass.
     let mut i = 0usize;
     while i < 7 {
@@ -88,7 +88,7 @@ pub unsafe fn fn_80107890(this: usize) -> usize {
 /// # Side effects
 /// Copies fourteen words from the source to `owner + 0xA8`, calls
 /// [`fn_801079e0`] for each of the three columns, then installs the mode record
-/// through [`fn_80107c90`].
+/// through [`lang_loc_initialize`].
 ///
 /// # Safety
 /// `param_1` must be writable for at least `0x100` bytes and `param_2` must be a
@@ -97,7 +97,7 @@ pub unsafe fn fn_80107890(this: usize) -> usize {
 /// # Confidence
 /// medium - the loop bounds, copy and three calls are literal; the
 /// `(owner, source)` roles are the incoming `r3`/`r4` arguments.
-pub unsafe fn fn_80107920(param_1: u32, param_2: u32) {
+pub unsafe fn d_dvd_error_wide_msg_initialize(param_1: u32, param_2: u32) {
     let owner = param_1 as usize;
     let msg = DDvdErrorWideMsg::at(owner);
     let source = param_2 as usize;
@@ -114,7 +114,7 @@ pub unsafe fn fn_80107920(param_1: u32, param_2: u32) {
     }
     let language = msg.language().addr() as usize;
     let names = msg.language_names().addr();
-    crate::platform::in_frame(0x8010_7C90, || fn_80107c90(language, 1, names));
+    crate::platform::in_frame(0x8010_7C90, || lang_loc_initialize(language, 1, names));
 }
 
 /// Returns one string-slot word for a message column.
@@ -139,8 +139,8 @@ pub unsafe fn fn_80107920(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the arithmetic is literal; the meaning of the `+0xE0` selector is
-/// inferred from [`fn_80107c90`], which writes the same record.
-pub unsafe fn fn_801079b0(this: usize, column: u32) -> u32 {
+/// inferred from [`lang_loc_initialize`], which writes the same record.
+pub unsafe fn d_dvd_error_wide_msg_get(this: usize, column: u32) -> u32 {
     if column == 4 {
         return (SDA_BASE - 0x65D8) as u32;
     }
@@ -170,7 +170,7 @@ pub unsafe fn fn_801079b0(this: usize, column: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two comparisons and the constant result are literal.
-pub unsafe fn fn_80107ab0(_owner: usize, column: u32) -> u32 {
+pub unsafe fn d_dvd_error_wide_msg_is_msg_include_title(_owner: usize, column: u32) -> u32 {
     if column == 0 || column == 2 {
         1
     } else {

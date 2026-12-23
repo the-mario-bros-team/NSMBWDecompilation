@@ -12961,7 +12961,7 @@ pub unsafe fn fn_800c1530(this: usize) -> u32 {
 ///   `0x800CB7D8` is the two zero words in front of it.
 /// - Table: slot `4` of the seven-word method array at `0x803177C4` (word at
 ///   `0x803177D4`), the vtable whose header is `0x803177BC` - the
-///   `W112_DAT_803177BC` overlay object of `fn_800cb490`, documented in
+///   `W112_DAT_803177BC` overlay object of `overlay_object_arm_record_mask`, documented in
 ///   `src/game/stage.rs`. Its sibling slots are `0x800CB7F0` (array
 ///   `0x803177A0`, header `0x80317798`) and `0x800CB800` (array `0x8031777C`,
 ///   header `0x80317774`); all three branch to the same body.
@@ -13019,7 +13019,7 @@ pub unsafe fn fn_800cb7e0(this: u32) -> u32 {
 ///
 /// # Safety
 /// `[0x8042A1C8]` must hold the live player manager (the slot is documented in
-/// `src/bosses/boss_koopa_jr_demo.rs` and read the same way by `fn_80a78350`),
+/// `src/bosses/boss_koopa_jr_demo.rs` and read the same way by `da_en_hnswich_execute_state_push_on`),
 /// and `this` must be acceptable to `0x800D0030`.
 ///
 /// # Confidence

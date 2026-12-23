@@ -1,6 +1,6 @@
 //! `daWmPlayer_c`: Mario's (the player's) actor on the world map, 132 functions.
 //!
-//! Start at [`from_bases::fn_80795140`] (the constructor). The fields are typed by the
+//! Start at [`from_bases::da_wm_player_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmPlayer`] view of guest memory (`layouts/worldmap/daWmPlayer_c.json`); engine calls
 //! are named in [`super::engine`].
 //!
@@ -193,7 +193,7 @@ pub unsafe fn fn_807984f0(this: usize) {
 /// medium - every store is literal; the base constructor `0x800F5FD0` is
 /// printed without its `this`, and which class owns the global instance pointer
 /// is not provable from the export.
-pub unsafe fn fn_80795140(this: usize) -> usize {
+pub unsafe fn da_wm_player_ctor(this: usize) -> usize {
     let player = DaWmPlayer::at(this);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
@@ -292,7 +292,7 @@ pub unsafe fn fn_807954c0(this: usize) {
 /// # Confidence
 /// medium - the spawn arguments, link offsets and loop bound are literal; the
 /// role of the child kind is inferred from the surface.
-pub unsafe fn fn_80795550(this: usize) {
+pub unsafe fn da_wm_player_create_sub_players(this: usize) {
     let player = DaWmPlayer::at(this);
     player.set_unk_188(0);
     let mut owner = this;
@@ -324,16 +324,16 @@ pub unsafe fn fn_80795550(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80795620`] and then `0x8077E250` on every child of the chain.
+/// Calls [`da_wm_player_player_entry_update`] and then `0x8077E250` on every child of the chain.
 ///
 /// # Safety
 /// `this` must be live and each `+0x184` pointer valid.
 ///
 /// # Confidence
 /// high - the call, the chain walk and the release address are literal.
-pub unsafe fn fn_807955d0(this: usize) {
+pub unsafe fn da_wm_player_player_entry_init(this: usize) {
     let player = DaWmPlayer::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8079_5620u32), || fn_80795620(this));
+    crate::platform::in_frame(crate::platform::rel(0x8079_5620u32), || da_wm_player_player_entry_update(this));
     let mut child = player.unk_184() as usize;
     while child != 0 {
         abi_call1!(crate::platform::rel(0x8077_E250), child);
@@ -373,7 +373,7 @@ pub unsafe fn fn_807955d0(this: usize) {
 /// # Confidence
 /// medium - every store and branch is literal; the two arrays and the
 /// `0x800FC9C0` mode value are named only by address.
-pub unsafe fn fn_80795620(actor: usize) {
+pub unsafe fn da_wm_player_player_entry_update(actor: usize) {
     let player = DaWmPlayer::at(actor);
     let board = platform::read_u32(0x8042_9F7C) as usize;
     let previous_mode = call0_ret(0x800F_C9C0);
@@ -410,9 +410,9 @@ pub unsafe fn fn_80795620(actor: usize) {
     if previous_mode != call0_ret(0x800F_C9C0) {
         if previous_mode == 0 {
             call0_ret(0x800F_D0B0);
-            crate::platform::in_frame(crate::platform::rel(0x8076_AF60u32), || fn_8076af60());
+            crate::platform::in_frame(crate::platform::rel(0x8076_AF60u32), || da_wm_kino_balloon_balloon_appear());
         } else {
-            crate::platform::in_frame(crate::platform::rel(0x8076_AEE0u32), || fn_8076aee0());
+            crate::platform::in_frame(crate::platform::rel(0x8076_AEE0u32), || da_wm_kino_balloon_balloon_remove());
         }
     }
 
@@ -455,14 +455,14 @@ pub unsafe fn fn_80795620(actor: usize) {
 /// # Confidence
 /// high - the search loop, the null guard, the three branches and the callee
 /// are literal.
-pub unsafe fn fn_807957b0(actor: usize, key: u32, arm: u32, reset: u32) {
+pub unsafe fn da_wm_player_set_player_entry(actor: usize, key: u32, arm: u32, reset: u32) {
     let player = DaWmPlayer::at(actor);
     let mut child = player.unk_184() as usize;
     loop {
         if child == 0 {
             return;
         }
-        if fn_80781c30(child, key) != 0 {
+        if da_wm_sub_player_is_player_type(child, key) != 0 {
             break;
         }
         child = platform::read_u32(child + 0x184) as usize;
@@ -506,14 +506,14 @@ pub unsafe fn fn_807957b0(actor: usize, key: u32, arm: u32, reset: u32) {
 /// # Confidence
 /// medium - every offset and slot is literal; the interface role is inferred
 /// from the `+0x1CC` holder written by the constructor.
-pub unsafe fn fn_80795850(actor: usize, key: u32, model: u32, reset: u32) {
+pub unsafe fn da_wm_player_update_sub_player_model(actor: usize, key: u32, model: u32, reset: u32) {
     let player = DaWmPlayer::at(actor);
     let mut child = player.unk_184() as usize;
     loop {
         if child == 0 {
             return;
         }
-        if fn_80781c30(child, key) != 0 {
+        if da_wm_sub_player_is_player_type(child, key) != 0 {
             break;
         }
         child = platform::read_u32(child + 0x184) as usize;
@@ -549,7 +549,7 @@ pub unsafe fn fn_80795850(actor: usize, key: u32, model: u32, reset: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// At least one interface store plus one call to [`fn_80795850`] per active
+/// At least one interface store plus one call to [`da_wm_player_update_sub_player_model`] per active
 /// slot, and the `0x802DCDBC` restore.
 ///
 /// # Safety
@@ -558,7 +558,7 @@ pub unsafe fn fn_80795850(actor: usize, key: u32, model: u32, reset: u32) {
 /// # Confidence
 /// medium - the loop bounds and indices are literal; `0x807C3B60` and the
 /// `0x80354E80` flag table are known only by address.
-pub unsafe fn fn_80795920(actor: usize) {
+pub unsafe fn da_wm_player_update_player_mode(actor: usize) {
     let player_view = DaWmPlayer::at(actor);
     let player = platform::read_u32(crate::platform::rel(0x8083_4470));
     let board = platform::read_u32(0x8042_9F7C) as usize;
@@ -574,7 +574,7 @@ pub unsafe fn fn_80795920(actor: usize) {
         if platform::read_u32(board + 0x384 + slot * 4) == 3 {
             let next = abi_call2!(crate::platform::rel(0x807C_3B60), player, slot as u32);
             let flag = platform::read_u32(0x8035_4E80 + character as usize * 4) & 1;
-            crate::platform::in_frame(crate::platform::rel(0x8079_5850u32), || fn_80795850(actor, character, next, flag));
+            crate::platform::in_frame(crate::platform::rel(0x8079_5850u32), || da_wm_player_update_sub_player_model(actor, character, next, flag));
         }
     }
 }
@@ -716,7 +716,7 @@ pub unsafe fn fn_80795c40(this: usize) {
 /// # Confidence
 /// medium - all six variants and both panel states are literal; the meaning of
 /// the layout index and the panel factories is inferred from the call shapes.
-pub unsafe fn fn_80795d00(actor: usize) {
+pub unsafe fn da_wm_player_init_camera(actor: usize) {
     let player = DaWmPlayer::at(actor);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let layout_index = platform::read_u32(scene + 0x338C) as usize;
@@ -1575,7 +1575,7 @@ pub unsafe fn fn_8079edd0(this: usize, effect: u32) {
 ///
 /// # Confidence
 /// high - the shift, mask, pane id and both calls are literal.
-pub unsafe fn fn_8079f260(this: usize, flag: u32) {
+pub unsafe fn da_wm_player_vt_0x78(this: usize, flag: u32) {
     let player = DaWmPlayer::at(this);
     let layout = player.unk_29c() as usize;
     player.set_unk_308(((platform::read_u32(layout + 0x78) >> 4) & 1) as u8);
@@ -1583,7 +1583,7 @@ pub unsafe fn fn_8079f260(this: usize, flag: u32) {
     abi_call2!(0x800F_DD40, this, flag);
 }
 
-/// Restores the pane visibility saved by [`fn_8079f260`].
+/// Restores the pane visibility saved by [`da_wm_player_vt_0x78`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8079f2c0` at `0x8079F2C0` (84 bytes)
@@ -1606,7 +1606,7 @@ pub unsafe fn fn_8079f260(this: usize, flag: u32) {
 /// # Confidence
 /// medium - the guard and the pane write are literal; `0x800FDD60` is printed
 /// without an argument and is re-supplied from the sibling `0x800FDD40`.
-pub unsafe fn fn_8079f2c0(this: usize) -> u32 {
+pub unsafe fn da_wm_player_proc_demo_lose(this: usize) -> u32 {
     let player = DaWmPlayer::at(this);
     // observed: Ghidra prints `func_0x800fdd60()` with no argument.
     let result = abi_call1!(0x800F_DD60, this);
@@ -2119,7 +2119,7 @@ pub unsafe fn fn_80799eb0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every test and store is literal; the `F`/`W` classes are inferred
 /// from the character comparisons.
-pub unsafe fn fn_80799f10(this: usize) {
+pub unsafe fn da_wm_player_update_course_node(this: usize) {
     let player = DaWmPlayer::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let course = platform::read_u32(0x8042_9F7C) as usize;
@@ -2278,7 +2278,7 @@ pub unsafe fn fn_8079a350(this: usize) -> u32 {
 /// # Confidence
 /// medium - every comparison and constant is literal; the six ids are named
 /// only by their numeric value.
-pub unsafe fn fn_8079a3e0(this: usize) -> u32 {
+pub unsafe fn da_wm_player_get_movement_direction(this: usize) -> u32 {
     let player = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
     let same = body.pos().x() == body.prev_pos().x()
@@ -2408,7 +2408,7 @@ pub unsafe fn fn_8079a5d0(_this: usize, id: u32) -> u32 {
 /// # Confidence
 /// medium - the gates and the character arithmetic are literal; the roles of
 /// `0x800FC370` and `0x800FC470` are unknown beyond their result use.
-pub unsafe fn fn_8079a690(_this: usize, id: u32) -> u32 {
+pub unsafe fn da_wm_player_is_route_closed_by_gate(_this: usize, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     // observed: the export prints no arguments for 0x800FC370.
     if call0_ret(0x800F_C370) == 0 {
@@ -2492,7 +2492,7 @@ pub unsafe fn fn_8079a7d0(this: usize, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     if abi_call2!(crate::platform::rel(0x8077_5150), scene, id) == 0
         || crate::platform::in_frame(crate::platform::rel(0x8079_A5D0u32), || fn_8079a5d0(this, id)) != 0
-        || crate::platform::in_frame(crate::platform::rel(0x8079_A690u32), || fn_8079a690(this, id)) != 0
+        || crate::platform::in_frame(crate::platform::rel(0x8079_A690u32), || da_wm_player_is_route_closed_by_gate(this, id)) != 0
         || crate::platform::in_frame(crate::platform::rel(0x8079_A750u32), || fn_8079a750(this, id)) != 0
     {
         1
@@ -2705,7 +2705,7 @@ pub unsafe fn fn_8079b0c0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the `and`/`neg`/`srwi` sequence is literal; the two callees'
 /// contracts are not described by this REL.
-pub unsafe fn fn_8079b120(this: usize) -> u32 {
+pub unsafe fn da_wm_player_undef_809087_a0(this: usize) -> u32 {
     let first = abi_call1!(crate::platform::rel(0x8079_B160), this);
     // unknown: 0x800F9080 returns a mask; `r3` still carries `first` here.
     let mask = abi_call1!(0x800F_9080, first);
@@ -3126,7 +3126,7 @@ pub unsafe fn fn_80797d30(this: usize) {
                         0u32,
                     );
                     abi_call2!(crate::platform::rel(0x8079_6CF0), this, 0u32);
-                    crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || fn_80797190(this));
+                    crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || da_wm_player_undef_80904810(this));
                 }
             }
         } else {
@@ -3415,7 +3415,7 @@ pub unsafe fn fn_8079bce0() {
 /// # Confidence
 /// high - `r3` still holds `this` at the `0x8079C330` call site, so the
 /// receiver-less export signature is recoverable.
-pub unsafe fn fn_8079c2c0(this: usize, arg: u32, flag: u32) {
+pub unsafe fn da_wm_player_vt_0x60(this: usize, arg: u32, flag: u32) {
     if flag != 0 {
         abi_call1!(crate::platform::rel(0x8079_C330), this);
     }
@@ -3583,7 +3583,7 @@ pub unsafe fn fn_80799c20(param: u32) -> u32 {
 /// predicates are literal. `observed:` the default arm's record stride is
 /// `0x16518` (`lis r3,1` + `addi r0,r3,0x6518`), not the `0x6518` of the
 /// wave-149 prose.
-pub unsafe fn fn_80796dc0(this: usize) {
+pub unsafe fn da_wm_player_undef_80904440(this: usize) {
     let player = DaWmPlayer::at(this);
     let manager = platform::read_u32(0x8042_A18C);
     let context = platform::read_u32(0x8042_A1AC);
@@ -4704,7 +4704,7 @@ pub unsafe fn fn_8079ae00(this: usize, key: u32) {
 /// the two byte rewrites by `0x800FD120` and the record byte map
 /// (`0x15`, `0x18`, `0x1C..0x1F`) all decode literally. Record bytes `0x10..0x14`
 /// are never written by the shipped body and are kept at zero here.
-pub unsafe fn fn_8079f790(this: usize, record_id: u32, selection: u32, tag: u8) -> u32 {
+pub unsafe fn da_wm_player_start_game(this: usize, record_id: u32, selection: u32, tag: u8) -> u32 {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let player = platform::read_u32(crate::platform::rel(0x8083_4470));
 
@@ -5176,7 +5176,7 @@ pub unsafe fn fn_8079e030(this: usize, position: usize, listener: usize) {
 /// `+0x1C2`, requests scene exit `5`/`60` through `0x800B0DB0`/`0x800B0A20`,
 /// binds the `"W7C0"` model through `0x801002C0`, copies the entry's three
 /// published floats into `0x80C71158..0x80C71160`, lowers every node's Y by
-/// `1000.0`, and finally pushes record `6`/`0`/tag `4` through `fn_8079f790`.
+/// `1000.0`, and finally pushes record `6`/`0`/tag `4` through `da_wm_player_start_game`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8079f5f0` at `0x8079_F5F0` (416 bytes)
@@ -5188,7 +5188,7 @@ pub unsafe fn fn_8079e030(this: usize, position: usize, listener: usize) {
 ///   chain head is `+0x184`.
 ///
 /// # Returns
-/// `0` when the gate fails, otherwise the `fn_8079f790` result (`1`).
+/// `0` when the gate fails, otherwise the `da_wm_player_start_game` result (`1`).
 ///
 /// # Side effects
 /// Writes the course object, the `0x80429C30` transition record and the three
@@ -5261,7 +5261,7 @@ pub unsafe fn fn_8079f5f0(this: usize) -> u32 {
         node = platform::read_u32(node + 0x184) as usize;
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || fn_8079f790(
+    crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || da_wm_player_start_game(
         this,
         platform::read_u32(entry + 8) & 0xFF,
         platform::read_u32(entry + 0xC) & 0xFF,
@@ -5510,7 +5510,7 @@ pub unsafe fn fn_8079e310(this: usize) {
 /// (`0/9/10` and `3/4` share the `0x80796A10` thunk, `8` jumps straight to the
 /// tail), and every field offset and constant is read from the words or the
 /// table. Case `0xC`'s scale is `0x807D0170 = 0.3`.
-pub unsafe fn fn_80796850(this: usize) {
+pub unsafe fn da_wm_player_init_demo(this: usize) {
     let player = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
     // observed: the clear happens before the switch and both paths keep it.
@@ -5949,7 +5949,7 @@ pub unsafe fn fn_8079be80(this: usize, kind: u32) {
 /// high - Ghidra's `halt_baddata` is the `b 0x80102690` tail call at
 /// `0x8079F4F0`; the `rlwinm` pair is `(x & 0xFF) * 4`, the table entries are
 /// `4,4,5,5,7,7,10,10,10,10` and `0x80102690(world, 0, 0)` is the same selector
-/// used by `fn_807bcce0`.
+/// used by `d_world_select_execute_state_decision_anime_end_wait`.
 pub unsafe fn fn_8079f4b0() {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let index = platform::read_u32(scene + 0x3388) as usize & 0xFF;
@@ -6133,7 +6133,7 @@ pub unsafe fn fn_8079b5b0(this: usize) {
     player.set_unk_288((1) as i32);
     player.set_unk_28c(1);
     player.set_unk_238(handle);
-    crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || fn_80797190(this));
+    crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || da_wm_player_undef_80904810(this));
 }
 
 /// Tests the node's handle against the `0x400` or `0x800` scene probes.
@@ -6202,7 +6202,7 @@ pub unsafe fn fn_8079b660(this: usize) -> u32 {
 /// # Confidence
 /// high - both `cmpli` gates, the scene stride and the `memcmp`-shaped
 /// `0x802E1BD0(name, tag, 4)` call are literal; the tag bytes are `F001`.
-pub unsafe fn fn_8079b720(this: usize) -> u32 {
+pub unsafe fn da_wm_player_undef_80908_da0(this: usize) -> u32 {
     let player = DaWmPlayer::at(this);
     if platform::read_u8(0x8042_A24D) != 2 || platform::read_u8(0x8042_A24E) != 1 {
         return 0;
@@ -6360,7 +6360,7 @@ pub unsafe fn fn_8079bb60(out: usize, _unused: u32, node: u32) {
 /// # Confidence
 /// high - the three unrolled iterations are byte-identical apart from the
 /// `+4` displacement step in both the source object and the index array.
-pub unsafe fn fn_8079bd50() {
+pub unsafe fn da_wm_player_init_ply_connect_stage() {
     let state = platform::read_u32(0x8042_9F7C) as usize;
     for i in 0..3 {
         let value = platform::read_i32(state + 0x388 + i * 4);
@@ -6505,7 +6505,7 @@ pub unsafe fn fn_8079ee70(this: u32, first: u32, second: u32, third: u32) {
 /// high - `cmpi r4,30` + `bc 4,1` is "branch if count <= 30", so the increment
 /// path is `active != 0 && count < 0x1F` exactly as Ghidra prints; the two
 /// identical bit ladders and the `beqlr` fall-through are literal.
-pub unsafe fn fn_80796cf0(this: usize, active: i32) {
+pub unsafe fn da_wm_player_undef_80904370(this: usize, active: i32) {
     let player = DaWmPlayer::at(this);
     let bits = if active != 0 && player.unk_300() < 0x1F {
         let bits = player.unk_259();
@@ -6696,7 +6696,7 @@ pub unsafe fn fn_80798e20(this: usize, mode: i32) {
 /// high - the table, the four keys, the `+0x6C` byte and the two state writes
 /// are literal; `0x80798CC0` officially takes `(this, mode)`, but its translated
 /// body ignores the second argument, so it is called by address to keep `r4`.
-pub unsafe fn fn_80797190(this: usize) {
+pub unsafe fn da_wm_player_undef_80904810(this: usize) {
     let player = DaWmPlayer::at(this);
     let mode = player.unk_288();
     player.set_unk_284(0);
@@ -7372,7 +7372,7 @@ pub unsafe fn fn_8079c150(this: usize, peer: usize) {
 ///
 /// # Side effects
 /// Writes `board+0x44`, `board+0x58`, the three `0x80C71158..60` floats and the
-/// 16-byte record, then runs [`fn_8079f790`] with tag `0xFF`.
+/// 16-byte record, then runs [`da_wm_player_start_game`] with tag `0xFF`.
 ///
 /// # Safety
 /// `0x8042A18C`, `0x80429F7C`, `+0x29C` and the `0x800BBBB0` record must be
@@ -7380,7 +7380,7 @@ pub unsafe fn fn_8079c150(this: usize, peer: usize) {
 ///
 /// # Confidence
 /// high - the `0x3388` world byte, the `0x58` slot, the three floats and the
-/// four `fn_8079f790` arguments are literal; `0x800BBBB0`/`0x800BBB70` are an
+/// four `da_wm_player_start_game` arguments are literal; `0x800BBBB0`/`0x800BBB70` are an
 /// unexported get/put pair whose record layout is read out of the raw copy.
 pub unsafe fn fn_8079f500(this: usize) {
     let player = DaWmPlayer::at(this);
@@ -7415,7 +7415,7 @@ pub unsafe fn fn_8079f500(this: usize) {
     platform::write_f32(crate::platform::rel(0x80C7_1158), platform::read_f32(anchor + 0x24));
     platform::write_f32(crate::platform::rel(0x80C7_115C), platform::read_f32(anchor + 0x28));
     platform::write_f32(crate::platform::rel(0x80C7_1160), platform::read_f32(anchor + 0x2C));
-    crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || fn_8079f790(this, world, selection & 0xFF, 0xFF));
+    crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || da_wm_player_start_game(this, world, selection & 0xFF, 0xFF));
 }
 
 /// Large `daHatenaSwitch_c` state dispatcher: runs the handler for `state`.
@@ -7794,7 +7794,7 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             player.set_unk_288((3) as i32);
             player.set_unk_28c(3);
             player.set_unk_238(player.unk_22c());
-            crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || fn_80797190(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || da_wm_player_undef_80904810(this));
         }
         0x45 => {
             let mut effect = crate::platform::GuestLocal::new( [
@@ -7909,7 +7909,7 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
             player.set_unk_238(player.unk_22c());
             let scene = platform::read_u32(0x8042_A18C) as usize;
             player.set_unk_230(crate::platform::in_frame(crate::platform::rel(0x8077_4FA0u32), || fn_80774fa0(scene, player.unk_22c(), 4)));
-            crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || fn_80797190(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_7190u32), || da_wm_player_undef_80904810(this));
             player.set_unk_264(body.pos().x());
             player.set_unk_268(body.pos().y());
             player.set_unk_26c(body.pos().z());
@@ -7966,7 +7966,7 @@ pub unsafe fn fn_8079c330(this: usize, state: i32) {
         }
         0x7A => {
             body.set_draw_enabled(true);
-            crate::platform::in_frame(crate::platform::rel(0x8079_5620u32), || fn_80795620(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_5620u32), || da_wm_player_player_entry_update(this));
             player.set_unk_240(2);
             let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
             abi_call2!(0x800F_C2D0, first.as_mut_ptr() as u32, 2);
@@ -8780,7 +8780,7 @@ pub unsafe fn fn_8079d3c0(this: usize, state: u32) {
 /// `()`, so the caller-visible `r3` (the `0x800F53A0` result) is taken from
 /// `abi_call2!`'s return value, which is exactly the `stw r3` the original
 /// emits at `0x80796328`.
-pub unsafe fn fn_807962b0(this: usize) {
+pub unsafe fn da_wm_player_init_start_point(this: usize) {
     let player = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
@@ -8979,7 +8979,7 @@ pub unsafe fn fn_807962b0(this: usize) {
     body.prev_pos().set_x(body.pos().x());
     body.prev_pos().set_y(body.pos().y());
     body.prev_pos().set_z(body.pos().z());
-    fn_8079bd50();
+    da_wm_player_init_ply_connect_stage();
     player.set_unk_2e0(crate::platform::in_frame(crate::platform::rel(0x8077_5080u32), || fn_80775080(scene, player.unk_22c())) as u32);
 }
 

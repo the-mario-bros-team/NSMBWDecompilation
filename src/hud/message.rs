@@ -36,7 +36,7 @@ use crate::game::layouts::{DMessageRecordS};
 /// # Confidence
 /// medium - the two clears and the return are literal; the constructor call is
 /// printed without an argument list, so `record` is inferred as its `r3`.
-pub unsafe fn fn_800cda70(record: usize) -> usize {
+pub unsafe fn message_ct(record: usize) -> usize {
     let mask = DMessageRecordS::at(record);
     // inferred: `FUN_8008f140` is the dDyl slot constructor, translated in this
     // file as `ddyl_slot_construct`; its argument is `record`.
@@ -78,7 +78,7 @@ pub unsafe fn fn_800cda70(record: usize) -> usize {
 /// # Confidence
 /// medium - the vtable slot, the `-1` and the size test are literal; the free
 /// call is printed without arguments, so `(record, size)` is inferred.
-pub unsafe fn fn_800cdab0(record: usize, size: i32) -> usize {
+pub unsafe fn message_dt(record: usize, size: i32) -> usize {
     let mask = DMessageRecordS::at(record);
     if record != 0 {
         let child = mask.unk_18() as usize;
@@ -124,7 +124,7 @@ pub unsafe fn fn_800cdab0(record: usize, size: i32) -> usize {
 /// # Confidence
 /// medium - size, align and slots are literal; the allocator's middle argument
 /// is only known as `param_2`.
-pub unsafe fn fn_800cdbf0(record: usize, parent: u32) {
+pub unsafe fn message_build_msg_res(record: usize, parent: u32) {
     let mask = DMessageRecordS::at(record);
     let storage = platform::call3(W71_ALLOC_CHILD, 0x20, parent, 4);
     let mut cell = 0u32;
@@ -170,7 +170,7 @@ pub unsafe fn fn_800cdbf0(record: usize, parent: u32) {
 ///
 /// # Confidence
 /// high - the two conversions and the loop bounds are literal.
-pub unsafe fn fn_800cddf0(text: usize) {
+pub unsafe fn message_changeto_full_size(text: usize) {
     let mut unit = text;
     let mut remaining = call0_ret(W71_TEXT_UNITS);
     while remaining != 0 {
@@ -211,7 +211,7 @@ pub unsafe fn fn_800cddf0(text: usize) {
 ///
 /// # Confidence
 /// high - the single call and its three arguments are literal.
-pub unsafe fn fn_800cdc40(first: u32, second: u32) -> u32 {
+pub unsafe fn message_get_msg(first: u32, second: u32) -> u32 {
     platform::call3(
         W85_MESSAGE_LOOKUP,
         read_u32(W85_G_MESSAGE_OBJECT),
@@ -245,7 +245,7 @@ pub unsafe fn fn_800cdc40(first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single global load.
-pub unsafe fn fn_800cdc60() -> u32 {
+pub unsafe fn message_get_mes_res() -> u32 {
     read_u32(W85_G_MESSAGE_OBJECT)
 }
 
@@ -280,7 +280,7 @@ pub unsafe fn fn_800cdc60() -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both string addresses and all call arguments are literal.
-pub unsafe fn fn_800cdb30(course: u32) -> u32 {
+pub unsafe fn message_create(course: u32) -> u32 {
     if read_u32(W93_G_MESSAGE_READY) == 0 {
         let mut path = crate::platform::GuestLocal::new( [0u8; 104]);
         platform::call2(
@@ -349,7 +349,7 @@ pub unsafe fn fn_800cdb30(course: u32) -> u32 {
 /// # Confidence
 /// medium - every arithmetic step and both stores are literal; the exact
 /// meaning of `digits`/`padding` is inferred from the loop bounds.
-pub unsafe fn fn_800cdc70(
+pub unsafe fn message_itoa(
     value: i32,
     out: usize,
     max_digits: u32,
@@ -416,8 +416,8 @@ pub unsafe fn fn_800cdc70(
 
 /// Formats a number and then converts the digits to full-width form.
 ///
-/// The five arguments are forwarded unchanged to [`fn_800cdc70`], which writes
-/// the ASCII digits into `text`; [`fn_800cddf0`] then rewrites that same buffer
+/// The five arguments are forwarded unchanged to [`message_itoa`], which writes
+/// the ASCII digits into `text`; [`message_changeto_full_size`] then rewrites that same buffer
 /// unit by unit.
 ///
 /// # Original
@@ -428,7 +428,7 @@ pub unsafe fn fn_800cdc70(
 /// # Arguments
 /// - `value`: integer to format (`param_1`).
 /// - `text`: `u16` digit buffer (`param_2`), also the conversion target.
-/// - `max_digits`, `digits`, `padding`: forwarded to [`fn_800cdc70`].
+/// - `max_digits`, `digits`, `padding`: forwarded to [`message_itoa`].
 ///
 /// # Returns
 /// Nothing.
@@ -441,14 +441,14 @@ pub unsafe fn fn_800cdc70(
 ///
 /// # Confidence
 /// medium - both calls are literal; the argument names come from the already
-/// translated [`fn_800cdc70`].
-pub unsafe fn fn_800cddb0(
+/// translated [`message_itoa`].
+pub unsafe fn message_itoa_custom(
     value: i32,
     text: usize,
     max_digits: u32,
     digits: i32,
     padding: i32,
 ) {
-    fn_800cdc70(value, text, max_digits, digits, padding);
-    crate::platform::in_frame(0x800C_DDF0, || fn_800cddf0(text));
+    message_itoa(value, text, max_digits, digits, padding);
+    crate::platform::in_frame(0x800C_DDF0, || message_changeto_full_size(text));
 }

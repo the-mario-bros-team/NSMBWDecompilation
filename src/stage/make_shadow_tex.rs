@@ -40,7 +40,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the `f1`/`r8` materialisation and the branch are literal; the other
 /// arguments are the documented signature of `0x8008B030`.
-pub unsafe fn fn_8008b2e0(
+pub unsafe fn d_make_shadow_tex_create(
     this: usize,
     resource: u32,
     a3: u32,

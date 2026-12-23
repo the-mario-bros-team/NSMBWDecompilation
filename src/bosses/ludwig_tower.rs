@@ -30,7 +30,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - clip name, stores and call order are literal.
-pub unsafe fn fn_80c40220(actor: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_die_fumi(actor: usize) {
     let clip = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_7688))]);
     platform::call4(
         0x8016_51F0,
@@ -91,7 +91,7 @@ pub unsafe fn fn_80c40220(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip string and all five stores are literal.
-pub unsafe fn fn_80c3e5f0(actor: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_air_begin(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -151,7 +151,7 @@ pub unsafe fn fn_80c3e5f0(actor: usize) {
 /// # Confidence
 /// high - the halfword source, the integer-to-double conversion, the scale
 /// multiply and the counter decrement are literal.
-pub unsafe fn fn_80c3e970(actor: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_air_rise_1st(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -216,7 +216,7 @@ pub unsafe fn fn_80c3e970(actor: usize) {
 /// # Confidence
 /// high - the halfword blend source, the second bind chain and every constant
 /// are literal.
-pub unsafe fn fn_80c403d0(actor: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_demo_fall(actor: usize) {
     let blend = int_to_double(
         read_i16(crate::platform::rel(0x80C6_75AA)) as i32 as u32,
         read_f64(crate::platform::rel(0x80C5_8878)),
@@ -297,7 +297,7 @@ pub unsafe fn fn_80c403d0(actor: usize) {
 /// # Confidence
 /// medium - the guard and stores are exact; the clip lookup has no printed name
 /// argument.
-pub unsafe fn fn_80c40ad0(actor: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_demo_escape_ready(actor: usize) {
     let gate = DEnTorideKokoopa::at(actor).unk_754() as usize;
     if platform::read_u32(gate) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(gate))]);
@@ -348,7 +348,7 @@ pub unsafe fn fn_80c40ad0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip name, constants and both tail stores are literal.
-pub unsafe fn fn_80c3f840(actor: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_air_stomp(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
     handle[0] = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_7670));
     platform::call4(
@@ -386,7 +386,7 @@ pub unsafe fn fn_80c3f840(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two constants and all offsets are literal.
-pub unsafe fn fn_80c3ff40(actor: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_quick_attack_st(actor: usize) {
     if platform::read_u32(DEnTorideKokoopa::at(actor).unk_758() as usize) != 0 {
         let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
         handle[0] = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(DEnTorideKokoopa::at(actor).unk_758() as usize));
@@ -425,7 +425,7 @@ pub unsafe fn fn_80c3ff40(actor: usize) {
 /// # Confidence
 /// medium - the store is literal; the export prints `0x800AC7A0` without
 /// arguments, so its inputs are unknown.
-pub unsafe fn fn_80c3fd90(this: usize) {
+pub unsafe fn da_en_boss_ludwig_initialize_state_attack(this: usize) {
     platform::call1(0x800A_C7A0, this as u32);
     DActor::at(this as usize).set_action_state(1);
 }
@@ -554,7 +554,7 @@ pub unsafe fn fn_80c3d730(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both back-pointers and the registration are literal.
-pub unsafe fn fn_80c3d5a0() -> usize {
+pub unsafe fn da_en_boss_ludwig_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1118) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -1070,7 +1070,7 @@ pub unsafe fn fn_80c3e360() -> i32 {
 /// `// inferred:` first half of the Morton teardown pair; the sibling
 /// [`fn_80c42c50`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there). The pair sits immediately before the `0xEA0`-byte Morton
-/// factory [`fn_80c42c80`] and the Morton constructor [`fn_80c42d70`].
+/// factory [`da_en_boss_morton_c_class_init`] and the Morton constructor [`fn_80c42d70`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).

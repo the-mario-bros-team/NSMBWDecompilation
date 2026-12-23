@@ -34,7 +34,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// high - every store, the two-entry loop and its `0x20`-byte stride are
 /// literal.
-pub unsafe fn fn_80115a90(record: usize) {
+pub unsafe fn da_far_bg_hio_construct(record: usize) {
     let far_bghio = DaFarBGHIO::at(record);
     FBase::at(record).set_id(platform::read_u32(W89_R2_5C20_ONE));
     FBase::at(record).set_params(platform::read_u32(W89_R2_5C20_ONE));
@@ -86,7 +86,7 @@ pub unsafe fn fn_80115a90(record: usize) {
 ///
 /// # Confidence
 /// high - the guard and the free call are literal.
-pub unsafe fn fn_8011a410(object: usize, free: i32) -> usize {
+pub unsafe fn da_far_bg_hio_destruct(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         platform::call1(FUN_802B9280, object as u32);
     }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, DaCastleLemmyThrowBall};
 use crate::game::bases::*;
@@ -161,7 +162,7 @@ pub unsafe fn fn_80673ab0() -> u32 {
 ///
 /// # Confidence
 /// high - the allocation size, vtables and offsets are literal.
-pub unsafe fn fn_80673020() -> usize {
+pub unsafe fn da_castle_lemmy_throw_ball_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6F8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
@@ -193,7 +194,7 @@ pub unsafe fn fn_80673020() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806730d0_FUN_806730d0.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_80673020`].
+/// * `this` - actor built by [`da_castle_lemmy_throw_ball_c_class_init`].
 /// * `player` - event player object; `+0x38C` is its state byte.
 ///
 /// # Returns
@@ -218,16 +219,14 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
             platform::read_u32(interface + 0x28) as usize,
             player + 0x394
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
         if abi_call2!(
-            platform::read_u32(target_vtable + 0x14) as usize,
+            object_method(target, 0x14),
             target,
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
-                platform::read_u32(vtable + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_C4FCu32)
             );
@@ -245,7 +244,7 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80673170_FUN_80673170.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_80673020`].
+/// * `this` - actor built by [`da_castle_lemmy_throw_ball_c_class_init`].
 /// * `player` - event player object.
 ///
 /// # Returns
@@ -270,16 +269,14 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
             platform::read_u32(interface + 0x28) as usize,
             player + 0x394
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
         if abi_call2!(
-            platform::read_u32(target_vtable + 0x14) as usize,
+            object_method(target, 0x14),
             target,
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
-                platform::read_u32(vtable + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_C4FCu32)
             );
@@ -297,7 +294,7 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80673210_FUN_80673210.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_80673020`].
+/// * `this` - actor built by [`da_castle_lemmy_throw_ball_c_class_init`].
 /// * `player` - event player object.
 ///
 /// # Returns
@@ -322,16 +319,14 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
             platform::read_u32(interface + 0x28) as usize,
             player + 0x394
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
         if abi_call2!(
-            platform::read_u32(target_vtable + 0x14) as usize,
+            object_method(target, 0x14),
             target,
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
-                platform::read_u32(vtable + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_C4FCu32)
             );

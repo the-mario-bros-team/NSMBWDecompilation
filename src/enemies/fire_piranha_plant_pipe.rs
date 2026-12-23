@@ -8,6 +8,9 @@
 use crate::ui::hud::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DaEnDfpakkun};
+
 /// Constructs the fire-pipe (`dokan_fire`) actor: shared base, five members,
 /// and the four vtable chains.
 ///
@@ -15,7 +18,7 @@ use crate::ui::hud::*;
 /// one second, and `+0x718` receives `0x803295D8` first and `0x803033F0` after
 /// `0x8016A5E0` has built the member. `+0x6D8` is the member whose vtable slot
 /// `+0x08` is [`fn_800282a0`], `+0x718` the one whose slot `+0x08` is
-/// [`fn_80028370`].
+/// [`m3d_anm_chr_blend_destroy`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800281c0` at `0x800281C0` (224 bytes)
@@ -38,28 +41,29 @@ use crate::ui::hud::*;
 /// # Confidence
 /// high - every store, offset and vtable word is literal; `// inferred:` the
 /// `dokan_fire` class name comes from the `"dokan_fire_*"` animation names
-/// bound by [`fn_80028780`] and [`fn_80028930`] on this same object.
-pub unsafe fn fn_800281c0(this: usize) -> usize {
+/// bound by [`da_en_dfpakkun_set_move_anm`] and [`da_en_dfpakkun_set_search_anm`] on this same object.
+pub unsafe fn da_en_dfpakkun_construct(this: usize) -> usize {
+    let dfpakkun = DaEnDfpakkun::at(this);
     // observed: the callee reads `this` from `r3`, so it is passed explicitly
     // even though Ghidra types `0x80094E80` as taking no argument.
-    platform::call1(FN_80094E80, p32(this));
+    platform::call1(D_EN_CT, p32(this));
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, VT_DOKAN_FIRE_BASE_60);
-    platform::call1(FN_80069020, p32(this + 0x524));
-    platform::write_u32(this + 0x540, 0);
-    platform::call1(FN_80169CD0, p32(this + 0x544));
-    platform::call1(FN_80168D10, p32(this + 0x584));
-    platform::write_u32(this + 0x584, VT_DOKAN_FIRE_MODEL);
-    platform::call1(FN_8008C200, p32(this + 0x600));
-    platform::write_u32(this + 0x6D8, VT_DOKAN_FIRE_6D8);
-    platform::write_u32(this + 0x6DC, p32(this));
+    platform::call1(D_HEAP_ALLOCATOR_CT, p32(dfpakkun.unk_524_addr() as usize));
+    dfpakkun.set_unk_540(0);
+    platform::call1(MDL_CT, p32(dfpakkun.unk_544_addr() as usize));
+    platform::call1(FANM_CT, p32(this + DaEnDfpakkun::OFFSET_UNK_584));
+    dfpakkun.set_unk_584(VT_DOKAN_FIRE_MODEL);
+    platform::call1(D_CC_CT, p32(dfpakkun.unk_600_addr() as usize));
+    dfpakkun.set_unk_6d8(VT_DOKAN_FIRE_6D8);
+    dfpakkun.set_unk_6dc(p32(this));
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, VT_DOKAN_FIRE_BASE_60_FINAL);
-    platform::call1(FN_80168D10, p32(this + 0x6E0));
-    platform::write_u32(this + 0x6E0, VT_DOKAN_FIRE_MODEL);
-    platform::write_u32(this + 0x718, VT_DOKAN_FIRE_718_FIRST);
-    platform::write_u32(this + 0x71C, 0);
-    platform::write_u32(this + 0x720, 0);
-    platform::call1(FN_8016A5E0, p32(this + 0x724));
-    platform::write_u32(this + 0x718, VT_DOKAN_FIRE_718);
+    platform::call1(FANM_CT, p32(this + DaEnDfpakkun::OFFSET_UNK_6E0));
+    dfpakkun.set_unk_6e0(VT_DOKAN_FIRE_MODEL);
+    dfpakkun.set_unk_718(VT_DOKAN_FIRE_718_FIRST);
+    dfpakkun.set_unk_71c(0);
+    dfpakkun.set_unk_720(0);
+    platform::call1(M_ALLOCATOR_CT, p32(dfpakkun.unk_724_addr() as usize));
+    dfpakkun.set_unk_718(VT_DOKAN_FIRE_718);
     this
 }
 
@@ -97,7 +101,8 @@ pub unsafe fn fn_800281c0(this: usize) -> usize {
 /// medium - the guard, the eight stores, the two indices and the sign multiply
 /// are literal; `// inferred:` the pairs look like a cardinal direction table
 /// and the vector like a velocity/heading, but nothing in the body proves it.
-pub unsafe fn fn_800286f0(this: usize, direction: u32) {
+pub unsafe fn da_en_dfpakkun_set_move_speed(this: usize, direction: u32) {
+    let dfpakkun = DaEnDfpakkun::at(this);
     if platform::read_u8(G_SDA_5A28) == 0 {
         let zero = platform::read_f32(F32_SDA2_7CD0);
         let one = platform::read_f32(F32_SDA2_7CDC);
@@ -117,7 +122,7 @@ pub unsafe fn fn_800286f0(this: usize, direction: u32) {
         platform::write_u8(G_SDA_5A28, 1);
     }
 
-    let pair_index = platform::read_u32(this + 0x6A8) as usize;
+    let pair_index = dfpakkun.unk_6a8() as usize;
     let sign = platform::read_f32(TABLE_DIRECTION_SIGN + direction as usize * 4);
     let x = platform::read_f32(TABLE_DOKAN_DIRECTION + pair_index * 8);
     let y = platform::read_f32(TABLE_DOKAN_DIRECTION + pair_index * 8 + 4);
@@ -140,7 +145,7 @@ pub unsafe fn fn_800286f0(this: usize, direction: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80028780_FUN_80028780.c`
 ///
 /// # Arguments
-/// - `this`: the actor built by [`fn_800281c0`].
+/// - `this`: the actor built by [`da_en_dfpakkun_construct`].
 /// - `scale`: `f32` scale forwarded to `0x80169F80`.
 ///
 /// # Returns
@@ -158,18 +163,19 @@ pub unsafe fn fn_800286f0(this: usize, direction: u32) {
 /// medium - the strings, the four virtual indices and every operand are
 /// literal; the frame layout of the saved `f31` is Ghidra's `psq_st` artefact
 /// (see `docs/COVERAGE_WAVE203_LANED.md`) and contributes no arithmetic.
-pub unsafe fn fn_80028780(this: usize, scale: f32) {
-    let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
+pub unsafe fn da_en_dfpakkun_set_move_anm(this: usize, scale: f32) {
+    let dfpakkun = DaEnDfpakkun::at(this);
+    let model = platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(G_SDA_7E28));
 
-    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST)));
+    let mut animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(S_DOKAN_FIRE_ST)));
     platform::call4(
-        FN_801651F0,
-        p32(this + 0x6E0),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(animation.as_mut_ptr() as usize),
         1,
     );
-    let first = platform::read_u32(this + 0x6E4) as usize;
+    let first = dfpakkun.unk_6e4() as usize;
     platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
@@ -180,15 +186,15 @@ pub unsafe fn fn_80028780(this: usize, scale: f32) {
         1,
     );
 
-    let mut second_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_ST)));
+    let mut second_animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(S_DOKAN_FIRE_ST)));
     platform::call4(
-        FN_801651F0,
-        p32(this + 0x584),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(second_animation.as_mut_ptr() as usize),
         1,
     );
-    let second = platform::read_u32(this + 0x588) as usize;
+    let second = dfpakkun.unk_588() as usize;
     platform::call1(vtable_method(second, 0, 0x34), p32(second));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
@@ -216,31 +222,31 @@ pub unsafe fn fn_80028780(this: usize, scale: f32) {
     );
 
     call_f32_3u(
-        FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(F32_SDA2_7CDC),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         0,
-        p32(this + 0x6E0),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
     );
     call_f32_3u(
-        FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(F32_SDA2_7CDC),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         1,
-        p32(this + 0x584),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
     );
     call_f32_2u(
-        FN_80169F80,
+        MDL_SET_ANM,
         scale,
-        p32(this + 0x544),
-        p32(this + 0x718),
+        p32(dfpakkun.unk_544_addr() as usize),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
     );
 }
 
 /// Binds `"dokan_fire_neck"` and `"dokan_fire_wait"`, then applies the two
 /// scales to the animation record and the model record.
 ///
-/// Same binding protocol as [`fn_80028780`] with two differences: the first
+/// Same binding protocol as [`da_en_dfpakkun_set_move_anm`] with two differences: the first
 /// record receives virtual slot `+0x50` at indices `0`, `3`, `4`, `5` with flag
 /// `0`, the second at `6`, `1`, `2` with flag `1`, and between the two bindings
 /// the *first* scale is stored into the record field `+0x30` by `0x80168FE0`.
@@ -251,7 +257,7 @@ pub unsafe fn fn_80028780(this: usize, scale: f32) {
 /// - Evidence: `work/ghidra/main-gb/export/80028930_FUN_80028930.c`
 ///
 /// # Arguments
-/// - `this`: the actor built by [`fn_800281c0`].
+/// - `this`: the actor built by [`da_en_dfpakkun_construct`].
 /// - `neck_scale`: `f32` stored into the neck record's `+0x30`.
 /// - `model_scale`: `f32` applied to the model record at the end.
 ///
@@ -263,25 +269,26 @@ pub unsafe fn fn_80028780(this: usize, scale: f32) {
 /// two rate applications and one scale application.
 ///
 /// # Safety
-/// Same member requirements as [`fn_80028780`]; the archive must hold both
+/// Same member requirements as [`da_en_dfpakkun_set_move_anm`]; the archive must hold both
 /// `"dokan_fire_neck"` and `"dokan_fire_wait"`.
 ///
 /// # Confidence
 /// medium - the strings, the seven virtual indices and both scales are
 /// literal; the `f30`/`f31` save block is the same `psq_st` artefact as in
-/// [`fn_80028780`] and carries no arithmetic.
-pub unsafe fn fn_80028930(this: usize, neck_scale: f32, model_scale: f32) {
-    let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
+/// [`da_en_dfpakkun_set_move_anm`] and carries no arithmetic.
+pub unsafe fn da_en_dfpakkun_set_search_anm(this: usize, neck_scale: f32, model_scale: f32) {
+    let dfpakkun = DaEnDfpakkun::at(this);
+    let model = platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(G_SDA_7E28));
 
-    let mut neck = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_NECK)));
+    let mut neck = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(S_DOKAN_FIRE_NECK)));
     platform::call4(
-        FN_801651F0,
-        p32(this + 0x6E0),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(neck.as_mut_ptr() as usize),
         1,
     );
-    let first = platform::read_u32(this + 0x6E4) as usize;
+    let first = dfpakkun.unk_6e4() as usize;
     platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
@@ -316,17 +323,17 @@ pub unsafe fn fn_80028930(this: usize, neck_scale: f32, model_scale: f32) {
         0,
     );
 
-    call_f32_1u(FN_80168FE0, neck_scale, p32(this + 0x6E0));
+    call_f32_1u(FANM_SET_FRAME, neck_scale, p32(this + DaEnDfpakkun::OFFSET_UNK_6E0));
 
-    let mut wait = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_FIRE_WAIT)));
+    let mut wait = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(S_DOKAN_FIRE_WAIT)));
     platform::call4(
-        FN_801651F0,
-        p32(this + 0x584),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(wait.as_mut_ptr() as usize),
         0,
     );
-    let second = platform::read_u32(this + 0x588) as usize;
+    let second = dfpakkun.unk_588() as usize;
     platform::call1(vtable_method(second, 0, 0x34), p32(second));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
@@ -354,24 +361,24 @@ pub unsafe fn fn_80028930(this: usize, neck_scale: f32, model_scale: f32) {
     );
 
     call_f32_3u(
-        FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(F32_SDA2_7CDC),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         0,
-        p32(this + 0x6E0),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
     );
     call_f32_3u(
-        FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         platform::read_f32(F32_SDA2_7CDC),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         1,
-        p32(this + 0x584),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
     );
     call_f32_2u(
-        FN_80169F80,
+        MDL_SET_ANM,
         model_scale,
-        p32(this + 0x544),
-        p32(this + 0x718),
+        p32(dfpakkun.unk_544_addr() as usize),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
     );
 }
 
@@ -421,19 +428,20 @@ pub unsafe fn fn_80028930(this: usize, neck_scale: f32, model_scale: f32) {
 /// virtual `+0x34` (reset) and `+0x50` (slot programming) are inferred from the
 /// argument pattern, and the SDA name at `0x80427858` is inline string data
 /// rather than the pointer a name table would hold.
-pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
-    let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(W204_NAME_PAKKUN));
+pub unsafe fn da_en_dfpakkun_set_attack_anm(this: usize, alpha: f32, scale: f32) {
+    let dfpakkun = DaEnDfpakkun::at(this);
+    let model = platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(W204_NAME_PAKKUN));
 
-    let mut neck_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_FIRE_NECK)));
+    let mut neck_animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(W204_ANIM_FIRE_NECK)));
     platform::call4(
-        W204_FN_801651F0,
-        p32(this + 0x6E0),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(neck_animation.as_mut_ptr() as usize),
         1,
     );
 
-    let neck_group = platform::read_u32(this + 0x6E4) as usize;
+    let neck_group = dfpakkun.unk_6e4() as usize;
     platform::call1(vtable_method(neck_group, 0, 0x34), p32(neck_group));
     let neck_slot = vtable_method(neck_group, 0, 0x50);
     for (slot, flag) in [(0u32, 0u32), (3, 0), (4, 0), (5, 0)] {
@@ -447,18 +455,18 @@ pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
         );
     }
 
-    w204_call_f32_1u(W204_FN_80168FE0, alpha, p32(this + 0x6E0));
+    w204_call_f32_1u(FANM_SET_FRAME, alpha, p32(this + DaEnDfpakkun::OFFSET_UNK_6E0));
 
-    let mut attack_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_FIRE_ATTACK)));
+    let mut attack_animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(W204_ANIM_FIRE_ATTACK)));
     platform::call4(
-        W204_FN_801651F0,
-        p32(this + 0x584),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(attack_animation.as_mut_ptr() as usize),
         1,
     );
 
-    let attack_group = platform::read_u32(this + 0x588) as usize;
+    let attack_group = dfpakkun.unk_588() as usize;
     platform::call1(vtable_method(attack_group, 0, 0x34), p32(attack_group));
     let attack_slot = vtable_method(attack_group, 0, 0x50);
     for (slot, flag) in [(6u32, 1u32), (1, 1), (2, 1)] {
@@ -473,25 +481,25 @@ pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
     }
 
     w204_call_f32_3u(
-        W204_FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         read_f32(W204_F32_ONE),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         0,
-        p32(this + 0x6E0),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
     );
     w204_call_f32_3u(
-        W204_FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         read_f32(W204_F32_ONE),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         1,
-        p32(this + 0x584),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
     );
-    call_f32_2u(FN_80169F80, scale, p32(this + 0x544), p32(this + 0x718));
+    call_f32_2u(MDL_SET_ANM, scale, p32(dfpakkun.unk_544_addr() as usize), p32(this + DaEnDfpakkun::OFFSET_UNK_718));
 }
 
 /// Builds the plain-door animation pair (both records use `"dokan_attack"`).
 ///
-/// Same shape as [`fn_80028b60`] with four differences:
+/// Same shape as [`da_en_dfpakkun_set_attack_anm`] with four differences:
 /// * the group alpha written to `+0x6E0` is the constant `0.0`, not an
 ///   argument, and it is written **before** the group's virtual calls;
 /// * `0x8023A0B0` is called a second time with the same `"dokan_attack"` name;
@@ -504,35 +512,36 @@ pub unsafe fn fn_80028b60(this: usize, alpha: f32, scale: f32) {
 /// - Evidence: `work/ghidra/main-gb/export/80028d90_FUN_80028d90.c`
 ///
 /// # Arguments
-/// * `this` - door scene, offsets as in [`fn_80028b60`].
+/// * `this` - door scene, offsets as in [`da_en_dfpakkun_set_attack_anm`].
 /// * `scale` - scale applied by the closing `0x80169F80` (`f1`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_80028b60`], plus the second alpha store on `+0x584`.
+/// As [`da_en_dfpakkun_set_attack_anm`], plus the second alpha store on `+0x584`.
 ///
 /// # Safety
-/// As [`fn_80028b60`].
+/// As [`da_en_dfpakkun_set_attack_anm`].
 ///
 /// # Confidence
 /// medium - literal offsets, slots and flags; the same inference on virtual
 /// slots `+0x34`/`+0x50` as the fire-door twin.
-pub unsafe fn fn_80028d90(this: usize, scale: f32) {
-    let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(W204_NAME_PAKKUN));
+pub unsafe fn da_en_dfpakkun_set_eat_anm(this: usize, scale: f32) {
+    let dfpakkun = DaEnDfpakkun::at(this);
+    let model = platform::call2(RES_FILE_GET_RES_MDL, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(W204_NAME_PAKKUN));
 
-    let mut primary_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_ATTACK)));
+    let mut primary_animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(W204_ANIM_ATTACK)));
     platform::call4(
-        W204_FN_801651F0,
-        p32(this + 0x6E0),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(primary_animation.as_mut_ptr() as usize),
         1,
     );
-    w204_call_f32_1u(W204_FN_80168FE0, read_f32(W204_F32_ZERO), p32(this + 0x6E0));
+    w204_call_f32_1u(FANM_SET_FRAME, read_f32(W204_F32_ZERO), p32(this + DaEnDfpakkun::OFFSET_UNK_6E0));
 
-    let primary_group = platform::read_u32(this + 0x6E4) as usize;
+    let primary_group = dfpakkun.unk_6e4() as usize;
     platform::call1(vtable_method(primary_group, 0, 0x34), p32(primary_group));
     let primary_slot = vtable_method(primary_group, 0, 0x50);
     for (slot, flag) in [(0u32, 0u32), (3, 0), (4, 0), (5, 0)] {
@@ -546,17 +555,17 @@ pub unsafe fn fn_80028d90(this: usize, scale: f32) {
         );
     }
 
-    let mut secondary_animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(W204_ANIM_ATTACK)));
+    let mut secondary_animation = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + DaEnDfpakkun::OFFSET_UNK_540), p32(W204_ANIM_ATTACK)));
     platform::call4(
-        W204_FN_801651F0,
-        p32(this + 0x584),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
+        p32(dfpakkun.unk_544_addr() as usize),
         p32(secondary_animation.as_mut_ptr() as usize),
         1,
     );
-    w204_call_f32_1u(W204_FN_80168FE0, read_f32(W204_F32_ZERO), p32(this + 0x584));
+    w204_call_f32_1u(FANM_SET_FRAME, read_f32(W204_F32_ZERO), p32(this + DaEnDfpakkun::OFFSET_UNK_584));
 
-    let secondary_group = platform::read_u32(this + 0x588) as usize;
+    let secondary_group = dfpakkun.unk_588() as usize;
     platform::call1(vtable_method(secondary_group, 0, 0x34), p32(secondary_group));
     let secondary_slot = vtable_method(secondary_group, 0, 0x50);
     for (slot, flag) in [(6u32, 1u32), (1, 1), (2, 1)] {
@@ -571,20 +580,20 @@ pub unsafe fn fn_80028d90(this: usize, scale: f32) {
     }
 
     w204_call_f32_3u(
-        W204_FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         read_f32(W204_F32_ONE),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         0,
-        p32(this + 0x6E0),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_6E0),
     );
     w204_call_f32_3u(
-        W204_FN_801656C0,
+        ANM_CHR_BLEND_ATTACH,
         read_f32(W204_F32_ONE),
-        p32(this + 0x718),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_718),
         1,
-        p32(this + 0x584),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_584),
     );
-    call_f32_2u(FN_80169F80, scale, p32(this + 0x544), p32(this + 0x718));
+    call_f32_2u(MDL_SET_ANM, scale, p32(dfpakkun.unk_544_addr() as usize), p32(this + DaEnDfpakkun::OFFSET_UNK_718));
 }
 
 /// Steps the `+0x74C` fade value toward one entry of `0x802EE4F0`.
@@ -619,15 +628,16 @@ pub unsafe fn fn_80028d90(this: usize, scale: f32) {
 /// # Confidence
 /// high - one indexed `lfsx`, one constant load, two calls; the completion
 /// semantics are the documented behaviour of `0x8015F480`.
-pub unsafe fn fn_800295a0(this: usize, index: i32) -> u32 {
+pub unsafe fn da_en_dfpakkun_neck_chase(this: usize, index: i32) -> u32 {
+    let dfpakkun = DaEnDfpakkun::at(this);
     let target = read_f32(W204_TABLE_FADE + (index as u32 as usize) * 4);
     let reached = w204_call_2f_1u(
-        W204_FN_8015F480,
+        INT_S_LIB_CHASE_T,
         target,
         read_f32(W204_F32_STEP),
-        p32(this + 0x74C),
+        p32(this + DaEnDfpakkun::OFFSET_UNK_74C),
     );
-    w204_call_f32_1u(W204_FN_80168FE0, read_f32(this + 0x74C), p32(this + 0x6E0));
+    w204_call_f32_1u(FANM_SET_FRAME, dfpakkun.unk_74c(), p32(this + DaEnDfpakkun::OFFSET_UNK_6E0));
     reached
 }
 
@@ -658,17 +668,18 @@ pub unsafe fn fn_800295a0(this: usize, index: i32) -> u32 {
 /// # Confidence
 /// high - the mask arithmetic (`rlwinm 8,0,23` / `rlwinm 4,0,27` / two `or`)
 /// and the vector copy are literal.
-pub unsafe fn fn_80029600(this: usize) {
-    let packed = platform::read_u32(this + 0x6A8)
+pub unsafe fn da_en_dfpakkun_fire_set(this: usize) {
+    let dfpakkun = DaEnDfpakkun::at(this);
+    let packed = dfpakkun.unk_6a8()
         | ((crate::game::layouts::DActor::at(this as usize).facing() as u32) << 8)
-        | (platform::read_u32(this + 0x748) << 4);
+        | (dfpakkun.unk_748() << 4);
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(this + 0x5DC),
-        platform::read_f32(this + 0x5E0),
-        platform::read_f32(this + 0x5E4),
+        dfpakkun.unk_5dc(),
+        dfpakkun.unk_5e0(),
+        dfpakkun.unk_5e4(),
     ]);
     platform::call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x6A,
         packed,
         p32(position.as_mut_ptr() as usize),
@@ -702,22 +713,22 @@ pub unsafe fn fn_80029600(this: usize) {
 ///
 /// # Confidence
 /// high - the two-test ladder and the `> 0` compare are literal.
-pub unsafe fn fn_8002a740(this: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_dfpakkun_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if free > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
 }
 
-/// Second deleting-destructor wrapper, byte-equivalent to [`fn_8002a740`].
+/// Second deleting-destructor wrapper, byte-equivalent to [`s_f_state_id_da_en_dfpakkun_destruct`].
 ///
 /// The body repeats the null test at `0x8002A7C4` before the destructor call
 /// (`bc 12,2` on the same `cr0` bits that `0x8002A7A8` wrote). Nothing writes
 /// `cr0` between the two branches, so the repeat is dead and the observable
-/// behaviour is identical to [`fn_8002a740`].
+/// behaviour is identical to [`s_f_state_id_da_en_dfpakkun_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8002a7a0` at `0x8002A7A0` (92 bytes)
@@ -731,18 +742,18 @@ pub unsafe fn fn_8002a740(this: usize, free: i32) -> usize {
 /// `this` unchanged.
 ///
 /// # Side effects
-/// As [`fn_8002a740`].
+/// As [`s_f_state_id_da_en_dfpakkun_destruct`].
 ///
 /// # Safety
-/// As [`fn_8002a740`].
+/// As [`s_f_state_id_da_en_dfpakkun_destruct`].
 ///
 /// # Confidence
 /// high - the duplicate branch is the only textual difference.
-pub unsafe fn fn_8002a7a0(this: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dfpakkun_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if free > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -782,10 +793,10 @@ pub unsafe fn fn_8002a7a0(this: usize, free: i32) -> usize {
 /// not convert to a `b`). The reconstruction keeps the unbounded walk as a
 /// loop: same result, no host stack growth. Note that the non-zero arm returns
 /// the *parent*, i.e. the check is made on the child but the parent is kept.
-pub unsafe fn fn_8002a940(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dfpakkun_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let keep = platform::call1(vtable_method(child, 0, 0x0C), p32(child));
         if keep != 0 {
             return current;
@@ -816,7 +827,7 @@ pub unsafe fn fn_8002a940(node: usize) -> usize {
 /// NUL-terminated strings.
 ///
 /// # Confidence
-/// high - the 34 words are identical to [`fn_80023b40`] except for the two
+/// high - the 34 words are identical to [`is_same_name`] except for the two
 /// `bl` displacements, including the unconditional `addi r3,r3,1` applied to
 /// the *second* search result (`0x8002AA74`) and the conditional
 /// `addi r31,r3,1` applied to the first (`0x8002AA50`).
@@ -826,15 +837,15 @@ pub unsafe fn fn_8002a940(node: usize) -> usize {
 /// tail advances only when `':'` was found, while the current name's tail is
 /// always advanced by one, so a name without a separator is compared from its
 /// second character onward.
-pub unsafe fn fn_8002aa20(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_dfpakkun_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
-    let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
+    let hit = platform::call2(STRRCHR, key as u32, 0x3A);
     if hit != 0 {
         key = hit as usize + 1;
     }
     let current = platform::call1(vtable_method(this, 0, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, current, 0x3A);
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key as u32) == 0
+    let tail = platform::call2(STRRCHR, current, 0x3A);
+    platform::call2(STRCMP, tail.wrapping_add(1), key as u32) == 0
 }
 
 /// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
@@ -864,7 +875,7 @@ pub unsafe fn fn_8002aa20(this: usize, name: usize) -> bool {
 /// # Note
 /// `interface_call` models the `r12` interface selector directly, reading the
 /// descriptor at the object's embedded interface offset.
-pub unsafe fn fn_8002aae0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_dfpakkun_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
@@ -889,8 +900,8 @@ pub unsafe fn fn_8002aae0(a: u32, b: u32) {
 /// The callee dereferences `a + 0x24` as an interface table.
 ///
 /// # Confidence
-/// high - identical to [`fn_8002aae0`] with `addi r12,r5,0x24` instead of
+/// high - identical to [`s_f_state_id_da_en_dfpakkun_execute_state`] with `addi r12,r5,0x24` instead of
 /// `0x18`.
-pub unsafe fn fn_8002ab10(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_dfpakkun_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

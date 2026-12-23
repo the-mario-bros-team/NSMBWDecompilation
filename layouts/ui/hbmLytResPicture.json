@@ -1,0 +1,44 @@
+{
+  "name": "hbmLytResPicture",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58"
+    },
+    {
+      "offset": 92,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5c"
+    },
+    {
+      "offset": 94,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5e"
+    }
+  ]
+}

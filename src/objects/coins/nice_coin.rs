@@ -35,7 +35,7 @@ use crate::game::layouts::{DActorState, DaNiceCoin};
 /// # Confidence
 /// medium - the four comparisons, the coordinate conversion and the calls are
 /// literal; the global pointers and the parameter block are unnamed.
-pub unsafe fn fn_80705080(owner: usize) {
+pub unsafe fn execute_state_search_80705080(owner: usize) {
     let mut busy = false;
     let mode = DaNiceCoin::at(owner).unk_3d4();
 
@@ -90,7 +90,7 @@ pub unsafe fn fn_80705080(owner: usize) {
 /// medium - the size, the vtable and the allocator call are literal;
 /// `0x80066FC0` prints no argument, so the new object is passed as `this`
 /// explicitly.
-pub unsafe fn fn_80704e60() -> usize {
+pub unsafe fn class_init_80704e60() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F0) as usize;
     if object != 0 {
         // observed: 0x80066FC0 is the base constructor; the export drops the
@@ -103,7 +103,7 @@ pub unsafe fn fn_80704e60() -> usize {
 
 /// Destroys one boat-light actor and optionally frees it.
 ///
-/// Byte-identical to [`fn_80704ce0`]; the pair are two instantiations of the
+/// Byte-identical to [`nice_boat_destroy_actor`]; the pair are two instantiations of the
 /// same registered destructor.
 ///
 /// # Original

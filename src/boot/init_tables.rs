@@ -153,12 +153,12 @@ pub unsafe fn init_tables() {
 // | slot | table word  | target       | extent | Rust body |
 // |-----:|-------------|--------------|-------:|-----------|
 // | 1 | `0x802ED9E4` | `0x8000D720` | 32 B | [`fn_8000d720`] |
-// | 2 | `0x802ED9E8` | `0x800129A0` | 6,204 B | [`crate::ui::hud::fn_800129a0`] (already translated) |
-// | 3 | `0x802ED9EC` | `0x80016A80` | 1,012 B | [`crate::ui::hud::fn_80016a80`] (already translated) |
-// | 4 | `0x802ED9F0` | `0x80018330` | 2,168 B | [`crate::ui::hud::fn_80018330`] (already translated) |
-// | 5 | `0x802ED9F4` | `0x80019560` | 824 B | [`crate::ui::hud::fn_80019560`] (already translated) |
-// | 6 | `0x802ED9F8` | `0x8001A280` | 824 B | [`crate::ui::hud::fn_8001a280`] (already translated) |
-// | 7 | `0x802ED9FC` | `0x8001AF70` | 824 B | [`crate::ui::hud::fn_8001af70`] (already translated) |
+// | 2 | `0x802ED9E8` | `0x800129A0` | 6,204 B | [`crate::ui::hud::sinit_d_course_select_guide_cpp`] (already translated) |
+// | 3 | `0x802ED9EC` | `0x80016A80` | 1,012 B | [`crate::ui::hud::sinit_d_warning_battery_cpp`] (already translated) |
+// | 4 | `0x802ED9F0` | `0x80018330` | 2,168 B | [`crate::ui::hud::sinit_d_warning_error_info_cpp`] (already translated) |
+// | 5 | `0x802ED9F4` | `0x80019560` | 824 B | [`crate::ui::hud::sinit_d_warning_nunchuk_cpp`] (already translated) |
+// | 6 | `0x802ED9F8` | `0x8001A280` | 824 B | [`crate::ui::hud::sinit_d_warning_other_cpp`] (already translated) |
+// | 7 | `0x802ED9FC` | `0x8001AF70` | 824 B | [`crate::ui::hud::sinit_d_warning_yo_ko_cpp`] (already translated) |
 // | 8 | `0x802EDA00` | `0x8001D2C0` | 964 B | [`fn_8001d2c0`] |
 // | 9 | `0x802EDA04` | `0x8001EC70` | 1,704 B | [`fn_8001ec70`] |
 // | 10 | `0x802EDA08` | `0x800207A0` | 88 B | [`fn_800207a0`] |
@@ -732,7 +732,7 @@ pub unsafe fn fn_80028150() {
 // The nine-word copy is not linear: the compiler emitted the three
 // twelve-byte groups last-group-first, so destination word `k` takes source
 // word `W229_STATE_PERMUTATION[k]`. That permutation is identical in all
-// bodies here and in the wave-92 body [`crate::game::player::fn_800414e0`].
+// bodies here and in the wave-92 body [`crate::game::player::sinit_d_a_fireball_base_cpp`].
 //
 // ## Slot map (slots 15..28 of `0x802ED9E0`)
 //
@@ -746,11 +746,11 @@ pub unsafe fn fn_80028150() {
 // | 20 | `0x802EDA30` | `0x80032AB0` | `daEnKuriboBase_c` | **lane C**, below |
 // | 21 | `0x802EDA34` | `0x80034E10` | `daEnLkuriboBase_c` | **lane C**, below |
 // | 22 | `0x802EDA38` | `0x80036390` | `daEnNetNoko_c` | **lane C**, below |
-// | 23 | `0x802EDA3C` | `0x80037750` | `daEnObjCoinBlock_c` | `fn_80037750` in `src/ui/hud.rs` (already translated) |
-// | 24 | `0x802EDA40` | `0x8003C050` | `daEnShell_c` | `fn_8003c050` in `src/ui/hud.rs` (already translated) |
+// | 23 | `0x802EDA3C` | `0x80037750` | `daEnObjCoinBlock_c` | `sinit_d_a_en_obj_coinblock_cpp` in `src/ui/hud.rs` (already translated) |
+// | 24 | `0x802EDA40` | `0x8003C050` | `daEnShell_c` | `sinit_d_a_en_shell_cpp` in `src/ui/hud.rs` (already translated) |
 // | 25 | `0x802EDA44` | `0x8003D4B0` | `daEnSuperBigPile_c` | **lane C**, below |
 // | 26 | `0x802EDA48` | `0x8003FE10` | `daEnTogezoBase_c` | **lane C**, below |
-// | 27 | `0x802EDA4C` | `0x800414E0` | `daFireBall_Base_c` | `fn_800414e0` in `src/game/player.rs` (already translated) |
+// | 27 | `0x802EDA4C` | `0x800414E0` | `daFireBall_Base_c` | `sinit_d_a_fireball_base_cpp` in `src/game/player.rs` (already translated) |
 // | 28 | `0x802EDA50` | `0x80042F20` | `daLiftDownOnBase_c` | **lane C**, below |
 //
 // ## Record layout
@@ -824,7 +824,7 @@ pub unsafe fn fn_80028150() {
 /// `+0x0C..+0x14` receives source `+0x18..+0x20`, `+0x18..+0x20` receives
 /// `+0x0C..+0x14` and `+0x24..+0x2C` receives `+0x00..+0x08`. Every `.ctors`
 /// body in this section uses the same order, and so does
-/// [`crate::game::player::fn_800414e0`].
+/// [`crate::game::player::sinit_d_a_fireball_base_cpp`].
 ///
 /// # Confidence
 /// high - identical in all eleven bodies and in the wave-92 body.
@@ -2123,7 +2123,7 @@ pub unsafe fn fn_80042f20() {
 // |---:|---|---|---:|---|---|
 // | 29 | `0x802EDA54` | `0x80044920` | 20 | leaf, one store | **below** |
 // | 30 | `0x802EDA58` | `0x80044C70` | 480 | 2 descriptors | **below** |
-// | 31 | `0x802EDA5C` | `0x800592C0` | 7620 | 37 descriptors | `fn_800592c0` in `src/game/player.rs` (already translated) |
+// | 31 | `0x802EDA5C` | `0x800592C0` | 7620 | 37 descriptors | `sinit_d_a_player_base_cpp` in `src/game/player.rs` (already translated) |
 // | 32 | `0x802EDA60` | `0x8005D750` | 112 | static block | **below** |
 // | 33 | `0x802EDA64` | `0x8005DF00` | 208 | 4x30-word copy | **below** |
 // | 34 | `0x802EDA68` | `0x80061310` | 156 | 4 constructors | **below** |
@@ -2132,7 +2132,7 @@ pub unsafe fn fn_80042f20() {
 // | 37 | `0x802EDA74` | `0x80063C40` | 448 | 2 descriptors | **below** |
 // | 38 | `0x802EDA78` | `0x800660A0` | 24 | two float stores | **below** |
 // | 39 | `0x802EDA7C` | `0x80066360` | 20 | two word stores | **below** |
-// | 40 | `0x802EDA80` | `0x80067830` | 492 | 2 descriptors | `fn_80067830` in `src/game/player.rs` (already translated) |
+// | 40 | `0x802EDA80` | `0x80067830` | 492 | 2 descriptors | `sinit_d_actor_state_cpp` in `src/game/player.rs` (already translated) |
 // | 41 | `0x802EDA84` | `0x8006C020` | 112 | static block | **below** |
 // | 42 | `0x802EDA88` | `0x8006CF20` | 20 | two word stores | **below** |
 //
@@ -2842,8 +2842,8 @@ pub unsafe fn fn_8006cf20() {
 // | 51 | `0x802EDAAC` | `0x8008F8C0` | `d_profile` instance | below |
 // | 52 | `0x802EDAB0` | `0x80092BE0` | two-word clear | below |
 // | 53 | `0x802EDAB4` | `0x80094950` | static object graph | below |
-// | 54 | `0x802EDAB8` | `0x8009A320` | seven `dEnBoss` records | [`crate::game::stage::fn_8009a320`] (already translated) |
-// | 55 | `0x802EDABC` | `0x8009DD60` | eleven `dEnBossKoopaJrBase` records | [`crate::game::stage::fn_8009dd60`] (already translated) |
+// | 54 | `0x802EDAB8` | `0x8009A320` | seven `dEnBoss` records | [`crate::game::stage::sinit_d_enemy_boss_cpp`] (already translated) |
+// | 55 | `0x802EDABC` | `0x8009DD60` | eleven `dEnBossKoopaJrBase` records | [`crate::game::stage::sinit_d_enemy_boss_koopa_jr_base_cpp`] (already translated) |
 // | 56 | `0x802EDAC0` | `0x8009F070` | two `dEnemyCarry_c` records | below |
 //
 // Slots 47, 54 and 55 already had translated bodies in `src/game/stage.rs`
@@ -3676,15 +3676,15 @@ pub unsafe fn fn_8009f070() {
 // | 59 | `0x802EDACC` | `0x800A82C0` | 1,092 B | [`fn_800a82c0`] |
 // | 60 | `0x802EDAD0` | `0x800AED40` | 5,784 B | [`fn_800aed40`] |
 // | 61 | `0x802EDAD4` | `0x800B1490` |    72 B | [`fn_800b1490`] |
-// | 62 | `0x802EDAD8` | `0x800B28F0` |   824 B | [`crate::game::stage::fn_800b28f0`] (already translated) |
+// | 62 | `0x802EDAD8` | `0x800B28F0` |   824 B | [`crate::game::stage::sinit_d_fukidashi_info_cpp`] (already translated) |
 // | 63 | `0x802EDADC` | `0x800B5840` |   120 B | [`fn_800b5840`] |
 // | 64 | `0x802EDAE0` | `0x800B80C0` |    24 B | [`fn_800b80c0`] |
 // | 65 | `0x802EDAE4` | `0x800B8340` |   256 B | [`fn_800b8340`] |
 // | 66 | `0x802EDAE8` | `0x800B8FA0` |   168 B | [`fn_800b8fa0`] |
-// | 67 | `0x802EDAEC` | `0x800BA5E0` | 1,236 B | [`crate::game::stage::fn_800ba5e0`] (already translated) |
+// | 67 | `0x802EDAEC` | `0x800BA5E0` | 1,236 B | [`crate::game::stage::sinit_d_iggy_wan_kusari_cpp`] (already translated) |
 // | 68 | `0x802EDAF0` | `0x800BBC90` |   124 B | [`crate::game::stage::fn_800bbc90`] (already translated) |
 // | 69 | `0x802EDAF4` | `0x800BFE50` |    28 B | [`fn_800bfe50`] |
-// | 70 | `0x802EDAF8` | `0x800C75B0` | 4,772 B | [`crate::game::stage::fn_800c75b0`] (already translated) |
+// | 70 | `0x802EDAF8` | `0x800C75B0` | 4,772 B | [`crate::game::stage::sinit_d_line_mng_cpp`] (already translated) |
 //
 // Slots 62, 67, 68 and 70 already had translated bodies in `src/game/stage.rs`
 // when this lane ran, so they are referenced rather than duplicated. The
@@ -4006,7 +4006,7 @@ pub unsafe fn fn_800aed40() {
 ///
 /// # Side effects
 /// Initialises the two `0x802DC9A0` containers and clears the four handles of
-/// [`crate::game::stage::fn_800b11d0`], then links the object with
+/// [`crate::game::stage::d_font_mng_construct`], then links the object with
 /// `0x800B1250` as its release callback and `0x80358838` as the node.
 ///
 /// # Safety
@@ -4017,7 +4017,7 @@ pub unsafe fn fn_800aed40() {
 /// high - one constructor call and one registry call, both with literal
 /// operands.
 pub unsafe fn fn_800b1490() {
-    platform::in_frame(0x800B_11D0, || crate::game::stage::fn_800b11d0(0x8035_8848));
+    platform::in_frame(0x800B_11D0, || crate::game::stage::d_font_mng_construct(0x8035_8848));
     platform::call3(FN_802DC780, 0x8035_8848, 0x800B_1250, 0x8035_8838);
 }
 
@@ -5534,10 +5534,10 @@ const SCENE_803749A0_E233: usize = 0x8037_49A0;
 /// `0x80374990`: registration node of [`fn_8010aef0`].
 const NODE_80374990_E233: usize = 0x8037_4990;
 /// `0x80014330`: clears one word of an object; documented in
-/// [`crate::ui::hud::fn_80014330`].
+/// [`crate::ui::hud::gx_state_save_construct`].
 const FN_80014330_E233: usize = 0x8001_4330;
 /// `0x80014340`: destructor-shaped callback; documented in
-/// [`crate::game::actor::fn_80014340`].
+/// [`crate::game::actor::gx_state_save_destroy`].
 const FN_80014340_E233: usize = 0x8001_4340;
 
 /// `r13 - 0x53AC` (`0x8042A2D4`): `.bss` guard byte of [`fn_8010d0f0`].
@@ -6060,8 +6060,8 @@ pub unsafe fn fn_80108f00() {
 /// Clears the word at `0x803749A0` through `0x80014330`, then pushes the node
 /// `0x80374990` onto the shutdown list with `0x80014340` as its callback and
 /// `0x803749A0` as the registration id. `0x80014330` is documented in
-/// [`crate::ui::hud::fn_80014330`] and `0x80014340` in
-/// [`crate::game::actor::fn_80014340`].
+/// [`crate::ui::hud::gx_state_save_construct`] and `0x80014340` in
+/// [`crate::game::actor::gx_state_save_destroy`].
 ///
 /// # Safety
 /// The singleton word and the registration node must be writable.
@@ -8058,14 +8058,14 @@ const BLOCK_80377C58_B235: usize = 0x8037_7C58;
 /// # Confidence
 /// high - the operand order is read from the `fmr`/`stfs` sequence and the
 /// callee is already reconstructed as
-/// [`crate::resource::registry::fn_8016eba0`].
+/// [`crate::resource::registry::m_mtx_construct`].
 pub unsafe fn fn_8016f190() {
     let one = platform::read_f32(F32_SDA2_535C_B235);
     let zero = platform::read_f32(F32_SDA2_5358_B235);
     let values = [
         one, zero, zero, zero, zero, one, zero, zero, zero, zero, one, zero,
     ];
-    crate::resource::registry::fn_8016eba0(BLOCK_80377C58_B235, values);
+    crate::resource::registry::m_mtx_construct(BLOCK_80377C58_B235, values);
 }
 
 /// `0x80377CA8`: four-element, 24-byte-stride array built by
@@ -9648,7 +9648,7 @@ const FLAG_80424504_C236: usize = 0x8042_4504;
 ///
 /// # Safety
 /// The object and the flag byte must be writable; `0x802BC7A0` must be the
-/// constructor described in [`crate::resource::archive::fn_802bc7a0`].
+/// constructor described in [`crate::resource::archive::egg_core_controller_ctor`].
 ///
 /// # Confidence
 /// high - the whole body is an address setup, one call and two literal stores.

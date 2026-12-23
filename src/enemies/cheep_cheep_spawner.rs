@@ -11,7 +11,7 @@ use crate::game::bases::*;
 use super::common_ag::*;
 use crate::game::layouts::{CheepPanelStageView, DActor, DBaseActor, DaWakiPukuPuku};
 
-/// Class vtable installed at +0x60 by fn_8074c0b0.
+/// Class vtable installed at +0x60 by da_waki_puku_puku_c_class_init.
 const CLASS_VT: usize = 0x8081_18B0;
 /// Float 0.0, the frame-local X origin of the portrait (fn_8074c540).
 const ZERO: usize = 0x807C_E624;
@@ -27,7 +27,7 @@ const ROW_SPACING: usize = 0x807C_E634;
 const ROW_BOTTOM_OFFSET: usize = 0x807C_E638;
 /// Float 0.0625 scaling the camera +0x44 value into the slot count (fn_8074c540).
 const SLOT_COUNT_SCALE: usize = 0x807C_E648;
-/// Four u16 re-arm delays; one is picked at random into state_delay (fn_8074cba0).
+/// Four u16 re-arm delays; one is picked at random into state_delay (da_waki_puku_puku_execute_state_search_waki).
 const STATE_DELAY_TABLE: usize = 0x807C_E658;
 
 /// Ticks the four-slot join panel: travel tracking, re-arm, selection, redraw.
@@ -63,7 +63,7 @@ const STATE_DELAY_TABLE: usize = 0x807C_E658;
 /// medium - every store, branch and constant is literal, but the contracts of
 /// `0x8074C540` (draw/commit), `0x8074C990` (travel accumulator) and
 /// `0x8074C280` (player-in-rectangle) are named by address only.
-pub unsafe fn fn_8074cba0(this: usize) {
+pub unsafe fn da_waki_puku_puku_execute_state_search_waki(this: usize) {
     // 1. State gate: age +0x42E only while the panel is waiting.
     if crate::game::layouts::DaWakiPukuPuku::at(this as usize).state() != 0 {
         let mut aged = false;
@@ -194,7 +194,7 @@ pub unsafe fn fn_8074cba0(this: usize) {
 /// `_restgpr_27` helper, so `this` is the surviving `r3`; its
 /// `if (iVar5 == 4) iVar3 = unaff_r30` collapse just means "last overlapping
 /// player", which `last` already holds.
-pub unsafe fn fn_8074ca70(this: usize) {
+pub unsafe fn da_waki_puku_puku_execute_state_normal_waki(this: usize) {
     let mut found = false;
     let mut last = 0usize;
     let mut index = 0u32;
@@ -253,7 +253,7 @@ pub unsafe fn fn_8074ca70(this: usize) {
 ///
 /// # Confidence
 /// high - size, vtable and the null guard are explicit.
-pub unsafe fn fn_8074c0b0() -> usize {
+pub unsafe fn da_waki_puku_puku_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x438) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

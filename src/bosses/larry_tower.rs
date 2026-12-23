@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossLarry};
 use crate::game::bosses::*;
 
@@ -31,7 +32,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - the two clip binds and the stores are literal.
-pub unsafe fn fn_80c35c90(actor: usize) {
+pub unsafe fn da_en_boss_larry_initialize_state_die_fumi(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_54B0))]);
     platform::call4(
         0x8016_51F0,
@@ -111,7 +112,7 @@ pub unsafe fn fn_80c35c90(actor: usize) {
 ///
 /// # Confidence
 /// high - the four-call bind chain is literal.
-pub unsafe fn fn_80c35b70(actor: usize) {
+pub unsafe fn da_en_boss_larry_initialize_state_dance(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -160,7 +161,7 @@ pub unsafe fn fn_80c35b70(actor: usize) {
 /// # Confidence
 /// medium - the guard and stores are exact; the export prints the clip lookup
 /// with no name argument, so the bound clip is whatever the name source holds.
-pub unsafe fn fn_80c365a0(actor: usize) {
+pub unsafe fn da_en_boss_larry_initialize_state_demo_escape_ready(actor: usize) {
     let gate = DEnTorideKokoopa::at(actor).unk_754() as usize;
     if platform::read_u32(gate) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(gate))]);
@@ -366,8 +367,7 @@ pub unsafe fn fn_80c34f10(this: usize) {
         2,
     );
 
-    let body_vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_MODEL) as usize;
-    let body_slot = platform::read_u32(body_vtable + 0x18) as usize;
+    let body_slot = object_method(this + DEnTorideKokoopa::OFFSET_MODEL, 0x18);
     platform::call2(body_slot, a + 0x604, a + 0x67C);
     platform::call3(0x8016_6340, a + 0x67C, 0, 0);
 
@@ -654,7 +654,7 @@ pub unsafe fn fn_80c36f60(owner: usize, _unused: u32, joint: usize, resource: us
 ///
 /// # Confidence
 /// high - the size, both vtables and the self pointer are literal.
-pub unsafe fn fn_80c34cd0() -> usize {
+pub unsafe fn da_en_boss_larry_c_class_init() -> usize {
     let object = platform::call1(0x8016_28C0, 0xE98) as usize;
     if object != 0 {
         platform::call1(0x800A_88A0, object as u32);

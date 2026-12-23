@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossCastleLarry};
 use crate::game::bosses::*;
 
@@ -38,7 +39,7 @@ use crate::game::bosses::*;
 /// medium - stores, branch order and constants are exact; the `+0x550` slot
 /// takes an `f64` first argument and is modelled with
 /// [`vcall_f64_1`].
-pub unsafe fn fn_80c05d80(actor: usize) {
+pub unsafe fn da_en_boss_castle_larry_execute_state_die_fumi(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     vcall1(actor + DaEnBossCastleLarry::OFFSET_UNK_6AC, 0x14, (actor + DaEnBossCastleLarry::OFFSET_UNK_6AC) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
@@ -126,7 +127,7 @@ pub unsafe fn fn_80c05cb0(t: f64, low: usize, high: usize) -> f64 {
 /// # Confidence
 /// high - both call targets and the offset are literal; the same pair is used
 /// by the already-translated wave-12 effect teardowns.
-pub unsafe fn fn_80c05380(this: usize) {
+pub unsafe fn da_en_boss_castle_larry_initialize_state_demo_wait(this: usize) {
     platform::call1(0x800A_E420, this as u32);
     platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
 }
@@ -159,7 +160,7 @@ pub unsafe fn fn_80c05380(this: usize) {
 /// # Confidence
 /// high - field writes and callback addresses are exact; class role is inferred
 /// from the Iggy vtable and neighbouring `StateID` strings.
-pub unsafe fn fn_80c04b30() -> usize {
+pub unsafe fn da_en_boss_castle_larry_c_class_init() -> usize {
     let object = platform::call1(0x8016_28C0, 0x1108) as usize;
     if object != 0 {
         let this = object as u32;
@@ -288,7 +289,7 @@ pub unsafe fn fn_80c04cc0(this: usize, free_it: i32) -> usize {
 // ---------------------------------------------------------------------------
 //
 // `// inferred:` this band belongs to the same actor family as
-// [`fn_80c0c650`] and [`fn_80c0cf60`]: it owns the six phase objects at
+// [`da_en_boss_castle_ludwig_initialize_state_go_up_to_airship`] and [`da_en_boss_castle_ludwig_execute_state_demo_awake_end`]: it owns the six phase objects at
 // `+0xEA0..+0xEB4`, the three rig objects at `+0x1140..+0x1148` and the
 // phase-effect object at `+0x11BC`. The export contains no boss-name string
 // for these addresses, so the docs describe mechanics and do not assign a
@@ -620,8 +621,7 @@ pub unsafe fn fn_80c06a60(object: usize, name: usize) -> bool {
         rhs = colon + 1;
     }
 
-    let vtable = platform::read_u32(object) as usize;
-    let slot = platform::read_u32(vtable + 0x20) as usize;
+    let slot = object_method(object, 0x20);
     let lhs_text = platform::call1(slot, object as u32) as usize;
     let lhs_colon = platform::call2(0x802E_1C40, lhs_text as u32, 0x3A) as usize;
     platform::call2(0x802E_1AB4, (lhs_colon + 1) as u32, rhs as u32) == 0
@@ -665,9 +665,9 @@ pub unsafe fn fn_80c051b0(out: usize, manager: usize) {
     let handle = platform::call1(0x800A_A2A0, manager as u32);
     let object = platform::call1(0x8005_F900, handle) as usize;
     // observed: the export loads Z, then Y, then X before the three stores.
-    let position_z = platform::read_u32(object + 0xB4);
-    let position_y = platform::read_u32(object + 0xB0);
-    platform::write_u32(out, platform::read_u32(object + 0xAC));
+    let position_z = DBaseActor::at(object).pos().z().to_bits();
+    let position_y = DBaseActor::at(object).pos().y().to_bits();
+    platform::write_u32(out, DBaseActor::at(object).pos().x().to_bits());
     platform::write_u32(out + 4, position_y);
     platform::write_u32(out + 8, position_z);
 }

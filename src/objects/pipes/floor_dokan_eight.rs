@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaFloorDokanEight, FBase};
 use crate::game::layouts::{DaFloorDokanEightEntry, DaFloorDokanEightRecord, DaFloorDokanEightStatus};
+use crate::game::layouts::{DaFloorDokanEightNode};
 
 
 /// Runs the `daFloorDokanEight_c::StateID_Move` state.
@@ -49,7 +50,7 @@ use crate::game::layouts::{DaFloorDokanEightEntry, DaFloorDokanEightRecord, DaFl
 /// the pipe call's `f2`/`f4` are `0.0` (`0x807C9664`), not `48.0` (which lives
 /// at `0x807C9668` and is unused here), and the per-player neutral weight is
 /// that same `0.0`, so every non-zero weight is applied.
-pub unsafe fn fn_80680fd0(this: usize) {
+pub unsafe fn execute_state_move_80680fd0(this: usize) {
     // observed: the two prologue helpers run before the tilt update.
     abi_call1!(crate::platform::rel(0x8068_0CD0), this); // unknown: unexported REL helper
     crate::platform::in_frame(crate::platform::rel(0x8068_0E80u32), || fn_80680e80(this));
@@ -290,7 +291,7 @@ pub unsafe fn fn_80680610(actor: usize) {
 ///
 /// # Confidence
 /// high - all four table geometries and callback pairs are explicit.
-pub unsafe fn fn_8067f4d0() -> usize {
+pub unsafe fn class_init_8067f4d0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3758) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -942,7 +943,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
     while block < 8 {
         let mut node = platform::read_u32(this + block * 0x74 + 0x3E4) as usize;
         while node != 0 {
-            let element = platform::read_u32(node + 4) as usize;
+            let element = DaFloorDokanEightNode::at(node).unk_4() as usize;
             if element != 0 {
                 let kind = DActor::at(element).kind();
                 if kind == 1 || kind == 2 {
@@ -959,7 +960,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
                     }
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaFloorDokanEightNode::at(node).unk_c() as usize;
         }
         block += 1;
     }

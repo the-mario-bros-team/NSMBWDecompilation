@@ -9,7 +9,7 @@ use crate::game::layouts::{DCaveMask};
 use crate::game::stage::*;
 
 
-/// Identical twin of [`fn_800cd0d0`].
+/// Identical twin of [`d_swing_light_mask_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800cd110` at `0x800CD110` (64 bytes)
@@ -31,8 +31,8 @@ use crate::game::stage::*;
 /// `this` must be a live allocation when non-null.
 ///
 /// # Confidence
-/// medium - same body and same dropped-argument caveat as [`fn_800cd0d0`].
-pub unsafe fn fn_800cd110(this: usize, owned: i32) -> usize {
+/// medium - same body and same dropped-argument caveat as [`d_swing_light_mask_destruct`].
+pub unsafe fn d_cave_mask_destruct(this: usize, owned: i32) -> usize {
     if this != 0 && owned > 0 {
         platform::call1(W71_DELETE_ONE, this as u32);
     }
@@ -46,7 +46,7 @@ pub unsafe fn fn_800cd110(this: usize, owned: i32) -> usize {
 /// Reloads the cave texture of the object referenced by `+0x14`.
 ///
 /// The stored `+0x14` handle is forwarded as the receiver of
-/// [`fn_800cb630`] and the caller's `index` (`r4`) is passed through untouched,
+/// [`d_mask_set_texture`] and the caller's `index` (`r4`) is passed through untouched,
 /// which is why the export prints the call with a single argument.
 ///
 /// # Original
@@ -62,14 +62,14 @@ pub unsafe fn fn_800cd110(this: usize, owned: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// One archive load through [`fn_800cb630`].
+/// One archive load through [`d_mask_set_texture`].
 ///
 /// # Safety
 /// `this+0x14` must be readable and point at a live holder.
 ///
 /// # Confidence
 /// medium - the load and the call are literal; the `r4` pass-through is
-/// inferred from [`fn_800cb630`]'s two-argument signature.
-pub unsafe fn fn_800cca70(this: usize, index: u32) {
-    fn_800cb630(DCaveMask::at(this).unk_14() as usize, index);
+/// inferred from [`d_mask_set_texture`]'s two-argument signature.
+pub unsafe fn d_cave_mask_set_texture(this: usize, index: u32) {
+    d_mask_set_texture(DCaveMask::at(this).unk_14() as usize, index);
 }

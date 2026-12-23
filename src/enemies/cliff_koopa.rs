@@ -7,13 +7,13 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnGakeNoko};
+use crate::game::layouts::{AgOwnerChainNode, CliffKoopaSound, DActor, DBaseActor, DEn, DaEnGakeNoko};
 
 /// Class vtable installed at +0x60 by the allocating constructor (alloc_gabon_actor).
 const CLASS_VT: usize = 0x80B4_7DC0;
 /// Vtable re-stamped into the animation holder at +0x584 (alloc_gabon_actor).
 const ANIM_HOLDER_VT: usize = 0x80B3_30E0;
-/// Float added to the actor Y for the sound emit point and used as a probe seed (fn_80a60250, fn_80a60590, fn_80a606e0).
+/// Float added to the actor Y for the sound emit point and used as a probe seed (da_en_gake_noko_execute_state_fool_move, da_en_gake_noko_execute_state_fall, da_en_gake_noko_execute_state_fall2).
 const VERTICAL_OFFSET: usize = 0x80B2_D27C;
 /// Module data at `0x80B7_1E90`.
 const BSS_80B71E90: usize = 0x80B7_1E90;
@@ -46,7 +46,7 @@ const TABLE_80B2D230: usize = 0x80B2_D230;
 ///
 /// # Confidence
 /// high - the call sequence and table indexing are explicit.
-pub unsafe fn fn_80a60000(actor: usize) {
+pub unsafe fn da_en_gake_noko_initialize_state_move(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnGakeNoko::OFFSET_MODEL_RESOURCE) as u32, crate::platform::rel(DAT_80B47D8C) as u32);
@@ -72,7 +72,7 @@ pub unsafe fn fn_80a60000(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
 }
 
-/// Gabon `MoveEd` handler: identical body to [`fn_80a60000`].
+/// Gabon `MoveEd` handler: identical body to [`da_en_gake_noko_initialize_state_move`].
 ///
 /// The export shows the same 156-byte body at a second address, so both states
 /// share the clip binding and per-direction speed seed.
@@ -90,7 +90,7 @@ pub unsafe fn fn_80a60000(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is byte-for-byte the same shape as `0x80A60000`.
-pub unsafe fn fn_80a601a0(actor: usize) {
+pub unsafe fn da_en_gake_noko_initialize_state_fool_move(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnGakeNoko::OFFSET_MODEL_RESOURCE) as u32, crate::platform::rel(DAT_80B47D8C) as u32);
@@ -136,7 +136,7 @@ pub unsafe fn fn_80a601a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the table indexing and state switch are explicit.
-pub unsafe fn fn_80a60250(actor: usize) {
+pub unsafe fn da_en_gake_noko_execute_state_fool_move(actor: usize) {
     if platform::read_u8(crate::platform::rel(DAT_80B71EA8)) == 0 {
         platform::write_u32(crate::platform::rel(DAT_80B71EB0), platform::read_u32(crate::platform::rel(DAT_80B2D284)));
         platform::write_u32(crate::platform::rel(DAT_80B71EB4), platform::read_u32(crate::platform::rel(DAT_80B2D27C)));
@@ -179,7 +179,7 @@ pub unsafe fn fn_80a60250(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop and switch are explicit.
-pub unsafe fn fn_80a60360(actor: usize) {
+pub unsafe fn da_en_gake_noko_execute_state_air(actor: usize) {
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
 
@@ -209,7 +209,7 @@ pub unsafe fn fn_80a60360(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and call is explicit.
-pub unsafe fn fn_80a603d0(actor: usize) {
+pub unsafe fn da_en_gake_noko_initialize_state_awake(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     call2_f64(
         BANM_SET_RATE,
@@ -244,7 +244,7 @@ pub unsafe fn fn_80a603d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both phases are explicit.
-pub unsafe fn fn_80a60440(actor: usize) {
+pub unsafe fn da_en_gake_noko_execute_state_awake(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
@@ -295,7 +295,7 @@ pub unsafe fn fn_80a60440(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and call is explicit.
-pub unsafe fn fn_80a60520(actor: usize) {
+pub unsafe fn da_en_gake_noko_initialize_state_fall(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
@@ -332,7 +332,7 @@ pub unsafe fn fn_80a60520(actor: usize) {
 ///
 /// # Confidence
 /// high - the sound call arguments and state switch are explicit.
-pub unsafe fn fn_80a60590(actor: usize) {
+pub unsafe fn da_en_gake_noko_execute_state_fall(actor: usize) {
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32);
@@ -345,7 +345,8 @@ pub unsafe fn fn_80a60590(actor: usize) {
     position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
     let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).sound_emitter() as usize;
-    let emit = platform::read_u32(sound + 0xA0) as usize;
+    let sound_obj = CliffKoopaSound::at(sound as usize);
+    let emit = sound_obj.unk_a0() as usize;
     call6(
         emit,
         (actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER) as u32,
@@ -380,7 +381,7 @@ pub unsafe fn fn_80a60590(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and call is explicit.
-pub unsafe fn fn_80a60670(actor: usize) {
+pub unsafe fn da_en_gake_noko_initialize_state_fall2(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(speed);
@@ -415,7 +416,7 @@ pub unsafe fn fn_80a60670(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch structure and call arguments are explicit.
-pub unsafe fn fn_80a606e0(actor: usize) {
+pub unsafe fn da_en_gake_noko_execute_state_fall2(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     // inferred: Ghidra prints no argument, but the holder is still live in r3.
     let vtable = crate::game::layouts::DaEnGakeNoko::at(actor as usize).model_holder() as usize;
@@ -441,7 +442,8 @@ pub unsafe fn fn_80a606e0(actor: usize) {
         position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
         let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).sound_emitter() as usize;
-        let emit = platform::read_u32(sound + 0xA0) as usize;
+        let sound_obj = CliffKoopaSound::at(sound as usize);
+        let emit = sound_obj.unk_a0() as usize;
         call6(
             emit,
             (actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER) as u32,
@@ -479,7 +481,7 @@ pub unsafe fn fn_80a606e0(actor: usize) {
 ///
 /// # Confidence
 /// high - both operations are explicit.
-pub unsafe fn fn_80a60800(actor: usize) {
+pub unsafe fn da_en_gake_noko_initialize_state_hang(actor: usize) {
     let gake = DaEnGakeNoko::at(actor);
     call2_f64(
         FANM_SET_FRAME,
@@ -513,7 +515,7 @@ pub unsafe fn fn_80a60800(actor: usize) {
 /// medium - every store, the side arithmetic and the probe call are literal;
 /// the roles of `+0xE8` (lateral speed) and `+0x5B8` (per-side mode) are
 /// inferred from the values written.
-pub unsafe fn fn_80a600b0(this: usize) {
+pub unsafe fn da_en_gake_noko_execute_state_move(this: usize) {
     if platform::read_u8(crate::platform::rel(BSS_80B71E90)) == 0 {
         write_f32(crate::platform::rel(BSS_80B71E98), read_f32(crate::platform::rel(DATA_80B2D278)));
         write_f32(crate::platform::rel(BSS_80B71E98) + 4, read_f32(crate::platform::rel(VERTICAL_OFFSET)));
@@ -703,7 +705,7 @@ pub unsafe fn fn_80a5fe90(actor: usize, offset_x: usize, offset_y: usize) -> u32
 ///
 /// # Confidence
 /// high - the teardown chain is explicit.
-pub unsafe fn fn_80a609a0(actor: usize, free: i32) -> usize {
+pub unsafe fn da_en_gake_noko_destruct(actor: usize, free: i32) -> usize {
     let gake = DaEnGakeNoko::at(actor);
     if actor != 0 {
         let animation = actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER;
@@ -847,7 +849,7 @@ pub unsafe fn fn_80a61270(node: usize) -> usize {
 /// The body calls `strrchr` (`0x802E1C40`) on the supplied name and on the
 /// object's own name obtained through vtable `+0x20`, then compares the two
 /// suffixes with `strcmp` (`0x802E1AB4`). Same predicate as
-/// [`fn_80a5f6f0`].
+/// [`da_en_gabon_post_delete`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a61350` at `0x80A61350` (136 bytes)

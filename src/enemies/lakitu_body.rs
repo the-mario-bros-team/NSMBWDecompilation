@@ -1,9 +1,9 @@
-//! Unit lakitu_body: class daEnJugemBody_c (src/enemies/lakitu_body.rs), derived from dEn_c (layouts/actor/dEn_c.json); 0x830 bytes, constructed by fn_80a93b10.
+//! Unit lakitu_body: class daEnJugemBody_c (src/enemies/lakitu_body.rs), derived from dEn_c (layouts/actor/dEn_c.json); 0x830 bytes, constructed by da_en_jugem_body_create_80a93b10.
 //! It is the body of a jugem platform: it follows its owner daEnJugem_c (layouts/actor/daEnJugem_c.json) every frame, tilts with the owner's speed and carries one player object at a time.
-//! Class states: Move (update fn_80a95150, wait step fn_80a94bf0) and ThrowActor (initialize fn_80a95280, update fn_80a952d0, throw machine fn_80a94eb0).
-//! Other class methods: fn_80a93e20 (delete), fn_80a940a0 (yoshi hip attack hit callback), fn_80a94100 (shell hit callback), fn_80a94d10 (lean applied to the carried player).
+//! Class states: Move (update da_en_jugem_body_execute_state_move, wait step fn_80a94bf0) and ThrowActor (initialize da_en_jugem_body_initialize_state_throw_actor, update da_en_jugem_body_execute_state_throw_actor, throw machine fn_80a94eb0).
+//! Other class methods: da_en_jugem_body_do_delete (delete), da_en_jugem_body_hit_callback_yoshi_hip_attk (yoshi hip attack hit callback), da_en_jugem_body_hit_callback_shell (shell hit callback), fn_80a94d10 (lean applied to the carried player).
 //! The word "jugem" comes from the model and clip strings; the cloud reading is inferred from the owner's name, not from the code.
-//! Start with fn_80a93b10 (construction), then fn_80a95150 and fn_80a952d0 (per frame), then fn_80a94eb0 (throw machine).
+//! Start with da_en_jugem_body_create_80a93b10 (construction), then da_en_jugem_body_execute_state_move and da_en_jugem_body_execute_state_throw_actor (per frame), then fn_80a94eb0 (throw machine).
 
 #![allow(unused_imports)]
 
@@ -68,7 +68,7 @@ const F_3: usize = 0x80B2_EC68;
 /// # Confidence
 /// medium - the flow is explicit, but the owner state check and the fade
 /// timer roles are inferred from their guards.
-pub unsafe fn fn_80a95150(actor: usize) {
+pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -138,7 +138,7 @@ pub unsafe fn fn_80a95150(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip index and the clear are explicit.
-pub unsafe fn fn_80a95280(actor: usize) {
+pub unsafe fn da_en_jugem_body_initialize_state_throw_actor(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
     platform::in_frame(rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 1));
     jugem.set_attached(0);
@@ -163,7 +163,7 @@ pub unsafe fn fn_80a95280(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls are explicit.
-pub unsafe fn fn_80a952d0(actor: usize) {
+pub unsafe fn da_en_jugem_body_execute_state_throw_actor(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
     platform::in_frame(rel(0x80A9_47F0u32), || fn_80a947f0(actor));
     platform::in_frame(rel(0x80A9_4EB0u32), || fn_80a94eb0(actor));
@@ -198,7 +198,7 @@ pub unsafe fn fn_80a952d0(actor: usize) {
 /// high - every size, offset, vtable and call is explicit. The
 /// `0x802DCD74`/`0x802DCDC0` save fragments in the export are compiler
 /// prologue/epilogue, not calls, and are omitted.
-pub unsafe fn fn_80a93b10() -> usize {
+pub unsafe fn da_en_jugem_body_create_80a93b10() -> usize {
     let actor = call1(F_BASE_NW, 0x830) as usize;
     if actor == 0 {
         return 0;
@@ -256,7 +256,7 @@ pub unsafe fn fn_80a93b10() -> usize {
 /// # Confidence
 /// medium - the constant return is explicit; the receiver is recovered from
 /// the callee signature.
-pub unsafe fn fn_80a93e20(actor: usize) -> u32 {
+pub unsafe fn da_en_jugem_body_do_delete(actor: usize) -> u32 {
     platform::in_frame(rel(0x80A9_4B70u32), || fn_80a94b70(actor));
     1
 }
@@ -326,7 +326,7 @@ pub unsafe fn fn_80a93fb0(actor: usize) {
 /// # Confidence
 /// high - the clip index, the unlink and the forwarded arguments are
 /// explicit.
-pub unsafe fn fn_80a940a0(actor: usize, first: u32, second: u32) {
+pub unsafe fn da_en_jugem_body_hit_callback_yoshi_hip_attk(actor: usize, first: u32, second: u32) {
     let act = DActor::at(actor);
     platform::in_frame(rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 4));
     call1(D_CC_RELEASE, act.cc().addr);
@@ -799,7 +799,7 @@ pub unsafe fn fn_80a95120(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the `count > 0` test are explicit.
-pub unsafe fn fn_80a959a0(node: usize, count: i32) -> usize {
+pub unsafe fn da_en_jugem_body_create_80a959a0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -830,8 +830,8 @@ pub unsafe fn fn_80a959a0(node: usize, count: i32) -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a959a0`].
-pub unsafe fn fn_80a95a00(node: usize, count: i32) -> usize {
+/// high - identical to [`da_en_jugem_body_create_80a959a0`].
+pub unsafe fn da_en_jugem_body_create_80a95a00(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -945,7 +945,7 @@ pub unsafe fn fn_80a95b60(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result; the export does not name either libc function.
-pub unsafe fn fn_80a95c40(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_jugem_body_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, suffix as u32, 0x3A) as usize;
     if colon != 0 {
@@ -979,7 +979,7 @@ pub unsafe fn fn_80a95c40(object: usize, name: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a95d00(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_jugem_body_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1006,7 +1006,7 @@ pub unsafe fn fn_80a95d00(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a95d30(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_jugem_body_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -1133,7 +1133,7 @@ pub unsafe fn fn_80a94d10(this: usize, target: usize) {
 /// # Confidence
 /// high - the `bVar1 < 4` gate, the counter clamp, both template blocks and the
 /// `0x80B2EBD8` `z` sentinel are literal.
-pub unsafe fn fn_80a94100(this: usize, point_src: usize, pair: usize) {
+pub unsafe fn da_en_jugem_body_hit_callback_shell(this: usize, point_src: usize, pair: usize) {
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
     let partner = ContactPair::at(pair).partner() as usize;

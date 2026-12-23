@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaTarzanTsuta};
 use crate::game::layouts::{DaTarzanTsutaResolved, DaTarzanTsutaScratch, DaTarzanTsutaThis, DaTarzanTsutaTile};
+use crate::game::layouts::{DaTarzanTsutaNode, DaTarzanTsutaPad, DaTarzanTsutaPointer};
 
 
 // ---------------------------------------------------------------------------
@@ -366,7 +367,7 @@ pub unsafe fn fn_8073f7d0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the BRRES/pane strings, the priority and every call are explicit; the
-/// shape is identical to the translated [`fn_80731550`].
+/// shape is identical to the translated [`load_rot_large`].
 pub unsafe fn fn_8073f8e0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
@@ -493,7 +494,7 @@ pub unsafe fn fn_8073f9e0(board: usize, lanes: usize) {
     fn_8073f9b0(lanes);
     let mut node = DaTarzanTsuta::at(board).unk_40c() as usize;
     while node != 0 {
-        let actor = platform::read_u32(node + 4) as usize;
+        let actor = DaTarzanTsutaNode::at(node).unk_4() as usize;
         if actor != 0 && DActor::at(actor).kind() == 1 {
             // observed: the export drops the receiver; r3 still holds the actor.
             let function = ptr_at(ptr_at(actor + 0x60) + 0x6C);
@@ -502,13 +503,13 @@ pub unsafe fn fn_8073f9e0(board: usize, lanes: usize) {
             if (lane as u32) < 4 {
                 let record = lanes + lane as usize * 0xC;
                 DaTarzanTsutaTile::at(record as usize).set_unk_a(lane as u8);
-                platform::write_u32(record, platform::read_u32(node + 0x1C));
-                platform::write_u32(record + DaTarzanTsutaTile::OFFSET_UNK_4, platform::read_u32(node + 0x24));
+                platform::write_u32(record, DaTarzanTsutaNode::at(node).unk_1c());
+                platform::write_u32(record + DaTarzanTsutaTile::OFFSET_UNK_4, DaTarzanTsutaNode::at(node).unk_24());
                 let id = abi_call1!(0x800D_2270, node);
                 DaTarzanTsutaTile::at(record as usize).set_unk_8((id as u16) as i16);
             }
         }
-        node = platform::read_u32(node + 8) as usize;
+        node = DaTarzanTsutaNode::at(node).unk_8() as usize;
     }
 }
 
@@ -861,8 +862,8 @@ pub unsafe fn fn_80740370(this: usize) {
     let mut entry = 0usize;
     while entry < DaTarzanTsuta::at(this).unk_7ed() as usize {
         let pointer = platform::read_u32(this + DaTarzanTsuta::OFFSET_UNK_680 + entry * 4) as usize;
-        let entry_angle = platform::read_u16(pointer + 2) as i16;
-        let budget = platform::read_f32(pointer + 0x14);
+        let entry_angle = DaTarzanTsutaPointer::at(pointer).unk_2();
+        let budget = DaTarzanTsutaPointer::at(pointer).unk_14();
         while budget_base <= budget && slot != 16 {
             *angle = DaTarzanTsutaScratch::at(scratch as usize).unk_74c();
             abi_call3!(
@@ -967,7 +968,7 @@ pub unsafe fn fn_8073ff60(this: usize) {
             if kind >= 0 && kind < 4 {
                 let pads = platform::read_u32(0x8042_9F50) as usize;
                 let pad = platform::read_u32(pads + kind as usize * 4 + 4) as usize;
-                let flags = platform::read_u32(pad + 0x14);
+                let flags = DaTarzanTsutaPad::at(pad).unk_14();
                 if (flags & 0x8) != 0 {
                     let x = platform::read_u16(record) as i16;
                     if x <= 0 {
@@ -1045,7 +1046,7 @@ pub unsafe fn fn_8073ff60(this: usize) {
 /// medium - the scan, the `lha` table read, the `sth` delta and both
 /// `0x801C0500(src, dst)` copies are literal; the `0x802DCD68` call is
 /// `_savegpr_25` (r3 survives), and `0x80064AF0`'s angle slot is the same call
-/// site as [`fn_8073af20`].
+/// site as [`light_water_rebuild_raised_transform`].
 pub unsafe fn fn_8073f810(this: usize, _unused: u32, out: *mut u32, key: u32) {
     let base = DaTarzanTsutaThis::at(this).unk_4() as usize;
     let resolved = abi_call1!(0x8023_B300, key) as usize;

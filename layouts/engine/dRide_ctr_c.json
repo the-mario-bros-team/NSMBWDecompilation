@@ -1,0 +1,116 @@
+{
+  "name": "dRide_ctr_c",
+  "base": null,
+  "size": 112,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_40"
+    },
+    {
+      "offset": 66,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_42"
+    },
+    {
+      "offset": 69,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_45"
+    },
+    {
+      "offset": 71,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_47"
+    },
+    {
+      "offset": 74,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4a"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_54"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_58"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_64"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_68"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_6c"
+    }
+  ]
+}

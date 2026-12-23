@@ -37,7 +37,7 @@ use crate::game::layouts::{DaTorideKokoopaDemoObject};
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daTorchiLight_c` state table.
-pub unsafe fn fn_80743f50() -> usize {
+pub unsafe fn class_init_80743f50() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3F0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

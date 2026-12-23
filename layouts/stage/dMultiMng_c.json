@@ -11,6 +11,13 @@
       "evidence": "accessed as u32 in multi_mng.rs"
     },
     {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "slots",
+      "evidence": "array indexed by player slot"
+    },
+    {
       "offset": 24,
       "size": 4,
       "type": "u32",

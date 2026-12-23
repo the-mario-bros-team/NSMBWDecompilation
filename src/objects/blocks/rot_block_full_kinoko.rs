@@ -34,7 +34,7 @@ use crate::game::layouts::{DaRotBlock, DaRotBlockFullKinoko, FBase};
 /// # Confidence
 /// high - every initialiser is explicit; `// inferred:` the `cube_kinoko`
 /// pairing comes from [`fn_8072d270`].
-pub unsafe fn fn_8072d1c0() -> usize {
+pub unsafe fn class_init_8072d1c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x510) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -72,7 +72,7 @@ pub unsafe fn fn_8072d1c0() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - mushroom-cube object from [`fn_8072d1c0`]; accessor `+0x4E0`,
+/// * `actor` - mushroom-cube object from [`class_init_8072d1c0`]; accessor `+0x4E0`,
 ///   resource `+0x4FC`, model `+0x500`.
 /// * `index` - selects the pane name from the pointer table at
 ///   `0x807CD550`.
@@ -133,7 +133,7 @@ pub unsafe fn fn_8072d270(actor: usize, index: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8072d450_FUN_8072d450.c`
 ///
 /// # Arguments
-/// * `object` - object from [`fn_8072c9b0`]; model `+0x500`, accessor
+/// * `object` - object from [`class_init_8072c9b0`]; model `+0x500`, accessor
 ///   `+0x4E0`, arrays `+0x4D0` and `+0x3EC`.
 /// * `free` - when positive, returns the block to the heap.
 ///
@@ -145,7 +145,7 @@ pub unsafe fn fn_8072d270(actor: usize, index: usize) {
 /// base destructor, and optionally frees the block.
 ///
 /// # Safety
-/// `object` must come from [`fn_8072c9b0`] and not have been freed already.
+/// `object` must come from [`class_init_8072c9b0`] and not have been freed already.
 ///
 /// # Confidence
 /// high - both unregister calls and all four fields are literal.

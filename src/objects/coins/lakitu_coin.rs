@@ -34,7 +34,7 @@ use crate::game::layouts::{DaEnCoinJugemBase, DaEnCoinJugemSource};
 /// # Confidence
 /// high - the gate bit, the three position components, the effect name, the
 /// `+0xA0` slot and the five tail calls are literal.
-pub unsafe fn fn_80a442d0(this: usize) {
+pub unsafe fn execute_state_jugemthrow(this: usize) {
     let _ = call1(W134_FN_8007F950, (this + 0x534) as u32);
     let _ = call1(W134_FN_8006CDE0, this as u32);
     let _ = call1(W134_FN_800955F0, this as u32);
@@ -114,7 +114,7 @@ pub unsafe fn register_coin_jugem_states() {
 
 /// Allocates and constructs a `0xA00`-byte coin-family actor.
 ///
-/// The chain is the same as [`fn_80a432d0`] up to the `+0x8A8` sub-object,
+/// The chain is the same as [`class_init_80a432d0`] up to the `+0x8A8` sub-object,
 /// then installs class vtable `0x80B40708` and the special model block at
 /// `+0x8D0` (`0x802D7AA0`, vtable `0x80329958`). The tail fields
 /// `+0x9E4..+0x9F4` are zeroed, including two bytes at `+0x9EC/+0x9ED`.
@@ -135,7 +135,7 @@ pub unsafe fn register_coin_jugem_states() {
 /// `daEnCoinFloor_c` state vtable `0x80B406BC`, so this is most likely that
 /// class, but the profile registry is the final authority; the name stays
 /// address-based.
-pub unsafe fn fn_80a43f40() -> usize {
+pub unsafe fn class_init_80a43f40() -> usize {
     let base = call1(FN_801628C0, 0xA00) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

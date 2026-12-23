@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaEnMortonBigPile};
 use crate::game::enemies::*;
 
@@ -28,7 +29,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - both calls and the single word store are literal.
-pub unsafe fn fn_80a18e30(this: usize) {
+pub unsafe fn da_en_morton_big_pile_initialize_state_fade_out(this: usize) {
     call1(W132_FN_8008C380, (this + DActor::OFFSET_CC) as u32);
     call1(W132_FN_8008C380, (this + DaEnMortonBigPile::OFFSET_UNK_5F0) as u32);
     DBaseActor::at(this as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(W133_DAT_80B2B498))));
@@ -134,8 +135,7 @@ pub unsafe fn fn_80a19650(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = platform::read_u32(current + 0x30) as usize;
-        let child_vtable = platform::read_u32(child) as usize;
-        let probe = platform::read_u32(child_vtable + 0xC) as usize;
+        let probe = object_method(child, 0xC);
         if call1(probe, child as u32) != 0 {
             return current;
         }
@@ -175,8 +175,7 @@ pub unsafe fn fn_80a19730(name_object: usize, other: u32) -> bool {
         tail = colon + 1;
     }
 
-    let vtable = platform::read_u32(name_object) as usize;
-    let get_name = platform::read_u32(vtable + 0x20) as usize;
+    let get_name = object_method(name_object, 0x20);
     let own_name = call1(get_name, name_object as u32);
     let own_colon = call2(FN_802E1C40, own_name, 0x3A);
     call2(FN_802E1AB4, own_colon + 1, tail) == 0
@@ -539,8 +538,7 @@ pub unsafe fn fn_80a18280(this: usize) {
 /// is inferred from the other `+0x14` call sites in this module.
 pub unsafe fn fn_80a184a0(this: usize) -> u32 {
     let holder = this + DaEnMortonBigPile::OFFSET_UNK_544;
-    let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, holder as u32);
+    call1(object_method(holder, 0x14), holder as u32);
     1
 }
 
@@ -569,7 +567,7 @@ pub unsafe fn fn_80a184a0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call, offset and the height bias are literal; the exact
 /// matrix convention is inferred from the three-angle call sequence, exactly
-/// as recorded for [`fn_80a13cf0`].
+/// as recorded for [`da_en_big_met_draw`].
 pub unsafe fn fn_80a18560(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
@@ -827,7 +825,7 @@ pub unsafe fn fn_80a18880() -> u32 {
 /// # Confidence
 /// high - every operand of the call is a literal and the tail target is the
 /// module-0 import addend `0x800D8C60`; the handle's role is the module-wide
-/// one, since [`fn_80a5c4b0`] reads the same word and calls the same helper.
+/// one, since [`execute_state_wait_80a5c4b0`] reads the same word and calls the same helper.
 pub unsafe fn fn_80a18770() {
     let object = platform::read_u32(W140_PTR_8042A008);
     let _ = call5(W140_FN_800D8C60, object, 2, 1, 0, 0);

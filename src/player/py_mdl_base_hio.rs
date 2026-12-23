@@ -37,7 +37,7 @@ use crate::game::player::*;
 /// # Confidence
 /// high - the guard and tail call are explicit; the deallocator argument is
 /// inferred from `r3`, as in `src/audio/seq.rs`.
-pub unsafe fn fn_8005dbe0(this: usize, destroy: i32) -> usize {
+pub unsafe fn d_py_mdl_base_hio_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 && destroy > 0 {
         platform::call1(DEALLOC_802B9280, this as u32);
     }
@@ -75,7 +75,7 @@ pub unsafe fn fn_8005dbe0(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// medium - the index map and loads are exact; Ghidra models the result as
 /// `double`, so the single-precision return is read from the `f1` ABI.
-pub unsafe fn fn_8005dc40(context: usize, values: usize, index: i32) -> f32 {
+pub unsafe fn d_py_mdl_base_hio_get_value(context: usize, values: usize, index: i32) -> f32 {
     let _ = context;
     match index {
         3 => read_f32(values + 8),
@@ -111,7 +111,7 @@ pub unsafe fn fn_8005dc40(context: usize, values: usize, index: i32) -> f32 {
 ///
 /// # Confidence
 /// high - the compare and the select are literal.
-pub unsafe fn fn_8005dc20(_unused: u32, index: u32) -> u32 {
+pub unsafe fn d_py_mdl_base_hio_change_hio_type(_unused: u32, index: u32) -> u32 {
     if index > 2 {
         2
     } else {
@@ -150,14 +150,14 @@ pub unsafe fn fn_8005dc20(_unused: u32, index: u32) -> u32 {
 /// medium - the write order and every constant are literal; the two seed floats
 /// are read from the image (`0x8042BA48`, `0x8042BA4C`, `0x8042BA50`), but the
 /// sub-objects are known only by address.
-pub unsafe fn fn_8005db00(this: usize) -> usize {
-    fn_8005dcd0(this + 0x28);
+pub unsafe fn d_py_mdl_base_hio_ctor(this: usize) -> usize {
+    d_py_anm_main_hio_ctor(this + 0x28);
     let mut entry = this + 0x874;
     while entry < this + 0x940 {
-        fn_8005dd80(entry);
+        d_py_model_hio_ctor(entry);
         entry += 0x44;
     }
-    fn_8005dea0((this + 0x940) as u32);
+    d_yoshi_model_hio_ctor((this + 0x940) as u32);
 
     platform::write_u8(this, 1);
     DPyMdlBaseHIO::at(this).set_unk_1(1);
@@ -171,12 +171,12 @@ pub unsafe fn fn_8005db00(this: usize) -> usize {
     DPyMdlBaseHIO::at(this).set_unk_20(W98_SEED_ONE_8042BA4C);
     DPyMdlBaseHIO::at(this).set_unk_24(0xFF);
 
-    fn_8005dd30(this + 0x28);
+    d_py_anm_main_hio_reset_param(this + 0x28);
     let mut index = 0usize;
     while index < 3 {
-        fn_8005ddc0(this + 0x874 + index * 0x44, index as u32);
+        d_py_model_hio_reset_param(this + 0x874 + index * 0x44, index as u32);
         index += 1;
     }
-    fn_8005ded0(this + 0x940);
+    d_yoshi_model_hio_reset_param(this + 0x940);
     this
 }

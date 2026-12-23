@@ -1,7 +1,7 @@
 //! `daWmCastle_c`: a castle on the world map (`cobCastle` model), 12
 //! functions.
 //!
-//! Start at [`fn_8075ede0`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_castle_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmCastle`] view of guest memory (`layouts/worldmap/daWmCastle_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -51,7 +51,7 @@ const VTABLE: u32 = 0x8081_4CA8;
 /// # Confidence
 /// high - the vtable, the slot stride, the element count and every store are
 /// literal; the two callbacks are recorded by address only.
-pub unsafe fn fn_8075ede0(actor: usize) -> usize {
+pub unsafe fn da_wm_castle_ctor(actor: usize) -> usize {
     let castle = DaWmCastle::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     castle.set_unk_184(0xFFFF_FFFF);
@@ -86,9 +86,9 @@ pub unsafe fn fn_8075ede0(actor: usize) -> usize {
 /// `1`, matching the C.
 ///
 /// # Side effects
-/// Runs the model loader [`fn_8075f080`] (which fetches the same object through
+/// Runs the model loader [`da_wm_castle_create_model`] (which fetches the same object through
 /// `0x802DCD68`), copies the position into `+0x128..+0x130` with the word at
-/// `0x807CECE8` at `+0x134`, rebuilds the transform through [`fn_8075f1c0`]
+/// `0x807CECE8` at `+0x134`, rebuilds the transform through [`da_wm_castle_calc_model`]
 /// and then calls the 768-byte per-frame body `0x8075F270`.
 ///
 /// # Safety
@@ -100,12 +100,12 @@ pub unsafe fn fn_8075ede0(actor: usize) -> usize {
 pub unsafe fn fn_8075ef20(actor: usize) -> u32 {
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8075_F080u32), || fn_8075f080(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_F080u32), || da_wm_castle_create_model(actor));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_ECE8))));
-    crate::platform::in_frame(crate::platform::rel(0x8075_F1C0u32), || fn_8075f1c0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_F1C0u32), || da_wm_castle_calc_model(actor));
     // unknown: 0x8075F270 is the 768-byte per-frame body of the same object; it
     // is outside this pass and is called by address only.
     abi_call1!(crate::platform::rel(0x8075_F270), actor);
@@ -171,7 +171,7 @@ pub unsafe fn fn_8075f040(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the strides, the flags table and both string arguments are literal;
 /// the `0x801680E0`/`0x80168FE0` pair is identified by argument shape only.
-pub unsafe fn fn_8075f080(actor: usize) {
+pub unsafe fn da_wm_castle_create_model(actor: usize) {
     let castle = DaWmCastle::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -241,12 +241,12 @@ pub unsafe fn fn_8075f080(actor: usize) {
 /// `0x8016EF50`, then binds the matrix and the scale onto model `+0x1AC`.
 ///
 /// # Safety
-/// `actor` must be live and model `+0x1AC` constructed by [`fn_8075f080`].
+/// `actor` must be live and model `+0x1AC` constructed by [`da_wm_castle_create_model`].
 ///
 /// # Confidence
-/// high - identical to [`fn_8075c930`] except for the node offset, which is
+/// high - identical to [`da_wm_board_calc_model`] except for the node offset, which is
 /// literal.
-pub unsafe fn fn_8075f1c0(actor: usize) {
+pub unsafe fn da_wm_castle_calc_model(actor: usize) {
     let castle = DaWmCastle::at(actor);
     let body = DBaseActor::at(actor);
     let x = body.pos().x();

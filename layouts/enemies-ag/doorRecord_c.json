@@ -1,0 +1,17 @@
+{
+  "name": "doorRecord_c",
+  "fields": [
+    {
+      "offset": 924,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_39c"
+    },
+    {
+      "offset": 994,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3e2"
+    }
+  ]
+}

@@ -35,7 +35,7 @@ use crate::game::layouts::{DBg};
 /// # Confidence
 /// medium - the call, gate and state address are literal, but the descriptor
 /// at `0x8082AFD0` is filled at runtime, so its state name is unknown.
-pub unsafe fn fn_80692030(actor: usize) {
+pub unsafe fn execute_state_move_under_water_appear(actor: usize) {
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     if fn_80691c30(actor) {
         // unknown: state descriptor; `0x8082AFD0` holds the name at runtime.
@@ -66,7 +66,7 @@ pub unsafe fn fn_80692030(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and both gates are literal; Ghidra drops the
 /// `this` argument of `0x80691CA0` and the descriptor names are unknown.
-pub unsafe fn fn_806920b0(actor: usize) {
+pub unsafe fn execute_state_move_upper_water(actor: usize) {
     platform::write_f32(
         actor + DBaseActor::OFFSET_POS,
         DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
@@ -102,9 +102,9 @@ pub unsafe fn fn_806920b0(actor: usize) {
 /// `actor` must be live and its interface constructed.
 ///
 /// # Confidence
-/// medium - same body as [`fn_806920b0`] with the upward gate; the `this`
+/// medium - same body as [`execute_state_move_upper_water`] with the upward gate; the `this`
 /// argument of `0x80691C30` is dropped by Ghidra.
-pub unsafe fn fn_80692170(actor: usize) {
+pub unsafe fn execute_state_move_under_water(actor: usize) {
     platform::write_f32(
         actor + DBaseActor::OFFSET_POS,
         DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
@@ -144,7 +144,7 @@ pub unsafe fn fn_80692170(actor: usize) {
 /// # Confidence
 /// medium - the gate and both branches are literal; the `this` argument of
 /// `0x80691CA0` and of `0x80162510` are dropped by Ghidra and are inferred.
-pub unsafe fn fn_80692230(actor: usize) {
+pub unsafe fn execute_state_move_under_water_disappear(actor: usize) {
     fn_80691ca0(actor);
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     let world = platform::read_u32(0x8042_9DD0) as usize;

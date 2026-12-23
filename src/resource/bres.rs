@@ -27,8 +27,8 @@
 //!
 //! ```text
 //! actor code
-//!   -- fn_800df180(table, slot_name, "g3d/foo.brres")
-//!        -- fn_800df640 -> fn_800df570     find the named resource slot
+//!   -- d_res_get_res(table, slot_name, "g3d/foo.brres")
+//!        -- d_res_get_res_info_loaded -> d_res_get_res_info     find the named resource slot
 //!             -- slot+0x28                  mounted NW4R archive object
 //!                  -- fn_802b76c0(archive, path)
 //!                       -- fn_8019f700         U8 ARCOpen (find member)
@@ -146,7 +146,7 @@
 //!
 //! # Start here
 //!
-//! Read [`fn_800df180`] first; it is the shortest end-to-end example. Then
+//! Read [`d_res_get_res`] first; it is the shortest end-to-end example. Then
 //! [`fn_802b76c0`] shows the archive-object hand-off, and [`arc_find_index`]
 //! shows the actual U8 path walk. [`fn_802b75b0`] and [`fn_802b7680`] are the
 //! acquire/release pair.
@@ -952,7 +952,7 @@ const ARC_INIT_LINE: u32 = 0x4A;
 /// # Confidence
 /// high - stride, state word and comparison are explicit. medium for the
 /// meaning of the state word (`// inferred:` occupied/live flag).
-pub unsafe fn fn_800df570(table: usize, name: usize) -> u32 {
+pub unsafe fn d_res_get_res_info(table: usize, name: usize) -> u32 {
     let base = platform::read_u32(table) as usize;
     let count = platform::read_u16(table + 4) as u32;
     let mut index = 0u32;
@@ -978,8 +978,8 @@ pub unsafe fn fn_800df570(table: usize, name: usize) -> u32 {
 ///   to `FUN_800df570`. Callers (e.g. `0x800DF180`) pass `(table, name)`.
 ///
 /// # Arguments
-/// - `table`: resource-slot table, as in [`fn_800df570`].
-/// - `name`: slot name, as in [`fn_800df570`].
+/// - `table`: resource-slot table, as in [`d_res_get_res_info`].
+/// - `name`: slot name, as in [`d_res_get_res_info`].
 ///
 /// # Returns
 /// The slot address when it exists **and** `slot+0x28` is nonzero; otherwise 0.
@@ -988,13 +988,13 @@ pub unsafe fn fn_800df570(table: usize, name: usize) -> u32 {
 /// None.
 ///
 /// # Safety
-/// Same requirements as [`fn_800df570`].
+/// Same requirements as [`d_res_get_res_info`].
 ///
 /// # Confidence
 /// medium - control flow is exact; the argument pass-through is inferred from
 /// the caller because Ghidra dropped the parameters.
-pub unsafe fn fn_800df640(table: usize, name: usize) -> u32 {
-    let slot = platform::in_frame(0x800D_F570, || fn_800df570(table, name));
+pub unsafe fn d_res_get_res_info_loaded(table: usize, name: usize) -> u32 {
+    let slot = platform::in_frame(0x800D_F570, || d_res_get_res_info(table, name));
     if slot == 0 {
         return 0;
     }
@@ -1017,7 +1017,7 @@ pub unsafe fn fn_800df640(table: usize, name: usize) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/800df180_FUN_800df180.c`
 ///
 /// # Arguments
-/// - `table`: resource-slot table (see [`fn_800df570`]).
+/// - `table`: resource-slot table (see [`d_res_get_res_info`]).
 /// - `name`: slot name; e.g. `daikonbou`.
 /// - `path`: member path inside the archive; e.g. `g3d/daikonbou.brres`.
 ///
@@ -1030,13 +1030,13 @@ pub unsafe fn fn_800df640(table: usize, name: usize) -> u32 {
 /// sink on a miss.
 ///
 /// # Safety
-/// `table`/`name` must satisfy [`fn_800df570`]; `path` must be a readable C
+/// `table`/`name` must satisfy [`d_res_get_res_info`]; `path` must be a readable C
 /// string; the returned pointer is only valid while its archive stays mounted.
 ///
 /// # Confidence
 /// high - flow is explicit and the slot-to-archive hand-off is visible.
-pub unsafe fn fn_800df180(table: usize, name: usize, path: usize) -> u32 {
-    let slot = platform::in_frame(0x800D_F640, || fn_800df640(table, name));
+pub unsafe fn d_res_get_res(table: usize, name: usize, path: usize) -> u32 {
+    let slot = platform::in_frame(0x800D_F640, || d_res_get_res_info_loaded(table, name));
     if slot != 0 {
         let archive = platform::read_u32(slot as usize + RES_SLOT_ARCHIVE);
         if archive != 0 {
@@ -14410,7 +14410,7 @@ const SDA2_ANM_ZERO: usize = SDA2_BASE - 0x4AE8;
 pub unsafe fn fn_8023f000(time: f64, track: usize, _gqr: u32) -> f64 {
     // observed: the `psq_l`/`psq_st ...,1,3` pair at 0x8023F050/0x8023F064
     // quantises through GQR3, which the game programs to 0x00050005 (see
-    // the `mtspr 915` in `fn_802c2700`); the register the adapter would
+    // the `mtspr 915` in `egg_draw_gx_create_display_list`); the register the adapter would
     // read the quantiser from carries caller garbage, not the GQR word.
     let gqr = 0x0005_0005u32;
     let count = platform::read_u16(track) as u32;
@@ -14572,7 +14572,7 @@ pub unsafe fn fn_8023f4e0(time: f64, track: usize, _gqr: u32) -> usize {
 /// out-parameter the export describes.
 pub unsafe fn fn_8023f140(table: usize, _gqr: u32, frame: f32) -> u32 {
     // observed 0x8023F1B4: `psq_st f0,0x0(r4),1,5` quantises through GQR5,
-    // programmed to 0x00070007 by the `mtspr 917` in `fn_802c2700`.
+    // programmed to 0x00070007 by the `mtspr 917` in `egg_draw_gx_create_display_list`.
     let gqr = 0x0007_0007u32;
     // observed 0x8023F154..0x8023F15C: `modf(frame, r1+24)`; f1 is still the
     // entry `frame` (`GetResColorAnmResult(data, float)`).

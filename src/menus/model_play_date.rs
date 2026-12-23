@@ -39,7 +39,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModelPlayBase_c` table and vtable family.
-pub unsafe fn fn_80626810(actor: usize) -> usize {
+pub unsafe fn model_play_date_construct(actor: usize) -> usize {
     let model_play_date = DModelPlayDate::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -456,7 +456,7 @@ pub unsafe fn fn_806269a0(this: usize, free: i32) -> usize {
 /// decrement and both byte stores are literal in `0x80627350..0x806273D4`. The
 /// tick target has no Rust body yet (lane A adds `fn_80627240`), so it is called
 /// through `abi_call1!` with the raw address.
-pub unsafe fn fn_80627350(this: usize) {
+pub unsafe fn model_play_date_initialize_state_anime_end_wait(this: usize) {
     let model_play_date = DModelPlayDate::at(this);
     if (model_play_date.unk_27c() as i32) == 3 {
         let countdown = model_play_date.unk_284() as i32;
@@ -504,7 +504,7 @@ pub unsafe fn fn_80627350(this: usize) {
 /// argument and the `+0x70`/`+0x18` vtable slot are literal; the export's
 /// argument-less `FUN_80627240()` call keeps `r3 == this`, which the raw words
 /// confirm (`mr r31,r3` and no clobber before `bl`).
-pub unsafe fn fn_806273e0(this: usize) {
+pub unsafe fn model_play_date_execute_state_anime_end_wait(this: usize) {
     let model_play_date = DModelPlayDate::at(this);
     let next = model_play_date.unk_280() as i32;
     if next != 8 {

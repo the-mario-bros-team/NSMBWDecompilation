@@ -324,7 +324,7 @@ pub unsafe fn fn_80a076e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three vtable slots and the branch are explicit.
-pub unsafe fn fn_80a077d0(actor: usize) -> u32 {
+pub unsafe fn da_en_barnar_draw(actor: usize) -> u32 {
     let gesso = DaEnBarnar::at(actor);
     let body_vtable = platform::read_u32(gesso.body_holder_addr() as usize) as usize;
     call1(
@@ -364,7 +364,7 @@ pub unsafe fn fn_80a077d0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and return are explicit.
-pub unsafe fn fn_80a07900(actor: usize) -> u32 {
+pub unsafe fn da_en_barnar_do_delete(actor: usize) -> u32 {
     let gesso = DaEnBarnar::at(actor);
     call1(D_BG_CTR_RELEASE, gesso.anim_obj_addr());
     1
@@ -704,7 +704,7 @@ pub unsafe fn fn_80a08260(mut object: usize) -> usize {
 
 /// `:`-suffix name predicate of the `lift_taru` family.
 ///
-/// Identical to [`fn_80a05ba0`] and [`fn_80a0d230`]: locate the last colon in
+/// Identical to [`da_en_buku_post_delete`] and [`fn_80a0d230`]: locate the last colon in
 /// the supplied name, fetch the object's own name through virtual slot `+0x20`,
 /// locate its last colon, and compare the two suffixes with `0x802E1AB4`.
 ///

@@ -41,7 +41,7 @@ use crate::game::layouts::{GXRenderModeObj};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dScResult_c` table and vtable family.
-pub unsafe fn fn_807ae720(actor: usize) -> usize {
+pub unsafe fn sc_result_construct(actor: usize) -> usize {
     let result = DScResult::at(actor);
     let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
@@ -409,7 +409,7 @@ pub unsafe fn fn_807ae940(state: usize, free: i32) -> usize {
 /// `mr r3,r31; li r4,1` argument pair and both branch targets are literal.
 pub unsafe fn fn_807aee30(this: usize) {
     // inferred: (resource, 0x24, 8, 2, 1, 1) is the same named-material key
-    // family as `fn_807b0840` / `fn_807b5bf0`.
+    // family as `sc_world9_de_mo_init_light` / `fn_807b5bf0`.
     abi_call6!(
         0x8000_7610,
         platform::read_u32(0x8042_AE10),
@@ -657,7 +657,7 @@ pub unsafe fn fn_807af210(interface: usize, object: u32) -> u32 {
 ///
 /// # Arguments
 /// None. `r3` is live-in and forwarded untouched to the leading
-/// `0x80163220`, exactly like the already-translated twin [`fn_807aa310`]; the
+/// `0x80163220`, exactly like the already-translated twin [`game_setup_draw_func`]; the
 /// REL never calls this body with a meaningful argument (it is reached from the
 /// scene table), so it keeps the zero-argument Ghidra signature.
 ///
@@ -680,7 +680,7 @@ pub unsafe fn fn_807af210(interface: usize, object: u32) -> u32 {
 /// raw words; `0x802DCD74`/`0x802DCDC0`-style helpers are absent from this body.
 pub unsafe fn fn_807ae400() {
     // observed: `r3` arrives live and is forwarded to 0x80163220 unchanged,
-    // matching fn_807aa310; the exporter declares this body `void(void)`.
+    // matching game_setup_draw_func; the exporter declares this body `void(void)`.
     platform::call0(0x8016_3220);
     platform::call0(0x8000_67B0);
     platform::call0(0x801C_4EA0);

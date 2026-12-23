@@ -39,7 +39,7 @@ use crate::game::layouts::{DaObjSpinChild, FBase};
 /// high - the size, both vtables, the array geometry and both element callbacks
 /// are literal; `observed:` the export prints `func_0x80066fc0()` without its
 /// `this`, which is the new object in `r3`.
-pub unsafe fn fn_8071bbb0() -> usize {
+pub unsafe fn class_init_8071bbb0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A18) as usize;
     if object == 0 {
         return 0;

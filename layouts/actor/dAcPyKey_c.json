@@ -38,10 +38,22 @@
       "name": "unk_12"
     },
     {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14"
+    },
+    {
       "offset": 21,
       "size": 1,
       "type": "u8",
       "name": "unk_15"
+    },
+    {
+      "offset": 22,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_16"
     },
     {
       "offset": 23,

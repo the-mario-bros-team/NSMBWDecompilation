@@ -40,7 +40,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// medium - both calls and offsets are literal; the slot role is inferred.
-pub unsafe fn fn_80743ba0(actor: usize) {
+pub unsafe fn da_torchi_light_execute_state_still(actor: usize) {
     let torchi_light = DaTorchiLight::at(actor);
     let first = torchi_light.unk_460() as usize;
     abi_call1!(STorchiLightSubS::at(first as usize).unk_14() as usize, actor + DaTorchiLight::OFFSET_UNK_460);
@@ -74,7 +74,7 @@ pub unsafe fn fn_80743ba0(actor: usize) {
 ///
 /// # Confidence
 /// high - the name, descriptor, parameter block and vtable are explicit.
-pub unsafe fn fn_80743cc0() {
+pub unsafe fn da_torchi_light_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_1548),
         crate::platform::rel(0x8081_0428),
@@ -107,7 +107,7 @@ pub unsafe fn fn_80743cc0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80743dd0(state: usize, free: i32) -> usize {
+pub unsafe fn da_torchi_light_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -146,7 +146,7 @@ pub unsafe fn fn_80743dd0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the vtable write, the five handle closes and the base call are
 /// literal.
-pub unsafe fn fn_80743bf0(actor: usize, free: i32) -> usize {
+pub unsafe fn da_torchi_light_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
         let sub_object = actor + DaTorchiLight::OFFSET_UNK_4A8;
         // observed: Ghidra keeps both null tests even though the address is
@@ -252,11 +252,11 @@ pub unsafe fn fn_80743920(this: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - same call shape as the translated `g3d/shinkai_light.brres` loader
-/// [`fn_8073b020`] (accessor/`0x80169D90`/`0x80167420`/`0x80167800`/
+/// [`light_water_load_torch_model`] (accessor/`0x80169D90`/`0x80167420`/`0x80167800`/
 /// `0x80165C30`/`0x80165FD0`/slot `+0x18`); both pane names and the BRRES path
 /// were read from the REL at `0x808102DC`/`0x808102F4`/`0x80810300`, and
 /// `0x807CE2F0` reads as `0.0`.
-pub unsafe fn fn_80743790(actor: usize) {
+pub unsafe fn torchi_light_build_model(actor: usize) {
     let torchi_light = DaTorchiLight::at(actor);
     // unknown: 0x800690C0 opens the actor's resource accessor; 0x80377C48 is
     // the main.dol arena handle and 0x20 the alignment.
@@ -377,7 +377,7 @@ pub unsafe fn fn_80743790(actor: usize) {
 /// the `0x80064AF0` argument pair (`0`, `1`) is copied from the instruction
 /// stream, and its meaning is the same unknown vector-adjust helper used by
 /// `fn_806b1970`.
-pub unsafe fn fn_80743af0(this: usize) {
+pub unsafe fn torchi_light_rebuild_model_transform(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -427,7 +427,7 @@ pub unsafe fn fn_80743af0(this: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// Runs [`fn_80743790`] and [`fn_80743920`], writes nine float fields and plays
+/// Runs [`torchi_light_build_model`] and [`fn_80743920`], writes nine float fields and plays
 /// the clip `0x80831548` through model slot `+0x18`.
 ///
 /// # Safety
@@ -441,9 +441,9 @@ pub unsafe fn fn_80743af0(this: usize) {
 /// `_DAT_8042bb0c`/`_DAT_8042bb08` disagree with the raw `lis r3,0x8043` and
 /// are corrected here. The four `stfs` into the parameter-save area are never
 /// reloaded and are dead scratch.
-pub unsafe fn fn_807436c0(this: usize) -> u32 {
+pub unsafe fn da_torchi_light_construct_finish(this: usize) -> u32 {
     let actor = DActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8074_3790u32), || fn_80743790(this));
+    crate::platform::in_frame(crate::platform::rel(0x8074_3790u32), || torchi_light_build_model(this));
     fn_80743920(this, (this + DaTorchiLight::OFFSET_UNK_48C) as u32);
 
     // observed 0x80743700..0x80743720: `[r31+0xC]` = 0x807CE2FC = 96.0 is added
@@ -499,7 +499,7 @@ pub unsafe fn fn_807436c0(this: usize) -> u32 {
 /// sample is `(counter*900) as u16 as f32`; the constants `0x807CE30C = 4.0`,
 /// `0x807CE310 = 0.00390625`, `0x807CE2F4 = 130.0` and `0x807CE314 = 0.04` are
 /// literal, and `0x80064AF0`'s GQR3 is not involved here.
-pub unsafe fn fn_80743a20(this: usize) {
+pub unsafe fn torchi_light_step_flame_circle(this: usize) {
     let torchi_light = DaTorchiLight::at(this);
     let base_actor = DBaseActor::at(this);
     let counter = torchi_light.unk_5ec().wrapping_add(1);
@@ -545,7 +545,7 @@ pub unsafe fn fn_80743a20(this: usize) {
 ///
 /// # Confidence
 /// high - every constructor call, vtable and store offset is explicit.
-pub unsafe fn fn_807435a0() -> usize {
+pub unsafe fn da_torchi_light_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5F8) as usize;
     if actor != 0 {
         // observed: Ghidra lost the `this` argument of 0x80066FC0.

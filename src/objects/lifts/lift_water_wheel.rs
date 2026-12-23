@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftWaterWheel};
 use crate::game::layouts::{DaLiftWaterWheelBlock, DaLiftWaterWheelNode, DaLiftWaterWheelPlank};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftWaterWheelPoint, DaLiftWaterWheelSrc};
 
 
 /// Restores the `lift_suisha` spawn position, clears the tilt and re-binds the
@@ -42,7 +43,7 @@ use crate::game::layouts::{FBase};
 /// # Confidence
 /// medium - all stores are literal; the `0x800C10F0` and `0x807FCBF8` roles
 /// are `// inferred:` from the surrounding animation handle.
-pub unsafe fn fn_806e2fd0(actor: usize) {
+pub unsafe fn initialize_state_move_806e2fd0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_x().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_y().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaLiftWaterWheel::at(actor).spawn_z().to_bits()));
@@ -111,7 +112,7 @@ pub unsafe fn fn_806e2fd0(actor: usize) {
 /// high - the mask test, the `-256..256` clamp, the `0.5 * 8.0 / 2048.0` step,
 /// the `16` cooldown and both cue ids are literal; the `0x800Cxxxx` geometry
 /// helpers are named by address only.
-pub unsafe fn fn_806e3090(this: usize) {
+pub unsafe fn execute_state_move_806e3090(this: usize) {
     if DaLiftWaterWheel::at(this).rider_gate() != 0 {
         let mask = platform::read_u32(0x8042_A078) as usize;
         // observed: the upper mask word is tested against `+0x35C` first.
@@ -389,8 +390,8 @@ pub unsafe fn fn_806e3480(block: usize) {
 /// but the raw words are float loads and stores.
 pub unsafe fn fn_806e3380(this: usize, src: usize) {
     DaLiftWaterWheelPlank::at(this).set_unk_60(platform::read_f32(src));
-    platform::write_f32(this + DBase::OFFSET_OWNER_SET, platform::read_f32(src + 4));
-    platform::write_f32(this + DBase::OFFSET_KIND_STRING, platform::read_f32(src + 8));
+    platform::write_f32(this + DBase::OFFSET_OWNER_SET, DaLiftWaterWheelSrc::at(src).unk_4());
+    platform::write_f32(this + DBase::OFFSET_KIND_STRING, DaLiftWaterWheelSrc::at(src).unk_8());
 }
 
 /// Tail-branches to [`fn_806e3480`].
@@ -820,7 +821,7 @@ pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
     call_f32x2_u32(
         0x8007_0BA0,
         platform::read_f32(point),
-        platform::read_f32(point + 4),
+        DaLiftWaterWheelPoint::at(point).unk_4(),
         0,
     ) & 1
 }
@@ -845,7 +846,7 @@ pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
 ///
 /// # Side effects
 /// For each plank: stores the `0x80429D28` byte at `+0xB6`, installs the
-/// collision box `+0x6C` through `0x800DB180`, copies the actor spawn position
+/// collision box `+0x6C` through `0x800DB180`, copies the actor's live position (`pos()` x and y)
 /// into `+0xCC..+0xD8` and clears the plank angle `+0xDC`.
 ///
 /// # Safety
@@ -1417,7 +1418,8 @@ pub unsafe fn fn_806e2e10(actor: usize) {
 ///
 /// # Returns
 /// `1` when exactly one plank is occupied (its angle is stored) or when the
-/// occupied planks agree on a side through [`fn_806e2890`]; `0` otherwise.
+/// occupied planks' signs sum to a non-zero value; the angle is then taken
+/// from the first plank on that side through [`fn_806e2890`]; `0` otherwise.
 ///
 /// # Side effects
 /// Writes `*out` on success; otherwise the four-element stack arrays are
@@ -1442,14 +1444,14 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
         let plank = actor + 0x430 + slot * 0xE0;
         let mut node = DaLiftWaterWheelPlank::at(plank as usize).unk_7c() as usize;
         while node != 0 {
-            let owner = platform::read_u32(node + 4) as usize;
+            let owner = DaLiftWaterWheelNode::at(node).unk_4() as usize;
             let kind = DActor::at(owner).kind();
             if kind == 1 || kind == 2 {
                 angles[slot] = DaLiftWaterWheelPlank::at(plank as usize).unk_dc();
                 occupied[slot] = 1;
                 signs[slot] = fn_806e27d0(actor, angles[slot] as u32) as u8;
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaLiftWaterWheelNode::at(node).unk_c() as usize;
         }
         slot += 1;
     }

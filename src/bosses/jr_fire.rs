@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor, DaJrFire};
 use crate::game::bases::*;
 
@@ -18,7 +19,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live actor whose layout matches [`fn_806a60e0`].
+/// * `actor` - live actor whose layout matches [`da_jr_fire_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -37,7 +38,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every virtual call, copy and store is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806a74a0(actor: usize) {
+pub unsafe fn da_jr_fire_initialize_state_burn_floor(actor: usize) {
     actor_method0(actor, 0x164);
     vmethod0(actor + DaJrFire::OFFSET_EFFECT_5B0, 0x10);
     abi_call3!(0x8016_A0F0, actor + DaJrFire::OFFSET_MODEL, 1, 1);
@@ -85,7 +86,7 @@ pub unsafe fn fn_806a74a0(actor: usize) {
 /// high - both arms, the loop bound `< 2`, the state writes and all nine callees
 /// are explicit; note the sampler byte is zero-extended (`lbz` + `extsh`), so it
 /// is `0..255`, not a signed byte as the wave-131 prose states.
-pub unsafe fn fn_806a75b0(this: usize) {
+pub unsafe fn da_jr_fire_execute_state_burn_floor(this: usize) {
     let mut finished_early = false;
     match DActor::at(this as usize).action_state() {
         1 => {
@@ -165,7 +166,7 @@ pub unsafe fn fn_806a75b0(this: usize) {
 /// # Confidence
 /// high - every allocation, vtable, table geometry and field offset is
 /// explicit; the class name is `// unknown:`.
-pub unsafe fn fn_806a60e0() -> usize {
+pub unsafe fn da_jr_fire_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x738) as usize;
     if actor != 0 {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
@@ -220,7 +221,7 @@ pub unsafe fn fn_806a60e0() -> usize {
     actor
 }
 
-/// Destroys an object built by [`fn_806a60e0`].
+/// Destroys an object built by [`da_jr_fire_c_class_init`].
 ///
 /// # Original
 /// `FUN_806A6230`, `0x806a6230`, 232 bytes,
@@ -344,10 +345,9 @@ pub unsafe fn fn_806a6450(record: usize, event: usize) {
     let other = platform::read_u32(event + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
-    if platform::read_u8(other + 0x38C) == 1 {
-        let other_vtable = platform::read_u32(other + 0x60) as usize;
+    if DActor::at(other).kind() == 1 {
         abi_call3!(
-            platform::read_u32(other_vtable + 0x3F4) as usize,
+            actor_method(other, 0x3F4),
             other,
             owner,
             0
@@ -356,9 +356,8 @@ pub unsafe fn fn_806a6450(record: usize, event: usize) {
         let interface = platform::read_u32(owner + 0x394) as usize;
         let machine =
             abi_call1!(platform::read_u32(interface + 0x28) as usize, owner + 0x394) as usize;
-        let machine_vtable = platform::read_u32(machine) as usize;
         let matched = abi_call2!(
-            platform::read_u32(machine_vtable + 0x18) as usize,
+            object_method(machine, 0x18),
             machine,
             crate::platform::rel(0x8082_BAC8u32)
         );
@@ -433,8 +432,7 @@ pub unsafe fn fn_806a6b10(this: usize) -> usize {
     platform::write_u8(bits + index as usize, platform::read_u8(bits + index as usize) | 1);
     platform::write_i32(this + 0x18, platform::read_i32(this + 0x18) + 1);
     if !(index >= 0 && index < count) {
-        let vtable = platform::read_u32(this) as usize;
-        abi_call1!(platform::read_u32(vtable + 0x18) as usize, this);
+        abi_call1!(object_method(this, 0x18), this);
     }
     platform::read_u32(this + 8) as usize + index as usize * 4
 }
@@ -498,7 +496,7 @@ pub unsafe fn fn_806a70c0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every branch and call slot is literal; the three `0x8006xxxx`
 /// probes are unprototyped, so which landing stage each reports stays
-/// `// unknown:` (the `+0x1EC` block is the same one [`fn_806a4ca0`] polls).
+/// `// unknown:` (the `+0x1EC` block is the same one [`da_jr_clown_for_player_execute_state_drone`] polls).
 pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + DaJrFire::OFFSET_VPTR) as usize;
     let test = platform::read_u32(vtable + 0x16C) as usize;
@@ -624,8 +622,7 @@ pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
     let array = abi_call3!(0x802B_9270, (count as u32) << 2, heap, 4) as usize;
     platform::write_u32(this + 8, array as u32);
 
-    let vtable = platform::read_u32(this) as usize;
-    abi_call2!(platform::read_u32(vtable + 0x14) as usize, this, heap);
+    abi_call2!(object_method(this, 0x14), this, heap);
 }
 
 /// Walks at most five `+0x30` child links and returns the last node that failed
@@ -633,7 +630,7 @@ pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
 ///
 /// Third instantiation of the walk written as [`fn_806a13c0`]; this copy belongs
 /// to the class whose registered destructor is `0x806A93D0` and whose
-/// `0x5F0`-byte constructor is [`fn_806a8560`].
+/// `0x5F0`-byte constructor is [`class_init_806a8560`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a8360` at `0x806A8360` (224 bytes)
@@ -659,8 +656,7 @@ pub unsafe fn fn_806a8360(node: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
-        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+        if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
         current = child;
@@ -698,8 +694,7 @@ pub unsafe fn fn_806a8440(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

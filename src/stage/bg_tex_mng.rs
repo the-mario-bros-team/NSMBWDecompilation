@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{BGRender, DBgTexMng, DCamera, SBgUnitTextureS, SStageAnimEntryS, SStageInfoS};
 use crate::game::stage::*;
 
@@ -338,7 +339,7 @@ pub unsafe fn stage_tex_manager_destroy(this: usize, size: i32) -> usize {
             platform::call1(BUFFER_OWNER_RELEASE, this as u32);
         }
         stage_anim_list_release(this);
-        for slot in [0x24usize, 0x28, 0x2c] {
+        for slot in [DBgTexMng::OFFSET_UNK_24, DBgTexMng::OFFSET_UNK_28, DBgTexMng::OFFSET_UNK_2C] {
             let value = read_u32(this + slot);
             if value != 0 {
                 platform::call2(DELETE_IMPL, value, 0);
@@ -409,7 +410,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
     platform::call3(TILEMAP_APPLY_FILLS, this as u32, 0, 0xffff_ffff);
     let archive = read_u32(G_ARC_MANAGER) as usize;
     let stage = SStageInfoS::at(platform::read_u32(G_STAGE_INFO) as usize).stage_index() as u32;
-    let allocator_vtable = read_u32(allocator) as usize;
+    let allocator_vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
     let allocate = read_u32(allocator_vtable + 0x14) as usize;
     let buffer = platform::call3(allocate, allocator as u32, 0x20_0000, 0x20);
     bg_tex_mng.set_unk_24(buffer);
@@ -692,7 +693,7 @@ pub unsafe fn stage_tex_anim_add(
 /// # Confidence
 /// medium - the slot is explicit; the callee signature is an unrecovered
 /// indirect jump.
-pub unsafe fn fn_800878d0(this: usize) {
+pub unsafe fn d_bg_tex_mng_draw(this: usize) {
     call_vtable_slot1(this, 0x14);
 }
 

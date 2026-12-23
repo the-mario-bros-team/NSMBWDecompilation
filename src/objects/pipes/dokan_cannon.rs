@@ -14,8 +14,8 @@ use crate::game::layouts::{DBgParameter};
 
 /// Counts down the `180`-frame burst timer while the actor is on screen.
 ///
-/// At `3` the animation counters are reset through [`fn_80677110`]; at `0` the
-/// timer reloads to `0xB4` and [`fn_80676f30`] spawns the burst.
+/// At `3` the animation counters are reset through [`reset_counters`]; at `0` the
+/// timer reloads to `0xB4` and [`spawn_burst`] spawns the burst.
 ///
 /// # Original
 /// - Ghidra: `FUN_80677390` at `0x80677390` (120 bytes)
@@ -29,7 +29,7 @@ use crate::game::layouts::{DBgParameter};
 /// Nothing.
 ///
 /// # Side effects
-/// Decrements `+0x630`, may call [`fn_80677110`] and [`fn_80676f30`], and
+/// Decrements `+0x630`, may call [`reset_counters`] and [`spawn_burst`], and
 /// reloads `+0x630` with `0xB4`.
 ///
 /// # Safety
@@ -39,19 +39,19 @@ use crate::game::layouts::{DBgParameter};
 /// medium - the countdown and both thresholds are literal; the export calls
 /// `FUN_80677090()` with no argument, and the owner is `r3` in the instruction
 /// stream.
-pub unsafe fn fn_80677390(actor: usize) {
-    if fn_80677090(actor) != 0 {
+pub unsafe fn execute_state_move_80677390(actor: usize) {
+    if is_in_camera_80677090(actor) != 0 {
         let mut timer = DaDokanCannon::at(actor).burst_timer();
         if timer != 0 {
             timer -= 1;
             DaDokanCannon::at(actor).set_burst_timer(timer);
         }
         if timer == 3 {
-            fn_80677110(actor);
+            reset_counters(actor);
         }
         if timer == 0 {
             DaDokanCannon::at(actor).set_burst_timer(0xB4);
-            crate::platform::in_frame(crate::platform::rel(0x8067_6F30u32), || fn_80676f30(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8067_6F30u32), || spawn_burst(actor));
         }
     }
 }
@@ -79,7 +79,7 @@ pub unsafe fn fn_80677390(actor: usize) {
 ///
 /// # Confidence
 /// high - the standard registered-state destructor shape.
-pub unsafe fn fn_806775b0(state: usize, free: i32) -> usize {
+pub unsafe fn state_destroy_806775b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -171,7 +171,7 @@ pub unsafe fn fn_80677700(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - all four strings and every binding are explicit.
-pub unsafe fn fn_80676e10(actor: usize) {
+pub unsafe fn load_houdai(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaDokanCannon::OFFSET_RES_ACCESSOR,
@@ -253,7 +253,7 @@ pub unsafe fn fn_80676e10(actor: usize) {
 ///
 /// # Confidence
 /// high - one call and a constant return are literal.
-pub unsafe fn fn_80676d40(actor: usize) -> u32 {
+pub unsafe fn refresh_box(actor: usize) -> u32 {
     abi_call1!(0x8007_F950, actor + DaDokanCannon::OFFSET_STAGE_BOX);
     1
 }
@@ -292,7 +292,7 @@ pub unsafe fn fn_80676d40(actor: usize) -> u32 {
 /// element size of the two offset tables is `// inferred:` as 8 bytes because
 /// that reading makes both tables a float pair and the variant table an int
 /// pair, while Ghidra prints an ambiguous `&DAT_... + iVar1`.
-pub unsafe fn fn_80676f30(actor: usize) {
+pub unsafe fn spawn_burst(actor: usize) {
     let count = DaDokanCannon::at(actor).grid_row();
     let index = (count as usize) * 2 + DaDokanCannon::at(actor).grid_column() as usize;
 
@@ -377,7 +377,7 @@ pub unsafe fn fn_80676f30(actor: usize) {
 /// high - the four bounds, the `4.0` margin and the boolean return are literal;
 /// time is the only field role that is `// inferred:` (`+0x38/+0x3C` are the
 /// camera centre and `+0x40/+0x44` its half extents).
-pub unsafe fn fn_80677090(actor: usize) -> u32 {
+pub unsafe fn is_in_camera_80677090(actor: usize) -> u32 {
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_92D4)); // 4.0
     let x = DBaseActor::at(actor).pos().x();
@@ -419,7 +419,7 @@ pub unsafe fn fn_80677090(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every offset and the single constant are literal.
-pub unsafe fn fn_80677110(actor: usize) {
+pub unsafe fn reset_counters(actor: usize) {
     let one = platform::read_f32(crate::platform::rel(0x807C_92C4)); // 1.0
     DaDokanCannon::at(actor).set_mode(1);
     DaDokanCannon::at(actor).set_ring_cursor(0);
@@ -465,7 +465,7 @@ pub unsafe fn fn_80677110(actor: usize) {
 /// medium - the two branches, both clamps and the `1.0` floor are literal; the
 /// export promotes the two float arguments to `double`, and they are modelled
 /// as single precision because the surrounding code stores `f32`.
-pub unsafe fn fn_80677160(limit: f32, step: f32, actor: usize, value: *mut f32) -> u32 {
+pub unsafe fn step_scale_80677160(limit: f32, step: f32, actor: usize, value: *mut f32) -> u32 {
     let current = platform::read_f32(value as usize);
     if DaDokanCannon::at(actor).direction() == 0 {
         let next = current + step;
@@ -512,7 +512,7 @@ pub unsafe fn fn_80677160(limit: f32, step: f32, actor: usize, value: *mut f32) 
 /// Nothing.
 ///
 /// # Side effects
-/// Up to two [`fn_80677160`] steps plus the ring publication described above.
+/// Up to two [`step_scale_80677160`] steps plus the ring publication described above.
 ///
 /// # Safety
 /// `actor` must be writable through `+0x654`.
@@ -521,7 +521,7 @@ pub unsafe fn fn_80677160(limit: f32, step: f32, actor: usize, value: *mut f32) 
 /// medium - the mode machine, the constants and the ring arithmetic are literal;
 /// the meaning of the two scale tracks (`+0x614`/`+0x618`) is `// inferred:` from
 /// their use as pane scale factors.
-pub unsafe fn fn_806771c0(actor: usize) {
+pub unsafe fn update_scale_anim_806771c0(actor: usize) {
     let mode = DaDokanCannon::at(actor).mode();
     if mode == 0 {
         return;
@@ -529,7 +529,7 @@ pub unsafe fn fn_806771c0(actor: usize) {
     if mode == 1 {
         let mut done = 0u32;
         if DaDokanCannon::at(actor).track_b_done() == 0 {
-            if fn_80677160(1.5, 0.08, actor, (actor + DaDokanCannon::OFFSET_SCALE_TRACK_B) as *mut f32) != 0 {
+            if step_scale_80677160(1.5, 0.08, actor, (actor + DaDokanCannon::OFFSET_SCALE_TRACK_B) as *mut f32) != 0 {
                 DaDokanCannon::at(actor).set_track_b_done(1);
                 done = 1;
             }
@@ -537,7 +537,7 @@ pub unsafe fn fn_806771c0(actor: usize) {
             done = 1;
         }
         if DaDokanCannon::at(actor).track_a_done() == 0 {
-            if fn_80677160(0.75, 0.04, actor, (actor + DaDokanCannon::OFFSET_SCALE_TRACK_A) as *mut f32) != 0 {
+            if step_scale_80677160(0.75, 0.04, actor, (actor + DaDokanCannon::OFFSET_SCALE_TRACK_A) as *mut f32) != 0 {
                 DaDokanCannon::at(actor).set_track_a_done(1);
                 done += 1;
             }
@@ -613,7 +613,7 @@ pub unsafe fn fn_806771c0(actor: usize) {
 /// medium - all three passes and the projection outputs are literal; the
 /// `0x8016A1xx`/`0x801C0BD0`/`0x80168180` routines are NW4R interfaces named by
 /// their argument shape.
-pub unsafe fn fn_80676a20(this: usize) -> u32 {
+pub unsafe fn update_panes(this: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
         DaDokanCannon::at(this).proj_pos_a().x(),
         DaDokanCannon::at(this).proj_pos_a().y(),
@@ -776,7 +776,7 @@ pub unsafe fn fn_80676a20(this: usize) -> u32 {
 /// verbatim as a `u16` and `+0x5E0` is never read back in this body. The
 /// wave-143 prose called the site conditional for that reason; nothing here is
 /// guessed.
-pub unsafe fn fn_806765b0(this: usize) -> u32 {
+pub unsafe fn place_from_params(this: usize) -> u32 {
     let flags = FBase::at(this).params();
     let x = DBaseActor::at(this).pos().x();
     let z = DBaseActor::at(this).pos().z().to_bits();

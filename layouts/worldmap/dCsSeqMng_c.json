@@ -1,0 +1,110 @@
+{
+  "name": "dCsSeqMng_c",
+  "base": "dWmActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 312,
+      "size": 20,
+      "type": "dHeapAllocator_c",
+      "name": "allocator",
+      "note": "constructed by dHeapAllocator_c::__ct"
+    },
+    {
+      "offset": 332,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_14c"
+    },
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_154"
+    },
+    {
+      "offset": 344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_158"
+    },
+    {
+      "offset": 348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_15c"
+    },
+    {
+      "offset": 352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_160"
+    },
+    {
+      "offset": 356,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_164"
+    },
+    {
+      "offset": 357,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_165"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_168"
+    },
+    {
+      "offset": 376,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_178"
+    },
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_188"
+    },
+    {
+      "offset": 408,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_198"
+    },
+    {
+      "offset": 424,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1a8"
+    },
+    {
+      "offset": 428,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1ac"
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b0"
+    },
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1b8"
+    },
+    {
+      "offset": 460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1cc"
+    }
+  ]
+}

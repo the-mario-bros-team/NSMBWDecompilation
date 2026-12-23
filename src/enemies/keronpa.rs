@@ -2,8 +2,8 @@
 //! The actor owns a model with a body holder, an animation holder and two material/texture holders, plus a 64-entry position trail and a 32-entry sample buffer.
 //! It spawns up to four child light objects (Wm_en_keronpalight) and aims them along its heading toward a nearby target.
 //! States: Move, AttackSt, AttackMd, AttackMdBoyon, Attack, Explode (registered in register_keronpa_states), and three death states DieFumi, DieFall, DieBigFall.
-//! Start with fn_80aa3310 (allocation) and fn_80aa49a0 (constructor), then the Move state functions fn_80aa4db0 and fn_80aa4f00.
-//! Other state functions: fn_80aa5060 to fn_80aa5390 (attack states), fn_80aa54e0 (Explode); fn_80aa4300 and fn_80aa44a0 are the per-frame execute and draw.
+//! Start with da_en_keronpa_post_draw (allocation) and fn_80aa49a0 (constructor), then the Move state functions da_en_keronpa_initialize_state_move and da_en_keronpa_execute_state_move.
+//! Other state functions: da_en_keronpa_initialize_state_attack_st to da_en_keronpa_execute_state_attack (attack states), da_en_keronpa_execute_state_explode (Explode); da_en_keronpa_execute and da_en_keronpa_draw_80aa44a0 are the per-frame execute and draw.
 
 #![allow(unused_imports)]
 
@@ -157,7 +157,7 @@ pub unsafe fn fn_80aa49a0(actor: usize) -> usize {
 /// consumer is not in this block, and the record layout of
 /// `register_keronpa_states` only proves that this body is the third callback
 /// word of the `Move` record (`+0x2C`), not whether it runs on entry or exit.
-pub unsafe fn fn_80aa4db0(actor: usize) {
+pub unsafe fn da_en_keronpa_initialize_state_move(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let act = DActor::at(actor);
     let count = keronpa.child_index() as i8 as i32;
@@ -231,7 +231,7 @@ pub unsafe fn fn_80aa4db0(actor: usize) {
 /// # Confidence
 /// medium - everything but the two skipped callees is literal; the list vtable
 /// slot and the spawn convention are inferred.
-pub unsafe fn fn_80aa4f00(actor: usize) {
+pub unsafe fn da_en_keronpa_execute_state_move(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -317,7 +317,7 @@ pub unsafe fn fn_80aa4f00(actor: usize) {
 /// are invoked by address because their exports are not honest (see the
 /// section note), and the record layout only proves this is the third callback
 /// word of `AttackSt`, not whether it runs on entry or exit.
-pub unsafe fn fn_80aa5060(actor: usize) {
+pub unsafe fn da_en_keronpa_initialize_state_attack_st(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     platform::in_frame(rel(0x80AA_34E0u32), || fn_80aa34e0(
         ro_f32(F_16_2) as f64,
@@ -360,7 +360,7 @@ pub unsafe fn fn_80aa5060(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the state word are literal.
-pub unsafe fn fn_80aa50e0(actor: usize) {
+pub unsafe fn da_en_keronpa_execute_state_attack_st(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let holder = keronpa.body_addr() as usize;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
@@ -393,7 +393,7 @@ pub unsafe fn fn_80aa50e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the constant, the clip row and the child write are literal.
-pub unsafe fn fn_80aa5150(actor: usize) {
+pub unsafe fn da_en_keronpa_initialize_state_attack_md(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let en = DEn::at(actor);
     en.set_timer_0(0x10);
@@ -435,7 +435,7 @@ pub unsafe fn fn_80aa5150(actor: usize) {
 ///
 /// # Confidence
 /// high - the index arithmetic and both state words are literal.
-pub unsafe fn fn_80aa51d0(actor: usize) {
+pub unsafe fn da_en_keronpa_execute_state_attack_md(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let en = DEn::at(actor);
     let holder = keronpa.body_addr() as usize;
@@ -480,7 +480,7 @@ pub unsafe fn fn_80aa51d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn fn_80aa5270(actor: usize) {
+pub unsafe fn da_en_keronpa_initialize_state_attack_md_boyon(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let en = DEn::at(actor);
     en.set_timer_0(0x10);
@@ -513,9 +513,9 @@ pub unsafe fn fn_80aa5270(actor: usize) {
 /// `actor` and its holder must be live.
 ///
 /// # Confidence
-/// high - the export is identical to [`fn_80aa51d0`] apart from the two index
+/// high - the export is identical to [`da_en_keronpa_execute_state_attack_md`] apart from the two index
 /// bytes.
-pub unsafe fn fn_80aa52c0(actor: usize) {
+pub unsafe fn da_en_keronpa_execute_state_attack_md_boyon(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let en = DEn::at(actor);
     let holder = keronpa.body_addr() as usize;
@@ -563,7 +563,7 @@ pub unsafe fn fn_80aa52c0(actor: usize) {
 /// medium - the comparisons and the store order are literal; `0x80AA3F50` and
 /// `0x80AA39D0` are called by address, and the `12.0` test is a clip-time
 /// predicate inferred from the surrounding release logic.
-pub unsafe fn fn_80aa5390(actor: usize) {
+pub unsafe fn da_en_keronpa_execute_state_attack(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let body = DBaseActor::at(actor);
     let holder = keronpa.body_addr() as usize;
@@ -632,7 +632,7 @@ pub unsafe fn fn_80aa5390(actor: usize) {
 /// medium - every store and both sound ids are literal; `+0x360` is described
 /// as a mode word because only the `1`/`2` comparison is visible here, and the
 /// `0x80AA35E0` call is by address.
-pub unsafe fn fn_80aa54e0(actor: usize) {
+pub unsafe fn da_en_keronpa_execute_state_explode(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -845,7 +845,7 @@ pub unsafe fn register_keronpa_states() {
 /// medium - the size and the two calls are literal, but the export prints the
 /// constructor without a receiver; the new block is passed in `r3` by the
 /// method convention (`// inferred:`).
-pub unsafe fn fn_80aa3310() -> usize {
+pub unsafe fn da_en_keronpa_post_draw() -> usize {
     let base = call1(F_BASE_NW, 0xA58);
     if base != 0 {
         // inferred: the constructor's receiver is the block just allocated.
@@ -1421,7 +1421,7 @@ pub unsafe fn fn_80aa4020(actor: usize, point: usize) -> u32 {
 /// # Confidence
 /// medium - every call and comparison is literal; the two vtable slots and the
 /// role of `0x80358084` (a `main.dol` name pointer) are inferred.
-pub unsafe fn fn_80aa4300(actor: usize) -> u32 {
+pub unsafe fn da_en_keronpa_execute(actor: usize) -> u32 {
     let keronpa = DaEnKeronpa::at(actor);
     let multi = DActorMultiState::at(actor);
     if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 0) == 0 {
@@ -1467,7 +1467,7 @@ pub unsafe fn fn_80aa4300(actor: usize) -> u32 {
 /// # Confidence
 /// high - the angle order matches the existing [`fn_80a00940`] reconstruction
 /// of the same five-call sequence; every constant here is literal.
-pub unsafe fn fn_80aa44a0(actor: usize) -> u32 {
+pub unsafe fn da_en_keronpa_draw_80aa44a0(actor: usize) -> u32 {
     let keronpa = DaEnKeronpa::at(actor);
     let body = DBaseActor::at(actor);
     if keronpa_child_is(actor, rel(STATE_EXPLODE as usize)) || keronpa.explode_count() != 0 {
@@ -1538,7 +1538,7 @@ pub unsafe fn fn_80aa44a0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the same three-part body as [`fn_80aa1bf0`], and the address is
 /// written into every `daEnKeronpa_c` state record by `0x80AA5790`.
-pub unsafe fn fn_80aa5ed0(node: usize, count: i32) -> usize {
+pub unsafe fn da_en_keronpa_create_80aa5ed0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1571,7 +1571,7 @@ pub unsafe fn fn_80aa5ed0(node: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the two exports are byte-identical and the address is written into
 /// the three death records by `0x80AA5790`.
-pub unsafe fn fn_80aa5f30(node: usize, count: i32) -> usize {
+pub unsafe fn da_en_keronpa_create_80aa5f30(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1714,9 +1714,9 @@ pub unsafe fn fn_80aa60a0(node: usize) -> usize {
 /// Both strings must be NUL-terminated and the vtable must be valid.
 ///
 /// # Confidence
-/// high - the body is the same three-call sequence as [`fn_80aa1e90`], whose
+/// high - the body is the same three-call sequence as [`da_en_kanon_post_delete`], whose
 /// helper identities were established there.
-pub unsafe fn fn_80aa6180(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_keronpa_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1746,12 +1746,12 @@ pub unsafe fn fn_80aa6180(object: usize, name: usize) -> bool {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa1f50`].
+/// Same modelled `r12` convention as [`da_en_kanon_draw`].
 ///
 /// # Confidence
 /// medium - the three-argument call is literal; the `r12` receiver shuffle is
 /// outside the printed body.
-pub unsafe fn fn_80aa6240(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_keronpa_draw_80aa6240(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1771,11 +1771,11 @@ pub unsafe fn fn_80aa6240(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa1f50`].
+/// Same modelled `r12` convention as [`da_en_kanon_draw`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_80aa6240`]; the call is literal.
-pub unsafe fn fn_80aa6270(param_1: u32, param_2: u32) {
+/// medium - identical to [`da_en_keronpa_draw_80aa6240`]; the call is literal.
+pub unsafe fn da_en_keronpa_pre_draw(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -78,7 +78,7 @@ const DATA_80B2D3E4: usize = 0x80B2_D3E4;
 /// # Confidence
 /// high - the clip index, both rates and every store are explicit; the state
 /// record owned by this entry is not named in the export.
-pub unsafe fn fn_80a62750(actor: usize) {
+pub unsafe fn da_en_gesso_initialize_state_swim_ready(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(DAT_80B2D448)) as f64,
         read_f32(crate::platform::rel(DAT_80B2D380)) as f64,
@@ -120,7 +120,7 @@ pub unsafe fn fn_80a62750(actor: usize) {
 ///
 /// # Confidence
 /// high - the frame test, the division and both state branches are explicit.
-pub unsafe fn fn_80a627f0(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_swim_ready(actor: usize) {
     let act = DActor::at(actor);
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
@@ -174,7 +174,7 @@ pub unsafe fn fn_80a627f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip index, rates and stores are explicit.
-pub unsafe fn fn_80a62b70(actor: usize) {
+pub unsafe fn da_en_gesso_initialize_state_swim_wait(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(DAT_80B2D384)) as f64,
         read_f32(crate::platform::rel(DAT_80B2D380)) as f64,
@@ -215,7 +215,7 @@ pub unsafe fn fn_80a62b70(actor: usize) {
 ///
 /// # Confidence
 /// high - every threshold, branch and store is explicit.
-pub unsafe fn fn_80a62c10(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
     fn_80a61b20(actor);
@@ -280,7 +280,7 @@ pub unsafe fn fn_80a62c10(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip index, blend and speed constants are explicit.
-pub unsafe fn fn_80a62d70(actor: usize) {
+pub unsafe fn da_en_gesso_initialize_state_swim_down(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(DAT_80B2D384)) as f64,
@@ -327,7 +327,7 @@ pub unsafe fn fn_80a62d70(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer, both predicates and each state target are explicit.
-pub unsafe fn fn_80a62e20(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_swim_down(actor: usize) {
     let act = DActor::at(actor);
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
@@ -394,7 +394,7 @@ pub unsafe fn fn_80a62e20(actor: usize) {
 ///
 /// # Confidence
 /// high - the contact, clip and predicate branches are explicit.
-pub unsafe fn fn_80a62f80(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_swim_down_fin(actor: usize) {
     let act = DActor::at(actor);
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
@@ -456,7 +456,7 @@ pub unsafe fn fn_80a62f80(actor: usize) {
 ///
 /// # Confidence
 /// high - the comparison, early return and later branches are explicit.
-pub unsafe fn fn_80a630d0(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_rest_ready(actor: usize) {
     let act = DActor::at(actor);
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
@@ -519,7 +519,7 @@ pub unsafe fn fn_80a630d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip index, timer and stores are explicit.
-pub unsafe fn fn_80a631e0(actor: usize) {
+pub unsafe fn da_en_gesso_initialize_state_rest(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(DAT_80B2D384)) as f64,
         read_f32(crate::platform::rel(DAT_80B2D380)) as f64,
@@ -559,7 +559,7 @@ pub unsafe fn fn_80a631e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the phase word, timer and both state targets are explicit.
-pub unsafe fn fn_80a63270(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_rest(actor: usize) {
     let act = DActor::at(actor);
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
@@ -619,7 +619,7 @@ pub unsafe fn fn_80a63270(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip index, rates and store are explicit.
-pub unsafe fn fn_80a633a0(actor: usize) {
+pub unsafe fn da_en_gesso_initialize_state_hide(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(DAT_80B2D3E0)) as f64,
         read_f32(crate::platform::rel(DAT_80B2D380)) as f64,
@@ -653,7 +653,7 @@ pub unsafe fn fn_80a633a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three stores, registration call and vtable slot are explicit.
-pub unsafe fn fn_80a63410(actor: usize) {
+pub unsafe fn da_en_gesso_finalize_state_hide(actor: usize) {
     let act = DActor::at(actor);
     let one = read_f32(crate::platform::rel(DAT_80B2D3E0));
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(one);
@@ -688,7 +688,7 @@ pub unsafe fn fn_80a63410(actor: usize) {
 /// # Confidence
 /// high - the mask test, the `0.0625` step, the `1.0` breakpoint and the
 /// state target are all explicit.
-pub unsafe fn fn_80a63480(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_hide(actor: usize) {
     let act = DActor::at(actor);
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(actor));
@@ -751,7 +751,7 @@ pub unsafe fn fn_80a63480(actor: usize) {
 /// # Confidence
 /// medium - the step call and arrival test are explicit; the role of the
 /// angle pair is inferred from its neighbours.
-pub unsafe fn fn_80a63b70(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_cancel_set_up_normal(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
@@ -795,7 +795,7 @@ pub unsafe fn fn_80a63b70(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic, clamp and switch are explicit; the meaning of the
 /// limit is inferred from the clamp.
-pub unsafe fn fn_80a63c10(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_cancel_set_up_right(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
@@ -824,7 +824,7 @@ pub unsafe fn fn_80a63c10(actor: usize) {
 
 /// Moves the actor backward at `0.5` per frame until the `+0x71C` limit.
 ///
-/// Mirror of [`fn_80a63c10`]: `+0xAC` decreases by `0.5`, is clamped up to
+/// Mirror of [`da_en_gesso_execute_state_cancel_set_up_right`]: `+0xAC` decreases by `0.5`, is clamped up to
 /// `+0x71C`, and the state changes to `0x80B72290` when the angle step has
 /// arrived and the position is at or below the limit.
 ///
@@ -844,8 +844,8 @@ pub unsafe fn fn_80a63c10(actor: usize) {
 /// The actor and its animation holder must be valid.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80a63c10`] with the opposite step.
-pub unsafe fn fn_80a63ce0(actor: usize) {
+/// medium - identical shape to [`da_en_gesso_execute_state_cancel_set_up_right`] with the opposite step.
+pub unsafe fn da_en_gesso_execute_state_cancel_set_up_left(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
@@ -890,7 +890,7 @@ pub unsafe fn fn_80a63ce0(actor: usize) {
 ///
 /// # Confidence
 /// high - the decrement, wrap behaviour and state target are explicit.
-pub unsafe fn fn_80a63dd0(actor: usize) {
+pub unsafe fn da_en_gesso_execute_state_in_dokan_ready(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
@@ -912,7 +912,7 @@ pub unsafe fn fn_80a63dd0(actor: usize) {
 
 /// Turns the `+0x104` angle towards `+0x728` and leaves for `0x80B72310`.
 ///
-/// Same angle step as [`fn_80a63b70`], but the arrival target is the
+/// Same angle step as [`da_en_gesso_execute_state_cancel_set_up_normal`], but the arrival target is the
 /// `0x80B72310` record instead of `0x80B72290`.
 ///
 /// # Original
@@ -931,8 +931,8 @@ pub unsafe fn fn_80a63dd0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the step call is explicit; only the state target differs from
-/// [`fn_80a63b70`].
-pub unsafe fn fn_80a63e60(actor: usize) {
+/// [`da_en_gesso_execute_state_cancel_set_up_normal`].
+pub unsafe fn da_en_gesso_execute_state_shoot_ready(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     fn_80a61b20(actor);
     let holder = platform::read_u32(crate::game::layouts::DaEnGesso::at(actor as usize).body_holder_addr() as usize) as usize;
@@ -976,7 +976,7 @@ pub unsafe fn fn_80a63e60(actor: usize) {
 /// # Confidence
 /// high - the clip index, both rates, the division and every store are
 /// explicit; the state record that owns this entry is not named.
-pub unsafe fn fn_80a63ee0(actor: usize) {
+pub unsafe fn da_en_gesso_initialize_state_shoot(actor: usize) {
     let gesso = DaEnGesso::at(actor);
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(DAT_80B2D3E8)) as f64,
@@ -1024,7 +1024,7 @@ pub unsafe fn fn_80a63ee0(actor: usize) {
 /// # Confidence
 /// high - the clip index, both rates, the phase store and the vtable slot are
 /// explicit.
-pub unsafe fn fn_80a64180(actor: usize) {
+pub unsafe fn da_en_gesso_initialize_state_shoot_ed(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(DAT_80B2D384)) as f64,
         read_f32(crate::platform::rel(DAT_80B2D380)) as f64,
@@ -1062,7 +1062,7 @@ pub unsafe fn fn_80a64180(actor: usize) {
 /// `0x8042C1A0 + side` lives in `main.dol` and is consumed arithmetically, so
 /// its contents must be read before a byte-exact comparison. The port reads the
 /// shipped address at run time instead of inventing the table.
-pub unsafe fn fn_80a628f0(this: usize) {
+pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
     let owner_vtable = platform::read_u32(this + STATE_MGR) as usize;
     let owner = call1(
         platform::read_u32(owner_vtable + 0x2C) as usize,
@@ -1141,7 +1141,7 @@ pub unsafe fn fn_80a628f0(this: usize) {
 /// high - the amplitude, both reload counts, the truncating conversion and the
 /// `48.0 + 96.0` range are literal; the only inferred item is that the pad
 /// query's first argument is a `f32` range.
-pub unsafe fn fn_80a635d0(this: usize) {
+pub unsafe fn da_en_gesso_execute_state_in_dokan(this: usize) {
     let gesso = DaEnGesso::at(this);
     fn_80a61b20(this);
     let _ = w141_vcall0(gesso.body_holder_addr(), 0x1C);
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_80a635d0(this: usize) {
 /// # Confidence
 /// high - the quarter-turn offset, the three velocity terms and both state arms
 /// are literal; the `0.0` z term is the shipped `0x80B2D3D8` word.
-pub unsafe fn fn_80a63ff0(this: usize) {
+pub unsafe fn da_en_gesso_execute_state_shoot(this: usize) {
     let gesso = DaEnGesso::at(this);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(this));
     fn_80a61b20(this);
@@ -1281,7 +1281,7 @@ pub unsafe fn fn_80a63ff0(this: usize) {
 /// # Confidence
 /// high - the floor test, the `128` yaw step and the three-way gate are
 /// literal; `0x80B2D3D8` is the shipped `0.0`.
-pub unsafe fn fn_80a641f0(this: usize) {
+pub unsafe fn da_en_gesso_execute_state_shoot_ed(this: usize) {
     let gesso = DaEnGesso::at(this);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(this));
     fn_80a61b20(this);
@@ -1343,7 +1343,7 @@ pub unsafe fn fn_80a641f0(this: usize) {
 /// # Confidence
 /// high - the two comparison directions, the `s8` table read, the four latched
 /// values and the `-0.55` negation are literal.
-pub unsafe fn fn_80a62a30(this: usize) {
+pub unsafe fn da_en_gesso_execute_state_swim_up(this: usize) {
     let gesso = DaEnGesso::at(this);
     platform::in_frame(crate::platform::rel(0x80A6_1B60u32), || fn_80a61b60(this));
     fn_80a61b20(this);
@@ -1410,7 +1410,7 @@ pub unsafe fn fn_80a62a30(this: usize) {
 /// # Confidence
 /// high - the two offsets, both probe distances, the clamp direction and the two
 /// state words are literal.
-pub unsafe fn fn_80a638f0(this: usize) {
+pub unsafe fn da_en_gesso_execute_state_set_up_right(this: usize) {
     let gesso = DaEnGesso::at(this);
     fn_80a61b20(this);
     let owner_vtable = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
@@ -1443,7 +1443,7 @@ pub unsafe fn fn_80a638f0(this: usize) {
 
 // --- 132b.18 `0x80A63A30` right-edge twin of the x walk ---------------------
 
-/// Right-edge twin of [`fn_80a638f0`]: `+0.5` step, `+4.0` limit, other state.
+/// Right-edge twin of [`da_en_gesso_execute_state_set_up_right`]: `+0.5` step, `+4.0` limit, other state.
 ///
 /// The x position moves right by `0.5` and is clamped **downward** to
 /// `*(f32 *)(this + 0x71C) + 4.0`. The angle, the two probes and the hit state
@@ -1456,7 +1456,7 @@ pub unsafe fn fn_80a638f0(this: usize) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: the same actor layout as [`fn_80a638f0`].
+/// - `this`: the same actor layout as [`da_en_gesso_execute_state_set_up_right`].
 ///
 /// # Side effects
 /// Writes `+0xAC` and `+0x104`, and may dispatch one of two state objects.
@@ -1467,7 +1467,7 @@ pub unsafe fn fn_80a638f0(this: usize) {
 /// # Confidence
 /// high - instruction-for-word identical to the left twin apart from the two
 /// documented sign changes and the miss state.
-pub unsafe fn fn_80a63a30(this: usize) {
+pub unsafe fn da_en_gesso_execute_state_set_up_left(this: usize) {
     let gesso = DaEnGesso::at(this);
     fn_80a61b20(this);
     let owner_vtable = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
@@ -1528,7 +1528,7 @@ pub unsafe fn fn_80a63a30(this: usize) {
 /// # Confidence
 /// high - both bands, the `48 + 96` sum, the `0x80` step and the two state
 /// words are literal; both `main.dol` helpers are decoded in the spec.
-pub unsafe fn fn_80a637e0(this: usize) {
+pub unsafe fn da_en_gesso_execute_state_set_up_normal(this: usize) {
     let gesso = DaEnGesso::at(this);
     fn_80a61b20(this);
     let owner = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
@@ -1721,7 +1721,7 @@ pub unsafe fn fn_80a61830(actor: usize) {
 ///
 /// # Confidence
 /// medium - the dispatch is explicit; the slot's role is outside this lane.
-pub unsafe fn fn_80a61a40(actor: usize) -> u32 {
+pub unsafe fn da_en_gesso_do_delete(actor: usize) -> u32 {
     call1(vmethod(actor, VPTR, 0x294), actor as u32);
     1
 }

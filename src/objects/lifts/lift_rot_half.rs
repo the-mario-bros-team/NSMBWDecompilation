@@ -14,7 +14,7 @@ use crate::game::layouts::{FBase};
 
 /// Creates the sibling lift object that binds `g3d/test_lift.brres`.
 ///
-/// Unlike [`fn_80ab9a30`] this object is constructed in place on the incoming
+/// Unlike [`class_init_80ab9a30`] this object is constructed in place on the incoming
 /// `r3` pointer; there is no allocator call. It installs class
 /// vtable `0x80B56A88` at `+0x60`, the `+0x524` model block, the `+0x544`
 /// holder and the `+0x584` animator, then two four-word controller records at
@@ -46,7 +46,7 @@ use crate::game::layouts::{FBase};
 /// # Confidence
 /// medium - every store and call is literal, but the object size is not
 /// established (only the highest field, `+0x680`, is).
-pub unsafe fn fn_80aba290(object: usize) -> usize {
+pub unsafe fn da_en_lift_rot_half_c(object: usize) -> usize {
     call1(FN_80094E80, object as u32);
     platform::write_u32(object + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(W101_VT_80B56A88));
     call1(FN_80069020, (object + 0x524) as u32);
@@ -93,7 +93,7 @@ pub unsafe fn fn_80aba290(object: usize) -> usize {
     object
 }
 
-/// Destructor of the object built by [`fn_80aba290`].
+/// Destructor of the object built by [`da_en_lift_rot_half_c`].
 ///
 /// Releases the two embedded sub-objects at `+0x58` and `+0x1C` and, for a
 /// positive `free`, the allocation itself.
@@ -114,7 +114,7 @@ pub unsafe fn fn_80aba290(object: usize) -> usize {
 /// Destroys two sub-objects and possibly frees memory.
 ///
 /// # Safety
-/// `object` must be a constructed object of [`fn_80aba290`] or zero.
+/// `object` must be a constructed object of [`da_en_lift_rot_half_c`] or zero.
 ///
 /// # Confidence
 /// high - both teardown calls and the release guard are literal; the two
@@ -318,12 +318,12 @@ pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - both calls are literal.
-pub unsafe fn fn_80abaa80(actor: usize) {
+pub unsafe fn initialize_state_create_wait(actor: usize) {
     let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || fn_80aba9f0(actor));
     crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || fn_80abac40(actor, record));
 }
 
-/// Same re-snapshot as [`fn_80abaa80`], plus a release switch.
+/// Same re-snapshot as [`initialize_state_create_wait`], plus a release switch.
 ///
 /// After the snapshot, a non-zero cached record word at `+0x5F0` selects the
 /// state descriptor at `0x80B755D0` through the class vtable slot `+0xD4`.
@@ -344,7 +344,7 @@ pub unsafe fn fn_80abaa80(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and both arguments of the state switch are literal.
-pub unsafe fn fn_80abaad0(actor: usize) {
+pub unsafe fn execute_state_create_wait(actor: usize) {
     let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || fn_80aba9f0(actor));
     crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || fn_80abac40(actor, record));
     if DaEnLiftRotHalf::at(actor).child_id() != 0 {
@@ -389,7 +389,7 @@ pub unsafe fn fn_80abaad0(actor: usize) {
 /// high - every store, both trig calls and the vtable slot are literal; the
 /// untranslated helper is documented by `docs/SPEC_WAVE142_ENEMIES.md` and its
 /// result is carried into `f1` exactly as the raw stream leaves it.
-pub unsafe fn fn_80abab50(this: usize) {
+pub unsafe fn execute_state_move_80abab50(this: usize) {
     let child = call1(W141_FN_80162D00, DaEnLiftRotHalf::at(this).child_id()) as usize;
     write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_X, DBaseActor::at(child).pos().x());
     write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Y, DBaseActor::at(child).pos().y());
@@ -603,11 +603,11 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 /// Snapshot of the followed rig into the `+0x5E4` block, with the model
 /// re-placed toward it.
 ///
-/// Copies the record's x/z/y at `+0xAC..+0xB4`, stores the record pointer at
+/// Copies the record's x/z/y at `+0xAC..+0xB4`, stores the record's first word (its id) at
 /// `+0x5F0`, copies its heading `+0x104` into `+0x5FE`, and computes the
 /// horizontal distance at `+0x5F8`. The heading at `+0x104` is the `atan2` of
-/// the negated delta pair minus the copied heading, and `+0x5FC` keeps the
-/// relative angle. The `0x800DB180` animator receives `0.0`, `0.0`,
+/// the negated delta pair, and `+0x5FC` keeps the relative angle (the
+/// result minus the copied heading). The `0x800DB180` animator receives `0.0`, `0.0`,
 /// `8.0 + distance`, half the `+0x5F4` period as rate, `-1.0` times that rate,
 /// the `+0x584` holder, the actor and the new heading.
 ///

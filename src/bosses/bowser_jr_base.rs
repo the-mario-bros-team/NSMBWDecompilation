@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnBossKoopaJrBase};
 use crate::game::stage::*;
 
@@ -37,9 +38,8 @@ use crate::game::stage::*;
 /// high - both the slot and the `(int)` cast of the returned `short` are
 /// literal; the export prints the receiver dropped, so the body restores
 /// `r3 = this`.
-pub unsafe fn fn_8009b980(this: usize, value: u32) -> u32 {
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let raw = platform::call1(read_u32(vtable + 0x408) as usize, this as u32) as u16;
+pub unsafe fn d_en_boss_koopa_jr_base_calc_dir_angle(this: usize, value: u32) -> u32 {
+    let raw = platform::call1(actor_method(this, 0x408), this as u32) as u16;
     platform::call3(
         0x8015_F4F0,
         (this + DBaseActor::OFFSET_ANGLE + 0x2) as u32,
@@ -71,7 +71,7 @@ pub unsafe fn fn_8009b980(this: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - six literal stores with no arithmetic or branches.
-pub unsafe fn fn_8009ba50(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_clear_neck_angle(this: usize) {
     for step in 0..6usize {
         write_u16(this + DEnBossKoopaJrBase::OFFSET_NECK_ANGLES + step * 2, 0);
     }
@@ -103,7 +103,7 @@ pub unsafe fn fn_8009ba50(this: usize) {
 /// # Confidence
 /// high - the two calls, the mode literal `0x1E` and the `52`-byte buffer are
 /// literal.
-pub unsafe fn fn_8009bc90(out: u32, this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_calc_face_pos(out: u32, this: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32;
  13]);
     platform::call3(
@@ -144,7 +144,7 @@ pub unsafe fn fn_8009bc90(out: u32, this: usize) {
 /// # Confidence
 /// high - the index guard, the lookup and the comparison are literal; the field
 /// roles are inferred from the comparison itself.
-pub unsafe fn fn_8009bd10(this: usize) -> u32 {
+pub unsafe fn d_en_boss_koopa_jr_base_get_dir_for_atk_target(this: usize) -> u32 {
     let index = DEnBossKoopaJrBase::at(this).player_no();
     if index < 0 {
         return 0;
@@ -188,7 +188,7 @@ pub unsafe fn fn_8009bd10(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both ids, the three slots and the string argument are literal.
-pub unsafe fn fn_8009bd80(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_damage_proc(this: usize) {
     let motion = this + DEnBoss::OFFSET_SOUND;
     let motion_vtable = read_u32(motion) as usize;
     let source = DEnBoss::at(this).hit_points() as usize;
@@ -231,7 +231,7 @@ pub unsafe fn fn_8009bd80(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is the single literal call.
-pub unsafe fn fn_8009beb0(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_update_root_jnt_pos(this: usize) {
     platform::call3(
         0x8016_8230,
         (this + DEnBossKoopaJrBase::OFFSET_MODEL_604) as u32,
@@ -267,7 +267,7 @@ pub unsafe fn fn_8009beb0(this: usize) {
 /// # Confidence
 /// high - the loop bound and both guards are literal; the channel roles are
 /// inferred from the release helpers they are handed to.
-pub unsafe fn fn_8009bf60(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_update_anm(this: usize) {
     for index in 0..2u32 {
         if DEnBossKoopaJrBase::at(this).clr_anim_name() != 0 {
             platform::call2(0x8016_6280, (this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_72C) as u32, index);
@@ -301,7 +301,7 @@ pub unsafe fn fn_8009bf60(this: usize) {
 ///
 /// # Confidence
 /// high - the body is a single literal store.
-pub unsafe fn fn_8009bfe0(this: usize, value: u8) {
+pub unsafe fn d_en_boss_koopa_jr_base_set_root_visibility(this: usize, value: u8) {
     DEnBossKoopaJrBase::at(this).set_root_visible(value);
 }
 
@@ -332,7 +332,7 @@ pub unsafe fn fn_8009bfe0(this: usize, value: u8) {
 ///
 /// # Confidence
 /// high - the three id/offset/mask triples are literal and in this order.
-pub unsafe fn fn_8009ba70(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_calc_face_angle(this: usize) {
     platform::call3(
         0x8015_F4F0,
         (this + DEnBossKoopaJrBase::OFFSET_UNK_75C) as u32,
@@ -386,7 +386,7 @@ pub unsafe fn fn_8009ba70(this: usize) {
 /// # Confidence
 /// high - the whole body is the literal expression; only the field role is
 /// unknown.
-pub unsafe fn fn_8009bce0(this: usize) -> u32 {
+pub unsafe fn d_en_boss_koopa_jr_base_is_battle_jr(this: usize) -> u32 {
     let value = (read_u16(this + 8) as u32).wrapping_add(0xFECF) & 0xFFFF;
     let half = (2u32.wrapping_sub(value)) >> 1;
     ((!value) | 2).wrapping_sub(half) >> 31
@@ -427,10 +427,9 @@ pub unsafe fn fn_8009bce0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call and store is literal, but the two `r2` floats and the
 /// meaning of the `+0x7B0` object are inferred.
-pub unsafe fn fn_8009c350(this: usize, other: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_set_star_dead(this: usize, other: usize) {
     platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
-    let vtable = read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32) as usize;
     let slot = read_u8(kind_ptr) as u32;
     if slot < 4 {
         call2_f64_ptr4(
@@ -457,8 +456,7 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
     let offset = DEnBossKoopaJrBase::at(this).spawn_x();
     let threshold = read_f32(W92_F_FALL_STEP);
     DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
+    let target = platform::call1(actor_method(this, 0x3F4), this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 2);
 }
 
@@ -466,7 +464,7 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
 // 0x8009C530
 // ---------------------------------------------------------------------------
 
-/// Sibling of [`fn_8009c350`] that reports the spin state as `0`.
+/// Sibling of [`d_en_boss_koopa_jr_base_set_star_dead`] that reports the spin state as `0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8009c530` at `0x8009C530` (252 bytes)
@@ -484,18 +482,17 @@ pub unsafe fn fn_8009c350(this: usize, other: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_8009c350`], with state `0` in the final report.
+/// Same as [`d_en_boss_koopa_jr_base_set_star_dead`], with state `0` in the final report.
 ///
 /// # Safety
-/// Same contract as [`fn_8009c350`].
+/// Same contract as [`d_en_boss_koopa_jr_base_set_star_dead`].
 ///
 /// # Confidence
 /// medium - the body is the literal sibling of `0x8009C350`; the same two
 /// inferred `r2` floats are involved.
-pub unsafe fn fn_8009c530(this: usize, other: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_set_fumi_dead(this: usize, other: usize) {
     platform::call1(0x8008_C380, (this + DActor::OFFSET_CC) as u32);
-    let vtable = read_u32(other + 0x60) as usize;
-    let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
+    let kind_ptr = platform::call1(actor_method(other, 0x6C), other as u32) as usize;
     let slot = read_u8(kind_ptr) as u32;
     if slot < 4 {
         call2_f64_ptr4(
@@ -522,8 +519,7 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
     let offset = DEnBossKoopaJrBase::at(this).spawn_x();
     let threshold = read_f32(W92_F_FALL_STEP);
     DBaseActor::at(this as usize).set_flags_120(DBaseActor::at(this as usize).flags_120() & 0xFFFF_FFF7);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let target = platform::call1(read_u32(vtable + 0x3F4) as usize, this as u32);
+    let target = platform::call1(actor_method(this, 0x3F4), this as u32);
     platform::call3(0x800A_4C40, target, (threshold <= x - offset) as u32, 0);
 }
 
@@ -560,7 +556,7 @@ pub unsafe fn fn_8009c530(this: usize, other: usize) {
 /// # Confidence
 /// medium - every argument is literal; the two stack vectors' roles are
 /// inferred from their position in the call list.
-pub unsafe fn fn_8009c650(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_create_damage_spin_effect(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
     point[0] = DBaseActor::at(this as usize).pos().x().to_bits();
@@ -621,7 +617,7 @@ pub unsafe fn fn_8009c650(this: usize) {
 /// # Confidence
 /// medium - the slots, the argument order and the y rise are literal; the two
 /// stack vectors are inferred to be position and scale.
-pub unsafe fn fn_8009c710(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_follow_damage_spin_effect(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
     point[0] = DBaseActor::at(this as usize).pos().x().to_bits();
@@ -678,7 +674,7 @@ pub unsafe fn fn_8009c710(this: usize) {
 ///
 /// # Confidence
 /// high - the three point words and the five call arguments are literal.
-pub unsafe fn fn_8009c810(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_jump_effect(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
     point[0] = DBaseActor::at(this as usize).pos().x().to_bits();
@@ -723,7 +719,7 @@ pub unsafe fn fn_8009c810(this: usize) {
 ///
 /// # Confidence
 /// high - the three point words, the name and the six arguments are literal.
-pub unsafe fn fn_8009c860(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_jump_root_effect(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
     point[0] = DEnBossKoopaJrBase::at(this).root_point_x();
@@ -771,7 +767,7 @@ pub unsafe fn fn_8009c860(this: usize) {
 /// # Confidence
 /// medium - all arguments are literal; the break-angle float and the role of
 /// the `3` are inferred.
-pub unsafe fn fn_8009ca30(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_down_fall_effect(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32;
  3]);
     point[0] = DEnBossKoopaJrBase::at(this).root_point_x();
@@ -818,7 +814,7 @@ pub unsafe fn fn_8009ca30(this: usize) {
 ///
 /// # Side effects
 /// Builds one animation entry, binds it, sets its two rates, re-binds the six
-/// ids through [`fn_8009ba50`] and sets the `+0x360` state word.
+/// ids through [`d_en_boss_koopa_jr_base_clear_neck_angle`] and sets the `+0x360` state word.
 ///
 /// # Safety
 /// `this + 0x600 .. this + 0x650` must be readable/writable and the name at
@@ -827,7 +823,7 @@ pub unsafe fn fn_8009ca30(this: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the animation entry's extra words
 /// are left uninitialised in the original and are zeroed here.
-pub unsafe fn fn_8009d010(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_initialize_state_fumi_hit_rot_damp(this: usize) {
     let mut entry = crate::platform::GuestLocal::new( [0u32;
  5]);
     entry[0] = platform::call2(
@@ -879,12 +875,12 @@ pub unsafe fn fn_8009d010(this: usize) {
 /// One animation build/bind, two rate stores and the six-id reset.
 ///
 /// # Safety
-/// Same contract as [`fn_8009d010`].
+/// Same contract as [`d_en_boss_koopa_jr_base_initialize_state_fumi_hit_rot_damp`].
 ///
 /// # Confidence
 /// high - the body is the literal sibling of `0x8009D010` with one name and
 /// the trailing store removed.
-pub unsafe fn fn_8009d450(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_initialize_state_stoop(this: usize) {
     let mut entry = crate::platform::GuestLocal::new( [0u32;
  5]);
     entry[0] = platform::call2(
@@ -935,7 +931,7 @@ pub unsafe fn fn_8009d450(this: usize) {
 ///
 /// # Side effects
 /// One animation build/bind with two rates, one motion-id publish, the
-/// [`fn_8009bd10`] side selection and three state stores.
+/// [`d_en_boss_koopa_jr_base_get_dir_for_atk_target`] side selection and three state stores.
 ///
 /// # Safety
 /// `this + 0x600 .. this + 0x650`, `this + 0x7AC` and the vtable at `+0x544`
@@ -944,7 +940,7 @@ pub unsafe fn fn_8009d450(this: usize) {
 /// # Confidence
 /// high - every call, offset and literal is printed; only the animation entry's
 /// extra words are uninitialised in the original.
-pub unsafe fn fn_8009d540(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_initialize_state_fire(this: usize) {
     let mut entry = crate::platform::GuestLocal::new( [0u32;
  4]);
     entry[0] = platform::call2(
@@ -970,9 +966,8 @@ pub unsafe fn fn_8009d540(this: usize) {
         read_f32(W92_W_SPIN_SCALE) as f64,
         (this + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32,
     );
-    let vtable = read_u32(this + DEnBoss::OFFSET_SOUND) as usize;
     platform::call3(
-        read_u32(vtable + 0x24) as usize,
+        object_method(this + DEnBoss::OFFSET_SOUND, 0x24),
         (this + DEnBoss::OFFSET_SOUND) as u32,
         0x4EF,
         0,
@@ -1011,8 +1006,8 @@ pub unsafe fn fn_8009d540(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the comma-sequenced call and the free condition are
-/// literal; this is the same body as [`fn_8009a960`].
-pub unsafe fn fn_8009e6d0(this: usize, size: i32) -> usize {
+/// literal; this is the same body as [`s_f_state_virtual_id_d_en_boss_destruct`].
+pub unsafe fn s_f_state_virtual_id_d_en_boss_koopa_jr_base_destruct(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if size > 0 {
@@ -1052,18 +1047,17 @@ pub unsafe fn fn_8009e6d0(this: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are literal; this is
-/// the same body as [`fn_8009aaa0`].
-pub unsafe fn fn_8009e830(this: usize) -> usize {
+/// the same body as [`s_f_state_virtual_id_d_en_boss_super_id`].
+pub unsafe fn s_f_state_virtual_id_d_en_boss_koopa_jr_base_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let parent = read_u32(node + 0x30) as usize;
-        let vtable = read_u32(parent) as usize;
-        if platform::call1(read_u32(vtable + 0x0C) as usize, parent as u32) != 0 {
+        if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
         node = parent;
     }
-    platform::in_frame(0x8009_E830u32, || fn_8009e830(node))
+    platform::in_frame(0x8009_E830u32, || s_f_state_virtual_id_d_en_boss_koopa_jr_base_super_id(node))
 }
 
 // ---------------------------------------------------------------------------
@@ -1097,15 +1091,14 @@ pub unsafe fn fn_8009e830(this: usize) -> usize {
 /// string.
 ///
 /// # Confidence
-/// high - the same body as [`fn_8009ab80`] at a different address.
-pub unsafe fn fn_8009e910(this: usize, path: usize) -> bool {
+/// high - the same body as [`s_f_state_id_d_en_boss_is_same_name`] at a different address.
+pub unsafe fn s_f_state_id_d_en_boss_koopa_jr_base_is_same_name(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
     if colon != 0 {
         rhs = colon as usize + 1;
     }
-    let vtable = read_u32(this) as usize;
-    let object_path = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let object_path = platform::call1(object_method(this, 0x20), this as u32);
     let object_colon = platform::call2(0x802E_1C40, object_path, 0x3A);
     platform::call2(0x802E_1AB4, object_colon + 1, rhs as u32) == 0
 }
@@ -1136,7 +1129,7 @@ pub unsafe fn fn_8009e910(this: usize, path: usize) -> bool {
 ///
 /// # Confidence
 /// high - the single call and its argument order are literal.
-pub unsafe fn fn_8009e9d0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_boss_koopa_jr_base_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -1144,7 +1137,7 @@ pub unsafe fn fn_8009e9d0(first: u32, second: u32) {
 // 0x8009EA00
 // ---------------------------------------------------------------------------
 
-/// Identical sibling of [`fn_8009e9d0`].
+/// Identical sibling of [`s_f_state_id_d_en_boss_koopa_jr_base_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8009ea00` at `0x8009EA00` (48 bytes)
@@ -1162,11 +1155,11 @@ pub unsafe fn fn_8009e9d0(first: u32, second: u32) {
 /// Whatever `0x802DCBFC` does.
 ///
 /// # Safety
-/// Same contract as [`fn_8009e9d0`].
+/// Same contract as [`s_f_state_id_d_en_boss_koopa_jr_base_execute_state`].
 ///
 /// # Confidence
 /// high - the export is byte-for-byte the same call.
-pub unsafe fn fn_8009ea00(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_boss_koopa_jr_base_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -1213,7 +1206,7 @@ pub unsafe fn fn_8009ea00(first: u32, second: u32) {
 /// # Confidence
 /// high - every offset, argument and ordering is literal; the callee roles are
 /// read from their own exports.
-pub unsafe fn fn_8009af40(this: usize, count: i32) -> usize {
+pub unsafe fn d_en_boss_koopa_jr_base_destruct(this: usize, count: i32) -> usize {
     if this != 0 {
         platform::call4(
             DESTROY_ARRAY,
@@ -1278,10 +1271,9 @@ pub unsafe fn fn_8009af40(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - both slots, both receivers and the constant return are literal.
-pub unsafe fn fn_8009b540(this: usize) -> u32 {
+pub unsafe fn d_en_boss_koopa_jr_base_execute(this: usize) -> u32 {
     call_vtable_slot1(this + DActorMultiState::OFFSET_STATE_MGR, 0x10);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(vtable + 0x3FC) as usize, this as u32);
+    platform::call1(actor_method(this, 0x3FC), this as u32);
     1
 }
 
@@ -1299,7 +1291,7 @@ pub unsafe fn fn_8009b540(this: usize) -> u32 {
 /// `0x30001` flag is set, and the model is initialised through
 /// `0x8000D660`/`0x80064C00`/`0x8016A000`. The `"damage_s"` texture becomes the
 /// `+0x644`/`+0x67C` animation entry, the `+0x18` virtual of `+0x604` is run,
-/// and the `0x2E0` virtual of the actor follows. When [`fn_8009bce0`] answers
+/// and the `0x2E0` virtual of the actor follows. When [`d_en_boss_koopa_jr_base_is_battle_jr`] answers
 /// non-zero, a second model (`+0x6B8`, id `0x60`) is built with the two optional
 /// blocks `+0x72C` (flag `+0x6B4`) and `+0x700` (flag `+0x6B0`).
 ///
@@ -1336,7 +1328,7 @@ pub unsafe fn fn_8009b540(this: usize) -> u32 {
 /// medium - every offset, call and flag is literal; the two one-argument
 /// texture calls and the 0x30-byte node blocks are marked unknown/inferred
 /// above.
-pub unsafe fn fn_8009b070(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_create_model(this: usize) {
     let archive = read_u32(G_ARC_MANAGER) as usize;
     let set = platform::call3(
         0x800D_F180,
@@ -1360,9 +1352,8 @@ pub unsafe fn fn_8009b070(this: usize) {
     let mut matched = false;
     if holder != 0 {
         let mut record = crate::platform::GuestLocal::new( [W105_T_MODEL_PARENT as u32]);
-        let vtable = read_u32(holder) as usize;
         if platform::call2(
-            read_u32(vtable + 8) as usize,
+            object_method(holder, 8),
             holder as u32,
             record.as_mut_ptr() as u32,
         ) != 0
@@ -1373,9 +1364,8 @@ pub unsafe fn fn_8009b070(this: usize) {
     if !matched {
         holder = 0;
     }
-    let vtable = read_u32(holder) as usize;
     platform::call3(
-        read_u32(vtable + 0x20) as usize,
+        object_method(holder, 0x20),
         holder as u32,
         0x30001,
         0,
@@ -1431,9 +1421,8 @@ pub unsafe fn fn_8009b070(this: usize) {
         (this + DEnBossKoopaJrBase::OFFSET_MAT_CLR_ANIM_67C) as u32,
         0,
     );
-    let actor_vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    platform::call1(read_u32(actor_vtable + 0x2E0) as usize, this as u32);
-    if fn_8009bce0(this) != 0 {
+    platform::call1(actor_method(this, 0x2E0), this as u32);
+    if d_en_boss_koopa_jr_base_is_battle_jr(this) != 0 {
         let archive = read_u32(G_ARC_MANAGER) as usize;
         let model = platform::call3(
             0x800D_F180,
@@ -1582,19 +1571,17 @@ pub unsafe fn fn_8009b070(this: usize) {
 /// medium - every call, offset and clamp is literal; the `-0x3000` reading of
 /// `0xd000` and the `{0,2}`/`{1,3}` table split follow the `+0x348` side-byte
 /// convention used by the rest of this family.
-pub unsafe fn fn_8009bad0(this: usize) {
+pub unsafe fn d_en_boss_koopa_jr_base_calc_look_angle(this: usize) {
     let player = platform::call1(0x8005_F900, DEnBossKoopaJrBase::at(this).player_no() as u32) as usize;
     let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
     let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
-    let vtable = read_u32(player + DActor::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0x70) as usize,
+        actor_method(player, 0x70),
         first.as_mut_ptr() as u32,
         player as u32,
     );
-    let vtable = read_u32(player + DActor::OFFSET_VPTR) as usize;
     platform::call2(
-        read_u32(vtable + 0x70) as usize,
+        actor_method(player, 0x70),
         second.as_mut_ptr() as u32,
         player as u32,
     );
@@ -1611,12 +1598,10 @@ pub unsafe fn fn_8009bad0(this: usize) {
                 .wrapping_add(read_u16(partner + 0x104) as i16),
         ) as i32;
     DEnBossKoopaJrBase::at(this).set_look_pitch(pitch as i16);
-    let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
-    let lowest = platform::call1(read_u32(vtable + 0x400) as usize, this as u32) as i16 as i32;
+    let lowest = platform::call1(actor_method(this, 0x400), this as u32) as i16 as i32;
     if pitch < lowest {
-        let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
         let clamped =
-            platform::call1(read_u32(vtable + 0x400) as usize, this as u32) as i16;
+            platform::call1(actor_method(this, 0x400), this as u32) as i16;
         DEnBossKoopaJrBase::at(this).set_look_pitch(clamped as i16);
     } else if pitch > 0x2000 {
         DEnBossKoopaJrBase::at(this).set_look_pitch(0x2000);

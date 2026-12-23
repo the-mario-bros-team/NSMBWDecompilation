@@ -37,7 +37,7 @@ use crate::game::actor::*;
 /// # Confidence
 /// high for the stores; low for the class identity (no RTTI name and no
 /// caller in main.dol).
-pub unsafe fn fn_80014970(this: usize) -> usize {
+pub unsafe fn d_simple_capture_construct(this: usize) -> usize {
     // observed 0x80014984: Ghidra prints no argument, but r3 is still `this`.
     let _ = call1(FN_8016A010, this as u32);
     platform::write_u32(this + DSimpleCapture::OFFSET_VPTR, VTABLE_802FF690);

@@ -33,7 +33,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// medium - the constant bytes and the index arithmetic are literal; the index
 /// is a four-entry palette selector by construction (`* 4`).
-pub unsafe fn fn_8010a2c0(out: usize) {
+pub unsafe fn d_nitro_get_unit_color_c0(out: usize) {
     if platform::read_u8(SDA_53C8_PALETTE_A_READY) == 0 {
         platform::write_u8(TABLE_80374970_PALETTE_A, 0xFF);
         platform::write_u8(TABLE_80374970_PALETTE_A + 1, 0xFF);
@@ -83,7 +83,7 @@ pub unsafe fn fn_8010a2c0(out: usize) {
 /// # Confidence
 /// medium - the constant bytes and the index arithmetic are literal; the index
 /// is a four-entry palette selector by construction (`* 4`).
-pub unsafe fn fn_8010a350(out: usize) {
+pub unsafe fn d_nitro_get_unit_color_c1(out: usize) {
     if platform::read_u8(SDA_53C7_PALETTE_B_READY) == 0 {
         platform::write_u8(TABLE_80374980_PALETTE_B, 0);
         platform::write_u8(TABLE_80374980_PALETTE_B + 1, 0);
@@ -135,7 +135,7 @@ pub unsafe fn fn_8010a350(out: usize) {
 ///
 /// # Confidence
 /// high - every store and its order is literal in the listing.
-pub unsafe fn fn_8010a6c0(tile: u32, x: u32, y: u32) {
+pub unsafe fn d_nitro_draw_bg2_sub_ex(tile: u32, x: u32, y: u32) {
     let (s0, s1, t0, t1) = nitro_cell(tile);
     let x0 = ((x << 4) & 0xFFF0) as u16;
     let y0 = ((y << 4) & 0xFFF0) as u16;
@@ -172,7 +172,7 @@ unsafe fn nitro_cell(tile: u32) -> (f32, f32, f32, f32) {
 /// - Evidence: the listing (`r3` tile word, `f1`/`f2`/`f3` position).
 ///
 /// # Arguments
-/// * `tile` - packed tile word, as in [`fn_8010a6c0`].
+/// * `tile` - packed tile word, as in [`d_nitro_draw_bg2_sub_ex`].
 /// * `x`, `y`, `z` - the corner position; the far corner adds `r2 - 0x5D98`
 ///   to `x` and `y`.
 ///
@@ -187,7 +187,7 @@ unsafe fn nitro_cell(tile: u32) -> (f32, f32, f32, f32) {
 ///
 /// # Confidence
 /// high - every store and its order is literal in the listing.
-pub unsafe fn fn_8010a7b0(tile: u32, x: f32, y: f32, z: f32) {
+pub unsafe fn d_nitro_draw_bg2_sub_ex2(tile: u32, x: f32, y: f32, z: f32) {
     let (s0, s1, t0, t1) = nitro_cell(tile);
     let size = read_f32(SDA2_BASE - 0x5D98);
     let x1 = size + x;
@@ -210,7 +210,7 @@ pub unsafe fn fn_8010a7b0(tile: u32, x: f32, y: f32, z: f32) {
 ///   position).
 ///
 /// # Arguments
-/// * `tile` - packed tile word: column and row as in [`fn_8010a6c0`] (no
+/// * `tile` - packed tile word: column and row as in [`d_nitro_draw_bg2_sub_ex`] (no
 ///   mirror bits).
 /// * `part` - which quarter: `1` moves right (`x`, `s`), `2` down (`y`, `t`),
 ///   `3` both; anything else stays at the top left.
@@ -228,7 +228,7 @@ pub unsafe fn fn_8010a7b0(tile: u32, x: f32, y: f32, z: f32) {
 ///
 /// # Confidence
 /// high - every branch, store and its order is literal in the listing.
-pub unsafe fn fn_8010a8a0(tile: u32, part: i32, x: f32, y: f32, z: f32) {
+pub unsafe fn d_nitro_draw_bg2_sub_ex4(tile: u32, part: i32, x: f32, y: f32, z: f32) {
     let scale = read_f32(R2_5DAC_INV_1024);
     let mut s = scale * (u32_as_double(((tile << 5) & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
     let mut t = scale * (u32_as_double((tile & 0x3E0) + 4, R2_5DA0_TWO52) as f32);
@@ -259,7 +259,7 @@ pub unsafe fn fn_8010a8a0(tile: u32, part: i32, x: f32, y: f32, z: f32) {
     }
 }
 
-/// Four-byte thunk to [`fn_8010a6c0`].
+/// Four-byte thunk to [`d_nitro_draw_bg2_sub_ex`].
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_8010a6c0` at `0x8010AA60` (4 bytes)
@@ -272,18 +272,18 @@ pub unsafe fn fn_8010a8a0(tile: u32, part: i32, x: f32, y: f32, z: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_8010a6c0`].
+/// Same as [`d_nitro_draw_bg2_sub_ex`].
 ///
 /// # Safety
-/// See [`fn_8010a6c0`].
+/// See [`d_nitro_draw_bg2_sub_ex`].
 ///
 /// # Confidence
 /// high - the record is a four-byte unconditional branch to `0x8010A6C0`.
-pub unsafe fn fn_8010aa60(tile: u32, x: u32, y: u32) {
-    fn_8010a6c0(tile, x, y);
+pub unsafe fn d_nitro_draw_bg2_draw_panel(tile: u32, x: u32, y: u32) {
+    d_nitro_draw_bg2_sub_ex(tile, x, y);
 }
 
-/// Four-byte thunk to [`fn_8010a7b0`].
+/// Four-byte thunk to [`d_nitro_draw_bg2_sub_ex2`].
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_8010a7b0` at `0x8010AA70` (4 bytes)
@@ -296,18 +296,18 @@ pub unsafe fn fn_8010aa60(tile: u32, x: u32, y: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_8010a7b0`].
+/// Same as [`d_nitro_draw_bg2_sub_ex2`].
 ///
 /// # Safety
-/// See [`fn_8010a7b0`].
+/// See [`d_nitro_draw_bg2_sub_ex2`].
 ///
 /// # Confidence
 /// high - the record is a four-byte unconditional branch to `0x8010A7B0`.
-pub unsafe fn fn_8010aa70(tile: u32, x: f32, y: f32, z: f32) {
-    fn_8010a7b0(tile, x, y, z);
+pub unsafe fn d_nitro_draw_bg2_draw_panel_obj(tile: u32, x: f32, y: f32, z: f32) {
+    d_nitro_draw_bg2_sub_ex2(tile, x, y, z);
 }
 
-/// Four-byte thunk to [`fn_8010a8a0`].
+/// Four-byte thunk to [`d_nitro_draw_bg2_sub_ex4`].
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_8010a8a0` at `0x8010AA80` (4 bytes)
@@ -320,15 +320,15 @@ pub unsafe fn fn_8010aa70(tile: u32, x: f32, y: f32, z: f32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_8010a8a0`].
+/// Same as [`d_nitro_draw_bg2_sub_ex4`].
 ///
 /// # Safety
-/// See [`fn_8010a8a0`].
+/// See [`d_nitro_draw_bg2_sub_ex4`].
 ///
 /// # Confidence
 /// high - the record is a four-byte unconditional branch to `0x8010A8A0`.
-pub unsafe fn fn_8010aa80(tile: u32, part: i32, x: f32, y: f32, z: f32) {
-    fn_8010a8a0(tile, part, x, y, z);
+pub unsafe fn d_nitro_draw_bg2_draw_panel_obj_parts(tile: u32, part: i32, x: f32, y: f32, z: f32) {
+    d_nitro_draw_bg2_sub_ex4(tile, part, x, y, z);
 }
 
 /// Draws the goal-manager screen's animated texture layer.
@@ -360,8 +360,8 @@ pub unsafe fn fn_8010aa80(tile: u32, part: i32, x: f32, y: f32, z: f32) {
 /// # Confidence
 /// high - the call order, the five texture arguments and both mask constants
 /// are literal. The scene role is inferred from the matching
-/// `0x80014480` teardown in [`fn_8010aa30`].
-pub unsafe fn fn_8010a9b0(data: u32, _arg1: u32, _arg2: u32, mode: u8) {
+/// `0x80014480` teardown in [`d_nitro_draw_bg2_draw_cleanup`].
+pub unsafe fn d_nitro_draw_bg2_draw_setup(data: u32, _arg1: u32, _arg2: u32, mode: u8) {
     let mut tex_obj = crate::platform::GuestLocal::new( [0u32; 8]);
     platform::call2(W97_FUN_80014380, W97_SCENE_803749A0 as u32, 0x1FF);
     platform::call1(W97_FUN_8010A3E0, mode as u32);
@@ -379,7 +379,7 @@ pub unsafe fn fn_8010a9b0(data: u32, _arg1: u32, _arg2: u32, mode: u8) {
     platform::call2(W97_FUN_801C74C0, tex_obj.as_mut_ptr() as u32, 0);
 }
 
-/// Releases the nine scene sub-objects registered by [`fn_8010a9b0`].
+/// Releases the nine scene sub-objects registered by [`d_nitro_draw_bg2_draw_setup`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8010AA30` at `0x8010AA30` (12 bytes)
@@ -399,7 +399,7 @@ pub unsafe fn fn_8010a9b0(data: u32, _arg1: u32, _arg2: u32, mode: u8) {
 ///
 /// # Confidence
 /// high - single literal call.
-pub unsafe fn fn_8010aa30() {
+pub unsafe fn d_nitro_draw_bg2_draw_cleanup() {
     platform::call1(W97_FUN_80014480, W97_SCENE_803749A0 as u32);
 }
 
@@ -423,7 +423,7 @@ pub unsafe fn fn_8010aa30() {
 ///
 /// # Confidence
 /// high - the mask, shift and argument order are literal.
-pub unsafe fn fn_8010aa40(value: u32) {
+pub unsafe fn d_nitro_draw_bg2_draw_begin(value: u32) {
     platform::call3(W97_FUN_801C5570, 0x80, 0, (value & 0x3FFF) << 2);
 }
 
@@ -447,7 +447,7 @@ pub unsafe fn fn_8010aa40(value: u32) {
 ///
 /// # Confidence
 /// high - the export body is empty.
-pub unsafe fn fn_8010aa90() {}
+pub unsafe fn d_nitro_draw_bg2_draw_end() {}
 /// Tears down the display state and flushes the GX command list.
 ///
 /// # Original
@@ -468,7 +468,7 @@ pub unsafe fn fn_8010aa90() {}
 ///
 /// # Confidence
 /// high - three literal calls.
-pub unsafe fn fn_8010acc0() {
+pub unsafe fn d_nitro_draw_bg2_cleanup_anime_panel() {
     platform::call1(W97_FUN_80014480, W97_SCENE_803749A0 as u32);
     platform::call1(W97_FUN_801C9A60, 0);
     platform::call0(W97_FUN_801C4F70);
@@ -498,7 +498,7 @@ pub unsafe fn fn_8010acc0() {
 /// # Confidence
 /// medium - every GX call and literal is transcribed; the fixed-point
 /// conversions use the compiler's `0x43300000` double idiom.
-pub unsafe fn fn_8010ad00(object: usize, tile: u32, x: i32, y: i32) {
+pub unsafe fn d_nitro_draw_bg2_update_anime_panel(object: usize, tile: u32, x: i32, y: i32) {
     let render = call0_u32(W103_FUN_8024D5D0) as usize;
     let rows = GXRenderModeObj::at(render).efb_height() as u32;
     let mut block = crate::platform::GuestLocal::new( [0u8; 0x20]);
@@ -581,7 +581,7 @@ pub unsafe fn fn_8010ad00(object: usize, tile: u32, x: i32, y: i32) {
 /// # Confidence
 /// medium - every call and literal is transcribed; the `0x43300000` blocks are
 /// the compiler's unsigned-short-to-double idiom and are reproduced as such.
-pub unsafe fn fn_8010aaa0() {
+pub unsafe fn d_nitro_draw_bg2_setup_anime_panel() {
     platform::call2(W103_FUN_80014380, 0x8037_49A0, 0x1FF);
     let render = call0_u32(W103_FUN_8024D5D0) as usize;
     let rows = GXRenderModeObj::at(render).efb_height() as u32;

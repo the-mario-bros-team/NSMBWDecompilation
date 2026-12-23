@@ -1,7 +1,7 @@
 //! `daWmHanachan_c`: the Wiggler on the world map (`hanachan` model, head and
 //! four body segments), 22 functions.
 //!
-//! Start at [`fn_807649b0`] (it loads the body segments and head). The fields
+//! Start at [`da_wm_hanachan_create_model`] (it loads the body segments and head). The fields
 //! are typed by the [`DaWmHanachan`] view of guest memory
 //! (`layouts/worldmap/daWmHanachan_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -54,7 +54,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_5A28;
 ///
 /// # Confidence
 /// high - every call address, element size and element count is explicit.
-pub unsafe fn fn_80764550(this: usize) -> usize {
+pub unsafe fn da_wm_hanachan_ctor(this: usize) -> usize {
     let hanachan = DaWmHanachan::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     platform::write_u32(this + DaWmHanachan::OFFSET_VPTR, crate::platform::rel(0x8081_5A48));
@@ -366,7 +366,7 @@ pub unsafe fn fn_80765960(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80765ba0_FUN_80765ba0.c`
 ///
 /// # Arguments
-/// * `actor` - the `WS` actor built by [`fn_80765d90`].
+/// * `actor` - the `WS` actor built by [`da_wm_island_ctor`].
 ///
 /// # Returns
 /// Nothing.
@@ -484,7 +484,7 @@ pub unsafe fn fn_80765290(this: usize) {
 /// medium - all 145 words decode, every string/float is read and the loop
 /// strides are literal; medium because `0x80169D90`, `0x800F2A30` and
 /// `0x80765980` are address-only helpers.
-pub unsafe fn fn_807649b0(actor: usize) {
+pub unsafe fn da_wm_hanachan_create_model(actor: usize) {
     let hanachan = DaWmHanachan::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -690,7 +690,7 @@ pub unsafe fn fn_80764690(this: usize, count: u32) -> usize {
 /// int-to-double magic used for the `i == 0` selector (`cntlzw`/`rlwinm`); the
 /// three `0x8081_59xx` biases are zero in the REL image. `0x802DCD70`/
 /// `0x802DCDBC` are the `_savegpr`/`_restgpr` helpers and are not emitted.
-pub unsafe fn fn_80764c80(this: usize) {
+pub unsafe fn da_wm_hanachan_calc_model_80764c80(this: usize) {
     let body = DBaseActor::at(this);
     let mut index = 0u32;
     let mut element = this;
@@ -752,7 +752,7 @@ pub unsafe fn fn_80764c80(this: usize) {
 /// # Side effects
 /// For `i` in `0..4`, dispatches virtual slot `+0x1C` on the sub-object at
 /// `this + 0x1A8 + i * 0x40` with itself as `this`; then does the same for the
-/// pane at `this + 0x38C`. Neighbour [`fn_80764c80`] re-uses the same two
+/// pane at `this + 0x38C`. Neighbour [`da_wm_hanachan_calc_model_80764c80`] re-uses the same two
 /// address families.
 ///
 /// # Safety
@@ -972,7 +972,7 @@ pub unsafe fn fn_80764e00(this: usize) {
     abi_call1!(crate::platform::rel(0x8076_5290), this);
 }
 
-/// Tears down the object built by `fn_80764550` and optionally frees it.
+/// Tears down the object built by `da_wm_hanachan_ctor` and optionally frees it.
 ///
 /// # Original
 /// - Ghidra: `FUN_807646D0` at `0x807646D0` (284 bytes)
@@ -992,7 +992,7 @@ pub unsafe fn fn_80764e00(this: usize) {
 /// `free > 0`, `0x80162920`.
 ///
 /// # Safety
-/// `this` must be null or a live object from `fn_80764550`.
+/// `this` must be null or a live object from `da_wm_hanachan_ctor`.
 ///
 /// # Confidence
 /// high - the null gate, teardown order and free condition are explicit.
@@ -1132,10 +1132,10 @@ pub unsafe fn fn_80765980(this: usize) {
 /// medium-high - the stride, the five-element count, `0x807CEF08` = 1.0 and the
 /// `(0, value, 0)` rotation triple are literal. Ghidra prints the position
 /// locals as dead stores, but the raw keeps `f1..f3` live into `0x801C0BD0`,
-/// which the established `fn_806c86b0`/`fn_8075aa50` shape confirms takes
+/// which the established `fn_806c86b0`/`da_wm_anchor_calc_model` shape confirms takes
 /// `(x, y, z, matrix)`. The value is `record[+0x10]` truncated by `sth`, i.e.
 /// the second halfword at `+0x12`.
-pub unsafe fn fn_80765a90(_offset: f32, scale: f32, this: usize) {
+pub unsafe fn da_wm_hanachan_calc_model_80765a90(_offset: f32, scale: f32, this: usize) {
     let mut node = this + 0x404;
     let mut record = this + 0xDF8;
     for _ in 0..5 {

@@ -44,7 +44,7 @@ mod from_actor {
 ///
 /// # Confidence
 /// high for the stores; medium for the class identity (no RTTI name).
-pub unsafe fn fn_80019990(this: usize) -> usize {
+pub unsafe fn warning_other_ct(this: usize) -> usize {
     let warning = DWarningOther::at(this);
     // observed 0x800199B0..0x800199B8.
     platform::write_u32(this, VT_80300B30);
@@ -107,7 +107,7 @@ pub unsafe fn fn_80019990(this: usize) -> usize {
 /// # Confidence
 /// high for the call sequence and string tables; medium for the meaning of
 /// the `0x68`/`0x97` constants and the pane tables.
-pub unsafe fn fn_80019c10(this: usize) -> u32 {
+pub unsafe fn warning_other_create_layout(this: usize) -> u32 {
     let warning = DWarningOther::at(this);
     // observed 0x80019C30: `lbz +0x1E4; beq` → return 1 when already loaded.
     if warning.unk_1e4() != 0 {
@@ -219,7 +219,7 @@ mod from_hud {
 ///
 /// # Confidence
 /// high - both guards and all three calls are literal.
-pub unsafe fn fn_80019b90(this: usize, flag: i32) -> usize {
+pub unsafe fn warning_other_dt(this: usize, flag: i32) -> usize {
     if this != 0 {
         if this != 0xFFFF_FE64 && this + DWarningOther::OFFSET_STATE_MGR + 0x18 != 0 {
             platform::call2(FN_8015F9F0, p32(this + DWarningOther::OFFSET_STATE_MGR + 0x18), 0);
@@ -254,7 +254,7 @@ pub unsafe fn fn_80019b90(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the call order and all operands are literal.
-pub unsafe fn fn_80019e30(this: usize) {
+pub unsafe fn warning_other_execute_state_start_wait(this: usize) {
     let warning = DWarningOther::at(this);
     let frame = call0_r(FN_800CDC60);
     call5(
@@ -287,7 +287,7 @@ pub unsafe fn fn_80019e30(this: usize) {
 ///
 /// # Confidence
 /// high - the query, guard and virtual call are literal.
-pub unsafe fn fn_80019ef0(this: usize) {
+pub unsafe fn warning_other_execute_state_open_anime_end_wait(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
@@ -331,7 +331,7 @@ pub unsafe fn fn_80019ef0(this: usize) {
 /// # Confidence
 /// high - both guards and the call target are literal; the free operand is
 /// inferred from the callee's declared parameter and the twin bodies.
-pub unsafe fn fn_80019a40(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_dt_80019a40(this: usize, flag: i32) -> usize {
     if this != 0 {
         if flag > 0 {
             platform::call1(FN_802B9280, p32(this));
@@ -340,7 +340,7 @@ pub unsafe fn fn_80019a40(this: usize, flag: i32) -> usize {
     this
 }
 
-/// Twin of [`fn_80019a40`] for the second nunchuk record sub-object.
+/// Twin of [`s_f_state_dt_80019a40`] for the second nunchuk record sub-object.
 ///
 /// The Ghidra body is byte-for-byte identical to `0x80019A40`. It is kept as
 /// its own entry because the two addresses have separate vtables and separate
@@ -364,8 +364,8 @@ pub unsafe fn fn_80019a40(this: usize, flag: i32) -> usize {
 /// A non-null `this` must be a record allocated by the nunchuk constructor.
 ///
 /// # Confidence
-/// high - the body is identical to [`fn_80019a40`].
-pub unsafe fn fn_80019a80(this: usize, flag: i32) -> usize {
+/// high - the body is identical to [`s_f_state_dt_80019a40`].
+pub unsafe fn s_f_state_fct_dt_80019a80(this: usize, flag: i32) -> usize {
     if this != 0 {
         if flag > 0 {
             platform::call1(FN_802B9280, p32(this));
@@ -399,7 +399,7 @@ pub unsafe fn fn_80019a80(this: usize, flag: i32) -> usize {
 /// medium - the call order, offsets and second operand are literal; the first
 /// virtual call has no operand in the export, so it is translated as a
 /// zero-argument call exactly as printed.
-pub unsafe fn fn_80019d70(this: usize) {
+pub unsafe fn warning_other_execute(this: usize) {
     let warning = DWarningOther::at(this);
     if warning.unk_1e5() != 0 {
         let first = vtable_method(this, 0x19C, 0x10);
@@ -428,7 +428,7 @@ pub unsafe fn fn_80019d70(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and both offsets are literal.
-pub unsafe fn fn_80019de0(this: usize) {
+pub unsafe fn warning_other_draw(this: usize) {
     let warning = DWarningOther::at(this);
     if warning.unk_1e5() == 0 {
         return;
@@ -453,7 +453,7 @@ pub unsafe fn fn_80019de0(this: usize) {
 ///
 /// # Confidence
 /// high - one call with one literal operand.
-pub unsafe fn fn_80019e00(this: usize) -> u32 {
+pub unsafe fn warning_other_do_delete(this: usize) -> u32 {
     platform::call1(FN_800C9930, p32(this + 4))
 }
 
@@ -478,7 +478,7 @@ pub unsafe fn fn_80019e00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every store, the sound id and the flag are literal.
-pub unsafe fn fn_80019fc0(this: usize) {
+pub unsafe fn warning_other_initialize_state_exit_anime_end_wait(this: usize) {
     let warning = DWarningOther::at(this);
     warning.set_unk_1e6(1);
     platform::call3(FN_800C92F0, p32(this + 4), 2, 0);
@@ -495,7 +495,7 @@ pub unsafe fn fn_80019fc0(this: usize) {
 /// The layout at `+4` is queried with `0x800C9610(layout, -1)`. When the query
 /// returns `0`, slot `+0x18` of the member at `+0x19C` is called with
 /// `(this + 0x19C, &0x803523F8)`. Unlike the error-window close
-/// ([`fn_80018060`]), this body clears no flag and touches no pane: it only
+/// ([`warning_error_info_execute_state_exit_anime_end_wait`]), this body clears no flag and touches no pane: it only
 /// forwards the state object.
 ///
 /// # Original
@@ -517,7 +517,7 @@ pub unsafe fn fn_80019fc0(this: usize) {
 /// # Confidence
 /// medium - the query, guard and both operands are literal; the member/state
 /// roles are inferred from the neighbouring close bodies.
-pub unsafe fn fn_8001a010(this: usize) {
+pub unsafe fn warning_other_execute_state_exit_anime_end_wait(this: usize) {
     let finished = platform::call2(FN_800C9610, p32(this + 4), 0xFFFF_FFFF);
     if finished == 0 {
         let notify = vtable_method(this, 0x19C, 0x18);
@@ -549,7 +549,7 @@ pub unsafe fn fn_8001a010(this: usize) {
 ///
 /// # Confidence
 /// high - three literal stores.
-pub unsafe fn fn_8001a080(this: usize, value: u32) {
+pub unsafe fn warning_other_set_player_no(this: usize, value: u32) {
     let warning = DWarningOther::at(this);
     warning.set_unk_1e8(value);
     warning.set_unk_1e5(1);
@@ -576,7 +576,7 @@ pub unsafe fn fn_8001a080(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - two literal byte stores.
-pub unsafe fn fn_8001a0a0(this: usize) {
+pub unsafe fn warning_other_window_close_setup(this: usize) {
     let warning = DWarningOther::at(this);
     warning.set_unk_1e6(1);
     warning.set_unk_1e7(1);
@@ -608,7 +608,7 @@ pub unsafe fn fn_8001a0a0(this: usize) {
 /// # Confidence
 /// medium - the virtual slot and store are literal; the "binding accepted"
 /// role of the `0` result is inferred from the two return paths.
-pub unsafe fn fn_8001a0b0(this: usize, object: usize) -> usize {
+pub unsafe fn s_f_state_fct_build_8001a0b0(this: usize, object: usize) -> usize {
     let accept = vtable_method(object, 0, 0xC);
     if platform::call1(accept, p32(object)) == 0 {
         platform::write_u32(this + 0xC, p32(object));
@@ -642,13 +642,13 @@ pub unsafe fn fn_8001a0b0(this: usize, object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the twin bodies `0x800182D0`/`0x80018300` use the same order.
-pub unsafe fn fn_8001a220(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_execute_state_8001a220(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Second factory trampoline before the `dWarningOther_c` state table.
 ///
-/// Byte-identical to [`fn_8001a220`] and to the wave-28 error/nunchuk twins.
+/// Byte-identical to [`s_f_state_id_execute_state_8001a220`] and to the wave-28 error/nunchuk twins.
 ///
 /// # Original
 /// - Ghidra: `FUN_8001a250` at `0x8001A250` (48 bytes)
@@ -666,8 +666,8 @@ pub unsafe fn fn_8001a220(a: u32, b: u32) {
 /// unchanged.
 ///
 /// # Confidence
-/// medium - byte-identical twin of [`fn_8001a220`].
-pub unsafe fn fn_8001a250(a: u32, b: u32) {
+/// medium - byte-identical twin of [`s_f_state_id_execute_state_8001a220`].
+pub unsafe fn s_f_state_id_initialize_state_8001a250(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 
@@ -693,11 +693,11 @@ pub unsafe fn fn_8001a250(a: u32, b: u32) {
 /// Destroys the record, then may free it.
 ///
 /// # Safety
-/// A non-null `this` must be a live record created by [`fn_8001a280`].
+/// A non-null `this` must be a live record created by [`sinit_d_warning_other_cpp`].
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_8001a5c0(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_id_dt_8001a5c0(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {

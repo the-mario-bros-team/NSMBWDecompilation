@@ -39,7 +39,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 /// # Confidence
 /// medium - the size and the vtable store are literal; the base constructor's
 /// receiver is only implicit in `r3`.
-pub unsafe fn fn_80a4cba0() -> usize {
+pub unsafe fn da_en_dokan_f_pakkun_down_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x760) as usize;
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed

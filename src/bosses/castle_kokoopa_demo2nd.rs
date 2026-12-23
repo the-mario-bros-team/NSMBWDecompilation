@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DaCastleKokoopaDemo2nd};
 use crate::game::bases::*;
 
@@ -28,7 +29,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the mask constant and the shift are literal.
-pub unsafe fn fn_8066fc10(_owner: u32, index: u32) -> u32 {
+pub unsafe fn da_castle_kokoopa_demo2nd_is_player_active(_owner: u32, index: u32) -> u32 {
     // observed: `lbz` of the byte at `0x80429CA8`, `slw r0,1,(index & 0xFF)`
     // (six-bit count: 32..63 give 0), `and`, then `(-x | x) >> 31`.
     let bit = (1u64 << ((index & 0xFF) & 63)) as u32;
@@ -87,7 +88,7 @@ pub unsafe fn fn_8066f760() -> u32 {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daCastleKokoopaDemo1st_c` state table.
-pub unsafe fn fn_8066f700() -> usize {
+pub unsafe fn da_castle_kokoopa_demo2nd_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x440) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -278,8 +279,7 @@ pub unsafe fn fn_80670520(this: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let wanted = if separator != 0 { separator + 1 } else { name };
 
-    let vtable = platform::read_u32(this) as usize;
-    let accessor = platform::read_u32(vtable + 0x20) as usize;
+    let accessor = object_method(this, 0x20);
     let own = abi_call1!(accessor, this) as usize;
 
     let own_separator = abi_call2!(0x802E_1C40, own, 0x3A) as usize;

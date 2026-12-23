@@ -15963,7 +15963,7 @@ pub unsafe fn fn_80280910(this: usize) {
     }
 
     // Lane DS: the 0x020 pass's callee copies eight bytes from a stack
-    // slot whose top half fn_80263b90 never writes, so the bytes there
+    // slot whose top half nw4r_snd_detail_ax_voice_set_lpf never writes, so the bytes there
     // are whatever an earlier pass spilled at body-frame-0x14. Track
     // the original's last such spill (below) and reproduce it before
     // the 0x020 pass: shadow guest calls spill the entry registers,
@@ -16023,7 +16023,7 @@ pub unsafe fn fn_80280910(this: usize) {
     // loop never ran and r27 is still the entry register, which the
     // shadow spill already matches); with the 0x008 pass it is that
     // callee's f30 save (entry f30 both sides, no write needed);
-    // with only the 0x004 pass it is fn_802638a0's r31 save (this).
+    // with only the 0x004 pass it is nw4r_snd_detail_ax_voice_set_src's r31 save (this).
     let spill_value = if ran_010 {
         spill_r27
     } else if ran_008 {
@@ -32585,14 +32585,14 @@ pub unsafe fn fn_802a71d0(
 //   `0x108`, the `wnd1` arm), and it installs `0x8034F9F4` at `+0x00`.
 // - The adjacent string at `0x8034F7A8` is `<< NW4R    - LYT ... >>`, and the
 //   `0x8034F9B8` corner-template block in front of the table is the one read
-//   by [`fn_802b0680`] in `resource::archive`.
+//   by [`nw4r_lyt_window_draw_frame4`] in `resource::archive`.
 // - The class body is the `0x108`-byte window record: child array at `+0x100`,
 //   count at `+0x104`, anchor pair at `+0x00/+0x04`, extents `+0x4C/+0x50`,
 //   alpha byte `+0xB8`, blend byte `+0xB9`, and flags at `+0xBB`.
 //
 // Twelve slots are prologue-shaped and untranslated; they are the twelve bodies
 // below. Ten live in this module (`0x802Axxxx < 0x802B0000`); the two
-// `0x802Bxxxx` bodies are in `resource::archive`, next to [`fn_802b0680`] and
+// `0x802Bxxxx` bodies are in `resource::archive`, next to [`nw4r_lyt_window_draw_frame4`] and
 // the same `0x8034F9B8` corner templates.
 
 /// Vtable header installed by the `wnd1` constructor at `0x802AF714`.
@@ -32629,7 +32629,7 @@ const W270_FN_802DCA98: usize = 0x802D_CA98;
 const W270_FN_802AC340: usize = 0x802A_C340;
 
 /// `0x8034F9B8`: the ten-byte RLYT corner templates (six of them) shared with
-/// [`fn_802b0680`].
+/// [`nw4r_lyt_window_draw_frame4`].
 const W270_RLYT_CORNER_TEMPLATES: usize = 0x8034_F9B8;
 
 /// `r2 - 0x4024 = 0x8042F05C`: `1.0` used as the third scale factor.

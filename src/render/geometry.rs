@@ -4004,7 +4004,7 @@ pub unsafe fn fn_8000ca50(this: usize) {
 ///
 /// # Confidence
 /// medium - the raw words give the strip length, every vertex and the cap
-/// arithmetic; [`crate::game::path::fn_8000e030`] is this repository's
+/// arithmetic; [`crate::game::path::d3d_rtex_move_pipe_acm_l_len_total`] is this repository's
 /// rail-length helper, and the `0x801Cxxxx` callees plus the `psq_l` phase
 /// conversion are modelled as `// inferred:`.
 pub unsafe fn fn_8000e060(this: usize) {
@@ -4082,7 +4082,7 @@ pub unsafe fn fn_8000e060(this: usize) {
     platform::call1(FN_801C9A60, 0);
 
     // observed 0x8000E30C..0x8000E330: the rail length left to draw.
-    let mut remaining = crate::game::path::fn_8000e030(this) + sixteen;
+    let mut remaining = crate::game::path::d3d_rtex_move_pipe_acm_l_len_total(this) + sixteen;
     let records = platform::read_u32(this + 0x30) as usize;
     let end = records + count as usize * 8;
     // observed: `lwz r31,0x30(r28)` / `lha r0,0x4(r31)`: the first record's

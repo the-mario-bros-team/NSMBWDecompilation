@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnStarCoin};
 use crate::game::layouts::{DBgParameter, DaEnStarCoinCollectible, DaEnStarCoinFound, DaEnStarCoinTarget, DaPlBase, Unk8042A1C8};
+use crate::game::layouts::{DaEnStarCoinBlock, DaEnStarCoinOther, DaEnStarCoinOwnPosition, DaEnStarCoinPair};
 
 
 /// Binds the collectible to the first matching class object and enters the
@@ -32,7 +33,7 @@ use crate::game::layouts::{DBgParameter, DaEnStarCoinCollectible, DaEnStarCoinFo
 ///
 /// # Confidence
 /// high - the three calls and the state switch are literal.
-pub unsafe fn fn_80b07ce0(this: usize) {
+pub unsafe fn execute_state_search_id_80b07ce0(this: usize) {
     let target = crate::platform::in_frame(crate::platform::rel(0x80B0_71E0u32), || fn_80b071e0(this));
     if target != 0 {
         fn_80b07240(this, target);
@@ -73,7 +74,7 @@ pub unsafe fn fn_80b07ce0(this: usize) {
 /// # Confidence
 /// high - the three branches, every constant and both retire sites are
 /// literal.
-pub unsafe fn fn_80b07ed0(this: usize) {
+pub unsafe fn execute_state_demo_down(this: usize) {
     let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(7000);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((heading) as i16);
 
@@ -141,7 +142,7 @@ pub unsafe fn fn_80b07ed0(this: usize) {
 ///
 /// # Confidence
 /// high - the install call and all seven stores are literal.
-pub unsafe fn fn_80b08020(this: usize) {
+pub unsafe fn initialize_state_wait_down_80b08020(this: usize) {
     call5(
         EN82_FN_8006D090,
         (this + DActor::OFFSET_BC) as u32,
@@ -182,7 +183,7 @@ pub unsafe fn fn_80b08020(this: usize) {
 ///
 /// # Confidence
 /// high - the table, the counter and every store are literal.
-pub unsafe fn fn_80b080b0(this: usize) {
+pub unsafe fn execute_state_wait_down_80b080b0(this: usize) {
     call1(EN82_FN_8006CDE0, this as u32);
     call1(EN82_FN_800955F0, this as u32);
     if call1(EN82_FN_80096F60, this as u32) != 0 {
@@ -236,7 +237,7 @@ pub unsafe fn fn_80b080b0(this: usize) {
 /// medium - the gate, the `0x400` step, the `4.0` amplitude and the `1/256`
 /// pre-scale are literal; the two untranslated preludes are called by analysis
 /// address and their internal behaviour is unknown.
-pub unsafe fn fn_80b07d70(this: usize) {
+pub unsafe fn execute_state_get_wait(this: usize) {
     let _ = call1(crate::platform::rel(W142_FN_80B07880), this as u32);
     if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_690() == 2 {
         let _ = call1(crate::platform::rel(W142_FN_80B07250), this as u32);
@@ -284,7 +285,7 @@ pub unsafe fn fn_80b07d70(this: usize) {
 /// # Confidence
 /// high - the allocation size, the vtable and all four initialiser offsets are
 /// literal.
-pub unsafe fn fn_80b06a50() -> usize {
+pub unsafe fn class_init_80b06a50() -> usize {
     let object = call1(EN82_FN_801628C0, 0x6E0) as usize;
     if object != 0 {
         call1(EN82_FN_80094E80, object as u32);
@@ -893,7 +894,7 @@ pub unsafe fn fn_80b07880(this: usize) -> bool {
 /// medium - the mode test, the two virtual slots and the store are literal; the
 /// `+0x107C` word and the two event records are inferred from their shape.
 pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
-    let other_actor = platform::read_u32(other + 4) as usize;
+    let other_actor = DaEnStarCoinOther::at(other).unk_4() as usize;
     let mode = DActor::at(other_actor).kind().wrapping_sub(1);
     if mode < 2 {
         let class = platform::read_u32(other_actor + DBase::OFFSET_VPTR) as usize;
@@ -904,7 +905,7 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
         let index = platform::read_u8(slot_ptr) as i8 as i32;
         let player = call1(EN82_FN_8005FB90, index as u32) as usize;
         if DaPlBase::at(player).unk_107c() as i32 == 0 {
-            let collectible = platform::read_u32(pair + 4) as usize;
+            let collectible = DaEnStarCoinPair::at(pair).unk_4() as usize;
             let player_class = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             let refused = call1(
                 platform::read_u32(player_class + 0xE0) as usize,
@@ -945,10 +946,10 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
 /// medium - the expression is literal; the meaning of `block + 4` and
 /// `block + 0xC` is not established.
 pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> bool {
-    let margin = read_f32(block + 0xC) * read_f32(crate::platform::rel(EN82_DAT_80B31B94));
+    let margin = DaEnStarCoinBlock::at(block).unk_c() * read_f32(crate::platform::rel(EN82_DAT_80B31B94));
     let stage = platform::read_u32(EN82_DAT_80429E00) as usize;
     margin + DBgParameter::at(stage).height()
-        < (-(read_f32(own_position + 4) + read_f32(block + 4)) - read_f32(block + 0xC))
+        < (-(DaEnStarCoinOwnPosition::at(own_position).unk_4() + DaEnStarCoinBlock::at(block).unk_4()) - DaEnStarCoinBlock::at(block).unk_c())
             - DBgParameter::at(stage).y()
             + margin
 }
@@ -974,7 +975,7 @@ pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> 
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - identical to [`fn_80b068d0`]; only the address differs.
+/// high - identical to [`da_en_snake_block_create_80b068d0`]; only the address differs.
 pub unsafe fn fn_80b085b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(EN82_FN_8015F800, this as u32, 0);

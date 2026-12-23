@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk80429f50Item, PlUnk8042a480, PlUnk8042a488, PlUnk80759860};
 use crate::game::layouts::{Da2DPlayer, FBase};
 use crate::game::bases::*;
 
@@ -40,7 +41,7 @@ use crate::game::bases::*;
 /// `// unknown:`.
 ///
 /// Symbol: `da2DPlayer_c::da2DPlayer_c()`
-pub unsafe fn fn_80757ab0(actor: usize) -> usize {
+pub unsafe fn da2_d_player_ctor(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C6D0.
     abi_call1!(0x8006_C6D0, actor);
     platform::write_u32(actor + Da2DPlayer::OFFSET_VPTR, crate::platform::rel(0x8081_3C60));
@@ -66,7 +67,7 @@ pub unsafe fn fn_80757ab0(actor: usize) -> usize {
         0x8019_7300,
         actor + 0x168,
         0,
-        platform::read_u32(owner + 0x5BC)
+        PlUnk8042a488::at(owner).unk_5bc()
     );
     let first = platform::read_u32(crate::platform::rel(0x807C_EA58));
     let second = platform::read_u32(crate::platform::rel(0x807C_EA5C));
@@ -137,7 +138,7 @@ pub unsafe fn fn_80757ab0(actor: usize) -> usize {
 /// # Confidence
 /// medium - every comparison, store and call is literal; the three floats are
 /// read from the shared `0x807CEA58..0x807CEA90` pool whose roles are inferred.
-pub unsafe fn fn_80758a70(this: usize) {
+pub unsafe fn da2_d_player_execute_state_target_place_move(this: usize) {
     abi_call1!(0x8006_CD40, this);
 
     if (crate::game::layouts::Da2DPlayer::at(this as usize).unk_240() as i32) == 1 {
@@ -152,7 +153,7 @@ pub unsafe fn fn_80758a70(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::Da2DPlayer::at(this as usize).unk_22c());
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_262(0);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let pace = platform::read_f32(crate::platform::rel(0x807C_EA5C));
     vmethod_f32x3_u32(
         model,
@@ -187,7 +188,7 @@ pub unsafe fn fn_80758a70(this: usize) {
 ///
 /// # Side effects
 /// Writes eight words of the `.bss` cue table once, then runs `0x807583D0`,
-/// [`fn_80759790`] and [`fn_80759860`].
+/// [`fn_80759790`] and [`da2_d_player_fun_808_c6_ee0`].
 ///
 /// # Safety
 /// `this` must be a live actor and the model/pane groups live.
@@ -195,7 +196,7 @@ pub unsafe fn fn_80758a70(this: usize) {
 /// # Confidence
 /// medium - every store, the one-shot table fill and all callees are literal; the
 /// model's `+0x5C` contract is inferred from the sibling bodies.
-pub unsafe fn fn_80758c60(this: usize) {
+pub unsafe fn da2_d_player_initialize_state_spin_jump(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_EAD0))));
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_254(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits()));
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_EACC))));
@@ -206,7 +207,7 @@ pub unsafe fn fn_80758c60(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(pace);
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_268(1);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     vmethod_f32x3_u32(
         model,
         0x5C,
@@ -230,7 +231,7 @@ pub unsafe fn fn_80758c60(this: usize) {
     }
     abi_call3!(crate::platform::rel(0x8075_83D0), this, crate::platform::rel(0x8083_2570u32), 0x90);
     fn_80759790(this);
-    fn_80759860(this, 1);
+    da2_d_player_fun_808_c6_ee0(this, 1);
 }
 
 /// Advances the spin angle and clamps the height to the recorded floor.
@@ -258,7 +259,7 @@ pub unsafe fn fn_80758c60(this: usize) {
 /// # Confidence
 /// high - the angle add, both updates, the floor comparison and the message are
 /// literal.
-pub unsafe fn fn_80758d80(this: usize) {
+pub unsafe fn da2_d_player_execute_state_spin_jump(this: usize) {
     let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((angle.wrapping_add(0x3000) as u16) as i16);
     abi_call1!(0x8006_CC00, this);
@@ -291,8 +292,8 @@ pub unsafe fn fn_80758d80(this: usize) {
 ///
 /// # Confidence
 /// high - one virtual slot, three literal floats and one direct call.
-pub unsafe fn fn_80758e00(this: usize) {
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+pub unsafe fn da2_d_player_finalize_state_spin_jump(this: usize) {
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let pace = platform::read_f32(crate::platform::rel(0x807C_EA5C));
     vmethod_f32x3_u32(
         model,
@@ -337,7 +338,7 @@ pub unsafe fn fn_80758e00(this: usize) {
 /// medium - every branch, store and message address is literal; the player
 /// record's `+0x14`/`+0x1C` bit roles are inferred from the arms that consume
 /// them.
-pub unsafe fn fn_80758e70(this: usize) {
+pub unsafe fn da2_d_player_execute_state_landing_anime_end_wait(this: usize) {
     if crate::game::layouts::Da2DPlayer::at(this as usize).unk_268() != 0 {
         let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16;
         if angle != 0 {
@@ -356,10 +357,10 @@ pub unsafe fn fn_80758e70(this: usize) {
 
     let state = crate::game::layouts::Da2DPlayer::at(this as usize).unk_248() as usize;
     let players = platform::read_u32(0x8042_9F50) as usize;
-    let player = platform::read_u32(players + state * 4 + 4) as usize;
+    let player = platform::read_u32(players + state * 4 + crate::game::layouts::PlUnk80429f50::OFFSET_UNK_4) as usize;
 
     if crate::game::layouts::Da2DPlayer::at(this as usize).unk_265() != 0 {
-        let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+        let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
         if abi_call1!(0x8016_9020, model + 0x28) != 0 {
             crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_265(0);
             vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2340));
@@ -367,7 +368,7 @@ pub unsafe fn fn_80758e70(this: usize) {
         return;
     }
 
-    if platform::read_u8(player + 0x8C) != 0 {
+    if PlUnk80429f50Item::at(player).unk_8c() != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2400));
         return;
     }
@@ -382,15 +383,15 @@ pub unsafe fn fn_80758e70(this: usize) {
         }
     }
 
-    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (platform::read_u32(player + 0x1C) & 0x100) != 0 {
+    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (PlUnk80429f50Item::at(player).unk_1c() & 0x100) != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_24C0));
         return;
     }
 
-    let flags = platform::read_u32(player + 0x14);
+    let flags = PlUnk80429f50Item::at(player).unk_14();
     if flags & 8 == 0 {
         if flags & 4 == 0 {
-            let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+            let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
             if abi_call1!(0x8016_9020, model + 0x28) != 0 {
                 if (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) == 0 {
                     vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2300));
@@ -417,7 +418,7 @@ pub unsafe fn fn_80758e70(this: usize) {
 
 /// Steers the spin angle towards the current `+0x244` direction each frame.
 ///
-/// After the same player-record gates as [`fn_80758e70`], the body maps the
+/// After the same player-record gates as [`da2_d_player_execute_state_landing_anime_end_wait`], the body maps the
 /// direction word (`0` = level, `1` = right, `2` = left) onto a signed angle
 /// ramp with the `0x8001`/`0x7FFF` saturations, then posts the matching pane
 /// message.
@@ -445,7 +446,7 @@ pub unsafe fn fn_80758e70(this: usize) {
 /// # Confidence
 /// medium - every comparison and store is literal; the three-way angle ramp is
 /// transcribed with 16-bit wrapping, including the `0x8001`/`0x7FFF` clamps.
-pub unsafe fn fn_80759180(this: usize) {
+pub unsafe fn da2_d_player_execute_state_mu_ki_change_anime(this: usize) {
     if crate::game::layouts::Da2DPlayer::at(this as usize).unk_265() != 0 {
         crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_265(0);
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2340));
@@ -454,9 +455,9 @@ pub unsafe fn fn_80759180(this: usize) {
 
     let state = crate::game::layouts::Da2DPlayer::at(this as usize).unk_248() as usize;
     let players = platform::read_u32(0x8042_9F50) as usize;
-    let player = platform::read_u32(players + state * 4 + 4) as usize;
+    let player = platform::read_u32(players + state * 4 + crate::game::layouts::PlUnk80429f50::OFFSET_UNK_4) as usize;
 
-    if platform::read_u8(player + 0x8C) != 0 {
+    if PlUnk80429f50Item::at(player).unk_8c() != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2400));
         return;
     }
@@ -471,12 +472,12 @@ pub unsafe fn fn_80759180(this: usize) {
         return;
     }
 
-    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (platform::read_u32(player + 0x1C) & 0x100) != 0 {
+    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (PlUnk80429f50Item::at(player).unk_1c() & 0x100) != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_24C0));
         return;
     }
 
-    let flags = platform::read_u32(player + 0x14);
+    let flags = PlUnk80429f50Item::at(player).unk_14();
     if flags & 8 == 0 {
         if flags & 4 == 0 {
             crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_244(0);
@@ -578,7 +579,7 @@ pub unsafe fn fn_80759180(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the `+0x5C` contract and the cue
 /// ids' meaning are inferred from the sibling bodies.
-pub unsafe fn fn_80759430(this: usize) {
+pub unsafe fn da2_d_player_initialize_state_jump_up(this: usize) {
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_254(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits()));
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_EAE8))));
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_EACC))));
@@ -588,7 +589,7 @@ pub unsafe fn fn_80759430(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(pace);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(pace);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     abi_call2!(0x800D_5D10, model, 0);
     vmethod_f32x3_u32(
         model,
@@ -637,7 +638,7 @@ pub unsafe fn fn_80759430(this: usize) {
 ///
 /// # Confidence
 /// high - one comparison, one store pair and two direct calls.
-pub unsafe fn fn_80759550(this: usize) {
+pub unsafe fn da2_d_player_execute_state_jump_up(this: usize) {
     abi_call1!(0x8006_CC00, this);
     abi_call1!(0x8006_CD40, this);
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < crate::game::layouts::Da2DPlayer::at(this as usize).unk_254() {
@@ -648,7 +649,7 @@ pub unsafe fn fn_80759550(this: usize) {
 
 /// Clamps the height to the recorded floor and posts `0x80832440`.
 ///
-/// Identical to [`fn_80759550`] except for the pane message.
+/// Identical to [`da2_d_player_execute_state_jump_up`] except for the pane message.
 ///
 /// # Original
 /// - Ghidra: `FUN_80759600` at `0x80759600` (104 bytes)
@@ -671,7 +672,7 @@ pub unsafe fn fn_80759550(this: usize) {
 ///
 /// # Confidence
 /// high - one comparison, one store pair and two direct calls.
-pub unsafe fn fn_80759600(this: usize) {
+pub unsafe fn da2_d_player_execute_state_jump_down(this: usize) {
     abi_call1!(0x8006_CC00, this);
     abi_call1!(0x8006_CD40, this);
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < crate::game::layouts::Da2DPlayer::at(this as usize).unk_254() {
@@ -705,7 +706,7 @@ pub unsafe fn fn_80759600(this: usize) {
 /// # Confidence
 /// medium - every store and both calls are literal; the shared constants' roles
 /// are inferred.
-pub unsafe fn fn_807596b0(this: usize) {
+pub unsafe fn da2_d_player_execute_state_end_setup(this: usize) {
     let pace = platform::read_f32(crate::platform::rel(0x807C_EA5C));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x807C_EA60)));
@@ -719,7 +720,7 @@ pub unsafe fn fn_807596b0(this: usize) {
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_240(0);
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_244(0);
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     vmethod_f32x3_u32(
         model,
         0x5C,
@@ -756,7 +757,7 @@ pub unsafe fn fn_807596b0(this: usize) {
 /// argument list is a decompiler artefact of the tail call, not a missing `r4`.
 pub unsafe fn fn_80759770(this: usize, state: u32) {
     crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_238(state);
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     vmethod1(model, 0x30, state);
 }
 
@@ -809,7 +810,7 @@ pub unsafe fn fn_80759790(this: usize) {
     ]);
     abi_call6!(
         0x8008_FB60,
-        platform::read_u32(this + 4) & 0xF,
+        FBase::at(this).params() & 0xF,
         crate::platform::rel(0x8081_3C1Cu32), // "Wm_mr_2dlandsmoke"
         0,
         position.as_ptr() as usize,
@@ -853,13 +854,13 @@ pub unsafe fn fn_80759790(this: usize) {
 /// medium - every operand and store is literal; the two animation sample records
 /// are only read at `+4`, so their layout is opaque, and the height table's lane
 /// meaning is inferred.
-pub unsafe fn fn_80759860(this: usize, first: u32) {
+pub unsafe fn da2_d_player_fun_808_c6_ee0(this: usize, first: u32) {
     let state = match crate::game::layouts::Da2DPlayer::at(this as usize).unk_238() as i32 {
         3 => 0usize,
         0 => 1,
         _ => 2,
     };
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
 
     // unknown: the 0x800D5790 sample layout; only `+4` of each record is read.
     let mut sample_b = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -905,7 +906,7 @@ pub unsafe fn fn_80759860(this: usize, first: u32) {
         crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_380(1);
     } else if crate::game::layouts::Da2DPlayer::at(this as usize).unk_380() != 0 {
         let pane = crate::game::layouts::Da2DPlayer::at(this as usize).unk_26c() as usize;
-        let function = platform::read_u32(pane + 0xB0) as usize;
+        let function = PlUnk80759860::at(pane).unk_b0() as usize;
         if abi_call4!(
             function,
             this + 0x26C,
@@ -1034,7 +1035,7 @@ pub unsafe fn fn_80757db0(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the `4.1` and `0.95` scales, the `{2, 3}` type check and the three
 /// offset sums are literal.
-pub unsafe fn fn_80758010(this: usize) {
+pub unsafe fn da2_d_player_calc_player(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_EA64));
     let x = scale * crate::game::layouts::Da2DPlayer::at(this as usize).unk_220();
     let y = scale * crate::game::layouts::Da2DPlayer::at(this as usize).unk_224();
@@ -1042,9 +1043,8 @@ pub unsafe fn fn_80758010(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(x);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(y);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(z);
-    let kind = platform::read_u8(
-        platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize + 0x151,
-    );
+    let manager = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize);
+    let kind = crate::game::layouts::DPyMdlBase::at(manager.model() as usize).unk_151();
     if kind.wrapping_sub(2) < 2 {
         let shrink = platform::read_f32(crate::platform::rel(0x807C_EA68));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(x * shrink);
@@ -1107,9 +1107,9 @@ pub unsafe fn fn_80758010(this: usize) {
 ///
 /// # Confidence
 /// high - every guard, store and message address is explicit and identical in
-/// shape to [`fn_80758e70`]/[`fn_80759180`], which share the same player lookup
+/// shape to [`da2_d_player_execute_state_landing_anime_end_wait`]/[`da2_d_player_execute_state_mu_ki_change_anime`], which share the same player lookup
 /// and pane vtable.
-pub unsafe fn fn_807586d0(this: usize) {
+pub unsafe fn da2_d_player_execute_state_standby_wait(this: usize) {
     if crate::game::layouts::Da2DPlayer::at(this as usize).unk_265() != 0 {
         crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_265(0);
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2340));
@@ -1122,9 +1122,9 @@ pub unsafe fn fn_807586d0(this: usize) {
 
     let index = crate::game::layouts::Da2DPlayer::at(this as usize).unk_248() as usize;
     let players = platform::read_u32(0x8042_9F50) as usize;
-    let player = platform::read_u32(players + index * 4 + 4) as usize;
+    let player = platform::read_u32(players + index * 4 + crate::game::layouts::PlUnk80429f50::OFFSET_UNK_4) as usize;
 
-    if platform::read_u8(player + 0x8C) != 0 {
+    if PlUnk80429f50Item::at(player).unk_8c() != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_2400));
         return;
     }
@@ -1133,12 +1133,12 @@ pub unsafe fn fn_807586d0(this: usize) {
         return;
     }
 
-    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (platform::read_u32(player + 0x1C) & 0x100) != 0 {
+    if crate::game::layouts::Da2DPlayer::at(this as usize).unk_26a() == 0 && (PlUnk80429f50Item::at(player).unk_1c() & 0x100) != 0 {
         vmethod1(this + 0x12C, 0x18, crate::platform::rel(0x8083_24C0));
         return;
     }
 
-    let flags = platform::read_u32(player + 0x14);
+    let flags = PlUnk80429f50Item::at(player).unk_14();
     if flags & 8 != 0 {
         if (crate::game::layouts::Da2DPlayer::at(this as usize).unk_244() as i32) != 1 {
             abi_call3!(crate::platform::rel(0x8075_83D0), this, 0, 0x8E);
@@ -1197,8 +1197,8 @@ pub unsafe fn fn_807586d0(this: usize) {
 /// and `CONCAT13` blocks are the `psq_st`/`ldexpf` GQR0 save noise, not inputs.
 pub unsafe fn fn_807583d0(this: usize, table: usize, id: u32) {
     let screen = ptr_at(ptr_at(0x8042_A480));
-    let width = platform::read_u16(screen + 4) as f32;
-    let height = platform::read_u16(screen + 6) as f32;
+    let width = PlUnk8042a480::at(screen as usize).unk_4() as f32;
+    let height = PlUnk8042a480::at(screen as usize).unk_6() as f32;
 
     // observed: the same `+4` sample is divided twice, so the bracket reduces
     // to `608.0` (and to NaN when the sample is zero, as shipped).
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_807583d0(this: usize, table: usize, id: u32) {
     let position = crate::platform::GuestLocal::new( [x, y]);
 
     if table != 0 {
-        let mut slot = (platform::read_u32(this + 4) & 0xF) as usize;
+        let mut slot = (FBase::at(this).params() & 0xF) as usize;
         if crate::game::layouts::Da2DPlayer::at(this as usize).unk_238() == 3 {
             slot += 4;
         }
@@ -1299,7 +1299,7 @@ pub unsafe fn fn_807583d0(this: usize, table: usize, id: u32) {
 /// non-volatile `f30`; the body is taken to be reachable only in those two
 /// phases and the literal `8.0` is used throughout. The
 /// `0x80237BD0`/`0x80237C40` sine/cosine identities remain `// inferred:`.
-pub unsafe fn fn_80758880(this: usize) {
+pub unsafe fn da2_d_player_execute_state_mu_ki_change(this: usize) {
     // observed: `li 0x3000` / `neg` + `extsh` for the negative arm.
     let step: i32 = if (crate::game::layouts::Da2DPlayer::at(this as usize).unk_240() as i32) == 1 {
         -0x3000
@@ -1334,7 +1334,7 @@ pub unsafe fn fn_80758880(this: usize) {
         crate::game::layouts::Da2DPlayer::at(this as usize).set_unk_250(platform::read_f32(crate::platform::rel(0x807C_EAC4))); // 3.0
     }
 
-    let model = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let model = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let zero = platform::read_f32(crate::platform::rel(0x807C_EA5C));
     vmethod_f32x3_u32(
         model,
@@ -1435,7 +1435,7 @@ pub unsafe fn fn_80757e10(this: usize, free: i32) -> usize {
 /// arguments (`0x807CEA90` = 1.2, `0x807CEA94` = 10.0, `0x807CEA5C` = 0.0) are
 /// read from the words; `0x80354E70` lies outside the REL and stays a literal
 /// runtime address.
-pub unsafe fn fn_80758310(this: usize) {
+pub unsafe fn da2_d_player_load_player(this: usize) {
     let mode = FBase::at(this).params();
     let selector = ((mode & 0xF) * 4) as usize;
 
@@ -1465,7 +1465,7 @@ pub unsafe fn fn_80758310(this: usize) {
 
     // observed: the virtual slot lives in the vtable of the word at
     // `*(this + 0x128) + 4`, and the receiver is that same object.
-    let inner = platform::read_u32(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize + 4) as usize;
+    let inner = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::Da2DPlayer::at(this as usize).unk_128() as usize).model() as usize;
     let vtable = platform::read_u32(inner) as usize;
     let method = platform::read_u32(vtable + 0x5C) as usize;
     call_f32x3_u32x2(
@@ -1503,7 +1503,7 @@ pub unsafe fn fn_80758310(this: usize) {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_80757a80() -> usize {
+pub unsafe fn da2_d_player_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x384) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8075_7AB0), object);
@@ -1534,10 +1534,10 @@ pub unsafe fn fn_80757a80() -> usize {
 /// high - `lwz`/`cmpi`/`bclr 12,2`, the zero store and the `lwzu`/`bctr` are
 /// literal.
 pub unsafe fn fn_80759a20(this: usize) -> u32 {
-    if platform::read_u32(this + 0x380) == 0 {
+    if Da2DPlayer::at(this).unk_380() == 0 {
         return this as u32;
     }
-    platform::write_u32(this + 0x380, 0);
+    Da2DPlayer::at(this).set_unk_380(0);
     vmethod0(this + 0x26C, 0x18)
 }
 

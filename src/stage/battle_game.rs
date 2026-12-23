@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the count-leading-zeros test is literal; its player-count meaning
 /// is `// inferred:` from the surrounding wager code.
-pub unsafe fn fn_8064bcd0(this: usize) {
+pub unsafe fn da_battle_game_execute_state_demo_start_wait(this: usize) {
     let manager = platform::read_u32(0x8042_A440) as usize;
     let value = vmethod0(manager, 0x10) as i32;
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`.
@@ -58,7 +58,7 @@ pub unsafe fn fn_8064bcd0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Decrements `+0x3D8`/`+0x3D4`, calls [`fn_8064bc60`] when `+0x3D8` reaches
+/// Decrements `+0x3D8`/`+0x3D4`, calls [`battle_game_mark_water_bubbles_released`] when `+0x3D8` reaches
 /// `1`, and when `+0x3D4` reaches `1` clears the `0x80429CF8` bits `0`/`3`,
 /// resets `0x80429D40 + 0x3C` and calls `0x8005CA50`.
 ///
@@ -67,13 +67,13 @@ pub unsafe fn fn_8064bcd0(this: usize) {
 ///
 /// # Confidence
 /// high - all four guards, both globals and the call are literal.
-pub unsafe fn fn_8064bd80(this: usize) {
+pub unsafe fn da_battle_game_execute_state_demo_start_sound_start_wait(this: usize) {
     let battle_game = DaBattleGame::at(this);
     if battle_game.unk_3d8() != 0 {
         battle_game.set_unk_3d8(battle_game.unk_3d8() - 1);
     }
     if battle_game.unk_3d8() == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x8064_BC60u32), || fn_8064bc60(this));
+        crate::platform::in_frame(crate::platform::rel(0x8064_BC60u32), || battle_game_mark_water_bubbles_released(this));
     }
     if battle_game.unk_3d4() != 0 {
         battle_game.set_unk_3d4(battle_game.unk_3d4() - 1);
@@ -89,7 +89,7 @@ pub unsafe fn fn_8064bd80(this: usize) {
 
 /// Destroys a resource owner, then releases it when the count is positive.
 ///
-/// Same 22-instruction shape as [`fn_80649fd0`]; the shipped image carries one
+/// Same 22-instruction shape as [`b_gpolygon_destroy_owner`]; the shipped image carries one
 /// copy per owning class.
 ///
 /// # Original
@@ -109,7 +109,7 @@ pub unsafe fn fn_8064bd80(this: usize) {
 ///
 /// # Confidence
 /// high - the two callees and both guards are literal.
-pub unsafe fn fn_8064c220(this: usize, amount: i32) -> usize {
+pub unsafe fn battle_game_destroy_owner(this: usize, amount: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if amount > 0 {
@@ -247,7 +247,7 @@ pub unsafe fn fn_8064c370(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the class id, the walked field and the stored constant are literal.
-pub unsafe fn fn_8064bc60(this: usize) {
+pub unsafe fn battle_game_mark_water_bubbles_released(this: usize) {
     let _ = this;
     // `0x80162D50(profile, prev)` searches after the previous actor found (r4),
     // not by index.

@@ -6,16 +6,16 @@
 //!   an owner object, reads a manager pointer from `[this+4]`, dynamically
 //!   casts it to the type described by `0x802F8FF0`, then reads or writes a
 //!   node through the collection API at `0x8023B800..0x8023B8C0`. They are
-//!   [`fn_8000d190`], [`fn_8000d260`], [`fn_8000d3b0`], [`fn_8000d5b0`] and
-//!   [`fn_8000d660`].
+//!   [`d3d_set_mat_cull_mode`], [`d3d_reset_tev_color_all`], [`d3d_reset_tev_k_color_all`], [`d3d_get_tev_k_color`] and
+//!   [`d3d_set_node_visibility`].
 //! * **Rail / follower state** (`0x8000DE70..0x8000E840`). A follower object
 //!   reserves `+0x30..+0xC36`: an anchor point, up to 255 12-byte polyline
 //!   points, a speed and an encoded point count. [`fn_8000df60`] builds the
-//!   polyline, [`fn_8000de70`] and [`fn_8000e840`] initialise followers, and
-//!   [`fn_8000e030`] sums a rail length.
+//!   polyline, [`d3d_rtex_line_create`] and [`d3d_rtex_move_pipe_create`] initialise followers, and
+//!   [`d3d_rtex_move_pipe_acm_l_len_total`] sums a rail length.
 //! * **Record writers** (`0x8000D0A0`, `0x8000EFC0`, `0x8000F0F0`).
-//!   [`fn_8000efc0`] clears a 0x20-byte route record; [`fn_8000f0f0`] is the
-//!   single-value twin of the node writer [`fn_8000d260`]; [`fn_8000d0a0`]
+//!   [`fn_8000efc0`] clears a 0x20-byte route record; [`d3d_set_res_tev_color_all`] is the
+//!   single-value twin of the node writer [`d3d_reset_tev_color_all`]; [`d3d_rtex_quad_many_twin_set_ofs`]
 //!   stores a three-word vector at a fixed record stride.
 //! * **Wave-11 band additions** (`0x8000D7E0..0x800126A0`). The follower
 //!   transform seed, two actor-attach wrappers, the course-select cursor
@@ -50,13 +50,14 @@
 //!
 //! **Start here.** [`fn_8000df60`] - the polyline builder shows the full
 //! follower layout in one function. For the wave-11 additions, start at
-//! [`fn_8000fc30`], which builds every cursor slot that the later state
+//! [`d_course_select_guide_ctor`], which builds every cursor slot that the later state
 //! writers address by constant offset.
 //!
 //! **Glossary.** A "node" is an element of the game's route/collection
 //! container; its concrete type is not recovered. `+0x3C` is a relative offset
 //! from an element to its node payload (0 = absent). See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::{PathVertex};
 use crate::game::layouts::{RtexLine, Unk8000EFC0};
 pub(crate) use crate::platform;
 pub(crate) use crate::platform::{call1, call2, call3, call4, call5, call6};
@@ -71,7 +72,7 @@ pub(crate) use crate::render::geometry::vec2_differs_from;
 // ---------------------------------------------------------------------------
 
 /// Returns a collection handle for a context object (argument varies by call
-/// site: see [`fn_8000d260`] and [`fn_8000d5b0`]).
+/// site: see [`d3d_reset_tev_color_all`] and [`d3d_get_tev_k_color`]).
 ///
 /// Ghidra: 80168400 FUN_80168400.c
 pub(crate) const FN_80168400: usize = 0x8016_8400;
@@ -185,7 +186,7 @@ pub(crate) const FN_802C7B70: usize = 0x802C_7B70;
 pub(crate) const FN_8016A690: usize = 0x8016_A690;
 
 /// Constructs the shared course-select base embedded at `+8` of every cursor
-/// object. Called once from [`fn_8000fc30`].
+/// object. Called once from [`d_course_select_guide_ctor`].
 ///
 /// Ghidra: 800c8950 FUN_800c8950.c
 pub(crate) const FN_800C8950: usize = 0x800C_8950;
@@ -248,18 +249,18 @@ pub(crate) const FN_800CDC60: usize = 0x800C_DC60;
 /// record's inner pointer at `[+0]` has a `u16` count at `+6`.
 pub(crate) const G_CURSOR_PLAYERS: usize = 0x8042_A480;
 
-/// `r13-0x5A84`: singleton cursor object written by [`fn_8000fc30`].
+/// `r13-0x5A84`: singleton cursor object written by [`d_course_select_guide_ctor`].
 pub(crate) const G_CURSOR_OBJECT: usize = 0x8042_9BFC;
 
 /// `r13-0x5730`: course manager; its `[+4][+8]` slot is the selected course
-/// id compared by [`fn_800126a0`].
+/// id compared by [`d_course_select_guide_controller_connect_check`].
 pub(crate) const G_COURSE_MANAGER: usize = 0x8042_9F50;
 
 /// `r13-0x5704`: course state object whose byte `+0x3D9` mirrors whether the
 /// selected course id is non-zero.
 pub(crate) const G_COURSE_STATE: usize = 0x8042_9F7C;
 
-/// Vtable installed at `+0` of the cursor object by [`fn_8000fc30`].
+/// Vtable installed at `+0` of the cursor object by [`d_course_select_guide_ctor`].
 pub(crate) const VTABLE_CURSOR: u32 = 0x802F_EA28;
 
 /// Final first word of each embedded cursor slot object (`0x802FEA38`).
@@ -277,7 +278,7 @@ pub(crate) const VTABLE_CURSOR_SLOT_C: u32 = 0x802F_EA98;
 /// Fourth word of each embedded cursor slot object (`0x802FEAB0`).
 pub(crate) const VTABLE_CURSOR_SLOT_D: u32 = 0x802F_EAB0;
 
-/// Slot bases inside the cursor object, as built by [`fn_8000fc30`]. Eight
+/// Slot bases inside the cursor object, as built by [`d_course_select_guide_ctor`]. Eight
 /// slots of 0x24 bytes each; the last ends at `+0x368`.
 pub(crate) const CURSOR_SLOT_BASES: [usize; 8] = [
     0x1A0, 0x1DC, 0x218, 0x254, 0x290, 0x2CC, 0x308, 0x344,
@@ -314,28 +315,28 @@ pub(crate) const CURSOR_DESC_80351878: u32 = 0x8035_1878;
 pub(crate) const CURSOR_DESC_803518F8: u32 = 0x8035_18F8;
 
 /// `r2-0x7F2C`: `0.0f`, the initial value of the four cursor transform
-/// fields written by [`fn_800105c0`].
+/// fields written by [`d_course_select_guide_scissor_mask_set`].
 pub(crate) const F32_ZERO_8042B154: usize = 0x8042_B154;
 
 /// `r2-0x7F28`: `0.5f`, the scale applied to the player-count term.
 pub(crate) const F32_HALF_8042B158: usize = 0x8042_B158;
 
-/// `r2-0x7F24`: `330.0f`, the x-axis origin used by [`fn_800105c0`].
+/// `r2-0x7F24`: `330.0f`, the x-axis origin used by [`d_course_select_guide_scissor_mask_set`].
 pub(crate) const F32_330_8042B15C: usize = 0x8042_B15C;
 
-/// `r2-0x7F20`: `640.0f`, the y-axis extent used by [`fn_800105c0`].
+/// `r2-0x7F20`: `640.0f`, the y-axis extent used by [`d_course_select_guide_scissor_mask_set`].
 pub(crate) const F32_640_8042B160: usize = 0x8042_B160;
 
 /// `r2-0x7F9C`: zero word copied into the two follower transform slots by
-/// [`fn_8000d7e0`].
+/// [`d3d_rtex_kinoko_kuki_create`].
 pub(crate) const U32_ZERO_8042B0E4: usize = 0x8042_B0E4;
 
 /// `r2-0x7F98`: `8.0f`, the default follower speed passed to
-/// [`fn_8000de70`] by [`fn_8000d7e0`].
+/// [`d3d_rtex_line_create`] by [`d3d_rtex_kinoko_kuki_create`].
 pub(crate) const F32_SPEED_8042B0E8: usize = 0x8042_B0E8;
 
 /// `r2-0x7F10`: four player-presence bits, `{1, 2, 4, 8}`. Indexed by the
-/// signed player number in [`fn_80010f40`].
+/// signed player number in [`d_course_select_guide_is_arrow_disp_request`].
 pub(crate) const PLAYER_BIT_TABLE_8042B170: usize = 0x8042_B170;
 
 /// `r2-0x7F80` - zero, the starting value of the rail-length sum.
@@ -375,6 +376,7 @@ pub(crate) unsafe fn write_f32(addr: usize, value: f32) {
 pub(crate) struct Scratch64(crate::platform::GuestLocal<[u8; 64]>);
 
 impl Scratch64 {
+    /// Reserves the zeroed guest scratch buffer.
     #[inline]
     pub(crate) fn new() -> Self {
         Self(crate::platform::GuestLocal::new([0u8; 64]))
@@ -486,14 +488,15 @@ pub(crate) unsafe fn vslot_call2(obj: u32, slot: usize, arg: u32) -> u32 {
 /// statement by statement; Ghidra's `undefined8` return from `0x802DCD6C` was
 /// a prologue-save artefact, not a real call.
 pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
+    let first_view = PathVertex::at(first);
     let line = RtexLine::at(this);
     // observed 0x8000DF78: `sth r0,0xC34(r3)` - clear the encoded count.
     line.set_point_count_enc(0);
 
     // observed 0x8000DF84..0x8000DFAC: copy the anchor point.
-    line.set_anchor_x(read_f32(first));
-    line.set_anchor_y(read_f32(first + 4));
-    line.set_anchor_z(platform::read_u16(first + 8));
+    line.set_anchor_x(first_view.x());
+    line.set_anchor_y(first_view.y());
+    line.set_anchor_z(first_view.z());
 
     let mut out = line.points_addr() as usize;
     let buffer_end = out + 255 * 12;
@@ -503,9 +506,9 @@ pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
 
     while cursor < end {
         if vec2_differs_from(accepted, cursor) {
-            write_f32(out, read_f32(cursor));
-            write_f32(out + 4, read_f32(cursor + 4));
-            platform::write_u16(out + 8, platform::read_u16(cursor + 8));
+            write_f32(out, PathVertex::at(cursor).x());
+            write_f32(out + 4, PathVertex::at(cursor).y());
+            platform::write_u16(out + 8, PathVertex::at(cursor).z());
             accepted = cursor;
             count += 2;
             out += 12;
@@ -527,8 +530,8 @@ pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
 // 3. Record writers and node-collection helper
 //
 // These three functions do not form one subsystem, but they are the remaining
-// clean bodies of the path/route band. `fn_8000f0f0` is byte-for-byte the same
-// node-writer shape as `fn_8000d260` above, so it belongs with the path family
+// clean bodies of the path/route band. `d3d_set_res_tev_color_all` is byte-for-byte the same
+// node-writer shape as `d3d_reset_tev_color_all` above, so it belongs with the path family
 // even though its address falls in the neighbouring actor band.
 // ===========================================================================
 
@@ -615,7 +618,7 @@ pub unsafe fn fn_8000efc0(record: usize, b0: u8, b1: u8, h2: u16, h4: u16) {
 ///
 /// # Confidence
 /// high - the `addic. r3,r3,24` guard and the two calls are exact.
-pub unsafe fn fn_80010070(this: usize, release: i32) -> usize {
+pub unsafe fn s_state_mgr_destroy(this: usize, release: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             call2(FN_8015F9F0, (this + 0x18) as u32, 0);
@@ -648,11 +651,11 @@ pub unsafe fn fn_80010070(this: usize, release: i32) -> usize {
 /// `0x802B9280(this)` when `release > 0`.
 ///
 /// # Safety
-/// Same contract as [`fn_80010070`].
+/// Same contract as [`s_state_mgr_destroy`].
 ///
 /// # Confidence
-/// high - the duplicate guard is the only difference from [`fn_80010070`].
-pub unsafe fn fn_800100d0(this: usize, release: i32) -> usize {
+/// high - the duplicate guard is the only difference from [`s_state_mgr_destroy`].
+pub unsafe fn s_f_state_mgr_destroy(this: usize, release: i32) -> usize {
     if this != 0 {
         if this != 0 {
             if this + 0x18 != 0 {
@@ -683,7 +686,7 @@ pub unsafe fn fn_800100d0(this: usize, release: i32) -> usize {
 /// Deleting destructor: frees the object when the signed flag is positive and
 /// returns the pointer unchanged.
 ///
-/// Byte-identical to [`fn_8000fe90`], which starts at `0x8000FE90` immediately
+/// Byte-identical to [`s_state_id_chk_if_dtor`], which starts at `0x8000FE90` immediately
 /// after this body. It is the third emitted copy of the same C++ deleting
 /// destructor in this band.
 ///
@@ -691,7 +694,7 @@ pub unsafe fn fn_800100d0(this: usize, release: i32) -> usize {
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8000FE50`.
 /// - Extent: `0x8000FE50..0x8000FE90` (64 bytes, 15 instructions), ending at
 ///   the `blr` at `0x8000FE8C`; one zero word precedes it at `0x8000FE4C` and
-///   the next body (`fn_8000fe90`) starts at `0x8000FE90`.
+///   the next body (`s_state_id_chk_if_dtor`) starts at `0x8000FE90`.
 /// - Reach: no `b` or `bl` targets it; the isolated word `0x802FEAD0` (first
 ///   word of a `{code, 0, 0}` descriptor) names it.
 /// - Observed: `stwu r1,-0x10(r1)`; `mflr r0`; `cmpi cr0,0,r3,0`;
@@ -716,7 +719,7 @@ pub unsafe fn fn_800100d0(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the two guards, the free and the return are exact and match
-/// [`fn_8000fe90`] word for word.
+/// [`s_state_id_chk_if_dtor`] word for word.
 pub unsafe fn fn_8000fe50(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
@@ -730,7 +733,7 @@ pub unsafe fn fn_8000fe50(this: usize, release: i32) -> usize {
 
 /// Deleting destructor; another emitted copy of `0x8000FE90`.
 ///
-/// Same contract as [`fn_8000fe50`], placed directly before [`fn_8000ffb0`]
+/// Same contract as [`fn_8000fe50`], placed directly before [`s_state_if_dtor`]
 /// (which starts at `0x8000FFB0`). The descriptor table at `0x802FEB20` holds
 /// `0x8000FF70` at its first word and `0x8000FFB0` at `+0x18`.
 ///

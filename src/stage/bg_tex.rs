@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{BGRender, DAcPyStageFieldsS, DBg, TilemapClass};
 use crate::game::stage::*;
 
@@ -138,7 +139,7 @@ pub unsafe fn bg_tilemap_init(
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 6, 1);
         0
     } else {
-        let vtable = read_u32(allocator) as usize;
+        let vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         tilemap_class.set_unk_28(array);
@@ -150,7 +151,7 @@ pub unsafe fn bg_tilemap_init(
         platform::call3(TILEMAP_SET_FLAG, tilemap as u32, 7, 1);
         0
     } else {
-        let vtable = read_u32(allocator) as usize;
+        let vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
         let allocate = read_u32(vtable + 0x14) as usize;
         let array = platform::call3(allocate, allocator as u32, bytes, 4);
         tilemap_class.set_unk_2c(array);
@@ -188,7 +189,7 @@ pub unsafe fn bg_tilemap_release(tilemap: usize) {
     if TilemapClass::at(tilemap).unk_1c() == heap_id {
         return;
     }
-    for offset in [0x28usize, 0x2c] {
+    for offset in [TilemapClass::OFFSET_UNK_28, TilemapClass::OFFSET_UNK_2C] {
         let pointer = read_u32(tilemap + offset);
         if pointer != 0 {
             platform::call2(DELETE_IMPL, pointer, 0);
@@ -337,7 +338,7 @@ pub unsafe fn bg_tilemap_set_at(tilemap: usize, x: u32, y: u32, value: u16) -> u
 ///
 /// The function converts the camera rectangle into tile indices, clamps them to
 /// the record's `u16` extents at `+0x30`/`+0x32`, and then runs the two draw
-/// passes [`fn_80082be0`] and [`fn_80082ed0`] twice: once for the main layer and
+/// passes [`bg_scene_layer_draw_tile_window`] and [`scene_effect_list_draw_into_layer_matrix`] twice: once for the main layer and
 /// once for the second layer, gated on the render context's `+0x54` byte and on
 /// the record's `+0x34` mode word.
 ///
@@ -372,7 +373,7 @@ pub unsafe fn bg_tilemap_set_at(tilemap: usize, x: u32, y: u32, value: u16) -> u
 /// medium - the arithmetic, masks and call order are literal; the two arguments
 /// are read from the save pair, and the dead `2^52` stack words and the unused
 /// `uStack_8C` are not reproduced.
-pub unsafe fn fn_80082740(record: usize, tiles: usize) {
+pub unsafe fn bg_tex_draw_buffer(record: usize, tiles: usize) {
     let tilemap_class = TilemapClass::at(record);
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let scene = read_u32(G_BG_SCENE) as usize;

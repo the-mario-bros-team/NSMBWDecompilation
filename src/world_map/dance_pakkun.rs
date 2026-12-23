@@ -1,7 +1,7 @@
 //! `daWmDancePakkun_c`: the dancing Piranha Plant on the world map (`pakkun`
 //! model), 9 functions.
 //!
-//! Start at [`fn_80761eb0`] (it loads the model and its two parts). The fields
+//! Start at [`da_wm_dance_pakkun_create_model`] (it loads the model and its two parts). The fields
 //! are typed by the [`DaWmDancePakkun`] view of guest memory
 //! (`layouts/worldmap/daWmDancePakkun_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -27,7 +27,7 @@ const STR_G3D_PAKKUN_BRRES: usize = 0x8081_522C;
 // A piranha-plant prop that loads `g3d/pakkun.brres` into two part adapters
 // (`+0x1AC` size `0x224` and `+0x1EC` size `0x20`) and drives them from three
 // `0x38`-byte animation records at `+0x22C`. The constructor is
-// [`fn_80761a60`], the loader [`fn_80761eb0`], and the per-frame body
+// [`da_wm_dance_pakkun_ctor`], the loader [`da_wm_dance_pakkun_create_model`], and the per-frame body
 // [`fn_80762890`]. The class name is inferred from the model string; the
 // layout is literal.
 // ---------------------------------------------------------------------------
@@ -57,7 +57,7 @@ const STR_G3D_PAKKUN_BRRES: usize = 0x8081_522C;
 ///
 /// # Confidence
 /// high - every vtable word, call and offset is literal.
-pub unsafe fn fn_80761a60(plant: usize) -> usize {
+pub unsafe fn da_wm_dance_pakkun_ctor(plant: usize) -> usize {
     let dance_pakkun = DaWmDancePakkun::at(plant);
     abi_call1!(D_WM_DEMO_ACTOR_CT, plant);
     dance_pakkun.set_unk_184(0xFFFF_FFFF);
@@ -191,7 +191,7 @@ pub unsafe fn fn_80761e60(plant: usize) -> u32 {
 /// medium - calls, sizes and strings are literal, but the receiver is recovered
 /// from the compiler helper and the two `0x80169D90` calls share one model
 /// pointer.
-pub unsafe fn fn_80761eb0(plant: usize) {
+pub unsafe fn da_wm_dance_pakkun_create_model(plant: usize) {
     let dance_pakkun = DaWmDancePakkun::at(plant);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -379,7 +379,7 @@ pub unsafe fn fn_80762240(plant: usize) {
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_807622a0() {}
+pub unsafe fn da_wm_dance_pakkun_calc_model() {}
 
 /// Drives the pose slider, recomputes one source angle and re-applies the
 /// actor transform to a part.

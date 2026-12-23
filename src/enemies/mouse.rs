@@ -589,7 +589,7 @@ pub unsafe fn fn_80acc8f0(this: usize) {
 
 /// First normaliser of the `0x80ACD5E0` state-descriptor skeleton.
 ///
-/// Same body as [`fn_80ac4410`]: reset through `0x8015F800`, then release
+/// Same body as [`da_en_mecha_koopa_create_80ac4410`]: reset through `0x8015F800`, then release
 /// through `0x802B9280` when `mode` is positive.
 ///
 /// # Original
@@ -745,7 +745,7 @@ pub unsafe fn fn_80acd7a0(node: usize) -> usize {
 /// Tests whether this actor's type name equals `other` after both have been
 /// reduced to the part after their last `:`.
 ///
-/// Byte-identical to [`fn_80ac46b0`].
+/// Byte-identical to [`da_en_mecha_koopa_post_delete`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80acd880` at `0x80ACD880` (136 bytes)

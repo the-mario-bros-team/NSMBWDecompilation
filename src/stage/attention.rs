@@ -16,7 +16,7 @@ use crate::game::player::*;
 /// Installs the `0x8030F010` vtable at `+0x00` and publishes the object at
 /// `0x80429D50`.
 ///
-/// The vtable at offset `0` (rather than `+0x10` as in [`fn_80069020`]) makes
+/// The vtable at offset `0` (rather than `+0x10` as in [`d_heap_allocator_construct`]) makes
 /// this the root of a second, smaller class; the SDA word it stores is the only
 /// thing that keeps the object reachable.
 ///
@@ -43,7 +43,7 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - two constant-producing instructions and two stores.
-pub unsafe fn fn_800690f0(this: usize) {
+pub unsafe fn d_attention_construct(this: usize) {
     DAttention::at(this).set_unk_0(VTABLE_8030F010_F);
     platform::write_u32(SINGLETON_80429D50_F, this as u32);
 }
@@ -54,7 +54,7 @@ pub unsafe fn fn_800690f0(this: usize) {
 
 /// Frees `this` when it is non-null and `count` is positive, then returns it.
 ///
-/// This is the shorter twin of [`fn_80069060`]: no base reset, just the
+/// This is the shorter twin of [`d_heap_allocator_destroy`]: no base reset, just the
 /// allocator call. Every call site ignores the result, which is the `mr r3,r31`
 /// the compiler emits for a `return this` tail.
 ///
@@ -81,7 +81,7 @@ pub unsafe fn fn_800690f0(this: usize) {
 ///
 /// # Confidence
 /// high - both guards, the single call and the returned register are literal.
-pub unsafe fn fn_80069110(this: usize, count: i32) -> usize {
+pub unsafe fn d_attention_destruct(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(FN_802B9280_D, this as u32);
     }
@@ -123,13 +123,13 @@ pub unsafe fn fn_80069110(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - six instructions, all literal.
-pub unsafe fn fn_80069240(this: usize, value: u32) {
+pub unsafe fn d_attention_entry(this: usize, value: u32) {
     let attention = DAttention::at(this);
     let count = attention.unk_4();
     if count >= 10 {
         return;
     }
-    platform::write_u32(this + (count as usize) * 4 + 8, value);
+    platform::write_u32(this + DAttention::OFFSET_TARGETS + (count as usize) * 4, value);
     let current = attention.unk_4();
     attention.set_unk_4(current.wrapping_add(1));
 }
@@ -192,7 +192,7 @@ pub unsafe fn fn_80069240(this: usize, value: u32) {
 /// return are literal; the role of `f30` is observed (never written) rather than
 /// inferred from a reported signature, and the slot `+0x70` result is described
 /// only as the two singles the body consumes.
-pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
+pub unsafe fn d_attention_search(this: usize, origin: usize, _near: f32) -> usize {
     let sentinel = platform::read_f32(F_8042BBE8_F);
     let pivot = platform::read_f32(F_8042BBEC_F);
     let mut best = 0usize;
@@ -243,7 +243,7 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
 /// no event flag `0x53`, and lies within `65536.0f` squared x/y distance of an
 /// origin.
 ///
-/// Unlike its sibling [`fn_80069270`], which resolves ids through
+/// Unlike its sibling [`d_attention_search`], which resolves ids through
 /// `0x80162D00`, this query walks the slot table with `0x8005F900(slot)` and
 /// filters on three tests:
 ///
@@ -298,15 +298,15 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
 /// high - the loop bound, all three filters, both position calls, the offsets,
 /// the `65536.0f` ceiling and the `<=` direction are literal in the
 /// instruction stream; only the role of the excluded argument is inferred from
-/// its single call site in [`fn_800583a0`], where it is the querying player.
-pub unsafe fn fn_800693e0(_unused: u32, exclude: usize, origin: usize) -> usize {
+/// its single call site in [`da_pl_base_calc_head_attention_angle`], where it is the querying player.
+pub unsafe fn d_attention_search_player(_unused: u32, exclude: usize, origin: usize) -> usize {
     let mut best = 0usize;
     let mut bound = read_f32(W213A_CEILING_8042BBF0_A);
 
     let mut slot = 0usize;
     while slot < 4 {
-        let actor = fn_8005f900(slot) as usize;
-        if actor != 0 && actor != exclude && crate::platform::in_frame(0x8004_DD00, || fn_8004dd00(actor)) == 0 {
+        let actor = da_py_mng_get_player(slot) as usize;
+        if actor != 0 && actor != exclude && crate::platform::in_frame(0x8004_DD00, || da_pl_base_is_demo(actor)) == 0 {
             let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
             let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
             call_actor_pos_F(actor, first.as_mut_ptr());
@@ -315,7 +315,7 @@ pub unsafe fn fn_800693e0(_unused: u32, exclude: usize, origin: usize) -> usize 
             let dx = first[0] - MVec3::at(origin).x();
             let dy = second[1] - MVec3::at(origin).y();
 
-            if fn_80056cf0(actor, 0x53) == 0 {
+            if da_pl_base_is_status(actor, 0x53) == 0 {
                 let distance = dx * dx + dy * dy;
                 if distance <= bound {
                     best = actor;

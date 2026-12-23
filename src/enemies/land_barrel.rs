@@ -1,28 +1,69 @@
-//! `daEnLandBarrel_c`: 19 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnLandBarrel_c: the land barrel enemy (class from the StateID strings in the scan and src/enemies/land_barrel.rs; the Rust doc comments say daEnKuribo_c, which is a copy error).
+//! States: Move (walking), Air and Air_1st (airborne), Break (da_en_land_barrel_initialize_state_break, which ends with a call to the removal helper).
+//! Model: g3d/lift_taru.brres, loaded by fn_80ab5350 into a frame heap; the smdl is built in place in alloc_kuribo_actor.
+//! Per-frame handlers: da_en_land_barrel_execute_state_air_1st (Air_1st), da_en_land_barrel_execute_state_air (Air), da_en_land_barrel_execute_state_move (Move); the shared tilt steps are fn_80ab5bd0 and fn_80ab5c70.
+//! Contact: da_en_land_barrel_hit_callback_shell is the collision predicate; fn_80ab5710 is the two-actor bounce exchange.
+//! Start at da_en_land_barrel_execute_state_air_1st and da_en_land_barrel_execute_state_move for the state logic, and at fn_80ab5350 for the model.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{
+    DActor, DActorMultiState, DBaseActor, DEn, DaEnLandBarrel, FBase, LandBarrelTarget,
+};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_0: usize = 0x80B2_FCE4;
+const F_1: usize = 0x80B2_FC98;
+const F_2: usize = 0x80B2_FCD8;
+const F_NEG_0_75: usize = 0x80B2_FD50;
+const STATE_AIR: u32 = 0x80B7_5390;
+const F_1_2: usize = 0x80B2_FD2C;
+const STATE_MOVE: u32 = 0x80B7_53D0;
+const F_0_25: usize = 0x80B2_FD54;
+const F_14: usize = 0x80B2_FCE8;
+const F_0_025: usize = DAT_80B2FD28;
+const STATE_AIR_1ST: u32 = 0x80B7_5350;
+const F_0_2: usize = 0x80B2_FD30;
+const F_0_3: usize = 0x80B2_FD34;
+const F_0_4: usize = 0x80B2_FD38;
+const F_0_5: usize = 0x80B2_FD3C;
+const STR_LIFT_TARU: u32 = 0x80B5_5698;
+const STR_G3D_LIFT_TARU_BRRES: u32 = 0x80B5_5684;
+const F_14_2: usize = DAT_80B2FCE8;
+const F_2048: usize = DAT_80B2FD04;
+const F_0_003906: usize = DAT_80B2FD08;
+const F_2_2: usize = DAT_80B2FCD8;
+const F_0_6: usize = DAT_80B2FCE4;
+const F_1_3: usize = DAT_80B2FD2C;
+const STATE_AIR_2: u32 = W129_TOKEN_80B75390;
+const STATE_AIR_1ST_2: u32 = W129_TOKEN_80B75350;
+const F_0_75: usize = W129_DAT_80B2FCF4;
+const F_NEG_1_25: usize = W129_DAT_80B2FCF8;
+const F_1_4: usize = W129_DAT_80B2FC98;
+const F_0_5_2: usize = W129_DAT_80B2FCFC;
+const F_0_35: usize = W129_DAT_80B2FD00;
+
+/// `dBc_c::getSakaType( void )`.
+const D_BC_GET_SAKA_TYPE: usize = 0x8007_0760;
+/// `dBc_c::getSakaUpDown( unsigned char )`.
+const D_BC_GET_SAKA_UP_DOWN: usize = 0x8007_0820;
+/// `dEffActorMng_c::createBlockFragEff( mVec3_c&, unsigned long, signed char )`.
+const D_EFF_ACTOR_MNG_CREATE_BLOCK_FRAG_EFF: usize = 0x8009_25F0;
+/// `m3d::smdl_c::__ct( void )`.
+const SMDL_CT: usize = 0x8016_A2F0;
+/// `m3d::smdl_c::create( nw4r::g3d::ResMdl, mAllocator_c*, unsigned long, int, unsigned long* )`.
+const SMDL_CREATE: usize = 0x8016_A3A0;
+/// `SndObjctCmnMap::holdSound( unsigned long, int, const nw4r::math::VEC2&, unsigned long )`.
+const SND_OBJCT_CMN_MAP_HOLD_SOUND: usize = 0x8019_9390;
 
 
-/// Per-frame handler that advances the actor animation then either switches
-/// state or damps motion.
-///
-/// Observed sequence: base updates (`0x8006CD90`, `0x8006CDE0(this)`,
-/// `0x800955F0(this)`), a shared update at `0x80AB5BD0`, then an animation
-/// query at `this+0x1EC`. When the query returns non-zero:
-///
-/// * if vertical speed equals `0x80B2FCE4`, horizontal speed is reloaded from
-///   the byte-indexed table at `0x80B2FC98` and scaled by `0x80B2FCD8`;
-/// * vertical speed is scaled by `0x80B2FD50`;
-/// * a 16-byte stack buffer holding the `this+0xAC` vector is passed to
-///   sound/effect helper `0x80198C30` with id `0x2D0`;
-/// * the `u16` timer at `+0x550` is halved, clamped to `0x10`;
-/// * the state vtable's `+0xD4` method is called with `&0x80B75390` (the
-///   next-state descriptor).
+/// Per-frame update for the Air_1st state. It runs the base updates and the tilt step, then, while
+/// the animation query is true, sets the forward speed from the facing table when the turn speed is
+/// exactly zero, scales the vertical speed by -0.75, plays a sound at its position, halves
+/// tilt_timer (not below 16), and switches to the Air state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5f20` at `0x80AB5F20` (256 bytes)
@@ -43,61 +84,51 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the flow is explicit but the state role and table constants are
 /// inferred from the cluster; no StateID string is attached to this address.
-pub unsafe fn fn_80ab5f20(actor: usize) {
+pub unsafe fn da_en_land_barrel_execute_state_air_1st(actor: usize) {
+    let barrel = DaEnLandBarrel::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     // inferred: Ghidra prints no argument, but the actor is still live in r3.
-    call1(0x8006_CD90, actor as u32);
-    call1(0x8006_CDE0, actor as u32);
-    call1(0x8009_55F0, actor as u32);
-    call1(crate::platform::rel(0x80AB_5BD0), actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    call1(rel(0x80AB_5BD0), actor as u32);
 
-    if call1(0x8007_2BC0, (actor + 0x1EC) as u32) != 0 {
-        if read_f32(crate::platform::rel(0x80B2_FCE4)) == read_f32(actor + 0xE8) {
-            let index = platform::read_u8(actor + 0x348) as usize;
-            write_f32(
-                actor + 0xF4,
-                read_f32(crate::platform::rel(0x80B2_FC98) + index * 4) * read_f32(crate::platform::rel(0x80B2_FCD8)),
-            );
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        if ro_f32(F_0) == body.speed().x() {
+            let index = act.facing() as usize;
+            body.speed_target().set_x(read_f32(rel(F_1) + index * 4) * ro_f32(F_2));
         }
-        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B2_FD50)) * read_f32(actor + 0xEC));
+        body.speed().set_y(ro_f32(F_NEG_0_75) * body.speed().y());
 
-        let mut vector = crate::platform::GuestLocal::new( [0u8; 16]);
-        call2(0x8006_A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+        let mut vector = GuestLocal::new([0u8; 16]);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
         call4(
-            0x8019_8C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             platform::read_u32(0x8042_9D60),
             0x2D0,
             vector.as_mut_ptr() as u32,
             0,
         );
 
-        let timer = (platform::read_u16(actor + 0x550) as i16) >> 1;
-        platform::write_u16(actor + 0x550, timer as u16);
+        let timer = (barrel.tilt_timer()) >> 1;
+        barrel.set_tilt_timer(timer as i16);
         if timer < 0x10 {
-            platform::write_u16(actor + 0x550, 0x10);
+            barrel.set_tilt_timer(0x10);
         }
 
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
-        call2(switch_state, actor as u32, crate::platform::rel(0x80B7_5390));
+        call2(switch_state, actor as u32, rel(STATE_AIR));
     }
 }
 
-/// Per-frame handler for a walking/turning state: mirrors horizontal speed
-/// when the actor is on the ground and halves the timer each frame.
-///
-/// Observed sequence: base updates, shared update `0x80AB5B40`, a ground test
-/// at `this+0x1EC`. On the ground:
-///
-/// * if `|horizontal speed| >= 0x80B2FCE4`, it calls [`fn_80ab5e50`] and
-///   returns (the "hit something" branch);
-/// * otherwise both horizontal speeds are multiplied by `0x80B2FD50` and the
-///   direction byte `+0x348` is toggled;
-/// * two more shared updates run; when the animation query is non-zero,
-///   vertical speed is damped and the timer at `+0x550` is set to `0xC00` or
-///   halved/clamped to `0x10`;
-/// * when the vertical speed is below `0x80B2FD2C`, it is cleared, two
-///   animation direction bytes are saved at `+0x554`/`+0x555`, and the state
-///   switches through vtable `+0xD4` with `&0x80B753D0`.
+/// Per-frame update for the Air state. It runs the base updates and the turn step; while the first
+/// animation query is true it either sets up the hit block and returns, or reverses the facing and
+/// scales both speeds by -0.75. It then runs the tilt steps and, while the animation query is true,
+/// scales the vertical speed by -0.75, sets tilt_timer to 3072 and clears tilt_angle when the timer
+/// is zero (otherwise halves it, not below 16), plays a sound, and once the vertical speed is near
+/// zero stores anim_mode and anim_index from the queries and switches to the Move state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab60a0` at `0x80AB60A0` (420 bytes)
@@ -116,76 +147,77 @@ pub unsafe fn fn_80ab5f20(actor: usize) {
 ///
 /// # Confidence
 /// medium - explicit flow, but the handler's StateID is not recoverable.
-pub unsafe fn fn_80ab60a0(actor: usize) {
+pub unsafe fn da_en_land_barrel_execute_state_air(actor: usize) {
+    let barrel = DaEnLandBarrel::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     // inferred: Ghidra prints no argument, but the actor is still live in r3.
-    call1(0x8006_CD90, actor as u32);
-    call1(0x8006_CDE0, actor as u32);
-    call1(0x8009_55F0, actor as u32);
-    call1(crate::platform::rel(0x80AB_5B40), actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    call1(rel(0x80AB_5B40), actor as u32);
 
-    if call2(0x8006_FA40, (actor + 0x1EC) as u32, 0) != 0 {
-        if read_f32(crate::platform::rel(0x80B2_FCE4)) <= read_f32(actor + 0xE8).abs() {
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
+        if ro_f32(F_0) <= body.speed().x().abs() {
             fn_80ab5e50(actor);
             return;
         }
-        let speed_x = read_f32(crate::platform::rel(0x80B2_FD50)) * read_f32(actor + 0xE8);
-        let speed_y = read_f32(crate::platform::rel(0x80B2_FD50)) * read_f32(actor + 0xF4);
-        let direction = platform::read_u8(actor + 0x348) ^ 1;
-        platform::write_u8(actor + 0x348, direction);
-        write_f32(actor + 0xE8, speed_x);
-        write_f32(actor + 0xF4, speed_y);
+        let speed_x = ro_f32(F_NEG_0_75) * body.speed().x();
+        let speed_y = ro_f32(F_NEG_0_75) * body.speed_target().x();
+        let direction = act.facing() ^ 1;
+        act.set_facing(direction);
+        body.speed().set_x(speed_x);
+        body.speed_target().set_x(speed_y);
     }
 
-    call1(crate::platform::rel(0x80AB_5BD0), actor as u32);
-    call1(crate::platform::rel(0x80AB_5C70), actor as u32);
-    if call1(0x8007_2BC0, (actor + 0x1EC) as u32) != 0 {
-        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B2_FD50)) * read_f32(actor + 0xEC));
-        if platform::read_u16(actor + 0x550) == 0 {
-            platform::write_u16(actor + 0x550, 0x0C00);
-            platform::write_u16(actor + 0x552, 0);
+    call1(rel(0x80AB_5BD0), actor as u32);
+    call1(rel(0x80AB_5C70), actor as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(ro_f32(F_NEG_0_75) * body.speed().y());
+        if (barrel.tilt_timer() as u16) == 0 {
+            barrel.set_tilt_timer(0x0C00);
+            barrel.set_tilt_angle(0);
         } else {
-            let timer = (platform::read_u16(actor + 0x550) as i16) >> 1;
-            platform::write_u16(actor + 0x550, timer as u16);
+            let timer = (barrel.tilt_timer()) >> 1;
+            barrel.set_tilt_timer(timer as i16);
             if timer < 0x10 {
-                platform::write_u16(actor + 0x550, 0x10);
+                barrel.set_tilt_timer(0x10);
             }
         }
 
-        let mut vector = crate::platform::GuestLocal::new( [0u8; 12]);
-        call2(0x8006_A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+        let mut vector = GuestLocal::new([0u8; 12]);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
         call4(
-            0x8019_8C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             platform::read_u32(0x8042_9D60),
             0x2D0,
             vector.as_mut_ptr() as u32,
             0,
         );
 
-        if read_f32(actor + 0xEC).abs() < read_f32(crate::platform::rel(0x80B2_FD2C)) {
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B2_FCE4)));
-            let direction = platform::read_u8(actor + 0x348);
+        if body.speed().y().abs() < ro_f32(F_1_2) {
+            body.speed().set_y(ro_f32(F_0));
+            let direction = act.facing();
             // observed: both helpers return the byte directly, not a pointer.
             let first =
-                call2(0x8007_0820, (actor + 0x1EC) as u32, direction as u32) as u8;
-            platform::write_u8(actor + 0x554, first);
-            let second = call1(0x8007_0760, (actor + 0x1EC) as u32) as u8;
-            platform::write_u8(actor + 0x555, second);
+                call2(D_BC_GET_SAKA_UP_DOWN, act.bc().addr, direction as u32) as u8;
+            barrel.set_anim_mode(first);
+            let second = call1(D_BC_GET_SAKA_TYPE, act.bc().addr) as u8;
+            barrel.set_anim_index(second);
 
-            let vtable = platform::read_u32(actor + 0x60) as usize;
+            let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
             let switch_state = platform::read_u32(vtable + 0xD4) as usize;
-            call2(switch_state, actor as u32, crate::platform::rel(0x80B7_53D0));
+            call2(switch_state, actor as u32, rel(STATE_MOVE));
         }
     }
 }
 
-/// Per-frame handler for a running/turning state, including the ground/air
-/// split.
-///
-/// Observed differences from [`fn_80ab60a0`]: the shared update is
-/// `0x80AB5D30`, both horizontal speeds are tested together, an effect is
-/// emitted when the `0x80070CB0` query is zero, and the state switch target is
-/// `&0x80B75390` when the `0x80072BC0` animation query returns zero or
-/// `&0x80B753D0` when it succeeds.
+/// Per-frame update for the Move state. It runs the animation speed step, the base updates and the
+/// turn step; while the first animation query is true it either sets up the hit block and returns,
+/// or reverses the facing, scales both speeds by -0.75 and zeroes both when the forward speed is
+/// below 0.25. If the second animation query is false it switches to the Air state; otherwise it
+/// plays a sound when not grounded, zeroes the vertical speed, and stores anim_index, with
+/// anim_mode set to 2 when that index is zero and from the facing query otherwise.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab6280` at `0x80AB6280` (432 bytes)
@@ -204,83 +236,80 @@ pub unsafe fn fn_80ab60a0(actor: usize) {
 ///
 /// # Confidence
 /// medium - explicit flow, but the handler's StateID is not recoverable.
-pub unsafe fn fn_80ab6280(actor: usize) {
+pub unsafe fn da_en_land_barrel_execute_state_move(actor: usize) {
+    let barrel = DaEnLandBarrel::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     // inferred: both callees print no argument, but the actor is live in r3.
-    call1(crate::platform::rel(0x80AB_5D30), actor as u32);
-    call1(0x8006_CDE0, actor as u32);
-    call1(0x8009_55F0, actor as u32);
-    call1(crate::platform::rel(0x80AB_5B40), actor as u32);
+    call1(rel(0x80AB_5D30), actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    call1(rel(0x80AB_5B40), actor as u32);
 
-    if call2(0x8006_FA40, (actor + 0x1EC) as u32, 0) != 0 {
-        if read_f32(crate::platform::rel(0x80B2_FCE4)) <= read_f32(actor + 0xE8).abs() {
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
+        if ro_f32(F_0) <= body.speed().x().abs() {
             fn_80ab5e50(actor);
             return;
         }
-        let speed_x = read_f32(crate::platform::rel(0x80B2_FD50)) * read_f32(actor + 0xE8);
-        let speed_y = read_f32(crate::platform::rel(0x80B2_FD50)) * read_f32(actor + 0xF4);
-        let direction = platform::read_u8(actor + 0x348) ^ 1;
-        platform::write_u8(actor + 0x348, direction);
-        write_f32(actor + 0xE8, speed_x);
-        write_f32(actor + 0xF4, speed_y);
+        let speed_x = ro_f32(F_NEG_0_75) * body.speed().x();
+        let speed_y = ro_f32(F_NEG_0_75) * body.speed_target().x();
+        let direction = act.facing() ^ 1;
+        act.set_facing(direction);
+        body.speed().set_x(speed_x);
+        body.speed_target().set_x(speed_y);
 
-        let mut vector = crate::platform::GuestLocal::new( [0u8; 20]);
-        call2(0x8006_A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+        let mut vector = GuestLocal::new([0u8; 20]);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
         call4(
-            0x8019_8C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             platform::read_u32(0x8042_9D60),
             0x2D0,
             vector.as_mut_ptr() as u32,
             0,
         );
 
-        if read_f32(actor + 0xF4).abs() < read_f32(crate::platform::rel(0x80B2_FD54)) {
-            let zero = read_f32(crate::platform::rel(0x80B2_FCE4));
-            write_f32(actor + 0xF4, zero);
-            write_f32(actor + 0xE8, zero);
+        if body.speed_target().x().abs() < ro_f32(F_0_25) {
+            let zero = ro_f32(F_0);
+            body.speed_target().set_x(zero);
+            body.speed().set_x(zero);
         }
     }
 
-    let grounded = call1(0x8007_0CB0, (actor + 0x1EC) as u32);
-    let animation_done = call1(0x8007_2BC0, (actor + 0x1EC) as u32);
+    let grounded = call1(D_BC_IS_FOOT, act.bc().addr);
+    let animation_done = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if animation_done == 0 {
-        let vtable = platform::read_u32(actor + 0x60) as usize;
+        let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
         let switch_state = platform::read_u32(vtable + 0xD4) as usize;
-        call2(switch_state, actor as u32, crate::platform::rel(0x80B7_5390));
+        call2(switch_state, actor as u32, rel(STATE_AIR));
     } else {
         if grounded == 0 {
-            let mut vector = crate::platform::GuestLocal::new( [0u8; 8]);
-            call2(0x8006_A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+            let mut vector = GuestLocal::new([0u8; 8]);
+            call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
             call4(
-                0x8019_8C30,
+                SND_OBJCT_CMN_MAP_START_SOUND,
                 platform::read_u32(0x8042_9D60),
                 0x2D0,
                 vector.as_mut_ptr() as u32,
                 0,
             );
         }
-        write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B2_FCE4)));
+        body.speed().set_y(ro_f32(F_0));
         // observed: both helpers return the byte directly, not a pointer.
-        let second = call1(0x8007_0760, (actor + 0x1EC) as u32) as u8;
-        platform::write_u8(actor + 0x555, second);
+        let second = call1(D_BC_GET_SAKA_TYPE, act.bc().addr) as u8;
+        barrel.set_anim_index(second);
         if second == 0 {
-            platform::write_u8(actor + 0x554, 2);
+            barrel.set_anim_mode(2);
         } else {
-            let direction = platform::read_u8(actor + 0x348);
-            let first = call2(0x8007_0820, (actor + 0x1EC) as u32, direction as u32) as u8;
-            platform::write_u8(actor + 0x554, first);
+            let direction = act.facing();
+            let first = call2(D_BC_GET_SAKA_UP_DOWN, act.bc().addr, direction as u32) as u8;
+            barrel.set_anim_mode(first);
         }
         // observed: no state switch in this branch.
     }
 }
 
-/// Death/removal handler: emits a particle burst, a sound and asks the actor
-/// system to retire the actor.
-///
-/// Observed: builds a position from `this+0xAC..+0xB4` and adds
-/// `0x80B2FCE8` to Y, calls `0x800925F0(0x80429EE8, &pos, 2, 3)`, emits effect
-/// `0x80198C30(0x80429D60, 0x2CF, &pos, 0)`, then calls `0x80064D10(this, 0)`.
-/// The last call is the only unconditional "remove/deactivate" call in the
-/// Kuribo cluster.
+/// Break handler. It spawns an effect at a point raised above its position, plays a sound at its
+/// position, and then calls the actor removal helper.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab6430` at `0x80AB6430` (160 bytes)
@@ -299,38 +328,39 @@ pub unsafe fn fn_80ab6280(actor: usize) {
 /// # Confidence
 /// medium - the effect/sound/removal sequence is explicit; the exact StateID
 /// that owns it is inferred from the cluster.
-pub unsafe fn fn_80ab6430(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-    platform::write_u32(position.as_mut_ptr() as usize, platform::read_u32(actor + 0xAC));
+pub unsafe fn da_en_land_barrel_initialize_state_break(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([0u8; 12]);
+    platform::write_u32(position.as_mut_ptr() as usize, body.pos().x().to_bits());
     platform::write_u32(
         position.as_mut_ptr() as usize + 4,
-        (read_f32(crate::platform::rel(0x80B2_FCE8)) + read_f32(actor + 0xB0)).to_bits(),
+        (ro_f32(F_14) + body.pos().y()).to_bits(),
     );
-    platform::write_u32(position.as_mut_ptr() as usize + 8, platform::read_u32(actor + 0xB4));
+    platform::write_u32(position.as_mut_ptr() as usize + 8, body.pos().z().to_bits());
 
     // unknown: the first word is a `main.dol` global; its declared type is not
     // visible in this export, so it is passed as the observed raw word.
     call4(
-        0x8009_25F0,
+        D_EFF_ACTOR_MNG_CREATE_BLOCK_FRAG_EFF,
         platform::read_u32(0x8042_9EE8),
         position.as_mut_ptr() as u32,
         2,
         3,
     );
-    let mut vector = crate::platform::GuestLocal::new( [0u8; 8]);
-    call2(0x8006_A4B0, vector.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let mut vector = GuestLocal::new([0u8; 8]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        0x8019_8C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         platform::read_u32(0x8042_9D60),
         0x2CF,
         vector.as_mut_ptr() as u32,
         0,
     );
-    call2(0x8006_4D10, actor as u32, 0);
+    call2(D_ACTOR_DELETE_ACTOR, actor as u32, 0);
 }
 
-/// Resets the idle timer when the actor's controller reports the
-/// `0x80B75350` state.
+/// Initializer for the Air state. It sets the blend rate to a fixed constant, and when the
+/// controller's state test reports the Air_1st state it clears tilt_timer and tilt_angle.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab6020` at `0x80AB6020` (112 bytes)
@@ -351,24 +381,25 @@ pub unsafe fn fn_80ab6430(actor: usize) {
 /// # Confidence
 /// medium - the stores are literal; the two virtual-method roles are inferred
 /// from their slots (`+0x2C`, `+0x18`).
-pub unsafe fn fn_80ab6020(actor: usize) {
-    write_f32(actor + 0x11C, read_f32(crate::platform::rel(DAT_80B2FD28)));
-    let owner = actor + 0x394;
+pub unsafe fn da_en_land_barrel_initialize_state_air(actor: usize) {
+    let barrel = DaEnLandBarrel::at(actor);
+    let multi = DActorMultiState::at(actor);
+    let body = DBaseActor::at(actor);
+    body.set_accel(ro_f32(F_0_025));
+    let owner = multi.state_mgr_addr() as usize;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x2C) as usize;
     let target = call1(getter, owner as u32) as usize;
-    let test = platform::read_u32(platform::read_u32(target) as usize + 0x18) as usize;
-    if call2(test, target as u32, crate::platform::rel(0x80B7_5350)) != 0 {
-        platform::write_u16(actor + 0x550, 0);
-        platform::write_u16(actor + 0x552, 0);
+    let test = platform::read_u32(LandBarrelTarget::at(target).vtable() as usize + 0x18) as usize;
+    if call2(test, target as u32, rel(STATE_AIR_1ST)) != 0 {
+        barrel.set_tilt_timer(0);
+        barrel.set_tilt_angle(0);
     }
 }
 
 
-/// Allocates and constructs one `daEnKuribo_c` actor (size `0x578`).
-///
-/// Installs class vtable `0x80B556A8`, initialises the actor sub-object at
-/// `+0x524`, zeroes `+0x540`, constructs the state owner at `+0x544` with
-/// `0x8016A2F0`, and zeroes `+0x55C`/`+0x560`.
+/// Allocates and constructs one actor of this class and returns null if the allocation fails. It
+/// runs the base constructor, installs the class vtable, constructs the frame heap and the smdl in
+/// place, and zeroes res_file and two words that no function in this file names.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5140` at `0x80AB5140` (116 bytes)
@@ -388,34 +419,21 @@ pub unsafe fn fn_80ab6020(actor: usize) {
 /// high - allocation size and vtable are explicit; class identity comes from
 /// the adjacent `daEnKuribo_c` state table.
 pub unsafe fn alloc_kuribo_actor() -> usize {
-    let base = call1(FN_801628C0, 0x578) as usize;
+    let base = call1(F_BASE_NW, 0x578) as usize;
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_56A8));
-        call1(FN_80069020, (base + 0x524) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + 0x60, rel(0x80B5_56A8));
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
         platform::write_u32(base + 0x540, 0);
-        call1(FN_8016A2F0, (base + 0x544) as u32);
+        call1(SMDL_CT, (base + 0x544) as u32);
         platform::write_u32(base + 0x55C, 0);
         platform::write_u32(base + 0x560, 0);
     }
     base
 }
 
-/// Copies a fixed block of hit/attack parameters onto the actor and marks it
-/// as active.
-///
-/// Observed stores:
-///
-/// | destination | source |
-/// |---|---|
-/// | `+0x414..+0x42C` | seven words at `0x80B2FD30..0x80B2FD48` |
-/// | `+0x430` | `u8(0x80B2FD4C >> 24)` |
-/// | `+0x431` | `u8(0x80B2FD4C >> 16)` |
-/// | `+0x432` | `1` |
-///
-/// The `+0x430`/`+0x431` split is exactly what Ghidra shows: two bytes
-/// extracted from one source word. The block is written *before* the active
-/// flag, which is why `+0x432` is set last.
+/// Sets the hit block active, then copies a fixed block of hit parameters from constant data onto
+/// the actor (seven words and two bytes). It makes no calls.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5e50` at `0x80AB5E50` (148 bytes)
@@ -435,21 +453,23 @@ pub unsafe fn alloc_kuribo_actor() -> usize {
 /// high - every source and destination offset is explicit; the semantic name
 /// of the block is unknown.
 pub unsafe fn fn_80ab5e50(actor: usize) {
-    platform::write_u8(actor + 0x432, 1);
-    platform::write_u32(actor + 0x414, platform::read_u32(crate::platform::rel(0x80B2_FD30)));
-    platform::write_u32(actor + 0x418, platform::read_u32(crate::platform::rel(0x80B2_FD34)));
-    platform::write_u32(actor + 0x41C, platform::read_u32(crate::platform::rel(0x80B2_FD38)));
-    platform::write_u32(actor + 0x420, platform::read_u32(crate::platform::rel(0x80B2_FD3C)));
-    platform::write_u32(actor + 0x424, platform::read_u32(crate::platform::rel(0x80B2_FD40)));
-    platform::write_u32(actor + 0x428, platform::read_u32(crate::platform::rel(0x80B2_FD44)));
-    platform::write_u32(actor + 0x42C, platform::read_u32(crate::platform::rel(0x80B2_FD48)));
-    let word = platform::read_u32(crate::platform::rel(0x80B2_FD4C));
-    platform::write_u8(actor + 0x430, (word >> 24) as u8);
-    platform::write_u8(actor + 0x431, (word >> 16) as u8);
+    let en = DEn::at(actor);
+    en.set_death_pending(1);
+    en.set_death_speed_x(ro_f32(F_0_2));
+    en.set_death_speed_y(ro_f32(F_0_3));
+    en.set_death_fall_limit(ro_f32(F_0_4));
+    en.set_death_accel(ro_f32(F_0_5));
+    en.set_death_state(platform::read_u32(rel(0x80B2_FD40)));
+    en.set_death_unk_428(platform::read_u32(rel(0x80B2_FD44)));
+    en.set_death_unk_42c(platform::read_u32(rel(0x80B2_FD48)));
+    let word = platform::read_u32(rel(0x80B2_FD4C));
+    en.set_death_variant((word >> 24) as u8);
+    en.set_death_killer_slot((word >> 16) as u8);
 }
 
-/// Loads the `lift_taru` model into the actor's model holder and binds its
-/// animation.
+/// Builds the model. It creates the frame heap, gets the lift_taru resource and its model (the
+/// model is stored in res_file), creates the smdl from that model with the heap as its allocator,
+/// sets soft lighting, and adjusts the heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5350` at `0x80AB5350` (172 bytes)
@@ -473,38 +493,40 @@ pub unsafe fn fn_80ab5e50(actor: usize) {
 /// high - every call, offset and the two surviving resource-name addresses
 /// are literal in the export.
 pub unsafe fn fn_80ab5350(actor: usize) {
+    let barrel = DaEnLandBarrel::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        barrel.heap_alloc_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
         0x20,
     );
     let model = call3(
-        FN_800DF180,
-        (platform::read_u32(DAT_8042A038) + 4) as u32,
-        crate::platform::rel(0x80B5_5698),
-        crate::platform::rel(0x80B5_5684),
+        D_RES_GET_RES,
+        (platform::read_u32(RES_MANAGER) + 4) as u32,
+        rel(STR_LIFT_TARU),
+        rel(STR_G3D_LIFT_TARU_BRRES),
     );
-    platform::write_u32(actor + 0x540, model);
-    let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-    record[0] = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(0x80B5_5698));
+    platform::write_u32(barrel.res_file_addr() as usize, model);
+    let mut record = GuestLocal::new([0u32; 4]);
+    record[0] = call2(RES_FILE_GET_RES_MDL, barrel.res_file_addr(), rel(STR_LIFT_TARU));
     call6(
-        FN_8016A3A0,
-        (actor + 0x544) as u32,
+        SMDL_CREATE,
+        barrel.smdl_addr(),
         record.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        barrel.heap_alloc_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, barrel.smdl_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, barrel.heap_alloc_addr());
 }
 
-/// Rebuilds the actor's render matrix from its position and three rotation
-/// fields, then pushes it into the model holder.
+/// Rebuilds the actor's transform from its position (raised by a fixed height) and its three
+/// rotations, applied in Y, X and Z order. It then sets the smdl's local matrix and scale and runs
+/// its calc.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab54b0` at `0x80AB54B0` (232 bytes)
@@ -526,45 +548,47 @@ pub unsafe fn fn_80ab5350(actor: usize) {
 /// high - the whole sequence is literal; the axis roles are inferred from the
 /// three setter call order (`0x8016EDD0`, `0x8016ECB0`, `0x8016EEF0`).
 pub unsafe fn fn_80ab54b0(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(crate::platform::rel(DAT_80B2FCE8)) + read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+    let barrel = DaEnLandBarrel::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        ro_f32(F_14_2) + body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+    let mut angles = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
     call4_f64_f64_f64(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut store = crate::platform::GuestLocal::new( [angles[1]]);
-    call2(FN_8016EDD0, (actor + 0x7C) as u32, store.as_mut_ptr() as u32);
+    let mut store = GuestLocal::new([angles[1]]);
+    call2(M_MTX_YROT_M, body.matrix_addr(), store.as_mut_ptr() as u32);
     store[0] = angles[0];
-    call2(FN_8016ECB0, (actor + 0x7C) as u32, store.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, body.matrix_addr(), store.as_mut_ptr() as u32);
     store[0] = angles[2];
-    call2(FN_8016EEF0, (actor + 0x7C) as u32, store.as_mut_ptr() as u32);
+    call2(M_MTX_ZROT_M, body.matrix_addr(), store.as_mut_ptr() as u32);
 
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, barrel.smdl_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, barrel.smdl_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, barrel.smdl_addr(), 0);
 }
 
-/// Collision predicate: reports whether the contacted actor is *not* class
-/// `0x156`, and marks a hit record when it is not.
+/// Collision callback. It returns whether the contacted object's id differs from 0x156 and, when it
+/// does, sets up the hit block on the actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab56d0` at `0x80AB56D0` (60 bytes)
@@ -589,7 +613,7 @@ pub unsafe fn fn_80ab54b0(actor: usize) {
 /// # Confidence
 /// medium - the comparison and the conditional call are literal, but the
 /// `0x156` id's meaning and the recovered `actor` argument are inferred.
-pub unsafe fn fn_80ab56d0(actor: usize, _other: usize, contact: usize) -> bool {
+pub unsafe fn da_en_land_barrel_hit_callback_shell(actor: usize, _other: usize, contact: usize) -> bool {
     let target = platform::read_u32(contact + 4) as usize;
     let different = platform::read_u16(target + 8) != 0x156;
     if different {
@@ -600,8 +624,8 @@ pub unsafe fn fn_80ab56d0(actor: usize, _other: usize, contact: usize) -> bool {
     different
 }
 
-/// Advances the actor's yaw by its horizontal speed and emits sound/effect
-/// `0x2CE` at its position.
+/// Turn step. It adds a yaw increment proportional to the turn speed to the yaw, then holds a sound
+/// at the actor's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5b40` at `0x80AB5B40` (132 bytes)
@@ -625,16 +649,18 @@ pub unsafe fn fn_80ab56d0(actor: usize, _other: usize, contact: usize) -> bool {
 /// `+0xE8` as an integer cast (`(float)param_1[0x3a]`); it is reconstructed
 /// as an `f32` read, consistent with every other speed field in the cluster.
 pub unsafe fn fn_80ab5b40(actor: usize) {
-    let tag = platform::read_u32(actor);
-    let step = (read_f32(crate::platform::rel(DAT_80B2FD04)) * read_f32(actor + 0xE8)) as i32 as i16;
-    let yaw = platform::read_u16(actor + 0x100).wrapping_add(step as u16);
-    platform::write_u16(actor + 0x100, yaw);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    let tag = fbase.id();
+    let step = (ro_f32(F_2048) * body.speed().x()) as i32 as i16;
+    let yaw = (body.angle().x() as u16).wrapping_add(step as u16);
+    body.angle().set_x(yaw as i16);
 
-    let mut position = crate::platform::GuestLocal::new( [0u8; 12]);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+    let mut position = GuestLocal::new([0u8; 12]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
     call5(
-        FN_80199390,
-        platform::read_u32(DAT_80429D60),
+        SND_OBJCT_CMN_MAP_HOLD_SOUND,
+        platform::read_u32(MAP_SOUND),
         0x2CE,
         tag,
         position.as_mut_ptr() as u32,
@@ -642,8 +668,8 @@ pub unsafe fn fn_80ab5b40(actor: usize) {
     );
 }
 
-/// Advances a clamped tilt angle and derives the actor's vertical offset from
-/// the remaining timer.
+/// While tilt_timer is positive, it sets the Z rotation to tilt_timer times the sine of the current
+/// tilt_angle (scaled by 1/256), then advances tilt_angle by 3072.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5bd0` at `0x80AB5BD0` (152 bytes)
@@ -666,22 +692,23 @@ pub unsafe fn fn_80ab5b40(actor: usize) {
 /// the standard signed-int-to-double trick the export encodes; the angle math
 /// itself is inferred.
 pub unsafe fn fn_80ab5bd0(actor: usize) {
-    let timer = platform::read_u16(actor + 0x550) as i16;
+    let barrel = DaEnLandBarrel::at(actor);
+    let body = DBaseActor::at(actor);
+    let timer = barrel.tilt_timer();
     if timer > 0 {
-        let tilt = platform::read_u16(actor + 0x552) as i16;
+        let tilt = barrel.tilt_angle();
         // observed: (double)(float)(1/256 * tilt) is passed to 0x80237BD0.
         let curved =
             // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
-            call1_f64_ret_f32(FN_80237BD0, (read_f32(crate::platform::rel(DAT_80B2FD08)) * tilt as u16 as f32) as f64);
-        platform::write_u16(actor + 0x552, tilt.wrapping_add(0x0C00) as u16);
+            call1_f64_ret_f32(MATH_SIN_F_IDX, (ro_f32(F_0_003906) * tilt as u16 as f32) as f64);
+        barrel.set_tilt_angle((tilt.wrapping_add(0x0C00)) as i16);
         // observed: `fmuls` (rounded to single) before `fctiwz`.
         let offset = (timer as f32 * curved) as i32 as i16;
-        platform::write_u16(actor + 0x104, offset as u16);
+        body.angle().set_z(offset as i16);
     }
 }
 
-/// Steps a signed 16-bit angle toward `0x4000` by `0x80` per call and clamps
-/// it there.
+/// Steps the Y rotation toward 16384 by 128 per call and clamps it there.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5c70` at `0x80AB5C70` (80 bytes)
@@ -700,29 +727,30 @@ pub unsafe fn fn_80ab5bd0(actor: usize) {
 /// # Confidence
 /// high - the two-branch clamp is literal, including the `0x80` step.
 pub unsafe fn fn_80ab5c70(actor: usize) {
-    let angle = platform::read_u16(actor + 0x102) as i16;
+    let body = DBaseActor::at(actor);
+    let angle = body.angle().y();
     if angle > 0x4000 {
         let next = angle.wrapping_sub(0x80);
-        platform::write_u16(actor + 0x102, next as u16);
+        body.angle().set_y(next as i16);
         if next > 0x3FFF {
             return;
         }
-        platform::write_u16(actor + 0x102, 0x4000);
+        body.angle().set_y(0x4000);
     } else {
         if angle > 0x3FFF {
             return;
         }
         let next = angle.wrapping_add(0x80);
-        platform::write_u16(actor + 0x102, next as u16);
+        body.angle().set_y(next as i16);
         if next < 0x4001 {
             return;
         }
-        platform::write_u16(actor + 0x102, 0x4000);
+        body.angle().set_y(0x4000);
     }
 }
 
-/// Chooses the actor's facing byte from the low two bits of its spawn word,
-/// falling back to a collision query.
+/// Sets the facing from the low two bits of the spawn word: 1 sets the facing to 1, 2 sets it to 0,
+/// and other values take the facing from the player's left/right query at the actor's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5cc0` at `0x80AB5CC0` (104 bytes)
@@ -743,21 +771,28 @@ pub unsafe fn fn_80ab5c70(actor: usize) {
 /// # Confidence
 /// high - the bit mask, both constants and the fallback call are literal.
 pub unsafe fn fn_80ab5cc0(actor: usize) {
-    match platform::read_u32(actor + 4) & 3 {
-        1 => platform::write_u8(actor + 0x348, 1),
-        2 => platform::write_u8(actor + 0x348, 0),
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    match fbase.params() & 3 {
+        1 => act.set_facing(1),
+        2 => act.set_facing(0),
         _ => {
             let facing = call2(
-                FN_80096240,
+                D_EN_GET_PL_L_RFLAG,
                 actor as u32,
-                (actor + 0xAC) as u32,
+                body.pos().addr,
             ) as u8;
-            platform::write_u8(actor + 0x348, facing);
+            act.set_facing(facing);
         }
     }
 }
 
-/// Shared animation/speed update used by the translated Kuribo handlers.
+/// Per-frame animation speed step. It sets the blend rate from a table indexed by anim_index and
+/// the forward speed from the facing table, using the flipped facing when anim_mode is 1 and
+/// cached_speed as the speed when anim_mode is 2. It sets the facing to 1 when the turn speed is
+/// negative, and unless anim_mode is 2 it stores half the magnitude of the turn speed, capped at
+/// 1.0, in cached_speed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5d30` at `0x80AB5D30` (280 bytes)
@@ -780,46 +815,47 @@ pub unsafe fn fn_80ab5cc0(actor: usize) {
 /// medium - the flow is explicit, but the export reuses one float temporary
 /// across four branches; the branch-local values are reconstructed by hand.
 pub unsafe fn fn_80ab5d30(actor: usize) {
-    let mode = platform::read_u8(actor + 0x554) as i8;
-    let table_index = platform::read_u8(actor + 0x555) as i8 as isize;
-    let mut forward = read_f32((crate::platform::rel(DAT_80B2FD18) as isize + table_index * 4) as usize);
-    write_f32(actor + 0x11C, read_f32(crate::platform::rel(DAT_80B2FD28)) * forward);
+    let barrel = DaEnLandBarrel::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let mode = barrel.anim_mode() as i8;
+    let table_index = barrel.anim_index() as i8 as isize;
+    let mut forward = read_f32((rel(DAT_80B2FD18) as isize + table_index * 4) as usize);
+    body.set_accel(ro_f32(F_0_025) * forward);
 
     let direction;
     if mode == 1 {
-        direction = (platform::read_u8(actor + 0x348) ^ 1) as i8 as isize;
+        direction = (act.facing() ^ 1) as i8 as isize;
     } else if mode == 0 {
-        direction = platform::read_u8(actor + 0x348) as i8 as isize;
+        direction = act.facing() as i8 as isize;
     } else {
-        forward = read_f32(actor + 0x558);
-        direction = platform::read_u8(actor + 0x348) as i8 as isize;
+        forward = barrel.cached_speed();
+        direction = act.facing() as i8 as isize;
     }
 
-    write_f32(
-        actor + 0xF4,
-        forward
-            * read_f32((crate::platform::rel(DAT_80B2FC98) as isize + direction * 4) as usize)
-            * read_f32(crate::platform::rel(DAT_80B2FCD8)),
-    );
+    body.speed_target().set_x(forward
+            * read_f32((rel(DAT_80B2FC98) as isize + direction * 4) as usize)
+            * ro_f32(F_2_2));
 
-    call1(FN_8006CD90, actor as u32);
-    if read_f32(actor + 0xE8) < read_f32(crate::platform::rel(DAT_80B2FCE4)) {
-        platform::write_u8(actor + 0x348, 1);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
+    if body.speed().x() >= ro_f32(F_0_6) {
+        act.set_facing(0);
     } else {
-        platform::write_u8(actor + 0x348, 0);
+        act.set_facing(1);
     }
 
     if mode != 2 {
-        let damping = read_f32(actor + 0xE8).abs() / read_f32(crate::platform::rel(DAT_80B2FCD8));
-        write_f32(actor + 0x558, damping);
-        let limit = read_f32(crate::platform::rel(DAT_80B2FD2C));
+        let damping = body.speed().x().abs() / ro_f32(F_2_2);
+        barrel.set_cached_speed(damping);
+        let limit = ro_f32(F_1_3);
         if limit < damping {
-            write_f32(actor + 0x558, limit);
+            barrel.set_cached_speed(limit);
         }
     }
 }
 
-/// State-table normaliser used by the next actor's registration entries.
+/// Normalises a state object. When it is not null it destroys the object, and it also frees it when
+/// the mode is positive; the state is returned unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab6a50` at `0x80AB6A50` (88 bytes)
@@ -841,17 +877,18 @@ pub unsafe fn fn_80ab5d30(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical to [`fn_80ab4fc0`].
-pub unsafe fn fn_80ab6a50(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_land_barrel_create_80ab6a50(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
 }
 
-/// First `0x802DCBFC` deleting-destructor forwarder of the next actor.
+/// Forwards a deleting-destructor call on the state record to the first embedded sub-object of the
+/// given object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab6b70` at `0x80AB6B70` (48 bytes)
@@ -870,12 +907,13 @@ pub unsafe fn fn_80ab6a50(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// medium - visible call exact, and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80ab6b70(object: u32, state: u32) {
+pub unsafe fn da_en_land_barrel_draw(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
 
-/// Second `0x802DCBFC` deleting-destructor forwarder of the next actor.
+/// Forwards a deleting-destructor call on the state record to the second embedded sub-object of the
+/// given object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab6ba0` at `0x80AB6BA0` (48 bytes)
@@ -893,13 +931,17 @@ pub unsafe fn fn_80ab6b70(object: u32, state: u32) {
 /// Same modelled `r12` convention as [`fn_80ab50e0`].
 ///
 /// # Confidence
-/// medium - byte-for-byte identical to [`fn_80ab6b70`].
-pub unsafe fn fn_80ab6ba0(object: u32, state: u32) {
+/// medium - byte-for-byte identical to [`da_en_land_barrel_draw`].
+pub unsafe fn da_en_land_barrel_pre_draw(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }
 
-/// Two-actor kind test and bounce exchange.
+/// Bounce exchange between two colliding actors. For each actor whose controller is in the Air or
+/// Air_1st state, its vertical impulse is scaled (0.75 for the higher actor, -1.25 for the lower
+/// one). The two turn speeds are averaged and given opposite signs with the first actor's facing
+/// flipped, and a turn speed below 0.35 is zeroed for each such actor. It then starts a sound at
+/// the first actor's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab5710` at `0x80AB5710` (1064 bytes)
@@ -923,62 +965,64 @@ pub unsafe fn fn_80ab6ba0(object: u32, state: u32) {
 /// high - every branch and both tokens are literal; only the names of the two
 /// `main.dol` type tokens are unknown, and they are used as operands only.
 pub unsafe fn fn_80ab5710(this: usize, other: usize) {
-    let this_impulse = read_f32(this + 0xEC).abs();
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let this_impulse = body.speed().y().abs();
     let other_impulse = read_f32(other + 0xEC).abs();
 
-    if read_f32(this + 0xB0) > read_f32(other + 0xB0) {
+    if body.pos().y() > read_f32(other + 0xB0) {
         // 0x80AB5774: the higher actor keeps 0.75 of its impulse.
-        let a = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75390));
-        let b = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75350));
-        if a < 0 || b < 0 {
-            write_f32(this + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF4)) * this_impulse);
+        let a = w129_kind_test(this, rel(STATE_AIR_2));
+        let b = w129_kind_test(this, rel(STATE_AIR_1ST_2));
+        if a != 0 || b != 0 {
+            body.speed().set_y(ro_f32(F_0_75) * this_impulse);
         }
-        let c = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75390));
-        let d = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75350));
-        if c < 0 || d < 0 {
-            write_f32(other + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF8)) * other_impulse);
+        let c = w129_kind_test(other, rel(STATE_AIR_2));
+        let d = w129_kind_test(other, rel(STATE_AIR_1ST_2));
+        if c != 0 || d != 0 {
+            write_f32(other + 0xEC, ro_f32(F_NEG_1_25) * other_impulse);
         }
     } else {
         // 0x80AB587C: mirrored assignment for the lower actor.
-        let a = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75390));
-        let b = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75350));
-        if a < 0 || b < 0 {
-            write_f32(this + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF8)) * this_impulse);
+        let a = w129_kind_test(this, rel(STATE_AIR_2));
+        let b = w129_kind_test(this, rel(STATE_AIR_1ST_2));
+        if a != 0 || b != 0 {
+            body.speed().set_y(ro_f32(F_NEG_1_25) * this_impulse);
         }
-        let c = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75390));
-        let d = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75350));
-        if c < 0 || d < 0 {
-            write_f32(other + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF4)) * other_impulse);
+        let c = w129_kind_test(other, rel(STATE_AIR_2));
+        let d = w129_kind_test(other, rel(STATE_AIR_1ST_2));
+        if c != 0 || d != 0 {
+            write_f32(other + 0xEC, ro_f32(F_0_75) * other_impulse);
         }
     }
 
     // 0x80AB5980: flip the side and exchange the averaged speed.
-    let old = platform::read_u8(this + 0x348);
+    let old = act.facing();
     let side = old ^ 1;
-    platform::write_u8(this + 0x348, side);
-    let sign = read_f32(crate::platform::rel(W129_DAT_80B2FC98) + side as usize * 4);
-    let speed = read_f32(crate::platform::rel(W129_DAT_80B2FCFC))
-        * (read_f32(this + 0xE8).abs() + read_f32(other + 0xE8).abs())
+    act.set_facing(side);
+    let sign = read_f32(rel(F_1_4) + side as usize * 4);
+    let speed = ro_f32(F_0_5_2)
+        * (body.speed().x().abs() + read_f32(other + 0xE8).abs())
         * sign;
-    write_f32(this + 0xE8, speed);
+    body.speed().set_x(speed);
     write_f32(other + 0xE8, -speed);
 
-    if speed.abs() < read_f32(crate::platform::rel(W129_DAT_80B2FD00)) {
-        let a = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75390));
-        let b = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75350));
-        if a < 0 || b < 0 {
-            write_f32(this + 0xE8, read_f32(crate::platform::rel(W129_DAT_80B2FCE4)));
+    if speed.abs() < ro_f32(F_0_35) {
+        let a = w129_kind_test(this, rel(STATE_AIR_2));
+        let b = w129_kind_test(this, rel(STATE_AIR_1ST_2));
+        if a != 0 || b != 0 {
+            body.speed().set_x(ro_f32(F_0_6));
         }
-        let c = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75390));
-        let d = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75350));
-        if c < 0 || d < 0 {
-            write_f32(other + 0xE8, read_f32(crate::platform::rel(W129_DAT_80B2FCE4)));
+        let c = w129_kind_test(other, rel(STATE_AIR_2));
+        let d = w129_kind_test(other, rel(STATE_AIR_1ST_2));
+        if c != 0 || d != 0 {
+            write_f32(other + 0xE8, ro_f32(F_0_6));
         }
     }
 
     // 0x80AB5AE0: report the contact position to the effect manager.
     let manager = platform::read_u32(W129_PTR_80429D60);
-    let mut local = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(W129_FN_8006A4B0, local.as_mut_ptr() as u32, (this + 0xAC) as u32);
-    call4(W129_FN_80198C30, manager, 0x2D0, local.as_ptr() as u32, 0);
+    let mut local = GuestLocal::new([0u32; 2]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, local.as_mut_ptr() as u32, body.pos().addr);
+    call4(SND_OBJCT_CMN_MAP_START_SOUND, manager, 0x2D0, local.as_ptr() as u32, 0);
 }

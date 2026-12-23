@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftLine};
 use crate::game::layouts::{DBg, DaLiftLineObject};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftLineNode};
 
 
 /// Resets the lift model and the attached sub-object.
@@ -28,14 +29,14 @@ use crate::game::layouts::{FBase};
 /// # Side effects
 /// `// inferred:` calls `0x800BFFC0` on the model and `0x800DAED0` on the
 /// sub-object. Both calls come from the export; their reset semantics are
-/// inferred from the twin [`fn_806cc8b0`].
+/// inferred from the twin [`finalize_state_no_disp`].
 ///
 /// # Safety
 /// `actor` must be live and both sub-objects constructed.
 ///
 /// # Confidence
 /// high - both calls and offsets are explicit.
-pub unsafe fn fn_806cc870(actor: usize) {
+pub unsafe fn initialize_state_no_disp_806cc870(actor: usize) {
     abi_call1!(0x800B_FFC0, actor + 0x654);
     abi_call1!(0x800D_AED0, actor + DaLiftLine::OFFSET_UNK_508);
 }
@@ -63,7 +64,7 @@ pub unsafe fn fn_806cc870(actor: usize) {
 ///
 /// # Confidence
 /// high - the three copies and the two calls are explicit.
-pub unsafe fn fn_806cc8b0(actor: usize) {
+pub unsafe fn finalize_state_no_disp(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(DaLiftLine::at(actor).unk_660()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(DaLiftLine::at(actor).unk_664()));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaLiftLine::at(actor).unk_668()));
@@ -97,7 +98,7 @@ pub unsafe fn fn_806cc8b0(actor: usize) {
 /// # Confidence
 /// high - both input masks, both state objects and the early return are
 /// explicit.
-pub unsafe fn fn_806cc990(actor: usize) {
+pub unsafe fn execute_state_wait_806cc990(actor: usize) {
     if DaLiftLine::at(actor).unk_674() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
@@ -145,7 +146,7 @@ pub unsafe fn fn_806cc990(actor: usize) {
 /// # Confidence
 /// medium - the masks, stores and all call targets are literal; the meaning of
 /// the `+0x674` gate and message `0x8082D310` is inferred.
-pub unsafe fn fn_806cca70(this: usize) {
+pub unsafe fn execute_state_move_806cca70(this: usize) {
     if DaLiftLine::at(this).unk_674() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let hit = (platform::read_u32(masks) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0
@@ -328,7 +329,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
     let mut count = 0u32;
     let mut node = DaLiftLine::at(actor).unk_518() as usize;
     while node != 0 {
-        let object = platform::read_u32(node + 4) as usize;
+        let object = DaLiftLineNode::at(node).unk_4() as usize;
         let kind = DaLiftLineObject::at(object).unk_38c();
         if kind == 1 {
             let rider = abi_call1!(0x8012_DBE0, object);
@@ -340,7 +341,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
                 count += 1;
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftLineNode::at(node).unk_c() as usize;
     }
 
     let limit = platform::read_i32(0x8042_9CA0);

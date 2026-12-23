@@ -8,6 +8,9 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DNumberOfPeopleChange};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{NumberOfPeoplePanel};
+use crate::game::layouts::{NumberOfPeopleModel};
+use crate::game::layouts::{NumberOfPeopleGroup};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -39,7 +42,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dMultiCourseSelectContents_c` table and vtable family.
-pub unsafe fn fn_80631fe0(actor: usize) -> usize {
+pub unsafe fn number_of_people_change_construct(actor: usize) -> usize {
     let number_of_people_change = DNumberOfPeopleChange::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -222,7 +225,7 @@ pub unsafe fn fn_806321e0(state: usize, free: i32) -> usize {
 // Character-change contents member tail (0x80632650..0x80634800)
 // ---------------------------------------------------------------------------
 //
-// These bodies continue the screen constructed by [`fn_80631fe0`]. The NW4R
+// These bodies continue the screen constructed by [`number_of_people_change_construct`]. The NW4R
 // layout lives at `+0x404`, the interface object at `+0x59C`, the ten position
 // panes at `+0x5DC`, the title pane at `+0x604`, the `yesBase` group at
 // `+0x614`, the button group at `+0x644`, the four model records at `+0x64C`
@@ -246,7 +249,7 @@ pub unsafe fn fn_806321e0(state: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80632650_FUN_80632650.c`
 ///
 /// # Arguments
-/// * `screen` - character-change contents screen built by [`fn_80631fe0`].
+/// * `screen` - character-change contents screen built by [`number_of_people_change_construct`].
 ///
 /// # Returns
 /// `true` when the archive opened, `false` otherwise.
@@ -263,7 +266,7 @@ pub unsafe fn fn_806321e0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the archive, layout and animation strings as well as every pane
 /// offset are literal in the export.
-pub unsafe fn fn_80632650(screen: usize) -> bool {
+pub unsafe fn number_of_people_change_create_layout(screen: usize) -> bool {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     // observed: Ghidra prints the archive label as `s_x... + 1`, so the string
     // itself starts one byte later at 0x807DDF90.
@@ -361,7 +364,7 @@ pub unsafe fn fn_80632650(screen: usize) -> bool {
 /// # Confidence
 /// medium - the guard order is literal; `0x80006BF0` and `0x800C9930` are
 /// unresolved queries whose exact predicates are not exported.
-pub unsafe fn fn_80632950(screen: usize) -> u32 {
+pub unsafe fn number_of_people_change_do_delete(screen: usize) -> u32 {
     if abi_call1!(0x8000_6BF0, screen + 0xB4) == 0 {
         return 0;
     }
@@ -409,7 +412,7 @@ pub unsafe fn fn_80632950(screen: usize) -> u32 {
 /// # Confidence
 /// medium - the stores, offsets and the lifted `y` are literal; the record and
 /// child roles are `// inferred:` from their use as transform slots.
-pub unsafe fn fn_80632af0(screen: usize) {
+pub unsafe fn number_of_people_change_set_cc_lyt_position(screen: usize) {
     let lift = platform::read_f32(crate::platform::rel(0x807C_7CA4));
     let zero_bits = platform::read_u32(crate::platform::rel(0x807C_7C9C));
     let mut record = screen;
@@ -494,7 +497,7 @@ pub unsafe fn fn_80632af0(screen: usize) {
 ///
 /// # Confidence
 /// high - every comparison, byte store and mode word is literal.
-pub unsafe fn fn_80633140(screen: usize) {
+pub unsafe fn number_of_people_change_disable_inactive_controllers(screen: usize) {
     let managers = platform::read_u32(0x8042_A028) as usize;
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     for slot in 0..4 {
@@ -538,7 +541,7 @@ pub unsafe fn fn_80633140(screen: usize) {
 /// # Confidence
 /// medium - the pane flags and mode words are literal; the callee at
 /// `0x800B53A0`/`0x80371870` identity is unknown.
-pub unsafe fn fn_806331f0(screen: usize) {
+pub unsafe fn number_of_people_change_check_remo_connect(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     for slot in 0..4 {
@@ -587,7 +590,7 @@ pub unsafe fn fn_806331f0(screen: usize) {
 /// # Confidence
 /// high - the address is the literal `-0x7F838350` base plus `row * 0x10` and
 /// `column * 4`.
-pub unsafe fn fn_80633330(_screen: usize, row: usize, column: usize) -> u32 {
+pub unsafe fn number_of_people_change_get_base_for_player_count(_screen: usize, row: usize, column: usize) -> u32 {
     // observed: -0x7F838350 in the export is 0x807C7CB0 modulo 2^32.
     platform::read_u32(crate::platform::rel(0x807C_7CB0) + row * 0x10 + column * 4)
 }
@@ -607,19 +610,19 @@ pub unsafe fn fn_80633330(_screen: usize, row: usize, column: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the `+0x6B4` and `+0x6A4` words of all four per-player records from
-/// [`fn_80633330`] with row `count - 1`.
+/// [`number_of_people_change_get_base_for_player_count`] with row `count - 1`.
 ///
 /// # Safety
 /// `screen` must be live and `+0x6C4` must hold at least `1`.
 ///
 /// # Confidence
 /// high - the four-iteration loop and both destination offsets are literal.
-pub unsafe fn fn_80633350(screen: usize) {
+pub unsafe fn number_of_people_change_calc_bases_for_player_count(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let count = number_of_people_change.unk_6c4() as i32;
     let mut record = screen;
     for column in 0..4usize {
-        let value = fn_80633330(screen, (count - 1) as usize, column);
+        let value = number_of_people_change_get_base_for_player_count(screen, (count - 1) as usize, column);
         platform::write_u32(record + 0x6B4, value);
         platform::write_u32(record + 0x6A4, value);
         record += 4;
@@ -651,7 +654,7 @@ pub unsafe fn fn_80633350(screen: usize) {
 /// # Confidence
 /// medium - the selection tree is literal; the `taken` array and the global
 /// seat array roles are `// inferred:` from the stores.
-pub unsafe fn fn_80633570(screen: usize) {
+pub unsafe fn number_of_people_change_setup_player_types(screen: usize) {
     let mut taken = [0u8; 4];
     for slot in 0..4 {
         if platform::read_i32(screen + 0x690 + slot * 4) == 3 {
@@ -715,7 +718,7 @@ pub unsafe fn fn_80633570(screen: usize) {
 /// # Confidence
 /// medium - both branches and the `0x900` mask are literal; the mask's button
 /// meaning is not exported.
-pub unsafe fn fn_806336a0() -> u32 {
+pub unsafe fn number_of_people_change_check_cancel() -> u32 {
     if platform::read_u16(0x8042_8732) as i32 == 3 {
         if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
             return 1;
@@ -757,7 +760,7 @@ pub unsafe fn fn_806336a0() -> u32 {
 /// # Confidence
 /// medium - every store, offset and call is literal; the pane and record roles
 /// are `// inferred:` from the constructor layout and the sibling handlers.
-pub unsafe fn fn_80633730(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
@@ -776,7 +779,7 @@ pub unsafe fn fn_80633730(screen: usize) {
             number_of_people_change.set_unk_6a0(number_of_people_change.unk_6a0() + 1);
         }
     }
-    crate::platform::in_frame(crate::platform::rel(0x8063_3350u32), || fn_80633350(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8063_3350u32), || number_of_people_change_calc_bases_for_player_count(screen));
 
     let lift = platform::read_f32(crate::platform::rel(0x807C_7CF0));
     let word = platform::read_u32(crate::platform::rel(0x807C_7CAC));
@@ -786,40 +789,44 @@ pub unsafe fn fn_80633730(screen: usize) {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4) as usize;
         if platform::read_i32(record + 0x690) == 3 {
             let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
-            platform::write_u8(model + 0x261, 1);
-            platform::write_f32(model + 0xB0, platform::read_f32(model + 0xB0) + lift);
+            let icon = NumberOfPeopleModel::at(model);
+            icon.set_unk_261(1);
+            icon.set_unk_b0((f32::from_bits(icon.unk_b0()) + lift).to_bits());
         }
         let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
-        platform::write_u8(model + 0x267, 1);
+        let icon_2 = NumberOfPeopleModel::at(model);
+        icon_2.set_unk_267(1);
 
         let pane = platform::read_u32(record + 0x74) as usize;
-        platform::write_u32(pane + 0x280, (screen + 0x690) as u32);
-        platform::write_u32(pane + 0x74, platform::read_u32(record + 0x84));
-        platform::write_u32(pane + 0x78, platform::read_u32(record + 0x94));
-        platform::write_u32(pane + 0x7C, platform::read_u32(record + 0xA4));
+        let panel = NumberOfPeoplePanel::at(pane);
+        panel.set_unk_280((screen + 0x690) as u32);
+        panel.set_unk_74(platform::read_u32(record + 0x84));
+        panel.set_unk_78(platform::read_u32(record + 0x94));
+        panel.set_unk_7c(platform::read_u32(record + 0xA4));
         platform::write_u32(
             platform::read_u32(record + 0x84) as usize + 0x208,
             platform::read_u32(record + 0xA4),
         );
-        platform::write_u32(pane + 0x2E8, count as u32);
-        platform::write_u32(pane + 0x288, (screen + 0x6A0) as u32);
-        platform::write_u32(pane + 0x80, number_of_people_change.unk_64c());
-        platform::write_u32(pane + 0x84, number_of_people_change.unk_650());
-        platform::write_u32(pane + 0x88, number_of_people_change.unk_654());
-        platform::write_u32(pane + 0x8C, number_of_people_change.unk_658());
+        panel.set_unk_2e8(count as u32);
+        panel.set_unk_288((screen + 0x6A0) as u32);
+        panel.set_unk_80(number_of_people_change.unk_64c());
+        panel.set_unk_84(number_of_people_change.unk_650());
+        panel.set_unk_88(number_of_people_change.unk_654());
+        panel.set_unk_8c(number_of_people_change.unk_658());
         platform::write_u32(record + 0x6D0, 0xFFFF_FFFF);
 
         let group = platform::read_u32(record + 0xA4) as usize;
-        let sub = platform::read_u32(group + 0x21C) as usize;
+        let group_view = NumberOfPeopleGroup::at(group);
+        let sub = group_view.unk_21c() as usize;
         LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
-        let sub = platform::read_u32(group + 0x220) as usize;
+        let sub = group_view.unk_220() as usize;
         LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
 
         platform::write_u32(
             platform::read_u32(record + 0x64C) as usize + 0x25C,
             word,
         );
-        platform::write_u32(pane + 0x2F0, word);
+        panel.set_unk_2f0(word);
         record += 4;
     }
     number_of_people_change.set_unk_6d0(0);
@@ -883,7 +890,7 @@ pub unsafe fn fn_80633730(screen: usize) {
 /// medium - the stores and the vtable chain are literal; the dropped receiver
 /// of the four virtual `+0xAC` calls is supplied from the record's `+0x128`
 /// holder, which is `// inferred:` from the surrounding fields.
-pub unsafe fn fn_80633b20(screen: usize) {
+pub unsafe fn number_of_people_change_initialize_state_on_stage_anime_end_wait(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     number_of_people_change.set_unk_687(1);
     number_of_people_change.set_unk_688(0);
@@ -896,11 +903,12 @@ pub unsafe fn fn_80633b20(screen: usize) {
     while slot < count {
         platform::write_u8(ptr_at(record + 0x78) + 0x295, 1);
         let model = ptr_at(record + 0xA8);
-        platform::write_u32(model + 0x23C, 0);
-        platform::write_u8(model + 0x239, 1);
-        platform::write_u32(model + 0x248, 3);
-        platform::write_u32(model + 0x24C, 0);
-        platform::write_u32(model + 0x234, zero_bits);
+        let group_view = NumberOfPeopleGroup::at(model);
+        group_view.set_unk_23c(0);
+        group_view.set_unk_239(1);
+        group_view.set_unk_248(3);
+        group_view.set_unk_24c(0);
+        group_view.set_unk_234(zero_bits);
         platform::write_u32(ptr_at(record + 0x78) + 0x284, (screen + 0x6D0) as u32);
         platform::write_u32(ptr_at(record + 0x78) + 0x28C, (screen + 0x6E0) as u32);
         platform::write_u32(ptr_at(record + 0x78) + 0x290, (screen + 0x6F0) as u32);
@@ -940,7 +948,7 @@ pub unsafe fn fn_80633b20(screen: usize) {
 ///
 /// # Confidence
 /// high - both animation queries, the zero test and the state id are literal.
-pub unsafe fn fn_80633c50(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 1) == 0
         && abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0) == 0
     {
@@ -978,7 +986,7 @@ pub unsafe fn fn_80633c50(screen: usize) {
 /// # Confidence
 /// medium - every branch and state id is literal; the player query chain is
 /// reconstructed through [`player_actor`] and the GQR body stays an address.
-pub unsafe fn fn_80633d00(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_info_on_stage_anime_end_wait(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     if platform::read_u16(0x8042_8732) as i32 == 3 {
         for slot in 0..4 {
@@ -1030,7 +1038,7 @@ pub unsafe fn fn_80633d00(screen: usize) {
 /// # Confidence
 /// medium - the scans and state ids are literal; the `+0x296`/`+0x29A`/`+0x29B`
 /// pane flags are `// inferred:` from their use as fade/ready gates.
-pub unsafe fn fn_80633e90(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_now_entrant_recruit(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let count = number_of_people_change.unk_6c4() as i32;
     if count > 1 {
@@ -1047,7 +1055,7 @@ pub unsafe fn fn_80633e90(screen: usize) {
             }
         }
     }
-    if crate::platform::in_frame(crate::platform::rel(0x8063_36A0u32), || fn_806336a0()) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8063_36A0u32), || number_of_people_change_check_cancel()) == 0 {
         if platform::read_u16(0x8042_8732) as i32 != 3 {
             let mut left = count - 1;
             let mut record = screen;
@@ -1117,7 +1125,7 @@ pub unsafe fn fn_80633e90(screen: usize) {
 /// # Confidence
 /// medium - the scan and the state id are literal; the pane flag role is
 /// `// inferred:`.
-pub unsafe fn fn_80634090(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_story_mode_course_select_exit_wait(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let count = number_of_people_change.unk_6c4() as i32;
     if count > 1 {
@@ -1134,7 +1142,7 @@ pub unsafe fn fn_80634090(screen: usize) {
             }
         }
     }
-    if crate::platform::in_frame(crate::platform::rel(0x8063_36A0u32), || fn_806336a0()) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8063_36A0u32), || number_of_people_change_check_cancel()) != 0 {
         if platform::read_u16(0x8042_8732) as i32 == 3 {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
         } else {
@@ -1174,7 +1182,7 @@ pub unsafe fn fn_80634090(screen: usize) {
 ///
 /// # Confidence
 /// high - the four identical pane groups and all clip ids are literal.
-pub unsafe fn fn_806341e0(screen: usize) {
+pub unsafe fn number_of_people_change_initialize_state_button_on_stage_anime_end_wait(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 4, 0);
     abi_call3!(0x800C_92F0, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 2, 0);
@@ -1214,7 +1222,7 @@ pub unsafe fn fn_806341e0(screen: usize) {
 ///
 /// # Confidence
 /// high - the four queries, the two stores and the state id are literal.
-pub unsafe fn fn_80634310(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_button_on_stage_anime_end_wait(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 4) == 0
         && abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 2) == 0
@@ -1249,7 +1257,7 @@ pub unsafe fn fn_80634310(screen: usize) {
 ///
 /// # Confidence
 /// high - both offsets and the `-1` guard are literal.
-pub unsafe fn fn_806343d0(screen: usize) {
+pub unsafe fn number_of_people_change_initialize_state_button_change_anime_end_wait(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     if (number_of_people_change.unk_6cc() as i32) >= 0 {
         abi_call3!(
@@ -1289,7 +1297,7 @@ pub unsafe fn fn_806343d0(screen: usize) {
 ///
 /// # Confidence
 /// high - the negative-index guard and both animation queries are literal.
-pub unsafe fn fn_80634430(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_button_change_anime_end_wait(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let previous = number_of_people_change.unk_6cc() as i32;
     let previous_done = previous < 0
@@ -1329,7 +1337,7 @@ pub unsafe fn fn_80634430(screen: usize) {
 /// # Confidence
 /// medium - the masks `8`/`4` and the four cue ids are literal; the pad row
 /// meaning is `// inferred:` from the two-way state swap.
-pub unsafe fn fn_806344e0(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_button_select(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let current = number_of_people_change.unk_6c8() as i32;
     let mut next = current;
@@ -1388,7 +1396,7 @@ pub unsafe fn fn_806344e0(screen: usize) {
 ///
 /// # Confidence
 /// high - one query, one zero test and one state id.
-pub unsafe fn fn_806346b0(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_button_decision(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6848));
     }
@@ -1416,7 +1424,7 @@ pub unsafe fn fn_806346b0(screen: usize) {
 ///
 /// # Confidence
 /// high - the three mode branches and all six clip ids are literal.
-pub unsafe fn fn_80634720(screen: usize) {
+pub unsafe fn number_of_people_change_initialize_state_exit_anime_end_check(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     number_of_people_change.set_unk_680(0);
     if platform::read_u16(0x8042_8732) as i32 == 3 {
@@ -1455,7 +1463,7 @@ pub unsafe fn fn_80634720(screen: usize) {
 /// Clears the `+0x5D8` pane flag, dispatches `0x808265C8`, clears
 /// `0x80429F7C + 0xAFC` and the per-player mode words, updates the four seat
 /// pairs and child panes, then either publishes the four status words or runs
-/// [`fn_80633570`]/[`fn_80633140`]; finally it flushes the save board at
+/// [`number_of_people_change_setup_player_types`]/[`number_of_people_change_disable_inactive_controllers`]; finally it flushes the save board at
 /// `0x80429F7C + 8`.
 ///
 /// # Safety
@@ -1464,7 +1472,7 @@ pub unsafe fn fn_80634720(screen: usize) {
 /// # Confidence
 /// medium - the long body is fully literal; the seat-permutation table at
 /// `0x807C7C20` and the player-mode block roles are `// inferred:`.
-pub unsafe fn fn_80634800(screen: usize) {
+pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     if abi_call2!(0x800C_9610, screen + DNumberOfPeopleChange::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
         return;
@@ -1488,8 +1496,9 @@ pub unsafe fn fn_80634800(screen: usize) {
         }
         let seat = platform::read_i32(seats + slot * 4) as usize;
         let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
-        if platform::read_u8(model + 0x261) != 0 {
-            platform::write_u8(model + 0x269, 1);
+        let icon = NumberOfPeopleModel::at(model);
+        if icon.unk_261() != 0 {
+            icon.set_unk_269(1);
         }
         platform::write_u32(modes + 900 + slot * 4, 0);
         let group = platform::read_u32(record + 0xA4) as usize;
@@ -1498,8 +1507,9 @@ pub unsafe fn fn_80634800(screen: usize) {
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         }
         let group = platform::read_u32(record + 0xA4) as usize;
-        platform::write_u32(group + 0x23C, 0);
-        platform::write_u8(group + 0x239, 0);
+        let group_view = NumberOfPeopleGroup::at(group);
+        group_view.set_unk_23c(0);
+        group_view.set_unk_239(0);
         record += 4;
     }
     if (number_of_people_change.unk_6c8() as i32) == 1 {
@@ -1509,8 +1519,8 @@ pub unsafe fn fn_80634800(screen: usize) {
             platform::write_i32(modes + 900 + slot * 4, value);
         }
     } else {
-        fn_80633570(screen);
-        fn_80633140(screen);
+        number_of_people_change_setup_player_types(screen);
+        number_of_people_change_disable_inactive_controllers(screen);
         platform::write_u8(platform::read_u32(0x8042_A2D8) as usize + 0xB8D, 1);
     }
     let board = modes + 8;
@@ -1548,7 +1558,7 @@ pub unsafe fn fn_80634800(screen: usize) {
 /// position lanes are semantically used, and path B's `bdnz` loop runs twice with
 /// `this += 8`, so it addresses two *pairs* of objects (`+0x64C`/`+0x650`, then
 /// `+0x654`/`+0x658`), not one pair with a `0xE4` stride.
-pub unsafe fn fn_80632dc0(this: usize) {
+pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(this);
     let one = platform::read_f32(crate::platform::rel(0x807C_7CA8));
     let fifty = platform::read_f32(crate::platform::rel(0x807C_7CAC));
@@ -1576,16 +1586,18 @@ pub unsafe fn fn_80632dc0(this: usize) {
                     staging.as_ptr() as u32
                 );
                 let target = ptr_at(this + target_index as usize * 4 + 0x64C);
-                platform::write_u32(target + 0xAC, result[0]);
-                platform::write_u32(target + 0xB0, result[1]);
-                platform::write_u32(target + 0xB4, result[2]);
+                let icon_5 = NumberOfPeopleModel::at(target);
+                icon_5.set_unk_ac(result[0]);
+                icon_5.set_unk_b0(result[1]);
+                icon_5.set_unk_b4(result[2]);
 
                 let source = ptr_at(this + source_index * 4 + 0x5DC);
                 let target = ptr_at(this + target_index as usize * 4 + 0x64C);
-                platform::write_u32(target + 0x220, platform::read_u32(source + 0x44));
-                platform::write_u32(target + 0x224, platform::read_u32(source + 0x48));
-                platform::write_f32(target + 0x228, one);
-                platform::write_f32(target + 0x25C, fifty);
+                let icon_6 = NumberOfPeopleModel::at(target);
+                icon_6.set_unk_220(platform::read_u32(source + 0x44));
+                icon_6.set_unk_224(platform::read_u32(source + 0x48));
+                icon_6.set_unk_228(one);
+                icon_6.set_unk_25c(fifty);
             }
             index += 1;
         }
@@ -1613,32 +1625,36 @@ pub unsafe fn fn_80632dc0(this: usize) {
         let mut step = 0usize;
         while step < 2 {
             let object = ptr_at(this + 0x64C + 8 * step);
-            let keep_x = platform::read_u32(object + 0xAC);
-            let keep_z = platform::read_u32(object + 0xB4);
-            platform::write_u32(object + 0xAC, keep_x);
-            platform::write_u32(object + 0xB0, result[1]);
-            platform::write_u32(object + 0xB4, keep_z);
+            let icon = NumberOfPeopleModel::at(object);
+            let keep_x = icon.unk_ac();
+            let keep_z = icon.unk_b4();
+            icon.set_unk_ac(keep_x);
+            icon.set_unk_b0(result[1]);
+            icon.set_unk_b4(keep_z);
 
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x64C + 8 * step);
-            platform::write_u32(object + 0x220, platform::read_u32(origin + 0x44));
-            platform::write_u32(object + 0x224, platform::read_u32(origin + 0x48));
-            platform::write_f32(object + 0x228, one);
-            platform::write_f32(object + 0x25C, fifty);
+            let icon_2 = NumberOfPeopleModel::at(object);
+            icon_2.set_unk_220(platform::read_u32(origin + 0x44));
+            icon_2.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_2.set_unk_228(one);
+            icon_2.set_unk_25c(fifty);
 
             let object = ptr_at(this + 0x650 + 8 * step);
-            let keep_x = platform::read_u32(object + 0xAC);
-            let keep_z = platform::read_u32(object + 0xB4);
-            platform::write_u32(object + 0xAC, keep_x);
-            platform::write_u32(object + 0xB0, result[1]);
-            platform::write_u32(object + 0xB4, keep_z);
+            let icon_3 = NumberOfPeopleModel::at(object);
+            let keep_x = icon_3.unk_ac();
+            let keep_z = icon_3.unk_b4();
+            icon_3.set_unk_ac(keep_x);
+            icon_3.set_unk_b0(result[1]);
+            icon_3.set_unk_b4(keep_z);
 
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x650 + 8 * step);
-            platform::write_u32(object + 0x220, platform::read_u32(origin + 0x44));
-            platform::write_u32(object + 0x224, platform::read_u32(origin + 0x48));
-            platform::write_f32(object + 0x228, one);
-            platform::write_f32(object + 0x25C, fifty);
+            let icon_4 = NumberOfPeopleModel::at(object);
+            icon_4.set_unk_220(platform::read_u32(origin + 0x44));
+            icon_4.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_4.set_unk_228(one);
+            icon_4.set_unk_25c(fifty);
             step += 1;
         }
     }
@@ -1676,7 +1692,7 @@ pub unsafe fn fn_80632dc0(this: usize) {
 /// medium - every load, store and call site is literal; the row/column meaning
 /// of the twelve-word block handed to `0x800B32E0` is not recoverable, so the
 /// words are emitted in the export's order.
-pub unsafe fn fn_806333d0(this: usize) {
+pub unsafe fn number_of_people_change_set_player_select_pos(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_7C9C)); // 0.0
     let mut slot = 0usize;
     while slot < 4 {
@@ -1756,7 +1772,7 @@ pub unsafe fn fn_806333d0(this: usize) {
 /// second probe's index is `0`, not `4*i`: `0x80632A50` is `li r4,0` and the
 /// `rlwinm r0,r27,2` result is consumed only by the `add` that re-selects the
 /// slot pointer.
-pub unsafe fn fn_806329e0(this: usize) {
+pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(this);
     let mut maximum = -1.0f32; // observed: 0x807C7C9C
     let mut index = 1usize;

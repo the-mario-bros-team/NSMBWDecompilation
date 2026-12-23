@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLudwigFire};
 use crate::game::bases::*;
 
@@ -34,7 +35,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the vtable and the cleared range are literal; the class identity is
 /// `// inferred:` from the adjacent `daLineTrain_c` bodies.
-pub unsafe fn fn_806eebc0(this: usize) -> usize {
+pub unsafe fn da_ludwig_fire_da_ludwig_fire_c(this: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80064110.
     abi_call1!(0x8006_4110, this);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_E7E0));
@@ -136,8 +137,7 @@ pub unsafe fn fn_806ef4a0(this: usize) -> usize {
     let mut descents = 0u32;
     loop {
         let owner = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(owner) as usize;
-        if abi_call1!(platform::read_u32(vtable + 0xC) as usize, owner) != 0 {
+        if abi_call1!(object_method(owner, 0xC), owner) != 0 {
             return current;
         }
         if descents == 4 {
@@ -179,8 +179,7 @@ pub unsafe fn fn_806ef580(this: usize, name: usize) -> bool {
     if colon != 0 {
         other = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A) as usize;
     abi_call2!(0x802E_1AB4, own_colon + 1, other) == 0
 }
@@ -235,9 +234,9 @@ pub unsafe fn fn_806eee20(owner: usize, source: usize) {
     while index < count {
         let rider = abi_call1!(0x8016_2D00, platform::read_u32(handles)) as usize;
         if rider != 0 && actor_state_is(rider, crate::platform::rel(0x8082_CB04)) {
-            platform::write_u32(rider + 0xAC, position[0]);
-            platform::write_u32(rider + 0xB0, position[1]);
-            platform::write_u32(rider + 0xB4, position[2]);
+            DBaseActor::at(rider).pos().set_x(f32::from_bits(position[0]));
+            DBaseActor::at(rider).pos().set_y(f32::from_bits(position[1]));
+            DBaseActor::at(rider).pos().set_z(f32::from_bits(position[2]));
         }
         handles += 4;
         index += 1;
@@ -289,9 +288,9 @@ pub unsafe fn fn_806eeca0(this: usize) -> u32 {
 
     let object = abi_call6!(0x8006_4680, 0x116, platform::read_u32(this + 0x28), 0, 0, 0, 0) as usize;
     platform::write_u32(object + 0x394, count as u32);
-    platform::write_f32(object + 0xAC, platform::read_f32(this));
-    platform::write_f32(object + 0xB0, platform::read_f32(this + 4));
-    platform::write_f32(object + 0xB4, platform::read_f32(this + 8));
+    DBaseActor::at(object).pos().set_x(platform::read_f32(this));
+    DBaseActor::at(object).pos().set_y(platform::read_f32(this + 4));
+    DBaseActor::at(object).pos().set_z(platform::read_f32(this + 8));
 
     let mut offset = 0i32;
     let mut index = 0i32;

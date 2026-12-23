@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFileFree};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{PointResultFreeColumn};
 
 
 /// Constructs a `dPointResultDateFile_c` screen in place.
@@ -39,7 +40,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dPointResultDateFile_c` table and vtable family.
-pub unsafe fn fn_8063a120(actor: usize) -> usize {
+pub unsafe fn point_result_date_file_free_construct(actor: usize) -> usize {
     let point_result_date_file_free = DPointResultDateFileFree::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -198,7 +199,7 @@ pub unsafe fn fn_8063a2b0(this: usize, free: i32) -> usize {
 /// Builds the four per-player records at `+0x2CC` and reorders them to
 /// controller order `{0,1,3,2}`.
 ///
-/// Reads the order table `0x80354E60` written by [`fn_807b2050`], fills each
+/// Reads the order table `0x80354E60` written by [`sc_crsin_execute_state_replay_res_wait_proc`], fills each
 /// record from the player base cell `0x80429FB0` (or clears it when
 /// `0x800B4710(i)` reports the player absent), then sorts the four records into
 /// `{0,1,3,2}` through a `0x70`-byte stack buffer. It finishes by running the two
@@ -225,31 +226,32 @@ pub unsafe fn fn_8063a2b0(this: usize, free: i32) -> usize {
 /// medium - every field, constant and callee is literal; the `0x1C`-byte record
 /// is copied as `0x1A` bytes with `+0x1A`/`+0x1B` left from the stack in the
 /// original (zero-filled here), and three callees stay address-only.
-pub unsafe fn fn_8063a960(this: usize) {
+pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
     let point_result_date_file_free = DPointResultDateFileFree::at(this);
     let base = platform::read_u32(0x8042_9FB0) as usize;
 
     for i in 0..4usize {
         let id = platform::read_u32(0x8035_4E60 + i * 4) as usize;
         let record = this + 0x2CC + id * 0x1C;
-        platform::write_u32(record + 0x14, id as u32);
+        let column_row = PointResultFreeColumn::at(record);
+        column_row.set_unk_14(id as u32);
         let present = abi_call1!(0x800B_4710, i as u32);
         if present == 0 {
-            platform::write_u8(record + 0x00, 0);
-            platform::write_u32(record + 0x04, 0);
-            platform::write_u8(record + 0x19, 0);
-            platform::write_u32(record + 0x08, 0);
-            platform::write_u32(record + 0x0C, 0);
-            platform::write_u32(record + 0x10, 0);
+            column_row.set_unk_0(0);
+            column_row.set_unk_4(0);
+            column_row.set_unk_19(0);
+            column_row.set_unk_8(0);
+            column_row.set_unk_c(0);
+            column_row.set_unk_10(0);
         } else {
-            platform::write_u8(record + 0x19, 1);
-            platform::write_u32(record + 0x04, platform::read_u32(base + i * 4 + 0x18));
-            platform::write_u8(record + 0x00, platform::read_u8(base + id + 0x58));
-            platform::write_u32(record + 0x08, platform::read_u32(base + i * 4 + 0x28));
-            platform::write_u32(record + 0x10, platform::read_u32(base + i * 4 + 0x38));
-            platform::write_u32(record + 0x0C, platform::read_u32(base + i * 4 + 0x08));
+            column_row.set_unk_19(1);
+            column_row.set_unk_4(platform::read_u32(base + i * 4 + 0x18));
+            column_row.set_unk_0(platform::read_u8(base + id + 0x58));
+            column_row.set_unk_8(platform::read_u32(base + i * 4 + 0x28));
+            column_row.set_unk_10(platform::read_u32(base + i * 4 + 0x38));
+            column_row.set_unk_c(platform::read_u32(base + i * 4 + 0x08));
         }
-        platform::write_u8(record + 0x18, 0);
+        column_row.set_unk_18(0);
         abi_call2!(crate::platform::rel(0x8063_A8C0), this, id as u32);
     }
 
@@ -502,7 +504,7 @@ pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
 /// # Confidence
 /// high - the `rlwinm`/`ori` pair is `& 0xFE | 1`, the four unrolled `stw`
 /// slots and the `rlwinm ...,2` id scaling are literal.
-pub unsafe fn fn_8063abe0(this: usize) {
+pub unsafe fn point_result_date_file_free_initialize_state_on_satge_wait(this: usize) {
     let point_result_date_file_free = DPointResultDateFileFree::at(this);
     let pane = point_result_date_file_free.unk_244() as usize;
     LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
@@ -625,33 +627,33 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
     }
     let mut record = (this as isize + column as isize * 0x1C) as usize;
     for _ in column..3 {
-        if platform::read_u8(record + 0x2E5) == 0 && platform::read_u8(record + 0x301) != 0 {
-            let old_2cc = platform::read_u32(record + 0x2CC);
-            let old_2d0 = platform::read_u32(record + 0x2D0);
-            let old_2d4 = platform::read_u32(record + 0x2D4);
-            let old_2d8 = platform::read_u32(record + 0x2D8);
-            let old_2dc = platform::read_u32(record + 0x2DC);
-            let old_2e0 = platform::read_u32(record + 0x2E0);
-            let old_2e4 = platform::read_u32(record + 0x2E4);
-            platform::write_u8(record + 0x2CC, platform::read_u8(record + 0x2E8));
-            platform::write_u32(record + 0x2D0, platform::read_u32(record + 0x2EC));
-            platform::write_u32(record + 0x2D4, platform::read_u32(record + 0x2F0));
-            platform::write_u32(record + 0x2D8, platform::read_u32(record + 0x2F4));
-            platform::write_u32(record + 0x2DC, platform::read_u32(record + 0x2F8));
-            platform::write_u32(record + 0x2E0, platform::read_u32(record + 0x2FC));
-            platform::write_u8(record + 0x2E5, platform::read_u8(record + 0x301));
+        if platform::read_u8(record + 0x2E5) == 0 && PointResultFreeColumn::at(record).unk_301() != 0 {
+            let old_2cc = PointResultFreeColumn::at(record).unk_2cc();
+            let old_2d0 = PointResultFreeColumn::at(record).unk_2d0();
+            let old_2d4 = PointResultFreeColumn::at(record).unk_2d4();
+            let old_2d8 = PointResultFreeColumn::at(record).unk_2d8();
+            let old_2dc = PointResultFreeColumn::at(record).unk_2dc();
+            let old_2e0 = PointResultFreeColumn::at(record).unk_2e0();
+            let old_2e4 = PointResultFreeColumn::at(record).unk_2e4();
+            platform::write_u8(record + 0x2CC, PointResultFreeColumn::at(record).unk_2e8());
+            PointResultFreeColumn::at(record).set_unk_2d0(PointResultFreeColumn::at(record).unk_2ec());
+            PointResultFreeColumn::at(record).set_unk_2d4(PointResultFreeColumn::at(record).unk_2f0());
+            PointResultFreeColumn::at(record).set_unk_2d8(PointResultFreeColumn::at(record).unk_2f4());
+            PointResultFreeColumn::at(record).set_unk_2dc(PointResultFreeColumn::at(record).unk_2f8());
+            PointResultFreeColumn::at(record).set_unk_2e0(PointResultFreeColumn::at(record).unk_2fc());
+            platform::write_u8(record + 0x2E5, PointResultFreeColumn::at(record).unk_301());
             platform::write_u8(record + 0x2E4, 1);
-            platform::write_u8(record + 0x2E8, (old_2cc >> 24) as u8);
-            platform::write_u32(record + 0x2EC, old_2d0);
-            platform::write_u32(record + 0x2F0, old_2d4);
-            platform::write_u32(record + 0x2F4, old_2d8);
-            platform::write_u32(record + 0x2F8, old_2dc);
-            platform::write_u32(record + 0x2FC, old_2e0);
-            platform::write_u8(record + 0x300, (old_2e4 >> 24) as u8);
-            platform::write_u8(record + 0x301, (old_2e4 >> 16) as u8);
-            platform::write_u8(record + 0x300, 1);
-        } else if platform::read_u32(record + 0x2D0) == platform::read_u32(record + 0x2EC) {
-            platform::write_u8(record + 0x300, 1);
+            PointResultFreeColumn::at(record).set_unk_2e8((old_2cc >> 24) as u8);
+            PointResultFreeColumn::at(record).set_unk_2ec(old_2d0);
+            PointResultFreeColumn::at(record).set_unk_2f0(old_2d4);
+            PointResultFreeColumn::at(record).set_unk_2f4(old_2d8);
+            PointResultFreeColumn::at(record).set_unk_2f8(old_2dc);
+            PointResultFreeColumn::at(record).set_unk_2fc(old_2e0);
+            PointResultFreeColumn::at(record).set_unk_300((old_2e4 >> 24) as u8);
+            PointResultFreeColumn::at(record).set_unk_301((old_2e4 >> 16) as u8);
+            PointResultFreeColumn::at(record).set_unk_300(1);
+        } else if PointResultFreeColumn::at(record).unk_2d0() == PointResultFreeColumn::at(record).unk_2ec() {
+            PointResultFreeColumn::at(record).set_unk_300(1);
         }
         record += 0x1C;
     }

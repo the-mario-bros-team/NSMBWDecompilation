@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+
+/// Vtable of daEnAutoscr_c, stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B3_33E8;
 
 
 /// Allocates and constructs one `0x528`-byte actor.
@@ -31,11 +35,11 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - allocation size, base constructor and vtable store are explicit.
-pub unsafe fn fn_80a032d0() -> usize {
-    let base = call1(FN_801628C0, 0x528) as usize;
+pub unsafe fn da_en_autoscr_c_class_init() -> usize {
+    let base = call1(F_BASE_NW, 0x528) as usize;
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_33E8));
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
     }
     base
 }

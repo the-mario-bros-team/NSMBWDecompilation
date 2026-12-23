@@ -9,12 +9,13 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DaJrFloorFireMgr};
 use crate::game::layouts::{DaJrFloorFireMgrExisting, DaJrFloorFireMgrSpawned, FBase};
+use crate::game::layouts::{DaJrFloorFireMgrOut};
 
 
 /// Constructs the actor whose class vtable is `0x807F3508`.
 ///
 /// Shares the two interface groups and the class-vtable layout of
-/// [`fn_806856e0`], but stops after the second wrapper: this class has no
+/// [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`], but stops after the second wrapper: this class has no
 /// `0x807EDF98`/`0x807EDF48` helper blocks.
 ///
 /// # Original
@@ -102,7 +103,7 @@ pub unsafe fn fn_806a8640(actor: usize) {
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_806a8560() -> usize {
+pub unsafe fn class_init_806a8560() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5F0) as usize;
     if actor != 0 {
         // observed: the C drops the `this` argument of 0x806A8640.
@@ -268,8 +269,8 @@ pub unsafe fn fn_806a8aa0(out: usize, owner: usize, position: usize) {
     // inferred: `fmuls f1,f1,f2` multiplies the forward scalar by the integer
     // count; the register-class mismatch is inherited from the export.
     platform::write_f32(out, base + forward * converted as f32);
-    platform::write_f32(out + 4, DaJrFloorFireMgr::at(owner).unk_420());
-    platform::write_f32(out + 8, 5500.0); // observed: 0x807CA4D8
+    DaJrFloorFireMgrOut::at(out).set_unk_4(DaJrFloorFireMgr::at(owner).unk_420());
+    DaJrFloorFireMgrOut::at(out).set_unk_8(5500.0); // observed: 0x807CA4D8
 }
 
 /// Destroys one registered `daJrFloorFire_c` state object of vtable `0x807F3858`.

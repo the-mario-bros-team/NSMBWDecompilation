@@ -1,0 +1,26 @@
+{
+  "name": "WmMapTrack",
+  "base": null,
+  "size": 260,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 256,
+      "size": 4,
+      "type": "f32",
+      "name": "target"
+    }
+  ]
+}

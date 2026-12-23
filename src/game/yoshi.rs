@@ -10,13 +10,13 @@
 //!
 //! | address | Rust function | role |
 //! |---|---|---|
-//! | `0x80152480` | [`fn_80152480`] | copy the owner's 12-word interaction state block |
-//! | `0x80152520` | [`fn_80152520`] | forward a 0x10-byte query to the owner's virtual `+0x50` slot |
-//! | `0x801525A0` | [`fn_801525A0`] | start/stop the secondary target animation and notify the primary target |
-//! | `0x80152750` | [`fn_80152750`] | forward a query to the secondary target's virtual `+0x3EC` slot |
-//! | `0x80152880` | [`fn_80152880`] | spawn `Wm_mr_ystonguehit` once and play sound `0x159` |
-//! | `0x80154550` | [`fn_80154550`] | five-level `+0x30` chain walk with tail recursion |
-//! | `0x80154630` | [`fn_80154630`] | compare the last `':'`-separated name component |
+//! | `0x80152480` | [`da_yoshi_get_tongue_tip_mtx`] | copy the owner's 12-word interaction state block |
+//! | `0x80152520` | [`da_yoshi_get_mouth_mtx`] | forward a 0x10-byte query to the owner's virtual `+0x50` slot |
+//! | `0x801525A0` | [`da_yoshi_set_star`] | start/stop the secondary target animation and notify the primary target |
+//! | `0x80152750` | [`da_yoshi_calc_star_count`] | forward a query to the secondary target's virtual `+0x3EC` slot |
+//! | `0x80152880` | [`da_yoshi_set_tongue_hit_effect`] | spawn `Wm_mr_ystonguehit` once and play sound `0x159` |
+//! | `0x80154550` | [`s_f_state_virtual_id_da_yoshi_super_id`] | five-level `+0x30` chain walk with tail recursion |
+//! | `0x80154630` | [`s_f_state_id_da_yoshi_is_same_name`] | compare the last `':'`-separated name component |
 //!
 //! # Original address ranges
 //!
@@ -63,8 +63,8 @@
 //!
 //! # Start here
 //!
-//! [`fn_80152880`] is the visible tongue effect: one latch, one effect spawn
-//! and one sound id. [`fn_80154550`] is the smallest complete control-flow
+//! [`da_yoshi_set_tongue_hit_effect`] is the visible tongue effect: one latch, one effect spawn
+//! and one sound id. [`s_f_state_virtual_id_da_yoshi_super_id`] is the smallest complete control-flow
 //! example of the `+0x30` chain family; compare it with `0x80040720` in
 //! [`crate::runtime::cpp`].
 //!
@@ -80,7 +80,7 @@
 //!
 //! # Confidence summary
 //!
-//! Six bodies are `high`; [`fn_801525A0`] is `medium` because the owner's
+//! Six bodies are `high`; [`da_yoshi_set_star`] is `medium` because the owner's
 //! virtual `+0x3E0` slot and the `+0x38C` byte are only described by their call
 //! shape. All stores and calls are explicit in the evidence.
 

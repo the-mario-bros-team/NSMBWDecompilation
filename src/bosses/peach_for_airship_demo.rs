@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent state table.
-pub unsafe fn fn_80721030(actor: usize) -> usize {
+pub unsafe fn da_peach_for_airship_demo_da_peach_for_airship_demo_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaPeachForAirshipDemo::OFFSET_VPTR, crate::platform::rel(0x8080_A270));
@@ -76,7 +76,7 @@ pub unsafe fn fn_80721030(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80721140_FUN_80721140.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_80721030`]; clip holder `+0x5C0`,
+/// * `this` - actor built by [`da_peach_for_airship_demo_da_peach_for_airship_demo_c`]; clip holder `+0x5C0`,
 ///   animation `+0x584`, model `+0x544`, accessor `+0x524`.
 /// * `free` - positive when the actor storage should be released.
 ///
@@ -95,7 +95,7 @@ pub unsafe fn fn_80721030(actor: usize) -> usize {
 /// # Confidence
 /// high - every offset and callee is literal; the `this + 0x584 != 0` guard is
 /// reproduced verbatim even though a nonzero offset always satisfies it.
-pub unsafe fn fn_80721140(this: usize, free: i32) -> usize {
+pub unsafe fn da_peach_for_airship_demo_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_6A70, this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 0xFFFF_FFFF);
         // observed: `param_1 + 0x584 != 0` is always true; kept for fidelity.
@@ -210,7 +210,7 @@ pub unsafe fn fn_807216e0(this: usize) -> i32 {
 ///
 /// # Side effects
 /// Writes zero to the six halfwords `+0x604`, `+0x606`, `+0x608`, `+0x60A`,
-/// `+0x60C` and `+0x60E`. The constructor [`fn_80721030`] calls this.
+/// `+0x60C` and `+0x60E`. The constructor [`da_peach_for_airship_demo_da_peach_for_airship_demo_c`] calls this.
 ///
 /// # Safety
 /// `this` must be live for `+0x604..+0x610`.
@@ -380,7 +380,7 @@ pub unsafe fn fn_80721a90(this: usize) {
 ///
 /// # Confidence
 /// high - the string, every offset and all callees are literal.
-pub unsafe fn fn_80721b20(this: usize) {
+pub unsafe fn da_peach_for_airship_demo_initialize_state_demo_wait(this: usize) {
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_D13C))));
     let scale = platform::read_f32(crate::platform::rel(0x807C_D130));
     DBaseActor::at(this as usize).speed().set_x(scale);
@@ -448,7 +448,7 @@ pub unsafe fn fn_80721b20(this: usize) {
 ///
 /// # Confidence
 /// high - the string, offsets and calls are literal.
-pub unsafe fn fn_80721d10(this: usize) {
+pub unsafe fn da_peach_for_airship_demo_initialize_state_demo_find(this: usize) {
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_D13C))));
     let face = abi_call2!(0x8009_6240, this, this + DBaseActor::OFFSET_POS) as u8;
     DActor::at(this as usize).set_facing(face);
@@ -511,7 +511,7 @@ pub unsafe fn fn_80721d10(this: usize) {
 /// high - every call, string and duration constant is literal; `0x80721800` is
 /// kept as an address-only call because its own decompilation is not part of
 /// this pass.
-pub unsafe fn fn_80721e20(this: usize) {
+pub unsafe fn da_peach_for_airship_demo_execute_state_demo_find(this: usize) {
     vmethod0(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x1C);
     vmethod0(this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 0x14);
     abi_call1!(0x8006_CDE0, this);
@@ -632,7 +632,7 @@ pub unsafe fn fn_80721e20(this: usize) {
 ///
 /// # Confidence
 /// high - the strings, sound ids, manager globals and offsets are literal.
-pub unsafe fn fn_80722000(this: usize) {
+pub unsafe fn da_peach_for_airship_demo_initialize_state_carry_away(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_D130));
     DBaseActor::at(this as usize).speed().set_x(scale);
     DBaseActor::at(this as usize).speed().set_y(scale);
@@ -701,15 +701,15 @@ pub unsafe fn fn_80722000(this: usize) {
 ///
 /// # Confidence
 /// high - the six loads/target stores and the virtual tick are literal.
-pub unsafe fn fn_80722110(this: usize) {
+pub unsafe fn da_peach_for_airship_demo_execute_state_carry_away(this: usize) {
     vmethod0(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x1C);
     let target = DaPeachForAirshipDemo::at(this).carry_target() as usize;
-    DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(target + 0xAC)));
-    DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(target + 0xB0)));
-    DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(target + 0xB4)));
-    DBaseActor::at(this as usize).angle().set_x((platform::read_u16(target + 0x100)) as i16);
-    DBaseActor::at(this as usize).angle().set_y((platform::read_u16(target + 0x102)) as i16);
-    DBaseActor::at(this as usize).angle().set_z((platform::read_u16(target + 0x104)) as i16);
+    DBaseActor::at(this as usize).pos().set_x(f32::from_bits(DBaseActor::at(target).pos().x().to_bits()));
+    DBaseActor::at(this as usize).pos().set_y(f32::from_bits(DBaseActor::at(target).pos().y().to_bits()));
+    DBaseActor::at(this as usize).pos().set_z(f32::from_bits(DBaseActor::at(target).pos().z().to_bits()));
+    DBaseActor::at(this as usize).angle().set_x(((DBaseActor::at(target).angle().x() as u16)) as i16);
+    DBaseActor::at(this as usize).angle().set_y(((DBaseActor::at(target).angle().y() as u16)) as i16);
+    DBaseActor::at(this as usize).angle().set_z(((DBaseActor::at(target).angle().z() as u16)) as i16);
 }
 
 /// Stores the `+0x63C` word and forwards it through slot `+0xD4`.
@@ -995,7 +995,7 @@ pub unsafe fn fn_80722180(this: usize, _unused: u32, xf: usize, model: usize) {
 
 /// Destroys a `game::bases` object and optionally frees it.
 ///
-/// Same 88-byte shape as [`fn_8075a5a0`] and [`fn_8072c830`]: with a non-null
+/// Same 88-byte shape as [`fn_8075a5a0`] and [`rot_barnar_destroy_bases_object`]: with a non-null
 /// `this` it runs the generic sub-object destructor `0x8015F800` with a zero mode
 /// word, then releases the storage through `0x802B9280` when the caller's `free`
 /// flag is positive.
@@ -1116,7 +1116,7 @@ pub unsafe fn fn_807227e0(object: usize, name: usize) -> bool {
 
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
 ///
-/// Per-class copy of [`fn_807203d0`]; the byte stream at `0x80722700` is
+/// Per-class copy of [`peach_castle_block_walk_child_chain`]; the byte stream at `0x80722700` is
 /// identical to it (same SHA-1 over all 224 bytes), so the body and its
 /// rationale are the same, including the self-recursive tail.
 ///

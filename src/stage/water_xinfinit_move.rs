@@ -34,7 +34,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the counter, the guard and the call are literal.
-pub unsafe fn fn_80753b20(this: usize) {
+pub unsafe fn da_water_xinfinit_move_execute_state_move(this: usize) {
     let base_actor = DBaseActor::at(this);
     let timer = platform::read_i32(this + DaWaterXinfinitMove::OFFSET_UNK_1A498);
     if timer != 0 {
@@ -64,7 +64,7 @@ pub unsafe fn fn_80753b20(this: usize) {
 ///
 /// # Side effects
 /// Calls the `+0x394` virtual slot with `0x80831FD0`, or calls
-/// [`fn_807537d0`] and stores the result back at `+0xB0`.
+/// [`water_xinfinit_move_step_window_latch`] and stores the result back at `+0xB0`.
 ///
 /// # Safety
 /// `this` must be live and the `+0x394` vtable valid.
@@ -76,7 +76,7 @@ pub unsafe fn fn_80753b20(this: usize) {
 /// `(+0x358 | +0x35C) == 0`; the Ghidra export's two masked tests are not what
 /// the object code does. Everything else - the `+0x1A4A4`/`+0x348` settled
 /// pairs and the `0x80831FD0` slot argument - is literal.
-pub unsafe fn fn_807538e0(this: usize) {
+pub unsafe fn da_water_xinfinit_move_execute_state_switch_wait(this: usize) {
     let water_xinfinit_move = DaWaterXinfinitMove::at(this);
     let base_actor = DBaseActor::at(this);
     // observed 0x807538F8..0x80753914: both words are ANDed with the pair at
@@ -98,7 +98,7 @@ pub unsafe fn fn_807538e0(this: usize) {
     let direction = DActor::at(this).facing();
     let settled = (side == 0 && direction == 0) || (side == 1 && direction == 1);
     if !settled {
-        let moved = fn_807537d0(base_actor.pos().y(), this);
+        let moved = water_xinfinit_move_step_window_latch(base_actor.pos().y(), this);
         base_actor.pos().set_y(moved);
     }
 }
@@ -129,7 +129,7 @@ pub unsafe fn fn_807538e0(this: usize) {
 /// high - the countdown, the `f32` resample and both mask tests are explicit;
 /// the `+0x394` vtable is called through the slot address as the brief
 /// requires.
-pub unsafe fn fn_807539e0(this: usize) {
+pub unsafe fn da_water_xinfinit_move_execute_state_switch_move(this: usize) {
     let water_xinfinit_move = DaWaterXinfinitMove::at(this);
     let base_actor = DBaseActor::at(this);
     let actor = DActor::at(this);
@@ -193,7 +193,7 @@ pub unsafe fn fn_807539e0(this: usize) {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// `daWaterMove_c` state table that shares this vtable family.
-pub unsafe fn fn_807531d0() -> usize {
+pub unsafe fn da_water_xinfinit_move_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x1A4C8) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -291,7 +291,7 @@ pub unsafe fn fn_807531d0() -> usize {
 ///
 /// # Confidence
 /// high - every name, descriptor and parameter address is explicit.
-pub unsafe fn fn_80753ce0() {
+pub unsafe fn da_water_xinfinit_move_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_1F90),
         crate::platform::rel(0x8081_317C),
@@ -340,7 +340,7 @@ pub unsafe fn fn_80753ce0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80753f60(state: usize, free: i32) -> usize {
+pub unsafe fn da_water_xinfinit_move_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -372,7 +372,7 @@ pub unsafe fn fn_80753f60(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - both calls and both offsets are literal; `0x800EDEB0` and
 /// `0x800EBB30` are unclaimed and are named by address only.
-pub unsafe fn fn_80753780(this: usize) -> u32 {
+pub unsafe fn water_xinfinit_move_refresh_effect(this: usize) -> u32 {
     abi_call1!(0x800E_DEB0, this + DaWaterXinfinitMove::OFFSET_UNK_514);
     abi_call2!(
         0x800E_BB30,
@@ -418,9 +418,9 @@ pub unsafe fn fn_80753780(this: usize) -> u32 {
 /// # Confidence
 /// high - all five call targets, the three array descriptors, the twelve
 /// offsets and the `free > 0` guard are literal; the class name is
-/// `// inferred:` from [`fn_807531d0`], the constructor of the same size that
+/// `// inferred:` from [`da_water_xinfinit_move_c_class_init`], the constructor of the same size that
 /// fills exactly these fields.
-pub unsafe fn fn_80753b80(this: usize, free: i32) -> usize {
+pub unsafe fn da_water_move_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the `this + 0x514`, `this + 0xD3F0` and `this + 0x554`
         // `addic.` guards can only fail when `this` is negative, so they are
@@ -450,7 +450,7 @@ pub unsafe fn fn_80753b80(this: usize, free: i32) -> usize {
     this
 }
 
-/// Steps the `+0x1A4A8` window exactly like [`fn_80752ac0`] and latches the
+/// Steps the `+0x1A4A8` window exactly like [`water_move_step_bounce_window`] and latches the
 /// matching `+0x1A490`/`+0x1A494` word into `+0x1A498`.
 ///
 /// # Original
@@ -473,9 +473,9 @@ pub unsafe fn fn_80753b80(this: usize, free: i32) -> usize {
 /// high - the offsets (including the two `addis`-relative window bases), the
 /// `0x807CE8A0 = 0.0625` / `0x807CE8A4 = 0.125` constants, the `+0x1A4B0`
 /// clamp and the two latch writes are literal. `cmpli 1` restricts the
-/// negation to the exact direction value `1`, unlike [`fn_80752ac0`]'s
+/// negation to the exact direction value `1`, unlike [`water_move_step_bounce_window`]'s
 /// `cmpli 1` on a plain byte.
-pub unsafe fn fn_807537d0(x: f32, this: usize) -> f32 {
+pub unsafe fn water_xinfinit_move_step_window_latch(x: f32, this: usize) -> f32 {
     let actor = DActor::at(this);
     let water_xinfinit_move = DaWaterXinfinitMove::at(this);
     let direction = actor.facing();

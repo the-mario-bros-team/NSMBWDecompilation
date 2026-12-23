@@ -629,7 +629,7 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the rectangle fill, the four-slot loop and all four comparisons are
 /// literal; the stage lookup is the same chain already modelled by
-/// [`fn_806514d0`].
+/// [`big_hana_mgr_create_actor_from_sprite`].
 pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;

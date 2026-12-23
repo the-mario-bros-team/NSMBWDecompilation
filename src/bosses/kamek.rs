@@ -30,7 +30,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - clip name and call order are literal.
-pub unsafe fn fn_80c1ea60(actor: usize) {
+pub unsafe fn da_en_boss_kameck_initialize_state_fumi_hit(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [0u32; 5]);
     clip[0] = platform::call2(0x8023_A190, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_FFF8));
     platform::call5(
@@ -86,7 +86,7 @@ pub unsafe fn fn_80c1ea60(actor: usize) {
 ///
 /// # Confidence
 /// high - every store, call and callback address is literal.
-pub unsafe fn fn_80c1c740(this: usize) -> usize {
+pub unsafe fn da_en_boss_kameck_da_en_boss_kameck_c(this: usize) -> usize {
     platform::call1(0x800A_88A0, this as u32);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x80C6_01CC));
     DaEnBossKameck::at(this).set_ramp_level(0);
@@ -302,7 +302,7 @@ pub unsafe fn fn_80c1d2d0(actor: usize, point: usize) -> u32 {
 /// `work/ghidra/rel-d_en_bossNP/export/80c1d6f0_FUN_80c1d6f0.c`.
 ///
 /// # Arguments
-/// None in the export; [`fn_80c1e420`] calls it with the actor even though the
+/// None in the export; [`da_en_boss_kameck_execute_state_appear`] calls it with the actor even though the
 /// body reads only the two globals (the dropped argument is harmless in EABI).
 ///
 /// # Returns
@@ -392,7 +392,7 @@ pub unsafe fn fn_80c1d780(actor: usize) {
 /// # Confidence
 /// high - every offset, constant and call is literal; the BSS descriptor is
 /// passed through unchanged.
-pub unsafe fn fn_80c1dbc0(actor: usize) {
+pub unsafe fn da_en_boss_kameck_execute_state_disappear(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
     let mut timer = DaEnBossKameck::at(actor).ramp_level() - platform::read_i32(crate::platform::rel(0x80C6_00F4));
@@ -470,7 +470,7 @@ pub unsafe fn fn_80c1dbc0(actor: usize) {
 /// # Confidence
 /// medium - the branch order, constants and stores are literal; the export
 /// prints `FUN_80c1d6f0` with a dropped actor argument.
-pub unsafe fn fn_80c1e420(actor: usize) {
+pub unsafe fn da_en_boss_kameck_execute_state_appear(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
     let mut timer = DaEnBossKameck::at(actor).ramp_level() + platform::read_i32(crate::platform::rel(0x80C6_00F0));
@@ -606,7 +606,7 @@ pub unsafe fn fn_80c1d350(_unused: u32, point: usize, kind: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the loop bound, the `16.0` band and the class tag are literal; the
-/// caller `fn_80c1e420` supplies the two arguments.
+/// caller `da_en_boss_kameck_execute_state_appear` supplies the two arguments.
 pub unsafe fn fn_80c1d430(actor: usize, point: usize) -> u32 {
     let mut index = 0u32;
     let result;
@@ -735,7 +735,7 @@ pub unsafe fn fn_80c1df40(a: usize, b: usize) {
 /// Allocates `0x1238` bytes and constructs the actor.
 ///
 /// `// observed:` the allocation result is tested for null and the constructor
-/// [`fn_80c1c740`] runs only on success. The export prints the constructor with
+/// [`da_en_boss_kameck_da_en_boss_kameck_c`] runs only on success. The export prints the constructor with
 /// no argument, but the receiver is the freshly allocated object.
 ///
 /// # Original
@@ -755,10 +755,10 @@ pub unsafe fn fn_80c1df40(a: usize, b: usize) {
 /// # Confidence
 /// medium - allocation and guard are literal; the dropped receiver of
 /// `FUN_80c1c740` is reconstructed as the allocated object.
-pub unsafe fn fn_80c1c690() -> usize {
+pub unsafe fn da_en_boss_kameck_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1238) as usize;
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C1_C740u32), || fn_80c1c740(this));
+        platform::in_frame(crate::platform::rel(0x80C1_C740u32), || da_en_boss_kameck_da_en_boss_kameck_c(this));
     }
     this // r3: the new actor (the constructor returns it), or 0
 }
@@ -863,7 +863,7 @@ pub unsafe fn fn_80c21180(this: usize, free_it: i32) -> usize {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0x15C8`-byte actor constructor [`fn_80c215c0`]; the second
+/// bytes before the `0x15C8`-byte actor constructor [`da_en_boss_koopa_c_class_init`]; the second
 /// half [`fn_80c21590`] is `0x30` bytes further on.
 ///
 /// # Original
@@ -894,7 +894,7 @@ pub unsafe fn fn_80c21560(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0x15C8`-byte actor constructor [`fn_80c215c0`]; the first
+/// bytes before the `0x15C8`-byte actor constructor [`da_en_boss_koopa_c_class_init`]; the first
 /// half [`fn_80c21560`] is `0x30` bytes earlier.
 ///
 /// # Original

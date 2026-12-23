@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCc};
 use crate::game::layouts::{DActor, DaPlBase, DaYoshiFire};
 use crate::game::bases::*;
 
@@ -39,7 +40,7 @@ use crate::game::bases::*;
 /// high - the size, vtables and every field offset are explicit.
 ///
 /// Symbol: `daYoshiFire_c_classInit()`
-pub unsafe fn fn_807a4f60() -> usize {
+pub unsafe fn da_yoshi_fire_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x500) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110; the actor
@@ -96,13 +97,10 @@ pub unsafe fn fn_807a4f60() -> usize {
 /// medium - the flow and every virtual slot are explicit; the collision-record
 /// field roles are inferred from this cluster.
 pub unsafe fn fn_807a5230(record: usize, other_record: usize) {
-    let other_actor = platform::read_u32(other_record + 4) as usize;
-    let self_actor = platform::read_u32(record + 4) as usize;
+    let other_actor = DCc::at(other_record).owner() as usize;
+    let self_actor = DCc::at(record).owner() as usize;
 
-    platform::write_u8(
-        record + 0xA1,
-        platform::read_u8(record + 0xA1) | 2,
-    );
+    DCc::at(record).set_unk_a1(DCc::at(record).unk_a1() | 2);
 
     if DActor::at(other_actor).kind().wrapping_sub(1) < 2 {
         let other_name = actor_method0(other_actor, 0x6C) as usize;
@@ -110,19 +108,13 @@ pub unsafe fn fn_807a5230(record: usize, other_record: usize) {
         let self_name = actor_method0(self_actor, 0x6C) as usize;
 
         if platform::read_u8(self_name) == other_first {
-            platform::write_u16(
-                record + 0x98,
-                platform::read_u16(record + 0x98) & 0xFFFE,
-            );
+            DCc::at(record).set_unk_98(DCc::at(record).unk_98() & 0xFFFE);
         } else if actor_method0(other_actor, 0x3F0) == 0 {
             if (DaPlBase::at(other_actor).powerup()) as i32 != 3 {
                 crate::platform::in_frame(crate::platform::rel(0x807A_5410u32), || fn_807a5410(self_actor));
             }
         } else {
-            platform::write_u16(
-                record + 0x98,
-                platform::read_u16(record + 0x98) & 0xFFFE,
-            );
+            DCc::at(record).set_unk_98(DCc::at(record).unk_98() & 0xFFFE);
         }
     }
 }
@@ -159,7 +151,7 @@ pub unsafe fn fn_807a5410(actor: usize) {
     let mut position_fire = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut position_ice = crate::platform::GuestLocal::new( [0u32; 2]);
 
-    let hit_kind = platform::read_i32(actor + 0x3CC);
+    let hit_kind = DaYoshiFire::at(actor).unk_3cc();
     if hit_kind == 0 {
         abi_call5!(0x8016_C890, crate::platform::rel(0x8081_CBE4u32), 0, actor + 0xAC, 0, 0);
         let sound = platform::read_u32(0x8042_9D60);

@@ -4,27 +4,6 @@
   "size": null,
   "fields": [
     {
-      "offset": 128,
-      "size": 4,
-      "type": "f32",
-      "name": "pos",
-      "evidence": "x of the element position (fn_800b7a20, fn_800b6690)"
-    },
-    {
-      "offset": 132,
-      "size": 4,
-      "type": "f32",
-      "name": "pos_y",
-      "evidence": "y of the element position (fn_800b7a20, fn_800b6690)"
-    },
-    {
-      "offset": 136,
-      "size": 4,
-      "type": "f32",
-      "name": "pos_z",
-      "evidence": "z of the element position (fn_800b7a20)"
-    },
-    {
       "offset": 148,
       "size": 4,
       "type": "f32",

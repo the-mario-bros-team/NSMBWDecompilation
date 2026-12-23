@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSlideKinoko, FBase};
 use crate::game::layouts::{DActor, DaLiftSlideKinokoChild};
+use crate::game::layouts::{DaLiftSlideKinokoNode};
 
 
 /// Steps one bite/gear countdown and re-applies the plane heights.
@@ -37,7 +38,7 @@ use crate::game::layouts::{DActor, DaLiftSlideKinokoChild};
 ///
 /// # Confidence
 /// high - the countdown, the wrap, the sound id and the two calls are literal.
-pub unsafe fn fn_806ddf50(actor: usize) {
+pub unsafe fn execute_state_stretch_move(actor: usize) {
     let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
@@ -81,7 +82,7 @@ pub unsafe fn fn_806ddf50(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_806ddf50`] with three differences: the state is
+/// Same shape as [`execute_state_stretch_move`] with three differences: the state is
 /// `0x8082DE28`, the phase step is `0x2C8` clamped to `0` when it does not go
 /// negative, and the sound id is `0x2C4`.
 ///
@@ -90,8 +91,8 @@ pub unsafe fn fn_806ddf50(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp direction, the state pointer and the sound id are literal and
-/// differ from [`fn_806ddf50`] exactly as the export shows.
-pub unsafe fn fn_806de1c0(actor: usize) {
+/// differ from [`execute_state_stretch_move`] exactly as the export shows.
+pub unsafe fn execute_state_shrink_move(actor: usize) {
     let remaining = crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_724().wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_724(remaining);
     if remaining == 0 {
@@ -147,7 +148,7 @@ pub unsafe fn fn_806de1c0(actor: usize) {
 /// medium - the countdown, branch, phase step and sine argument are literal;
 /// the reset target is a virtual call and `0x8082DDA8` is a BSS cell whose
 /// contents are never written by this REL.
-pub unsafe fn fn_806de0b0(this: usize) {
+pub unsafe fn execute_state_shrink_ready(this: usize) {
     let remaining = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_724().wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_724(remaining);
 
@@ -164,7 +165,7 @@ pub unsafe fn fn_806de0b0(this: usize) {
     }
 }
 
-/// Byte-for-byte twin of [`fn_806de0b0`] with the `0x8082DEA8` reset
+/// Byte-for-byte twin of [`execute_state_shrink_ready`] with the `0x8082DEA8` reset
 /// descriptor.
 ///
 /// # Original
@@ -180,7 +181,7 @@ pub unsafe fn fn_806de0b0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_806de0b0`]; only the interface argument (`0x8082DEA8` rather
+/// Same as [`execute_state_shrink_ready`]; only the interface argument (`0x8082DEA8` rather
 /// than `0x8082DDA8`) and one branch displacement differ.
 ///
 /// # Safety
@@ -189,7 +190,7 @@ pub unsafe fn fn_806de0b0(this: usize) {
 /// # Confidence
 /// medium - the two ranges differ in exactly two words; both are transcribed
 /// literally, and the reset descriptor is a BSS cell.
-pub unsafe fn fn_806de320(this: usize) {
+pub unsafe fn execute_state_stretch_ready(this: usize) {
     let remaining = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_724().wrapping_sub(1);
     crate::game::layouts::DaLiftSlideKinoko::at(this as usize).set_unk_724(remaining);
 
@@ -304,7 +305,7 @@ pub unsafe fn fn_806dd650(actor: usize) {
 /// # Confidence
 /// high - every allocation, store, element size and element count is explicit;
 /// the class identity is `// unknown:`.
-pub unsafe fn fn_806dce40() -> usize {
+pub unsafe fn class_init_806dce40() -> usize {
     let this = abi_call1!(0x8016_28C0, 0x728) as usize;
     if this != 0 {
         abi_call1!(0x8006_6FC0, this);
@@ -386,7 +387,7 @@ pub unsafe fn fn_806dd510(actor: usize) {
 /// literal; only the meaning of `0x80353A64` is `// unknown:`.
 pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
     let _ = owner;
-    let child = platform::read_u32(node + 4) as usize;
+    let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
     if DaLiftSlideKinokoChild::at(child).unk_38c() == 3 && (DaLiftSlideKinokoChild::at(child).unk_4fc() & 1) != 0 {
         let queried = vmethod0(child + 0x394, 0x28) as usize;
         // observed: the C's `(-value | value) < 0` is the sign test of the
@@ -485,19 +486,19 @@ pub unsafe fn fn_806ddba0(actor: usize) {
         let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
-            let child = platform::read_u32(node + 4) as usize;
+            let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
             if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) != 0 {
-                platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+                platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
             }
             let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
                 if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
                 } else {
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
                 }
             }
-            node = platform::read_u32(node + 0x0C) as usize;
+            node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
         }
         index += 1;
     }
@@ -509,28 +510,28 @@ pub unsafe fn fn_806ddba0(actor: usize) {
 
     let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
         if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) == 0 {
             let mut rescale = true;
             let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
                 if platform::read_u32(child + DActor::OFFSET_BC + 136) & 0x3F == 0 {
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) & 0xF7);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() & 0xF7);
                 } else {
                     rescale = false;
-                    platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+                    platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
                 }
             }
             if rescale {
                 // observed 0x806DDCFC..0x806DDD08: `lfs f0,0x714` / `lfs f1,0x24` /
                 // `fdivs f0,f31,f0` / `fmuls f0,f0,f1` - one rounding to binary32.
                 let factor = total / DaLiftSlideKinoko::at(actor).total_height();
-                platform::write_f32(node + 0x24, factor * platform::read_f32(node + 0x24));
+                platform::write_f32(node + DaLiftSlideKinokoNode::OFFSET_UNK_24, factor * DaLiftSlideKinokoNode::at(node).unk_24());
             }
         } else {
-            platform::write_u8(node + 0x30, platform::read_u8(node + 0x30) | 8);
+            platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
     }
 
     DaLiftSlideKinoko::at(actor).set_total_height(total);
@@ -576,7 +577,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
         let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
-            let child = platform::read_u32(node + 4) as usize;
+            let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
             let kind = DActor::at(child).kind() as i8;
             if kind == 1 || kind == 2 {
                 let result = actor_method0(child, 0x6C) as usize;
@@ -585,7 +586,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
                     presence[slot as usize] = 1;
                 }
             }
-            node = platform::read_u32(node + 0x0C) as usize;
+            node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
         }
         index += 1;
     }
@@ -593,7 +594,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     // observed: the C repeats the scan over the first list a second time.
     let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
         let kind = DActor::at(child).kind() as i8;
         if kind == 1 || kind == 2 {
             let result = actor_method0(child, 0x6C) as usize;
@@ -602,7 +603,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
                 presence[slot as usize] = 1;
             }
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = DaLiftSlideKinokoNode::at(node).unk_c() as usize;
     }
 
     let mut changed = false;
@@ -628,7 +629,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
     }
 }
 
-/// Tears down the `0x700`-byte lift object and optionally frees it.
+/// Tears down the `0x728`-byte lift object and optionally frees it.
 ///
 /// # Original
 /// - Ghidra: `FUN_806de400` at `0x806DE400` (204 bytes)
@@ -636,7 +637,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de400_FUN_806de400.c`
 ///
 /// # Arguments
-/// * `object` - object built by [`fn_806dec80`]; may be null.
+/// * `object` - object built by [`class_init_806dce40`]; may be null.
 /// * `free` - when positive, the storage is released after teardown.
 ///
 /// # Returns
@@ -673,7 +674,7 @@ pub unsafe fn fn_806de400(object: usize, free: i32) -> usize {
     object
 }
 
-/// Destroys the rider table and optionally frees the actor.
+/// Tears down the actor through `0x8015F800` and optionally frees it.
 ///
 /// # Original
 /// - Ghidra: `FUN_806deb00` at `0x806DEB00` (88 bytes)
@@ -837,8 +838,8 @@ pub unsafe fn fn_806dda10(this: usize, angle: i16) -> f32 {
     amplitude - amplitude * cosine
 }
 
-/// Re-runs the `+0x394` base reset, the three sub-movers and the four `+0x5A8`
-/// sub-objects, then re-seats the seat vector at `+0x474`.
+/// Re-runs the `+0x394` base reset, the three sub-movers and the `+0x5A8` lane
+/// state, read through `0x800DF890`, then re-seats the seat vector at `+0x474`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806dd1a0` at `0x806DD1A0` (332 bytes)
@@ -937,7 +938,7 @@ pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
 /// # Confidence
 /// high - the accepted/cleared target flag, the `0x8025C4xx`/`0x8023Cxxx` call
 /// chain, the `1.0` at `0x807CB9B0` and the `+0x3F8`/`+0x6EC` offsets are all
-/// literal in the raw stream and match the already-translated `fn_806cf250`
+/// literal in the raw stream and match the already-translated `rebuild_rope_attachment`
 /// twin; only the render-chain roles are `// unknown:`.
 pub unsafe fn fn_806dd550(this: usize) {
     let mut descriptor = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);

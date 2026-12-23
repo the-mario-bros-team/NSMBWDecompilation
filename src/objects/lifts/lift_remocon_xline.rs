@@ -9,9 +9,10 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftRemoconXline, FBase};
 use crate::game::layouts::{DBg, DBgParameter, DaLiftRemoconXlineChild, DaPlBase, Unk80429F7C};
+use crate::game::layouts::{DaLiftRemoconXlineNode, DaLiftRemoconXlineRecord};
 
 
-/// Constructs the `0x650`-byte `remo_lift_line` actor in place.
+/// Constructs the `0x778`-byte `remo_lift_line` actor in place.
 ///
 /// # Original
 /// `FUN_806D2870`, `0x806D2870`, 264 bytes,
@@ -19,7 +20,7 @@ use crate::game::layouts::{DBg, DBgParameter, DaLiftRemoconXlineChild, DaPlBase,
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - storage for the new object (at least `0x650` bytes).
+/// * `actor` - storage for the new object (at least `0x778` bytes).
 ///
 /// # Returns
 /// The same `actor` pointer.
@@ -32,13 +33,13 @@ use crate::game::layouts::{DBg, DBgParameter, DaLiftRemoconXlineChild, DaPlBase,
 /// `+0x528` and the motion block at `+0x65C`.
 ///
 /// # Safety
-/// `actor` must point to writable `0x650`-byte storage and the main.dol
+/// `actor` must point to writable `0x778`-byte storage and the main.dol
 /// constructors must be available.
 ///
 /// # Confidence
 /// high - every store and constructor call is explicit. The class name is
 /// `// inferred:` from the BRRES loader at `0x806D31B0`.
-pub unsafe fn fn_806d2870(actor: usize) -> usize {
+pub unsafe fn da_lift_remocon_xline_c(actor: usize) -> usize {
     abi_call1!(0x8006_6FC0, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_73C0);
     abi_call1!(0x800D_B130, actor + 0x3D0);
@@ -436,7 +437,7 @@ pub unsafe fn fn_806d39e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the counter, the comparison and the three writes are explicit; the
-/// shape is identical to [`fn_806d0720`] with animation id `0xD` instead of
+/// shape is identical to [`tick_achievement`] with animation id `0xD` instead of
 /// `0xC`.
 pub unsafe fn fn_806d3a60(actor: usize) {
     let next = DaLiftRemoconXline::at(actor).achievement_ticks() + 1;
@@ -481,7 +482,7 @@ pub unsafe fn fn_806d3a60(actor: usize) {
 /// # Confidence
 /// medium - every call, offset and comparison is literal; the meaning of the
 /// 20-byte record filled by `0x800441E0` and of `0x806D3AC0` is `// unknown:`.
-pub unsafe fn fn_806d3b60(actor: usize) {
+pub unsafe fn execute_state_wait_806d3b60(actor: usize) {
     let mut report = crate::platform::GuestLocal::new( [0u8; 20]);
     abi_call2!(0x8004_41E0, actor, report.as_mut_ptr() as u32);
     let count = abi_call1!(crate::platform::rel(0x806D_3680), actor) as i32;
@@ -513,8 +514,8 @@ pub unsafe fn fn_806d3b60(actor: usize) {
 ///
 /// # Side effects
 /// Calls virtual slot `+0xA0` of the object at `+0x528` with six arguments: the
-/// interface itself, the effect name, two zeroes, the `+0x650` block and a final
-/// zero.
+/// interface itself, the effect name, one zero, the `+0x650` block and two final
+/// zeroes.
 ///
 /// # Safety
 /// `actor` must be live and `+0x528` must hold a constructed effect interface.
@@ -556,7 +557,7 @@ pub unsafe fn fn_806d3510(actor: usize) {
 /// vtable returns zero, and then posts animation `0x17` through `0x80056C70`;
 /// kind `2` counts unconditionally; kind `3` counts only when
 /// `0x8006EF40(child + 0x1EC, 0)` is non-zero, in which case the child's
-/// `+0x459` byte receives the `child + 0x24 + actor + 0x774 < 0x807CB5C8` test
+/// `+0x459` byte receives the `node + 0x24 + actor + 0x774 < 0x807CB5C8` test
 /// and `0x800656C0` is called with the actor's slot byte and a flag that is `1`
 /// for kinds `0x193`, `0x191` and `0x3C`.
 ///
@@ -572,7 +573,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
     let mut count = 0i32;
     let mut node = DaLiftRemoconXline::at(actor).child_list() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = DaLiftRemoconXlineNode::at(node).unk_4() as usize;
         let kind = DaLiftRemoconXlineChild::at(child).unk_38c();
         if kind == 1 {
             if actor_method0(child, 0xE0) == 0 {
@@ -583,7 +584,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
             count += 1;
         } else if kind == 3 && abi_call2!(0x8006_EF40, child + 0x1EC, 0) != 0 {
             let height =
-                platform::read_f32(node + 0x24) + DaLiftRemoconXline::at(actor).unk_774();
+                DaLiftRemoconXlineNode::at(node).unk_24() + DaLiftRemoconXline::at(actor).unk_774();
             DaLiftRemoconXlineChild::at(child).set_unk_459((height < threshold) as u8);
 
             // observed: the C tests 0x193, then 0x191, then 0x3C.
@@ -600,7 +601,7 @@ pub unsafe fn fn_806d3680(actor: usize) -> i32 {
                 flag
             );
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = DaLiftRemoconXlineNode::at(node).unk_c() as usize;
     }
     count
 }
@@ -699,7 +700,8 @@ pub unsafe fn fn_806d3840(actor: usize, delta: i16) -> i32 {
 ///
 /// # Returns
 /// `1` when `base <= value <= base + span`, otherwise `0`, where `base` is the
-/// `f32` at `0x80429E00 + 0x38` and `span` the `f32` at `0x80429E00 + 0x40`.
+/// `f32` at `+0x38` of the record whose pointer is at `0x80429E00`, and
+/// `span` the `f32` at `+0x40`.
 ///
 /// # Side effects
 /// None.
@@ -735,7 +737,8 @@ pub unsafe fn fn_806d3890(value: f32) -> u32 {
 ///
 /// # Side effects
 /// Clears `+0x750` when it is set, the slot is valid and `0x80043A30` agrees;
-/// when the latch is clear it also clears `+0x758`/`+0x75C`, calls
+/// when the latch is clear and `slot` is not `-1`, it also clears
+/// `+0x758`/`+0x75C`, calls
 /// `0x800B3750(slot, 0xD, 0x14)`, and posts sound `0x2A7` through `0x80198C30`
 /// with the handle from `0x80069530` and a position copied by `0x8006A4B0`.
 ///
@@ -798,7 +801,7 @@ pub unsafe fn fn_806d3900(actor: usize, slot: i8) -> u32 {
 /// high - the two `2^52 + 2^31` conversions, the `0.0001`/`0.016` rate floor and
 /// the `0x807CB608` bit-mask table are literal; the second `0x806D3900` call
 /// receives the leftover `extsb` slot byte as its `r4`.
-pub unsafe fn fn_806d3c20(this: usize) {
+pub unsafe fn execute_state_move_806d3c20(this: usize) {
     let mut slot_out = crate::platform::GuestLocal::<u8>::new( 0u8);
     let mask = abi_call2!(
         0x8004_41E0,
@@ -899,7 +902,7 @@ pub unsafe fn fn_806d3c20(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d29c0_FUN_806d29c0.c`
 ///
 /// # Arguments
-/// * `this` - `Wm_ob_cmnsparkloop` object; vtable `0x807FAC40`, spawn word
+/// * `this` - `Wm_ob_cmnsparkloop` object; vtable `0x807FAC38`, spawn word
 ///   `+0x004`, loop block `+0x65C`, message interface `+0x394`.
 ///
 /// # Returns
@@ -1105,9 +1108,9 @@ pub unsafe fn fn_806d3ac0(this: usize) {
     } else if crate::game::layouts::DaLiftRemoconXline::at(this as usize).unk_75c() != 0 {
         let players = platform::read_u32(0x8042_A320) as usize;
         let record = players + slot as i32 as usize * 0x23C;
-        if platform::read_u8(record + 0x381) == 0 {
+        if DaLiftRemoconXlineRecord::at(record as usize).unk_381() == 0 {
             release = true;
-        } else if platform::read_u32(record + 0x368) == 0xD {
+        } else if DaLiftRemoconXlineRecord::at(record as usize).unk_368() == 0xD {
             release = true;
         }
     }
@@ -1120,7 +1123,8 @@ pub unsafe fn fn_806d3ac0(this: usize) {
 ///
 /// Builds the two-word point `(+0xAC, +0xB0)` and calls `0x800EB930` with the
 /// global collision owner, the layer byte `+0x38F` and four output slots. A
-/// scene state of `3` at `0x80429DD0 + 0x9002C` sets bit 1 and overrides the
+/// scene state of `3` at `+0x9002C` of the scene object whose pointer is at
+/// `0x80429DD0` sets bit 1 and overrides the
 /// returned height with the scene's `+0x8FEC4` value; when the height falls in
 /// `[min(+0xBC, +0xB0), max(...))` the panel `(+0xAC, height, 6500.0)` is sent
 /// to `0x80065DC0` with scale `1.3`.
@@ -1265,7 +1269,7 @@ pub unsafe fn fn_806d4330(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806d2840() -> usize {
+pub unsafe fn class_init_806d2840() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x778) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x806D_2870), object);

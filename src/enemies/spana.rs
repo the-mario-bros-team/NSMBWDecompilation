@@ -388,7 +388,7 @@ pub unsafe fn fn_8073be40(actor: usize) {
 
 /// Runs the generic name/state destructor and optionally releases the object.
 ///
-/// Byte-identical to [`fn_8073b440`]; the two are distinct release wrappers for
+/// Byte-identical to [`light_water_destroy_name_state`]; the two are distinct release wrappers for
 /// sibling actor classes.
 ///
 /// # Original
@@ -412,7 +412,7 @@ pub unsafe fn fn_8073be40(actor: usize) {
 /// allocator.
 ///
 /// # Confidence
-/// high - same instruction sequence as [`fn_8073b440`], verified against the raw
+/// high - same instruction sequence as [`light_water_destroy_name_state`], verified against the raw
 /// words.
 pub unsafe fn fn_8073c120(this: usize, free: i32) -> usize {
     if this != 0 {

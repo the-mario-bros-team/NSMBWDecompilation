@@ -37,7 +37,7 @@ use crate::game::layouts::{DaEnCoinFloorBase, DaEnCoinFloorFound, DaEnCoinFloorO
 /// # Confidence
 /// medium - Ghidra prints no argument for `0x80A43660`; the actor is inferred
 /// from the live register, while the rest of the flow is explicit.
-pub unsafe fn fn_80a439a0(actor: usize) {
+pub unsafe fn execute_state_floor_search(actor: usize) {
     // inferred: Ghidra prints no argument for the class-0x261 search.
     let target = call1(crate::platform::rel(0x80A4_3660), actor as u32);
     if target == 0 {
@@ -84,7 +84,7 @@ pub unsafe fn fn_80a439a0(actor: usize) {
 /// # Confidence
 /// high - the begin/end pair, the grid query and the quantisation masks are
 /// explicit.
-pub unsafe fn fn_80a43a40(actor: usize) {
+pub unsafe fn execute_state_angle_move(actor: usize) {
     call1(0x8007_F950, (actor + 0x534) as u32);
     call1(crate::platform::rel(0x80A4_3810), actor as u32);
 
@@ -167,7 +167,7 @@ pub unsafe fn register_coin_floor_states() {
 /// medium - the construction flow is explicit, but the profile registry is the
 /// authority for which coin class owns vtable `0x80B40034`; the name therefore
 /// stays address-based.
-pub unsafe fn fn_80a432d0() -> usize {
+pub unsafe fn class_init_80a432d0() -> usize {
     let base = call1(FN_801628C0, 0x918) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

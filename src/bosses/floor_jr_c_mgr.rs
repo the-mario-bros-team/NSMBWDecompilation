@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaFloorJrCMgr};
 use crate::game::bases::*;
@@ -48,7 +49,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every store and both interface wrappers are explicit; the class
 /// identity is `// unknown:`.
-pub unsafe fn fn_806856e0(actor: usize) {
+pub unsafe fn da_floor_jr_c_mgr_da_floor_jr_c_mgr_c(actor: usize) {
     // observed: 0x802DCD60 is a compiler save/restore helper that returns
     // `this`; it has no Rust-visible effect beyond supplying `actor`.
     abi_call1!(0x8006_4110, actor);
@@ -214,7 +215,7 @@ pub unsafe fn fn_80685950(object: usize, free: i32) -> usize {
 /// Constructs one 0x18-byte interface record with vtable `0x807EDF8C`.
 ///
 /// These records fill the four-entry table at `+0x474` of the object built by
-/// [`fn_806856e0`]; the sibling destructor is `0x80685BA0`.
+/// [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`]; the sibling destructor is `0x80685BA0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80685b50` at `0x80685B50` (76 bytes)
@@ -244,7 +245,7 @@ pub unsafe fn fn_80685b50(record: usize) -> usize {
     record
 }
 
-/// Fully tears down the object owned by [`fn_806856e0`].
+/// Fully tears down the object owned by [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80685db0` at `0x80685DB0` (264 bytes)
@@ -266,13 +267,13 @@ pub unsafe fn fn_80685b50(record: usize) -> usize {
 /// `0x80067270`, then frees.
 ///
 /// # Safety
-/// `actor` must be an object built by [`fn_806856e0`] or zero.
+/// `actor` must be an object built by [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`] or zero.
 ///
 /// # Confidence
 /// medium - every block, vtable and call is explicit; the C drops the argument
 /// of the second `0x802B9290` call and prints the `+0x4E0` test as
 /// `param_1 != -0x4E0`, which is recorded below as an `// observed:` note.
-pub unsafe fn fn_80685db0(actor: usize, free: i32) -> usize {
+pub unsafe fn da_floor_jr_c_mgr_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
         // observed: `param_1 != -0x4E0` in the C is the null test of the
         // embedded block address, which is always true for a live object.
@@ -334,7 +335,7 @@ pub unsafe fn fn_80685db0(actor: usize, free: i32) -> usize {
 /// `+0x0C` byte) and the array object are only reachable through the five raw
 /// offsets the export shows; the reconvergence at `0x80686A84` is written as the
 /// equivalent nested loops with the flag-byte `break` preserved.
-pub unsafe fn fn_80686550(this: usize) {
+pub unsafe fn da_floor_jr_c_mgr_execute_state_idle(this: usize) {
     let five = platform::read_f32(crate::platform::rel(0x807C_9894)); // 5.0
 
     let mut slot = 0usize;
@@ -741,7 +742,7 @@ pub unsafe fn fn_80686240(this: usize, other: usize, state: usize) -> u32 {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_806856b0() -> usize {
+pub unsafe fn da_floor_jr_c_mgr_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x500) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8068_56E0), object);
@@ -789,8 +790,7 @@ pub unsafe fn fn_80687380(this: usize, count: i32, heap: usize) {
     let array = abi_call3!(0x802B_9270, (count as u32) * 0x14, heap, 4) as usize;
     platform::write_u32(this + 8, array as u32);
 
-    let vtable = platform::read_u32(this) as usize;
-    abi_call2!(platform::read_u32(vtable + 0x14) as usize, this, heap);
+    abi_call2!(object_method(this, 0x14), this, heap);
 }
 
 /// Deleting destructor for a `0x8015F800`-based state object.

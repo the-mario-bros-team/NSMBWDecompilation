@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DaEnBlockHatenaPlayer, DaEnBlockMain};
+use crate::game::layouts::{DaEnBlockHatenaPlayerDelta};
 
 
 /// Class-X per-frame step: runs the contact handler while the actor has not
@@ -32,7 +33,7 @@ use crate::game::layouts::{DaEnBlockHatenaPlayer, DaEnBlockMain};
 /// # Confidence
 /// medium - the two guards and both calls are literal; `0x80A20900` is not
 /// translated (its export carries GQR conversion artifacts).
-pub unsafe fn fn_80a20e70(this: usize) {
+pub unsafe fn execute_state_wait_80a20e70(this: usize) {
     if DaEnBlockHatenaPlayer::at(this).state() != 3 {
         crate::platform::in_frame(crate::platform::rel(0x80A2_0BD0u32), || fn_80a20bd0(this));
         if DaEnBlockHatenaPlayer::at(this).carrier() != 0 {
@@ -67,7 +68,7 @@ pub unsafe fn fn_80a20e70(this: usize) {
 /// high - the allocation size, both vtable stores and every sub-object offset
 /// are literal. The base constructor is printed without arguments, so `this`
 /// is passed explicitly and the call is marked `// inferred:`.
-pub unsafe fn fn_80a20130() -> usize {
+pub unsafe fn class_init_80a20130() -> usize {
     let actor = call1(FN_801628C0, 0x708) as usize;
     if actor != 0 {
         // inferred: `0x80094E80` is the shared enemy base constructor; the
@@ -148,7 +149,7 @@ pub unsafe fn fn_80a20770() -> u32 {
 /// literal.
 pub unsafe fn fn_80a207e0(delta: usize) -> i32 {
     let x = read_f32(delta) as f64;
-    let y = read_f32(delta + 4) as f64;
+    let y = DaEnBlockHatenaPlayerDelta::at(delta).unk_4() as f64;
     (call2_f64_f64(FN_801611C0, x, y) as u16 as i16) as i32
 }
 
@@ -312,7 +313,7 @@ pub unsafe fn fn_80a20bd0(this: usize) {
 /// Calls the class `+0xD4` set-clip method with `0x80B6F868` when the actor is
 /// already in state `2` with no carrier. Otherwise it selects `0x80B6F8A8`,
 /// writes timer `0x32`, state `3`, clears six words at `+0x6D4..+0x6DC` and
-/// `+0x574..+0x57C`, and clears bit `0x80` (when `0x200` is clear) or bit
+/// `+0x574..+0x57C`, and clears bit `0x100` (when `0x200` is clear) or bit
 /// `0x200` (when it is set) in `+0x604`.
 ///
 /// # Safety

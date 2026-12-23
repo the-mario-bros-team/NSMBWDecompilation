@@ -40,7 +40,7 @@ use crate::game::layouts::{DScMovie, DScene};
 /// `// unknown:` (the nearest strings are `Env_movie` and `MovieScene` in
 /// [`fn_807b5c60`], which calls this constructor's neighbours), and the meaning
 /// of `0x802DC9A0` (callback-array builder) is `// inferred:`.
-pub unsafe fn fn_807b4de0(actor: usize) -> usize {
+pub unsafe fn sc_movie_construct(actor: usize) -> usize {
     let movie = DScMovie::at(actor);
     let scene_base = DScene::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
@@ -83,7 +83,7 @@ pub unsafe fn fn_807b4de0(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807b4ee0_FUN_807b4ee0.c`
 ///
 /// # Arguments
-/// * `obj` - the object built by [`fn_807b4de0`], or 0.
+/// * `obj` - the object built by [`sc_movie_construct`], or 0.
 /// * `free` - free flag; only a positive value releases the memory.
 ///
 /// # Returns
@@ -94,7 +94,7 @@ pub unsafe fn fn_807b4de0(actor: usize) -> usize {
 /// `free > 0`, `0x802B9280(obj)`.
 ///
 /// # Safety
-/// `obj` must be null or a live [`fn_807b4de0`] object.
+/// `obj` must be null or a live [`sc_movie_construct`] object.
 ///
 /// # Confidence
 /// high - the guard, the unconditional teardown and the free are literal.
@@ -380,7 +380,7 @@ pub unsafe fn fn_807b4a10() {
 /// # Confidence
 /// medium - the id, the short-circuit order and the success value are literal;
 /// the probe roles are `// inferred:` from the identical triple in
-/// [`fn_807b2d40`].
+/// [`sc_crsin_execute_state_effect_res_wait_proc`].
 pub unsafe fn fn_807b4cd0() -> u32 {
     let opened = abi_call3!(0x8009_2FD0, 0xD, 0, platform::read_u32(0x8042_A44C));
     if opened == 0 {

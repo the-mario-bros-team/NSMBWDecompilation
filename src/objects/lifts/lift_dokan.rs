@@ -34,7 +34,7 @@ use crate::game::layouts::{DActorState, DaLiftDokan, FBase};
 ///
 /// # Confidence
 /// high - the truncation and the angle add are explicit.
-pub unsafe fn fn_806c8ad0(actor: usize) {
+pub unsafe fn execute_state_move_normal_806c8ad0(actor: usize) {
     abi_call1!(0x800D_7820, actor + 0x408);
     fn_806c87e0(actor);
     let step = (DaLiftDokan::at(actor).unk_468() * platform::read_f32(crate::platform::rel(0x807C_B180))) as i32 as i16;
@@ -66,7 +66,7 @@ pub unsafe fn fn_806c8ad0(actor: usize) {
 /// # Confidence
 /// high - allocation, guard and every store are explicit; the class identity
 /// is `// unknown:`.
-pub unsafe fn fn_806c8380() -> usize {
+pub unsafe fn class_init_806c8380() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by this family.
     let object = abi_call1!(0x8016_28C0, 0x568) as usize;
     if object != 0 {

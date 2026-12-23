@@ -100,7 +100,7 @@ pub unsafe fn fn_80aff0d0(this: usize) {
 
 /// `daEnSanboEl_c` state callback of the third descriptor shell.
 ///
-/// Byte-identical to [`fn_80afec20`].
+/// Byte-identical to [`da_en_sanbo_el_create_80afec20`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aff4f0` at `0x80AFF4F0` (88 bytes)
@@ -121,7 +121,7 @@ pub unsafe fn fn_80aff0d0(this: usize) {
 /// `state` must be null or a live state record.
 ///
 /// # Confidence
-/// high - the body is the same five-instruction skeleton as [`fn_80afec20`].
+/// high - the body is the same five-instruction skeleton as [`da_en_sanbo_el_create_80afec20`].
 pub unsafe fn fn_80aff4f0(state: usize, mode: i32) -> usize {
     if state != 0 {
         let _ = call2(FN_8015F800, state as u32, 0);

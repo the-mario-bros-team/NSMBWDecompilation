@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
 
 
 /// Allocates and constructs the `0x528`-byte `gessoMini`-family actor.
@@ -32,11 +33,11 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size, base call and table store are explicit;
 /// ownership of `0x80B49110` is inferred from the neighbouring block.
-pub unsafe fn fn_80a66980() -> usize {
-    let actor = call1(FN_801628C0, 0x528) as usize;
+pub unsafe fn da_en_ghost_jugem_c_class_init() -> usize {
+    let actor = call1(F_BASE_NW, 0x528) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B49110) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(DAT_80B49110) as u32);
     }
     actor
 }

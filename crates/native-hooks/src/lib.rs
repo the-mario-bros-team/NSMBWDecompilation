@@ -16374,7 +16374,7 @@ unsafe fn f_base_ctor(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let this = gprs[3] as usize;
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::resource::registry::fn_80161ad0(this))
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::resource::registry::f_base_construct(this))
         as u32
 }
 
@@ -16385,7 +16385,7 @@ unsafe fn d_actor_pre_execute(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let this = gprs[3] as usize;
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_800643f0(this))
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::d_actor_pre_execute_800643f0(this))
 }
 
 /// `dActor_c::preDraw` (`0x80064540`): the "may step" predicate.
@@ -16395,7 +16395,7 @@ unsafe fn d_actor_pre_draw(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let this = gprs[3] as usize;
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_80064540(this))
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::d_actor_pre_draw_80064540(this))
 }
 
 /// `dBaseActor_c`'s movement functions (`calcSpeed` and family): `this` only.
@@ -16414,15 +16414,15 @@ macro_rules! this_only {
 }
 
 this_only! {
-    d_base_actor_calc_speed => nsmbw::game::player::fn_8006cc00,
-    d_base_actor_pos_move => nsmbw::game::player::fn_8006cd40,
-    d_base_actor_calc_speed_xy => nsmbw::game::player::fn_8006cd50,
-    d_base_actor_calc_speed_x => nsmbw::game::player::fn_8006cd90,
-    d_base_actor_calc_speed_y => nsmbw::game::player::fn_8006cde0,
-    d_base_actor_calc_speed_f => nsmbw::game::player::fn_8006ce10,
-    d_base_actor_calc_fall_speed => nsmbw::game::player::fn_8006ce70,
+    d_base_actor_calc_speed => nsmbw::game::player::d_base_actor_calc_speed,
+    d_base_actor_pos_move => nsmbw::game::player::d_base_actor_pos_move_8006cd40,
+    d_base_actor_calc_speed_xy => nsmbw::game::player::d_base_actor_calc_speed_xy,
+    d_base_actor_calc_speed_x => nsmbw::game::player::d_base_actor_calc_speed_x,
+    d_base_actor_calc_speed_y => nsmbw::game::player::d_base_actor_calc_speed_y,
+    d_base_actor_calc_speed_f => nsmbw::game::player::d_base_actor_calc_speed_f,
+    d_base_actor_calc_fall_speed => nsmbw::game::player::d_base_actor_calc_fall_speed,
     // `makeMtx`: hands `YrotM` the address of its angle copy (a GuestLocal).
-    d_base_actor_make_mtx => nsmbw::game::player::fn_8006ccb0,
+    d_base_actor_make_mtx => nsmbw::game::player::d_base_actor_make_mtx,
 }
 
 /// `dBaseActor_c::posMove(mVec3_c&)` (`0x8006CD00`): `this` and the step.
@@ -16432,7 +16432,7 @@ unsafe fn d_base_actor_pos_move_by(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let (this, delta) = (gprs[3] as usize, gprs[4] as usize);
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_8006cd00(this, delta));
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::d_base_actor_pos_move_8006cd00(this, delta));
     0
 }
 
@@ -16443,7 +16443,7 @@ unsafe fn d_base_actor_post_execute(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let (this, state) = (gprs[3] as usize, gprs[4]);
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_8006c980(this, state));
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::d_base_actor_post_execute_8006c980(this, state));
     0
 }
 
@@ -16454,7 +16454,7 @@ unsafe fn d_base_actor_pre_draw(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let this = gprs[3] as usize;
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_8006c9f0(this))
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::d_base_actor_pre_draw_8006c9f0(this))
 }
 
 /// `dBaseActor_c::getCenterPos() const` (`0x8006CED0`): returns a `mVec3_c`
@@ -16465,7 +16465,7 @@ unsafe fn d_base_actor_get_center_pos(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let (out, this) = (gprs[3] as usize, gprs[4] as usize);
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_8006ced0(out, this));
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::d_base_actor_get_center_pos_8006ced0(out, this));
     0
 }
 
@@ -16491,13 +16491,13 @@ two_words! {
         |a, b| nsmbw::game::player::fn_800669b0(a, b as usize);
     // `0x80065080`: the sprite position and rectangle cull test.
     d_actor_sprite_cull,
-        |a, _b| nsmbw::game::player::fn_80065080(a as usize);
+        |a, _b| nsmbw::game::player::d_actor_actor_draw_cull_check(a as usize);
     // `0x80064740`: probes the actor's centre for the find policy.
     d_actor_probe_centre,
-        |a, b| nsmbw::game::player::fn_80064740(a as usize, b as usize as *mut f32);
+        |a, b| nsmbw::game::player::d_actor_search_near_player(a as usize, b as usize as *mut f32);
     // `0x80065AC0`: fills a stack matrix and stores its translation.
     d_actor_matrix_translation,
-        |a, b| { nsmbw::game::player::fn_80065ac0(a as usize, b); 0 };
+        |a, b| { nsmbw::game::player::d_actor_eat_move(a as usize, b); 0 };
     // `0x8006A5E0`: passes a float pair and its swap.
     d_actor_float_pair,
         |a, b| { nsmbw::game::player::fn_8006a5e0(a, b); 0 };
@@ -16545,7 +16545,7 @@ unsafe fn d_screen_get_screen_size(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     nsmbw::platform::with_guest_runtime(runtime, || {
-        let pair = nsmbw::engine::dsys::fn_800e2580();
+        let pair = nsmbw::engine::dsys::d_screen_get_screen_size_800e2580();
         hle_os::set_native_r4(pair as u32);
         (pair >> 32) as u32
     })
@@ -16558,7 +16558,7 @@ unsafe fn d_screen_get_screen_capture_size(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     nsmbw::platform::with_guest_runtime(runtime, || {
-        let pair = nsmbw::engine::dsys::fn_800e28a0();
+        let pair = nsmbw::engine::dsys::d_screen_get_screen_capture_size_800e28a0();
         hle_os::set_native_r4(pair as u32);
         (pair >> 32) as u32
     })
@@ -16586,7 +16586,7 @@ unsafe fn bg_ctr_set(
     nsmbw::platform::with_guest_runtime(runtime, || {
         let p9 = nsmbw::platform::read_u8(gprs[1].wrapping_add(0xb) as usize);
         let p10 = nsmbw::platform::read_u32(gprs[1].wrapping_add(0xc) as usize);
-        nsmbw::stage::bg_ctr::fn_8007fad0(
+        nsmbw::stage::bg_ctr::d_bg_ctr_set_vec2(
             gprs[3],
             gprs[4],
             gprs[5] as usize,
@@ -16649,7 +16649,7 @@ unsafe fn lyt_text_box_set_message(
             fprs[1][0], fprs[2][0], fprs[3][0], fprs[4][0],
             fprs[5][0], fprs[6][0], fprs[7][0], fprs[8][0],
         ];
-        nsmbw::framework::lyt_text_box::fn_800c9a60(
+        nsmbw::framework::lyt_text_box::lyt_text_box_set_message_800c9a60(
             gprs[3],
             gprs[4],
             gprs[5],
@@ -16675,7 +16675,7 @@ unsafe fn lyt_text_box_set_text(
             fprs[1][0], fprs[2][0], fprs[3][0], fprs[4][0],
             fprs[5][0], fprs[6][0], fprs[7][0], fprs[8][0],
         ];
-        nsmbw::framework::lyt_text_box::fn_800c9df0(
+        nsmbw::framework::lyt_text_box::lyt_text_box_set_text_800c9df0(
             gprs[3],
             gprs[4],
             gprs[5],
@@ -16695,7 +16695,7 @@ unsafe fn d_rot_shake_init(
 ) -> u32 {
     nsmbw::platform::with_guest_runtime(runtime, || {
         let a9 = nsmbw::platform::read_u16(gprs[1].wrapping_add(0xA) as usize);
-        nsmbw::engine::display::fn_800df860(
+        nsmbw::engine::display::d_rot_shake_init_800df860(
             gprs[3] as usize,
             gprs[4] as u16,
             gprs[5] as u16,
@@ -16719,7 +16719,7 @@ unsafe fn m3d_create(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let count_b = nsmbw::platform::read_u32(sp + 8);
-        nsmbw::resource::registry::fn_801645f0(
+        nsmbw::resource::registry::m3d_create_801645f0(
             gprs[3],
             gprs[4],
             gprs[5] as usize,
@@ -16744,7 +16744,7 @@ unsafe fn m3d_capture_ex(
     nsmbw::platform::with_guest_runtime(runtime, || {
         let arg9 = nsmbw::platform::read_u16(sp + 0x0A) as u32;
         let arg10 = nsmbw::platform::read_u8(sp + 0x0F) as u32;
-        nsmbw::resource::registry::fn_80169440(
+        nsmbw::resource::registry::m3d_capture_capture_ex(
             gprs[3] as usize,
             gprs[4],
             gprs[5],
@@ -16784,7 +16784,7 @@ unsafe fn m_mtx_ctor_12f(
             nsmbw::platform::read_f32(sp + 0x10),
             nsmbw::platform::read_f32(sp + 0x14),
         ];
-        nsmbw::resource::registry::fn_8016eba0(dst, values);
+        nsmbw::resource::registry::m_mtx_construct(dst, values);
         gprs[3]
     })
 }
@@ -16799,7 +16799,7 @@ unsafe fn m_print_char_register(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let len = nsmbw::platform::read_u32(sp + 8);
-        nsmbw::resource::registry::fn_8016fd30(
+        nsmbw::resource::registry::m_print_my_print_base_register(
             gprs[3] as usize,
             gprs[4] as u16,
             gprs[5] as u16,
@@ -16825,7 +16825,7 @@ unsafe fn m_print_wchar_register(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let size = nsmbw::platform::read_u32(sp + 8);
-        nsmbw::ui::menu::fn_801704d0(
+        nsmbw::ui::menu::my_print_base_register(
             gprs[3] as usize,
             gprs[4] as u16,
             gprs[5] as u16,
@@ -16851,7 +16851,7 @@ unsafe fn m_texture_make_linear_gradient(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let whole = nsmbw::platform::read_u8(sp + 0x0B);
-        nsmbw::resource::archive::fn_802c0e30(
+        nsmbw::resource::archive::m_texture_make_linear_gradient_802c0e30(
             gprs[3],
             gprs[4],
             gprs[5],

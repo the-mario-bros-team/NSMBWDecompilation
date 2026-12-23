@@ -23,7 +23,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 
 /// Allocates and constructs the second `0x6E8`-byte actor of the bucket.
 ///
-/// Byte-identical to [`fn_80a50780`] except for the final class vtable, which
+/// Byte-identical to [`da_en_dokan_pakkun_left_c_class_init`] except for the final class vtable, which
 /// is `0x80B44A14` here.
 ///
 /// # Original
@@ -43,7 +43,7 @@ const STATE_80358084: u32 = 0x8035_8084;
 /// # Confidence
 /// medium - the size and stores are literal; the base constructor's receiver
 /// is implicit in `r3`.
-pub unsafe fn fn_80a51280() -> usize {
+pub unsafe fn da_en_dokan_pakkun_right_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6E8) as usize;
     let piranha = DaEnDokanPakkunRight::at(actor as usize);
     if actor != 0 {

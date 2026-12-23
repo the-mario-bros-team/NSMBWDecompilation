@@ -28,8 +28,8 @@ use crate::game::layouts::{DActor, DBaseActor, DaIceAshibaBase};
 /// Nothing.
 ///
 /// # Side effects
-/// `daPlBase_c::setStatus5D` ([`fn_80056980`]) with `pos_change.x`, then one
-/// `setBgPressReq` ([`fn_80056370`]) with press `9` if `pos_change.y <= 0`,
+/// `daPlBase_c::setStatus5D` ([`da_pl_base_set_status5_d`]) with `pos_change.x`, then one
+/// `setBgPressReq` ([`da_pl_base_set_bg_press_req`]) with press `9` if `pos_change.y <= 0`,
 /// else `1`.
 ///
 /// # Safety
@@ -38,17 +38,17 @@ use crate::game::layouts::{DActor, DBaseActor, DaIceAshibaBase};
 /// # Confidence
 /// medium - the guard, the compare and both calls are literal; the threshold
 /// word is inferred.
-pub unsafe fn fn_80042480(sub: usize, actor: usize) {
+pub unsafe fn call_back_f_80042480(sub: usize, actor: usize) {
     // `lbz r0,0x38C(r4)`: the state byte is the actor's, not the sub-object's.
     if DActor::at(actor).kind() != 1 {
         return;
     }
-    crate::platform::in_frame(0x8005_6980, || fn_80056980(actor, DBaseActor::at(sub).pos_change().x()));
+    crate::platform::in_frame(0x8005_6980, || da_pl_base_set_status5_d(actor, DBaseActor::at(sub).pos_change().x()));
     // `fcmpo; ble`: anything not greater (NaN included) raises event 9.
     if !(DBaseActor::at(sub).pos_change().y() > read_f32(W92_REACHED_BOUND_8042B780)) {
-        fn_80056370(actor, sub, 9);
+        da_pl_base_set_bg_press_req(actor, sub, 9);
     } else {
-        fn_80056370(actor, sub, 1);
+        da_pl_base_set_bg_press_req(actor, sub, 1);
     }
 }
 
@@ -81,7 +81,7 @@ pub unsafe fn fn_80042480(sub: usize, actor: usize) {
 /// # Confidence
 /// medium - every call and both strings are literal; the two globals are known
 /// only by address, so "heap" and "resource table" stay inferred.
-pub unsafe fn fn_80042650(this: usize, anim: usize) {
+pub unsafe fn create_mdl_80042650(this: usize, anim: usize) {
     let ice = DaIceAshibaBase::at(this);
     platform::call5(
         W92_SCRATCH_INIT_800690C0,

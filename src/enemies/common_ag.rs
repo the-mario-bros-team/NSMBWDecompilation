@@ -580,3 +580,47 @@ pub(crate) const PSVEC_MAG: usize = 0x801C_14C0;
 pub(crate) const DA_EN_JIMEN_PAKKUN_BASE_SET_ANM: usize = 0x8003_0140;
 /// `mHeapAllocator_c::__ct( void )`.
 pub(crate) const M_HEAP_ALLOCATOR_CT: usize = 0x8016_A740;
+/// `dQuake_c::startShockAll( dQuake_c::TYPE_SHOCK_e, int, int, bool )`.
+pub(crate) const D_QUAKE_START_SHOCK_ALL: usize = 0x800D_8C60;
+/// `dBg_ctr_c::__dt( void )`.
+pub(crate) const D_BG_CTR_DT: usize = 0x8007_F810;
+/// `dEffActorMng_c::createWanChainEff( mVec3_c&, unsigned long, signed char )`.
+pub(crate) const D_EFF_ACTOR_MNG_CREATE_WAN_CHAIN_EFF: usize = 0x8009_2AD0;
+/// `dGameCom::getRandom( unsigned long )`.
+pub(crate) const D_GAME_COM_GET_RANDOM: usize = 0x800B_2ED0;
+/// `mAllocatorDummyHeap_c::getInstance( void )`.
+pub(crate) const M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE: usize = 0x8016_A5D0;
+/// `dScStage_c::setNextScene( unsigned short, int, dScStage_c::Exit_e, dFader_c::fader_type_e )`.
+pub(crate) const D_SC_STAGE_SET_NEXT_SCENE: usize = 0x8010_2260;
+/// `int sLib::chaseT<float>( float*, float, float )`.
+pub(crate) const INT_S_LIB_CHASE_T: usize = 0x8015_F480;
+/// `m3d::anmChrBlend_c::attach( int, m3d::anmChr_c*, float )`.
+pub(crate) const ANM_CHR_BLEND_ATTACH: usize = 0x8016_56C0;
+/// `daEnLkuriboBase_c::setAnm( char*, m3d::playMode_e, float )`.
+pub(crate) const DA_EN_LKURIBO_BASE_SET_ANM: usize = 0x8003_4260;
+/// `dActorCreateMng_c::addZposCount( void )`.
+pub(crate) const D_ACTOR_CREATE_MNG_ADD_ZPOS_COUNT: usize = 0x8006_8BC0;
+/// `d3d::texQuad_bubble_c::create( nw4r::g3d::ResTex, int, int, mAllocator_c* )`.
+pub(crate) const TEX_QUAD_BUBBLE_CREATE: usize = 0x8000_99D0;
+/// `nw4r::g3d::ResFile::GetResTex( const char* ) const`.
+pub(crate) const RES_FILE_GET_RES_TEX: usize = 0x8023_9F20;
+/// `nw4r::g3d::ResMdl::GetResMat( int ) const`.
+pub(crate) const RES_MDL_GET_RES_MAT: usize = 0x8023_B800;
+/// `nw4r::g3d::ResMatTevColor::GXGetTevColor( _GXTevRegID, _GXColor* ) const`.
+pub(crate) const RES_MAT_TEV_COLOR_GX_GET_TEV_COLOR: usize = 0x8023_D300;
+/// `daEnBlockMain_c::ObjBg_PonCheck( void )`.
+pub(crate) const DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK: usize = 0x8002_14F0;
+/// `daEnBlockMain_c::ObjBg_PonCheck_jump( void )`.
+pub(crate) const DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK_JUMP: usize = 0x8002_1600;
+/// `dBg_ctr_c::calc( void )`.
+pub(crate) const D_BG_CTR_CALC: usize = 0x8007_FDA0;
+/// `daEnBrosBase_c::calcMdl( void )`.
+pub(crate) const DA_EN_BROS_BASE_CALC_MDL: usize = 0x8002_4190;
+/// `daEnBrosBase_c::setMoveAnm( float )`.
+pub(crate) const DA_EN_BROS_BASE_SET_MOVE_ANM: usize = 0x8002_4F10;
+/// `daEnBrosBase_c::dirProc( void )`.
+pub(crate) const DA_EN_BROS_BASE_DIR_PROC: usize = 0x8002_4F40;
+/// `m3d::fanm_c::checkFrame( float ) const`.
+pub(crate) const FANM_CHECK_FRAME: usize = 0x8016_90E0;
+/// `dEffActorMng_c::createWaterSplashEff( mVec3_c&, unsigned long, signed char, mVec3_c )`.
+pub(crate) const D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF: usize = 0x8009_29F0;

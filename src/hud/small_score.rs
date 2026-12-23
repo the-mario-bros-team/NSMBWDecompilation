@@ -46,7 +46,7 @@ mod from_actor {
 /// # Confidence
 /// medium - the arithmetic is exact, but the Ghidra C inverts the branch and
 /// the `+0xA4` boolean; this body follows the instruction stream.
-pub unsafe fn fn_800156b0(this: usize) {
+pub unsafe fn small_score_scissor_mask_set(this: usize) {
     let score = DSmallScore::at(this);
     let zero = read_f32(SDA_ZERO_F32);
     // observed 0x800156E0: call through the 0x800B54B0 thunk; no arguments.
@@ -113,7 +113,7 @@ pub unsafe fn fn_800156b0(this: usize) {
 /// # Confidence
 /// high for the flow and offsets; medium for the projection role of
 /// `0x800B33D0`.
-pub unsafe fn fn_80015c10(this: usize) {
+pub unsafe fn small_score_position_set(this: usize) {
     let score = DSmallScore::at(this);
     let pane = score.unk_1d4() as usize;
     // observed 0x80015C1C..0x80015C2C: `lbz +0xBB; rlwinm 0,31,31; beq`.
@@ -199,7 +199,7 @@ mod from_hud {
 /// SDA2 image bytes, but the vtable/field roles are inferred.
 ///
 /// Ghidra: 80014f10 80014f10_FUN_80014f10.c
-pub unsafe fn fn_80014f10(this: usize) -> usize {
+pub unsafe fn small_score_ct(this: usize) -> usize {
     let score = DSmallScore::at(this);
     // +0x00: scene vtable (data address 0x802FF738).
     platform::write_u32(this, VT_POINT_GET);
@@ -248,7 +248,7 @@ pub unsafe fn fn_80014f10(this: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/80014ff0_FUN_80014ff0.c`
 ///
 /// # Arguments
-/// - `this`: scene object from [`fn_80014f10`].
+/// - `this`: scene object from [`small_score_ct`].
 /// - `arg`: stored at `+0x88` before the layout work (role unknown).
 ///
 /// # Returns
@@ -268,7 +268,7 @@ pub unsafe fn fn_80014f10(this: usize) -> usize {
 /// NW4R helper names are inferred from their call shapes.
 ///
 /// Ghidra: 80014ff0 80014ff0_FUN_80014ff0.c
-pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
+pub unsafe fn small_score_create_layout(this: usize, arg: u32) -> u32 {
     let score = DSmallScore::at(this);
     if score.unk_21d() == 0 {
         // +0x88: caller-supplied value (role unknown).
@@ -356,11 +356,11 @@ pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
 /// # Confidence
 /// high - `state * 12 + 0x802EDDA0` is the `r12` descriptor, `0x802DCBFC` is
 /// the canonical [`crate::runtime::cpp::fn_802dcbfc`] dispatcher, the tick is
-/// [`crate::game::actor::fn_80015c10`], and the final `lwz r12,0xC(r31)` /
+/// [`crate::game::actor::small_score_position_set`], and the final `lwz r12,0xC(r31)` /
 /// `lwz r12,0x10(r12)` / `bcctrl` chain is [`vtable_method`].
 ///
 /// Ghidra: 80015160 80015160_FUN_80015160.c
-pub unsafe fn fn_80015160(this: usize) {
+pub unsafe fn small_score_execute(this: usize) {
     let score = DSmallScore::at(this);
     let state = score.unk_1f8() as i32;
     if state != 4 {
@@ -368,7 +368,7 @@ pub unsafe fn fn_80015160(this: usize) {
         let descriptor = DAT_802EDDA0.wrapping_add(state as usize * 12);
         interface_call_desc(Descriptor::new(descriptor), p32(this));
 
-        crate::platform::in_frame(0x8001_5C10, || crate::game::actor::fn_80015c10(this));
+        crate::platform::in_frame(0x8001_5C10, || crate::game::actor::small_score_position_set(this));
 
         let close = vtable_method(this, 0x0C, 0x10);
         platform::call1(close, p32(this + 4));
@@ -402,7 +402,7 @@ pub unsafe fn fn_80015160(this: usize) {
 /// high - simple, fully observed control flow.
 ///
 /// Ghidra: 800151d0 800151d0_FUN_800151d0.c
-pub unsafe fn fn_800151d0(this: usize) {
+pub unsafe fn small_score_draw(this: usize) {
     let score = DSmallScore::at(this);
     let state = score.unk_1f8() as i32;
     if state == 4 {
@@ -440,7 +440,7 @@ pub unsafe fn fn_800151d0(this: usize) {
 ///
 /// # Confidence
 /// high - two guarded calls and one store are all observed.
-pub unsafe fn fn_80014f80(this: usize, flag: i32) -> usize {
+pub unsafe fn small_score_dt(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::write_u32(SDA_BASE - 0x5A78, 0);
         platform::call2(FN_800C89A0, p32(this + 4), 0xFFFF_FFFF);
@@ -480,7 +480,7 @@ pub unsafe fn fn_80014f80(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// medium - the stores and both virtual calls are exact; the `0..=4` table
 /// bound is inferred from the five initialisers.
-pub unsafe fn fn_80015210(this: usize, index: u32) {
+pub unsafe fn small_score_set_player1000_color(this: usize, index: u32) {
     let score = DSmallScore::at(this);
     if platform::read_u8(SDA_BASE - 0x5A74) == 0 {
         for (offset, value) in [
@@ -548,7 +548,7 @@ pub unsafe fn fn_80015210(this: usize, index: u32) {
 /// # Confidence
 /// medium - the table and stores are exact; the callee's return type is
 /// inferred from the immediate `+0x18` writes.
-pub unsafe fn fn_800153b0(this: usize, index: u32) {
+pub unsafe fn small_score_set_player100_color(this: usize, index: u32) {
     let score = DSmallScore::at(this);
     if platform::read_u8(SDA_BASE - 0x5A72) == 0 {
         for (offset, value) in [
@@ -602,7 +602,7 @@ pub unsafe fn fn_800153b0(this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the counter, scan and call order are all literal.
-pub unsafe fn fn_800154e0(this: usize) {
+pub unsafe fn small_score_chg_color(this: usize) {
     let score = DSmallScore::at(this);
     if score.unk_21e() == 0 {
         return;
@@ -662,7 +662,7 @@ pub unsafe fn fn_800154e0(this: usize) {
 ///
 /// # Confidence
 /// high - the guards, table selection and call shapes are literal.
-pub unsafe fn fn_80015580(this: usize) {
+pub unsafe fn small_score_set_normal_or_blue_color(this: usize) {
     let score = DSmallScore::at(this);
     if platform::read_u8(SDA_BASE - 0x5A71) == 0 {
         for (offset, value) in [0xFFu8, 0x0A, 0x0A, 0xFF, 0x3C, 0x78, 0xFF, 0xFF]
@@ -732,7 +732,7 @@ pub unsafe fn fn_80015580(this: usize) {
 ///
 /// # Confidence
 /// high - every load and store is observed; the flag bit is unnamed.
-pub unsafe fn fn_80015ce0(this: usize, position: usize, mode: i32, value: u32) {
+pub unsafe fn small_score_create_small_score(this: usize, position: usize, mode: i32, value: u32) {
     let score = DSmallScore::at(this);
     let pane = score.unk_1d4() as usize;
     LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
@@ -780,7 +780,7 @@ pub unsafe fn fn_80015ce0(this: usize, position: usize, mode: i32, value: u32) {
 ///
 /// # Confidence
 /// high - one call with one observed argument.
-pub unsafe fn fn_800151f0(this: usize) -> u32 {
+pub unsafe fn small_score_do_delete(this: usize) -> u32 {
     platform::call1(FN_800C9930, p32(this + 4))
 }
 
@@ -812,7 +812,7 @@ pub unsafe fn fn_800151f0(this: usize) -> u32 {
 /// medium - the call target and first argument are literal; the second
 /// argument is recovered from the caller because Ghidra dropped it from this
 /// eight-byte body.
-pub unsafe fn fn_80015200(this: usize, digit: u32) {
+pub unsafe fn small_score_set_player1up_color(this: usize, digit: u32) {
     let score = DSmallScore::at(this);
     platform::call2(FN_800B4730, score.unk_1e4(), digit);
 }
@@ -844,7 +844,7 @@ pub unsafe fn fn_80015200(this: usize, digit: u32) {
 ///
 /// # Confidence
 /// high - every load, arithmetic operation and store is literal.
-pub unsafe fn fn_80015780(this: usize) {
+pub unsafe fn small_score_big_small_anime(this: usize) {
     let score = DSmallScore::at(this);
     let step = platform::read_f32(F32_SDA2_POSITION_STEP);
     let base_x = score.unk_1bc();

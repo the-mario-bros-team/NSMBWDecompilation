@@ -94,7 +94,7 @@ pub unsafe fn fn_80689ab0(actor: usize) {
 /// # Confidence
 /// high - the vtable, accessor, holder and helper are explicit; the class name
 /// is `// unknown:`.
-pub unsafe fn fn_80689a40() -> usize {
+pub unsafe fn class_init_80689a40() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x470) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -111,7 +111,7 @@ pub unsafe fn fn_80689a40() -> usize {
 // ---------------------------------------------------------------------------
 // Wave 97, cluster 1: `lift_freehole` helper tail (0x80689B60..0x80689F40)
 //
-// The `0x470`-byte actor built by [`fn_80689a40`] and given its model by
+// The `0x470`-byte actor built by [`class_init_80689a40`] and given its model by
 // [`fn_80689ab0`] keeps a target handle at `+0x3FC`, the target-relative offset
 // at `+0x460..+0x468`, its interface block at `+0x394` and its model at
 // `+0x3F0`. These five bodies are the whole slot-claim path.
@@ -357,8 +357,8 @@ pub unsafe fn fn_80689f40(actor: usize) -> u32 {
 // ---------------------------------------------------------------------------
 // Wave 97, cluster 2: `block_ice` helper tail (0x8068A290..0x8068AB60)
 //
-// The `0xDA8`-byte actor built by [`fn_8068a410`] (vtable `0x807EEC78`) and
-// given its model by [`fn_8068a860`]. It owns eight identical helper blocks at
+// The `0xDA8`-byte actor built by [`da_freezer_c_class_init`] (vtable `0x807EEC78`) and
+// given its model by [`freezer_load_block_ice_model`]. It owns eight identical helper blocks at
 // `+0x55C..+0xD74`; the bodies below drive the first block, the `+0x394`
 // interface and the `+0x460` / `+0x544` vector fields.
 // ---------------------------------------------------------------------------

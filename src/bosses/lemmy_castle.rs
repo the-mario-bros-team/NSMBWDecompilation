@@ -34,7 +34,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// medium - the arithmetic and stores are exact; the meaning of the
 /// `0x80C662C6` budget and of the `+0x764` handle is inferred.
-pub unsafe fn fn_80c08390(actor: usize) {
+pub unsafe fn da_en_boss_castle_lemmy_initialize_state_chase_ed(actor: usize) {
     let mut frames = 0x50u32;
     if read_i16(crate::platform::rel(0x80C6_62C6)) > 0 {
         frames = read_i16(crate::platform::rel(0x80C6_62C6)) as u32;
@@ -77,7 +77,7 @@ pub unsafe fn fn_80c08390(actor: usize) {
 /// medium - branches and arithmetic are exact; the sub-object role is
 /// inferred, and the effect spawner is translated in wave 6 as
 /// [`fn_80c07870`].
-pub unsafe fn fn_80c08dc0(actor: usize) {
+pub unsafe fn da_en_boss_castle_lemmy_execute_state_demo_awake_end(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -124,7 +124,7 @@ pub unsafe fn fn_80c08dc0(actor: usize) {
 ///
 /// # Confidence
 /// high - clip name, offsets and call sequence are exact.
-pub unsafe fn fn_80c07990(actor: usize) {
+pub unsafe fn da_en_boss_castle_lemmy_initialize_state_fill_air(actor: usize) {
     let clip = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_AD6C));
     platform::call1(0x8016_8080, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32);
     let mut args = crate::platform::GuestLocal::new( [clip]);
@@ -181,7 +181,7 @@ pub unsafe fn fn_80c07990(actor: usize) {
 ///
 /// # Confidence
 /// high - every store, branch and call is literal.
-pub unsafe fn fn_80c07a80(actor: usize) {
+pub unsafe fn da_en_boss_castle_lemmy_execute_state_fill_air(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -229,7 +229,7 @@ pub unsafe fn fn_80c07a80(actor: usize) {
 ///
 /// # Confidence
 /// high - clip name, fields and call order are exact.
-pub unsafe fn fn_80c07b90(actor: usize) {
+pub unsafe fn da_en_boss_castle_lemmy_initialize_state_chase_st(actor: usize) {
     let clip = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_AD80));
     let mut args = crate::platform::GuestLocal::new( [clip]);
     platform::call4(
@@ -295,7 +295,7 @@ pub unsafe fn fn_80c07b90(actor: usize) {
 /// # Confidence
 /// medium - every store and branch is exact; the side table's values and the
 /// role of `0x80C38900` are not claimed.
-pub unsafe fn fn_80c081b0(actor: usize) {
+pub unsafe fn da_en_boss_castle_lemmy_execute_state_chase_lst(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     if DaEnBossCastleLemmy::at(actor).x_speed_frozen() == 0 {
         DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(DaEnBossCastleLemmy::at(actor).chase_speed_x()));
@@ -377,7 +377,7 @@ pub unsafe fn fn_80c081b0(actor: usize) {
 /// # Confidence
 /// medium - the slot, receiver and store are literal; the export prints the
 /// virtual call with no arguments, so the receiver is supplied from the ABI.
-pub unsafe fn fn_80c08d80(this: usize) {
+pub unsafe fn da_en_boss_castle_lemmy_finalize_state_demo_awake_end(this: usize) {
     let child = vcall1(this + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, this as u32) as usize;
     platform::write_u8(child + 0x89D, 0);
 }
@@ -484,7 +484,7 @@ pub unsafe fn fn_80c07870(actor: usize) {
 /// # Confidence
 /// medium - all stores and calls are literal; the two vtables and the
 /// sub-object roles are inferred from the sibling constructors.
-pub unsafe fn fn_80c06b80() -> usize {
+pub unsafe fn da_en_boss_castle_lemmy_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1138) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -536,7 +536,7 @@ pub unsafe fn fn_80c06b80() -> usize {
 /// `0x800A8B10` and optionally `0x80162920`.
 ///
 /// # Safety
-/// `this` must be null or a live object from [`fn_80c06b80`].
+/// `this` must be null or a live object from [`da_en_boss_castle_lemmy_c_class_init`].
 ///
 /// # Confidence
 /// high - the store and both teardown calls match the sibling destructors;

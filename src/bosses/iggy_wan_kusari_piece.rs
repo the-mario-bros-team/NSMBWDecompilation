@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::DIggyWanKusariPiece;
 use crate::game::stage::*;
 
@@ -45,7 +46,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - every offset and call is literal; the colour-byte role of `+0x40`
 /// and the "draw list" role of `0x80168880` are inferred.
-pub unsafe fn fn_800badc0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_piece_draw(this: usize) {
     if (DIggyWanKusariPiece::at(this).fallen() as i32) != 0 {
         return;
     }
@@ -69,8 +70,7 @@ pub unsafe fn fn_800badc0(this: usize) {
         value.as_ptr() as u32,
         0,
     );
-    let vtable = read_u32(this + 4) as usize;
-    let update = read_u32(vtable + 0x14) as usize;
+    let update = object_method(this + 4, 0x14);
     platform::call1(update, DIggyWanKusariPiece::at(this).model_addr());
 }
 
@@ -108,7 +108,7 @@ pub unsafe fn fn_800badc0(this: usize) {
 ///
 /// # Confidence
 /// high - every field, step and bound is literal.
-pub unsafe fn fn_800baf50(this: usize) -> u32 {
+pub unsafe fn d_iggy_wan_kusari_piece_collapse_move(this: usize) -> u32 {
     if DIggyWanKusariPiece::at(this).fallen() != 0 {
         return 1;
     }
@@ -169,7 +169,7 @@ pub unsafe fn fn_800baf50(this: usize) -> u32 {
 /// # Confidence
 /// medium - the stores and the row stride are literal; the two `f64` arguments
 /// come from the `f1` registers, so the `f64` ABI is inferred.
-pub unsafe fn fn_800bb010(this: usize, side: u32) {
+pub unsafe fn d_iggy_wan_kusari_piece_set_collapse_speed(this: usize, side: u32) {
     let angle = call1_f64(W88_TRIG, read_f32(W88_F_69B4) as f64);
     let second = read_f32(W88_F_6988);
     let radius = read_f32(W88_F_RADIUS_TABLE + side as usize * 4);
@@ -212,7 +212,7 @@ pub unsafe fn fn_800bb010(this: usize, side: u32) {
 /// # Confidence
 /// medium - every call and store is literal; the roles of `+0x10`/`+0x14` and
 /// of the two descriptor slots are inferred from the call order.
-pub unsafe fn fn_800babb0(this: usize, animation: u32) {
+pub unsafe fn d_iggy_wan_kusari_piece_create_mdl(this: usize, animation: u32) {
     let manager = read_u32(G_ARC_MANAGER) as usize;
     let archive = platform::call3(
         0x800D_F180,
@@ -304,7 +304,7 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
 /// high - the guard, all six field loads, the three rotation calls and the two
 /// model calls are literal; only the axis order is inferred from the call
 /// order.
-pub unsafe fn fn_800bacd0(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_piece_calc_mdl(this: usize) {
     if (DIggyWanKusariPiece::at(this).fallen() as i32) != 0 {
         return;
     }
@@ -377,7 +377,7 @@ pub unsafe fn fn_800bacd0(this: usize) {
 /// # Confidence
 /// medium - the slot is literal; the one-argument arity is proven by
 /// `0x800BA2E0`, which calls `FUN_800bae50(iVar2)` for every list node.
-pub unsafe fn fn_800bae50(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_piece_calc_for_demo(this: usize) {
     let interface = read_u32(this + 0x14) as usize;
     // observed: `lwzu r12,0x14(r3)`: r3 = this + 0x14 at the `bctr`.
     platform::call1(read_u32(interface + 0x14) as usize, DIggyWanKusariPiece::at(this).anim_addr());
@@ -420,7 +420,7 @@ pub unsafe fn fn_800bae50(this: usize) {
 /// medium - the arithmetic and stores are literal; the first `0x801611C0`
 /// call is printed without arguments, so its result is taken from `r3` the way
 /// [`fn_800b6930`] already does for the same helper.
-pub unsafe fn fn_800bae60(this: usize) {
+pub unsafe fn d_iggy_wan_kusari_piece_calc_pos_angle(this: usize) {
     let dz = DIggyWanKusariPiece::at(this).end_z() - DIggyWanKusariPiece::at(this).start_z();
     let end_y = DIggyWanKusariPiece::at(this).end_y();
     let dx = DIggyWanKusariPiece::at(this).end_x() - DIggyWanKusariPiece::at(this).start_x();

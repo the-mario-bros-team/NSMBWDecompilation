@@ -11,7 +11,7 @@ use crate::ui::hud::*;
 
 /// Constructs the `wipeDokan` (door) transition scene.
 ///
-/// Same shape as [`fn_8001b3a0`] with the door scene vtable, the SDA slot at
+/// Same shape as [`d_wipe_circle_construct`] with the door scene vtable, the SDA slot at
 /// `0x80429C38`, and a build flag at `+0x1B8`.
 ///
 /// # Original
@@ -33,8 +33,8 @@ use crate::ui::hud::*;
 /// `this` writable through `+0x1B8`, `colour` readable for one word.
 ///
 /// # Confidence
-/// medium - same two-operand base-constructor call as [`fn_8001b3a0`].
-pub unsafe fn fn_8001bb90(this: usize, colour: usize, status: u32) -> usize {
+/// medium - same two-operand base-constructor call as [`d_wipe_circle_construct`].
+pub unsafe fn d_wipe_dokan_construct(this: usize, colour: usize, status: u32) -> usize {
     let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
     // observed: `r5` (the `EStatus`) passes through to `0x8016DC00` untouched.
     platform::call3(
@@ -76,7 +76,7 @@ pub unsafe fn fn_8001bb90(this: usize, colour: usize, status: u32) -> usize {
 /// # Confidence
 /// medium - the layout names and four-element binds are literal, but the
 /// `SDA_BASE - 0x7EB8` bind table is unnamed.
-pub unsafe fn fn_8001bc60(this: usize) -> u32 {
+pub unsafe fn d_wipe_dokan_create_layout(this: usize) -> u32 {
     let wipe_dokan = DWipeDokan::at(this);
     if wipe_dokan.unk_1b8() != 0 {
         return 1;
@@ -149,7 +149,7 @@ pub unsafe fn fn_8001bc60(this: usize) -> u32 {
 /// # Confidence
 /// medium - the guard, the delta call and the `f32` compare are literal; the
 /// meaning of `+0x80` and `+0xB0` is unknown.
-pub unsafe fn fn_8001bf20() -> bool {
+pub unsafe fn d_wipe_dokan_mu_ki_decision() -> bool {
     let global = platform::read_u32(G_SDA_59EC) as usize;
     let index = SPlayerIndexGlobalS::at(global as usize).player_index();
     if index < 0 {

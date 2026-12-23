@@ -22,10 +22,10 @@ use crate::game::enemies::*;
 /// Allocates heap memory and runs the base constructor and holders.
 ///
 /// # Safety
-/// Same requirements as [`fn_80aa62a0`].
+/// Same requirements as [`da_en_killer_c_class_init`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80aa62a0`].
+/// high - byte-identical to [`da_en_killer_c_class_init`].
 pub unsafe fn fn_80aa6660() -> usize {
     let this = call1(FN_801628C0, 0xA20) as usize;
     if this != 0 {

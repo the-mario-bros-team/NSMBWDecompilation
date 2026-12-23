@@ -14,7 +14,7 @@ use crate::game::bases::*;
 /// Calls the two generic actor steps `0x8006CDE0`/`0x8006CD40`, switches to the
 /// state record `0x80828150` while the timer `+0xEC` is still at or below
 /// `0.0`, advances the `+0x3F0` sub-object through its `+0x1C` slot, and
-/// re-emits the two `treasurebox` effects through [`fn_8064cf50`].
+/// re-emits the two `treasurebox` effects through [`battle_item_emit_treasurebox_effects`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8064d0a0` at `0x8064D0A0` (136 bytes)
@@ -30,16 +30,16 @@ use crate::game::bases::*;
 ///
 /// # Side effects
 /// Two actor steps, the state record dispatch, the sub-object advance and the
-/// two effects re-emitted by [`fn_8064cf50`].
+/// two effects re-emitted by [`battle_item_emit_treasurebox_effects`].
 ///
 /// # Safety
 /// `+0x394` and `+0x3F0` must expose live vtables with slots `+0x18`/`+0x1C`,
-/// and the effect holders used by [`fn_8064cf50`] must be live.
+/// and the effect holders used by [`battle_item_emit_treasurebox_effects`] must be live.
 ///
 /// # Confidence
 /// high - the two generic calls, the `<= 0.0` test against `0x807C8630` and the
 /// two vtable slots are literal.
-pub unsafe fn fn_8064d0a0(this: usize) {
+pub unsafe fn da_battle_item_execute_state_up_move(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);
 
@@ -48,7 +48,7 @@ pub unsafe fn fn_8064d0a0(this: usize) {
         vmethod1(this + DaBattleItem::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_8150));
     }
     vmethod0(this + DaBattleItem::OFFSET_UNK_3F0, 0x1C);
-    crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || fn_8064cf50(this, 0));
+    crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || battle_item_emit_treasurebox_effects(this, 0));
 }
 
 /// Tears down one attachment slot and advances the treasure-box state.
@@ -65,22 +65,22 @@ pub unsafe fn fn_8064d0a0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls virtual slot `+0x1C` of `this + 0x3F0`, then `fn_8064cf50(this, 1)`.
+/// Calls virtual slot `+0x1C` of `this + 0x3F0`, then `battle_item_emit_treasurebox_effects(this, 1)`.
 ///
 /// # Safety
 /// The `+0x3F0` sub-object must be live.
 ///
 /// # Confidence
 /// high - both calls and the slot are literal.
-pub unsafe fn fn_8064d150(this: usize) {
+pub unsafe fn da_battle_item_execute_state_wait(this: usize) {
     vmethod0(this + DaBattleItem::OFFSET_UNK_3F0, 0x1C);
-    crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || fn_8064cf50(this, 1));
+    crate::platform::in_frame(crate::platform::rel(0x8064_CF50u32), || battle_item_emit_treasurebox_effects(this, 1));
 }
 
 
 /// Destroys a resource owner, then releases it when the count is positive.
 ///
-/// Same 22-instruction shape as [`fn_80649fd0`]; the shipped image carries one
+/// Same 22-instruction shape as [`b_gpolygon_destroy_owner`]; the shipped image carries one
 /// copy per owning class.
 ///
 /// # Original
@@ -100,7 +100,7 @@ pub unsafe fn fn_8064d150(this: usize) {
 ///
 /// # Confidence
 /// high - the two callees and both guards are literal.
-pub unsafe fn fn_8064d460(this: usize, amount: i32) -> usize {
+pub unsafe fn battle_item_destroy_owner(this: usize, amount: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if amount > 0 {
@@ -214,7 +214,7 @@ pub unsafe fn fn_8064d5b0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the slot and the return are literal; the export drops the receiver
 /// argument, which is restored to `this + 0x394` here.
-pub unsafe fn fn_8064cc00(this: usize) -> u32 {
+pub unsafe fn battle_item_release_kinopio_model(this: usize) -> u32 {
     // observed: the C spells the call with no argument list.
     vmethod0(this + DaBattleItem::OFFSET_UNK_394, 0x10);
     1
@@ -245,7 +245,7 @@ pub unsafe fn fn_8064cc00(this: usize) -> u32 {
 /// medium - the offsets and constants are literal; the three `0x8016Exxx`
 /// calls are `// inferred:` as rotation writers from the neighbouring
 /// [`fn_8064b5e0`] body.
-pub unsafe fn fn_8064cc30(this: usize) -> u32 {
+pub unsafe fn battle_item_copy_transform_to_pane(this: usize) -> u32 {
     let base_actor = DBaseActor::at(this);
     let x = base_actor.pos().x();
     let y = base_actor.pos().y();
@@ -307,7 +307,7 @@ pub unsafe fn fn_8064cc30(this: usize) -> u32 {
 /// (which pane belongs to which power-up) are inferred from the strings in the
 /// three tables, and `0x80166830`/`0x80166BD0`/`0x80166EF0` are named by address
 /// only.
-pub unsafe fn fn_8064cd60(this: usize) {
+pub unsafe fn battle_item_load_kinoko_model(this: usize) {
     let variant = platform::read_u32(this + DaBattleItem::OFFSET_UNK_6E4) as usize;
 
     // Render block; the fourth argument is the *value* at 0x80377C48.
@@ -433,7 +433,7 @@ pub unsafe fn fn_8064cd60(this: usize) {
 ///
 /// # Confidence
 /// high - the guards, the two offsets and both string addresses are literal.
-pub unsafe fn fn_8064cf50(this: usize, tail: u32) {
+pub unsafe fn battle_item_emit_treasurebox_effects(this: usize, tail: u32) {
     // observed: `0x807C863C` is 8.0f; `0x807C8638` is 4.0f.
     let lift = if DaBattleItem::at(this).unk_6e4() == 4 {
         platform::read_f32(crate::platform::rel(0x807C_8638))

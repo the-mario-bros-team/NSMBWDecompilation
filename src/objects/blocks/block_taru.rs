@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaBlockTaru};
 use crate::game::layouts::{DaBlockTaruOther, DaBlockTaruRider, DaBlockTaruSubObject, FBase};
+use crate::game::layouts::{DaBlockTaruNode, DaBlockTaruOut};
 
 
 /// Advances the mover, snaps the position after a teleport and reports the
@@ -36,7 +37,7 @@ use crate::game::layouts::{DaBlockTaruOther, DaBlockTaruRider, DaBlockTaruSubObj
 /// # Confidence
 /// medium - the guards and stores are literal; `0x800651C0`'s `6` and the
 /// two-word record role are `// inferred:`.
-pub unsafe fn fn_806551d0(actor: usize) {
+pub unsafe fn execute_state_wait_806551d0(actor: usize) {
     // observed: the export drops the `this` argument of 0x8006CDE0.
     platform::call1(0x8006_CDE0, actor as u32);
     abi_call1!(0x8006_CD40, actor);
@@ -69,7 +70,7 @@ pub unsafe fn fn_806551d0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80653c50`], `0x8008C3E0` and `0x8007FBF0`, writes `+0x284`,
+/// Calls [`skew_orientation`], `0x8008C3E0` and `0x8007FBF0`, writes `+0x284`,
 /// `+0x100`, `+0x102` and clears bit 1 of `+0x120`.
 ///
 /// # Safety
@@ -78,9 +79,9 @@ pub unsafe fn fn_806551d0(actor: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the role of the four range floats
 /// and of `+0x284` is `// inferred:` from the neighbouring bodies.
-pub unsafe fn fn_80655270(actor: usize) {
+pub unsafe fn initialize_state_carry_80655270(actor: usize) {
     // observed: the export drops the actor argument of 0x80653C50.
-    fn_80653c50(actor);
+    skew_orientation(actor);
     DaBlockTaru::at(actor).set_owner_slot_copy(DActor::at(actor).owner_player() as u8);
     DBaseActor::at(actor).angle().set_x((0xC000 as u16) as i16);
     DBaseActor::at(actor).angle().set_y((0) as i16);
@@ -116,14 +117,14 @@ pub unsafe fn fn_80655270(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x8005F900` and `0x8012E510`, clears bits 0-1 of `+0x12C`, sets bit 1
-/// of `+0x120` and resets the orientation block through [`fn_80653c20`].
+/// of `+0x120` and resets the orientation block through [`reset_orientation`].
 ///
 /// # Safety
 /// `actor` must be live and the player manager initialised.
 ///
 /// # Confidence
 /// high - the masks, the calls and their arguments are literal.
-pub unsafe fn fn_80655300(actor: usize) {
+pub unsafe fn finalize_state_carry_80655300(actor: usize) {
     let player = abi_call1!(
         0x8005_F900,
         DActor::at(actor).owner_player() as i32 as u32
@@ -131,7 +132,7 @@ pub unsafe fn fn_80655300(actor: usize) {
     abi_call2!(0x8012_E510, player, actor as u32);
     platform::write_u32(actor + DActor::OFFSET_UNK_12C, DActor::at(actor).unk_12c() & 0xFFFF_FFFC);
     platform::write_u32(actor + DBaseActor::OFFSET_FLAGS_120, DBaseActor::at(actor).flags_120() | 2);
-    fn_80653c20(actor);
+    reset_orientation(actor);
 }
 
 /// Steers the rider's landing probe: picks the launch direction from the
@@ -152,7 +153,7 @@ pub unsafe fn fn_80655300(actor: usize) {
 ///
 /// # Side effects
 /// Writes the heading halfword `+0x69E`, calls `0x80056CF0` (query `0x46`),
-/// `0x8006EF40`, `0x8006FA40`, [`fn_80654a50`], `0x80129910` and dispatches
+/// `0x8006EF40`, `0x8006FA40`, [`claim_rider_anchor`], `0x80129910` and dispatches
 /// `0x80828800` or `0x80828840` through the `+0x394` interface.
 ///
 /// # Safety
@@ -162,7 +163,7 @@ pub unsafe fn fn_80655300(actor: usize) {
 /// # Confidence
 /// medium - every branch, id and store is literal; the role of query `0x46`
 /// and the meaning of the direction bit are `// inferred:`.
-pub unsafe fn fn_80655360(actor: usize) {
+pub unsafe fn execute_state_carry_80655360(actor: usize) {
     let player = abi_call1!(
         0x8005_F900,
         DActor::at(actor).owner_player() as i32 as u32
@@ -227,7 +228,7 @@ pub unsafe fn fn_80655360(actor: usize) {
     }
 
     let mut status = crate::platform::GuestLocal::<u32>::new( 0u32);
-    if crate::platform::in_frame(crate::platform::rel(0x8065_4A50u32), || fn_80654a50(actor, direction, (status.as_mut_ptr() as *mut u32) as usize)) != 0 && *status != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8065_4A50u32), || claim_rider_anchor(actor, direction, (status.as_mut_ptr() as *mut u32) as usize)) != 0 && *status != 0 {
         let value = platform::read_u32(crate::platform::rel(0x807C_8818) + ((direction ^ 1) as usize) * 4);
         DActor::at(actor).set_facing((direction ^ 1) as u8);
         DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_88B0))));
@@ -265,7 +266,7 @@ pub unsafe fn fn_80655360(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the `0x9C0000` mask and the
 /// `0x1E` occupancy seed are `// inferred:` from the wave-68 siblings.
-pub unsafe fn fn_806555a0(actor: usize) {
+pub unsafe fn initialize_state_throw_806555a0(actor: usize) {
     // observed: 0x8023A0B0 returns the animation handle for the name pointer.
     let animation = abi_call2!(0x8023_A0B0, actor + DaBlockTaru::OFFSET_BLOCK_BRRES, crate::platform::rel(0x807E_5BECu32));
     // `stw r3,0x8(r1)` / `addi r5,r1,8`: the handle goes by address.
@@ -327,7 +328,7 @@ pub unsafe fn fn_806555a0(actor: usize) {
 ///
 /// # Side effects
 /// Calls the `+0x3F0` virtual `+0x1C`, `0x8006CDE0`, `0x8006CD40`,
-/// [`fn_80654b90`], `0x8006EF40`, `0x8006FA40`, `0x80072BC0`,
+/// [`landing_effects`], `0x8006EF40`, `0x8006FA40`, `0x80072BC0`,
 /// `0x8006A4B0`, `0x80199390` (`0x2CE`) and `0x80198C30` (`0x2D0`).
 ///
 /// # Safety
@@ -337,12 +338,12 @@ pub unsafe fn fn_806555a0(actor: usize) {
 /// # Confidence
 /// medium - every guard, id and store is literal; the `0x2CE`/`0x2D0` effect
 /// ids and the frame formula are `// inferred:`.
-pub unsafe fn fn_806556b0(actor: usize) {
+pub unsafe fn execute_state_throw_806556b0(actor: usize) {
     vmethod0(actor + DaBlockTaru::OFFSET_MODEL_HOLDER, 0x1C);
     // observed: the export drops the `this` argument of 0x8006CDE0.
     platform::call1(0x8006_CDE0, actor as u32);
     abi_call1!(0x8006_CD40, actor);
-    crate::platform::in_frame(crate::platform::rel(0x8065_4B90u32), || fn_80654b90(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8065_4B90u32), || landing_effects(actor));
     abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
 
     let moved = abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
@@ -425,7 +426,7 @@ pub unsafe fn fn_806556b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the comma expression, both guards and both call arguments are literal.
-pub unsafe fn fn_80655da0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_80655da0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -515,7 +516,7 @@ pub unsafe fn fn_80655ef0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both resource strings and every call are explicit.
-pub unsafe fn fn_80654300(actor: usize) {
+pub unsafe fn load_models(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaBlockTaru::OFFSET_RES_ACCESSOR,
@@ -584,7 +585,7 @@ pub unsafe fn fn_80654300(actor: usize) {
 /// # Confidence
 /// high - the six stores and their values are literal; the field roles stay
 /// `// unknown:`.
-pub unsafe fn fn_80653c20(actor: usize) {
+pub unsafe fn reset_orientation(actor: usize) {
     platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION, 0);
     platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 4, 0);
     platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 8, 0x1_0000);
@@ -614,7 +615,7 @@ pub unsafe fn fn_80653c20(actor: usize) {
 ///
 /// # Confidence
 /// high - both stores are literal; their meaning stays `// unknown:`.
-pub unsafe fn fn_80653c50(actor: usize) {
+pub unsafe fn skew_orientation(actor: usize) {
     platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 8, 0xC000);
     platform::write_u32(actor + DaBlockTaru::OFFSET_ORIENTATION + 16, 0x3000);
 }
@@ -635,7 +636,7 @@ pub unsafe fn fn_80653c50(actor: usize) {
 ///
 /// # Side effects
 /// For kind `0x1A2`, calls the hit query through the interface at `+0x394` and
-/// [`fn_80654700`] when it reports contact. Otherwise, for player states 1 and
+/// [`restart_hold_timer`] when it reports contact. Otherwise, for player states 1 and
 /// 2, calls the event object's virtual `+0xE0` and writes state `5` at `+0x6A8`.
 ///
 /// # Safety
@@ -645,11 +646,11 @@ pub unsafe fn fn_80653c50(actor: usize) {
 /// # Confidence
 /// medium - the ids, offsets and calls are literal; the meaning of the state
 /// byte `5` and of the queried record is `// unknown:`.
-pub unsafe fn fn_80654240(actor: usize, event: usize) {
+pub unsafe fn event_handler(actor: usize, event: usize) {
     if FBase::at(event).profile_name() == 0x1A2 {
         let interface = vmethod0(event + 0x394, 0x28) as usize;
         if vmethod1(interface, 0x14, crate::platform::rel(0x8082_8780)) != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8065_4700u32), || fn_80654700(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8065_4700u32), || restart_hold_timer(actor));
         }
         return;
     }
@@ -687,7 +688,7 @@ pub unsafe fn fn_80654240(actor: usize, event: usize) {
 /// medium - the masks and comparisons are literal; only the first two floats of
 /// the position buffer are read by the C and the probe semantics are
 /// `// unknown:`.
-pub unsafe fn fn_80654580(actor: usize) -> u32 {
+pub unsafe fn is_on_ground_surface(actor: usize) -> u32 {
     // observed: the C keeps only the first two floats of the 0x8006CED0 output.
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr(), actor);
@@ -736,7 +737,7 @@ pub unsafe fn fn_80654580(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the walk, the flag test and the query are literal; the meaning of
 /// query id `0x1C` and of player states 1/2 is `// inferred:`.
-pub unsafe fn fn_80654670(actor: usize) -> u32 {
+pub unsafe fn has_contact_rider(actor: usize) -> u32 {
     let mut node = DaBlockTaru::at(actor).rider_chain_a() as usize;
 
     loop {
@@ -744,7 +745,7 @@ pub unsafe fn fn_80654670(actor: usize) -> u32 {
             return 0;
         }
 
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = DaBlockTaruNode::at(node).unk_4() as usize;
         if rider != 0 {
             let state = DActor::at(rider).kind();
             if state == 1 || state == 2 {
@@ -757,7 +758,7 @@ pub unsafe fn fn_80654670(actor: usize) -> u32 {
             }
         }
 
-        node = platform::read_u32(node + 0x6C) as usize;
+        node = DaBlockTaruNode::at(node).unk_6c() as usize;
     }
 }
 
@@ -782,7 +783,7 @@ pub unsafe fn fn_80654670(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single call and the byte store are literal.
-pub unsafe fn fn_80654700(actor: usize) {
+pub unsafe fn restart_hold_timer(actor: usize) {
     abi_call1!(0x8007_F950, actor + DaBlockTaru::OFFSET_TIMER);
     DaBlockTaru::at(actor).set_hold_flag(1);
 }
@@ -812,7 +813,7 @@ pub unsafe fn fn_80654700(actor: usize) {
 /// # Confidence
 /// high - the call shape, the string and the three-word record are literal;
 /// the constant at `0x807C8860` keeps its raw bits (`// unknown:` value).
-pub unsafe fn fn_80654600(actor: usize) {
+pub unsafe fn spawn_quicksand(actor: usize) {
     // observed: 0x8006CED0 writes the first two position words; the third word
     // is the constant below, so the record is built by hand.
     let mut record = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -862,7 +863,7 @@ pub unsafe fn fn_80654600(actor: usize) {
 /// # Confidence
 /// medium - the branch, the calls and the stores are literal; the meanings of
 /// query id `4` and of the `+0x108` transform owner are `// inferred:`.
-pub unsafe fn fn_80654880(out: usize, actor: usize) {
+pub unsafe fn write_rider_anchor(out: usize, actor: usize) {
     let player = abi_call1!(
         0x8005_F900,
         DActor::at(actor).owner_player() as i32 as u32
@@ -901,12 +902,12 @@ pub unsafe fn fn_80654880(out: usize, actor: usize) {
             position.as_mut_ptr() as u32
         );
         platform::write_u32(out, position[0]);
-        platform::write_u32(out + 4, position[1]);
-        platform::write_u32(out + 8, position[2]);
+        DaBlockTaruOut::at(out).set_unk_4(position[1]);
+        DaBlockTaruOut::at(out).set_unk_8(position[2]);
     } else {
         platform::write_u32(out, DBaseActor::at(actor).pos().x().to_bits());
-        platform::write_u32(out + 4, DBaseActor::at(actor).pos().y().to_bits());
-        platform::write_u32(out + 8, DBaseActor::at(actor).pos().z().to_bits());
+        DaBlockTaruOut::at(out).set_unk_4(DBaseActor::at(actor).pos().y().to_bits());
+        DaBlockTaruOut::at(out).set_unk_8(DBaseActor::at(actor).pos().z().to_bits());
     }
 }
 
@@ -932,7 +933,7 @@ pub unsafe fn fn_80654880(out: usize, actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds and the two decrements are literal.
-pub unsafe fn fn_80654960(actor: usize) {
+pub unsafe fn age_occupancy(actor: usize) {
     let mut offset = 0x6A4;
     while offset < 0x6A8 {
         let value = platform::read_u8(actor + offset);
@@ -962,7 +963,7 @@ pub unsafe fn fn_80654960(actor: usize) {
 ///
 /// # Returns
 /// The `r3` value left by `0x80075FD0`; the export declares the callee as
-/// `void`, but [`fn_80654a50`] tests the result.
+/// `void`, but [`claim_rider_anchor`] tests the result.
 ///
 /// # Side effects
 /// Calls `0x80075FD0` with two position triples, the player mask and two flags.
@@ -973,7 +974,7 @@ pub unsafe fn fn_80654960(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and both triples are literal; the meaning of
 /// `0x80075FD0` and of the per-slot table is `// unknown:`.
-pub unsafe fn fn_806549a0(actor: usize, rider: usize, slot: u32) -> u32 {
+pub unsafe fn write_anchor_pair(actor: usize, rider: usize, slot: u32) -> u32 {
     let step = platform::read_f32(crate::platform::rel(0x807C_8870) + slot as usize * 4);
     let x = DBaseActor::at(actor).pos().x()
         + (platform::read_f32(crate::platform::rel(0x807C_8878)) + platform::read_f32(crate::platform::rel(0x8082_8768))) * step;
@@ -1012,14 +1013,14 @@ pub unsafe fn fn_806549a0(actor: usize, rider: usize, slot: u32) -> u32 {
 /// * `actor` - the platform actor, incoming `r3`.
 /// * `slot` - slot index, incoming `r4`; zero selects the forward walk.
 /// * `out` - optional status word: `0` when untouched, `1` when a rider was
-///   claimed, `2` when [`fn_806549a0`] reported an effect.
+///   claimed, `2` when [`write_anchor_pair`] reported an effect.
 ///
 /// # Returns
 /// `1` when a rider was claimed, `0` otherwise.
 ///
 /// # Side effects
 /// Walks the `+0x5B4` rider chain through `0x80075230`, writes `out` and calls
-/// [`fn_806549a0`] for each such rider.
+/// [`write_anchor_pair`] for each such rider.
 ///
 /// # Safety
 /// The owner chain, every rider and `out` (when nonzero) must be valid.
@@ -1027,7 +1028,7 @@ pub unsafe fn fn_806549a0(actor: usize, rider: usize, slot: u32) -> u32 {
 /// # Confidence
 /// medium - the walk, the masks `0x40`/`0x20` and the comparisons are literal;
 /// the meaning of the three status values is `// inferred:`.
-pub unsafe fn fn_80654a50(actor: usize, slot: u32, out: usize) -> u32 {
+pub unsafe fn claim_rider_anchor(actor: usize, slot: u32, out: usize) -> u32 {
     let forward = slot == 0;
 
     if out != 0 {
@@ -1037,7 +1038,7 @@ pub unsafe fn fn_80654a50(actor: usize, slot: u32, out: usize) -> u32 {
     let mut claimed = 0u32;
     let mut node = DaBlockTaru::at(actor).rider_chain_b() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = DaBlockTaruNode::at(node).unk_4() as usize;
         if rider != 0 {
             let state = DActor::at(rider).kind();
             if state == 1 || state == 2 {
@@ -1052,7 +1053,7 @@ pub unsafe fn fn_80654a50(actor: usize, slot: u32, out: usize) -> u32 {
                     let mask = if forward { 0x40 } else { 0x20 };
                     if out != 0 && (DaBlockTaruRider::at(rider).unk_10d4() & mask) != 0 {
                         platform::write_u32(out, 1);
-                        if crate::platform::in_frame(crate::platform::rel(0x8065_49A0u32), || fn_806549a0(actor, rider, slot)) != 0 {
+                        if crate::platform::in_frame(crate::platform::rel(0x8065_49A0u32), || write_anchor_pair(actor, rider, slot)) != 0 {
                             platform::write_u32(out, 2);
                         }
                     }
@@ -1098,7 +1099,7 @@ pub unsafe fn fn_80654a50(actor: usize, slot: u32, out: usize) -> u32 {
 /// # Confidence
 /// medium - every id, branch and store is literal; the roles of
 /// `0x800929F0`/`0x80078410` and of the three variant ids are `// inferred:`.
-pub unsafe fn fn_80654b90(actor: usize) {
+pub unsafe fn landing_effects(actor: usize) {
     if DaBlockTaru::at(actor).landing_done() != 0 {
         return;
     }
@@ -1264,7 +1265,7 @@ pub unsafe fn fn_80654b90(actor: usize) {
 /// # Side effects
 /// Resets the position/velocity block, builds the `+0x148` animation and
 /// `+0x1EC` mover, registers the movement range through `0x8007FA40` with
-/// [`fn_80654240`] as callback, and publishes the `+0x394` interface.
+/// [`event_handler`] as callback, and publishes the `+0x394` interface.
 ///
 /// # Safety
 /// `actor` must have the full `0x6B0`-byte layout and the managers used by the
@@ -1273,10 +1274,10 @@ pub unsafe fn fn_80654b90(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the meaning of `0x801` at `+0x670`
 /// and of the four constants is `// unknown:`.
-pub unsafe fn fn_80654e30(actor: usize) -> u32 {
+pub unsafe fn build_80654e30(actor: usize) -> u32 {
     DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8894))));
     DActor::at(actor).set_owner_player((0xFF as u8) as i8);
-    crate::platform::in_frame(crate::platform::rel(0x8065_4300u32), || fn_80654300(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8065_4300u32), || load_models(actor));
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_8850));
     let word = platform::read_u32(crate::platform::rel(0x807C_8898));
@@ -1291,7 +1292,7 @@ pub unsafe fn fn_80654e30(actor: usize) -> u32 {
 
     abi_call3!(0x8008_C3E0, actor + DActor::OFFSET_CC, actor as u32, crate::platform::rel(0x807E_5B5Cu32));
     abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
-    fn_80653c20(actor);
+    reset_orientation(actor);
     abi_call5!(
         0x8006_D090,
         actor + DActor::OFFSET_BC,
@@ -1310,7 +1311,7 @@ pub unsafe fn fn_80654e30(actor: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x807C_8850)) as f64,
         (actor + DaBlockTaru::OFFSET_TIMER) as u32,
         actor as u32,
-        crate::platform::rel(0x8065_4240), // fn_80654240, the per-frame event handler
+        crate::platform::rel(0x8065_4240), // event_handler, the per-frame event handler
         0,
         0,
         1,
@@ -1340,20 +1341,20 @@ pub unsafe fn fn_80654e30(actor: usize) -> u32 {
 /// `1` in `r3`, as the C's final `return 1`.
 ///
 /// # Side effects
-/// Calls [`fn_80654960`], [`fn_80654670`], [`fn_80654700`], `0x80064F50`,
-/// virtual slots `+0x10`/`+0x18`, `0x8007FDA0`, [`fn_80654580`] and
-/// [`fn_80654600`].
+/// Calls [`age_occupancy`], [`has_contact_rider`], [`restart_hold_timer`], `0x80064F50`,
+/// virtual slots `+0x10`/`+0x18`, `0x8007FDA0`, [`is_on_ground_surface`] and
+/// [`spawn_quicksand`].
 ///
 /// # Safety
 /// `actor` must be a live platform actor with a valid `+0x394` interface.
 ///
 /// # Confidence
 /// high - every call, guard and descriptor is literal; the argument the export
-/// drops for [`fn_80654960`] is the actor itself.
-pub unsafe fn fn_80654f60(actor: usize) -> u32 {
-    fn_80654960(actor);
-    if crate::platform::in_frame(crate::platform::rel(0x8065_4670u32), || fn_80654670(actor)) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8065_4700u32), || fn_80654700(actor));
+/// drops for [`age_occupancy`] is the actor itself.
+pub unsafe fn execute_frame(actor: usize) -> u32 {
+    age_occupancy(actor);
+    if crate::platform::in_frame(crate::platform::rel(0x8065_4670u32), || has_contact_rider(actor)) != 0 {
+        crate::platform::in_frame(crate::platform::rel(0x8065_4700u32), || restart_hold_timer(actor));
     }
 
     if DaBlockTaru::at(actor).hold_flag() == 0 {
@@ -1361,8 +1362,8 @@ pub unsafe fn fn_80654f60(actor: usize) -> u32 {
         if abi_call2!(0x8006_4F50, actor as u32, 0) == 0 {
             vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
             abi_call1!(0x8007_FDA0, actor + DaBlockTaru::OFFSET_TIMER);
-            if crate::platform::in_frame(crate::platform::rel(0x8065_4580u32), || fn_80654580(actor)) != 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8065_4600u32), || fn_80654600(actor));
+            if crate::platform::in_frame(crate::platform::rel(0x8065_4580u32), || is_on_ground_surface(actor)) != 0 {
+                crate::platform::in_frame(crate::platform::rel(0x8065_4600u32), || spawn_quicksand(actor));
             }
         }
     } else {
@@ -1392,7 +1393,7 @@ pub unsafe fn fn_80654f60(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the constant return are literal.
-pub unsafe fn fn_80655060(actor: usize) -> u32 {
+pub unsafe fn release_blocks(actor: usize) -> u32 {
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     abi_call1!(0x8007_F950, actor + DaBlockTaru::OFFSET_TIMER);
     1
@@ -1425,7 +1426,7 @@ pub unsafe fn fn_80655060(actor: usize) -> u32 {
 /// high - the three call targets, their argument registers (`r3` = stack
 /// buffers, `r4` = `this`, id `0x15F`, `r6 = 0`) and the stack spans
 /// (`r1+0x10..0x2C` and `r1+8..0x10`) are literal.
-pub unsafe fn fn_80653b60(this: usize) {
+pub unsafe fn play_sound_15f(this: usize) {
     // unknown: 0x8006CED0 composes the 28-byte transform from `this`; the same
     // two-stage shape (compose, then copy into a smaller payload) appears at
     // 0x8006CED0/0x8006A4B0 call sites throughout this module.
@@ -1443,7 +1444,7 @@ pub unsafe fn fn_80653b60(this: usize) {
 
 /// Fires sound event `0x160` at the transform of `this`.
 ///
-/// Byte-for-byte the same body as [`fn_80653b60`] with the next sound id.
+/// Byte-for-byte the same body as [`play_sound_15f`] with the next sound id.
 ///
 /// # Original
 /// - Ghidra: `FUN_80653bc0` at `0x80653BC0` (88 bytes)
@@ -1460,12 +1461,12 @@ pub unsafe fn fn_80653b60(this: usize) {
 /// Writes 28 stack bytes and 8 more, then submits one sound request.
 ///
 /// # Safety
-/// Same as [`fn_80653b60`]; `0x80429D60` must be initialised.
+/// Same as [`play_sound_15f`]; `0x80429D60` must be initialised.
 ///
 /// # Confidence
 /// high - identical to `0x80653B60` except for `li r4,352` (`0x160`), verified
 /// word by word against the REL.
-pub unsafe fn fn_80653bc0(this: usize) {
+pub unsafe fn play_sound_160(this: usize) {
     // unknown: 0x8006CED0 composes the 28-byte transform from `this`.
     let mut transform = crate::platform::GuestLocal::new( [0u32; 7]);
     abi_call2!(0x8006_CED0, transform.as_mut_ptr() as u32, this);

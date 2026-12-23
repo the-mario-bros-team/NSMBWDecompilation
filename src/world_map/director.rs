@@ -46,7 +46,7 @@ const VTABLE: u32 = 0x8081_A838;
 ///
 /// # Confidence
 /// high - the vtable, offsets and call target are literal.
-pub unsafe fn fn_8078d8f0(actor: usize) -> usize {
+pub unsafe fn da_wm_director_ctor(actor: usize) -> usize {
     let director = DaWmDirector::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     platform::write_u32(actor + DaWmDirector::OFFSET_VPTR, crate::platform::rel(VTABLE));
@@ -1440,7 +1440,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                         let capacity = abi_call1!(D_WM_LIB_GET_MAX_COLLECTION_COIN_NUM, index) as i32;
                         let again = abi_call2!(D_MJ2D_GAME_GET_TOTAL_WORLD_COLLECT_COIN, handle, index) as i32;
                         if again < capacity {
-                            crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || fn_807baf10());
+                            crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || d_sc_w_map_set_prev_collection_coin_num());
                         } else {
                             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                             if index == 8 {
@@ -1519,7 +1519,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 }
             }
             0x86 => {
-                crate::platform::in_frame(crate::platform::rel(0x8076_B0A0u32), || fn_8076b0a0());
+                crate::platform::in_frame(crate::platform::rel(0x8076_B0A0u32), || da_wm_kino_balloon_undef_808_d8720());
             }
             0x8C => {
                 let _ = abi_call1!(0x8010_1630, scheduler);

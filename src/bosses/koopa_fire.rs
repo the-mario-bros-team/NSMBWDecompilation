@@ -59,8 +59,8 @@ use crate::game::bases::*;
 /// 11-15, the same idiom as `0x806B_9994` and `0x8016_1364`), i.e. the
 /// sign-extended `r3` angle is moved to `r4` for the step call. Which of
 /// `0x80237BD0`/`0x80237C40` is sine is `// inferred:` from the sibling
-/// translations [`fn_807669b0`] and [`fn_80766a70`].
-pub unsafe fn fn_806bbb90(this: usize) {
+/// translations [`da_wm_island_calc_sway_offset`] and [`da_wm_island_calc_bob_offset`].
+pub unsafe fn da_koopa_fire_execute_state_chase(this: usize) {
     let target = abi_call1!(0x8016_2D00, DaKoopaFire::at(this).base_id());
     if target != 0 {
         // observed: 0x8006CED0 writes a three-float position; only the first
@@ -133,7 +133,7 @@ pub unsafe fn fn_806bbb90(this: usize) {
 /// # Confidence
 /// high - every constructor call and store is explicit. The initial
 /// `0x802DCD74` call is a compiler register-save thunk and is omitted.
-pub unsafe fn fn_806ba9a0() -> usize {
+pub unsafe fn da_koopa_fire_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x718) as usize;
     if actor != 0 {
         // observed: Ghidra lost the `this` argument of 0x80066FC0.

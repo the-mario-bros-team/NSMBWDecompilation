@@ -8,6 +8,9 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DBase, DaEndingMain, EndingMainScene, EndingMainSpawned};
+
 /// Ticks the `daYoshiEgg_c` exit timer and dispatches when it reaches zero.
 ///
 /// Decrements `+0x3FC` when non-zero. At exactly 8 it calls `0x800B5150`; at
@@ -32,7 +35,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - both timer comparisons and the dispatch descriptor are explicit.
-pub unsafe fn fn_807a5b20(actor: usize) {
+pub unsafe fn da_ending_main_execute_state_demo_start_wait(actor: usize) {
     if crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() != 0 {
         crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_3fc(crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() - 1);
     }
@@ -40,7 +43,7 @@ pub unsafe fn fn_807a5b20(actor: usize) {
         platform::call0(0x800B_5150);
     }
     if crate::game::layouts::DaEndingMain::at(actor as usize).unk_3fc() == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_32A0));
+        vmethod1(actor + STATE_MGR, 0x18, crate::platform::rel(0x8083_32A0));
     }
 }
 
@@ -75,7 +78,7 @@ pub unsafe fn fn_807a5b20(actor: usize) {
 /// high - the arithmetic, wrap constant and counter are explicit. The C prints
 /// `FUN_807a58e0()` without arguments, but that body clearly consumes `r3`, so
 /// the Rust passes `actor`.
-pub unsafe fn fn_807a5bc0(actor: usize) {
+pub unsafe fn da_ending_main_execute_state_block_create(actor: usize) {
     let full_turn = platform::read_f32(crate::platform::rel(0x807D_0540));
     let mut angle = crate::game::layouts::DaEndingMain::at(actor as usize).unk_3f0()
         + crate::game::layouts::DBaseActor::at(actor as usize).speed().y();
@@ -92,7 +95,7 @@ pub unsafe fn fn_807a5bc0(actor: usize) {
         let count = (crate::game::layouts::DaEndingMain::at(actor as usize).unk_404() as i32) + 1;
         crate::game::layouts::DaEndingMain::at(actor as usize).set_unk_404(count as u32);
         if crate::game::layouts::DaEndingMain::at(actor as usize).unk_400() <= count {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_32E0));
+            vmethod1(actor + STATE_MGR, 0x18, crate::platform::rel(0x8083_32E0));
         }
     }
 }
@@ -127,15 +130,15 @@ pub unsafe fn fn_807a5bc0(actor: usize) {
 /// # Confidence
 /// high - the guarded decrement, the four sound arguments, the flag store and
 /// the vtable slot are all literal in the raw words.
-pub unsafe fn fn_807a5cc0(this: usize) {
+pub unsafe fn da_ending_main_execute_state_fade_start(this: usize) {
     if crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() != 0 {
         crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3fc(crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() - 1);
     }
     if crate::game::layouts::DaEndingMain::at(this as usize).unk_3fc() == 0 {
         abi_call4!(0x8010_2260, 8, 3, 2, 1);
         crate::game::layouts::DaEndingMain::at(this as usize).set_unk_40c(1);
-        let vtable = platform::read_u32(this + 0x394) as usize;
-        abi_call2!(ptr_at(vtable + 0x18), this + 0x394, crate::platform::rel(0x8083_3360u32));
+        let vtable = platform::read_u32(this + STATE_MGR) as usize;
+        abi_call2!(ptr_at(vtable + 0x18), this + STATE_MGR, crate::platform::rel(0x8083_3360u32));
     }
 }
 
@@ -167,13 +170,15 @@ pub unsafe fn fn_807a5cc0(this: usize) {
 /// medium - the body is explicit, but the class identity is inferred from the
 /// adjacent `daYoshiEgg_c` registration strings; this constructor has no
 /// string of its own.
-pub unsafe fn fn_807a55e0() -> usize {
+pub unsafe fn da_ending_main_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x418) as usize;
+    let ding_main = DaEndingMain::at(actor as usize);
+    let fbase = DBase::at(actor as usize);
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_CE40));
-        abi_call1!(0x8008_F140, actor + 0x3D4);
+        fbase.set_unk_60(crate::platform::rel(0x8081_CE40));
+        abi_call1!(0x8008_F140, ding_main.unk_3d4_addr() as usize);
     }
     actor
 }
@@ -241,11 +246,9 @@ pub unsafe fn fn_807a5830(actor: usize, position: usize) {
             0,
             0
         ) as usize;
+        let spawned_obj = EndingMainSpawned::at(spawned as usize);
         if spawned != 0 {
-            platform::write_u32(
-                spawned + 0x804,
-                crate::game::layouts::DaEndingMain::at(actor as usize).unk_404(),
-            );
+            spawned_obj.set_unk_804(crate::game::layouts::DaEndingMain::at(actor as usize).unk_404());
         }
     }
 }
@@ -278,30 +281,31 @@ pub unsafe fn fn_807a5830(actor: usize, position: usize) {
 /// # Confidence
 /// high - the state ladder, bit masks and helper addresses are explicit.
 pub unsafe fn fn_807a5a00(actor: usize) {
-    let state = platform::read_u32(actor + 0x410);
+    let ding_main = DaEndingMain::at(actor);
+    let state = ding_main.unk_410();
 
     if state == 0 {
         if call0_ret(0x8006_A220) & 1 != 0 {
-            platform::write_u32(actor + 0x410, 1);
+            ding_main.set_unk_410(1);
         }
     } else if state == 1 {
         if call0_ret(0x8006_A220) & 2 != 0 {
             platform::call0(0x800B_51C0);
-            platform::write_u32(actor + 0x410, 2);
+            ding_main.set_unk_410(2);
         }
     } else if state == 2 {
         if call0_ret(0x8006_A220) & 4 != 0 {
             platform::call0(0x800B_51F0);
-            platform::write_u32(actor + 0x410, 3);
+            ding_main.set_unk_410(3);
         }
     } else if state == 3 {
         if call0_ret(0x8006_A220) & 8 != 0 {
             platform::call0(0x800B_5220);
-            platform::write_u32(actor + 0x410, 4);
+            ding_main.set_unk_410(4);
         }
     } else if state == 4 && call0_ret(0x8006_A220) & 0x10 != 0 {
         platform::call0(0x800B_5250);
-        platform::write_u32(actor + 0x410, 5);
+        ding_main.set_unk_410(5);
     }
 }
 
@@ -376,7 +380,7 @@ pub unsafe fn fn_807a57f0(this: usize) -> u32 {
     if flags & 0x10 == 0 {
         return info;
     }
-    platform::call4(0x8010_2260, 8, 3, 2, 1)
+    platform::call4(D_SC_STAGE_SET_NEXT_SCENE, 8, 3, 2, 1)
 }
 
 /// Spawns the next group of course objects from the cursor at `+0x3E8`.
@@ -432,11 +436,12 @@ pub unsafe fn fn_807a58e0(this: usize) {
     let mut position = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     let angle = crate::game::layouts::DaEndingMain::at(this as usize).unk_3f0();
     let scene = platform::read_u32(0x8042_9E00) as usize;
+    let scene_obj = EndingMainScene::at(scene as usize);
     position[0] = 8.0
         + header as f32 * platform::read_f32(crate::platform::rel(0x807D_0540))
-        + platform::read_f32(scene + 0x38);
-    position[1] = ((angle + platform::read_f32(scene + 0x3C))
-        - platform::read_f32(scene + 0x44))
+        + scene_obj.unk_38();
+    position[1] = ((angle + scene_obj.unk_3c())
+        - scene_obj.unk_44())
         - platform::read_f32(crate::platform::rel(0x807D_0554));
     position[2] = platform::read_f32(crate::platform::rel(0x807D_0558));
 

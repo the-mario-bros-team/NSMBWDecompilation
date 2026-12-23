@@ -6,6 +6,43 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{CliffChikuwaChild, DActor, DaEnCliffChikuwa};
+
+/// Module data at `0x80B2_C268`.
+const DATA_80B2C268: usize = 0x80B2_C268;
+/// Module data at `0x80B2_C2A0`.
+const DATA_80B2C2A0: usize = 0x80B2_C2A0;
+/// Module data at `0x80B7_0618`.
+const TOKEN_80B70618: u32 = 0x80B7_0618;
+/// Module data at `0x80B2_C26C`.
+const F32_80B2C26C: usize = 0x80B2_C26C;
+/// Module data at `0x80B2_C268`.
+const F32_80B2C268: usize = 0x80B2_C268;
+/// Module data at `0x8042_A200`.
+const DATA_8042A200: usize = 0x8042_A200;
+/// Module data at `0x80B2_C28C`.
+const DATA_80B2C28C: usize = 0x80B2_C28C;
+/// Module data at `0x80B2_C290`.
+const F32_80B2C290: usize = 0x80B2_C290;
+/// Module data at `0x80B7_0658`.
+const STATE_80B70658: usize = 0x80B7_0658;
+/// Module data at `0x80B2_C298`.
+const F32_80B2C298: usize = 0x80B2_C298;
+/// Module data at `0x80B2_C29C`.
+const F32_80B2C29C: usize = 0x80B2_C29C;
+/// Module data at `0x80B7_0698`.
+const STATE_80B70698: usize = 0x80B7_0698;
+/// Module data at `0x8037_7C48`.
+const WORD_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const PTR_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B3_E410`.
+const STR_LIFT_RAKKA_ASHIBA: u32 = 0x80B3_E410;
+/// Module data at `0x80B3_E3F4`.
+const STR_G3D_LIFT_RAKKA_ASHIBA: u32 = 0x80B3_E3F4;
+/// Module data at `0x80B2_C26C`.
+const DATA_80B2C26C: usize = 0x80B2_C26C;
 
 
 /// Ramps `+0xDC` by `0.05` per frame, clamps it at `1.0` and fires the `+0xD4`
@@ -30,19 +67,19 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the `fcmpo`/`cror 2,1,2`/`bne` idiom is `>=` (and unordered is
 /// skipped), and the two trailing stores reload `+0xDC` after the merge.
-pub unsafe fn fn_80a398c0(this: usize) {
-    let ceiling = read_f32(crate::platform::rel(W136_DAT_80B2C268));
-    let value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(W136_DAT_80B2C2A0));
+pub unsafe fn da_en_cliff_chikuwa_execute_state_zoom_up(this: usize) {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
+    let ceiling = read_f32(crate::platform::rel(DATA_80B2C268));
+    let value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(DATA_80B2C2A0));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(value);
 
     if ceiling <= value {
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(ceiling);
-        let _ = call1(W136_FN_800DAE80, (this + 0x5B0) as u32);
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        let _ = call1(W136_FN_800DAE80, cliff_chikuwa.unk_5b0_addr());
         let _ = call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(this, VPTR, 0xD4),
             this as u32,
-            crate::platform::rel(W136_TOKEN_80B70618),
+            crate::platform::rel(TOKEN_80B70618),
         );
     }
 
@@ -83,7 +120,7 @@ pub unsafe fn fn_80a398c0(this: usize) {
 /// # Confidence
 /// high - both tables, both timers and the frame bit are literal; the field
 /// roles follow the already-translated [`fn_80a39560`] of the same class.
-pub unsafe fn fn_80a39650(this: usize) {
+pub unsafe fn da_en_cliff_chikuwa_execute_state_wait(this: usize) {
     if fn_80a395a0(this) == 0 {
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_624(0x10);
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_620(0x5A);
@@ -91,18 +128,18 @@ pub unsafe fn fn_80a39650(this: usize) {
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_628(0);
         crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(0);
         call3_f64(
-            FN_80166EF0,
-            read_f32(crate::platform::rel(W146_F32_80B2C26C)) as f64,
-            (this + 0x584) as u32,
+            ANM_TEX_PAT_SET_FRAME,
+            read_f32(crate::platform::rel(F32_80B2C26C)) as f64,
+            (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
             0,
         );
         return;
     }
 
     call3_f64(
-        FN_80166EF0,
-        read_f32(crate::platform::rel(W146_F32_80B2C268)) as f64,
-        (this + 0x584) as u32,
+        ANM_TEX_PAT_SET_FRAME,
+        read_f32(crate::platform::rel(F32_80B2C268)) as f64,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
         0,
     );
 
@@ -120,16 +157,16 @@ pub unsafe fn fn_80a39650(this: usize) {
     }
 
     if (crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_620() as i32) < 0x10 {
-        if platform::read_u32(W146_DAT_8042A200) & 2 != 0 {
+        if platform::read_u32(DATA_8042A200) & 2 != 0 {
             let side = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_61c() ^ 1;
             crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(side);
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(crate::platform::rel(W146_DAT_80B2C28C) + side as usize * 2)) as i16);
+            crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(crate::platform::rel(DATA_80B2C28C) + side as usize * 2)) as i16);
         }
         if (crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_620() as i32) == 0 {
-            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(W146_F32_80B2C290)));
+            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(F32_80B2C290)));
             crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((0) as i16);
             crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_61c(0);
-            switch_state(this, crate::platform::rel(W146_STATE_80B70658));
+            switch_state(this, crate::platform::rel(STATE_80B70658));
         }
     }
 }
@@ -163,35 +200,36 @@ pub unsafe fn fn_80a39650(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the role of `0x80097170`'s radius
 /// is inferred from its `1.2` argument and the sibling respawn steps.
-pub unsafe fn fn_80a397b0(this: usize) {
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+pub unsafe fn da_en_cliff_chikuwa_execute_state_down_move(this: usize) {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     point[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     write_f32(
         point.as_mut_ptr() as usize + 4,
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(W146_F32_80B2C298)),
+        crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(F32_80B2C298)),
     );
     point[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
     call3_f64(
-        W146_FN_80097170,
-        read_f32(crate::platform::rel(W146_F32_80B2C29C)) as f64,
+        DO_STUFF_AND_MARK_DEAD,
+        read_f32(crate::platform::rel(F32_80B2C29C)) as f64,
         this as u32,
         point.as_mut_ptr() as u32,
     );
 
-    if call2(FN_80064F50, this as u32, 2) != 0 {
-        let reset = read_f32(crate::platform::rel(W146_F32_80B2C26C));
+    if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 2) != 0 {
+        let reset = read_f32(crate::platform::rel(F32_80B2C26C));
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(reset);
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(reset);
         crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(reset);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_610()));
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_614()));
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_618()));
-        call1(W146_FN_800DAED0, (this + 0x5B0) as u32);
-        call3_f64(FN_80166EF0, reset as f64, (this + 0x584) as u32, 0);
-        switch_state(this, crate::platform::rel(W146_STATE_80B70698));
+        call1(D_RIDE_CTR_RELEASE, cliff_chikuwa.unk_5b0_addr());
+        call3_f64(ANM_TEX_PAT_SET_FRAME, reset as f64, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32, 0);
+        switch_state(this, crate::platform::rel(STATE_80B70698));
     }
 }
 
@@ -251,7 +289,7 @@ pub unsafe fn register_cliff_chikuwa_states() {
 /// `0x80B3E428`, then initialises the model holder at `+0x524`, the owner slot
 /// at `+0x544`, the `0x803295D8`/`0x80329548` pair at `+0x584` (a sub-object
 /// constructed at `+0x590`) and the motion helper at `+0x5B0`. This is the same
-/// store sequence as [`fn_80acd9a0`] and [`alloc_rail_poly_child_actor`], with
+/// store sequence as [`da_en_net_noko_lr_c_class_init`] and [`alloc_rail_poly_child_actor`], with
 /// different offsets and a larger allocation, so the class is an unnamed
 /// member of that constructor family.
 ///
@@ -275,22 +313,23 @@ pub unsafe fn register_cliff_chikuwa_states() {
 /// medium - every size, offset and store is literal; the base constructor's
 /// receiver is inferred (Ghidra shows no visible argument), and the class label
 /// comes from the shared layout, not from this export.
-pub unsafe fn fn_80a39050() -> usize {
-    let base = call1(FN_801628C0, 0x630) as usize;
+pub unsafe fn da_en_cliff_chikuwa_c_class_init() -> usize {
+    let base = call1(F_BASE_NW, 0x630) as usize;
+    let cliff_chikuwa = DaEnCliffChikuwa::at(base as usize);
     if base != 0 {
         // inferred: base-actor constructor, receiver in r3 (no visible args).
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_E428));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        platform::write_u32(base + 0x584, 0x8032_95D8);
-        platform::write_u32(base + 0x588, 0);
-        platform::write_u32(base + 0x58C, 0);
-        call1(FN_8016A5E0, (base + 0x590) as u32);
-        platform::write_u32(base + 0x584, 0x8032_9548);
-        platform::write_u32(base + 0x5AC, 0);
-        call1(FN_800DB130, (base + 0x5B0) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(0x80B3_E428));
+        call1(D_HEAP_ALLOCATOR_CT, cliff_chikuwa.unk_524_addr());
+        cliff_chikuwa.set_unk_540(0);
+        call1(MDL_CT, cliff_chikuwa.unk_544_addr());
+        cliff_chikuwa.set_unk_584(0x8032_95D8);
+        cliff_chikuwa.set_unk_588(0);
+        cliff_chikuwa.set_unk_58c(0);
+        call1(M_ALLOCATOR_CT, cliff_chikuwa.unk_590_addr());
+        cliff_chikuwa.set_unk_584(0x8032_9548);
+        cliff_chikuwa.set_unk_5ac(0);
+        call1(FN_800DB130, cliff_chikuwa.unk_5b0_addr());
     }
     base
 }
@@ -316,7 +355,7 @@ pub unsafe fn fn_80a39050() -> usize {
 /// Writes `+0x61C` and `+0x628` when the frame gate is open.
 ///
 /// # Safety
-/// `this` must point at the `0x630`-byte actor built by [`fn_80a39050`].
+/// `this` must point at the `0x630`-byte actor built by [`da_en_cliff_chikuwa_c_class_init`].
 ///
 /// # Confidence
 /// medium - the gate, the xor and both writes are literal; the roles of the
@@ -364,13 +403,15 @@ pub unsafe fn fn_80a395a0(this: usize) -> u32 {
     let mut node = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5c0() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
+        let child_obj = CliffChikuwaChild::at(child as usize);
+        let child_act = DActor::at(child as usize);
         if child != 0 {
-            if platform::read_u8(child + 0x38C) == 1
-                && platform::read_u32(child + 0x1090) != 3
+            if child_act.kind() == 1
+                && child_obj.unk_1090() != 3
             {
                 result = 1;
             }
-            if platform::read_u8(child + 0x38C) == 2 {
+            if child_act.kind() == 2 {
                 result = 1;
             }
         }
@@ -409,9 +450,9 @@ pub unsafe fn fn_80a395a0(this: usize) -> u32 {
 /// high - the guard, both calls and the argument order are literal.
 pub unsafe fn fn_80a39c60(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
@@ -489,69 +530,70 @@ pub unsafe fn fn_80a39db0(param_1: u32, param_2: u32) {
 /// medium - every call and argument is literal; the argument roles of
 /// `0x80166830`/`0x80166BD0` are inferred from the identical wave-130 binder.
 pub unsafe fn fn_80a39410(this: usize) {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     call5(
-        W132_FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        cliff_chikuwa.unk_524_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W132_WORD_80377C48),
+        platform::read_u32(WORD_80377C48),
         0,
         0x20,
     );
 
     let model = call3(
-        W132_FN_800DF180,
-        platform::read_u32(W132_PTR_8042A038) + 4,
-        crate::platform::rel(W132_STR_LIFT_RAKKA_ASHIBA),
-        crate::platform::rel(W132_STR_G3D_LIFT_RAKKA_ASHIBA),
+        D_RES_GET_RES,
+        platform::read_u32(PTR_8042A038) + 4,
+        crate::platform::rel(STR_LIFT_RAKKA_ASHIBA),
+        crate::platform::rel(STR_G3D_LIFT_RAKKA_ASHIBA),
     );
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_540(model);
 
     let mut node = crate::platform::GuestLocal::new( call2(
-        W132_FN_80239E30,
-        (this + 0x540) as u32,
-        crate::platform::rel(W132_STR_LIFT_RAKKA_ASHIBA),
+        RES_FILE_GET_RES_MDL,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_LIFT_RAKKA_ASHIBA),
     ));
     call6(
-        W132_FN_80169D90,
-        (this + 0x544) as u32,
+        MDL_CREATE,
+        cliff_chikuwa.unk_544_addr(),
         ((node.as_ptr() as *const u32)) as u32,
-        (this + 0x524) as u32,
+        cliff_chikuwa.unk_524_addr(),
         0x23,
         1,
         0,
     );
-    call1(W132_FN_80064BF0, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, cliff_chikuwa.unk_544_addr());
 
     let mut damage = crate::platform::GuestLocal::new( call2(
-        W132_FN_8023A200,
-        (this + 0x540) as u32,
-        crate::platform::rel(W132_STR_LIFT_RAKKA_ASHIBA),
+        RES_FILE_GET_RES_ANM_TEX_PAT,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_LIFT_RAKKA_ASHIBA),
     ));
     call6(
-        W132_FN_80166830,
-        (this + 0x584) as u32,
+        ANM_TEX_PAT_CREATE,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
         ((node.as_ptr() as *const u32)) as u32,
         ((damage.as_ptr() as *const u32)) as u32,
-        (this + 0x524) as u32,
+        cliff_chikuwa.unk_524_addr(),
         0,
         1,
     );
     call5(
-        W132_FN_80166BD0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32,
+        cliff_chikuwa.unk_544_addr(),
         ((damage.as_ptr() as *const u32)) as u32,
         0,
         1,
     );
 
     // 0x80A39508: record vtable `+0x18` with `r3 = +0x544`, `r4 = +0x584`.
-    w131_vt1(this + 0x544, 0x18, (this + 0x584) as u32);
+    w131_vt1(cliff_chikuwa.unk_544_addr() as usize, 0x18, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32);
 
-    let zero = read_f32(crate::platform::rel(W132_DAT_80B2C26C));
-    call3_f64(W132_FN_80166EF0, zero as f64, (this + 0x584) as u32, 0);
-    call3_f64(W132_FN_80166F10, zero as f64, (this + 0x584) as u32, 0);
-    call1(W132_FN_800690E0, (this + 0x524) as u32);
+    let zero = read_f32(crate::platform::rel(DATA_80B2C26C));
+    call3_f64(ANM_TEX_PAT_SET_FRAME, zero as f64, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32, 0);
+    call3_f64(ANM_TEX_PAT_SET_RATE, zero as f64, (this + DaEnCliffChikuwa::OFFSET_UNK_584) as u32, 0);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, cliff_chikuwa.unk_524_addr());
 }
 
 // --- 132b.20 `0x80A390F0` eight-band state initialiser ----------------------
@@ -594,7 +636,8 @@ pub unsafe fn fn_80a39410(this: usize) {
 /// literal; the eight-band constants' roles are `// inferred:` from their
 /// positions, and the `0x800DB180` record is the same ten-argument shape the
 /// wave-101 lane documented.
-pub unsafe fn fn_80a390f0(this: usize) -> u32 {
+pub unsafe fn da_en_cliff_chikuwa_create(this: usize) -> u32 {
+    let cliff_chikuwa = DaEnCliffChikuwa::at(this);
     platform::in_frame(crate::platform::rel(0x80A3_9410u32), || fn_80a39410(this));
 
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
@@ -619,7 +662,7 @@ pub unsafe fn fn_80a390f0(this: usize) -> u32 {
         read_f32(crate::platform::rel(0x80B2_C270)) as f64,
         read_f32(crate::platform::rel(0x80B2_C274)) as f64,
         read_f32(crate::platform::rel(0x80B2_C278)) as f64,
-        (this + 0x5B0) as u32,
+        cliff_chikuwa.unk_5b0_addr(),
         this as u32,
         0,
         1,
@@ -631,7 +674,7 @@ pub unsafe fn fn_80a390f0(this: usize) -> u32 {
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5f7(8);
     let flags = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5ec() | 0x4000;
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_5ec(flags);
-    call1(W90_FN_800DAE80, (this + 0x5B0) as u32);
+    call1(W90_FN_800DAE80, cliff_chikuwa.unk_5b0_addr());
 
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62c(0xFF);
     crate::game::layouts::DaEnCliffChikuwa::at(this as usize).set_unk_62d(0xFF);

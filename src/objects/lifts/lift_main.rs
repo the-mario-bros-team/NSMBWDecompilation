@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DaLiftMainOut};
 
 
 // ---------------------------------------------------------------------------
@@ -35,11 +36,11 @@ use crate::game::player::*;
 /// # Confidence
 /// medium - the four stores and the double-to-float conversion are literal; the
 /// two globals are known only by address, so their roles stay inferred.
-pub unsafe fn fn_800437d0(out: usize, angle: usize) {
+pub unsafe fn ride_lift_init_set(out: usize, angle: usize) {
     let value = platform::read_u32(W92_ZERO_WORD_8042B7AC);
     platform::write_u32(out, value);
-    platform::write_u32(out + 4, value);
-    platform::write_u32(out + 8, value);
+    DaLiftMainOut::at(out).set_unk_4(value);
+    DaLiftMainOut::at(out).set_unk_8(value);
     let current: f64 = crate::platform::guest_fn!(W92_ANGLE_QUERY_800665D0, fn(u32, u32) -> f64)(platform::read_u32(W92_ANGLE_SOURCE_80429D40), 0);
     platform::write_f32(angle, current as f32);
 }

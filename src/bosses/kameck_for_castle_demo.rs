@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaKameckForCastleDemo};
 use crate::game::bases::*;
 
@@ -18,7 +19,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - writable object storage allocated by [`fn_806ab680`].
+/// * `actor` - writable object storage allocated by [`da_kameck_for_castle_demo_c_class_init`].
 ///
 /// # Returns
 /// Nothing. The C reads `this` through the `0x802DCD68` register-save thunk.
@@ -41,7 +42,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every table geometry, vtable and field offset is explicit; the
 /// class name is `// unknown:`.
-pub unsafe fn fn_806ab6e0(actor: usize) {
+pub unsafe fn da_kameck_for_castle_demo_da_kameck_for_castle_demo_c(actor: usize) {
     // observed: 0x802DCD68 supplies `this`; omitted.
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
@@ -92,7 +93,7 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
         0x8019_7300,
         actor + DaKameckForCastleDemo::OFFSET_UNK_8B4,
         0,
-        platform::read_u32(platform::read_u32(0x8042_A488) as usize + 0x5BC)
+        object_method(0x8042_A488, 0x5BC) as u32
     );
     DaKameckForCastleDemo::at(actor).set_unk_8b4(crate::platform::rel(0x807F_4308));
     DaKameckForCastleDemo::at(actor).set_unk_918(platform::read_u32(crate::platform::rel(0x807C_A59C)));
@@ -115,7 +116,7 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
 }
 
 
-/// Allocates `0x968` bytes and forwards to [`fn_806ab6e0`].
+/// Allocates `0x968` bytes and forwards to [`da_kameck_for_castle_demo_da_kameck_for_castle_demo_c`].
 ///
 /// # Original
 /// `FUN_806AB680`, `0x806ab680`, 48 bytes,
@@ -130,17 +131,17 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
 /// `void`; the pointer is returned for the factory chain.
 ///
 /// # Side effects
-/// Calls [`fn_806ab6e0`] with the freshly allocated object.
+/// Calls [`da_kameck_for_castle_demo_da_kameck_for_castle_demo_c`] with the freshly allocated object.
 ///
 /// # Safety
-/// The allocator and [`fn_806ab6e0`]'s dependencies must be ready.
+/// The allocator and [`da_kameck_for_castle_demo_da_kameck_for_castle_demo_c`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_806ab680() -> usize {
+pub unsafe fn da_kameck_for_castle_demo_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x968) as usize;
     if actor != 0 {
-        platform::in_frame(crate::platform::rel(0x806A_B6E0u32), || fn_806ab6e0(actor));
+        platform::in_frame(crate::platform::rel(0x806A_B6E0u32), || da_kameck_for_castle_demo_da_kameck_for_castle_demo_c(actor));
     }
     actor
 }
@@ -253,8 +254,7 @@ pub unsafe fn fn_806ac260(this: usize) {
 /// medium - the slot, the store and the sign extension are literal; the virtual
 /// call prints no arguments, so the receiver is taken as `r3` (the actor).
 pub unsafe fn fn_806ac430(actor: usize, rate: u32) {
-    let vtable = platform::read_u32(actor + DaKameckForCastleDemo::OFFSET_VPTR) as usize;
-    let frame = abi_call1!(platform::read_u32(vtable + 0x2B8) as usize, actor) as i16;
+    let frame = abi_call1!(actor_method(actor, 0x2B8), actor) as i16;
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, frame as i32 as u32, rate);
 }
 
@@ -496,8 +496,7 @@ pub unsafe fn fn_806ae010(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

@@ -36,7 +36,7 @@ use crate::game::layouts::{DDemoMessage};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dDateFile_c` table.
-pub unsafe fn fn_80610f40(actor: usize) -> usize {
+pub unsafe fn demo_message_construct(actor: usize) -> usize {
     let demo_message = DDemoMessage::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -64,13 +64,13 @@ pub unsafe fn fn_80610f40(actor: usize) -> usize {
 // ---------------------------------------------------------------------------
 // Demo-message screen tail (0x80610FF0..0x80611790)
 //
-// The screen is the one constructed by [`fn_80610f40`]: layout at `+0xB0`,
+// The screen is the one constructed by [`demo_message_construct`]: layout at `+0xB0`,
 // interface vtable at `+0x74`, art pane at `+0x248`, two textboxes at
 // `+0x24C`/`+0x250`, page latch `+0x25C` and page state word `+0x260`. Its
 // loader [`fn_80611270`] takes `demoMessage/demoMessage.arc`, and the state
 // table registered by [`fn_80611960`] carries the matching `dDemoMessage_c`
 // names, so the class attribution is `// inferred:` (wave 53 had filed
-// `fn_80610f40` under `dDateFile_c`).
+// `demo_message_construct` under `dDateFile_c`).
 // ---------------------------------------------------------------------------
 
 /// Frees one element of a demo-message screen array when the free flag is set.
@@ -213,7 +213,7 @@ pub unsafe fn fn_806110d0(element: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80611270_FUN_80611270.c`
 ///
 /// # Arguments
-/// * `screen` - demo-message screen built by [`fn_80610f40`]; NW4R layout at
+/// * `screen` - demo-message screen built by [`demo_message_construct`]; NW4R layout at
 ///   `+0xB0` with its vtable word at `+0xB8`.
 ///
 /// # Returns
@@ -319,7 +319,7 @@ pub unsafe fn fn_80611330(this: u32) -> u32 {
 /// # Confidence
 /// medium - all calls, table indices and stores are literal; the meaning of the
 /// two colour words and of `0x800B54B0` is `// inferred:`.
-pub unsafe fn fn_806114a0(screen: usize) {
+pub unsafe fn demo_message_initialize_state_start_anime_end_wait(screen: usize) {
     let demo_message = DDemoMessage::at(screen);
     let token = call0_ret(0x800C_DC60);
     let state = demo_message.unk_260();
@@ -385,7 +385,7 @@ pub unsafe fn fn_806114a0(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard, the slot and the descriptor address are literal.
-pub unsafe fn fn_806115f0(screen: usize) {
+pub unsafe fn demo_message_execute_state_start_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DDemoMessage::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DDemoMessage::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3BA8));
     }
@@ -413,7 +413,7 @@ pub unsafe fn fn_806115f0(screen: usize) {
 ///
 /// # Confidence
 /// high - the three calls/stores are literal.
-pub unsafe fn fn_806116c0(screen: usize) {
+pub unsafe fn demo_message_initialize_state_exit_anime_end_wait(screen: usize) {
     let demo_message = DDemoMessage::at(screen);
     abi_call2!(0x800C_9490, screen + DDemoMessage::OFFSET_LAYOUT, 1);
     abi_call3!(0x800C_92F0, screen + DDemoMessage::OFFSET_LAYOUT, 2, 0);
@@ -441,8 +441,8 @@ pub unsafe fn fn_806116c0(screen: usize) {
 /// `screen`, its layout and its interface object must be live.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_806115f0`] with a different descriptor.
-pub unsafe fn fn_80611710(screen: usize) {
+/// high - identical shape to [`demo_message_execute_state_start_anime_end_wait`] with a different descriptor.
+pub unsafe fn demo_message_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DDemoMessage::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DDemoMessage::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3B28));
     }

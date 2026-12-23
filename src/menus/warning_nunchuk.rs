@@ -42,7 +42,7 @@ mod from_actor {
 /// # Confidence
 /// high for the guard and call; medium for the exact enable/disable meaning
 /// of `+0x1E5`.
-pub unsafe fn fn_800190f0(this: usize) {
+pub unsafe fn warning_nunchuk_draw(this: usize) {
     let warning = DWarningNunchuk::at(this);
     // observed 0x800190F0..0x80019100: `lbz +0x1E5; beqlr`.
     if warning.unk_1e5() == 0 {
@@ -73,7 +73,7 @@ pub unsafe fn fn_800190f0(this: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80019360(this: usize, link: u32) {
+pub unsafe fn warning_nunchuk_set_player_no(this: usize, link: u32) {
     let warning = DWarningNunchuk::at(this);
     warning.set_unk_1e8(link);
     warning.set_unk_1e5(1);
@@ -100,7 +100,7 @@ pub unsafe fn fn_80019360(this: usize, link: u32) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80019380(this: usize) {
+pub unsafe fn warning_nunchuk_window_close_setup(this: usize) {
     let warning = DWarningNunchuk::at(this);
     warning.set_unk_1e6(1);
     warning.set_unk_1e7(1);
@@ -130,7 +130,7 @@ pub unsafe fn fn_80019380(this: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80018d50(this: usize, release: i32) -> usize {
+pub unsafe fn s_f_state_dt_80018d50(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         // observed 0x80018D74: r3 still holds `this`.
         let _ = call1(FN_802B9280, this as u32);
@@ -161,7 +161,7 @@ pub unsafe fn fn_80018d50(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high for the flow; medium for the pane-group role.
-pub unsafe fn fn_80018ea0(this: usize, release: i32) -> usize {
+pub unsafe fn warning_nunchuk_dt(this: usize, release: i32) -> usize {
     let warning = DWarningNunchuk::at(this);
     if this != 0 {
         // observed 0x80018EC4: `addic. r0, r3, 0x19C` (guard on this + 0x19C).
@@ -211,7 +211,7 @@ pub unsafe fn fn_80018ea0(this: usize, release: i32) -> usize {
 /// # Confidence
 /// medium - the virtual slot roles are inferred; `r3` for the first call is
 /// `this` (Ghidra omits the argument).
-pub unsafe fn fn_80019080(this: usize) {
+pub unsafe fn warning_nunchuk_execute(this: usize) {
     let warning = DWarningNunchuk::at(this);
     // observed 0x80019094: `lbz +0x1E5; beq`.
     if warning.unk_1e5() != 0 {
@@ -251,7 +251,7 @@ pub unsafe fn fn_80019080(this: usize) {
 ///
 /// # Confidence
 /// medium - the `0x68` selector and event object are recorded but not named.
-pub unsafe fn fn_80019140(this: usize) {
+pub unsafe fn warning_nunchuk_execute_state_start_wait(this: usize) {
     let warning = DWarningNunchuk::at(this);
     // observed 0x80019154: `bl 0x800CDC60`.
     let time = call0_r(FN_800CDC60);
@@ -292,7 +292,7 @@ pub unsafe fn fn_80019140(this: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_80019200(this: usize) {
+pub unsafe fn warning_nunchuk_execute_state_open_anime_end_wait(this: usize) {
     let warning = DWarningNunchuk::at(this);
     if call2(FN_800C9610, warning.layout().addr, 0xFFFF_FFFF) != 0 {
         return;
@@ -323,7 +323,7 @@ pub unsafe fn fn_80019200(this: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_800192f0(this: usize) {
+pub unsafe fn warning_nunchuk_execute_state_exit_anime_end_wait(this: usize) {
     let warning = DWarningNunchuk::at(this);
     if call2(FN_800C9610, warning.layout().addr, 0xFFFF_FFFF) != 0 {
         return;
@@ -359,7 +359,7 @@ pub unsafe fn fn_800192f0(this: usize) {
 ///
 /// # Confidence
 /// medium - the interface role is inferred from the call ordering.
-pub unsafe fn fn_80019390(this: usize, interface: usize) -> usize {
+pub unsafe fn s_f_state_fct_build_80019390(this: usize, interface: usize) -> usize {
     let vtable = platform::read_u32(interface) as usize;
     let accept = platform::read_u32(vtable + 0x0C) as usize;
     if call1(accept, interface as u32) == 0 {
@@ -406,7 +406,7 @@ mod from_hud {
 /// # Confidence
 /// medium - every store and call is observed; the vtable identities are
 /// unknown and named by address.
-pub unsafe fn fn_80018ca0(this: usize) -> usize {
+pub unsafe fn warning_nunchuk_ct(this: usize) -> usize {
     let warning = DWarningNunchuk::at(this);
     platform::write_u32(this, VT_NUNCHUK_SCENE);
     platform::call1(FN_800C8950, p32(this + 4));
@@ -460,7 +460,7 @@ pub unsafe fn fn_80018ca0(this: usize) -> usize {
 /// # Confidence
 /// medium - the flow and every call argument are observed; the string/table
 /// constants are used by address and their full contents are not interpreted.
-pub unsafe fn fn_80018f20(this: usize) -> u32 {
+pub unsafe fn warning_nunchuk_create_layout(this: usize) -> u32 {
     let warning = DWarningNunchuk::at(this);
     if warning.unk_1e4() != 0 {
         return 1;
@@ -555,7 +555,7 @@ pub unsafe fn fn_80018f20(this: usize) -> u32 {
 /// medium - the guard and free branch are literal; the export prints the
 /// release call without operands, so passing `this` is inferred from the twin
 /// destructors `0x80018bb0`/`0x80018dd0`.
-pub unsafe fn fn_80018d90(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_fct_dt_80018d90(this: usize, flag: i32) -> usize {
     if this != 0 && flag > 0 {
         platform::call1(FN_802B9280, p32(this));
     }
@@ -579,7 +579,7 @@ pub unsafe fn fn_80018d90(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - one observed teardown call.
-pub unsafe fn fn_80019110(this: usize) -> u32 {
+pub unsafe fn warning_nunchuk_do_delete(this: usize) -> u32 {
     platform::call1(FN_800C9930, p32(this + 4))
 }
 
@@ -609,7 +609,7 @@ pub unsafe fn fn_80019110(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_800198a0(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_id_dt_800198a0(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {
@@ -636,8 +636,8 @@ pub unsafe fn fn_800198a0(this: usize, flag: i32) -> usize {
 /// `a` must be a live object whose embedded descriptor is valid.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_800182d0`].
-pub unsafe fn fn_80019500(a: u32, b: u32) {
+/// medium - byte-identical to [`s_f_state_id_execute_state_800182d0`].
+pub unsafe fn s_f_state_id_execute_state_80019500(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
@@ -659,8 +659,8 @@ pub unsafe fn fn_80019500(a: u32, b: u32) {
 /// `a` must be a live object whose embedded descriptor is valid.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_800182d0`].
-pub unsafe fn fn_80019530(a: u32, b: u32) {
+/// medium - byte-identical to [`s_f_state_id_execute_state_800182d0`].
+pub unsafe fn s_f_state_id_initialize_state_80019530(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0xc);
 }
 }

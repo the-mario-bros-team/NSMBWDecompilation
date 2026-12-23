@@ -23,7 +23,7 @@ use crate::game::worldmap::*;
 /// `0` otherwise.
 ///
 /// # Side effects
-/// Runs [`fn_80125f10`], `0x800CD250` and `0x80057CD0`.
+/// Runs [`da_mask_get_player_p`], `0x800CD250` and `0x80057CD0`.
 ///
 /// # Safety
 /// `object` must be live while the input gates read it.
@@ -32,11 +32,11 @@ use crate::game::worldmap::*;
 /// medium - the `countLeadingZeros` test is a boolean "value != 0"; the
 /// argument of `0x80057CD0` is dropped by the export but its prototype needs
 /// the same actor that the first call receives.
-pub unsafe fn fn_80125cc0(object: usize) -> u32 {
+pub unsafe fn da_mask_is_calc_dark_mask_size(object: usize) -> u32 {
     if call0_u32(FUN_800CD250) != 0 {
         // observed 0x80125CE4/0x80125CE8: the query runs on the player that
         // `0x80125F10` returns (0x80057CD0 is an actor-state query).
-        let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
+        let player = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object));
         if platform::call1(FUN_80057CD0, player) == 0 {
             return 1;
         }
@@ -67,7 +67,7 @@ pub unsafe fn fn_80125cc0(object: usize) -> u32 {
 /// medium - both callees are printed with `void` prototypes while their `r3`
 /// results are used; the `0x80123740` call site confirms `0x8005F900(index)`
 /// returns the player actor, and `0x8005FB70` indexes the same kind of table.
-pub unsafe fn fn_80125f10(object: usize) -> u32 {
+pub unsafe fn da_mask_get_player_p(object: usize) -> u32 {
     let index = platform::read_u8(object + DActor::OFFSET_UNK_392) as u32;
     if index < 4 {
         platform::call1(FUN_8005F900, index)
@@ -101,7 +101,7 @@ pub unsafe fn fn_80125f10(object: usize) -> u32 {
 /// # Confidence
 /// medium - all six arguments of both queries and both branches are literal;
 /// the export reserves only eight bytes for the sink, which is reproduced.
-pub unsafe fn fn_80125ff0(object: usize, probe_a: u32, probe_b: u32) -> u32 {
+pub unsafe fn da_mask_check_wall_sub(object: usize, probe_a: u32, probe_b: u32) -> u32 {
     let mut sink = crate::platform::GuestLocal::new( [0u32; 2]);
     let hit = platform::call6(
         FUN_80075FD0,
@@ -161,7 +161,7 @@ pub unsafe fn fn_80125ff0(object: usize, probe_a: u32, probe_b: u32) -> u32 {
 /// # Confidence
 /// medium - the range test and call are literal; the pad-mode role is
 /// inferred from the shared `r13 - 0x56E0` global.
-pub unsafe fn fn_801250d0(object: usize) {
+pub unsafe fn da_mask_draw_cave_mask(object: usize) {
     // observed 0x801250E8/0x801250EC: the pad mode is read before the
     // 0x800CD240 call, so the callee's update is not seen here.
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
@@ -194,8 +194,8 @@ pub unsafe fn fn_801250d0(object: usize) {
 ///
 /// # Confidence
 /// medium - the six mode cases and the four calls are literal; the mode-byte
-/// meaning is inferred from [`fn_801250d0`].
-pub unsafe fn fn_80125140(object: usize) {
+/// meaning is inferred from [`da_mask_draw_cave_mask`].
+pub unsafe fn da_mask_draw_dark_mask(object: usize) {
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = DCamera::at(input as usize).mode();
     let pad = call0_u32(W91_FUN_800CD240) as u8;
@@ -232,8 +232,8 @@ pub unsafe fn fn_80125140(object: usize) {
 /// Resolves `+0x392` through `0x80125F10`, copies the player's `+0xAC`/`+0xB0`
 //// `+0xB4`, applies the `0.5 * +0x1030` height bias (or the `31.0` clamp), may
 /// shift `+0x3A0` by `5.0` for side `1`, then runs `0x80125670`, the
-/// `+0x3AC`/`+0x3B4`/`+0x3B8` epsilon tests, `0x80125830`, [`fn_80125a30`] and
-/// [`fn_80125a90`].
+/// `+0x3AC`/`+0x3B4`/`+0x3B8` epsilon tests, `0x80125830`, [`da_mask_calc_cave_mask`] and
+/// [`da_mask_calc_dark_mask`].
 ///
 /// # Safety
 /// The resolved player, the `0x80162D00` handle and the height record must be
@@ -242,13 +242,13 @@ pub unsafe fn fn_80125140(object: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the `+0x394` triple is inferred
 /// to be a cached target position.
-pub unsafe fn fn_80125450(object: usize) {
+pub unsafe fn da_mask_calculate(object: usize) {
     let mask = DaMask::at(object);
     let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = DCamera::at(input as usize).mode();
     if pad != 1 && (pad != 0 || mode != 0) {
-        let target = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object)) as usize;
+        let target = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object)) as usize;
         if target != 0 {
             mask.set_unk_394(platform::read_u32(target + DBaseActor::OFFSET_POS));
             platform::write_u32(object + DaMask::OFFSET_UNK_398, platform::read_u32(target + DBaseActor::OFFSET_POS + 4));
@@ -299,13 +299,13 @@ pub unsafe fn fn_80125450(object: usize) {
             }
             platform::call1(W91_FUN_80125670, object as u32);
             if read_f32(W91_R2_599C_EPS) < mask.unk_3ac().abs() {
-                crate::platform::in_frame(0x8012_5A30, || fn_80125a30(object));
+                crate::platform::in_frame(0x8012_5A30, || da_mask_calc_cave_mask(object));
             }
             platform::call1(W91_FUN_80125830, object as u32);
             if read_f32(W91_R2_599C_EPS) < mask.unk_3b4().abs()
                 || read_f32(W91_R2_599C_EPS) < mask.unk_3b8().abs()
             {
-                crate::platform::in_frame(0x8012_5A90, || fn_80125a90(object));
+                crate::platform::in_frame(0x8012_5A90, || da_mask_calc_dark_mask(object));
             }
         }
     }
@@ -332,7 +332,7 @@ pub unsafe fn fn_80125450(object: usize) {
 /// # Confidence
 /// medium - the guard and call are literal; the callee's jump table is not
 /// recovered, so it is invoked by raw address.
-pub unsafe fn fn_80125a30(object: usize) {
+pub unsafe fn da_mask_calc_cave_mask(object: usize) {
     // observed 0x80125A44 `bl 0x800CD240` runs before 0x80125A4C `lwz
     // r13-0x56E0` / 0x80125A50 `lbz 0x20`: the callee can re-point the slot.
     let pad = call0_u32(W91_FUN_800CD240) as u8;
@@ -370,12 +370,12 @@ pub unsafe fn fn_80125a30(object: usize) {
 /// # Confidence
 /// low - every constant and call is literal, but four callees have
 /// unrecovered jump tables and the pad-mode grouping is inferred.
-pub unsafe fn fn_80125a90(object: usize) {
+pub unsafe fn da_mask_calc_dark_mask(object: usize) {
     let mask = DaMask::at(object);
     let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = DCamera::at(input as usize).mode();
-    let _ = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
+    let _ = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object));
     if pad == 0 {
         match mode {
             0x20 => call_f64_f64_u32(
@@ -433,7 +433,7 @@ pub unsafe fn fn_80125a90(object: usize) {
 /// # Confidence
 /// medium - the loop, the two gates and the return ladder are literal; the
 /// `countLeadingZeros` pair is recorded as a boolean test.
-pub unsafe fn fn_80125b80(object: usize) -> u32 {
+pub unsafe fn da_mask_is_calc_cave_mask_size(object: usize) -> u32 {
     let mask = DaMask::at(object);
     let mut found = false;
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -450,7 +450,7 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
         for index in 0..3u32 {
             crate::platform::in_frame(0x8012_5D90, || fn_80125d90(object, index, probe.as_mut_ptr() as usize));
             if index < 2 {
-                if crate::platform::in_frame(0x8012_5FF0, || fn_80125ff0(
+                if crate::platform::in_frame(0x8012_5FF0, || da_mask_check_wall_sub(
                     object,
                     point.as_ptr() as u32,
                     probe.as_ptr() as u32,
@@ -469,7 +469,7 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
             }
         }
     }
-    let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
+    let player = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object));
     // observed 0x80125C3C..0x80125C48: `mr r3,r29` (object) feeds 0x80125F10, then
     // `mr r29,r3` and `bl 0x80057cd0` receive the returned player.
     let pad = platform::call1(FUN_80057CD0, player as u32);
@@ -511,7 +511,7 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
 /// # Confidence
 /// medium - the copies and stores are literal; the export drops the virtual
 /// call's argument list, so only the receiver is reconstructed.
-pub unsafe fn fn_80125210(object: usize, value: f32) {
+pub unsafe fn da_mask_calc_cave_circle(object: usize, value: f32) {
     let mask = DaMask::at(object);
     mask.set_unk_464(mask.unk_3a0());
     mask.set_unk_468(mask.unk_3a4());
@@ -522,7 +522,7 @@ pub unsafe fn fn_80125210(object: usize, value: f32) {
 
 /// Copies the actor's `+0x3A0` position into the `+0x4B8` record.
 ///
-/// Same shape as [`fn_80125210`] with the record at `+0x4B4` and the position
+/// Same shape as [`da_mask_calc_cave_circle`] with the record at `+0x4B4` and the position
 /// at `+0x4B8..+0x4C0`; the float lands at `+0x4C4`.
 ///
 /// # Original
@@ -545,7 +545,7 @@ pub unsafe fn fn_80125210(object: usize, value: f32) {
 /// # Confidence
 /// medium - the copies and stores are literal; the virtual call's argument
 /// list is dropped by the export.
-pub unsafe fn fn_80125240(object: usize, value: f32) {
+pub unsafe fn da_mask_calc_dark_circle(object: usize, value: f32) {
     let mask = DaMask::at(object);
     mask.set_unk_4b8(mask.unk_3a0());
     mask.set_unk_4bc(mask.unk_3a4());
@@ -556,7 +556,7 @@ pub unsafe fn fn_80125240(object: usize, value: f32) {
 
 /// Copies the actor's `+0x3A0` position into the `+0x4D4` record.
 ///
-/// Same shape as [`fn_80125210`] with the record at `+0x4D0` and the position
+/// Same shape as [`da_mask_calc_cave_circle`] with the record at `+0x4D0` and the position
 /// at `+0x4D4..+0x4DC`; the float lands at `+0x4E0`.
 ///
 /// # Original
@@ -579,7 +579,7 @@ pub unsafe fn fn_80125240(object: usize, value: f32) {
 /// # Confidence
 /// medium - the copies and stores are literal; the virtual call's argument
 /// list is dropped by the export.
-pub unsafe fn fn_80125270(object: usize, value: f32) {
+pub unsafe fn da_mask_calc_dark_circle_for_star(object: usize, value: f32) {
     let mask = DaMask::at(object);
     mask.set_unk_4d4(mask.unk_3a0());
     mask.set_unk_4d8(mask.unk_3a4());
@@ -590,7 +590,7 @@ pub unsafe fn fn_80125270(object: usize, value: f32) {
 
 /// Copies the actor's `+0x3A0` position into the `+0x4F0` record.
 ///
-/// Same shape as [`fn_80125210`] with the record at `+0x4EC`, the position at
+/// Same shape as [`da_mask_calc_cave_circle`] with the record at `+0x4EC`, the position at
 /// `+0x4F0..+0x4F8` and two floats stored at `+0x4FC` and `+0x500`.
 ///
 /// # Original
@@ -614,7 +614,7 @@ pub unsafe fn fn_80125270(object: usize, value: f32) {
 /// # Confidence
 /// medium - the copies and stores are literal; the virtual call's argument
 /// list is dropped by the export.
-pub unsafe fn fn_801252a0(object: usize, first: f32, second: f32) {
+pub unsafe fn da_mask_calc_dark_spline(object: usize, first: f32, second: f32) {
     let mask = DaMask::at(object);
     mask.set_unk_4f0(mask.unk_3a0());
     mask.set_unk_4f4(mask.unk_3a4());
@@ -653,7 +653,7 @@ pub unsafe fn fn_801252a0(object: usize, first: f32, second: f32) {
 /// medium - every branch and store is literal; the `unaff_GQR0` block's
 /// `ldexpf` result is discarded and the float operands are the plain `r2`
 /// loads.
-pub unsafe fn fn_80125670(object: usize) {
+pub unsafe fn da_mask_calc_cave_size(object: usize) {
     let mask = DaMask::at(object);
     let rate = read_f32(W102_R2_597C) as f64;
     let limit = read_f32(W102_R2_5978) as f64;
@@ -740,7 +740,7 @@ pub unsafe fn fn_80125670(object: usize) {
 /// medium - the ladder and stores are literal; the `unaff_GQR0` block's
 /// `ldexpf` result is discarded and `0x80126310` is called by raw address with
 /// the three scratch pointers the export shows.
-pub unsafe fn fn_80125830(object: usize) {
+pub unsafe fn da_mask_calc_dark_size(object: usize) {
     let mask = DaMask::at(object);
     let mut first = crate::platform::GuestLocal::new( read_f32(W102_R2_5974));
     let mut second = crate::platform::GuestLocal::new( read_f32(W102_R2_5970));
@@ -842,7 +842,7 @@ pub unsafe fn fn_80125830(object: usize) {
 /// # Confidence
 /// low - the instruction sequence is certain, but the export gives only the
 /// branch-free bit trick without naming the predicate.
-pub unsafe fn fn_80125f70(object: usize) -> u32 {
+pub unsafe fn da_mask_is_yoshi(object: usize) -> u32 {
     let slot = (platform::read_u8(object + DActor::OFFSET_UNK_392) as u32).wrapping_add(0xFC) & 0xFF;
     let value = (!slot | 3).wrapping_sub((3u32.wrapping_sub(slot)) >> 1);
     // observed 0x80125F90: `rlwinm r3,r0,1,31,31` keeps only bit 31 of the
@@ -883,7 +883,7 @@ pub unsafe fn fn_80125f70(object: usize) -> u32 {
 /// the `extraout_var` halfword stored at `+0x49A` is the `0x8015F200` return
 /// value, which is the remaining delta (its export returns
 /// `target - *param_1`).
-pub unsafe fn fn_801252d0(object: usize) {
+pub unsafe fn da_mask_calc_dark_hand_light(object: usize) {
     let mask = DaMask::at(object);
     if platform::read_u8(W102_SDA_5378) == 0 {
         platform::write_u32(W102_DAT_80375C08, platform::read_u32(W102_R2_5998));
@@ -934,28 +934,28 @@ pub unsafe fn fn_801252d0(object: usize) {
     vcall0(object + DaMask::OFFSET_UNK_47C, 0xC);
 }
 
-/// Four-byte branch thunk to [`fn_801260f0`].
+/// Four-byte branch thunk to [`da_mask_check_cave_sub`].
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_801260f0` at `0x801260E0` (4 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/801260e0_thunk_FUN_801260f0.c`
 ///
 /// # Arguments
-/// Forwarded unchanged to [`fn_801260f0`].
+/// Forwarded unchanged to [`da_mask_check_cave_sub`].
 ///
 /// # Returns
-/// The [`fn_801260f0`] result.
+/// The [`da_mask_check_cave_sub`] result.
 ///
 /// # Side effects
-/// Same as [`fn_801260f0`].
+/// Same as [`da_mask_check_cave_sub`].
 ///
 /// # Safety
-/// Same as [`fn_801260f0`].
+/// Same as [`da_mask_check_cave_sub`].
 ///
 /// # Confidence
 /// high - the export is a single unconditional branch into `0x801260F0`.
-pub unsafe fn fn_801260e0(unused: u32, bounds: usize, point: usize) -> u32 {
-    fn_801260f0(unused, bounds, point)
+pub unsafe fn da_mask_check_ground_sub(unused: u32, bounds: usize, point: usize) -> u32 {
+    da_mask_check_cave_sub(unused, bounds, point)
 }
 
 /// Queries the tile record under a point and tests it against a two-float
@@ -992,7 +992,7 @@ pub unsafe fn fn_801260e0(unused: u32, bounds: usize, point: usize) -> u32 {
 /// The fourth parameter (`bounds`) is recovered from the saved `r4` that the
 /// `0x802DCD70` prologue helper exposes to Ghidra as `extraout_r4`; the two
 /// prologue/epilogue helpers themselves have no semantics and are omitted.
-pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
+pub unsafe fn da_mask_check_cave_sub(_unused: u32, bounds: usize, point: usize) -> u32 {
     let m_vec3 = MVec3::at(bounds);
     let world = platform::read_u32(W103_SDA_58B0);
     let x = MVec3::at(point).x();
@@ -1085,7 +1085,7 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
 /// and `r4` the pose record, which is why the body is split into those two
 /// parameters; the three pose words are read from SDA slots whose values are
 /// not in the export.
-pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize) {
+pub unsafe fn da_mask_calc_player_dark_mask(actor: usize, pose: usize, out_x: usize, out_z: usize) {
     let mask = DaMask::at(actor);
     // observed 0x8012633C `bl 0x80125F10` runs first, before the record read at
     // 0x80126348 and the distance probe.
@@ -1147,7 +1147,7 @@ pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize)
 ///
 /// # Arguments
 /// - `object`: WorldMap actor whose `+0x392` slot byte is forwarded to
-///   [`fn_80125f10`].
+///   [`da_mask_get_player_p`].
 ///
 /// # Returns
 /// `1` when a player actor exists and the pad mode is not `0`/`1` as above;
@@ -1165,9 +1165,9 @@ pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize)
 /// declares the function `void` and prints the `0x80125F10` call without an
 /// operand because `r3` is forwarded untouched from this function's entry;
 /// the parameter is recovered from that pass-through and from the sibling
-/// [`fn_80125cc0`], which calls the same callee with its own `object`.
-pub unsafe fn fn_80125d20(object: usize) -> u32 {
-    let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object));
+/// [`da_mask_is_calc_dark_mask_size`], which calls the same callee with its own `object`.
+pub unsafe fn da_mask_is_draw_mask(object: usize) -> u32 {
+    let player = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object));
     let mode = call0_u32(W91_FUN_800CD240) as u8;
     if mode == 1
         || (mode == 0
@@ -1195,7 +1195,7 @@ pub unsafe fn fn_80125d20(object: usize) -> u32 {
 ///
 /// # Arguments
 /// - `object`: WorldMap actor whose `+0x392` slot byte is forwarded to
-///   [`fn_80125f10`].
+///   [`da_mask_get_player_p`].
 ///
 /// # Returns
 /// The player's `+0xE0` slot result, coerced to `0`/`1`.
@@ -1213,8 +1213,8 @@ pub unsafe fn fn_80125d20(object: usize) -> u32 {
 /// export prints both calls without operands because this function forwards
 /// its own incoming `r3`; `0x80125670` calls it with an explicit actor, which
 /// confirms the parameter.
-pub unsafe fn fn_80125fa0(object: usize) -> u32 {
-    let player = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object)) as usize;
+pub unsafe fn da_mask_is_item_kinopio(object: usize) -> u32 {
+    let player = crate::platform::in_frame(0x8012_5F10, || da_mask_get_player_p(object)) as usize;
     if player == 0 {
         return 0;
     }

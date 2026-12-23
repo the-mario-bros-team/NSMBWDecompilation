@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// medium - the sound, the timer and the three stores are literal; the divisor
 /// is the C's folded integer-to-double idiom, and `0x8068AB10` exists only as
 /// `halt_baddata()` in the export.
-pub unsafe fn fn_8068ab60(actor: usize) {
+pub unsafe fn da_freezer_initialize_state_melt(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let freezer = DaFreezer::at(actor);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -92,7 +92,7 @@ pub unsafe fn fn_8068ab60(actor: usize) {
 ///
 /// # Confidence
 /// high - all strings, offsets and the frame application are explicit.
-pub unsafe fn fn_8068a860(actor: usize) {
+pub unsafe fn freezer_load_block_ice_model(actor: usize) {
     let freezer = DaFreezer::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -187,7 +187,7 @@ pub unsafe fn fn_8068a860(actor: usize) {
 /// # Confidence
 /// high - every offset, sub-vtable and table pointer is explicit; the class
 /// name is `// unknown:`.
-pub unsafe fn fn_8068a410() -> usize {
+pub unsafe fn da_freezer_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xDA8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -301,7 +301,7 @@ pub unsafe fn fn_8068a410() -> usize {
 /// # Side effects
 /// Calls the `+0x394` interface virtual `+0x10`, the two releases
 /// `0x8007FDA0(+0x460)` and `0x800B8110(+0x55C)`, then rebuilds the matrix
-/// through [`fn_8068a980`].
+/// through [`freezer_rebuild_model_matrix`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x394` must hold a valid vtable.
@@ -309,12 +309,12 @@ pub unsafe fn fn_8068a410() -> usize {
 /// # Confidence
 /// high - the four calls and the return are literal; the callee names stay
 /// `// unknown:`.
-pub unsafe fn fn_8068a790(actor: usize) -> u32 {
+pub unsafe fn freezer_teardown_interface(actor: usize) -> u32 {
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call1!(0x8007_FDA0, actor + DaFreezer::OFFSET_UNK_460);
     abi_call1!(0x800B_8110, actor + DaFreezer::OFFSET_UNK_55C);
     // Its callees run one original frame lower, as in the original.
-    platform::in_frame(crate::platform::rel(0x8068_A980u32), || fn_8068a980(actor));
+    platform::in_frame(crate::platform::rel(0x8068_A980u32), || freezer_rebuild_model_matrix(actor));
     1
 }
 
@@ -345,7 +345,7 @@ pub unsafe fn fn_8068a790(actor: usize) -> u32 {
 /// medium - the load/store order is literal; the roles of `0x80064AF0` and the
 /// three angle setters are `// inferred:` from the argument order, which mixes
 /// the stack slots (the `+0x102` value goes to `0x8016EDD0`).
-pub unsafe fn fn_8068a980(actor: usize) {
+pub unsafe fn freezer_rebuild_model_matrix(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -410,7 +410,7 @@ pub unsafe fn fn_8068a980(actor: usize) {
 /// # Confidence
 /// high - the range test, the explicit `0x13` case, the descriptor and the
 /// store are all literal.
-pub unsafe fn fn_8068aa60(actor: usize, event: usize) {
+pub unsafe fn freezer_start_hit_reaction(actor: usize, event: usize) {
     let kind = FBase::at(event).profile_name();
     // observed: `*(ushort *)(param_2 + 8) - 0x69 < 3` is an unsigned range test.
     if kind.wrapping_sub(0x69) < 3 || kind == 0x13 {
@@ -441,7 +441,7 @@ pub unsafe fn fn_8068aa60(actor: usize, event: usize) {
 /// # Confidence
 /// high - the `rlwinm` mask `31..29` is exactly `& 0xFFFFFFFD`, and the
 /// `stwu`/`li r4,4`/`b` tail are literal.
-pub unsafe fn fn_8068ab10(this: usize) -> u32 {
+pub unsafe fn freezer_clear_flag_bit2(this: usize) -> u32 {
     let freezer = DaFreezer::at(this);
     freezer.set_unk_55c(freezer.unk_55c() & 0xFFFF_FFFD);
     abi_call2!(0x800B_8250, this + DaFreezer::OFFSET_UNK_55C, 4)
@@ -470,7 +470,7 @@ pub unsafe fn fn_8068ab10(this: usize) -> u32 {
 /// # Confidence
 /// high - word-for-word identical to [`fn_806876d0`] except for the two `bl`
 /// displacements.
-pub unsafe fn fn_8068b260(state: usize, free: i32) -> usize {
+pub unsafe fn freezer_deleting_destructor(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

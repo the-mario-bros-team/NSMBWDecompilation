@@ -1,7 +1,7 @@
 //! `daWmIsland_c`: the floating island that carries a world's map (models
 //! `WS_W1` to `WS_W9`), 15 functions.
 //!
-//! Start at [`fn_807665a0`] (resource loading) and [`fn_80766f20`] (the
+//! Start at [`da_wm_island_create_model`] (resource loading) and [`da_wm_island_calc_model`] (the
 //! placement pass); the layout is [`DaWmIsland`]
 //! (`layouts/worldmap/daWmIsland_c.json`). The actor derives from
 //! `dBaseActor_c` directly. Its `create` (`0x80765F40`), `execute`
@@ -102,7 +102,7 @@ macro_rules! model_archive {
 ///
 /// # Confidence
 /// high - every vtable, offset and callee address is literal.
-pub unsafe fn fn_80765d90(actor: usize) -> usize {
+pub unsafe fn da_wm_island_ctor(actor: usize) -> usize {
     let island = DaWmIsland::at(actor);
     abi_call1!(0x8006_C6D0, actor); // dBaseActor_c::dBaseActor_c
     platform::write_u32(actor + DaWmIsland::OFFSET_VPTR, crate::platform::rel(VTABLE));
@@ -158,7 +158,7 @@ pub unsafe fn fn_80765d90(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the calls are literal and named by the symbol map.
-pub unsafe fn fn_80766250(actor: usize) {
+pub unsafe fn da_wm_island_create_tex_srt_anim(actor: usize) {
     let island = DaWmIsland::at(actor);
     let world = island.island_index() as u32;
     let mut name = crate::platform::GuestLocal::new([0u8; 16]);
@@ -221,7 +221,7 @@ pub unsafe fn fn_80766250(actor: usize) {
 ///
 /// # Confidence
 /// high - the calls are literal and named by the symbol map.
-pub unsafe fn fn_80766340(actor: usize) {
+pub unsafe fn da_wm_island_create_mat_clr_anim(actor: usize) {
     let island = DaWmIsland::at(actor);
     let world = island.island_index() as u32;
     let mut name = crate::platform::GuestLocal::new([0u8; 16]);
@@ -286,7 +286,7 @@ pub unsafe fn fn_80766340(actor: usize) {
 ///
 /// # Confidence
 /// high - the calls and the language-to-frame table are literal.
-pub unsafe fn fn_80766430(actor: usize) {
+pub unsafe fn da_wm_island_create_tex_pat_anim(actor: usize) {
     let island = DaWmIsland::at(actor);
     let world = island.island_index() as u32;
     let mut name = crate::platform::GuestLocal::new([0u8; 16]);
@@ -361,7 +361,7 @@ pub unsafe fn fn_80766430(actor: usize) {
 ///
 /// # Confidence
 /// high - the calls and the dispatch are literal.
-pub unsafe fn fn_807665a0(actor: usize) {
+pub unsafe fn da_wm_island_create_model(actor: usize) {
     let island = DaWmIsland::at(actor);
     let allocator = island.heap_allocator_addr();
     // dHeapAllocator_c::createFrmHeap(-1, game heap, 0, 0x20)
@@ -435,9 +435,9 @@ pub unsafe fn fn_807665a0(actor: usize) {
         0,
     );
 
-    let tex_pat = || crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || fn_80766430(actor));
-    let tex_srt = || crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || fn_80766250(actor));
-    let mat_clr = || crate::platform::in_frame(crate::platform::rel(0x8076_6340u32), || fn_80766340(actor));
+    let tex_pat = || crate::platform::in_frame(crate::platform::rel(0x8076_6430u32), || da_wm_island_create_tex_pat_anim(actor));
+    let tex_srt = || crate::platform::in_frame(crate::platform::rel(0x8076_6250u32), || da_wm_island_create_tex_srt_anim(actor));
+    let mat_clr = || crate::platform::in_frame(crate::platform::rel(0x8076_6340u32), || da_wm_island_create_mat_clr_anim(actor));
     match world {
         0 | 2 | 3 | 4 => tex_pat(),
         1 | 5 | 6 | 8 => {
@@ -477,7 +477,7 @@ pub unsafe fn fn_807665a0(actor: usize) {
 ///
 /// # Confidence
 /// high - every load, store and call is literal.
-pub unsafe fn fn_807667c0(actor: usize) {
+pub unsafe fn da_wm_island_update_anim(actor: usize) {
     let island = DaWmIsland::at(actor);
     let request = island.anim_request();
     if island.anim_id() == request {
@@ -551,7 +551,7 @@ pub unsafe fn fn_807667c0(actor: usize) {
 /// # Confidence
 /// medium - `0x8023D170` is unnamed; it is taken to be `SetFogIdx` because
 /// the guard above it calls `GetFogIdx`.
-pub unsafe fn fn_807668b0(actor: usize) {
+pub unsafe fn da_wm_island_update_fog(actor: usize) {
     let island = DaWmIsland::at(actor);
     if island.fog_index() == island.fog_index_request() {
         return;
@@ -609,7 +609,7 @@ pub unsafe fn fn_807668b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two math calls and three stores are literal.
-pub unsafe fn fn_807669b0(scale: f32, _actor: usize, out: usize, angle: i16) {
+pub unsafe fn da_wm_island_calc_sway_offset(scale: f32, _actor: usize, out: usize, angle: i16) {
     let angle_index = platform::read_f32(crate::platform::rel(FLOAT_ANGLE_TO_FIDX)) * angle as u16 as f32;
     let sine = f32_of_f32(0x8023_7BD0, angle_index); // SinFIdx
     let cosine = f32_of_f32(0x8023_7C40, angle_index); // CosFIdx
@@ -624,7 +624,7 @@ pub unsafe fn fn_807669b0(scale: f32, _actor: usize, out: usize, angle: i16) {
 /// - `0x80766A70` (192 bytes), `d_basesNP`; no community name.
 ///
 /// # Arguments
-/// As [`fn_807669b0`].
+/// As [`da_wm_island_calc_sway_offset`].
 ///
 /// # Returns
 /// Nothing.
@@ -637,7 +637,7 @@ pub unsafe fn fn_807669b0(scale: f32, _actor: usize, out: usize, angle: i16) {
 ///
 /// # Confidence
 /// high - the two math calls and three stores are literal.
-pub unsafe fn fn_80766a70(scale: f32, _actor: usize, out: usize, angle: i16) {
+pub unsafe fn da_wm_island_calc_bob_offset(scale: f32, _actor: usize, out: usize, angle: i16) {
     let angle_index = platform::read_f32(crate::platform::rel(FLOAT_ANGLE_TO_FIDX)) * angle as u16 as f32;
     let sine = f32_of_f32(0x8023_7BD0, angle_index); // SinFIdx
     let cosine = f32_of_f32(0x8023_7C40, angle_index); // CosFIdx
@@ -666,7 +666,7 @@ pub unsafe fn fn_80766a70(scale: f32, _actor: usize, out: usize, angle: i16) {
 ///
 /// # Confidence
 /// high - five loads and the arithmetic are literal.
-pub unsafe fn fn_80766b30(actor: usize) -> f32 {
+pub unsafe fn da_wm_island_calc_depth_scale(actor: usize) -> f32 {
     let island = DaWmIsland::at(actor);
     let at_start = island.unk_290();
     let half_span = island.unk_298();
@@ -696,7 +696,7 @@ pub unsafe fn fn_80766b30(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the loads, the call and the arithmetic are literal.
-pub unsafe fn fn_80766b70(scale: f32, actor: usize) -> f32 {
+pub unsafe fn da_wm_island_calc_x_ratio(scale: f32, actor: usize) -> f32 {
     let island = DaWmIsland::at(actor);
     let angle = island.bob_angle();
     let angle_index = platform::read_f32(crate::platform::rel(FLOAT_ANGLE_TO_FIDX)) * angle as u16 as f32;
@@ -725,7 +725,7 @@ pub unsafe fn fn_80766b70(scale: f32, actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the dispatch and the calls are literal.
-pub unsafe fn fn_80766be0(actor: usize) {
+pub unsafe fn da_wm_island_stop_anims(actor: usize) {
     let island = DaWmIsland::at(actor);
     match island.island_index() {
         1 | 5 | 6 | 8 => {
@@ -760,7 +760,7 @@ pub unsafe fn fn_80766be0(actor: usize) {
     );
 }
 
-/// Restores the animation rates saved by [`fn_80766be0`].
+/// Restores the animation rates saved by [`da_wm_island_stop_anims`].
 ///
 /// # Original
 /// - `0x80766D20` (208 bytes), `d_basesNP`; no community name.
@@ -772,14 +772,14 @@ pub unsafe fn fn_80766be0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Sets the rate of the same animations as [`fn_80766be0`] stopped.
+/// Sets the rate of the same animations as [`da_wm_island_stop_anims`] stopped.
 ///
 /// # Safety
 /// `actor` must be live with those animations created.
 ///
 /// # Confidence
 /// high - the dispatch and the calls are literal.
-pub unsafe fn fn_80766d20(actor: usize) {
+pub unsafe fn da_wm_island_resume_anims(actor: usize) {
     let island = DaWmIsland::at(actor);
     match island.island_index() {
         1 | 5 | 6 | 8 => {
@@ -814,12 +814,12 @@ pub unsafe fn fn_80766d20(actor: usize) {
 ///
 /// # Confidence
 /// high - the gate, the modes and the stores are literal.
-pub unsafe fn fn_80766df0(actor: usize) {
+pub unsafe fn da_wm_island_update_motion(actor: usize) {
     let island = DaWmIsland::at(actor);
     if call0_ret(crate::platform::rel(0x8060_0510)) == 0 {
         if island.anims_frozen() {
             island.set_anims_frozen(false);
-            crate::platform::in_frame(crate::platform::rel(0x8076_6D20u32), || fn_80766d20(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8076_6D20u32), || da_wm_island_resume_anims(actor));
         }
         let mode = island.yaw_mode();
         if mode != YAW_STILL {
@@ -862,7 +862,7 @@ pub unsafe fn fn_80766df0(actor: usize) {
         }
     } else if !island.anims_frozen() {
         island.set_anims_frozen(true);
-        crate::platform::in_frame(crate::platform::rel(0x8076_6BE0u32), || fn_80766be0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8076_6BE0u32), || da_wm_island_stop_anims(actor));
     }
 }
 
@@ -890,7 +890,7 @@ pub unsafe fn fn_80766df0(actor: usize) {
 ///
 /// # Confidence
 /// medium - stores and calls are literal; the field roles come from this use.
-pub unsafe fn fn_80766f20(actor: usize) {
+pub unsafe fn da_wm_island_calc_model(actor: usize) {
     let island = DaWmIsland::at(actor);
     let base = island.as_d_base_actor();
     let offset = island.offset();
@@ -900,7 +900,7 @@ pub unsafe fn fn_80766f20(actor: usize) {
     let angle_z = angle.z() as u16;
 
     let mut sway = crate::platform::GuestLocal::new([0f32; 3]);
-    crate::platform::in_frame(crate::platform::rel(0x8076_69B0u32), || fn_807669b0(
+    crate::platform::in_frame(crate::platform::rel(0x8076_69B0u32), || da_wm_island_calc_sway_offset(
         island.sway_radius(),
         actor,
         sway.as_mut_ptr() as usize,
@@ -908,7 +908,7 @@ pub unsafe fn fn_80766f20(actor: usize) {
     ));
 
     let mut bob = crate::platform::GuestLocal::new([0f32; 3]);
-    crate::platform::in_frame(crate::platform::rel(0x8076_6A70u32), || fn_80766a70(
+    crate::platform::in_frame(crate::platform::rel(0x8076_6A70u32), || da_wm_island_calc_bob_offset(
         sway[2],
         actor,
         bob.as_mut_ptr() as usize,
@@ -927,7 +927,7 @@ pub unsafe fn fn_80766f20(actor: usize) {
         island.set_unk_294(platform::read_f32(crate::platform::rel(FLOAT_ZERO)));
     }
 
-    let depth_scale = fn_80766b30(actor);
+    let depth_scale = da_wm_island_calc_depth_scale(actor);
     let factor = island.scale_factor();
     let actor_scale = base.scale();
     let mut scale = crate::platform::GuestLocal::new([
@@ -941,7 +941,7 @@ pub unsafe fn fn_80766f20(actor: usize) {
     draw_scale.set_y(scale[1]);
     draw_scale.set_z(scale[2]);
 
-    let ratio = crate::platform::in_frame(crate::platform::rel(0x8076_6B70u32), || fn_80766b70(
+    let ratio = crate::platform::in_frame(crate::platform::rel(0x8076_6B70u32), || da_wm_island_calc_x_ratio(
         // `fadds f1,f2,f1` (offset.y + bob) then `fadds f1,f0,f1` (sway.y + that).
         sway[1] + (offset.y() + bob[1]),
         actor,

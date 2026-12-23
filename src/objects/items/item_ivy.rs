@@ -33,7 +33,7 @@ use crate::game::layouts::{DaEnItemIvyBase};
 ///
 /// # Confidence
 /// high - four calls/stores and the effect id are explicit.
-pub unsafe fn fn_80a8b370(actor: usize) {
+pub unsafe fn initialize_state_move_80a8b370(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
     call2(
         FN_8006A4B0,
@@ -77,7 +77,7 @@ pub unsafe fn fn_80a8b370(actor: usize) {
 /// # Confidence
 /// high - every call and the two timer paths are explicit; the export omits
 /// the receiver of the first virtual call, `r3` still carries `+0x54C`.
-pub unsafe fn fn_80a8b3f0(actor: usize) {
+pub unsafe fn execute_state_move_80a8b3f0(actor: usize) {
     if DaEnItemIvy::at(actor).unk_6f8() != 0 {
         platform::write_u32(actor + DaEnItemIvy::OFFSET_UNK_6F8, DaEnItemIvy::at(actor).unk_6f8() - 1);
     }
@@ -127,7 +127,7 @@ pub unsafe fn fn_80a8b3f0(actor: usize) {
 /// # Confidence
 /// high - the mask and both holder calls are explicit; the export prints
 /// `FUN_80a8b300()` without the actor, which `r3` still carries.
-pub unsafe fn fn_80a8b4d0(actor: usize) {
+pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
     fn_80a8b300(actor);
     // observed: the frame 0x80168080 returns is still in f1 for the
     // float-to-unsigned conversion 0x802DCC4C.
@@ -166,7 +166,7 @@ pub unsafe fn fn_80a8b4d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and their receivers are explicit.
-pub unsafe fn fn_80a8b560(actor: usize) {
+pub unsafe fn execute_state_demo_wait(actor: usize) {
     let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
     call1(
         platform::read_u32(animation_vtable + 0x1C) as usize,
@@ -207,7 +207,7 @@ pub unsafe fn fn_80a8b560(actor: usize) {
 ///
 /// # Confidence
 /// high - every allocation, store and call is explicit.
-pub unsafe fn fn_80a8a970() -> usize {
+pub unsafe fn class_init_80a8a970() -> usize {
     let base = call1(FN_801628C0, 0x700) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

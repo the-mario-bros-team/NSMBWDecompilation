@@ -15,7 +15,7 @@ const VTABLE_80B43AFC: u32 = 0x80B4_3AFC;
 
 /// Allocates and constructs the second `0x760`-byte actor of this run.
 ///
-/// Same three steps as [`fn_80a4d8e0`]; the class vtable is `0x80B43AFC`.
+/// Same three steps as [`da_en_dokan_f_pakkun_left_c_class_init`]; the class vtable is `0x80B43AFC`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4e400` at `0x80A4E400` (76 bytes)
@@ -34,7 +34,7 @@ const VTABLE_80B43AFC: u32 = 0x80B4_3AFC;
 /// # Confidence
 /// medium - the size and the vtable store are literal; the base constructor's
 /// receiver is only implicit in `r3`.
-pub unsafe fn fn_80a4e400() -> usize {
+pub unsafe fn da_en_dokan_f_pakkun_right_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x760) as usize;
     if actor != 0 {
         // inferred: 0x800281C0 receives the new actor in r3 with no printed
@@ -49,7 +49,7 @@ pub unsafe fn fn_80a4e400() -> usize {
 ///
 /// The helper receives the actor and the three-float point at `+0xAC`, and the
 /// caller inverts its answer with an exclusive-or against `1`. It is now
-/// translated as [`crate::game::stage::fn_800962a0`], whose second output float
+/// translated as [`crate::game::stage::probe_second_float_is_negative`], whose second output float
 /// test this body inverts; the first register is not read by the helper, so the
 /// two-argument shape is kept.
 ///
@@ -73,9 +73,9 @@ pub unsafe fn fn_80a4e400() -> usize {
 /// # Confidence
 /// high - the call, the point and the `^ 1` are literal, and the helper's role is
 /// now read from its own translated body.
-pub unsafe fn fn_80a4ea00(this: usize) -> u32 {
+pub unsafe fn da_en_dokan_f_pakkun_right_finalize_state(this: usize) -> u32 {
     let body = DBaseActor::at(this);
-    u32::from(platform::in_frame(0x8009_62A0u32, || crate::game::stage::fn_800962a0(
+    u32::from(platform::in_frame(0x8009_62A0u32, || crate::game::stage::probe_second_float_is_negative(
         this as u32,
         body.pos().addr as usize,
     ))) ^ 1

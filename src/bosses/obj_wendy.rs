@@ -43,7 +43,7 @@ use crate::game::bases::*;
 /// are corrected in the bodies: the airship timer at `+0xB0` is
 /// `f32@0x8082FFE4 + 0.0`, and the `+0x1AC94` slope is `-1.0 / 120.0`
 /// (the 2^52 magic pair at `0x807CD028` subtracts `2^52 + 2^31`, not `176.0`).
-pub unsafe fn fn_8071d500(this: usize) {
+pub unsafe fn da_obj_wendy_execute_state_fall(this: usize) {
     let skip = platform::read_i32(crate::platform::rel(0x8082_FFEC)) == 3;
     let state = DaObjWendy::at(this).unk_1a59c();
     match state {
@@ -229,7 +229,7 @@ pub unsafe fn fn_8071d500(this: usize) {
 /// high - every literal (`216.0`, `800`, `100`, `300`, `8.0`, `0.02`) was read
 /// from the image and all three message blocks are static BSS words; the only
 /// named-by-address callee is the ratio helper `0x806601B0`.
-pub unsafe fn fn_8071e130(this: usize) {
+pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
     let cam_y = call_f32_0(0x800B_30E0);
     let cam_x = call_f32_0(0x800B_30C0);
     let mut out = crate::platform::GuestLocal::new( [0u8; 8]);
@@ -364,7 +364,7 @@ pub unsafe fn fn_8071e130(this: usize) {
 /// high - both phase arms, the `216.0`/`8.0`/`75`/`180`/`15`/`0.1` constants,
 /// the `divw` remainder test and both BSS messages are literal; the five
 /// `psq_st` saves are `qr0` scalar spills with no data-side `psq`.
-pub unsafe fn fn_8071dcc0(this: usize) {
+pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
     let c0 = platform::read_f32(crate::platform::rel(0x8080_9628)); // 0.0
     let c216 = platform::read_f32(crate::platform::rel(0x8080_963C)); // 216.0
     let c8 = platform::read_f32(crate::platform::rel(0x8080_969C)); // 8.0
@@ -490,7 +490,7 @@ pub unsafe fn fn_8071dcc0(this: usize) {
 /// the `0x1C` flag and the two cleared words are literal; `0x800B_2EF0` is
 /// treated as the argument-less random-float helper because the loop does not
 /// reload `r3` before its `bl`.
-pub unsafe fn fn_8071dbf0(this: usize) {
+pub unsafe fn da_obj_wendy_initialize_state_rise(this: usize) {
     DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4)) + platform::read_f32(crate::platform::rel(0x8080_9628)));
 
     let state = platform::read_u32(0x8042_9E00) as usize;
@@ -513,7 +513,7 @@ pub unsafe fn fn_8071dbf0(this: usize) {
 
 /// Initialises the rail-height state of the Wendy-ride actor.
 ///
-/// Sibling of the translated [`fn_8071e130`]: it publishes the full rail
+/// Sibling of the translated [`da_obj_wendy_execute_state_drop`]: it publishes the full rail
 /// height `f32@0x8082FFE4 + f32@0x80809628 + 216.0` into `+0xB0`, copies the
 /// rail limit word `0x8080964C` (`800`) into `+0x1AC98`, plays the positional
 /// cue `0x554` through the shared world-map sound block, and clears the
@@ -545,7 +545,7 @@ pub unsafe fn fn_8071dbf0(this: usize) {
 /// (`0x80809628` is `0.0`, `0x8080963C` is `216.0`, `0x8080964C` is `800`); the
 /// sound block reproduces the [`play_worldmap_sound`] body argument for
 /// argument (`0x80199390(sound, 0x554, this[0], dst, 0)`).
-pub unsafe fn fn_8071e060(this: usize) {
+pub unsafe fn da_obj_wendy_initialize_state_drop(this: usize) {
     DBaseActor::at(this as usize).pos().set_y(platform::read_f32(crate::platform::rel(0x8082_FFE4))
             + platform::read_f32(crate::platform::rel(0x8080_9628))
             + platform::read_f32(crate::platform::rel(0x8080_963C)));

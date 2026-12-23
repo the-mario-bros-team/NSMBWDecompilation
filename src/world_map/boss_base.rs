@@ -1,7 +1,7 @@
 //! `daWmBossBase_c`: the shared base of the map's Koopaling and Kameck actors,
 //! with the broom they ride, 26 functions.
 //!
-//! Start at [`fn_80787990`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_boss_base_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmBossBase`] view of guest memory
 //! (`layouts/worldmap/daWmBossBase_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -64,7 +64,7 @@ const VTABLE: u32 = 0x8081_92F4;
 /// # Confidence
 /// medium - the body and zero-fill loop are explicit; the class name is
 /// `// inferred:` from the adjacent state table.
-pub unsafe fn fn_80787990(actor: usize) -> usize {
+pub unsafe fn da_wm_boss_base_ctor(actor: usize) -> usize {
     let boss_base = DaWmBossBase::at(actor);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
@@ -150,7 +150,7 @@ pub unsafe fn fn_8078a280() {
 // Wave 89 - `0x8078` bucket
 // ---------------------------------------------------------------------------
 
-/// Tears down the actor class whose in-place constructor is [`fn_80787990`].
+/// Tears down the actor class whose in-place constructor is [`da_wm_boss_base_ctor`].
 ///
 /// Restores class vtable `0x808192F4` at `+0x60` (the one written by the
 /// constructor), destroys the object at `+0x428` through its virtual `+0x08`,
@@ -176,12 +176,12 @@ pub unsafe fn fn_8078a280() {
 /// `0x800F2770`, and optionally calls the allocator free `0x80162920`.
 ///
 /// # Safety
-/// `object` must be null or a live actor built by [`fn_80787990`], and no
+/// `object` must be null or a live actor built by [`da_wm_boss_base_ctor`], and no
 /// aliasing reference may survive the call.
 ///
 /// # Confidence
 /// high - every store and call is literal, and the vtable, array shape and
-/// offsets match the wave-88 constructor [`fn_80787990`].
+/// offsets match the wave-88 constructor [`da_wm_boss_base_ctor`].
 pub unsafe fn fn_80787ae0(object: usize, free: i32) -> usize {
     let boss_base = DaWmBossBase::at(object);
     let demo = DWmDemoActor::at(object);
@@ -1167,7 +1167,7 @@ pub unsafe fn fn_80787bd0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call, stride, flag and rate is literal; only the roles of the
 /// part slots and of the `+0x218` byte (visibility/animation flag) are inferred.
-pub unsafe fn fn_80788090(actor: usize) {
+pub unsafe fn da_wm_boss_base_create_model(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     // unknown: 0x800690C0 creates the 0x20-byte resource holder (mode -1).
     abi_call5!(

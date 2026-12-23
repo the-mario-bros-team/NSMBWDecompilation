@@ -36,7 +36,7 @@ use crate::game::layouts::{DCollectionCoinBaseContainer, DCollectionCoinBaseRend
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `dCollectionCoin_c` state table.
-pub unsafe fn fn_80608b00(actor: usize) -> usize {
+pub unsafe fn d_collection_coin_base_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_28E0));

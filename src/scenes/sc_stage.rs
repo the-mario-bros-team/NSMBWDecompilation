@@ -206,7 +206,7 @@ pub unsafe fn fn_807b77e0(this: usize) -> u32 {
 /// `x < 10` / `y < 0x2A` bounds and the `v < 8` counter bump were all re-read
 /// from the raw words. The two argument-less tail calls leave `r3` undefined in
 /// the image, so they are modelled as `call0`.
-pub unsafe fn fn_807b7f30(this: usize) {
+pub unsafe fn sc_stage_exit_down(this: usize) {
     let world = platform::read_u32(0x8042_A1C8) as usize;
     let x = DScStage::at(world).unk_120c();
     let y = DScStage::at(world).unk_120d();
@@ -270,7 +270,7 @@ pub unsafe fn fn_807b7f30(this: usize) {
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807b7d60_FUN_807b7d60.c`
 ///
-/// This is the alternate arm of [`fn_807b7f30`] (called as
+/// This is the alternate arm of [`sc_stage_exit_down`] (called as
 /// `0x807B7D60(this)` when `0x80315B98 != 0`); the argument is in `r3` but the
 /// body overwrites `r3` with `lis r3,0x8043` before any read, so the parameter
 /// is unused and the body takes none.
@@ -283,7 +283,7 @@ pub unsafe fn fn_807b7f30(this: usize) {
 ///
 /// # Side effects
 /// Copies the template fields from `0x80358D54` into `*(0x80429F7C)` (always
-/// the same screen object [`fn_807b7f30`] writes), fills `0x80354E60`/
+/// the same screen object [`sc_stage_exit_down`] writes), fills `0x80354E60`/
 /// `0x80354E50` from the four slot indices at template `+0x48..+0x58` and the
 /// four bytes at `+0x68..+0x6C`, block-copies four `0x10`-byte records into
 /// `0x80354E70`/`0x80354E80`/`0x80354E90`/`0x80354EA0`, and mirrors
@@ -303,7 +303,7 @@ pub unsafe fn fn_807b7f30(this: usize) {
 /// stores per table, so it is modelled as the equivalent `k = 0..4` pass.
 /// `0x802DCD74`/`0x802DCDC0` are the `_savegpr`/`_restgpr` pair and are not
 /// emitted.
-pub unsafe fn fn_807b7d60() {
+pub unsafe fn sc_stage_exit_restore() {
     let src = 0x8035_8D54usize;
     let screen = platform::read_u32(0x8042_9F7C) as usize;
 
@@ -386,7 +386,7 @@ pub unsafe fn fn_807b7d60() {
 /// high - the latch, all five state ids, the bookmark window `0x15..0x18`/`0x25`,
 /// the two node kind ranges `2..6`/`0xE..0x13`/`0x1B` and the `0x3B0` stride are
 /// literal in the raw words and match the already-translated
-/// [`fn_807b84c0`]/[`fn_807b23b0`] usage of the same globals.
+/// [`fn_807b84c0`]/[`sc_crsin_execute_state_init_sound_proc`] usage of the same globals.
 pub unsafe fn fn_807b7540(this: usize) {
     let stage_view = DScStage::at(this);
     let state = platform::read_i32(0x8042_9010);
@@ -500,7 +500,7 @@ pub unsafe fn fn_807b7540(this: usize) {
 /// `0x80429F10`, `0x80429DC0`, `0x8042A100`, `0x80429E18`, `0x8042A050`,
 /// `0x80429EA0`, `0x8042A1C8`, `0x8042A1F0`). `0x807B74F0` is the shipped
 /// `bclr` stub and `0x807B7500` the translated callback.
-pub unsafe fn fn_807b73d0(this: usize) -> usize {
+pub unsafe fn sc_stage_construct(this: usize) -> usize {
     let stage = DScStage::at(this);
     let scene_base = DScene::at(this);
     abi_call1!(0x800E_19B0, this);
@@ -543,7 +543,7 @@ pub unsafe fn fn_807b73d0(this: usize) -> usize {
 /// bookkeeping for mode `0`.
 ///
 /// `*(0x8042900C)` selects the arm: `0` runs the entry bookkeeping below, `1`
-/// tail-calls [`fn_807b7f30`] and anything else tail-calls [`fn_807b7d60`].
+/// tail-calls [`sc_stage_exit_down`] and anything else tail-calls [`sc_stage_exit_restore`].
 /// Mode `0` bails out when the world byte `+0x120C` is `>= 10` or `+0x120D` is
 /// `>= 0x2A`. It copies the four template words `0x80358DE0..0x80358DEC` into
 /// `0x80354E80..0x80354E8C` when `0x8042A220` is set, opens the coin/star
@@ -553,7 +553,7 @@ pub unsafe fn fn_807b73d0(this: usize) -> usize {
 /// three-entry `0x800CE180` update when `0x8005FFB0() == 1`, and the two byte
 /// clears at `0x8042A178`/`0x8042A180`. It then publishes the entry gate and
 /// coordinate pair through `0x800FB9E0` and, if `0x80315B98 != 0`, refreshes
-/// the template screens via [`fn_807b7d60`].
+/// the template screens via [`sc_stage_exit_restore`].
 ///
 /// # Original
 /// - Ghidra: `FUN_807b7b40` at `0x807B7B40` (524 bytes)
@@ -584,13 +584,13 @@ pub unsafe fn fn_807b73d0(this: usize) -> usize {
 /// the skip table is `0x803741B0` compared against `4`, the three payload bytes
 /// at `0x807D0810` are `01 02 04`, and the `0x800FB9E0` first argument is
 /// cleared unless `(x, y) == (2, 3)`.
-pub unsafe fn fn_807b7b40(this: usize) {
+pub unsafe fn sc_stage_proc_exit_mode(this: usize) {
     let mode = platform::read_u32(0x8042_900C);
     if mode != 0 {
         if mode == 1 {
-            fn_807b7f30(this);
+            sc_stage_exit_down(this);
         } else {
-            fn_807b7d60();
+            sc_stage_exit_restore();
         }
         return;
     }
@@ -663,7 +663,7 @@ pub unsafe fn fn_807b7b40(this: usize) {
         abi_call4!(0x800F_B9E0, gate, first, x, y);
 
         if platform::read_u32(0x8031_5B98) != 0 {
-            platform::in_frame(crate::platform::rel(0x807B_7D60u32), || fn_807b7d60());
+            platform::in_frame(crate::platform::rel(0x807B_7D60u32), || sc_stage_exit_restore());
         }
     });
 }
@@ -1391,7 +1391,7 @@ pub unsafe fn fn_807b6660(actor: usize) -> u32 {
 /// medium - the format pointer is literal but offset by one from the export's
 /// symbol `s_hObject__s_arc_8081fe5f`, so the text is read at `0x8081FE60`
 /// (`// observed:` the export's `+ 1`); the archive-exists role of `0x8016B410`
-/// is `// inferred:` from [`fn_807b29a0`], which uses it the same way.
+/// is `// inferred:` from [`sc_crsin_execute_state_create_replay_heap_proc`], which uses it the same way.
 pub unsafe fn fn_807b6d60(name: usize) {
     let mut path = crate::platform::GuestLocal::new( [0u32; 9]); // observed: the export reserves 0x24 bytes.
     abi_call3!(0x802E_17DC, path.as_mut_ptr() as u32, crate::platform::rel(0x8081_FE60u32), name);
@@ -1545,7 +1545,7 @@ pub unsafe fn wm_effect_bit_table_init() {
 /// None.
 ///
 /// # Returns
-/// The word at `r13 - 0x6674` (`0x8042900C`). [`fn_80144b20`] compares it
+/// The word at `r13 - 0x6674` (`0x8042900C`). [`d_ac_py_set_scene_change_info`] compares it
 /// against `1`, `2` and `3`.
 ///
 /// # Side effects
@@ -1556,8 +1556,8 @@ pub unsafe fn wm_effect_bit_table_init() {
 ///
 /// # Confidence
 /// high - the body is a single `r13`-relative load. The role is inferred from
-/// the three call sites in [`fn_80144b20`].
-pub unsafe fn fn_80144d50() -> u32 {
+/// the three call sites in [`d_ac_py_set_scene_change_info`].
+pub unsafe fn sc_stage_get_exit_mode() -> u32 {
     platform::read_u32(W101_SDA_6674)
 }
 
@@ -1587,7 +1587,7 @@ pub unsafe fn fn_80144d50() -> u32 {
 /// # Confidence
 /// medium - the wrap loop, the iteration cap and the early-out are literal; the
 /// camera roles of the two bound calls are inferred from their use.
-pub unsafe fn fn_80101aa0(mut value: f64) -> f64 {
+pub unsafe fn sc_stage_get_loop_pos_x(mut value: f64) -> f64 {
     let world = platform::read_u32(W103_SDA_58B0);
     let mode = platform::read_i32(W103_SDA_5478);
     let limit_object = platform::read_u32(W103_SDA_54B8) as usize;
@@ -1656,7 +1656,7 @@ mod from_player {
 ///
 /// # Confidence
 /// high - the body is one load from a fixed address.
-pub unsafe fn fn_8005ec90() -> u8 {
+pub unsafe fn sc_stage_get_course_in() -> u8 {
     platform::read_u8(W88_BYTE_8042A21C)
 }
 }

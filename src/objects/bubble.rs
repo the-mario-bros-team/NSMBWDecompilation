@@ -32,7 +32,7 @@ use crate::game::layouts::DBase;
 ///
 /// # Confidence
 /// high - the allocation, base constructor and vtable store are literal.
-pub unsafe fn fn_80668480() -> usize {
+pub unsafe fn class_init_80668480() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3D8) as usize;
     if actor != 0 {
         // observed: Ghidra drops 0x80066FC0's `this`.

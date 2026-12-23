@@ -10,6 +10,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
+use crate::game::layouts::SBgPseudoModelDescS;
 use crate::game::layouts::{DBgUnit, SBgCheckCellS, SStageObjectS};
 use crate::game::stage::*;
 
@@ -84,7 +86,7 @@ pub unsafe fn bg_unit_model_create(
         }
         // observed: the original still runs the allocator query when the
         // 0xC2C-byte allocation failed.
-        let vtable = read_u32(allocator) as usize;
+        let vtable = SVtableObjectS::at(allocator as usize).vtable() as usize;
         let size_slot = read_u32(vtable + 0x28) as usize;
         let size = platform::call2(size_slot, allocator as u32, 4);
         resource = platform::call5(
@@ -271,7 +273,7 @@ pub unsafe fn bg_unit_model_bind_heap(model: usize, heap: u32) {
 /// Tail-branch thunk for the saved-root-heap restore at `0x8016E980`.
 ///
 /// The four-byte body is a single unconditional branch to
-/// [`crate::resource::registry::fn_8016e980`]; expressing it as a call to that
+/// [`crate::resource::registry::m_heap_restore_current_heap`]; expressing it as a call to that
 /// translated function keeps the same observable behaviour because the target
 /// returns straight to this thunk's caller and the thunk has no stack frame of
 /// its own.
@@ -296,13 +298,13 @@ pub unsafe fn bg_unit_model_bind_heap(model: usize, heap: u32) {
 ///
 /// # Safety
 /// Must run on the original `r13` small-data base, as
-/// [`crate::resource::registry::fn_8016e980`] requires.
+/// [`crate::resource::registry::m_heap_restore_current_heap`] requires.
 ///
 /// # Confidence
 /// high - the 4-byte `b 0x8016E980` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn fn_80083b30() {
-    crate::resource::registry::fn_8016e980();
+pub unsafe fn d_bg_unit_restore_current_heap() {
+    crate::resource::registry::m_heap_restore_current_heap();
 }
 
 // ---------------------------------------------------------------------------
@@ -517,11 +519,11 @@ pub unsafe fn bg_unit_tile_layer_upload(model: usize, layer: usize) {
             let texel_lo = bg_unit_u16(manager, stage, unit, texel as u32);
             let texel_hi = bg_unit_u16(manager, stage, unit, (texel + 1) as u32);
             let mesh = bg_unit_mesh_offset(manager, stage, unit, texel_lo as i32);
-            write_u32(desc_ptr + DESC_DATA, mesh as u32);
-            write_u16(desc_ptr + DESC_START_X, field_1);
-            write_u16(desc_ptr + DESC_START_Y, field_2);
-            write_u16(desc_ptr + DESC_AUX, field_3);
-            write_u16(desc_ptr + DESC_COUNT, field_4);
+            SBgPseudoModelDescS::at(desc_ptr).set_tile_data(mesh as u32);
+            SBgPseudoModelDescS::at(desc_ptr).set_start_x(field_1);
+            SBgPseudoModelDescS::at(desc_ptr).set_start_y(field_2);
+            SBgPseudoModelDescS::at(desc_ptr).set_width(field_3);
+            SBgPseudoModelDescS::at(desc_ptr).set_height(field_4);
             // observed: the low byte of the texel pair is not consumed by the
             // two run builders; the original also stores it into the frame.
             let _ = texel_hi;
@@ -697,10 +699,10 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
 /// field offset are literal in the export and the code bytes; the section roles
 /// and word 4 come from how `0x800859F0` fills the table and how the arms use
 /// it, not from a symbol table.
-pub unsafe fn fn_80084690(owner: u32, desc: usize, x: i32, y: i32, layer: usize) {
-    let mode = read_u8(read_u32(desc + DESC_DATA) as usize);
-    let width = read_u16(desc + DESC_AUX) as i32;
-    let height = read_u16(desc + DESC_COUNT) as i32;
+pub unsafe fn d_bg_unit_c_expand_directional_object_section(owner: u32, desc: usize, x: i32, y: i32, layer: usize) {
+    let mode = read_u8(SBgPseudoModelDescS::at(desc).tile_data() as usize);
+    let width = SBgPseudoModelDescS::at(desc).width() as i32;
+    let height = SBgPseudoModelDescS::at(desc).height() as i32;
     let sx = x as i16;
     let cols = w117_layer_word(layer, 1);
     let rows = w117_layer_word(layer, 2);
@@ -776,7 +778,7 @@ pub unsafe fn fn_80084690(owner: u32, desc: usize, x: i32, y: i32, layer: usize)
                         break;
                     }
                     w108_tile_emit(owner, desc, cell);
-                    write_u16(desc + DESC_X, read_u16(desc + DESC_X).wrapping_sub(1));
+                    SBgPseudoModelDescS::at(desc).set_cursor_x(SBgPseudoModelDescS::at(desc).cursor_x().wrapping_sub(1));
                     cell = cell.wrapping_sub(3);
                 }
                 row += 1;
@@ -837,7 +839,7 @@ pub unsafe fn fn_80084690(owner: u32, desc: usize, x: i32, y: i32, layer: usize)
                 let mut col = 0i32;
                 while col < cols && x + col < width {
                     w108_tile_emit(owner, desc, cell);
-                    write_u16(desc + DESC_X, read_u16(desc + DESC_X).wrapping_add(1));
+                    SBgPseudoModelDescS::at(desc).set_cursor_x(SBgPseudoModelDescS::at(desc).cursor_x().wrapping_add(1));
                     cell = cell.wrapping_add(3);
                     col += 1;
                 }
@@ -892,7 +894,7 @@ pub unsafe fn fn_80084690(owner: u32, desc: usize, x: i32, y: i32, layer: usize)
                         break;
                     }
                     w108_tile_emit(owner, desc, cell);
-                    write_u16(desc + DESC_X, read_u16(desc + DESC_X).wrapping_sub(1));
+                    SBgPseudoModelDescS::at(desc).set_cursor_x(SBgPseudoModelDescS::at(desc).cursor_x().wrapping_sub(1));
                     cell = cell.wrapping_sub(3);
                 }
                 row_offset += 4;
@@ -1015,7 +1017,7 @@ pub unsafe fn fn_80084690(owner: u32, desc: usize, x: i32, y: i32, layer: usize)
                             break;
                         }
                         w108_tile_emit(owner, desc, cell);
-                        write_u16(desc + DESC_X, read_u16(desc + DESC_X).wrapping_sub(1));
+                        SBgPseudoModelDescS::at(desc).set_cursor_x(SBgPseudoModelDescS::at(desc).cursor_x().wrapping_sub(1));
                         cell = cell.wrapping_sub(3);
                     }
                     row_offset += 4;
@@ -1061,7 +1063,7 @@ pub unsafe fn fn_80084690(owner: u32, desc: usize, x: i32, y: i32, layer: usize)
                             break;
                         }
                         w108_tile_emit(owner, desc, cell);
-                        write_u16(desc + DESC_X, read_u16(desc + DESC_X).wrapping_sub(1));
+                        SBgPseudoModelDescS::at(desc).set_cursor_x(SBgPseudoModelDescS::at(desc).cursor_x().wrapping_sub(1));
                         cell = cell.wrapping_sub(3);
                     }
                     row_offset += 4;

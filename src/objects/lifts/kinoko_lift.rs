@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorState, DaKinokoLift, FBase};
 use crate::game::layouts::{DaKinokoLiftActor, DaKinokoLiftBucket, DaKinokoLiftElement, DaKinokoLiftLinked, DaKinokoLiftRecord};
+use crate::game::layouts::{DaKinokoLiftNode, DaKinokoLiftPos};
 
 
 /// Refreshes the cached halfword from the actor named by `+0x1328`.
@@ -36,7 +37,7 @@ use crate::game::layouts::{DaKinokoLiftActor, DaKinokoLiftBucket, DaKinokoLiftEl
 ///
 /// # Confidence
 /// high - the lookup, both branches and both offsets are literal.
-pub unsafe fn fn_806b42d0(actor: usize) {
+pub unsafe fn execute_state_move_child(actor: usize) {
     // unknown: 0x80162D00 resolves a stored actor id to its object.
     let record = abi_call1!(0x8016_2D00, DaKinokoLift::at(actor).unk_1328()) as usize;
     if record == 0 {
@@ -51,7 +52,7 @@ pub unsafe fn fn_806b42d0(actor: usize) {
 // Wave 22: array and teardown helpers (0x806B33C0..0x806B3960, 0x806B4870)
 // ---------------------------------------------------------------------------
 //
-// The `0x1360`-byte class built by [`fn_806b33c0`] owns five inline arrays
+// The `0x1360`-byte class built by [`class_init_806b33c0`] owns five inline arrays
 // created with `0x802DC9A0(stride, count)`: a 3×`0x60` block at `+0x3F0`, a
 // `0x100`×`0xC` block at `+0x558`, a 9×8 block at `+0x1160`, a 9×`0xC` block
 // at `+0x11C8`, a 3×8 block at `+0x1234` and a 3×`0x40` block at `+0x1254`.
@@ -86,7 +87,7 @@ pub unsafe fn fn_806b42d0(actor: usize) {
 /// high - every array descriptor, vtable and field store is explicit; the
 /// save/restore fragments `0x802DCD70`/`0x802DCDBC` are omitted as documented
 /// compiler helpers.
-pub unsafe fn fn_806b33c0() -> usize {
+pub unsafe fn class_init_806b33c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x1360) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -204,7 +205,7 @@ pub unsafe fn fn_806b3530(element: usize, free: i32) -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`], or zero.
+/// * `actor` - object built by [`class_init_806b33c0`], or zero.
 /// * `free` - positive when the caller owns the storage.
 ///
 /// # Returns
@@ -315,7 +316,7 @@ pub unsafe fn fn_806b3690(actor: usize, free: i32) -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`].
+/// * `actor` - object built by [`class_init_806b33c0`].
 ///
 /// # Returns
 /// Nothing.
@@ -348,7 +349,7 @@ pub unsafe fn fn_806b38b0(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`].
+/// * `actor` - object built by [`class_init_806b33c0`].
 ///
 /// # Returns
 /// Nothing.
@@ -381,7 +382,7 @@ pub unsafe fn fn_806b3900(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_806b33c0`].
+/// * `actor` - object built by [`class_init_806b33c0`].
 ///
 /// # Returns
 /// Nothing.
@@ -477,7 +478,7 @@ pub unsafe fn fn_806b3b50(kind: u32) -> usize {
 /// `bcctr` through slot `+0x18` are literal; the "jump table" Ghidra reported
 /// at `0x806B3BD4` is this indirect call, not a table.
 pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
-    let value = platform::read_u16(record + 0x394);
+    let value = DaKinokoLiftRecord::at(record).unk_394();
     DaKinokoLift::at(actor).set_unk_1328(platform::read_u32(record));
     DaKinokoLift::at(actor).set_unk_1356(value);
     vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C2D8));
@@ -547,7 +548,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
     while bucket < this + 0x510 {
         let mut node = DaKinokoLiftBucket::at(bucket as usize).unk_10() as usize;
         while node != 0 {
-            let element = platform::read_u32(node + 4) as usize;
+            let element = DaKinokoLiftNode::at(node).unk_4() as usize;
             let state = DaKinokoLiftElement::at(element).unk_38c();
             if state == 1 {
                 let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
@@ -576,7 +577,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                     mask |= 1u32 << id;
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaKinokoLiftNode::at(node).unk_c() as usize;
         }
         bucket += 0x60;
     }
@@ -681,7 +682,7 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
     // observed: `lfs` pair at entry; the position is re-read after the trig
     // calls, so both reads are kept.
     let input_x = platform::read_f32(pos as usize);
-    let input_z = platform::read_f32(pos as usize + 4);
+    let input_z = DaKinokoLiftPos::at(pos as usize).unk_4();
 
     // observed: a plain `f32` copy, not a pointer store.
     platform::write_f32(this + DaKinokoLift::OFFSET_UNK_444, DaKinokoLift::at(this).unk_134c());
@@ -703,7 +704,7 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
     DaKinokoLift::at(this).set_unk_4f0((angle as u16).wrapping_add(0x2000));
 
     let x = platform::read_f32(pos as usize);
-    let z = platform::read_f32(pos as usize + 4);
+    let z = DaKinokoLiftPos::at(pos as usize).unk_4();
     // observed: `fneg` on the width word, then the four `fmuls`/`fadds` pairs.
     DaKinokoLift::at(this).set_unk_49c(x + (width * cosine - radius * sine));
     DaKinokoLift::at(this).set_unk_4a0(z + (width * sine + radius * cosine));

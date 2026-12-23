@@ -1,6 +1,6 @@
 //! `daWmTreasureShip_c`: the treasure ship of the world map, 11 functions.
 //!
-//! Start at [`fn_80785ea0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_treasure_ship_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmTreasureShip`] view of guest memory
 //! (`layouts/worldmap/daWmTreasureShip_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -44,7 +44,7 @@ const VTABLE: u32 = 0x8081_8DB8;
 ///
 /// # Confidence
 /// high - every constant and offset is literal.
-pub unsafe fn fn_80785c90(actor: usize) -> usize {
+pub unsafe fn da_wm_treasure_ship_ctor(actor: usize) -> usize {
     let treasure_ship = DaWmTreasureShip::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     platform::write_u32(actor + DaWmTreasureShip::OFFSET_VPTR, crate::platform::rel(VTABLE));
@@ -96,7 +96,7 @@ pub unsafe fn fn_80785e50(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80785ea0_FUN_80785ea0.c`
 ///
 /// # Arguments
-/// * `actor` - object built by [`fn_80785c90`].
+/// * `actor` - object built by [`da_wm_treasure_ship_ctor`].
 ///
 /// # Returns
 /// Nothing.
@@ -110,7 +110,7 @@ pub unsafe fn fn_80785e50(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both resource strings and every offset are literal.
-pub unsafe fn fn_80785ea0(actor: usize) {
+pub unsafe fn da_wm_treasure_ship_create_model(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -167,7 +167,7 @@ pub unsafe fn fn_80785ea0(actor: usize) {
 /// # Confidence
 /// medium - the rotation copies are literal; the `0x8016xxxx` callees are
 /// identified by argument shape only.
-pub unsafe fn fn_80785f50(actor: usize) {
+pub unsafe fn da_wm_treasure_ship_calc_model(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     let body = DBaseActor::at(actor);
     let mut rot_x = crate::platform::GuestLocal::new(body.angle().x() as u16);

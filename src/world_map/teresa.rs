@@ -1,6 +1,6 @@
 //! `daWmTeresa_c`: the Boo of the world map (`teresa` model), 18 functions.
 //!
-//! Start at [`fn_80782f60`] (it loads the model resources). The fields are
+//! Start at [`da_wm_teresa_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmTeresa`] view of guest memory
 //! (`layouts/worldmap/daWmTeresa_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -60,7 +60,7 @@ const STR_G3D_TERESA_BRRES: usize = 0x8081_8868;
 /// medium - every offset, size, count and callback address is literal;
 /// `0x800F5FD0` loses its `this` in the export, reconstructed as in the other
 /// constructors of this file.
-pub unsafe fn fn_80782b20(this: usize) -> usize {
+pub unsafe fn da_wm_teresa_ctor(this: usize) -> usize {
     let teresa = DaWmTeresa::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     platform::write_u32(this + DaWmTeresa::OFFSET_VPTR, crate::platform::rel(0x8081_8908));
@@ -737,7 +737,7 @@ pub unsafe fn fn_80783ce0(actor: usize) {
 /// # Confidence
 /// high - every pane/animation name, priority, stride and index table is read out
 /// of the image; the `0x80166F60 -> 0x80166EF0(f1 - 1.0)` frame seed is literal.
-pub unsafe fn fn_80782f60(this: usize) {
+pub unsafe fn da_wm_teresa_create_model(this: usize) {
     let teresa = DaWmTeresa::at(this);
     // observed: the `_savegpr_19` thunk at 0x802DCD54 preserves `r3`, so `this`
     // is the incoming receiver even though the export lost it.
@@ -1073,8 +1073,8 @@ pub unsafe fn fn_807837f0(this: usize) {
 /// # Confidence
 /// medium - the loop, offsets and all four calls are literal; `0x801C0BD0`'s
 /// three float operands are the stack words Ghidra leaves out of the call
-/// (same shape as `fn_807828c0`), and `+0x434` supplies the `y` bias.
-pub unsafe fn fn_80783300(this: usize) {
+/// (same shape as `da_wm_switch_calc_model`), and `+0x434` supplies the `y` bias.
+pub unsafe fn da_wm_teresa_calc_model(this: usize) {
     let teresa = DaWmTeresa::at(this);
     let body = DBaseActor::at(this);
     for i in 0..3usize {

@@ -36,7 +36,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// `daWaterAllRail_c` state table.
-pub unsafe fn fn_80754e30() -> usize {
+pub unsafe fn da_wire_circle_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x518) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -75,7 +75,7 @@ pub unsafe fn fn_80754e30() -> usize {
 ///
 /// # Confidence
 /// high - the name, descriptor, parameter block and vtable are explicit.
-pub unsafe fn fn_80755290() {
+pub unsafe fn da_wire_circle_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_2110),
         crate::platform::rel(0x8081_35F4),
@@ -108,7 +108,7 @@ pub unsafe fn fn_80755290() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807553a0(state: usize, free: i32) -> usize {
+pub unsafe fn da_wire_circle_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -126,7 +126,7 @@ pub unsafe fn fn_807553a0(state: usize, free: i32) -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x518`-byte wire-fence actor from [`fn_80754e30`];
+/// * `actor` - the `0x518`-byte wire-fence actor from [`da_wire_circle_c_class_init`];
 ///   interface `+0x3D0`, resource `+0x3EC`, model `+0x3F0`.
 ///
 /// # Returns
@@ -142,7 +142,7 @@ pub unsafe fn fn_807553a0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every call, offset, string address and priority is explicit.
-pub unsafe fn fn_807550e0(actor: usize) {
+pub unsafe fn wire_circle_load_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaWireCircle::OFFSET_UNK_3D0,

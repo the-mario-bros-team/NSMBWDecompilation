@@ -15,15 +15,15 @@ use crate::game::bases::*;
 // Four neighbouring actors that earlier waves left between their translated
 // constructors:
 //
-// 1. `0x430`-byte actor (built by [`fn_80728260`], model loaded by
-//    [`fn_807282d0`]) - two "camera player holds up" guards and the two sound
+// 1. `0x430`-byte actor (built by [`da_remo_door_c_class_init`], model loaded by
+//    [`remo_door_load_model`]) - two "camera player holds up" guards and the two sound
 //    cues that follow them (`0x28D` / `0x28E`).
-// 2. `0x5F8`-byte `remo_lift_soroban` actor (built by [`fn_80728bf0`]) - the
+// 2. `0x5F8`-byte `remo_lift_soroban` actor (built by [`class_init_80728bf0`]) - the
 //    model/animation pass at `+0x430`/`+0x468`, the `change_mark_A` bind, the
 //    per-player camera checks and the height accumulator `+0x5E4..+0x5F2`.
-// 3. `0x438`-byte `obj_door` actor (built by [`fn_80729fb0`]) - its release
+// 3. `0x438`-byte `obj_door` actor (built by [`da_remo_slide_door_c_class_init`]) - its release
 //    wrapper and four state handlers.
-// 4. `0x5A8`-byte actor (built by [`fn_8072a8e0`]) - its release wrapper and
+// 4. `0x5A8`-byte actor (built by [`class_init_8072a8e0`]) - its release wrapper and
 //    the rider-slot flag flip over the +0x584 records.
 //
 // `0x802DCBFC`, the unresolved indirect-jump stub that sits between the release
@@ -56,7 +56,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the guard, the table read and the dispatch are literal; the identity
 /// of `0x800B5C50` and the meaning of the `0x1FFF` threshold are inferred.
-pub unsafe fn fn_80728550(actor: usize) {
+pub unsafe fn da_remo_door_execute_state_open_ready(actor: usize) {
     // inferred: 0x80429CA4 is the index of the player the camera follows
     // (see the note in `game::stage`); the four-pointer pad array is
     // 0x80429F50.
@@ -94,7 +94,7 @@ pub unsafe fn fn_80728550(actor: usize) {
 ///
 /// # Confidence
 /// high - the cue id, the packer and the manager global are literal.
-pub unsafe fn fn_807285d0(actor: usize) {
+pub unsafe fn da_remo_door_initialize_state_open(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
@@ -132,7 +132,7 @@ pub unsafe fn fn_807285d0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic, the clamp and both guards are literal; the role of
 /// `0x800B5C50` is inferred.
-pub unsafe fn fn_80728630(actor: usize) {
+pub unsafe fn da_remo_door_execute_state_open(actor: usize) {
     let mut angle = ((DBaseActor::at(actor).angle().y() as u16) as i16).wrapping_add(0x400);
     if angle < 0 {
         angle = -0x8000;
@@ -143,7 +143,7 @@ pub unsafe fn fn_80728630(actor: usize) {
         let index = platform::read_u32(0x8042_9CA4) as usize;
         if index < 4 {
             let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index * 4 + 4);
-            // unknown: same halfword result as in fn_80728550.
+            // unknown: same halfword result as in da_remo_door_execute_state_open_ready.
             let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
             if value < 0x1001 {
                 vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0718));
@@ -166,14 +166,14 @@ pub unsafe fn fn_80728630(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_807285d0`] with cue `0x28E`.
+/// Same shape as [`da_remo_door_initialize_state_open`] with cue `0x28E`.
 ///
 /// # Safety
 /// The sound manager `0x80429D60` must be initialised.
 ///
 /// # Confidence
-/// high - body is byte-for-byte [`fn_807285d0`] with a different cue id.
-pub unsafe fn fn_807286e0(actor: usize) {
+/// high - body is byte-for-byte [`da_remo_door_initialize_state_open`] with a different cue id.
+pub unsafe fn da_remo_door_finalize_state_close(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
@@ -212,7 +212,7 @@ pub unsafe fn fn_807286e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, vtable and field offsets are explicit.
-pub unsafe fn fn_80728260() -> usize {
+pub unsafe fn da_remo_door_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x430) as usize;
     if actor != 0 {
         // observed: Ghidra prints `func_0x80066fc0()` with no argument; the
@@ -253,7 +253,7 @@ pub unsafe fn fn_80728260() -> usize {
 /// # Confidence
 /// high - the string addresses (`0x8080B368`, `0x8080B354`, `0x8080B374`)
 /// identify the `obj_door` model and `obj_doorA` resource.
-pub unsafe fn fn_807282d0(actor: usize) {
+pub unsafe fn remo_door_load_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaRemoDoor::OFFSET_UNK_3D0,
@@ -308,8 +308,8 @@ pub unsafe fn fn_807282d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guards and both calls are explicit; this is the registered
-/// destructor shape of [`fn_80728bf0`].
-pub unsafe fn fn_80728a70(object: usize, free: i32) -> usize {
+/// destructor shape of [`class_init_80728bf0`].
+pub unsafe fn remo_lift_soroban_destruct(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

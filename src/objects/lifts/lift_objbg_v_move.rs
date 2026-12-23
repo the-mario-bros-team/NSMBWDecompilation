@@ -34,7 +34,7 @@ use crate::game::layouts::{DaLiftObjbgVMove};
 ///
 /// # Confidence
 /// high - every store and call is explicit.
-pub unsafe fn fn_806ce430(actor: usize) {
+pub unsafe fn initialize_state_move_806ce430(actor: usize) {
     DaLiftObjbgVMove::at(actor).set_unk_9b14(0);
     abi_call1!(0x8007_F900, actor + 0x9A10);
     let colour = platform::read_u32(crate::platform::rel(0x807C_B3A0));
@@ -67,7 +67,7 @@ pub unsafe fn fn_806ce430(actor: usize) {
 ///
 /// # Confidence
 /// high - the table arithmetic, the copy and the input test are explicit.
-pub unsafe fn fn_806ce4b0(actor: usize) {
+pub unsafe fn execute_state_move_806ce4b0(actor: usize) {
     let index = DaLiftObjbgVMove::at(actor).unk_9b15() & 1;
     let next = index as u32 + 1;
     let mut selection = crate::platform::GuestLocal::new( [
@@ -199,7 +199,7 @@ pub unsafe fn fn_806ce820(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - size, vtable, array strides, counts and every call are explicit.
-pub unsafe fn fn_806cde60() -> usize {
+pub unsafe fn class_init_806cde60() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B18) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
@@ -303,7 +303,7 @@ pub unsafe fn fn_806ce2d0(actor: usize) -> u32 {
 /// destructor `0x800671B0` and frees the object when `mode > 0`.
 ///
 /// # Safety
-/// `object` must be `0` or a live actor from [`fn_806cde60`].
+/// `object` must be `0` or a live actor from [`class_init_806cde60`].
 ///
 /// # Confidence
 /// high - both array descriptors, every call and the delete branch are explicit.

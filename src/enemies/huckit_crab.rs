@@ -1,20 +1,56 @@
-//! `daEnKanibo_c`: 23 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnKanibo_c: the Huckit Crab enemy (unit huckit_crab; "kanibo" is its model name). Its file holds 23 functions.
+//! States: Wait, RockUp, Jump, BackMove, DieFumi and DieFall, registered by register_kanibo_states.
+//! Two body models share the actor: kanibo (holder at the body slot) and kanibo_rock (rock slot), driven by one anim holder.
+//! Wait (da_en_kanibo_execute_state_wait) runs the contact band and countdown; RockUp (da_en_kanibo_execute_state_rock_up) watches the anim frame; Jump (da_en_kanibo_execute_state_jump) and BackMove (da_en_kanibo_initialize_state_back_move) handle the hop.
+//! Jump step (da_en_kanibo_execute_state_back_move) clamps X and returns to Wait on ground contact. Start at da_en_kanibo_execute_state_wait for the state loop and fn_80a9c0d0 for the matrix build.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnKanibo};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_80: usize = 0x80B2_F0DC;
+const STATE_ROCK_UP: u32 = 0x80B7_4508;
+const F_17: usize = 0x80B2_F17C;
+const F_43: usize = 0x80B2_F180;
+const STATE_JUMP: u32 = 0x80B7_4548;
+const F_16: usize = 0x80B2_F178;
+const STATE_BACK_MOVE: u32 = 0x80B7_4588;
+const F_24: usize = 0x80B2_F190;
+const F_1_3: usize = 0x80B2_F0C8;
+const F_0_03125: usize = 0x80B2_F0CC;
+const F_0: usize = 0x80B2_F12C;
+const F_NEG_0_2: usize = 0x80B2_F0D4;
+const F_NEG_4: usize = 0x80B2_F138;
+const STATE_WAIT: u32 = 0x80B7_44C8;
+const F_1: usize = 0x80B2_F134;
+const STR_DA_EN_KANIBO_C_STATE_ID_WAIT: u32 = 0x80B5_23F0;
+const STR_DA_EN_KANIBO_C_STATE_ID_ROCK_UP: u32 = 0x80B5_240C;
+const STR_DA_EN_KANIBO_C_STATE_ID_JUMP: u32 = 0x80B5_242C;
+const STR_DA_EN_KANIBO_C_STATE_ID_BACK_MOVE: u32 = 0x80B5_2448;
+const STR_DA_EN_KANIBO_C_STATE_ID_DIE_FUMI: u32 = 0x80B5_2468;
+const STR_DA_EN_KANIBO_C_STATE_ID_DIE_FALL: u32 = 0x80B5_2488;
+const F_8: usize = 0x80B2_F130;
+const F_4: usize = 0x80B2_F148;
+const F_12: usize = 0x80B2_F14C;
+const STR_KANIBO: u32 = 0x80B5_1FC8;
+const STR_G3D_KANIBO_BRRES: u32 = 0x80B5_1FB4;
+const STR_KANIBO_ROCK: u32 = 0x80B5_1FD0;
+const STR_WAIT_L: u32 = 0x80B5_1FDC;
+const STR_WAIT_R: u32 = 0x80B5_1FE4;
+const F_2: usize = 0x80B2_F154;
+const F_100: usize = 0x80B2_F150;
+const F_216: usize = 0x80B2_F158;
+const F_34: usize = 0x80B2_F15C;
+const F_96: usize = 0x80B2_F160;
 
 
-/// `daEnKanibo_c` Wait step: contact test, countdown and RockUp switch.
-///
-/// The body ticks the holder at `+0x548`, runs the three base updates, and
-/// resolves the contact test [`fn_80a9c520`]. On contact it decrements
-/// `+0x654`; when the countdown reaches zero it reloads `80`, switches to the
-/// `RockUp` descriptor `0x80B74508` and plays the `1` clip through the
-/// `0x80A9C690` helper.
+/// Runs the Wait step: updates the body and base, rebinds clip 0 when clip_index is 2 and the
+/// animation has stopped, then checks the contact band. Contact counts down contact_timer; when it
+/// reaches zero the timer reloads to 80 and the crab switches to RockUp.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c860` at `0x80A9C860` (272 bytes)
@@ -33,48 +69,43 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the contact branch, the timer and both state calls are explicit.
-pub unsafe fn fn_80a9c860(actor: usize) {
-    let holder_vtable = platform::read_u32(actor + 0x548) as usize;
+pub unsafe fn da_en_kanibo_execute_state_wait(actor: usize) {
+    let kanibo = DaEnKanibo::at(actor);
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x548) as u32,
+        vmethod(kanibo.body_mdl_addr() as usize, 0, 0x1C),
+        kanibo.body_mdl_addr(),
     );
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    call1(FN_80096E60, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    call1(D_EN_EN_BG_CHECK, actor as u32);
 
-    if platform::read_u32(actor + 0x63C) == 2
-        && call1(FN_80169020, (actor + 0x5C8) as u32) != 0
+    if kanibo.clip_index() == 2
+        && call1(FANM_IS_STOP, kanibo.anm_addr()) != 0
     {
-        call3_f64(crate::platform::rel(0x80A9_C690), 1.0, actor as u32, 0);
+        call3_f64(rel(0x80A9_C690), 1.0, actor as u32, 0);
     }
 
-    if platform::in_frame(crate::platform::rel(0x80A9_C520u32), || fn_80a9c520(actor, 0)) == 0 {
-        platform::write_u32(actor + 0x654, 0);
+    if platform::in_frame(rel(0x80A9_C520u32), || fn_80a9c520(actor, 0)) == 0 {
+        kanibo.set_contact_timer(0);
     } else {
-        let timer = platform::read_u32(actor + 0x654);
+        let timer = kanibo.contact_timer();
         if timer != 0 {
-            platform::write_u32(actor + 0x654, timer - 1);
+            kanibo.set_contact_timer(timer - 1);
         }
-        if platform::read_u32(actor + 0x654) == 0 {
-            platform::write_u32(actor + 0x654, read_f32(crate::platform::rel(0x80B2_F0DC)) as u32);
-            let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        if kanibo.contact_timer() == 0 {
+            kanibo.set_contact_timer(ro_f32(F_80) as u32);
             call2(
-                platform::read_u32(class_vtable + 0xD4) as usize,
+                vmethod(actor, 0x60, 0xD4),
                 actor as u32,
-                crate::platform::rel(0x80B7_4508),
+                rel(STATE_ROCK_UP),
             );
-            call3_f64(crate::platform::rel(0x80A9_C690), 1.0, actor as u32, 1);
+            call3_f64(rel(0x80A9_C690), 1.0, actor as u32, 1);
         }
     }
 }
 
-/// `daEnKanibo_c` RockUp step: animation watch and Jump switch.
-///
-/// The body ticks the holder, runs the three base updates, and advances
-/// `+0x638` from `0` to `1` when the `+0x5C8` clip reaches `17.0`. Once the
-/// flag is `1`, reaching `43.0` sets `+0x634` and switches to the `Jump`
-/// descriptor `0x80B74548`.
+/// Runs the RockUp step: updates the body and base, sets anim_phase to 1 once the animation frame
+/// reaches 17.0, and at 43.0 in phase 1 sets effect_pending and switches to Jump.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c9a0` at `0x80A9C9A0` (208 bytes)
@@ -92,43 +123,39 @@ pub unsafe fn fn_80a9c860(actor: usize) {
 ///
 /// # Confidence
 /// high - both thresholds and both flag stores are explicit.
-pub unsafe fn fn_80a9c9a0(actor: usize) {
-    let holder_vtable = platform::read_u32(actor + 0x548) as usize;
+pub unsafe fn da_en_kanibo_execute_state_rock_up(actor: usize) {
+    let kanibo = DaEnKanibo::at(actor);
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x548) as u32,
+        vmethod(kanibo.body_mdl_addr() as usize, 0, 0x1C),
+        kanibo.body_mdl_addr(),
     );
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    call1(FN_80096E60, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    call1(D_EN_EN_BG_CHECK, actor as u32);
 
-    if platform::read_u32(actor + 0x638) == 0
-        && call1_ret_f32(FN_80168080, (actor + 0x5C8) as u32) as f64
-            >= read_f32(crate::platform::rel(0x80B2_F17C)) as f64
+    if kanibo.anim_phase() == 0
+        && call1_ret_f32(BANM_GET_FRAME, kanibo.anm_addr()) as f64
+            >= ro_f32(F_17) as f64
     {
-        platform::write_u32(actor + 0x638, 1);
+        kanibo.set_anim_phase(1);
     }
 
-    if platform::read_u32(actor + 0x638) == 1
-        && call1_ret_f32(FN_80168080, (actor + 0x5C8) as u32) as f64
-            >= read_f32(crate::platform::rel(0x80B2_F180)) as f64
+    if kanibo.anim_phase() == 1
+        && call1_ret_f32(BANM_GET_FRAME, kanibo.anm_addr()) as f64
+            >= ro_f32(F_43) as f64
     {
-        platform::write_u32(actor + 0x634, 1);
-        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        kanibo.set_effect_pending(1);
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(0x80B7_4548),
+            rel(STATE_JUMP),
         );
     }
 }
 
-/// `daEnKanibo_c` Jump entry: one-shot sound, speed pair and BackMove test.
-///
-/// On the first pass (`+0x648 == 0`) the body marks the state, clears
-/// `+0x638`, plays sound `0x217`, selects the side speed pair with
-/// [`fn_80a9c080`], and finally switches to the `BackMove` descriptor
-/// `0x80B74588` once the actor has risen `16.0` above `+0x630`.
+/// Runs the Jump entry: updates the body, and on the first pass sets jump_started, clears
+/// anim_phase, plays the jump sound at the actor position and selects the side speed pair. It
+/// switches to BackMove once the crab has risen 16.0 above ref_y.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9cae0` at `0x80A9CAE0` (232 bytes)
@@ -147,25 +174,26 @@ pub unsafe fn fn_80a9c9a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the one-shot guard, the sound id and the height test are explicit.
-pub unsafe fn fn_80a9cae0(actor: usize) {
-    let holder_vtable = platform::read_u32(actor + 0x548) as usize;
+pub unsafe fn da_en_kanibo_execute_state_jump(actor: usize) {
+    let kanibo = DaEnKanibo::at(actor);
+    let body = DBaseActor::at(actor);
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x548) as u32,
+        vmethod(kanibo.body_mdl_addr() as usize, 0, 0x1C),
+        kanibo.body_mdl_addr(),
     );
 
-    if platform::read_u32(actor + 0x648) == 0 {
-        platform::write_u32(actor + 0x648, 1);
-        platform::write_u32(actor + 0x638, 0);
+    if kanibo.jump_started() == 0 {
+        kanibo.set_jump_started(1);
+        kanibo.set_anim_phase(0);
         let sound_manager = platform::read_u32(0x8042_9D5C);
-        let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
+        let mut position = GuestLocal::new([0u32; 4]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            body.pos().addr,
         );
         call4(
-            FN_80197F00,
+            SND_OBJCT_CMN_EMY_START_SOUND,
             sound_manager,
             0x217,
             position.as_ptr() as u32,
@@ -174,26 +202,22 @@ pub unsafe fn fn_80a9cae0(actor: usize) {
         fn_80a9c080(actor, 1);
     }
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    call1(FN_80096E60, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    call1(D_EN_EN_BG_CHECK, actor as u32);
 
-    if read_f32(crate::platform::rel(0x80B2_F178)) + read_f32(actor + 0x630) <= crate::game::layouts::DBaseActor::at(actor as usize).pos().y() {
-        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if ro_f32(F_16) + kanibo.ref_y() <= body.pos().y() {
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(0x80B7_4588),
+            rel(STATE_BACK_MOVE),
         );
     }
 }
 
-/// `daEnKanibo_c` BackMove entry: probe the step and seed the motion words.
-///
-/// The body probes `x +/- 16.0` at `+0x630 + 24.0` through
-/// [`fn_80a9c7c0`]. A blocked probe writes `-1.3` or `+1.3` to `+0xE8` and
-/// `0.03125` to `+0x11C`; a clear probe zeroes both. In all cases it writes
-/// `+0x64C = 0`, `+0x114 = -0.2`, `+0xF8 = -4.0` and `+0x45D = 0`.
+/// Runs the BackMove entry: probes the ground one step ahead at ref_y plus 24.0. A blocked probe
+/// gives a 1.3 sideways speed away from the crab, a clear probe stops it, and both cases set
+/// gravity and the vertical speed target.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9cbd0` at `0x80A9CBD0` (256 bytes)
@@ -211,44 +235,44 @@ pub unsafe fn fn_80a9cae0(actor: usize) {
 ///
 /// # Confidence
 /// high - both probe outcomes and all five stores are explicit.
-pub unsafe fn fn_80a9cbd0(actor: usize) {
-    let probe_x = if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(0x80B2_F178))
+pub unsafe fn da_en_kanibo_initialize_state_back_move(actor: usize) {
+    let kanibo = DaEnKanibo::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let probe_x = if act.facing() == 0 {
+        body.pos().x() - ro_f32(F_16)
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(0x80B2_F178))
+        body.pos().x() + ro_f32(F_16)
     };
-    let clear = platform::in_frame(crate::platform::rel(0x80A9_C7C0u32), || fn_80a9c7c0(
+    let clear = platform::in_frame(rel(0x80A9_C7C0u32), || fn_80a9c7c0(
         probe_x as f64,
-        (read_f32(crate::platform::rel(0x80B2_F190)) + read_f32(actor + 0x630)) as f64,
+        (ro_f32(F_24) + kanibo.ref_y()) as f64,
         actor,
     ));
 
     if clear == 0 {
-        if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(-read_f32(crate::platform::rel(0x80B2_F0C8)));
+        if act.facing() == 0 {
+            body.speed().set_x(-ro_f32(F_1_3));
         } else {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(0x80B2_F0C8)));
+            body.speed().set_x(ro_f32(F_1_3));
         }
-        crate::game::layouts::DBaseActor::at(actor as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F0CC))));
+        body.set_accel(ro_f32(F_0_03125));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F12C))));
-        crate::game::layouts::DBaseActor::at(actor as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F12C))));
+        body.speed().set_x(ro_f32(F_0));
+        body.set_accel(ro_f32(F_0));
     }
 
-    platform::write_u32(actor + 0x64C, 0);
-    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F0D4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F138))));
-    platform::write_u8(actor + 0x45D, 0);
+    kanibo.set_unk_64c(0);
+    body.set_gravity(ro_f32(F_NEG_0_2));
+    body.speed_target().set_y(ro_f32(F_NEG_4));
+    en.set_in_water(false);
 }
 
-/// `daEnKanibo_c` Jump step: clamp the horizontal position, react to ground
-/// contact and fall back to `Wait`.
-///
-/// The body ticks the holder, runs `0x8006CD90`/`0x8006CDE0`/`0x800955F0`,
-/// clamps `+0xAC` against the stored limit `+0x62C` according to the side
-/// byte, and switches to `Wait` (`0x80B744C8`) when `0x80096E60` reports bit
-/// `0`. A second branch fires the clip helper `2` when the actor has fallen
-/// more than `1.0` below `+0x630`.
+/// Runs the Jump step: updates the body and base, clamps the X position against clamp_x on the
+/// facing side, and switches to Wait when the ground test reports contact. It also rebinds clip 0
+/// when the crab has fallen more than 1.0 below ref_y and clip_index is non-zero, then runs the
+/// shared death check.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9cce0` at `0x80A9CCE0` (296 bytes)
@@ -267,57 +291,55 @@ pub unsafe fn fn_80a9cbd0(actor: usize) {
 /// # Confidence
 /// medium - the contact call prints `0x80A9C690(param_1, 0)` without its
 /// floating-point argument; `1.0` is inferred from the two sibling call sites.
-pub unsafe fn fn_80a9cce0(actor: usize) {
-    let holder_vtable = platform::read_u32(actor + 0x548) as usize;
+pub unsafe fn da_en_kanibo_execute_state_back_move(actor: usize) {
+    let kanibo = DaEnKanibo::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x548) as u32,
+        vmethod(kanibo.body_mdl_addr() as usize, 0, 0x1C),
+        kanibo.body_mdl_addr(),
     );
-    call1(FN_8006CD90, actor as u32);
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().x() <= read_f32(actor + 0x62C) {
-            crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(read_f32(actor + 0x62C));
+    if act.facing() == 0 {
+        if body.pos().x() <= kanibo.clamp_x() {
+            body.pos().set_x(kanibo.clamp_x());
         }
-    } else if read_f32(actor + 0x62C) <= crate::game::layouts::DBaseActor::at(actor as usize).pos().x() {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(read_f32(actor + 0x62C));
+    } else if kanibo.clamp_x() <= body.pos().x() {
+        body.pos().set_x(kanibo.clamp_x());
     }
 
-    if call1(FN_80096E60, actor as u32) & 1 != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(0x80B2_F12C)));
-        call3_f64(crate::platform::rel(0x80A9_C690), 1.0, actor as u32, 2);
-        let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if call1(D_EN_EN_BG_CHECK, actor as u32) & 1 != 0 {
+        body.speed().set_x(ro_f32(F_0));
+        call3_f64(rel(0x80A9_C690), 1.0, actor as u32, 2);
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(0x80B7_44C8),
+            rel(STATE_WAIT),
         );
     }
 
-    if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < read_f32(actor + 0x630) - read_f32(crate::platform::rel(0x80B2_F134))
-        && platform::read_u32(actor + 0x63C) != 0
+    if body.pos().y() < kanibo.ref_y() - ro_f32(F_1)
+        && kanibo.clip_index() != 0
     {
         // observed: the export prints this call with two arguments; the
         // sibling calls pass the `1.0` blend in `f1`, so it is restored here.
-        call3_f64(crate::platform::rel(0x80A9_C690), 1.0, actor as u32, 0);
+        call3_f64(rel(0x80A9_C690), 1.0, actor as u32, 0);
     }
 
     call3_f64(
-        FN_80097170,
+        DO_STUFF_AND_MARK_DEAD,
         1.0,
         actor as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
 }
 
 
-/// Registers the six `daEnKanibo_c` (spiny/thorny) states.
-///
-/// States: `Wait`, `RockUp`, `Jump`, `BackMove`, `DieFumi`, `DieFall`.
-/// The two death states use a second vtable/callback pair plus an extra
-/// callback word.
+/// Registers the six Huckit Crab states (Wait, RockUp, Jump, BackMove, DieFumi, DieFall) with their
+/// state nodes, parameter blocks and callbacks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d0f0` at `0x80A9D0F0` (1,244 bytes)
@@ -334,65 +356,63 @@ pub unsafe fn fn_80a9cce0(actor: usize) {
 /// high - six distinct `daEnKanibo_c::StateID_*` strings.
 pub unsafe fn register_kanibo_states() {
     register_state(
-        crate::platform::rel(0x80B7_44B8),
-        crate::platform::rel(0x80B7_44C8),
-        crate::platform::rel(0x80B5_23F0),
-        crate::platform::rel(0x80B5_24DC),
-        crate::platform::rel(0x80B5_2318),
-        crate::platform::rel(0x80A9_D5D0),
+        rel(0x80B7_44B8),
+        rel(STATE_WAIT as usize),
+        rel(STR_DA_EN_KANIBO_C_STATE_ID_WAIT as usize),
+        rel(0x80B5_24DC),
+        rel(0x80B5_2318),
+        rel(0x80A9_D5D0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_44F8),
-        crate::platform::rel(0x80B7_4508),
-        crate::platform::rel(0x80B5_240C),
-        crate::platform::rel(0x80B5_24DC),
-        crate::platform::rel(0x80B5_233C),
-        crate::platform::rel(0x80A9_D5D0),
+        rel(0x80B7_44F8),
+        rel(STATE_ROCK_UP as usize),
+        rel(STR_DA_EN_KANIBO_C_STATE_ID_ROCK_UP as usize),
+        rel(0x80B5_24DC),
+        rel(0x80B5_233C),
+        rel(0x80A9_D5D0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_4538),
-        crate::platform::rel(0x80B7_4548),
-        crate::platform::rel(0x80B5_242C),
-        crate::platform::rel(0x80B5_24DC),
-        crate::platform::rel(0x80B5_2360),
-        crate::platform::rel(0x80A9_D5D0),
+        rel(0x80B7_4538),
+        rel(STATE_JUMP as usize),
+        rel(STR_DA_EN_KANIBO_C_STATE_ID_JUMP as usize),
+        rel(0x80B5_24DC),
+        rel(0x80B5_2360),
+        rel(0x80A9_D5D0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_4578),
-        crate::platform::rel(0x80B7_4588),
-        crate::platform::rel(0x80B5_2448),
-        crate::platform::rel(0x80B5_24DC),
-        crate::platform::rel(0x80B5_2384),
-        crate::platform::rel(0x80A9_D5D0),
+        rel(0x80B7_4578),
+        rel(STATE_BACK_MOVE as usize),
+        rel(STR_DA_EN_KANIBO_C_STATE_ID_BACK_MOVE as usize),
+        rel(0x80B5_24DC),
+        rel(0x80B5_2384),
+        rel(0x80A9_D5D0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_45B8),
-        crate::platform::rel(0x80B7_45C4),
-        crate::platform::rel(0x80B5_2468),
-        crate::platform::rel(0x80B5_24A8),
-        crate::platform::rel(0x80B5_23A8),
-        crate::platform::rel(0x80A9_D630),
-        Some(call0_ret_u32(crate::platform::rel(0x80A9_D6A0))),
+        rel(0x80B7_45B8),
+        rel(0x80B7_45C4),
+        rel(STR_DA_EN_KANIBO_C_STATE_ID_DIE_FUMI as usize),
+        rel(0x80B5_24A8),
+        rel(0x80B5_23A8),
+        rel(0x80A9_D630),
+        Some(call0_ret_u32(rel(0x80A9_D6A0))),
     );
     register_state(
-        crate::platform::rel(0x80B7_45F8),
-        crate::platform::rel(0x80B7_4604),
-        crate::platform::rel(0x80B5_2488),
-        crate::platform::rel(0x80B5_24A8),
-        crate::platform::rel(0x80B5_23CC),
-        crate::platform::rel(0x80A9_D630),
-        Some(call0_ret_u32(crate::platform::rel(0x80A9_D690))),
+        rel(0x80B7_45F8),
+        rel(0x80B7_4604),
+        rel(STR_DA_EN_KANIBO_C_STATE_ID_DIE_FALL as usize),
+        rel(0x80B5_24A8),
+        rel(0x80B5_23CC),
+        rel(0x80A9_D630),
+        Some(call0_ret_u32(rel(0x80A9_D690))),
     );
 }
 
-/// Common `daEnKanibo_c` state callback: arm the node and optionally play it.
-///
-/// When `actor` is non-zero the body calls `0x8015F800(actor, 0)`. If the
-/// state count is positive it then calls `0x802B9280(actor)`.
+/// State callback: arms the given state node and plays it when the count is positive, then returns
+/// the same node.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d5d0` at `0x80A9D5D0` (88 bytes)
@@ -414,17 +434,17 @@ pub unsafe fn register_kanibo_states() {
 ///
 /// # Confidence
 /// high - both calls and the count guard are explicit.
-pub unsafe fn fn_80a9d5d0(actor: usize, count: i32) -> usize {
+pub unsafe fn da_en_kanibo_create_80a9d5d0(actor: usize, count: i32) -> usize {
     if actor != 0 {
-        call2(FN_8015F800, actor as u32, 0);
+        call2(S_STATE_ID_DT, actor as u32, 0);
         if count > 0 {
-            call1(FN_802B9280, actor as u32);
+            call1(DL, actor as u32);
         }
     }
     actor
 }
 
-/// Death-state copy of [`fn_80a9d5d0`].
+/// Death-state version of the state callback, with the same behaviour.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d630` at `0x80A9D630` (92 bytes)
@@ -445,18 +465,18 @@ pub unsafe fn fn_80a9d5d0(actor: usize, count: i32) -> usize {
 /// `actor` must be acceptable to both helpers.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same shape as [`fn_80a9d5d0`].
-pub unsafe fn fn_80a9d630(actor: usize, count: i32) -> usize {
+/// high - the body is byte-for-byte the same shape as [`da_en_kanibo_create_80a9d5d0`].
+pub unsafe fn da_en_kanibo_create_80a9d630(actor: usize, count: i32) -> usize {
     if actor != 0 {
-        call2(FN_8015F800, actor as u32, 0);
+        call2(S_STATE_ID_DT, actor as u32, 0);
         if count > 0 {
-            call1(FN_802B9280, actor as u32);
+            call1(DL, actor as u32);
         }
     }
     actor
 }
 
-/// Returns the `main.dol` state descriptor `0x80357BF4`.
+/// Returns the fixed state descriptor passed as the extra argument of the DieFall registration.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d690` at `0x80A9D690` (12 bytes)
@@ -478,7 +498,7 @@ pub unsafe fn fn_80a9d690() -> usize {
     0x8035_7BF4
 }
 
-/// Returns the `main.dol` state descriptor `0x80357BB4`.
+/// Returns the fixed state descriptor passed as the extra argument of the DieFumi registration.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d6a0` at `0x80A9D6A0` (12 bytes)
@@ -500,13 +520,8 @@ pub unsafe fn fn_80a9d6a0() -> usize {
     0x8035_7BB4
 }
 
-/// Walks up to five `+0x30` owner links and returns the node whose owner passes
-/// the `+0xC` virtual test.
-///
-/// Identical to [`fn_80a9a600`]: each step probes the owner at `+0x30` through
-/// its vtable slot `+0xC`; a non-zero answer returns the current node, otherwise
-/// the walk continues on the owner. After five failures the tail recurses on
-/// the fifth owner's own `+0x30` link.
+/// Walks up to five owner links from a node and returns the node below the first owner whose test
+/// passes. If none passes, the walk continues from the fifth owner.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d790` at `0x80A9D790` (224 bytes)
@@ -536,13 +551,11 @@ pub unsafe fn fn_80a9d790(node: usize) -> usize {
         }
         current = owner;
     }
-    platform::in_frame(crate::platform::rel(0x80A9_D790u32), || fn_80a9d790(current))
+    platform::in_frame(rel(0x80A9_D790u32), || fn_80a9d790(current))
 }
 
-/// Compares the part of an object name after the last `:` with a supplied name.
-///
-/// Identical to [`fn_80a9a6e0`]: `0x802E1C40` is `strchr(..., ':')` and
-/// `0x802E1AB4` the string compare. Both sides are trimmed at the last colon.
+/// Compares the part of an object's name after the last colon with a given name and returns true on
+/// an exact match.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d870` at `0x80A9D870` (136 bytes)
@@ -565,23 +578,19 @@ pub unsafe fn fn_80a9d790(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result.
-pub unsafe fn fn_80a9d870(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_kanibo_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(FN_802E1C40, suffix as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, suffix as u32, 0x3A) as usize;
     if colon != 0 {
         suffix = colon + 1;
     }
 
     let own_name = invoke_slot(object, 0x20) as usize;
-    let own_colon = call2(FN_802E1C40, own_name as u32, 0x3A) as usize;
-    call2(FN_802E1AB4, (own_colon + 1) as u32, suffix as u32) == 0
+    let own_colon = call2(STRRCHR, own_name as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, suffix as u32) == 0
 }
 
-/// Forwards a slot-record destructor through the hidden-`r12` stub
-/// `0x802DCBFC`.
-///
-/// The 48-byte body is the same argument-swapping forwarder as
-/// [`fn_80a6c810`]; `interface_call` models the hidden `r12` descriptor.
+/// Forwards a call through the slot record's adjustor, passing the second argument as the receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d930` at `0x80A9D930` (48 bytes)
@@ -600,13 +609,14 @@ pub unsafe fn fn_80a9d870(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a9d930(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_kanibo_draw(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Thirteenth `0x802DCBFC` state trampoline, `+0x18` adjustor.
+/// Forwards a call through the state object's adjustor, passing the second argument as the
+/// receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9d960` at `0x80A9D960` (48 bytes)
@@ -627,13 +637,13 @@ pub unsafe fn fn_80a9d930(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a9d960(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_kanibo_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
 
-/// Runs the `killer_rot_houdai` frame update and reports success.
+/// Runs the shared base frame update for this actor and reports success.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9be80` at `0x80A9BE80` (36 bytes)
@@ -671,11 +681,8 @@ pub unsafe fn fn_80a9be80(this: usize, other: usize) -> u32 {
 // 32.1 `daEnKanibo_c` helpers and state steps
 // ---------------------------------------------------------------------------
 
-/// Chooses the `daEnKanibo_c` speed pair for one state.
-///
-/// `mode == 0` writes the neutral pair `(0.0, 8.0)` to `+0x600/+0x608`.
-/// Any other mode writes `(-4.0, 12.0)` on the right side and
-/// `(4.0, 12.0)` on the left side, using the side byte at `+0x348`.
+/// Writes the jump speed pair: a neutral pair when mode is zero, otherwise a pair chosen by facing
+/// side.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c080` at `0x80A9C080` (80 bytes)
@@ -695,26 +702,24 @@ pub unsafe fn fn_80a9be80(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - both arms and the three constant reads are explicit.
 pub unsafe fn fn_80a9c080(actor: usize, mode: i32) {
+    let kanibo = DaEnKanibo::at(actor);
+    let act = DActor::at(actor);
     if mode == 0 {
-        write_f32(actor + 0x600, read_f32(crate::platform::rel(0x80B2_F12C)));
-        write_f32(actor + 0x608, read_f32(crate::platform::rel(0x80B2_F130)));
+        kanibo.set_unk_600(ro_f32(F_0));
+        kanibo.set_unk_608(ro_f32(F_8));
         return;
     }
-    if platform::read_u8(actor + 0x348) == 0 {
-        write_f32(actor + 0x600, read_f32(crate::platform::rel(0x80B2_F148)));
+    if act.facing() == 0 {
+        kanibo.set_unk_600(ro_f32(F_4));
     } else {
-        write_f32(actor + 0x600, read_f32(crate::platform::rel(0x80B2_F138)));
+        kanibo.set_unk_600(ro_f32(F_NEG_4));
     }
-    write_f32(actor + 0x608, read_f32(crate::platform::rel(0x80B2_F14C)));
+    kanibo.set_unk_608(ro_f32(F_12));
 }
 
-/// Builds and commits both `daEnKanibo_c` model transforms.
-///
-/// The body first places the main model at the actor position and rotation,
-/// applies the `+0x628` tilt twice (positive then negative), commits the matrix
-/// to the holder at `+0x548`, and stores the translation words of object
-/// indices `4` and `2` at `+0x610` and `+0x61C`. When `+0x638` is `1` the same
-/// sequence runs on the second model at `+0x588` using the `+0x610` snapshot.
+/// Rebuilds the body matrix from position and rotation, applies the tilt once positive and once
+/// negative, and commits it to the body model. It stores the node positions for nodes 4 and 2, and
+/// repeats the build on the rock model when anim_phase is 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c0d0` at `0x80A9C0D0` (588 bytes)
@@ -734,157 +739,155 @@ pub unsafe fn fn_80a9c080(actor: usize, mode: i32) {
 /// # Confidence
 /// high - every position/rotation read and both matrix paths are explicit.
 pub unsafe fn fn_80a9c0d0(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+    let kanibo = DaEnKanibo::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+    let mut rotation = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut middle = crate::platform::GuestLocal::new( [rotation[1]]);
+    let mut middle = GuestLocal::new([rotation[1]]);
     call2(
-        FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         middle.as_mut_ptr() as u32,
     );
 
-    let tilt = read_f32(actor + 0x628);
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 12]);
-    call4_f64x3(FN_801C0BD0, 0.0, tilt as f64, 0.0, scratch.as_mut_ptr() as u32);
+    let tilt = kanibo.tilt();
+    let mut scratch = GuestLocal::new([0u32; 12]);
+    call4_f64x3(PSMTX_TRANS, 0.0, tilt as f64, 0.0, scratch.as_mut_ptr() as u32);
     call3(
-        FN_801C0540,
-        (actor + 0x7C) as u32,
+        PSMTX_CONCAT,
+        body.matrix_addr(),
         scratch.as_ptr() as u32,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut first = crate::platform::GuestLocal::new( [rotation[0]]);
+    let mut first = GuestLocal::new([rotation[0]]);
     call2(
-        FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         first.as_mut_ptr() as u32,
     );
 
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         0.0,
         -(tilt as f64),
         0.0,
         scratch.as_mut_ptr() as u32,
     );
     call3(
-        FN_801C0540,
-        (actor + 0x7C) as u32,
+        PSMTX_CONCAT,
+        body.matrix_addr(),
         scratch.as_ptr() as u32,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut third = crate::platform::GuestLocal::new( [rotation[2]]);
+    let mut third = GuestLocal::new([rotation[2]]);
     call2(
-        FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         third.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (actor + 0x548) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x548) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x548) as u32, 0);
-    call1(FN_80168400, (actor + 0x548) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, kanibo.body_mdl_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, kanibo.body_mdl_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, kanibo.body_mdl_addr(), 0);
+    call1(BMDL_GET_RES_MDL, kanibo.body_mdl_addr());
 
-    let mut snapshot = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut snapshot = GuestLocal::new([0u32; 12]);
     call3(
-        FN_80168180,
-        (actor + 0x548) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        kanibo.body_mdl_addr(),
         4,
         snapshot.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x610, snapshot[3]);
-    platform::write_u32(actor + 0x614, snapshot[7]);
-    platform::write_u32(actor + 0x618, snapshot[11]);
+    kanibo.node4_pos().set_x(f32::from_bits(snapshot[3]));
+    kanibo.node4_pos().set_y(f32::from_bits(snapshot[7]));
+    kanibo.node4_pos().set_z(f32::from_bits(snapshot[11]));
 
     call3(
-        FN_80168180,
-        (actor + 0x548) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        kanibo.body_mdl_addr(),
         2,
         snapshot.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x61C, snapshot[3]);
-    platform::write_u32(actor + 0x620, snapshot[7]);
-    platform::write_u32(actor + 0x624, snapshot[11]);
+    kanibo.node2_pos().set_x(f32::from_bits(snapshot[3]));
+    kanibo.node2_pos().set_y(f32::from_bits(snapshot[7]));
+    kanibo.node2_pos().set_z(f32::from_bits(snapshot[11]));
 
-    if platform::read_u32(actor + 0x638) == 1 {
-        let mut snapshot_position = crate::platform::GuestLocal::new( [
-            read_f32(actor + 0x610),
-            read_f32(actor + 0x614),
-            read_f32(actor + 0x618),
+    if kanibo.anim_phase() == 1 {
+        let mut snapshot_position = GuestLocal::new([
+            kanibo.node4_pos().x(),
+            kanibo.node4_pos().y(),
+            kanibo.node4_pos().z(),
         ]);
-        let mut snapshot_rotation = crate::platform::GuestLocal::new( [
-            platform::read_u16(actor + 0x100),
-            platform::read_u16(actor + 0x102),
-            platform::read_u16(actor + 0x104),
+        let mut snapshot_rotation = GuestLocal::new([
+            (body.angle().x() as u16),
+            (body.angle().y() as u16),
+            (body.angle().z() as u16),
         ]);
         call3(
-            FN_80064AF0,
+            D_ACTOR_CHANGE_POS_ANGLE,
             snapshot_position.as_mut_ptr() as u32,
             snapshot_rotation.as_mut_ptr() as u32,
             1,
         );
         call4_f64x3(
-            FN_801C0BD0,
+            PSMTX_TRANS,
             snapshot_position[0] as f64,
             snapshot_position[1] as f64,
             snapshot_position[2] as f64,
-            (actor + 0x7C) as u32,
+            body.matrix_addr(),
         );
 
-        let mut second_middle = crate::platform::GuestLocal::new( [snapshot_rotation[1]]);
+        let mut second_middle = GuestLocal::new([snapshot_rotation[1]]);
         call2(
-            FN_8016EDD0,
-            (actor + 0x7C) as u32,
+            M_MTX_YROT_M,
+            body.matrix_addr(),
             second_middle.as_mut_ptr() as u32,
         );
-        let mut second_first = crate::platform::GuestLocal::new( [snapshot_rotation[0]]);
+        let mut second_first = GuestLocal::new([snapshot_rotation[0]]);
         call2(
-            FN_8016ECB0,
-            (actor + 0x7C) as u32,
+            M_MTX_XROT_M,
+            body.matrix_addr(),
             second_first.as_mut_ptr() as u32,
         );
-        let mut second_third = crate::platform::GuestLocal::new( [snapshot_rotation[2]]);
+        let mut second_third = GuestLocal::new([snapshot_rotation[2]]);
         call2(
-            FN_8016EEF0,
-            (actor + 0x7C) as u32,
+            M_MTX_ZROT_M,
+            body.matrix_addr(),
             second_third.as_mut_ptr() as u32,
         );
 
-        call2(FN_8016A170, (actor + 0x588) as u32, (actor + 0x7C) as u32);
-        call2(FN_8016A150, (actor + 0x588) as u32, (actor + 0xDC) as u32);
-        call2(FN_8016A1A0, (actor + 0x588) as u32, 0);
+        call2(SCN_LEAF_SET_LOCAL_MTX, kanibo.rock_mdl_addr(), body.matrix_addr());
+        call2(SCN_LEAF_SET_SCALE, kanibo.rock_mdl_addr(), body.scale().addr);
+        call2(SCN_LEAF_CALC, kanibo.rock_mdl_addr(), 0);
     }
 }
 
-/// Binds the `g3d/kanibo.brres` models and the `wait_L`/`wait_R` clip.
-///
-/// The body resets the holder at `+0x528`, loads `kanibo`, binds it at
-/// `+0x548`, loads the `kanibo_rock` sub-model at `+0x588`, chooses the
-/// side-dependent `wait_L`/`wait_R` clip, binds the pair to `+0x5C8`, applies
-/// a `1.0` blend and finishes the holder.
+/// Creates the heap, loads the kanibo resource, binds the body and rock models, chooses the wait_L
+/// or wait_R clip by facing, and binds the animation at a blend rate of 1.0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c320` at `0x80A9C320` (360 bytes)
@@ -904,9 +907,11 @@ pub unsafe fn fn_80a9c0d0(actor: usize) {
 /// # Confidence
 /// high - both resource names, both clip names and every argument are explicit.
 pub unsafe fn fn_80a9c320(actor: usize) {
+    let kanibo = DaEnKanibo::at(actor);
+    let act = DActor::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x528) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        kanibo.heap_alloc_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -914,78 +919,75 @@ pub unsafe fn fn_80a9c320(actor: usize) {
     );
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x80B5_1FC8), // "kanibo"
-        crate::platform::rel(0x80B5_1FB4), // "g3d/kanibo.brres"
+        rel(STR_KANIBO), // "kanibo"
+        rel(STR_G3D_KANIBO_BRRES), // "g3d/kanibo.brres"
     );
-    platform::write_u32(actor + 0x544, model);
+    platform::write_u32(kanibo.res_file_addr() as usize, model);
 
-    let body_name = call2(FN_80239E30, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FC8));
-    let mut body_slot = crate::platform::GuestLocal::new( [body_name]);
+    let body_name = call2(RES_FILE_GET_RES_MDL, kanibo.res_file_addr(), rel(STR_KANIBO));
+    let mut body_slot = GuestLocal::new([body_name]);
     call6(
-        FN_80169D90,
-        (actor + 0x548) as u32,
+        MDL_CREATE,
+        kanibo.body_mdl_addr(),
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        kanibo.heap_alloc_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x548) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kanibo.body_mdl_addr());
 
-    let rock_name = call2(FN_80239E30, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FD0));
-    let mut rock_slot = crate::platform::GuestLocal::new( [rock_name]);
+    let rock_name = call2(RES_FILE_GET_RES_MDL, kanibo.res_file_addr(), rel(STR_KANIBO_ROCK));
+    let mut rock_slot = GuestLocal::new([rock_name]);
     call6(
-        FN_80169D90,
-        (actor + 0x588) as u32,
+        MDL_CREATE,
+        kanibo.rock_mdl_addr(),
         rock_slot.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        kanibo.heap_alloc_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x588) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kanibo.rock_mdl_addr());
 
-    let animation = if platform::read_u8(actor + 0x348) == 0 {
-        call2(FN_8023A0B0, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FDC))
+    let animation = if act.facing() == 0 {
+        call2(RES_FILE_GET_RES_ANM_CHR, kanibo.res_file_addr(), rel(STR_WAIT_L))
     } else {
-        call2(FN_8023A0B0, (actor + 0x544) as u32, crate::platform::rel(0x80B5_1FE4))
+        call2(RES_FILE_GET_RES_ANM_CHR, kanibo.res_file_addr(), rel(STR_WAIT_R))
     };
 
-    let mut body_id = crate::platform::GuestLocal::new( [body_name]);
-    let mut animation_id = crate::platform::GuestLocal::new( [animation]);
+    let mut body_id = GuestLocal::new([body_name]);
+    let mut animation_id = GuestLocal::new([animation]);
     call5(
-        FN_801650D0,
-        (actor + 0x5C8) as u32,
+        ANM_CHR_CREATE,
+        kanibo.anm_addr(),
         body_id.as_mut_ptr() as u32,
         animation_id.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        kanibo.heap_alloc_addr(),
         0,
     );
 
-    let mut clip_id = crate::platform::GuestLocal::new( [animation]);
+    let mut clip_id = GuestLocal::new([animation]);
     call4(
-        FN_801651F0,
-        (actor + 0x5C8) as u32,
-        (actor + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        kanibo.anm_addr(),
+        kanibo.body_mdl_addr(),
         clip_id.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         1.0,
-        (actor + 0x548) as u32,
-        (actor + 0x5C8) as u32,
+        kanibo.body_mdl_addr(),
+        kanibo.anm_addr(),
     );
-    call1(FN_800690E0, (actor + 0x528) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, kanibo.heap_alloc_addr());
 }
 
-/// Emits the `0x11F` ground-hit effect at the stored `+0x610` position.
-///
-/// The effect point is `(+0x610, +0x614 - 2.0, +0xB4 - 100.0)`. The global
-/// byte at `0x80429D28` is stamped with `+0x38F`, and the effect selector is
-/// the side byte at `+0x348` combined with `variant << 4`.
+/// Spawns the ground-hit effect at the stored effect point, copies the sound-set byte from the
+/// actor and uses the facing side with the variant argument as the effect selector.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c490` at `0x80A9C490` (136 bytes)
@@ -1006,29 +1008,28 @@ pub unsafe fn fn_80a9c320(actor: usize) {
 /// # Confidence
 /// high - the point, the global store and the selector arithmetic are explicit.
 pub unsafe fn fn_80a9c490(actor: usize, _unused: u32, variant: u32) {
-    let x = platform::read_u32(actor + 0x610);
-    let y = read_f32(actor + 0x614) - read_f32(crate::platform::rel(0x80B2_F154));
-    let z = read_f32(actor + 0xB4) - read_f32(crate::platform::rel(0x80B2_F150));
+    let kanibo = DaEnKanibo::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let x = kanibo.node4_pos().x().to_bits();
+    let y = kanibo.node4_pos().y() - ro_f32(F_2);
+    let z = body.pos().z() - ro_f32(F_100);
     // `addi r5,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [x, y.to_bits(), z.to_bits()]);
 
-    platform::write_u8(0x8042_9D28, platform::read_u8(actor + 0x38F));
+    platform::write_u8(0x8042_9D28, act.layer());
     call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x11F,
-        (platform::read_u8(actor + 0x348) as u32) | (variant << 4),
+        (act.facing() as u32) | (variant << 4),
         position.as_mut_ptr() as u32,
         0,
         0,
     );
 }
 
-/// Tests whether another actor is inside the `daEnKanibo_c` contact band.
-///
-/// The body queries an object through `0x80064740`, compares the horizontal
-/// distance with the left/right facing at `+0x348`, limits it to `216.0`
-/// (or `182.0` when `extended` is non-zero), and requires the height
-/// difference to be below `96.0`.
+/// Tests whether another actor is in the contact band in front of the crab. The horizontal range
+/// depends on facing and is shorter when extended, and the vertical gap must be under 96.0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c520` at `0x80A9C520` (360 bytes)
@@ -1052,21 +1053,23 @@ pub unsafe fn fn_80a9c490(actor: usize, _unused: u32, variant: u32) {
 /// # Confidence
 /// high - all four comparisons and both side arms are explicit.
 pub unsafe fn fn_80a9c520(actor: usize, extended: u32) -> u32 {
-    let mut scratch = crate::platform::GuestLocal::new( [0u32; 19]);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut scratch = GuestLocal::new([0u32; 19]);
     let other = call2(
-        FN_80064740,
+        D_ACTOR_SEARCH_NEAR_PLAYER,
         actor as u32,
         scratch.as_mut_ptr() as u32,
     ) as usize;
     if other != 0 {
-        let dx = read_f32(other + 0xAC) - read_f32(actor + 0xAC);
-        let mut range = read_f32(crate::platform::rel(0x80B2_F158));
+        let dx = read_f32(other + 0xAC) - body.pos().x();
+        let mut range = ro_f32(F_216);
         if extended != 0 {
-            range = read_f32(crate::platform::rel(0x80B2_F158)) - read_f32(crate::platform::rel(0x80B2_F15C));
+            range = ro_f32(F_216) - ro_f32(F_34);
         }
-        if (read_f32(other + 0xB0) - read_f32(actor + 0xB0)).abs() < read_f32(crate::platform::rel(0x80B2_F160))
+        if !((read_f32(other + 0xB0) - body.pos().y()).abs() >= ro_f32(F_96))
         {
-            if platform::read_u8(actor + 0x348) == 0 {
+            if act.facing() == 0 {
                 if dx < 0.0 {
                     return 1;
                 }
@@ -1086,10 +1089,8 @@ pub unsafe fn fn_80a9c520(actor: usize, extended: u32) -> u32 {
     0
 }
 
-/// Flushes the pending `daEnKanibo_c` ground effect.
-///
-/// When `+0x634` is set, the body calls [`fn_80a9c490`] with the stored
-/// `+0x610` point and clears the flag.
+/// Flushes the pending ground effect: when effect_pending is set it emits the effect at the stored
+/// point and clears the flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c770` at `0x80A9C770` (72 bytes)
@@ -1109,17 +1110,15 @@ pub unsafe fn fn_80a9c520(actor: usize, extended: u32) -> u32 {
 /// # Confidence
 /// high - the flag test and the clear are explicit.
 pub unsafe fn fn_80a9c770(actor: usize, variant: u32) {
-    if platform::read_u32(actor + 0x634) != 0 {
-        platform::in_frame(crate::platform::rel(0x80A9_C490u32), || fn_80a9c490(actor, (actor + 0x610) as u32, variant));
-        platform::write_u32(actor + 0x634, 0);
+    let kanibo = DaEnKanibo::at(actor);
+    if kanibo.effect_pending() != 0 {
+        platform::in_frame(rel(0x80A9_C490u32), || fn_80a9c490(actor, kanibo.node4_pos().addr, variant));
+        kanibo.set_effect_pending(0);
     }
 }
 
-/// Queries the stage surface below a candidate point.
-///
-/// If `0x80070BA0(0)` reports a special case the answer is `1`. Otherwise the
-/// two-float probe `0x80070BF0(x, z, 0)` is evaluated and the body returns
-/// `1` when its low byte is non-zero, `0` otherwise.
+/// Probes the ground surface at a point and returns 1 when the probe is clear and 0 when it reports
+/// a hit.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c7c0` at `0x80A9C7C0` (108 bytes)
@@ -1142,8 +1141,8 @@ pub unsafe fn fn_80a9c770(actor: usize, variant: u32) {
 /// the third argument; the bit reduction is preserved verbatim.
 pub unsafe fn fn_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
     // `fmr f30,f1` / `fmr f31,f2` / `li r3,0`: the first probe also takes x, z.
-    if call3_f64_f64(FN_80070BA0, x, z, 0) == 0 {
-        let probe = call3_f64_f64(FN_80070BF0, x, z, 0);
+    if call3_f64_f64(D_BC_GET_UNIT_TYPE, x, z, 0) == 0 {
+        let probe = call3_f64_f64(D_BC_GET_UNIT_KIND, x, z, 0);
         (0u32.wrapping_sub(probe & 0xFF)) >> 31
     } else {
         1
@@ -1152,13 +1151,8 @@ pub unsafe fn fn_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
 
 // --- 130c.2 `0x80A9C690` side-selected `wait`/`throw`/`dead` clip binder ----
 
-/// Binds one of the four side-specific clips to the actor's `+0x5C8` holder.
-///
-/// `index` (0..3) selects `wait`, `throw_1`, `throw_2` or `dead` from the
-/// `0x80B52020` left table or the `0x80B52068` right table, chosen by the
-/// `+0x348` side byte. The clip is bound into `+0x5C8` with the matching kind
-/// from `0x80B2F164`, the animation rate is set to `1.0`, and the index is
-/// latched at `+0x63C`.
+/// Binds one of four side-specific clips (wait, throw, throw, dead) to the animation holder at the
+/// given rate and records the clip index.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a9c690` at `0x80A9C690` (212 bytes)
@@ -1181,26 +1175,26 @@ pub unsafe fn fn_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
 /// high - both four-entry tables and the four kinds were read from the cited
 /// addresses; the raw `fmr f31,f1` prologue confirms `f1` is the rate.
 pub unsafe fn fn_80a9c690(rate: f32, this: usize, index: usize) {
-    let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
+    let mut clip = GuestLocal::new([0u32; 1]);
     if platform::read_u8(this + 0x348) == 0 {
         clip[0] = call2(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             (this + 0x544) as u32,
-            platform::read_u32(crate::platform::rel(0x80B5_2020) + index * 4),
+            platform::read_u32(rel(0x80B5_2020) + index * 4),
         );
     } else {
         clip[0] = call2(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             (this + 0x544) as u32,
-            platform::read_u32(crate::platform::rel(0x80B5_2068) + index * 4),
+            platform::read_u32(rel(0x80B5_2068) + index * 4),
         );
     }
     call4(
-        0x8016_51F0,
+        ANM_CHR_SET_ANM,
         (this + 0x5C8) as u32,
         (this + 0x548) as u32,
         clip.as_ptr() as usize as u32,
-        platform::read_u32(crate::platform::rel(0x80B2_F164) + index * 4),
+        platform::read_u32(rel(0x80B2_F164) + index * 4),
     );
     w148_call_f_u32x2(
         0x8016_9F80,
@@ -1208,6 +1202,6 @@ pub unsafe fn fn_80a9c690(rate: f32, this: usize, index: usize) {
         (this + 0x548) as u32,
         (this + 0x5C8) as u32,
     );
-    w142_set_anim_rate((this + 0x5C8) as u32, read_f32(crate::platform::rel(0x80B2_F134)));
+    w142_set_anim_rate((this + 0x5C8) as u32, ro_f32(F_1));
     platform::write_u32(this + 0x63C, index as u32);
 }

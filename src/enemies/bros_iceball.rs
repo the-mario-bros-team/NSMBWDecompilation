@@ -8,6 +8,9 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaBrosIceball};
+
 /// Drives the actor's per-frame effect emission.
 ///
 /// # Original
@@ -34,13 +37,15 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the guard, calls and constants are literal; the meaning of cue
 /// `0x271` and of the `+0xEC` timer is `// inferred:`.
-pub unsafe fn fn_80667f60(actor: usize) {
-    platform::call1(0x8006_CD90, actor as u32);
+pub unsafe fn da_bros_iceball_execute_state_move(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let bros_iceball = DaBrosIceball::at(actor);
+    platform::call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     abi_call1!(0x8006_CE70, actor);
     abi_call1!(0x8006_CD40, actor);
 
     if crate::game::layouts::DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_8D14))
-        && crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < platform::read_f32(actor + 0x3D4)
+        && crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < bros_iceball.unk_3d4()
     {
         let kind = platform::in_frame(crate::platform::rel(0x8066_7D00u32), || fn_80667d00(actor));
         if kind != 0 {
@@ -49,7 +54,7 @@ pub unsafe fn fn_80667f60(actor: usize) {
             abi_call2!(crate::platform::rel(0x8066_7DD0), actor, kind);
 
             let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
-            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
             abi_call4!(
                 0x8019_7F00,
                 platform::read_u32(0x8042_9D5C),
@@ -229,29 +234,31 @@ pub unsafe fn fn_80668450(interface: usize, object: u32) -> u32 {
 /// meanings of the `0x3C1FE03F` mask and of the `+0x38F` byte are `// inferred:`
 /// from this use.
 pub unsafe fn fn_80667d00(actor: usize) -> u32 {
-    let probe = abi_call1!(0x8006_DB30, actor + 0x1EC);
-    let hit = abi_call4!(0x800D_9940, actor + 0x2DC, probe, 0, 0);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let probe = abi_call1!(0x8006_DB30, act.bc().addr as usize);
+    let hit = abi_call4!(0x800D_9940, act.rc().addr as usize, probe, 0, 0);
     if hit != 0 {
-        let flags = platform::read_u32(actor + 0x274);
-        platform::write_u32(actor + 0x274, flags | 0x8000);
+        let flags = act.bc().unk_88();
+        act.bc().set_unk_88(flags | 0x8000);
     }
-    abi_call2!(0x8006_FA40, actor + 0x1EC, 0);
-    abi_call2!(0x8006_EF40, actor + 0x1EC, 0);
+    abi_call2!(0x8006_FA40, act.bc().addr as usize, 0);
+    abi_call2!(0x8006_EF40, act.bc().addr as usize, 0);
 
-    let flags = platform::read_u32(actor + 0x274);
+    let flags = act.bc().unk_88();
     if (flags & 0x3C1F_E03F) != 0 {
         return 1;
     }
 
     let mut ground = crate::platform::GuestLocal::new( [0.0f32; 5]);
     let found = call_f32x2_u32x2(
-        0x8007_5270,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_u8(actor + 0x38F) as u32,
+        D_BC_CHECK_WATER,
+        body.pos().x(),
+        body.pos().y(),
+        act.layer() as u32,
         ground.as_mut_ptr() as u32,
     );
-    if found != 0 && platform::read_f32(actor + 0xB0) <= ground[0] {
+    if found != 0 && body.pos().y() <= ground[0] {
         return 2;
     }
     0
@@ -281,9 +288,10 @@ pub unsafe fn fn_80667d00(actor: usize) -> u32 {
 /// medium - the vector construction and the call are literal; the role of
 /// `0x800943B0` is `// unknown:`.
 pub unsafe fn fn_80667de0(actor: usize) {
+    let body = DBaseActor::at(actor);
     let mut point = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
+        body.pos().x(),
+        body.pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_8D1C)),
     ]);
     abi_call1!(0x8009_43B0, point.as_mut_ptr() as u32);
@@ -339,7 +347,8 @@ pub unsafe fn fn_80667e20(actor: usize) {
 /// # Confidence
 /// high - `addi r3,r3,0xAC` and the tail `b` are literal.
 pub unsafe fn fn_80667cf0(this: usize) -> u32 {
-    abi_call1!(0x8009_4560, this + 0xAC)
+    let body = DBaseActor::at(this);
+    abi_call1!(0x8009_4560, body.pos().addr as usize)
 }
 
 /// Tail-branches to [`fn_80667de0`].

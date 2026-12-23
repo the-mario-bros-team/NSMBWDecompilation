@@ -34,8 +34,8 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - the guard and the tail call are literal; the deallocator argument is
-/// `r3`, the same inference this file already records for `fn_8005dbe0`.
-pub unsafe fn fn_800414a0(this: usize, destroy: i32) -> usize {
+/// `r3`, the same inference this file already records for `d_py_mdl_base_hio_dtor`.
+pub unsafe fn d_circle_light_mask_destruct(this: usize, destroy: i32) -> usize {
     if this != 0 && destroy > 0 {
         platform::call1(DEALLOC_802B9280, this as u32);
     }

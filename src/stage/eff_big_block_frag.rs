@@ -403,7 +403,7 @@ pub unsafe fn stage_big_renga_block_setup(this: usize) {
 /// medium - every call, stride and store is literal; the three words read from
 /// the `0x80168180` output block are taken at `+0xC`/`+0x1C`/`+0x2C` because
 /// Ghidra names only those three of the block's words.
-pub unsafe fn fn_80090440(this: usize) {
+pub unsafe fn d_eff_big_block_frag_draw_calc(this: usize) {
     let eff_big_block_frag = DEffBigBlockFrag::at(this);
     let count = eff_big_block_frag.unk_2d0();
     let mut position = this + DEffBigBlockFrag::OFFSET_UNK_230;

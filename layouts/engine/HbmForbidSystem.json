@@ -1,0 +1,20 @@
+{
+  "name": "HbmForbidSystem",
+  "base": null,
+  "size": 124,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_74"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_78"
+    }
+  ]
+}

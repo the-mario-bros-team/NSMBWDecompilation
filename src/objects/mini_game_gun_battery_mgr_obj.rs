@@ -11,7 +11,7 @@ use crate::game::layouts::{DaMiniGameGunBatteryMgrObj};
 use crate::game::layouts::{DBg, DaMiniGameGunBatteryMgrObjEntry, DaMiniGameGunBatteryMgrObjRecord, Unk80429FD8};
 
 
-/// Constructs the `0xF4`-byte object allocated by [`fn_806f8aa0`].
+/// Constructs the `0xF4`-byte object allocated by [`class_init_806f8aa0`].
 ///
 /// Runs the actor base constructor, installs class vtable `0x80802608`, clears
 /// the word at `+0x70` and `+0x74`, sets `+0x78` to `-1`, and initialises three
@@ -40,7 +40,7 @@ use crate::game::layouts::{DBg, DaMiniGameGunBatteryMgrObjEntry, DaMiniGameGunBa
 ///
 /// # Confidence
 /// high - the body is explicit; the class identity is `// unknown:`.
-pub unsafe fn fn_806f8b90(actor: usize) -> usize {
+pub unsafe fn da_mini_game_gun_battery_mgr_obj_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x8080_2608));
@@ -97,7 +97,7 @@ pub unsafe fn fn_806f8b90(actor: usize) -> usize {
 /// # Confidence
 /// medium - the stores are literal; `0x8005FEF0` takes no arguments and its
 /// role (a fresh frame/time base) is `// inferred:` from the field name only.
-pub unsafe fn fn_806f8dd0(actor: usize) -> u32 {
+pub unsafe fn create_806f8dd0(actor: usize) -> u32 {
     platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
     DBaseActor::at(actor).scale().set_z(f32::from_bits(0));
     let stamp = call0_ret(0x8005_FEF0);
@@ -135,7 +135,7 @@ pub unsafe fn fn_806f8dd0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both read-modify-writes and the stride are literal.
-pub unsafe fn fn_806f8eb0(base: usize, index: u32, delta: i32) {
+pub unsafe fn hit_balloon(base: usize, index: u32, delta: i32) {
     let record = base + index as usize * 0xC;
     platform::write_i32(record + DaMiniGameGunBatteryMgrObjRecord::OFFSET_UNK_74, DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_74() + delta);
     platform::write_i32(record + DaMiniGameGunBatteryMgrObjRecord::OFFSET_UNK_78, DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_78() + 1);
@@ -208,7 +208,7 @@ pub unsafe fn fn_806f8d90(this: usize, free: i32) -> usize {
 /// medium - the loop, stride and both calls are literal; the credit role of
 /// `0x80060460` is `// inferred:` from the count argument, and the `+0x6C`
 /// virtual is printed without its `this`, which is supplied here.
-pub unsafe fn fn_806f8ee0(actor: usize) {
+pub unsafe fn add_result_rest(actor: usize) {
     let mut record = actor;
     for slot in 0..4u32 {
         let player = abi_call1!(0x8005_F900, slot);
@@ -251,15 +251,15 @@ pub unsafe fn fn_806f8ee0(actor: usize) {
 /// # Confidence
 /// medium - the decrement, mask and clamp are literal; the record chain
 /// `0x80429F50 -> +4 -> +0x1C` is `// inferred:` from the identical chain in
-/// `fn_80603260`, and the `0x100`/`0x800` bits are kept unnamed.
-pub unsafe fn fn_806f8f70(actor: usize) -> u32 {
+/// `character_change_select_base_execute_state_select_wait`, and the `0x100`/`0x800` bits are kept unnamed.
+pub unsafe fn check_message_close(actor: usize) -> u32 {
     let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 8) - 1;
     platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 8, timer);
     // observed: 0x80429F50 holds the player-record pointer array; entry +4 is
-    // the record whose flags live at +0x1C (same chain as fn_80603260).
+    // the record whose flags live at +0x1C (same chain as character_change_select_base_execute_state_select_wait).
     let records = platform::read_u32(0x8042_9F50) as usize;
     let record = platform::read_u32(records + 4) as usize;
-    let flags = platform::read_u32(record + 0x1C);
+    let flags = DaMiniGameGunBatteryMgrObjRecord::at(record).unk_1c();
     let mut expired = 0u32;
     if (flags & 0x100 != 0 || flags & 0x800 != 0) && timer < 1 {
         platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 8, 0);
@@ -290,7 +290,7 @@ pub unsafe fn fn_806f8f70(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_806f8fc0(actor: usize, frames: u32) {
+pub unsafe fn set_message_close_wait(actor: usize, frames: u32) {
     DBaseActor::at(actor).speed().set_z(f32::from_bits(frames));
 }
 
@@ -321,7 +321,7 @@ pub unsafe fn fn_806f8fc0(actor: usize, frames: u32) {
 /// medium - every store is literal; the two main.dol objects are read as
 /// pointers because the export spells them `_DAT_80429c94`/`_DAT_80429fd8`
 /// (Ghidra's "reference by value" marker).
-pub unsafe fn fn_806f9010(actor: usize) {
+pub unsafe fn initialize_state_show_rule(actor: usize) {
     DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
     DBaseActor::at(actor).scale().set_x(f32::from_bits(0));
     platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
@@ -335,7 +335,7 @@ pub unsafe fn fn_806f9010(actor: usize) {
 /// State `0` counts `+0xEC` down and advances when one player is present; state
 /// `1` waits for the layout swap and arms `+0xEC` with `0x1E0`; state `2` waits
 /// for the board to settle, plays cue `0x5DC` and arms a `0x2D`-frame timer;
-/// state `3` waits for that timer or for [`fn_806f8f70`] and plays `0x5DA` or
+/// state `3` waits for that timer or for [`check_message_close`] and plays `0x5DA` or
 /// `0x5DB`; state `4` dispatches descriptor `0x8082ECF0` once the board reports
 /// idle and moves to state `5`.
 ///
@@ -362,8 +362,8 @@ pub unsafe fn fn_806f9010(actor: usize) {
 /// medium - every state, timer, cue and event is literal; the roles of the
 /// `0x800B48F0`-family board calls are `// unknown:`, and
 /// `0x8042A440 + 0x10` is a player-count query whose exact meaning is
-/// `// inferred:` from `fn_8064bcd0`.
-pub unsafe fn fn_806f9060(actor: usize) {
+/// `// inferred:` from `da_battle_game_execute_state_demo_start_wait`.
+pub unsafe fn execute_state_show_rule_806f9060(actor: usize) {
     let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
     if state == 0 {
         let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
@@ -401,7 +401,7 @@ pub unsafe fn fn_806f9060(actor: usize) {
                 0x5DC,
                 1
             );
-            fn_806f8fc0(actor, 0x2D);
+            set_message_close_wait(actor, 0x2D);
             DBaseActor::at(actor).speed().set_y(f32::from_bits(0x1E0));
             DBaseActor::at(actor).scale().set_x(f32::from_bits(3));
         }
@@ -409,7 +409,7 @@ pub unsafe fn fn_806f9060(actor: usize) {
         platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1);
         // observed: Ghidra prints the callee without arguments; the manager is
         // still in r3, so the this pointer is passed here.
-        let result = fn_806f8f70(actor);
+        let result = check_message_close(actor);
         if platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) < 1 || result != 0 {
             let cue = if result != 0 { 0x5DA } else { 0x5DB };
             abi_call3!(
@@ -457,8 +457,8 @@ pub unsafe fn fn_806f9060(actor: usize) {
 ///
 /// # Confidence
 /// high - every write, cue and event id is literal; the two-word event block is
-/// the same one `fn_8074fa80` fills.
-pub unsafe fn fn_806f9250(actor: usize) {
+/// the same one `execute_state_wait_8074fa80` fills.
+pub unsafe fn initialize_state_play_806f9250(actor: usize) {
     let word = platform::read_u32(crate::platform::rel(0x807C_C330));
     let event = platform::read_u32(0x8042_9DD0) as usize;
     DBg::at(event).set_unk_90114(0x0F);
@@ -499,7 +499,7 @@ pub unsafe fn fn_806f9250(actor: usize) {
 /// arguments print as `(double)` because `0x8015F140` has no prototype, so they
 /// are passed as `f32` through the existing `call_f32x4_u32` wrapper (the same
 /// idiom as `0x806EC420`).
-pub unsafe fn fn_806f92f0(actor: usize) {
+pub unsafe fn execute_state_play_806f92f0(actor: usize) {
     let event = platform::read_u32(0x8042_9DD0) as usize;
     let mut word = crate::platform::GuestLocal::new( [0u32; 4]);
     word[0] = DBg::at(event).unk_90110();
@@ -522,7 +522,7 @@ pub unsafe fn fn_806f92f0(actor: usize) {
 /// Restarts the manager sequence from state `0`.
 ///
 /// Clears the state id and timer, resets the player state, runs the credit pass
-/// [`fn_806f8ee0`] and arms the timer with `0x2D` frames.
+/// [`add_result_rest`] and arms the timer with `0x2D` frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F93B0` at `0x806F93B0` (84 bytes)
@@ -543,12 +543,12 @@ pub unsafe fn fn_806f92f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the calls and stores are literal, and both callees are in this file.
-pub unsafe fn fn_806f93b0(actor: usize) {
+pub unsafe fn initialize_state_show_result_806f93b0(actor: usize) {
     DBaseActor::at(actor).scale().set_x(f32::from_bits(0));
     DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
-    crate::platform::in_frame(crate::platform::rel(0x806F_8EE0u32), || fn_806f8ee0(actor));
-    fn_806f8fc0(actor, 0x2D);
+    crate::platform::in_frame(crate::platform::rel(0x806F_8EE0u32), || add_result_rest(actor));
+    set_message_close_wait(actor, 0x2D);
 }
 
 /// Drives the manager's four-state result sequence.
@@ -556,7 +556,7 @@ pub unsafe fn fn_806f93b0(actor: usize) {
 /// State `0` counts `+0xEC` down and arms `0x50` frames; state `1` clears the
 /// flag, tests the four per-player counts, plays cue `0x5FF` or `0x5FD` with
 /// event `10` or `9` and arms `300` frames; state `2` waits for that timer or
-/// [`fn_806f8f70`], plays `0x5DA`/`0x5DB` and closes the board; state `3` calls
+/// [`check_message_close`], plays `0x5DA`/`0x5DB` and closes the board; state `3` calls
 /// `0x80102260(3, 0, 0, 4)` once the board reports idle.
 ///
 /// # Original
@@ -583,7 +583,7 @@ pub unsafe fn fn_806f93b0(actor: usize) {
 /// `0x800B4950`-family board calls are `// unknown:`, and the nested comparison
 /// chain is folded to "any of the four counts is positive", which is the same
 /// predicate.
-pub unsafe fn fn_806f9410(actor: usize) {
+pub unsafe fn execute_state_show_result_806f9410(actor: usize) {
     let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
     if state == 0 {
         let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
@@ -618,7 +618,7 @@ pub unsafe fn fn_806f9410(actor: usize) {
         platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1);
         // observed: the callee is printed without arguments; the manager is
         // still in r3, so the this pointer is passed here.
-        let result = fn_806f8f70(actor);
+        let result = check_message_close(actor);
         if platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) < 1 || result != 0 {
             let cue = if result != 0 { 0x5DA } else { 0x5DB };
             abi_call3!(
@@ -657,7 +657,7 @@ pub unsafe fn fn_806f9410(actor: usize) {
 /// Nothing; the allocated object is not returned.
 ///
 /// # Side effects
-/// Requests `0xF4` bytes from `0x801628C0` and calls [`fn_806f8b90`] on
+/// Requests `0xF4` bytes from `0x801628C0` and calls [`da_mini_game_gun_battery_mgr_obj_c`] on
 /// success.
 ///
 /// # Safety
@@ -666,12 +666,12 @@ pub unsafe fn fn_806f9410(actor: usize) {
 /// # Confidence
 /// medium - allocation and constructor call are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806f8aa0() -> usize {
+pub unsafe fn class_init_806f8aa0() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by the family.
     let object = abi_call1!(0x8016_28C0, 0xF4) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of the constructor.
-        let _ = crate::platform::in_frame(crate::platform::rel(0x806F_8B90u32), || fn_806f8b90(object));
+        let _ = crate::platform::in_frame(crate::platform::rel(0x806F_8B90u32), || da_mini_game_gun_battery_mgr_obj_c(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }

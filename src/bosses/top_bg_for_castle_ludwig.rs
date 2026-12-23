@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DaTopBGForCastleLudwig};
 use crate::game::bases::*;
 
@@ -38,7 +39,7 @@ use crate::game::bases::*;
 /// `0x802DC9A0` is `// inferred:` to be the Metrowerks `__construct_array`
 /// helper from its `(ptr, ctor, dtor, size, count)` shape, the same reading
 /// already used by [`fn_806f52b0`].
-pub unsafe fn fn_807429c0(actor: usize) -> usize {
+pub unsafe fn da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x8080_FF80));
     abi_call1!(0x8006_9020, actor + DaTopBGForCastleLudwig::OFFSET_ALLOCATOR);
@@ -78,18 +79,18 @@ pub unsafe fn fn_807429c0(actor: usize) -> usize {
 /// Nothing; the C discards the allocation result after constructing it.
 ///
 /// # Side effects
-/// Allocates `0xAA0` bytes and runs [`fn_807429c0`] on success.
+/// Allocates `0xAA0` bytes and runs [`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`] on success.
 ///
 /// # Safety
-/// The heap and [`fn_807429c0`]'s dependencies must be ready.
+/// The heap and [`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the size, the null test and the constructor call are literal (the
 /// constructor's argument is dropped by Ghidra and is the new object).
-pub unsafe fn fn_80742980() -> usize {
+pub unsafe fn da_top_bg_for_castle_ludwig_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xAA0) as usize;
     if object != 0 {
-        platform::in_frame(crate::platform::rel(0x8074_29C0u32), || fn_807429c0(object));
+        platform::in_frame(crate::platform::rel(0x8074_29C0u32), || da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
@@ -128,7 +129,7 @@ pub unsafe fn fn_807429b0() -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80742b90_FUN_80742b90.c`
 ///
 /// # Arguments
-/// - `actor`: owner built by [`fn_807429c0`]; accessor `+0x524`, resource
+/// - `actor`: owner built by [`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`]; accessor `+0x524`, resource
 ///   `+0x540`, model `+0x544`.
 ///
 /// # Returns
@@ -207,13 +208,12 @@ pub unsafe fn fn_80742ec0(actor: usize) -> u32 {
     let release = platform::read_u32(interface + 0x10) as usize;
     abi_call1!(release, actor + DActorMultiState::OFFSET_STATE_MGR);
 
-    let vtable = platform::read_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR) as usize;
-    let stop = platform::read_u32(vtable + 0x294) as usize;
+    let stop = actor_method(actor, 0x294);
     abi_call1!(stop, actor);
 
     let mut part = actor + DaTopBGForCastleLudwig::OFFSET_UNK_584;
     for _ in 0..4 {
-        let method = platform::read_u32(platform::read_u32(part) as usize + 0xC) as usize;
+        let method = object_method(part, 0xC);
         abi_call1!(method, part);
         part += 0x5C;
     }

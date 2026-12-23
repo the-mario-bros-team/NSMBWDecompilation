@@ -1,20 +1,41 @@
-//! `daEnPataMet_c`: 12 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Class daEnPataMet_c: the winged Met enemy (Para Beetle), with models met_pata and met_pataBig selected by variant.
+//! Its only state is Move (StateID_Move), run each frame by da_en_pata_met_execute_state_move.
+//! Contact: fn_80ae0d30 sweeps the contact lists (the second and third only for variant 1) into a hit mask; fn_80ae0b30 reacts to each touching player (knock-back speeds, sound, clip phase, timer).
+//! Body clip phases are wait, ridden and rise; fn_80ae06d0 binds them. With no contact, the height snaps to the target height under the snap latch.
+//! Sweat effect and sounds: fn_80ae0780 emits the effect, fn_80ae0880 plays the per-slot sounds, fn_80ae0a20 clears stale slots.
+//! Start at da_en_pata_met_execute_state_move for movement and fn_80ae0d30 for contacts; fn_80ae0560 builds the model and alloc_pata_kuribo_actor constructs the object.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnPataMet, EffectManager};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_0: usize = W89_F32_ZERO_BODY;
+const STR_WAIT: usize = W89_STR_WAIT;
+const F_1: usize = W89_F32_ONE_BODY;
+const F_NEG_1_25: usize = 0x80B3_0D18;
+const F_NEG_1: usize = 0x80B3_0D1C;
+const F_NEG_0_5: usize = 0x80B3_0D14;
+const F_NEG_1_875: usize = 0x80B3_0D0C;
+const F_NEG_1_5: usize = 0x80B3_0D10;
+const F_0_0625: usize = 0x80B3_0D20;
+const F_8: usize = 0x80B3_0C34;
+const F_NEG_0_0625: usize = 0x80B3_0D24;
+const F_0_5: usize = 0x80B3_0D28;
+const F_8_2: usize = 0x80B3_0C38;
+const STR_WM_EN_PATAMETSWEAT: usize = W89_STR_PATAMETSWEAT;
+const F_2: usize = W153_F32_80B30D04;
+
+/// `daPlBase_c::onStatus( int )`.
+const DA_PL_BASE_ON_STATUS: usize = 0x8005_6C70;
 
 
-/// Body-actor motion integrator and matrix commit.
-///
-/// The horizontal speed `+0xEC` is advanced by the acceleration `+0x114` and
-/// clamped to the `+0xF8` limit in the direction the acceleration points.
-/// The base actor step `0x8006CD40` runs, [`fn_80ae0d30`] updates contacts and
-/// height, and the second matrix `+0x548` is stepped through its `+0x1C`
-/// slot.
+/// Moves the enemy for one frame of its Move state. It adds the gravity field to the vertical
+/// speed, clamps that speed to the speed limit in the direction gravity pulls, runs the base
+/// position step and the contact sweep, then steps the body model's holder through its update slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1080` at `0x80AE1080` (148 bytes)
@@ -34,29 +55,29 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the clamp, the three calls and the slot dispatch are literal.
-pub unsafe fn fn_80ae1080(actor: usize) {
-    let acceleration = crate::game::layouts::DBaseActor::at(actor as usize).gravity();
-    let mut speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + acceleration;
-    if acceleration < read_f32(crate::platform::rel(W89_F32_ZERO_BODY)) {
-        if speed < crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y() {
-            speed = crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y();
+pub unsafe fn da_en_pata_met_execute_state_move(actor: usize) {
+    let met = DaEnPataMet::at(actor);
+    let body = DBaseActor::at(actor);
+    let acceleration = body.gravity();
+    let mut speed = body.speed().y() + acceleration;
+    if acceleration < ro_f32(F_0) {
+        if speed < body.speed_target().y() {
+            speed = body.speed_target().y();
         }
-    } else if crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y() < speed {
-        speed = crate::game::layouts::DBaseActor::at(actor as usize).speed_target().y();
+    } else if body.speed_target().y() < speed {
+        speed = body.speed_target().y();
     }
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
+    body.speed().set_y(speed);
 
-    call1(FN_8006CD40, actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80AE_0D30u32), || fn_80ae0d30(actor));
-    invoke_slot(actor + 0x548, 0x1C);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
+    crate::platform::in_frame(rel(0x80AE_0D30u32), || fn_80ae0d30(actor));
+    invoke_slot(met.model_addr() as usize, 0x1C);
 }
 
 
-/// Releases a world-map object and optionally returns it to the allocator.
-///
-/// `0x8015F800(actor, 0)` always runs for a non-null object; the free call
-/// `0x802B9280` only runs when the second argument is positive, which is the
-/// usual `delete this` flag.
+/// Destroys one enemy object. It runs the object's release step and returns the block to the
+/// allocator only when the free flag is positive. The object pointer is returned unchanged, and a
+/// null object is returned as is.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1430` at `0x80AE1430` (88 bytes)
@@ -74,21 +95,22 @@ pub unsafe fn fn_80ae1080(actor: usize) {
 /// Releases sub-objects and may free the block.
 ///
 /// # Safety
-/// `object` must be null or the live object built by [`fn_80ae15b0`].
+/// `object` must be null or the live object built by [`da_en_pata_create_80ae15b0`].
 ///
 /// # Confidence
 /// high - both calls, the null guard and the return are literal.
-pub unsafe fn fn_80ae1430(object: usize, free: i32) -> usize {
+pub unsafe fn da_en_pata_met_create_80ae1430(object: usize, free: i32) -> usize {
     if object != 0 {
-        call2(0x8015_F800, object as u32, 0);
+        call2(S_STATE_ID_DT, object as u32, 0);
         if free > 0 {
-            call1(0x802B_9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
 }
 
-/// 48-byte deleting-destructor forwarder: `0x802DCBFC(free, free, this)`.
+/// Deleting-destructor forwarder. It hands the teardown to the enemy's embedded interface and
+/// passes the free flag through.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1550` at `0x80AE1550` (48 bytes)
@@ -108,12 +130,12 @@ pub unsafe fn fn_80ae1430(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn fn_80ae1550(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_met_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
-/// Second 48-byte deleting-destructor forwarder, identical to
-/// [`fn_80ae1550`].
+/// Second deleting-destructor forwarder, the same as the one above but through a different entry of
+/// the embedded interface.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1580` at `0x80AE1580` (48 bytes)
@@ -132,23 +154,14 @@ pub unsafe fn fn_80ae1550(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE1550`.
-pub unsafe fn fn_80ae1580(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_met_pre_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
 
-/// Binds the `met_pata` / `met_pataBig` model and its `wait` clip.
-///
-/// The variant index at `+0x818` selects one entry from each of the three
-/// pointer tables at `0x80B5FAC0`, `0x80B5FAF8` and `0x80B5FB00`. The sequence
-/// is the standard one for this REL: reset the `+0x528` loader with
-/// `0x800690C0`, load the archive with `0x800DF180` into `+0x544`, look the
-/// model up with `0x80239E30`, bind it to the `+0x548` matrix with
-/// `0x80169D90` (size `0x20`, flag `1`), close the holder with `0x80064BD0`,
-/// look up the `wait` clip with `0x8023A0B0`, bind the `(animation, clip)`
-/// pair to `+0x588` with `0x801650D0`, attach it with `0x801651F0`, apply the
-/// blend with `0x80169F80` and finally scale the second matrix by the
-/// truncated `+0x5B0` factor through `0x80168FE0`.
+/// Builds the body model when the enemy is created. It creates the heap loader, looks up the
+/// resource and the model for the current variant, binds the model and its wait animation, applies
+/// the animation frame taken from the anm frame field, and adjusts the loader's frame heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae0560` at `0x80AE0560` (364 bytes)
@@ -170,65 +183,66 @@ pub unsafe fn fn_80ae1580(actor: usize, free: u32) {
 /// high - the three pointer tables, the clip name and every call argument are
 /// literal.
 pub unsafe fn fn_80ae0560(this: usize) {
+    let met = DaEnPataMet::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x528) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        met.loader_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
 
-    let variant = platform::read_u32(this + 0x818) as usize;
+    let variant = met.variant() as usize;
     let model = call3(
-        FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        platform::read_u32(crate::platform::rel(W89_PTR_MET_PATA_NAMES) + 4 * variant),
-        platform::read_u32(crate::platform::rel(W89_PTR_MET_PATA_ARCHIVES) + 4 * variant),
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        platform::read_u32(rel(W89_PTR_MET_PATA_NAMES) + 4 * variant),
+        platform::read_u32(rel(W89_PTR_MET_PATA_ARCHIVES) + 4 * variant),
     );
-    platform::write_u32(this + 0x544, model);
+    platform::write_u32(met.res_file_addr() as usize, model);
 
-    let animation = crate::platform::GuestLocal::new( call2(
-        FN_80239E30,
-        (this + 0x544) as u32,
-        platform::read_u32(crate::platform::rel(W89_PTR_MET_PATA_CLIPS) + 4 * variant),
+    let animation = GuestLocal::new(call2(
+        RES_FILE_GET_RES_MDL,
+        met.res_file_addr(),
+        platform::read_u32(rel(W89_PTR_MET_PATA_CLIPS) + 4 * variant),
     ));
     call6(
-        FN_80169D90,
-        (this + 0x548) as u32,
+        MDL_CREATE,
+        met.model_addr(),
         ((animation.as_ptr() as *const u32)) as u32,
-        (this + 0x528) as u32,
+        met.loader_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BD0, (this + 0x548) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, met.model_addr());
 
-    let mut clip = call2(FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W89_STR_WAIT) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, met.res_file_addr(), rel(STR_WAIT) as u32);
     // observed: 0x801650D0 takes the two words as two adjacent pointers, so the
     // pair is materialised in one array and passed as `&pair[0]`, `&pair[1]`.
-    let pair = crate::platform::GuestLocal::new( [*animation, clip]);
+    let pair = GuestLocal::new([*animation, clip]);
     call5(
-        FN_801650D0,
-        (this + 0x588) as u32,
+        ANM_CHR_CREATE,
+        met.anm_addr(),
         pair.as_ptr() as u32,
         (pair.as_ptr() as usize + 4) as u32,
-        (this + 0x528) as u32,
+        met.loader_addr(),
         0,
     );
-    let attach = crate::platform::GuestLocal::new( [clip]);
+    let attach = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
-        (this + 0x588) as u32,
-        (this + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        met.anm_addr(),
+        met.model_addr(),
         attach.as_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W89_F32_ONE_BODY)) as f64,
-        (this + 0x548) as u32,
-        (this + 0x588) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_1) as f64,
+        met.model_addr(),
+        met.anm_addr(),
     );
 
     // observed: the export also materialises `(longlong)(int)*(float *)(+0x5B0)`
@@ -237,23 +251,20 @@ pub unsafe fn fn_80ae0560(this: usize) {
     // the original `(double)(float)(...)` cast does.
     // observed: the `fctiwz` integer goes to `bl 0x800B2EE0` (a random value
     // below it); that result, not the integer, is the converted frame.
-    let limit = read_f32(this + 0x5B0) as i32;
-    let scale = call1(0x800B_2EE0, limit as u32) as i32;
+    // `fctiwz` gives 0x80000000 for NaN; the `as` cast would give 0.
+    let frames = met.anm_frame();
+    let limit = if frames.is_nan() { i32::MIN } else { frames as i32 };
+    let scale = call1(D_GAME_COM_RND_INT, limit as u32) as i32;
     call2_f64(
-        FN_80168FE0,
+        FANM_SET_FRAME,
         (scale as f64) as f32 as f64,
-        (this + 0x588) as u32,
+        met.anm_addr(),
     );
-    call1(FN_800690E0, (this + 0x528) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, met.loader_addr());
 }
 
-/// Switches the body actor's clip phase and stores the new phase word.
-///
-/// Phase `0` binds `wait`, `1` binds `ridden` and `2` binds `rise` (the table
-/// at `0x80B5FB28`), each with its own flag from `0x80B30CF8`. The frame value
-/// stays in `f1` because the function's first argument is the promoted
-/// `undefined8` the export prints. After the bind the phase is written to
-/// `+0x81C`.
+/// Switches the body animation to a phase: wait, ridden or rise. It binds that clip with its flag,
+/// sets the given frame and the blend weights, and records the phase.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae06d0` at `0x80AE06D0` (172 bytes)
@@ -277,36 +288,33 @@ pub unsafe fn fn_80ae0560(this: usize) {
 /// `0`/`1`/`0` flag words are reproduced as raw words rather than as a
 /// named animation flag.
 pub unsafe fn fn_80ae06d0(frame: f64, actor: usize, phase: u32) {
-    let clip = crate::platform::GuestLocal::new( [call2(
-        FN_8023A0B0,
+    let clip = GuestLocal::new([call2(
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        platform::read_u32(crate::platform::rel(W89_PTR_PHASE_CLIPS) + 4 * phase as usize),
+        platform::read_u32(rel(W89_PTR_PHASE_CLIPS) + 4 * phase as usize),
     )]);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         (actor + 0x588) as u32,
         (actor + 0x548) as u32,
         clip.as_ptr() as u32,
-        platform::read_u32(crate::platform::rel(W89_PHASE_FLAGS) + 4 * phase as usize),
+        platform::read_u32(rel(W89_PHASE_FLAGS) + 4 * phase as usize),
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         frame,
         (actor + 0x548) as u32,
         (actor + 0x588) as u32,
     );
-    call2_f64(FN_801680E0, read_f32(crate::platform::rel(W89_F32_ONE_BODY)) as f64, (actor + 0x588) as u32);
+    call2_f64(BANM_SET_RATE, ro_f32(F_1) as f64, (actor + 0x588) as u32);
     platform::write_u32(actor + 0x81C, phase);
 }
 
-/// Emits the per-player "sweat" sound for one body-actor contact.
-///
-/// The actor arrives in `r3` (`mr r30,r3`), the player in `r4` (only tested for
-/// zero) and the contact slot in `r5` (`extsb`). For player slot `0..3` the
-/// per-player counter at `0x80429F10 + 0x100` is advanced; on reaching eight it
-/// wraps to zero, plays sound `0x22F` and calls the un-translated burst
-/// [`W89_FN_80AE0780`]. Otherwise the slot's own sound id from the BSS table
-/// [`W89_SOUND_TABLE`] is played. `slot == -1` disables the whole body.
+/// Plays the contact sound for one player touching one contact slot. It does nothing for a null
+/// player or a slot of minus one. The first call sets up the shared sound table. A slot's first
+/// contact advances the shared per-player step count; when that count reaches eight it wraps to
+/// zero, plays the burst sound at the enemy and runs the burst effect. Any other contact plays the
+/// slot's current sound.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae0880` at `0x80AE0880` (408 bytes)
@@ -332,21 +340,23 @@ pub unsafe fn fn_80ae06d0(frame: f64, actor: usize, phase: u32) {
 /// # Confidence
 /// medium - every store, id and call is literal.
 pub unsafe fn fn_80ae0880(actor: usize, player: u32, slot: i8) {
+    let met = DaEnPataMet::at(actor);
+    let body = DBaseActor::at(actor);
     if player == 0 || slot == -1 {
         return;
     }
 
-    if platform::read_u8(crate::platform::rel(W89_SOUND_TABLE_READY)) == 0 {
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE), 0x227);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 4, 0x227);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 8, 0x228);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 12, 0x229);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 16, 0x22A);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 20, 0x22B);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 24, 0x22C);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 28, 0x22D);
-        platform::write_u32(crate::platform::rel(W89_SOUND_TABLE) + 32, 0x22E);
-        platform::write_u8(crate::platform::rel(W89_SOUND_TABLE_READY), 1);
+    if platform::read_u8(rel(W89_SOUND_TABLE_READY)) == 0 {
+        platform::write_u32(rel(W89_SOUND_TABLE), 0x227);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 4, 0x227);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 8, 0x228);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 12, 0x229);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 16, 0x22A);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 20, 0x22B);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 24, 0x22C);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 28, 0x22D);
+        platform::write_u32(rel(W89_SOUND_TABLE) + 32, 0x22E);
+        platform::write_u8(rel(W89_SOUND_TABLE_READY), 1);
     }
 
     // `+0x820` is a four-word slot array; the export walks it by adding four
@@ -360,17 +370,17 @@ pub unsafe fn fn_80ae0880(actor: usize, player: u32, slot: i8) {
         platform::write_u32(base + 0x820, next);
         if next == 8 {
             platform::write_u32(counter, 0);
-            let mut point = crate::platform::GuestLocal::new( [0u32; 8]);
-            call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+            let mut point = GuestLocal::new([0u32; 8]);
+            call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
             call5(
                 FN_80198290,
-                platform::read_u32(DAT_80429D5C),
+                platform::read_u32(ENEMY_SOUND),
                 0x22F,
                 point.as_ptr() as u32,
-                platform::read_u32(actor + 0x818) as u16 as i16 as u32,
+                met.variant() as u16 as i16 as u32,
                 0,
             );
-            call1(crate::platform::rel(W89_FN_80AE0780), actor as u32);
+            call1(rel(W89_FN_80AE0780), actor as u32);
         } else {
             emit = true;
         }
@@ -379,29 +389,24 @@ pub unsafe fn fn_80ae0880(actor: usize, player: u32, slot: i8) {
     }
     if emit {
         let id = platform::read_u32(
-            crate::platform::rel(W89_SOUND_TABLE) + 4 * platform::read_u32(base + 0x820) as usize,
+            rel(W89_SOUND_TABLE) + 4 * platform::read_u32(base + 0x820) as usize,
         );
-        let mut point = crate::platform::GuestLocal::new( [0u32; 8]);
-        call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
+        let mut point = GuestLocal::new([0u32; 8]);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
         call5(
             FN_80198290,
-            platform::read_u32(DAT_80429D5C),
+            platform::read_u32(ENEMY_SOUND),
             id,
             point.as_ptr() as u32,
-            platform::read_u32(actor + 0x818) as u16 as i16 as u32,
+            met.variant() as u16 as i16 as u32,
             0,
         );
     }
 }
 
-/// Clears the body actor's four contact slots whose player is gone or acting.
-///
-/// The actor arrives in `r3` (`mr r29,r3`). For each non-zero slot word at
-/// `+0x820..+0x82C` the player is fetched with `0x8005FB90`; the slot is
-/// cleared when the player is missing, when either of the status flags `4`
-/// and `0x3A` is set, when collision bits `0x2000`, `0x4000` (without
-/// `0x8000`) or `0x10000` of `+0x274` are set, or when flag `0x53` is set.
-/// The matching global counter at `0x80429F10 + 0x100` is cleared with it.
+/// Clears the stale contact slots. For each slot that holds a contact it looks up the player. The
+/// slot is released when the player is gone, when one of the listed status flags is set, or when a
+/// collision bit is set without its partner bit; releasing a slot also resets its shared counter.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae0a20` at `0x80AE0A20` (268 bytes)
@@ -427,12 +432,12 @@ pub unsafe fn fn_80ae0a20(actor: usize) {
     let mut base = actor;
     loop {
         if platform::read_u32(base + 0x820) != 0 {
-            let player = call1(FN_8005FB90, slot as u32) as usize;
+            let player = call1(DA_PY_MNG_GET_CTRL_PLAYER, slot as u32) as usize;
             let mut stale = player == 0;
             if player != 0 {
-                let flag_a = call2(W89_FN_80056CF0, player as u32, 4);
-                let flag_b = call2(W89_FN_80056CF0, player as u32, 0x3A);
-                let mask = platform::read_u32(player + 0x274);
+                let flag_a = call2(DA_PL_BASE_IS_STATUS, player as u32, 4);
+                let flag_b = call2(DA_PL_BASE_IS_STATUS, player as u32, 0x3A);
+                let mask = DActor::at(player).bc().unk_88();
                 stale = (mask & 0x2000) != 0 || flag_a != 0 || flag_b != 0;
                 if (mask & 0x4000) != 0 && (mask & 0x8000) == 0 {
                     stale = true;
@@ -440,7 +445,7 @@ pub unsafe fn fn_80ae0a20(actor: usize) {
                 if (mask & 0x1_0000) != 0 {
                     stale = true;
                 }
-                if call2(W89_FN_80056CF0, player as u32, 0x53) != 0 {
+                if call2(DA_PL_BASE_IS_STATUS, player as u32, 0x53) != 0 {
                     stale = true;
                 }
             }
@@ -457,17 +462,12 @@ pub unsafe fn fn_80ae0a20(actor: usize) {
     }
 }
 
-/// Reacts to one body-actor contact and, later, steps the reaction state.
-///
-/// First half: when the player's mask bit is not already in `+0x830`, the
-/// actor chooses its knock-back speeds from `+0x818` and whether the player is
-/// invulnerable (flags `0x1C`/`0x1F`), sets the `+0x114` acceleration to
-/// `0.0625`, emits the per-player sound with [`fn_80ae0880`] and switches to
-/// clip phase `1` if it is still in phase `0`.
-/// Second half: in phase `1`, once the `+0x588` clip has finished
-/// (`0x80169020`), the sign of the horizontal speed against `0.0` selects
-/// clip phase `2`. The function always clears player flags `0x89`/`0x83` and
-/// rearms the `+0x814` timer to `0x3C` frames.
+/// Reacts to one player touching the enemy. If that player's bit is not already in the hit mask, it
+/// picks the knock-back speeds from the variant and whether the player is invulnerable, sets the
+/// acceleration, plays the contact sound, and moves to the ridden phase if the actor is still in
+/// the wait phase. In the ridden phase it moves to the rise phase once the current clip has stopped
+/// and the speed has the sign that suits the variant. It then clears two player status flags and
+/// re-arms the contact timer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae0b30` at `0x80AE0B30` (504 bytes)
@@ -491,74 +491,69 @@ pub unsafe fn fn_80ae0a20(actor: usize) {
 /// high - every constant, mask and call is literal; only the meaning of the
 /// `0x89`/`0x83` player flags is inferred from their use as clears.
 pub unsafe fn fn_80ae0b30(actor: usize, player: usize) {
+    let met = DaEnPataMet::at(actor);
+    let body = DBaseActor::at(actor);
     let mut mask = 0x80u8;
-    if platform::read_u8(player + 0x38C) == 1 {
+    if DActor::at(player).kind() == 1 {
         let index = platform::read_u8(w89_player_kind(player)) as i8 as isize as usize; // extsb
-        mask = platform::read_u8(crate::platform::rel(W89_PLAYER_MASKS).wrapping_add(index));
+        mask = platform::read_u8(rel(W89_PLAYER_MASKS).wrapping_add(index));
     }
 
-    if (platform::read_u8(actor + 0x830) & mask) == 0 {
+    if (met.hit_mask() & mask) == 0 {
         // observed: the export guards the second probe inside the `&&` chain,
         // so it is only evaluated when the first one is clear.
-        let mut invulnerable = call2(W89_FN_80056CF0, player as u32, 0x1C) != 0;
+        let mut invulnerable = call2(DA_PL_BASE_IS_STATUS, player as u32, 0x1C) != 0;
         if !invulnerable {
-            invulnerable = call2(W89_FN_80056CF0, player as u32, 0x1F) != 0;
+            invulnerable = call2(DA_PL_BASE_IS_STATUS, player as u32, 0x1F) != 0;
         }
-        let variant = platform::read_u32(actor + 0x818);
+        let variant = met.variant();
         if !invulnerable {
             if variant == 0 {
-                write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_0D18))); // -1.25
-                write_f32(actor + 0xF8, read_f32(crate::platform::rel(W89_F32_ONE_BODY))); // 1.0
+                body.speed().set_y(ro_f32(F_NEG_1_25)); // -1.25
+                body.speed_target().set_y(ro_f32(F_1)); // 1.0
             } else {
-                write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_0D1C))); // -1.0
-                write_f32(actor + 0xF8, read_f32(crate::platform::rel(0x80B3_0D14))); // -0.5
+                body.speed().set_y(ro_f32(F_NEG_1)); // -1.0
+                body.speed_target().set_y(ro_f32(F_NEG_0_5)); // -0.5
             }
         } else if variant == 0 {
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_0D0C))); // -1.875
-            write_f32(actor + 0xF8, read_f32(crate::platform::rel(W89_F32_ONE_BODY))); // 1.0
+            body.speed().set_y(ro_f32(F_NEG_1_875)); // -1.875
+            body.speed_target().set_y(ro_f32(F_1)); // 1.0
         } else {
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(0x80B3_0D10))); // -1.5
-            write_f32(actor + 0xF8, read_f32(crate::platform::rel(0x80B3_0D14))); // -0.5
+            body.speed().set_y(ro_f32(F_NEG_1_5)); // -1.5
+            body.speed_target().set_y(ro_f32(F_NEG_0_5)); // -0.5
         }
-        write_f32(actor + 0x114, read_f32(crate::platform::rel(0x80B3_0D20))); // 0.0625
+        body.set_gravity(ro_f32(F_0_0625)); // 0.0625
 
         let index = platform::read_u8(w89_player_kind(player));
-        platform::in_frame(crate::platform::rel(0x80AE_0880u32), || fn_80ae0880(actor, player as u32, index as i8));
-        if platform::read_u32(actor + 0x81C) == 0 {
-            platform::in_frame(crate::platform::rel(0x80AE_06D0u32), || fn_80ae06d0(read_f32(crate::platform::rel(0x80B3_0C34)) as f64, actor, 1)); // 8.0
+        platform::in_frame(rel(0x80AE_0880u32), || fn_80ae0880(actor, player as u32, index as i8));
+        if met.phase() == 0 {
+            platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_8) as f64, actor, 1)); // 8.0
         }
     }
 
-    if platform::read_u32(actor + 0x81C) == 1
-        && call1(FN_80169020, (actor + 0x588) as u32) != 0
+    if met.phase() == 1
+        && call1(FANM_IS_STOP, met.anm_addr()) != 0
     {
-        let speed = read_f32(actor + 0xEC);
-        if platform::read_u32(actor + 0x818) == 0 {
-            if read_f32(crate::platform::rel(W89_F32_ZERO_BODY)) <= speed {
-                platform::in_frame(crate::platform::rel(0x80AE_06D0u32), || fn_80ae06d0(read_f32(crate::platform::rel(W89_F32_ONE_BODY)) as f64, actor, 2));
+        let speed = body.speed().y();
+        if met.variant() == 0 {
+            if ro_f32(F_0) <= speed {
+                platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_1) as f64, actor, 2));
             }
-        } else if speed <= read_f32(crate::platform::rel(W89_F32_ZERO_BODY)) {
-            platform::in_frame(crate::platform::rel(0x80AE_06D0u32), || fn_80ae06d0(read_f32(crate::platform::rel(W89_F32_ONE_BODY)) as f64, actor, 2));
+        } else if speed <= ro_f32(F_0) {
+            platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_1) as f64, actor, 2));
         }
     }
 
-    call2(W89_FN_80056C70, player as u32, 0x89);
-    call2(W89_FN_80056C70, player as u32, 0x83);
-    platform::write_u32(actor + 0x814, 0x3C);
+    call2(DA_PL_BASE_ON_STATUS, player as u32, 0x89);
+    call2(DA_PL_BASE_ON_STATUS, player as u32, 0x83);
+    met.set_contact_timer(0x3C);
 }
 
-/// Body-actor per-frame handler: sweeps contacts, then snaps to the target
-/// height.
-///
-/// Every player in the three contact lists is masked and reacted to by
-/// [`fn_80ae0b30`]. When no player is touching the actor, the `+0x831` flag
-/// decides whether the height `+0xB0` should be snapped onto the `+0x808`
-/// target and the vertical speed `+0xEC` and acceleration `+0x114` zeroed;
-/// the comparison direction depends on the `+0x818` variant, i.e. on whether
-/// the actor hangs below or above its target. `+0x830` being non-zero means a
-/// hit was already resolved this frame: it restores the zero-speed state, and
-/// in variant `1` raises the `Wm_en_patametsweat` effect. Finally the freshly
-/// accumulated mask is stored back to `+0x830`.
+/// Per-frame contact handler. It walks the first contact list and, for variant 1, the second and
+/// third lists, and collects the hit mask from them. When nobody touches the enemy it snaps the
+/// height to the target height and zeroes the speed if the snap latch is set, or after a previous
+/// hit it clears the latch and zeroes the speed and decides the latch again from the height. When a
+/// player touches the enemy in variant 1 it raises the sweat effect. It stores the new mask.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae0d30` at `0x80AE0D30` (800 bytes)
@@ -585,68 +580,66 @@ pub unsafe fn fn_80ae0b30(actor: usize, player: usize) {
 /// `+0x808` (target height) and `+0x831` (snap latch) are inferred from the
 /// comparisons, and the `0x80AE0780` burst is not translated.
 pub unsafe fn fn_80ae0d30(actor: usize) {
+    let met = DaEnPataMet::at(actor);
+    let body = DBaseActor::at(actor);
     let mut mask = w89_sweep_contacts(actor, actor + 0x5D0);
-    if platform::read_u32(actor + 0x818) == 1 {
+    if met.variant() == 1 {
         mask |= w89_sweep_contacts(actor, actor + 0x62C);
         mask |= w89_sweep_contacts(actor, actor + 0x688);
     }
 
     if mask == 0 {
-        if platform::read_u8(actor + 0x830) == 0 {
-            if platform::read_u8(actor + 0x831) != 0 {
-                if platform::read_u32(actor + 0x818) == 0 {
-                    if platform::read_u32(actor + 0x814) == 1 {
-                        write_f32(actor + 0xF8, read_f32(crate::platform::rel(0x80B3_0D14))); // -0.5
-                        write_f32(actor + 0x114, read_f32(crate::platform::rel(0x80B3_0D24))); // -0.0625
+        if met.hit_mask() == 0 {
+            if met.snap_latch() != 0 {
+                if met.variant() == 0 {
+                    if met.contact_timer() == 1 {
+                        body.speed_target().set_y(ro_f32(F_NEG_0_5)); // -0.5
+                        body.set_gravity(ro_f32(F_NEG_0_0625)); // -0.0625
                     }
-                    if read_f32(actor + 0xB0) <= read_f32(actor + 0x808) {
-                        write_f32(actor + 0xB0, read_f32(actor + 0x808));
-                        write_f32(actor + 0xEC, read_f32(crate::platform::rel(W89_F32_ZERO_BODY)));
-                        write_f32(actor + 0x114, read_f32(crate::platform::rel(W89_F32_ZERO_BODY)));
+                    if body.pos().y() <= met.target_height() {
+                        body.pos().set_y(met.target_height());
+                        body.speed().set_y(ro_f32(F_0));
+                        body.set_gravity(ro_f32(F_0));
                     }
                 } else {
-                    if platform::read_u32(actor + 0x814) == 1 {
-                        write_f32(actor + 0xF8, read_f32(crate::platform::rel(0x80B3_0D28))); // 0.5
-                        write_f32(actor + 0x114, read_f32(crate::platform::rel(0x80B3_0D20))); // 0.0625
+                    if met.contact_timer() == 1 {
+                        body.speed_target().set_y(ro_f32(F_0_5)); // 0.5
+                        body.set_gravity(ro_f32(F_0_0625)); // 0.0625
                     }
-                    if read_f32(actor + 0x808) <= read_f32(actor + 0xB0) {
-                        write_f32(actor + 0xB0, read_f32(actor + 0x808));
-                        write_f32(actor + 0xEC, read_f32(crate::platform::rel(W89_F32_ZERO_BODY)));
-                        write_f32(actor + 0x114, read_f32(crate::platform::rel(W89_F32_ZERO_BODY)));
+                    if met.target_height() <= body.pos().y() {
+                        body.pos().set_y(met.target_height());
+                        body.speed().set_y(ro_f32(F_0));
+                        body.set_gravity(ro_f32(F_0));
                     }
                 }
             }
         } else {
-            platform::write_u8(actor + 0x831, 0);
-            write_f32(actor + 0xEC, read_f32(crate::platform::rel(W89_F32_ZERO_BODY)));
-            write_f32(actor + 0x114, read_f32(crate::platform::rel(W89_F32_ZERO_BODY)));
-            if platform::read_u32(actor + 0x81C) != 0 {
-                platform::in_frame(crate::platform::rel(0x80AE_06D0u32), || fn_80ae06d0(read_f32(crate::platform::rel(0x80B3_0C38)) as f64, actor, 0)); // 8.0
+            met.set_snap_latch(0);
+            body.speed().set_y(ro_f32(F_0));
+            body.set_gravity(ro_f32(F_0));
+            if met.phase() != 0 {
+                platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_8_2) as f64, actor, 0)); // 8.0
             }
-            if platform::read_u32(actor + 0x818) == 0 {
-                if read_f32(actor + 0x808) <= read_f32(actor + 0xB0) {
-                    platform::write_u8(actor + 0x831, 1);
+            if met.variant() == 0 {
+                if met.target_height() <= body.pos().y() {
+                    met.set_snap_latch(1);
                 }
-            } else if read_f32(actor + 0xB0) <= read_f32(actor + 0x808) {
-                platform::write_u8(actor + 0x831, 1);
+            } else if body.pos().y() <= met.target_height() {
+                met.set_snap_latch(1);
             }
         }
-    } else if platform::read_u32(actor + 0x818) == 1 {
-        w89_effect_slot(actor + 0x6D4, crate::platform::rel(W89_STR_PATAMETSWEAT), actor + 0x7FC);
+    } else if met.variant() == 1 {
+        w89_effect_slot(met.effect_addr() as usize, rel(STR_WM_EN_PATAMETSWEAT), met.unk_7fc_addr() as usize);
     }
 
-    platform::write_u8(actor + 0x830, mask);
+    met.set_hit_mask(mask);
 }
 
 // --- 135b.11 `0x80AE0780` per-player effect burst ----------------------------
 
-/// Emits the `0x3C`/`0x87` effect at every eligible player.
-///
-/// The loop walks the four player slots. A slot is skipped when the player is
-/// absent, when its bit in the per-slot mask at `0x80429CA8` is clear, or when
-/// `0x80056CF0(player, 0x53)` reports that it cannot receive the effect. The
-/// six-float record is `(x, 2 + manager[+0x3C], 0)` followed by the player
-/// position, and is handed to `0x80064610(0x3C, 0x87, &record, 0, 0)`.
+/// Emits the sweat effect at each eligible player. For each of the four player slots that has a
+/// player, an enabled bit in the slot mask, and no excluded status, it spawns the effect at a point
+/// raised above the player's position by the manager's height offset.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae0780` at `0x80AE0780` (248 bytes)
@@ -665,11 +658,11 @@ pub unsafe fn fn_80ae0d30(actor: usize) {
 /// literal; `0x80064610` is outside this module and its record is only known
 /// from its five-argument call shape.
 pub unsafe fn fn_80ae0780() {
-    let lift = read_f32(crate::platform::rel(W153_F32_80B30D04));
-    let zero = read_f32(crate::platform::rel(W153_F32_80B30CC0));
+    let lift = ro_f32(F_2);
+    let zero = ro_f32(F_0);
 
     for slot in 0..4u32 {
-        let player = call1(FN_8005F900, slot) as usize;
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot) as usize;
         if player == 0 {
             continue;
         }
@@ -677,22 +670,22 @@ pub unsafe fn fn_80ae0780() {
         if (platform::read_u8(DAT_80429CA8) as u32) & ((1u64 << ((slot & 0xFF) & 63)) as u32) == 0 {
             continue;
         }
-        if call2(FN_80056CF0, player as u32, 0x53) != 0 {
+        if call2(DA_PL_BASE_IS_STATUS, player as u32, 0x53) != 0 {
             continue;
         }
 
         let manager = platform::read_u32(DAT_80429E00) as usize;
-        let x = read_f32(player + 0xAC);
+        let x = DBaseActor::at(player).pos().x();
         let record = crate::platform::GuestLocal::at_frame(8, [
             x,
-            lift + read_f32(manager + 0x3C),
+            lift + EffectManager::at(manager).unk_3c(),
             zero,
             x,
-            read_f32(player + 0xB0),
-            read_f32(player + 0xB4),
+            DBaseActor::at(player).pos().y(),
+            DBaseActor::at(player).pos().z(),
         ]);
         call5(
-            FN_80064610,
+            D_ACTOR_CONSTRUCT,
             0x3C,
             0x87,
             record.as_ptr() as u32,
@@ -703,12 +696,10 @@ pub unsafe fn fn_80ae0780() {
 }
 
 
-/// Allocates and constructs one `daEnPataKuribo_c` actor (size `0x838`).
-///
-/// Observed layout: class vtable `0x80B5FB48` at `+0x060`, a model at
-/// `+0x528`, an owner at `+0x548`, a `0x80B330E0` holder at `+0x588`, three
-/// `0x800DB450` animation holders at `+0x5C0`, `+0x61C`, `+0x678`, and a
-/// `0x80329958` helper at `+0x6D4`.
+/// Allocates and constructs one enemy object of the size this family uses, installs its class
+/// vtable, and builds its sub-objects: the heap loader, the model holder, the animation holders,
+/// the three contact lists and the effect. Returns the new object, or null when the allocation
+/// fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adfdd0` at `0x80ADFDD0` (212 bytes)
@@ -727,19 +718,19 @@ pub unsafe fn fn_80ae0780() {
 /// # Confidence
 /// high - allocation size and every field are explicit.
 pub unsafe fn alloc_pata_kuribo_actor() -> usize {
-    let base = call1(FN_801628C0, 0x838) as usize;
+    let base = call1(F_BASE_NW, 0x838) as usize;
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_FB48));
-        call1(FN_80069020, (base + 0x528) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + 0x60, rel(0x80B5_FB48));
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x528) as u32);
         platform::write_u32(base + 0x544, 0);
-        call1(FN_80169CD0, (base + 0x548) as u32);
-        call1(FN_80168D10, (base + 0x588) as u32);
-        platform::write_u32(base + 0x588, crate::platform::rel(0x80B3_30E0));
-        call1(FN_800DB450, (base + 0x5C0) as u32);
-        call1(FN_800DB450, (base + 0x61C) as u32);
-        call1(FN_800DB450, (base + 0x678) as u32);
-        call1(FN_802D7AA0, (base + 0x6D4) as u32);
+        call1(MDL_CT, (base + 0x548) as u32);
+        call1(FANM_CT, (base + 0x588) as u32);
+        platform::write_u32(base + 0x588, rel(0x80B3_30E0));
+        call1(D_RIDE2_POINT_CT, (base + 0x5C0) as u32);
+        call1(D_RIDE2_POINT_CT, (base + 0x61C) as u32);
+        call1(D_RIDE2_POINT_CT, (base + 0x678) as u32);
+        call1(EFFECT_CT, (base + 0x6D4) as u32);
         platform::write_u32(base + 0x6D4, 0x8032_9958);
         platform::write_u32(base + 0x7E8, 0);
         platform::write_u32(base + 0x7EC, 0);

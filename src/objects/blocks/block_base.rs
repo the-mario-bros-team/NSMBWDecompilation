@@ -5,8 +5,8 @@
 //! side that was touched: **F** (foot: someone on top), **H** (head: someone
 //! hitting from below) and **W** (wall: someone hitting from a side). They
 //! record *which players* hit in per-player arrays on the block; the block's
-//! update then reads them in [`fn_800212c0`] (`ObjBgHitCheck`), moves the
-//! block and creates its item ([`fn_80022810`]). Start at [`fn_80020bf0`].
+//! update then reads them in [`obj_bg_hit_check`] (`ObjBgHitCheck`), moves the
+//! block and creates its item ([`fn_80022810`]). Start at [`call_back_f_80020bf0`].
 //!
 //! Layout view: `crate::game::layouts::DaEnBlockMain`
 //! (`layouts/objects/daEnBlockMain_c.json`). The actor that touched the block
@@ -173,7 +173,7 @@ unsafe fn pos_words(block: usize) -> [f32; 3] {
 ///
 /// # Confidence
 /// high - every guard, offset, clamp and store is literal in the listing.
-pub unsafe fn fn_80020910(this: usize, other: usize) {
+pub unsafe fn common_call_back_f_enemy(this: usize, other: usize) {
     let block = DaEnBlockMain::at(this);
     if DActor::at(other).kind() == KIND_ENEMY {
         let idle = platform::call1(PLAYER_CARRY_CHECK, other as u32) == 0;
@@ -248,14 +248,14 @@ pub unsafe fn fn_80020910(this: usize, other: usize) {
 ///
 /// # Side effects
 /// Sets `head_players[n]`, `hit_type`, the actor's `owner_player` on the block
-/// and possibly `unk_64c` and `foot_flags`; up to four indirect calls.
+/// and possibly `unk_64c` and `foot_flags`; up to five indirect calls.
 ///
 /// # Safety
 /// `other` must be a live actor.
 ///
 /// # Confidence
 /// high - the two hit bits, the rider fallback and every store are literal.
-pub unsafe fn fn_80020aa0(this: usize, other: usize) -> usize {
+pub unsafe fn common_call_back_h(this: usize, other: usize) -> usize {
     let block = DaEnBlockMain::at(this);
     let kind = DActor::at(other).kind();
     if kind != KIND_PLAYER && kind != KIND_YOSHI {
@@ -312,7 +312,7 @@ pub unsafe fn fn_80020aa0(this: usize, other: usize) -> usize {
 /// (`isStatus` `0x1C` or `0x1F`) marks `foot_flags`. The player is recorded in
 /// `foot_players`/`foot_seen`. `isStatus(0x1F)` marks a foot hit; then `0x1C`
 /// (or `0x1E` for a big player on a block with `unk_68b == 1`) does too. It
-/// always ends in [`fn_80020910`].
+/// always ends in [`common_call_back_f_enemy`].
 ///
 /// # Original
 /// - `daEnBlockMain_c::callBackF(dActor_c*, dActor_c*)`, `0x80020BF0`
@@ -324,14 +324,14 @@ pub unsafe fn fn_80020aa0(this: usize, other: usize) -> usize {
 ///
 /// # Side effects
 /// Status tests, `foot_*` and `hit_type` stores, and everything
-/// [`fn_80020910`] does.
+/// [`common_call_back_f_enemy`] does.
 ///
 /// # Safety
 /// `other` must be a live actor.
 ///
 /// # Confidence
 /// high - the status ids, the branch order and the tail call are literal.
-pub unsafe fn fn_80020bf0(this: usize, other: usize) {
+pub unsafe fn call_back_f_80020bf0(this: usize, other: usize) {
     let block = DaEnBlockMain::at(this);
     let kind = DActor::at(other).kind();
     if (kind == KIND_PLAYER || kind == KIND_YOSHI) && other != 0 {
@@ -368,10 +368,10 @@ pub unsafe fn fn_80020bf0(this: usize, other: usize) {
         }
     }
 
-    crate::platform::in_frame(0x8002_0910, || fn_80020910(this, other));
+    crate::platform::in_frame(0x8002_0910, || common_call_back_f_enemy(this, other));
 }
 
-/// Head callback: [`fn_80020aa0`], and on success marks `head_hit`.
+/// Head callback: [`common_call_back_h`], and on success marks `head_hit`.
 ///
 /// # Original
 /// - `daEnBlockMain_c::callBackH(dActor_c*, dActor_c*)`, `0x80020E70`
@@ -385,18 +385,18 @@ pub unsafe fn fn_80020bf0(this: usize, other: usize) {
 /// Those of `common_callBackH`, plus `head_hit = 1`.
 ///
 /// # Safety
-/// As [`fn_80020aa0`].
+/// As [`common_call_back_h`].
 ///
 /// # Confidence
 /// high - a two-instruction wrapper.
-pub unsafe fn fn_80020e70(this: usize, other: usize) {
+pub unsafe fn call_back_h(this: usize, other: usize) {
     let accepted = platform::call2(COMMON_CALLBACK_H, this as u32, other as u32) as usize;
     if accepted != 0 {
         DaEnBlockMain::at(accepted).set_head_hit(1);
     }
 }
 
-/// Head callback of the plain blocks: the same code as [`fn_80020e70`].
+/// Head callback of the plain blocks: the same code as [`call_back_h`].
 ///
 /// # Original
 /// - `daEnBlockMain_c::nomal_callBackH(dActor_c*, dActor_c*)`, `0x80020EA0`
@@ -410,11 +410,11 @@ pub unsafe fn fn_80020e70(this: usize, other: usize) {
 /// Those of `common_callBackH`, plus `head_hit = 1`.
 ///
 /// # Safety
-/// As [`fn_80020aa0`].
+/// As [`common_call_back_h`].
 ///
 /// # Confidence
 /// high - a two-instruction wrapper.
-pub unsafe fn fn_80020ea0(this: usize, other: usize) {
+pub unsafe fn nomal_call_back_h(this: usize, other: usize) {
     let accepted = platform::call2(COMMON_CALLBACK_H, this as u32, other as u32) as usize;
     if accepted != 0 {
         DaEnBlockMain::at(accepted).set_head_hit(1);
@@ -439,7 +439,7 @@ pub unsafe fn fn_80020ea0(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - every store is literal.
-pub unsafe fn fn_80020ed0(this: usize, other: usize, move_dir: u8) {
+pub unsafe fn side_block_moveset(this: usize, other: usize, move_dir: u8) {
     let block = DaEnBlockMain::at(this);
     block.set_hit_type(HIT_WALL);
     let player_no = player_no_of(other);
@@ -453,7 +453,7 @@ pub unsafe fn fn_80020ed0(this: usize, other: usize, move_dir: u8) {
 /// Wall callback for a kicked shell.
 ///
 /// If `other` is an enemy whose shell flag is set and it is in the state at
-/// `0x80353A64`, records a side hit ([`fn_80020ed0`]).
+/// `0x80353A64`, records a side hit ([`side_block_moveset`]).
 ///
 /// # Original
 /// - `daEnBlockMain_c::shell_callBackW(dActor_c*, dActor_c*, unsigned char)`,
@@ -467,14 +467,14 @@ pub unsafe fn fn_80020ed0(this: usize, other: usize, move_dir: u8) {
 /// `1` if the shell hit, else `0`.
 ///
 /// # Side effects
-/// Virtual calls on the enemy's state manager, then [`fn_80020ed0`].
+/// Virtual calls on the enemy's state manager, then [`side_block_moveset`].
 ///
 /// # Safety
 /// `other` must be a live `dActorMultiState_c`.
 ///
 /// # Confidence
 /// high - both guards and both slots are literal.
-pub unsafe fn fn_80020f40(this: usize, other: usize, move_dir: u8) -> u32 {
+pub unsafe fn shell_call_back_w(this: usize, other: usize, move_dir: u8) -> u32 {
     if DActor::at(other).kind() != KIND_ENEMY {
         return 0;
     }
@@ -486,13 +486,13 @@ pub unsafe fn fn_80020f40(this: usize, other: usize, move_dir: u8) -> u32 {
     let state = platform::call1(get_state, state_mgr as u32) as usize;
     let is_state = vtable_method(state, 0, 0x14);
     if platform::call2(is_state, state as u32, DAT_80353A64 as u32) != 0 {
-        crate::platform::in_frame(0x8002_0ED0, || fn_80020ed0(this, other, move_dir));
+        crate::platform::in_frame(0x8002_0ED0, || side_block_moveset(this, other, move_dir));
         return 1;
     }
     0
 }
 
-/// Wall callback for enemies only.
+/// Wall callback. The hitting actor is not checked; only the `hit_mask` decides.
 ///
 /// With `hit_mask` bit 1 set, queues `wall_hit_pending` with `arg`; otherwise
 /// bits 3 or 5 count as a hit from below.
@@ -513,7 +513,7 @@ pub unsafe fn fn_80020f40(this: usize, other: usize, move_dir: u8) -> u32 {
 ///
 /// # Confidence
 /// high - the two masks are literal.
-pub unsafe fn fn_80021100(this: usize, _other: u32, arg: u8) {
+pub unsafe fn enemy_only_call_back_w(this: usize, _other: u32, arg: u8) {
     if this == 0 {
         return;
     }
@@ -552,7 +552,7 @@ pub unsafe fn fn_80021100(this: usize, _other: u32, arg: u8) {
 ///
 /// # Confidence
 /// high - the order of the three cases and every store are literal.
-pub unsafe fn fn_800212c0(this: usize) -> u32 {
+pub unsafe fn obj_bg_hit_check(this: usize) -> u32 {
     let block = DaEnBlockMain::at(this);
     let mut result: u32 = 0;
 
@@ -638,13 +638,13 @@ unsafe fn for_each_player_on_top(this: usize, push: impl Fn(u8)) {
 ///
 /// # Confidence
 /// high - the gate and the loop are literal.
-pub unsafe fn fn_800214f0(this: usize) {
+pub unsafe fn obj_bg_pon_check(this: usize) {
     for_each_player_on_top(this, |player_no| {
         crate::platform::in_frame(0x8002_1470, || fn_80021470(this, player_no));
     });
 }
 
-/// The same as [`fn_800214f0`], calling the jump variant.
+/// The same as [`obj_bg_pon_check`], calling the jump variant.
 ///
 /// # Original
 /// - `daEnBlockMain_c::ObjBg_PonCheck_jump()`, `0x80021600` (132 bytes)
@@ -658,7 +658,7 @@ pub unsafe fn fn_800214f0(this: usize) {
 ///
 /// # Confidence
 /// high - the gate and the loop are literal.
-pub unsafe fn fn_80021600(this: usize) {
+pub unsafe fn obj_bg_pon_check_jump(this: usize) {
     for_each_player_on_top(this, |player_no| {
         crate::platform::in_frame(0x8002_1580, || fn_80021580(this, player_no));
     });
@@ -678,7 +678,7 @@ pub unsafe fn fn_80021600(this: usize) {
 ///
 /// # Confidence
 /// high - four literal words and one call.
-pub unsafe fn fn_80021740(this: usize) {
+pub unsafe fn hop_coin_bgcheck_set(this: usize) {
     let block = DaEnBlockMain::at(this);
     block.set_head_sensor_flags(0x8002_0001);
     block.set_head_sensor_left(-0x7000);
@@ -708,7 +708,7 @@ pub unsafe fn fn_80021740(this: usize) {
 ///
 /// # Confidence
 /// high - one guard and one call.
-pub unsafe fn fn_80021780(this: usize) -> u32 {
+pub unsafe fn hop_coin_bgcheck(this: usize) -> u32 {
     if DActor::at(this).bc().unk_c() == 0 {
         return 0;
     }
@@ -730,7 +730,7 @@ pub unsafe fn fn_80021780(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the calls and the offset tables are literal.
-pub unsafe fn fn_800217f0(this: usize) {
+pub unsafe fn jumpdai_set(this: usize) {
     let block = DaEnBlockMain::at(this);
     let mut row = block.move_dir().wrapping_sub(MOVE_UP) as i8;
     if row < 0 {
@@ -799,7 +799,7 @@ pub unsafe fn fn_800217f0(this: usize) {
 ///
 /// # Confidence
 /// high - both branches and the parameter word are literal.
-pub unsafe fn fn_80021a20(this: usize, flag: u32, move_dir: u32) {
+pub unsafe fn item_ivy_set(this: usize, flag: u32, move_dir: u32) {
     let mut position = crate::platform::GuestLocal::at_frame(8, pos_words(this));
     if move_dir == MOVE_UP as u32 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
@@ -834,7 +834,7 @@ pub unsafe fn fn_80021a20(this: usize, flag: u32, move_dir: u32) {
 ///
 /// # Confidence
 /// high - the loop and the compare are literal.
-pub unsafe fn fn_80021ab0(this: usize, slot: u32) -> bool {
+pub unsafe fn is_yossy_color(this: usize, slot: u32) -> bool {
     let _ = this;
     let wanted = platform::read_u32(TABLE_SLOT_IDS + (slot & 0xFFFF) as usize * 4);
     for index in 0..4u32 {
@@ -866,13 +866,13 @@ pub unsafe fn fn_80021ab0(this: usize, slot: u32) -> bool {
 ///
 /// # Confidence
 /// high - the loop, the mask and the two cursor stores are literal.
-pub unsafe fn fn_80021b30(this: usize) -> u32 {
+pub unsafe fn yossy_color_search(this: usize) -> u32 {
     const CURSOR: usize = 0xBC8;
     let mut tries = 0usize;
     let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
     let mut slot = platform::read_u16(owner + CURSOR) as u32;
     loop {
-        if !crate::platform::in_frame(0x8002_1AB0, || fn_80021ab0(this, slot)) {
+        if !crate::platform::in_frame(0x8002_1AB0, || is_yossy_color(this, slot)) {
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
             platform::write_u16(owner + CURSOR, slot as u16);
             let owner = platform::read_u32(G_SDA_SLOT_OWNER) as usize;
@@ -919,8 +919,8 @@ unsafe fn play_yoshi_egg_sound(position_ptr: usize) {
 ///
 /// # Confidence
 /// high - the calls are literal.
-pub unsafe fn fn_80021bd0(this: usize, mode: u32) {
-    let slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
+pub unsafe fn yossy_set(this: usize, mode: u32) {
+    let slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
     let mut position = crate::platform::GuestLocal::at_frame(0x10, pos_words(this));
     if mode == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
@@ -962,7 +962,7 @@ unsafe fn egg_table_bits(index: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bounds and parameter words are literal.
-pub unsafe fn fn_80021c80(this: usize, mode: u32) {
+pub unsafe fn multi_yossy_set(this: usize, mode: u32) {
     let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
     let yoshis_first = platform::call1(GET_YOSHI_NUM, 0) as i32;
     let missing = players - yoshis_first;
@@ -975,7 +975,7 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
     let mut last = 0usize;
     let mut slot = 0u32;
     while (index as i32) < missing {
-        slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
+        slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
         if slot & 0xFFFF == 0xFFFF {
             return;
         }
@@ -1026,7 +1026,7 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80021ea0_FUN_80021ea0.c`
 ///
 /// # Arguments
-/// - `mode`: as [`fn_80021bd0`].
+/// - `mode`: as [`yossy_set`].
 ///
 /// # Side effects
 /// Sound and egg actor, with parameter bit `0x2000` set.
@@ -1036,8 +1036,8 @@ pub unsafe fn fn_80021c80(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the calls are literal.
-pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
-    let slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
+pub unsafe fn eggitem_set(this: usize, mode: u32) {
+    let slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
     let mut position = crate::platform::GuestLocal::at_frame(0x10, pos_words(this));
     if mode == 2 {
         position[1] += platform::read_f32(F32_SDA2_MODE_LIFT);
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
     );
 }
 
-/// Multiplayer version of [`fn_80021ea0`]: one item egg per player.
+/// Multiplayer version of [`eggitem_set`]: one item egg per player.
 ///
 /// # Original
 /// - `daEnBlockMain_c::multi_eggitem_set(unsigned long)`, `0x80021F50`
@@ -1062,7 +1062,7 @@ pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80021f50_FUN_80021f50.c`
 ///
 /// # Arguments
-/// - `mode`: as [`fn_80021bd0`].
+/// - `mode`: as [`yossy_set`].
 ///
 /// # Side effects
 /// A sound and an egg actor per player.
@@ -1072,9 +1072,9 @@ pub unsafe fn fn_80021ea0(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the loop and parameter words are literal.
-pub unsafe fn fn_80021f50(this: usize, mode: u32) {
+pub unsafe fn multi_eggitem_set(this: usize, mode: u32) {
     let players = platform::call1(FN_80022390, this as u32) as i32 + 1;
-    let mut slot = crate::platform::in_frame(0x8002_1B30, || fn_80021b30(this));
+    let mut slot = crate::platform::in_frame(0x8002_1B30, || yossy_color_search(this));
     if players <= 0 {
         return;
     }
@@ -1112,7 +1112,7 @@ pub unsafe fn fn_80021f50(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the two range tests are literal.
-pub unsafe fn fn_80022180(this: usize, player_no: i8) -> bool {
+pub unsafe fn player_bigmario_check(this: usize, player_no: i8) -> bool {
     let _ = this;
     let player = platform::call1(GET_PLAYER, player_no as i32 as u32) as usize;
     if player == 0 {
@@ -1126,8 +1126,8 @@ pub unsafe fn fn_80022180(this: usize, player_no: i8) -> bool {
 /// players qualify for a power-up.
 ///
 /// Every player slot gets `mode` for the kinds `1`, `0x1B` and `7`, else `8`;
-/// otherwise the first `n` slots get `mode` (`0` becomes `9`), where `n` is the
-/// number of powered-up players, and slot 0 always gets it.
+/// otherwise the first `n` slots get `mode` (`0` becomes `9` when there are two or
+/// more players), where `n` is the number of powered-up players; slot 0 always gets it.
 ///
 /// # Original
 /// - `0x800221E0` (400 bytes), `daEnBlockMain_c`
@@ -1144,7 +1144,7 @@ pub unsafe fn fn_80022180(this: usize, player_no: i8) -> bool {
 ///
 /// # Confidence
 /// high - every store and both loops are literal.
-pub unsafe fn fn_800221e0(this: usize, mode: i32) {
+pub unsafe fn player_item_set(this: usize, mode: i32) {
     let block = DaEnBlockMain::at(this);
     let modes = block.player_item_mode_addr() as usize;
     let special = mode == 1 || mode == 0x1B || mode == 7;
@@ -1164,7 +1164,7 @@ pub unsafe fn fn_800221e0(this: usize, mode: i32) {
     let mut ready = 0usize;
     let mut index = 0i32;
     while index < players {
-        if crate::platform::in_frame(0x8002_2180, || fn_80022180(this, index as i8)) {
+        if crate::platform::in_frame(0x8002_2180, || player_bigmario_check(this, index as i8)) {
             ready += 1;
         }
         index += 1;
@@ -1181,7 +1181,7 @@ pub unsafe fn fn_800221e0(this: usize, mode: i32) {
     }
 }
 
-/// For item kind `4` (propeller mushroom), [`fn_80022180`] for `player_no`.
+/// For item kind `4` (propeller mushroom), [`player_bigmario_check`] for `player_no`.
 ///
 /// # Original
 /// - `daEnBlockMain_c::propeller_kinoko_check(int, signed char)`,
@@ -1192,11 +1192,11 @@ pub unsafe fn fn_800221e0(this: usize, mode: i32) {
 /// The check's answer for kind `4`, else `0`.
 ///
 /// # Safety
-/// As [`fn_80022180`].
+/// As [`player_bigmario_check`].
 ///
 /// # Confidence
 /// high - one compare and a tail call.
-pub unsafe fn fn_80022370(this: usize, kind: i32, player_no: u8) -> u32 {
+pub unsafe fn propeller_kinoko_check(this: usize, kind: i32, player_no: u8) -> u32 {
     if kind == 4 {
         return platform::call2(W203_FN_80022180, this as u32, player_no as i8 as u32);
     }
@@ -1217,7 +1217,7 @@ pub unsafe fn fn_80022370(this: usize, kind: i32, player_no: u8) -> u32 {
 ///
 /// # Confidence
 /// high - one call and two adjustments.
-pub unsafe fn fn_80022390() -> i32 {
+pub unsafe fn playernumber_set() -> i32 {
     let mut count = call0_r(W203_FN_8005FEF0) as i32;
     if count == 0 {
         count = 1;
@@ -1249,7 +1249,7 @@ pub unsafe fn fn_80022390() -> i32 {
 ///
 /// # Confidence
 /// high - the branches and calls are literal.
-pub unsafe fn fn_800223c0(this: usize, multi: u32) -> u32 {
+pub unsafe fn yoshi_egg_create_check(this: usize, multi: u32) -> u32 {
     let mut no_room = false;
     if multi == 0 {
         if call0_r(W203_FN_80060AB0) == 0 {
@@ -1305,7 +1305,7 @@ pub unsafe fn fn_800223c0(this: usize, multi: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guards and ids are literal.
-pub unsafe fn fn_80022490(
+pub unsafe fn item_sound_set(
     this: usize,
     position: usize,
     kind: u32,
@@ -1395,7 +1395,7 @@ pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
         if request.player() == 0xFF {
             return;
         }
-        let players = crate::platform::in_frame(0x8002_2390, || fn_80022390());
+        let players = crate::platform::in_frame(0x8002_2390, || playernumber_set());
         if players == 0 {
             if force == 0 {
                 if platform::call2(W203_FN_80022180, this as u32, request.player() as i8 as u32) == 0 {
@@ -1410,7 +1410,7 @@ pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
 
     match item {
         ITEM_YOSHI_EGG => {
-            platform::in_frame(0x8002_23C0, || fn_800223c0(this, 0));
+            platform::in_frame(0x8002_23C0, || yoshi_egg_create_check(this, 0));
             block.set_item_created(1);
         }
         ITEM_SPRING => {
@@ -1497,7 +1497,7 @@ pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
             }
             let player_byte = request.player();
             platform::in_frame(0x8002_2490, || {
-                fn_80022490(this, position_ptr, item, player_byte, 0, 0)
+                item_sound_set(this, position_ptr, item, player_byte, 0, 0)
             });
             if item != 4 {
                 block.set_item_created(1);
@@ -1523,7 +1523,7 @@ pub unsafe fn fn_80022810(this: usize, request: usize, force: u32) {
 ///
 /// # Confidence
 /// high - both calls are literal.
-pub unsafe fn fn_800238c0(object: usize, free: i32) -> usize {
+pub unsafe fn dt_800238c0(object: usize, free: i32) -> usize {
     if object != 0 {
         let _ = platform::call2(W203_FN_8015F800, object as u32, 0);
         if free > 0 {
@@ -1534,7 +1534,7 @@ pub unsafe fn fn_800238c0(object: usize, free: i32) -> usize {
 }
 
 /// Destructor of the block's `sFStateVirtualID_c`; same code as
-/// [`fn_800238c0`].
+/// [`dt_800238c0`].
 ///
 /// # Original
 /// - `sFStateVirtualID_c<daEnBlockMain_c>` destructor, `0x80023920`
@@ -1552,7 +1552,7 @@ pub unsafe fn fn_800238c0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both calls are literal.
-pub unsafe fn fn_80023920(object: usize, free: i32) -> usize {
+pub unsafe fn dt_80023920(object: usize, free: i32) -> usize {
     if object != 0 {
         let _ = platform::call2(W203_FN_8015F800, object as u32, 0);
         if free > 0 {
@@ -1577,7 +1577,7 @@ pub unsafe fn fn_80023920(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop and recursion are literal.
-pub unsafe fn fn_80023a60(this: usize) -> usize {
+pub unsafe fn super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let next = BlockBaseNode::at(node as usize).unk_30() as usize;
@@ -1587,7 +1587,7 @@ pub unsafe fn fn_80023a60(this: usize) -> usize {
         }
         node = next;
     }
-    crate::platform::in_frame(0x8002_3A60, || fn_80023a60(node))
+    crate::platform::in_frame(0x8002_3A60, || super_id(node))
 }
 
 /// `isSameName(name)` of the state ID: compares the part after `:`.
@@ -1605,7 +1605,7 @@ pub unsafe fn fn_80023a60(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - `strrchr`, the name slot and `strcmp`.
-pub unsafe fn fn_80023b40(this: usize, name: usize) -> bool {
+pub unsafe fn is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
     let colon = platform::call2(FN_802E1C40, key as u32, ':' as u32);
     if colon != 0 {
@@ -1628,7 +1628,7 @@ pub unsafe fn fn_80023b40(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - a pointer-to-member call through the shared thunk.
-pub unsafe fn fn_80023c00(state_id: u32, block: u32) {
+pub unsafe fn execute_state_80023c00(state_id: u32, block: u32) {
     crate::game::bases::interface_call_thunk::<u32>(state_id as usize, block, 0x18);
 }
 
@@ -1644,6 +1644,6 @@ pub unsafe fn fn_80023c00(state_id: u32, block: u32) {
 ///
 /// # Confidence
 /// medium - a pointer-to-member call through the shared thunk.
-pub unsafe fn fn_80023c30(state_id: u32, block: u32) {
+pub unsafe fn finalize_state(state_id: u32, block: u32) {
     crate::game::bases::interface_call_thunk::<u32>(state_id as usize, block, 0x24);
 }

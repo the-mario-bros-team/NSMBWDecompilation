@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DCc, DCcStageFieldsS, DaIntermittent, FBase, SActorListNodeS, SIntermittentSlotS};
 use crate::game::bases::*;
 
@@ -35,7 +36,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the loop bound, the constant stores and the spawn call are literal.
-pub unsafe fn fn_80695830(actor: usize) {
+pub unsafe fn da_intermittent_initialize_state_appear(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let intermittent = DaIntermittent::at(actor);
     actor_method0(actor, 0x98);
@@ -91,7 +92,7 @@ pub unsafe fn fn_80695830(actor: usize) {
 ///
 /// # Confidence
 /// high - two calls, both explicit.
-pub unsafe fn fn_80695990(actor: usize) {
+pub unsafe fn da_intermittent_finalize_state_wait(actor: usize) {
     abi_call1!(0x800D_AE80, actor + DaIntermittent::OFFSET_UNK_129C);
     actor_method0(actor, 0x9C);
 }
@@ -122,7 +123,7 @@ pub unsafe fn fn_80695990(actor: usize) {
 ///
 /// # Confidence
 /// high - the three-way timer split, event id and strings are literal.
-pub unsafe fn fn_80695a20(actor: usize) {
+pub unsafe fn da_intermittent_execute_state_wait(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     let base_actor = DBaseActor::at(actor);
     let remaining = intermittent.unk_534() - 1;
@@ -202,7 +203,7 @@ pub unsafe fn fn_80695a20(actor: usize) {
 ///
 /// # Confidence
 /// high - both strings, the binding calls and the four stores are literal.
-pub unsafe fn fn_80695b20(actor: usize) {
+pub unsafe fn da_intermittent_initialize_state_splush_begin(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     let clip = abi_call2!(0x8023_A270, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0764u32));
     intermittent.set_unk_430(clip);
@@ -255,7 +256,7 @@ pub unsafe fn fn_80695b20(actor: usize) {
 ///
 /// Refreshes the `+0x434` holder, fires the `0x308` event, spawns
 /// `Wm_ob_sandpillar01/02` at `+0x1290`, steps the climb with
-/// [`fn_80695760`], adds `+0x538` to `+0xE0` and clamps it at `0x807C9E98`.
+/// [`sand_pillar_step_sign_size`], adds `+0x538` to `+0xE0` and clamps it at `0x807C9E98`.
 /// Crossing the first threshold arms `+0x540`; reaching the top switches to
 /// the `0x8082B2E0` state.
 ///
@@ -281,7 +282,7 @@ pub unsafe fn fn_80695b20(actor: usize) {
 /// medium - all calls and offsets are literal; the GQR prologue makes the
 /// exact float/double conversions unprovable, and the effect roles are
 /// inferred from their names.
-pub unsafe fn fn_80695c20(actor: usize) {
+pub unsafe fn da_intermittent_execute_state_splush_begin(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let intermittent = DaIntermittent::at(actor);
     vmethod0(actor + DaIntermittent::OFFSET_UNK_434, 0x14);
@@ -339,7 +340,7 @@ pub unsafe fn fn_80695c20(actor: usize) {
         0
     );
 
-    fn_80695760(actor);
+    sand_pillar_step_sign_size(actor);
 
     let height = base_actor.scale().y() + intermittent.unk_538();
     base_actor.scale().set_y(height);
@@ -356,7 +357,7 @@ pub unsafe fn fn_80695c20(actor: usize) {
 
 /// Binds the `sandpillar_end` clip into the `+0x434` holder.
 ///
-/// This is the shorter sibling of [`fn_80695b20`]: it reuses the existing
+/// This is the shorter sibling of [`da_intermittent_initialize_state_splush_begin`]: it reuses the existing
 /// model at `+0x3F0`, fetches `sandpillar_end` at `+0x430`, binds it, sets the
 /// blend time and starts the `+0x460` animation.
 ///
@@ -379,7 +380,7 @@ pub unsafe fn fn_80695c20(actor: usize) {
 ///
 /// # Confidence
 /// high - the string, the binding call and both start calls are literal.
-pub unsafe fn fn_80696050(actor: usize) {
+pub unsafe fn da_intermittent_initialize_state_splush_end(actor: usize) {
     let clip = abi_call2!(0x8023_A270, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0770u32));
     DaIntermittent::at(actor).set_unk_430(clip);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
@@ -434,7 +435,7 @@ pub unsafe fn fn_80696050(actor: usize) {
 /// medium - the branch skeleton and every call are literal; the animation
 /// return values are printed as doubles and the slot release is delegated to
 /// the untranslated `0x806954C0`.
-pub unsafe fn fn_806960f0(actor: usize) {
+pub unsafe fn da_intermittent_execute_state_splush_end(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     call_u32x2_f32(0x8016_62E0, (actor + DaIntermittent::OFFSET_UNK_460) as u32, 0);
     vmethod0(actor + DaIntermittent::OFFSET_UNK_434, 0x14);
@@ -505,7 +506,7 @@ pub unsafe fn fn_806960f0(actor: usize) {
 ///
 /// Re-commits the `+0x434` clip, re-emits the two `Wm_ob_sandpillar` effects and
 /// the `Wm_ob_spillarsign02` effect, fires SE `0x308`, integrates the climb
-/// speed through [`fn_80695760`], adds it to the height `+0xE0`, applies the two
+/// speed through [`sand_pillar_step_sign_size`], adds it to the height `+0xE0`, applies the two
 /// `0.95`-crossing limit rules and runs the two-state phase word `+0x360`.
 ///
 /// # Original
@@ -535,7 +536,7 @@ pub unsafe fn fn_806960f0(actor: usize) {
 /// high - all 146 words decode; the only soft spot (the `flag` local the export
 /// prints as an uninitialised `bool`) is the `li r4,0`/`li r4,1` pair at
 /// `0x80695F2C`/`0x80695F54`, so the body has exactly one parameter.
-pub unsafe fn fn_80695e00(actor: usize) {
+pub unsafe fn da_intermittent_execute_state_splush(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let intermittent = DaIntermittent::at(actor);
     let actor_view = DActor::at(actor);
@@ -562,7 +563,7 @@ pub unsafe fn fn_80695e00(actor: usize) {
     );
 
     // A 40-byte positional sample built from the actor position, then the
-    // five-argument spawn `fn_80695c20` also uses for id `0x308`.
+    // five-argument spawn `da_intermittent_execute_state_splush_begin` also uses for id `0x308`.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 10]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
@@ -577,7 +578,7 @@ pub unsafe fn fn_80695e00(actor: usize) {
     // Both values are read before the integrator and reused after it.
     let old_height = base_actor.scale().y();
     let old_speed = intermittent.unk_538();
-    fn_80695760(actor);
+    sand_pillar_step_sign_size(actor);
 
     let mut flag = false;
     let speed = intermittent.unk_538();
@@ -646,7 +647,7 @@ pub unsafe fn fn_80695e00(actor: usize) {
 ///
 /// # Confidence
 /// high - all three strings and every binding are explicit.
-pub unsafe fn fn_80694a70(actor: usize) {
+pub unsafe fn sand_pillar_load_model(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -738,7 +739,7 @@ pub unsafe fn fn_80694a70(actor: usize) {
 /// # Confidence
 /// high - every table, vtable and block is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_80694640() -> usize {
+pub unsafe fn da_intermittent_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x1678) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -824,7 +825,7 @@ pub unsafe fn fn_80694640() -> usize {
 /// # Confidence
 /// high - the vtable constant, both destructor calls and the free are
 /// literal; the C's second null test on `owner + 0x1C` is always true.
-pub unsafe fn fn_80694860(owner: usize, free: i32) -> usize {
+pub unsafe fn sand_pillar_teardown_sub_object(owner: usize, free: i32) -> usize {
     if owner != 0 {
         let part = owner + 0x1C;
         platform::write_u32(part, 0x8032_9958);
@@ -859,7 +860,7 @@ pub unsafe fn fn_80694860(owner: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard, destructor call and free are literal.
-pub unsafe fn fn_806948f0(owner: usize, free: i32) -> usize {
+pub unsafe fn sand_pillar_destroy_object(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x800D_AE00, owner, 0);
         if free > 0 {
@@ -891,7 +892,7 @@ pub unsafe fn fn_806948f0(owner: usize, free: i32) -> usize {
 /// `+0x100..+0x104`, lets `0x80064AF0` adjust the pair, builds the matrix at
 /// `+0x7C` with `0x801C0BD0`, applies the three rotation components, hands the
 /// result to the model holder at `+0x3F0`, and refreshes the effect transform
-/// through [`fn_80694eb0`].
+/// through [`sand_pillar_snapshot_transform_height`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80694dc0` at `0x80694DC0` (228 bytes)
@@ -906,7 +907,7 @@ pub unsafe fn fn_806948f0(owner: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Writes the matrix at `+0x7C`, the model transforms at `+0x3F0`, and the
-/// effect position snapshot taken by [`fn_80694eb0`] at `+0x1290`.
+/// effect position snapshot taken by [`sand_pillar_snapshot_transform_height`] at `+0x1290`.
 ///
 /// # Safety
 /// `actor` and the model holder at `+0x3F0` must be live.
@@ -914,7 +915,7 @@ pub unsafe fn fn_806948f0(owner: usize, free: i32) -> usize {
 /// # Confidence
 /// high - identical instruction shape to [`fn_806b1970`], every call and
 /// offset literal.
-pub unsafe fn fn_80694dc0(actor: usize) {
+pub unsafe fn sand_pillar_rebuild_model_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -952,7 +953,7 @@ pub unsafe fn fn_80694dc0(actor: usize) {
     abi_call2!(0x8016_A170, actor + DaIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, actor + DaIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + DaIntermittent::OFFSET_UNK_3F0, 0);
-    crate::platform::in_frame(crate::platform::rel(0x8069_4EB0u32), || fn_80694eb0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8069_4EB0u32), || sand_pillar_snapshot_transform_height(actor));
 }
 
 /// Snapshots the model transform into the sand-burst alias and derives the
@@ -984,7 +985,7 @@ pub unsafe fn fn_80694dc0(actor: usize) {
 /// # Confidence
 /// medium - the string and the two helper calls are explicit, but the role of
 /// record `+0x0C` and the second stack word of the lookup are inferred.
-pub unsafe fn fn_80694eb0(actor: usize) {
+pub unsafe fn sand_pillar_snapshot_transform_height(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     let mut model = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + DaIntermittent::OFFSET_UNK_3F0)]);
     // unknown: 0x8023B200 resolves a named record inside the resource.
@@ -992,7 +993,7 @@ pub unsafe fn fn_80694eb0(actor: usize) {
     let handle = if entry == 0 {
         0
     } else {
-        platform::read_u32(entry as usize + 0xC)
+        SResLookupEntryS::at(entry as usize).unk_c()
     };
 
     let mut transform = crate::platform::GuestLocal::new( [0u8; 60]);
@@ -1032,7 +1033,7 @@ pub unsafe fn fn_80694eb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the list walk, state test and call argument are literal.
-pub unsafe fn fn_806950f0(actor: usize) -> u32 {
+pub unsafe fn sand_pillar_notify_targets_hit(actor: usize) -> u32 {
     let mut found = 0u32;
     let mut link = DaIntermittent::at(actor).unk_12ac() as usize;
     while link != 0 {
@@ -1077,7 +1078,7 @@ pub unsafe fn fn_806950f0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the fullness guard and all ten comparisons are explicit.
-pub unsafe fn fn_80695170(actor: usize, target: usize) -> u32 {
+pub unsafe fn sand_pillar_target_not_recorded(actor: usize, target: usize) -> u32 {
     if platform::read_i32(actor + DaIntermittent::OFFSET_UNK_544) > 9 {
         return 0;
     }
@@ -1118,7 +1119,7 @@ pub unsafe fn fn_80695170(actor: usize, target: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every store and the ten-iteration bound are literal.
-pub unsafe fn fn_80695260(actor: usize, target: usize) {
+pub unsafe fn sand_pillar_record_target(actor: usize, target: usize) {
     let intermittent = DaIntermittent::at(actor);
     let mut slot = actor + DaIntermittent::OFFSET_UNK_548;
     let mut remaining = 10;
@@ -1169,7 +1170,7 @@ pub unsafe fn fn_80695260(actor: usize, target: usize) {
 /// # Confidence
 /// medium - the state split and effect string are explicit; the meaning of
 /// `+0xEA4` and of the two smoke constants is inferred.
-pub unsafe fn fn_806955d0(actor: usize, target: usize) {
+pub unsafe fn sand_pillar_retire_target(actor: usize, target: usize) {
     let base_actor = DBaseActor::at(actor);
     let state = DActor::at(target).kind();
     if state.wrapping_sub(1) < 2 {
@@ -1223,7 +1224,7 @@ pub unsafe fn fn_806955d0(actor: usize, target: usize) {
 /// # Confidence
 /// medium - arithmetic and offsets are literal; the two record roles are
 /// inferred from their use by the sign spawners.
-pub unsafe fn fn_80695700(actor: usize) {
+pub unsafe fn sand_pillar_init_sign_scales(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     let zero = platform::read_u32(crate::platform::rel(0x807C_9E90));
     let one = platform::read_u32(crate::platform::rel(0x807C_9F08));
@@ -1265,7 +1266,7 @@ pub unsafe fn fn_80695700(actor: usize) {
 ///
 /// # Confidence
 /// high - the two-way comparison and both clamps are literal.
-pub unsafe fn fn_80695760(actor: usize) {
+pub unsafe fn sand_pillar_step_sign_size(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     let current = intermittent.unk_538();
     let target = intermittent.unk_540();
@@ -1318,7 +1319,7 @@ pub unsafe fn fn_80695760(actor: usize) {
 /// # Confidence
 /// medium - every offset and clamp is literal; the effect-block role is
 /// inferred from its neighbours.
-pub unsafe fn fn_806957b0(actor: usize) {
+pub unsafe fn sand_pillar_publish_scale_values(actor: usize) {
     let intermittent = DaIntermittent::at(actor);
     let mut height = intermittent.unk_530() - platform::read_f32(crate::platform::rel(0x807C_9F30));
     if height < platform::read_f32(crate::platform::rel(0x807C_9E90)) {
@@ -1358,7 +1359,7 @@ pub unsafe fn fn_806957b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard and both calls are literal.
-pub unsafe fn fn_80696830(object: usize, free: i32) -> usize {
+pub unsafe fn sand_pillar_release_object(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -1370,8 +1371,8 @@ pub unsafe fn fn_80696830(object: usize, free: i32) -> usize {
 
 /// Retires one target depending on its `+0x38C` state byte.
 ///
-/// Identical to [`fn_806956b0`]; both are 64-byte twins of the larger
-/// [`fn_806955d0`] path, with the smoke strength fixed at `0.0`.
+/// Identical to [`sand_pillar_retire_target_copy`]; both are 64-byte twins of the larger
+/// [`sand_pillar_retire_target`] path, with the smoke strength fixed at `0.0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80695580` at `0x80695580` (64 bytes)
@@ -1395,7 +1396,7 @@ pub unsafe fn fn_80696830(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the state split, the `0x807C9E90` (`0.0`) strength and the `+0x240`
 /// slot are raw-byte verified.
-pub unsafe fn fn_80695580(_this: usize, target: usize) {
+pub unsafe fn sand_pillar_retire_target_by_state(_this: usize, target: usize) {
     let state = DActor::at(target).kind();
     if state.wrapping_sub(1) < 2 {
         let _ = call_f32_u32(0x8004_A350, platform::read_f32(crate::platform::rel(0x807C_9E90)), target as u32);
@@ -1404,7 +1405,7 @@ pub unsafe fn fn_80695580(_this: usize, target: usize) {
     }
 }
 
-/// Second copy of [`fn_80695580`].
+/// Second copy of [`sand_pillar_retire_target_by_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806956b0` at `0x806956B0` (64 bytes)
@@ -1419,14 +1420,14 @@ pub unsafe fn fn_80695580(_this: usize, target: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80695580`].
+/// Same as [`sand_pillar_retire_target_by_state`].
 ///
 /// # Safety
-/// Same as [`fn_80695580`].
+/// Same as [`sand_pillar_retire_target_by_state`].
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`fn_80695580`] apart from its address.
-pub unsafe fn fn_806956b0(_this: usize, target: usize) {
+/// high - byte-for-byte identical to [`sand_pillar_retire_target_by_state`] apart from its address.
+pub unsafe fn sand_pillar_retire_target_copy(_this: usize, target: usize) {
     let state = DActor::at(target).kind();
     if state.wrapping_sub(1) < 2 {
         let _ = call_f32_u32(0x8004_A350, platform::read_f32(crate::platform::rel(0x807C_9E90)), target as u32);
@@ -1440,10 +1441,10 @@ pub unsafe fn fn_806956b0(_this: usize, target: usize) {
 /// For an incoming contact whose other actor is in state `1`/`2` the body runs
 /// the two `0x8008C550`/`0x8008C530` window probes on the two collision records
 /// and, when both pass, notifies the other actor through `0x8004A210` and
-/// appends it to the owner's ten-entry ring with [`fn_80695260`].
+/// appends it to the owner's ten-entry ring with [`sand_pillar_record_target`].
 ///
 /// For state `3` the same two probes plus the ring duplicate test
-/// [`fn_80695170`] guard a check of the other actor's virtual `+0x244`; when
+/// [`sand_pillar_target_not_recorded`] guard a check of the other actor's virtual `+0x244`; when
 /// that returns zero the body optionally spawns `Wm_en_sphitsmoke` (only for
 /// hit kind `9`), runs the virtual `+0x23C` and appends the target.
 ///
@@ -1464,7 +1465,7 @@ pub unsafe fn fn_806956b0(_this: usize, target: usize) {
 /// # Side effects
 /// Calls `0x8008C550`/`0x8008C530` (records, not actors), `0x8004A210` on the
 /// other actor, the `+0x60` vtables at `+0x244`/`+0x23C`, and appends to the
-/// ring through [`fn_80695170`]/[`fn_80695260`]. The state-3 hit kind `9` arm
+/// ring through [`sand_pillar_target_not_recorded`]/[`sand_pillar_record_target`]. The state-3 hit kind `9` arm
 /// also spawns the `Wm_en_sphitsmoke` effect at the other actor's position with
 /// a `5500.0` z component.
 ///
@@ -1476,7 +1477,7 @@ pub unsafe fn fn_806956b0(_this: usize, target: usize) {
 /// high - every branch, the two window predicates and both virtual slots were
 /// re-read from the raw words; the `0x8008C550`/`0x8008C530` roles stay
 /// unresolved addresses but their receivers are literal.
-pub unsafe fn fn_80694f30(this: usize, collision: usize) {
+pub unsafe fn sand_pillar_register_target_in_range(this: usize, collision: usize) {
     let other = DCcStageFieldsS::at(collision).unk_4() as usize;
     let owner = FBase::at(this).params() as usize;
     let state = DActor::at(other as usize).kind();
@@ -1489,17 +1490,17 @@ pub unsafe fn fn_80694f30(this: usize, collision: usize) {
         if call_f32_1(0x8008_C550, this as u32) <= call_f32_1(0x8008_C550, collision as u32)
             && call_f32_1(0x8008_C530, collision as u32)
                 <= call_f32_1(0x8008_C530, this as u32)
-            && fn_80695170(owner, other) != 0
+            && sand_pillar_target_not_recorded(owner, other) != 0
         {
             // unknown: 0x8004A210 notifies the other actor of the contact.
             abi_call1!(0x8004_A210, other);
-            fn_80695260(owner, other);
+            sand_pillar_record_target(owner, other);
         }
     } else if state == 3 {
         if call_f32_1(0x8008_C550, this as u32) <= call_f32_1(0x8008_C550, collision as u32)
             && call_f32_1(0x8008_C530, collision as u32)
                 <= call_f32_1(0x8008_C530, this as u32)
-            && fn_80695170(owner, other) != 0
+            && sand_pillar_target_not_recorded(owner, other) != 0
             && actor_method0(other, 0x244) == 0
         {
             if DCc::at(collision).unk_2d() == 9 {
@@ -1518,7 +1519,7 @@ pub unsafe fn fn_80694f30(this: usize, collision: usize) {
                 );
             }
             actor_method0(other, 0x23C);
-            fn_80695260(owner, other);
+            sand_pillar_record_target(owner, other);
         }
     }
 }
@@ -1529,8 +1530,8 @@ pub unsafe fn fn_80694f30(this: usize, collision: usize) {
 /// cached position `+0x04`/`+0x08`, age `+0x0C`, limit `+0x10`). A record whose
 /// handle resolves to null is retired immediately. Otherwise the age grows by
 /// `0.3` (clamped to the limit), `0x800B2D20` is run on the record, and the
-/// record target is retired with [`fn_806955d0`] when it sits at or above the
-/// pillar top (`dy >= this[+0x530] - 2.0`), or with [`fn_80695580`] when it is
+/// record target is retired with [`sand_pillar_retire_target`] when it sits at or above the
+/// pillar top (`dy >= this[+0x530] - 2.0`), or with [`sand_pillar_retire_target_by_state`] when it is
 /// horizontally farther than `30.72` from the pillar axis and `0x80070BA0`
 /// reports ground at the pillar edge (`x - 48` left of the axis, `x + 48`
 /// right of it) with bit `0` of the query result clear. Retirement clears the
@@ -1562,13 +1563,13 @@ pub unsafe fn fn_80694f30(this: usize, collision: usize) {
 /// `+0x530 - 2.0` top test and the `& 1` ground-bit test are literal in
 /// `0x806952D0..0x806954B4`; the role of `0x800B2D20` (`// unknown:`) and the
 /// meaning of the age/limit pair are inferred from the ring records written by
-/// [`fn_80695260`]. The export's `void FUN_806952d0(void)` is the
+/// [`sand_pillar_record_target`]. The export's `void FUN_806952d0(void)` is the
 /// `_savegpr_26` prologue; the raw words keep `r3` in `r26` and address the
 /// ring as `r3 + 0x548`, so the body takes one argument. The export also
 /// inverts the `0x80070BA0` bit test: `0x8069541C` is `rlwinm rc` on `r3 & 1`
 /// and `0x80695420` is `bc 4,2`, i.e. the retire runs when the bit is set, not
 /// clear.
-pub unsafe fn fn_806952d0(this: usize) {
+pub unsafe fn sand_pillar_age_smoke_records(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut record = this + DaIntermittent::OFFSET_UNK_548;
     let mut index = 0;
@@ -1592,7 +1593,7 @@ pub unsafe fn fn_806952d0(this: usize) {
                 let dx = platform::read_f32(record + SIntermittentSlotS::OFFSET_POS_X) - axis_x;
                 let dy = SIntermittentSlotS::at(record as usize).pos_y() - base_actor.pos().y();
                 if dy >= DaIntermittent::at(this).unk_530() - 2.0 {
-                    crate::platform::in_frame(crate::platform::rel(0x8069_55D0u32), || fn_806955d0(this, target));
+                    crate::platform::in_frame(crate::platform::rel(0x8069_55D0u32), || sand_pillar_retire_target(this, target));
                     retire = true;
                 } else if dx.abs() >= 30.72 {
                     let probe_x = if dx < 0.0 {
@@ -1609,7 +1610,7 @@ pub unsafe fn fn_806952d0(this: usize) {
                     // observed 0x80695420: `rlwinm rc` + `bc 4,2` skips when bit 0
                     // is SET, so the retire runs only when it is clear.
                     if ground & 1 == 0 {
-                        fn_80695580(this, target);
+                        sand_pillar_retire_target_by_state(this, target);
                         retire = true;
                     }
                 }
@@ -1652,7 +1653,7 @@ pub unsafe fn fn_806952d0(this: usize) {
 /// # Confidence
 /// high - the element size comes from the `0x802DC9A0` registration in
 /// `80694640`; every store and the virtual call are literal.
-pub unsafe fn fn_806947c0(this: usize) -> usize {
+pub unsafe fn sand_pillar_construct_element(this: usize) -> usize {
     let actor = DActor::at(this);
     let intermittent = DaIntermittent::at(this);
     FBase::at(this).set_id(0);
@@ -1684,7 +1685,7 @@ pub unsafe fn fn_806947c0(this: usize) -> usize {
 ///
 /// # Side effects
 /// For each non-null slot, resolves it with `0x80162D00`, calls
-/// [`fn_806956b0`] when the resolution succeeds, clears the handle and resets
+/// [`sand_pillar_retire_target_copy`] when the resolution succeeds, clears the handle and resets
 /// the slot's `+0xC`/`+0x10` floats to `0.0`/`2.0`.
 ///
 /// # Safety
@@ -1694,7 +1695,7 @@ pub unsafe fn fn_806947c0(this: usize) -> usize {
 /// high - the stride `0x154`, the ten iterations, the constant addresses
 /// `0x807C9E90`/`0x807C9E94` and the reset pattern are confirmed by the
 /// caller `806960F0`, which restores the same `+0xC`/`+0x10` pair.
-pub unsafe fn fn_806954c0(this: usize) {
+pub unsafe fn sand_pillar_release_targets(this: usize) {
     for index in 0..10usize {
         let slot = this + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
         let handle = SIntermittentSlotS::at(slot).unk_0();
@@ -1703,7 +1704,7 @@ pub unsafe fn fn_806954c0(this: usize) {
         }
         let target = abi_call1!(0x8016_2D00, handle) as usize;
         if target != 0 {
-            fn_806956b0(this, target);
+            sand_pillar_retire_target_copy(this, target);
         }
         SIntermittentSlotS::at(slot).set_unk_0(0);
         SIntermittentSlotS::at(slot as usize).set_age(platform::read_f32(crate::platform::rel(0x807C_9E90)));

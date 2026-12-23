@@ -2,7 +2,7 @@
 //!
 //! It swims a span around its spawn point (`Swim`, `Turn`), lunges at a player ahead of it
 //! (`Attack_wait`, `Attack_swim`, `AttackRevivalWait`) and breaks into four pieces when it hits a
-//! wall (`Die`). Start at [`fn_80ab0570`] (create), then the state handlers; [`fn_80ab1b10`]
+//! wall (`Die`). Start at [`da_en_kopone_create`] (create), then the state handlers; [`fn_80ab1b10`]
 //! picks the target and [`fn_80ab1510`] builds the models.
 //!
 //! Fields: `layouts/enemies-hz/daEnKopone_c.json`.
@@ -125,7 +125,7 @@ impl DaEnKopone {
 /// medium - every call and offset is literal; the `result == 0` test is the
 /// export's `(-result | result) >> 31 == 0`, and the roles of the two
 /// dispatched state records come from their use as virtual-call arguments.
-pub unsafe fn fn_80ab2050(this: usize) {
+pub unsafe fn da_en_kopone_execute_state_swim(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let kopone = DaEnKopone::at(this);
     call1(FN_800955F0, this as u32);
@@ -169,7 +169,7 @@ pub unsafe fn fn_80ab2050(this: usize) {
 /// # Confidence
 /// medium - the variant index, the blend rate and the timer are literal; the
 /// callee itself is not translated (its export carries GQR artefacts).
-pub unsafe fn fn_80ab2280(this: usize) {
+pub unsafe fn da_en_kopone_initialize_state_attack_wait(this: usize) {
     let kopone = DaEnKopone::at(this);
     call3_f64(
         rel(EN86_FN_80AB1780),
@@ -200,8 +200,8 @@ pub unsafe fn fn_80ab2280(this: usize) {
 ///
 /// # Confidence
 /// medium - the three stores and the variant index are literal; the `+0x958`
-/// and `+0x994` roles are inferred from [`fn_80ab3e00`]'s consumers.
-pub unsafe fn fn_80ab23f0(this: usize) {
+/// and `+0x994` roles are inferred from [`da_en_kuribo_execute_state_born_split2`]'s consumers.
+pub unsafe fn da_en_kopone_initialize_state_attack_swim(this: usize) {
     let kopone = DaEnKopone::at(this);
     call3_f64(
         rel(EN86_FN_80AB1780),
@@ -242,7 +242,7 @@ pub unsafe fn fn_80ab23f0(this: usize) {
 /// # Confidence
 /// high - every field, constant and call is literal in the export; the `f1`
 /// operand of `0x8006CD40` is the literal `0.0` (not `v[2]*rate`).
-pub unsafe fn fn_80ab2460(this: usize) {
+pub unsafe fn da_en_kopone_execute_state_attack_swim(this: usize) {
     let speed = DBaseActor::at(this).speed();
     let kopone = DaEnKopone::at(this);
     // 0x80AB247C: tick the `u16` frame timer.
@@ -353,7 +353,7 @@ pub unsafe fn fn_80ab2460(this: usize) {
 /// high - the loop body, the four tables, the ext words and all three calls are
 /// literal; only the `u`/`v`/`w` field *names* are inferred from the sibling
 /// four-sample writers.
-pub unsafe fn fn_80ab2840(this: usize) {
+pub unsafe fn da_en_kopone_initialize_state_die(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let kopone = DaEnKopone::at(this);
     let eight = ro_f32(EIGHT);
@@ -420,7 +420,7 @@ pub unsafe fn fn_80ab2840(this: usize) {
 /// # Confidence
 /// medium - every store, branch and call site is literal; the roles of the aim
 /// block and the two pad sub-objects are inferred from the sibling chain steps.
-pub unsafe fn fn_80ab22d0(this: usize) {
+pub unsafe fn da_en_kopone_execute_state_attack_wait(this: usize) {
     let kopone = DaEnKopone::at(this);
     // observed: a load/compare/store triple, not `addic.`.
     let timer = kopone.frame_timer();
@@ -477,7 +477,7 @@ pub unsafe fn fn_80ab22d0(this: usize) {
 ///
 /// # Confidence
 /// high - the `0x988` guard, both calls and both stores are literal.
-pub unsafe fn fn_80ab2620(this: usize) {
+pub unsafe fn da_en_kopone_initialize_state_attack_revival_wait(this: usize) {
     let kopone = DaEnKopone::at(this);
     let _ = call3(W137_FN_80166340, kopone.light_anim_addr(), 3, 0);
     if kopone.has_eye_light() == 1 {
@@ -517,7 +517,7 @@ pub unsafe fn fn_80ab2620(this: usize) {
 /// # Confidence
 /// high - the probe gate, the `0.3` gain, the `0x80B74FD0` argument and the
 /// three-way sub-step branch are literal; the `qr3` load is the pinned widen.
-pub unsafe fn fn_80ab21d0(this: usize) {
+pub unsafe fn da_en_kopone_execute_state_turn(this: usize) {
     if platform::in_frame(rel(0x80AB_1A10u32), || fn_80ab1a10(this)) != 0 {
         change_actor_state(this, STATE_SWIM);
     }
@@ -559,7 +559,7 @@ pub unsafe fn fn_80ab21d0(this: usize) {
 /// high - the two clauses, the `+-0.3` latch, the three-word snapshot and the
 /// `8.0` rebind are literal; `fn_80ab1d60`'s dropped return is recovered by
 /// [`w149_aim`].
-pub unsafe fn fn_80ab26a0(this: usize) {
+pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let speed = DBaseActor::at(this).speed();
     let kopone = DaEnKopone::at(this);
@@ -640,7 +640,7 @@ pub unsafe fn fn_80ab26a0(this: usize) {
 /// high - the biased pointer bases are de-biased to `+0x8CC`, `+0x93E` and
 /// `+0x968`, only the second and third halfword of each triple move, and the
 /// timer is an exact `-5` with a `0` floor.
-pub unsafe fn fn_80ab29c0(this: usize) {
+pub unsafe fn da_en_kopone_execute_state_die(this: usize) {
     let kopone = DaEnKopone::at(this);
     call1(0x8006_CDE0, this as u32);
     call1(0x8006_CD40, this as u32);
@@ -1739,7 +1739,7 @@ pub unsafe fn fn_80ab1900(this: usize) {
 /// # Confidence
 /// high - every store, nibble, table and local callee is literal;
 /// `0x80B74FD0` is a BSS state descriptor passed by address.
-pub unsafe fn fn_80ab0570(this: usize) -> u32 {
+pub unsafe fn da_en_kopone_create(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let speed = DBaseActor::at(this).speed();
     let kopone = DaEnKopone::at(this);
@@ -2214,7 +2214,7 @@ pub unsafe fn fn_80ab0870(this: usize) -> u32 {
 /// # Confidence
 /// medium - the three names, the zero loop flags, the `1.0f` frame and the
 /// `+0x98C` store are literal; the clip roles are inferred from the actor
-/// family that [`fn_80ab2620`] belongs to.
+/// family that [`da_en_kopone_initialize_state_attack_revival_wait`] belongs to.
 pub unsafe fn fn_80ab1780(this: usize, index: u32, rate: f32) {
     let kopone = DaEnKopone::at(this);
     let name = platform::read_u32(rel(TABLE_CLIP_NAMES) + index as usize * 4);

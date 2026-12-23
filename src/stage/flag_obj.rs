@@ -42,7 +42,7 @@ use crate::game::bases::*;
 /// medium - the masks, shifts, branch structure and handler arguments are
 /// literal; `0x802DD1EC` is declared `(0,1,slot) -> u64` and its two halves are
 /// named by their use, and `0x800E41C0` is an unclaimed `main.dol` pad call.
-pub unsafe fn fn_8067e320(this: usize) {
+pub unsafe fn da_flag_obj_execute_state_chnge_swich_move(this: usize) {
     let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
     let state = flag_obj.unk_3e0();
@@ -167,7 +167,7 @@ pub unsafe fn fn_8067e320(this: usize) {
 /// medium - all four phases and both `0x800E41C0` call shapes are literal;
 /// `0x802DD1EC` and `0x800E41C0` are unclaimed `main.dol` interfaces named by
 /// their argument shape.
-pub unsafe fn fn_8067eaf0(this: usize) {
+pub unsafe fn da_flag_obj_execute_state_renzoku_on_move(this: usize) {
     let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
     let mask0 = SSelectionRecordS::at(masks).unk_0();
@@ -265,7 +265,7 @@ pub unsafe fn fn_8067eaf0(this: usize) {
 /// # Confidence
 /// medium - both branches and the handler arguments are literal; the two
 /// `0x800E41C0`/`0x80162510` callees are `main.dol` pad routines known by shape.
-pub unsafe fn fn_8067de40(this: usize) {
+pub unsafe fn da_flag_obj_execute_state_swich4and_move(this: usize) {
     let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
     let state = flag_obj.unk_3e0();
@@ -320,7 +320,7 @@ pub unsafe fn fn_8067de40(this: usize) {
 
 /// Refreshes the pad word only after the mask has been released.
 ///
-/// The twin of [`fn_8067de40`] with the sense of the empty-mask test flipped:
+/// The twin of [`da_flag_obj_execute_state_swich4and_move`] with the sense of the empty-mask test flipped:
 /// an empty press mask takes the `+0x3E0 >> 4 == 2` path and only the released
 /// frame at slot `2` issues `0x800E41C0`.
 ///
@@ -330,7 +330,7 @@ pub unsafe fn fn_8067de40(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8067dfd0_FUN_8067dfd0.c`
 ///
 /// # Arguments
-/// * `this` - pad object; same layout as [`fn_8067de40`].
+/// * `this` - pad object; same layout as [`da_flag_obj_execute_state_swich4and_move`].
 ///
 /// # Returns
 /// Nothing.
@@ -344,7 +344,7 @@ pub unsafe fn fn_8067de40(this: usize) {
 /// # Confidence
 /// medium - both branches and the handler arguments are literal; the callees
 /// are `main.dol` pad routines known by shape.
-pub unsafe fn fn_8067dfd0(this: usize) {
+pub unsafe fn da_flag_obj_execute_state_swich4or_move(this: usize) {
     let flag_obj = DaFlagObj::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
     let state = flag_obj.unk_3e0();
@@ -423,7 +423,7 @@ pub unsafe fn fn_8067dfd0(this: usize) {
 /// # Confidence
 /// medium - the rectangle math and every comparison are literal; `0x8008E890`
 /// and `0x80162DB0` are `main.dol` actor/stage interfaces named by shape.
-pub unsafe fn fn_8067e500(this: usize) -> u32 {
+pub unsafe fn flag_obj_any_actor_overlaps_rect(this: usize) -> u32 {
     let stage_index =
         SStageInfoS::at(platform::read_u32(0x8042_A1C8) as usize).stage_index() as usize;
     let mut stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
@@ -492,7 +492,7 @@ pub unsafe fn fn_8067e500(this: usize) -> u32 {
 /// nibble and the "active" bit are read from `+0x3E0`, and the two mask words
 /// from `+0x3D0`/`+0x3D4`, which differs from the field map in
 /// `docs/SPEC_WAVE142_BASES.md`; the raw words confirm the export.
-pub unsafe fn fn_8067e640(this: usize) {
+pub unsafe fn da_flag_obj_execute_state_if_swich_move(this: usize) {
     let flag_obj = DaFlagObj::at(this);
     let mut mask = 0u32;
     let mut riders = 0u32;
@@ -747,7 +747,7 @@ pub unsafe fn fn_8067e640(this: usize) {
 /// tests against - is used as the stand-in for the all-`0xFF` case.
 /// `0x802DCD70`/`0x802DCDBC` are the `_savegpr`/`_restgpr` helpers and are not
 /// emitted; `this` is the incoming `r3` that Ghidra lost behind them.
-pub unsafe fn fn_8067e160(this: usize) {
+pub unsafe fn da_flag_obj_execute_state_rand_swich_move(this: usize) {
     let flag_obj = DaFlagObj::at(this);
     let table = platform::read_u32(0x8042_A078) as usize;
     let first = SSelectionRecordS::at(table).unk_0();
@@ -828,7 +828,7 @@ pub unsafe fn fn_8067e160(this: usize) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same shape as [`fn_8067d140`].
-pub unsafe fn fn_8067f350(actor: usize, free: i32) -> usize {
+pub unsafe fn flag_obj_release_actor(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -853,7 +853,7 @@ pub unsafe fn fn_8067f350(actor: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Reads the word at `0x80429CA0`; when it is `1` the masked player from
-/// [`fn_8067dc50`] is compared, otherwise player slots `0..3` are scanned
+/// [`flag_obj_find_player_by_mask`] is compared, otherwise player slots `0..3` are scanned
 /// through `0x8005F900`. May call `0x80064D10`.
 ///
 /// # Safety
@@ -861,10 +861,10 @@ pub unsafe fn fn_8067f350(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the mode split, the four-slot scan and both kill calls are literal.
-pub unsafe fn fn_8067ecc0(this: usize) {
+pub unsafe fn flag_obj_kill_if_no_matching_player(this: usize) {
     let variant = DActor::at(this).unk_349();
     if platform::read_u32(0x8042_9CA0) == 1 {
-        let player = crate::platform::in_frame(crate::platform::rel(0x8067_DC50u32), || fn_8067dc50());
+        let player = crate::platform::in_frame(crate::platform::rel(0x8067_DC50u32), || flag_obj_find_player_by_mask());
         if variant != DActor::at(player as usize).unk_349() {
             abi_call2!(0x8006_4D10, this, 0);
         }
@@ -1013,7 +1013,7 @@ pub unsafe fn fn_8067f4a0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the loop bound, the mask test and the virtual slot are literal; the
 /// slot's meaning (character id) is inferred.
-pub unsafe fn fn_8067dc50() -> usize {
+pub unsafe fn flag_obj_find_player_by_mask() -> usize {
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player == 0 {
@@ -1062,7 +1062,7 @@ pub unsafe fn fn_8067dc50() -> usize {
 /// # Confidence
 /// medium - all three arms and the return values are literal; the meaning of `8`
 /// and of the two probes is not described by this REL.
-pub unsafe fn fn_8067dd60(_this: usize, actor: usize, mode: i32) -> u32 {
+pub unsafe fn flag_obj_query_mode_1ec(_this: usize, actor: usize, mode: i32) -> u32 {
     if mode == 1 {
         if abi_call1!(0x8007_0CB0, actor + DActor::OFFSET_BC) != 0 {
             return 8;
@@ -1110,7 +1110,7 @@ pub unsafe fn fn_8067dd60(_this: usize, actor: usize, mode: i32) -> u32 {
 /// (`top <= y` and `y <= top - height`); the raw words are
 /// `fcmpo cr0,f2,f0` + `cror 2,1,2` at `0x8067DD30` and `fcmpo cr0,f0,f1` +
 /// `cror 2,1,2` at `0x8067DD3C`, i.e. `box[1] >= y` and `y >= box[1] - box[3]`.
-pub unsafe fn fn_8067dcf0(_owner: usize, object: usize, bounds: usize) -> u32 {
+pub unsafe fn flag_obj_point_in_box(_owner: usize, object: usize, bounds: usize) -> u32 {
     let flag_bounds = SFlagBoundsS::at(bounds);
     let base_actor = DBaseActor::at(object);
     if object != 0 {

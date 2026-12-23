@@ -6,6 +6,49 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_BA40`.
+const FLOAT_80B2BA40: usize = 0x80B2_BA40;
+/// Module data at `0x80B2_BA54`.
+const FLOAT_80B2BA54: usize = 0x80B2_BA54;
+/// Module data at `0x80B2_B978`.
+const FLOAT_80B2B978: usize = 0x80B2_B978;
+/// Module data at `0x80B2_B9A4`.
+const FLOAT_80B2B9A4: usize = 0x80B2_B9A4;
+/// Module data at `0x80B2_B93C`.
+const FLOAT_80B2B93C: usize = 0x80B2_B93C;
+/// Module data at `0x80B2_BA70`.
+const FLOAT_80B2BA70: usize = 0x80B2_BA70;
+/// Module data at `0x80B2_B8E0`.
+const MASK_80B2B8E0: usize = 0x80B2_B8E0;
+/// Module data at `0x80B2_B8C8`.
+const MASK_80B2B8C8: usize = 0x80B2_B8C8;
+/// Module data at `0x80B2_B8F8`.
+const MASK_80B2B8F8: usize = 0x80B2_B8F8;
+/// Module data at `0x80B2_B888`.
+const MASK_80B2B888: usize = 0x80B2_B888;
+/// Module data at `0x80B2_B87C`.
+const MASK_80B2B87C: usize = 0x80B2_B87C;
+/// Module data at `0x80B2_B898`.
+const MASK_80B2B898: usize = 0x80B2_B898;
+/// Module data at `0x80B2_B938`.
+const FLOAT_80B2B938: usize = 0x80B2_B938;
+/// Module data at `0x80B2_BAC0`.
+const FLOAT_80B2BAC0: usize = 0x80B2_BAC0;
+/// Module data at `0x80B2_BAC4`.
+const FLOAT_80B2BAC4: usize = 0x80B2_BAC4;
+/// Module data at `0x80B2_BAC8`.
+const FLOAT_80B2BAC8: usize = 0x80B2_BAC8;
+/// Module data at `0x80B2_B944`.
+const FLOAT_80B2B944: usize = 0x80B2_B944;
+/// Module data at `0x80B2_B93C`.
+const FLOAT_80B2B93C_B93C: usize = 0x80B2_B93C;
+/// Module data at `0x80B2_B888`.
+const DESC_80B2B888: usize = 0x80B2_B888;
+/// Module data at `0x80B2_B87C`.
+const DESC_80B2B87C: usize = 0x80B2_B87C;
+/// Module data at `0x80B2_B898`.
+const DESC_80B2B898: usize = 0x80B2_B898;
 use super::common_ag::*;
 use crate::game::layouts::{AgEffect, AgOwnerChainNode, DAcPy, DActor, DBaseActor, DEn, DaEnBomhei, DaEnBomheiContact, DaEnBomheiHitRecord, DaEnBomheiModelNode, DaEnBomheiOwner, DaPlBase, FBase};
 
@@ -168,7 +211,8 @@ const TBL_80B2B9E8: usize = 0x80B2_B9E8;
 /// # Confidence
 /// medium - the query chain, the clip name and the arm are literal; the
 /// `+0x604` spawn block is named from its use.
-pub unsafe fn fn_80a285d0(this: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_walk(this: usize) {
+    let act = DActor::at(this);
     let bomhei = DaEnBomhei::at(this);
     let fbase = FBase::at(this);
     let animator_vtable = platform::read_u32(this + STATE_MGR) as usize;
@@ -208,7 +252,7 @@ pub unsafe fn fn_80a285d0(this: usize) {
             {
                 let clip = call2(
                     RES_FILE_GET_RES_ANM_CHR,
-                    (this + 0x544) as u32,
+                    (this + DaEnBomhei::OFFSET_MODEL) as u32,
                     crate::platform::rel(STR_WALK) as u32,
                 );
                 let list = crate::platform::GuestLocal::new( [clip]);
@@ -235,8 +279,8 @@ pub unsafe fn fn_80a285d0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(TBL_80B2BA38) + side * 4));
     crate::game::layouts::DActor::at(this as usize).set_owner_player((0xFF as u8) as i8);
     let spawn = fbase.params();
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(W105_FLOAT_80B2BA40)) + 16.0 * ((spawn >> 24) & 0xF) as f32);
-    platform::write_u8(this + 0x284, 0xFF);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(FLOAT_80B2BA40)) + 16.0 * ((spawn >> 24) & 0xF) as f32);
+    act.bc().set_unk_98(0xFF);
 }
 
 /// `Turn` frame step: release the matrix holder, run the four motion passes and
@@ -263,7 +307,7 @@ pub unsafe fn fn_80a285d0(this: usize) {
 /// # Confidence
 /// high - the six frame helpers, the `0x15 << side` mask and the `Turn` record
 /// are literal.
-pub unsafe fn fn_80a28760(this: usize) {
+pub unsafe fn da_en_bomhei_execute_state_walk(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let bomhei = DaEnBomhei::at(this);
@@ -326,7 +370,7 @@ pub unsafe fn fn_80a28760(this: usize) {
 ///
 /// # Confidence
 /// high - the angle step, the clamp and the state word are literal.
-pub unsafe fn fn_80a28860(this: usize) {
+pub unsafe fn da_en_bomhei_execute_state_turn(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let bomhei = DaEnBomhei::at(this);
@@ -392,11 +436,11 @@ pub unsafe fn fn_80a28860(this: usize) {
 ///
 /// # Confidence
 /// high - the binder sequence, the mask and the angle copy are literal.
-pub unsafe fn fn_80a28980(this: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_sleep(this: usize) {
     let bomhei = DaEnBomhei::at(this);
     let clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_STOP) as u32,
     );
     let list = crate::platform::GuestLocal::new( [clip]);
@@ -443,7 +487,7 @@ pub unsafe fn fn_80a28980(this: usize) {
 ///
 /// # Confidence
 /// high - every mask, factor and store is literal.
-pub unsafe fn fn_80a28a30(this: usize) {
+pub unsafe fn da_en_bomhei_execute_state_sleep(this: usize) {
     let act = DActor::at(this);
     let bomhei = DaEnBomhei::at(this);
     release_via_slot(bomhei.anim_holder_addr() as usize, 0x1C);
@@ -459,7 +503,7 @@ pub unsafe fn fn_80a28a30(this: usize) {
 
     let buttons = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
     if (buttons & 0x3C00_0000) != 0 && 0.0 < crate::game::layouts::DBaseActor::at(this as usize).speed().y() {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-read_f32(crate::platform::rel(W105_FLOAT_80B2BA54)) * crate::game::layouts::DBaseActor::at(this as usize).speed().y());
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-read_f32(crate::platform::rel(FLOAT_80B2BA54)) * crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     }
     if (buttons & 0x3F) != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(0.0);
@@ -520,12 +564,12 @@ pub unsafe fn fn_80a28a30(this: usize) {
 /// medium - the binder and every store are literal; the export prints
 /// `0x8005F900` without an index, so slot 0 is used, matching the call sites
 /// that pass an explicit index.
-pub unsafe fn fn_80a28b60(this: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_carry(this: usize) {
     let act = DActor::at(this);
     let bomhei = DaEnBomhei::at(this);
     let clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_CARRY) as u32,
     );
     let list = crate::platform::GuestLocal::new( [clip]);
@@ -551,11 +595,11 @@ pub unsafe fn fn_80a28b60(this: usize) {
     let player = call1(DA_PY_MNG_GET_PLAYER, bomhei.carrier_index()) as usize;
     let player_sup = DaPlBase::at(player as usize);
     platform::write_u8(
-        this + 0x391,
+        this + DActor::OFFSET_UNK_391,
         (player_sup.unk_1035() != 1) as u8,
     );
 
-    let flag = platform::read_u8(TBL_8042BB18 + platform::read_u8(this + 0x391) as usize);
+    let flag = platform::read_u8(TBL_8042BB18 + platform::read_u8(this + DActor::OFFSET_UNK_391) as usize);
     bomhei.set_unk_610(crate::game::layouts::DActor::at(this as usize).cc().unk_1c().to_bits());
     bomhei.set_unk_614(crate::game::layouts::DActor::at(this as usize).cc().unk_20().to_bits());
     bomhei.set_unk_618(crate::game::layouts::DActor::at(this as usize).cc().unk_24().to_bits());
@@ -592,11 +636,11 @@ pub unsafe fn fn_80a28b60(this: usize) {
 /// # Confidence
 /// high - the word at `+0x11C` is the `0.0625` grid constant and every other
 /// store is literal.
-pub unsafe fn fn_80a28f20(this: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_slide(this: usize) {
     let bomhei = DaEnBomhei::at(this);
     let clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_STOP) as u32,
     );
     let list = crate::platform::GuestLocal::new( [clip]);
@@ -652,7 +696,7 @@ pub unsafe fn fn_80a28f20(this: usize) {
 /// medium - the four stores are literal, but `0x80A281C0`'s export is a
 /// `halt_baddata` stub, so its effect on the actor is unknown and the call is
 /// kept by address.
-pub unsafe fn fn_80a29010(this: usize) {
+pub unsafe fn da_en_bomhei_finalize_state_slide(this: usize) {
     call1(D_ACTOR_CLR_COMBO_CNT, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).set_accel(0.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(0.0);
@@ -690,7 +734,7 @@ pub unsafe fn fn_80a29010(this: usize) {
 ///
 /// # Confidence
 /// high - every helper, factor, mask and state word is literal.
-pub unsafe fn fn_80a29060(this: usize) {
+pub unsafe fn da_en_bomhei_execute_state_slide(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let bomhei = DaEnBomhei::at(this);
@@ -706,7 +750,7 @@ pub unsafe fn fn_80a29060(this: usize) {
             let position = crate::platform::GuestLocal::new( [
                 crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
                 crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-                read_f32(crate::platform::rel(W105_FLOAT_80B2B978)),
+                read_f32(crate::platform::rel(FLOAT_80B2B978)),
             ]);
             call5(
                 M_EF_CREATE_EFFECT,
@@ -788,7 +832,7 @@ pub unsafe fn fn_80a29060(this: usize) {
 ///
 /// # Confidence
 /// high - the three speed words and the angle copy are literal.
-pub unsafe fn fn_80a29240(this: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_kick(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(TBL_80B2BA68) + side * 4));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(2.0);
@@ -820,14 +864,14 @@ pub unsafe fn fn_80a29240(this: usize) {
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn fn_80a292d0(this: usize) {
+pub unsafe fn da_en_bomhei_finalize_state_kick(this: usize) {
     call1(D_ACTOR_CLR_COMBO_CNT, this as u32);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
 }
 
 /// `CannonHop` air step: motion passes, side turn and the `+0x360` phase gate.
 ///
-/// Unlike [`fn_80a29060`] this step has no `0x8006CD90` pass, uses the ground
+/// Unlike [`da_en_bomhei_execute_state_slide`] this step has no `0x8006CD90` pass, uses the ground
 /// result word itself as the landing-smoke gate and mirrors the x speed without
 /// the `0.5` factor.
 ///
@@ -851,7 +895,7 @@ pub unsafe fn fn_80a292d0(this: usize) {
 ///
 /// # Confidence
 /// high - every helper, factor, mask and state word is literal.
-pub unsafe fn fn_80a29310(this: usize) {
+pub unsafe fn da_en_bomhei_execute_state_kick(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let bomhei = DaEnBomhei::at(this);
@@ -869,7 +913,7 @@ pub unsafe fn fn_80a29310(this: usize) {
         let position = crate::platform::GuestLocal::new( [
             crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
             crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-            read_f32(crate::platform::rel(W105_FLOAT_80B2B978)),
+            read_f32(crate::platform::rel(FLOAT_80B2B978)),
         ]);
         call5(
             M_EF_CREATE_EFFECT,
@@ -948,7 +992,7 @@ pub unsafe fn fn_80a29310(this: usize) {
 /// # Confidence
 /// high - the table index, the three speed words and the phase store are
 /// literal.
-pub unsafe fn fn_80a29500(this: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_kick_bom(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(TBL_80B2BA78) + side * 4));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(2.0);
@@ -981,7 +1025,7 @@ pub unsafe fn fn_80a29500(this: usize) {
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn fn_80a29590(this: usize) {
+pub unsafe fn da_en_bomhei_finalize_state_kick_bom(this: usize) {
     call1(D_ACTOR_CLR_COMBO_CNT, this as u32);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
 }
@@ -1012,7 +1056,7 @@ pub unsafe fn fn_80a29590(this: usize) {
 ///
 /// # Confidence
 /// high - the three phases, the `1.0` seed and the `Explode` word are literal.
-pub unsafe fn fn_80a295d0(this: usize) {
+pub unsafe fn da_en_bomhei_execute_state_kick_bom(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
@@ -1079,11 +1123,11 @@ pub unsafe fn fn_80a295d0(this: usize) {
 ///
 /// # Confidence
 /// high - every offset, table read and store is literal in the export.
-pub unsafe fn fn_80a296e0(actor: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_wakidashi(actor: usize) {
     let body = DBaseActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
     let fbase = FBase::at(actor);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
     call4(
         ANM_CHR_SET_ANM,
         bomhei.anim_clip_addr(),
@@ -1093,13 +1137,13 @@ pub unsafe fn fn_80a296e0(actor: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B9A4)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B9A4)) as f64,
         bomhei.anim_holder_addr(),
         bomhei.anim_clip_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B9A4)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B9A4)) as f64,
         bomhei.anim_clip_addr(),
     );
 
@@ -1117,7 +1161,7 @@ pub unsafe fn fn_80a296e0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((platform::read_u16(TBL_8042C1A4 + side * 2)) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(x_speed));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(y_speed));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2B93C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2B93C))));
     bomhei.set_unk_4fc(bomhei.unk_4fc() | 0x1_0000);
     bomhei.set_walk_countdown(0x20);
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_30(crate::game::layouts::DActor::at(actor as usize).cc().unk_30() & !8);
@@ -1146,7 +1190,7 @@ pub unsafe fn fn_80a296e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the countdown and the state word are literal.
-pub unsafe fn fn_80a29830(actor: usize) {
+pub unsafe fn da_en_bomhei_execute_state_wakidashi(actor: usize) {
     let bomhei = DaEnBomhei::at(actor);
     let holder_vtable = platform::read_u32(bomhei.anim_holder_addr() as usize) as usize;
     call1(platform::read_u32(holder_vtable + 0x1C) as usize, bomhei.anim_holder_addr());
@@ -1185,11 +1229,11 @@ pub unsafe fn fn_80a29830(actor: usize) {
 /// # Confidence
 /// medium - the stores and calls are literal; the two table pairs are described
 /// by their use (the export keeps them as raw `DAT_` words).
-pub unsafe fn fn_80a298a0(actor: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_cannon_hop_upper(actor: usize) {
     let act = DActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
     let fbase = FBase::at(actor);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
     call4(
         ANM_CHR_SET_ANM,
         bomhei.anim_clip_addr(),
@@ -1199,13 +1243,13 @@ pub unsafe fn fn_80a298a0(actor: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B93C)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B93C)) as f64,
         bomhei.anim_holder_addr(),
         bomhei.anim_clip_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B9A4)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B9A4)) as f64,
         bomhei.anim_clip_addr(),
     );
 
@@ -1215,17 +1259,17 @@ pub unsafe fn fn_80a298a0(actor: usize) {
     let x_speed = platform::read_u32(
         crate::platform::rel(TBL_80B2BAA0) + side * 4 + ((flags >> 3) & 8) as usize,
     );
-    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BA70))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2BA70))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(x_speed));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(y_speed));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2B93C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2B93C))));
     call5(
         D_BC_SET,
         act.bc().addr,
         actor as u32,
-        crate::platform::rel(W123_MASK_80B2B8E0) as u32,
-        crate::platform::rel(W123_MASK_80B2B8C8) as u32,
-        crate::platform::rel(W123_MASK_80B2B8F8) as u32,
+        crate::platform::rel(MASK_80B2B8E0) as u32,
+        crate::platform::rel(MASK_80B2B8C8) as u32,
+        crate::platform::rel(MASK_80B2B8F8) as u32,
     );
     bomhei.set_mode_countdown(8);
     crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
@@ -1253,7 +1297,7 @@ pub unsafe fn fn_80a298a0(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch, store and state word is literal.
-pub unsafe fn fn_80a299b0(actor: usize) {
+pub unsafe fn da_en_bomhei_execute_state_cannon_hop_upper(actor: usize) {
     let act = DActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
     let holder_vtable = platform::read_u32(bomhei.anim_holder_addr() as usize) as usize;
@@ -1271,9 +1315,9 @@ pub unsafe fn fn_80a299b0(actor: usize) {
                 D_BC_SET,
                 act.bc().addr,
                 actor as u32,
-                crate::platform::rel(W123_MASK_80B2B888) as u32,
-                crate::platform::rel(W123_MASK_80B2B87C) as u32,
-                crate::platform::rel(W123_MASK_80B2B898) as u32,
+                crate::platform::rel(MASK_80B2B888) as u32,
+                crate::platform::rel(MASK_80B2B87C) as u32,
+                crate::platform::rel(MASK_80B2B898) as u32,
             );
             crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
@@ -1290,7 +1334,7 @@ pub unsafe fn fn_80a299b0(actor: usize) {
         } else {
             call2_f64(
                 BANM_SET_RATE,
-                read_f32(crate::platform::rel(W123_FLOAT_80B2B938)) as f64,
+                read_f32(crate::platform::rel(FLOAT_80B2B938)) as f64,
                 bomhei.anim_clip_addr(),
             );
             call2(
@@ -1325,10 +1369,10 @@ pub unsafe fn fn_80a299b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three blend calls, the table pair and every store are literal.
-pub unsafe fn fn_80a29af0(actor: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_cannon_hop_under(actor: usize) {
     let act = DActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
     call4(
         ANM_CHR_SET_ANM,
         bomhei.anim_clip_addr(),
@@ -1338,41 +1382,41 @@ pub unsafe fn fn_80a29af0(actor: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B93C)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B93C)) as f64,
         bomhei.anim_holder_addr(),
         bomhei.anim_clip_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B938)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B938)) as f64,
         bomhei.anim_clip_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B9A4)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B9A4)) as f64,
         bomhei.anim_clip_addr(),
     );
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let x_speed = platform::read_u32(crate::platform::rel(TBL_80B2BAB8) + side * 4);
-    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BA70))));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2BA70))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(x_speed));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BAC0))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2B93C))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2BAC0))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2B93C))));
     bomhei.set_mode_countdown(8);
     call5(
         D_BC_SET,
         act.bc().addr,
         actor as u32,
-        crate::platform::rel(W123_MASK_80B2B8E0) as u32,
-        crate::platform::rel(W123_MASK_80B2B8C8) as u32,
-        crate::platform::rel(W123_MASK_80B2B8F8) as u32,
+        crate::platform::rel(MASK_80B2B8E0) as u32,
+        crate::platform::rel(MASK_80B2B8C8) as u32,
+        crate::platform::rel(MASK_80B2B8F8) as u32,
     );
     crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Second copy of the two-phase `daEnBomhei_c` frame step; byte-identical to
-/// [`fn_80a299b0`].
+/// [`da_en_bomhei_execute_state_cannon_hop_upper`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a29bf0` at `0x80A29BF0` (312 bytes)
@@ -1392,8 +1436,8 @@ pub unsafe fn fn_80a29af0(actor: usize) {
 /// The holder, the probe and the class vtable must be valid.
 ///
 /// # Confidence
-/// high - same literal sequence as [`fn_80a299b0`].
-pub unsafe fn fn_80a29bf0(actor: usize) {
+/// high - same literal sequence as [`da_en_bomhei_execute_state_cannon_hop_upper`].
+pub unsafe fn da_en_bomhei_execute_state_cannon_hop_under(actor: usize) {
     let act = DActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
     let holder_vtable = platform::read_u32(bomhei.anim_holder_addr() as usize) as usize;
@@ -1411,9 +1455,9 @@ pub unsafe fn fn_80a29bf0(actor: usize) {
                 D_BC_SET,
                 act.bc().addr,
                 actor as u32,
-                crate::platform::rel(W123_MASK_80B2B888) as u32,
-                crate::platform::rel(W123_MASK_80B2B87C) as u32,
-                crate::platform::rel(W123_MASK_80B2B898) as u32,
+                crate::platform::rel(MASK_80B2B888) as u32,
+                crate::platform::rel(MASK_80B2B87C) as u32,
+                crate::platform::rel(MASK_80B2B898) as u32,
             );
             crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
@@ -1430,7 +1474,7 @@ pub unsafe fn fn_80a29bf0(actor: usize) {
         } else {
             call2_f64(
                 BANM_SET_RATE,
-                read_f32(crate::platform::rel(W123_FLOAT_80B2B938)) as f64,
+                read_f32(crate::platform::rel(FLOAT_80B2B938)) as f64,
                 bomhei.anim_clip_addr(),
             );
             call2(
@@ -1464,11 +1508,11 @@ pub unsafe fn fn_80a29bf0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the store are the whole body.
-pub unsafe fn fn_80a29d30(actor: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_after_ice(actor: usize) {
     let bomhei = DaEnBomhei::at(actor);
     call3_f64(
         ANM_MAT_CLR_SET_FRAME,
-        read_f32(crate::platform::rel(W123_FLOAT_80B2B93C)) as f64,
+        read_f32(crate::platform::rel(FLOAT_80B2B93C)) as f64,
         bomhei.clip_position_addr(),
         0,
     );
@@ -1500,7 +1544,7 @@ pub unsafe fn fn_80a29d30(actor: usize) {
 /// high - the phases, the ramp step `0x400` and the state word are literal; the
 /// argument-less `0x8006CDE0` call receives the live actor, as everywhere else
 /// in this file.
-pub unsafe fn fn_80a29d90(actor: usize) {
+pub unsafe fn da_en_bomhei_execute_state_after_ice(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
@@ -1513,7 +1557,7 @@ pub unsafe fn fn_80a29d90(actor: usize) {
 
     if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-            let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
+            let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK_AEA8) as u32)]);
             call4(
                 ANM_CHR_SET_ANM,
                 bomhei.anim_clip_addr(),
@@ -1523,16 +1567,16 @@ pub unsafe fn fn_80a29d90(actor: usize) {
             );
             call3_f64(
                 MDL_SET_ANM,
-                read_f32(crate::platform::rel(W123_FLOAT_80B2BAC4)) as f64,
+                read_f32(crate::platform::rel(FLOAT_80B2BAC4)) as f64,
                 bomhei.anim_holder_addr(),
                 bomhei.anim_clip_addr(),
             );
             call2_f64(
                 BANM_SET_RATE,
-                read_f32(crate::platform::rel(W123_FLOAT_80B2B938)) as f64,
+                read_f32(crate::platform::rel(FLOAT_80B2B938)) as f64,
                 bomhei.anim_clip_addr(),
             );
-            let zero = platform::read_u32(crate::platform::rel(W123_FLOAT_80B2B93C));
+            let zero = platform::read_u32(crate::platform::rel(FLOAT_80B2B93C));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(zero));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
@@ -1543,11 +1587,11 @@ pub unsafe fn fn_80a29d90(actor: usize) {
         let holder_vtable = platform::read_u32(bomhei.anim_holder_addr() as usize) as usize;
         call1(platform::read_u32(holder_vtable + 0x1C) as usize, bomhei.anim_holder_addr());
         if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W123_FLOAT_80B2B93C))));
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2B93C))));
         }
         let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
         let target = platform::read_u16(TBL_8042C1A4 + side * 2) as i16 as u32;
-        if call3(S_LIB_CHASE_ANGLE, (actor + 0x102) as u32, target, 0x400) != 0 {
+        if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, target, 0x400) != 0 {
             call2(
                 vmethod(actor, VPTR, 0xD4),
                 actor as u32,
@@ -1583,7 +1627,7 @@ pub unsafe fn fn_80a29d90(actor: usize) {
 /// medium - all stores and the two effect names are literal; the `+0x184`
 /// callback word points at a label inside [`fn_80a284d0`]'s range and its role
 /// is not established by the export.
-pub unsafe fn fn_80a2a020(actor: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_explode(actor: usize) {
     let body = DBaseActor::at(actor);
     let bomhei = DaEnBomhei::at(actor);
     call5(
@@ -1615,9 +1659,9 @@ pub unsafe fn fn_80a2a020(actor: usize) {
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let yaw = platform::read_u16(TBL_8042C1A4 + side * 2);
-    let zero = platform::read_u32(crate::platform::rel(W123_FLOAT_80B2B93C));
-    let eighteen = platform::read_u32(crate::platform::rel(W123_FLOAT_80B2BAC8));
-    let raised = crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + read_f32(crate::platform::rel(W123_FLOAT_80B2B944));
+    let zero = platform::read_u32(crate::platform::rel(FLOAT_80B2B93C));
+    let eighteen = platform::read_u32(crate::platform::rel(FLOAT_80B2BAC8));
+    let raised = crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + read_f32(crate::platform::rel(FLOAT_80B2B944));
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_1c(f32::from_bits(zero));
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(f32::from_bits(zero));
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_24(f32::from_bits(eighteen));
@@ -1656,7 +1700,7 @@ pub unsafe fn fn_80a2a020(actor: usize) {
 ///
 /// # Confidence
 /// high - the three identical random ranges and the reset call are literal.
-pub unsafe fn fn_80a2a180(actor: usize) {
+pub unsafe fn da_en_bomhei_initialize_state_in_ice_lump(actor: usize) {
     let act = DActor::at(actor);
     let roll = (call1(D_GAME_COM_RND_INT, 9) as i16)
         .wrapping_mul(0x1000)
@@ -1882,7 +1926,7 @@ pub unsafe fn fn_80a2ae10(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - same literal sequence as [`fn_80a2ae10`].
-pub unsafe fn fn_80a2ae70(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_bomhei_create(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -2008,7 +2052,7 @@ pub unsafe fn fn_80a2afd0(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the shape is literal; the two `main.dol` callee roles are inferred.
-pub unsafe fn fn_80a2b0b0(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_bomhei_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -2041,12 +2085,12 @@ pub unsafe fn fn_80a2b0b0(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// low - only the argument reshuffle is certain.
-pub unsafe fn fn_80a2b170(first: u32, second: u32) {
+pub unsafe fn da_en_bomhei_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of the same skeleton, identical to [`fn_80a2b170`].
+/// Second forwarder of the same skeleton, identical to [`da_en_bomhei_draw`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2b1a0` at `0x80A2B1A0` (48 bytes)
@@ -2061,8 +2105,8 @@ pub unsafe fn fn_80a2b170(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a2b170`].
-pub unsafe fn fn_80a2b1a0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`da_en_bomhei_draw`].
+pub unsafe fn da_en_bomhei_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -2120,7 +2164,7 @@ pub unsafe fn fn_80a263c0(this: usize) {
 
     let animation = crate::platform::GuestLocal::new( call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_BOMBHEI) as u32,
     ));
     call6(
@@ -2134,7 +2178,7 @@ pub unsafe fn fn_80a263c0(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, bomhei.anim_holder_addr());
 
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, crate::platform::rel(STR_WALK) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnBomhei::OFFSET_MODEL) as u32, crate::platform::rel(STR_WALK) as u32);
     // observed: 0x801650D0 takes the two words as two adjacent pointers, so the
     // pair is materialised in one array and passed as `&pair[0]`, `&pair[1]`.
     let pair = crate::platform::GuestLocal::new( [*animation, clip]);
@@ -2149,7 +2193,7 @@ pub unsafe fn fn_80a263c0(this: usize) {
 
     let damage = call2(
         RES_FILE_GET_RES_ANM_CLR,
-        (this + 0x544) as u32,
+        (this + DaEnBomhei::OFFSET_MODEL) as u32,
         crate::platform::rel(STR_BOMBHEI) as u32,
     );
     let second = crate::platform::GuestLocal::new( [*animation, damage]);
@@ -2514,7 +2558,7 @@ pub unsafe fn fn_80a26b30(this: usize) {
 
 /// Builds the pair-contact record at `+0x414..+0x432` for the frame owner.
 ///
-/// This is the `daEnBomhei_c` twin of `fn_80ac2a50`: the owner is the incoming
+/// This is the `daEnBomhei_c` twin of `da_en_mecha_koopa_hit_callback_shell`: the owner is the incoming
 /// `r3`, the token `r4` (the two words the export reads back through
 /// `0x802DCD6C`), the partner `r5` (and its `+4` word), the side from the
 /// `0x80064A30` test over both `X + 0xD0` terms, and the slot from the
@@ -2548,7 +2592,7 @@ pub unsafe fn fn_80a26b30(this: usize) {
 ///
 /// # Confidence
 /// medium - every store, table base and call is literal; the record field roles
-/// are taken from the already-translated twin `fn_80ac2a50`.
+/// are taken from the already-translated twin `da_en_mecha_koopa_hit_callback_shell`.
 pub unsafe fn fn_80a277a0(owner: usize, token: u32, record: usize) -> u32 {
     let contact = DaEnBomheiContact::at(record);
     let owner_body = DBaseActor::at(owner);
@@ -2656,7 +2700,7 @@ pub unsafe fn fn_80a27ae0(this: usize, _unused: u32, record: usize) -> u32 {
     if bomhei.unk_490() == 0 {
         let partner = contact.actor() as usize;
         let partner_body = DBaseActor::at(partner as usize);
-        bomhei.set_unk_480((partner_body.speed().x() < read_f32(crate::platform::rel(W105_FLOAT_80B2B93C))) as u8);
+        bomhei.set_unk_480((partner_body.speed().x() < read_f32(crate::platform::rel(FLOAT_80B2B93C_B93C))) as u8);
         call3_f64(ANM_MAT_CLR_SET_FRAME, 0.0, bomhei.clip_position_addr(), 0);
 
         let mut index = 0usize;
@@ -2874,7 +2918,7 @@ pub unsafe fn fn_80a28170(this: usize) {
         crate::platform::rel(DATA_80B2B8A4) as u32,
         crate::platform::rel(DATA_80B2B8BC) as u32,
     );
-    platform::write_u8(this + 0x284, act.owner_player() as u8);
+    act.bc().set_unk_98(act.owner_player() as u8);
 }
 
 /// Writes the fixed `Carry` hit record from the constant block at
@@ -3059,8 +3103,8 @@ pub unsafe fn fn_80a281c0(this: usize) {
         D_BC_SET,
         act.bc().addr,
         this as u32,
-        crate::platform::rel(W139_DESC_80B2B888) as u32,
-        crate::platform::rel(W139_DESC_80B2B87C) as u32,
-        crate::platform::rel(W139_DESC_80B2B898) as u32,
+        crate::platform::rel(DESC_80B2B888) as u32,
+        crate::platform::rel(DESC_80B2B87C) as u32,
+        crate::platform::rel(DESC_80B2B898) as u32,
     );
 }

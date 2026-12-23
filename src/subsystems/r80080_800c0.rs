@@ -1298,7 +1298,7 @@ pub unsafe fn fn_800b2720(this: u32, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the same instruction sequence is already translated as
-/// [`crate::bosses::boss::fn_8009ab80`]; every branch and call is literal.
+/// [`crate::bosses::boss::s_f_state_id_d_en_boss_is_same_name`]; every branch and call is literal.
 pub unsafe fn fn_800b2c90(this: u32, name: u32) -> bool {
     let mut tail = name;
     let colon = platform::call2(0x802E_1C40, name, 0x3A);
@@ -9244,7 +9244,7 @@ pub unsafe fn fn_80092da0(this: usize) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x80092DB0`.
 /// - Address: `0x80092DB0`, extent `8` bytes, ending at the tail branch
 ///   `b 0x80092DC0` at `0x80092DB4`; two zero words follow it and the next
-///   body starts at `0x80092DC0` ([`crate::game::stage::fn_80092dc0`]).
+///   body starts at `0x80092DC0` ([`crate::game::stage::scene_temp_node_submit_effect`]).
 /// - Table: same gap row as [`fn_80092da0`] (row 53, `gap:0x80092D94`); the
 ///   two thunks are the `0x80092DA0`/`0x80092DB0` pair that callee names.
 /// - Observed: `80830008 lwz r4,0x8(r3)`; `4800000C b 0x80092DC0`.
@@ -9280,7 +9280,7 @@ pub unsafe fn fn_80092db0(this: usize) -> u32 {
 /// - Address: `0x80097B30`, extent `84` bytes (21 words), ending at the `bclr
 ///   20,0` at `0x80097B80`; a second `bclr 20,0` at `0x80097B78` serves the
 ///   inner return, three zero words follow at `0x80097B84` and the next body
-///   starts at `0x80097B90` ([`crate::game::stage::fn_80097b90`]).
+///   starts at `0x80097B90` ([`crate::game::stage::actor_select_action_timer_from_state`]).
 /// - Table: `docs/UNTABLED_POINTER_TABLES.md` "Unreferenced entries" row 134
 ///   (`gap:0x80097B28`, 1 entry, 172 bytes, entry `0x80097B90`); the row names
 ///   the following body, not this leaf.
@@ -9333,7 +9333,7 @@ pub unsafe fn fn_80097b30(this: usize, band: usize, table: usize) -> u32 {
 
 /// Tail getter: samples the shared transition-factor record on `r13 - 0x573C`.
 ///
-/// The address operand is `0x80429F44`, the same record [`fn_800b2f60`] and
+/// The address operand is `0x80429F44`, the same record [`scale_by_random_unit_signed`] and
 /// `0x800B2F10` hand to the LCG samplers, so the leaf returns the current
 /// `[-0.5, 0.5)` draw without scaling it.
 ///
@@ -9341,14 +9341,14 @@ pub unsafe fn fn_80097b30(this: usize, band: usize, table: usize) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x800B2F50`.
 /// - Address: `0x800B2F50`, extent `8` bytes (`addi` + `b`), ending at the tail
 ///   branch `b 0x801614E0` at `0x800B2F54`; two zero words follow and the next
-///   body starts at `0x800B2F60` ([`crate::game::stage::fn_800b2f60`]).
+///   body starts at `0x800B2F60` ([`crate::game::stage::scale_by_random_unit_signed`]).
 /// - Table: `docs/UNTABLED_POINTER_TABLES.md` "Unreferenced entries" row 149
 ///   (`gap:0x800B2F4C`, 1 entry, 68 bytes, entry `0x800B2F60`); the entry is
 ///   the following body, the size is that body's.
 /// - Observed: `386DA8C4 addi r3,r13,-0x573C`; `480AE58C b 0x801614E0`. The
 ///   `r13 - 0x573C` record is `W50_F_SCALE_RECORD` (`0x80429F44`) in
 ///   `src/game/stage.rs`, and `0x801614E0` is
-///   [`crate::resource::registry::fn_801614e0`], which returns in `f1`.
+///   [`crate::resource::registry::c_random_get_random_f2_by_asm`], which returns in `f1`.
 ///
 /// # Arguments
 /// None.
@@ -9365,10 +9365,10 @@ pub unsafe fn fn_80097b30(this: usize, band: usize, table: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both words are literal and the callee's return register is fixed by
-/// the translated twin [`fn_800b2f60`].
+/// the translated twin [`scale_by_random_unit_signed`].
 pub unsafe fn fn_800b2f50() -> f32 {
     // `0x801614E0` returns its value in `f1`, not `r3`.
-    crate::resource::registry::fn_801614e0(0x8042_9F44)
+    crate::resource::registry::c_random_get_random_f2_by_asm(0x8042_9F44)
 }
 
 /// Sets two flag bytes on the object reachable from the stage record, with a

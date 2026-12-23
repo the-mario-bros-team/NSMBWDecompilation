@@ -38,7 +38,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dTimeUp_c` table and vtable family.
-pub unsafe fn fn_80645c80(actor: usize) -> usize {
+pub unsafe fn time_up_construct(actor: usize) -> usize {
     let time_up = DTimeUp::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
@@ -174,7 +174,7 @@ pub unsafe fn fn_80646050(this: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - every id, pane offset and transition pointer is literal.
-pub unsafe fn fn_80646180(screen: usize) {
+pub unsafe fn time_up_execute_state_disp_wait(screen: usize) {
     let encoding = call0_ret(0x800C_DC60);
     for player in 0..4 {
         let pane = platform::read_u32(screen + 0x248 + player * 4);
@@ -210,7 +210,7 @@ pub unsafe fn fn_80646180(screen: usize) {
 ///
 /// # Confidence
 /// high - the call order and the bit set are literal.
-pub unsafe fn fn_80646240(this: usize) {
+pub unsafe fn time_up_initialize_state_open_anime_end_wait(this: usize) {
     let time_up = DTimeUp::at(this);
     abi_call1!(0x800C_9500, this + DTimeUp::OFFSET_LAYOUT);
     abi_call3!(0x800C_92F0, this + DTimeUp::OFFSET_LAYOUT, 0, 0);
@@ -239,7 +239,7 @@ pub unsafe fn fn_80646240(this: usize) {
 ///
 /// # Confidence
 /// high - the gate, the slot and the descriptor pointer are literal.
-pub unsafe fn fn_806462a0(this: usize) {
+pub unsafe fn time_up_execute_state_open_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(this + DTimeUp::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7C90));
     }
@@ -269,7 +269,7 @@ pub unsafe fn fn_806462a0(this: usize) {
 ///
 /// # Confidence
 /// high - the cue id, the animation index and the store are literal.
-pub unsafe fn fn_80646310(this: usize) {
+pub unsafe fn time_up_initialize_state_disp_end_wait(this: usize) {
     let time_up = DTimeUp::at(this);
     // unknown: 0x80195380 plays a sound cue through the owner at 0x8042A488.
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x364, 1);
@@ -300,7 +300,7 @@ pub unsafe fn fn_80646310(this: usize) {
 ///
 /// # Confidence
 /// high - the gate, the byte store and the descriptor pointer are literal.
-pub unsafe fn fn_806463b0(this: usize) {
+pub unsafe fn time_up_execute_state_exit_anime_end_wait(this: usize) {
     let time_up = DTimeUp::at(this);
     if abi_call2!(0x800C_9610, this + DTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         time_up.set_unk_25a(1);

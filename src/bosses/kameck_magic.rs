@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DaKameckMagic};
 use crate::game::bases::*;
 
@@ -39,7 +40,7 @@ use crate::game::bases::*;
 /// medium - every offset, slot and constant is literal; the two bracketed
 /// universe calls are unprototyped, so the meaning of the 20-byte block stays
 /// `// unknown:`.
-pub unsafe fn fn_806ae9d0(actor: usize) {
+pub unsafe fn da_kameck_magic_execute_state_move(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
 
     let vtable = platform::read_u32(actor + DaKameckMagic::OFFSET_VPTR) as usize;
@@ -100,7 +101,7 @@ pub unsafe fn fn_806ae9d0(actor: usize) {
 /// # Confidence
 /// high - every field offset and vtable is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806ae130() -> usize {
+pub unsafe fn da_kameck_magic_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x6E0) as usize;
     if actor != 0 {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
@@ -339,8 +340,7 @@ pub unsafe fn fn_806af090(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

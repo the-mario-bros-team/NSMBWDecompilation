@@ -1,11 +1,17 @@
-//! `dWmConnect_c`: 3 functions.
+//! `dWmConnect_c`: the point-and-route graph of the world map, 3 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`d_wm_connect_ctor`] (its first function). The fields are typed by the
+//! [`DWmConnect`] view of guest memory (`layouts/worldmap/dWmConnect_c.json`);
+//! engine calls are named in [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DWmConnect};
 
 
 /// Constructs one `0x3F08`-byte record of the manager's third inline array.
@@ -30,9 +36,9 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the vtable and the pool arguments are literal.
-pub unsafe fn fn_80771800(this: usize) -> usize {
+pub unsafe fn d_wm_connect_ctor(this: usize) -> usize {
     platform::write_u32(this, crate::platform::rel(0x8081_7318));
-    abi_call5!(0x802D_C9A0, this + 4, crate::platform::rel(0x8077_1860u32), crate::platform::rel(0x8077_1870u32), 0x54, 0xC0);
+    abi_call5!(CONSTRUCT_ARRAY, this + 4, crate::platform::rel(0x8077_1860u32), crate::platform::rel(0x8077_1870u32), 0x54, 0xC0);
     this
 }
 
@@ -58,7 +64,7 @@ pub unsafe fn fn_80771800(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two guards and the free call are literal.
-pub unsafe fn fn_80771870(this: usize, free: i32) -> usize {
+pub unsafe fn d_pnt_dtor(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -89,7 +95,7 @@ pub unsafe fn fn_80771870(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the teardown, the stride and the free are literal.
-pub unsafe fn fn_807718b0(this: usize, free: i32) -> usize {
+pub unsafe fn d_wm_connect_dtor(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the comma expression always runs the array teardown.
         abi_call4!(0x802D_CA98, this + 4, crate::platform::rel(0x8077_1870u32), 0x54, 0xC0);
@@ -126,26 +132,27 @@ pub unsafe fn fn_807718b0(this: usize, free: i32) -> usize {
 /// medium - every branch and call is literal; the callee roles are inferred
 /// from their argument shapes.
 pub unsafe fn fn_80772180(this: usize) -> u32 {
+    let connect = DWmConnect::at(this);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let player = platform::read_u32(manager + 0x54) & 0xFF;
     if player == 0xFF {
         return 0;
     }
     // unknown: 0x800F9840 maps a player id to a character/type kind.
-    let kind = abi_call1!(0x800F_9840, player);
+    let kind = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, player);
     if kind == 5 || kind == 7 || kind == 9 {
         return 0;
     }
-    let mode = platform::read_u32(this + 0x3388);
-    if abi_call2!(0x800F_D310, mode, player) != 0 {
+    let mode = connect.unk_3388();
+    if abi_call2!(D_WM_LIB_IS_KOOPA_JR_EVENT, mode, player) != 0 {
         return 0;
     }
     if mode == 7 && player == 0x25 {
         return 0;
     }
     let player_object = platform::read_u32(manager + 0x44);
-    let first = abi_call3!(0x800F_AE80, mode, player, player_object);
-    if first == 0 && abi_call3!(0x800F_AF70, mode, player, player_object) == 0 {
+    let first = abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, mode, player, player_object);
+    if first == 0 && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, mode, player, player_object) == 0 {
         return 0;
     }
     1

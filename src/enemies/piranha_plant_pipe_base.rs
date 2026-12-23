@@ -65,7 +65,7 @@ pub unsafe fn fn_800282a0(this: usize, flag: i32) -> usize {
 ///
 /// # Safety
 /// `this` must be null or a live actor; every member must have been built by
-/// [`fn_800281c0`].
+/// [`da_en_dfpakkun_construct`].
 ///
 /// # Confidence
 /// high - the guard, the four `-1` flags and the call order are literal.
@@ -92,7 +92,7 @@ pub unsafe fn fn_800282e0(this: usize, flag: i32) -> usize {
 /// `0x800690C0(+0x524, -1, 0x80377C48, 0, 0x20)` initialises the buffer,
 /// virtual slot `+0x2D4` of the `+0x60` object is called with `this`, and
 /// `0x8016A8E0(+0x524)` (reached through the `0x800690E0` one-instruction
-/// branch) releases it. The body is the `+0x524` twin of [`fn_8001db30`],
+/// branch) releases it. The body is the `+0x524` twin of [`da_bullet_allocate`],
 /// which does the same for `+0x3D0` through slot `+0x140`.
 ///
 /// # Original
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_8002ee30(this: usize, key: u32) -> bool {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802dcbfc` /
 /// `ori r0,r0,0` (padding) map one-to-one. This is a byte-identical duplicate of
-/// [`fn_8002aae0`], hence also of the `r12` selector convention used there.
+/// [`s_f_state_id_da_en_dfpakkun_execute_state`], hence also of the `r12` selector convention used there.
 pub unsafe fn fn_8002eef0(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
@@ -1038,7 +1038,7 @@ pub unsafe fn fn_8002eef0(a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - identical to [`fn_8002eef0`] with `addi r12,r5,0x24` instead of
-/// `0x18`; byte-identical duplicate of [`fn_8002ab10`].
+/// `0x18`; byte-identical duplicate of [`s_f_state_id_da_en_dfpakkun_finalize_state`].
 pub unsafe fn fn_8002ef20(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

@@ -33,7 +33,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the clamp and angle step are literal; the export drops the `this`
 /// argument of `0x8006CD40`, which is restored here.
-pub unsafe fn fn_806efa90(this: usize) {
+pub unsafe fn da_manhole_execute_state_move(this: usize) {
     let base_actor = DBaseActor::at(this);
     // observed: Ghidra drops the `this` argument of 0x8006CD40.
     abi_call1!(0x8006_CD40, this);
@@ -70,7 +70,7 @@ pub unsafe fn fn_806efa90(this: usize) {
 /// `0x801611C0` call (`f1 = dy`, `f2 = dx`, as in `FUN_806b9800`) and the four
 /// constants `0x807CBFE0 = -0.1875`, `0x807CBFDC = 0.0`, `0x807CBFE4 = -8.0`
 /// are literal.
-pub unsafe fn fn_806ef9e0(this: usize) {
+pub unsafe fn da_manhole_initialize_state_move(this: usize) {
     let manhole = DaManhole::at(this);
     let base_actor = DBaseActor::at(this);
     manhole.set_unk_448(platform::read_u32(this + DBaseActor::OFFSET_POS));
@@ -115,7 +115,7 @@ pub unsafe fn fn_806ef9e0(this: usize) {
 ///
 /// # Confidence
 /// high - the allocation and every store are explicit.
-pub unsafe fn fn_806ef6a0() -> usize {
+pub unsafe fn da_manhole_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x458) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -156,7 +156,7 @@ pub unsafe fn fn_806ef6a0() -> usize {
 /// # Confidence
 /// high - identical to [`fn_806e0720`] except the branch words
 /// (`0x4BA6FA69`, `0x4BBC94D9`).
-pub unsafe fn fn_806efd70(state: usize, free: i32) -> usize {
+pub unsafe fn manhole_destroy_state(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

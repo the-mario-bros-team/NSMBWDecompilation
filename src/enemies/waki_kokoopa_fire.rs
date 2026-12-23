@@ -1,21 +1,21 @@
-//! `daWakiKokoopaFire_c`: 22 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daWakiKokoopaFire_c: the owner object (its block is allocated by da_waki_kokoopa_fire_post_draw) that repeatedly spawns the fixed fire actor (id 0x118) at a point chosen from the players.
+//! Its per-frame state function is executeState_Waki (da_waki_kokoopa_fire_execute_state_waki). While the view gate is on, a wait timer runs only if every active player is inside the cached view rectangle; otherwise the timer is reloaded.
+//! When the timer expires, the players are ranked (fn_80749750), a mode 0-7 is drawn while avoiding modes used three or more times in the recent history (fn_807498c0), the spawn point is chosen for that mode (fn_807499d0), and the actor is spawned.
+//! The wait timer is reloaded from the spawn parameter nibble (fn_807496e0, fn_80749710); the state manager sub-object is driven by da_waki_kokoopa_fire_execute.
+//! Start at da_waki_kokoopa_fire_execute_state_waki, then fn_807499d0 for the target choice and its helpers fn_80749d00, fn_80749de0, fn_80749e90, fn_80749c50.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaWakiKokoopaFire, FBase, WakiFireSpawn, WakiPlayerPos};
+use crate::platform::GuestLocal;
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Runs the selection timer and spawns the `0x118` actor at the chosen point.
-///
-/// When a masking byte at `+0x404` is set and no player is outside the cached
-/// rectangle, the timer is reloaded and the frame ends. Otherwise the timer at
-/// `+0x3D0` counts down; at zero the player list is sorted (`0x80749750`), a
-/// mode is chosen (`0x807498C0`), [`fn_807499d0`] builds the position, the
-/// `0x118` spawn runs (`0x807492B0`) and the chosen mode is pushed into the
-/// five-word history before the timer reload [`fn_80749710`].
+/// If the view gate is on and an active player is outside the cached view rectangle, this only
+/// reloads the wait timer. Otherwise it counts the wait timer down, and when it runs out it ranks
+/// the players, draws a mode, computes a spawn point, spawns the fixed fire actor there, records
+/// the mode in the history and reloads the wait timer.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749f60` at `0x80749F60` (216 bytes)
@@ -39,34 +39,35 @@ use crate::game::bases::*;
 /// `0x807492B0` are left untranslated and are called by address, and
 /// `0x807498C0` is declared `void` in its own export although this caller
 /// consumes its `r3` result as the chosen mode.
-pub unsafe fn fn_80749f60(actor: usize) {
-    if platform::read_i32(actor + 0x404) > 0 && platform::in_frame(crate::platform::rel(0x8074_95B0u32), || fn_807495b0(actor)) == 0 {
+pub unsafe fn da_waki_kokoopa_fire_execute_state_waki(actor: usize) {
+    let wk = DaWakiKokoopaFire::at(actor);
+    if wk.unk_404() > 0 && platform::in_frame(rel(0x8074_95B0u32), || fn_807495b0(actor)) == 0 {
         fn_807496e0(actor);
         return;
     }
 
-    let timer = platform::read_i32(actor + 0x3D0) - 1;
-    platform::write_i32(actor + 0x3D0, timer);
+    let timer = wk.unk_3d0() - 1;
+    wk.set_unk_3d0(timer);
     if timer < 1 {
         // unknown: 0x80749750 sorts the four active players and stores their
         // order; its export is a mangled paired-single block.
-        let count = abi_call1!(crate::platform::rel(0x8074_9750), actor);
-        platform::write_u32(actor + 0x3D4, count);
+        let count = abi_call1!(rel(0x8074_9750), actor);
+        wk.set_unk_3d4(count as i32);
 
         // observed: the callee is declared `void`, yet this caller uses its
         // `r3` as the selection mode, so the address call preserves that.
-        let mode = abi_call1!(crate::platform::rel(0x8074_98C0), actor);
-        let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-        platform::in_frame(crate::platform::rel(0x8074_99D0u32), || fn_807499d0(position.as_mut_ptr() as usize, actor, mode));
+        let mode = abi_call1!(rel(0x8074_98C0), actor);
+        let mut position = GuestLocal::new([0f32; 3]);
+        platform::in_frame(rel(0x8074_99D0u32), || fn_807499d0(position.as_mut_ptr() as usize, actor, mode));
 
         // unknown: 0x807492B0 assembles the `0x118` spawn position; declared
         // `void`, but this caller uses `r3` as the spawned object.
         let spawned =
-            abi_call2!(crate::platform::rel(0x8074_92B0), actor, position.as_mut_ptr() as u32) as usize;
+            abi_call2!(rel(0x8074_92B0), actor, position.as_mut_ptr() as u32) as usize;
         if spawned != 0 {
-            platform::write_u32(spawned + 0x460, position[0].to_bits());
-            platform::write_u32(spawned + 0x464, position[1].to_bits());
-            platform::write_u32(spawned + 0x468, position[2].to_bits());
+            WakiFireSpawn::at(spawned).set_pos_x(position[0]);
+            WakiFireSpawn::at(spawned).set_pos_y(position[1]);
+            WakiFireSpawn::at(spawned).set_pos_z(position[2]);
         }
 
         fn_807496b0(actor, mode);
@@ -75,12 +76,8 @@ pub unsafe fn fn_80749f60(actor: usize) {
 }
 
 
-/// Refreshes the actor's screen-space rectangle from one player's view.
-///
-/// `0x8008E890` fills a four-float block (`x`, `y`, `width`, `height`); the
-/// body writes `x` and `y` at `+0x408`/`+0x40C`, the right edge `x + width` at
-/// `+0x410` and the bottom edge `y - height` at `+0x414`. The player index is
-/// the low byte of the word at `+0x404`.
+/// Refreshes the cached view rectangle from the view query for the view player, storing the left
+/// and top edges, the right edge (left plus width) and the bottom edge (top minus height).
 ///
 /// # Original
 /// - Ghidra: `FUN_80749510` at `0x80749510` (152 bytes)
@@ -104,25 +101,22 @@ pub unsafe fn fn_80749f60(actor: usize) {
 /// # Confidence
 /// high - the call, the four stores and their arithmetic are literal.
 pub unsafe fn fn_80749510(actor: usize) {
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let wk = DaWakiKokoopaFire::at(actor);
+    let mut rect = GuestLocal::new([0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
-        platform::read_u32(actor + 0x404) & 0xFF,
+        (wk.unk_404() as u32) & 0xFF,
         rect.as_mut_ptr() as u32
     );
-    platform::write_f32(actor + 0x408, rect[0]);
-    platform::write_f32(actor + 0x40C, rect[1]);
-    platform::write_f32(actor + 0x410, rect[0] + rect[2]);
-    platform::write_f32(actor + 0x414, rect[1] - rect[3]);
+    wk.set_unk_408(rect[0]);
+    wk.set_unk_40c(rect[1]);
+    wk.set_unk_410(rect[0] + rect[2]);
+    wk.set_unk_414(rect[1] - rect[3]);
 }
 
-/// Reports whether any active player is outside the cached rectangle.
-///
-/// Walks indices `0..3`, skipping absent players and players whose bit is clear
-/// in `0x80429CA8`. The loop returns `0` as soon as an active player's position
-/// (at `+0xAC`) fails the rectangle test [`fn_80749650`], and `1` when all four
-/// indices were exhausted.
+/// Checks each player slot that is present and set in the active-player mask, returning 0 as soon
+/// as one of them is outside the cached rectangle and 1 when all of them are inside.
 ///
 /// # Original
 /// - Ghidra: `FUN_807495b0` at `0x807495B0` (160 bytes)
@@ -152,7 +146,7 @@ pub unsafe fn fn_807495b0(actor: usize) -> u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player != 0
             && ((platform::read_u8(0x8042_9CA8) as u32) & ((1u64 << ((index & 0xFF) & 63)) as u32)) != 0
-            && fn_80749650(actor, player + 0xAC) == 0
+            && fn_80749650(actor, DBaseActor::at(player).pos().addr as usize) == 0
         {
             return 0;
         }
@@ -164,11 +158,8 @@ pub unsafe fn fn_807495b0(actor: usize) -> u32 {
     }
 }
 
-/// Tests a world position against the rectangle cached at `+0x408..+0x414`.
-///
-/// The test is `left <= x <= right` and `bottom <= y <= top`. The last
-/// comparison is written in the C as `countLeadingZeros(y < bottom) >> 5`,
-/// which is `1` exactly when `y >= bottom`.
+/// Tests a point, given as two floats, against the cached rectangle and returns 1 when it lies
+/// inside the rectangle and 0 when it lies outside.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749650` at `0x80749650` (96 bytes)
@@ -191,31 +182,29 @@ pub unsafe fn fn_807495b0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the four comparisons and the `countLeadingZeros` shape are literal.
 pub unsafe fn fn_80749650(actor: usize, point: usize) -> u32 {
-    let x = platform::read_f32(point);
-    let y = platform::read_f32(point + 4);
-    if x < platform::read_f32(actor + 0x408) {
+    let wk = DaWakiKokoopaFire::at(actor);
+    let x = WakiPlayerPos::at(point).x();
+    let y = WakiPlayerPos::at(point).y();
+    if x < wk.unk_408() {
         return 0;
     }
-    if platform::read_f32(actor + 0x410) < x {
+    if wk.unk_410() < x {
         return 0;
     }
-    if platform::read_f32(actor + 0x40C) < y {
+    if wk.unk_40c() < y {
         return 0;
     }
 
     // observed: `countLeadingZeros(y < bottom) >> 5` is 1 when `y >= bottom`.
-    if y >= platform::read_f32(actor + 0x414) {
-        1
-    } else {
+    if y < wk.unk_414() {
         0
+    } else {
+        1
     }
 }
 
-/// Shifts the five-entry slot history at `+0x3EC..+0x3FC` and pushes a value.
-///
-/// The copy runs from the newest (`+0x3F8` into `+0x3FC`) down to the oldest
-/// (`+0x3EC` into `+0x3F0`); the incoming `value` then becomes the new
-/// `+0x3EC`.
+/// Pushes a new mode into the mode history, shifting the existing entries down and dropping the
+/// oldest one.
 ///
 /// # Original
 /// - Ghidra: `FUN_807496b0` at `0x807496B0` (40 bytes)
@@ -238,22 +227,20 @@ pub unsafe fn fn_80749650(actor: usize, point: usize) -> u32 {
 /// # Confidence
 /// high - every copy and the final store are literal.
 pub unsafe fn fn_807496b0(actor: usize, value: u32) {
-    let second = platform::read_u32(actor + 0x3F8);
-    let third = platform::read_u32(actor + 0x3F4);
-    let fourth = platform::read_u32(actor + 0x3F0);
-    let fifth = platform::read_u32(actor + 0x3EC);
-    platform::write_u32(actor + 0x3FC, second);
-    platform::write_u32(actor + 0x3F8, third);
-    platform::write_u32(actor + 0x3F4, fourth);
-    platform::write_u32(actor + 0x3F0, fifth);
-    platform::write_u32(actor + 0x3EC, value);
+    let wk = DaWakiKokoopaFire::at(actor);
+    let second = wk.unk_3f8();
+    let third = wk.unk_3f4();
+    let fourth = wk.unk_3f0();
+    let fifth = wk.unk_3ec();
+    wk.set_unk_3fc(second);
+    wk.set_unk_3f8(third);
+    wk.set_unk_3f4(fourth);
+    wk.set_unk_3f0(fifth);
+    wk.set_unk_3ec(value);
 }
 
-/// Reloads the wait timer from the parameter nibble, halved.
-///
-/// The nibble is `(word at +4 >> 12) & 0xF`; a zero nibble means the default
-/// `0x8C` ticks, otherwise `nibble * 0x3C`. The stored value is that count
-/// shifted right by one (an arithmetic shift, as in the C).
+/// Reloads the wait timer from the four-bit nibble of the spawn parameter: a non-zero nibble gives
+/// that many 60-tick units, and a zero nibble gives the default 140 ticks, halved.
 ///
 /// # Original
 /// - Ghidra: `FUN_807496e0` at `0x807496E0` (48 bytes)
@@ -276,16 +263,15 @@ pub unsafe fn fn_807496b0(actor: usize, value: u32) {
 /// # Confidence
 /// high - the nibble extraction, both constants and the shift are literal.
 pub unsafe fn fn_807496e0(actor: usize) {
-    let nibble = (platform::read_u32(actor + 4) >> 12) & 0xF;
+    let wk = DaWakiKokoopaFire::at(actor);
+    let fbase = FBase::at(actor);
+    let nibble = (fbase.params() >> 12) & 0xF;
     let ticks = if nibble == 0 { 0x8C } else { nibble * 0x3C };
-    platform::write_i32(actor + 0x3D0, (ticks as i32) >> 1);
+    wk.set_unk_3d0((ticks as i32) >> 1);
 }
 
-/// Reloads the wait timer from the parameter nibble, with jitter.
-///
-/// A non-zero nibble selects `nibble * 0x3C`; a zero nibble falls back to
-/// `0x8C` plus a random `0..0x7F` jitter from `0x8042A200`. The C performs two
-/// stores in the fallback branch; both are kept here.
+/// Reloads the wait timer from the spawn parameter nibble: nibble times 60 when it is non-zero,
+/// otherwise 140 plus a random value from 0 to 127.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749710` at `0x80749710` (56 bytes)
@@ -307,27 +293,23 @@ pub unsafe fn fn_807496e0(actor: usize) {
 /// # Confidence
 /// high - the branch, the mask and both stores are literal.
 pub unsafe fn fn_80749710(actor: usize) {
-    let nibble = (platform::read_u32(actor + 4) >> 12) & 0xF;
+    let wk = DaWakiKokoopaFire::at(actor);
+    let fbase = FBase::at(actor);
+    let nibble = (fbase.params() >> 12) & 0xF;
     if nibble != 0 {
-        platform::write_u32(actor + 0x3D0, nibble * 0x3C);
+        wk.set_unk_3d0((nibble * 0x3C) as i32);
         return;
     }
 
-    platform::write_u32(actor + 0x3D0, 0x8C);
+    wk.set_unk_3d0(0x8C as i32);
     // observed: the first store is overwritten immediately; both are kept
     // because the C emits both.
-    platform::write_u32(
-        actor + 0x3D0,
-        (platform::read_u32(0x8042_A200) & 0x7F) + 0x8C,
-    );
+    wk.set_unk_3d0(((platform::read_u32(0x8042_A200) & 0x7F) + 0x8C) as i32);
 }
 
-/// Counts how often each of the eight slot indices appears in the history.
-///
-/// The five history words `+0x3EC..+0x3FC` are compared against every index
-/// `0..7`; the counts are then sampled with `0x800B2EE0(0x10)` through the
-/// table at `0x807CE540` until an entry with fewer than three uses is found,
-/// or 30 attempts have been made.
+/// Draws a mode from 0 to 7. It counts how often each mode appears in the mode history, then draws
+/// entries from a table until it gets a mode used fewer than three times, giving up after 30 draws
+/// and returning the last one drawn.
 ///
 /// # Original
 /// - Ghidra: `FUN_807498c0` at `0x807498C0` (272 bytes)
@@ -365,7 +347,7 @@ pub unsafe fn fn_807498c0(actor: usize) -> u32 {
     let mut attempt = 0;
     loop {
         let roll = abi_call1!(0x800B_2EE0, 0x10) as usize;
-        let entry = platform::read_i32(crate::platform::rel(0x807C_E540) + roll * 4);
+        let entry = platform::read_i32(rel(0x807C_E540) + roll * 4);
         // observed: `lwzx r3,r30,r0` leaves the drawn entry in `r3` at both
         // exits; the caller (0x80749F60) uses it as the mode.
         if (entry as usize) < counts.len() && counts[entry as usize] < 3 {
@@ -379,10 +361,8 @@ pub unsafe fn fn_807498c0(actor: usize) -> u32 {
     }
 }
 
-/// Copies a player's world position (three words) to an output buffer.
-///
-/// The player object comes from `0x8005F900`; its `+0xAC`, `+0xB0` and `+0xB4`
-/// words are copied verbatim, so the floats keep their exact bit patterns.
+/// Copies a player's position (x, y, z) into a three-float output buffer. Its second argument is
+/// not used.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749c00` at `0x80749C00` (72 bytes)
@@ -407,15 +387,13 @@ pub unsafe fn fn_807498c0(actor: usize) -> u32 {
 /// high - the three copies are literal; the second argument is provably dead.
 pub unsafe fn fn_80749c00(out: usize, _unused: u32, player_index: u32) {
     let player = abi_call1!(0x8005_F900, player_index) as usize;
-    platform::write_u32(out, platform::read_u32(player + 0xAC));
-    platform::write_u32(out + 4, platform::read_u32(player + 0xB0));
-    platform::write_u32(out + 8, platform::read_u32(player + 0xB4));
+    platform::write_u32(out, DBaseActor::at(player).pos().x().to_bits());
+    platform::write_u32(out + 4, DBaseActor::at(player).pos().y().to_bits());
+    platform::write_u32(out + 8, DBaseActor::at(player).pos().z().to_bits());
 }
 
-/// Destroys a state object and optionally releases its storage.
-///
-/// Runs the generic state/name destructor `0x8015F800` and, when `free` is
-/// positive, `0x802B9280`. The receiver is returned unchanged.
+/// Destroys a state object and also frees its storage when the free flag is positive, then returns
+/// the state it was given.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074a1b0` at `0x8074A1B0` (88 bytes)
@@ -437,7 +415,7 @@ pub unsafe fn fn_80749c00(out: usize, _unused: u32, player_index: u32) {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_8074a1b0(state: usize, free: i32) -> usize {
+pub unsafe fn da_waki_kokoopa_fire_create(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -447,7 +425,8 @@ pub unsafe fn fn_8074a1b0(state: usize, free: i32) -> usize {
     state
 }
 
-/// Allocates and initialises the `0x420`-byte owner with vtable `0x80811358`.
+/// Allocates the object's memory block, runs the base class constructor on it and installs this
+/// class's vtable, then returns the new object or null if the allocation failed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749180` at `0x80749180` (76 bytes)
@@ -469,18 +448,18 @@ pub unsafe fn fn_8074a1b0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the size, the vtable store and the allocation call are literal.
-pub unsafe fn fn_80749180() -> usize {
+pub unsafe fn da_waki_kokoopa_fire_post_draw() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x420) as usize;
     if object != 0 {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
         platform::call1(0x8006_6FC0, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_1358));
+        platform::write_u32(object + 0x60, rel(0x8081_1358));
     }
     object
 }
 
-/// Runs the virtual at `+0x10` of the sub-object at `+0x394` and returns `1`.
+/// Hands the frame to the state manager's virtual method and returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749250` at `0x80749250` (48 bytes)
@@ -503,8 +482,9 @@ pub unsafe fn fn_80749180() -> usize {
 /// medium - the load, the double indirection and the constant result are
 /// literal; the export prints no arguments for the virtual, so no receiver is
 /// assumed here.
-pub unsafe fn fn_80749250(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
+pub unsafe fn da_waki_kokoopa_fire_execute(actor: usize) -> u32 {
+    let wk = DaWakiKokoopaFire::at(actor);
+    vmethod0(wk.unk_394_addr() as usize, 0x10);
     1
 }
 
@@ -512,15 +492,11 @@ pub unsafe fn fn_80749250(actor: usize) -> u32 {
 // Eight-way player-selection switch (0x807499D0..0x80749F60)
 // ---------------------------------------------------------------------------
 
-/// Copies one of eight candidate positions to `out`.
-///
-/// The switch selects the slot: `0`/`1` take the first two entries of the
-/// player list at `+0x3DC`; `2`/`3` take the last and second-to-last entries
-/// of the list clipped at zero; `4`/`5`/`6` take the nearest, highest and
-/// lowest entry by [`fn_80749d00`]/[`fn_80749de0`]/[`fn_80749e90`]; `7`
-/// blends the first two entries through `0x80749C50`. A list shorter than two
-/// entries forces mode `0`. The final statement adds the constant at
-/// `0x807CE580` to the `y` word.
+/// Writes the spawn point for the chosen mode. Modes 0 and 1 use the first and second player in the
+/// id list, modes 2 and 3 use the second-to-last and last entries, modes 4, 5 and 6 use the
+/// nearest, highest and lowest player on the axis set by the axis mode, and mode 7 blends the first
+/// two players. Fewer than two players forces mode 0, and any mode above 7 writes no point. The y
+/// value then gets a fixed offset added.
 ///
 /// # Original
 /// - Ghidra: `FUN_807499d0` at `0x807499D0` (560 bytes)
@@ -551,15 +527,15 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
     let mode = if count < 2 { 0 } else { mode };
 
     match mode {
-        0 => platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3DC))),
-        1 => platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3E0))),
+        0 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3DC))),
+        1 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3E0))),
         2 => {
             let mut index = count - 2;
             if index < 0 {
                 index = 0;
             }
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         3 => {
             let mut index = count - 1;
@@ -567,28 +543,28 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
                 index = 0;
             }
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         4 => {
-            let index = platform::in_frame(crate::platform::rel(0x8074_9D00u32), || fn_80749d00(actor));
+            let index = platform::in_frame(rel(0x8074_9D00u32), || fn_80749d00(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         5 => {
-            let index = platform::in_frame(crate::platform::rel(0x8074_9DE0u32), || fn_80749de0(actor));
+            let index = platform::in_frame(rel(0x8074_9DE0u32), || fn_80749de0(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         6 => {
-            let index = platform::in_frame(crate::platform::rel(0x8074_9E90u32), || fn_80749e90(actor));
+            let index = platform::in_frame(rel(0x8074_9E90u32), || fn_80749e90(actor));
             let slot = (actor as i32 + index * 4 + 0x3DC) as usize;
-            platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
+            platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(slot)));
         }
         7 => {
             // unknown: 0x80749C50 blends the first two entries; it has no
             // body because its first `0x80749C00` call loses both arguments.
             abi_call4!(
-                crate::platform::rel(0x8074_9C50),
+                rel(0x8074_9C50),
                 out,
                 actor,
                 platform::read_u32(actor + 0x3DC),
@@ -600,17 +576,12 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
 
     platform::write_f32(
         out + 4,
-        platform::read_f32(out + 4) + platform::read_f32(crate::platform::rel(0x807C_E580)),
+        platform::read_f32(out + 4) + platform::read_f32(rel(0x807C_E580)),
     );
 }
 
-/// Returns the list index whose player is closest to one camera axis.
-///
-/// The axis is chosen by the word at `+0x400`: `1` compares the players' `y`
-/// (`+0xB0`) with the second probe, anything else compares `x` (`+0xAC`) with
-/// the first. Both probes are `0x800B30C0`/`0x800B30E0`. The initial best
-/// distance is the float at `0x807CE58C`, so a list with no closer entry
-/// returns `-1`.
+/// Returns the index of the listed player whose coordinate on the chosen axis is closest to the
+/// camera's coordinate on that axis, or -1 if no player is closer than the starting bound.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749d00` at `0x80749D00` (224 bytes)
@@ -635,20 +606,21 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
 /// medium - the loop, the axis branch and the `ABS` comparisons are literal;
 /// the two probes' float results are modelled with [`call_f32_0`].
 pub unsafe fn fn_80749d00(actor: usize) -> i32 {
+    let wk = DaWakiKokoopaFire::at(actor);
     let camera_x = call_f32_0(0x800B_30C0);
     let camera_y = call_f32_0(0x800B_30E0);
-    let mut best = platform::read_f32(crate::platform::rel(0x807C_E58C)) as f64;
+    let mut best = platform::read_f32(rel(0x807C_E58C)) as f64;
     let mut best_index = -1i32;
 
-    for index in 0..platform::read_i32(actor + 0x3D4) {
+    for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
             platform::read_u32(actor + index as usize * 4 + 0x3DC)
         ) as usize;
-        let axis = if platform::read_i32(actor + 0x400) == 1 {
-            platform::read_f32(player + 0xB0) - camera_y
+        let axis = if wk.unk_400() == 1 {
+            DBaseActor::at(player).pos().y() - camera_y
         } else {
-            platform::read_f32(player + 0xAC) - camera_x
+            DBaseActor::at(player).pos().x() - camera_x
         };
         if (axis.abs() as f64) < best {
             best_index = index;
@@ -659,10 +631,8 @@ pub unsafe fn fn_80749d00(actor: usize) -> i32 {
     best_index
 }
 
-/// Returns the list index whose player is highest on the selected axis.
-///
-/// The axis branch is the same as [`fn_80749d00`]; the body keeps the largest
-/// coordinate, starting from the float at `0x807CE590`.
+/// Returns the index of the listed player with the largest coordinate on the chosen axis, or -1 if
+/// no player exceeds the starting bound.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749de0` at `0x80749DE0` (176 bytes)
@@ -686,18 +656,19 @@ pub unsafe fn fn_80749d00(actor: usize) -> i32 {
 /// # Confidence
 /// high - the maximum loop and both constants are literal.
 pub unsafe fn fn_80749de0(actor: usize) -> i32 {
-    let mut best = platform::read_f32(crate::platform::rel(0x807C_E590)) as f64;
+    let wk = DaWakiKokoopaFire::at(actor);
+    let mut best = platform::read_f32(rel(0x807C_E590)) as f64;
     let mut best_index = -1i32;
 
-    for index in 0..platform::read_i32(actor + 0x3D4) {
+    for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
             platform::read_u32(actor + index as usize * 4 + 0x3DC)
         ) as usize;
-        let axis = if platform::read_i32(actor + 0x400) == 1 {
-            platform::read_f32(player + 0xB0)
+        let axis = if wk.unk_400() == 1 {
+            DBaseActor::at(player).pos().y()
         } else {
-            platform::read_f32(player + 0xAC)
+            DBaseActor::at(player).pos().x()
         };
         if best < axis as f64 {
             best_index = index;
@@ -708,10 +679,8 @@ pub unsafe fn fn_80749de0(actor: usize) -> i32 {
     best_index
 }
 
-/// Returns the list index whose player is lowest on the selected axis.
-///
-/// The axis branch is the same as [`fn_80749d00`]; the body keeps the
-/// smallest coordinate, starting from the float at `0x807CE58C`.
+/// Returns the index of the listed player with the smallest coordinate on the chosen axis, or -1 if
+/// no player is below the starting bound.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749e90` at `0x80749E90` (176 bytes)
@@ -735,18 +704,19 @@ pub unsafe fn fn_80749de0(actor: usize) -> i32 {
 /// # Confidence
 /// high - the minimum loop and both constants are literal.
 pub unsafe fn fn_80749e90(actor: usize) -> i32 {
-    let mut best = platform::read_f32(crate::platform::rel(0x807C_E58C)) as f64;
+    let wk = DaWakiKokoopaFire::at(actor);
+    let mut best = platform::read_f32(rel(0x807C_E58C)) as f64;
     let mut best_index = -1i32;
 
-    for index in 0..platform::read_i32(actor + 0x3D4) {
+    for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
             platform::read_u32(actor + index as usize * 4 + 0x3DC)
         ) as usize;
-        let axis = if platform::read_i32(actor + 0x400) == 1 {
-            platform::read_f32(player + 0xB0)
+        let axis = if wk.unk_400() == 1 {
+            DBaseActor::at(player).pos().y()
         } else {
-            platform::read_f32(player + 0xAC)
+            DBaseActor::at(player).pos().x()
         };
         if (axis as f64) < best {
             best_index = index;
@@ -757,12 +727,8 @@ pub unsafe fn fn_80749e90(actor: usize) -> i32 {
     best_index
 }
 
-/// Builds and publishes the four-entry per-player height ranking.
-///
-/// Every slot starts at the `-500000.0` "absent" sentinel; live slots whose
-/// active-player mask bit is set read the player's `+0xAC` or `+0xB0` lane
-/// depending on the mode word at `+0x400`. A descending selection sort over the
-/// four pairs then publishes the ids at `+0x3DC..+0x3E8`.
+/// Ranks up to four active players by the coordinate chosen by the axis mode, stores their ids in
+/// the player id list from highest to lowest, and returns the number of active players.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749750` at `0x80749750` (360 bytes)
@@ -785,10 +751,11 @@ pub unsafe fn fn_80749e90(actor: usize) -> i32 {
 /// high - both loops are fixed-bound, the sentinel and the mask are literal, and
 /// every stack array is fully written before the sort reads it.
 pub unsafe fn fn_80749750(this: usize) -> u32 {
-    let sentinel = platform::read_f32(crate::platform::rel(0x807C_E53C)); // -500000.0
+    let wk = DaWakiKokoopaFire::at(this);
+    let sentinel = platform::read_f32(rel(0x807C_E53C)); // -500000.0
     let mut values = [sentinel; 4];
     let mut ids = [0u32; 4];
-    let mode = platform::read_i32(this + 0x400);
+    let mode = wk.unk_400();
     // observed: `r31` counts the active players and is `mr r3,r31` at the
     // exit; the caller (0x80749F60) stores it at `+0x3D4`.
     let mut count = 0u32;
@@ -800,9 +767,9 @@ pub unsafe fn fn_80749750(this: usize) -> u32 {
         if player != 0 && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << slot)) != 0 {
             count += 1;
             values[slot] = if mode == 1 {
-                platform::read_f32(player + 0xAC)
+                DBaseActor::at(player).pos().x()
             } else {
-                platform::read_f32(player + 0xB0)
+                DBaseActor::at(player).pos().y()
             };
         }
         slot += 1;
@@ -821,18 +788,15 @@ pub unsafe fn fn_80749750(this: usize) -> u32 {
         first += 1;
     }
 
-    platform::write_u32(this + 0x3DC, ids[0]);
-    platform::write_u32(this + 0x3E0, ids[1]);
-    platform::write_u32(this + 0x3E4, ids[2]);
-    platform::write_u32(this + 0x3E8, ids[3]);
+    wk.set_unk_3dc(ids[0]);
+    wk.set_unk_3e0(ids[1]);
+    wk.set_unk_3e4(ids[2]);
+    wk.set_unk_3e8(ids[3]);
     count
 }
 
-/// Calls the `r12`-descriptor dispatcher at `0x802DCC24`.
-///
-/// The caller builds the descriptor as
-/// `0x807CE508 + *(param_2 + 0x400) * 12`; the dispatcher reads that descriptor
-/// from `r12` and indexes its two-level table with `r4 + descriptor[0]`.
+/// Looks up the table entry selected by the object's axis mode and calls its function through the
+/// shared dispatcher, passing the first argument, the object, the third argument and the table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749310` at `0x80749310` (56 bytes)
@@ -863,7 +827,7 @@ pub unsafe fn fn_80749750(this: usize) -> u32 {
 pub unsafe fn fn_80749310(param_1: u32, param_2: u32, param_3: u32) {
     // observed: `lis r6,0x807d` / `addi r6,r6,-6904`, `lwz r0,0x400(r4)`,
     // `mulli r0,r0,12`, `add r12,r6,r0`, `bl 0x802DCC24`.
-    let table = crate::platform::rel(0x807C_E508u32);
+    let table = rel(0x807C_E508u32);
     let desc = table.wrapping_add(platform::read_u32(param_2 as usize + 0x400).wrapping_mul(12)) as usize;
     let delta = platform::read_u32(desc);
     let index = platform::read_i32(desc + 4);
@@ -876,11 +840,8 @@ pub unsafe fn fn_80749310(param_1: u32, param_2: u32, param_3: u32) {
     platform::call4(target as usize, param_1, object, param_3, table);
 }
 
-/// Builds the 12-byte record for this object and submits it to `0x80064610`.
-///
-/// Fills a 20-byte scratch block with `0x80749310(block, this, param)` (which
-/// selects a 12-byte table entry via `this[+0x400]`), then calls
-/// `0x80064610(0x118, (this[+4] >> 12) & 0x30, block, 0, 0)`.
+/// Builds a five-word spawn record through the selector helper and submits the spawn of the fire
+/// actor, using two bits of the spawn parameter as the spawn flags.
 ///
 /// # Original
 /// - Ghidra: `FUN_807492b0` at `0x8074_92B0` (84 bytes)
@@ -906,15 +867,16 @@ pub unsafe fn fn_80749310(param_1: u32, param_2: u32, param_3: u32) {
 /// high - `rlwinm r4,r0,20,26,27` folds to `(x >> 12) & 0x30`; the `0x118` id and
 /// the zero arguments are literal.
 pub unsafe fn fn_807492b0(this: usize, param: u32) {
+    let fbase = FBase::at(this);
     // observed: Ghidra sizes the block as 20 bytes (`auStack_18[20]`).
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(
-        crate::platform::rel(0x8074_9310),
+        rel(0x8074_9310),
         record.as_mut_ptr() as u32,
         this as u32,
         param,
     );
-    let flags = (platform::read_u32(this + 4) >> 12) & 0x30;
+    let flags = (fbase.params() >> 12) & 0x30;
     abi_call5!(
         0x8006_4610,
         0x118u32,
@@ -925,11 +887,8 @@ pub unsafe fn fn_807492b0(this: usize, param: u32) {
     );
 }
 
-/// Blends two player positions between the two ids and stores the result.
-///
-/// Samples the world position of both player indices through [`fn_80749c00`]
-/// and writes `(1.0 - t) * first + t * second` for x and y with `t = 0.5`
-/// (`0x807CE584`/`0x807CE588`), plus the actor's `+0xB4` height for z.
+/// Writes a blend of two players' x and y positions, each weighted by fixed constants, and copies
+/// the actor's z value as the z of the output.
 ///
 /// # Original
 /// - Ghidra: `FUN_80749c50` at `0x80749C50` (164 bytes)
@@ -957,13 +916,13 @@ pub unsafe fn fn_807492b0(this: usize, param: u32) {
 /// raw words show `r4` still holding `param_2` and `r5` holding `param_3` /
 /// `param_4`; the multiply/add order is the `fmuls` chain at `0x80749CA0`.
 pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_index: u32) {
-    let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
-    platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(first.as_mut_ptr() as usize, actor as u32, first_index));
-    let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
-    platform::in_frame(crate::platform::rel(0x8074_9C00u32), || fn_80749c00(second.as_mut_ptr() as usize, actor as u32, second_index));
+    let mut first = GuestLocal::new([0u32; 3]);
+    platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(first.as_mut_ptr() as usize, actor as u32, first_index));
+    let mut second = GuestLocal::new([0u32; 3]);
+    platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(second.as_mut_ptr() as usize, actor as u32, second_index));
 
-    let low = platform::read_f32(crate::platform::rel(0x807C_E584));
-    let high = platform::read_f32(crate::platform::rel(0x807C_E588));
+    let low = platform::read_f32(rel(0x807C_E584));
+    let high = platform::read_f32(rel(0x807C_E588));
     let span = high - low;
 
     platform::write_f32(
@@ -1002,8 +961,7 @@ pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_ind
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Forwards a draw call to the embedded interface object and returns the result of its method.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074a2d0` at `0x8074A2D0` (48 bytes)
@@ -1026,7 +984,7 @@ pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_ind
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074a2d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_waki_kokoopa_fire_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1055,8 +1013,7 @@ pub unsafe fn fn_8074a2d0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Forwards a pre-draw call to the embedded interface object and returns the result of its method.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074a300` at `0x8074A300` (48 bytes)
@@ -1079,6 +1036,6 @@ pub unsafe fn fn_8074a2d0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074a300(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_waki_kokoopa_fire_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

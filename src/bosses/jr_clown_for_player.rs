@@ -18,7 +18,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - writable object storage allocated by [`fn_806a2290`].
+/// * `actor` - writable object storage allocated by [`da_jr_clown_for_player_c_class_init`].
 ///
 /// # Returns
 /// The same `actor` pointer.
@@ -36,7 +36,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every store and both helper calls are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806a2e00(actor: usize) -> usize {
+pub unsafe fn da_jr_clown_for_player_construct(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800A2D20.
     abi_call1!(0x800A_2D20, actor);
     platform::write_u32(actor + DaJrClownForPlayer::OFFSET_VPTR, crate::platform::rel(0x807F_2868));
@@ -69,11 +69,11 @@ pub unsafe fn fn_806a2e00(actor: usize) -> usize {
 ///
 /// # Safety
 /// `this` must be zero or a live object of the class built by
-/// [`fn_806a2e00`].
+/// [`da_jr_clown_for_player_construct`].
 ///
 /// # Confidence
 /// high - the three releases, the free guard and the return are explicit.
-pub unsafe fn fn_806a2ec0(this: usize, free: i32) -> usize {
+pub unsafe fn da_jr_clown_for_player_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + DaJrClownForPlayer::OFFSET_EFFECT != 0 {
             abi_call2!(0x802D_7B20, this + DaJrClownForPlayer::OFFSET_EFFECT, 0);
@@ -230,7 +230,7 @@ pub unsafe fn fn_806a3100(this: usize) -> u32 {
 /// medium - the guards, calls and string constants are literal; the roles of
 /// `0x80056CF0`-family queries and `0x8082BA88`/`0x8082BA08` are `// inferred:`
 /// state descriptors.
-pub unsafe fn fn_806a33e0(this: usize, mode: u32) {
+pub unsafe fn da_jr_clown_for_player_post_execute(this: usize, mode: u32) {
     if mode == 2 {
         let interface = vmethod0(this + DaJrClownForPlayer::OFFSET_UNK_394, 0x28) as usize;
         if vmethod1(interface, 0x18, crate::platform::rel(0x8082_BA88)) != 0 {
@@ -326,7 +326,7 @@ pub unsafe fn fn_806a3570(this: usize, slot: u32) {
 /// both arguments; `this`/`other` are restored from the field roles
 /// (`+0x738` receives the second pointer), and every remaining call and store
 /// is literal.
-pub unsafe fn fn_806a3700(this: usize, other: usize) -> u32 {
+pub unsafe fn da_jr_clown_for_player_player_enter(this: usize, other: usize) -> u32 {
     // observed: 0x802DCD74 is the register-save thunk; it returns the two
     // caller-saved pointers in r3 (this) and r4 (other).
     if DaJrClownForPlayer::at(this).unk_e94() == 0 {
@@ -438,7 +438,7 @@ pub unsafe fn fn_806a3700(this: usize, other: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - live rider actor; mounted pointer `+0x738`.
-/// * `other` - forwarded to [`fn_806a3700`] after the detach.
+/// * `other` - forwarded to [`da_jr_clown_for_player_player_enter`] after the detach.
 ///
 /// # Returns
 /// Nothing.
@@ -446,7 +446,7 @@ pub unsafe fn fn_806a3700(this: usize, other: usize) -> u32 {
 /// # Side effects
 /// Clears the two speed words `+0x114`/`+0x11C`, stops animation `2` on the
 /// mounted actor (`0x800B3750`, `0x3C` ticks), queues sound `0x2A7`, clears
-/// `+0x738`, sets the mount flag `+0xE94`, and re-runs [`fn_806a3700`].
+/// `+0x738`, sets the mount flag `+0xE94`, and re-runs [`da_jr_clown_for_player_player_enter`].
 ///
 /// # Safety
 /// `this` must be live and `+0x738` must hold a live mounted actor.
@@ -475,7 +475,7 @@ pub unsafe fn fn_806a3960(this: usize, other: usize) {
 
     DaJrClownForPlayer::at(this).set_rider(0);
     DaJrClownForPlayer::at(this).set_unk_e94(1);
-    platform::in_frame(crate::platform::rel(0x806A_3700u32), || fn_806a3700(this, other));
+    platform::in_frame(crate::platform::rel(0x806A_3700u32), || da_jr_clown_for_player_player_enter(this, other));
 }
 
 /// Rebuilds the mounted actor's orientation matrix from the rider's facing.
@@ -710,7 +710,7 @@ pub unsafe fn fn_806a3dd0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four rate constants and both animation writes are literal.
-pub unsafe fn fn_806a4030(this: usize, mode: i32) {
+pub unsafe fn da_jr_clown_for_player_set_player_emblem(this: usize, mode: i32) {
     let mut animation = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaJrClownForPlayer::OFFSET_RES_FILE, crate::platform::rel(0x807F_27F0u32))]);
     DaJrClownForPlayer::at(this).set_unk_5e8(animation[0]);
     abi_call5!(
@@ -779,11 +779,11 @@ pub unsafe fn fn_806a4110(this: usize) -> u32 {
     if special != 0 {
         let radius = actor_method0_f32(special, 0x314);
         let point = crate::platform::GuestLocal::new( [
-            platform::read_f32(special + 0xAC),
-            platform::read_f32(special + 0xB0) - radius,
-            platform::read_f32(special + 0xB4),
+            DBaseActor::at(special).pos().x(),
+            DBaseActor::at(special).pos().y() - radius,
+            DBaseActor::at(special).pos().z(),
         ]);
-        if fn_806a42c0(this, point.as_ptr() as usize, special + 0xE8) != 0 {
+        if fn_806a42c0(this, point.as_ptr() as usize, special + DBaseActor::OFFSET_SPEED) != 0 {
             return 1;
         }
     }
@@ -974,7 +974,7 @@ pub unsafe fn fn_806a44a0(this: usize) {
 ///
 /// # Confidence
 /// high - the two clears, the animation stop and both flag writes are literal.
-pub unsafe fn fn_806a4c20(this: usize) {
+pub unsafe fn da_jr_clown_for_player_initialize_state_drone(this: usize) {
     DBaseActor::at(this as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A390))));
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A390))));
 
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_806a4c20(this: usize) {
 /// # Confidence
 /// medium - every store is literal; the roles of the `0x94` message and the
 /// `+0x500` counter are `// inferred:`.
-pub unsafe fn fn_806a5340(this: usize) {
+pub unsafe fn da_jr_clown_for_player_initialize_state_end_demo(this: usize) {
     DBaseActor::at(this as usize).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A390))));
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A3F8)))); // -0.4f
     DaJrClownForPlayer::at(this).set_unk_e8c(1);
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_806a5340(this: usize) {
 /// high - every store and callee argument is literal. The export's
 /// `unaff_GQR0` head/tail blocks are the documented `f31` spill noise
 /// (`docs/REL_ELF_MAPPING.md`); the only `psq` pair is that save/restore.
-pub unsafe fn fn_806a53e0(this: usize) {
+pub unsafe fn da_jr_clown_for_player_execute_state_end_demo(this: usize) {
     vmethod0(this + DaJrClownForPlayer::OFFSET_UNK_544, 0x1C);
 
     if abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0) != 0
@@ -1192,7 +1192,7 @@ pub unsafe fn fn_806a53e0(this: usize) {
 /// # Confidence
 /// high - all eleven virtual slots, both clamps, the message cell `0x8082B984`
 /// and every store offset are literal.
-pub unsafe fn fn_806a4ca0(this: usize) {
+pub unsafe fn da_jr_clown_for_player_execute_state_drone(this: usize) {
     vmethod0(this + DaJrClownForPlayer::OFFSET_UNK_544, 0x1C);
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_A390)); // 0.0
@@ -1240,7 +1240,7 @@ pub unsafe fn fn_806a4ca0(this: usize) {
 }
 
 
-/// Allocates `0xFD0` bytes and forwards to [`fn_806a2e00`].
+/// Allocates `0xFD0` bytes and forwards to [`da_jr_clown_for_player_construct`].
 ///
 /// # Original
 /// `FUN_806A2290`, `0x806a2290`, 48 bytes,
@@ -1255,17 +1255,17 @@ pub unsafe fn fn_806a4ca0(this: usize) {
 /// `void`; the pointer is returned for the factory chain.
 ///
 /// # Side effects
-/// Calls [`fn_806a2e00`] with the freshly allocated object.
+/// Calls [`da_jr_clown_for_player_construct`] with the freshly allocated object.
 ///
 /// # Safety
-/// The allocator and [`fn_806a2e00`]'s dependencies must be ready.
+/// The allocator and [`da_jr_clown_for_player_construct`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_806a2290() -> usize {
+pub unsafe fn da_jr_clown_for_player_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xFD0) as usize;
     if actor != 0 {
-        platform::in_frame(crate::platform::rel(0x806A_2E00u32), || fn_806a2e00(actor));
+        platform::in_frame(crate::platform::rel(0x806A_2E00u32), || da_jr_clown_for_player_construct(actor));
     }
     actor
 }
@@ -1278,19 +1278,19 @@ pub unsafe fn fn_806a2290() -> usize {
 // Three clusters inside the `0x806A` bucket.
 //
 // The first is the `0xFD0`-byte unnamed actor whose constructor is
-// [`fn_806a2e00`] (wave 21): vtable `0x807F2868` at `+0x60`, position
+// [`da_jr_clown_for_player_construct`] (wave 21): vtable `0x807F2868` at `+0x60`, position
 // `+0xAC..+0xB4`, facing `+0xE8`/`+0xEC`, angles `+0x100..+0x104`, two
 // speeds at `+0x114`/`+0x11C`, animation state `+0x148`, collision block
 // `+0x1EC`, state word `+0x360`, the mounted actor pointer `+0x738`, the
 // four-axis motion record `+0xD54..+0xD74`, the `0x8007F7A0` timer at
 // `+0xD78` and the flag/mode bytes `+0xE8C..+0xEA8`. The rider is mounted by
-// [`fn_806a3700`] through the `getin` animation and the four
+// [`da_jr_clown_for_player_player_enter`] through the `getin` animation and the four
 // `Wm_jr_*stepon` effects, and every other body here drives either that
 // mount or the rider's own state ids `0x14`/`0x15`/`0x9F`. The bodies run
 // from `0x806A2CA0` to `0x806A5810`.
 //
 // The second is the destructor of the `0x860`-byte unnamed sibling built by
-// [`fn_806a9740`] (wave 21), at `0x806A9870`.
+// [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`] (wave 21), at `0x806A9870`.
 //
 // The third is the small target seeker at `0x806AF9F0..0x806AFE38`: it walks
 // the profile-`0x1A3`/`0x1A4` actor lists for a caller-supplied tag byte,
@@ -1312,7 +1312,7 @@ pub unsafe fn fn_806a2290() -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// When `other` is in mode `1`: mounts the rider through [`fn_806a3700`] when
+/// When `other` is in mode `1`: mounts the rider through [`da_jr_clown_for_player_player_enter`] when
 /// none of the tags `0x44`/`0x45`/`0x46` is set, then either plays the
 /// two-float `+0x3FC` virtual on `other` (rate `4.0`), or - when `this` is
 /// already jumping and `other` asked for tag `0x1C` - forwards to the mounted
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_806a2290() -> usize {
 /// medium - every guard, tag and dispatch is literal; the meanings of the
 /// `0x80056CF0` tag query and of the `+0x2D4` mode test are `// inferred:`.
 pub unsafe fn fn_806a2ca0(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    if DActor::at(other).kind() != 1 {
         return;
     }
 
@@ -1339,7 +1339,7 @@ pub unsafe fn fn_806a2ca0(this: usize, other: usize) {
 
     let mut mounted = 0;
     if !tagged {
-        mounted = platform::in_frame(crate::platform::rel(0x806A_3700u32), || fn_806a3700(this, other));
+        mounted = platform::in_frame(crate::platform::rel(0x806A_3700u32), || da_jr_clown_for_player_player_enter(this, other));
     }
     if mounted != 0 {
         return;
@@ -1349,11 +1349,11 @@ pub unsafe fn fn_806a2ca0(this: usize, other: usize) {
     // only on the second arm.
     if abi_call2!(0x8005_6CF0, other, 0x1C) == 0 || actor_method0(this, 0x2D4) != 0 {
         if !tagged {
-            let push = ptr_at(ptr_at(other + 0x60) + 0x3FC);
+            let push = actor_method(other, 0x3FC);
             call_f32x2_u32x4(
                 push,
                 4.0,
-                platform::read_f32(other + 0xE8),
+                DBaseActor::at(other).speed().x(),
                 other as u32,
                 1,
                 0,
@@ -1539,8 +1539,7 @@ pub unsafe fn fn_806a23b0(this: usize, other: usize) {
     }
 
     let magnitude = if delta <= zero { -delta } else { delta };
-    let vtable = platform::read_u32(this + DaJrClownForPlayer::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x314) as usize;
+    let method = actor_method(this, 0x314);
     let radius = call_f32_1(method, this as u32) + platform::read_f32(other + DActor::OFFSET_CC + 0x24);
 
     let mut penetration = radius - magnitude;

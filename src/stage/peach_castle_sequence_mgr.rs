@@ -36,7 +36,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the allocation and call are explicit; Ghidra drops the `r3`
 /// argument, which is restored here from the callee's body.
-pub unsafe fn fn_807205d0() -> usize {
+pub unsafe fn da_peach_castle_sequence_mgr_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x398) as usize;
     if actor != 0 {
         // observed: the C prints `FUN_80720630()` with no arguments, but the
@@ -62,7 +62,7 @@ pub unsafe fn fn_807205d0() -> usize {
 /// # Side effects
 /// Calls `0x80064110`, installs the class vtable `0x80809F38` at `+0x60`, then
 /// stores `0x80162B00(0x168, this, 0, 0)` in the global `0x808301F8`. This is the
-/// in-place tail that [`fn_807205d0`] reaches after its `0x398`-byte allocation.
+/// in-place tail that [`da_peach_castle_sequence_mgr_c_class_init`] reaches after its `0x398`-byte allocation.
 ///
 /// # Safety
 /// `this` must be a zeroed object at least `0x168` bytes long.
@@ -70,7 +70,7 @@ pub unsafe fn fn_807205d0() -> usize {
 /// # Confidence
 /// high - the vtable, the size and the global are literal; the allocator role of
 /// `0x80162B00` is `// observed:` from this store and the wave-30 note.
-pub unsafe fn fn_80720630(this: usize) -> usize {
+pub unsafe fn peach_castle_sequence_mgr_finish_construct(this: usize) -> usize {
     platform::call1(0x8006_4110, this as u32);
     platform::write_u32(this + crate::game::layouts::DaPeachCastleSequenceMgrObj::OFFSET_VPTR, crate::platform::rel(0x8080_9F38));
     platform::write_u32(crate::platform::rel(0x8083_01F8), abi_call4!(0x8016_2B00, 0x168, this, 0, 0));

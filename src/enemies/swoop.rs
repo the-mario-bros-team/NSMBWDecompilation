@@ -883,7 +883,7 @@ pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
 /// 4. compare the two suffixes with `0x802E1AB4` and report equality.
 ///
 /// The callee names are not printed by this export; the colon arithmetic and
-/// the compare match the same helper pair used by [`fn_80a05ba0`].
+/// the compare match the same helper pair used by [`da_en_buku_post_delete`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d230` at `0x80A0D230` (136 bytes)
@@ -1864,7 +1864,7 @@ pub unsafe fn fn_80a0b5e0(this: usize) {
 ///
 /// # Confidence
 /// medium - every store and the table index are literal; the record layout is
-/// the one already documented for [`fn_80b005e0`], but its field meanings are
+/// the one already documented for [`install_default_attack_block`], but its field meanings are
 /// still unresolved.
 pub unsafe fn fn_80a0b690(this: usize) {
     let index = call2(W98_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;

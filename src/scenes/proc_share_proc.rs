@@ -36,7 +36,7 @@ use crate::game::actor::*;
 ///
 /// # Confidence
 /// high - the call order, operands and conditional store are explicit.
-pub unsafe fn fn_8000f270(this: usize, param_2: u32, param_3: u32) -> bool {
+pub unsafe fn proc_share_proc_create(this: usize, param_2: u32, param_3: u32) -> bool {
     // observed 0x8000F280: `0x8016A690(this + 8, param_3, 0x20)`.
     call3(FN_8016A690, (this + 8) as u32, param_3, 0x20);
 

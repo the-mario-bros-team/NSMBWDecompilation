@@ -77,7 +77,7 @@ pub unsafe fn fn_80747c30(actor: usize) {
 /// # Confidence
 /// high - the size, the vtable store and the allocation call are literal;
 /// `0x80066FC0` is printed without a receiver, so `platform::call0` keeps the
-/// same shape as [`fn_807429c0`]'s base call.
+/// same shape as [`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`]'s base call.
 pub unsafe fn fn_80747830() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F0) as usize;
     if object != 0 {

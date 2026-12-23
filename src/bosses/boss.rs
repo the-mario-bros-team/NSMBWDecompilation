@@ -1,10 +1,10 @@
 //! `dEnBoss_c`, the base of every boss actor (16 functions, `0x800983C0..0x8009AC70`).
 //!
 //! `dEnBoss_c` adds to `dEn_c` what all bosses share: the reaction to a stomp
-//! ([`fn_80098d90`], `fumiProc`), the countdown that runs while the boss recovers
-//! ([`fn_80098830`], `preExecute`), its own heap ([`fn_80098700`], `allocate`) and a sound
-//! object whose playing sounds follow the boss ([`fn_80098900`], `postExecute`). Start with the
-//! constructor [`fn_800983c0`]; the fields are in `layouts/bosses/dEnBoss_c.json`. The rest are
+//! ([`d_en_boss_fumi_proc`], `fumiProc`), the countdown that runs while the boss recovers
+//! ([`d_en_boss_pre_execute`], `preExecute`), its own heap ([`d_en_boss_allocate`], `allocate`) and a sound
+//! object whose playing sounds follow the boss ([`d_en_boss_post_execute`], `postExecute`). Start with the
+//! constructor [`d_en_boss_construct`]; the fields are in `layouts/bosses/dEnBoss_c.json`. The rest are
 //! the state-ID helpers and the two states that forward to `dEn_c`'s.
 
 #![allow(unused_imports)]
@@ -28,8 +28,8 @@ const HANDLE_DTOR: u32 = 0x8004_6490;
 /// Byte that makes any hit drain all hit points at once.
 const FLAG_INSTANT_DEFEAT: usize = W84_B_DRAIN_MODE;
 
-/// Slots of `dEnBoss_c`'s actor vtable that [`fn_80098d90`], [`fn_80098830`] and
-/// [`fn_80098700`] call. The `_34C`-style suffix is the slot; what a subclass does there is
+/// Slots of `dEnBoss_c`'s actor vtable that [`d_en_boss_fumi_proc`], [`d_en_boss_pre_execute`] and
+/// [`d_en_boss_allocate`] call. The `_34C`-style suffix is the slot; what a subclass does there is
 /// not known from the base class.
 mod slot {
     /// Called by `allocate` with the boss's heap current: the hooks that load models.
@@ -68,7 +68,15 @@ mod slot {
 /// # Safety
 /// `actor` must be a live actor.
 pub(crate) unsafe fn actor_method(actor: usize, slot: usize) -> usize {
-    read_u32(read_u32(actor + DActor::OFFSET_VPTR) as usize + slot) as usize
+    actor_method(actor, slot)
+}
+
+/// Function address in slot `slot` of an object whose vtable pointer is its first word.
+///
+/// # Safety
+/// `object` must be a live object with a vtable at `+0`.
+pub(crate) unsafe fn object_method(object: usize, slot: usize) -> usize {
+    read_u32(read_u32(object) as usize + slot) as usize
 }
 
 // ---------------------------------------------------------------------------
@@ -96,7 +104,7 @@ pub(crate) unsafe fn actor_method(actor: usize, slot: usize) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the free condition match the listing.
-pub unsafe fn fn_8009a960(this: usize, size: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_boss_destruct(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if size > 0 {
@@ -132,17 +140,16 @@ pub unsafe fn fn_8009a960(this: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_8009aaa0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_en_boss_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let parent = read_u32(node + 0x30) as usize;
-        let vtable = read_u32(parent) as usize;
-        if platform::call1(read_u32(vtable + 0x0C) as usize, parent as u32) != 0 {
+        if platform::call1(object_method(parent, 0x0C), parent as u32) != 0 {
             return node;
         }
         node = parent;
     }
-    platform::in_frame(0x8009_AAA0u32, || fn_8009aaa0(node))
+    platform::in_frame(0x8009_AAA0u32, || s_f_state_virtual_id_d_en_boss_super_id(node))
 }
 
 // ---------------------------------------------------------------------------
@@ -153,7 +160,7 @@ pub unsafe fn fn_8009aaa0(this: usize) -> usize {
 /// their last `:`.
 ///
 /// # Original
-/// - `FUN_8009ab80` at `0x8009AB80` (136 bytes). The same body as `fn_800b0690`.
+/// - `FUN_8009ab80` at `0x8009AB80` (136 bytes). The same body as `s_f_state_id_d_en_toride_kokoopa_is_same_name`.
 ///
 /// # Arguments
 /// - `this`: object whose vtable slot `+0x20` returns its name string.
@@ -170,14 +177,13 @@ pub unsafe fn fn_8009aaa0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_8009ab80(this: usize, path: usize) -> bool {
+pub unsafe fn s_f_state_id_d_en_boss_is_same_name(this: usize, path: usize) -> bool {
     let mut wanted = path;
     let colon = platform::call2(0x802E_1C40, path as u32, b':' as u32);
     if colon != 0 {
         wanted = colon as usize + 1;
     }
-    let vtable = read_u32(this) as usize;
-    let name = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let name = platform::call1(object_method(this, 0x20), this as u32);
     let name_colon = platform::call2(0x802E_1C40, name, b':' as u32);
     platform::call2(0x802E_1AB4, name_colon + 1, wanted as u32) == 0
 }
@@ -207,7 +213,7 @@ pub unsafe fn fn_8009ab80(this: usize, path: usize) -> bool {
 ///
 /// # Confidence
 /// high - every store and call matches the listing.
-pub unsafe fn fn_800983c0(this: usize) -> usize {
+pub unsafe fn d_en_boss_construct(this: usize) -> usize {
     platform::call1(0x8009_4E80, this as u32);
     let boss = DEnBoss::at(this);
     write_u32(this + DEnBoss::OFFSET_VPTR, VTABLE);
@@ -267,7 +273,7 @@ pub unsafe fn fn_800983c0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_800985b0(this: usize, size: i32) -> usize {
+pub unsafe fn d_en_boss_destruct(this: usize, size: i32) -> usize {
     if this != 0 {
         let boss = DEnBoss::at(this);
         platform::call4(0x802D_CA98, boss.handles_addr(), HANDLE_DTOR, HANDLE_SIZE as u32, HANDLE_COUNT);
@@ -303,7 +309,7 @@ pub unsafe fn fn_800985b0(this: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - matches the listing; the callee names come from the symbol map.
-pub unsafe fn fn_80098700(this: usize) {
+pub unsafe fn d_en_boss_allocate(this: usize) {
     let allocator = DEnBoss::at(this).allocator_addr();
     platform::call6(
         0x8016_A960,
@@ -343,8 +349,8 @@ pub unsafe fn fn_80098700(this: usize) {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_80098830(this: usize) -> u32 {
-    if platform::in_frame(0x8009_5240u32, || fn_80095240(this)) == 0 {
+pub unsafe fn d_en_boss_pre_execute(this: usize) -> u32 {
+    if platform::in_frame(0x8009_5240u32, || d_en_pre_execute(this)) == 0 {
         return 0;
     }
     let boss = DEnBoss::at(this);
@@ -388,16 +394,14 @@ pub unsafe fn fn_80098830(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - matches the listing; what the tag means is not known.
-pub unsafe fn fn_80098ad0(this: usize) -> u32 {
+pub unsafe fn d_en_boss_is_quake_damage(this: usize) -> u32 {
     if DEnBoss::at(this).quake_taken() != 0 {
         return 0;
     }
     let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
-    let vtable = read_u32(state_manager) as usize;
-    let state = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
-    let state_vtable = read_u32(state) as usize;
+    let state = platform::call1(object_method(state_manager, 0x28), state_manager as u32) as usize;
     let tagged = platform::call2(
-        read_u32(state_vtable + 0x14) as usize,
+        object_method(state, 0x14),
         state as u32,
         W84_DESC_803576B4 as u32,
     );
@@ -432,7 +436,7 @@ pub unsafe fn fn_80098ad0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_80098d90(this: usize, other: usize) {
+pub unsafe fn d_en_boss_fumi_proc(this: usize, other: usize) {
     let boss = DEnBoss::at(this);
     let record = boss.hit_points() as usize;
     if read_u8(FLAG_INSTANT_DEFEAT) == 0 {
@@ -490,27 +494,27 @@ pub unsafe fn fn_80098d90(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_8009ac40(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_boss_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// `sFStateID_c::finalizeState`: as [`fn_8009ac40`], with the record at `+0x24`.
+/// `sFStateID_c::finalizeState`: as [`s_f_state_id_d_en_boss_execute_state`], with the record at `+0x24`.
 ///
 /// # Original
 /// - `FUN_8009ac70` at `0x8009AC70` (48 bytes).
 ///
 /// # Arguments
-/// - `first`, `second`: as [`fn_8009ac40`].
+/// - `first`, `second`: as [`s_f_state_id_d_en_boss_execute_state`].
 ///
 /// # Side effects
 /// Those of the member.
 ///
 /// # Safety
-/// As [`fn_8009ac40`].
+/// As [`s_f_state_id_d_en_boss_execute_state`].
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_8009ac70(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_en_boss_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -534,7 +538,7 @@ pub unsafe fn fn_8009ac70(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_80099f80(this: usize) {
+pub unsafe fn d_en_boss_initialize_state_die_fire(this: usize) {
     platform::call1(actor_method(this, slot::FORWARD_16C), this as u32);
 }
 
@@ -554,11 +558,11 @@ pub unsafe fn fn_80099f80(this: usize) {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_80099fa0(this: usize) {
+pub unsafe fn d_en_boss_execute_state_die_fire(this: usize) {
     platform::call1(actor_method(this, slot::FORWARD_170), this as u32);
 }
 
-/// `dEnBoss_c::initializeState_DieShell`: the same body as [`fn_80099f80`].
+/// `dEnBoss_c::initializeState_DieShell`: the same body as [`d_en_boss_initialize_state_die_fire`].
 ///
 /// # Original
 /// - `FUN_80099fe0` at `0x80099FE0` (16 bytes; table slot `+0x2A4`).
@@ -574,11 +578,11 @@ pub unsafe fn fn_80099fa0(this: usize) {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_80099fe0(this: usize) {
+pub unsafe fn d_en_boss_initialize_state_die_shell(this: usize) {
     platform::call1(actor_method(this, slot::FORWARD_16C), this as u32);
 }
 
-/// `dEnBoss_c::executeState_DieShell`: the same body as [`fn_80099fa0`].
+/// `dEnBoss_c::executeState_DieShell`: the same body as [`d_en_boss_execute_state_die_fire`].
 ///
 /// # Original
 /// - `FUN_8009a000` at `0x8009A000` (16 bytes; table slot `+0x2A8`).
@@ -594,7 +598,7 @@ pub unsafe fn fn_80099fe0(this: usize) {
 ///
 /// # Confidence
 /// high - matches the listing.
-pub unsafe fn fn_8009a000(this: usize) {
+pub unsafe fn d_en_boss_execute_state_die_shell(this: usize) {
     platform::call1(actor_method(this, slot::FORWARD_170), this as u32);
 }
 
@@ -622,7 +626,7 @@ pub unsafe fn fn_8009a000(this: usize) {
 ///
 /// # Confidence
 /// high - matches the listing; callee names from the symbol map.
-pub unsafe fn fn_80098900(this: usize, mode: u32) {
+pub unsafe fn d_en_boss_post_execute(this: usize, mode: u32) {
     if mode == 2 {
         let boss = DEnBoss::at(this);
         let mut screen = crate::platform::GuestLocal::new([0u32; 2]);
@@ -685,5 +689,5 @@ pub unsafe fn fn_80098900(this: usize, mode: u32) {
             break;
         }
     }
-    fn_80095480(this, mode);
+    d_en_post_execute(this, mode);
 }

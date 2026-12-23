@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActorMultiState, DBaseActor, DaCastleBossDoor};
 use crate::game::bases::*;
 
@@ -37,7 +38,7 @@ use crate::game::bases::*;
 /// high - the vtable and every field offset are explicit; the base-constructor
 /// `this` is reconstructed from `80094e80_FUN_80094e80.c` in the main.dol
 /// export.
-pub unsafe fn fn_8066b010(actor: usize) -> usize {
+pub unsafe fn da_castle_boss_door_da_castle_boss_door_c(actor: usize) -> usize {
     // observed: 0x80094E80 is the actor base constructor; Ghidra loses its
     // `this` argument, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
@@ -275,11 +276,9 @@ pub unsafe fn fn_8066bd50(object: usize, name: usize) -> bool {
 /// four contracts are not described by this REL.
 pub unsafe fn fn_8066b0f0(this: usize) -> u32 {
     // observed: `lwz r12,96(r31)` is repeated before every call.
-    let vtable = platform::read_u32(this + DaCastleBossDoor::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x2A4) as usize, this);
+    abi_call1!(actor_method(this, 0x2A4), this);
 
-    let vtable = platform::read_u32(this + DaCastleBossDoor::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x2A8) as usize, this);
+    abi_call1!(actor_method(this, 0x2A8), this);
 
     let vtable = platform::read_u32(this + DaCastleBossDoor::OFFSET_VPTR) as usize;
     abi_call2!(

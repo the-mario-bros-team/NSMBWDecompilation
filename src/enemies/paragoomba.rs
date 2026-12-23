@@ -1,23 +1,48 @@
-//! `daEnPataKuribo_c`: 15 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Paragoomba: the winged Goomba, class daEnPataKuribo_c (from its daEnPataKuribo_c::StateID strings; the Rust file calls the actor the winged-Kuribo actor).
+//! Two states are registered by register_pata_kuribo_states: Pata_W (walk, state word 0x80B76DE8) and Pata_T (turn, state word 0x80B76E28).
+//! Walking runs a flap cycle: flap_phase runs 0 to 3, and phase 0 selects the fast lift and arms the base timer. facing_timer gates the facing check that switches to the turn state.
+//! Two models: model (the body) walks with the walk clip, and wing_model is bound to the wing_kuri clip and placed from the jnt_wing joint of the body.
+//! While wing_armed is clear, fn_80adeed0 and fn_80adf030 switch between the unarmed state words 0x8035352C and 0x803534EC; the contact callback da_en_pata_kuribo_hit_callback_ice disarms the wing.
+//! Per-frame code: da_en_pata_kuribo_execute_state_pata_walk (walk) and da_en_pata_kuribo_execute_state_pata_turn (turn). Entry points: da_en_pata_kuribo_initialize_state_pata_walk (enter walk) and fn_80adec50 (hit, enters walk).
+//! Start at da_en_pata_kuribo_execute_state_pata_walk for the flap logic and at da_en_pata_kuribo_post_draw for construction.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnPataKuribo, WingSub};
+
+/// `m3d::fanm_c::checkFrame( float ) const`.
+const FANM_CHECK_FRAME: usize = 0x8016_90E0;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const STR_WALK: usize = W111_WING_WALK_CLIP;
+const F_2: usize = W111_WING_WALK_WEIGHT;
+const F_1: usize = W111_WING_ONE;
+const STR_WING_KURI: usize = W111_WING_NODE;
+const F_0: usize = W111_WING_ZERO;
+const F_NEG_0_125: usize = W111_WING_PITCH;
+const F_0_5: usize = W111_WING_SPEED;
+const STATE_PATA_TURN: usize = W111_STATE_80B76E28;
+const F_1_2: usize = 0x80B3_0BA0;
+const F_3: usize = W111_WING_FLAP_FAST;
+const F_1_25: usize = W111_WING_FLAP_SLOW;
+const F_12: usize = W111_WING_FLAP_LEN;
+const STATE_PATA_WALK: usize = W111_STATE_80B76DE8;
+const F_8: usize = W111_WING_HALF;
+const F_16: usize = W111_WING_SPAN;
+const STR_JNT_WING: usize = W111_WING_JOINT;
+const STATE_PATA_WALK_2: u32 = 0x80B7_6DE8;
+const STR_DA_EN_PATA_KURIBO_C_STATE_ID_PATA_WALK: u32 = 0x80B5_FA10;
+const STATE_PATA_TURN_2: u32 = 0x80B7_6E28;
+const STR_DA_EN_PATA_KURIBO_C_STATE_ID_PATA_TURN: u32 = 0x80B5_FA34;
 
 
-/// Enters the `walk` state and binds both winged models.
-///
-/// The `walk` clip is bound to `+0x584` over the `+0x544` model at weight `2.0`
-/// and forced to `1.0`; the `wing_kuri` node is bound to `+0x8A0` over `+0x860`
-/// at weight `0.0`. The `+0x5C0` clip is then linked to the main model at
-/// weight `8.0`, restarted at frame `0`, and its frame is set to the `0xB4`
-/// query result (`0x800B2EE0`, an unsigned-int to `f64` conversion). The body
-/// finishes with `+0x500 = 0`, `+0x114 = -0.125`, the per-side speed into
-/// `+0xE8`, the zeroed `+0xEC`/`+0xF0`, the `main.dol` gravity word at `+0xF8`
-/// and the `0x40`/`0` timers.
+/// Enters the walk state: binds the walk clip to the body model and the wing_kuri clip to the wing
+/// model, sets their blend weights, and sets the wing clip to a random frame. It then resets the
+/// base timer, sets the gravity and the horizontal speed for the actor's side, zeroes the vertical
+/// and depth speed, sets the target vertical speed, and starts the facing timer at 64 frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adf4b0` at `0x80ADF4B0` (344 bytes)
@@ -37,85 +62,83 @@ use crate::game::enemies::*;
 /// medium - every call and store is literal; the `0x800B2EE0` result is only
 /// known through the `0x43300000`/`2^52` conversion pair, which is an
 /// unsigned-int to `f64` cast.
-pub unsafe fn fn_80adf4b0(this: usize) {
-    let walk_clip = crate::platform::GuestLocal::new( call2(
-        FN_8023A0B0,
-        (this + 0x540) as u32,
-        crate::platform::rel(W111_WING_WALK_CLIP) as u32,
+pub unsafe fn da_en_pata_kuribo_initialize_state_pata_walk(this: usize) {
+    let kuri = DaEnPataKuribo::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let walk_clip = GuestLocal::new(call2(
+        RES_FILE_GET_RES_ANM_CHR,
+        kuri.res_file_addr(),
+        rel(STR_WALK) as u32,
     ));
     call4(
-        FN_801651F0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        kuri.anm_addr(),
+        kuri.model_addr(),
         ((walk_clip.as_ptr() as *const u32)) as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        f64::from(read_f32(crate::platform::rel(W111_WING_WALK_WEIGHT))),
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        MDL_SET_ANM,
+        f64::from(ro_f32(F_2)),
+        kuri.model_addr(),
+        kuri.anm_addr(),
     );
-    call2_f64(FN_801680E0, f64::from(read_f32(crate::platform::rel(W111_WING_ONE))), (this + 0x584) as u32);
+    call2_f64(BANM_SET_RATE, f64::from(ro_f32(F_1)), kuri.anm_addr());
 
-    let wing_clip = crate::platform::GuestLocal::new( call2(
-        FN_8023A0B0,
-        (this + 0x85C) as u32,
-        crate::platform::rel(W111_WING_NODE) as u32,
+    let wing_clip = GuestLocal::new(call2(
+        RES_FILE_GET_RES_ANM_CHR,
+        kuri.wing_res_file_addr(),
+        rel(STR_WING_KURI) as u32,
     ));
     call4(
-        FN_801651F0,
-        (this + 0x8A0) as u32,
-        (this + 0x860) as u32,
+        ANM_CHR_SET_ANM,
+        kuri.wing_anm_addr(),
+        kuri.wing_model_addr(),
         ((wing_clip.as_ptr() as *const u32)) as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        f64::from(read_f32(crate::platform::rel(W111_WING_ONE))),
-        (this + 0x860) as u32,
-        (this + 0x8A0) as u32,
+        MDL_SET_ANM,
+        f64::from(ro_f32(F_1)),
+        kuri.wing_model_addr(),
+        kuri.wing_anm_addr(),
     );
     call3_f64(
-        FN_80169F80,
-        f64::from(read_f32(crate::platform::rel(W111_WING_ZERO))),
-        (this + 0x544) as u32,
-        (this + 0x5C0) as u32,
+        MDL_SET_ANM,
+        f64::from(ro_f32(F_0)),
+        kuri.model_addr(),
+        kuri.clip_addr(),
     );
     call3_f64(
-        FN_80166F10,
-        f64::from(read_f32(crate::platform::rel(W111_WING_ONE))),
-        (this + 0x5C0) as u32,
+        ANM_TEX_PAT_SET_RATE,
+        f64::from(ro_f32(F_1)),
+        kuri.clip_addr(),
         0,
     );
-    call3(FN_80166F40, (this + 0x5C0) as u32, 0, 0);
+    call3(ANM_TEX_PAT_SET_PLAY_MODE, kuri.clip_addr(), 0, 0);
 
-    let frames = call1(FN_800B2EE0, 0xB4);
-    call3_f64(FN_80166EF0, f64::from(frames), (this + 0x5C0) as u32, 0);
+    let frames = call1(D_GAME_COM_RND_INT, 0xB4);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, f64::from(frames), kuri.clip_addr(), 0);
 
-    crate::game::layouts::DEn::at(this as usize).set_timer_0(0);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(W111_WING_PITCH)));
-    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W111_WING_SPEED) + side * 4)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_ZERO)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(crate::platform::rel(W111_WING_ZERO)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(f32::from_bits(platform::read_u32(W111_WING_GRAVITY)));
-    platform::write_u32(this + 0x8DC, 0);
-    platform::write_u16(this + 0x8D8, 0x40);
+    en.set_timer_0(0);
+    body.set_gravity(ro_f32(F_NEG_0_125));
+    let side = act.facing() as usize;
+    body.speed().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + side * 4)));
+    body.speed().set_y(ro_f32(F_0));
+    body.speed().set_z(ro_f32(F_0));
+    body.speed_target().set_y(f32::from_bits(platform::read_u32(W111_WING_GRAVITY)));
+    kuri.set_unk_8dc(0);
+    kuri.set_facing_timer(0x40);
 }
 
-/// Flap frame step of the winged actor.
-///
-/// Both holders and the `+0x5C0` clip are ticked, the two base steps run and
-/// the `+0x8D8` timer counts down. While the `0x80096E60` mask has bit 0 set
-/// and `+0x45C` is clear, the body either retires a facing mismatch (switching
-/// to `0x80B76E28` when the side changed after the timer expired) or alternates
-/// the `+0x8DA` flap phase: on phase `0` the `+0x8A0` blend is cleared, the
-/// phase advances and `+0xEC` becomes `3.0` (phase 0) or `1.25`; phase 0 also
-/// arms `+0x500 = 0x50`. While `+0x500` is set the vertical speed is zeroed and
-/// the blend is cleared once the clip reaches frame `12.0`. Bit 1 mirrors
-/// `+0xEC`, bit 2 switches to `0x80B76E28`, and the position is probed with a
-/// `0.0` ground step.
+/// Runs one walk frame: steps both models and the wing clip, moves the actor, checks its
+/// surroundings, and counts down the facing timer. While the facing timer is zero it switches to
+/// the turn state if the facing no longer matches the partner's side; otherwise it advances the
+/// flap phase, sets the vertical speed to the fast or slow lift, and arms the base timer for a hold
+/// after each full cycle. While the base timer runs, the lift is held at zero and the wing blend is
+/// set back once the wing clip reaches its twelfth frame.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adf620` at `0x80ADF620` (468 bytes)
@@ -134,91 +157,89 @@ pub unsafe fn fn_80adf4b0(this: usize) {
 ///
 /// # Confidence
 /// high - every mask bit, constant and branch is literal.
-pub unsafe fn fn_80adf620(this: usize) {
-    let model_vtable = platform::read_u32(this + 0x544) as usize;
+pub unsafe fn da_en_pata_kuribo_execute_state_pata_walk(this: usize) {
+    let kuri = DaEnPataKuribo::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     call1(
-        platform::read_u32(model_vtable + 0x1C) as usize,
-        (this + 0x544) as u32,
+        vmethod(kuri.model_addr() as usize, 0, 0x1C),
+        kuri.model_addr(),
     );
-    let wing_vtable = platform::read_u32(this + 0x860) as usize;
     call1(
-        platform::read_u32(wing_vtable + 0x1C) as usize,
-        (this + 0x860) as u32,
+        vmethod(kuri.wing_model_addr() as usize, 0, 0x1C),
+        kuri.wing_model_addr(),
     );
-    let clip_vtable = platform::read_u32(this + 0x5C0) as usize;
     call1(
-        platform::read_u32(clip_vtable + 0x14) as usize,
-        (this + 0x5C0) as u32,
+        vmethod(kuri.clip_addr() as usize, 0, 0x14),
+        kuri.clip_addr(),
     );
 
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
-    if platform::read_u16(this + 0x8D8) != 0 {
-        platform::write_u16(this + 0x8D8, platform::read_u16(this + 0x8D8) - 1);
+    if kuri.facing_timer() != 0 {
+        kuri.set_facing_timer(kuri.facing_timer() - 1);
     }
 
-    let flags = call1(FN_80096E60, this as u32);
-    if (flags & 1) != 0 && platform::read_u8(this + 0x45C) == 0 {
-        if platform::read_u16(this + 0x8D8) == 0 {
-            let side = call2(FN_80096240, this as u32, (this + 0xAC) as u32);
-            if crate::game::layouts::DActor::at(this as usize).facing() as u32 != side {
-                w111_switch_state(this, crate::platform::rel(W111_STATE_80B76E28));
+    let flags = call1(D_EN_EN_BG_CHECK, this as u32);
+    if (flags & 1) != 0 && !en.unk_45c() {
+        if kuri.facing_timer() == 0 {
+            let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr);
+            if act.facing() as u32 != side {
+                w111_switch_state(this, rel(STATE_PATA_TURN));
                 return;
             }
         }
 
-        if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
+        if en.timer_0() == 0 {
             call1(W111_FN_80031FA0, this as u32);
             call2_f64(
-                FN_801680E0,
-                f64::from(read_f32(crate::platform::rel(W111_WING_ZERO))),
-                (this + 0x8A0) as u32,
+                BANM_SET_RATE,
+                f64::from(ro_f32(F_1_2)),
+                kuri.wing_anm_addr(),
             );
-            let phase = (platform::read_u16(this + 0x8DA) + 1) & 3;
-            platform::write_u16(this + 0x8DA, phase);
+            let phase = (kuri.flap_phase() + 1) & 3;
+            kuri.set_flap_phase(phase);
             if phase == 0 {
-                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_FLAP_FAST)));
+                body.speed().set_y(ro_f32(F_3));
             } else {
-                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_FLAP_SLOW)));
+                body.speed().set_y(ro_f32(F_1_25));
             }
-            if platform::read_u16(this + 0x8DA) == 0 {
-                crate::game::layouts::DEn::at(this as usize).set_timer_0(0x50);
+            if kuri.flap_phase() == 0 {
+                en.set_timer_0(0x50);
             }
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W111_WING_ZERO)));
+            body.speed().set_y(ro_f32(F_0));
             if call2_f64(
-                FN_801690E0,
-                f64::from(read_f32(crate::platform::rel(W111_WING_FLAP_LEN))),
-                (this + 0x8A0) as u32,
+                FANM_CHECK_FRAME,
+                f64::from(ro_f32(F_12)),
+                kuri.wing_anm_addr(),
             ) != 0
             {
                 call2_f64(
-                    FN_801680E0,
-                    f64::from(read_f32(crate::platform::rel(W111_WING_ZERO))),
-                    (this + 0x8A0) as u32,
+                    BANM_SET_RATE,
+                    f64::from(ro_f32(F_0)),
+                    kuri.wing_anm_addr(),
                 );
             }
         }
     }
 
     if (flags & 2) != 0 {
-        let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().y();
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-speed);
+        let speed = body.speed().y();
+        body.speed().set_y(-speed);
     }
     if (flags & 4) != 0 {
-        w111_switch_state(this, crate::platform::rel(W111_STATE_80B76E28));
+        w111_switch_state(this, rel(STATE_PATA_TURN));
     }
 
-    call3_f64(FN_80097170, 0.0, this as u32, (this + 0xAC) as u32);
+    call3_f64(DO_STUFF_AND_MARK_DEAD, f64::from(ro_f32(F_1_2)), this as u32, body.pos().addr);
 }
 
-/// Turns the winged actor back to its facing after a flight.
-///
-/// The base step, the `+0x5C0` clip tick, the input mask and a `0.0` ground
-/// probe run first. `0x8015F4F0` then steps the `+0x102` yaw towards the
-/// per-side value of `0x8042C1A4` by `4 * 0x8042B4C8`, and arrival switches the
-/// actor to `0x80B76DE8`.
+/// Runs one turn frame: steps the body and its clip, checks the surroundings, and turns the yaw
+/// toward the side's target by a fixed step. It switches back to the walk state once the turn
+/// completes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adf850` at `0x80ADF850` (180 bytes)
@@ -237,38 +258,31 @@ pub unsafe fn fn_80adf620(this: usize) {
 /// # Confidence
 /// high - the angle step, both tables and the state word are literal; the first
 /// `0x8006CDE0` call is printed without arguments and receives the actor.
-pub unsafe fn fn_80adf850(this: usize) {
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
-    let clip_vtable = platform::read_u32(this + 0x5C0) as usize;
+pub unsafe fn da_en_pata_kuribo_execute_state_pata_turn(this: usize) {
+    let kuri = DaEnPataKuribo::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
     call1(
-        platform::read_u32(clip_vtable + 0x14) as usize,
-        (this + 0x5C0) as u32,
+        vmethod(kuri.clip_addr() as usize, 0, 0x14),
+        kuri.clip_addr(),
     );
-    call1(FN_80096E60, this as u32);
-    call3_f64(FN_80097170, 0.0, this as u32, (this + 0xAC) as u32);
+    call1(D_EN_EN_BG_CHECK, this as u32);
+    call3_f64(DO_STUFF_AND_MARK_DEAD, f64::from(ro_f32(F_1_2)), this as u32, body.pos().addr);
 
-    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let target = platform::read_u16(W111_WING_YAW + side * 2) as u32;
-    let step = (platform::read_u32(W111_WING_TURN_STEP) << 2) as u16 as i16;
-    if call3(FN_8015F4F0, (this + 0x102) as u32, target, step as i32 as u32) != 0 {
-        w111_switch_state(this, crate::platform::rel(W111_STATE_80B76DE8));
+    let side = act.facing() as usize;
+    let target = platform::read_u16(W111_WING_YAW + side * 2) as i16 as i32 as u32;
+    let step = ((platform::read_u16(W111_WING_TURN_STEP) as i16 as i32) << 2) as i16;
+    if call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, target, step as i32 as u32) != 0 {
+        w111_switch_state(this, rel(STATE_PATA_WALK));
     }
 }
 
 
-/// Constructs the `0x8E8`-byte winged-Kuribo actor.
-///
-/// The frame entry runs first, `0x8E8` bytes are allocated, and the base
-/// constructor installs the interim vtable `0x80304938`. The body then builds
-/// the `+0x524` contact record, the `+0x540` model/`+0x544` record pair, the
-/// `+0x584` holder (bank `0x80B330E0`), the `+0x5C0`/`+0x5CC` clip pair whose
-/// vtable is rewritten from `0x803295D8` to `0x80329548`, the `+0x5F8` helper
-/// (`0x80329958`) and the `+0x720` sub-object (`0x8032989C`, followed by its
-/// `+0x98` hook). The final vtable `0x80B5F6C0` is installed after that, and
-/// the wing layer (`+0x85C` model, `+0x860` record, `+0x8A0` holder,
-/// `+0x8D8`/`+0x8DA` timers, `+0x8E0 = 1`) closes the body. The frame exit
-/// receives the new actor, which is why the export returns nothing.
+/// Creates a new winged Paragoomba: allocates the actor, builds its heap, the body and wing models
+/// with their animation holders, and the clip holder and effect sub-objects, and arms the wing. It
+/// returns the new actor, or no actor when the allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adeaf0` at `0x80ADEAF0` (352 bytes)
@@ -293,24 +307,24 @@ pub unsafe fn fn_80adf850(this: usize) {
 /// # Confidence
 /// high - the size, all four vtables, the sub-object vtable and every store are
 /// literal.
-pub unsafe fn fn_80adeaf0() -> usize {
-    let actor = call1(FN_801628C0, 0x8E8) as usize;
+pub unsafe fn da_en_pata_kuribo_post_draw() -> usize {
+    let actor = call1(F_BASE_NW, 0x8E8) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
+        call1(D_EN_CT, actor as u32);
         platform::write_u32(actor + 0x60, W111_VT_INTERIM_80304938);
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(W111_ANIM_BANK_80B330E0));
+        call1(MDL_CT, (actor + 0x544) as u32);
+        call1(FANM_CT, (actor + 0x584) as u32);
+        platform::write_u32(actor + 0x584, rel(W111_ANIM_BANK_80B330E0));
         platform::write_u32(actor + 0x5BC, 0);
         platform::write_u32(actor + 0x5C0, W111_VT_CLIP_803295D8);
         platform::write_u32(actor + 0x5C4, 0);
         platform::write_u32(actor + 0x5C8, 0);
-        call1(FN_8016A5E0, (actor + 0x5CC) as u32);
+        call1(M_ALLOCATOR_CT, (actor + 0x5CC) as u32);
         platform::write_u32(actor + 0x5C0, W111_VT_CLIP_80329548);
         platform::write_u32(actor + 0x5E8, 0);
-        call1(FN_802D7AA0, (actor + 0x5F8) as u32);
+        call1(EFFECT_CT, (actor + 0x5F8) as u32);
         platform::write_u32(actor + 0x5F8, W111_VT_HELPER_80329958);
 
         let sub = actor + 0x720;
@@ -320,22 +334,21 @@ pub unsafe fn fn_80adeaf0() -> usize {
         platform::write_u8(actor + 0x715, 0);
         platform::write_u32(actor + 0x718, 0);
         platform::write_u32(actor + 0x71C, 0);
-        call1(FN_802D7AA0, sub as u32);
+        call1(EFFECT_CT, sub as u32);
         platform::write_u32(actor + 0x834, 0);
         platform::write_u32(actor + 0x838, 0);
         platform::write_u8(actor + 0x83C, 0);
         platform::write_u8(actor + 0x83D, 0);
         platform::write_u32(actor + 0x840, 0);
         platform::write_u32(actor + 0x844, 0);
-        platform::write_u32(sub, W111_VT_SUB_8032989C);
-        let sub_vtable = platform::read_u32(sub) as usize;
-        call1(platform::read_u32(sub_vtable + 0x98) as usize, sub as u32);
+        WingSub::at(sub).set_vtable(W111_VT_SUB_8032989C);
+        call1(vmethod(sub, 0, 0x98), sub as u32);
 
-        platform::write_u32(actor + 0x60, crate::platform::rel(W111_VT_80B5F6C0));
+        platform::write_u32(actor + 0x60, rel(W111_VT_80B5F6C0));
         platform::write_u32(actor + 0x85C, 0);
-        call1(FN_80169CD0, (actor + 0x860) as u32);
-        call1(FN_80168D10, (actor + 0x8A0) as u32);
-        platform::write_u32(actor + 0x8A0, crate::platform::rel(W111_ANIM_BANK_80B330E0));
+        call1(MDL_CT, (actor + 0x860) as u32);
+        call1(FANM_CT, (actor + 0x8A0) as u32);
+        platform::write_u32(actor + 0x8A0, rel(W111_ANIM_BANK_80B330E0));
         platform::write_u16(actor + 0x8D8, 0);
         platform::write_u16(actor + 0x8DA, 0);
         platform::write_u32(actor + 0x8E0, 1);
@@ -343,14 +356,9 @@ pub unsafe fn fn_80adeaf0() -> usize {
     actor
 }
 
-/// Enters the damage state of the winged actor.
-///
-/// The `+0xDC` scale vector is set to `1.0`, the five-argument contact record
-/// binder `0x8006D090` is armed with the three static blocks and `this`, and
-/// the `+0xD0..+0xD8` extent vector takes `0.0`/`8.0`/`0.0` while `+0xB4` takes
-/// the per-variant height from `0x8042BB20[+0x391]`. The `+0x318..+0x324` pair
-/// is filled from `16.0`/`8.0`, `+0x36D` becomes `2` and the actor switches to
-/// `0x80B76DE8`.
+/// Enters the hit state: sets the scale to one, arms the contact record with the three static
+/// blocks, sets the extents, the height from the variant table and the span values, and switches to
+/// the walk state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adec50` at `0x80ADEC50` (196 bytes)
@@ -369,38 +377,38 @@ pub unsafe fn fn_80adeaf0() -> usize {
 /// # Confidence
 /// high - every constant, the table index and the state word are literal.
 pub unsafe fn fn_80adec50(this: usize) {
-    write_f32(this + 0xDC, read_f32(crate::platform::rel(W111_WING_ONE)));
-    write_f32(this + 0xE0, read_f32(crate::platform::rel(W111_WING_ONE)));
-    write_f32(this + 0xE4, read_f32(crate::platform::rel(W111_WING_ONE)));
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    body.scale().set_x(ro_f32(F_1));
+    body.scale().set_y(ro_f32(F_1));
+    body.scale().set_z(ro_f32(F_1));
 
     call5(
-        FN_8006D090,
-        (this + 0x1EC) as u32,
+        D_BC_SET,
+        act.bc().addr,
         this as u32,
-        crate::platform::rel(W111_WING_BOX) as u32,
-        crate::platform::rel(W111_WING_BOX_FLAG) as u32,
-        crate::platform::rel(W111_WING_BOX_RESPONSE) as u32,
+        rel(W111_WING_BOX) as u32,
+        rel(W111_WING_BOX_FLAG) as u32,
+        rel(W111_WING_BOX_RESPONSE) as u32,
     );
 
-    write_f32(this + 0xD0, read_f32(crate::platform::rel(W111_WING_ZERO)));
-    write_f32(this + 0xD4, read_f32(crate::platform::rel(W111_WING_HALF)));
-    write_f32(this + 0xD8, read_f32(crate::platform::rel(W111_WING_ZERO)));
+    body.center_offset().set_x(ro_f32(F_0));
+    body.center_offset().set_y(ro_f32(F_8));
+    body.center_offset().set_z(ro_f32(F_0));
     let variant = platform::read_u8(this + 0x391) as usize;
-    platform::write_u32(this + 0xB4, platform::read_u32(W111_WING_HEIGHT + variant * 4));
-    write_f32(this + 0x320, read_f32(crate::platform::rel(W111_WING_ZERO)));
-    write_f32(this + 0x324, read_f32(crate::platform::rel(W111_WING_HALF)));
-    write_f32(this + 0x318, read_f32(crate::platform::rel(W111_WING_SPAN)));
-    write_f32(this + 0x31C, read_f32(crate::platform::rel(W111_WING_SPAN)));
-    platform::write_u8(this + 0x36D, 2);
+    body.pos().set_z(f32::from_bits(platform::read_u32(W111_WING_HEIGHT + variant * 4)));
+    act.visible_offset().set_x(ro_f32(F_0));
+    act.visible_offset().set_y(ro_f32(F_8));
+    act.visible_size().set_x(ro_f32(F_16));
+    act.visible_size().set_y(ro_f32(F_16));
+    act.set_unk_36d(2);
 
-    w111_switch_state(this, crate::platform::rel(W111_STATE_80B76DE8));
+    w111_switch_state(this, rel(STATE_PATA_WALK));
 }
 
-/// Places the wing model from the `jnt_wing` joint.
-///
-/// While `+0x8E0` is set the `jnt_wing` matrix is read into a scratch buffer,
-/// committed to the `+0x860` wing holder, given the `1.0` scale vector and
-/// flushed with the zero commit word.
+/// Places the wing model while the wing is armed: reads the body's jnt_wing matrix, commits it to
+/// the wing model, and sets the wing model's scale to one before applying it. It does nothing while
+/// the wing is not armed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adede0` at `0x80ADEDE0` (124 bytes)
@@ -420,36 +428,34 @@ pub unsafe fn fn_80adec50(this: usize) {
 /// high - the latch and all four holder calls are literal; the leading
 /// `0x800315F0` call is shown without arguments and is passed none here.
 pub unsafe fn fn_80adede0(this: usize) {
+    let kuri = DaEnPataKuribo::at(this);
     call1(W111_FN_800315F0, this as u32);
-    if platform::read_u32(this + 0x8E0) == 0 {
+    if kuri.wing_armed() == 0 {
         return;
     }
 
-    let mut matrix = crate::platform::GuestLocal::new( [0u8; 52]);
-    platform::in_frame(crate::platform::rel(0x80AD_EE60u32), || fn_80adee60(this, matrix.as_mut_ptr() as usize));
+    let mut matrix = GuestLocal::new([0u8; 52]);
+    platform::in_frame(rel(0x80AD_EE60u32), || fn_80adee60(this, matrix.as_mut_ptr() as usize));
     call2(
-        FN_8016A170,
-        (this + 0x860) as u32,
+        SCN_LEAF_SET_LOCAL_MTX,
+        kuri.wing_model_addr(),
         matrix.as_mut_ptr() as u32,
     );
-    let scale = crate::platform::GuestLocal::new( [
-        read_f32(crate::platform::rel(W111_WING_ONE)).to_bits(),
-        read_f32(crate::platform::rel(W111_WING_ONE)).to_bits(),
-        read_f32(crate::platform::rel(W111_WING_ONE)).to_bits(),
+    let scale = GuestLocal::new([
+        ro_f32(F_1).to_bits(),
+        ro_f32(F_1).to_bits(),
+        ro_f32(F_1).to_bits(),
     ]);
     call2(
-        FN_8016A150,
-        (this + 0x860) as u32,
+        SCN_LEAF_SET_SCALE,
+        kuri.wing_model_addr(),
         scale.as_ptr() as u32,
     );
-    call2(FN_8016A1A0, (this + 0x860) as u32, 0);
+    call2(SCN_LEAF_CALC, kuri.wing_model_addr(), 0);
 }
 
-/// Reads the `jnt_wing` node of the wing model into a caller buffer.
-///
-/// The model word of the `+0x544` record is searched for `jnt_wing`; the node's
-/// `+0x0C` index is then handed to `0x80168180`, which copies the node matrix
-/// into `out`.
+/// Reads the world matrix of the body model's jnt_wing joint into the caller's buffer. The joint is
+/// found by name in the body model, and index zero is used when it is missing.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adee60` at `0x80ADEE60` (112 bytes)
@@ -470,26 +476,24 @@ pub unsafe fn fn_80adede0(this: usize) {
 /// medium - the call shape is literal; the node's `+0x0C` word is assumed to be
 /// the node index, as in [`fn_80adc500`].
 pub unsafe fn fn_80adee60(this: usize, out: usize) {
-    let model = crate::platform::GuestLocal::new( call1(FN_80168400, (this + 0x544) as u32));
+    let kuri = DaEnPataKuribo::at(this);
+    let model = GuestLocal::new(call1(BMDL_GET_RES_MDL, kuri.model_addr()));
     let node = call2(
-        BURST_FN_8023B200,
+        RES_MDL_GET_RES_NODE,
         ((model.as_ptr() as *const u32)) as u32,
-        crate::platform::rel(W111_WING_JOINT) as u32,
+        rel(STR_JNT_WING) as u32,
     ) as usize;
     let index = if node == 0 {
         0
     } else {
         platform::read_u32(node + 0xC)
     };
-    call3(FN_80168180, (this + 0x544) as u32, index, out as u32);
+    call3(BMDL_GET_NODE_WORLD_MTX, kuri.model_addr(), index, out as u32);
 }
 
-/// Re-checks the airborne/idle state of the winged actor.
-///
-/// With `+0x8E0` clear the actor switches to `0x8035352C` as soon as the
-/// `+0x394` probe no longer matches it. With `+0x8E0` set the body advances
-/// `+0xAC` by the `+0x1A4` delta and switches to `0x80B76E28` while the probe
-/// does not match that state either.
+/// Re-checks the wing state each frame. While the wing is not armed it switches to the unarmed
+/// state unless that state is already current; while armed it advances the x position by its stored
+/// delta and switches to the turn state unless that state is already current.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adeed0` at `0x80ADEED0` (240 bytes)
@@ -509,24 +513,24 @@ pub unsafe fn fn_80adee60(this: usize, out: usize) {
 /// medium - both probes, the comparison polarity and the delta are literal; the
 /// probe's meaning is not established.
 pub unsafe fn fn_80adeed0(this: usize) {
-    if platform::read_u32(this + 0x8E0) == 0 {
+    let kuri = DaEnPataKuribo::at(this);
+    let body = DBaseActor::at(this);
+    if kuri.wing_armed() == 0 {
         if !w111_has_state(this, W111_STATE_8035352C) {
             w111_switch_state(this, W111_STATE_8035352C);
         }
         return;
     }
 
-    write_f32(this + 0xAC, read_f32(this + 0xAC) + read_f32(this + 0x1A4));
-    if !w111_has_state(this, crate::platform::rel(W111_STATE_80B76E28)) {
-        w111_switch_state(this, crate::platform::rel(W111_STATE_80B76E28));
+    body.pos().set_x(body.pos().x() + read_f32(this + 0x1A4));
+    if !w111_has_state(this, rel(STATE_PATA_TURN)) {
+        w111_switch_state(this, rel(STATE_PATA_TURN));
     }
 }
 
-/// Releases the wing rig once the actor leaves the armed state.
-///
-/// With `+0x8E0` clear the wing-joint refresh runs. Otherwise the armed word is
-/// cleared, the class vtable's `+0x2D4` hook runs and the actor switches to
-/// `0x803534EC`.
+/// Releases the wing rig: when the wing is armed it disarms it, calls the class's per-actor hook,
+/// and switches to the unarmed state. When the wing is not armed it passes the call on to the base
+/// step unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adefc0` at `0x80ADEFC0` (112 bytes)
@@ -546,25 +550,22 @@ pub unsafe fn fn_80adeed0(this: usize) {
 /// high - both branches and the state word are literal; the `+0x2D4` slot is
 /// printed without arguments and receives the actor in `r3`.
 pub unsafe fn fn_80adefc0(this: usize, r4: u32) {
-    if platform::read_u32(this + 0x8E0) == 0 {
+    let kuri = DaEnPataKuribo::at(this);
+    if kuri.wing_armed() == 0 {
         // r3 and the caller's r4 reach 0x80031950 unchanged.
         platform::call2(W111_FN_80031950, this as u32, r4);
         return;
     }
 
-    platform::write_u32(this + 0x8E0, 0);
-    let vtable = platform::read_u32(this + 0x60) as usize;
-    call1(platform::read_u32(vtable + 0x2D4) as usize, this as u32);
+    kuri.set_wing_armed(0);
+    call1(vmethod(this + DActor::OFFSET_VPTR, 0, 0x2D4), this as u32);
     w111_switch_state(this, W111_STATE_803534EC);
 }
 
-/// Chooses the facing, speed and state from the partner's x position.
-///
-/// `0x80064A30` compares the two `+0xAC + 0xD0` x terms and returns the side
-/// code; that code indexes the speed table `0x80B30B90`, the yaw table
-/// `0x8042C1A4` and becomes the `+0x348` side byte. The actor then switches to
-/// `0x803534EC` while the airborne state no longer matches (or to `0x80B76DE8`
-/// while the flap state no longer matches when `+0x8E0` is set).
+/// Chooses the facing from the partner: compares the two actors' forward x positions, stores the
+/// chosen side as the facing, and sets the x speed and the yaw from the side tables. It then
+/// changes state when the current state matches the one for the wing mode: the unarmed state moves
+/// to the other unarmed state, and the turn state moves to walk while the wing is armed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adf030` at `0x80ADF030` (304 bytes)
@@ -585,30 +586,30 @@ pub unsafe fn fn_80adefc0(this: usize, r4: u32) {
 /// medium - the two tables, the three stores and both probes are literal; the
 /// side helper's exact meaning is inferred from its documented role.
 pub unsafe fn fn_80adf030(this: usize, other: usize) {
-    let own_x = read_f32(this + 0xAC) + read_f32(this + 0xD0);
+    let kuri = DaEnPataKuribo::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let own_x = body.pos().x() + body.center_offset().x();
     let other_x = read_f32(other + 0xAC) + read_f32(other + 0xD0);
-    let side = call2_f64_f64(FN_80064A30, f64::from(other_x), f64::from(own_x)) & 0xFF;
+    let side = call2_f64_f64(D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN, f64::from(other_x), f64::from(own_x)) & 0xFF;
     let side = side as usize;
 
-    platform::write_u8(this + 0x348, side as u8);
-    platform::write_u32(this + 0xE8, platform::read_u32(crate::platform::rel(W111_WING_SPEED) + side * 4));
-    platform::write_u16(this + 0x102, platform::read_u16(W111_WING_YAW + side * 2));
+    act.set_facing(side as u8);
+    body.speed().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + side * 4)));
+    body.angle().set_y((platform::read_u16(W111_WING_YAW + side * 2)) as i16);
 
-    if platform::read_u32(this + 0x8E0) == 0 {
+    if kuri.wing_armed() == 0 {
         if w111_has_state(this, W111_STATE_8035352C) {
             w111_switch_state(this, W111_STATE_803534EC);
         }
-    } else if w111_has_state(this, crate::platform::rel(W111_STATE_80B76E28)) {
-        w111_switch_state(this, crate::platform::rel(W111_STATE_80B76DE8));
+    } else if w111_has_state(this, rel(STATE_PATA_TURN)) {
+        w111_switch_state(this, rel(STATE_PATA_WALK));
     }
 }
 
-/// Contact callback that retires the wing rig on a slow impact.
-///
-/// While the `+0x490` guard is clear, `+0x480` records whether the record
-/// owner's `+0xE8` speed has fallen below `0.0`, `+0x8E0` is cleared and the
-/// `+0x394` object releases the `0x80358004` player record through its `+0x30`
-/// slot.
+/// Contact callback that retires the wing on a slow impact: while the base guard is clear, it sets
+/// the slow-impact flag when the record owner's x speed is negative, disarms the wing, and releases
+/// the player record through the sub-object's hook. It returns one.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adf160` at `0x80ADF160` (124 bytes)
@@ -632,17 +633,18 @@ pub unsafe fn fn_80adf030(this: usize, other: usize) {
 /// # Confidence
 /// medium - the guard, the sign test, the store and the release are literal;
 /// the `+0x30` slot's argument order follows the export.
-pub unsafe fn fn_80adf160(this: usize, _contact: u32, record: usize) -> u32 {
+pub unsafe fn da_en_pata_kuribo_hit_callback_ice(this: usize, _contact: u32, record: usize) -> u32 {
+    let kuri = DaEnPataKuribo::at(this);
+    let multi = DActorMultiState::at(this);
     if platform::read_u32(this + 0x490) == 0 {
         let owner = platform::read_u32(record + 4) as usize;
-        let slow = read_f32(owner + 0xE8) < read_f32(crate::platform::rel(W111_WING_ZERO));
+        let slow = !(read_f32(owner + 0xE8) >= ro_f32(F_0));
         platform::write_u8(this + 0x480, if slow { 1 } else { 0 });
-        platform::write_u32(this + 0x8E0, 0);
+        kuri.set_wing_armed(0);
 
-        let vtable = platform::read_u32(this + 0x394) as usize;
         call2(
-            platform::read_u32(vtable + 0x30) as usize,
-            (this + 0x394) as u32,
+            vmethod(multi.state_mgr_addr() as usize, 0, 0x30),
+            multi.state_mgr_addr(),
             W111_PLAYER_80358004 as u32,
         );
     }
@@ -650,8 +652,8 @@ pub unsafe fn fn_80adf160(this: usize, _contact: u32, record: usize) -> u32 {
 }
 
 
-/// Registers the two `daEnPataKuribo_c` states: `Pata_W` (walk) and `Pata_T`
-/// (turn). Both use vtable `0x80B5FA58` and callback `0x80ADFC50`.
+/// Registers the two states, walk (Pata_W) and turn (Pata_T), each with its state record, name,
+/// parameter block, and the shared destructor callback.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adfa90` at `0x80ADFA90` (448 bytes)
@@ -668,26 +670,27 @@ pub unsafe fn fn_80adf160(this: usize, _contact: u32, record: usize) -> u32 {
 /// high - two distinct `daEnPataKuribo_c::StateID_*` strings.
 pub unsafe fn register_pata_kuribo_states() {
     register_state(
-        crate::platform::rel(0x80B7_6DD8),
-        crate::platform::rel(0x80B7_6DE8),
-        crate::platform::rel(0x80B5_FA10), // StateID_Pata_W
-        crate::platform::rel(0x80B5_FA58),
-        crate::platform::rel(0x80B5_F9C8),
-        crate::platform::rel(0x80AD_FC50),
+        rel(0x80B7_6DD8),
+        rel(STATE_PATA_WALK_2 as usize),
+        rel(STR_DA_EN_PATA_KURIBO_C_STATE_ID_PATA_WALK as usize), // StateID_Pata_W
+        rel(0x80B5_FA58),
+        rel(0x80B5_F9C8),
+        rel(0x80AD_FC50),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_6E18),
-        crate::platform::rel(0x80B7_6E28),
-        crate::platform::rel(0x80B5_FA34), // StateID_Pata_T
-        crate::platform::rel(0x80B5_FA58),
-        crate::platform::rel(0x80B5_F9EC),
-        crate::platform::rel(0x80AD_FC50),
+        rel(0x80B7_6E18),
+        rel(STATE_PATA_TURN_2 as usize),
+        rel(STR_DA_EN_PATA_KURIBO_C_STATE_ID_PATA_TURN as usize), // StateID_Pata_T
+        rel(0x80B5_FA58),
+        rel(0x80B5_F9EC),
+        rel(0x80AD_FC50),
         None,
     );
 }
 
-/// Fifth deleting destructor of the bucket, identical to [`fn_80adbf70`].
+/// Destroys a state record: tears down its name, and when the mode is positive frees the storage.
+/// It returns the object unchanged, or null when given null.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adfc50` at `0x80ADFC50` (88 bytes)
@@ -706,17 +709,18 @@ pub unsafe fn register_pata_kuribo_states() {
 ///
 /// # Confidence
 /// high - the body is byte-identical to [`fn_80adbf70`].
-pub unsafe fn fn_80adfc50(object: usize, mode: i32) -> usize {
+pub unsafe fn da_en_pata_kuribo_create(object: usize, mode: i32) -> usize {
     if object != 0 {
-        call2(FN_8015F800, object as u32, 0);
+        call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
 }
 
-/// Argument-swapping forwarder in front of a deleting destructor.
+/// Forwards a deleting destructor call through the interface embedded in its first argument,
+/// passing the second argument as the payload. Nothing local is done.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adfd70` at `0x80ADFD70` (48 bytes)
@@ -735,12 +739,13 @@ pub unsafe fn fn_80adfc50(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn fn_80adfd70(first: u32, second: u32) {
+pub unsafe fn da_en_pata_kuribo_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second copy of the forwarder above.
+/// Forwards a deleting destructor call the same way as the neighbouring thunk, through a different
+/// embedded interface.
 ///
 /// # Original
 /// - Ghidra: `FUN_80adfda0` at `0x80ADFDA0` (48 bytes)
@@ -758,8 +763,8 @@ pub unsafe fn fn_80adfd70(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80adfd70`].
-pub unsafe fn fn_80adfda0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`da_en_pata_kuribo_draw`].
+pub unsafe fn da_en_pata_kuribo_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

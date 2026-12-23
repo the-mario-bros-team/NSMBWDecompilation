@@ -1,8 +1,8 @@
 //! `daEnKild_c`, the Bullet Bill cannon (24 functions).
 //!
-//! States: `Wait` fires on a delay ([`fn_80aad770`]); `Slide` is the cannon whose barrel moves down
-//! and up ([`fn_80aad7c0`], [`fn_80aad840`]); `Fall` breaks it into sections that tumble away
-//! ([`fn_80aad9b0`], [`fn_80aadc50`]). Start at [`fn_80aabef0`] (models), then [`fn_80aad010`]
+//! States: `Wait` fires on a delay ([`da_en_kild_execute_state_wait`]); `Slide` is the cannon whose barrel moves down
+//! and up ([`da_en_kild_initialize_state_slide`], [`da_en_kild_execute_state_slide`]); `Fall` breaks it into sections that tumble away
+//! ([`da_en_kild_initialize_state_fall`], [`da_en_kild_execute_state_fall`]). Start at [`fn_80aabef0`] (models), then [`fn_80aad010`]
 //! (firing).
 //!
 //! `size_type` 1 is built from `segment_count` sections, 2 has one, anything else is the
@@ -98,7 +98,7 @@ unsafe fn angle_words(angle: Ang3) -> [u16; 3] {
 ///
 /// # Confidence
 /// high - the call order, return test and store are literal.
-pub unsafe fn fn_80aad770(actor: usize) {
+pub unsafe fn da_en_kild_execute_state_wait(actor: usize) {
     if platform::in_frame(rel(0x80AA_D010u32), || fn_80aad010(actor)) != 0 {
         DEn::at(actor).set_timer_0(0x20);
     }
@@ -129,7 +129,7 @@ pub unsafe fn fn_80aad770(actor: usize) {
 ///
 /// # Confidence
 /// high - the six copies and the constant are literal.
-pub unsafe fn fn_80aad7c0(actor: usize) {
+pub unsafe fn da_en_kild_initialize_state_slide(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let kild = DaEnKild::at(actor);
     kild.snapshot_pos().set_x(pos.x());
@@ -171,7 +171,7 @@ pub unsafe fn fn_80aad7c0(actor: usize) {
 /// # Confidence
 /// high - all four phases, the two gate bits and the `8`-frame wait are
 /// literal; only the role of `+0xE3F`'s bits is inferred.
-pub unsafe fn fn_80aad840(actor: usize) {
+pub unsafe fn da_en_kild_execute_state_slide(actor: usize) {
     let kild = DaEnKild::at(actor);
     if kild.slide_wait() != 0 {
         let left = kild.slide_wait() - 1;
@@ -262,7 +262,7 @@ pub unsafe fn fn_80aad840(actor: usize) {
 /// high - the three table bases, the `[0, 4)` draw contract, the `0xFFF0` grid
 /// snap and the `600` timer are literal; the receiver comes from `0x802DCD68`
 /// in the export and is the entry `r3` here.
-pub unsafe fn fn_80aad9b0(this: usize) {
+pub unsafe fn da_en_kild_initialize_state_fall(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let kild = DaEnKild::at(this);
     let x_bits = pos.x().to_bits();
@@ -346,7 +346,7 @@ pub unsafe fn fn_80aad9b0(this: usize) {
 /// # Confidence
 /// high - the four constants and the two clamps are literal; `0x80AAD680` is
 /// already translated with the same `(value, actor)` contract.
-pub unsafe fn fn_80aadc50(this: usize) {
+pub unsafe fn da_en_kild_execute_state_fall(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let kild = DaEnKild::at(this);
     let zero = ro_f32(ZERO);

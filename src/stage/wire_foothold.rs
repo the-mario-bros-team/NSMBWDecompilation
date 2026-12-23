@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daWireCircle_c` state table.
-pub unsafe fn fn_80755520() -> usize {
+pub unsafe fn da_wire_foothold_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x4D8) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110.
@@ -61,23 +61,23 @@ pub unsafe fn fn_80755520() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x4D8`-byte actor from [`fn_80755520`]; model `+0x3F4`.
+/// * `actor` - the `0x4D8`-byte actor from [`da_wire_foothold_c_class_init`]; model `+0x3F4`.
 ///
 /// # Returns
 /// Always `1`.
 ///
 /// # Side effects
 /// Releases the model at `+0x3F4` through `0x8007FDA0`, rebuilds the transform
-/// with [`fn_80755740`] and calls `0x80064F50(actor, 0)`.
+/// with [`wire_foothold_copy_transform_to_model`] and calls `0x80064F50(actor, 0)`.
 ///
 /// # Safety
 /// `actor` must be live and its model initialised.
 ///
 /// # Confidence
 /// high - the release, transform and actor-release calls are explicit.
-pub unsafe fn fn_80755690(actor: usize) -> u32 {
+pub unsafe fn wire_foothold_release_actor(actor: usize) -> u32 {
     abi_call1!(0x8007_FDA0, actor + DaWireFoothold::OFFSET_UNK_3F4);
-    crate::platform::in_frame(crate::platform::rel(0x8075_5740u32), || fn_80755740(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_5740u32), || wire_foothold_copy_transform_to_model(actor));
     abi_call2!(0x8006_4F50, actor, 0);
     1
 }
@@ -103,7 +103,7 @@ pub unsafe fn fn_80755690(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - single call and constant return.
-pub unsafe fn fn_80755710(actor: usize) -> u32 {
+pub unsafe fn wire_foothold_reset_model(actor: usize) -> u32 {
     abi_call1!(0x8007_F950, actor + DaWireFoothold::OFFSET_UNK_3F4);
     1
 }
@@ -134,7 +134,7 @@ pub unsafe fn fn_80755710(actor: usize) -> u32 {
 /// medium - the body is explicit, but Ghidra lost the first four arguments of
 /// `0x801C0BD0`; the reconstruction restores them from the locals and the
 /// identical call in `8074e7d0_FUN_8074e7d0.c`.
-pub unsafe fn fn_80755740(actor: usize) {
+pub unsafe fn wire_foothold_copy_transform_to_model(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let position = [
         base_actor.pos().x(),
@@ -182,7 +182,7 @@ pub unsafe fn fn_80755740(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x4D8`-byte wire-fence actor from [`fn_80755520`];
+/// * `actor` - the `0x4D8`-byte wire-fence actor from [`da_wire_foothold_c_class_init`];
 ///   interface `+0x394`, resource `+0x3B0`, model `+0x3B4`.
 ///
 /// # Returns
@@ -198,7 +198,7 @@ pub unsafe fn fn_80755740(actor: usize) {
 ///
 /// # Confidence
 /// high - the strings, offsets and priorities are explicit.
-pub unsafe fn fn_80755820(actor: usize) {
+pub unsafe fn wire_foothold_load_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaWireFoothold::OFFSET_UNK_394,

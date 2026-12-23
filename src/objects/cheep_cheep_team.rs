@@ -34,7 +34,7 @@ use crate::game::layouts::{DaTeamPukuPuku};
 /// medium - the counting loop, the `== 4` gate and the kill call are literal;
 /// the C prints `0x80162D00` without an argument, so the handle word is passed
 /// as `// inferred:` from the only value the loop holds.
-pub unsafe fn fn_80742600(actor: usize) {
+pub unsafe fn execute_state_del_wait(actor: usize) {
     let mut dead = 0;
     for slot in 0..4 {
         let handle = platform::read_u32(actor + DaTeamPukuPuku::OFFSET_UNK_3D0 + slot * 4);

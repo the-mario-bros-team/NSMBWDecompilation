@@ -38,7 +38,7 @@ use crate::game::layouts::{DScGameOver, DScene};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dScGameOver_c` table and vtable family.
-pub unsafe fn fn_807b3c70(actor: usize) -> usize {
+pub unsafe fn sc_game_over_construct(actor: usize) -> usize {
     let game_over = DScGameOver::at(actor);
     let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
@@ -209,7 +209,7 @@ pub unsafe fn fn_807b3f50(this: u32) -> u32 {
 /// # Confidence
 /// medium - the call order and arguments are literal; the role of `0x80102A40`
 /// (current sound handle) is `// inferred:` from the argument position.
-pub unsafe fn fn_807b4230() {
+pub unsafe fn sc_game_over_execute_state_save_end_wait() {
     let handle = call0_ret(0x8010_2A40);
     abi_call3!(0x800E_1E60, 3, handle, 0);
 }

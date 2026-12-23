@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaFloorJrA};
 use crate::game::bases::*;
 
@@ -34,7 +35,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the vtable, all five helpers and the array geometry are explicit.
-pub unsafe fn fn_80683750(actor: usize) -> usize {
+pub unsafe fn da_floor_jr_a_da_floor_jr_a_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaFloorJrA::OFFSET_VPTR, crate::platform::rel(0x807E_D3E8));
@@ -80,7 +81,7 @@ pub unsafe fn fn_80683750(actor: usize) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_80683720() -> usize {
+pub unsafe fn da_floor_jr_a_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x8A8) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8068_3750), object);
@@ -233,13 +234,11 @@ pub unsafe fn fn_80683a60(actor: usize) {
 /// explicit.
 pub unsafe fn fn_80683b00(actor: usize) {
     let effect0 = actor + DaFloorJrA::OFFSET_UNK_678;
-    let vtable0 = platform::read_u32(effect0) as usize;
-    let start0 = platform::read_u32(vtable0 + 0xA0) as usize;
+    let start0 = object_method(effect0, 0xA0);
     abi_call6!(start0, effect0, crate::platform::rel(0x807E_D3C8u32), 0, actor + DBaseActor::OFFSET_POS, 0, 0);
 
     let effect1 = actor + DaFloorJrA::OFFSET_UNK_78C;
-    let vtable1 = platform::read_u32(effect1) as usize;
-    let start1 = platform::read_u32(vtable1 + 0xA0) as usize;
+    let start1 = object_method(effect1, 0xA0);
     abi_call6!(start1, effect1, crate::platform::rel(0x807E_D3D8u32), 0, actor + DBaseActor::OFFSET_POS, 0, 0);
 }
 
@@ -267,13 +266,11 @@ pub unsafe fn fn_80683b00(actor: usize) {
 /// high - both slots and all four arguments are literal.
 pub unsafe fn fn_80683b80(actor: usize) {
     let effect0 = actor + DaFloorJrA::OFFSET_UNK_678;
-    let vtable0 = platform::read_u32(effect0) as usize;
-    let stop0 = platform::read_u32(vtable0 + 0xB0) as usize;
+    let stop0 = object_method(effect0, 0xB0);
     abi_call4!(stop0, effect0, actor + DBaseActor::OFFSET_POS, 0, 0);
 
     let effect1 = actor + DaFloorJrA::OFFSET_UNK_78C;
-    let vtable1 = platform::read_u32(effect1) as usize;
-    let stop1 = platform::read_u32(vtable1 + 0xB0) as usize;
+    let stop1 = object_method(effect1, 0xB0);
     abi_call4!(stop1, effect1, actor + DBaseActor::OFFSET_POS, 0, 0);
 }
 
@@ -491,11 +488,11 @@ pub unsafe fn fn_806842a0(interface: usize, object: u32) -> u32 {
 /// through `0x80095130` and frees with `0x80162920` when `free > 0`.
 ///
 /// # Safety
-/// `actor` must be a live object built by [`fn_80683750`] or zero.
+/// `actor` must be a live object built by [`da_floor_jr_a_da_floor_jr_a_c`] or zero.
 ///
 /// # Confidence
 /// high - every release call, its offset and the free guard are explicit.
-pub unsafe fn fn_806837d0(actor: usize, free: i32) -> usize {
+pub unsafe fn da_floor_jr_a_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + DaFloorJrA::OFFSET_UNK_678, crate::platform::rel(0x8064_1E50u32), 0x114, 2);
         abi_call2!(0x8007_F810, actor + DaFloorJrA::OFFSET_BG_COLLISION, 0xFFFF_FFFF);

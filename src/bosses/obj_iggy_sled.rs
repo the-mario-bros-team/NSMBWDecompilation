@@ -473,7 +473,7 @@ pub unsafe fn fn_8070a6e0(owner: usize) -> u32 {
 /// # Confidence
 /// high - the virtual slot, its four arguments and the three stores are
 /// literal.
-pub unsafe fn fn_8070a740(owner: usize) {
+pub unsafe fn da_obj_iggy_sled_initialize_state_move(owner: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
     call_f32x2_u32x2(
         ptr_at((DaObjIggySled::at(owner).unk_6ac() as usize) + 0x18),
@@ -522,7 +522,7 @@ pub unsafe fn fn_8070a740(owner: usize) {
 /// sample table and the "phase to slot" mapping are `// inferred:` from the
 /// index arithmetic, and the `CONCAT44(0x43300000, x ^ 0x80000000)` block is
 /// documented as the compiler's signed-integer conversion.
-pub unsafe fn fn_8070a7c0(owner: usize) {
+pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
     vmethod0(owner + DaObjIggySled::OFFSET_MODEL, 0x1C);
 
     let source = DaObjIggySled::at(owner as usize).unk_6d8() as usize;
@@ -667,7 +667,7 @@ pub unsafe fn fn_8070a7c0(owner: usize) {
 ///
 /// # Confidence
 /// high - the call and all five stores are literal.
-pub unsafe fn fn_8070aab0(owner: usize) {
+pub unsafe fn da_obj_iggy_sled_initialize_state_die_fall(owner: usize) {
     abi_call1!(0x8007_F950, owner + DaObjIggySled::OFFSET_BG_COLLISION);
     let zero = platform::read_u32(crate::platform::rel(0x807C_C89C));
     let value = platform::read_u32(crate::platform::rel(0x807C_C890));
@@ -704,7 +704,7 @@ pub unsafe fn fn_8070aab0(owner: usize) {
 /// high - every `lis`/`addi` pair and every member offset is explicit; the
 /// `0x807E2740` store after `0x802D7AA0(this+0x70C)` overwrites that record's
 /// own vtable, which is reproduced in order.
-pub unsafe fn fn_80709ec0(this: usize) -> usize {
+pub unsafe fn da_obj_iggy_sled_da_obj_iggy_sled_c(this: usize) -> usize {
     // observed: `0x80094E80` is the shared actor base constructor; Ghidra
     // loses its `this` argument, so it is passed explicitly.
     abi_call1!(0x8009_4E80, this);
@@ -752,7 +752,7 @@ pub unsafe fn fn_80709ec0(this: usize) -> usize {
 /// # Confidence
 /// high - every receiver, constant and guard is literal; the `owner + 0xNN != 0`
 /// tests are address tests the C keeps and are preserved.
-pub unsafe fn fn_8070ac80(owner: usize, free: i32) -> usize {
+pub unsafe fn da_obj_iggy_sled_destruct(owner: usize, free: i32) -> usize {
     if owner != 0 {
         if owner + DaObjIggySled::OFFSET_EFFECT != 0 {
             abi_call2!(0x802D_7B20, owner + DaObjIggySled::OFFSET_EFFECT, 0);
@@ -830,7 +830,7 @@ pub unsafe fn fn_8070af20(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_80709e90() -> usize {
+pub unsafe fn da_obj_iggy_sled_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x828) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8070_9EC0), object);

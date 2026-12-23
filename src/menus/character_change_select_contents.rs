@@ -41,7 +41,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dCharacterChangeSelectBase_c` table and vtable family.
-pub unsafe fn fn_80605400(actor: usize) -> usize {
+pub unsafe fn character_change_select_contents_construct(actor: usize) -> usize {
     let character_change_select_contents = DCharacterChangeSelectContents::at(actor);
     let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
@@ -79,7 +79,7 @@ pub unsafe fn fn_80605400(actor: usize) -> usize {
 // `characterChangeSelectContents_05` identifies the screen; the pane names
 // `N_cSelectCon_00`, `PbuttonShadow_00` and `T_zanki_01` are passed through
 // pointers at `0x807D1DA0`, `0x807D1E18` and `0x807D1E68`.
-// Start with [`fn_806057b0`] (the layout) and [`fn_80606030`] (the row refresh).
+// Start with [`character_change_select_contents_create_layout`] (the layout) and [`fn_80606030`] (the row refresh).
 // ---------------------------------------------------------------------------
 
 /// Loads the `characterChangeSelectContents_05` layout and binds its panes.
@@ -109,7 +109,7 @@ pub unsafe fn fn_80605400(actor: usize) -> usize {
 /// # Confidence
 /// medium - the calls, the binding counts and the two name pointers are
 /// literal; the class name is inferred from the neighbouring strings.
-pub unsafe fn fn_806057b0(screen: usize) -> bool {
+pub unsafe fn character_change_select_contents_create_layout(screen: usize) -> bool {
     let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
     let loaded = (character_change_select_contents.layout().resource_accessor() as i32) != 0;
     if loaded {
@@ -390,7 +390,7 @@ pub unsafe fn fn_806055a0(this: usize, free: i32) -> usize {
 /// `mode` ladder (`cmpi` against 2/0/1/5/3/4 in that order) and the two final
 /// `| 1` stores are literal. The `mode` ladder's compiler-generated
 /// signed-overflow guards were proved dead and elided.
-pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
+pub unsafe fn character_change_select_contents_disp_next_con_picture(screen: usize, mode: u32, index: i32) {
     // Hide bank 0 (pane pointers at +0x254), two slots per step.
     if index < 8 {
         let mut slot = index;

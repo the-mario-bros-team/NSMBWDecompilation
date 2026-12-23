@@ -31,7 +31,7 @@ const STR_COBKOOPASHIP_SV: usize = 0x8081_6D78;
 //    `+0x478` and `+0x4A0`, a shared countdown at `+0x498`, the active byte at
 //    `+0x124`, the position at `+0xAC..+0xB4` and the model at `+0x1A0`;
 //  - three 0xA8-byte dial lists owned by the `0x5C7F4`-byte manager that wave 56
-//    constructed in `fn_80771540` (`0x80772AD0..0x807731E0`).
+//    constructed in `da_wm_map_ctor` (`0x80772AD0..0x807731E0`).
 // ---------------------------------------------------------------------------
 
 /// Advances the ship actor's re-position step and republishes its position.
@@ -295,7 +295,7 @@ pub unsafe fn fn_807702a0(actor: usize) -> u32 {
         body.set_draw_enabled(false);
         if koopa_ship.unk_490() != 0 {
             // inferred: 0x8076E660(type) is the spawn-by-type factory used by
-            // fn_80770b20; type 3 is the ride this actor hands over to.
+            // da_wm_koopa_ship_setup; type 3 is the ride this actor hands over to.
             let rider = abi_call1!(crate::platform::rel(0x8076_E660), 3) as usize;
             if rider != 0 {
                 platform::write_u32(crate::platform::rel(0x8083_27EC), (rider + 0xAC) as u32);
@@ -703,7 +703,7 @@ pub unsafe fn fn_80770aa0(value: u32) {
 /// low - the loop, the table and the flag writes are literal, but the export
 /// calls `0x80770BE0` with no argument while that callee reads `+0xAC`, so the
 /// call is recorded as-is with no invented operand.
-pub unsafe fn fn_80770b20() {
+pub unsafe fn da_wm_koopa_ship_setup() {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
     while actor != 0 {
         platform::write_u8(actor + 0x124, 0);
@@ -1420,8 +1420,8 @@ pub unsafe fn fn_8076ff10(position: u32) {
 /// # Confidence
 /// high - every vtable word, callback pair, size and field offset is literal.
 /// `r4` still holds the just-stored vtable at the `0x80069020` call, matching
-/// [`fn_8075a6c0`], which also passes only the object address.
-pub unsafe fn fn_8076e6c0(this: usize) -> usize {
+/// [`da_wm_anchor_ctor`], which also passes only the object address.
+pub unsafe fn da_wm_koopa_ship_ctor(this: usize) -> usize {
     let koopa_ship = DaWmKoopaShip::at(this);
     // observed: 0x800F5FD0 is the shared actor base constructor; its `this` is
     // lost by Ghidra in every call site, so it is passed explicitly.
@@ -1717,7 +1717,7 @@ pub unsafe fn fn_8076e760(this: usize, free: i32) -> usize {
 /// high - every offset, the branch polarity and all four float arguments are
 /// literal; the `0x4B4` word is an engine handle, so the exact meaning of its
 /// `+0xC` field is `// inferred:` from the `fadds`/`fsubs` height use.
-pub unsafe fn fn_8076ee60(this: usize) {
+pub unsafe fn da_wm_koopa_ship_calc_model(this: usize) {
     let koopa_ship = DaWmKoopaShip::at(this);
     let body = DBaseActor::at(this);
     let handle = koopa_ship.unk_4b4() as usize;

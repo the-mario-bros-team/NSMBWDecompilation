@@ -15,7 +15,7 @@ mod from_actor {
 
 /// Releases `this` when the pointer is non-null and `release` is positive.
 ///
-/// Byte-identical to [`fn_80014200`]; this third copy is emitted for the
+/// Byte-identical to [`force_in_course_list_t_dtor`]; this third copy is emitted for the
 /// translation unit that owns the scene-node registration pair.
 ///
 /// # Original
@@ -37,7 +37,7 @@ mod from_actor {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_800145f0(this: usize, release: i32) -> usize {
+pub unsafe fn d_panel_obj_list_destruct(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         let _ = call1(FN_802B9280, this as u32);
     }
@@ -64,7 +64,7 @@ pub unsafe fn fn_800145f0(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the original is `lbz; neg; srwi 31`.
-pub unsafe fn fn_80014640(this: usize) -> u32 {
+pub unsafe fn d_panel_obj_list_is_change(this: usize) -> u32 {
     (DPanelObjList::at(this).unk_b() != 0) as u32
 }
 
@@ -94,7 +94,7 @@ pub unsafe fn fn_80014640(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the stores and offsets are explicit.
-pub unsafe fn fn_800146b0(x: f32, y: f32, z: f32, this: usize) {
+pub unsafe fn d_panel_obj_list_set_pos(x: f32, y: f32, z: f32, this: usize) {
     let panel_obj_list = DPanelObjList::at(this);
     panel_obj_list.set_unk_c(x);
     panel_obj_list.set_unk_10(y);
@@ -124,7 +124,7 @@ pub unsafe fn fn_800146b0(x: f32, y: f32, z: f32, this: usize) {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_800146f0(value: f32, this: usize, id: u16) {
+pub unsafe fn d_panel_obj_list_set_scale_angle(value: f32, this: usize, id: u16) {
     let panel_obj_list = DPanelObjList::at(this);
     panel_obj_list.set_unk_a(2);
     panel_obj_list.set_unk_18(value);
@@ -154,7 +154,7 @@ pub unsafe fn fn_800146f0(value: f32, this: usize, id: u16) {
 ///
 /// # Confidence
 /// high for the control flow; medium for the meaning of the three states.
-pub unsafe fn fn_80014710(this: usize) -> f32 {
+pub unsafe fn d_panel_obj_list_get_scale(this: usize) -> f32 {
     // observed 0x80014720: call with r3 still `this`.
     let state = call1(FN_800146C0, this as u32) as u8;
     if state == 1 || state == 2 {
@@ -168,7 +168,7 @@ pub unsafe fn fn_80014710(this: usize) -> f32 {
 
 /// Converts the signed 16-bit angle at `+0x1C` to radians, or returns `0`.
 ///
-/// The state comes from [`fn_800147a0`]; only states 2 and 3 carry an angle.
+/// The state comes from [`d_panel_obj_list_get_angle_s`]; only states 2 and 3 carry an angle.
 /// The original converts via the `0x43300000` double trick and then multiplies
 /// by `pi/32768` in single precision.
 ///
@@ -177,7 +177,7 @@ pub unsafe fn fn_80014710(this: usize) -> f32 {
 /// - Evidence: `work/ghidra/main-gb/export/80014750_FUN_80014750.c`
 ///
 /// # Arguments
-/// * `this` - record read by [`fn_800147a0`].
+/// * `this` - record read by [`d_panel_obj_list_get_angle_s`].
 ///
 /// # Returns
 /// `(angle as f32) * 0.0000958738`, or `0.0` for the other states.
@@ -191,9 +191,9 @@ pub unsafe fn fn_80014710(this: usize) -> f32 {
 /// # Confidence
 /// high - the conversion constant at `0x8042B188` is `pi/32768` and the final
 /// multiply is `fmuls`.
-pub unsafe fn fn_80014750(this: usize) -> f32 {
+pub unsafe fn d_panel_obj_list_get_angle_f(this: usize) -> f32 {
     // observed 0x80014758: `bl 0x800147a0` with r3 = this.
-    let raw = crate::platform::in_frame(0x8001_47A0, || fn_800147a0(this));
+    let raw = crate::platform::in_frame(0x8001_47A0, || d_panel_obj_list_get_angle_s(this));
     // observed: `extsh` then `oris ...,0x8000`, the standard signed-int to
     // double bit pattern; the final scaling is single precision.
     let angle = raw as i16;
@@ -220,7 +220,7 @@ pub unsafe fn fn_80014750(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_800147a0(this: usize) -> i32 {
+pub unsafe fn d_panel_obj_list_get_angle_s(this: usize) -> i32 {
     let state = call1(FN_800146C0, this as u32) as u8;
     if state == 2 || state == 3 {
         // observed: `lha r3, 0x1C(r31)`.
@@ -250,7 +250,7 @@ pub unsafe fn fn_800147a0(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high.
-pub unsafe fn fn_800147e0(this: usize) -> u8 {
+pub unsafe fn d_panel_obj_list_get_parts(this: usize) -> u8 {
     let state = call1(FN_800146C0, this as u32) as u8;
     if state == 3 {
         DPanelObjList::at(this).unk_1e()
@@ -291,7 +291,7 @@ mod from_hud {
 ///
 /// # Confidence
 /// high - the single `lhz` is literal.
-pub unsafe fn fn_80014630(this: usize) -> u16 {
+pub unsafe fn d_panel_obj_list_get_value(this: usize) -> u16 {
     DPanelObjList::at(this).unk_8()
 }
 
@@ -318,7 +318,7 @@ pub unsafe fn fn_80014630(this: usize) -> u16 {
 ///
 /// # Confidence
 /// high - the single `lfs` is literal; the field role is unknown.
-pub unsafe fn fn_80014670(this: usize) -> f32 {
+pub unsafe fn d_panel_obj_list_get_pos_x(this: usize) -> f32 {
     DPanelObjList::at(this).unk_c()
 }
 
@@ -342,7 +342,7 @@ pub unsafe fn fn_80014670(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the single `lfs` is literal; the field role is unknown.
-pub unsafe fn fn_80014680(this: usize) -> f32 {
+pub unsafe fn d_panel_obj_list_get_pos_y(this: usize) -> f32 {
     DPanelObjList::at(this).unk_10()
 }
 
@@ -366,14 +366,14 @@ pub unsafe fn fn_80014680(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the single `lfs` is literal; the field role is unknown.
-pub unsafe fn fn_80014690(this: usize) -> f32 {
+pub unsafe fn d_panel_obj_list_get_pos_z(this: usize) -> f32 {
     DPanelObjList::at(this).unk_14()
 }
 
 /// Reads the `u8` at `+0x0A` of a record.
 ///
-/// This is the record state byte used by `fn_80014710`, `fn_800147a0` and
-/// `fn_800147e0` in `crate::game::actor`.
+/// This is the record state byte used by `d_panel_obj_list_get_scale`, `d_panel_obj_list_get_angle_s` and
+/// `d_panel_obj_list_get_parts` in `crate::game::actor`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800146c0` at `0x800146C0` (8 bytes)
@@ -394,7 +394,7 @@ pub unsafe fn fn_80014690(this: usize) -> f32 {
 /// # Confidence
 /// high - the single `lbz` is literal; the state role is inferred from its three
 /// callers in `crate::game::actor`.
-pub unsafe fn fn_800146c0(this: usize) -> u8 {
+pub unsafe fn d_panel_obj_list_get_type(this: usize) -> u8 {
     DPanelObjList::at(this).unk_a()
 }
 }

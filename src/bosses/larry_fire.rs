@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLarryFire};
 use crate::game::bases::*;
 
@@ -32,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - every call and the two stores are explicit.
-pub unsafe fn fn_806c2530(actor: usize) {
+pub unsafe fn da_larry_fire_initialize_state_move(actor: usize) {
     actor_method0(actor, 0x148);
     abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
     DaLarryFire::at(actor).set_unk_480(0x10);
@@ -81,8 +82,7 @@ pub unsafe fn fn_806c2e10(this: usize) -> usize {
     let mut probe = 0usize;
     while probe < 5 {
         let object = platform::read_u32(node + 0x30) as usize;
-        let vtable = platform::read_u32(object) as usize;
-        let method = platform::read_u32(vtable + 0xC) as usize;
+        let method = object_method(object, 0xC);
         if abi_call1!(method, object) != 0 {
             return node;
         }
@@ -128,8 +128,7 @@ pub unsafe fn fn_806c2ef0(this: usize, name: usize) -> u32 {
         wanted = colon as usize + 1;
     }
 
-    let vtable = platform::read_u32(this) as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = object_method(this, 0x20);
     let own = abi_call1!(method, this) as usize;
     // observed: the second scan has no null guard; a null result becomes `1`.
     let colon = abi_call2!(0x802E_1C40, own, 0x3Au32) as usize;
@@ -596,7 +595,7 @@ pub unsafe fn fn_806c1810() -> u32 {
 /// Otherwise the `+0x394` interface virtual `+0x28` yields a view whose
 /// virtual `+0x14` is asked for the descriptor `0x8082CB04`, and the answer is
 /// folded to a boolean through the file-wide `countLeadingZeros >> 5` idiom
-/// (see [`fn_80781c30`]).
+/// (see [`da_wm_sub_player_is_player_type`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_806C1B00` at `0x806C1B00` (124 bytes)

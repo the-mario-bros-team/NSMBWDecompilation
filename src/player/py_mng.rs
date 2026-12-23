@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk8008e3d0, PlUnk8042a008, PlUnk8042a070};
+use crate::game::layouts::{DBgParameter, DInfo, DScStage, PlUnk80429fc0, PlUnkRecord3b0};
 use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaPlBase, FBase};
 use crate::game::player::*;
 
@@ -45,7 +47,7 @@ use crate::game::player::*;
 /// medium - the arguments and branch are literal, but the export types
 /// `0x80064610` as `void`; the returned word is the `r3` its tail call leaves,
 /// which the caller does consume.
-pub unsafe fn fn_8005e9a0(object: usize, mode: u32, source: usize) -> i32 {
+pub unsafe fn da_py_mng_create_yoshi(object: usize, mode: u32, source: usize) -> i32 {
     let handle;
     if source == 0 {
         handle = platform::call5(
@@ -97,7 +99,7 @@ pub unsafe fn fn_8005e9a0(object: usize, mode: u32, source: usize) -> i32 {
 ///
 /// # Side effects
 /// Writes sixteen table words in the export's order, ORs bit `0` into the
-/// presence byte [`SDA_SLOT_MASK_80429CA8`], calls [`fn_8005ece0`], then clears
+/// presence byte [`SDA_SLOT_MASK_80429CA8`], calls [`da_py_mng_set_default_param`], then clears
 /// `0x80429CE8` and `0x80429CEC`.
 ///
 /// # Safety
@@ -106,7 +108,7 @@ pub unsafe fn fn_8005e9a0(object: usize, mode: u32, source: usize) -> i32 {
 /// # Confidence
 /// high - every store is listed in the export, including the interleaved order
 /// between `0x80354E70`/`0x80354E80` and the `{0, 1, 3, 2}` character ids.
-pub unsafe fn fn_8005ea60() {
+pub unsafe fn da_py_mng_init_game() {
     platform::write_u32(W88_BLOCK_80354E70, 0);
     platform::write_u32(W88_CHAR_FLAGS_80354E80, 0);
     platform::write_u32(W88_BLOCK_80354E70 + 4, 0);
@@ -131,7 +133,7 @@ pub unsafe fn fn_8005ea60() {
         platform::read_u8(SDA_SLOT_MASK_80429CA8) | 1,
     );
 
-    fn_8005ece0();
+    da_py_mng_set_default_param();
 
     platform::write_u32(W88_WORD_80429CE8, 0);
     platform::write_u32(W88_WORD_80429CEC, 0);
@@ -167,7 +169,7 @@ pub unsafe fn fn_8005ea60() {
 /// # Confidence
 /// high - the four ids, the `5` initial value, the eight clears and the final
 /// store are literal.
-pub unsafe fn fn_8005ece0() {
+pub unsafe fn da_py_mng_set_default_param() {
     let id0 = platform::read_u32(W88_SLOT_CHAR_ID_80354E60) as usize;
     let id1 = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + 4) as usize;
     let id2 = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + 8) as usize;
@@ -227,7 +229,7 @@ pub unsafe fn fn_8005ece0() {
 /// # Confidence
 /// high - the null test, the three shifts and the five spawner arguments are
 /// literal.
-pub unsafe fn fn_8005eee0(index: u32, arg2: u32, arg3: u32, arg4: u32) -> u32 {
+pub unsafe fn da_py_mng_create(index: u32, arg2: u32, arg3: u32, arg4: u32) -> u32 {
     let handle = platform::read_u32(W88_SLOT_HANDLES_80354E50 + index as usize * 4);
 
     if handle != 0 {
@@ -265,7 +267,7 @@ pub unsafe fn fn_8005eee0(index: u32, arg2: u32, arg3: u32, arg4: u32) -> u32 {
 /// # Confidence
 /// high - the two masks are literal; the export sign-extends the byte for the
 /// second shift, which is reproduced.
-pub unsafe fn fn_8005f880(bit: u8) -> u32 {
+pub unsafe fn da_py_mng_is_player_pause_enable(bit: u8) -> u32 {
     let present = u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8))
         & 1u32.wrapping_shl(u32::from(bit) & 0x1F);
 
@@ -307,7 +309,7 @@ pub unsafe fn fn_8005f880(bit: u8) -> u32 {
 ///
 /// # Confidence
 /// high - the null test, the load and the store are literal.
-pub unsafe fn fn_8005f8c0(index: usize, source: usize) {
+pub unsafe fn da_py_mng_set_player(index: usize, source: usize) {
     let value = if source == 0 {
         0
     } else {
@@ -341,8 +343,8 @@ pub unsafe fn fn_8005f8c0(index: usize, source: usize) {
 ///
 /// # Confidence
 /// medium - the export types this wrapper `void`; the lookup's `r3` survives as
-/// the result, which [`fn_8005fc70`] reads, so the value is returned here.
-pub unsafe fn fn_8005f900(index: usize) -> u32 {
+/// the result, which [`da_py_mng_get_act_scroll_info`] reads, so the value is returned here.
+pub unsafe fn da_py_mng_get_player(index: usize) -> u32 {
     let id = platform::read_u32(W88_SLOT_TABLE_A_80354E10 + index * 4);
     platform::call1(W88_RESOLVE_80162D00, id)
 }
@@ -374,7 +376,7 @@ pub unsafe fn fn_8005f900(index: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four early-return branches are literal.
-pub unsafe fn fn_8005f920() {
+pub unsafe fn da_py_mng_decide_ctrl_plr_no() {
     let flags = platform::read_u8(SDA_SLOT_MASK_80429CA8);
 
     if flags & 1 != 0 {
@@ -423,7 +425,7 @@ pub unsafe fn fn_8005f920() {
 /// # Confidence
 /// high - the null guard, the four-step scan and the `1`/`0` results are
 /// literal.
-pub unsafe fn fn_8005f990(source: usize) -> u32 {
+pub unsafe fn da_py_mng_set_yoshi(source: usize) -> u32 {
     if source == 0 {
         return 0;
     }
@@ -467,7 +469,7 @@ pub unsafe fn fn_8005f990(source: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the compare, the clear and the early return are literal.
-pub unsafe fn fn_8005fa00(source: usize) {
+pub unsafe fn da_py_mng_release_yoshi(source: usize) {
     if source == 0 {
         return;
     }
@@ -512,7 +514,7 @@ pub unsafe fn fn_8005fa00(source: usize) {
 /// medium - the loop, the table and the name compare are literal; the virtual
 /// call prints no argument, and the actor is forwarded in `r3` because that is
 /// the only live value at the call.
-pub unsafe fn fn_8005fa60(id: u8) -> usize {
+pub unsafe fn da_py_mng_get_yoshi(id: u8) -> usize {
     let mut slot = 0usize;
     while slot < 4 {
         let entry = platform::read_u32(W88_SLOT_TABLE_B_80354E20 + slot * 4);
@@ -556,7 +558,7 @@ pub unsafe fn fn_8005fa60(id: u8) -> usize {
 ///
 /// # Confidence
 /// high - the unrolled count is literal.
-pub unsafe fn fn_8005fb00() -> u32 {
+pub unsafe fn da_py_mng_get_yoshi_num() -> u32 {
     let mut count = 0u32;
     let mut slot = 0usize;
     while slot < 4 {
@@ -596,7 +598,7 @@ pub unsafe fn fn_8005fb00() -> u32 {
 /// medium - the export types the wrapper `void`; the lookup's result is
 /// returned so callers can use it, as `0x8005C210` already does through
 /// [`W74_SLOT_ALT_8005FB70`].
-pub unsafe fn fn_8005fb70(index: usize) -> usize {
+pub unsafe fn da_py_mng_get_yoshi_direct_p(index: usize) -> usize {
     let id = platform::read_u32(W88_SLOT_TABLE_B_80354E20 + index * 4);
     platform::call1(W88_RESOLVE_80162D00, id) as usize
 }
@@ -614,7 +616,7 @@ pub unsafe fn fn_8005fb70(index: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/8005fb90_FUN_8005fb90.c`
 ///
 /// # Arguments
-/// - `index`: table entry `0..3`, forwarded to [`fn_8005f900`].
+/// - `index`: table entry `0..3`, forwarded to [`da_py_mng_get_player`].
 ///
 /// # Returns
 /// The linked actor when `0x80139950` reports one, else the resolved actor, or
@@ -629,8 +631,8 @@ pub unsafe fn fn_8005fb70(index: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal; the export prints the two callees with no
 /// argument and the index/actor are forwarded in `r3`.
-pub unsafe fn fn_8005fb90(index: usize) -> usize {
-    let actor = fn_8005f900(index) as usize;
+pub unsafe fn da_py_mng_get_ctrl_player(index: usize) -> usize {
+    let actor = da_py_mng_get_player(index) as usize;
     if actor == 0 {
         return 0;
     }
@@ -669,7 +671,7 @@ pub unsafe fn fn_8005fb90(index: usize) -> usize {
 ///
 /// # Confidence
 /// high - the flag test, the `4` and the table expression are literal.
-pub unsafe fn fn_8005fbe0(index: u32) -> u32 {
+pub unsafe fn da_py_mng_get_course_in_player_model_type(index: u32) -> u32 {
     let id = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + (index & 0xFF) as usize * 4) as usize;
 
     if platform::read_u32(W88_CHAR_FLAGS_80354E80 + id * 4) & 8 != 0 {
@@ -706,7 +708,7 @@ pub unsafe fn fn_8005fbe0(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both stores and the `& 0xFF` on the second index are literal.
-pub unsafe fn fn_8005fc20(index: u32, value: u8, word: u32) {
+pub unsafe fn da_py_mng_set_carry_over_yoshi_info(index: u32, value: u8, word: u32) {
     platform::write_u8(W88_BYTE_ARRAY_80429CAC + index as usize, value);
     platform::write_u32(W88_INDEX_WORDS_80354E40 + (index & 0xFF) as usize * 4, word);
 }
@@ -736,7 +738,7 @@ pub unsafe fn fn_8005fc20(index: u32, value: u8, word: u32) {
 ///
 /// # Confidence
 /// high - the body is one load.
-pub unsafe fn fn_8005fc40(index: u32) -> u8 {
+pub unsafe fn da_py_mng_get_yoshi_color(index: u32) -> u8 {
     platform::read_u8(W88_BYTE_ARRAY_80429CAC + index as usize)
 }
 
@@ -765,7 +767,7 @@ pub unsafe fn fn_8005fc40(index: u32) -> u8 {
 ///
 /// # Confidence
 /// high - the mask and the scaled load are literal.
-pub unsafe fn fn_8005fc50(index: u32) -> u32 {
+pub unsafe fn da_py_mng_get_yoshi_fruit(index: u32) -> u32 {
     platform::read_u32(W88_INDEX_WORDS_80354E40 + (index & 0xFF) as usize * 4)
 }
 
@@ -795,14 +797,14 @@ pub unsafe fn fn_8005fc50(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the handle guard, the two set conditions and the shift are literal.
-pub unsafe fn fn_8005fc70() -> u32 {
+pub unsafe fn da_py_mng_get_act_scroll_info() -> u32 {
     let mut mask = 0u32;
     let mut slot = 0u32;
 
     while slot < 4 {
         let handle = platform::read_u32(W88_SLOT_HANDLES_80354E50 + slot as usize * 4);
         if handle != 0 {
-            let actor = fn_8005f900(slot as usize) as usize;
+            let actor = da_py_mng_get_player(slot as usize) as usize;
             if actor == 0 {
                 mask |= (1u32 << slot) & 0xFF;
             } else if DAcPy::at(actor).unk_153c() != 1 {
@@ -822,7 +824,7 @@ pub unsafe fn fn_8005fc70() -> u32 {
 /// Counts the occupied slots whose actor is missing or whose `+0x153C` byte is
 /// not `1`.
 ///
-/// This is the counting twin of [`fn_8005fc70`], which builds the same test as
+/// This is the counting twin of [`da_py_mng_get_act_scroll_info`], which builds the same test as
 /// a bit mask; neither body filters by the `+0x153C == 1` state beyond that
 /// byte.
 ///
@@ -845,13 +847,13 @@ pub unsafe fn fn_8005fc70() -> u32 {
 ///
 /// # Confidence
 /// high - the loop, the null/`!= 1` test and the count are literal.
-pub unsafe fn fn_8005fd20() -> u8 {
+pub unsafe fn da_py_mng_get_scroll_num() -> u8 {
     let mut count = 0u8;
     let mut slot = 0u32;
     while slot < 4 {
         let handle = platform::read_u32(W88_SLOT_HANDLES_80354E50 + slot as usize * 4);
         if handle != 0 {
-            let actor = fn_8005f900(slot as usize) as usize;
+            let actor = da_py_mng_get_player(slot as usize) as usize;
             if actor == 0 || DAcPy::at(actor).unk_153c() != 1 {
                 count = count.wrapping_add(1);
             }
@@ -886,7 +888,7 @@ pub unsafe fn fn_8005fd20() -> u8 {
 ///
 /// # Confidence
 /// high - the `> 3` guard and the increment are literal.
-pub unsafe fn fn_8005feb0() {
+pub unsafe fn da_py_mng_add_num_8005feb0() {
     if platform::read_i32(W91_SLOT_COUNT_80429CA0) > 3 {
         return;
     }
@@ -919,7 +921,7 @@ pub unsafe fn fn_8005feb0() {
 ///
 /// # Confidence
 /// high - the `< 1` guard and the decrement are literal.
-pub unsafe fn fn_8005fed0() {
+pub unsafe fn da_py_mng_dec_num_8005fed0() {
     if platform::read_i32(W91_SLOT_COUNT_80429CA0) < 1 {
         return;
     }
@@ -935,7 +937,7 @@ pub unsafe fn fn_8005fed0() {
 /// `0x80354E90[id]` is positive.
 ///
 /// The character id is the word at `0x80354E60 + slot * 4`, i.e. the
-/// `{0, 1, 3, 2}` map written by [`fn_8005ea60`].
+/// `{0, 1, 3, 2}` map written by [`da_py_mng_init_game`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FEF0` at `0x8005FEF0` (184 bytes)
@@ -957,7 +959,7 @@ pub unsafe fn fn_8005fed0() {
 /// # Confidence
 /// high - the four copies of the same test and the `{0,1,3,2}` map are
 /// literal.
-pub unsafe fn fn_8005fef0() -> i32 {
+pub unsafe fn da_py_mng_get_num_in_game() -> i32 {
     let mut count = 0i32;
     let mut slot = 0usize;
     while slot < 4 {
@@ -999,7 +1001,7 @@ pub unsafe fn fn_8005fef0() -> i32 {
 ///
 /// # Confidence
 /// high - four identical `!= 0` increments are literal.
-pub unsafe fn fn_8005ffb0() -> u8 {
+pub unsafe fn da_py_mng_get_entry_num() -> u8 {
     let mut count = 0u8;
     let mut slot = 0usize;
     while slot < 4 {
@@ -1017,7 +1019,9 @@ pub unsafe fn fn_8005ffb0() -> u8 {
 
 /// Resolves the stage-area record for `index`/`slot`, takes its `+0x00`/`+0x02`
 /// halfwords as the base X and (negated) Y, then adds the `0xC`-stride nudge
-/// selected by the record's `+0x0B` byte. A clear bit `0x40` in `+0x10` adds a
+/// selected by the record's `+0x0B` byte.
+///
+/// A clear bit `0x40` in `+0x10` adds a
 /// third X nudge.
 ///
 /// # Original
@@ -1044,10 +1048,10 @@ pub unsafe fn fn_8005ffb0() -> u8 {
 /// medium - the halfword conversions (`2^52` magic at `0x8042BA70`), the nudge
 /// tables and the order of the writes are literal; the record fields are
 /// inferred from this single use.
-pub unsafe fn fn_8005ed90(out: usize, index: u32, slot: u32) {
+pub unsafe fn da_py_mng_get_player_set_pos(out: usize, index: u32, slot: u32) {
     let table = platform::read_u32(W18_STAGE_TABLE_80429E98) as usize;
     let entry = table + index as usize * 0x3B0;
-    let area = if platform::read_u32(entry + 0x2C) == 0 {
+    let area = if PlUnkRecord3b0::at(entry as usize).unk_2c() == 0 {
         0
     } else {
         entry
@@ -1056,15 +1060,15 @@ pub unsafe fn fn_8005ed90(out: usize, index: u32, slot: u32) {
 
     // observed: `(double)CONCAT44(0x43300000, half) - 2^52` is a plain
     // unsigned-halfword to float conversion.
-    let x = u32::from(platform::read_u16(record)) as f32;
-    let y = -(u32::from(platform::read_u16(record + 2)) as f32);
+    let x = u32::from(PlUnk8008e3d0::at(record).unk_0()) as f32;
+    let y = -(u32::from(PlUnk8008e3d0::at(record).unk_2()) as f32);
 
     write_f32(out + 8, W98_PLACEMENT_Z_8042BA68);
     write_f32(out + 4, y);
     write_f32(out, x);
 
-    let flags = platform::read_u16(record + 0x10);
-    let nudge = platform::read_u8(record + 0xB) as usize * 0x0C;
+    let flags = PlUnk8008e3d0::at(record).unk_10();
+    let nudge = PlUnk8008e3d0::at(record).unk_b() as usize * 0x0C;
     let dx = read_f32(W98_NUDGE_X_802EF188 + nudge);
     let dy = read_f32(W98_NUDGE_Y_802EF18C + nudge);
     let placed_x = x + dx;
@@ -1105,11 +1109,11 @@ pub unsafe fn fn_8005ed90(out: usize, index: u32, slot: u32) {
 /// # Confidence
 /// medium - the stride, the `+0x2C` guard and the final byte load are literal;
 /// the meaning of the two player bytes is inferred.
-pub unsafe fn fn_8005ee90() -> u8 {
+pub unsafe fn da_py_mng_get_player_create_action() -> u8 {
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
     let table = platform::read_u32(W18_STAGE_TABLE_80429E98) as usize;
-    let entry = table + u32::from(platform::read_u8(players + 0x120E)) as usize * 0x3B0;
-    let area = if platform::read_u32(entry + 0x2C) == 0 {
+    let entry = table + u32::from(DScStage::at(players).unk_120e()) as usize * 0x3B0;
+    let area = if PlUnkRecord3b0::at(entry as usize).unk_2c() == 0 {
         0
     } else {
         entry
@@ -1117,9 +1121,9 @@ pub unsafe fn fn_8005ee90() -> u8 {
     let record = platform::call2(
         0x8008_E3D0,
         area as u32,
-        u32::from(platform::read_u8(players + 0x1211)),
+        u32::from(DScStage::at(players).unk_1211()),
     ) as usize;
-    platform::read_u8(record + 0xB)
+    PlUnk8008e3d0::at(record).unk_b()
 }
 
 // ---------------------------------------------------------------------------
@@ -1127,7 +1131,7 @@ pub unsafe fn fn_8005ee90() -> u8 {
 // ---------------------------------------------------------------------------
 
 /// Reserves `slot` when it is free: sets the presence bit, asks the slot's actor
-/// for vtable slot `+0xE0`, and calls [`fn_8005feb0`] (the "reserve" counter)
+/// for vtable slot `+0xE0`, and calls [`da_py_mng_add_num_8005feb0`] (the "reserve" counter)
 /// when the actor is missing or the predicate returned zero.
 ///
 /// # Original
@@ -1153,7 +1157,7 @@ pub unsafe fn fn_8005ee90() -> u8 {
 /// # Confidence
 /// medium - the mask test, the bit write and the two calls are literal; the
 /// dropped argument of `0x8005F900` is supplied as `slot`.
-pub unsafe fn fn_8005fdb0(slot: u32) -> u32 {
+pub unsafe fn da_py_mng_add_num_8005fdb0(slot: u32) -> u32 {
     let bit = 1u32 << (slot & 0xFF);
     if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit != 0 {
         return 0;
@@ -1161,10 +1165,10 @@ pub unsafe fn fn_8005fdb0(slot: u32) -> u32 {
     let mask = platform::read_u8(SDA_SLOT_MASK_80429CA8) | bit as u8;
     platform::write_u8(SDA_SLOT_MASK_80429CA8, mask);
 
-    let actor = fn_8005f900(slot as usize);
+    let actor = da_py_mng_get_player(slot as usize);
     let ready = actor != 0 && call_actor_slot1(actor as usize, 0xE0) != 0;
     if !ready {
-        fn_8005feb0();
+        da_py_mng_add_num_8005feb0();
     }
     1
 }
@@ -1174,9 +1178,9 @@ pub unsafe fn fn_8005fdb0(slot: u32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases `slot` when it is present: clears the presence bit, asks the actor
-/// for vtable slot `+0xE0`, calls [`fn_8005fed0`] (the "release" counter) when
+/// for vtable slot `+0xE0`, calls [`da_py_mng_dec_num_8005fed0`] (the "release" counter) when
 /// the actor is missing or the predicate returned zero, and then runs
-/// [`fn_8005f920`].
+/// [`da_py_mng_decide_ctrl_plr_no`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FE30` at `0x8005FE30` (124 bytes)
@@ -1192,15 +1196,15 @@ pub unsafe fn fn_8005fdb0(slot: u32) -> u32 {
 ///
 /// # Side effects
 /// One presence-bit write, one slot resolve, at most one counter call and one
-/// [`fn_8005f920`] call.
+/// [`da_py_mng_decide_ctrl_plr_no`] call.
 ///
 /// # Safety
-/// Same requirements as [`fn_8005fdb0`].
+/// Same requirements as [`da_py_mng_add_num_8005fdb0`].
 ///
 /// # Confidence
 /// medium - the polarity, the two calls and the tail call are literal; the
 /// dropped argument is supplied as `slot`.
-pub unsafe fn fn_8005fe30(slot: u32) -> u32 {
+pub unsafe fn da_py_mng_dec_num_8005fe30(slot: u32) -> u32 {
     let bit = 1u32 << (slot & 0xFF);
     if u32::from(platform::read_u8(SDA_SLOT_MASK_80429CA8)) & bit == 0 {
         return 0;
@@ -1208,12 +1212,12 @@ pub unsafe fn fn_8005fe30(slot: u32) -> u32 {
     let mask = platform::read_u8(SDA_SLOT_MASK_80429CA8) & !(bit as u8);
     platform::write_u8(SDA_SLOT_MASK_80429CA8, mask);
 
-    let actor = fn_8005f900(slot as usize);
+    let actor = da_py_mng_get_player(slot as usize);
     let ready = actor != 0 && call_actor_slot1(actor as usize, 0xE0) != 0;
     if !ready {
-        fn_8005fed0();
+        da_py_mng_dec_num_8005fed0();
     }
-    fn_8005f920();
+    da_py_mng_decide_ctrl_plr_no();
     1
 }
 
@@ -1246,7 +1250,7 @@ pub unsafe fn fn_8005fe30(slot: u32) -> u32 {
 /// Writes the countdowns, their flags, the page byte `+0xC` of
 /// [`PAGE_OBJECT_8042A070`], the `0x1C` halfword of [`UI_80429FC0`] and the
 /// latch [`W103_LATCH_80429CE0`]; calls the render-target and toggle helpers
-/// listed above and the cue setter [`fn_80056c70`].
+/// listed above and the cue setter [`da_pl_base_on_status`].
 ///
 /// # Safety
 /// Every SDA object referenced above must be live: the UI object, the page
@@ -1257,7 +1261,7 @@ pub unsafe fn fn_8005fe30(slot: u32) -> u32 {
 /// calls and the `0x800D0B20`/`0x800D2D80` toggles are invoked by address
 /// because the export declares no prototypes, and `0x8005B550`'s argument is
 /// the manager pointer from [`MANAGER_80429C94`].
-pub unsafe fn fn_8005f5c0() {
+pub unsafe fn da_py_mng_update() {
     platform::call0(W103_FRAME_800608E0);
 
     let target = call0_u32(W103_TARGET_80101960) as usize;
@@ -1295,42 +1299,42 @@ pub unsafe fn fn_8005f5c0() {
     }
 
     let ui = platform::read_u32(UI_80429FC0) as usize;
-    if platform::read_u8(ui + 0x18) != 0 {
+    if PlUnk80429fc0::at(ui).unk_18() != 0 {
         let mut any = false;
         for slot in 0..4u32 {
             if platform::read_u8(SDA_SLOT_MASK_80429CA8) & (1u8 << (slot & 0xFF)) == 0 {
                 continue;
             }
-            let actor = fn_8005fb90(slot as usize);
+            let actor = da_py_mng_get_ctrl_player(slot as usize);
             if actor == 0 {
                 continue;
             }
-            if fn_80056cf0(actor, 0x64) == 0 && call_actor_slot1(actor, 0x370) == 0 {
+            if da_pl_base_is_status(actor, 0x64) == 0 && call_actor_slot1(actor, 0x370) == 0 {
                 any = true;
             }
         }
         if !any {
-            platform::write_u16(ui + 0x1C, 0);
+            PlUnk80429fc0::at(ui).set_unk_1c(0);
         }
     }
 
     let input = platform::read_u32(W103_INPUT_80429FE8) as usize;
-    if platform::read_u32(input + 0x30) & 0x38 == 0 {
+    if PlUnk8042a008::at(input).unk_30() & 0x38 == 0 {
         platform::write_u32(W103_LATCH_80429CE0, 0);
     } else {
         if platform::read_u32(W103_LATCH_80429CE0) == 0 {
             for slot in 0..4usize {
-                let actor = fn_8005fb90(slot);
+                let actor = da_py_mng_get_ctrl_player(slot);
                 if actor == 0 {
                     continue;
                 }
-                let buttons = platform::read_u32(input + 0x30);
+                let buttons = PlUnk8042a008::at(input).unk_30();
                 if buttons & 0x20 != 0 {
-                    fn_80056c70(actor, 0x8B);
+                    da_pl_base_on_status(actor, 0x8B);
                 } else if buttons & 8 != 0 {
-                    fn_80056c70(actor, 0x8C);
+                    da_pl_base_on_status(actor, 0x8C);
                 } else if platform::read_u32(W103_COUNTDOWN_FLAG_80354EC0 + slot * 4) == 0 {
-                    fn_80056c70(actor, 0x8C);
+                    da_pl_base_on_status(actor, 0x8C);
                 }
             }
         }
@@ -1355,11 +1359,11 @@ pub unsafe fn fn_8005f5c0() {
     if mask != platform::read_u32(W103_CACHED_80429CDC) {
         let page = platform::read_u32(PAGE_OBJECT_8042A070) as usize;
         let value = if mask == 0 { 0u8 } else { 1u8 };
-        platform::write_u8(page + 0xC, value);
+        PlUnk8042a070::at(page).set_unk_c(value);
         platform::write_u32(W103_CACHED_80429CDC, mask);
     }
 
-    fn_8005b550(platform::read_u32(MANAGER_80429C94) as usize);
+    da_py_demo_mng_update(platform::read_u32(MANAGER_80429C94) as usize);
     platform::call1(W103_TOGGLE_800D2D80, platform::read_u32(W103_OBJECT_80429FD0));
 }
 
@@ -1412,33 +1416,33 @@ pub unsafe fn fn_8005f5c0() {
 /// medium - the three branches, the random ordering, the live-slot count and
 /// every offset are literal; the meaning of the mode byte and of the
 /// `0x8042A21F` switch is inferred.
-pub unsafe fn fn_8005ef50() {
+pub unsafe fn da_py_mng_create_course_init() {
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
-    let mode = fn_8005ee90();
+    let mode = da_py_mng_get_player_create_action();
     let manager = platform::read_u32(MANAGER_80429C94) as usize;
     // observed: all three branches read the two area bytes from the player
     // array, so they are resolved before the mode test.
-    let index = platform::read_u8(players + 0x120E);
-    let selector = platform::read_u8(players + 0x1211);
+    let index = DScStage::at(players).unk_120e();
+    let selector = DScStage::at(players).unk_1211();
 
     if mode == 0 || mode == 1 || mode == 0x17 {
-        fn_8005b4a0(manager);
-        fn_8005f920();
+        da_py_demo_mng_init(manager);
+        da_py_mng_decide_ctrl_plr_no();
 
         if platform::read_u8(W22_MODE_8042A21F) == 0 {
             // observed 0x8005F09C: the original's `r1+0x38`.
             let mut base = crate::platform::GuestLocal::at_frame(0x38, [0f32; 3]);
-            fn_8005ed90(base.as_mut_ptr() as usize, index as u32, selector as u32);
-            let record = fn_8005ee70(index as usize);
+            da_py_mng_get_player_set_pos(base.as_mut_ptr() as usize, index as u32, selector as u32);
+            let record = cd_get_file_p(index as usize);
             let mut facing =
                 platform::read_u8(platform::read_u32(record + 0xC) as usize + 0x11);
             if platform::read_u8(W88_BYTE_8042A21C) != 0 {
                 let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
-                if platform::read_i32(notice + 0xAF4) >= 0 {
-                    base[0] = read_f32(notice + 0x10);
-                    base[1] = read_f32(notice + 0x14);
-                    base[2] = read_f32(notice + 0x18);
-                    facing = (platform::read_u32(notice + 0x1C) & 1) as u8;
+                if (DInfo::at(notice).unk_af4()) as i32 >= 0 {
+                    base[0] = read_f32(notice + DInfo::OFFSET_SLOT + 0x8);
+                    base[1] = read_f32(notice + DInfo::OFFSET_SLOT + 0xC);
+                    base[2] = read_f32(notice + DInfo::OFFSET_SLOT + 0x10);
+                    facing = (platform::read_u32(notice + DInfo::OFFSET_SLOT + 0x14) & 1) as u8;
                 }
             }
 
@@ -1503,7 +1507,7 @@ pub unsafe fn fn_8005ef50() {
             while i < 4 {
                 let id = order[i];
                 if id != -1
-                    && fn_8005eee0(id as u32, base.as_ptr() as u32, mode as u32, facing as u32) != 0
+                    && da_py_mng_create(id as u32, base.as_ptr() as u32, mode as u32, facing as u32) != 0
                     && platform::call1(W109_SLOT_QUERY_80061110, id as u32) == 0
                 {
                     if facing == 0 {
@@ -1517,7 +1521,7 @@ pub unsafe fn fn_8005ef50() {
         } else {
             // observed 0x8005F010: the original's `r1+0x50`.
             let mut base = crate::platform::GuestLocal::at_frame(0x50, [0f32; 3]);
-            fn_8005ed90(base.as_mut_ptr() as usize, index as u32, selector as u32);
+            da_py_mng_get_player_set_pos(base.as_mut_ptr() as usize, index as u32, selector as u32);
             base[0] = W109_GRID_X_8042BA78;
             let mut i = 0usize;
             while i < 4 {
@@ -1528,19 +1532,19 @@ pub unsafe fn fn_8005ef50() {
                 // observed: the fourth argument is `x_offset >= 0`, produced by
                 // `fcmp` + `cntlzw` in the export.
                 let flag = (x_offset >= 0.0) as u32;
-                fn_8005eee0(i as u32, point.as_ptr() as u32, mode as u32, flag);
+                da_py_mng_create(i as u32, point.as_ptr() as u32, mode as u32, flag);
                 i += 1;
             }
         }
     } else {
-        fn_8005d280(manager);
+        da_py_demo_mng_gen_course_in_list(manager);
         // observed 0x8005EFA0: the original's `r1+0x5C`.
         let mut point = crate::platform::GuestLocal::at_frame(0x5C, [0f32; 3]);
-        fn_8005ed90(point.as_mut_ptr() as usize, index as u32, selector as u32);
-        let gate = crate::game::stage::fn_800b30c0();
+        da_py_mng_get_player_set_pos(point.as_mut_ptr() as usize, index as u32, selector as u32);
+        let gate = crate::game::stage::d_game_com_get_disp_center_x();
         let mut i = 0u32;
         while i < 4 {
-            fn_8005eee0(
+            da_py_mng_create(
                 i,
                 point.as_ptr() as u32,
                 mode as u32,
@@ -1581,7 +1585,7 @@ pub unsafe fn fn_8005ef50() {
 /// and `0x80354E60` is the slot -> character table wave 88 documents. Extent
 /// checked against the `blr` at `0x80060168`: 92 bytes, matching
 /// `functions.tsv`; the four bytes at `0x8006016C` are alignment padding.
-pub unsafe fn fn_80060110(character: u32) -> u32 {
+pub unsafe fn da_py_mng_get_player_index(character: u32) -> u32 {
     let mut slot = 0usize;
     while slot < 4 {
         if platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + slot * 4) == character {
@@ -1626,8 +1630,8 @@ pub unsafe fn fn_80060110(character: u32) -> u32 {
 /// [`call_actor_slot1`]. Extent checked against the `blr` at `0x800601D0`:
 /// 100 bytes, matching `functions.tsv`; the four bytes at `0x800601D4` are
 /// padding in front of the untranslated `0x800601E0` getter.
-pub unsafe fn fn_80060170(handle: usize) -> u32 {
-    let actor = fn_8005f900(platform::read_u32(handle) as usize) as usize;
+pub unsafe fn da_py_mng_change_item_kinopio_plr_no(handle: usize) -> u32 {
+    let actor = da_py_mng_get_player(platform::read_u32(handle) as usize) as usize;
     if actor == 0 {
         return 0;
     }
@@ -1667,7 +1671,7 @@ pub unsafe fn fn_80060170(handle: usize) -> u32 {
 /// high - the four loads, the `rlwinm`-scaled indices and the three `add`s are
 /// literal. Extent checked against the `blr` at `0x8006024C`: 80 bytes,
 /// matching `functions.tsv`.
-pub unsafe fn fn_80060200() -> i32 {
+pub unsafe fn da_py_mng_get_coin_all() -> i32 {
     let mut sum = 0i32;
     let mut slot = 0usize;
     while slot < 4 {
@@ -1711,7 +1715,7 @@ pub unsafe fn fn_80060200() -> i32 {
 ///     `0xB3` and `0xB4` effect descriptors at the scene centre offset by half
 ///     the scene extent, with the OR of the occupied slots' masks;
 ///   - for every occupied slot, either spends a life through
-///     [`fn_80060460`] (when the actor is missing or event flag `4` is set) or
+///     [`da_py_mng_add_rest`] (when the actor is missing or event flag `4` is set) or
 ///     posts spawn request `8` with the flag;
 ///   - clears all four `AUX` counts.
 ///
@@ -1727,16 +1731,16 @@ pub unsafe fn fn_80060200() -> i32 {
 ///   `((t >> 1) - (t & count))` with `t = count ^ 1`, then `rlwinm 1,31,31`
 ///   and a record-form branch, i.e. "go to the effect posting only when the
 ///   count is 2 or more"; the literal bit arithmetic is reproduced below;
-/// * the `-iVar3 >> 0x1f` third argument of [`fn_80060460`] is the compiler's
+/// * the `-iVar3 >> 0x1f` third argument of [`da_py_mng_add_rest`] is the compiler's
 ///   `neg; or; rlwinm 1,31,31` form, which for the `0`/`1` flag it is fed is
 ///   just the flag itself; reproduced literally.
 /// The extent is 520 bytes: `0x80060250` through the `blr` at `0x80060454`,
 /// matching `functions.tsv`; the four bytes at `0x80060458` are alignment
 /// padding.
-pub unsafe fn fn_80060250(slot: u32) {
+pub unsafe fn da_py_mng_inc_coin(slot: u32) {
     let slot_local = crate::platform::GuestLocal::new(slot);
     let slot_addr = slot_local.as_mut_ptr() as usize;
-    fn_80060170(slot_addr);
+    da_py_mng_change_item_kinopio_plr_no(slot_addr);
     let handle = platform::read_u32(slot_addr);
 
     platform::call2(
@@ -1745,7 +1749,7 @@ pub unsafe fn fn_80060250(slot: u32) {
         handle,
     );
 
-    let total = fn_80060200();
+    let total = da_py_mng_get_coin_all();
     if total < platform::read_u32(W210_AUX_CEILING_80427904_A) as i32 {
         let character =
             platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + handle as usize * 4) as usize;
@@ -1757,7 +1761,7 @@ pub unsafe fn fn_80060250(slot: u32) {
     // observed 0x80060294: `li r28,1`; cleared again when the effect pair is
     // posted, so the flag means "this is a full death, not a partial one".
     let mut flag = 1u32;
-    let occupied = u32::from(fn_8005ffb0());
+    let occupied = u32::from(da_py_mng_get_entry_num());
 
     // observed 0x8006029C..0x800602AC: branch to the effect posting when
     // `bit30((count ^ 1) >> 1 - ((count ^ 1) & count))` is set. For the
@@ -1773,9 +1777,9 @@ pub unsafe fn fn_80060250(slot: u32) {
         let scale = W210_HALF_8042BA98_A;
         let mut corner = crate::platform::GuestLocal::new( [0f32; 2]);
         corner[0] =
-            read_f32(scene + W210_SCENE_X) + read_f32(scene + W210_SCENE_HALF_W) * scale;
+            DBgParameter::at(scene).x() + DBgParameter::at(scene).width() * scale;
         corner[1] =
-            read_f32(scene + W210_SCENE_Y) - read_f32(scene + W210_SCENE_HALF_H) * scale;
+            DBgParameter::at(scene).y() - DBgParameter::at(scene).height() * scale;
 
         let mut mask = 0u32;
         let mut index = 0usize;
@@ -1823,9 +1827,9 @@ pub unsafe fn fn_80060250(slot: u32) {
     let mut index = 0usize;
     while index < 4 {
         if platform::read_u32(W88_SLOT_HANDLES_80354E50 + index * 4) != 0 {
-            let actor = fn_8005f900(index);
-            if actor == 0 || fn_80056cf0(actor as usize, 4) != 0 {
-                fn_80060460(index as u32, 1, death as i32);
+            let actor = da_py_mng_get_player(index);
+            if actor == 0 || da_pl_base_is_status(actor as usize, 4) != 0 {
+                da_py_mng_add_rest(index as u32, 1, death as i32);
             } else {
                 platform::call4(
                     W210_SPAWN_800E24B0_A,
@@ -1875,17 +1879,17 @@ pub unsafe fn fn_80060250(slot: u32) {
 ///
 /// # Safety
 /// `0x8005F900` must return a live actor for `slot` (it is called through
-/// [`fn_80060170`] only to normalise the handle); the scene and descriptor
+/// [`da_py_mng_change_item_kinopio_plr_no`] only to normalise the handle); the scene and descriptor
 /// owner pointers must be live.
 ///
 /// # Confidence
 /// high - the arithmetic, the `0x63` clamp from `0x80427900` and the two
 /// descriptor ids are literal. The real extent is
 /// `0x80060460..0x80060588` (296 bytes, matching `functions.tsv`).
-pub unsafe fn fn_80060460(slot: u32, amount: i32, flag: i32) {
+pub unsafe fn da_py_mng_add_rest(slot: u32, amount: i32, flag: i32) {
     let slot_local = crate::platform::GuestLocal::new(slot);
     let slot_addr = slot_local.as_mut_ptr() as usize;
-    fn_80060170(slot_addr);
+    da_py_mng_change_item_kinopio_plr_no(slot_addr);
     let handle = platform::read_u32(slot_addr);
 
     if flag == 1 {
@@ -1893,9 +1897,9 @@ pub unsafe fn fn_80060460(slot: u32, amount: i32, flag: i32) {
         let scale = W210_HALF_8042BA98_A;
         let mut corner = crate::platform::GuestLocal::new( [0f32; 2]);
         corner[0] =
-            read_f32(scene + W210_SCENE_X) + read_f32(scene + W210_SCENE_HALF_W) * scale;
+            DBgParameter::at(scene).x() + DBgParameter::at(scene).width() * scale;
         corner[1] =
-            read_f32(scene + W210_SCENE_Y) - read_f32(scene + W210_SCENE_HALF_H) * scale;
+            DBgParameter::at(scene).y() - DBgParameter::at(scene).height() * scale;
 
         let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
         let mask = platform::call1(W210_SLOT_MASK_80069530_A, handle);
@@ -1943,7 +1947,7 @@ pub unsafe fn fn_80060460(slot: u32, amount: i32, flag: i32) {
 // 0x80060590 - spend a life on every occupied slot
 // ---------------------------------------------------------------------------
 
-/// Runs [`fn_80060460`] with amount `1` for each occupied slot.
+/// Runs [`da_py_mng_add_rest`] with amount `1` for each occupied slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80060590` at `0x80060590` (112 bytes)
@@ -1958,19 +1962,19 @@ pub unsafe fn fn_80060460(slot: u32, amount: i32, flag: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Up to four [`fn_80060460`] calls, each of which may post two effects.
+/// Up to four [`da_py_mng_add_rest`] calls, each of which may post two effects.
 ///
 /// # Safety
 /// The four slot handles must be readable and every live one must satisfy
-/// [`fn_80060460`]'s requirements.
+/// [`da_py_mng_add_rest`]'s requirements.
 ///
 /// # Confidence
 /// high - a four-iteration loop over `0x80354E50` with a constant amount.
-pub unsafe fn fn_80060590(flag: u32) {
+pub unsafe fn da_py_mng_inc_rest_all(flag: u32) {
     let mut slot = 0usize;
     while slot < 4 {
         if platform::read_u32(W88_SLOT_HANDLES_80354E50 + slot * 4) != 0 {
-            fn_80060460(slot as u32, 1, flag as i32);
+            da_py_mng_add_rest(slot as u32, 1, flag as i32);
         }
         slot += 1;
     }
@@ -2007,10 +2011,10 @@ pub unsafe fn fn_80060590(flag: u32) {
 /// # Confidence
 /// high - the `< 1` guard, the store and the `character == 0` side effect are
 /// literal.
-pub unsafe fn fn_80060600(slot: u32) -> i32 {
+pub unsafe fn da_py_mng_dec_rest(slot: u32) -> i32 {
     let slot_local = crate::platform::GuestLocal::new(slot);
     let slot_addr = slot_local.as_mut_ptr() as usize;
-    fn_80060170(slot_addr);
+    da_py_mng_change_item_kinopio_plr_no(slot_addr);
     let handle = platform::read_u32(slot_addr);
 
     platform::call3(
@@ -2065,7 +2069,7 @@ pub unsafe fn fn_80060600(slot: u32) -> i32 {
 /// high - the `>=` against `0x80427908` and the `< 4` guard are literal. Note
 /// that the export's second parameter is the slot even though two of its
 /// callers (`0x80087F40`, `0x80088030`) print only one argument.
-pub unsafe fn fn_80060690(amount: i32, slot: u32) {
+pub unsafe fn da_py_mng_add_score(amount: i32, slot: u32) {
     let ceiling = platform::read_u32(W210_TOTAL_CEILING_80427908_A) as i32;
     let total = platform::read_u32(W88_WORD_80429CC0) as i32;
     let mut value = amount.wrapping_add(total);
@@ -2077,7 +2081,7 @@ pub unsafe fn fn_80060690(amount: i32, slot: u32) {
     if slot < 4 {
         let slot_local = crate::platform::GuestLocal::new(slot);
         let slot_addr = slot_local.as_mut_ptr() as usize;
-        fn_80060170(slot_addr);
+        da_py_mng_change_item_kinopio_plr_no(slot_addr);
         let handle = platform::read_u32(slot_addr);
         platform::call3(
             W210_SOUND_MANAGER_ADD_800CE950_A,
@@ -2117,8 +2121,8 @@ pub unsafe fn fn_80060690(amount: i32, slot: u32) {
 /// # Confidence
 /// medium - the bit test, the tail call and its `4` are literal; the mapping
 /// from "bit set" to "resume" is inferred from the mirror-image
-/// [`fn_80060720`].
-pub unsafe fn fn_80060700() {
+/// [`da_py_mng_start_star_bgm`].
+pub unsafe fn da_py_mng_set_course_in_star_bgm() {
     if platform::read_u32(W210_SOUND_PAUSE_80429CE4_A) & 1 == 0 {
         return;
     }
@@ -2157,7 +2161,7 @@ pub unsafe fn fn_80060700() {
 /// # Confidence
 /// medium - the `ori` store and the tail call are literal; "pause" is inferred
 /// from the flag polarity and from `0x80145BD0` being its only caller.
-pub unsafe fn fn_80060720() {
+pub unsafe fn da_py_mng_start_star_bgm() {
     let word = platform::read_u32(W210_SOUND_PAUSE_80429CE4_A);
     if word & 1 != 0 {
         return;
@@ -2178,7 +2182,7 @@ pub unsafe fn fn_80060720() {
 /// `60`.
 ///
 /// For each of the four slots it resolves the actor through
-/// [`fn_8005f900`]; a live actor whose `+0x1070` word is at least `60` aborts
+/// [`da_py_mng_get_player`]; a live actor whose `+0x1070` word is at least `60` aborts
 /// the scan (the export prints this as `0x3B < word`, i.e. `word >= 60`). When
 /// all four slots pass, bit 0 of
 /// [`W210_PRESENCE_80429CE4_B`] is cleared and cue `4` is cleared on the
@@ -2206,13 +2210,13 @@ pub unsafe fn fn_80060720() {
 /// # Confidence
 /// high - the bit test, the `59 <` (`>= 60`) comparison, the four-slot loop
 /// and the `& ~1` clear are literal in `0x80060750..0x800607C0`.
-pub unsafe fn fn_80060750() {
+pub unsafe fn da_py_mng_stop_star_bgm() {
     if platform::read_u32(W210_PRESENCE_80429CE4_B) & 1 == 0 {
         return;
     }
     let mut slot = 0usize;
     while slot < 4 {
-        let actor = fn_8005f900(slot) as usize;
+        let actor = da_py_mng_get_player(slot) as usize;
         if actor != 0 && (DaPlBase::at(actor).unk_1070()) as i32 >= 60 {
             return;
         }
@@ -2229,7 +2233,7 @@ pub unsafe fn fn_80060750() {
 
 /// Plays the `0x74E` select cue for slot `index` when the actor is idle.
 ///
-/// The actor comes from [`fn_8005f900`] with the incoming `r3` forwarded
+/// The actor comes from [`da_py_mng_get_player`] with the incoming `r3` forwarded
 /// unchanged, so the export prints no argument but the register is live: this
 /// is a one-argument wrapper. The cue is only played when vtable `+0xE0`
 /// returns `0` and `+0x1554` is non-zero.
@@ -2240,7 +2244,7 @@ pub unsafe fn fn_80060750() {
 /// - Evidence: `work/ghidra/main-gb/export/800607d0_FUN_800607d0.c`
 ///
 /// # Arguments
-/// - `index`: slot `0..3`, forwarded to [`fn_8005f900`].
+/// - `index`: slot `0..3`, forwarded to [`da_py_mng_get_player`].
 ///
 /// # Returns
 /// Nothing.
@@ -2256,8 +2260,8 @@ pub unsafe fn fn_80060750() {
 /// # Confidence
 /// high - `bl 0x8005F900` is entered without writing `r3`, which is exactly
 /// the forwarded argument; the `+0xE0` / `+0x1554` gates are literal.
-pub unsafe fn fn_800607d0(index: usize) {
-    let actor = fn_8005f900(index) as usize;
+pub unsafe fn da_py_mng_start_miss_bgm(index: usize) {
+    let actor = da_py_mng_get_player(index) as usize;
     if actor == 0 {
         return;
     }
@@ -2297,7 +2301,7 @@ pub unsafe fn fn_800607d0(index: usize) {
 /// # Confidence
 /// high - the `rlwinm` bit test, the `ori 2`, the store and the tail branch to
 /// `0x8019BC50` are literal.
-pub unsafe fn fn_80060830() {
+pub unsafe fn da_py_mng_start_yoshi_bgm() {
     let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
     if flags & 2 != 0 {
         return;
@@ -2333,16 +2337,16 @@ pub unsafe fn fn_80060830() {
 /// for flag `0x4B`.
 ///
 /// # Confidence
-/// high - the mirrored scan of [`fn_80060750`] with
-/// [`fn_80056cf0`]`(actor, 0x4B)` and the `& ~2` clear are literal.
-pub unsafe fn fn_80060860() {
+/// high - the mirrored scan of [`da_py_mng_stop_star_bgm`] with
+/// [`da_pl_base_is_status`]`(actor, 0x4B)` and the `& ~2` clear are literal.
+pub unsafe fn da_py_mng_stop_yoshi_bgm() {
     if platform::read_u32(W210_PRESENCE_80429CE4_B) & 2 == 0 {
         return;
     }
     let mut slot = 0usize;
     while slot < 4 {
-        let actor = fn_8005f900(slot) as usize;
-        if actor != 0 && fn_80056cf0(actor, 0x4B) != 0 {
+        let actor = da_py_mng_get_player(slot) as usize;
+        if actor != 0 && da_pl_base_is_status(actor, 0x4B) != 0 {
             return;
         }
         slot += 1;
@@ -2386,8 +2390,8 @@ pub unsafe fn fn_80060860() {
 /// # Confidence
 /// high - the sign test of the count idiom, the `mode <= 1` compare, the two
 /// `0x400` calls and the bit writes were verified instruction by instruction.
-pub unsafe fn fn_800608e0() {
-    if fn_8005ffb0() < 2 {
+pub unsafe fn da_py_mng_check_last_alive_player() {
+    if da_py_mng_get_entry_num() < 2 {
         return;
     }
     if platform::read_i32(W18_MODE_80429CA0) > 1 {
@@ -2445,25 +2449,25 @@ pub unsafe fn fn_800608e0() {
 /// body as 20 bytes, but `functions.tsv` records 344 and the `blr` at
 /// `0x80060C04` confirms `0x158` bytes; the `20` is a prologue artefact. The
 /// register-save prologue also explains the export's pseudo-`GQR0` noise.
-pub unsafe fn fn_80060ab0() -> bool {
+pub unsafe fn da_py_mng_delete_culling_yoshi() -> bool {
     let scale = read_f32(W210_HALF_EXTENT_8042BA98_B);
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
-    let target_x = read_f32(scene + 0x38) + read_f32(scene + 0x40) * scale;
-    let target_y = read_f32(scene + 0x3C) - read_f32(scene + 0x44) * scale;
+    let target_x = DBgParameter::at(scene).x() + DBgParameter::at(scene).width() * scale;
+    let target_y = DBgParameter::at(scene).y() - DBgParameter::at(scene).height() * scale;
     let mut best = read_f32(W210_BEST_START_8042BA68_B) as f64;
     let mut found = 0usize;
     let mut slot = 0usize;
     while slot < 4 {
         let id = platform::read_u32(W210_SLOT_IDS_80354E20_B + slot * 4);
-        let actor = crate::resource::registry::fn_80162d00(id) as usize;
+        let actor = crate::resource::registry::f_manager_search_base_by_id(id) as usize;
         if actor != 0
             && platform::read_u8(actor + FBase::OFFSET_DELETE_REQUEST) == 0
             && read_i8(call_actor_slot1(actor, 0x6C) as usize) == -1
-            && fn_80056cf0(actor, 0xB9) != 0
+            && da_pl_base_is_status(actor, 0xB9) != 0
         {
             let dx = target_x - DBaseActor::at(actor).pos().x();
             let dy = target_y - DBaseActor::at(actor).pos().y();
-            let distance = crate::resource::archive::fn_802be470((dx * dx + dy * dy) as f64);
+            let distance = crate::resource::archive::egg_math_float_sqrt((dx * dx + dy * dy) as f64);
             if distance > best {
                 best = distance;
                 found = actor;
@@ -2484,13 +2488,13 @@ pub unsafe fn fn_80060ab0() -> bool {
 /// Resets the effect countdown for one slot and selects the follow-up cue.
 ///
 /// `index == -1` does nothing. `mode == 2` sends the `7`-row
-/// [`crate::engine::display::fn_800d8bb0`] request. Otherwise the slot's
+/// [`crate::engine::display::d_quake_shock_motor`] request. Otherwise the slot's
 /// countdown word is set to `5` and its flag word cleared; while the
 /// `0x8042A21F` byte is still zero, every *other* slot that already has a
 /// non-zero countdown is also set to `5` and counted. With no other live slot
 /// the row is `3`/`0x12` for `mode == 1` and `4` for anything else; with
 /// others the three-word row table is seeded once, the row selected by
-/// `others - 1` is posted through `0x80195370`, and [`fn_80060db0`] replays the
+/// `others - 1` is posted through `0x80195370`, and [`da_py_mng_set_hip_attack_special_effect`] replays the
 /// ship-attack pair.
 ///
 /// # Original
@@ -2499,7 +2503,7 @@ pub unsafe fn fn_80060ab0() -> bool {
 /// - Evidence: `work/ghidra/main-gb/export/80060c10_FUN_80060c10.c`
 ///
 /// # Arguments
-/// - `mode`: cue selector; `1` uses [`crate::engine::display::fn_800d8b00`]
+/// - `mode`: cue selector; `1` uses [`crate::engine::display::d_quake_start_shock`]
 ///   with rows `3,3`, `2` uses row `7`, everything else row `4`.
 /// - `index`: slot id; only the low byte indexes the countdown/flag words,
 ///   while `-1` is the "no slot" sentinel.
@@ -2510,7 +2514,7 @@ pub unsafe fn fn_80060ab0() -> bool {
 /// # Side effects
 /// Two table writes, up to four more countdown writes, one or two display
 /// record writes, one `0x80195370` request and, when other slots are live,
-/// [`fn_80060db0`].
+/// [`da_py_mng_set_hip_attack_special_effect`].
 ///
 /// # Safety
 /// The countdown/flag tables, the row table and the effect display object
@@ -2520,14 +2524,14 @@ pub unsafe fn fn_80060ab0() -> bool {
 /// high - the two index forms (`index & 0xFF` for the `stwx` stores, the full
 /// word for the `cmp` exclusions), the `others - 1 < 3` guard and every call
 /// argument were verified in `0x80060C10..0x80060DAC`.
-pub unsafe fn fn_80060c10(mode: i32, index: u32) {
+pub unsafe fn da_py_mng_set_hip_attack_quake(mode: i32, index: u32) {
     if index == 0xFFFF_FFFF {
         return;
     }
     let slot = (index & 0xFF) as usize;
     let player = (index as u8) as i8 as i32 as u32;
     if mode == 2 {
-        crate::engine::display::fn_800d8bb0(
+        crate::engine::display::d_quake_shock_motor(
             platform::read_u32(OWNER_TABLE_8042A008) as usize,
             player as u8,
             7,
@@ -2554,7 +2558,7 @@ pub unsafe fn fn_80060c10(mode: i32, index: u32) {
     }
     if others == 0 {
         if mode == 1 {
-            crate::engine::display::fn_800d8b00(
+            crate::engine::display::d_quake_start_shock(
                 platform::read_u32(OWNER_TABLE_8042A008) as usize,
                 player,
                 3,
@@ -2563,7 +2567,7 @@ pub unsafe fn fn_80060c10(mode: i32, index: u32) {
                 0,
             );
         } else {
-            crate::engine::display::fn_800d8bb0(
+            crate::engine::display::d_quake_shock_motor(
                 platform::read_u32(OWNER_TABLE_8042A008) as usize,
                 player as u8,
                 4,
@@ -2586,7 +2590,7 @@ pub unsafe fn fn_80060c10(mode: i32, index: u32) {
             1,
         );
     }
-    fn_80060db0();
+    da_py_mng_set_hip_attack_special_effect();
 }
 
 // ---------------------------------------------------------------------------
@@ -2602,7 +2606,7 @@ pub unsafe fn fn_80060c10(mode: i32, index: u32) {
 /// `0x4B` upgrades it to the partner object returned by `0x80139950`. The
 /// first spawn uses the object position, the second the same position with
 /// `z = 3800.0`. Each spawn is followed by the `3,3` band / `0x12` tail
-/// [`crate::engine::display::fn_800d8b00`] request.
+/// [`crate::engine::display::d_quake_start_shock`] request.
 ///
 /// # Original
 /// - Ghidra: `FUN_80060db0` at `0x80060DB0` (312 bytes)
@@ -2630,7 +2634,7 @@ pub unsafe fn fn_80060c10(mode: i32, index: u32) {
 /// bytes. The `bl 0x802DCD6C` / `0x802DCDB8` pair at the head and tail are the
 /// compiler's `_savegpr_25` / `_restgpr_25` register-save stubs, not calls (the
 /// export's `GQR0`/`f31` noise comes from those spill slots).
-pub unsafe fn fn_80060db0() {
+pub unsafe fn da_py_mng_set_hip_attack_special_effect() {
     crate::audio::ax::fn_8019c4e0(platform::read_u32(W74_SOUND_8042A4A8));
     let height = read_f32(W210_EFFECT_HEIGHT_8042BA9C_B);
     let mut slot = 0usize;
@@ -2639,9 +2643,9 @@ pub unsafe fn fn_80060db0() {
             && platform::read_u32(W103_COUNTDOWN_FLAG_80354EC0 + slot * 4) == 0
         {
             platform::write_u32(W103_COUNTDOWN_FLAG_80354EC0 + slot * 4, 1);
-            let actor = fn_8005f900(slot) as usize;
+            let actor = da_py_mng_get_player(slot) as usize;
             if actor != 0 {
-                let target = if fn_80056cf0(actor, 0x4B) != 0 {
+                let target = if da_pl_base_is_status(actor, 0x4B) != 0 {
                     platform::call1(FN_80139950_B, actor as u32) as usize
                 } else {
                     actor
@@ -2670,7 +2674,7 @@ pub unsafe fn fn_80060db0() {
                         0,
                     );
                     // observed 0x80060EAC: `li r8,0`.
-                    crate::engine::display::fn_800d8b00(
+                    crate::engine::display::d_quake_start_shock(
                         platform::read_u32(OWNER_TABLE_8042A008) as usize,
                         (slot as u8 as i8) as i32 as u32,
                         3,
@@ -2715,7 +2719,7 @@ pub unsafe fn fn_80060db0() {
 /// # Confidence
 /// high - the `cmpi` against `99`, the two stores and the early `bclr` are
 /// literal.
-pub unsafe fn fn_80060ef0() {
+pub unsafe fn da_py_mng_check_bonus_no_cap() {
     let count = platform::read_i32(W88_CHAR_COUNTER_80354E90);
     platform::write_u32(W88_WORD_80429CE8, 0);
     if count < 99 {
@@ -2732,7 +2736,7 @@ pub unsafe fn fn_80060ef0() {
 ///
 /// The object's own id (word `0`) is skipped. Every other id in
 /// [`W210_SLOT_IDS_80354E20_B`] that resolves through
-/// [`crate::resource::registry::fn_80162d00`] sets `taken[actor[0x1036]]`.
+/// [`crate::resource::registry::f_manager_search_base_by_id`] sets `taken[actor[0x1036]]`.
 /// The first of the four taken bytes that is still `0` becomes this object's
 /// `+0x1036` value and `0x80060FE0` renumbers the peers; when all four are
 /// taken nothing is written.
@@ -2764,13 +2768,13 @@ pub unsafe fn fn_80060ef0() {
 /// medium - the id compare, the flag stores, the first-zero scan and the call
 /// are literal; the "draw order" role of `+0x1036` is inferred from
 /// `0x80060FE0`, which increments the peers below the freed index.
-pub unsafe fn fn_80060f20(this: usize) {
+pub unsafe fn da_py_mng_init_yoshi_priority(this: usize) {
     let mut taken = [0u8; 0x28];
     let mut slot = 0usize;
     while slot < 4 {
         let id = platform::read_u32(W210_SLOT_IDS_80354E20_B + slot * 4);
-        if id != platform::read_u32(this) {
-            let actor = crate::resource::registry::fn_80162d00(id) as usize;
+        if id != FBase::at(this).id() {
+            let actor = crate::resource::registry::f_manager_search_base_by_id(id) as usize;
             if actor != 0 {
                 taken[DaPlBase::at(actor).unk_1036() as usize] = 1;
             }
@@ -2780,7 +2784,7 @@ pub unsafe fn fn_80060f20(this: usize) {
     let mut index = 0usize;
     while index < 4 {
         if taken[index] == 0 {
-            platform::write_u8(this + 0x1036, index as u8);
+            DaPlBase::at(this).set_unk_1036(index as u8);
             let _ = platform::call1(FN_80060FE0_B, this as u32);
             break;
         }
@@ -2823,10 +2827,10 @@ pub unsafe fn fn_80060f20(this: usize) {
 /// # Confidence
 /// high - the loop count (4), the self-id skip, the null check and the
 /// `saved > current` gate are all literal (`cmpl` + "branch if GT false").
-pub unsafe fn fn_80060fe0(player: usize) {
-    let saved = platform::read_u8(player + 0x1036);
-    platform::write_u8(player + 0x1036, 0);
-    let own_id = platform::read_u32(player);
+pub unsafe fn da_py_mng_set_yoshi_priority(player: usize) {
+    let saved = DaPlBase::at(player).unk_1036();
+    DaPlBase::at(player).set_unk_1036(0);
+    let own_id = FBase::at(player).id();
 
     for slot in 0..4 {
         let id = platform::read_u32(W88_SLOT_TABLE_B_80354E20 + slot * 4);
@@ -2865,7 +2869,7 @@ pub unsafe fn fn_80060fe0(player: usize) {
 ///   modelled as `index`.
 ///
 /// # Arguments
-/// - `index`: slot index forwarded to [`fn_8005f900`] (`0..=3`).
+/// - `index`: slot index forwarded to [`da_py_mng_get_player`] (`0..=3`).
 ///
 /// # Returns
 /// `1` when the slot player exists and matches the filter, `0` otherwise.
@@ -2875,19 +2879,19 @@ pub unsafe fn fn_80060fe0(player: usize) {
 ///
 /// # Safety
 /// [`W98_NOTICE_80429F7C`] must hold a live object and a non-zero
-/// [`fn_8005f900`] result must be readable at `+0x38E`.
+/// [`da_py_mng_get_player`] result must be readable at `+0x38E`.
 ///
 /// # Confidence
 /// medium - every test is literal; the meaning of the `+0xAFC` byte and of the
 /// filter bits is inferred from the `engine::display` lane, which uses the same
 /// SDA byte against the same `+0x38E` actor flag.
-pub unsafe fn fn_80061080(index: u32) -> u32 {
+pub unsafe fn da_py_mng_is_effect_stop(index: u32) -> u32 {
     let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
-    if platform::read_u8(notice + 0x0AFC) != 0 {
+    if DInfo::at(notice).unk_afc() != 0 {
         return 0;
     }
 
-    let player = fn_8005f900(index as usize) as usize;
+    let player = da_py_mng_get_player(index as usize) as usize;
     if player == 0 {
         return 0;
     }
@@ -2930,7 +2934,7 @@ pub unsafe fn fn_80061080(index: u32) -> u32 {
 /// # Confidence
 /// high - the four-instruction body is `slw` + `and` + the boolean
 /// normalisation; the `if` below reproduces the modulo-64 shift exactly.
-pub unsafe fn fn_800610e0(index: u32) -> u32 {
+pub unsafe fn da_py_mng_is_accept_quake(index: u32) -> u32 {
     let shift = (index & 0xFF) & 0x3F;
     let bit = if shift < 32 { 1u32 << shift } else { 0 };
     if platform::read_u8(SDA_SLOT_MASK_80429CA8) as u32 & bit != 0 {
@@ -2972,7 +2976,7 @@ pub unsafe fn fn_800610e0(index: u32) -> u32 {
 /// # Confidence
 /// high - the bit-`4` test, the `0 < counter` test and the inverted result are
 /// literal; only the "committed" reading of the pair is inferred.
-pub unsafe fn fn_80061110(index: u32) -> u32 {
+pub unsafe fn da_py_mng_is_create_balloon(index: u32) -> u32 {
     let id = platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + index as usize * 4) as usize;
     if platform::read_u32(W88_CHAR_FLAGS_80354E80 + id * 4) & 4 == 0
         && platform::read_i32(W88_CHAR_COUNTER_80354E90 + id * 4) > 0
@@ -3028,7 +3032,7 @@ pub unsafe fn fn_80061110(index: u32) -> u32 {
 /// re-read after the clamp, matching the `lwz` at `0x800611B0` /
 /// `0x80061218`. The unsigned `> 6` and signed `0..=limit` comparisons follow
 /// the `cmpli` / `cmpi` mix in the image.
-pub unsafe fn fn_80061160() {
+pub unsafe fn da_py_mng_check_correct_create_info() {
     let limit = platform::read_i32(W210_LIMIT_80427900_C);
 
     for slot in 0..4 {
@@ -3102,17 +3106,17 @@ pub unsafe fn fn_80061160() {
 /// only meaningful argument.
 ///
 /// # Safety
-/// Every non-zero result of [`fn_8005f900`] must carry a live class vtable at
+/// Every non-zero result of [`da_py_mng_get_player`] must carry a live class vtable at
 /// `+0x60` with a readable word at `+0xE0`.
 ///
 /// # Confidence
 /// high - the loop counter, the two guards and the increment are literal; the
-/// callee is the module's own [`fn_8005f900`].
-pub unsafe fn fn_80060010() -> u8 {
+/// callee is the module's own [`da_py_mng_get_player`].
+pub unsafe fn da_py_mng_get_item_kinopio_num() -> u8 {
     let mut count: u8 = 0;
     let mut index: u32 = 0;
     while index < 4 {
-        let player = fn_8005f900(index as usize) as usize;
+        let player = da_py_mng_get_player(index as usize) as usize;
         if player != 0 && call_actor_slot(player, 0xE0, 0) != 0 {
             count = count.wrapping_add(1);
         }
@@ -3148,7 +3152,7 @@ pub unsafe fn fn_80060010() -> u8 {
 /// argument set their own `r3`/`r4` before reading them.
 ///
 /// Symbol: `daPyMng_c::initStage()`
-pub unsafe fn fn_8005eb10() {
+pub unsafe fn da_py_mng_init_stage() {
     crate::platform::call0(0x8006_1160);
     crate::platform::write_u32(0x8042_9CA0, 0); // r13-0x59E0
     crate::platform::write_u32(0x8042_9CA4, 0); // r13-0x59DC
@@ -3170,7 +3174,7 @@ pub unsafe fn fn_8005eb10() {
             break 'start;
         }
         let info = crate::platform::read_u32(0x8042_9F7C) as usize; // r13-0x5704
-        if crate::platform::read_i32(info + 0xAF4) < 0 {
+        if ((DInfo::at(info).unk_af4()) as i32) < 0 {
             break 'start;
         }
         let count = crate::platform::guest_fn!(0x8005_FFB0, fn() -> u32)();
@@ -3178,7 +3182,7 @@ pub unsafe fn fn_8005eb10() {
             break 'start;
         }
         let info = crate::platform::read_u32(0x8042_9F7C) as usize;
-        if crate::platform::read_u8(info + 0x24) == 0 {
+        if crate::platform::read_u8(info + DInfo::OFFSET_SLOT + 0x1C) == 0 {
             break 'start;
         }
         for i in 0..4u32 {
@@ -3222,7 +3226,7 @@ pub unsafe fn fn_8005eb10() {
 /// high - one `blr`.
 ///
 /// Symbol: `daPyMng_c::exitStage()`
-pub unsafe fn fn_8005eca0() {}
+pub unsafe fn da_py_mng_exit_stage() {}
 
 /// Returns entry `index` of the word table `0x80354E30`.
 ///
@@ -3236,7 +3240,7 @@ pub unsafe fn fn_8005eca0() {}
 /// high - literal.
 ///
 /// Symbol: `daPyMng_c::getCourseInListPlrNo(int)`
-pub unsafe fn fn_800601e0(index: u32) -> u32 {
+pub unsafe fn da_py_mng_get_course_in_list_plr_no(index: u32) -> u32 {
     crate::platform::read_u32(0x8035_4E30u32.wrapping_add(index << 2) as usize)
 }
 
@@ -3254,7 +3258,7 @@ pub unsafe fn fn_800601e0(index: u32) -> u32 {
 /// high - literal.
 ///
 /// Symbol: `daPyMng_c::executeLastPlayer()`
-pub unsafe fn fn_80060970() {
+pub unsafe fn da_py_mng_execute_last_player() {
     for i in 0..4usize {
         let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));
         if actor != 0 {
@@ -3283,7 +3287,7 @@ pub unsafe fn fn_80060970() {
 /// high - literal.
 ///
 /// Symbol: `daPyMng_c::executeLastAll()`
-pub unsafe fn fn_80060a10() {
+pub unsafe fn da_py_mng_execute_last_all() {
     for i in 0..4usize {
         let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));
         if actor != 0 {

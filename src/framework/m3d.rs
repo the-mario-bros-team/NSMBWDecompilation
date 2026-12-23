@@ -124,7 +124,7 @@ pub unsafe fn stage_block_element_construct(this: usize) -> usize {
 /// # Confidence
 /// high - the guard, the call order and the `0 < size` compare are literal;
 /// `0x80168D80` is the already named [`W88_INTERFACE_DETACH`].
-pub unsafe fn fn_800a2ea0(this: u32, size: i32) -> u32 {
+pub unsafe fn m3d_anm_vis_destroy(this: u32, size: i32) -> u32 {
     if this != 0 {
         platform::call2(W88_INTERFACE_DETACH, this, 0);
         if size > 0 {
@@ -167,7 +167,7 @@ mod from_hud {
 ///
 /// # Confidence
 /// high - two compares and one call, all literal.
-pub unsafe fn fn_80026080(this: usize, mode: i32) -> usize {
+pub unsafe fn m3d_mdl_callback_destroy(this: usize, mode: i32) -> usize {
     if this != 0 && mode > 0 {
         platform::call1(FN_802B9280, p32(this));
     }
@@ -176,7 +176,7 @@ pub unsafe fn fn_80026080(this: usize, mode: i32) -> usize {
 
 /// Release wrapper for the `+0x544` player.
 ///
-/// Runs `0x80168D80(this, 0)` - the same release [`fn_80025f60`] performs on
+/// Runs `0x80168D80(this, 0)` - the same release [`m_ef_level_effect_destroy`] performs on
 /// its `+0x544` member - and then frees a positive `mode`.
 ///
 /// # Original
@@ -200,7 +200,7 @@ pub unsafe fn fn_80026080(this: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the release call, the free guard and the return are literal.
-pub unsafe fn fn_800260c0(this: usize, mode: i32) -> usize {
+pub unsafe fn m3d_anm_chr_destroy(this: usize, mode: i32) -> usize {
     if this != 0 {
         platform::call2(FN_80168D80, p32(this), 0);
         if mode > 0 {
@@ -235,7 +235,7 @@ pub unsafe fn fn_800260c0(this: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the order are literal.
-pub unsafe fn fn_80028370(this: usize, flag: i32) -> usize {
+pub unsafe fn m3d_anm_chr_blend_destroy(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_80167EC0, p32(this), 0);
         if flag > 0 {

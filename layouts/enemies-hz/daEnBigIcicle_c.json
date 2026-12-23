@@ -1,0 +1,220 @@
+{
+  "name": "daEnBigIcicle_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "createFrmHeap and adjustFrmHeap take it by address in fn_80a11ee0; constructed in fn_80a11560; passed as the allocator of every model and anim create; size inferred from the next field at 0x544"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"obj_turara_rakka_Big\", \"g3d/obj_turara_rakka_Big.brres\") in fn_80a11ee0; passed by address as the ResFile receiver of GetResMdl, GetResAnmChr and GetResAnmTexSrt; cleared in fn_80a11560"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "body_mdl",
+      "note": "constructed in fn_80a11560; create, setSoftLight and setAnm in fn_80a11ee0 and fn_80a12070; vtable slot +0x1C called in fn_80a12770, fn_80a128d0 and fn_80a12be0; size inferred from the next field at 0x588"
+    },
+    {
+      "offset": 1416,
+      "size": 912,
+      "type": "dBg_ctr_c",
+      "name": "bg_ctrs",
+      "note": "four 0xE4-byte entries built by __construct_array in fn_80a11560; each entry passed to FN_8007FDA0 in fn_80a11a10"
+    },
+    {
+      "offset": 2328,
+      "size": 4,
+      "type": "u32",
+      "name": "projectile_ref",
+      "note": "stored from the first word of the object returned by 0x80064680 in fn_80a122f0; passed to the fBase search in fn_80a124d0 and fn_80a12520; zero test in fn_80a12420"
+    },
+    {
+      "offset": 2332,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "anm",
+      "note": "anmChr create in fn_80a11ee0; setAnm and setRate in fn_80a12070 and fn_80a11ee0; isStop read in fn_80a12770; size inferred from the next field at 0x954"
+    },
+    {
+      "offset": 2388,
+      "size": 4,
+      "type": "anmTexSrt_c:0x2C",
+      "name": "tex_anm",
+      "note": "vtable word written twice in fn_80a11560; create, setAnm and setFrame in fn_80a11ee0; vtable slot +0x14 called in fn_80a11a10 when owns_parts is set"
+    },
+    {
+      "offset": 2444,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_98c"
+    },
+    {
+      "offset": 2456,
+      "size": 4,
+      "type": "f32",
+      "name": "spin_blend",
+      "note": "table value written in fn_80a12370 when a spin starts; zeroed when the spin ends (fn_80a12370) and in fn_80a12820"
+    },
+    {
+      "offset": 2460,
+      "size": 4,
+      "type": "u32",
+      "name": "sway_dir",
+      "note": "fn_80a128d0 returns early unless it is 1; fn_80a12be0 subtracts 0x100 from base_yaw when it is 1 and adds 0x100 otherwise"
+    },
+    {
+      "offset": 2464,
+      "size": 4,
+      "type": "u32",
+      "name": "owns_parts",
+      "note": "fn_80a11a10 destroys bg_ctrs and tex_anm only when it is non-zero"
+    },
+    {
+      "offset": 2468,
+      "size": 4,
+      "type": "u32",
+      "name": "spawn_mode",
+      "note": "read in fn_80a12420 and passed as the mode argument of fn_80a122f0"
+    },
+    {
+      "offset": 2472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9a8"
+    },
+    {
+      "offset": 2476,
+      "size": 4,
+      "type": "u32",
+      "name": "aim_mode",
+      "note": "fn_80a12420 uses the player test (fn_80a12120) when zero and the target-window test (fn_80a12240) otherwise"
+    },
+    {
+      "offset": 2480,
+      "size": 4,
+      "type": "u32",
+      "name": "aim_timer",
+      "note": "fn_80a12240 widens the target window by 16.0 times (aim_timer + 8)"
+    },
+    {
+      "offset": 2484,
+      "size": 4,
+      "type": "u32",
+      "name": "retire_flag",
+      "note": "fn_80a12520: zero switches to the wait state, non-zero deletes the actor"
+    },
+    {
+      "offset": 2488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b8"
+    },
+    {
+      "offset": 2492,
+      "size": 4,
+      "type": "u32",
+      "name": "phase_wait",
+      "note": "fn_80a12820 sets 8; fn_80a128d0 phase 0 counts it down and moves to phase 1 at zero; the bounce sets it to 0"
+    },
+    {
+      "offset": 2496,
+      "size": 4,
+      "type": "u32",
+      "name": "hit_flag",
+      "note": "fn_80a126f0 switches to the vibration state when non-zero"
+    },
+    {
+      "offset": 2504,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c8"
+    },
+    {
+      "offset": 2508,
+      "size": 4,
+      "type": "u32",
+      "name": "effects_done",
+      "note": "fn_80a128d0 sets 1 after the one-shot landing effects and tests it as the landed gate; fn_80a12820 clears it"
+    },
+    {
+      "offset": 2512,
+      "size": 4,
+      "type": "u32",
+      "name": "fall_phase",
+      "note": "fn_80a128d0: 0 wait, 1 accelerate, 2 bounce and fall, 3 no further code; fn_80a12820 sets 0"
+    },
+    {
+      "offset": 2516,
+      "size": 2,
+      "type": "i16",
+      "name": "base_yaw",
+      "note": "fn_80a12370 adds the spin delta; fn_80a12be0 adds or subtracts 0x100; fn_80a128d0 phases change it; read by fn_80a12350"
+    },
+    {
+      "offset": 2518,
+      "size": 2,
+      "type": "u16",
+      "name": "yaw_copy",
+      "note": "fn_80a12350 copies base_yaw here"
+    },
+    {
+      "offset": 2520,
+      "size": 2,
+      "type": "u16",
+      "name": "yaw_plus",
+      "note": "fn_80a12350 writes base_yaw + 0x0E00 here"
+    },
+    {
+      "offset": 2522,
+      "size": 2,
+      "type": "u16",
+      "name": "yaw_minus",
+      "note": "fn_80a12350 writes base_yaw - 0x0E00 here"
+    },
+    {
+      "offset": 2524,
+      "size": 2,
+      "type": "i16",
+      "name": "fall_speed",
+      "note": "fn_80a128d0 phase 1 adds 2 and phase 2 adds 0x18 per frame, clamped at 0x800; the bounce negates it"
+    },
+    {
+      "offset": 2528,
+      "size": 4,
+      "type": "u32",
+      "name": "wobble_index",
+      "note": "fn_80a12370 increments it when a spin starts; fn_80a128d0 bounce sets it to 0"
+    },
+    {
+      "offset": 2532,
+      "size": 4,
+      "type": "u32",
+      "name": "spin_count",
+      "note": "fn_80a12370 counts spin steps and ends the spin after sixteen"
+    },
+    {
+      "offset": 2536,
+      "size": 4,
+      "type": "u32",
+      "name": "clip_index",
+      "note": "written by fn_80a12070 with the index of the selected gura_anim clip"
+    },
+    {
+      "offset": 2540,
+      "size": 4,
+      "type": "u32",
+      "name": "spinning",
+      "note": "fn_80a128d0 sets it on landing; fn_80a12370 returns early unless it is set and clears it when the spin ends"
+    }
+  ]
+}

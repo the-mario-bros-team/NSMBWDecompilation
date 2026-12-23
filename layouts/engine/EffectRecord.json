@@ -1,0 +1,14 @@
+{
+  "name": "EffectRecord",
+  "base": null,
+  "size": 188,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8"
+    }
+  ]
+}

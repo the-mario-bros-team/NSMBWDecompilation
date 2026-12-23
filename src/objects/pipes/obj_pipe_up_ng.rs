@@ -1,8 +1,8 @@
 //! `daObjPipeUpNg_c : daObjPipeUp_c` - an upward pipe that pulls in the
 //! player who stands on it.
 //!
-//! [`fn_80718960`] notes the player on the pipe's collision;
-//! [`fn_807189d0`] then moves that player in. REL `d_basesNP`, synthetic base
+//! [`note_player_on_top`] notes the player on the pipe's collision;
+//! [`enter_noted_player`] then moves that player in. REL `d_basesNP`, synthetic base
 //! `0x80600000` (not a runtime address).
 
 use crate::game::bases::actor_method0;
@@ -47,7 +47,7 @@ const PLAYER_COUNT: u8 = 4;
 ///
 /// # Confidence
 /// high - the constants, the mask and the offsets are read from the listing.
-pub unsafe fn fn_80718960(this: usize, other: usize) {
+pub unsafe fn note_player_on_top(this: usize, other: usize) {
     let kind = DActor::at(other).kind();
     let pipe = DaObjPipeBase::at(this);
     if (kind == KIND_PLAYER || kind == KIND_YOSHI)
@@ -77,7 +77,7 @@ pub unsafe fn fn_80718960(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the guard, the constant and both calls are read from the listing.
-pub unsafe fn fn_807189d0(this: usize) {
+pub unsafe fn enter_noted_player(this: usize) {
     let pipe = DaObjPipeBase::at(this);
     let player_no = pipe.player_no();
     if player_no >= PLAYER_COUNT {

@@ -1,0 +1,23 @@
+{
+  "name": "PlUnk80429d40",
+  "fields": [
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_f"
+    }
+  ]
+}

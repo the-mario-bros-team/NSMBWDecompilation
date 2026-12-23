@@ -6,6 +6,27 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_F2F4`.
+const F32_80B2F2F4: usize = 0x80B2_F2F4;
+/// Module data at `0x80B7_4988`.
+const TOKEN_80B74988: u32 = 0x80B7_4988;
+/// Module data at `0x80B2_F354`.
+const F32_80B2F354: usize = 0x80B2_F354;
+/// Module data at `0x80B2_F380`.
+const F32_80B2F380: usize = 0x80B2_F380;
+/// Module data at `0x80B2_F384`.
+const F32_80B2F384: usize = 0x80B2_F384;
+/// Module data at `0x80B7_4688`.
+const CLIP_80B74688: u32 = 0x80B7_4688;
+/// Module data at `0x80B7_46C8`.
+const CLIP_80B746C8: u32 = 0x80B7_46C8;
+/// Module data at `0x80B7_4648`.
+const CLIP_80B74648: u32 = 0x80B7_4648;
+/// Module data at `0x80B7_4788`.
+const CLIP_80B74788: u32 = 0x80B7_4788;
+/// Module data at `0x80B2_F2E0`.
+const F32_80B2F2E0: usize = 0x80B2_F2E0;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnKanon, FBase};
 
@@ -54,7 +75,7 @@ const DATA_80B2F2FC: usize = 0x80B2_F2FC;
 ///
 /// # Confidence
 /// high - the side table index and both stores are explicit.
-pub unsafe fn fn_80aa04c0(actor: usize) {
+pub unsafe fn da_en_kanon_initialize_state_walk(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 0);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -87,7 +108,7 @@ pub unsafe fn fn_80aa04c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the flag restore, the ground query and the state switch are explicit.
-pub unsafe fn fn_80aa0700(actor: usize) {
+pub unsafe fn da_en_kanon_execute_state_turn(actor: usize) {
     let act = DActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     // observed: the export prints this base update with no argument; the actor
@@ -149,7 +170,7 @@ pub unsafe fn fn_80aa0700(actor: usize) {
 ///
 /// # Confidence
 /// high - all five stores and the clip index are explicit.
-pub unsafe fn fn_80aa07d0(actor: usize) {
+pub unsafe fn da_en_kanon_initialize_state_fumi_stop(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
@@ -182,7 +203,7 @@ pub unsafe fn fn_80aa07d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the saved-state load and the finished query are explicit.
-pub unsafe fn fn_80aa0840(actor: usize) {
+pub unsafe fn da_en_kanon_execute_state_fumi_stop(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
 
@@ -228,7 +249,7 @@ pub unsafe fn fn_80aa0840(actor: usize) {
 ///
 /// # Confidence
 /// high - the side table and all three zeroing stores are explicit.
-pub unsafe fn fn_80aa08d0(actor: usize) {
+pub unsafe fn da_en_kanon_initialize_state_damage(actor: usize) {
     let act = DActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
@@ -272,7 +293,7 @@ pub unsafe fn fn_80aa08d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both frame thresholds and every branch are explicit.
-pub unsafe fn fn_80aa0970(actor: usize) {
+pub unsafe fn da_en_kanon_execute_state_damage(actor: usize) {
     let body = DBaseActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -332,7 +353,7 @@ pub unsafe fn fn_80aa0970(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer branch and the brake are explicit.
-pub unsafe fn fn_80aa0ac0(actor: usize) {
+pub unsafe fn da_en_kanon_execute_state_wait(actor: usize) {
     let body = DBaseActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -387,7 +408,7 @@ pub unsafe fn fn_80aa0ac0(actor: usize) {
 /// # Confidence
 /// medium - the export prints `0x80162510()` without an argument; the actor is
 /// inferred from the surrounding death path.
-pub unsafe fn fn_80aa0bb0(actor: usize) {
+pub unsafe fn da_en_kanon_finalize_state_get_up(actor: usize) {
     let act = DActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     kanon.set_target_locked(0);
@@ -431,7 +452,7 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two-entry table and all six constant stores are explicit.
-pub unsafe fn fn_80aa0f90(actor: usize) {
+pub unsafe fn da_en_kanon_initialize_state_spin_die(actor: usize) {
     let act = DActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     call1(D_CC_RELEASE, act.cc().addr);
@@ -491,7 +512,7 @@ pub unsafe fn fn_80aa0f90(actor: usize) {
 /// medium - the complete flow and every token address are literal, but the
 /// four `0x80B746xx` objects are BSS slots filled by the constructor, so their
 /// clip names are external to this body.
-pub unsafe fn fn_80aa0c20(this: usize) {
+pub unsafe fn da_en_kanon_execute_state_get_up(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let kanon = DaEnKanon::at(this);
@@ -501,12 +522,12 @@ pub unsafe fn fn_80aa0c20(this: usize) {
     let target = platform::in_frame(crate::platform::rel(0x80AA_0340u32), || fn_80aa0340(this)) as usize;
     let target_body = DBaseActor::at(target as usize);
 
-    let mut delta = read_f32(crate::platform::rel(W145_F32_80B2F2F4));
+    let mut delta = read_f32(crate::platform::rel(F32_80B2F2F4));
     let mut probed = false;
     if target != 0 {
         delta = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - target_body.pos().y();
         let record = w141_vcall0((target + STATE_MGR) as u32, 0x28) as usize;
-        probed = w141_vcall1(record as u32, 0x14, crate::platform::rel(W145_TOKEN_80B74988)) != 0;
+        probed = w141_vcall1(record as u32, 0x14, crate::platform::rel(TOKEN_80B74988)) != 0;
         if probed && kanon.probe_latched() == 0 {
             if kanon.variant() == 0 {
                 call1(D_CC_ENTRY, act.cc().addr);
@@ -517,10 +538,10 @@ pub unsafe fn fn_80aa0c20(this: usize) {
         }
     }
 
-    let mut armed = delta >= read_f32(crate::platform::rel(W145_F32_80B2F354));
+    let mut armed = delta >= read_f32(crate::platform::rel(F32_80B2F354));
     if !armed && !probed {
         armed = call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
-            == read_f32(crate::platform::rel(W145_F32_80B2F380));
+            == read_f32(crate::platform::rel(F32_80B2F380));
     }
 
     if !armed && kanon.alert_played() == 0 {
@@ -548,7 +569,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
     }
 
     if call1_ret_f32(BANM_GET_FRAME, kanon.anim_driver_addr())
-        >= read_f32(crate::platform::rel(W145_F32_80B2F384))
+        >= read_f32(crate::platform::rel(F32_80B2F384))
         && target != 0
     {
         target_body.set_draw_enabled(false);
@@ -559,26 +580,26 @@ pub unsafe fn fn_80aa0c20(this: usize) {
         && call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0
     {
         let clip = kanon.cached_state() as usize;
-        if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74688)) != 0 {
+        if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B74688)) != 0 {
             let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
-        } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B746C8)) != 0 {
+        } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B746C8)) != 0 {
             let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
             let chosen = if side == crate::game::layouts::DActor::at(this as usize).facing() {
-                crate::platform::rel(W145_CLIP_80B74648)
+                crate::platform::rel(CLIP_80B74648)
             } else {
-                crate::platform::rel(W145_CLIP_80B74688)
+                crate::platform::rel(CLIP_80B74688)
             };
             let _ = w144_actor_vcall1(this as u32, 0xD4, chosen);
         } else {
             let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
             if side == crate::game::layouts::DActor::at(this as usize).facing() {
-                if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74788)) != 0 {
-                    let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74648));
+                if w141_vcall1(clip as u32, 0x10, crate::platform::rel(CLIP_80B74788)) != 0 {
+                    let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(CLIP_80B74648));
                 } else {
                     let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
                 }
             } else {
-                let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B74688));
+                let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(CLIP_80B74688));
             }
         }
     }
@@ -623,7 +644,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
 /// high - the flag bits, the `0x80B2F240` table, the strict `>= 0.1` magnitude
 /// test (the `cror` rewrite includes equality) and both exit sites are literal;
 /// the `+0xE8` write precedes the `+0x440` test exactly as in the stream.
-pub unsafe fn fn_80aa0530(this: usize) {
+pub unsafe fn da_en_kanon_execute_state_walk(this: usize) {
     let act = DActor::at(this);
     let kanon = DaEnKanon::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
@@ -695,11 +716,11 @@ pub unsafe fn fn_80aa0530(this: usize) {
 /// # Confidence
 /// high - the three calls and the `1.0` constant are literal; the export prints
 /// the first call without its `r3`, which is still the actor.
-pub unsafe fn fn_80aa1030(actor: usize) {
+pub unsafe fn da_en_kanon_execute_state_spin_die(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
-    let _ = fn_80aa0080(actor, body.pos().addr as usize, read_f32(crate::platform::rel(W152_F32_80B2F2E0)));
+    let _ = fn_80aa0080(actor, body.pos().addr as usize, read_f32(crate::platform::rel(F32_80B2F2E0)));
 }
 
 
@@ -889,7 +910,7 @@ pub unsafe fn fn_80aa1bf0(node: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical to the first copy; the same two guards are literal.
-pub unsafe fn fn_80aa1c50(node: usize, count: i32) -> usize {
+pub unsafe fn da_en_kanon_create(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1021,8 +1042,8 @@ pub unsafe fn fn_80aa1db0(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the flow is explicit; the three helper identities are inferred from
-/// the identical body at [`fn_80a05ba0`].
-pub unsafe fn fn_80aa1e90(object: usize, name: usize) -> bool {
+/// the identical body at [`da_en_buku_post_delete`].
+pub unsafe fn da_en_kanon_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1058,7 +1079,7 @@ pub unsafe fn fn_80aa1e90(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - the three-argument call is literal, but the receiver shuffle the
 /// stub performs through `r12` is outside the printed body.
-pub unsafe fn fn_80aa1f50(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_kanon_draw(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1078,11 +1099,11 @@ pub unsafe fn fn_80aa1f50(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa1f50`].
+/// Same modelled `r12` convention as [`da_en_kanon_draw`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_80aa1f50`]; the call is literal.
-pub unsafe fn fn_80aa1f80(param_1: u32, param_2: u32) {
+/// medium - identical to [`da_en_kanon_draw`]; the call is literal.
+pub unsafe fn da_en_kanon_pre_draw(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -1115,7 +1136,7 @@ pub unsafe fn fn_80a9fd50(actor: usize, index: usize) {
     let kanon = DaEnKanon::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x548) as u32,
+        (actor + DaEnKanon::OFFSET_BRRES) as u32,
         platform::read_u32(crate::platform::rel(PTR_80B528F0) + index * 4),
     )]);
     call4(

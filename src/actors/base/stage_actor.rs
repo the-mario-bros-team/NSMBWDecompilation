@@ -1,10 +1,12 @@
 //! `dStageActor_c`, an actor that belongs to an area of the stage.
 //!
-//! Its one function here, [`fn_80064da0`], is the test that says a box has left
-//! the actor's area; [`super::actor::fn_80064f50`] uses it.
+//! Its one function here, [`d_stage_actor_out_of_zone`], is the test that says a box has left
+//! the actor's area; [`super::actor::d_actor_actor_scr_out_check`] uses it.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{MVec3, PlUnk8008e410, SRangeDataF};
+use crate::game::layouts::{DScStage};
 use crate::game::player::*;
 
 
@@ -36,13 +38,13 @@ use crate::game::player::*;
 /// high for the arithmetic and the branch directions (every constant is an
 /// `lfs` from `0x8042BB3C`/`0x8042BB40` and every `u16` goes through the
 /// `0x43300000` double conversion); medium for the *meaning* of `1`, which the
-/// caller [`fn_80064f50`] treats as a hit while the flags are literally
+/// caller [`d_actor_actor_scr_out_check`] treats as a hit while the flags are literally
 /// "outside the band".
 ///
 /// Symbol: `dStageActor_c::outOfZone(Point3d, float*, unsigned char)`
-pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: u32) -> u32 {
+pub unsafe fn d_stage_actor_out_of_zone(object: usize, position: usize, region: usize, owner: u32) -> u32 {
     let local = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
-    let index = platform::read_u8(local + 0x120E) as usize;
+    let index = DScStage::at(local).unk_120e() as usize;
     let record = platform::read_u32(W18_STAGE_TABLE_80429E98) as usize
         + index * W211_STAGE_RECORD_STRIDE_D;
     let record = if platform::read_u32(record + 0x2C) == 0 { 0 } else { record };
@@ -55,27 +57,27 @@ pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: 
     // Bit 0 skips only the left/right test below (`0x80064EB0 bc 4,2,0x80064EE8`).
     let skip_x_test =
         platform::read_u16(platform::read_u32(record + 0x0C) as usize + 0x08) & 1 != 0;
-    let origin_x = platform::read_u16(shape) as f32;
-    let origin_y = platform::read_u16(shape + 0x02) as f32;
-    let extent_x = platform::read_u16(shape + 0x04) as f32;
-    let extent_y = platform::read_u16(shape + 0x06) as f32;
-    let x = platform::read_f32(position) + platform::read_f32(region)
-        - platform::read_f32(region + 0x08)
+    let origin_x = PlUnk8008e410::at(shape).unk_0() as f32;
+    let origin_y = PlUnk8008e410::at(shape).unk_2() as f32;
+    let extent_x = PlUnk8008e410::at(shape).unk_4() as f32;
+    let extent_y = PlUnk8008e410::at(shape).unk_6() as f32;
+    let x = MVec3::at(position).x() + SRangeDataF::at(region).unk_0()
+        - SRangeDataF::at(region).unk_8()
         - origin_x;
     // `region[3] + (position.y + region[1])`, then the origin (`0x80064E44`,
     // `0x80064E6C`, `0x80064E90`): single precision, so the grouping matters.
-    let y = platform::read_f32(region + 0x0C)
-        + (platform::read_f32(position + 0x04) + platform::read_f32(region + 0x04))
+    let y = SRangeDataF::at(region).unk_c()
+        + (MVec3::at(position).y() + SRangeDataF::at(region).unk_4())
         + origin_y;
     let half_x = crate::game::layouts::DActor::at(object).unk_330().x();
     let half_y = crate::game::layouts::DActor::at(object).unk_330().y();
     let scale = W211_TWO_8042BB40_D;
     if !skip_x_test
-        && (x + scale * platform::read_f32(region + 0x08) < -half_x || extent_x + half_x < x)
+        && (x + scale * SRangeDataF::at(region).unk_8() < -half_x || extent_x + half_x < x)
     {
         return 1;
     }
-    if half_y < y - scale * platform::read_f32(region + 0x0C) || y < -(extent_y + half_y) {
+    if half_y < y - scale * SRangeDataF::at(region).unk_c() || y < -(extent_y + half_y) {
         return 1;
     }
     0

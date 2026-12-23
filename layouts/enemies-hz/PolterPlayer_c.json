@@ -1,0 +1,54 @@
+{
+  "name": "PolterPlayer_c",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_x",
+      "note": "read in fn_80ae3ed0 and fn_80ae4080"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_y",
+      "note": "read in fn_80ae3ed0 and fn_80ae4080"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "pos_z",
+      "note": "read in fn_80ae3ed0 only, copied to a scratch slot and never used"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "f32",
+      "name": "center_x",
+      "note": "added to pos_x in fn_80ae4080 (the dBaseActor center_offset field)"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "f32",
+      "name": "center_y",
+      "note": "added to pos_y in fn_80ae4080 (the dBaseActor center_offset field)"
+    },
+    {
+      "offset": 216,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d8",
+      "note": "loaded in fn_80ae4080 and stored to a scratch slot only"
+    },
+    {
+      "offset": 911,
+      "size": 1,
+      "type": "u8",
+      "name": "layer",
+      "note": "compared with the actor's layer byte in fn_80ae3ed0 and fn_80ae4080"
+    }
+  ]
+}

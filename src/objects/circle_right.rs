@@ -37,7 +37,7 @@ use crate::game::layouts::{DaCircleRight};
 ///
 /// # Confidence
 /// high - the size, both vtables and every offset are literal.
-pub unsafe fn fn_80676220() -> usize {
+pub unsafe fn class_init_80676220() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x420) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -65,7 +65,7 @@ pub unsafe fn fn_80676220() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806762a0_FUN_806762a0.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_80676220`].
+/// * `this` - live actor from [`class_init_80676220`].
 ///
 /// # Returns
 /// Nothing.

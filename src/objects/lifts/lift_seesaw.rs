@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftSeesaw};
+use crate::game::layouts::{DaLiftSeesawNode};
 
 
 /// Restores the lift's steering constants and clears its steering state.
@@ -34,7 +35,7 @@ use crate::game::layouts::{DaLiftSeesaw};
 /// # Confidence
 /// medium - the three copies and the two clears are literal; the roles of the
 /// three globals are `// unknown:`.
-pub unsafe fn fn_806dc7e0(this: usize) {
+pub unsafe fn initialize_state_move_806dc7e0(this: usize) {
     DaLiftSeesaw::at(this).set_unk_494(platform::read_u32(crate::platform::rel(0x807F_BDF4)));
     DaLiftSeesaw::at(this).set_unk_490(platform::read_u32(crate::platform::rel(0x807F_BDF0)));
     DaLiftSeesaw::at(this).set_unk_498(platform::read_u32(crate::platform::rel(0x807F_BDF8)));
@@ -60,8 +61,8 @@ pub unsafe fn fn_806dc7e0(this: usize) {
 /// # Side effects
 /// Sums the two steering bytes into a step, clamps it to `-0x7F..0x7F`, adds it
 /// to the heading, arrests and halves the step at the `+0x4A0` limit, and - when
-/// [`fn_806dc660`] reports no contact - raises the step to at least `0x10` inside
-/// the `-0x3FF..0x3FF` heading window or latches a `-1`/`-2`/`1`/`2` direction
+/// [`fn_806dc660`] reports no contact - sets a step of `0..0xF` to `0x10` and a step of
+/// `-0xF..-1` to `-0x10` inside the `-0x3FF..0x3FF` heading window or latches a `-1`/`-2`/`1`/`2` direction
 /// byte into `+0x4A4`. Stores the step in `+0x4A5` and the heading in `+0x104`;
 /// when `+0x49C` is set and no pad input is active it switches to `0x8082DC68`.
 ///
@@ -72,7 +73,7 @@ pub unsafe fn fn_806dc7e0(this: usize) {
 /// medium - every branch and constant is literal; the direction latch is
 /// Ghidra's byte trick `(byte)(-step >> 24) & ~(byte)(step >> 24)`, which reduces
 /// to `-2` for a positive step and `-1` otherwise.
-pub unsafe fn fn_806dc850(this: usize) {
+pub unsafe fn execute_state_move_806dc850(this: usize) {
     let mut step = DaLiftSeesaw::at(this).steer_step() as i32
         + DaLiftSeesaw::at(this).steer_bias() as i32;
     if step < -0x7F {
@@ -320,13 +321,15 @@ pub unsafe fn fn_806dc5b0(this: usize) {
 ///   `+0x4A4`.
 ///
 /// # Returns
-/// `1` when at least one player kind was seen, `0` otherwise.
+/// `1` when at least one player kind was seen and the vote sum is non-zero,
+/// `0` otherwise.
 ///
 /// # Side effects
 /// For every player child, compares the horizontal distance against the two
 /// thresholds `0x807CB950` and `0x807CB980` (`1` = far, `2` = very far, sign
 /// from the x order), sums the votes, clamps the sum to `-2..2` and stores
-/// `-2 * sum` into `+0x4A4` when the sum is non-zero.
+/// `-2 * sum` into `+0x4A4` when at least one player was seen
+/// (0 for a zero sum).
 ///
 /// # Safety
 /// `this` must be live and the child list consistent.
@@ -340,7 +343,7 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
 
     let mut node = DaLiftSeesaw::at(this).child_list() as usize;
     while node != 0 {
-        let other = platform::read_u32(node + 4) as usize;
+        let other = DaLiftSeesawNode::at(node).unk_4() as usize;
         let kind = DActor::at(other).kind();
         if kind == 1 || kind == 2 {
             seen = 0;
@@ -361,7 +364,7 @@ pub unsafe fn fn_806dc660(this: usize) -> i32 {
             vote += seen;
             seen = 1;
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftSeesawNode::at(node).unk_c() as usize;
     }
 
     if seen != 0 {

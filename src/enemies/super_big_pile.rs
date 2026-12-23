@@ -79,7 +79,7 @@ pub unsafe fn fn_8003ccc0(this: usize) -> u32 {
 /// 1)` normalises them **in place**; the normalised values are then read back
 /// and written into the sprite record through `0x8016EEF0` (`+0x104`),
 /// `0x8016EDD0` (`+0x102`) and `0x8016ECB0` (`+0x100`) - reverse order, exactly
-/// as in [`fn_8001fd40`]. Finally `0x8016A170(+0x544, +0x7C)`,
+/// as in [`da_en_big_pile_calc_mdl`]. Finally `0x8016A170(+0x544, +0x7C)`,
 /// `0x8016A150(+0x544, +0xDC)` and `0x8016A1A0(+0x544, 0)` rebind the emitter.
 ///
 /// # Original
@@ -109,7 +109,7 @@ pub unsafe fn fn_8003ccc0(this: usize) -> u32 {
 /// (`addi r3,r1,28` for the position, `addi r4,r1,20` for the angles, the
 /// `lhz` read-back of `0x18`/`0x16`/`0x14` after `0x80064AF0`). The roles of
 /// the two virtual slots are `// inferred:` from the `f32 x3` output shape and
-/// from the twin sequence in [`fn_8001fd40`].
+/// from the twin sequence in [`da_en_big_pile_calc_mdl`].
 pub unsafe fn fn_8003ce20(this: usize) {
     platform::call1(vtable_method(this, 0x60, 0x2C0), p32(this));
 
@@ -257,7 +257,7 @@ pub unsafe fn fn_8003cf40(this: usize) {
 /// # Confidence
 /// high - the `cmpi`/`beq` null guard, the `li r4,0` release call, the
 /// `cmpi cr7,r31,0` + `bng` signed test and the `mr r3,r30` return are literal;
-/// the body is instruction-identical to [`fn_80037d20`].
+/// the body is instruction-identical to [`state_id_destroy_80037d20`].
 pub unsafe fn fn_8003d890(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);

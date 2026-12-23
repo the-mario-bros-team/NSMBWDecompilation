@@ -10,14 +10,14 @@
 //!
 //! | address | Rust function | role |
 //! |---|---|---|
-//! | `0x8015BB60` | [`fn_8015bb60`] | boolean controller-state query |
+//! | `0x8015BB60` | [`unnamed_d_s_boot_cpp_my_dylink_init_phase_2e`] | boolean controller-state query |
 //! | `0x8015BC40` | [`fn_8015bc40`] | create resource `0x26C` into `+0xF0` |
-//! | `0x8015BDD0` | [`fn_8015bdd0`] | poll controller readiness and latch `+0x102` |
+//! | `0x8015BDD0` | [`my_read_arc_res_snd_wait`] | poll controller readiness and latch `+0x102` |
 //! | `0x8015BE60` | [`load_save_banner`] | mount the US save-banner resource |
 //! | `0x8015C010` | [`fn_8015c010`] | create resources `0x2C0`/`0x2CF` |
 //! | `0x8015C130` | [`dsc_boot_construct`] | construct the boot scene and its two state managers |
 //! | `0x8015C5A0` | [`dsc_boot_update`] | run the task list and tick both scene interfaces |
-//! | `0x8015C630` | [`fn_8015c630`] | rebind the save/controller scale |
+//! | `0x8015C630` | [`sc_boot_initialize_state_reset_wait`] | rebind the save/controller scale |
 //! | `0x8015C710` | [`dsc_boot_begin_reset`] | enter the reset/wait phase |
 //! | `0x8015C770` | [`dsc_boot_update_reset`] | wait for input/controller state, then fade or finish |
 //! | `0x8015C8D0` | [`dsc_boot_update_controller_info`] | route controller-information states |
@@ -335,7 +335,7 @@ pub(crate) const FN_801637D0: usize = 0x8016_37D0;
 pub(crate) const FN_801644D0: usize = 0x8016_44D0;
 
 /// `r2 - 0x5490` -> `0x8042DBF0`: the one `f32` scale used by
-/// [`fn_8015c630`]. Reading the absolute address preserves the operand instead
+/// [`sc_boot_initialize_state_reset_wait`]. Reading the absolute address preserves the operand instead
 /// of inventing a float literal.
 pub(crate) const F32_SDA2_5490: usize = SDA2_BASE - 0x5490;
 
@@ -507,7 +507,7 @@ pub unsafe fn load_save_banner() -> u32 {
 /// high - the boolean idiom is identical to the module's existing helper. The
 /// id `3` is passed by the source even though the callee's export omits the
 /// parameter.
-pub unsafe fn fn_8015bb60() -> u32 {
+pub unsafe fn unnamed_d_s_boot_cpp_my_dylink_init_phase_2e() -> u32 {
     let value = platform::call1(FN_8008F620, 3);
     positive_test(value) as u32
 }
@@ -559,7 +559,7 @@ pub unsafe fn fn_8015bc40(boot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call, one conditional byte store.
-pub unsafe fn fn_8015bdd0(boot: usize) -> u32 {
+pub unsafe fn my_read_arc_res_snd_wait(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     let ready = call0_r(FN_8006A760);
     if ready != 0 {
@@ -646,7 +646,7 @@ pub unsafe fn fn_8015c010(boot: usize) -> u32 {
 // | 9 | `0x80328104` | `0x8015C0E0` | **lane C**, below |
 // | 10 | `0x80328108` | `0x8015BD40` | **lane C**, below |
 // | 11 | `0x8032810C` | `0x8015BD80` | **lane C**, below |
-// | 12 | `0x80328110` | `0x8015BDD0` | [`fn_8015bdd0`] |
+// | 12 | `0x80328110` | `0x8015BDD0` | [`my_read_arc_res_snd_wait`] |
 // | 13 | `0x80328114` | `0x8015BE60` | `game::boot_scene` (save banner) |
 // | 14 | `0x80328118` | `0x8015BEE0` | **lane C**, below |
 // | 15 | `0x8032811C` | `0x8015B970` | **lane C**, below |
@@ -656,7 +656,7 @@ pub unsafe fn fn_8015c010(boot: usize) -> u32 {
 // | 19 | `0x8032812C` | `0x8015BAF0` | **lane C**, below |
 // | 20 | `0x80328130` | `0x8015BB20` | **lane C**, below |
 // | 21 | `0x80328134` | `0x8015BB30` | **lane C**, below |
-// | 22 | `0x80328138` | `0x8015BB60` | [`fn_8015bb60`] |
+// | 22 | `0x80328138` | `0x8015BB60` | [`unnamed_d_s_boot_cpp_my_dylink_init_phase_2e`] |
 // | 23 | `0x8032813C` | `0x8015BB90` | `engine::display` |
 // | 24 | `0x80328140` | `0x8015BBC0` | `engine::display` |
 // | 25 | `0x80328144` | `0x8015BEA0` | **lane C**, below |
@@ -714,7 +714,7 @@ pub(crate) const W228_FN_8016B950: usize = 0x8016_B950;
 /// `0x8016B7E0(handle)`: releases one opened descriptor.
 pub(crate) const W228_FN_8016B7E0: usize = 0x8016_B7E0;
 /// `0x8015BD10`: the 36-byte descriptor opened by slot 10; already translated
-/// as [`crate::engine::display::fn_8015bd10`] (it calls `0x8006A280` and
+/// as [`crate::engine::display::boot_sound`] (it calls `0x8006A280` and
 /// returns `1`).
 pub(crate) const W228_DESC_8015BD10: usize = 0x8015_BD10;
 /// `r13 - 0x5330` -> `0x8042A350`: handle of the descriptor opened by slot 10.
@@ -735,10 +735,10 @@ pub(crate) const W228_TABLE_803280D4: usize = 0x8032_80D4;
 /// are published to.
 pub(crate) const W228_G_ENV_NAMES_6288: usize = SDA_BASE - 0x6288;
 /// `0x8010D190()`: requests the `0x2D0` helper record
-/// (see [`crate::game::worldmap::fn_8010d190`]).
+/// (see [`crate::game::worldmap::warning_manager_create_warning_manager`]).
 pub(crate) const W228_FN_8010D190: usize = 0x8010_D190;
 /// `0x8015BCE0()`: increments the scene refcount at `0x8042A2E0`
-/// (see [`crate::engine::display::fn_8015bce0`]).
+/// (see [`crate::engine::display::d_warning_manager_add_warning_forbid`]).
 pub(crate) const W228_FN_8015BCE0: usize = 0x8015_BCE0;
 /// `r13 - 0x53A0` -> `0x8042A2E0`: the scene refcount `0x8015BCE0` bumps.
 pub(crate) const W228_G_SCENE_REFCOUNT_53A0: usize = SDA_BASE - 0x53A0;
@@ -748,14 +748,14 @@ pub(crate) const W228_G_PROGRESS_BYTE_53A3: usize = SDA_BASE - 0x53A3;
 /// `0x80109340()`: the live display manager.
 pub(crate) const W228_FN_80109340: usize = 0x8010_9340;
 /// `0x80109480(object)`: loads six resources and returns `1` when all are
-/// present (see [`crate::game::worldmap::fn_80109480`]).
+/// present (see [`crate::game::worldmap::d_hbm_manage_load`]).
 pub(crate) const W228_FN_80109480: usize = 0x8010_9480;
 /// `0x80160020(handle)`: probes a handle - `1` while its first halfword is
 /// set, otherwise the `+0x20` virtual result
-/// (see [`crate::resource::registry::fn_80160020`]).
+/// (see [`crate::resource::registry::dynamic_module_control_base_load_async`]).
 pub(crate) const W228_FN_80160020: usize = 0x8016_0020;
 /// `0x8015FF40(state)`: advances one state object and returns `1` while it
-/// stays live (see [`crate::engine::display::fn_8015ff40`]).
+/// stays live (see [`crate::engine::display::dynamic_module_control_base_link`]).
 pub(crate) const W228_FN_8015FF40: usize = 0x8015_FF40;
 /// `0x80377300`, `0x80377358`, `0x803773B0`: the three actor-list objects that
 /// `fn_8015ddd0` registers (`0x8008F870` / `0x802DC780`) with the names at
@@ -895,7 +895,7 @@ pub unsafe fn fn_8015c070() -> u32 {
 /// fold, i.e. [`positive_test`]), `0` otherwise.
 ///
 /// # Side effects
-/// Whatever [`crate::game::worldmap::fn_80109480`] does: up to six resource
+/// Whatever [`crate::game::worldmap::d_hbm_manage_load`] does: up to six resource
 /// loads and one animation-bank start.
 ///
 /// # Safety
@@ -1288,7 +1288,7 @@ pub unsafe fn fn_8015bb20() -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x8015BB30`.
 /// - Table: `0x803280E0` slot 21 (`0x80328134`), the boot task list.
 /// - Extent: `0x8015BB30..0x8015BB60` (48 bytes), immediately followed by the
-///   next entry `0x8015BB60` ([`fn_8015bb60`], which tests id `3`).
+///   next entry `0x8015BB60` ([`unnamed_d_s_boot_cpp_my_dylink_init_phase_2e`], which tests id `3`).
 /// - Evidence: `work/wave228/laneC_disasm.txt`
 ///
 /// # Arguments
@@ -1412,7 +1412,7 @@ pub unsafe fn fn_8015b930() -> usize {
 
 /// `r13 - 0x5728` -> `0x80429F58`: object last registered by `0x800B6450`.
 ///
-/// [`fn_800b6450`](crate::game::stage::fn_800b6450) writes the object pointer
+/// [`d_graph_construct`](crate::game::stage::d_graph_construct) writes the object pointer
 /// here after clearing its first word, so slot 12's store below is the mirror
 /// operation for the boot scene.
 pub(crate) const W281_G_REGISTERED_OBJECT: usize = SDA_BASE - 0x5728;

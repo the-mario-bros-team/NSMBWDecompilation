@@ -1,7 +1,7 @@
 //! `daWmCsW3Palm_c`: the palm tree of the world 3 cutscene (`CS_W3_PALM`
 //! model), 4 functions.
 //!
-//! Start at [`fn_8078d290`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_cs_w3_palm_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmCsW3Palm`] view of guest memory
 //! (`layouts/worldmap/daWmCsW3Palm_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -51,8 +51,8 @@ const VTABLE: u32 = 0x8081_A418;
 /// # Confidence
 /// high - every offset, vtable and call target is literal; the base
 /// constructor's lost `this` is restored the same way as the other 52 call
-/// sites in this export (`fn_8075a6c0`).
-pub unsafe fn fn_8078d290(actor: usize) -> usize {
+/// sites in this export (`da_wm_anchor_ctor`).
+pub unsafe fn da_wm_cs_w3_palm_ctor(actor: usize) -> usize {
     let cs_w3_palm = DaWmCsW3Palm::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     cs_w3_palm.set_unk_184(0xFFFF_FFFF);
@@ -95,10 +95,10 @@ pub unsafe fn fn_8078d290(actor: usize) -> usize {
 /// `G_RES_MNG` must be initialised.
 ///
 /// # Confidence
-/// high - the twin of [`fn_80779ca0`]; both variant orders, the three strings
+/// high - the twin of [`da_wm_small_cloud_create_model`]; both variant orders, the three strings
 /// and the two float constants (`1.0` at `0x807C_FD58`, `0.0` at
 /// `0x807C_FD5C`) were read out of the REL and confirmed against the raw words.
-pub unsafe fn fn_8078d560(this: usize) {
+pub unsafe fn da_wm_cs_w3_palm_create_model(this: usize) {
     let cs_w3_palm = DaWmCsW3Palm::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -245,7 +245,7 @@ pub unsafe fn fn_8078d7c0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Byte-identical to [`fn_8077ab80`]: builds the matrix, sets the angles, copies
+/// Byte-identical to [`da_wm_start_calc_model`]: builds the matrix, sets the angles, copies
 /// it into the `+0x1AC` adapter and enables it.
 ///
 /// # Safety
@@ -253,8 +253,8 @@ pub unsafe fn fn_8078d7c0(this: usize) {
 ///
 /// # Confidence
 /// high - the raw words are instruction-for-instruction identical to
-/// [`fn_8077ab80`]; only the relative `bl` displacements differ.
-pub unsafe fn fn_8078d710(this: usize) {
+/// [`da_wm_start_calc_model`]; only the relative `bl` displacements differ.
+pub unsafe fn da_wm_cs_w3_palm_calc_model(this: usize) {
     let cs_w3_palm = DaWmCsW3Palm::at(this);
     let body = DBaseActor::at(this);
     let mut angle_x = crate::platform::GuestLocal::new( [0u16; 2]);

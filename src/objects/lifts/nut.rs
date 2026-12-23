@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaNut};
 use crate::game::layouts::{DaNutOwner};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaNutOther, DaNutRecord, DaNutThis};
 
 
 /// Advances the height-follower state machine of the `0x80705xxx` actor.
@@ -51,7 +52,7 @@ use crate::game::layouts::{FBase};
 /// high - every `lha`/`sth` displacement, the `0x2A` mask, the `0x2F7` sound id
 /// and both float constants (`-1.0` at `0x807C_C6E8`, `0.0` at `0x807C_C6C4`)
 /// are read from the raw words.
-pub unsafe fn fn_80706510(this: usize) {
+pub unsafe fn execute_state_wait_80706510(this: usize) {
     if DaNut::at(this).vertical_step() <= 0 {
         if DaNut::at(this).hold_timer() <= 0 {
             let mut delta = (DaNut::at(this).vertical_step() as i32)
@@ -114,7 +115,7 @@ pub unsafe fn fn_80706510(this: usize) {
     }
 }
 
-/// Unconditional twin of [`fn_80706510`]'s integration path.
+/// Unconditional twin of [`execute_state_wait_80706510`]'s integration path.
 ///
 /// Decrements `+0x3FC` by `+0x400` and clamps against `+0x3FE`, always (there is
 /// no positive-step or hold-counter gate), advances the angle `+0x100`, stops
@@ -129,7 +130,7 @@ pub unsafe fn fn_80706510(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80706690_FUN_80706690.c`
 ///
 /// # Arguments
-/// * `this` - same lift actor layout as [`fn_80706510`].
+/// * `this` - same lift actor layout as [`execute_state_wait_80706510`].
 ///
 /// # Returns
 /// Nothing.
@@ -146,7 +147,7 @@ pub unsafe fn fn_80706510(this: usize) {
 /// # Confidence
 /// high - the two masks (`0x15`, `0x2A`), the `0x2F6` sound id and the
 /// `+0x3FC == 0` reload are raw-byte verified.
-pub unsafe fn fn_80706690(this: usize) {
+pub unsafe fn execute_state_move_80706690(this: usize) {
     let mut delta = (DaNut::at(this).vertical_step() as i32)
         .wrapping_sub(DaNut::at(this).vertical_rate() as i32);
     DaNut::at(this).set_vertical_step((delta as u16) as i16);
@@ -227,16 +228,16 @@ pub unsafe fn fn_80706690(this: usize) {
 /// high - both stores, the `0x80162D00` resolve of `record + 0x4`, the
 /// `lhz 0x100` source and the tail call to `0x80706850` are explicit.
 pub unsafe fn fn_807067f0(record: usize, source: usize) {
-    let owner = abi_call1!(0x8016_2D00, platform::read_u32(record + 4)) as usize;
+    let owner = abi_call1!(0x8016_2D00, DaNutRecord::at(record).unk_4()) as usize;
     platform::write_u32(record, platform::read_u32(source));
-    platform::write_u16(record + 8, DBaseActor::at(owner).angle().x() as u16);
+    DaNutRecord::at(record).set_unk_8(DBaseActor::at(owner).angle().x() as u16);
     // 0x80706850 has no Rust body yet; it is reached as a plain address.
     abi_call1!(crate::platform::rel(0x8070_6850), record);
 }
 
 /// Deleting destructor: `0x8015F800(this, 0)`, then the allocator release.
 ///
-/// Byte-identical to [`fn_806511d0`] and [`fn_8068b260`] except for the two `bl`
+/// Byte-identical to [`fn_806511d0`] and [`freezer_deleting_destructor`] except for the two `bl`
 /// displacements; the class it belongs to is still `// unknown:`.
 ///
 /// # Original
@@ -316,7 +317,8 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// resolved actor behind `+0` is in state `1`/`2` and its `+0xEC` timer is
 /// non-positive, the angle is fed through `0x80237C40` and the actor is snapped
 /// with `0x80057D30` to `owner[+0xB0] + 0.5 * owner[+0x408] * cos(angle/256)`.
-/// Every failure path clears the record's `+0` handle.
+/// The angle and timer rejections clear the record's `+0` handle; the other
+/// failures leave it unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_80706850` at `0x8070_6850` (304 bytes)
@@ -337,7 +339,7 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0` (`0` on every rejection) and, on success, calls `0x80057D30`.
+/// Writes `+0` (`0` on the angle and timer rejections) and, on success, calls `0x80057D30`.
 ///
 /// # Safety
 /// `this` must be a live record and both `0x80162D00` handles must resolve to
@@ -348,9 +350,9 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// indexed by bit 4, the `0x7C00` limit, the `0.5`/`1/256` constants and the
 /// `+0xEC`/`+0x38C` gates are literal.
 pub unsafe fn fn_80706850(this: usize) {
-    let owner = abi_call1!(0x8016_2D00, platform::read_u32(this + 4)) as usize;
+    let owner = abi_call1!(0x8016_2D00, DaNutThis::at(this).unk_4()) as usize;
     let target_count = DaNutOwner::at(owner).unk_100();
-    let offset = platform::read_u16(this + 8);
+    let offset = DaNutThis::at(this).unk_8();
 
     // observed: `0xFFFF - offset` + `cmpl` selects the borrow-aware difference.
     let difference = if offset <= target_count {
@@ -622,8 +624,8 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
     1
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// A-type destructor: releases `this` through `0x802B9280` when `this` is
+/// non-null and `count` is positive as a signed value, then returns `this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80705c20` at `0x80705C20` (64 bytes)
@@ -632,7 +634,7 @@ pub unsafe fn fn_80705c60(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - candidate object pointer.
-/// * `count` - release count; the call is skipped when it is `0`.
+/// * `count` - release count; the call is skipped when it is `0` or negative.
 ///
 /// # Returns
 /// `this`, unchanged.
@@ -656,7 +658,7 @@ pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
     this
 }
 
-/// Releases the first empty slot among twelve 12-byte records at `+0x438`.
+/// Rebinds the first empty slot among twelve 12-byte records at `+0x438`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80706410` at `0x80706410` (44 bytes)
@@ -670,7 +672,7 @@ pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x807067F0(slot)` on the first record whose first word is zero.
+/// Calls `0x807067F0(slot, other)` on the first record whose first word is zero.
 ///
 /// # Safety
 /// `this + 0x438..+0x4C4` must be readable.
@@ -720,7 +722,7 @@ pub unsafe fn fn_807061f0(this: usize) {
 /// Rebuilds the `+0xE8` vertical node vector from the signed step `+0x3FC`.
 ///
 /// `+0xE8` receives `0.00067138671875 * (i16)+0x3FC`; `+0xEC` and `+0xF0` are
-/// cleared. This is the helper both [`fn_80706510`] and `0x80706690` call at
+/// cleared. This is the helper both [`execute_state_wait_80706510`] and `0x80706690` call at
 /// the top of their integration path.
 ///
 /// # Original
@@ -897,7 +899,7 @@ pub unsafe fn fn_80706110(this: usize) {
     abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
 }
 
-/// Snaps two objects' x separation when the second is a state-1/2 tile.
+/// Tests two objects' x and y windows when the second is a state-1/2 tile.
 ///
 /// # Original
 /// - Ghidra: `FUN_80706280` at `0x8070_6280` (224 bytes)
@@ -912,7 +914,7 @@ pub unsafe fn fn_80706110(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_80706410`] on the first object, which releases a table slot.
+/// May call [`fn_80706410`] on the first object, which binds the second object into a free table slot.
 ///
 /// # Safety
 /// Both `+4` words must resolve to live objects with the `+0x38C` state byte
@@ -923,8 +925,8 @@ pub unsafe fn fn_80706110(this: usize) {
 /// both folded compare windows are literal; the `cror 2,0,2`/`cror 2,1,2`
 /// pairs make the two tests `<=` and `>=`.
 pub unsafe fn fn_80706280(this: usize, other: usize) {
-    let first = platform::read_u32(this + 4) as usize;
-    let second = platform::read_u32(other + 4) as usize;
+    let first = DaNutThis::at(this).unk_4() as usize;
+    let second = DaNutOther::at(other).unk_4() as usize;
 
     if DActor::at(second).kind().wrapping_sub(1) < 2
         && (DBaseActor::at(second).pos().x() - DaNut::at(first).unk_ac()).abs()

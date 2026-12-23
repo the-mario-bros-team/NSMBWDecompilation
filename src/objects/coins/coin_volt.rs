@@ -33,7 +33,7 @@ use crate::game::layouts::{DaEnCoinVoltCurrent, DaEnCoinVoltTarget};
 /// # Confidence
 /// medium - the guard and all three calls are literal; the export prints
 /// [`fn_80a45650`] with no argument, so `this` is passed by inference.
-pub unsafe fn fn_80a45780(this: usize) {
+pub unsafe fn execute_state_search_id_80a45780(this: usize) {
     let found = crate::platform::in_frame(crate::platform::rel(0x80A4_5650u32), || fn_80a45650(this));
     if found != 0 {
         fn_80a456b0(this, found);
@@ -47,7 +47,7 @@ pub unsafe fn fn_80a45780(this: usize) {
 
 /// Allocating constructor of the first `0xAE8`-byte actor in this block.
 ///
-/// Same sub-object chain as [`fn_80a44830`], plus the second model block at
+/// Same sub-object chain as [`class_init_80a44830`], plus the second model block at
 /// `+0x8D0` and the second animation bank at `+0x8F0`..`+0xA2C`. The class
 /// vtable written last is `0x80B41444`.
 ///
@@ -72,7 +72,7 @@ pub unsafe fn fn_80a45780(this: usize) {
 ///
 /// # Confidence
 /// high - size, vtables and every sub-object offset are literal.
-pub unsafe fn fn_80a45100() -> usize {
+pub unsafe fn class_init_80a45100() -> usize {
     let actor = call1(EN59_FN_801628C0, 0xAE8) as usize;
     if actor != 0 {
         call1(EN59_FN_80094E80, actor as u32);

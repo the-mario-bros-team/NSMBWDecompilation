@@ -40,7 +40,7 @@ use crate::game::worldmap::*;
 ///
 /// # Confidence
 /// medium - stores are exact, but both callees and the record type are unknown.
-pub unsafe fn fn_80106ee0(param_1: usize) -> usize {
+pub unsafe fn text_writer_construct(param_1: usize) -> usize {
     // observed: r2 constants loaded before the field stores.
     let zero = platform::read_u32(R2_5E38_ZERO);
     let eight = platform::read_u32(R2_5E34_EIGHT);
@@ -99,7 +99,7 @@ pub unsafe fn fn_80106ee0(param_1: usize) -> usize {
 ///
 /// # Confidence
 /// high - the narrowing order and call arguments are explicit.
-pub unsafe fn fn_80106fa0(param_1: f64, param_2: f64, param_3: usize) {
+pub unsafe fn text_writer_set_font_size(param_1: f64, param_2: f64, param_3: usize) {
     let x = param_1 as f32;
     let y = param_2 as f32;
     let text = TextWriter::at(param_3);
@@ -219,7 +219,7 @@ pub unsafe fn wm_render_light_reset() {
 /// the caller's overflow-argument area (`&stack0x00000008`) is passed as null
 /// and the `$cr1` guard around the float save area is not expressible, so all
 /// eight doubles are stored unconditionally.
-pub unsafe fn fn_80107050(dest: usize, format: u32, gpr: [u32; 6], fpr: [f64; 8]) {
+pub unsafe fn text_writer_print(dest: usize, format: u32, gpr: [u32; 6], fpr: [f64; 8]) {
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x40C]);
     let mut save_area = crate::platform::GuestLocal::new( [0u32; 24]);
     save_area[0] = dest as u32;
@@ -300,7 +300,7 @@ pub unsafe fn fn_80107050(dest: usize, format: u32, gpr: [u32; 6], fpr: [f64; 8]
 /// four clamps are literal; `// partial:` the overflow-argument area and the
 /// `$cr1` float-save guard are not expressible, so all eight doubles are
 /// stored unconditionally.
-pub unsafe fn fn_80107170(rect: usize, text: usize, format: u32, gpr: [u32; 5], fpr: [f64; 8]) {
+pub unsafe fn text_writer_calc_rect(rect: usize, text: usize, format: u32, gpr: [u32; 5], fpr: [f64; 8]) {
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x40C]);
     let mut save_area = crate::platform::GuestLocal::new( [0u32; 24]);
     save_area[0] = rect as u32;

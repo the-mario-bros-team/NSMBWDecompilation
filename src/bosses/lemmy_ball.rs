@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLemmyBall};
 use crate::game::bases::*;
@@ -34,7 +35,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the call sequence is literal; the `+0x880` role as a bone-name
 /// word is `// inferred:` from `0x8023A0B0`'s use in the loaders.
-pub unsafe fn fn_806c43d0(actor: usize) {
+pub unsafe fn da_lemmy_ball_initialize_state_attack_st(actor: usize) {
     let bone = DaLemmyBall::at(actor).bone_attack_st();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
@@ -80,7 +81,7 @@ pub unsafe fn fn_806c43d0(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`]; only the class differs.
-pub unsafe fn fn_806c4460(actor: usize) {
+pub unsafe fn da_lemmy_ball_execute_state_attack_st(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -104,7 +105,7 @@ pub unsafe fn fn_806c4460(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Binds clip slot `0` (unlike [`fn_806c43d0`]) and applies the rates
+/// Binds clip slot `0` (unlike [`da_lemmy_ball_initialize_state_attack_st`]) and applies the rates
 /// `0x807CB04C`/`0x807CB050`.
 ///
 /// # Safety
@@ -113,7 +114,7 @@ pub unsafe fn fn_806c4460(actor: usize) {
 /// # Confidence
 /// medium - the differing bone slot and clip index are literal; the bone-name
 /// role is `// inferred:`.
-pub unsafe fn fn_806c44d0(actor: usize) {
+pub unsafe fn da_lemmy_ball_initialize_state_attack_search(actor: usize) {
     let bone = DaLemmyBall::at(actor).bone_attack_search();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
@@ -159,7 +160,7 @@ pub unsafe fn fn_806c44d0(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`].
-pub unsafe fn fn_806c4560(actor: usize) {
+pub unsafe fn da_lemmy_ball_execute_state_attack_search(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -191,7 +192,7 @@ pub unsafe fn fn_806c4560(actor: usize) {
 /// # Confidence
 /// medium - the differing bone slot is literal; the bone-name role is
 /// `// inferred:`.
-pub unsafe fn fn_806c45d0(actor: usize) {
+pub unsafe fn da_lemmy_ball_initialize_state_attack(actor: usize) {
     let bone = DaLemmyBall::at(actor).bone_attack();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
@@ -237,7 +238,7 @@ pub unsafe fn fn_806c45d0(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`].
-pub unsafe fn fn_806c4660(actor: usize) {
+pub unsafe fn da_lemmy_ball_execute_state_attack(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -269,7 +270,7 @@ pub unsafe fn fn_806c4660(actor: usize) {
 /// # Confidence
 /// medium - the differing bone slot is literal; the bone-name role is
 /// `// inferred:`.
-pub unsafe fn fn_806c46d0(actor: usize) {
+pub unsafe fn da_lemmy_ball_initialize_state_attack_end(actor: usize) {
     let bone = DaLemmyBall::at(actor).bone_attack_end();
     let model = abi_call2!(0x8023_A0B0, actor + DaLemmyBall::OFFSET_RES_FILE, bone);
     let mut binding = crate::platform::GuestLocal::new( [model]);
@@ -316,7 +317,7 @@ pub unsafe fn fn_806c46d0(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-identical body to [`fn_806c40d0`].
-pub unsafe fn fn_806c4760(actor: usize) {
+pub unsafe fn da_lemmy_ball_execute_state_attack_end(actor: usize) {
     actor_method0(actor, 0x360);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -351,7 +352,7 @@ pub unsafe fn fn_806c4760(actor: usize) {
 /// # Confidence
 /// high - every table read and store is literal; `+0x348` is `// inferred:` to
 /// be the character byte from the identical copy at [`fn_806c3da0`]'s family.
-pub unsafe fn fn_806c49e0(actor: usize) {
+pub unsafe fn da_lemmy_ball_initialize_state_fall(actor: usize) {
     let player = abi_call1!(0x8016_2590, actor) as usize;
     if player == 0 {
         let drawn = abi_call1!(0x800B_2EE0, 2) as u8;
@@ -395,7 +396,7 @@ pub unsafe fn fn_806c49e0(actor: usize) {
 /// medium - the comparison is literal, but the export prints `0x8006CDE0`
 /// without arguments (dropped prototype) and the meaning of the two floor
 /// floats is `// inferred:`.
-pub unsafe fn fn_806c4aa0(actor: usize) {
+pub unsafe fn da_lemmy_ball_execute_state_fall(actor: usize) {
     // observed: Ghidra drops the argument at this call site.
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
@@ -564,8 +565,7 @@ pub unsafe fn fn_806c5c60(object: usize, name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name as usize };
 
-    let vtable = platform::read_u32(object) as usize;
-    let own_name = abi_call1!(platform::read_u32(vtable + 0x20) as usize, object);
+    let own_name = abi_call1!(object_method(object, 0x20), object);
     let own_colon = abi_call2!(0x802E_1C40, own_name, 0x3A) as usize;
 
     abi_call2!(0x802E_1AB4, own_colon + 1, tail as u32) == 0

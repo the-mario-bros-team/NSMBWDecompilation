@@ -6,6 +6,27 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{BubbleAccessor, DaEnBubbleCtrl, FBase};
+
+/// Vtable of daEnBubbleCtrl_c, stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B3_C838;
+/// Vtable of the object at +0x544; its slots +0x10 and +0x14 are called.
+const HOLDER_VTABLE: usize = 0x80B3_CAB8;
+/// The float -999999.0 written into each of the twelve words at +0x6910.
+const SENTINEL: usize = 0x80B2_BD54;
+/// Module data at `0x8037_7C48`.
+const WORD_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const PTR_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B3_C7B0`.
+const STR_ENV_UNDERWATER: u32 = 0x80B3_C7B0;
+/// Module data at `0x80B3_C794`.
+const STR_G3D_ENV_UNDERWATER: u32 = 0x80B3_C794;
+/// Module data at `0x80B3_C7C0`.
+const STR_WMY_EF_BUBBLE: u32 = 0x80B3_C7C0;
+/// Module data at `0x80B3_C7D0`.
+const STR_EF_BUBBLE: u32 = 0x80B3_C7D0;
 
 
 
@@ -13,7 +34,7 @@ use crate::game::enemies::*;
 
 /// Allocates and constructs the `0x6950`-byte actor with five count-500 arrays.
 ///
-/// The allocation is `fn_801628c0(0x6950)`; the base constructor `0x80094E80`
+/// The allocation is `f_base_operator_new(0x6950)`; the base constructor `0x80094E80`
 /// runs, vtable `0x80B3C838` is installed at `+0x60`, the `+0x524` sub-object is
 /// initialised by `0x80069020`, `+0x540` is cleared, the `+0x544` owner is
 /// initialised by `0x8016A010` and then carries vtable `0x80B3CAB8`. Six
@@ -41,25 +62,26 @@ use crate::game::enemies::*;
 /// constructor, destructor) are literal; the class identity beyond the two
 /// vtable words is not recorded in this repo.
 pub unsafe fn fn_80a2fa30() -> usize {
-    let base = call1(FN_801628C0, 0x6950) as usize;
+    let base = call1(F_BASE_NW, 0x6950) as usize;
+    let base_bubble = DaEnBubbleCtrl::at(base as usize);
     if base == 0 {
         return 0;
     }
     // observed: r3 still holds `base` at the call site; the export prints the
     // base constructor as argument-less.
-    call1(FN_80094E80, base as u32);
-    platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_C838));
-    call1(FN_80069020, (base + 0x524) as u32);
-    platform::write_u32(base + 0x540, 0);
-    call1(FN_8016A010, (base + 0x544) as u32);
-    platform::write_u32(base + 0x544, crate::platform::rel(0x80B3_CAB8));
+    call1(D_EN_CT, base as u32);
+    platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
+    call1(D_HEAP_ALLOCATOR_CT, base_bubble.model_holder_addr());
+    base_bubble.set_model(0);
+    call1(SCN_LEAF_CT, base_bubble.holder_addr());
+    platform::write_u32(base_bubble.holder_addr() as usize, crate::platform::rel(HOLDER_VTABLE as u32));
 
-    call5(FN_802DC9A0, (base + 0x56C) as u32, crate::platform::rel(0x80A2_FC30), crate::platform::rel(0x80A0_0240), 8, 500);
-    call5(FN_802DC9A0, (base + 0x150C) as u32, crate::platform::rel(0x80A2_FC30), crate::platform::rel(0x80A0_0240), 8, 500);
-    call5(FN_802DC9A0, (base + 0x2C7C) as u32, crate::platform::rel(0x80A2_FC40), crate::platform::rel(0x80A2_2AE0), 4, 500);
-    call5(FN_802DC9A0, (base + 0x344C) as u32, crate::platform::rel(0x80A2_FC40), crate::platform::rel(0x80A2_2AE0), 4, 500);
-    call5(FN_802DC9A0, (base + 0x4BBC) as u32, crate::platform::rel(0x80A2_FC50), crate::platform::rel(0x80A0_0200), 12, 500);
-    call5(FN_802DC9A0, (base + 0x6910) as u32, crate::platform::rel(0x80A2_FC50), crate::platform::rel(0x80A0_0200), 12, 4);
+    call5(CONSTRUCT_ARRAY, base_bubble.unk_56c_addr(), crate::platform::rel(0x80A2_FC30), crate::platform::rel(0x80A0_0240), 8, 500);
+    call5(CONSTRUCT_ARRAY, base_bubble.unk_150c_addr(), crate::platform::rel(0x80A2_FC30), crate::platform::rel(0x80A0_0240), 8, 500);
+    call5(CONSTRUCT_ARRAY, base_bubble.unk_2c7c_addr(), crate::platform::rel(0x80A2_FC40), crate::platform::rel(0x80A2_2AE0), 4, 500);
+    call5(CONSTRUCT_ARRAY, base_bubble.unk_344c_addr(), crate::platform::rel(0x80A2_FC40), crate::platform::rel(0x80A2_2AE0), 4, 500);
+    call5(CONSTRUCT_ARRAY, base_bubble.unk_4bbc_addr(), crate::platform::rel(0x80A2_FC50), crate::platform::rel(0x80A0_0200), 12, 500);
+    call5(CONSTRUCT_ARRAY, base_bubble.emitter_block_addr(), crate::platform::rel(0x80A2_FC50), crate::platform::rel(0x80A0_0200), 12, 4);
     base
 }
 
@@ -90,69 +112,71 @@ pub unsafe fn fn_80a2fa30() -> usize {
 /// # Confidence
 /// high - every string, offset, argument and the `off != 0` self-relative arm
 /// are literal in the export.
-pub unsafe fn fn_80a2fd40(this: usize) -> u32 {
-    call1(W132_FN_8005F900, 0);
+pub unsafe fn da_en_bubble_ctrl_create(this: usize) -> u32 {
+    let bubble = DaEnBubbleCtrl::at(this);
+    call1(DA_PY_MNG_GET_PLAYER, 0);
 
     call5(
-        W132_FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        bubble.model_holder_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W132_WORD_80377C48),
+        platform::read_u32(WORD_80377C48),
         0,
         0x20,
     );
 
     let model = call3(
-        W132_FN_800DF180,
-        platform::read_u32(W132_PTR_8042A038) + 4,
-        crate::platform::rel(W132_STR_ENV_UNDERWATER),
-        crate::platform::rel(W132_STR_G3D_ENV_UNDERWATER),
+        D_RES_GET_RES,
+        platform::read_u32(PTR_8042A038) + 4,
+        crate::platform::rel(STR_ENV_UNDERWATER),
+        crate::platform::rel(STR_G3D_ENV_UNDERWATER),
     );
-    platform::write_u32(this + 0x540, model);
+    bubble.set_model(model);
 
-    let handle = crate::platform::GuestLocal::new( call2(W132_FN_80239F20, (this + 0x540) as u32, crate::platform::rel(W132_STR_WMY_EF_BUBBLE)));
+    let handle = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_TEX, (this + DaEnBubbleCtrl::OFFSET_MODEL) as u32, crate::platform::rel(STR_WMY_EF_BUBBLE)));
     call5(
-        W132_FN_800099D0,
-        (this + 0x544) as u32,
+        TEX_QUAD_BUBBLE_CREATE,
+        bubble.holder_addr(),
         ((handle.as_ptr() as *const u32)) as u32,
         0xFFFF_FFFF,
         0x84,
-        (this + 0x524) as u32,
+        bubble.model_holder_addr(),
     );
 
-    let mut node = crate::platform::GuestLocal::new( call2(W132_FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W132_STR_EF_BUBBLE)));
+    let mut node = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (this + DaEnBubbleCtrl::OFFSET_MODEL) as u32, crate::platform::rel(STR_EF_BUBBLE)));
     let accessor = call2(
-        W132_FN_8023B800,
+        RES_MDL_GET_RES_MAT,
         ((node.as_mut_ptr() as *mut u32)) as u32,
         0,
     );
+    let acc = BubbleAccessor::at(accessor as usize);
     // 0x80A2FDF0: the `+0x3C` word is a self-relative offset, not a null test.
-    let offset = platform::read_u32(accessor as usize + 0x3C);
+    let offset = acc.self_offset();
     let base = if offset != 0 {
         accessor.wrapping_add(offset)
     } else {
         0
     };
-    let mut slot = crate::platform::GuestLocal::new( base + 0x20);
+    let mut slot = crate::platform::GuestLocal::new( base + FBase::OFFSET_MANAGER as u32 + 16);
     call3(
-        W132_FN_8023D300,
+        RES_MAT_TEV_COLOR_GX_GET_TEV_COLOR,
         ((slot.as_ptr() as *const u32)) as u32,
         1,
-        (this + 0x6940) as u32,
+        bubble.node_slot_a_addr(),
     );
     call3(
-        W132_FN_8023D300,
+        RES_MAT_TEV_COLOR_GX_GET_TEV_COLOR,
         ((slot.as_ptr() as *const u32)) as u32,
         2,
-        (this + 0x6944) as u32,
+        bubble.node_slot_b_addr(),
     );
 
-    let sentinel = read_f32(crate::platform::rel(W132_DAT_80B2BD54));
+    let sentinel = read_f32(crate::platform::rel(SENTINEL));
     for index in 0..12 {
-        write_f32(this + 0x6910 + index * 4, sentinel);
+        write_f32(this + DaEnBubbleCtrl::OFFSET_EMITTER_BLOCK + index * 4, sentinel);
     }
 
-    call1(W132_FN_800690E0, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, bubble.model_holder_addr());
     let _ = w144_actor_vcall(this as u32, 0x20);
     1
 }
@@ -181,11 +205,12 @@ pub unsafe fn fn_80a2fd40(this: usize) -> u32 {
 /// # Confidence
 /// medium - the slot load and the constant return are literal. Ghidra prints
 /// the indirect call without arguments, so the holder address is supplied as
-/// the receiver here, as its sibling [`fn_80a3ca30`] does for slot `+0x10`.
-pub unsafe fn fn_80a30cb0(this: usize) -> u32 {
-    let vtable = platform::read_u32(this + 0x544) as usize;
+/// the receiver here, as its sibling [`da_en_cloud_do_delete`] does for slot `+0x10`.
+pub unsafe fn da_en_bubble_ctrl_draw(this: usize) -> u32 {
+    let bubble = DaEnBubbleCtrl::at(this);
+    let vtable = platform::read_u32(bubble.holder_addr() as usize) as usize;
     let slot = platform::read_u32(vtable + 0x14) as usize;
-    call1(slot, (this + 0x544) as u32);
+    call1(slot, bubble.holder_addr());
     1
 }
 
@@ -210,15 +235,16 @@ pub unsafe fn fn_80a30cb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the compare, the slot and the argument are literal; the global
-/// `0x8016A5D0` is used identically by [`fn_80a3ca30`], which names it a scene
+/// `0x8016A5D0` is used identically by [`da_en_cloud_do_delete`], which names it a scene
 /// handle.
-pub unsafe fn fn_80a30ce0(this: usize) -> u32 {
+pub unsafe fn da_en_bubble_ctrl_do_delete(this: usize) -> u32 {
+    let bubble = DaEnBubbleCtrl::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
-    if platform::read_u32(this + 0x538) != owner {
-        let vtable = platform::read_u32(this + 0x544) as usize;
+    if bubble.scene_handle() != owner {
+        let vtable = platform::read_u32(bubble.holder_addr() as usize) as usize;
         call1(
             platform::read_u32(vtable + 0x10) as usize,
-            (this + 0x544) as u32,
+            bubble.holder_addr(),
         );
     }
     1

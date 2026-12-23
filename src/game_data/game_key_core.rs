@@ -2,7 +2,7 @@
 //! frame (8 functions, `0x800B5B00..0x800B6450`).
 //!
 //! `dGameKey_c` ([`super::game_key`]) owns one core per pad channel. Start at
-//! [`fn_800b5c60`] (`dGameKeyCore_c::read`): it copies the last frame's
+//! [`game_key_core_read`] (`dGameKeyCore_c::read`): it copies the last frame's
 //! values to the `prev_*` fields, reads the pad (or a demo's recorded input),
 //! turns buttons into the game's sideways-remote layout, then works out
 //! triggers, auto-repeat, tilt and shake. Layout:
@@ -80,7 +80,7 @@ const STICK_DOWN: u32 = 0x2_0000;
 const STICK_LEFT: u32 = 0x4_0000;
 const STICK_RIGHT: u32 = 0x8_0000;
 
-/// Calibration values of [`fn_800b6250`] (`setShakeY`), in samples/frames.
+/// Calibration values of [`game_key_core_set_shake_y`] (`setShakeY`), in samples/frames.
 const SHAKE_SAMPLES: u8 = 4;
 const SHAKE_STILL_LIMIT: u8 = 2;
 const SHAKE_COOLDOWN_FRAMES: u8 = 5;
@@ -103,12 +103,12 @@ const SHAKE_COOLDOWN_FRAMES: u8 = 5;
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b5b00(this: usize, channel: u32) -> usize {
+pub unsafe fn game_key_core_construct(this: usize, channel: u32) -> usize {
     let core = DGameKeyCore::at(this);
     write_u32(this + DGameKeyCore::OFFSET_VPTR, VTABLE_GAME_KEY_CORE);
     core.set_channel(channel);
     core.set_remote_mode(MODE_SIDEWAYS);
-    fn_800b5b90(this);
+    game_key_core_all_clear(this);
     this
 }
 
@@ -126,7 +126,7 @@ pub unsafe fn fn_800b5b00(this: usize, channel: u32) -> usize {
 ///
 /// # Confidence
 /// high - every store checked against the listing.
-pub unsafe fn fn_800b5b90(this: usize) {
+pub unsafe fn game_key_core_all_clear(this: usize) {
     let zero = read_f32(F_ZERO);
     let one = read_f32(F_ONE);
     let minus_one = read_f32(F_MINUS_ONE);
@@ -188,7 +188,7 @@ pub unsafe fn fn_800b5b90(this: usize) {
 ///
 /// # Confidence
 /// high - `lhz` and `rlwinm`.
-pub unsafe fn fn_800b5c50(this: usize) -> u32 {
+pub unsafe fn game_key_core_acc_vertical_angle_x(this: usize) -> u32 {
     (DGameKeyCore::at(this).acc_vertical_angle() as u16 as u32) << 16
 }
 
@@ -214,7 +214,7 @@ pub unsafe fn fn_800b5c50(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - checked against the listing; the button names are the SDK's bits.
-pub unsafe fn fn_800b6080(this: usize, raw: u32) -> u32 {
+pub unsafe fn game_key_core_set_config_key(this: usize, raw: u32) -> u32 {
     let mode = DGameKeyCore::at(this).remote_mode();
     if mode <= MODE_SIDEWAYS || mode >= 3 {
         return raw;
@@ -279,13 +279,13 @@ pub unsafe fn fn_800b6080(this: usize, raw: u32) -> u32 {
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b63a0(this: usize, mask: u32) -> u32 {
+pub unsafe fn game_key_core_trigger_any_menu(this: usize, mask: u32) -> u32 {
     let core = DGameKeyCore::at(this);
     let saved_mode = core.remote_mode();
     let channel = core.channel() as usize;
     set_remote_mode_from_pad(core, channel);
     let record = read_u32(PAD_RECORDS + channel * 4) as usize;
-    let pressed = fn_800b6080(this, read_u32(record + PAD_TRIGGER_BUTTONS)) & mask;
+    let pressed = game_key_core_set_config_key(this, read_u32(record + PAD_TRIGGER_BUTTONS)) & mask;
     core.set_remote_mode(saved_mode);
     u32::from(pressed != 0)
 }
@@ -320,7 +320,7 @@ unsafe fn set_remote_mode_from_pad(core: DGameKeyCore, channel: usize) {
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b5c60(this: usize) {
+pub unsafe fn game_key_core_read(this: usize) {
     let core = DGameKeyCore::at(this);
     core.set_prev_raw_down(core.raw_down());
     core.set_prev_down(core.down());
@@ -356,9 +356,9 @@ pub unsafe fn fn_800b5c60(this: usize) {
     let record = read_u32(PAD_RECORDS + channel * 4) as usize;
     copy_vec2_at(core.unk_74(), record + PAD_UNK_4C);
 
-    let previous = fn_800b6080(this, core.prev_raw_down());
+    let previous = game_key_core_set_config_key(this, core.prev_raw_down());
     core.set_prev_down(previous);
-    let current = fn_800b6080(this, core.raw_down());
+    let current = game_key_core_set_config_key(this, core.raw_down());
     core.set_down(current);
     core.set_trigger(current & (current ^ previous));
 
@@ -377,7 +377,7 @@ pub unsafe fn fn_800b5c60(this: usize) {
         bit += 2;
     }
 
-    crate::platform::in_frame(0x800B_61A0, || fn_800b61a0(this));
+    crate::platform::in_frame(0x800B_61A0, || game_key_core_update_angle(this));
 
     let z = core.accel().z();
     let x = core.accel().x();
@@ -389,7 +389,7 @@ pub unsafe fn fn_800b5c60(this: usize) {
         core.set_accel_length(read_f32(F_REST_LENGTH));
     }
 
-    fn_800b6250(this);
+    game_key_core_set_shake_y(this);
 
     let forced = core.forced_trigger();
     if forced != 0 {
@@ -443,7 +443,7 @@ unsafe fn copy_vec2_at(to: Vec2, from: usize) {
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b61a0(this: usize) {
+pub unsafe fn game_key_core_update_angle(this: usize) {
     let core = DGameKeyCore::at(this);
     let demo = read_u32(DEMO_INPUT_RECORDS + core.channel() as usize * 4) as usize;
     if demo == 0 {
@@ -485,7 +485,7 @@ pub unsafe fn fn_800b61a0(this: usize) {
 ///
 /// # Confidence
 /// high - checked against the listing.
-pub unsafe fn fn_800b6250(this: usize) {
+pub unsafe fn game_key_core_set_shake_y(this: usize) {
     let core = DGameKeyCore::at(this);
     let demo = read_u32(DEMO_INPUT_RECORDS + core.channel() as usize * 4) as usize;
     if demo != 0 {

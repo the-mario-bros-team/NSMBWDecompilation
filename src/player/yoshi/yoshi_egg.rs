@@ -34,7 +34,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - both tables and the two constants are literal.
-pub unsafe fn fn_807a3ec0(actor: usize, index: u32) {
+pub unsafe fn da_yoshi_egg_play_animation(actor: usize, index: u32) {
     let name = platform::read_u32(crate::platform::rel(0x8081_C6D4) + index as usize * 4);
     let binding = abi_call2!(0x8023_A0B0, actor + 0x540, name);
     let mut clip = crate::platform::GuestLocal::new( [binding]);
@@ -112,7 +112,7 @@ pub unsafe fn fn_807a3f60(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the pointer table, the offset and the call shape are literal.
-pub unsafe fn fn_807a3f90(actor: usize) {
+pub unsafe fn da_yoshi_egg_spawn_egg_break_effect(actor: usize) {
     let position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807D_041C)),
@@ -146,7 +146,7 @@ pub unsafe fn fn_807a3f90(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_807a3f90`], then `0x8005E9A0` with the effect id from
+/// Calls [`da_yoshi_egg_spawn_egg_break_effect`], then `0x8005E9A0` with the effect id from
 /// `0x807D0458`, then `0x80162510(actor)`.
 ///
 /// # Safety
@@ -154,8 +154,8 @@ pub unsafe fn fn_807a3f90(actor: usize) {
 ///
 /// # Confidence
 /// high - the restored `this` argument and both callees are explicit.
-pub unsafe fn fn_807a4000(actor: usize) {
-    fn_807a3f90(actor);
+pub unsafe fn da_yoshi_egg_hatch_yoshi(actor: usize) {
+    da_yoshi_egg_spawn_egg_break_effect(actor);
     // observed 0x807A402C `addi r3,r1,8`: the original's `r1+8` slot.
     let position = crate::platform::GuestLocal::at_frame(8, [
         DBaseActor::at(actor).pos().x(),
@@ -200,14 +200,14 @@ pub unsafe fn fn_807a4000(actor: usize) {
 /// high - both tables, the mode mapping and the flags are literal.
 pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
     if attacker == 0xF {
-        platform::write_u32(actor + 0x600, 8);
+        DaYoshiEgg::at(actor).set_unk_600(8);
         return;
     }
-    let state = platform::read_u32(actor + 0x608);
+    let state = DaYoshiEgg::at(actor).unk_608();
     if state == 0 {
         let other = abi_call1!(0x8005_F900, attacker);
         if other == 0 {
-            platform::write_u32(actor + 0x600, 8);
+            DaYoshiEgg::at(actor).set_unk_600(8);
             return;
         }
         // The low byte of the word (`0x807A40B4 lwz`, `0x807A40BC extsb`).
@@ -219,15 +219,12 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
             value if ((value - 4) as u32 & 0xFF) < 2 => 4,
             _ => 0,
         };
-        platform::write_u32(
-            actor + 0x600,
-            platform::read_u32(crate::platform::rel(0x807D_0468) + index as usize * 4),
-        );
+        DaYoshiEgg::at(actor).set_unk_600(platform::read_u32(crate::platform::rel(0x807D_0468) + index as usize * 4));
         return;
     }
 
     let slot = if state < 4 {
-        platform::write_u32(actor + 0x604, 1);
+        DaYoshiEgg::at(actor).set_unk_604(1);
         0
     } else if state < 6 {
         0
@@ -236,10 +233,7 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
     } else {
         2
     };
-    platform::write_u32(
-        actor + 0x600,
-        platform::read_u32(crate::platform::rel(0x807D_047C) + (slot as usize & 0xFF) * 4),
-    );
+    DaYoshiEgg::at(actor).set_unk_600(platform::read_u32(crate::platform::rel(0x807D_047C) + (slot as usize & 0xFF) * 4));
 }
 
 /// Spawns the egg actor's bounce effect at its current position.
@@ -275,7 +269,7 @@ pub unsafe fn fn_807a4190(actor: usize) {
     abi_call5!(
         0x8006_4610,
         0x3C,
-        platform::read_u32(actor + 0x600) | 0x0400_0000,
+        DaYoshiEgg::at(actor).unk_600() | 0x0400_0000,
         position.as_ptr() as u32,
         0,
         0
@@ -296,7 +290,7 @@ pub unsafe fn fn_807a4190(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_807a3f90`], [`fn_807a4190`] and `0x80162510(actor)`.
+/// Calls [`da_yoshi_egg_spawn_egg_break_effect`], [`fn_807a4190`] and `0x80162510(actor)`.
 ///
 /// # Safety
 /// `actor` must be live.
@@ -304,7 +298,7 @@ pub unsafe fn fn_807a4190(actor: usize) {
 /// # Confidence
 /// high - the three calls are literal and the dropped `this` is restored.
 pub unsafe fn fn_807a41f0(actor: usize) {
-    fn_807a3f90(actor);
+    da_yoshi_egg_spawn_egg_break_effect(actor);
     fn_807a4190(actor);
     abi_call1!(0x8016_2510, actor);
 }
@@ -323,7 +317,7 @@ pub unsafe fn fn_807a41f0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_807a3f90`], then `0x80066740` with the shared actor manager
+/// Calls [`da_yoshi_egg_spawn_egg_break_effect`], then `0x80066740` with the shared actor manager
 /// `0x80429D40`, the position, kind `5` and the colour byte, then
 /// `0x80162510(actor)`.
 ///
@@ -333,7 +327,7 @@ pub unsafe fn fn_807a41f0(actor: usize) {
 /// # Confidence
 /// high - the manager address, kind and colour byte are literal.
 pub unsafe fn fn_807a4230(actor: usize) {
-    fn_807a3f90(actor);
+    da_yoshi_egg_spawn_egg_break_effect(actor);
     abi_call4!(
         0x8006_6740,
         platform::read_u32(0x8042_9D40),
@@ -368,11 +362,11 @@ pub unsafe fn fn_807a4230(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip query, the snap and the dispatch target are literal.
-pub unsafe fn fn_807a42b0(actor: usize) {
+pub unsafe fn da_yoshi_egg_execute_state_up_move(actor: usize) {
     vmethod0(actor + 0x544, 0x1C);
     if abi_call1!(0x8016_9020, actor + 0x584) != 0 {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(fn_807a3f60(actor));
-        fn_807a3ec0(actor, 2);
+        da_yoshi_egg_play_animation(actor, 2);
         let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
         abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8083_3220u32));
     }
@@ -403,7 +397,7 @@ pub unsafe fn fn_807a42b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer, both input masks and every constant are literal.
-pub unsafe fn fn_807a4360(actor: usize) {
+pub unsafe fn da_yoshi_egg_execute_state_down_move(actor: usize) {
     vmethod0(actor + 0x544, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
@@ -419,7 +413,7 @@ pub unsafe fn fn_807a4360(actor: usize) {
         if inputs & 1 != 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
-            fn_807a3ec0(actor, 2);
+            da_yoshi_egg_play_animation(actor, 2);
             let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
             abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8083_3220u32));
         }
@@ -456,7 +450,7 @@ pub unsafe fn fn_807a4360(actor: usize) {
 /// medium - the branch, the table index and every constant are literal; only
 /// `0x800B2F10`'s single-precision trigonometric role is inferred from the
 /// surrounding arithmetic.
-pub unsafe fn fn_807a4550(actor: usize) {
+pub unsafe fn da_yoshi_egg_initialize_state_multi_jump_down(actor: usize) {
     if DaYoshiEgg::at(actor).unk_5f4() == 0 {
         let mut x = platform::read_f32(crate::platform::rel(0x807D_0498))
             + call_f64_f32(0x800B_2F10, platform::read_f32(crate::platform::rel(0x807D_049C)) as f64);
@@ -475,7 +469,7 @@ pub unsafe fn fn_807a4550(actor: usize) {
     }
     DaYoshiEgg::at(actor).set_unk_60e(1);
     DaYoshiEgg::at(actor).set_unk_60c(0xD);
-    fn_807a3ec0(actor, 1);
+    da_yoshi_egg_play_animation(actor, 1);
 }
 
 /// Runs the egg actor's button-mash break phase.
@@ -503,7 +497,7 @@ pub unsafe fn fn_807a4550(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch and all three constants are literal.
-pub unsafe fn fn_807a4680(actor: usize) {
+pub unsafe fn da_yoshi_egg_execute_state_item_move(actor: usize) {
     vmethod0(actor + 0x544, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
@@ -515,7 +509,7 @@ pub unsafe fn fn_807a4680(actor: usize) {
         } else {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0418))));
-            fn_807a3ec0(actor, 2);
+            da_yoshi_egg_play_animation(actor, 2);
             let dispatch = ptr_at(ptr_at(actor + 0x60) + 0xD4);
             abi_call2!(dispatch, actor as u32, crate::platform::rel(0x8083_3220u32));
         }
@@ -545,7 +539,7 @@ pub unsafe fn fn_807a4680(actor: usize) {
 ///
 /// # Confidence
 /// high - the sound id and both calls are literal.
-pub unsafe fn fn_807a4740(actor: usize) {
+pub unsafe fn da_yoshi_egg_initialize_state_item_create(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
     abi_call4!(
@@ -574,7 +568,7 @@ pub unsafe fn fn_807a4740(actor: usize) {
 ///
 /// # Side effects
 /// Runs the shared collision update, applies the `0x807D04C8` spin word once
-/// per press, and when the clip finishes calls [`fn_807a4000`],
+/// per press, and when the clip finishes calls [`da_yoshi_egg_hatch_yoshi`],
 /// [`fn_807a41f0`] or [`fn_807a4230`] according to `+0x5FC`/`+0x604`.
 ///
 /// # Safety
@@ -582,7 +576,7 @@ pub unsafe fn fn_807a4740(actor: usize) {
 ///
 /// # Confidence
 /// high - all three branches and every constant are literal.
-pub unsafe fn fn_807a47a0(actor: usize) {
+pub unsafe fn da_yoshi_egg_execute_state_item_create(actor: usize) {
     vmethod0(actor + 0x544, 0x1C);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
@@ -598,7 +592,7 @@ pub unsafe fn fn_807a47a0(actor: usize) {
     }
     if abi_call1!(0x8016_9020, actor + 0x584) != 0 {
         if DaYoshiEgg::at(actor).unk_5fc() == 0 {
-            fn_807a4000(actor);
+            da_yoshi_egg_hatch_yoshi(actor);
         } else if DaYoshiEgg::at(actor).unk_604() == 0 {
             fn_807a41f0(actor);
         } else {
@@ -636,7 +630,7 @@ pub unsafe fn fn_807a47a0(actor: usize) {
 /// # Confidence
 /// high - both strings, every offset and the `0x807D0418`/`0x807D0420`/
 /// `0x807D0430` constants are literal.
-pub unsafe fn fn_807a3d00(actor: usize) {
+pub unsafe fn da_yoshi_egg_load_model(actor: usize) {
     // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is the
     // main.dol arena handle and 0x20 the alignment.
     abi_call5!(
@@ -768,9 +762,9 @@ pub unsafe fn fn_807a3d00(actor: usize) {
 /// # Confidence
 /// medium - the branch and every constant are literal, and the raw `lfs`/
 /// `fadds` pairs are single precision (hence `call_f32_f32` rather than the
-/// `f64` spelling used by the twin [`fn_807a4550`]); only `0x800B2F10`'s
+/// `f64` spelling used by the twin [`da_yoshi_egg_initialize_state_multi_jump_down`]); only `0x800B2F10`'s
 /// trigonometric role is `// inferred:` from the surrounding arithmetic.
-pub unsafe fn fn_807a4450(actor: usize) {
+pub unsafe fn da_yoshi_egg_initialize_state_multi_jump_up(actor: usize) {
     if DaYoshiEgg::at(actor).unk_5f4() == 0 {
         let mut x = platform::read_f32(crate::platform::rel(0x807D_0498))
             + call_f32_f32(0x800B_2F10, platform::read_f32(crate::platform::rel(0x807D_049C)));
@@ -788,7 +782,7 @@ pub unsafe fn fn_807a4450(actor: usize) {
     }
     DaYoshiEgg::at(actor).set_unk_60e(1);
     DaYoshiEgg::at(actor).set_unk_60c(0xD);
-    fn_807a3ec0(actor, 1);
+    da_yoshi_egg_play_animation(actor, 1);
 }
 
 /// Constructs the egg actor and its model/effect holders.
@@ -817,7 +811,7 @@ pub unsafe fn fn_807a4450(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, the vtables and every offset are literal.
-pub unsafe fn fn_807a3880() -> usize {
+pub unsafe fn da_yoshi_egg_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x610) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
@@ -865,14 +859,14 @@ pub unsafe fn fn_807a3880() -> usize {
 /// high - the rotation/position copies and all four matrix calls are explicit.
 pub unsafe fn fn_807a3c00(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (DBaseActor::at(actor).angle().x()) as u16,
+        (DBaseActor::at(actor).angle().y()) as u16,
+        (DBaseActor::at(actor).angle().z()) as u16,
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -891,9 +885,9 @@ pub unsafe fn fn_807a3c00(actor: usize) {
     let mut scale = crate::platform::GuestLocal::new( [0u32; 13]);
     call_f32x3_u32(
         0x801C_0C60,
-        platform::read_f32(actor + 0xDC),
-        platform::read_f32(actor + 0xE0),
-        platform::read_f32(actor + 0xE4),
+        DBaseActor::at(actor).scale().x(),
+        DBaseActor::at(actor).scale().y(),
+        DBaseActor::at(actor).scale().z(),
         scale.as_mut_ptr() as u32,
     );
     abi_call3!(

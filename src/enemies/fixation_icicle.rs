@@ -6,6 +6,13 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DaEnFixationIcicle, FixationIcicleContact};
+
+/// Vtable of daEnFixationIcicle_c, stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B4_7118;
+/// Vtable used by the fixation icicle state registered in register_fixation_icicle_states.
+const STATE_VTABLE: usize = 0x80B4_73E0;
 
 
 /// Registers the single `daEnFixationIcicle_c` state.
@@ -31,7 +38,7 @@ pub unsafe fn register_fixation_icicle_states() {
         crate::platform::rel(0x80B7_1A78),
         crate::platform::rel(0x80B7_1A88),
         crate::platform::rel(0x80B4_73BC),
-        crate::platform::rel(0x80B4_73E0),
+        crate::platform::rel(STATE_VTABLE as u32),
         crate::platform::rel(0x80B4_7398),
         crate::platform::rel(CB_FIXATION_ICICLE),
         None,
@@ -62,19 +69,20 @@ pub unsafe fn register_fixation_icicle_states() {
 /// # Confidence
 /// high - allocation size, vtable and every field are explicit.
 pub unsafe fn alloc_fire_snake_actor() -> usize {
-    let base = call1(FN_801628C0, 0x5B8) as usize;
+    let base = call1(F_BASE_NW, 0x5B8) as usize;
+    let base_icicle = DaEnFixationIcicle::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B4_7118));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        platform::write_u32(base + 0x584, 0x8032_95D8);
-        platform::write_u32(base + 0x588, 0);
-        platform::write_u32(base + 0x58C, 0);
-        call1(FN_8016A5E0, (base + 0x590) as u32);
-        platform::write_u32(base + 0x584, 0x8032_9578);
-        platform::write_u32(base + 0x5AC, 0);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
+        call1(D_HEAP_ALLOCATOR_CT, base_icicle.model_holder_addr());
+        base_icicle.set_model(0);
+        call1(MDL_CT, base_icicle.holder_addr());
+        platform::write_u32(base_icicle.anim_holder_addr() as usize, 0x8032_95D8);
+        base_icicle.set_unk_588(0);
+        base_icicle.set_unk_58c(0);
+        call1(M_ALLOCATOR_CT, base_icicle.unk_590_addr());
+        platform::write_u32(base_icicle.anim_holder_addr() as usize, 0x8032_9578);
+        base_icicle.set_unk_5ac(0);
     }
     base
 }
@@ -104,8 +112,9 @@ pub unsafe fn alloc_fire_snake_actor() -> usize {
 /// # Confidence
 /// high - the two vtable slots and the argument order are explicit.
 pub unsafe fn fn_80a5b420(actor: usize, contact: usize) {
-    let other = platform::read_u32(contact + 4) as usize;
-    let vtable = platform::read_u32(other + 0x60) as usize;
+    let contact_view = FixationIcicleContact::at(contact);
+    let other = contact_view.other() as usize;
+    let vtable = platform::read_u32(other + VPTR) as usize;
     // observed: the export dereferences `other` without a null test.
     if call1(platform::read_u32(vtable + 0x3F0) as usize, other as u32) == 0 {
         call3(
@@ -143,53 +152,55 @@ pub unsafe fn fn_80a5b420(actor: usize, contact: usize) {
 /// high - the same flow is already translated as the first half of
 /// [`fn_80a00940`]; every call and store is explicit.
 pub unsafe fn fn_80a5b620(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let icicle = DaEnFixationIcicle::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        body.pos().x().to_bits(),
+        body.pos().y().to_bits(),
+        body.pos().z().to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
-        FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
     let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
-        FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         first_angle.as_mut_ptr() as u32,
     );
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
-        FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, icicle.holder_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, icicle.holder_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, icicle.holder_addr(), 0);
 }
 
 /// Loads the `obj_turara_kotei` model and binds its body/damage animations.
@@ -220,78 +231,79 @@ pub unsafe fn fn_80a5b620(actor: usize) {
 /// high - the model name, path, variant indexing and every bind call are
 /// explicit; the class label comes from the adjacent `daEnFireSnake_c` table.
 pub unsafe fn fn_80a5b700(actor: usize) {
+    let icicle = DaEnFixationIcicle::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        icicle.model_holder_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
         0x20,
     );
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         crate::platform::rel(STR_OBJ_TURARA_KOTEI_80B47104) as u32,
         crate::platform::rel(STR_G3D_TURARA_KOTEI_80B470E8) as u32,
     ) as usize;
-    platform::write_u32(actor + 0x540, model as u32);
+    icicle.set_model(model as u32);
 
-    let variant = platform::read_i32(actor + 0x5B0) as usize;
+    let variant = icicle.variant() as usize;
     let body_clip = call2(
-        FN_80239E30,
-        (actor + 0x540) as u32,
+        RES_FILE_GET_RES_MDL,
+        (actor + DaEnFixationIcicle::OFFSET_MODEL) as u32,
         platform::read_u32(crate::platform::rel(PTR_TURARA_KOTEI_BODY_80B470D8) + variant * 4),
     ) as usize;
     let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        icicle.holder_addr(),
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        icicle.model_holder_addr(),
         0x224,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, icicle.holder_addr());
 
     let damage_clip = call2(
-        FN_8023A270,
-        (actor + 0x540) as u32,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
+        (actor + DaEnFixationIcicle::OFFSET_MODEL) as u32,
         platform::read_u32(crate::platform::rel(PTR_TURARA_KOTEI_DAMAGE_80B470E0) + variant * 4),
     ) as usize;
     let mut first_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
     let mut second_slot = crate::platform::GuestLocal::new( [damage_clip as u32]);
     call6(
-        FN_80167420,
-        (actor + 0x584) as u32,
+        ANM_TEX_SRT_CREATE,
+        icicle.anim_holder_addr(),
         first_slot.as_mut_ptr() as u32,
         second_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        icicle.model_holder_addr(),
         0,
         1,
     );
     let mut clip_slot = crate::platform::GuestLocal::new( [damage_clip as u32]);
     call5(
-        FN_80167800,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        icicle.anim_holder_addr(),
+        icicle.holder_addr(),
         clip_slot.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         platform::read_f32(crate::platform::rel(DAT_80B2D09C)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        icicle.holder_addr(),
+        icicle.anim_holder_addr(),
     );
     call3_f64(
-        FN_80167B20,
+        ANM_TEX_SRT_SET_FRAME,
         platform::read_f32(crate::platform::rel(DAT_80B2D0B8)) as f64,
-        (actor + 0x584) as u32,
+        icicle.anim_holder_addr(),
         0,
     );
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, icicle.model_holder_addr());
 }
 
 /// Registration callback used by the `daEnFixationIcicle_c` state table.
@@ -321,9 +333,9 @@ pub unsafe fn fn_80a5b700(actor: usize) {
 /// high - the flow is explicit and the state table names this callback.
 pub unsafe fn fn_80a5ba10(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state

@@ -16,7 +16,7 @@ use crate::game::player::*;
 /// Resets the object's member state through `0x800671B0` and then, when
 /// `destroy` is positive, returns it to the heap through `0x80162920`.
 ///
-/// Fifth copy of the [`fn_800418c0`] shape, with a different reset callee and a
+/// Fifth copy of the [`state_virtual_id_destroy_800418c0`] shape, with a different reset callee and a
 /// different free.
 ///
 /// # Original
@@ -41,7 +41,7 @@ use crate::game::player::*;
 /// high - the guard, the comma expression and both call targets are literal;
 /// both constants already exist in this file (`W72_MEMBER_RESET_800671B0`,
 /// `W72_HEAP_FREE_80162920`).
-pub unsafe fn fn_80046070(this: usize, destroy: i32) -> usize {
+pub unsafe fn da_spin_child_base_destruct(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::call2(W72_MEMBER_RESET_800671B0, this as u32, 0);
         if destroy > 0 {
@@ -83,7 +83,7 @@ pub unsafe fn fn_80046070(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// high - the do/while shape, the class id, the byte offset and the unsigned
 /// compare are literal.
-pub unsafe fn fn_80063820(tag: u32) -> usize {
+pub unsafe fn da_spin_child_base_search_parent(tag: u32) -> usize {
     let mut object = 0usize;
     loop {
         object = platform::call2(FN_80162D50_E, 0x23C, object as u32) as usize;
@@ -123,7 +123,7 @@ pub unsafe fn fn_80063820(tag: u32) -> usize {
 ///
 /// # Confidence
 /// high - the whole function is `lwz r0,0(r4)` / `stw r0,0x3D0(r3)` / `blr`.
-pub unsafe fn fn_80063880(this: usize, source: usize) {
+pub unsafe fn da_spin_child_base_set_parent_info(this: usize, source: usize) {
     DaSpinChildBase::at(this).set_unk_3d0(platform::read_u32(source));
 }
 
@@ -166,7 +166,7 @@ pub unsafe fn fn_80063880(this: usize, source: usize) {
 /// # Confidence
 /// high - the `lbz` axis switch, the single `fmuls` and the four
 /// `fadds`/`fsubs` + `stfs` pairs are literal.
-pub unsafe fn fn_80063890(this: usize, anchor: usize) {
+pub unsafe fn da_spin_child_base_move_with_parent(this: usize, anchor: usize) {
     let spin_child_base = DaSpinChildBase::at(this);
     let base_actor = DBaseActor::at(this);
     let axis = spin_child_base.unk_3dd();
@@ -186,7 +186,7 @@ pub unsafe fn fn_80063890(this: usize, anchor: usize) {
 // ---------------------------------------------------------------------------
 
 /// Resolves the anchor handle at `+0x3D0` and, when it resolves, re-applies
-/// [`fn_80063890`].
+/// [`da_spin_child_base_move_with_parent`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80063900` at `0x80063900` (84 bytes)
@@ -209,10 +209,10 @@ pub unsafe fn fn_80063890(this: usize, anchor: usize) {
 /// # Confidence
 /// high - one lookup call, one guarded call and the returned register are the
 /// whole body.
-pub unsafe fn fn_80063900(this: usize) -> usize {
+pub unsafe fn da_spin_child_base_move_with_parent_3900(this: usize) -> usize {
     let anchor = platform::call1(FN_80162D00_E, DaSpinChildBase::at(this).unk_3d0()) as usize;
     if anchor != 0 {
-        fn_80063890(this, anchor);
+        da_spin_child_base_move_with_parent(this, anchor);
     }
     anchor
 }
@@ -224,8 +224,8 @@ pub unsafe fn fn_80063900(this: usize) -> usize {
 /// Attaches the tag's anchor object to this actor and re-binds the model
 /// context.
 ///
-/// When [`fn_80063820`] finds an object, its first word is stored through
-/// [`fn_80063880`], the axis drive is applied through [`fn_80063890`], and the
+/// When [`da_spin_child_base_search_parent`] finds an object, its first word is stored through
+/// [`da_spin_child_base_set_parent_info`], the axis drive is applied through [`da_spin_child_base_move_with_parent`], and the
 /// model context `+0x394` receives `0x80355E10` through slot `+0x18`.
 ///
 /// # Original
@@ -235,7 +235,7 @@ pub unsafe fn fn_80063900(this: usize) -> usize {
 ///
 /// # Arguments
 /// - `this`: actor.
-/// - `tag`: tag byte passed to [`fn_80063820`].
+/// - `tag`: tag byte passed to [`da_spin_child_base_search_parent`].
 ///
 /// # Returns
 /// The found object, or `0` when the scan failed (in which case nothing is
@@ -252,11 +252,11 @@ pub unsafe fn fn_80063900(this: usize) -> usize {
 /// high - the two direct calls, the `lis/addi 0x8035,0x5E10` argument and the
 /// `+0x18` context slot are literal; `// unknown:` the contents of
 /// `0x80355E10` (BSS) are not decoded here.
-pub unsafe fn fn_80063960(this: usize, tag: u32) -> usize {
-    let anchor = crate::platform::in_frame(0x8006_3820, || fn_80063820(tag));
+pub unsafe fn da_spin_child_base_set_parent_info_3960(this: usize, tag: u32) -> usize {
+    let anchor = crate::platform::in_frame(0x8006_3820, || da_spin_child_base_search_parent(tag));
     if anchor != 0 {
-        fn_80063880(this, anchor);
-        fn_80063890(this, anchor);
+        da_spin_child_base_set_parent_info(this, anchor);
+        da_spin_child_base_move_with_parent(this, anchor);
         call_interface_slot(this + W211A_MODEL_CONTEXT, 0x18, DAT_80355E10_A as u32);
     }
     anchor
@@ -272,7 +272,7 @@ pub unsafe fn fn_80063960(this: usize, tag: u32) -> usize {
 /// Sequence:
 /// 1. `0x80064F50(this, 0)`; a non-zero result ends the frame and returns `1`;
 /// 2. with no anchor handle (`+0x3D0 == 0`) or a successful
-///    [`fn_80063900`], the model context `+0x394` is committed through slot
+///    [`da_spin_child_base_move_with_parent_3900`], the model context `+0x394` is committed through slot
 ///    `+0x10` and class slot `+0xE8` runs on `this`;
 /// 3. otherwise `0x80064D10(this, 1)` switches the actor to its falling branch;
 /// 4. returns `1`.
@@ -298,12 +298,12 @@ pub unsafe fn fn_80063960(this: usize, tag: u32) -> usize {
 /// high - the guard order, the null test on `+0x3D0`, the two vtable bases
 /// (`+0x394` for slot `+0x10`, `+0x60` for slot `+0xE8`) and the `1` argument of
 /// `0x80064D10` are literal.
-pub unsafe fn fn_80063ac0(this: usize) -> u32 {
+pub unsafe fn da_spin_child_base_execute(this: usize) -> u32 {
     if platform::call2(FN_80064F50_A, this as u32, 0) != 0 {
         return 1;
     }
 
-    if DaSpinChildBase::at(this).unk_3d0() == 0 || crate::platform::in_frame(0x8006_3900, || fn_80063900(this)) != 0 {
+    if DaSpinChildBase::at(this).unk_3d0() == 0 || crate::platform::in_frame(0x8006_3900, || da_spin_child_base_move_with_parent_3900(this)) != 0 {
         call_interface_slot0(this + W211A_MODEL_CONTEXT, 0x10);
         w211a_class_slot(this, 0xE8);
     } else {
@@ -344,8 +344,8 @@ pub unsafe fn fn_80063ac0(this: usize) -> u32 {
 /// # Confidence
 /// high - the null test, the signed `> 0` compare and the two call targets are
 /// literal, and the shape matches the already-translated release/free pairs
-/// (`fn_800622a0`, `fn_800622e0`).
-pub unsafe fn fn_80063e00(this: usize, destroy: i32) -> usize {
+/// (`da_rot_objs_base_destruct`, `fn_800622e0`).
+pub unsafe fn s_f_state_id_c_da_spin_child_base_c_dt(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::call2(W72_RELEASE_8015F800, this as u32, 0);
         if destroy > 0 {
@@ -390,7 +390,7 @@ pub unsafe fn fn_80063e00(this: usize, destroy: i32) -> usize {
 /// `0x80062090` with only the `addi` displacement changed. Prologue 16 bytes,
 /// `blr` at `0x80063F4C` (real body 44 bytes; the `functions.tsv` 48 includes
 /// the 4-byte alignment pad that fills `0x80063F4C..0x80063F50`).
-pub unsafe fn fn_80063f20(owner: usize, object: usize) {
+pub unsafe fn s_f_state_id_c_da_spin_child_base_c_execute_state(owner: usize, object: usize) {
     invoke_pmf_d(owner + 0x18, object, object as u32, owner as u32);
 }
 
@@ -399,7 +399,7 @@ pub unsafe fn fn_80063f20(owner: usize, object: usize) {
 // ---------------------------------------------------------------------------
 
 /// Invokes the pointer-to-member function at `owner + 0x24`; the twin of
-/// [`fn_80063f20`] for the next member-pointer slot.
+/// [`s_f_state_id_c_da_spin_child_base_c_execute_state`] for the next member-pointer slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80063F50` at `0x80063F50` (48 bytes)
@@ -423,6 +423,6 @@ pub unsafe fn fn_80063f20(owner: usize, object: usize) {
 /// high - the only difference from `0x80063F20` is `addi r12,r5,0x24`.
 /// Prologue 16 bytes, `blr` at `0x80063F7C` (real body 44 bytes; 48 in
 /// `functions.tsv` with the pad).
-pub unsafe fn fn_80063f50(owner: usize, object: usize) {
+pub unsafe fn s_f_state_id_c_da_spin_child_base_c_finalize_state(owner: usize, object: usize) {
     invoke_pmf_d(owner + 0x24, object, object as u32, owner as u32);
 }

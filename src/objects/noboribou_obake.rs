@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaNoboribouObake, FBase};
+use crate::game::layouts::{DaNoboribouObakeHolder, DaNoboribouObakePosition};
 
 
 /// Allocates `0x408` bytes and constructs the `noboribou_obake` actor whose
@@ -35,7 +36,7 @@ use crate::game::layouts::{DaNoboribouObake, FBase};
 /// # Confidence
 /// high - allocation and every store are explicit; the class name is
 /// `// inferred:` from the adjacent `noboribou_obake` loader.
-pub unsafe fn fn_80705540() -> usize {
+pub unsafe fn class_init_80705540() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x408) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
@@ -112,7 +113,7 @@ pub unsafe fn fn_80705710(actor: usize) {
 /// Destroys the `0x80705xxx` height-follower actor.
 ///
 /// This is the deleting destructor of the actor whose per-frame bodies are
-/// [`fn_80706510`]/[`fn_80706690`] and whose twelve 12-byte lane records start
+/// [`execute_state_wait_80706510`]/[`execute_state_move_80706690`] and whose twelve 12-byte lane records start
 /// at `+0x438` ([`fn_80706410`]).
 ///
 /// # Original
@@ -235,8 +236,8 @@ pub unsafe fn fn_807057c0(this: usize, position: usize) {
     call_f32x3_u32(
         0x801C_0C60,
         platform::read_f32(position),
-        platform::read_f32(position + 4),
-        platform::read_f32(position + 8),
+        DaNoboribouObakePosition::at(position).unk_4(),
+        DaNoboribouObakePosition::at(position).unk_8(),
         matrix.as_mut_ptr() as u32,
     );
     abi_call3!(
@@ -296,7 +297,7 @@ pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
         call_f32x3_u32(
             0x801C_0BD0,
             zero,
-            platform::read_f32(holder + 0x3FC),
+            DaNoboribouObakeHolder::at(holder).unk_3fc(),
             zero,
             rotation.as_mut_ptr() as u32,
         );
@@ -310,7 +311,7 @@ pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
         call_f32x3_u32(
             0x801C_0C60,
             one,
-            platform::read_f32(holder + 0x404),
+            DaNoboribouObakeHolder::at(holder).unk_404(),
             one,
             rotation.as_mut_ptr() as u32,
         );
@@ -333,7 +334,7 @@ pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
         call_f32x3_u32(
             0x801C_0BD0,
             zero,
-            platform::read_f32(holder + 0x400),
+            DaNoboribouObakeHolder::at(holder).unk_400(),
             zero,
             rotation.as_mut_ptr() as u32,
         );

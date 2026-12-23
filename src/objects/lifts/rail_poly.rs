@@ -10,9 +10,10 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRailPoly, FBase};
 use crate::game::layouts::{DaEnRailPolyRec};
+use crate::game::layouts::{DaEnRailPolyObj};
 
 
-/// Rank-3 sibling of [`fn_80aedd40`]: the same waypoint chase over the `+0x670`
+/// Rank-3 sibling of [`execute_state_rail_move_80aedd40`]: the same waypoint chase over the `+0x670`
 /// state block.
 ///
 /// The differences from rank 2 are exact and all recorded at the call sites:
@@ -29,7 +30,7 @@ use crate::game::layouts::{DaEnRailPolyRec};
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: the actor; the flag layout is identical to [`fn_80aedd40`].
+/// - `this`: the actor; the flag layout is identical to [`execute_state_rail_move_80aedd40`].
 ///
 /// # Side effects
 /// Writes the position and angles, the `+0x688` cache vector and, on arrival,
@@ -37,12 +38,12 @@ use crate::game::layouts::{DaEnRailPolyRec};
 /// `0x80B77790` or `0x80B777D0`.
 ///
 /// # Safety
-/// Same requirements as [`fn_80aedd40`]; `+0x60` must hold a valid vtable.
+/// Same requirements as [`execute_state_rail_move_80aedd40`]; `+0x60` must hold a valid vtable.
 ///
 /// # Confidence
 /// high - the body decodes end-to-end and every delta from rank 2 is confirmed
 /// in the words (the arrival compares use `fcmpo`, the position test does not).
-pub unsafe fn fn_80aef130(this: usize) {
+pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
     let flags = FBase::at(this).params();
     let obj = w141_object_by_index((flags >> 20) & 0xF);
 
@@ -54,13 +55,13 @@ pub unsafe fn fn_80aef130(this: usize) {
     } else {
         rec_tbl as usize
     };
-    let count = platform::read_u16(obj + 2) as u32;
+    let count = DaEnRailPolyObj::at(obj as usize).unk_2() as u32;
     let index = DaEnRailPoly::at(this).waypoint_index();
     let rec = platform::read_u32(rec_tbl + 0x3C)
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
 
     let way_x = read_i16(rec) as f32;
-    let way_y = -(read_i16(rec + 2) as f32);
+    let way_y = -(DaEnRailPolyRec::at(rec).unk_2() as f32);
 
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
@@ -95,8 +96,8 @@ pub unsafe fn fn_80aef130(this: usize) {
     let sin_yaw = w141_sin16(DaEnRailPoly::at(this).smoothed_yaw() as u16 as f32 * (1.0 / 256.0));
     let sin_pitch = w141_sin16(DaEnRailPoly::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
 
-    let speed_target = read_f32(rec + 4);
-    let speed_deadband = read_f32(rec + 8);
+    let speed_target = read_f32(rec + DaEnRailPolyRec::OFFSET_UNK_4);
+    let speed_deadband = DaEnRailPolyRec::at(rec).unk_8();
     let _ = w141_step_f32(
         (this + DBaseActor::OFFSET_SPEED) as u32,
         speed_target,
@@ -128,7 +129,7 @@ pub unsafe fn fn_80aef130(this: usize) {
     if inside_x && inside_y {
         let mut next = DaEnRailPoly::at(this).waypoint_index()
             .wrapping_add(DaEnRailPoly::at(this).waypoint_advance());
-        if (platform::read_u16(obj + 4) as i32) <= next as i32 {
+        if (DaEnRailPolyObj::at(obj as usize).unk_4() as i32) <= next as i32 {
             // observed: unlike rank 2 there is no `+0x3E0` latch and no
             // `rec + 0xC` test; the `0x80B77790` payload belongs to variant 0.
             match (flags >> 16) & 3 {
@@ -203,7 +204,7 @@ pub unsafe fn fn_80aeea30(this: usize) {
 /// - `rec`: `r4`, the record head whose `+0x04` word is the object pointer.
 ///
 /// # Side effects
-/// Same nine helpers and one vtable slot as [`fn_80aec4e0`].
+/// Same eight helpers and one vtable slot as [`fn_80aec4e0`].
 ///
 /// # Safety
 /// Same requirements as [`fn_80aec4e0`]; the two records are distinct, so a
@@ -264,14 +265,14 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
 
 /// Allocates and constructs the `0x718`-byte actor with two animator records.
 ///
-/// After `fn_801628c0(0x718)` and the base constructor `0x80094E80`, vtable
+/// After `f_base_operator_new(0x718)` and the base constructor `0x80094E80`, vtable
 /// `0x80B61E1C` is stored at `+0x60`, the `+0x524` block and the `+0x544` owner
 /// are initialised, `+0x584` is set up by `0x8007F7A0`, and two five-word
-/// animator records are bound: the first at `+0x698` (vtable `0x80B61A48`,
+/// animator records are bound: the first at `+0x694` (vtable `0x80B61A48`,
 /// slots `0x80B61AB8`/`0x80B56E48`/`0x80B61AE8`/`0x80B61B00`, owner `this`)
 /// installed through `0x8015FC90` into `+0x6B0`, the second at `+0x6D4` built
 /// the same way into `+0x6EC`. The first record's own vtable is then raised to
-/// `0x80B61A88`, the second is linked into `+0x710`, and `+0x694` finally carries
+/// `0x80B61A88`, the address of `+0x698` is stored at `+0x710`, and `+0x694` finally carries
 /// `0x80B61A08`.
 ///
 /// # Original
@@ -295,7 +296,7 @@ pub unsafe fn fn_80aeefa0(rec: usize) {
 /// medium - every store and call is literal, but the record roles are `//
 /// inferred:` from the `0x8015FC90` argument shape; the class name is not
 /// printed anywhere in this REL.
-pub unsafe fn fn_80aee850() -> usize {
+pub unsafe fn class_init_80aee850() -> usize {
     let actor = call1(FN_801628C0, 0x718) as usize;
     if actor == 0 {
         return 0;

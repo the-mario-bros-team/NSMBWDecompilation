@@ -40,7 +40,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
-pub unsafe fn fn_8061c560(actor: usize) -> usize {
+pub unsafe fn letter_window_construct(actor: usize) -> usize {
     let letter = DLetterWindow::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -193,7 +193,7 @@ pub unsafe fn fn_8061c700(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the archive names, the clip count and every field offset are literal;
-/// the class link is `// inferred:` from the constructor [`fn_8061c560`], which
+/// the class link is `// inferred:` from the constructor [`letter_window_construct`], which
 /// installs this exact vtable family.
 pub unsafe fn fn_8061c8a0(screen: usize) -> bool {
     let letter = DLetterWindow::at(screen);
@@ -243,7 +243,7 @@ pub unsafe fn fn_8061c8a0(screen: usize) -> bool {
 /// # Confidence
 /// medium - the loop bound, table, text call and sound id are literal; the
 /// `+0x254` row meaning is `// inferred:` from the adjacent table.
-pub unsafe fn fn_8061cae0(screen: usize) {
+pub unsafe fn letter_window_initialize_state_start_anime_end_wait(screen: usize) {
     let letter = DLetterWindow::at(screen);
     let token = call0_ret(0x800C_DC60);
     let row = letter.unk_254() as i32;
@@ -300,7 +300,7 @@ pub unsafe fn fn_8061cae0(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_8061cbd0(screen: usize) {
+pub unsafe fn letter_window_execute_state_start_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4CC0));
     }
@@ -327,7 +327,7 @@ pub unsafe fn fn_8061cbd0(screen: usize) {
 ///
 /// # Confidence
 /// high - the clip id and the store are literal.
-pub unsafe fn fn_8061cc40(screen: usize) {
+pub unsafe fn letter_window_initialize_state_button_on_stage_anime_end_wait(screen: usize) {
     let letter = DLetterWindow::at(screen);
     abi_call3!(0x800C_92F0, screen + DLetterWindow::OFFSET_LAYOUT, 1, 0);
     letter.set_unk_252(1);
@@ -355,7 +355,7 @@ pub unsafe fn fn_8061cc40(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_8061cc80(screen: usize) {
+pub unsafe fn letter_window_execute_state_button_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4D00));
     }
@@ -382,7 +382,7 @@ pub unsafe fn fn_8061cc80(screen: usize) {
 ///
 /// # Confidence
 /// high - the clip id and the store are literal.
-pub unsafe fn fn_8061cce0(screen: usize) {
+pub unsafe fn letter_window_finalize_state_button_on_stage_anime_end_wait(screen: usize) {
     let letter = DLetterWindow::at(screen);
     abi_call2!(0x800C_9380, screen + DLetterWindow::OFFSET_LAYOUT, 2);
     letter.set_unk_252(0);
@@ -412,7 +412,7 @@ pub unsafe fn fn_8061cce0(screen: usize) {
 ///
 /// # Confidence
 /// high - the allocator call, the size and the descriptor are literal.
-pub unsafe fn fn_8061cd30(screen: usize) {
+pub unsafe fn letter_window_execute_state_button_input_wait(screen: usize) {
     let allocator = platform::read_u32(0x8042_A468) as usize;
     if vmethod1(allocator, 0x20, 0x900) != 0 {
         vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4D40));
@@ -444,7 +444,7 @@ pub unsafe fn fn_8061cd30(screen: usize) {
 ///
 /// # Confidence
 /// high - all three ids and the store are literal.
-pub unsafe fn fn_8061cdb0(screen: usize) {
+pub unsafe fn letter_window_initialize_state_hit_anime_end_wait(screen: usize) {
     let letter = DLetterWindow::at(screen);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
     abi_call2!(0x800C_9490, screen + DLetterWindow::OFFSET_LAYOUT, 2);
@@ -474,7 +474,7 @@ pub unsafe fn fn_8061cdb0(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_8061ce10(screen: usize) {
+pub unsafe fn letter_window_execute_state_hit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4D80));
     }
@@ -501,7 +501,7 @@ pub unsafe fn fn_8061ce10(screen: usize) {
 ///
 /// # Confidence
 /// high - the clip id and the store are literal.
-pub unsafe fn fn_8061ce80(screen: usize) {
+pub unsafe fn letter_window_initialize_state_exit_anime_end_wait(screen: usize) {
     let letter = DLetterWindow::at(screen);
     abi_call3!(0x800C_92F0, screen + DLetterWindow::OFFSET_LAYOUT, 4, 0);
     letter.set_unk_252(1);
@@ -530,7 +530,7 @@ pub unsafe fn fn_8061ce80(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard and the descriptor are literal.
-pub unsafe fn fn_8061cec0(screen: usize) {
+pub unsafe fn letter_window_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DLetterWindow::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DLetterWindow::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4C40));
     }

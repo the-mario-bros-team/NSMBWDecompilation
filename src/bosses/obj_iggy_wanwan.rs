@@ -33,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - every offset, the `magic_body` name and the constants are literal.
-pub unsafe fn fn_8070cda0(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_initialize_state_demo_wait(owner: usize) {
     let mut name = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, owner + DaObjIggyWanwan::OFFSET_RES_FILE, crate::platform::rel(0x8080_56B0u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -105,7 +105,7 @@ pub unsafe fn fn_8070cda0(owner: usize) {
 ///
 /// # Confidence
 /// high - the virtual slots, the table read and the flip are literal.
-pub unsafe fn fn_8070ceb0(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_execute_state_demo_wait(owner: usize) {
     vmethod0(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_SRT_ANIM, 0x14);
@@ -149,7 +149,7 @@ pub unsafe fn fn_8070ceb0(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070c7a0()` prints no argument; the sibling binds all read the
 /// actor's own archive, so the actor is forwarded here.
-pub unsafe fn fn_8070cf90(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_initialize_state_wait(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_C7A0u32), || fn_8070c7a0(owner));
     let zero = platform::read_f32(crate::platform::rel(0x807C_C900));
     DBaseActor::at(owner as usize).speed().set_x(zero);
@@ -175,14 +175,14 @@ pub unsafe fn fn_8070cf90(owner: usize) {
 ///
 /// # Side effects
 /// Ticks both holders, runs [`fn_8070c410`] and [`fn_8070c4f0`], then the same
-/// heading update and flip as [`fn_8070ceb0`].
+/// heading update and flip as [`da_obj_iggy_wanwan_execute_state_demo_wait`].
 ///
 /// # Safety
 /// `owner` must be live and both holders initialised.
 ///
 /// # Confidence
 /// high - the call order, table read and flip are literal.
-pub unsafe fn fn_8070d000(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_execute_state_wait(owner: usize) {
     vmethod0(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     platform::in_frame(crate::platform::rel(0x8070_C410u32), || fn_8070c410(owner));
@@ -228,7 +228,7 @@ pub unsafe fn fn_8070d000(owner: usize) {
 /// # Confidence
 /// medium - `FUN_8070c880()` prints no argument and is forwarded the actor; all
 /// offsets and constants are literal.
-pub unsafe fn fn_8070d0d0(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack_ready(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_C880u32), || fn_8070c880(owner));
     if DaObjIggyWanwan::at(owner as usize).unk_6ed() == 0 {
         DaObjIggyWanwan::at(owner as usize).set_unk_794(platform::read_f32(crate::platform::rel(0x807C_C938)) as i32 as u16);
@@ -276,7 +276,7 @@ pub unsafe fn fn_8070d0d0(owner: usize) {
 ///
 /// # Confidence
 /// medium - `FUN_8070c970()` prints no argument and is forwarded the actor.
-pub unsafe fn fn_8070d6a0(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_C970u32), || fn_8070c970(owner));
     let zero = platform::read_u32(crate::platform::rel(0x807C_C900));
     DaObjIggyWanwan::at(owner as usize).set_toggle(0);
@@ -324,7 +324,7 @@ pub unsafe fn fn_8070d6a0(owner: usize) {
 ///
 /// # Confidence
 /// medium - `FUN_8070cb50()` prints no argument and is forwarded the actor.
-pub unsafe fn fn_8070d9e0(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_initialize_state_attack_end(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_CB50u32), || fn_8070cb50(owner));
     DaObjIggyWanwan::at(owner as usize).set_step_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     fn_8070cd30(owner);
@@ -356,7 +356,7 @@ pub unsafe fn fn_8070d9e0(owner: usize) {
 ///
 /// # Confidence
 /// high - the three states, every constant and both event pointers are literal.
-pub unsafe fn fn_8070da40(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_execute_state_attack_end(owner: usize) {
     vmethod0(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     platform::in_frame(crate::platform::rel(0x8070_C410u32), || fn_8070c410(owner));
@@ -420,7 +420,7 @@ pub unsafe fn fn_8070da40(owner: usize) {
 ///
 /// # Confidence
 /// medium - `FUN_8070ca60()` prints no argument and is forwarded the actor.
-pub unsafe fn fn_8070dbd0(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_initialize_state_change_direction(owner: usize) {
     platform::in_frame(crate::platform::rel(0x8070_CA60u32), || fn_8070ca60(owner));
     DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C900))));
     DaObjIggyWanwan::at(owner as usize).set_unk_794(platform::read_f32(crate::platform::rel(0x807C_C944)) as i32 as u16);
@@ -454,7 +454,7 @@ pub unsafe fn fn_8070dbd0(owner: usize) {
 ///
 /// # Confidence
 /// high - every store, the conversion and the four sound arguments are literal.
-pub unsafe fn fn_8070e120(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_initialize_state_grow(owner: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_C900));
     DBaseActor::at(owner as usize).speed().set_x(f32::from_bits(zero));
     DBaseActor::at(owner as usize).speed().set_y(f32::from_bits(zero));
@@ -499,7 +499,7 @@ pub unsafe fn fn_8070e120(owner: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the shared scale pair
 /// `0x807CCA10`/`0x807CCA3C` and the two globals keep `// unknown:` roles.
-pub unsafe fn fn_8070e1b0(owner: usize) {
+pub unsafe fn da_obj_iggy_wanwan_execute_state_grow(owner: usize) {
     vmethod0(owner + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     vmethod0(owner + DaObjIggyWanwan::OFFSET_TEX_SRT_ANIM, 0x14);
@@ -590,7 +590,7 @@ pub unsafe fn fn_8070e1b0(owner: usize) {
 /// high - the `0x4330` ladder converts the constant 1024 through the scaled
 /// table, all six arms land on the same tail, and the `%6` uses the
 /// `0x2AAAAAAB` magic the export shows.
-pub unsafe fn fn_8070d1f0(this: usize) {
+pub unsafe fn da_obj_iggy_wanwan_execute_state_attack_ready(this: usize) {
     vmethod0(this + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(this + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     abi_call1!(crate::platform::rel(0x8070_C410), this);
@@ -781,7 +781,7 @@ pub unsafe fn fn_8070d1f0(this: usize) {
 /// including the arms that call `0x8015F560` (`F560`, mirroring) for the
 /// *positive* direction; `T90C`/`T908` are the tables at `0x807CC90C` /
 /// `0x807CC908`.
-pub unsafe fn fn_8070dc70(this: usize) {
+pub unsafe fn da_obj_iggy_wanwan_execute_state_change_direction(this: usize) {
     vmethod0(this + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(this + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     abi_call1!(crate::platform::rel(0x8070_C410), this);
@@ -1006,7 +1006,7 @@ pub unsafe fn fn_8070dc70(this: usize) {
 ///
 /// # Confidence
 /// high - every guard, store and constant is in the instruction stream.
-pub unsafe fn fn_8070d790(this: usize) {
+pub unsafe fn da_obj_iggy_wanwan_execute_state_attack(this: usize) {
     vmethod0(this + DaObjIggyWanwan::OFFSET_MODEL, 0x1C);
     vmethod0(this + DaObjIggyWanwan::OFFSET_TEX_PAT_ANIM, 0x14);
     abi_call1!(crate::platform::rel(0x8070_C6D0), this);
@@ -1027,9 +1027,9 @@ pub unsafe fn fn_8070d790(this: usize) {
     let lane = (DaObjIggyWanwan::at(this as usize).lane()) as usize;
     let cell = (DaObjIggyWanwan::at(this as usize).cell()) as usize;
     let base = this + lane * 0x48 + cell * 0x0C;
-    let dx = platform::read_f32(base + 0x6F8) - DBaseActor::at(this as usize).pos().x();
-    let dy = platform::read_f32(base + 0x6FC) - DBaseActor::at(this as usize).pos().y();
-    let dz = platform::read_f32(base + 0x700) - DBaseActor::at(this as usize).pos().z();
+    let dx = platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6F8) - DBaseActor::at(this as usize).pos().x();
+    let dy = platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6FC) - DBaseActor::at(this as usize).pos().y();
+    let dz = platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_700) - DBaseActor::at(this as usize).pos().z();
     DBaseActor::at(this as usize).speed().set_x(dx);
     DBaseActor::at(this as usize).speed().set_y(dy);
     DBaseActor::at(this as usize).speed().set_z(dz);
@@ -1048,17 +1048,16 @@ pub unsafe fn fn_8070d790(this: usize) {
 
     let base = this + lane * 0x48 + cell * 0x0C;
     let delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(base + 0x6F8) - x,
-        platform::read_f32(base + 0x6FC) - y,
-        platform::read_f32(base + 0x700) - z,
+        platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6F8) - x,
+        platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6FC) - y,
+        platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_700) - z,
     ]);
     if call_f32_1(0x801C_14C0, ((delta.as_ptr() as *const [f32; 3])) as u32) < limit {
-        DBaseActor::at(this as usize).pos().set_x(platform::read_f32(base + 0x6F8));
-        DBaseActor::at(this as usize).pos().set_y(platform::read_f32(base + 0x6FC));
-        DBaseActor::at(this as usize).pos().set_z(platform::read_f32(base + 0x700));
-        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
+        DBaseActor::at(this as usize).pos().set_x(platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6F8));
+        DBaseActor::at(this as usize).pos().set_y(platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6FC));
+        DBaseActor::at(this as usize).pos().set_z(platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_700));
         abi_call2!(
-            platform::read_u32(vtable + 0xD4) as usize,
+            actor_method(this, 0xD4),
             this,
             crate::platform::rel(0x8082_F670u32)
         );
@@ -1100,7 +1099,7 @@ pub unsafe fn fn_8070d790(this: usize) {
 /// # Confidence
 /// high - every call, branch-free store and constant is explicit; the class
 /// identity is `// unknown:`.
-pub unsafe fn fn_8070b0a0() -> usize {
+pub unsafe fn da_obj_iggy_wanwan_c_class_init() -> usize {
     // observed: 0x802DCD74 is a compiler save/restore helper; omitted.
     // unknown: 0x801628C0 is the shared heap allocator used by this family.
     let object = abi_call1!(0x8016_28C0, 0xB18) as usize;

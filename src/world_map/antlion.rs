@@ -1,7 +1,7 @@
 //! `daWmAntlion_c`: an antlion in the world-map desert (`cobAntlion` model), 4
 //! functions.
 //!
-//! Start at [`fn_8075ada0`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_antlion_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmAntlion`] view of guest memory
 //! (`layouts/worldmap/daWmAntlion_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -50,7 +50,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_43F0;
 /// # Confidence
 /// high - the vtable constants and offsets are literal and appear in the same
 /// order as the store/`bl` sequence.
-pub unsafe fn fn_8075ada0(this: usize) -> usize {
+pub unsafe fn da_wm_antlion_ctor(this: usize) -> usize {
     let antlion = DaWmAntlion::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     platform::write_u32(this + DaWmAntlion::OFFSET_VPTR, 0x8031_BF68);
@@ -182,7 +182,7 @@ pub unsafe fn fn_8075b2b0(this: usize, message: i32, pressed: u32) {
 /// `0x808143EC`, every sub-object offset and both `0.0` loads from
 /// `0x807CEB9C` are literal; the two `bcctr` sites are the `+0x18` slot of the
 /// `+0x704` part, called with the part as receiver.
-pub unsafe fn fn_8075b040(this: usize) {
+pub unsafe fn da_wm_antlion_create_model(this: usize) {
     let antlion = DaWmAntlion::at(this);
     // unknown: 0x800690C0 constructs a resource accessor; G_GAME_HEAP is a
     // main.dol arena handle and 0x20 the alignment.
@@ -271,7 +271,7 @@ pub unsafe fn fn_8075b040(this: usize) {
 /// `1`.
 ///
 /// # Side effects
-/// Loads the ride resources through [`fn_8075b040`], copies the three position
+/// Loads the ride resources through [`da_wm_antlion_create_model`], copies the three position
 /// floats to `+0x128/+0x12C/+0x130`, stores `100.0` (`0x807C_EB98`) at
 /// `+0x134`, then dispatches class virtual slot `+0xC8` with `this`.
 ///
@@ -285,7 +285,7 @@ pub unsafe fn fn_8075b040(this: usize) {
 pub unsafe fn fn_8075aef0(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8075_B040u32), || fn_8075b040(this));
+    crate::platform::in_frame(crate::platform::rel(0x8075_B040u32), || da_wm_antlion_create_model(this));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());

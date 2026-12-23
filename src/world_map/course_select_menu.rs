@@ -1,11 +1,38 @@
-//! `dCourseSelectMenu_c`: 21 functions.
+//! `dCourseSelectMenu_c`: the pause-style menu of the course select screen, 21
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`d_course_select_menu_ctor`] (its first function). The fields are typed by the
+//! [`DCourseSelectMenu`] view of guest memory
+//! (`layouts/worldmap/dCourseSelectMenu_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DCourseSelectMenu};
+
+/// `"corseSelectMenu/corseSelectMenu.arc"`
+const STR_CORSESELECTMENU_CORSESELECTMENU_ARC: usize = 0x807D_3F14;
+/// `"corseSelectMenu_11.brlyt"`
+const STR_CORSESELECTMENU_11_BRLYT: usize = 0x807D_3F38;
+/// `"dCourseSelectMenu_c::StateID_InitWait"`
+const STR_DCOURSESELECTMENU_C_STATEID_INITWAIT: usize = 0x807D_4190;
+/// `"dCourseSelectMenu_c::StateID_OpenAnimeEndWait"`
+const STR_DCOURSESELECTMENU_C_STATEID_OPENANIMEENDWAIT: usize = 0x807D_41B8;
+/// `"dCourseSelectMenu_c::StateID_ButtonChangeAnimeEndWait"`
+const STR_DCOURSESELECTMENU_C_STATEID_BUTTONCHANGEANIMEENDWAIT: usize = 0x807D_41E8;
+/// `"dCourseSelectMenu_c::StateID_PauseDisp"`
+const STR_DCOURSESELECTMENU_C_STATEID_PAUSEDISP: usize = 0x807D_4220;
+/// `"dCourseSelectMenu_c::StateID_HitAnimeEndWait"`
+const STR_DCOURSESELECTMENU_C_STATEID_HITANIMEENDWAIT: usize = 0x807D_4248;
+/// `"dCourseSelectMenu_c::StateID_ClouseAnimeEndWait"`
+const STR_DCOURSESELECTMENU_C_STATEID_CLOUSEANIMEENDWAIT: usize = 0x807D_4278;
+/// `dCourseSelectMenu_c`'s vtable.
+const VTABLE: u32 = 0x807D_3F58;
 
 
 /// Constructs a `dCourseClear_c` screen object in place.
@@ -35,27 +62,28 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dCourseClear_c` state table and its vtable family.
-pub unsafe fn fn_8060d100(actor: usize) -> usize {
+pub unsafe fn d_course_select_menu_ctor(actor: usize) -> usize {
+    let menu = DCourseSelectMenu::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
-    abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_3F58));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3FD8));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_4008));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807D_4020));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    abi_call1!(D_BASE_CT, actor);
+    platform::write_u32(actor + DCourseSelectMenu::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(LYT_BASE_CT, menu.layout().addr());
+    menu.set_unk_208(crate::platform::rel(0x807D_3FD8));
+    menu.set_unk_20c(crate::platform::rel(0x807D_1018));
+    menu.set_unk_210(crate::platform::rel(0x807D_4008));
+    menu.set_unk_214(crate::platform::rel(0x807D_4020));
+    menu.set_unk_218(actor as u32);
+    menu.set_unk_21c(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
-        0x8015_FC90,
+        S_STATE_METHOD_USR_FI_CT,
         actor + 0x220,
         actor + 0x20C,
         actor + 0x210,
         crate::platform::rel(0x8082_36D0u32)
     );
-    platform::write_u8(actor + 0x270, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_3FA8));
+    menu.set_unk_270(0);
+    menu.set_unk_208(crate::platform::rel(0x807D_3FA8));
     actor
 }
 
@@ -163,7 +191,7 @@ pub unsafe fn fn_8060d230(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: the `element + 0x18 != 0` test can never fail; kept literal.
         if element + 0x18 != 0 {
-            abi_call2!(0x8015_F9F0, element + 0x18, 0);
+            abi_call2!(S_STATE_METHOD_DT, element + 0x18, 0);
         }
         if free > 0 {
             abi_call1!(0x802B_9280, element);
@@ -200,7 +228,7 @@ pub unsafe fn fn_8060d290(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: the `element + 0x18 != 0` test can never fail; kept literal.
         if element + 0x18 != 0 {
-            abi_call2!(0x8015_F9F0, element + 0x18, 0);
+            abi_call2!(S_STATE_METHOD_DT, element + 0x18, 0);
         }
         if free > 0 {
             abi_call1!(0x802B_9280, element);
@@ -236,26 +264,27 @@ pub unsafe fn fn_8060d290(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the archive name, layout name, pane names and every id are literal.
-pub unsafe fn fn_8060d4f0(actor: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, actor + 0x70, crate::platform::rel(0x807D_3F14u32), 0);
+pub unsafe fn d_course_select_menu_create_layout(actor: usize) -> bool {
+    let menu = DCourseSelectMenu::at(actor);
+    let loaded = abi_call3!(LYT_BASE_READ_RESOURCE, menu.layout().addr(), crate::platform::rel(STR_CORSESELECTMENU_CORSESELECTMENU_ARC), 0);
     if loaded != 0 {
         // observed: the vtable word is at +0x78 while `this` is +0x70.
-        let vtable = platform::read_u32(actor + 0x78) as usize;
+        let vtable = menu.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, actor + 0x70, crate::platform::rel(0x807D_3F38u32), 0);
+        abi_call3!(load_layout, menu.layout().addr(), crate::platform::rel(STR_CORSESELECTMENU_11_BRLYT), 0);
         // unknown: 0x800C8FB0 binds a layout animation resource.
-        abi_call3!(0x800C_8FB0, actor + 0x70, crate::platform::rel(0x807D_3D44u32), 7);
+        abi_call3!(LYT_BASE_ANIME_RES_REGISTER, menu.layout().addr(), crate::platform::rel(0x807D_3D44u32), 7);
         // unknown: 0x800C90F0 binds an animation group; 0x807C6958 is shared.
-        abi_call4!(0x800C_90F0, actor + 0x70, crate::platform::rel(0x807D_3D9Cu32), crate::platform::rel(0x807C_6958u32), 0x13);
+        abi_call4!(LYT_BASE_GROUP_REGISTER, menu.layout().addr(), crate::platform::rel(0x807D_3D9Cu32), crate::platform::rel(0x807C_6958u32), 0x13);
         // unknown: 0x80007220 reads the current animation id.
-        let animation = abi_call1!(0x8000_7220, actor + 0x70);
-        platform::write_u32(actor + 0x244, animation);
+        let animation = abi_call1!(MULTI_GET_ROOT_PANE, menu.layout().addr());
+        menu.set_unk_244(animation);
         // unknown: 0x800C8E40 binds the `P_SBBase_01` pane handle.
-        abi_call4!(0x800C_8E40, actor + 0x70, crate::platform::rel(0x807D_3E30u32), actor + 0x248, 6);
+        abi_call4!(LYT_BASE_P_PANE_REGISTER, menu.layout().addr(), crate::platform::rel(0x807D_3E30u32), actor + 0x248, 6);
         // unknown: 0x800C8EB0 binds the `T_corseSelectS03` text pane.
-        abi_call4!(0x800C_8EB0, actor + 0x70, crate::platform::rel(0x807D_3E70u32), actor + 0x260, 2);
+        abi_call4!(LYT_BASE_T_PANE_REGISTER, menu.layout().addr(), crate::platform::rel(0x807D_3E70u32), actor + 0x260, 2);
         // unknown: 0x800C8F20 binds the `T_corseSelectS01` text group.
-        abi_call5!(0x800C_8F20, actor + 0x70, crate::platform::rel(0x807D_3EF8u32), crate::platform::rel(0x807C_69A4u32), 2, 7);
+        abi_call5!(LYT_BASE_T_PANE_NAME_REGISTER, menu.layout().addr(), crate::platform::rel(0x807D_3EF8u32), crate::platform::rel(0x807C_69A4u32), 2, 7);
     }
     loaded != 0
 }
@@ -284,11 +313,11 @@ pub unsafe fn fn_8060d4f0(actor: usize) -> bool {
 /// literal; the exact meaning of `0x800B3B50` is `// inferred:` from its use in
 /// `display.rs` (a controller/button query).
 pub unsafe fn fn_8060d5e0(this: u32) -> u32 {
-    if crate::platform::call1(0x8006_C5C0, this) == 0 {
+    if crate::platform::call1(D_BASE_PRE_EXECUTE, this) == 0 {
         return 0;
     }
     // unknown: 0x800B3B50 queries a controller record; -1 scans every pad.
-    let value = abi_call1!(0x800B_3B50, 0xFFFF_FFFF);
+    let value = abi_call1!(D_GAME_COM_IS_GAME_STOP, 0xFFFF_FFFF);
     // observed: countLeadingZeros(value) >> 5 is 1 only when value == 0.
     if value == 0 {
         1
@@ -322,13 +351,14 @@ pub unsafe fn fn_8060d5e0(this: u32) -> u32 {
 /// medium - the guard and all three calls are literal; the two virtual slots
 /// are identified only by offset.
 pub unsafe fn fn_8060d620(actor: usize) -> u32 {
-    if platform::read_u8(actor + 0x271) != 0 {
+    let menu = DCourseSelectMenu::at(actor);
+    if menu.unk_271() != 0 {
         // observed: the interface slot +0x10 takes only its receiver.
         vmethod0(actor + 0x208, 0x10);
         // unknown: 0x800C9560 resets the layout's animation state.
-        abi_call1!(0x800C_9560, actor + 0x70);
-        let vtable = platform::read_u32(actor + 0x78) as usize;
-        abi_call1!(platform::read_u32(vtable + 0x10) as usize, actor + 0x70);
+        abi_call1!(LYT_BASE_ANIME_PLAY, menu.layout().addr());
+        let vtable = menu.layout().sub_vtable() as usize;
+        abi_call1!(platform::read_u32(vtable + 0x10) as usize, menu.layout().addr());
     }
     1
 }
@@ -356,16 +386,17 @@ pub unsafe fn fn_8060d620(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bounds, frame write, bit change and event are literal.
-pub unsafe fn fn_8060d740(actor: usize) {
-    abi_call1!(0x800C_9500, actor + 0x70);
+pub unsafe fn d_course_select_menu_execute_state_init_wait(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
+    abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, menu.layout().addr());
     let mut pane = 2;
     while pane < 6 {
-        abi_call3!(0x800C_93D0, actor + 0x70, pane, 0);
+        abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, menu.layout().addr(), pane, 0);
         pane += 1;
     }
-    abi_call3!(0x800C_92F0, actor + 0x70, 0, 0);
-    platform::write_u8(actor + 0x272, 0);
-    let window = platform::read_u32(actor + 0x244) as usize;
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, menu.layout().addr(), 0, 0);
+    menu.set_unk_272(0);
+    let window = menu.unk_244() as usize;
     let visible = platform::read_u8(window + 0xBB);
     platform::write_u8(window + 0xBB, visible & 0xFE | 1);
     vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3710));
@@ -392,8 +423,9 @@ pub unsafe fn fn_8060d740(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the compare and the event are literal.
-pub unsafe fn fn_8060d810(actor: usize) {
-    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
+pub unsafe fn d_course_select_menu_execute_state_open_anime_end_wait(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
+    if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3750));
     }
 }
@@ -422,23 +454,24 @@ pub unsafe fn fn_8060d810(actor: usize) {
 /// # Confidence
 /// medium - the frame arithmetic and cue are literal; the cue role and the
 /// sound-manager identity are `// inferred:`.
-pub unsafe fn fn_8060d890(actor: usize) {
-    abi_call1!(0x800C_9500, actor + 0x70);
-    if platform::read_i32(actor + 0x26C) >= 0 {
+pub unsafe fn d_course_select_menu_initialize_state_button_change_anime_end_wait(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
+    abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, menu.layout().addr());
+    if menu.unk_26c() >= 0 {
         // unknown: 0x80195380 plays sound cue 0x78 through 0x8042A488.
-        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+        abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x78, 1);
         abi_call3!(
-            0x800C_92F0,
-            actor + 0x70,
-            platform::read_i32(actor + 0x26C) + 0xE,
+            LYT_BASE_ANIME_START_SETUP,
+            menu.layout().addr(),
+            menu.unk_26c() + 0xE,
             0
         );
     }
-    platform::write_u32(actor + 0x26C, platform::read_u32(actor + 0x268));
+    menu.set_unk_26c((menu.unk_268() as u32) as i32);
     abi_call3!(
-        0x800C_92F0,
-        actor + 0x70,
-        platform::read_i32(actor + 0x268) + 2,
+        LYT_BASE_ANIME_START_SETUP,
+        menu.layout().addr(),
+        menu.unk_268() + 2,
         0
     );
 }
@@ -464,8 +497,9 @@ pub unsafe fn fn_8060d890(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the compare and the event are literal.
-pub unsafe fn fn_8060d910(actor: usize) {
-    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
+pub unsafe fn d_course_select_menu_execute_state_button_change_anime_end_wait(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
+    if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3790));
     }
 }
@@ -501,10 +535,11 @@ pub unsafe fn fn_8060d910(actor: usize) {
 /// medium - every branch and event is literal; the pad-bit roles are
 /// `// inferred:` from the shared select-screen pattern, and the guard helper
 /// `0x8060D6F0` is truncated in the export (its receiver is restored here).
-pub unsafe fn fn_8060d990(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_pause_disp(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
     let frames = platform::read_u32(0x8042_9F50) as usize;
-    platform::write_u8(actor + 0x272, 0);
-    if platform::read_u8(actor + 0x273) != 0 {
+    menu.set_unk_272(0);
+    if menu.unk_273() != 0 {
         return;
     }
     // unknown: 0x8060D6F0 is truncated by bad instruction data; the guard
@@ -514,23 +549,23 @@ pub unsafe fn fn_8060d990(actor: usize) {
     let pad = platform::read_u32(frames + player * 4 + 4) as usize;
     let flags = platform::read_u32(pad + 0x1C);
     if flags & 2 != 0 {
-        let mut slot = platform::read_i32(actor + 0x268) - 1;
+        let mut slot = menu.unk_268() - 1;
         if slot < 0 {
             slot = 3;
         }
-        platform::write_u32(actor + 0x268, slot as u32);
+        menu.set_unk_268((slot as u32) as i32);
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3750));
     } else if flags & 1 != 0 {
-        let mut slot = platform::read_i32(actor + 0x268) + 1;
+        let mut slot = menu.unk_268() + 1;
         if slot > 3 {
             slot = 0;
         }
-        platform::write_u32(actor + 0x268, slot as u32);
+        menu.set_unk_268((slot as u32) as i32);
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3750));
-    } else if flags & 0x10 == 0 && abi_call1!(0x800B_53A0, 0) == 0 {
+    } else if flags & 0x10 == 0 && abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0) == 0 {
         let view = platform::read_u32(0x8042_A468) as usize;
         if vmethod1(view, 0x20, 0x900) != 0 {
-            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
+            abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
             vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_37D0));
         }
     } else {
@@ -564,13 +599,14 @@ pub unsafe fn fn_8060d990(actor: usize) {
 /// high - every shift, table load and the `b` are literal; the leading store is
 /// preserved because it is present in the shipped words.
 pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x274) == 0 {
-        platform::write_u8(this + 0x274, 0);
+    let menu = DCourseSelectMenu::at(this);
+    if menu.unk_274() == 0 {
+        menu.set_unk_274(0);
     }
-    let index = platform::read_u32(this + 0x268) as usize;
+    let index = (menu.unk_268() as u32) as usize;
     let offset = platform::read_u32(crate::platform::rel(0x807C_69C0) + index * 4) << 2;
     let pane = platform::read_u32(this + offset as usize + 0x248) as usize;
-    abi_call3!(0x800B_44D0, pane, 4, 0)
+    abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, pane, 4, 0)
 }
 
 /// Flags the failed confirm and dispatches the invalid-choice state.
@@ -590,7 +626,7 @@ pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
 /// # Side effects
 /// When the `-1` layout query reports `0`, sets `+0x272` and dispatches
 /// `0x8082_3810`, the invalid-choice descriptor registered by [`fn_8060de60`]
-/// and already posted by [`fn_8060d990`].
+/// and already posted by [`d_course_select_menu_execute_state_pause_disp`].
 ///
 /// # Safety
 /// `actor` and the `+0x208` interface object must be live.
@@ -599,10 +635,11 @@ pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
 /// high - `cmpi cr0,3,r3,0` + `bne` around the body, `li r0,1` /
 /// `stb r0,0x272(r31)`, `addi r4,r4,14352` (`0x8082_3810`) and the `+0x18`
 /// slot load are all literal.
-pub unsafe fn fn_8060db40(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_hit_anime_end_wait(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
     // unknown: 0x800C9610 queries the NW4R layout animation; -1 means "any".
-    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(actor + 0x272, 1);
+    if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
+        menu.set_unk_272(1);
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3810));
     }
@@ -631,12 +668,13 @@ pub unsafe fn fn_8060db40(actor: usize) {
 /// # Confidence
 /// high - `lis r4,0x8043` + `lwz r3,-0x5B78(r4)` is exactly `0x8042_A488`,
 /// and `li r4,0x7A`, `li r5,1`, `li r4,0x12`, `li r5,0` are immediate fields.
-pub unsafe fn fn_8060dbb0(actor: usize) {
+pub unsafe fn d_course_select_menu_initialize_state_clouse_anime_end_wait(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
     // unknown: 0x80195380 posts a sound/effect event on the 0x8042A488 manager.
-    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
-    abi_call1!(0x800C_9500, actor + 0x70);
+    abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x7A, 1);
+    abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, menu.layout().addr());
     // unknown: 0x800C92F0 starts an NW4R layout animation by index.
-    abi_call3!(0x800C_92F0, actor + 0x70, 0x12, 0);
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, menu.layout().addr(), 0x12, 0);
 }
 
 /// Clears the exit flag, hides the window pane and returns to `InitWait`.
@@ -664,11 +702,12 @@ pub unsafe fn fn_8060dbb0(actor: usize) {
 /// # Confidence
 /// high - `li r0,0` / `stb r0,0x271(r31)`, `rlwinm r0,r0,0,24,30` (the `& 0xFE`
 /// mask), `addi r4,r4,14032` (`0x8082_36D0`) and the `+0x18` slot are literal.
-pub unsafe fn fn_8060dc10(actor: usize) {
+pub unsafe fn d_course_select_menu_execute_state_clouse_anime_end_wait(actor: usize) {
+    let menu = DCourseSelectMenu::at(actor);
     // unknown: 0x800C9610 queries the NW4R layout animation; -1 means "any".
-    if abi_call2!(0x800C_9610, actor + 0x70, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(actor + 0x271, 0);
-        let window = platform::read_u32(actor + 0x244) as usize;
+    if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
+        menu.set_unk_271(0);
+        let window = menu.unk_244() as usize;
         platform::write_u8(window + 0xBB, platform::read_u8(window + 0xBB) & 0xFE);
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_36D0));
@@ -722,7 +761,7 @@ pub unsafe fn fn_8060de60() {
     platform::write_u32(crate::platform::rel(0x8082_36BC), platform::read_u32(0x8042_CF84));
     register_state_desc(
         crate::platform::rel(0x8082_36D0),
-        crate::platform::rel(0x807D_4190), // dCourseSelectMenu_c::StateID_InitWait
+        crate::platform::rel(STR_DCOURSESELECTMENU_C_STATEID_INITWAIT), // dCourseSelectMenu_c::StateID_InitWait
         crate::platform::rel(0x807D_42A8),
         crate::platform::rel(0x807D_40B8),
         crate::platform::rel(0x8060_E390),
@@ -730,7 +769,7 @@ pub unsafe fn fn_8060de60() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_3710),
-        crate::platform::rel(0x807D_41B8), // dCourseSelectMenu_c::StateID_OpenAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMENU_C_STATEID_OPENANIMEENDWAIT), // dCourseSelectMenu_c::StateID_OpenAnimeEndWait
         crate::platform::rel(0x807D_42A8),
         crate::platform::rel(0x807D_40DC),
         crate::platform::rel(0x8060_E390),
@@ -738,7 +777,7 @@ pub unsafe fn fn_8060de60() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_3750),
-        crate::platform::rel(0x807D_41E8), // dCourseSelectMenu_c::StateID_ButtonChangeAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMENU_C_STATEID_BUTTONCHANGEANIMEENDWAIT), // dCourseSelectMenu_c::StateID_ButtonChangeAnimeEndWait
         crate::platform::rel(0x807D_42A8),
         crate::platform::rel(0x807D_4100),
         crate::platform::rel(0x8060_E390),
@@ -746,7 +785,7 @@ pub unsafe fn fn_8060de60() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_3790),
-        crate::platform::rel(0x807D_4220), // dCourseSelectMenu_c::StateID_PauseDisp
+        crate::platform::rel(STR_DCOURSESELECTMENU_C_STATEID_PAUSEDISP), // dCourseSelectMenu_c::StateID_PauseDisp
         crate::platform::rel(0x807D_42A8),
         crate::platform::rel(0x807D_4124),
         crate::platform::rel(0x8060_E390),
@@ -754,7 +793,7 @@ pub unsafe fn fn_8060de60() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_37D0),
-        crate::platform::rel(0x807D_4248), // dCourseSelectMenu_c::StateID_HitAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMENU_C_STATEID_HITANIMEENDWAIT), // dCourseSelectMenu_c::StateID_HitAnimeEndWait
         crate::platform::rel(0x807D_42A8),
         crate::platform::rel(0x807D_4148),
         crate::platform::rel(0x8060_E390),
@@ -762,7 +801,7 @@ pub unsafe fn fn_8060de60() {
     );
     register_state_desc(
         crate::platform::rel(0x8082_3810),
-        crate::platform::rel(0x807D_4278), // dCourseSelectMenu_c::StateID_ClouseAnimeEndWait
+        crate::platform::rel(STR_DCOURSESELECTMENU_C_STATEID_CLOUSEANIMEENDWAIT), // dCourseSelectMenu_c::StateID_ClouseAnimeEndWait
         crate::platform::rel(0x807D_42A8),
         crate::platform::rel(0x807D_416C),
         crate::platform::rel(0x8060_E390),
@@ -794,7 +833,7 @@ pub unsafe fn fn_8060de60() {
 /// high - standard registered-state destructor shape.
 pub unsafe fn fn_8060e390(state: usize, free: i32) -> usize {
     if state != 0 {
-        abi_call2!(0x8015_F800, state, 0);
+        abi_call2!(S_STATE_ID_DT, state, 0);
         if free > 0 {
             abi_call1!(0x802B_9280, state);
         }

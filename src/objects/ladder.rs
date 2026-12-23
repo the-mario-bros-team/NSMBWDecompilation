@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLadder, FBase};
 use crate::game::layouts::{DaLadderEntry};
+use crate::game::layouts::{DaLadderNode};
 
 
 /// Allocates `0x528` bytes and constructs the `hashigo` actor whose vtable is
@@ -37,7 +38,7 @@ use crate::game::layouts::{DaLadderEntry};
 /// # Confidence
 /// high - allocation, guard and every store are explicit; the class name is
 /// `// inferred:` from the adjacent `hashigo` loader.
-pub unsafe fn fn_806c0b70() -> usize {
+pub unsafe fn class_init_806c0b70() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x528) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
@@ -181,7 +182,7 @@ pub unsafe fn fn_806c0c30(object: usize, free: i32) -> usize {
 /// medium - the vtable store and the free are literal; `0x800D2400` is printed
 /// without arguments because of the missing prototype, and its identity as the
 /// destructor paired with `0x800D2390` (the `+0x3FC` interface constructor in
-/// [`fn_806c0b70`]) is `// inferred:`.
+/// [`class_init_806c0b70`]) is `// inferred:`.
 pub unsafe fn fn_806c0c70(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::write_u32(object, crate::platform::rel(0x807F_7A80));
@@ -220,7 +221,7 @@ pub unsafe fn fn_806c0ed0(actor: usize) -> u32 {
     let mut node = DaLadder::at(actor).unk_40c() as usize;
     while node != 0 {
         count += 1;
-        node = platform::read_u32(node + 8) as usize;
+        node = DaLadderNode::at(node).unk_8() as usize;
     }
     count
 }
@@ -328,7 +329,7 @@ pub unsafe fn fn_806c0cd0(this: usize, size: i32) -> usize {
 pub unsafe fn fn_806c12f0(this: usize) {
     let mut node = DaLadder::at(this).unk_40c() as usize;
     while node != 0 {
-        let actor = platform::read_u32(node + 4) as usize;
+        let actor = DaLadderNode::at(node).unk_4() as usize;
         let model = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         let character =
             abi_call1!(platform::read_u32(model + 0x6C) as usize, actor) as usize;
@@ -355,7 +356,7 @@ pub unsafe fn fn_806c12f0(this: usize) {
                 );
             }
         }
-        node = platform::read_u32(node + 8) as usize;
+        node = DaLadderNode::at(node).unk_8() as usize;
     }
 }
 

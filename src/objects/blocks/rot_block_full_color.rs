@@ -36,7 +36,7 @@ use crate::game::layouts::{DaRotBlock, DaRotBlockFullColor};
 /// # Confidence
 /// high - allocation size, both vtables and all three `0x802DC9A0` records are
 /// explicit; `// inferred:` the pairing with [`fn_8072cab0`].
-pub unsafe fn fn_8072cdb0() -> usize {
+pub unsafe fn class_init_8072cdb0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 19_000) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -133,7 +133,7 @@ pub unsafe fn fn_8072cf80(this: usize) -> u32 {
 /// `0x807CD530`/`0x807CD534` are `0.00390625`/`0.0`; the sine/cosine identity of
 /// `0x80237C40`/`0x80237BD0` and the "polar offset" reading of
 /// `+0x4A30`/`+0x4A34` are `// inferred:` (the same pairing is labelled in the
-/// translated [`fn_80734e30`] and [`fn_807669b0`]).
+/// translated [`da_ship_gear_execute_ride`] and [`da_wm_island_calc_sway_offset`]).
 pub unsafe fn fn_8072ce80(this: usize) {
     let offset_x = DaRotBlockFullColor::at(this).offset_x();
     let offset_z = DaRotBlockFullColor::at(this).offset_z();

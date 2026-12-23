@@ -1,11 +1,27 @@
-//! `dWorldSelect_c`: 34 functions.
+//! `dWorldSelect_c`: the world select screen, 34 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`d_world_select_ctor`] (its first function). The fields are typed by the
+//! [`DWorldSelect`] view of guest memory
+//! (`layouts/worldmap/dWorldSelect_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DWorldSelect};
+
+/// `"worldSelectMap/worldSelectMap.arc"`
+const STR_WORLDSELECTMAP_WORLDSELECTMAP_ARC: usize = 0x8082_0D0C;
+/// `"worldSelectMap_12.brlyt"`
+const STR_WORLDSELECTMAP_12_BRLYT: usize = 0x8082_0D30;
+/// `"Wm_cs_w9appear"`
+const STR_WM_CS_W9APPEAR: usize = 0x8082_0D48;
+/// `dWorldSelect_c`'s vtable.
+const VTABLE: u32 = 0x8082_0D58;
 
 
 /// Constructs the screen whose interface context is `0x808340F8` in place.
@@ -36,27 +52,28 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:`.
-pub unsafe fn fn_807bb1c0(actor: usize) -> usize {
+pub unsafe fn d_world_select_ctor(actor: usize) -> usize {
+    let select = DWorldSelect::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
-    abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8082_0D58));
-    abi_call1!(0x800C_8950, actor + 0x74);
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x8082_0DD8));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x8082_0E08));
-    platform::write_u32(actor + 0x218, crate::platform::rel(0x8082_0E20));
-    platform::write_u32(actor + 0x21C, actor as u32);
-    platform::write_u32(actor + 0x220, 0);
+    abi_call1!(D_BASE_CT, actor);
+    platform::write_u32(actor + DWorldSelect::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(LYT_BASE_CT, select.layout().addr());
+    select.set_unk_20c(crate::platform::rel(0x8082_0DD8));
+    select.set_unk_210(crate::platform::rel(0x807D_1018));
+    select.set_unk_214(crate::platform::rel(0x8082_0E08));
+    select.set_unk_218(crate::platform::rel(0x8082_0E20));
+    select.set_unk_21c(actor as u32);
+    select.set_unk_220(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
-        0x8015_FC90,
+        S_STATE_METHOD_USR_FI_CT,
         actor + 0x224,
         actor + 0x210,
         actor + 0x214,
         crate::platform::rel(0x8083_40F8u32)
     );
-    platform::write_u8(actor + 0x2B2, 0);
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x8082_0DA8));
+    select.set_unk_2b2(0);
+    select.set_unk_20c(crate::platform::rel(0x8082_0DA8));
     actor
 }
 
@@ -146,7 +163,7 @@ pub unsafe fn fn_807bb2b0(object: usize, count: i32) -> usize {
 pub unsafe fn fn_807bb2f0(object: usize, count: i32) -> usize {
     if object != 0 {
         // observed: the C also tests `object + 0x18 != 0`, always true here.
-        abi_call2!(0x8015_F9F0, object + 0x18, 0);
+        abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
         if count > 0 {
             abi_call1!(0x802B_9280, object);
         }
@@ -179,7 +196,7 @@ pub unsafe fn fn_807bb2f0(object: usize, count: i32) -> usize {
 /// high - the same body as `FUN_807bb2f0`.
 pub unsafe fn fn_807bb350(object: usize, count: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8015_F9F0, object + 0x18, 0);
+        abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
         if count > 0 {
             abi_call1!(0x802B_9280, object);
         }
@@ -216,25 +233,26 @@ pub unsafe fn fn_807bb350(object: usize, count: i32) -> usize {
 /// high - every string, table address, pane name and field offset is literal;
 /// the helper meanings are the same as in `fn_80602160`.
 pub unsafe fn fn_807bb510(screen: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, screen + 0x74, crate::platform::rel(0x8082_0D0Cu32), 0) != 0;
+    let select = DWorldSelect::at(screen);
+    let loaded = abi_call3!(LYT_BASE_READ_RESOURCE, select.layout().addr(), crate::platform::rel(STR_WORLDSELECTMAP_WORLDSELECTMAP_ARC), 0) != 0;
     if loaded {
         // observed: the vtable is reached through `+0x7C` but `this` is `+0x74`.
         let open = ptr_at(ptr_at(screen + 0x7C) + 0x14);
-        abi_call3!(open, screen + 0x74, crate::platform::rel(0x8082_0D30u32), 0);
+        abi_call3!(open, select.layout().addr(), crate::platform::rel(STR_WORLDSELECTMAP_12_BRLYT), 0);
 
         // unknown: 0x800C8FB0 binds an NW4R animation table.
-        abi_call3!(0x800C_8FB0, screen + 0x74, crate::platform::rel(0x8082_0CD0u32), 2);
+        abi_call3!(LYT_BASE_ANIME_RES_REGISTER, select.layout().addr(), crate::platform::rel(0x8082_0CD0u32), 2);
         // unknown: 0x800C90F0 binds the `A00_Window` pane animation.
-        abi_call4!(0x800C_90F0, screen + 0x74, crate::platform::rel(0x8082_0CE8u32), crate::platform::rel(0x807D_09F0u32), 2);
+        abi_call4!(LYT_BASE_GROUP_REGISTER, select.layout().addr(), crate::platform::rel(0x8082_0CE8u32), crate::platform::rel(0x807D_09F0u32), 2);
 
         // unknown: 0x80007220 returns the current animation id.
-        let animation = abi_call1!(0x8000_7220, screen + 0x74);
-        platform::write_u32(screen + 0x270, animation);
+        let animation = abi_call1!(MULTI_GET_ROOT_PANE, select.layout().addr());
+        select.set_unk_270(animation);
 
         // unknown: 0x800C8D60 binds the `N_wCC_00` pane into `+0x274`.
-        abi_call4!(0x800C_8D60, screen + 0x74, crate::platform::rel(0x8082_0CFCu32), screen + 0x274, 1);
+        abi_call4!(LYT_BASE_N_PANE_REGISTER, select.layout().addr(), crate::platform::rel(0x8082_0CFCu32), screen + 0x274, 1);
         // unknown: 0x800C8E40 binds the `P_bg_00` pane into `+0x278`.
-        abi_call4!(0x800C_8E40, screen + 0x74, crate::platform::rel(0x8082_0D08u32), screen + 0x278, 1);
+        abi_call4!(LYT_BASE_P_PANE_REGISTER, select.layout().addr(), crate::platform::rel(0x8082_0D08u32), screen + 0x278, 1);
     }
     loaded
 }
@@ -266,14 +284,15 @@ pub unsafe fn fn_807bb510(screen: usize) -> bool {
 /// receiver expressions are `// inferred:` because the export prints the first
 /// virtual call without arguments.
 pub unsafe fn fn_807bb630(screen: usize) -> u32 {
-    if platform::read_u8(screen + 0x2B3) != 0 {
+    let select = DWorldSelect::at(screen);
+    if select.unk_2b3() != 0 {
         // inferred: the interface object at `+0x20C` is the receiver.
         let close_interface = ptr_at(ptr_at(screen + 0x20C) + 0x10);
         abi_call1!(close_interface, screen + 0x20C);
-        abi_call1!(0x800C_9560, screen + 0x74);
+        abi_call1!(LYT_BASE_ANIME_PLAY, select.layout().addr());
         // observed: the layout vtable is reached through `+0x7C`.
         let close_layout = ptr_at(ptr_at(screen + 0x7C) + 0x10);
-        abi_call1!(close_layout, screen + 0x74);
+        abi_call1!(close_layout, select.layout().addr());
         abi_call1!(crate::platform::rel(0x807B_BA40), screen);
         abi_call1!(crate::platform::rel(0x807B_B710), screen);
     }
@@ -303,8 +322,9 @@ pub unsafe fn fn_807bb630(screen: usize) -> u32 {
 /// # Confidence
 /// high - both comparisons and both literals are explicit. `// inferred:` `7`
 /// is the last ordinary world index (world 8 is the special star pane).
-pub unsafe fn fn_807bb840(screen: usize, index: i32) -> i32 {
-    if platform::read_i32(screen + 0x294) <= index {
+pub unsafe fn d_world_select_wrap_island(screen: usize, index: i32) -> i32 {
+    let select = DWorldSelect::at(screen);
+    if select.unk_294() <= index {
         return 0;
     }
     if index < 0 {
@@ -340,7 +360,8 @@ pub unsafe fn fn_807bb840(screen: usize, index: i32) -> i32 {
 /// the value as `double` although the callers pass a single-precision angle in
 /// `f1` and the body truncates it with `(short)(int)`.
 pub unsafe fn fn_807bb9f0(value: f32, screen: usize) {
-    let count = platform::read_i32(screen + 0x294);
+    let select = DWorldSelect::at(screen);
+    let count = select.unk_294();
     let mut index = 0;
     let mut slot = screen + 0x248;
     while index < count {
@@ -378,7 +399,8 @@ pub unsafe fn fn_807bb9f0(value: f32, screen: usize) {
 /// literal; the export prints `0x80766F20` without arguments (`// unknown:`),
 /// so it is called with none.
 pub unsafe fn fn_807bbc30(screen: usize, flag: u8) {
-    let count = platform::read_i32(screen + 0x294);
+    let select = DWorldSelect::at(screen);
+    let count = select.unk_294();
     let mut slot = screen + 0x248;
     let mut index = 0;
     while index < count + 1 {
@@ -416,18 +438,19 @@ pub unsafe fn fn_807bbc30(screen: usize, flag: u8) {
 /// medium - the counter, the guard, the descriptor and the flag store are
 /// literal; the callee and the descriptor names are `// unknown:`.
 pub unsafe fn fn_807bbca0(screen: usize) {
-    let frames = platform::read_i32(screen + 0x290) - 1;
-    platform::write_i32(screen + 0x290, frames);
+    let select = DWorldSelect::at(screen);
+    let frames = select.unk_290() - 1;
+    select.set_unk_290(frames);
     if frames < 1 {
         let moved = abi_call3!(
             crate::platform::rel(0x807B_B8D0),
             screen,
-            platform::read_u32(screen + 0x27C),
-            platform::read_u8(screen + 0x2B4),
+            (select.unk_27c() as u32),
+            select.unk_2b4(),
         );
         if moved != 0 {
             vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_4238));
-            platform::write_u8(screen + 0x2B5, 1);
+            select.set_unk_2b5(1);
         }
     }
 }
@@ -457,7 +480,8 @@ pub unsafe fn fn_807bbca0(screen: usize) {
 /// # Confidence
 /// high - the three reads, the argument order and the effect name are literal.
 pub unsafe fn fn_807bbd20(screen: usize) {
-    let world = platform::read_u32(screen + 0x268) as usize;
+    let select = DWorldSelect::at(screen);
+    let world = select.unk_268() as usize;
     // observed: the C copies `+0xAC..+0xB4` into `local_18..local_10` in
     // descending order; it is one three-word position vector.
     let position = crate::platform::GuestLocal::new( [
@@ -466,9 +490,9 @@ pub unsafe fn fn_807bbd20(screen: usize) {
         platform::read_u32(world + 0xB4),
     ]);
     abi_call6!(
-        0x8008_FB60,
+        D_EF_CREATE_PLAYER_EFFECT,
         0,
-        crate::platform::rel(0x8082_0D48u32), // "Wm_cs_w9appear"
+        crate::platform::rel(STR_WM_CS_W9APPEAR), // "Wm_cs_w9appear"
         0,
         position.as_ptr() as u32,
         0,
@@ -504,25 +528,26 @@ pub unsafe fn fn_807bbd20(screen: usize) {
 /// high - every guard, offset, constant and store is literal; the constant at
 /// `0x807D0A14` is copied as a raw word because the C copies it without a
 /// conversion.
-pub unsafe fn fn_807bc090(screen: usize) {
-    let sub = platform::read_u32(screen + 0x26C) as usize;
-    if platform::read_u8(screen + 0x2B7) == 0 {
-        abi_call3!(0x800C_92F0, screen + 0x74, 0, 0);
-        abi_call3!(0x800C_92F0, sub + 0x70, 0, 0);
+pub unsafe fn d_world_select_initialize_state_open_anime_end_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
+    let sub = select.unk_26c() as usize;
+    if select.unk_2b7() == 0 {
+        abi_call3!(LYT_BASE_ANIME_START_SETUP, select.layout().addr(), 0, 0);
+        abi_call3!(LYT_BASE_ANIME_START_SETUP, sub + 0x70, 0, 0);
     } else {
-        abi_call3!(0x800C_93D0, screen + 0x74, 1, 0);
+        abi_call3!(LYT_BASE_REVERSE_ANIME_START_SETUP, select.layout().addr(), 1, 0);
     }
-    platform::write_u8(screen + 0x2B5, 0);
+    select.set_unk_2b5(0);
 
-    let selection = platform::read_i32(screen + 0x27C);
+    let selection = select.unk_27c();
     let selected = platform::read_u32(screen + selection as usize * 4 + 0x248) as usize;
-    if platform::read_u8(screen + 0x2B7) == 0 {
+    if select.unk_2b7() == 0 {
         platform::write_u32(selected + 0x2A0, platform::read_u32(crate::platform::rel(0x807D_0A14)));
     }
     if selection != 8 {
         platform::write_u8(selected + 0x277, 1);
     }
-    platform::write_u32(screen + 0x2A0, 0);
+    select.set_unk_2a0((0) as i32);
 }
 
 /// Waits twenty frames, then hands the screen to the exit state.
@@ -550,16 +575,17 @@ pub unsafe fn fn_807bc090(screen: usize) {
 /// # Confidence
 /// high - the threshold `0x14`, both descriptors and the idle query are
 /// literal.
-pub unsafe fn fn_807bc160(screen: usize) {
-    if platform::read_u8(screen + 0x2B7) == 0 {
-        let frames = platform::read_i32(screen + 0x2A0) + 1;
-        platform::write_i32(screen + 0x2A0, frames);
+pub unsafe fn d_world_select_execute_state_open_anime_end_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
+    if select.unk_2b7() == 0 {
+        let frames = select.unk_2a0() + 1;
+        select.set_unk_2a0(frames);
         if frames < 0x14 {
             return;
         }
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_4178));
     }
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
+    if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xFFFF_FFFF) == 0 {
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_4378));
     }
 }
@@ -587,8 +613,8 @@ pub unsafe fn fn_807bc160(screen: usize) {
 ///
 /// # Confidence
 /// high - the nine offsets and the nine identical stores are literal.
-pub unsafe fn fn_807bc5d0(screen: usize) {
-    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
+pub unsafe fn d_world_select_initialize_state_is_land_size_down(screen: usize) {
+    abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x78, 1);
     // observed: the pane-pointer array runs from `+0x248` to `+0x268`.
     const PANE_SLOTS: [usize; 9] = [
         0x248, 0x24C, 0x250, 0x254, 0x258, 0x25C, 0x260, 0x264, 0x268,
@@ -621,11 +647,12 @@ pub unsafe fn fn_807bc5d0(screen: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the clip id are literal.
-pub unsafe fn fn_807bca90(screen: usize) {
+pub unsafe fn d_world_select_initialize_state_exit_anime_end_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
     abi_call1!(0x8019_C9F0, platform::read_u32(0x8042_A4A8));
-    abi_call3!(0x800C_92F0, screen + 0x74, 1, 0);
-    let sub = platform::read_u32(screen + 0x26C) as usize;
-    abi_call3!(0x800C_92F0, sub + 0x70, 1, 0);
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, select.layout().addr(), 1, 0);
+    let sub = select.unk_26c() as usize;
+    abi_call3!(LYT_BASE_ANIME_START_SETUP, sub + 0x70, 1, 0);
 }
 
 /// Clears the screen's ready flag once the layout has finished leaving.
@@ -653,12 +680,13 @@ pub unsafe fn fn_807bca90(screen: usize) {
 /// # Confidence
 /// high - the idle guard, the bit clear, the call and the descriptor are
 /// literal.
-pub unsafe fn fn_807bcaf0(screen: usize) {
-    if abi_call2!(0x800C_9610, screen + 0x74, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(screen + 0x2B3, 0);
-        let sub = platform::read_u32(screen + 0x26C) as usize;
+pub unsafe fn d_world_select_execute_state_exit_anime_end_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
+    if abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0xFFFF_FFFF) == 0 {
+        select.set_unk_2b3(0);
+        let sub = select.unk_26c() as usize;
         platform::write_u8(sub + 0x229, 0);
-        let pane = platform::read_u32(screen + 0x270) as usize;
+        let pane = select.unk_270() as usize;
         platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || fn_807bbc30(screen, 0));
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_40F8));
@@ -690,15 +718,16 @@ pub unsafe fn fn_807bcaf0(screen: usize) {
 /// # Confidence
 /// high - the counter, the mode constant, the selection argument and the
 /// descriptor are literal.
-pub unsafe fn fn_807bcce0(screen: usize) {
-    let delay = platform::read_i32(screen + 0x29C);
+pub unsafe fn d_world_select_execute_state_decision_anime_end_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
+    let delay = select.unk_29c();
     if delay == 0 {
-        abi_call1!(0x800B_0DB0, 4);
-        let world = platform::read_u32(screen + 0x27C) & 0xFF;
-        abi_call3!(0x8010_2690, world, 0, 0);
+        abi_call1!(D_FADER_SET_FADER, 4);
+        let world = (select.unk_27c() as u32) & 0xFF;
+        abi_call3!(D_SC_W_MAP_SET_NEXT_WORLD_SCENE, world, 0, 0);
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_4338));
     } else {
-        platform::write_i32(screen + 0x29C, delay - 1);
+        select.set_unk_29c(delay - 1);
     }
 }
 
@@ -728,15 +757,16 @@ pub unsafe fn fn_807bcce0(screen: usize) {
 /// medium - the call order, the field offsets and the sound id are literal;
 /// the export prints the first argument of `0x801680E0` as a `double`, but the
 /// constant is a single-precision value (see `call_f32_u32`).
-pub unsafe fn fn_807bce00(screen: usize) {
-    let world = platform::read_u32(screen + 0x268) as usize;
+pub unsafe fn d_world_select_initialize_state_world9_on_stage_anime_end_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
+    let world = select.unk_268() as usize;
     platform::write_u32(world + 0x2A4, platform::read_u32(crate::platform::rel(0x807D_0A28)));
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807D_0A10)),
         (world + 0x184) as u32,
     );
-    abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x662, 1);
+    abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x662, 1);
     crate::platform::in_frame(crate::platform::rel(0x807B_BD20u32), || fn_807bbd20(screen));
 }
 
@@ -763,9 +793,10 @@ pub unsafe fn fn_807bce00(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, the poll and the descriptor are literal.
-pub unsafe fn fn_807bce70(screen: usize) {
-    let world = platform::read_u32(screen + 0x268) as usize;
-    if abi_call1!(0x8016_9020, world + 0x184) != 0 {
+pub unsafe fn d_world_select_execute_state_world9_on_stage_anime_end_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
+    let world = select.unk_268() as usize;
+    if abi_call1!(FANM_IS_STOP, world + 0x184) != 0 {
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_43F8));
     }
 }
@@ -805,13 +836,14 @@ pub unsafe fn fn_807bce70(screen: usize) {
 /// `8`/`4` pad bits and the hold-bit sign extraction are literal. `observed:`
 /// the hold byte is `((x ^ 1) >> 1) - ((x ^ 1) & x) < 0`, i.e. `0` only for
 /// `x` in `{0, 1}`.
-pub unsafe fn fn_807bc310(this: usize) {
+pub unsafe fn d_world_select_execute_state_select(this: usize) {
+    let select = DWorldSelect::at(this);
     /// BSS state-name block; `+0x110`/`+0x1D0`/`+0x210` are the three names.
     const STATE_NAMES: usize = 0x8083_40E8;
 
     let pads = platform::read_u32(0x8042_9F50) as usize;
-    let slot = platform::read_u32(this + 0x27C);
-    platform::write_u8(this + 0x2B6, 0);
+    let slot = select.unk_27c() as u32;
+    select.set_unk_2b6(0);
 
     // Expansion gate: the object's `+0x20` slot answers for `0x900`.
     let probe = platform::read_u32(0x8042_A468) as usize;
@@ -819,15 +851,15 @@ pub unsafe fn fn_807bc310(this: usize) {
         // Slot compare against the world-map's current selection.
         if slot & 0xFF != call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF {
             vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x210) as u32);
-            abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 1631, 1);
+            abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 1631, 1);
             return;
         }
-        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 122, 1);
+        abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 122, 1);
         vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x1D0) as u32);
         return;
     }
-    if abi_call1!(0x800B_53A0, 0) != 0 {
-        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 122, 1);
+    if abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0) != 0 {
+        abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 122, 1);
         vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x1D0) as u32);
         return;
     }
@@ -835,7 +867,7 @@ pub unsafe fn fn_807bc310(this: usize) {
     let record = platform::read_u32(pads + pad_index * 4 + 4) as usize;
     let pad_word = platform::read_u32(record + 0x1C);
     if pad_word & 0x2000 != 0 {
-        abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 122, 1);
+        abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 122, 1);
         vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x1D0) as u32);
         return;
     }
@@ -846,15 +878,15 @@ pub unsafe fn fn_807bc310(this: usize) {
         if pad_word & 1 == 0 {
             return;
         }
-        platform::write_u32(this + 0x280, platform::read_u32(this + 0x298));
-        platform::write_u8(this + 0x2B6, 1);
+        select.set_unk_280((select.unk_298()) as i32);
+        select.set_unk_2b6(1);
         vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x110) as u32);
         return;
     }
-    if pad_word & 2 != 0 && platform::read_u8(this + 0x2B0) != 0 {
-        platform::write_u32(this + 0x298, pending);
-        platform::write_u32(this + 0x280, 8);
-        platform::write_u8(this + 0x2B6, 1);
+    if pad_word & 2 != 0 && select.unk_2b0() != 0 {
+        select.set_unk_298(pending);
+        select.set_unk_280((8) as i32);
+        select.set_unk_2b6(1);
         vmethod1(this + 0x20C, 0x18, (crate::platform::rel(STATE_NAMES) + 0x110) as u32);
         return;
     }
@@ -870,7 +902,7 @@ pub unsafe fn fn_807bc310(this: usize) {
             return;
         }
         // observed: the fall-through reloads the slot before the next test.
-        pending = platform::read_u32(this + 0x27C);
+        pending = select.unk_27c() as u32;
     }
 
     // Hold toggle, mode 1 (pad bit 2).
@@ -914,8 +946,9 @@ pub unsafe fn fn_807bc310(this: usize) {
 /// labels at `0x80834178`/`0x80834238` are runtime-built REL BSS (they read as
 /// empty at file level), so only their role as message arguments is provable.
 /// `observed:` `lwzu r12,0x20C(r3)` makes the receiver `this + 0x20C`, not `this`.
-pub unsafe fn fn_807bc660(this: usize) {
-    let index = platform::read_u32(this + 0x27C);
+pub unsafe fn d_world_select_execute_state_is_land_size_down(this: usize) {
+    let select = DWorldSelect::at(this);
+    let index = select.unk_27c() as u32;
     let entry_offset = (index.wrapping_mul(4) & 0xFFFF_FFFC) as usize;
     let entry = platform::read_u32(this + 0x248 + entry_offset) as usize;
     let value = platform::read_f32(entry + 0x2A0) - 0.2;
@@ -926,11 +959,11 @@ pub unsafe fn fn_807bc660(this: usize) {
         return;
     }
 
-    if platform::read_u8(this + 0x2B6) != 0 {
+    if select.unk_2b6() != 0 {
         platform::write_f32(entry + 0x2A0, 1.0);
-        let next = platform::read_u32(this + 0x280);
-        platform::write_u32(this + 0x27C, next);
-        let holder = platform::read_u32(this + 0x26C) as usize;
+        let next = select.unk_280() as u32;
+        select.set_unk_27c((next) as i32);
+        let holder = select.unk_26c() as usize;
         platform::write_u32(holder + 0x230, next.wrapping_add(1));
         let receiver = this + 0x20C;
         let vtable = platform::read_u32(receiver) as usize;
@@ -943,7 +976,7 @@ pub unsafe fn fn_807bc660(this: usize) {
     let vtable = platform::read_u32(receiver) as usize;
     let slot = platform::read_u32(vtable + 0x18) as usize;
     abi_call2!(slot, receiver, crate::platform::rel(0x8083_4238u32));
-    let index = platform::read_u32(this + 0x27C);
+    let index = select.unk_27c() as u32;
     let entry_offset = (index.wrapping_mul(4) & 0xFFFF_FFFC) as usize;
     let entry = platform::read_u32(this + 0x248 + entry_offset) as usize;
     platform::write_f32(entry + 0x2A0, 1.0);
@@ -983,16 +1016,17 @@ pub unsafe fn fn_807bc660(this: usize) {
 /// # Confidence
 /// high - all 146 words decode, both tables and all four floats are read, and
 /// the state identity is documented by `docs/SPEC_WAVE141_BASES.md`.
-pub unsafe fn fn_807bbe20(screen: usize) {
+pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
+    let select = DWorldSelect::at(screen);
     // 1. the ten course-unlock bytes of the current save image.
-    let save = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
+    let save = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
     for i in 0..10usize {
-        let unlock = abi_call3!(0x800C_E350, save, i as u32, 1);
+        let unlock = abi_call3!(D_MJ2D_GAME_IS_WORLD_DATA_FLAG, save, i as u32, 1);
         platform::write_u8(screen + 0x2A8 + i, (unlock != 0) as u8);
     }
 
     // 2. mark the `+0x270` object visible and set sound group state 3.
-    let visible = platform::read_u32(screen + 0x270) as usize;
+    let visible = select.unk_270() as usize;
     platform::write_u8(
         visible + 0xBB,
         (platform::read_u8(visible + 0xBB) & 0xFE) | 1,
@@ -1001,38 +1035,38 @@ pub unsafe fn fn_807bbe20(screen: usize) {
 
     // 3. pane row spacing; the clamped index is only used for the product.
     let spacing = call_f32_1(crate::platform::rel(0x807B_B870), screen as u32);
-    let mut sel = platform::read_u32(screen + 0x27C) as i32;
+    let mut sel = (select.unk_27c() as u32) as i32;
     if sel > 7 {
         sel = 0;
     }
     fn_807bb9f0(spacing * sel as f32, screen);
     crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || fn_807bbc30(screen, 1));
-    platform::write_u32(screen + 0x298, 0);
+    select.set_unk_298(0);
 
     // 4. the selected pane object.
-    let pane0 = platform::read_u32(screen + 0x268) as usize;
-    if platform::read_u8(screen + 0x2B7) == 0 {
-        platform::write_u8(pane0 + 0x275, platform::read_u8(screen + 0x2B0));
-        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || fn_80766f20(pane0));
+    let pane0 = select.unk_268() as usize;
+    if select.unk_2b7() == 0 {
+        platform::write_u8(pane0 + 0x275, select.unk_2b0());
+        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || da_wm_island_calc_model(pane0));
     } else {
-        let mode_obj = platform::read_u32(screen + 0x274) as usize;
+        let mode_obj = select.unk_274() as usize;
         platform::write_u8(mode_obj + 0xB8, 0);
         platform::write_u32(pane0 + 0x26C, 4);
         platform::write_u8(pane0 + 0x275, 1);
-        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || fn_80766f20(pane0));
+        crate::platform::in_frame(crate::platform::rel(0x8076_6F20u32), || da_wm_island_calc_model(pane0));
         platform::write_f32(pane0 + 0x2A4, platform::read_f32(crate::platform::rel(0x807D_0A0C)));
     }
 
     // 5. per-pane state. `raw_sel` is the unclamped selection; the reference
     // float comes from the clamped pane's `+0x294` and is taken before the loop.
-    let raw_sel = platform::read_u32(screen + 0x27C);
+    let raw_sel = select.unk_27c() as u32;
     let reference = platform::read_u32(screen + 0x248 + sel as usize * 4) as usize;
     let ref_pos = platform::read_f32(reference + 0x294);
-    let count = platform::read_i32(screen + 0x294) + 1;
+    let count = select.unk_294() + 1;
     for i in 0..count {
         let pane = platform::read_u32(screen + 0x248 + i as usize * 4) as usize;
         let state = if i as u32 == raw_sel {
-            if platform::read_u8(screen + 0x2B7) != 0 {
+            if select.unk_2b7() != 0 {
                 3
             } else {
                 0
@@ -1047,13 +1081,13 @@ pub unsafe fn fn_807bbe20(screen: usize) {
     }
 
     // 6. tail.
-    if platform::read_u8(screen + 0x2B7) != 0 {
+    if select.unk_2b7() != 0 {
         platform::write_u32(pane0 + 0x284, 0);
     }
     platform::write_f32(pane0 + 0x2A0, platform::read_f32(crate::platform::rel(0x807D_0A10)));
-    let count_obj = platform::read_u32(screen + 0x26C) as usize;
+    let count_obj = select.unk_26c() as usize;
     platform::write_i32(count_obj + 0x230, raw_sel as i32 + 1);
-    abi_call1!(0x800C_9500, screen + 0x74);
+    abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, select.layout().addr());
     vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_4138));
 }
 
@@ -1082,14 +1116,15 @@ pub unsafe fn fn_807bbe20(screen: usize) {
 /// high - the `+0x84`/`+0x98` copies, the `+0xB8` visibility byte, the `+0x2B7`
 /// override and the `+0x30 + +0x234` sum are literal.
 pub unsafe fn fn_807bb710(this: usize) {
-    let pose = platform::read_u32(this + 0x274) as usize;
-    let owner = platform::read_u32(this + 0x26C) as usize;
-    let source = platform::read_u32(this + 0x278) as usize;
+    let select = DWorldSelect::at(this);
+    let pose = select.unk_274() as usize;
+    let owner = select.unk_26c() as usize;
+    let source = select.unk_278() as usize;
     let mut visible = platform::read_u8(source + 0xB8);
     let target = platform::read_u32(owner + 0x208) as usize;
     platform::write_f32(target + 0x44, platform::read_f32(pose + 0x84));
     platform::write_f32(target + 0x48, platform::read_f32(pose + 0x98));
-    if platform::read_u8(this + 0x2B7) != 0 {
+    if select.unk_2b7() != 0 {
         visible = 0;
     }
     let flag_holder = platform::read_u32(owner + 0x220) as usize;
@@ -1135,10 +1170,11 @@ pub unsafe fn fn_807bb710(this: usize) {
 /// high - the `+0x90`/`+0xA0`/zero input vector, the `count + 1` bound, the
 /// `0x00AC`/`0x00B0`/`0x00B4` stores, the `(0.0, -73.0, 0.0)` triad and the
 /// `16.0`/`0.0` selection all come from the raw words; the input shape matches
-/// [`fn_80642df0`], which uses `0x800B32E0` the same way.
+/// [`spawn_column_effect`], which uses `0x800B32E0` the same way.
 pub unsafe fn fn_807bba40(this: usize) {
-    let pose = platform::read_u32(this + 0x274) as usize;
-    let flag = platform::read_u8(platform::read_u32(this + 0x268) as usize + 0x275);
+    let select = DWorldSelect::at(this);
+    let pose = select.unk_274() as usize;
+    let flag = platform::read_u8(select.unk_268() as usize + 0x275);
     let scale = if flag == 0 {
         platform::read_f32(crate::platform::rel(0x807D_0A08))
     } else {
@@ -1155,7 +1191,7 @@ pub unsafe fn fn_807bba40(this: usize) {
 
     // observed: `+0x294 + 1` iterations; the raw compare also skips the loop
     // when that sum is not positive.
-    let count = platform::read_i32(this + 0x294) + 1;
+    let count = select.unk_294() + 1;
     let mut index = 0i32;
     while index < count {
         let pane = platform::read_u32(this + 0x248 + index as usize * 4) as usize;
@@ -1182,7 +1218,7 @@ pub unsafe fn fn_807bba40(this: usize) {
 ///
 /// Every call first nudges the rotation of each world pane by the signed
 /// halfword at `+0x2A6`, then every fifth call recomputes the pane index ring
-/// through [`fn_807bb840`], publishes the angle through [`fn_807bb9f0`] and
+/// through [`d_world_select_wrap_island`], publishes the angle through [`fn_807bb9f0`] and
 /// decrements the hold counter at `+0x284`. When that counter reaches zero the
 /// pending slot `+0x280` becomes the selection `+0x27C`; if the hold byte
 /// `+0x2B5` is set the screen either hands back to [`fn_807bbca0`] (confirm
@@ -1219,43 +1255,44 @@ pub unsafe fn fn_807bba40(this: usize) {
 /// the `0x8`/`0x4` pad masks and the `0x80834278` descriptor are literal in
 /// `0x807BC7E0..0x807BC9C0`. The `extsh`/`neg` order in the two arms
 /// (`0x807BC89C` vs `0x807BC8C4`) is read from the words.
-pub unsafe fn fn_807bc7e0(this: usize) {
-    if platform::read_u8(this + 0x2B5) != 0 {
-        abi_call3!(0x8019_53A0, platform::read_u32(0x8042_A488), 1632, 1);
+pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
+    let select = DWorldSelect::at(this);
+    if select.unk_2b5() != 0 {
+        abi_call3!(SND_AUDIO_MGR_HOLD_SYSTEM_SE, platform::read_u32(0x8042_A488), 1632, 1);
     }
 
-    let count = platform::read_i32(this + 0x294);
+    let count = select.unk_294();
     let mut index = 0;
     while index < count {
         let pane = platform::read_u32(this + 0x248 + index as usize * 4) as usize;
         let angle = platform::read_u16(pane + 0x2C6) as i16;
-        let delta = platform::read_u16(this + 0x2A6) as i16;
+        let delta = select.unk_2a6() as i16;
         platform::write_u16(pane + 0x2C6, angle.wrapping_add(delta) as u16);
         index += 1;
     }
 
-    let frame = platform::read_i32(this + 0x28C) + 1;
-    platform::write_i32(this + 0x28C, frame);
+    let frame = select.unk_28c() + 1;
+    select.set_unk_28c(frame);
     if frame < 5 {
         return;
     }
 
-    platform::write_i32(this + 0x28C, 0);
-    platform::write_i32(this + 0x284, platform::read_i32(this + 0x284) - 1);
+    select.set_unk_28c(0);
+    select.set_unk_284(select.unk_284() - 1);
 
-    let direction = platform::read_u16(this + 0x2A6) as i16;
-    let mut wrap = platform::read_i32(this + 0x288);
+    let direction = select.unk_2a6() as i16;
+    let mut wrap = select.unk_288();
     if direction < 0 {
         wrap += 1;
     } else {
         wrap -= 1;
     }
-    platform::write_i32(this + 0x288, wrap);
+    select.set_unk_288(wrap);
 
-    let wrapped = fn_807bb840(this, wrap);
-    platform::write_i32(this + 0x288, wrapped);
+    let wrapped = d_world_select_wrap_island(this, wrap);
+    select.set_unk_288(wrapped);
 
-    let step = (platform::read_u16(this + 0x2A4) as i16 as i32).wrapping_mul(wrapped);
+    let step = (select.unk_2a4() as i16 as i32).wrapping_mul(wrapped);
     let angle = if direction < 0 {
         step as i16
     } else {
@@ -1263,19 +1300,19 @@ pub unsafe fn fn_807bc7e0(this: usize) {
     };
     fn_807bb9f0(angle as f32, this);
 
-    if platform::read_i32(this + 0x284) != 0 {
+    if select.unk_284() != 0 {
         return;
     }
 
-    platform::write_u32(this + 0x27C, platform::read_u32(this + 0x280));
-    if platform::read_u8(this + 0x2B5) != 0 {
-        platform::write_u8(this + 0x2B5, 0);
-        platform::write_i32(this + 0x290, 0);
+    select.set_unk_27c((select.unk_280() as u32) as i32);
+    if select.unk_2b5() != 0 {
+        select.set_unk_2b5(0);
+        select.set_unk_290(0);
         let pads = platform::read_u32(0x8042_9F50) as usize;
         let slot = platform::read_u32(0x8042_A464) as usize;
         let record = platform::read_u32(pads + slot * 4 + 4) as usize;
         let pad_word = platform::read_u32(record + 0x14);
-        let confirmed = if platform::read_u8(this + 0x2B4) == 0 {
+        let confirmed = if select.unk_2b4() == 0 {
             pad_word & 8 != 0
         } else {
             pad_word & 4 != 0
@@ -1285,7 +1322,7 @@ pub unsafe fn fn_807bc7e0(this: usize) {
             return;
         }
     }
-    platform::write_i32(this + 0x290, 4);
+    select.set_unk_290(4);
     vmethod1(this + 0x20C, 0x18, crate::platform::rel(0x8083_4278));
 }
 
@@ -1312,9 +1349,9 @@ pub unsafe fn fn_807bc7e0(this: usize) {
 /// high - the two `lha` loads, the `xoris 0x8000`/`0x4330`/`fsubs` ladder and
 /// the final `fsubs f1,f1,f0` are literal; the export types the result `double`
 /// because the prototype is missing, but the arithmetic is single precision and
-/// the caller (`fn_807bbe20`) consumes `f1`. Same decode as
+/// the caller (`d_world_select_execute_state_on_stage_wait`) consumes `f1`. Same decode as
 /// `docs/SPEC_WAVE155_BASES.md` §4.
-pub unsafe fn fn_807bb870(screen: usize) -> f32 {
+pub unsafe fn d_world_select_get_island_move_angle(screen: usize) -> f32 {
     let first = ptr_at(screen + 0x248);
     let second = ptr_at(screen + 0x24C);
     let a = platform::read_u16(first + 0x2C4) as i16;
@@ -1355,15 +1392,16 @@ pub unsafe fn fn_807bb870(screen: usize) -> f32 {
 /// call happens on `sum >= 1.6` and the stored value becomes the `fmr f31,f2`
 /// copy; the selector is `lwz`/`rlwinm ...,2,0,29` and the vtable is loaded with
 /// `lwzu r12,0x20C(r3)` so the receiver is the embedded interface, not `this`.
-pub unsafe fn fn_807bc220(this: usize) {
+pub unsafe fn d_world_select_execute_state_select_expand(this: usize) {
+    let select = DWorldSelect::at(this);
     let limit = platform::read_f32(crate::platform::rel(0x807D_0A14)); // 1.6
     let step = platform::read_f32(crate::platform::rel(0x807D_0A18)); // 0.2
 
-    let index = platform::read_u32(this + 0x27C) as usize;
+    let index = (select.unk_27c() as u32) as usize;
     let sub = platform::read_u32(this + 0x248 + index * 4) as usize;
     let mut value = platform::read_f32(sub + 0x2A0) + step;
     if limit <= value {
-        let vtable = platform::read_u32(this + 0x20C) as usize;
+        let vtable = select.unk_20c() as usize;
         abi_call2!(
             platform::read_u32(vtable + 0x18) as usize,
             this + 0x20C,
@@ -1418,12 +1456,13 @@ pub unsafe fn fn_807bc220(this: usize) {
 /// signed divide-by-5, so `+0x2A6` is `(i16)(angle / 5)` with C truncation;
 /// the source-order double round-trip of `0x807BB870` is kept as
 /// `fctiwz -> i16 -> lha -> negate -> i16`.
-pub unsafe fn fn_807bb8d0(this: usize, index: i32, direction: u32) -> u32 {
-    platform::write_u8(this + 0x2B4, direction as u8);
+pub unsafe fn d_world_select_check_island_move(this: usize, index: i32, direction: u32) -> u32 {
+    let select = DWorldSelect::at(this);
+    select.set_unk_2b4(direction as u8);
 
     let step = if direction != 0 { index + 1 } else { index - 1 };
-    let mut current = fn_807bb840(this, step);
-    platform::write_i32(this + 0x284, 0);
+    let mut current = d_world_select_wrap_island(this, step);
+    select.set_unk_284(0);
 
     while platform::read_u8(this + current as usize + 0x2A8) == 0 {
         let next = if direction != 0 {
@@ -1431,27 +1470,27 @@ pub unsafe fn fn_807bb8d0(this: usize, index: i32, direction: u32) -> u32 {
         } else {
             current - 1
         };
-        current = fn_807bb840(this, next);
-        let steps = platform::read_i32(this + 0x284) + 1;
-        platform::write_i32(this + 0x284, steps);
+        current = d_world_select_wrap_island(this, next);
+        let steps = select.unk_284() + 1;
+        select.set_unk_284(steps);
     }
 
-    if current == platform::read_i32(this + 0x27C) {
+    if current == select.unk_27c() {
         return 0;
     }
 
-    platform::write_i32(this + 0x280, current);
-    let steps = platform::read_i32(this + 0x284) + 1;
-    platform::write_i32(this + 0x284, steps);
+    select.set_unk_280(current);
+    let steps = select.unk_284() + 1;
+    select.set_unk_284(steps);
 
-    let truncated = fn_807bb870(this) as i32;
-    platform::write_u16(this + 0x2A4, truncated as u16);
+    let truncated = d_world_select_get_island_move_angle(this) as i32;
+    select.set_unk_2a4(truncated as u16);
     if direction == 0 {
-        let signed = platform::read_u16(this + 0x2A4) as i16 as i32;
-        platform::write_u16(this + 0x2A4, (-signed) as u16);
+        let signed = select.unk_2a4() as i16 as i32;
+        select.set_unk_2a4((-signed) as u16);
     }
-    let angle = platform::read_u16(this + 0x2A4) as i16 as i32;
-    platform::write_u16(this + 0x2A6, (angle / 5) as u16);
+    let angle = select.unk_2a4() as i16 as i32;
+    select.set_unk_2a6((angle / 5) as u16);
 
     1
 }
@@ -1497,20 +1536,21 @@ pub unsafe fn fn_807bb8d0(this: usize, index: i32, direction: u32) -> u32 {
 /// constants (`-150.0`, `25.0`, `9.0`) and the `25` divisor are literal. The
 /// z/`+0x2A8` value is the speed divided by `25.0`; Ghidra's
 /// `4503601774854169.0 - dVar2` is the established int-to-float ladder (see
-/// [`fn_807bb870`]), not a real `2^52` subtraction.
-pub unsafe fn fn_807bcc00(this: usize) {
-    let selected = platform::read_i32(this + 0x27C);
-    let count = platform::read_i32(this + 0x294) + 1;
+/// [`d_world_select_get_island_move_angle`]), not a real `2^52` subtraction.
+pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usize) {
+    let select = DWorldSelect::at(this);
+    let selected = select.unk_27c();
+    let count = select.unk_294() + 1;
     for index in 0..count {
         let pane = platform::read_u32(this + index as usize * 4 + 0x248) as usize;
         platform::write_u32(pane + 0x26C, if index == selected { 3 } else { 2 });
     }
 
-    platform::write_i32(this + 0x29C, 60);
+    select.set_unk_29c(60);
 
     let speed = if selected == 8 {
         platform::read_f32(crate::platform::rel(0x807D_0A24)) // -150.0
-    } else if platform::read_u8(platform::read_u32(this + 0x268) as usize + 0x275) != 0 {
+    } else if platform::read_u8(select.unk_268() as usize + 0x275) != 0 {
         platform::read_f32(crate::platform::rel(0x807D_0A1C)) // 25.0
     } else {
         platform::read_f32(crate::platform::rel(0x807D_0A20)) // 9.0
@@ -1548,7 +1588,7 @@ pub unsafe fn fn_807bcc00(this: usize) {
 /// comma operator, which is written here as two statements.
 pub unsafe fn fn_807bdc70(object: usize, count: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8015_F800, object, 0);
+        abi_call2!(S_STATE_ID_DT, object, 0);
         if count > 0 {
             abi_call1!(0x802B_9280, object);
         }
@@ -1628,7 +1668,7 @@ pub unsafe fn fn_807bd110() {
 
     for index in 0..13usize {
         let object = crate::platform::rel(0x8083_40F8) + index * 0x40;
-        abi_call2!(0x8015_F7C0, object, crate::platform::rel(WORLD_SELECT_STATE_NAMES[index]));
+        abi_call2!(S_STATE_ID_CT, object, crate::platform::rel(WORLD_SELECT_STATE_NAMES[index]));
         // observed: the type descriptor `{ 0, 0, 0x807BDC70 }` at 0x808212B0.
         platform::write_u32(object, crate::platform::rel(0x8082_12B0));
         // observed: the source block is three `{ 0, -1, handler }` triples and

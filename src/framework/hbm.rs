@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{HbmContData, HbmForbidSystem, HbmMenuChild, HbmMenuOwner};
 use crate::game::layouts::{DHbmManage, DResetManage, EGGCoreController};
 use crate::game::worldmap::*;
 
@@ -34,8 +35,8 @@ use crate::game::worldmap::*;
 ///
 /// # Confidence
 /// medium - every store and call is literal; the meaning of `arg` and of the
-/// six `0x8008F140` records is inferred from the loader in [`fn_80109480`].
-pub unsafe fn fn_80109350(object: usize, arg: u32) -> usize {
+/// six `0x8008F140` records is inferred from the loader in [`d_hbm_manage_load`].
+pub unsafe fn d_hbm_manage_construct(object: usize, arg: u32) -> usize {
     let hbm = DHbmManage::at(object);
     hbm.set_heap(arg);
     for offset in [
@@ -71,15 +72,15 @@ pub unsafe fn fn_80109350(object: usize, arg: u32) -> usize {
     hbm.set_return_callback(0);
     hbm.set_reset_callback(0);
     hbm.set_saved_audio_state(0);
-    crate::platform::in_frame(0x8010_9950, || fn_80109950(object));
-    fn_80109a40(object);
+    crate::platform::in_frame(0x8010_9950, || d_hbm_manage_init_data_info(object));
+    d_hbm_manage_init_controller_data(object);
     platform::call3(FUN_800046B4, hbm.idle_kpad_addr(), 0, 0xB0);
-    crate::platform::in_frame(0x8010_9A50, || fn_80109a50(object));
-    fn_80109ad0(object);
-    fn_80109ae0(object);
-    fn_80109af0(object);
-    fn_80109b00(object);
-    fn_80109b10(object);
+    crate::platform::in_frame(0x8010_9A50, || d_hbm_manage_set_region_layout_name(object));
+    d_hbm_manage_set_spk_name_name(object);
+    d_hbm_manage_set_msg_name(object);
+    d_hbm_manage_set_config_name(object);
+    d_hbm_manage_set_icon_name(object);
+    d_hbm_manage_set_sound_name(object);
     let allocation = platform::call3(FUN_802B9270, 0x18700, arg, 0x20);
     hbm.set_sound_buffer(allocation);
     object
@@ -110,7 +111,7 @@ pub unsafe fn fn_80109350(object: usize, arg: u32) -> usize {
 /// # Confidence
 /// medium - the handles and the guard are literal; the `+0x1F` slot is the only
 /// one that goes through the render-object builder, so its role is inferred.
-pub unsafe fn fn_80109480(object: usize) -> u32 {
+pub unsafe fn d_hbm_manage_load(object: usize) -> u32 {
     let hbm = DHbmManage::at(object);
     if hbm.info_arc() == 0 {
         hbm.set_info_arc(
@@ -232,10 +233,10 @@ pub unsafe fn fn_80109480(object: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// State `3` runs [`fn_80109c80`]; state `1` runs [`fn_8010a0f0`],
-/// [`fn_80109c00`], then [`fn_8010a010`]/[`fn_80109e70`] depending on the
+/// State `3` runs [`d_hbm_manage_menu_init`]; state `1` runs [`d_hbm_manage_forbid_calc`],
+/// [`d_hbm_manage_check_begin`], then [`d_hbm_manage_icon_clear`]/[`d_hbm_manage_icon_init`] depending on the
 /// `+0x1D8` bits; state `2` waits for `0x80107850` and then runs
-/// [`fn_80109b20`] and [`fn_80109d10`]. [`fn_80109ec0`] always runs last.
+/// [`d_hbm_manage_set_cont_data`] and [`d_hbm_manage_menu_calc`]. [`d_hbm_manage_icon_calc`] always runs last.
 ///
 /// # Safety
 /// `object` must stay live across the called handlers.
@@ -244,30 +245,30 @@ pub unsafe fn fn_80109480(object: usize) -> u32 {
 /// medium - the state ladder is literal; `0x80109C00` is printed `void` while
 /// its `r3` is used as a boolean, and `0x80109B20`/`0x80109C80` are printed
 /// without the actor argument they still receive in `r3`.
-pub unsafe fn fn_80109660(object: usize) {
+pub unsafe fn d_hbm_manage_calculate(object: usize) {
     let hbm = DHbmManage::at(object);
     if hbm.state() == 3 {
-        crate::platform::in_frame(0x8010_9C80, || fn_80109c80(object));
+        crate::platform::in_frame(0x8010_9C80, || d_hbm_manage_menu_init(object));
     }
     if hbm.state() == 1 {
-        crate::platform::in_frame(0x8010_A0F0, || fn_8010a0f0(object));
-        if crate::platform::in_frame(0x8010_9C00, || fn_80109c00()) != 0 {
+        crate::platform::in_frame(0x8010_A0F0, || d_hbm_manage_forbid_calc(object));
+        if crate::platform::in_frame(0x8010_9C00, || d_hbm_manage_check_begin()) != 0 {
             let flags = hbm.forbid_flags();
             if flags == 0 {
-                fn_8010a010(object);
+                d_hbm_manage_icon_clear(object);
                 hbm.set_state(3);
             } else if flags & 0xD == 0 {
-                crate::platform::in_frame(0x8010_9E70, || fn_80109e70(object));
+                crate::platform::in_frame(0x8010_9E70, || d_hbm_manage_icon_init(object));
             }
         }
     }
     if hbm.state() == 2
         && platform::call1(FUN_80107850, platform::read_u32(SDA_53E8_LOAD_STATE)) == 0
     {
-        crate::platform::in_frame(0x8010_9B20, || fn_80109b20(object as u32));
-        crate::platform::in_frame(0x8010_9D10, || fn_80109d10(object));
+        crate::platform::in_frame(0x8010_9B20, || d_hbm_manage_set_cont_data(object as u32));
+        crate::platform::in_frame(0x8010_9D10, || d_hbm_manage_menu_calc(object));
     }
-    crate::platform::in_frame(0x8010_9EC0, || fn_80109ec0(object));
+    crate::platform::in_frame(0x8010_9EC0, || d_hbm_manage_icon_calc(object));
 }
 
 /// Submits one layout command block while the machine waits in state `2`.
@@ -293,7 +294,7 @@ pub unsafe fn fn_80109660(object: usize) {
 /// # Confidence
 /// high - the state guard, the block initialisation and the three calls are
 /// literal.
-pub unsafe fn fn_80109730(object: usize) {
+pub unsafe fn d_hbm_manage_draw_menu(object: usize) {
     let hbm = DHbmManage::at(object);
     if hbm.state() == 2 {
         let mut command = crate::platform::GuestLocal::new( [0u32; 5]);
@@ -329,7 +330,7 @@ pub unsafe fn fn_80109730(object: usize) {
 /// # Confidence
 /// medium - every store is literal; the region table layout (six halfwords per
 /// entry at `0x803504E0`, selected by the `r13 - 0x4778` index) is inferred.
-pub unsafe fn fn_80109950(object: usize) {
+pub unsafe fn d_hbm_manage_init_data_info(object: usize) {
     let hbm = DHbmManage::at(object);
     platform::call3(FUN_800046B4, (object + DHbmManage::OFFSET_INFO_ARC) as u32, 0, 0x40);
     hbm.set_info_arc(0);
@@ -386,7 +387,7 @@ pub unsafe fn fn_80109950(object: usize) {
 /// medium - the call and the stores are literal; the `-0x7FD0B538` constant is
 /// Ghidra's signed rendering of `0x802F4AC8`, and the five-byte stride is
 /// inferred from the `* 4 + index` arithmetic.
-pub unsafe fn fn_80109a50(object: usize) {
+pub unsafe fn d_hbm_manage_set_region_layout_name(object: usize) {
     let hbm = DHbmManage::at(object);
     let bank = call0_u32(FUN_800B4610) & 0xFF;
     hbm.set_info_language(bank);
@@ -421,7 +422,7 @@ pub unsafe fn fn_80109a50(object: usize) {
 ///
 /// # Confidence
 /// high - the memset call is the whole body.
-pub unsafe fn fn_80109a40(object: usize) {
+pub unsafe fn d_hbm_manage_init_controller_data(object: usize) {
     platform::call3(FUN_800046B4, DHbmManage::at(object).controller_data_addr(), 0, 0x40);
 }
 
@@ -445,7 +446,7 @@ pub unsafe fn fn_80109a40(object: usize) {
 ///
 /// # Confidence
 /// high - the string address is the only statement.
-pub unsafe fn fn_80109ad0(object: usize) {
+pub unsafe fn d_hbm_manage_set_spk_name_name(object: usize) {
     DHbmManage::at(object).set_speaker_path(STR_80322230_SPEAKER_SE as u32);
 }
 
@@ -457,7 +458,7 @@ pub unsafe fn fn_80109ad0(object: usize) {
 ///
 /// # Confidence
 /// high - the string address is the only statement.
-pub unsafe fn fn_80109ae0(object: usize) {
+pub unsafe fn d_hbm_manage_set_msg_name(object: usize) {
     DHbmManage::at(object).set_message_path(STR_8032224C_HOME_CSV as u32);
 }
 
@@ -469,7 +470,7 @@ pub unsafe fn fn_80109ae0(object: usize) {
 ///
 /// # Confidence
 /// high - the string address is the only statement.
-pub unsafe fn fn_80109af0(object: usize) {
+pub unsafe fn d_hbm_manage_set_config_name(object: usize) {
     DHbmManage::at(object).set_config_path(STR_80322264_CONFIG_TXT as u32);
 }
 
@@ -481,7 +482,7 @@ pub unsafe fn fn_80109af0(object: usize) {
 ///
 /// # Confidence
 /// high - the string address is the only statement.
-pub unsafe fn fn_80109b00(object: usize) {
+pub unsafe fn d_hbm_manage_set_icon_name(object: usize) {
     DHbmManage::at(object).set_icon_path(STR_8032227C_BTN_ICON as u32);
 }
 
@@ -493,7 +494,7 @@ pub unsafe fn fn_80109b00(object: usize) {
 ///
 /// # Confidence
 /// high - the string address is the only statement.
-pub unsafe fn fn_80109b10(object: usize) {
+pub unsafe fn d_hbm_manage_set_sound_name(object: usize) {
     DHbmManage::at(object).set_sound_path(STR_8032229C_BUTTON_SE as u32);
 }
 
@@ -507,7 +508,7 @@ pub unsafe fn fn_80109b10(object: usize) {
 ///   base is the live `r3` parameter.
 ///
 /// # Arguments
-/// * `param_1` - the entry base (incoming `r3`); [`fn_80109660`] passes the
+/// * `param_1` - the entry base (incoming `r3`); [`d_hbm_manage_calculate`] passes the
 ///   actor.
 ///
 /// # Returns
@@ -524,27 +525,28 @@ pub unsafe fn fn_80109b10(object: usize) {
 /// # Confidence
 /// medium - all offsets and the `-1` test are literal; the record layout is
 /// inferred from the field accesses.
-pub unsafe fn fn_80109b20(param_1: u32) {
+pub unsafe fn d_hbm_manage_set_cont_data(param_1: u32) {
     let base = param_1 as usize;
     for index in 0..4usize {
         // One `{kpad, x, y, device}` record of the controller data.
         let entry = base + DHbmManage::OFFSET_CONTROLLER_DATA + index * 0x10;
+        let entry_view = HbmContData::at(entry);
         let mut state = crate::platform::GuestLocal::new( [0u32; 2]);
         let handle = platform::call2(FUN_801E0F40, index as u32, state.as_mut_ptr() as u32);
-        platform::write_u32(entry + 0xC, if state[0] == 2 { 0 } else { state[0] });
+        entry_view.set_unk_c(if state[0] == 2 { 0 } else { state[0] });
         if handle == 0xFFFF_FFFF {
-            platform::write_u32(entry, 0);
+            entry_view.set_unk_0(0);
         } else {
             let slot = platform::read_u32(
                 G_80377C88_SLOT_TABLE + index * 4,
             ) as usize;
             if EGGCoreController::at(slot).status_count() < 1 {
-                platform::write_u32(entry, DHbmManage::at(base).idle_kpad_addr());
+                entry_view.set_unk_0(DHbmManage::at(base).idle_kpad_addr());
             } else {
-                platform::write_u32(entry, EGGCoreController::at(slot).status_addr());
+                entry_view.set_unk_0(EGGCoreController::at(slot).status_addr());
                 if EGGCoreController::at(slot).status_dpd_valid() as i8 > 0 {
-                    platform::write_u32(entry + 4, EGGCoreController::at(slot).status_pos_x());
-                    platform::write_u32(entry + 8, EGGCoreController::at(slot).status_pos_y());
+                    entry_view.set_unk_4(EGGCoreController::at(slot).status_pos_x());
+                    entry_view.set_unk_8(EGGCoreController::at(slot).status_pos_y());
                 }
             }
         }
@@ -562,7 +564,7 @@ pub unsafe fn fn_80109b20(param_1: u32) {
 ///
 /// # Arguments
 /// * none - the export declares the function `void`, but its `r3` is used as a
-///   boolean by [`fn_80109660`], so the value is returned here.
+///   boolean by [`d_hbm_manage_calculate`], so the value is returned here.
 ///
 /// # Returns
 /// `1` when one entry accepted `0x8000`, `0` otherwise.
@@ -576,7 +578,7 @@ pub unsafe fn fn_80109b20(param_1: u32) {
 /// # Confidence
 /// medium - the loop and the slot are literal; the return type is inferred
 /// from the caller.
-pub unsafe fn fn_80109c00() -> u32 {
+pub unsafe fn d_hbm_manage_check_begin() -> u32 {
     let mut requested = 0;
     for index in 0..4usize {
         let slot = platform::read_u32(G_80377C88_SLOT_TABLE + index * 4) as usize;
@@ -602,8 +604,8 @@ pub unsafe fn fn_80109c00() -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// `0x80174F30`, [`fn_8010a030`], the `+0x1E4` callback, four
-/// `0x801EE170(index)`, [`fn_8010a010`], `0x80109260`, the `0x8016F660` 
+/// `0x80174F30`, [`d_hbm_manage_stop_motor`], the `+0x1E4` callback, four
+/// `0x801EE170(index)`, [`d_hbm_manage_icon_clear`], `0x80109260`, the `0x8016F660` 
 //// `0x8016F640` snapshot pair, `0x801BE2F0(1)` and the `+0x1D0` state `2`.
 ///
 /// # Safety
@@ -612,10 +614,10 @@ pub unsafe fn fn_80109c00() -> u32 {
 /// # Confidence
 /// medium - the callback test is printed as a bare `code **` call; the order
 /// and every argument are literal.
-pub unsafe fn fn_80109c80(object: usize) {
+pub unsafe fn d_hbm_manage_menu_init(object: usize) {
     let hbm = DHbmManage::at(object);
     platform::call0(FUN_80174F30);
-    crate::platform::in_frame(0x8010_A030, || fn_8010a030());
+    crate::platform::in_frame(0x8010_A030, || d_hbm_manage_stop_motor());
     let callback = hbm.open_callback();
     if callback != 0 {
         platform::call0(callback as usize);
@@ -623,7 +625,7 @@ pub unsafe fn fn_80109c80(object: usize) {
     for index in 0..4u32 {
         platform::call1(FUN_801EE170, index);
     }
-    fn_8010a010(object);
+    d_hbm_manage_icon_clear(object);
     platform::call0(FUN_80109260);
     hbm.set_saved_audio_state(call0_u32(FUN_8016F660));
     platform::call1(FUN_8016F640, 0);
@@ -658,7 +660,7 @@ pub unsafe fn fn_80109c80(object: usize) {
 /// # Confidence
 /// medium - every branch and store is literal; the `+0x1D4` branch kinds and
 /// the `+0x209` flag are not named by the export.
-pub unsafe fn fn_80109d10(object: usize) {
+pub unsafe fn d_hbm_manage_menu_calc(object: usize) {
     let hbm = DHbmManage::at(object);
     platform::call0(FUN_80175140);
     let progress = platform::call1(FUN_80174F60, hbm.controller_data_addr()) as i32;
@@ -693,9 +695,11 @@ pub unsafe fn fn_80109d10(object: usize) {
             }
             if platform::read_u16(SDA_6F4E_MODE) == 0 {
                 let owner = platform::read_u32(SDA_5340_OBJECT) as usize;
-                let child = platform::read_u32(owner + 0xFC) as usize;
-                if child != 0 && platform::read_u8(child + 0x209) != 0 {
-                    platform::write_u8(child + 0x209, 0);
+                let owner_view = HbmMenuOwner::at(owner);
+                let child = owner_view.child() as usize;
+                let child_view = HbmMenuChild::at(child);
+                if child != 0 && child_view.unk_209() != 0 {
+                    child_view.set_unk_209(0);
                 }
             }
         }
@@ -744,7 +748,7 @@ pub unsafe fn fn_80109d10(object: usize) {
 ///
 /// # Confidence
 /// high - the guard, the timer read and the constant store are literal.
-pub unsafe fn fn_80109e70(object: usize) {
+pub unsafe fn d_hbm_manage_icon_init(object: usize) {
     let hbm = DHbmManage::at(object);
     if hbm.icon_start_tick() == 0 {
         hbm.set_icon_start_tick(call0_u32(FUN_801B5FA0));
@@ -770,7 +774,7 @@ pub unsafe fn fn_80109e70(object: usize) {
 /// below `250` the value is `0.004 * t`; `1250..1500` clamps to `1.0f`; the
 /// middle band interpolates and clamps to `0..=1`. When the curve ends (or the
 /// timer is already past the first step) the timer is reset through
-/// [`fn_8010a010`].
+/// [`d_hbm_manage_icon_clear`].
 ///
 /// # Safety
 /// `object` must be live; `0x800000F8` must hold a non-zero bus clock.
@@ -778,7 +782,7 @@ pub unsafe fn fn_80109e70(object: usize) {
 /// # Confidence
 /// medium - the branch ladder and the clamps are literal; the constant roles
 /// are read from `main.elf`, and the curve is described rather than named.
-pub unsafe fn fn_80109ec0(object: usize) {
+pub unsafe fn d_hbm_manage_icon_calc(object: usize) {
     let hbm = DHbmManage::at(object);
     if hbm.icon_start_tick() == 0 {
         return;
@@ -826,7 +830,7 @@ pub unsafe fn fn_80109ec0(object: usize) {
         finished = true;
     }
     if finished {
-        fn_8010a010(object);
+        d_hbm_manage_icon_clear(object);
     }
 }
 
@@ -850,7 +854,7 @@ pub unsafe fn fn_80109ec0(object: usize) {
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn fn_8010a010(object: usize) {
+pub unsafe fn d_hbm_manage_icon_clear(object: usize) {
     let hbm = DHbmManage::at(object);
     hbm.set_icon_start_tick(0);
     hbm.set_icon_alpha(f32::from_bits(platform::read_u32(R2_5E00_ZERO)));
@@ -876,7 +880,7 @@ pub unsafe fn fn_8010a010(object: usize) {
 ///
 /// # Confidence
 /// high - the loop and the call are literal.
-pub unsafe fn fn_8010a030() {
+pub unsafe fn d_hbm_manage_stop_motor() {
     for index in 0..4usize {
         platform::call1(
             FUN_802BC9C0,
@@ -911,11 +915,12 @@ pub unsafe fn fn_8010a030() {
 /// # Confidence
 /// medium - the masks and the `countLeadingZeros` tests are literal; the two
 /// system words and the manager slot are unnamed in the export.
-pub unsafe fn fn_8010a0f0(object: usize) {
+pub unsafe fn d_hbm_manage_forbid_calc(object: usize) {
     let system = platform::read_u32(SDA_56C8_SYSTEM) as usize;
+    let system_view = HbmForbidSystem::at(system);
     let mut active = false;
-    if platform::read_i32(system + 0x74) == 0 {
-        let kind = platform::read_i32(system + 0x78);
+    if system_view.unk_74() == 0 {
+        let kind = system_view.unk_78();
         if kind == 1 || kind == 5 {
             active = true;
         }
@@ -959,7 +964,7 @@ pub unsafe fn fn_8010a0f0(object: usize) {
 /// # Confidence
 /// medium - the record offsets are literal; the record's field roles are not
 /// named by the export.
-pub unsafe fn fn_80109780() {
+pub unsafe fn d_hbm_manage_draw_menu_setting() {
     let mut record = crate::platform::GuestLocal::new( [0u8; 0x38]);
     platform::call1(W103_FUN_802D0CC0, record.as_mut_ptr() as u32);
     if platform::read_u32(record.as_ptr() as usize + 4) != 0 {
@@ -1011,7 +1016,7 @@ pub unsafe fn fn_80109780() {
 /// code. The export's partial store into the colour word keeps an incoming low
 /// byte that the next store overwrites anyway, so the result is the single
 /// `0xFFFFFF00 | alpha` value used here.
-pub unsafe fn fn_801097f0(this: usize) {
+pub unsafe fn d_hbm_manage_draw_icon(this: usize) {
     let inset = read_f32(W103_R2_5E00);
     let fade = DHbmManage::at(this).icon_alpha();
     if inset < fade {

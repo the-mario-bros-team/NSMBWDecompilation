@@ -39,7 +39,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dCourseSelectMenu_c` table and vtable family.
-pub unsafe fn fn_8060e4b0(actor: usize) -> usize {
+pub unsafe fn course_time_up_construct(actor: usize) -> usize {
     let course_time_up = DCourseTimeUp::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -347,7 +347,7 @@ pub unsafe fn fn_8060ea50(actor: usize) {
 /// medium - the stores, the animation call and the event are literal; the
 /// `0x800CDC60` token source is `// unknown:` (same helper as the wave-53
 /// digit renderer).
-pub unsafe fn fn_8060eb50(actor: usize) {
+pub unsafe fn course_time_up_execute_state_disp_wait(actor: usize) {
     let course_time_up = DCourseTimeUp::at(actor);
     course_time_up.set_countdown_limit(0x50);
     course_time_up.set_unk_37a(0);
@@ -391,7 +391,7 @@ pub unsafe fn fn_8060eb50(actor: usize) {
 ///
 /// # Confidence
 /// high - the two layout calls and the bit change are literal.
-pub unsafe fn fn_8060ec00(actor: usize) {
+pub unsafe fn course_time_up_initialize_state_open_anime_end_wait(actor: usize) {
     let course_time_up = DCourseTimeUp::at(actor);
     abi_call1!(0x800C_9500, actor + DCourseTimeUp::OFFSET_LAYOUT);
     abi_call3!(0x800C_92F0, actor + DCourseTimeUp::OFFSET_LAYOUT, 0, 0);
@@ -421,7 +421,7 @@ pub unsafe fn fn_8060ec00(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the compare and the event are literal.
-pub unsafe fn fn_8060ec60(actor: usize) {
+pub unsafe fn course_time_up_execute_state_open_anime_end_wait(actor: usize) {
     if abi_call2!(0x800C_9610, actor + DCourseTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(actor + DCourseTimeUp::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_38D0));
     }
@@ -448,7 +448,7 @@ pub unsafe fn fn_8060ec60(actor: usize) {
 ///
 /// # Confidence
 /// high - the flag and the store are literal.
-pub unsafe fn fn_8060ecd0(actor: usize) {
+pub unsafe fn course_time_up_initialize_state_disp_end_wait(actor: usize) {
     let course_time_up = DCourseTimeUp::at(actor);
     abi_call2!(0x800C_9380, actor + DCourseTimeUp::OFFSET_LAYOUT, 1);
     course_time_up.set_scroll_speed(0);
@@ -475,7 +475,7 @@ pub unsafe fn fn_8060ecd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the flag, the pane id and the frame are literal.
-pub unsafe fn fn_8060ed60(actor: usize) {
+pub unsafe fn course_time_up_initialize_state_exit_anime_end_wait(actor: usize) {
     abi_call2!(0x800C_9490, actor + DCourseTimeUp::OFFSET_LAYOUT, 1);
     abi_call3!(0x800C_92F0, actor + DCourseTimeUp::OFFSET_LAYOUT, 2, 0);
 }
@@ -504,7 +504,7 @@ pub unsafe fn fn_8060ed60(actor: usize) {
 /// # Confidence
 /// high - the guard, the two flag writes, the bit clear and the event are
 /// literal.
-pub unsafe fn fn_8060edb0(actor: usize) {
+pub unsafe fn course_time_up_execute_state_exit_anime_end_wait(actor: usize) {
     let course_time_up = DCourseTimeUp::at(actor);
     if abi_call2!(0x800C_9610, actor + DCourseTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         course_time_up.set_unk_379(0);

@@ -125,7 +125,7 @@ pub unsafe fn register_black_pakkun_states() {
 /// Allocating constructor of the `0x600`-byte actor.
 ///
 /// Builds the same five holder layers as the `0x730` constructor
-/// [`fn_80a19850`]: `+0x524` loader, `+0x540` model handle, `+0x544` model,
+/// [`da_en_birikyu_c_class_init`]: `+0x524` loader, `+0x540` model handle, `+0x544` model,
 /// `+0x584` animation holder (vtable `0x80B330E0`) and the `+0x5BC`/`+0x5C8`
 /// owner interfaces, then clears `+0x5E4`.
 ///
@@ -145,7 +145,7 @@ pub unsafe fn register_black_pakkun_states() {
 ///
 /// # Confidence
 /// high - the size, vtable and every holder offset are literal; the holder
-/// roles are inherited from [`fn_80a19850`] and [`fn_80a1b980`].
+/// roles are inherited from [`da_en_birikyu_c_class_init`] and [`fn_80a1b980`].
 pub unsafe fn fn_80a1b560() -> usize {
     let base = call1(FN_801628C0, 0x600) as usize;
     if base != 0 {
@@ -409,7 +409,7 @@ pub unsafe fn fn_80a1bb30(actor: usize) {
 /// `actor` must be a constructed actor or zero.
 ///
 /// # Confidence
-/// high - the teardown chain is explicit, matching [`fn_80a609a0`].
+/// high - the teardown chain is explicit, matching [`da_en_gake_noko_destruct`].
 pub unsafe fn fn_80a1bd10(actor: usize, free: i32) -> usize {
     if actor != 0 {
         call2(FN_80166A70, (actor + 0x5BC) as u32, 0xFFFF_FFFF);

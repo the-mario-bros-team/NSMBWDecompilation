@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKokoopaRing};
 use crate::game::bases::*;
 
@@ -32,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the gate and both calls are explicit.
-pub unsafe fn fn_806b7a60(actor: usize) {
+pub unsafe fn da_kokoopa_ring_execute_state_wait(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B79E0; it stays in r3.
     platform::in_frame(crate::platform::rel(0x806B_79E0u32), || fn_806b79e0(actor));
     if DaKokoopaRing::at(actor as usize).unk_530() != 0 {
@@ -63,7 +64,7 @@ pub unsafe fn fn_806b7a60(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch and both callees are explicit.
-pub unsafe fn fn_806b7ad0(actor: usize) {
+pub unsafe fn da_kokoopa_ring_initialize_state_vanish(actor: usize) {
     // observed: the C prints no `this` for slot +0x98; it remains in r3.
     actor_method0(actor, 0x98);
 
@@ -208,7 +209,7 @@ pub unsafe fn fn_806b7b70(this: usize, value: f32) {
 /// (no `mtspr GQRn` exists in `d_basesNP`). The `1/256` compensation multiplier
 /// at `0x807CAB68` pins that descriptor to S16/scale 8, so both conversions are
 /// written as `(s16)half / 256`.
-pub unsafe fn fn_806b7cd0(this: usize) {
+pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     // Block Q - `+0x100C` ends up 1.0 on all three paths. The two 1.0 cells are
     // distinct (`0x807CAB54` and `0x807CABD4`) but hold the same value, and both
     // `bl` sites pass `this` (r3 is never rewritten before them).
@@ -263,7 +264,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     // 0x00050005 (u16), so the halfword converts unsigned.
     let radians = half as f32 * platform::read_f32(crate::platform::rel(0x807C_AB68));
     // inferred: 0x80237C40 is the cosine helper and 0x80237BD0 the sine helper
-    // (they feed the x/z pair here and the z/x pair in fn_807669b0).
+    // (they feed the x/z pair here and the z/x pair in da_wm_island_calc_sway_offset).
     let cosine = f32_of_f32(0x8023_7C40, radians);
     let sine = f32_of_f32(0x8023_7BD0, radians);
     DBaseActor::at(this as usize).speed().set_x(radius * cosine);
@@ -428,7 +429,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
 /// `0x8006CD40`, `0x8006CED0` and `0x800E78E0` are unclaimed and are called with
 /// the shapes shown. The C stores `+0x100C`, not `+0x1008`, in the scalar
 /// history.
-pub unsafe fn fn_806b8380(this: usize) {
+pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
     let mut height = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x807C_AB48))); // observed: `float local_a0[0]`
     let probe = call_f32x2_u32x2(
         0x8007_5270,
@@ -668,7 +669,7 @@ pub unsafe fn fn_806b8380(this: usize) {
 ///
 /// # Confidence
 /// high - every vtable, offset and array geometry is explicit.
-pub unsafe fn fn_806b6de0() -> usize {
+pub unsafe fn da_kokoopa_ring_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x1730) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -749,7 +750,7 @@ pub unsafe fn fn_806b6de0() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - `wendy` object from [`fn_806b6de0`]; accessor `+0x3D0`,
+/// * `actor` - `wendy` object from [`da_kokoopa_ring_c_class_init`]; accessor `+0x3D0`,
 ///   resource `+0x3EC`, ring count `+0x53C`, holders from `+0x3F0`.
 ///
 /// # Returns
@@ -821,7 +822,7 @@ pub unsafe fn fn_806b7170(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - `wendy` object from [`fn_806b6de0`].
+/// * `actor` - `wendy` object from [`da_kokoopa_ring_c_class_init`].
 ///
 /// # Returns
 /// Always `1`.
@@ -1257,9 +1258,8 @@ pub unsafe fn fn_806b7890(this: usize) {
                     break;
                 }
             }
-            let vtable = platform::read_u32(objects) as usize;
             abi_call4!(
-                platform::read_u32(vtable + 0xB0) as usize,
+                object_method(objects, 0xB0),
                 objects as u32,
                 records as u32,
                 0,
@@ -1277,9 +1277,8 @@ pub unsafe fn fn_806b7890(this: usize) {
                 crate::platform::rel(0x807F_5E00u32),
                 0x8037_7DC8
             );
-            let vtable = platform::read_u32(objects) as usize;
             abi_call4!(
-                platform::read_u32(vtable + 0xB0) as usize,
+                object_method(objects, 0xB0),
                 objects as u32,
                 record.as_ptr() as u32,
                 0,

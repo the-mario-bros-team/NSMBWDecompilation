@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DRailScnGroup};
 use crate::game::actor::*;
 
@@ -42,7 +43,7 @@ use crate::game::actor::*;
 /// # Confidence
 /// high for the stores; medium for the vtable's class identity (no RTTI name
 /// is available in the image).
-pub unsafe fn fn_8000f460(this: usize, a: u32, b: u32, c: u32) -> u32 {
+pub unsafe fn d_rail_scn_group_construct(this: usize, a: u32, b: u32, c: u32) -> u32 {
     let rail_scn_group = DRailScnGroup::at(this);
     // observed 0x8000F474: `bl 0x80258710` with r4..r6 still holding the
     // incoming arguments.
@@ -64,7 +65,7 @@ pub unsafe fn fn_8000f460(this: usize, a: u32, b: u32, c: u32) -> u32 {
 /// allocator, then applies a label.
 ///
 /// The size is `index * 4 + 0xE8` bytes (232 + 4 per index); the object is
-/// constructed by [`fn_8000f460`] with `(owner, new + 0xE8, index)` as the
+/// constructed by [`d_rail_scn_group_construct`] with `(owner, new + 0xE8, index)` as the
 /// forwarded arguments, which places the per-index array right after the
 /// fixed 0xE8-byte header. On success the label is applied with `0x80257640`.
 ///
@@ -92,7 +93,7 @@ pub unsafe fn fn_8000f460(this: usize, a: u32, b: u32, c: u32) -> u32 {
 /// # Confidence
 /// medium - allocation math and call order are exact; the allocator
 /// interface is inferred from the virtual slot.
-pub unsafe fn fn_8000f4b0(owner: usize, size_out: u32, index: i32, label: u32) -> u32 {
+pub unsafe fn d_rail_scn_group_construct_f4b0(owner: usize, size_out: u32, index: i32, label: u32) -> u32 {
     // observed 0x8000F4B8: `rlwinm r7,r5,2,0,29` then `addi r0,r7,0xEB` and
     // `rlwinm r0,r0,0,0,29` - the mask is a no-op because 0xE8 is aligned.
     let size = (index as u32).wrapping_mul(4).wrapping_add(0xE8);
@@ -104,7 +105,7 @@ pub unsafe fn fn_8000f4b0(owner: usize, size_out: u32, index: i32, label: u32) -
     // observed 0x8000F4F0..0x8000F508: load allocator from [owner+0x14], take
     // vtable slot +0x14, call it as `(allocator, size, 4)`.
     let allocator = DRailScnGroup::at(owner).unk_14();
-    let vtable = platform::read_u32(allocator as usize);
+    let vtable = SVtableObjectS::at(allocator as usize).vtable();
     let allocate = platform::read_u32(vtable as usize + 0x14);
 
     let memory = call3(allocate as usize, allocator, size, 4);
@@ -113,7 +114,7 @@ pub unsafe fn fn_8000f4b0(owner: usize, size_out: u32, index: i32, label: u32) -
     }
 
     // observed 0x8000F52C..0x8000F534: constructor(owner, new+0xE8, index).
-    let object = crate::platform::in_frame(0x8000_F460, || fn_8000f460(
+    let object = crate::platform::in_frame(0x8000_F460, || d_rail_scn_group_construct(
         memory as usize,
         owner as u32,
         memory.wrapping_add(0xE8),
@@ -170,7 +171,7 @@ pub unsafe fn fn_8000f4b0(owner: usize, size_out: u32, index: i32, label: u32) -
 ///
 /// # Confidence
 /// high for the flow and all operands; medium for the `kind` values' meaning.
-pub unsafe fn fn_8000f570(
+pub unsafe fn d_rail_scn_group_g3d_proc(
     this: usize,
     kind: u32,
     _param_3: u32,
@@ -197,7 +198,7 @@ pub unsafe fn fn_8000f570(
     if kind == 5 {
         // observed: `(**(code **)(*param_4 + 0x0C))(param_4, this,
         // (flags >> 29) & 1, (flags >> 30) & 1)`.
-        let vtable = platform::read_u32(vtable_owner) as usize;
+        let vtable = SVtableObjectS::at(vtable_owner as usize).vtable() as usize;
         let entry = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(
             entry,
@@ -233,20 +234,20 @@ pub unsafe fn fn_8000f570(
         let entry_object = platform::read_u32(array + offset as usize) as usize;
 
         if (*local_44 & 4) == 0 {
-            let vtable = platform::read_u32(entry_object) as usize;
+            let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
             let call = platform::read_u32(vtable + 0x0C) as usize;
             platform::call4(call, entry_object as u32, 2, 0, 0);
         }
 
-        let vtable = platform::read_u32(entry_object) as usize;
+        let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(call, entry_object as u32, 1, 0, 0);
 
-        let vtable = platform::read_u32(entry_object) as usize;
+        let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(call, entry_object as u32, 4, 0, block.addr());
 
-        let vtable = platform::read_u32(entry_object) as usize;
+        let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;
         let call = platform::read_u32(vtable + 0x0C) as usize;
         platform::call4(
             call,

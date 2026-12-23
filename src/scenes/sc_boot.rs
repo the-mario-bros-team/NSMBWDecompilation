@@ -365,7 +365,7 @@ pub unsafe fn dsc_boot_update_controller_info(boot: usize) {
 /// # Confidence
 /// high for the flow and addresses; medium for the object role
 /// (`+0x1F4` is only described by this call site).
-pub unsafe fn fn_8015c630(boot: usize) {
+pub unsafe fn sc_boot_initialize_state_reset_wait(boot: usize) {
     let boot_view = DScBoot::at(boot);
     let scale = read_f32_abs(F32_SDA2_5490) as f64;
 

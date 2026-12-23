@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SResLookupEntryS;
 use crate::game::layouts::{DActor, DBaseActor, DaBattleKinopio};
 use crate::game::bases::*;
 
@@ -34,7 +35,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - allocation, guard and every store are explicit; the class identity
 /// is `// inferred:` from the adjacent `MG_kinopio` loader.
-pub unsafe fn fn_8064c3a0() -> usize {
+pub unsafe fn da_battle_kinopio_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A0) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
@@ -82,7 +83,7 @@ pub unsafe fn fn_8064c3a0() -> usize {
 /// # Confidence
 /// high - all strings, the two models and the animation sequence are
 /// explicit.
-pub unsafe fn fn_8064c460(actor: usize) {
+pub unsafe fn battle_kinopio_load_model(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaBattleKinopio::OFFSET_UNK_394,
@@ -190,7 +191,7 @@ pub unsafe fn fn_8064c460(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8064c620_FUN_8064c620.c`
 ///
 /// # Arguments
-/// * `this` - `MG_kinopio` actor built by [`fn_8064c3a0`].
+/// * `this` - `MG_kinopio` actor built by [`da_battle_kinopio_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -206,7 +207,7 @@ pub unsafe fn fn_8064c460(actor: usize) {
 /// # Confidence
 /// medium - the offsets, the bone name and every call are literal; the two
 /// stack matrices are 48 bytes each, so `[u32; 12]` mirrors the C frames.
-pub unsafe fn fn_8064c620(this: usize) {
+pub unsafe fn battle_kinopio_copy_transform_to_panes(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(
@@ -234,7 +235,7 @@ pub unsafe fn fn_8064c620(this: usize) {
     let bone = if found == 0 {
         0
     } else {
-        platform::read_u32(found as usize + 0xC)
+        SResLookupEntryS::at(found as usize).unk_c()
     };
     let mut sampled = crate::platform::GuestLocal::new( [0u32; 12]);
     abi_call3!(
@@ -275,7 +276,7 @@ pub unsafe fn fn_8064c620(this: usize) {
 /// high - both table words, the two constant addresses and every call are
 /// literal; the table is `// inferred:` as `{name, companion word}` pairs from
 /// the neighbouring `KB_trs_open` loader.
-pub unsafe fn fn_8064c700(this: usize, choice: usize) {
+pub unsafe fn battle_kinopio_select_trs_clip(this: usize, choice: usize) {
     let name = platform::read_u32(crate::platform::rel(0x807C_85F0) + choice * 8) as usize;
     let companion = platform::read_u32(crate::platform::rel(0x807C_85F4) + choice * 8);
     let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, this + DaBattleKinopio::OFFSET_UNK_3B0, name));
@@ -326,7 +327,7 @@ pub unsafe fn fn_8064c700(this: usize, choice: usize) {
 ///
 /// # Confidence
 /// high - both slots and the constant return are literal.
-pub unsafe fn fn_8064c8d0(this: usize) -> u32 {
+pub unsafe fn battle_kinopio_release_animations(this: usize) -> u32 {
     vmethod0(this + DaBattleKinopio::OFFSET_UNK_3F4, 0x14);
     vmethod0(this + DaBattleKinopio::OFFSET_UNK_3B4, 0x14);
     1

@@ -43,7 +43,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the stride, field order and return index are literal.
-pub unsafe fn fn_800b0fd0(x: f64, y: f64, table: usize, tag: u32) -> u16 {
+pub unsafe fn d_flag_ctrl_get_flag_data(x: f64, y: f64, table: usize, tag: u32) -> u16 {
     let want_x = (x as i32 as u32) & 0xFFFF;
     let want_y = (y as i32 as u32) & 0xFFFF;
     let mut block = 0usize;

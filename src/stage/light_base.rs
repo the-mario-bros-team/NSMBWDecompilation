@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DActorStageFieldsS, DBaseActor, DaLightBase, FBase, SFStateVirtualID};
 use crate::game::player::*;
 
@@ -46,7 +47,7 @@ use crate::game::player::*;
 /// # Confidence
 /// high - the four comparisons and the four tail branches are literal; all four
 /// scans are translated in this module, so the dispatch is by direct call.
-pub unsafe fn fn_80061540(kind: u32, selector: u32) -> usize {
+pub unsafe fn da_light_base_search_parent(kind: u32, selector: u32) -> usize {
     match kind {
         0 => fn_800613c0(selector),
         1 => fn_80061420(selector),
@@ -94,7 +95,7 @@ pub unsafe fn fn_80061540(kind: u32, selector: u32) -> usize {
 /// high - the disassembly is three `lfs`/`fsubs` triples and a `bl 0x8006CED0`
 /// whose three-float result is used directly; the `(float)param_2[...]` casts in
 /// the export are its `u32` typing of `lfs` words.
-pub unsafe fn fn_80061590(this: usize, anchor: usize) {
+pub unsafe fn da_light_base_set_parent_info(this: usize, anchor: usize) {
     let actor_stage_fields = DActorStageFieldsS::at(anchor);
     let base_actor_view = DBaseActor::at(anchor);
     let light_base = DaLightBase::at(this);
@@ -129,7 +130,7 @@ pub unsafe fn fn_80061590(this: usize, anchor: usize) {
 // 0x800616A0 - place this object from the recorded offset
 // ---------------------------------------------------------------------------
 
-/// Re-applies the offset recorded by [`fn_80061590`], following an anchor.
+/// Re-applies the offset recorded by [`da_light_base_set_parent_info`], following an anchor.
 ///
 /// The mode byte at `+0x3E4` selects the placement:
 ///
@@ -174,7 +175,7 @@ pub unsafe fn fn_80061590(this: usize, anchor: usize) {
 /// the one established by the wave-103 and wave-210 lane-E bodies
 /// (`0x80237C40` cosine, `0x80237BD0` sine); the `1/256` factor is the `lfs`
 /// from `r2 - 0x75E0`.
-pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
+pub unsafe fn da_light_base_rotation_move(this: usize, anchor: usize) {
     let actor_stage_fields = DActorStageFieldsS::at(anchor);
     let base_actor_view = DBaseActor::at(anchor);
     let light_base = DaLightBase::at(this);
@@ -249,7 +250,7 @@ pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
 /// # Confidence
 /// high - the load/`mtspr ctr`/`bcctr` sequence is the plain one-argument
 /// vtable dispatch, and `r3` is untouched, so the callee receives `this`.
-pub unsafe fn fn_800618b0(this: usize) -> u32 {
+pub unsafe fn da_light_base_draw(this: usize) -> u32 {
     if DaLightBase::at(this).unk_3e2() != 0 {
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0xE0) as usize;
@@ -292,7 +293,7 @@ pub unsafe fn fn_800618b0(this: usize) -> u32 {
 /// `!= 0` gate and both calls are literal. Prologue 16 bytes, `blr` at
 /// `0x800619B0` (real body 96 bytes; the `functions.tsv` 100 includes the
 /// 4-byte alignment pad).
-pub unsafe fn fn_80061950(object: usize) -> u32 {
+pub unsafe fn da_light_base_set_parent_info_1950(object: usize) -> u32 {
     let light_base = DaLightBase::at(object);
     let kind = light_base.unk_3e4() as u32;
     let id = light_base.unk_3e3() as u32;
@@ -308,7 +309,7 @@ pub unsafe fn fn_80061950(object: usize) -> u32 {
 // 0x80061A80 - re-resolve the anchor and notify the `+0x394` object
 // ---------------------------------------------------------------------------
 
-/// Re-runs [`fn_80061950`] and, when an actor was found, calls the object's
+/// Re-runs [`da_light_base_set_parent_info_1950`] and, when an actor was found, calls the object's
 /// `+0x394` interface method `+0x18` with `(object + 0x394, &DAT_80355D0C)`.
 ///
 /// # Original
@@ -330,10 +331,10 @@ pub unsafe fn fn_80061950(object: usize) -> u32 {
 /// high - the vtable load, the `+0x18` slot, the `object + 0x394` receiver and
 /// the `0x80355D0C` argument are literal. Prologue 16 bytes, `blr` at
 /// `0x80061ACC` (real body 76 bytes; 80 in `functions.tsv` with the pad).
-pub unsafe fn fn_80061a80(object: usize) {
-    if crate::platform::in_frame(0x8006_1950, || fn_80061950(object)) != 0 {
+pub unsafe fn da_light_base_execute_state_search_id(object: usize) {
+    if crate::platform::in_frame(0x8006_1950, || da_light_base_set_parent_info_1950(object)) != 0 {
         let receiver = object + DaLightBase::OFFSET_UNK_394;
-        let vtable = platform::read_u32(receiver) as usize;
+        let vtable = SVtableObjectS::at(receiver as usize).vtable() as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
         platform::call2(method, receiver as u32, DAT_80355D0C_D as u32);
     }
@@ -363,7 +364,7 @@ pub unsafe fn fn_80061a80(object: usize) {
 /// # Confidence
 /// high - both guards and both calls are literal. Prologue 16 bytes, `blr` at
 /// `0x80061DA4` (real body 84 bytes; 88 in `functions.tsv` with the pad).
-pub unsafe fn fn_80061d50(handle: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_c_da_light_base_c_dt(handle: usize, count: i32) -> usize {
     if handle != 0 {
         platform::call2(FN_8015F800_D, handle as u32, 0);
         if count > 0 {
@@ -383,7 +384,7 @@ pub unsafe fn fn_80061d50(handle: usize, count: i32) -> usize {
 /// The second null test at `0x80061DD4` is emitted by the original compiler:
 /// the source was a nested `if (handle != 0) { ... }` around the release
 /// helper, which itself carries the same test. The observable behaviour
-/// matches [`fn_80061d50`]; the extra branch is kept so the body mirrors the
+/// matches [`s_f_state_id_c_da_light_base_c_dt`]; the extra branch is kept so the body mirrors the
 /// instruction stream.
 ///
 /// # Original
@@ -402,7 +403,7 @@ pub unsafe fn fn_80061d50(handle: usize, count: i32) -> usize {
 /// `FUN_8015F800(handle, 0)` call and the `count > 0` free are literal.
 /// Prologue 16 bytes, `blr` at `0x80061E08` (real body 88 bytes; 92 in
 /// `functions.tsv` with the pad).
-pub unsafe fn fn_80061db0(handle: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_c_da_light_base_c_dt(handle: usize, count: i32) -> usize {
     if handle != 0 {
         if handle != 0 {
             platform::call2(FN_8015F800_D, handle as u32, 0);
@@ -445,12 +446,12 @@ pub unsafe fn fn_80061db0(handle: usize, count: i32) -> usize {
 /// vtable is the object's first word (not `+0x60`) at slot `+0xC`. Prologue
 /// 16 bytes, `blr` at `0x80061FCC` (real body 220 bytes; 224 in
 /// `functions.tsv` with the pad).
-pub unsafe fn fn_80061ef0(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_c_da_light_base_c_super_id(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;
     while stage < 5 {
         let child = SFStateVirtualID::at(parent as usize).unk_30() as usize;
-        let vtable = platform::read_u32(child) as usize;
+        let vtable = SVtableObjectS::at(child as usize).vtable() as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
             return parent;
@@ -459,7 +460,7 @@ pub unsafe fn fn_80061ef0(object: usize) -> usize {
         stage += 1;
     }
     let next = SFStateVirtualID::at(parent as usize).unk_30() as usize;
-    crate::platform::in_frame(0x8006_1EF0, || fn_80061ef0(next))
+    crate::platform::in_frame(0x8006_1EF0, || s_f_state_virtual_id_c_da_light_base_c_super_id(next))
 }
 
 // ---------------------------------------------------------------------------
@@ -493,13 +494,13 @@ pub unsafe fn fn_80061ef0(object: usize) -> usize {
 /// high - the `0x3A` separator, both `strrchr` calls, the `+1` adjustments and
 /// the `strcmp(...) == 0` result are literal. Prologue 16 bytes, `blr` at
 /// `0x80062054` (real body 132 bytes; 136 in `functions.tsv` with the pad).
-pub unsafe fn fn_80061fd0(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_c_da_light_base_c_is_same_name(object: usize, name: usize) -> bool {
     let mut reference = name;
     let colon = platform::call2(FN_802E1C40_D, name as u32, 0x3A) as usize;
     if colon != 0 {
         reference = colon + 1;
     }
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     let own_name = platform::call1(method, object as u32) as usize;
     let own_colon = platform::call2(FN_802E1C40_D, own_name as u32, 0x3A) as usize;
@@ -536,7 +537,7 @@ pub unsafe fn fn_80061fd0(object: usize, name: usize) -> bool {
 /// `r12` is the only difference from `0x800620C0` (`+0x24`) confirms the two
 /// are consecutive PMF slots. Prologue 16 bytes, `blr` at `0x800620BC`
 /// (real body 44 bytes; 48 in `functions.tsv` with the pad).
-pub unsafe fn fn_80062090(owner: usize, object: usize) {
+pub unsafe fn s_f_state_id_c_da_light_base_c_execute_state(owner: usize, object: usize) {
     invoke_pmf_d(owner + 0x18, object, object as u32, owner as u32);
 }
 
@@ -545,7 +546,7 @@ pub unsafe fn fn_80062090(owner: usize, object: usize) {
 // ---------------------------------------------------------------------------
 
 /// Invokes the pointer-to-member function embedded at `owner + 0x24`; the
-/// twin of [`fn_80062090`] for the next PMF slot.
+/// twin of [`s_f_state_id_c_da_light_base_c_execute_state`] for the next PMF slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_800620C0` at `0x800620C0` (48 bytes)
@@ -560,9 +561,9 @@ pub unsafe fn fn_80062090(owner: usize, object: usize) {
 ///
 /// # Confidence
 /// medium - same reimplemented `r12` member-pointer convention as
-/// [`fn_80062090`]; the only difference in the image is `+0x18` vs `+0x24`.
+/// [`s_f_state_id_c_da_light_base_c_execute_state`]; the only difference in the image is `+0x18` vs `+0x24`.
 /// Prologue 16 bytes, `blr` at `0x800620EC` (real body 44 bytes; 48 in
 /// `functions.tsv` with the pad).
-pub unsafe fn fn_800620c0(owner: usize, object: usize) {
+pub unsafe fn s_f_state_id_c_da_light_base_c_finalize_state(owner: usize, object: usize) {
     invoke_pmf_d(owner + 0x24, object, object as u32, owner as u32);
 }

@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameBalloon, FBase};
 use crate::game::layouts::{Unk8082ED60};
+use crate::game::layouts::{DaMiniGameBalloonEntry};
 
 
 /// Advances the mirror sub-object and raises one of two state events.
@@ -37,9 +38,9 @@ use crate::game::layouts::{Unk8082ED60};
 ///
 /// # Confidence
 /// medium - both calls and the flag test are literal; `0x8082ED60 + 0xE0` is
-/// `// inferred:` to be the same mini-game flag that [`fn_806f9250`] sets and
-/// [`fn_806f9410`] clears, because the two bodies use the identical offset.
-pub unsafe fn fn_806f68f0(actor: usize) {
+/// `// inferred:` to be the same mini-game flag that [`initialize_state_play_806f9250`] sets and
+/// [`execute_state_show_result_806f9410`] clears, because the two bodies use the identical offset.
+pub unsafe fn execute_state_show_rule_wait_806f68f0(actor: usize) {
     vmethod0(actor + 0x580, 0x1C);
     let manager = platform::read_u32(crate::platform::rel(0x8082_ED60)) as usize;
     if manager != 0 && Unk8082ED60::at(manager).unk_e0() != 0 {
@@ -47,7 +48,7 @@ pub unsafe fn fn_806f68f0(actor: usize) {
     }
 }
 
-/// Mirror counterpart of [`fn_806f68f0`] for the cleared flag.
+/// Mirror counterpart of [`execute_state_show_rule_wait_806f68f0`] for the cleared flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F6990` at `0x806F6990` (116 bytes)
@@ -68,9 +69,9 @@ pub unsafe fn fn_806f68f0(actor: usize) {
 /// `+0x580` and the vtable at `+0x60` must be live.
 ///
 /// # Confidence
-/// medium - identical to [`fn_806f68f0`] except for the inverted flag test and
+/// medium - identical to [`execute_state_show_rule_wait_806f68f0`] except for the inverted flag test and
 /// the event address.
-pub unsafe fn fn_806f6990(actor: usize) {
+pub unsafe fn execute_state_move_806f6990(actor: usize) {
     vmethod0(actor + 0x580, 0x1C);
     let manager = platform::read_u32(crate::platform::rel(0x8082_ED60)) as usize;
     if manager != 0 && Unk8082ED60::at(manager).unk_e0() == 0 {
@@ -108,7 +109,7 @@ pub unsafe fn fn_806f6a50(actor: usize) {
     let value = if entry == 0 {
         0
     } else {
-        platform::read_u32(entry as usize + 0xC)
+        DaMiniGameBalloonEntry::at(entry as usize).unk_c()
     };
     abi_call3!(0x8016_8180, actor + 0x580, value, actor + 0x6E4);
     abi_call2!(0x8016_F130, actor + 0x6E4, actor + 0x714);
@@ -172,7 +173,7 @@ pub unsafe fn fn_806f7280(this: usize, free: i32) -> usize {
 /// `this` must be live and the arc/resource system initialised.
 ///
 /// # Confidence
-/// high - this is the same 492-byte shape as [`fn_807a3d00`] (`I_yoshi_egg`)
+/// high - this is the same 492-byte shape as [`da_yoshi_egg_load_model`] (`I_yoshi_egg`)
 /// with every offset and string read from the raw words
 /// `0x806F64B0..0x806F6698`: `0x80801BAC` = `g3d/MG_balloon.brres`,
 /// `0x80801BC4` = `MG_balloon`, `0x80801BD0` = `wait`, `0x80801BD8` =
@@ -321,7 +322,7 @@ pub unsafe fn fn_806f64b0(this: usize) {
 /// high - the size, the vtable/table words, every field offset and the call
 /// order are literal, and the two table overwrites are preserved. `0x80094E80`
 /// is the actor base constructor, which the export prints without its `this`.
-pub unsafe fn fn_806f6240() -> usize {
+pub unsafe fn class_init_806f6240() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x858) as usize;
     if object != 0 {
         abi_call1!(0x8009_4E80, object);

@@ -1,12 +1,12 @@
 //! `dBg_ctr_c`: a moving collision body that actors can stand on or bump into.
 //!
 //! An actor that others can collide with (a lift, a block, a platform) owns
-//! one `dBg_ctr_c` ("body" below). [`fn_8007fa40`] (`set`) fills it from the
-//! owner, [`fn_8007f900`] (`entry`) puts it in the global list, and
-//! [`fn_8007fda0`] (`calc`) recomputes its corners every frame and calls
+//! one `dBg_ctr_c` ("body" below). [`d_bg_ctr_set_rect`] (`set`) fills it from the
+//! owner, [`d_bg_ctr_entry`] (`entry`) puts it in the global list, and
+//! [`d_bg_ctr_calc`] (`calc`) recomputes its corners every frame and calls
 //! [`bg_scene_follow_layers`] (`revisePos`) to move whatever rides on it.
 //!
-//! Start here: [`fn_8007fda0`]. Fields are [`DBgCtr`]
+//! Start here: [`d_bg_ctr_calc`]. Fields are [`DBgCtr`]
 //! (`layouts/stage/dBg_ctr_c.json`).
 //!
 //! Moved from `src/game/stage.rs` (docs/LAYOUT.md); shared constants are still
@@ -22,7 +22,6 @@ use crate::game::stage::*;
 /// Offset of `dBaseActor_c::mAngle.z`, the angle a body follows by default.
 const ACTOR_ANGLE_Z: u32 = 0x104;
 /// Offset of the next-rider link inside `dBc_c`.
-const DBC_NEXT_RIDER: usize = 0x6C;
 /// Entries in each of the two rider-pointer arrays.
 const RIDER_SLOTS: usize = 4;
 
@@ -87,7 +86,7 @@ pub unsafe fn bg_scene_follow_layers(scene: usize) {
     let mut rider = body.first_rider() as usize;
     while rider != 0 {
         revise_rider(rider, 0);
-        rider = read_u32(rider + DBC_NEXT_RIDER) as usize;
+        rider = DBgCtr::at(rider).next_rider() as usize;
     }
     for index in 0..RIDER_SLOTS {
         let rider = read_u32(rider_slot(body, DBgCtr::OFFSET_NET_PLAYERS, index)) as usize;
@@ -394,7 +393,7 @@ pub unsafe fn stage_circle_wrap(this: usize, position: usize) {
 ///
 /// # Confidence
 /// high - two calls.
-pub unsafe fn fn_8007f7a0(layer: usize) -> usize {
+pub unsafe fn d_bg_ctr_construct(layer: usize) -> usize {
     platform::call5(
         W29_ARRAY_BUILD,
         (layer + DBgCtr::OFFSET_CORNER_0) as u32,
@@ -403,7 +402,7 @@ pub unsafe fn fn_8007f7a0(layer: usize) -> usize {
         8,
         4,
     );
-    fn_8007f8a0(layer);
+    d_bg_ctr_init(layer);
     layer
 }
 
@@ -429,9 +428,9 @@ pub unsafe fn fn_8007f7a0(layer: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guards and the three calls are literal.
-pub unsafe fn fn_8007f810(layer: usize, flag: i32) -> usize {
+pub unsafe fn d_bg_ctr_destruct(layer: usize, flag: i32) -> usize {
     if layer != 0 {
-        fn_8007f950(layer);
+        d_bg_ctr_release(layer);
         platform::call4(
             DESTROY_ARRAY,
             (layer + DBgCtr::OFFSET_CORNER_0) as u32,
@@ -464,7 +463,7 @@ pub unsafe fn fn_8007f810(layer: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - stores only.
-pub unsafe fn fn_8007f8a0(layer: usize) {
+pub unsafe fn d_bg_ctr_init(layer: usize) {
     let body = DBgCtr::at(layer);
     body.set_next(0);
     body.set_prev(0);
@@ -502,7 +501,7 @@ pub unsafe fn fn_8007f8a0(layer: usize) {
 ///
 /// # Confidence
 /// high - plain doubly-linked insertion.
-pub unsafe fn fn_8007f900(layer: usize) {
+pub unsafe fn d_bg_ctr_entry(layer: usize) {
     let body = DBgCtr::at(layer);
     if body.is_entered() != 0 {
         return;
@@ -538,7 +537,7 @@ pub unsafe fn fn_8007f900(layer: usize) {
 ///
 /// # Confidence
 /// high - plain doubly-linked removal.
-pub unsafe fn fn_8007f950(layer: usize) {
+pub unsafe fn d_bg_ctr_release(layer: usize) {
     let body = DBgCtr::at(layer);
     if body.is_entered() == 0 {
         return;
@@ -555,7 +554,7 @@ pub unsafe fn fn_8007f950(layer: usize) {
         let prev = DBgCtr::at(body.prev() as usize);
         prev.set_next(body.next());
     }
-    fn_8007f8a0(layer);
+    d_bg_ctr_init(layer);
 }
 
 // ---------------------------------------------------------------------------
@@ -582,7 +581,7 @@ pub unsafe fn fn_8007f950(layer: usize) {
 ///
 /// # Confidence
 /// medium - stores are literal; the callback and byte roles are unproven.
-pub unsafe fn fn_8007f9b0(
+pub unsafe fn d_bg_ctr_set_common(
     layer: usize,
     owner: usize,
     a3: u32,
@@ -595,7 +594,7 @@ pub unsafe fn fn_8007f9b0(
     let zero = read_u32(W33_F_ZERO_WORD);
     body.set_owner(owner as u32);
     body.set_angle_ptr(owner as u32 + ACTOR_ANGLE_Z);
-    body.set_prev_angle(read_u16(owner + ACTOR_ANGLE_Z as usize));
+    body.set_prev_angle(DBaseActor::at(owner).angle().z() as u16);
     write_u32(layer + DBgCtr::OFFSET_MOVE_X, zero);
     write_u32(layer + DBgCtr::OFFSET_MOVE_Y, zero);
     body.set_contact_callback_0(a3);
@@ -635,7 +634,7 @@ pub unsafe fn fn_8007f9b0(
 ///
 /// # Confidence
 /// high - literal float arithmetic.
-pub unsafe fn fn_8007fce0(value: f64, layer: usize) {
+pub unsafe fn d_bg_ctr_set_ofs_x1(value: f64, layer: usize) {
     let body = DBgCtr::at(layer);
     let owner = DBaseActor::at(body.owner() as usize);
     let previous = body.ofs_x1();
@@ -647,7 +646,7 @@ pub unsafe fn fn_8007fce0(value: f64, layer: usize) {
     body.set_move_x(current - previous);
 }
 
-/// The y twin of [`fn_8007fce0`] (`dBg_ctr_c::setOfsY1`).
+/// The y twin of [`d_bg_ctr_set_ofs_x1`] (`dBg_ctr_c::setOfsY1`).
 ///
 /// # Original
 /// - `0x8007FD10` (44 bytes)
@@ -661,7 +660,7 @@ pub unsafe fn fn_8007fce0(value: f64, layer: usize) {
 ///
 /// # Confidence
 /// high - literal float arithmetic.
-pub unsafe fn fn_8007fd10(value: f64, layer: usize) {
+pub unsafe fn d_bg_ctr_set_ofs_y1(value: f64, layer: usize) {
     let body = DBgCtr::at(layer);
     let owner = DBaseActor::at(body.owner() as usize);
     let previous = body.ofs_y1();
@@ -687,7 +686,7 @@ pub unsafe fn fn_8007fd10(value: f64, layer: usize) {
 ///
 /// # Confidence
 /// high - literal float arithmetic.
-pub unsafe fn fn_8007fd40(value: f64, layer: usize) {
+pub unsafe fn d_bg_ctr_set_ofs_x2(value: f64, layer: usize) {
     let body = DBgCtr::at(layer);
     let owner = DBaseActor::at(body.owner() as usize);
     body.set_ofs_x2((value as f32) - owner.center_offset().x());
@@ -707,7 +706,7 @@ pub unsafe fn fn_8007fd40(value: f64, layer: usize) {
 ///
 /// # Confidence
 /// high - literal float arithmetic.
-pub unsafe fn fn_8007fd60(value: f64, layer: usize) {
+pub unsafe fn d_bg_ctr_set_ofs_y2(value: f64, layer: usize) {
     let body = DBgCtr::at(layer);
     let owner = DBaseActor::at(body.owner() as usize);
     body.set_ofs_y2((value as f32) - owner.center_offset().y());
@@ -731,7 +730,7 @@ pub unsafe fn fn_8007fd60(value: f64, layer: usize) {
 ///
 /// # Confidence
 /// high - one compare and two stores.
-pub unsafe fn fn_8007fd80(layer: usize, tile: usize) {
+pub unsafe fn d_bg_ctr_set_angle_y3(layer: usize, tile: usize) {
     let body = DBgCtr::at(layer);
     if body.angle_ptr() as usize == tile {
         return;
@@ -766,7 +765,7 @@ pub unsafe fn fn_8007fd80(layer: usize, tile: usize) {
 /// # Confidence
 /// medium - the rotation is observed; the role of `0x80101AA0`, whose result
 /// is unused here, is unknown.
-pub unsafe fn fn_8007fda0(layer: usize) {
+pub unsafe fn d_bg_ctr_calc(layer: usize) {
     let body = DBgCtr::at(layer);
     body.set_calculated(1);
     let mut owner_center = crate::platform::GuestLocal::new([0f32; 3]);
@@ -865,7 +864,7 @@ pub unsafe fn fn_8007fda0(layer: usize) {
 /// # Confidence
 /// high - loads four floats and tail-calls `set`.
 #[allow(clippy::too_many_arguments)]
-pub unsafe fn fn_8007fad0(
+pub unsafe fn d_bg_ctr_set_vec2(
     p1: u32,
     p2: u32,
     p3: usize,
@@ -914,11 +913,11 @@ pub unsafe fn fn_8007fad0(
 ///
 /// # Confidence
 /// high - copies the record to the stack and tail-calls `set`.
-pub unsafe fn fn_8007fb10(p1: u32, p2: u32, record: usize, p4: u32, p5: u32, p6: u32) {
+pub unsafe fn d_bg_ctr_set_info(p1: u32, p2: u32, record: usize, p4: u32, p5: u32, p6: u32) {
     let s_bg_set_info = SBgSetInfo::at(record);
     let first = crate::platform::GuestLocal::new([s_bg_set_info.unk_0(), s_bg_set_info.unk_4()]);
     let second = crate::platform::GuestLocal::new([s_bg_set_info.unk_8(), s_bg_set_info.unk_c()]);
-    fn_8007fad0(
+    d_bg_ctr_set_vec2(
         p1,
         p2,
         first.as_ptr() as usize,
@@ -952,17 +951,17 @@ pub unsafe fn fn_8007fb10(p1: u32, p2: u32, record: usize, p4: u32, p5: u32, p6:
 ///
 /// # Confidence
 /// high - four calls.
-pub unsafe fn fn_8007fbf0(x0: f32, y0: f32, x1: f32, y1: f32, layer: usize, scale: usize) {
+pub unsafe fn d_bg_ctr_set_ofs(x0: f32, y0: f32, x1: f32, y1: f32, layer: usize, scale: usize) {
     let mut scale_x = read_f32(W96_F_BLIT_SCALE);
     let mut scale_y = scale_x;
     if scale != 0 {
         scale_x = MVec2::at(scale).x();
         scale_y = MVec2::at(scale).y();
     }
-    fn_8007fce0((x0 * scale_x) as f64, layer);
-    fn_8007fd10((y0 * scale_y) as f64, layer);
-    fn_8007fd40((x1 * scale_x) as f64, layer);
-    fn_8007fd60((y1 * scale_y) as f64, layer);
+    d_bg_ctr_set_ofs_x1((x0 * scale_x) as f64, layer);
+    d_bg_ctr_set_ofs_y1((y0 * scale_y) as f64, layer);
+    d_bg_ctr_set_ofs_x2((x1 * scale_x) as f64, layer);
+    d_bg_ctr_set_ofs_y2((y1 * scale_y) as f64, layer);
 }
 
 // ---------------------------------------------------------------------------
@@ -978,7 +977,7 @@ pub unsafe fn fn_8007fbf0(x0: f32, y0: f32, x1: f32, y1: f32, layer: usize, scal
 /// # Arguments
 /// - `x0`, `y0`, `x1`, `y1`: the two corner offsets.
 /// - `layer`, `owner`: the body and its actor.
-/// - `callback0..2`, `mask`, `group`: as in [`fn_8007f9b0`].
+/// - `callback0..2`, `mask`, `group`: as in [`d_bg_ctr_set_common`].
 /// - `scale`: address of an x/y scale pair, or null.
 ///
 /// # Safety
@@ -987,7 +986,7 @@ pub unsafe fn fn_8007fbf0(x0: f32, y0: f32, x1: f32, y1: f32, layer: usize, scal
 /// # Confidence
 /// high - three calls and one store.
 #[allow(clippy::too_many_arguments)]
-pub unsafe fn fn_8007fa40(
+pub unsafe fn d_bg_ctr_set_rect(
     x0: f64,
     y0: f64,
     x1: f64,
@@ -1001,7 +1000,7 @@ pub unsafe fn fn_8007fa40(
     group: u32,
     scale: u32,
 ) {
-    fn_8007f9b0(
+    d_bg_ctr_set_common(
         layer as usize,
         owner as usize,
         callback0,
@@ -1011,8 +1010,8 @@ pub unsafe fn fn_8007fa40(
         group as u8,
     );
     crate::platform::in_frame(0x8007_FBF0, || {
-        fn_8007fbf0(x0 as f32, y0 as f32, x1 as f32, y1 as f32, layer as usize, scale as usize)
+        d_bg_ctr_set_ofs(x0 as f32, y0 as f32, x1 as f32, y1 as f32, layer as usize, scale as usize)
     });
     DBgCtr::at(layer as usize).set_shape(0);
-    crate::platform::in_frame(0x8007_FDA0, || fn_8007fda0(layer as usize));
+    crate::platform::in_frame(0x8007_FDA0, || d_bg_ctr_calc(layer as usize));
 }

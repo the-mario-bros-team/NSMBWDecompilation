@@ -6,7 +6,7 @@
 //! mostly the `pre*`/`post*` hooks the framework calls around each pass, each
 //! forwarding to `fBase_c`.
 //!
-//! Start at [`fn_8006c420`], the constructor. Original address range
+//! Start at [`d_base_ctor`], the constructor. Original address range
 //! `0x8006C420..0x8006C6D0`; the class layout is `layouts/actor/dBase_c.json`.
 
 #![allow(unused_imports)]
@@ -52,14 +52,14 @@ const SLOT_GET_KIND_STRING: usize = 0x4C;
 /// # Confidence
 /// high - every store, the vtable word and the two call sites are literal; the
 /// `+0x68` string identity comes from `0x8006C660`'s export.
-pub unsafe fn fn_8006c420(this: usize) -> usize {
-    crate::resource::registry::fn_80161ad0(this);
+pub unsafe fn d_base_ctor(this: usize) -> usize {
+    crate::resource::registry::f_base_construct(this);
     platform::write_u32(this + DBase::OFFSET_OWNER_SET, 0);
     platform::write_u32(this + DBase::OFFSET_VPTR, VTABLE_D_BASE as u32);
     let kind_string = call_actor_slot1(this, SLOT_GET_KIND_STRING);
     DBase::at(this).set_kind_string(kind_string);
     let profile = FBase::at(this).profile_name();
-    let profile_string = crate::engine::globals::fn_801017b0(profile as u32);
+    let profile_string = crate::engine::globals::d_prof_get_name(profile as u32);
     DBase::at(this).set_profile_name_string(profile_string);
     this
 }
@@ -69,7 +69,9 @@ pub unsafe fn fn_8006c420(this: usize) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Destructs a `dBase_c`: clears its list of owned objects, runs the framework
-/// destructor and, when `destroy` is positive, frees the memory. Returns
+/// destructor and, when `destroy` is positive, frees the memory.
+///
+/// Returns
 /// `this`.
 ///
 /// The guard before the clear tests the list's address `this + 0x64`, not its
@@ -102,19 +104,19 @@ pub unsafe fn fn_8006c420(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the three guards and the three calls are literal, and the callees
-/// already exist as `crate::resource::registry::{fn_801618c0, fn_80161c40,
-/// fn_80162920}`.
-pub unsafe fn fn_8006c490(this: usize, destroy: i32) -> usize {
+/// already exist as `crate::resource::registry::{c_unary_tree_mg_clear, f_base_destroy,
+/// f_base_operator_delete}`.
+pub unsafe fn d_base_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 {
         // `addic. r3,r3,100`: the tested value is the 32-bit address, so
         // `this == 0xFFFFFF9C` (-100) is the one input that skips the clear.
         let list = (this as u32).wrapping_add(DBase::OFFSET_OWNER_SET as u32);
         if list != 0 {
-            crate::resource::registry::fn_801618c0(list as usize);
+            crate::resource::registry::c_unary_tree_mg_clear(list as usize);
         }
-        crate::resource::registry::fn_80161c40(this, 0);
+        crate::resource::registry::f_base_destroy(this, 0);
         if destroy > 0 {
-            crate::resource::registry::fn_80162920(this as u32);
+            crate::resource::registry::f_base_operator_delete(this as u32);
         }
     }
     this
@@ -125,7 +127,9 @@ pub unsafe fn fn_8006c490(this: usize, destroy: i32) -> usize {
 // ---------------------------------------------------------------------------
 
 /// Finds the next live object with profile id `key`, starting after `previous`
-/// (`0` to start). Returns `0` when there is none.
+/// (`0` to start).
+///
+/// Returns `0` when there is none.
 ///
 /// # Original
 /// - Ghidra: `FUN_8006C500` at `0x8006C500` (64 bytes)
@@ -152,9 +156,9 @@ pub unsafe fn fn_8006c490(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// high - one compare, one dead store and one call; the `== 0` test is
 /// reproduced literally even though it is a no-op.
-pub unsafe fn fn_8006c500(key: u32, previous: u32) -> u32 {
+pub unsafe fn d_base_search_base_by_prof_name(key: u32, previous: u32) -> u32 {
     let previous = if previous == 0 { 0 } else { previous };
-    crate::resource::registry::fn_80162d50(key, previous)
+    crate::resource::registry::f_manager_search_base_by_prof_name(key, previous)
 }
 
 // ---------------------------------------------------------------------------
@@ -187,8 +191,8 @@ pub unsafe fn fn_8006c500(key: u32, previous: u32) -> u32 {
 /// high - three literal instructions around one call; the `rlwinm
 /// r0,r0,1,31,31` fold is the same word the module already reads as
 /// `(x.wrapping_neg() | x) >> 31` in `fn_802756b0`.
-pub unsafe fn fn_8006c540() -> u32 {
-    let value = crate::resource::registry::fn_80161d90();
+pub unsafe fn d_base_pre_create() -> u32 {
+    let value = crate::resource::registry::f_base_pre_create();
     (value.wrapping_neg() | value) >> 31
 }
 
@@ -226,11 +230,11 @@ pub unsafe fn fn_8006c540() -> u32 {
 /// # Confidence
 /// high for the body and the extent - 4 bytes is exactly one `b`, the branch
 /// target was recomputed from the word, and the target is already translated as
-/// `crate::resource::registry::fn_80161da0`.
+/// `crate::resource::registry::f_base_post_create`.
 ///
 /// Symbol: `dBase_c::postCreate(fBase_c::MAIN_STATE_e)`
-pub unsafe fn fn_8006c570(this: usize, stage: u32) {
-    crate::resource::registry::fn_80161da0(this, stage);
+pub unsafe fn d_base_post_create(this: usize, stage: u32) {
+    crate::resource::registry::f_base_post_create(this, stage);
 }
 
 // ---------------------------------------------------------------------------
@@ -262,9 +266,9 @@ pub unsafe fn fn_8006c570(this: usize, stage: u32) {
 /// # Confidence
 /// high - the passthrough of `r3`, the call and the three-instruction fold are
 /// literal; the callee is already translated as
-/// `crate::resource::registry::fn_80161ef0`.
-pub unsafe fn fn_8006c580(this: usize) -> u32 {
-    let value = crate::resource::registry::fn_80161ef0(this) as u32;
+/// `crate::resource::registry::f_base_pre_delete`.
+pub unsafe fn d_base_pre_delete(this: usize) -> u32 {
+    let value = crate::resource::registry::f_base_pre_delete(this) as u32;
     (value.wrapping_neg() | value) >> 31
 }
 
@@ -293,7 +297,7 @@ pub unsafe fn fn_8006c580(this: usize) -> u32 {
 /// `this + 0x44` from the group table, unlinks `this + 0x24`, releases the
 /// `+0x5C` owner through its own vtable `+0x1C`, releases `+0x50` through
 /// `0x80161920`, and then calls vtable `+0x48` as `(this, 1)` - i.e. it ends in
-/// [`fn_8006c490`]'s virtual delete.
+/// [`d_base_dtor`]'s virtual delete.
 ///
 /// # Safety
 /// `this` must be a live object of this class; after `mode == 2` it is freed.
@@ -301,11 +305,11 @@ pub unsafe fn fn_8006c580(this: usize) -> u32 {
 /// # Confidence
 /// high for the body and the extent - 4 bytes is exactly one `b`, the branch
 /// target was recomputed from the word, and the target is already translated as
-/// `crate::resource::registry::fn_80161f60`.
+/// `crate::resource::registry::f_base_post_delete`.
 ///
 /// Symbol: `dBase_c::postDelete(fBase_c::MAIN_STATE_e)`
-pub unsafe fn fn_8006c5b0(this: usize, mode: u32) {
-    crate::resource::registry::fn_80161f60(this, mode);
+pub unsafe fn d_base_post_delete(this: usize, mode: u32) {
+    crate::resource::registry::f_base_post_delete(this, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -334,7 +338,7 @@ pub unsafe fn fn_8006c5b0(this: usize, mode: u32) {
 ///
 /// # Side effects
 /// One indirect call through `vtable[0x4C]` (for both known vtables that is
-/// [`fn_8006c660`], the descriptor getter) with `this` as the only argument,
+/// [`d_base_get_kind_string`], the descriptor getter) with `this` as the only argument,
 /// then `0x801620E0(this)`.
 ///
 /// # Safety
@@ -345,7 +349,7 @@ pub unsafe fn fn_8006c5b0(this: usize, mode: u32) {
 /// high - the two-step vtable load, the `bcctr`, the `bl` target and the
 /// surviving `r3` are all literal. `// unknown:` why the slot result itself is
 /// discarded; the call is kept because it is unconditional in the image.
-pub unsafe fn fn_8006c5c0(this: usize) -> u32 {
+pub unsafe fn d_base_pre_execute(this: usize) -> u32 {
     // observed: `lwz r12,0x60(r3)` / `lwz r12,0x4c(r12)` / `mtspr CTR` /
     // `bcctr`; `r3` is never rewritten, so the slot receives `this` and no
     // other argument (`r4` is untouched and therefore not part of the call).
@@ -387,7 +391,7 @@ pub unsafe fn fn_8006c5c0(this: usize) -> u32 {
 /// high - one raw branch word; the target's body was checked to be `blr`.
 ///
 /// Symbol: `dBase_c::postExecute(fBase_c::MAIN_STATE_e)`
-pub unsafe fn fn_8006c600() {
+pub unsafe fn d_base_post_execute() {
     platform::call0(FN_F_BASE_POST_EXECUTE);
 }
 
@@ -427,7 +431,7 @@ pub unsafe fn fn_8006c600() {
 /// # Confidence
 /// high - the call, the SDA store address, the argument and the surviving `r3`
 /// are literal.
-pub unsafe fn fn_8006c610(this: usize) -> u32 {
+pub unsafe fn d_base_pre_draw(this: usize) -> u32 {
     let value = call0_u32(FN_GET_RANDOM_SEED);
     platform::write_u32(SDA_SAVED_RANDOM_SEED, value);
     platform::call1(FN_F_BASE_PRE_DRAW, this as u32)
@@ -464,7 +468,7 @@ pub unsafe fn fn_8006c610(this: usize) -> u32 {
 /// # Confidence
 /// high - the two immediates are the whole body; the "class descriptor"
 /// reading is `// inferred:` from the embedded `Base_c` name.
-pub unsafe fn fn_8006c660() -> usize {
+pub unsafe fn d_base_get_kind_string() -> usize {
     KIND_STRING_D_BASE
 }
 
@@ -500,13 +504,15 @@ pub unsafe fn fn_8006c660() -> usize {
 /// # Confidence
 /// medium - the stores and addresses are literal; the role of the pair is
 /// inferred from the stub bodies only.
-pub unsafe fn fn_8006c690() {
+pub unsafe fn d_base_init_loader() {
     platform::write_u32(SDA_LOADER_CALLBACK_A, FN_LOADER_RETURN_TWO as u32);
     platform::write_u32(SDA_LOADER_CALLBACK_B, FN_LOADER_NOTHING as u32);
 }
 
 /// Creates a new object of profile `id` as a child of `owner`
-/// (`fBase_c::createChild`). Returns `0` without an owner.
+/// (`fBase_c::createChild`).
+///
+/// Returns `0` without an owner.
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80162b00` at `0x8006C6B0` (4 bytes)
@@ -535,12 +541,12 @@ pub unsafe fn fn_8006c690() {
 /// high - a single `b`, and the target's guard and offset are literal.
 ///
 /// Symbol: `dBase_c::createBase(unsigned short, dBase_c*, unsigned long, unsigned char)`
-pub unsafe fn fn_8006c6b0(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
+pub unsafe fn d_base_create_base(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
     if owner == 0 {
         return 0;
     }
     // `b 0x80162B00` / `b 0x80162A70`: the factory's 0x10 frame sits right under the caller's.
-    platform::in_frame(0x8016_2A70, || crate::resource::registry::fn_80162a70(id, owner.wrapping_add(0x10), arg_c, flag))
+    platform::in_frame(0x8016_2A70, || crate::resource::registry::f_base_f_base_make(id, owner.wrapping_add(0x10), arg_c, flag))
 }
 
 /// Creates a new object of profile `id` with no parent (`fBase_c::createRoot`).
@@ -572,6 +578,6 @@ pub unsafe fn fn_8006c6b0(id: u32, owner: u32, arg_c: u32, flag: u32) -> u32 {
 /// five-word target body.
 ///
 /// Symbol: `dBase_c::createRoot(unsigned short, unsigned long, unsigned char)`
-pub unsafe fn fn_8006c6c0(id: u32, arg_b: u32, flag: u32) -> u32 {
-    platform::in_frame(0x8016_2A70, || crate::resource::registry::fn_80162a70(id, 0, arg_b, flag))
+pub unsafe fn d_base_create_root(id: u32, arg_b: u32, flag: u32) -> u32 {
+    platform::in_frame(0x8016_2A70, || crate::resource::registry::f_base_f_base_make(id, 0, arg_b, flag))
 }

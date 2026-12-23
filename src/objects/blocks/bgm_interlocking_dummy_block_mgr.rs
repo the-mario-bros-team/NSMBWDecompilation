@@ -35,7 +35,7 @@ use crate::game::layouts::{DaBgmInterlockingDummyBlockMgr};
 /// the global at `0x808283E8`.
 ///
 /// # Safety
-/// `actor` must be writable for at least the class object size (`0x3E0` bytes
+/// `actor` must be writable for at least the class object size (`0x400` bytes
 /// in the neighbouring factory) and zero-initialised enough for the helper
 /// constructor.
 ///
@@ -43,7 +43,7 @@ use crate::game::layouts::{DaBgmInterlockingDummyBlockMgr};
 /// medium - the body is explicit, but the class name is inferred from the
 /// neighbouring registration string `s_daBgmInterlockingDummyBlockMgr_c_...`;
 /// this constructor has no string of its own.
-pub unsafe fn fn_806501d0(actor: usize) -> usize {
+pub unsafe fn da_bgm_interlocking_dummy_block_mgr_c(actor: usize) -> usize {
     platform::call1(0x8006_4110, actor as u32);
 
     // observed: class vtables in REL data; 0x807D1018 is a shared interface
@@ -81,14 +81,14 @@ pub unsafe fn fn_806501d0(actor: usize) -> usize {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - constructed actor from [`fn_806501d0`].
+/// * `actor` - constructed actor from [`da_bgm_interlocking_dummy_block_mgr_c`].
 ///
 /// # Returns
 /// Always `1` (the C returns the constant).
 ///
 /// # Side effects
 /// Registers two actor resources with `0x80064680` (ids 2 and 3), then writes
-/// the state id, timers, and five flag bytes.
+/// the state id, timers, and six flag bytes (`+0x3F4`..`+0x3F9`).
 ///
 /// # Safety
 /// `actor` must be a live actor; `actor + 0xAC` must be a valid resource
@@ -119,7 +119,7 @@ pub unsafe fn fn_806503d0(actor: usize) -> u32 {
     1
 }
 
-/// Destroys the actor built by [`fn_806501d0`] and optionally frees storage.
+/// Destroys the actor built by [`da_bgm_interlocking_dummy_block_mgr_c`] and optionally frees storage.
 ///
 /// # Original
 /// `FUN_80650600`, `0x80650600`, 120 bytes,
@@ -269,21 +269,21 @@ pub unsafe fn fn_80650980(actor: usize, free: i32) -> usize {
 /// None.
 ///
 /// # Returns
-/// Nothing; the constructor's result is discarded, matching the C.
+/// The allocated object pointer, or `0`; the constructor's result is discarded.
 ///
 /// # Side effects
-/// Allocates through `0x801628C0` and, on success, calls [`fn_806501d0`].
+/// Allocates through `0x801628C0` and, on success, calls [`da_bgm_interlocking_dummy_block_mgr_c`].
 ///
 /// # Safety
 /// Must run on the target allocator.
 ///
 /// # Confidence
 /// medium - the size and call are literal, but Ghidra drops the constructor's
-/// `this`; it is restored from the allocation, as in [`fn_80601d50`].
-pub unsafe fn fn_806501a0() -> usize {
+/// `this`; it is restored from the allocation, as in [`d_character_change_select_base_c_class_init`].
+pub unsafe fn class_init_806501a0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x400) as usize;
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8065_01D0u32), || fn_806501d0(object));
+        crate::platform::in_frame(crate::platform::rel(0x8065_01D0u32), || da_bgm_interlocking_dummy_block_mgr_c(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
@@ -350,7 +350,7 @@ pub unsafe fn fn_80650390(object: usize, free: i32) -> usize {
 /// Returns `3600.0` divided by a fresh unsigned 16-bit timer sample.
 ///
 /// Calls `0x8006A230` twice, discards the first result, masks the second to its
-/// low halfword, widens it through the `0x43300000`/`2^52` ladder and divides
+/// low halfword, converts it to `f32` and divides
 /// `0x807C8718` (`3600.0`) by it.
 ///
 /// # Original

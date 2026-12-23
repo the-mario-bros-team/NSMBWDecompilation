@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftBalance};
 use crate::game::layouts::{DAcPy, DaLiftBalanceLift, DaLiftBalanceObject};
+use crate::game::layouts::{DaLiftBalanceNode};
 
 
 /// Notifies the ride state machine when the player count reaches the target.
@@ -37,7 +38,7 @@ use crate::game::layouts::{DAcPy, DaLiftBalanceLift, DaLiftBalanceObject};
 /// high - the compare and the interface switch are explicit.
 /// `// unknown:` the three probe outputs at `sp+0x10`, `sp+0x0C`, `sp+0x08` are
 /// only four and twelve bytes wide in the frame.
-pub unsafe fn fn_806c7ba0(actor: usize) {
+pub unsafe fn execute_state_wait_806c7ba0(actor: usize) {
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 0x1C]);
     let base = scratch.as_mut_ptr();
     let count = abi_call4!(
@@ -90,7 +91,7 @@ pub unsafe fn fn_806c7ba0(actor: usize) {
 /// `0x806C7E40..0x806C7E74` compute `-(raw * 4096 + 0x80000) / 4096`, i.e.
 /// exactly `-(raw + 128.0)`, not the `(raw - 0x80000) / 4096` the wave-151 spec
 /// prose states: `neg r3,r0` runs before `addis r0,r3,-8`.
-pub unsafe fn fn_806c7c20(this: usize) {
+pub unsafe fn execute_state_move_806c7c20(this: usize) {
     let mut pos = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let mut hit = crate::platform::GuestLocal::<i32>::new( 0i32);
     let mut flags = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -416,7 +417,7 @@ pub unsafe fn fn_806c7a70(_actor: usize, lift: usize) {
 /// # Confidence
 /// medium - the size, vtable, field offsets and call targets are literal; the
 /// class identity and the callees' contracts are `// unknown:`.
-pub unsafe fn fn_806c7360() -> usize {
+pub unsafe fn class_init_806c7360() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A0u32) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
@@ -452,7 +453,7 @@ pub unsafe fn fn_806c7360() -> usize {
 ///
 /// # Returns
 /// The number of kind `1`/`2` objects seen; the caller compares it against
-/// `+0x49B` (`fn_806c7ba0`, `fn_806c7c20` read it the same way).
+/// `+0x49B` (`execute_state_wait_806c7ba0`, `execute_state_move_806c7c20` read it the same way).
 ///
 /// # Side effects
 /// Writes the three out-parameters, `object + 0x459`, and decrements the
@@ -463,7 +464,7 @@ pub unsafe fn fn_806c7360() -> usize {
 /// writable for their stated widths.
 ///
 /// # Confidence
-/// high - the argument order is confirmed by [`fn_806c7ba0`]/`fn_806c7c20`
+/// high - the argument order is confirmed by [`execute_state_wait_806c7ba0`]/`execute_state_move_806c7c20`
 /// (`r4` float sum, `r5` adopted word, `r6` flag word), the `0x49F` test is the
 /// `rlwinm` sign-bit extract Ghidra prints as `-1 < (char)`, and the constants
 /// `0x807CB100 = -60.0` / `0x807CB104 = 0.0` were read from the REL.
@@ -485,12 +486,12 @@ pub unsafe fn fn_806c7890(
     let mut node = crate::game::layouts::DaLiftBalance::at(this as usize).unk_440() as usize;
 
     while node != 0 {
-        let object = platform::read_u32(node + 4) as usize;
+        let object = DaLiftBalanceNode::at(node).unk_4() as usize;
         let kind = DaLiftBalanceObject::at(object).unk_38c();
 
         if kind == 1 || kind == 2 {
             count += 1;
-            let distance = platform::read_f32(node + 0x24) + bias;
+            let distance = DaLiftBalanceNode::at(node).unk_24() + bias;
             platform::write_f32(total as usize, platform::read_f32(total as usize) + distance);
 
             let state = DaLiftBalanceObject::at(object).unk_10d4();
@@ -508,12 +509,12 @@ pub unsafe fn fn_806c7890(
         } else if kind == 3
             && platform::call2(0x8006_EF40, (object + 0x1EC) as u32, 0) != 0
         {
-            let distance = platform::read_f32(node + 0x24) + bias;
+            let distance = DaLiftBalanceNode::at(node).unk_24() + bias;
             DaLiftBalanceObject::at(object).set_unk_459((distance < platform::read_f32(crate::platform::rel(0x807C_B104))) as u8);
             crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || fn_806c7a70(this, object));
         }
 
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftBalanceNode::at(node).unk_c() as usize;
     }
 
     if timer != 0 {

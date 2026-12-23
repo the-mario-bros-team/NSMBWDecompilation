@@ -39,7 +39,7 @@ use crate::game::layouts::DYesNoWindow;
 /// # Confidence
 /// high - every store and both constructor calls are explicit. The class name
 /// comes from the registration strings in [`fn_80634cf0`].
-pub unsafe fn fn_806356a0(screen: usize) -> usize {
+pub unsafe fn otehon_clear_construct(screen: usize) -> usize {
     let otehon_clear = DOtehonClear::at(screen);
     // observed: Ghidra drops the `this` argument of 0x8006C420; the sibling
     // screen constructors pass the new object.
@@ -208,7 +208,7 @@ pub unsafe fn fn_80635840(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the flow and addresses are explicit; the exact input-bit and
 /// `0x900` meanings are inferred from the neighbouring select-screen code.
-pub unsafe fn fn_80635b10(handler: usize) {
+pub unsafe fn otehon_clear_execute_state_yes_no_window_select_wait(handler: usize) {
     let otehon_clear = DOtehonClear::at(handler);
     let owner = otehon_clear.yes_no_window() as usize;
     if DYesNoWindow::at(owner).unk_297() != 0 {
@@ -238,7 +238,7 @@ pub unsafe fn fn_80635b10(handler: usize) {
 
 /// Handles the player-count screen's alternate confirm input.
 ///
-/// This is the larger sibling of [`fn_80635b10`]. In addition to the same two
+/// This is the larger sibling of [`otehon_clear_execute_state_yes_no_window_select_wait`]. In addition to the same two
 /// button-mask probes and the `0x900` view query, it consults the handler's
 /// `+0xB0` pointer and `+0xB9` byte before setting the exit flag, and it
 /// dispatches state `0x80826A20`.
@@ -265,7 +265,7 @@ pub unsafe fn fn_80635b10(handler: usize) {
 /// # Confidence
 /// medium - flow and addresses are explicit; the `+0xB0`/`+0xB9` roles and the
 /// input-bit meanings are inferred from the surrounding screen code.
-pub unsafe fn fn_80635d00(handler: usize) {
+pub unsafe fn otehon_clear_execute_state_clear_confirmation_select_wait(handler: usize) {
     let otehon_clear = DOtehonClear::at(handler);
     let owner = otehon_clear.yes_no_window() as usize;
     if DYesNoWindow::at(owner).unk_297() != 0 {
@@ -326,7 +326,7 @@ pub unsafe fn fn_80635d00(handler: usize) {
 /// # Confidence
 /// high - the branch tree and both virtual slots are explicit; the global byte
 /// is written at the literal address the C shows.
-pub unsafe fn fn_80635ea0(handler: usize) {
+pub unsafe fn otehon_clear_initialize_state_scene_change_wait(handler: usize) {
     let otehon_clear = DOtehonClear::at(handler);
     let animation = otehon_clear.unk_b0() as usize;
     otehon_clear.set_unk_b6(1);

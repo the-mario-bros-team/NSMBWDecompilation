@@ -1,7 +1,7 @@
 //! `daPlBase_c`, the base class of the players and Yoshi: movement, terrain
 //! collision, damage, power-ups and the demo (cutscene) states.
 //!
-//! Start at [`fn_800460d0`], the constructor, then `create` (`0x80046A50`) and
+//! Start at [`da_pl_base_ctor`], the constructor, then `create` (`0x80046A50`) and
 //! the `executeState_*` and `executeDemo*` functions.
 //!
 //! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
@@ -9,6 +9,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlUnk8008e3d0};
+use crate::game::layouts::{MVec3, SFStateVirtualID};
 use crate::game::layouts::{DaTagWind, PlUnk80429fc0, PlUnk8042a070};
 use crate::game::layouts::{DCc, FBase};
 use crate::game::layouts::{DBg, DBgCtr, DBgParameter, DPyMdlBase, DPyMdlMng, DScStage, DaPyDemoMng};
@@ -46,7 +48,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaPlBase};
 /// # Confidence
 /// medium - the call and string are observed; "miss hit effect" is inferred
 /// from the string name.
-pub unsafe fn fn_80048c40(actor: usize) {
+pub unsafe fn da_pl_base_set_vs_pl_hip_attack_effect(actor: usize) {
     // observed 0x80048C44: `lbz` then 0x80048C50 `extsb`; the index is
     // sign-extended before being passed.
     let player = DActor::at(actor as usize).owner_player() as i32 as u32;
@@ -89,7 +91,7 @@ pub unsafe fn fn_80048c40(actor: usize) {
 /// high - `lfs`, `fabs`, `fcmpu`, `bge`, `lbz` and the `0x04` mask are all
 /// visible. The threshold comes from `0x8042B8C4` = `0.5f` (`r2-0x77BC`).
 /// The "on ground" reading of bit 2 is inferred.
-pub unsafe fn fn_8004b160(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_saka_reverse(player: usize) -> u32 {
     // observed 0x8004B160: f1 = [player+0x10C]; 0x8004B164: f0 = [0x8042B8C4]
     // = 0.5f; fabs(f1); `fcmpo` + `bc 4,0` (branch if not less) skips the
     // body unless |speed| < 0.5, so NaN returns 0.
@@ -127,7 +129,7 @@ pub unsafe fn fn_8004b160(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask and branch are directly observed.
-pub unsafe fn fn_8004b1a0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_is_saka(player: usize) -> u32 {
     // observed 0x8004B1A0..0x8004B1B8: `lwz r0,0x10D8(r3)`; test `0x80`.
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 0x80) != 0 {
         1
@@ -140,7 +142,7 @@ pub unsafe fn fn_8004b1a0(player: usize) -> u32 {
 // 0x8004B1C0 - flag plus animation-state predicate
 // ---------------------------------------------------------------------------
 
-/// Reports whether [`fn_8004b1a0`] is set and the animation byte at `+0x1EC`
+/// Reports whether [`da_pl_base_is_saka`] is set and the animation byte at `+0x1EC`
 /// is not `10`.
 ///
 /// # Original
@@ -165,9 +167,9 @@ pub unsafe fn fn_8004b1a0(player: usize) -> u32 {
 /// high - `0x8004B1A0` is called with `player` in `r3` (Ghidra omits the
 /// argument), and the second call is `0x80070720(player + 0x1EC)`, whose
 /// result is masked to 16 bits and compared with `10`.
-pub unsafe fn fn_8004b1c0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_is_slip_saka(player: usize) -> u32 {
     // observed 0x8004B1D0/0x8004B1D4: r3 = player; bl 0x8004B1A0.
-    if fn_8004b1a0(player) == 0 {
+    if da_pl_base_is_saka(player) == 0 {
         return 0;
     }
 
@@ -219,7 +221,7 @@ pub unsafe fn fn_8004b1c0(player: usize) -> u32 {
 /// Ghidra's signature has one argument and drops `direction`. The raw code
 /// forwards `r4` into `0x80070820` at `0x8004B53C`, and caller `0x8004BAC0`
 /// passes a second argument. The two-argument form below is the correct one.
-pub unsafe fn fn_8004b520(player: usize, direction: u32) -> f32 {
+pub unsafe fn da_pl_base_get_saka_stop_accele(player: usize, direction: u32) -> f32 {
     // observed 0x8004B538/0x8004B53C: 0x80070820(player + 0x1EC, direction).
     let column = platform::call2(0x8007_0820, (player + ACTOR_ANIM) as u32, direction);
     // observed 0x8004B544/0x8004B548: 0x80070760(player + 0x1EC).
@@ -263,7 +265,7 @@ pub unsafe fn fn_8004b520(player: usize, direction: u32) -> f32 {
 /// # Confidence
 /// high - branch order and masks are observed; the "pose" reading is inferred
 /// from the three-way result and the animation consumers.
-pub unsafe fn fn_8004bf00(player: usize, ignore_event: u32) -> u32 {
+pub unsafe fn da_pl_base_get_power_change_type(player: usize, ignore_event: u32) -> u32 {
     // observed 0x8004BF08..0x8004BF30: if the second argument is zero, test
     // event flag 0xAD and return 0 when set.
     if ignore_event == 0 && platform::call2(0x8005_6CF0, player as u32, 0xAD) != 0 {
@@ -310,7 +312,7 @@ pub unsafe fn fn_8004bf00(player: usize, ignore_event: u32) -> u32 {
 /// # Confidence
 /// high for the comparison and call; the effect name is observed, the
 /// "smoke when in state 7" reading is inferred.
-pub unsafe fn fn_8004cd20(player: usize) -> bool {
+pub unsafe fn da_pl_base_set_sand_funsui_land_effect(player: usize) -> bool {
     // observed 0x8004CD30/0x8004CD34: `lwz` + `cmpwi 7`.
     let matched = crate::game::layouts::DaPlBase::at(player as usize).state() == 7;
     if matched {
@@ -371,7 +373,7 @@ pub unsafe fn fn_8004cd20(player: usize) -> bool {
 /// # Confidence
 /// medium - the predicate is fully explicit; Ghidra drops the argument of the
 /// vtable call, so `player` is passed based on the live `r3` at the call site.
-pub unsafe fn fn_8004b290(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_slip(player: usize) -> u32 {
     let slow_and_flagged = crate::game::layouts::DBaseActor::at(player as usize).forward_speed() <= 0.0
         && (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x0008_0000) != 0;
     if slow_and_flagged || (crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 0x08) == 0 {
@@ -388,13 +390,13 @@ pub unsafe fn fn_8004b290(player: usize) -> u32 {
 // 0x8004B2F0 - gated variant of the fast-animation predicate
 // ---------------------------------------------------------------------------
 
-/// Same decision as [`fn_8004b290`], with an extra `+0x10D4 & 0x4000` gate and
-/// an animation-state test through [`fn_8004b1c0`].
+/// Same decision as [`da_pl_base_check_slip`], with an extra `+0x10D4 & 0x4000` gate and
+/// an animation-state test through [`da_pl_base_is_slip_saka`].
 ///
 /// Returns `0` when:
 /// * bit `0x4000` of `+0x10D4` is set;
 /// * speed is `<= 0.0` and bit `0x00080000` is set; or
-/// * bit `0x08` of `+0x10D8` is clear **and** [`fn_8004b1c0`] returns `0`.
+/// * bit `0x08` of `+0x10D8` is clear **and** [`da_pl_base_is_slip_saka`] returns `0`.
 ///
 /// Otherwise calls vtable slot `+0x398(actor)` and returns `1`.
 ///
@@ -410,14 +412,14 @@ pub unsafe fn fn_8004b290(player: usize) -> u32 {
 /// `0` or `1` as described above.
 ///
 /// # Side effects
-/// Calls [`fn_8004b1c0`] and possibly vtable slot `+0x398`.
+/// Calls [`da_pl_base_is_slip_saka`] and possibly vtable slot `+0x398`.
 ///
 /// # Safety
-/// As [`fn_8004b290`].
+/// As [`da_pl_base_check_slip`].
 ///
 /// # Confidence
 /// high - every condition and the vtable call are explicit.
-pub unsafe fn fn_8004b2f0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_crouch_slip(player: usize) -> u32 {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x4000) != 0 {
         return 0;
     }
@@ -425,7 +427,7 @@ pub unsafe fn fn_8004b2f0(player: usize) -> u32 {
     let slow_and_flagged = crate::game::layouts::DBaseActor::at(player as usize).forward_speed() <= 0.0
         && (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x0008_0000) != 0;
     let no_flag_and_idle = (crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 0x08) == 0
-        && fn_8004b1c0(player) == 0;
+        && da_pl_base_is_slip_saka(player) == 0;
     if slow_and_flagged || no_flag_and_idle {
         return 0;
     }
@@ -475,7 +477,7 @@ pub unsafe fn fn_8004b2f0(player: usize) -> u32 {
 /// # Confidence
 /// high - the branch order and masks are visible; the flag names are inferred
 /// from the four mask helpers.
-pub unsafe fn fn_8004b380(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_slip_end_key(player: usize) -> u32 {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x01) == 0 {
         return 0;
     }
@@ -511,7 +513,7 @@ pub unsafe fn fn_8004b380(player: usize) -> u32 {
 /// Returns the actor's animation rate as `Â±4.0`, or `0.0` when the `+0x80`
 /// flag is clear.
 ///
-/// When [`fn_8004b1a0`] is set, the direction byte from `0x800707E0` selects
+/// When [`da_pl_base_is_saka`] is set, the direction byte from `0x800707E0` selects
 /// `+1.0` (direction `0`) or `-1.0` (direction `1`) from `0x8042B840`; the
 /// result is multiplied by `4.0f`.
 ///
@@ -535,9 +537,9 @@ pub unsafe fn fn_8004b380(player: usize) -> u32 {
 /// # Confidence
 /// high - the constants were verified in `main.elf`; the table index is only
 /// `0` or `1` because `0x800707E0` returns a boolean.
-pub unsafe fn fn_8004b460(player: usize) -> f32 {
+pub unsafe fn da_pl_base_get_slip_max_speed_f(player: usize) -> f32 {
     // observed: Ghidra drops the argument of FUN_8004b1a0; it is `player`.
-    if fn_8004b1a0(player) == 0 {
+    if da_pl_base_is_saka(player) == 0 {
         return 0.0;
     }
 
@@ -572,13 +574,13 @@ pub unsafe fn fn_8004b460(player: usize) -> f32 {
 /// `player + 0x1EC` must be live; the computed index is unchecked.
 ///
 /// # Confidence
-/// high - same shape as [`fn_8004b520`]; the base table is verified.
+/// high - same shape as [`da_pl_base_get_saka_stop_accele`]; the base table is verified.
 ///
 /// # Ghidra disagreement
 /// Ghidra prints one argument and drops `direction`. The sibling
-/// [`fn_8004b520`] and `0x8004BAC0` show that `0x80070820` takes the direction
+/// [`da_pl_base_get_saka_stop_accele`] and `0x8004BAC0` show that `0x80070820` takes the direction
 /// in `r4`; the second argument is preserved here.
-pub unsafe fn fn_8004b4c0(player: usize, direction: u32) -> f32 {
+pub unsafe fn da_pl_base_get_saka_max_speed_ratio(player: usize, direction: u32) -> f32 {
     let column = platform::call2(
         0x8007_0820,
         (player + ACTOR_ANIM) as u32,
@@ -611,14 +613,14 @@ pub unsafe fn fn_8004b4c0(player: usize, direction: u32) -> f32 {
 /// None.
 ///
 /// # Safety
-/// As [`fn_8004b4c0`].
+/// As [`da_pl_base_get_saka_max_speed_ratio`].
 ///
 /// # Confidence
-/// high - same shape as [`fn_8004b4c0`], different table.
+/// high - same shape as [`da_pl_base_get_saka_max_speed_ratio`], different table.
 ///
 /// # Ghidra disagreement
-/// As [`fn_8004b4c0`]: `direction` is dropped by Ghidra but present in `r4`.
-pub unsafe fn fn_8004b580(player: usize, direction: u32) -> f32 {
+/// As [`da_pl_base_get_saka_max_speed_ratio`]: `direction` is dropped by Ghidra but present in `r4`.
+pub unsafe fn da_pl_base_get_saka_move_accele(player: usize, direction: u32) -> f32 {
     let column = platform::call2(
         0x8007_0820,
         (player + ACTOR_ANIM) as u32,
@@ -654,7 +656,7 @@ pub unsafe fn fn_8004b580(player: usize, direction: u32) -> f32 {
 ///
 /// # Confidence
 /// high - the three address components are explicit.
-pub unsafe fn fn_8004b5e0(player: usize) -> f32 {
+pub unsafe fn da_pl_base_get_ice_saka_slip_off_speed(player: usize) -> f32 {
     let column = platform::call1(0x8007_07E0, (player + ACTOR_ANIM) as u32);
     let row = platform::call1(0x8007_0760, (player + ACTOR_ANIM) as u32);
     platform::read_f32(0x802E_EA2C + (column as usize) * 4 + (row as usize) * 0x0C)
@@ -698,7 +700,7 @@ pub unsafe fn fn_8004b5e0(player: usize) -> f32 {
 /// # Confidence
 /// high - branches and clamp order are explicit; table and half constant were
 /// verified in `main.elf`.
-pub unsafe fn fn_8004b640(player: usize) -> u32 {
+pub unsafe fn da_pl_base_set_sand_move_speed(player: usize) -> u32 {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000) == 0 {
         return 0;
     }
@@ -737,9 +739,9 @@ pub unsafe fn fn_8004b640(player: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Updates the vertical speed `+0x110` from the movement state and the model
-/// scale when [`fn_8004b640`] did not already handle it.
+/// scale when [`da_pl_base_set_sand_move_speed`] did not already handle it.
 ///
-/// If the flag gate in [`fn_8004b640`] fails, this function asks
+/// If the flag gate in [`da_pl_base_set_sand_move_speed`] fails, this function asks
 /// `0x8005E7A0(+0xEA4, &entry)` again. With no state it stores `0.0`;
 /// otherwise it multiplies the direction scale by the model's first float, or
 /// by the model's `+0x08` float when `0x8005E610` reports the alternate model.
@@ -764,9 +766,9 @@ pub unsafe fn fn_8004b640(player: usize) -> u32 {
 /// # Confidence
 /// medium - the branches are explicit; the meaning of the two model floats is
 /// inferred from their use as a scale.
-pub unsafe fn fn_8004b9a0(player: usize) {
+pub unsafe fn da_pl_base_simple_move_speed_set(player: usize) {
     // observed: Ghidra drops the argument of FUN_8004B640; it is `player`.
-    if fn_8004b640(player) != 0 {
+    if da_pl_base_set_sand_move_speed(player) != 0 {
         return;
     }
 
@@ -825,7 +827,7 @@ pub unsafe fn fn_8004b9a0(player: usize) {
 /// # Confidence
 /// medium - the branch is explicit; the role of model `+0x1C` is inferred
 /// from the speed field it feeds.
-pub unsafe fn fn_8004ba50(player: usize) {
+pub unsafe fn da_pl_base_grand_power_set(player: usize) {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000) == 0 {
         let flag = platform::call2(0x8005_6CF0, player as u32, 0x30) != 0;
         // unknown: 0x8004BAC0 is the untranslated horizontal-speed dispatcher.
@@ -866,7 +868,7 @@ pub unsafe fn fn_8004ba50(player: usize) {
 ///
 /// # Confidence
 /// high - one branch and two calls are explicit.
-pub unsafe fn fn_8004c4f0(player: usize) {
+pub unsafe fn da_pl_base_set_jump_gravity(player: usize) {
     if (crate::game::layouts::DaPlBase::at(player as usize).unk_106c() as i32) == 0 {
         if platform::call1(0x8005_E740, (player + ACTOR_MOVE_STATE) as u32) == 0 {
             platform::call1(0x8004_C620, player as u32);
@@ -890,7 +892,7 @@ pub unsafe fn fn_8004c4f0(player: usize) {
 /// set.
 ///
 /// If `+0x10D4` has neither `0x10000000` nor `0x08000000`, the function first
-/// calls [`fn_8004cd20`] (the state-7 smoke path); when that returns `0` and
+/// calls [`da_pl_base_set_sand_funsui_land_effect`] (the state-7 smoke path); when that returns `0` and
 /// `param_2 == 1`, it calls `0x8004CC10(player)`. In the flag-set case it calls
 /// `0x8004D510(player)` and sets event flag `0x0E` through `0x80056C70`.
 ///
@@ -915,13 +917,13 @@ pub unsafe fn fn_8004c4f0(player: usize) {
 /// # Confidence
 /// medium - the flow is explicit; `0x8004D510` has no printed argument, so
 /// `player` is supplied from the live `r3`.
-pub unsafe fn fn_8004cd80(player: usize, param_2: u32) {
+pub unsafe fn da_pl_base_set_start_jump_effect(player: usize, param_2: u32) {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x01) == 0 {
         return;
     }
 
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000) == 0 {
-        if !fn_8004cd20(player) && param_2 == 1 {
+        if !da_pl_base_set_sand_funsui_land_effect(player) && param_2 == 1 {
             platform::call1(0x8004_CC10, player as u32);
         }
     } else {
@@ -937,7 +939,7 @@ pub unsafe fn fn_8004cd80(player: usize, param_2: u32) {
 // ---------------------------------------------------------------------------
 
 /// Alternate landing path: calls vtable slot `+0x414` first, then the same
-/// state-7/`0x8004CC10` decision as [`fn_8004cd80`].
+/// state-7/`0x8004CC10` decision as [`da_pl_base_set_start_jump_effect`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8004CE00` at `0x8004CE00` (100 bytes)
@@ -959,11 +961,11 @@ pub unsafe fn fn_8004cd80(player: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - both calls and the guards are literal in the listing.
-pub unsafe fn fn_8004ce00(player: usize, param_2: u32) {
+pub unsafe fn da_pl_base_set_land_jump_effect(player: usize, param_2: u32) {
     // `r4` is still `param_2` at the virtual call (`0x8004CE10 mr r31,r4`;
     // nothing writes `r4` before `0x8004CE28 bcctr`).
     call_actor_slot(player, 0x414, param_2);
-    if !fn_8004cd20(player) && param_2 == 1 {
+    if !da_pl_base_set_sand_funsui_land_effect(player) && param_2 == 1 {
         platform::call1(0x8004_CC10, player as u32);
     }
 }
@@ -1003,7 +1005,7 @@ pub unsafe fn fn_8004ce00(player: usize, param_2: u32) {
 /// # Confidence
 /// medium - the call shape and string are observed; the scale table's role is
 /// inferred from its use as the effect size.
-pub unsafe fn fn_8004ce70(player: usize, owner: u32) {
+pub unsafe fn da_pl_base_set_slip_on_water_effect(player: usize, owner: u32) {
     let raw_scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
     let scale = platform::read_f32(FOOT_WATER_SCALE + (raw_scale as u8 as usize) * 4);
 
@@ -1030,7 +1032,7 @@ pub unsafe fn fn_8004ce70(player: usize, owner: u32) {
 // 0x8004CFD0 - brake-smoke effect
 // ---------------------------------------------------------------------------
 
-/// Spawns the brake-smoke effect, or delegates to [`fn_8004ce70`] in state `5`.
+/// Spawns the brake-smoke effect, or delegates to [`da_pl_base_set_slip_on_water_effect`] in state `5`.
 ///
 /// The effect name is selected from the pointer table at `0x80308030` with
 /// index `state * 2 + (stage != 3)`, where `state` is `+0x111C` and `stage` is
@@ -1049,7 +1051,7 @@ pub unsafe fn fn_8004ce70(player: usize, owner: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_8004ce70`] or `0x8008FC80` (seven arguments).
+/// May call [`da_pl_base_set_slip_on_water_effect`] or `0x8008FC80` (seven arguments).
 ///
 /// # Safety
 /// `player` must be live; the selected table entry must be a readable string
@@ -1058,10 +1060,10 @@ pub unsafe fn fn_8004ce70(player: usize, owner: u32) {
 /// # Confidence
 /// medium - the table indexing and call shape are explicit; the meaning of
 /// `param_2` and the string contents are inferred from the sibling effects.
-pub unsafe fn fn_8004cfd0(player: usize, param_2: u32) {
+pub unsafe fn da_pl_base_set_brake_smoke_effect(player: usize, param_2: u32) {
     let state = crate::game::layouts::DaPlBase::at(player as usize).state() as i32;
     if state == 5 {
-        fn_8004ce70(player, (player + 0x948) as u32);
+        da_pl_base_set_slip_on_water_effect(player, (player + 0x948) as u32);
         return;
     }
 
@@ -1115,7 +1117,7 @@ pub unsafe fn fn_8004cfd0(player: usize, param_2: u32) {
 /// # Confidence
 /// medium - the latch and vtable slot are explicit; the argument of the
 /// argument-less virtual call is supplied as the interface object itself.
-pub unsafe fn fn_8004d210(player: usize) {
+pub unsafe fn da_pl_base_fade_out_turn_effect(player: usize) {
     if DaPlBase::at(player as usize).unk_5ac() == 1 {
         let interface = player + 0x494;
         call_interface_slot(interface, 0x14, interface as u32);
@@ -1154,7 +1156,7 @@ pub unsafe fn fn_8004d210(player: usize) {
 ///
 /// # Confidence
 /// high - the table values were verified in `main.elf`.
-pub unsafe fn fn_8004d5a0(player: usize) {
+pub unsafe fn da_pl_base_set_sound_ply_mode(player: usize) {
     let index = (DaPlBase::at(player as usize).powerup() as i32) as isize;
     let entry = (PREVIEW_ID_TABLE as isize).wrapping_add(index * 4) as usize;
     DaPlBase::at(player as usize).set_unk_e9c(platform::read_u32(entry));
@@ -1168,12 +1170,12 @@ pub unsafe fn fn_8004d5a0(player: usize) {
 /// predicate, movement state and event flags.
 ///
 /// The function is the shared dispatcher used by the player state machine:
-/// * when [`fn_8004b1a0`] is clear, it either writes a small `0.05`/`0.09`
-///   animation rate and calls [`fn_8004c1e0`], or hands off to `0x8004BC80`;
+/// * when [`da_pl_base_is_saka`] is clear, it either writes a small `0.05`/`0.09`
+///   animation rate and calls [`da_pl_base_ice_power_change`], or hands off to `0x8004BC80`;
 /// * otherwise it takes the signed direction from the speed sign, reads
-///   [`fn_8004b580`], refines the rate through `0x80070820` and the
+///   [`da_pl_base_get_saka_move_accele`], refines the rate through `0x80070820` and the
 ///   `0x802EEAC0` table, and finally consults the movement entry from
-///   `0x8005E7A0` to choose [`fn_8004b520`], the model's `+0x18` float, or the
+///   `0x8005E7A0` to choose [`da_pl_base_get_saka_stop_accele`], the model's `+0x18` float, or the
 ///   normal rate.
 ///
 /// # Original
@@ -1184,7 +1186,7 @@ pub unsafe fn fn_8004d5a0(player: usize) {
 /// # Arguments
 /// - `player`: gameplay player object.
 /// - `param_2`: `1` selects the short animation-rate branch, `0` the full
-///   movement-state branch. The value is also forwarded to [`fn_8004c1e0`].
+///   movement-state branch. The value is also forwarded to [`da_pl_base_ice_power_change`].
 ///
 /// # Returns
 /// Nothing.
@@ -1201,8 +1203,8 @@ pub unsafe fn fn_8004d5a0(player: usize) {
 /// # Confidence
 /// medium - the control flow and constants were verified against `main.elf`;
 /// the individual state meanings are inferred from their use.
-pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
-    if fn_8004b1a0(player) == 0 {
+pub unsafe fn da_pl_base_slip_power_set(player: usize, param_2: u32) {
+    if da_pl_base_is_saka(player) == 0 {
         if param_2 == 1 {
             // observed 0x8004BB24: event flag 0x31 picks 0.09, clear picks 0.05.
             let rate = if platform::call2(0x8005_6CF0, player as u32, 0x31) == 0 {
@@ -1211,11 +1213,11 @@ pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
                 ANIM_RATE_FAST
             };
             crate::game::layouts::DBaseActor::at(player as usize).set_accel(rate);
-            fn_8004c1e0(player, 1);
+            da_pl_base_ice_power_change(player, 1);
         } else {
             // observed: 0x8004BC80 is the full animation-rate selection path;
             // it reads the same pose state and is called only here.
-            fn_8004bc80(player);
+            da_pl_base_normal_power_set(player);
         }
         return;
     }
@@ -1224,7 +1226,7 @@ pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
     // is 1 only when `speed < 0.0`; it is reused by the 0x8004B520 lookup.
     let mut entry = crate::platform::GuestLocal::new( [0u32; 3]);
     entry[0] = (crate::game::layouts::DBaseActor::at(player as usize).forward_speed() < 0.0) as u32;
-    crate::game::layouts::DBaseActor::at(player as usize).set_accel(fn_8004b580(player, entry[0]));
+    crate::game::layouts::DBaseActor::at(player as usize).set_accel(da_pl_base_get_saka_move_accele(player, entry[0]));
 
     if platform::call2(
         0x8005_E7A0,
@@ -1250,7 +1252,7 @@ pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
             entry.as_mut_ptr() as u32,
         ) == 0
         {
-            crate::game::layouts::DBaseActor::at(player as usize).set_accel(fn_8004b520(player, entry[0] & 0xFF));
+            crate::game::layouts::DBaseActor::at(player as usize).set_accel(da_pl_base_get_saka_stop_accele(player, entry[0] & 0xFF));
             if platform::call2(0x8005_6CF0, player as u32, 0x89) != 0 {
                 crate::game::layouts::DBaseActor::at(player as usize).set_accel(ANIM_RATE_BOOST * crate::game::layouts::DBaseActor::at(player as usize).accel());
             }
@@ -1272,7 +1274,7 @@ pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
         }
     }
 
-    fn_8004c1e0(player, param_2);
+    da_pl_base_ice_power_change(player, param_2);
 }
 
 // ---------------------------------------------------------------------------
@@ -1282,7 +1284,7 @@ pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
 /// Scales `+0x11C` (animation rate) by one of `0.375`, `0.25` or `0.004`
 /// according to the three-way pose state and the movement entry.
 ///
-/// It only acts when [`fn_8004bf00`] returns `1`, or `2` with `param_2 == 1`.
+/// It only acts when [`da_pl_base_get_power_change_type`] returns `1`, or `2` with `param_2 == 1`.
 /// With a zero target speed `+0x110`, a fast-animation or `0.5 <= |speed|`
 /// gate chooses `0.375`, otherwise the rate becomes `0.004`. With a non-zero
 /// target, a negative `speed * target` still applies `0.375`; otherwise the
@@ -1295,14 +1297,14 @@ pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
 ///
 /// # Arguments
 /// - `player`: gameplay player object.
-/// - `param_2`: forwarded from [`fn_8004bac0`]; `1` treats pose state `2` as
+/// - `param_2`: forwarded from [`da_pl_base_slip_power_set`]; `1` treats pose state `2` as
 ///   active.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x11C`; calls [`fn_8004bf00`] and [`fn_8004b1a0`].
+/// Writes `+0x11C`; calls [`da_pl_base_get_power_change_type`] and [`da_pl_base_is_saka`].
 ///
 /// # Safety
 /// `player` must point to a readable/writable player object.
@@ -1310,8 +1312,8 @@ pub unsafe fn fn_8004bac0(player: usize, param_2: u32) {
 /// # Confidence
 /// high - every constant and branch was checked against the instruction
 /// stream at `0x8004C1E0..0x8004C304`.
-pub unsafe fn fn_8004c1e0(player: usize, param_2: u32) {
-    let pose = fn_8004bf00(player, 0);
+pub unsafe fn da_pl_base_ice_power_change(player: usize, param_2: u32) {
+    let pose = da_pl_base_get_power_change_type(player, 0);
     if pose != 1 && !(pose == 2 && param_2 == 1) {
         return;
     }
@@ -1319,7 +1321,7 @@ pub unsafe fn fn_8004c1e0(player: usize, param_2: u32) {
     let target = crate::game::layouts::DBaseActor::at(player as usize).forward_speed_target();
     if target == 0.0 {
         // observed 0x8004C2A8: fast animation or |speed| >= 0.5 keeps 0.375.
-        if fn_8004b1a0(player) != 0
+        if da_pl_base_is_saka(player) != 0
             || 0.5 <= crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs()
         {
             crate::game::layouts::DBaseActor::at(player as usize).set_accel(ANIM_RATE_DAMP * crate::game::layouts::DBaseActor::at(player as usize).accel());
@@ -1333,7 +1335,7 @@ pub unsafe fn fn_8004c1e0(player: usize, param_2: u32) {
         if param_2 != 0 {
             return;
         }
-        if fn_8004b1a0(player) == 0 {
+        if da_pl_base_is_saka(player) == 0 {
             if crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs() < 0.5 {
                 crate::game::layouts::DBaseActor::at(player as usize).set_accel(ANIM_RATE_DAMP_LOW * crate::game::layouts::DBaseActor::at(player as usize).accel());
             }
@@ -1352,7 +1354,7 @@ pub unsafe fn fn_8004c1e0(player: usize, param_2: u32) {
 /// Updates the target speed `+0x114` from the model or the landing helper.
 ///
 /// When event flag `0x98` is clear, the ground flag bit `0x00000001` of
-/// `+0x10D4` selects between [`fn_8004c4f0`] (flag clear) and the actor's
+/// `+0x10D4` selects between [`da_pl_base_set_jump_gravity`] (flag clear) and the actor's
 /// vtable `+0x3C4` first float (flag set).
 ///
 /// # Original
@@ -1367,19 +1369,19 @@ pub unsafe fn fn_8004c1e0(player: usize, param_2: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x114`; may call [`fn_8004c4f0`] or the vtable `+0x3C4` method.
+/// Writes `+0x114`; may call [`da_pl_base_set_jump_gravity`] or the vtable `+0x3C4` method.
 ///
 /// # Safety
 /// `player + 0x60` must hold a live vtable when the flag is set.
 ///
 /// # Confidence
 /// high - the branch and the `lfs 0(r3)` copy were verified in `main.elf`.
-pub unsafe fn fn_8004c480(player: usize) {
+pub unsafe fn da_pl_base_gravity_set(player: usize) {
     if platform::call2(0x8005_6CF0, player as u32, 0x98) != 0 {
         return;
     }
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) == 0 {
-        fn_8004c4f0(player);
+        da_pl_base_set_jump_gravity(player);
     } else {
         let model = call_actor_slot1(player, 0x3C4) as usize;
         crate::game::layouts::DBaseActor::at(player as usize).set_gravity(platform::read_f32(model));
@@ -1417,7 +1419,7 @@ pub unsafe fn fn_8004c480(player: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, strides and stores were verified in `main.elf`.
-pub unsafe fn fn_8004c560(player: usize) {
+pub unsafe fn da_pl_base_set_button_jump_gravity(player: usize) {
     let table = call_actor_slot1(player, 0x3C4) as usize;
     crate::game::layouts::DBaseActor::at(player as usize).set_gravity(platform::read_f32(table + 0x44));
 
@@ -1440,7 +1442,7 @@ pub unsafe fn fn_8004c560(player: usize) {
 
 /// Picks the landing-speed entry from the alternate table layout.
 ///
-/// This is the sibling of [`fn_8004c560`]: it first requests movement mode `4`
+/// This is the sibling of [`da_pl_base_set_button_jump_gravity`]: it first requests movement mode `4`
 /// from `0x8005E460` when `+0xEC <= 1.5`, then copies the default `+0x2C` and
 /// probes five thresholds at `+0x04 + i*4`, storing `+0x18 + i*4` on a match.
 ///
@@ -1463,7 +1465,7 @@ pub unsafe fn fn_8004c560(player: usize) {
 ///
 /// # Confidence
 /// high - the `1.5` threshold (`0x8042B89C`), offsets and loop were verified.
-pub unsafe fn fn_8004c620(player: usize) {
+pub unsafe fn da_pl_base_set_normal_jump_gravity(player: usize) {
     if crate::game::layouts::DBaseActor::at(player as usize).speed().y() <= 1.5 {
         platform::call2(0x8005_E460, (player + ACTOR_MOVE_STATE) as u32, 4);
     }
@@ -1489,7 +1491,7 @@ pub unsafe fn fn_8004c620(player: usize) {
 
 /// Spawns the landing smoke/sound variant for the current player state.
 ///
-/// State `7` delegates to [`fn_8004cd20`] (the state-7 smoke path). State `5`
+/// State `7` delegates to [`da_pl_base_set_sand_funsui_land_effect`] (the state-7 smoke path). State `5`
 /// builds a scale vector (`1.0`, or `0.6` in water, or `0.8` on ground) and
 /// calls `0x8008FB60`; every other state calls `0x8008FC40` with the same
 /// effect-name table but no scale vector.
@@ -1517,12 +1519,12 @@ pub unsafe fn fn_8004c620(player: usize) {
 /// # Confidence
 /// medium - the branch, scales and name table were verified; the trigger roles
 /// are inferred from the `Wm_mr_landsmoke*` strings.
-pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
+pub unsafe fn da_pl_base_set_land_smoke_effect(player: usize, param_2: u32) {
     let state = (DaPlBase::at(player).state()) as i32;
     if state == 7 {
         // observed: Ghidra prints 0x8004CD20() without an argument; `r3` is
         // still `player` at the call.
-        let _ = fn_8004cd20(player);
+        let _ = da_pl_base_set_sand_funsui_land_effect(player);
         return;
     }
 
@@ -1578,7 +1580,7 @@ pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
 /// `+0xDE8 -> +0x04 -> +0x152`.
 ///
 /// If flag `0x04000000` of `+0x10D4` is clear, `Wm_mr_cmnlandsmoke` is spawned.
-/// Otherwise state `7` delegates to [`fn_8004cd20`], and when the
+/// Otherwise state `7` delegates to [`da_pl_base_set_sand_funsui_land_effect`], and when the
 /// `0x18000000` mask is clear `Wm_mr_cmnsndlandsmk` is spawned instead.
 ///
 /// # Original
@@ -1594,7 +1596,7 @@ pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
 ///
 /// # Side effects
 /// One scene query (`0x800CD2C0`) and at most one effect call
-/// (`0x8008FB60`, six arguments); may call [`fn_8004cd20`].
+/// (`0x8008FB60`, six arguments); may call [`da_pl_base_set_sand_funsui_land_effect`].
 ///
 /// # Safety
 /// `player + 0xDE8` and its `+0x04` object must be readable; the terrain index
@@ -1603,7 +1605,7 @@ pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
 /// # Confidence
 /// medium - the branches, flags and string names are observed; the terrain
 /// table's exact length is unknown.
-pub unsafe fn fn_8004cc10(player: usize) {
+pub unsafe fn da_pl_base_set_land_smoke_effect_light(player: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = crate::game::layouts::DBaseActor::at(player as usize).pos().x().to_bits();
     position[1] = DBaseActor::at(player).pos().y().to_bits();
@@ -1635,7 +1637,7 @@ pub unsafe fn fn_8004cc10(player: usize) {
             scale3.as_ptr() as u32,
         );
     } else if (DaPlBase::at(player).state()) as i32 == 7 {
-        let _ = fn_8004cd20(player);
+        let _ = da_pl_base_set_sand_funsui_land_effect(player);
     } else if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000) == 0 {
         call6(
             0x8008_FB60,
@@ -1655,7 +1657,7 @@ pub unsafe fn fn_8004cc10(player: usize) {
 
 /// Spawns the slip smoke for the current state, or foot-water when state is 5.
 ///
-/// State `5` delegates to [`fn_8004ce70`] with the owner object at `+0x820`.
+/// State `5` delegates to [`da_pl_base_set_slip_on_water_effect`] with the owner object at `+0x820`.
 /// Every other state asks `0x800D5790` for the actor sub-object's position
 /// (one float) and calls `0x8008FC80` with the `Wm_mr_slipsmoke*` name selected
 /// by `state * 2 + (stage != 3)`.
@@ -1673,7 +1675,7 @@ pub unsafe fn fn_8004cc10(player: usize) {
 ///
 /// # Side effects
 /// Calls `0x800D5790` and the effect spawner `0x8008FC80`; may call
-/// [`fn_8004ce70`].
+/// [`da_pl_base_set_slip_on_water_effect`].
 ///
 /// # Safety
 /// `player + 0xDE8` must lead to a live actor sub-object.
@@ -1681,9 +1683,9 @@ pub unsafe fn fn_8004cc10(player: usize) {
 /// # Confidence
 /// medium - the index expression and table base `0x80307F18` are observed; the
 /// `state * 2` grouping is inferred from the string pairs.
-pub unsafe fn fn_8004cf20(player: usize) {
+pub unsafe fn da_pl_base_set_slip_smoke_effect(player: usize) {
     if (DaPlBase::at(player).state()) as i32 == 5 {
-        fn_8004ce70(player, (player + 0x820) as u32);
+        da_pl_base_set_slip_on_water_effect(player, (player + 0x820) as u32);
         return;
     }
 
@@ -1746,7 +1748,7 @@ pub unsafe fn fn_8004cf20(player: usize) {
 /// # Confidence
 /// medium - the table contents, state fields and branches were read from the
 /// image; the semantic meaning of state `5` is inferred.
-pub unsafe fn fn_8004d040(player: usize) {
+pub unsafe fn da_pl_base_set_turn_smoke_effect(player: usize) {
     let initial_state = (DaPlBase::at(player).state()) as i32;
 
     if crate::game::layouts::DBaseActor::at(player as usize).forward_speed() != 0.0 {
@@ -1775,7 +1777,7 @@ pub unsafe fn fn_8004d040(player: usize) {
         && !(crate::game::layouts::DaPlBase::at(player as usize).unk_1138() - 4.0
             <= DBaseActor::at(player).pos().y())
     {
-        fn_8004d210(player);
+        da_pl_base_fade_out_turn_effect(player);
         return;
     }
 
@@ -1849,7 +1851,7 @@ pub unsafe fn fn_8004d040(player: usize) {
 ///
 /// # Confidence
 /// medium - the gates, state list, table and string family are observed.
-pub unsafe fn fn_8004d260(player: usize) {
+pub unsafe fn da_pl_base_set_run_foot_effect(player: usize) {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000) != 0 {
         return;
     }
@@ -1926,7 +1928,7 @@ pub unsafe fn fn_8004d260(player: usize) {
 /// # Confidence
 /// medium - the flags, constants and table are observed; "quicksand" and
 /// "sand dive" roles come from the effect strings.
-pub unsafe fn fn_8004d350(player: usize) {
+pub unsafe fn da_pl_base_set_sand_effect(player: usize) {
     if platform::call2(0x8005_6CF0, player as u32, 0x4E) != 0 {
         return;
     }
@@ -2044,7 +2046,7 @@ pub unsafe fn fn_8004d350(player: usize) {
 ///
 /// # Confidence
 /// high - the `16.0` constant, comparison and return values are explicit.
-pub unsafe fn fn_8004d510(player: usize) -> u32 {
+pub unsafe fn da_pl_base_set_sand_jump_effect(player: usize) -> u32 {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000) == 0 {
         return 0;
     }
@@ -2111,7 +2113,7 @@ pub unsafe fn fn_8004d510(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the shift/mask pair is the standard PowerPC bit-array idiom.
-pub unsafe fn fn_80056c70(player: usize, flag: u32) {
+pub unsafe fn da_pl_base_on_status(player: usize, flag: u32) {
     let word = event_flag_word(player, flag);
     let bit = flag & 0x1F;
     platform::write_u32(word, platform::read_u32(word) | (1u32 << bit));
@@ -2130,7 +2132,7 @@ pub unsafe fn fn_80056c70(player: usize, flag: u32) {
 ///
 /// # Arguments
 /// - `player`: gameplay player object.
-/// - `flag`: event-flag id, as in [`fn_80056c70`].
+/// - `flag`: event-flag id, as in [`da_pl_base_on_status`].
 ///
 /// # Returns
 /// Nothing.
@@ -2142,8 +2144,8 @@ pub unsafe fn fn_80056c70(player: usize, flag: u32) {
 /// The flag id must select a word inside the actor's flag array.
 ///
 /// # Confidence
-/// high - same idiom as [`fn_80056c70`], with an inverted mask.
-pub unsafe fn fn_80056cb0(player: usize, flag: u32) {
+/// high - same idiom as [`da_pl_base_on_status`], with an inverted mask.
+pub unsafe fn da_pl_base_off_status(player: usize, flag: u32) {
     let word = event_flag_word(player, flag);
     let bit = flag & 0x1F;
     platform::write_u32(word, platform::read_u32(word) & !(1u32 << bit));
@@ -2162,7 +2164,7 @@ pub unsafe fn fn_80056cb0(player: usize, flag: u32) {
 ///
 /// # Arguments
 /// - `player`: gameplay player object.
-/// - `flag`: event-flag id, as in [`fn_80056c70`].
+/// - `flag`: event-flag id, as in [`da_pl_base_on_status`].
 ///
 /// # Returns
 /// `1` when the bit is set, `0` otherwise.
@@ -2176,7 +2178,7 @@ pub unsafe fn fn_80056cb0(player: usize, flag: u32) {
 /// # Confidence
 /// high - the `(-u | u) >> 31` result is the compiler's "non-zero to 1"
 /// pattern and was verified in `main.elf`.
-pub unsafe fn fn_80056cf0(player: usize, flag: u32) -> u32 {
+pub unsafe fn da_pl_base_is_status(player: usize, flag: u32) -> u32 {
     let word = event_flag_word(player, flag);
     let bit = flag & 0x1F;
     ((platform::read_u32(word) >> bit) & 1) as u32
@@ -2211,7 +2213,7 @@ pub unsafe fn fn_80056cf0(player: usize, flag: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the virtual slot and the two fields are explicit.
-pub unsafe fn fn_80057650(player: usize) -> u32 {
+pub unsafe fn da_pl_base_get_speed_data(player: usize) -> u32 {
     if call_actor_slot1(player, 0x3D4) == 0 {
         crate::game::layouts::DaPlBase::at(player as usize).unk_1060()
     } else {
@@ -2251,8 +2253,8 @@ pub unsafe fn fn_80057650(player: usize) -> u32 {
 /// # Confidence
 /// high - the float register, object register and `+0xB4` store were checked in
 /// `main.elf`.
-pub unsafe fn fn_800577d0(player: usize, z: f32) {
-    fn_80056c70(player, 0x99);
+pub unsafe fn da_pl_base_set_z_position_direct(player: usize, z: f32) {
+    da_pl_base_on_status(player, 0x99);
     DBaseActor::at(player).pos().set_z(z);
 }
 
@@ -2289,7 +2291,7 @@ pub unsafe fn fn_800577d0(player: usize, z: f32) {
 /// # Confidence
 /// high - both `2.0` constants (`0x8042B968`, `0x8042B8D8`) and the flag test
 /// were verified in `main.elf`.
-pub unsafe fn fn_80057820(player: usize, value: f32) {
+pub unsafe fn da_pl_base_set_jump_add_speed_f(player: usize, value: f32) {
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
         return;
     }
@@ -2333,7 +2335,7 @@ pub unsafe fn fn_80057820(player: usize, value: f32) {
 /// # Confidence
 /// medium - the threshold and field tests are explicit; the slip semantics are
 /// inferred from the call to [`fn_800579c0`].
-pub unsafe fn fn_800578d0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_set_delay_help_jump(player: usize) -> u32 {
     let movement = platform::call1(0x8005_E6F0, (player + ACTOR_MOVE_STATE) as u32);
     if movement == 0
         || !(SLIP_MIN_SPEED < crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs())
@@ -2379,7 +2381,7 @@ pub unsafe fn fn_800578d0(player: usize) -> u32 {
 /// # Confidence
 /// medium - the gates are explicit; the "availability" role is inferred from
 /// the sibling predicate.
-pub unsafe fn fn_80057ad0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_jump_trigger(player: usize) -> u32 {
     if (DaPlBase::at(player as usize).flags_10d4() & 1) == 0
         || (DaPlBase::at(player as usize).flags_10d8() & 0x100) != 0
         // 0x80057AFC: its jump block sits in 0x800579C0's own frame below ours.
@@ -2438,7 +2440,7 @@ pub unsafe fn fn_80057ad0(player: usize) -> u32 {
 /// # Confidence
 /// high - both calls and the two stores were checked in `main.elf`; only the
 /// interface name's meaning is unknown.
-pub unsafe fn fn_8004a2c0(player: usize, first: f32, second: f32) -> u32 {
+pub unsafe fn da_pl_base_update_funsui_pos(player: usize, first: f32, second: f32) -> u32 {
     let interface = player + 0x1464;
     let getter_vtable = platform::read_u32(interface) as usize;
     let getter = platform::read_u32(getter_vtable + 0x28) as usize;
@@ -2491,7 +2493,7 @@ pub unsafe fn fn_8004a2c0(player: usize, first: f32, second: f32) -> u32 {
 /// # Confidence
 /// high - the 0.7 constant at `0x8042B8F4` and every call argument were
 /// verified in `main.elf`.
-pub unsafe fn fn_8004a400(player: usize) {
+pub unsafe fn da_pl_base_initialize_state_funsui(player: usize) {
     platform::call2(0x8005_6C70, player as u32, 0x7F);
     crate::game::layouts::DBaseActor::at(player as usize).set_gravity(0.0);
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(crate::game::layouts::DBaseActor::at(player as usize).forward_speed() * SPEED_FACTOR_07);
@@ -2550,7 +2552,7 @@ pub unsafe fn fn_8004a400(player: usize) {
 ///
 /// # Confidence
 /// high - two calls with explicit arguments.
-pub unsafe fn fn_8004a4d0(player: usize) {
+pub unsafe fn da_pl_base_finalize_state_funsui(player: usize) {
     platform::call2(0x8005_6CB0, player as u32, 0x7F);
     platform::call2(0x8005_E460, (player + ACTOR_MOVE_STATE) as u32, 4);
 }
@@ -2585,7 +2587,7 @@ pub unsafe fn fn_8004a4d0(player: usize) {
 ///
 /// # Confidence
 /// high - all three stores and the `0.1` constant were checked.
-pub unsafe fn fn_8004a830(player: usize) {
+pub unsafe fn da_pl_base_initialize_state_cloud(player: usize) {
     platform::call3(0x8005_7E70, player as u32, 0x163, 0);
     platform::call2(0x8005_6C70, player as u32, 0x4E);
 
@@ -2636,7 +2638,7 @@ pub unsafe fn fn_8004a830(player: usize) {
 ///
 /// # Confidence
 /// high - field writes and the live `r3` were verified in `main.elf`.
-pub unsafe fn fn_8004a8c0(player: usize) {
+pub unsafe fn da_pl_base_finalize_state_cloud(player: usize) {
     crate::game::layouts::DBaseActor::at(player as usize).angle().set_x((0) as i16);
     platform::call1(0x8004_A790, player as u32);
     platform::call2(0x8005_6CB0, player as u32, 0x4E);
@@ -2681,7 +2683,7 @@ pub unsafe fn fn_8004a8c0(player: usize) {
 /// # Confidence
 /// medium - the copied fields are explicit; the `+0x3AC` result handling is
 /// taken from the instruction stream because the Ghidra C claims it is added.
-pub unsafe fn fn_8004a920(player: usize) -> u32 {
+pub unsafe fn da_pl_base_update_cloud_move(player: usize) -> u32 {
     let linked = platform::call1(0x8016_2D00, crate::game::layouts::DaPlBase::at(player as usize).unk_1008()) as usize;
 
     if linked == 0 {
@@ -2743,7 +2745,7 @@ pub unsafe fn fn_8004a920(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the one-shot counter and both constants were verified.
-pub unsafe fn fn_8004ac10(player: usize) {
+pub unsafe fn da_pl_base_demo_anm_boss_set_up(player: usize) {
     if (crate::game::layouts::DaPlBase::at(player as usize).unk_14a4() as i32) != 0 {
         return;
     }
@@ -2802,7 +2804,7 @@ pub unsafe fn fn_8004ac10(player: usize) {
 /// # Confidence
 /// medium - the equality test was corrected from `main.elf`; the exact
 /// meaning of the probe result is inferred.
-pub unsafe fn fn_8004ad90(player: usize) {
+pub unsafe fn da_pl_base_demo_anm_boss_attention(player: usize) {
     let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let object = DPyMdlMng::at(sub).model() as usize;
     let mut probe = crate::platform::GuestLocal::new( [
@@ -2872,9 +2874,9 @@ pub unsafe fn fn_8004ad90(player: usize) {
 /// Recomputes the target horizontal speed `+0x110` from the movement state,
 /// the model scale and the direction table at `0x8042B840`.
 ///
-/// The early-out is [`fn_8004b640`] or event flag `0x96`. With no movement
+/// The early-out is [`da_pl_base_set_sand_move_speed`] or event flag `0x96`. With no movement
 /// entry the function zeroes `+0x110`; if the actor is nearly stopped it also
-/// zeroes `+0x10C`, otherwise pose state `1` selects [`fn_8004b5e0`].
+/// zeroes `+0x10C`, otherwise pose state `1` selects [`da_pl_base_get_ice_saka_slip_off_speed`].
 ///
 /// The entry branch uses three candidate values:
 /// * `scale * model[0]` (the model's first float),
@@ -2885,7 +2887,7 @@ pub unsafe fn fn_8004ad90(player: usize) {
 /// alternate-model query says so; otherwise it picks `model[0]` when
 /// `abs(speed)` reaches `abs(model[0])`, and the speed-scaled value otherwise.
 /// The flag-bit-0 branch instead combines the model value with
-/// [`fn_8004b4c0`]. A final clamp keeps `abs(+0x10C)` within `model[8]` unless
+/// [`da_pl_base_get_saka_max_speed_ratio`]. A final clamp keeps `abs(+0x10C)` within `model[8]` unless
 /// event flag `0x88` is set.
 ///
 /// # Original
@@ -2900,7 +2902,7 @@ pub unsafe fn fn_8004ad90(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x110`, `+0x10C`, `+0x11C` indirectly through [`fn_8004b4c0`];
+/// Writes `+0x110`, `+0x10C`, `+0x11C` indirectly through [`da_pl_base_get_saka_max_speed_ratio`];
 /// queries `0x8005E7A0`, `0x80056CF0`, `0x8005E610` and `0x80057650`.
 ///
 /// # Safety
@@ -2910,8 +2912,8 @@ pub unsafe fn fn_8004ad90(player: usize) {
 /// # Confidence
 /// high - the Ghidra C was checked against the full instruction stream,
 /// including the `bgt`/`blt` condition bits at `0x8004B7F8..0x8004B834`.
-pub unsafe fn fn_8004b730(player: usize) {
-    if fn_8004b640(player) != 0 || platform::call2(0x8005_6CF0, player as u32, 0x96) != 0 {
+pub unsafe fn da_pl_base_move_speed_set(player: usize) {
+    if da_pl_base_set_sand_move_speed(player) != 0 || platform::call2(0x8005_6CF0, player as u32, 0x96) != 0 {
         return;
     }
 
@@ -2924,10 +2926,10 @@ pub unsafe fn fn_8004b730(player: usize) {
 
     if !has_entry {
         crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(0.0);
-        if fn_8004b160(player) != 0 {
+        if da_pl_base_check_saka_reverse(player) != 0 {
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(0.0);
-        } else if fn_8004bf00(player, 0) == 1 {
-            crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(fn_8004b5e0(player));
+        } else if da_pl_base_get_power_change_type(player, 0) == 1 {
+            crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(da_pl_base_get_ice_saka_slip_off_speed(player));
         }
     } else if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) == 0 {
         let abs_speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
@@ -2960,7 +2962,7 @@ pub unsafe fn fn_8004b730(player: usize) {
         };
         let scale = platform::read_f32(ANIM_DIR_SCALE + (entry[0] as usize) * 4);
         let product = scale * model_value;
-        let rate = fn_8004b4c0(player, entry[0] & 0xFF);
+        let rate = da_pl_base_get_saka_max_speed_ratio(player, entry[0] & 0xFF);
         crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(product * rate);
     }
 
@@ -3013,7 +3015,7 @@ pub unsafe fn fn_8004b730(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x11C`; calls [`fn_8004bf00`], [`fn_8004bf80`], the model getter
+/// Writes `+0x11C`; calls [`da_pl_base_get_power_change_type`], [`fn_8004bf80`], the model getter
 /// and the event-flag test.
 ///
 /// # Safety
@@ -3021,7 +3023,7 @@ pub unsafe fn fn_8004b730(player: usize) {
 ///
 /// # Confidence
 /// high - every threshold and pose-word index was checked in `main.elf`.
-pub unsafe fn fn_8004bc80(player: usize) {
+pub unsafe fn da_pl_base_normal_power_set(player: usize) {
     let abs_speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
     let speed_data = platform::call1(0x8005_7650, player as u32) as usize;
     if read_f32(speed_data + 8) < abs_speed {
@@ -3029,7 +3031,7 @@ pub unsafe fn fn_8004bc80(player: usize) {
         return;
     }
 
-    let state = fn_8004bf00(player, 0);
+    let state = da_pl_base_get_power_change_type(player, 0);
     let mut pose = crate::platform::GuestLocal::new( [0.0f32; 9]);
     fn_8004bf80(player, pose.as_mut_ptr() as usize);
 
@@ -3144,7 +3146,7 @@ pub unsafe fn fn_8004bc80(player: usize) {
 ///
 /// # Confidence
 /// high - the two table halves and all five threshold branches were checked.
-pub unsafe fn fn_8004c310(player: usize) {
+pub unsafe fn da_pl_base_air_power_set(player: usize) {
     let variant = call_actor_slot1(player, 0x3D4);
     // observed 0x8004C35C/0x8004C360: `mulli ...,28` adds +0x1C for a
     // non-zero variant; the Ghidra C prints the same selection as `-0x1C`.
@@ -3236,7 +3238,7 @@ pub unsafe fn fn_8004c310(player: usize) {
 /// # Confidence
 /// high - the constants `0.45/0.55/0.5/3.0` and all four branches were
 /// checked in `main.elf`.
-pub unsafe fn fn_8004c780(player: usize) {
+pub unsafe fn da_pl_base_calc_wind_speed(player: usize) {
     let object = platform::call2(0x8016_2D50, 0x79, 0) as usize;
     if object == 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_14c0(0.0);
@@ -3335,7 +3337,7 @@ pub unsafe fn fn_8004c780(player: usize) {
 /// # Confidence
 /// high - all thirteen ids and the `0x11E` argument were read from
 /// `main.elf`.
-pub unsafe fn fn_8004ca60(player: usize) {
+pub unsafe fn da_pl_base_set_slip_se(player: usize) {
     if (DaPlBase::at(player).state()) as i32 == 5 {
         let speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs();
         platform::call4(
@@ -3373,7 +3375,7 @@ pub unsafe fn fn_8004ca60(player: usize) {
 /// Plays a state-indexed effect id when the damage predicate is active.
 ///
 /// The function returns unless
-/// * [`fn_8004dd00`] is non-zero or flag bit `0` of `+0x10D4` is set,
+/// * [`da_pl_base_is_demo`] is non-zero or flag bit `0` of `+0x10D4` is set,
 /// * the global mode at `0x8042A204` is not `2`, and
 /// * `0x800D6AB0(player->+0xDE8->+4)` is non-zero.
 ///
@@ -3402,8 +3404,8 @@ pub unsafe fn fn_8004ca60(player: usize) {
 ///
 /// # Confidence
 /// high - the gate order, both tables and all ids were read from `main.elf`.
-pub unsafe fn fn_8004d5c0(player: usize) {
-    let damaged = fn_8004dd00(player) != 0
+pub unsafe fn da_pl_base_set_foot_sound(player: usize) {
+    let damaged = da_pl_base_is_demo(player) != 0
         || (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0;
     if !damaged || platform::read_i32(GLOBAL_MODE_8042A204) == 2 {
         return;
@@ -3476,7 +3478,7 @@ pub unsafe fn fn_8004d5c0(player: usize) {
 /// # Confidence
 /// high - the mode order and the two byte thresholds were checked against the
 /// instruction stream.
-pub unsafe fn fn_8004db40(player: usize, mode: u32) -> u32 {
+pub unsafe fn da_pl_base_is_demo_type(player: usize, mode: u32) -> u32 {
     if mode == 1 {
         if crate::runtime::cpp::fn_8004de30(player) != 0
             && platform::call2(0x8005_6CF0, player as u32, 4) != 0
@@ -3538,7 +3540,7 @@ pub unsafe fn fn_8004db40(player: usize, mode: u32) -> u32 {
 // 0x8004DD00 - any of the three primary damage modes
 // ---------------------------------------------------------------------------
 
-/// Returns `1` when any of [`fn_8004db40`] modes `1`, `2` or `3` holds.
+/// Returns `1` when any of [`da_pl_base_is_demo_type`] modes `1`, `2` or `3` holds.
 ///
 /// # Original
 /// - Ghidra: `FUN_8004DD00` at `0x8004DD00` (108 bytes)
@@ -3552,17 +3554,17 @@ pub unsafe fn fn_8004db40(player: usize, mode: u32) -> u32 {
 /// `1` when one of the three modes holds, `0` otherwise.
 ///
 /// # Side effects
-/// Calls [`fn_8004db40`] up to three times (short-circuit order).
+/// Calls [`da_pl_base_is_demo_type`] up to three times (short-circuit order).
 ///
 /// # Safety
-/// Same requirements as [`fn_8004db40`].
+/// Same requirements as [`da_pl_base_is_demo_type`].
 ///
 /// # Confidence
 /// high - three explicit calls in order.
-pub unsafe fn fn_8004dd00(player: usize) -> u32 {
-    if fn_8004db40(player, 1) != 0
-        || fn_8004db40(player, 2) != 0
-        || fn_8004db40(player, 3) != 0
+pub unsafe fn da_pl_base_is_demo(player: usize) -> u32 {
+    if da_pl_base_is_demo_type(player, 1) != 0
+        || da_pl_base_is_demo_type(player, 2) != 0
+        || da_pl_base_is_demo_type(player, 3) != 0
     {
         1
     } else {
@@ -3574,7 +3576,7 @@ pub unsafe fn fn_8004dd00(player: usize) -> u32 {
 // 0x8004DD70 - any of the three secondary damage modes
 // ---------------------------------------------------------------------------
 
-/// Returns `1` when any of [`fn_8004db40`] modes `4`, `5` or `6` holds.
+/// Returns `1` when any of [`da_pl_base_is_demo_type`] modes `4`, `5` or `6` holds.
 ///
 /// # Original
 /// - Ghidra: `FUN_8004DD70` at `0x8004DD70` (108 bytes)
@@ -3588,17 +3590,17 @@ pub unsafe fn fn_8004dd00(player: usize) -> u32 {
 /// `1` when one of the three modes holds, `0` otherwise.
 ///
 /// # Side effects
-/// Calls [`fn_8004db40`] up to three times (short-circuit order).
+/// Calls [`da_pl_base_is_demo_type`] up to three times (short-circuit order).
 ///
 /// # Safety
-/// Same requirements as [`fn_8004db40`].
+/// Same requirements as [`da_pl_base_is_demo_type`].
 ///
 /// # Confidence
 /// high - three explicit calls in order.
-pub unsafe fn fn_8004dd70(player: usize) -> u32 {
-    if fn_8004db40(player, 4) != 0
-        || fn_8004db40(player, 5) != 0
-        || fn_8004db40(player, 6) != 0
+pub unsafe fn da_pl_base_is_control_demo_all(player: usize) -> u32 {
+    if da_pl_base_is_demo_type(player, 4) != 0
+        || da_pl_base_is_demo_type(player, 5) != 0
+        || da_pl_base_is_demo_type(player, 6) != 0
     {
         1
     } else {
@@ -3610,7 +3612,7 @@ pub unsafe fn fn_8004dd70(player: usize) -> u32 {
 // 0x8004DDE0 - any damage mode
 // ---------------------------------------------------------------------------
 
-/// Returns `1` when either [`fn_8004dd00`] or [`fn_8004dd70`] reports a
+/// Returns `1` when either [`da_pl_base_is_demo`] or [`da_pl_base_is_control_demo_all`] reports a
 /// damage state.
 ///
 /// # Original
@@ -3625,15 +3627,15 @@ pub unsafe fn fn_8004dd70(player: usize) -> u32 {
 /// `1` when any of the six modes holds, `0` otherwise.
 ///
 /// # Side effects
-/// Calls [`fn_8004dd00`] and, when it returns `0`, [`fn_8004dd70`].
+/// Calls [`da_pl_base_is_demo`] and, when it returns `0`, [`da_pl_base_is_control_demo_all`].
 ///
 /// # Safety
-/// Same requirements as [`fn_8004db40`].
+/// Same requirements as [`da_pl_base_is_demo_type`].
 ///
 /// # Confidence
 /// high - the two calls and the short-circuit are explicit.
-pub unsafe fn fn_8004dde0(player: usize) -> u32 {
-    if fn_8004dd00(player) != 0 || fn_8004dd70(player) != 0 {
+pub unsafe fn da_pl_base_is_demo_all(player: usize) -> u32 {
+    if da_pl_base_is_demo(player) != 0 || da_pl_base_is_control_demo_all(player) != 0 {
         1
     } else {
         0
@@ -3674,7 +3676,7 @@ pub unsafe fn fn_8004dde0(player: usize) -> u32 {
 /// # Confidence
 /// high - the float registers at the call and the comparison were read from
 /// `main.elf`.
-pub unsafe fn fn_8004f1c0(player: usize, step: f32, tolerance: f32) -> u32 {
+pub unsafe fn da_pl_base_demo_dokan_move_x(player: usize, step: f32, tolerance: f32) -> u32 {
     // 0x8004F1C8..0x8004F1DC: f1 is the step (moved to f2 for 0x8015F470) and f2 the
     // tolerance (kept in f31); the call gets the target `+0x3FC` in f1.
     call_move_f32(
@@ -3719,7 +3721,7 @@ pub unsafe fn fn_8004f1c0(player: usize, step: f32, tolerance: f32) -> u32 {
 ///
 /// # Confidence
 /// high - the tail call's three arguments are explicit.
-pub unsafe fn fn_8004f240(player: usize, step: f32, offset: f32) -> u32 {
+pub unsafe fn da_pl_base_demo_dokan_move_y(player: usize, step: f32, offset: f32) -> u32 {
     let function = crate::platform::guest_fn!(0x8015_F470usize, fn(u32, f32, f32) -> u32);
     function(
         (player + ACTOR_POS + 4) as u32,
@@ -3744,18 +3746,18 @@ pub unsafe fn fn_8004f240(player: usize, step: f32, offset: f32) -> u32 {
 /// - `player`: gameplay player object.
 ///
 /// # Returns
-/// `1` when [`fn_8004dd00`] and all four flags are clear, `0` otherwise.
+/// `1` when [`da_pl_base_is_demo`] and all four flags are clear, `0` otherwise.
 ///
 /// # Side effects
-/// Calls [`fn_8004dd00`] and up to four event-flag tests.
+/// Calls [`da_pl_base_is_demo`] and up to four event-flag tests.
 ///
 /// # Safety
-/// Same requirements as [`fn_8004db40`].
+/// Same requirements as [`da_pl_base_is_demo_type`].
 ///
 /// # Confidence
 /// high - the four flag ids and the call order are explicit.
-pub unsafe fn fn_8004f260(player: usize) -> u32 {
-    if fn_8004dd00(player) != 0 {
+pub unsafe fn da_pl_base_is_enable_dokan_in_status(player: usize) -> u32 {
+    if da_pl_base_is_demo(player) != 0 {
         return 0;
     }
     if platform::call2(0x8005_6CF0, player as u32, 4) != 0
@@ -3798,7 +3800,7 @@ pub unsafe fn fn_8004f260(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the `-1800.0` constant and the flag branch were checked.
-pub unsafe fn fn_8004f670(player: usize) {
+pub unsafe fn da_pl_base_init_demo_out_dokan(player: usize) {
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(0.0);
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(0.0);
     crate::game::layouts::DBaseActor::at(player as usize).speed().set_x(0.0);
@@ -3840,7 +3842,7 @@ pub unsafe fn fn_8004f670(player: usize) {
 ///
 /// # Confidence
 /// high - two explicit calls.
-pub unsafe fn fn_8004f700(player: usize) {
+pub unsafe fn da_pl_base_end_demo_out_dokan(player: usize) {
     platform::call2(0x8005_6CB0, player as u32, 0x2A);
     platform::call2(0x8005_6CB0, player as u32, 0x5E);
 }
@@ -3877,7 +3879,7 @@ pub unsafe fn fn_8004f700(player: usize) {
 /// high - direct stores.
 ///
 /// Symbol: `daPlBase_c::setDemoGoalMode(int, int)`
-pub unsafe fn fn_80051aa0(player: usize, value: u32, state: u8) {
+pub unsafe fn da_pl_base_set_demo_goal_mode(player: usize, value: u32, state: u8) {
     DaPlBase::at(player as usize).set_unk_1458(value);
     DaPlBase::at(player as usize).set_unk_3f4(state);
 }
@@ -3900,7 +3902,7 @@ pub unsafe fn fn_80051aa0(player: usize, value: u32, state: u8) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls fn_80056c70 for flag 0x6C; writes +0x3F0 = 0.
+/// Calls da_pl_base_on_status for flag 0x6C; writes +0x3F0 = 0.
 ///
 /// # Safety
 /// player must be writable.
@@ -3909,17 +3911,17 @@ pub unsafe fn fn_80051aa0(player: usize, value: u32, state: u8) {
 /// high - calls known helper and direct store.
 ///
 /// Symbol: `daPlBase_c::initDemoKimePose()`
-pub unsafe fn fn_80051cb0(player: usize) {
-    fn_80056c70(player, 0x6c);
+pub unsafe fn da_pl_base_init_demo_kime_pose(player: usize) {
+    da_pl_base_on_status(player, 0x6c);
     DaPlBase::at(player as usize).set_unk_3f0(0);
 }
 
 
 // ---------------------------------------------------------------------------
-// 0x80051ef0 - test flag 0x72 and call fn_8004e1a0
+// 0x80051ef0 - test flag 0x72 and call da_pl_base_change_normal_action
 // ---------------------------------------------------------------------------
 
-/// If event flag 0x72 is set, calls fn_8004e1a0(player).
+/// If event flag 0x72 is set, calls da_pl_base_change_normal_action(player).
 ///
 /// # Original
 /// - Ghidra: FUN_80051EF0 at 0x80051EF0 (64 bytes)
@@ -3932,7 +3934,7 @@ pub unsafe fn fn_80051cb0(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls fn_80056cf0 and possibly fn_8004e1a0.
+/// Calls da_pl_base_is_status and possibly da_pl_base_change_normal_action.
 ///
 /// # Safety
 /// player must be valid.
@@ -3941,9 +3943,9 @@ pub unsafe fn fn_80051cb0(player: usize) {
 /// high - control flow is explicit.
 ///
 /// Symbol: `daPlBase_c::endControlDemo(int)`
-pub unsafe fn fn_80051ef0(player: usize) {
-    if fn_80056cf0(player, 0x72) != 0 {
-        fn_8004e1a0(player);
+pub unsafe fn da_pl_base_end_control_demo(player: usize) {
+    if da_pl_base_is_status(player, 0x72) != 0 {
+        da_pl_base_change_normal_action(player);
     }
 }
 
@@ -3974,8 +3976,8 @@ pub unsafe fn fn_80051ef0(player: usize) {
 /// high - control flow is explicit.
 ///
 /// Symbol: `daPlBase_c::setControlDemoWait()`
-pub unsafe fn fn_80051fd0(player: usize) {
-    if fn_80056cf0(player, 0x72) != 0 {
+pub unsafe fn da_pl_base_set_control_demo_wait(player: usize) {
+    if da_pl_base_is_status(player, 0x72) != 0 {
         DaPlBase::at(player as usize).set_unk_3f4(0);
         call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 1);
     }
@@ -4005,8 +4007,8 @@ pub unsafe fn fn_80051fd0(player: usize) {
 /// high.
 ///
 /// Symbol: `daPlBase_c::isControlDemoWait()`
-pub unsafe fn fn_80052030(player: usize) -> u32 {
-    let flag = fn_80056cf0(player, 0x72);
+pub unsafe fn da_pl_base_is_control_demo_wait(player: usize) -> u32 {
+    let flag = da_pl_base_is_status(player, 0x72);
     if flag == 0 || DaPlBase::at(player as usize).unk_3f4() != 0 {
         0
     } else {
@@ -4042,7 +4044,7 @@ pub unsafe fn fn_80052030(player: usize) -> u32 {
 /// medium - uses globals (DAT_80315b98) and helpers.
 ///
 /// Symbol: `daPlBase_c::startKimePoseVoice(daPlBase_c::ClearType_e)`
-pub unsafe fn fn_80051d00(player: usize, param_2: u32) {
+pub unsafe fn da_pl_base_start_kime_pose_voice(player: usize, param_2: u32) {
     let unaff_r13 = 0x8042_f680usize; // r13 base hint
     let iVar1: i32;
     if param_2 == 0 {
@@ -4097,16 +4099,16 @@ pub unsafe fn fn_80051d00(player: usize, param_2: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls fn_8005e460 (unknown addr) and event flag clears.
+/// Calls d_ac_py_key_off_status (unknown addr) and event flag clears.
 ///
 /// # Confidence
 /// high.
 ///
 /// Symbol: `daPlBase_c::finalizeState_DemoNextGotoBlock()`
-pub unsafe fn fn_80053040(player: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_next_goto_block(player: usize) {
     platform::call2(0x8005_e460, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 7);
-    fn_80056cb0(player, 0x76);
-    fn_80056cb0(player, 0x7a);
+    da_pl_base_off_status(player, 0x76);
+    da_pl_base_off_status(player, 0x7a);
 }
 
 
@@ -4127,8 +4129,8 @@ pub unsafe fn fn_80053040(player: usize) {
 /// high.
 ///
 /// Symbol: `daPlBase_c::clearHipAttackDamagePlayer()`
-pub unsafe fn fn_80054280(player: usize) {
-    fn_80056cb0(player, 0x23);
+pub unsafe fn da_pl_base_clear_hip_attack_damage_player(player: usize) {
+    da_pl_base_off_status(player, 0x23);
     DaPlBase::at(player as usize).set_unk_1010(0);
 }
 
@@ -4150,8 +4152,8 @@ pub unsafe fn fn_80054280(player: usize) {
 /// high.
 ///
 /// Symbol: `daPlBase_c::isActionRevisionY()`
-pub unsafe fn fn_800538e0(player: usize) -> u32 {
-    if fn_80056cf0(player, 0x35) == 0 && fn_80056cf0(player, 0x36) == 0 {
+pub unsafe fn da_pl_base_is_action_revision_y(player: usize) -> u32 {
+    if da_pl_base_is_status(player, 0x35) == 0 && da_pl_base_is_status(player, 0x36) == 0 {
         0
     } else {
         1
@@ -4177,7 +4179,7 @@ pub unsafe fn fn_800538e0(player: usize) -> u32 {
 /// medium - uses tables/helpers not fully mapped.
 ///
 /// Symbol: `daPlBase_c::isHitWallKinopioWalk(int)`
-pub unsafe fn fn_80052650(player: usize, param_2: u32) -> u32 {
+pub unsafe fn da_pl_base_is_hit_wall_kinopio_walk(player: usize, param_2: u32) -> u32 {
     // unknown tables; follow control flow as observed
     let res = platform::call2(0x8005_57e0, player as u32, param_2 & 0xff);
     if res == 0 {
@@ -4193,10 +4195,10 @@ pub unsafe fn fn_80052650(player: usize, param_2: u32) -> u32 {
 
 
 // ---------------------------------------------------------------------------
-// 0x800526c0 - wrapper around fn_80052650 and fn_80052500
+// 0x800526c0 - wrapper around da_pl_base_is_hit_wall_kinopio_walk and da_pl_base_is_hit_ground_kinopio_walk
 // ---------------------------------------------------------------------------
 
-/// If fn_80052650 returns 0, calls fn_80052500 with a constant from r2 and returns boolean; else returns 1.
+/// If da_pl_base_is_hit_wall_kinopio_walk returns 0, calls da_pl_base_is_hit_ground_kinopio_walk with a constant from r2 and returns boolean; else returns 1.
 ///
 /// # Original
 /// - Ghidra: FUN_800526C0 at 0x800526C0 (100 bytes)
@@ -4206,12 +4208,12 @@ pub unsafe fn fn_80052650(player: usize, param_2: u32) -> u32 {
 /// medium.
 ///
 /// Symbol: `daPlBase_c::checkKinopioWaitBG(int)`
-pub unsafe fn fn_800526c0(player: usize, param_2: u32) -> u32 {
+pub unsafe fn da_pl_base_check_kinopio_wait_bg(player: usize, param_2: u32) -> u32 {
     // observed 0x800526f0: `f1 = *(f32 *)(r2 - 0x77DC)` (10.0), `r3 = player`,
     // `r4 = param_2`, `r5 = 0`.
-    if fn_80052650(player, param_2) == 0 {
+    if da_pl_base_is_hit_wall_kinopio_walk(player, param_2) == 0 {
         // observed 0x80052704: `cntlzw`/`rlwinm` turns a zero return into 1.
-        if fn_80052500(W18_TEN, player, param_2, 0) == 0 {
+        if da_pl_base_is_hit_ground_kinopio_walk(W18_TEN, player, param_2, 0) == 0 {
             1
         } else {
             0
@@ -4222,7 +4224,7 @@ pub unsafe fn fn_800526c0(player: usize, param_2: u32) -> u32 {
 }
 
 // The full `0x80052500` body now lives in the Wave 18 section at the end of
-// this module; [`fn_800526c0`] above calls it directly.
+// this module; [`da_pl_base_check_kinopio_wait_bg`] above calls it directly.
 
 
 // ---------------------------------------------------------------------------
@@ -4239,9 +4241,9 @@ pub unsafe fn fn_800526c0(player: usize, param_2: u32) -> u32 {
 /// high.
 ///
 /// Symbol: `daPlBase_c::isDispOutCheckOn()`
-pub unsafe fn fn_80050d80(player: usize) -> u32 {
-    if fn_80056cf0(player, 4) == 0 && fn_80056cf0(player, 6) == 0 && fn_80056cf0(player, 0x53) == 0
-        && fn_80056cf0(player, 0x6f) == 0 && fn_80056cf0(player, 0x76) == 0 && fn_80056cf0(player, 0x8d) == 0 {
+pub unsafe fn da_pl_base_is_disp_out_check_on(player: usize) -> u32 {
+    if da_pl_base_is_status(player, 4) == 0 && da_pl_base_is_status(player, 6) == 0 && da_pl_base_is_status(player, 0x53) == 0
+        && da_pl_base_is_status(player, 0x6f) == 0 && da_pl_base_is_status(player, 0x76) == 0 && da_pl_base_is_status(player, 0x8d) == 0 {
         1
     } else {
         0
@@ -4263,7 +4265,7 @@ pub unsafe fn fn_80050d80(player: usize) -> u32 {
 /// high.
 ///
 /// Symbol: `daPlBase_c::getCcLineKind()`
-pub unsafe fn fn_80053490(player: usize) -> u8 {
+pub unsafe fn da_pl_base_get_cc_line_kind(player: usize) -> u8 {
     if (DaPlBase::at(player as usize).flags_10d8() & 0x180000) != 0 {
         DaPlBase::at(player as usize).unk_1035()
     } else {
@@ -4286,14 +4288,14 @@ pub unsafe fn fn_80053490(player: usize) -> u8 {
 /// high.
 ///
 /// Symbol: `daPlBase_c::executeDemoGoal_Wait()`
-pub unsafe fn fn_800518a0(player: usize) {
-    if fn_80056cf0(player, 0x6b) != 0 {
-        fn_80056cb0(player, 0x6b);
-        fn_80056c70(player, 0x6c);
-        fn_80051aa0(player, 2, 0);
+pub unsafe fn da_pl_base_execute_demo_goal_wait(player: usize) {
+    if da_pl_base_is_status(player, 0x6b) != 0 {
+        da_pl_base_off_status(player, 0x6b);
+        da_pl_base_on_status(player, 0x6c);
+        da_pl_base_set_demo_goal_mode(player, 2, 0);
     }
-    if fn_80056cf0(player, 0x6d) != 0 {
-        fn_80051aa0(player, 3, 0);
+    if da_pl_base_is_status(player, 0x6d) != 0 {
+        da_pl_base_set_demo_goal_mode(player, 3, 0);
     }
 }
 
@@ -4311,8 +4313,8 @@ pub unsafe fn fn_800518a0(player: usize) {
 /// high.
 ///
 /// Symbol: `daPlBase_c::setAnimePlayStandardType(int)`
-pub unsafe fn fn_80052290(player: usize, param_2: u32) {
-    if fn_80056cf0(player, 0x72) != 0 {
+pub unsafe fn da_pl_base_set_anime_play_standard_type(player: usize, param_2: u32) {
+    if da_pl_base_is_status(player, 0x72) != 0 {
         DaPlBase::at(player as usize).set_unk_3f4(3);
         call_actor_slot3(player, 0x294, ANIM_NAME_8035461C as u32, param_2);
     }
@@ -4323,7 +4325,7 @@ pub unsafe fn fn_80052290(player: usize, param_2: u32) {
 // 0x80052300 - check interface and damage state
 // ---------------------------------------------------------------------------
 
-/// Queries interface object from +0x1418; if fails or state conditions met calls fn_8004e290.
+/// Queries interface object from +0x1418; if fails or state conditions met calls da_pl_base_change_demo_state.
 ///
 /// # Original
 /// - Ghidra: FUN_80052300 at 0x80052300 (144 bytes)
@@ -4333,7 +4335,7 @@ pub unsafe fn fn_80052290(player: usize, param_2: u32) {
 /// medium.
 ///
 /// Symbol: `daPlBase_c::setControlDemoKinopioWalk()`
-pub unsafe fn fn_80052300(player: usize) {
+pub unsafe fn da_pl_base_set_control_demo_kinopio_walk(player: usize) {
     let iface = DaPlBase::at(player as usize).unk_1418() as usize;
     if iface != 0 {
         let vtable = platform::read_u32(iface) as usize;
@@ -4347,7 +4349,7 @@ pub unsafe fn fn_80052300(player: usize) {
             return;
         }
     }
-    if fn_8004db40(player, 5) != 0 && DaPlBase::at(player as usize).unk_3f4() != 5 {
+    if da_pl_base_is_demo_type(player, 5) != 0 && DaPlBase::at(player as usize).unk_3f4() != 5 {
         platform::call3(0x8004_e290, player as u32, 0x8035_4bec, 5);
     }
 }
@@ -4367,8 +4369,8 @@ pub unsafe fn fn_80052300(player: usize) {
 /// high.
 ///
 /// Symbol: `daPlBase_c::isBossDemoLand()`
-pub unsafe fn fn_80052470(player: usize) -> u32 {
-    if ((DaPlBase::at(player as usize).flags_10d4() & 1) != 0) && fn_80056cf0(player, 0x14) == 0 && fn_80056cf0(player, 0x4e) == 0
+pub unsafe fn da_pl_base_is_boss_demo_land(player: usize) -> u32 {
+    if ((DaPlBase::at(player as usize).flags_10d4() & 1) != 0) && da_pl_base_is_status(player, 0x14) == 0 && da_pl_base_is_status(player, 0x4e) == 0
         && ((DaPlBase::at(player as usize).flags_10d4() & 0x18000000) == 0) && DaPlBase::at(player).unk_468() == 0 {
         1
     } else {
@@ -4391,7 +4393,7 @@ pub unsafe fn fn_80052470(player: usize) -> u32 {
 /// medium.
 ///
 /// Symbol: `daPlBase_c::initGoalJump(mVec3_c&, float)`
-pub unsafe fn fn_80051b40(player: usize, param1_f: f32, target_ptr: *const f32) {
+pub unsafe fn da_pl_base_init_goal_jump(player: usize, param1_f: f32, target_ptr: *const f32) {
     let r2_base = 0x8043_3080usize;
     DBaseActor::at(player as usize).speed().set_y(param1_f);
     let mut iVar6: i32 = 0;
@@ -4446,7 +4448,7 @@ pub unsafe fn fn_80051b40(player: usize, param1_f: f32, target_ptr: *const f32) 
 /// # Confidence
 /// medium - the effect id and the three-float vector are observed, their
 /// gameplay names are not.
-pub unsafe fn fn_800480d0(player: usize) {
+pub unsafe fn da_pl_base_initialize_state_slip(player: usize) {
     let iface = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model() as usize;
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(0);
     call_interface_slot_f32x3(
@@ -4458,12 +4460,12 @@ pub unsafe fn fn_800480d0(player: usize) {
         0x16,
     );
 
-    let rate = fn_8004b460(player);
+    let rate = da_pl_base_get_slip_max_speed_f(player);
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(rate);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a8(8);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_490(0);
-    fn_80056c70(player, 0x30);
-    fn_80056c70(player, 0x97);
+    da_pl_base_on_status(player, 0x30);
+    da_pl_base_on_status(player, 0x97);
 }
 
 // ---------------------------------------------------------------------------
@@ -4491,9 +4493,9 @@ pub unsafe fn fn_800480d0(player: usize) {
 ///
 /// # Confidence
 /// high - two flag helpers and one store.
-pub unsafe fn fn_80048170(player: usize) {
-    fn_80056cb0(player, 0x30);
-    fn_80056cb0(player, 0x97);
+pub unsafe fn da_pl_base_finalize_state_slip(player: usize) {
+    da_pl_base_off_status(player, 0x30);
+    da_pl_base_off_status(player, 0x97);
     crate::game::layouts::DBaseActor::at(player as usize).angle().set_x((0) as i16);
 }
 
@@ -4525,11 +4527,11 @@ pub unsafe fn fn_80048170(player: usize) {
 /// # Confidence
 /// medium - `0x80047EE0` is printed without arguments by Ghidra; the raw
 /// stream passes `player` in `r3`.
-pub unsafe fn fn_80048410(player: usize) {
+pub unsafe fn da_pl_base_set_slip_action_to_stoop(player: usize) {
     if platform::call1(0x8004_7EE0, player as u32) == 0 {
-        fn_80056cb0(player, 0x30);
-        if fn_80056cf0(player, 0x3C) != 0 {
-            fn_80056cb0(player, 0x3C);
+        da_pl_base_off_status(player, 0x30);
+        if da_pl_base_is_status(player, 0x3C) != 0 {
+            da_pl_base_off_status(player, 0x3C);
         }
 
         let iface =
@@ -4573,11 +4575,11 @@ pub unsafe fn fn_80048410(player: usize) {
 ///
 /// # Confidence
 /// medium - effect id and vector are observed; gameplay names are inferred.
-pub unsafe fn fn_800484b0(player: usize) {
+pub unsafe fn da_pl_base_set_slip_action_to_end(player: usize) {
     if platform::call1(0x8004_7EE0, player as u32) == 0 {
-        fn_80056cb0(player, 0x30);
-        if fn_80056cf0(player, 0x3C) != 0 {
-            fn_80056cb0(player, 0x3C);
+        da_pl_base_off_status(player, 0x30);
+        if da_pl_base_is_status(player, 0x3C) != 0 {
+            da_pl_base_off_status(player, 0x3C);
         }
 
         let iface =
@@ -4601,7 +4603,7 @@ pub unsafe fn fn_800484b0(player: usize) {
 // ---------------------------------------------------------------------------
 
 /// Clears flag `0x30`; when the movement state at `+0xEA4` is clear, starts
-/// [`fn_800484b0`].
+/// [`da_pl_base_set_slip_action_to_end`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80048550` at `0x80048550` (72 bytes)
@@ -4622,11 +4624,11 @@ pub unsafe fn fn_800484b0(player: usize) {
 ///
 /// # Confidence
 /// high - the call target is the `0x8005E500` thunk at `0x8005E830`.
-pub unsafe fn fn_80048550(player: usize) {
-    fn_80056cb0(player, 0x30);
+pub unsafe fn da_pl_base_set_slip_action_end(player: usize) {
+    da_pl_base_off_status(player, 0x30);
     let state = (player + ACTOR_MOVE_STATE) as u32;
     if platform::call1(0x8005_E830, state) == 0 {
-        fn_800484b0(player);
+        da_pl_base_set_slip_action_to_end(player);
     }
 }
 
@@ -4634,7 +4636,7 @@ pub unsafe fn fn_80048550(player: usize) {
 // 0x800485A0 - land into the 0x17 attack unless the player is in water
 // ---------------------------------------------------------------------------
 
-/// Like [`fn_80048550`], but only starts the attack when the movement state is
+/// Like [`da_pl_base_set_slip_action_end`], but only starts the attack when the movement state is
 /// clear or the player is in the special character/state combination
 /// `+0x120C == 0`, `+0x120D == 5`, `+0x120E == 1` with flag bit `0x02` set.
 ///
@@ -4650,7 +4652,7 @@ pub unsafe fn fn_80048550(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears flag `0x30` and may start [`fn_800484b0`].
+/// Clears flag `0x30` and may start [`da_pl_base_set_slip_action_to_end`].
 ///
 /// # Safety
 /// `player + 0xEA4` and the four-player array at `0x8042A1C8` must be live.
@@ -4658,11 +4660,11 @@ pub unsafe fn fn_80048550(player: usize) {
 /// # Confidence
 /// medium - the three byte tests are exact; the terrain/character meaning is
 /// inferred.
-pub unsafe fn fn_800485a0(player: usize) {
-    fn_80056cb0(player, 0x30);
+pub unsafe fn da_pl_base_set_slip_action_view_limit_end(player: usize) {
+    da_pl_base_off_status(player, 0x30);
     let state = (player + ACTOR_MOVE_STATE) as u32;
     if platform::call1(0x8005_E830, state) == 0 {
-        fn_800484b0(player);
+        da_pl_base_set_slip_action_to_end(player);
         return;
     }
 
@@ -4672,7 +4674,7 @@ pub unsafe fn fn_800485a0(player: usize) {
         && DScStage::at(players).unk_120e() == 1
         && (crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 0x02) != 0
     {
-        fn_800484b0(player);
+        da_pl_base_set_slip_action_to_end(player);
     }
 }
 
@@ -4709,7 +4711,7 @@ pub unsafe fn fn_800485a0(player: usize) {
 ///
 /// # Confidence
 /// high - branch order and comparisons were checked in `main.elf`.
-pub unsafe fn fn_800488f0(player: usize, param_2: u32) {
+pub unsafe fn da_pl_base_change_action_slip_end(player: usize, param_2: u32) {
     let area = (player + ACTOR_MOVE_STATE) as u32;
     let speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed();
     let direction = crate::game::layouts::DActor::at(player as usize).facing();
@@ -4764,11 +4766,11 @@ pub unsafe fn fn_800488f0(player: usize, param_2: u32) {
 /// # Confidence
 /// high - the `0x8005E520`/`0x8005E510` pair and the strict speed edges were
 /// checked against the raw `fcmpo`/`bc` sequence.
-pub unsafe fn fn_80048a60(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_turn(player: usize) -> u32 {
     if call_actor_slot1(player, 0x3C8) != 0 {
         return 0;
     }
-    if fn_80056cf0(player, 0x74) != 0 {
+    if da_pl_base_is_status(player, 0x74) != 0 {
         return 0;
     }
 
@@ -4820,7 +4822,7 @@ pub unsafe fn fn_80048a60(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - argument registers and both slots are visible.
-pub unsafe fn fn_80048ba0(player: usize) {
+pub unsafe fn da_pl_base_set_turn_end(player: usize) {
     let direction = crate::game::layouts::DActor::at(player as usize).facing();
     let value = call_actor_slot(player, 0x444, direction as u32);
     crate::game::layouts::DBaseActor::at(player as usize).angle().set_y((value as u16) as i16);
@@ -4856,7 +4858,7 @@ pub unsafe fn fn_80048ba0(player: usize) {
 /// # Confidence
 /// medium - the string and table are observed; the drop's gameplay trigger is
 /// inferred.
-pub unsafe fn fn_80048d70(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_drop_effect(player: usize) {
     let source = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model();
     let mut position = crate::platform::GuestLocal::new( [0u32; 6]);
     platform::call3(
@@ -4910,12 +4912,12 @@ pub unsafe fn fn_80048d70(player: usize) {
 ///
 /// # Confidence
 /// high - one compare and two flag helpers.
-pub unsafe fn fn_80048e10(player: usize) {
+pub unsafe fn da_pl_base_set_hip_block_break(player: usize) {
     let pose = crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32;
     if pose != 3 && pose != 0 {
-        fn_80056c70(player, 0xC4);
+        da_pl_base_on_status(player, 0xC4);
     } else {
-        fn_80056cb0(player, 0xC4);
+        da_pl_base_off_status(player, 0xC4);
     }
 }
 
@@ -4946,7 +4948,7 @@ pub unsafe fn fn_80048e10(player: usize) {
 /// # Confidence
 /// medium - effect id and vector are observed; the meaning of `+0xEC = 1.0`
 /// is inferred.
-pub unsafe fn fn_80048e40(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_ready(player: usize) {
     let iface = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model() as usize;
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(0);
     call_interface_slot_f32x3(
@@ -4990,7 +4992,7 @@ pub unsafe fn fn_80048e40(player: usize) {
 ///
 /// # Confidence
 /// high - the argument-passing difference was checked in `main.elf`.
-pub unsafe fn fn_8004de50(player: usize) {
+pub unsafe fn da_pl_base_on_demo(player: usize) {
     let index = crate::game::layouts::DActor::at(player as usize).owner_player();
     if index == -1 {
         return;
@@ -5013,7 +5015,7 @@ pub unsafe fn fn_8004de50(player: usize) {
 // ---------------------------------------------------------------------------
 
 /// Sets this player's bit in mask A, clears it in mask B, and writes `0` to
-/// `+0x1460` (the inverse of [`fn_8004de50`]).
+/// `+0x1460` (the inverse of [`da_pl_base_on_demo`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8004DEE0` at `0x8004DEE0` (140 bytes)
@@ -5033,8 +5035,8 @@ pub unsafe fn fn_8004de50(player: usize) {
 /// `0x8005F900` must return a live actor (or zero) for the index.
 ///
 /// # Confidence
-/// high - same shape as [`fn_8004de50`] with the masks swapped.
-pub unsafe fn fn_8004dee0(player: usize) {
+/// high - same shape as [`da_pl_base_on_demo`] with the masks swapped.
+pub unsafe fn da_pl_base_off_demo(player: usize) {
     let index = crate::game::layouts::DActor::at(player as usize).owner_player();
     if index == -1 {
         return;
@@ -5081,8 +5083,8 @@ pub unsafe fn fn_8004dee0(player: usize) {
 ///
 /// # Confidence
 /// medium - the manager/UI roles are inferred from the fields used.
-pub unsafe fn fn_8004df70(player: usize, param_2: u32) {
-    fn_80056c70(player, 0x64);
+pub unsafe fn da_pl_base_change_next_scene(player: usize, param_2: u32) {
+    da_pl_base_on_status(player, 0x64);
     platform::write_u32(FLAG_80429CD4, 1);
 
     let manager = platform::read_u32(MANAGER_80429C94) as usize;
@@ -5098,11 +5100,11 @@ pub unsafe fn fn_8004df70(player: usize, param_2: u32) {
     if param_2 == 1 {
         let first = platform::call1(0x8005_F900, index as i32 as u32) as usize;
         if first != 0 {
-            fn_80056c70(first, 0x7D);
+            da_pl_base_on_status(first, 0x7D);
         }
         let second = platform::call1(0x8005_FA60, index as i32 as u32) as usize;
         if second != 0 {
-            fn_80056c70(second, 0x7D);
+            da_pl_base_on_status(second, 0x7D);
         }
     }
 }
@@ -5135,7 +5137,7 @@ pub unsafe fn fn_8004df70(player: usize, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the bit meanings are inferred; masks and arguments are exact.
-pub unsafe fn fn_8004e050(player: usize) {
+pub unsafe fn da_pl_base_stop_other(player: usize) {
     // 0x8004E040 is the 12-byte leaf `(read_u32(0x80429F80) >> 1) & 1`.
     if call0_u32(0x8004_E040) == 0 {
         return;
@@ -5170,7 +5172,7 @@ pub unsafe fn fn_8004e050(player: usize) {
 
 /// Clears the low nibble of the SDA flag byte at `0x80429CF8` and sets the
 /// "hold" bits on the current and partner actors (the inverse of
-/// [`fn_8004e050`]).
+/// [`da_pl_base_stop_other`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8004E100` at `0x8004E100` (156 bytes)
@@ -5192,7 +5194,7 @@ pub unsafe fn fn_8004e050(player: usize) {
 ///
 /// # Confidence
 /// medium - the bit meanings are inferred; masks and arguments are exact.
-pub unsafe fn fn_8004e100(player: usize) {
+pub unsafe fn da_pl_base_play_other(player: usize) {
     let flags = platform::read_u8(BYTE_FLAGS_80429CF8);
     platform::write_u8(BYTE_FLAGS_80429CF8, flags & 0xF0);
 
@@ -5221,7 +5223,7 @@ pub unsafe fn fn_8004e100(player: usize) {
 // ---------------------------------------------------------------------------
 
 /// Resets the player's motion, starts the `0x8035425C` animation with argument
-/// `1`, and then applies the `0x8035476C` interface through [`fn_8004e290`].
+/// `1`, and then applies the `0x8035476C` interface through [`da_pl_base_change_demo_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8004E1A0` at `0x8004E1A0` (120 bytes)
@@ -5236,18 +5238,18 @@ pub unsafe fn fn_8004e100(player: usize) {
 ///
 /// # Side effects
 /// Calls `0x800543E0(player, 0)`, actor slots `+0x430` and `+0x294`, and
-/// [`fn_8004e290`].
+/// [`da_pl_base_change_demo_state`].
 ///
 /// # Safety
 /// `player` must have a valid class vtable and interface at `+0x1418`.
 ///
 /// # Confidence
 /// high - all three call shapes are visible in the raw stream.
-pub unsafe fn fn_8004e1a0(player: usize) {
+pub unsafe fn da_pl_base_change_normal_action(player: usize) {
     platform::call2(0x8005_43E0, player as u32, 0);
     let _ = call_actor_slot1(player, 0x430);
     call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 1);
-    fn_8004e290(player, IFACE_8035476C, 0);
+    da_pl_base_change_demo_state(player, IFACE_8035476C, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -5277,7 +5279,7 @@ pub unsafe fn fn_8004e1a0(player: usize) {
 /// # Confidence
 /// medium - the `(word + 0xFFF) >> 12` page computation is exact; the page's
 /// meaning is inferred.
-pub unsafe fn fn_8004e220(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_time_out(player: usize) -> u32 {
     let object = platform::read_u32(PAGE_OBJECT_8042A070) as usize;
     let packed = PlUnk8042a070::at(object).unk_4();
     let page = ((packed.wrapping_add(0xFFF)) >> 12) as i16;
@@ -5314,7 +5316,7 @@ pub unsafe fn fn_8004e220(player: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `+0x1458`, writes `+0x1454`, calls [`fn_8004de50`] and the virtual
+/// Clears `+0x1458`, writes `+0x1454`, calls [`da_pl_base_on_demo`] and the virtual
 /// slot `+0x18` on `player+0x1418`; or recurses with `0x80354BEC`.
 ///
 /// # Safety
@@ -5322,15 +5324,15 @@ pub unsafe fn fn_8004e220(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the recursive tail and the two branches are exact.
-pub unsafe fn fn_8004e290(player: usize, iface: usize, param_3: u32) {
+pub unsafe fn da_pl_base_change_demo_state(player: usize, iface: usize, param_3: u32) {
     let accepted = call_interface_slot(iface, 0x14, IFACE_8035476C as u32) != 0;
     if !accepted || call_actor_slot1(player, 0xE0) == 0 {
-        fn_8004de50(player);
+        da_pl_base_on_demo(player);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1458(0);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1454(param_3);
         call_interface_slot(player + 0x1418, 0x18, iface as u32);
     } else {
-        fn_8004e290(player, IFACE_80354BEC, 5);
+        da_pl_base_change_demo_state(player, IFACE_80354BEC, 5);
     }
 }
 
@@ -5357,15 +5359,15 @@ pub unsafe fn fn_8004e290(player: usize, iface: usize, param_3: u32) {
 ///
 /// # Side effects
 /// Clears flags `0x79`/`0x77`, decrements `+0x145C`, and may call
-/// [`fn_8004e290`] with the damage interface.
+/// [`da_pl_base_change_demo_state`] with the damage interface.
 ///
 /// # Safety
 /// `player+0x1418` must be a live interface object.
 ///
 /// # Confidence
 /// high - all branches were checked in `main.elf`.
-pub unsafe fn fn_8004e360(player: usize) -> u32 {
-    fn_80056cb0(player, 0x79);
+pub unsafe fn da_pl_base_execute_demo_state(player: usize) -> u32 {
+    da_pl_base_off_status(player, 0x79);
 
     let timer = crate::game::layouts::DaPlBase::at(player as usize).unk_145c();
     if timer != 0 {
@@ -5374,10 +5376,10 @@ pub unsafe fn fn_8004e360(player: usize) -> u32 {
 
     let _ = call_interface_slot0(player + 0x1418, 0x10);
 
-    if fn_80056cf0(player, 0x71) != 0 {
+    if da_pl_base_is_status(player, 0x71) != 0 {
         let iface = call_interface_slot0(player + 0x1418, 0x28) as usize;
         if call_interface_slot(iface, 0x10, IFACE_8035476C as u32) != 0 {
-            fn_8004e290(player, IFACE_80354BEC, 0);
+            da_pl_base_change_demo_state(player, IFACE_80354BEC, 0);
         }
     }
 
@@ -5385,8 +5387,8 @@ pub unsafe fn fn_8004e360(player: usize) -> u32 {
         return 0;
     }
 
-    if fn_80056cf0(player, 0x79) != 0 {
-        fn_80056c70(player, 0x77);
+    if da_pl_base_is_status(player, 0x79) != 0 {
+        da_pl_base_on_status(player, 0x77);
     }
     1
 }
@@ -5410,26 +5412,26 @@ pub unsafe fn fn_8004e360(player: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x145C = 15`, calls `0x8005D100(manager, index)`, [`fn_8004dee0`],
-/// optionally [`fn_8004e100`], and clears flag `0xBB`.
+/// Writes `+0x145C = 15`, calls `0x8005D100(manager, index)`, [`da_pl_base_off_demo`],
+/// optionally [`da_pl_base_play_other`], and clears flag `0xBB`.
 ///
 /// # Safety
 /// The manager pointer at `0x80429C94` must be valid.
 ///
 /// # Confidence
 /// high - the manager call and the sign-extended character index are exact.
-pub unsafe fn fn_8004e450(player: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_none(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_145c(0xF);
 
     let manager = platform::read_u32(MANAGER_80429C94) as usize;
     let index = crate::game::layouts::DActor::at(player as usize).owner_player();
     platform::call2(0x8005_D100, manager as u32, index as i32 as u32);
 
-    fn_8004dee0(player);
+    da_pl_base_off_demo(player);
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1454() != 1 {
-        fn_8004e100(player);
+        da_pl_base_play_other(player);
     }
-    fn_80056cb0(player, 0xBB);
+    da_pl_base_off_status(player, 0xBB);
 }
 
 // ---------------------------------------------------------------------------
@@ -5450,7 +5452,7 @@ pub unsafe fn fn_8004e450(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call `0x800543E0(player, 0)` and [`fn_8004e290`] with `0x8035476C`.
+/// May call `0x800543E0(player, 0)` and [`da_pl_base_change_demo_state`] with `0x8035476C`.
 ///
 /// # Safety
 /// The mode word at `0x8042A204` and the notice object at `0x8042A440` must be
@@ -5459,9 +5461,9 @@ pub unsafe fn fn_8004e450(player: usize) {
 /// # Confidence
 /// medium - `mode == 2` is exact; its pause/menu meaning is inferred from the
 /// existing [`GLOBAL_MODE_8042A204`] documentation.
-pub unsafe fn fn_8004e710(player: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_start_wait(player: usize) {
     if platform::read_u32(GLOBAL_MODE_8042A204) == 2 {
-        fn_8004e290(player, IFACE_8035476C, 0);
+        da_pl_base_change_demo_state(player, IFACE_8035476C, 0);
         return;
     }
 
@@ -5470,7 +5472,7 @@ pub unsafe fn fn_8004e710(player: usize) {
     let ready = value.wrapping_sub(1).leading_zeros() >> 5;
     if ready != 0 {
         platform::call2(0x8005_43E0, player as u32, 0);
-        fn_8004e290(player, IFACE_8035476C, 0);
+        da_pl_base_change_demo_state(player, IFACE_8035476C, 0);
     }
 }
 
@@ -5502,7 +5504,7 @@ pub unsafe fn fn_8004e710(player: usize) {
 /// # Confidence
 /// high - the float operations were decoded from the raw `fadds`/`fsubs`/
 /// `fcmpo`/`fsel` sequence; Ghidra's `double` return is an artefact.
-pub unsafe fn fn_8004e920(param_1: f32, player: usize) -> f32 {
+pub unsafe fn da_pl_base_get_water_dokan_center_offset(param_1: f32, player: usize) -> f32 {
     let mut limit = DROP_BASE_16;
     if DActor::at(player as usize).kind() == 1 {
         let offset = (DaPlBase::at(player as usize).unk_14d4() as i32).wrapping_mul(4) as u32 as usize;
@@ -5539,7 +5541,7 @@ pub unsafe fn fn_8004e920(param_1: f32, player: usize) -> f32 {
 ///
 /// # Side effects
 /// Writes `+0x10C`, `+0xEC`, `+0x1074`, `+0x1458`, sets flag `0x5E`, and may
-/// call [`fn_8004e050`].
+/// call [`da_pl_base_stop_other`].
 ///
 /// # Safety
 /// The manager pointer at `0x80429C94` and the actor vtable must be valid.
@@ -5547,8 +5549,8 @@ pub unsafe fn fn_8004e920(param_1: f32, player: usize) -> f32 {
 /// # Confidence
 /// high - the manager/index call and the float constant were checked in
 /// `main.elf`.
-pub unsafe fn fn_8004e980(player: usize) {
-    fn_80056c70(player, 0x5E);
+pub unsafe fn da_pl_base_init_demo_in_dokan(player: usize) {
+    da_pl_base_on_status(player, 0x5E);
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(ACTOR_ZERO);
     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(ACTOR_ZERO);
     call_actor_slot_f32(player, 0x428, RESET_RATE_MINUS_1800);
@@ -5560,7 +5562,7 @@ pub unsafe fn fn_8004e980(player: usize) {
         let manager = platform::read_u32(MANAGER_80429C94) as usize;
         let index = crate::game::layouts::DActor::at(player as usize).owner_player();
         if platform::call2(0x8005_D090, manager as u32, index as i32 as u32) != 0 {
-            fn_8004e050(player);
+            da_pl_base_stop_other(player);
         }
     }
 
@@ -5595,7 +5597,7 @@ pub unsafe fn fn_8004e980(player: usize) {
 ///
 /// # Confidence
 /// high - single load/shift/mask in `main.elf`.
-pub unsafe fn fn_8004e040() -> u32 {
+pub unsafe fn da_pl_base_is_player_game_stop() -> u32 {
     (platform::read_u32(W18_FLAGS_80429F80) >> 1) & 1
 }
 
@@ -5604,7 +5606,7 @@ pub unsafe fn fn_8004e040() -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Runs the animation-result query for the current movement mode and, on
-/// success, forwards the recovered face id to [`fn_8004f480`].
+/// success, forwards the recovered face id to [`da_pl_base_set_demo_out_dokan_action`].
 ///
 /// Event flag `0x7E` short-circuits the whole function. Modes `2`/`3` use the
 /// six-argument query `0x80071A60` with a pair of floats chosen from flags
@@ -5621,12 +5623,12 @@ pub unsafe fn fn_8004e040() -> u32 {
 /// - `mode`: animation/movement mode (`0`, `1`, `2` or `3`).
 ///
 /// # Returns
-/// `1` when the query result was `1` and [`fn_8004f480`] accepted the face id;
+/// `1` when the query result was `1` and [`da_pl_base_set_demo_out_dokan_action`] accepted the face id;
 /// `0` otherwise.
 ///
 /// # Side effects
 /// Calls the animation controller at `player + 0x1EC` and may start a face
-/// change through [`fn_8004f480`].
+/// change through [`da_pl_base_set_demo_out_dokan_action`].
 ///
 /// # Safety
 /// `player + 0x1EC` must be a live animation controller and
@@ -5634,8 +5636,8 @@ pub unsafe fn fn_8004e040() -> u32 {
 ///
 /// # Confidence
 /// high - the branch tree and both float choices were read from `main.elf`.
-pub unsafe fn fn_8004f300(player: usize, mode: u32) -> u32 {
-    if fn_80056cf0(player, 0x7E) != 0 {
+pub unsafe fn da_pl_base_set_dokan_in(player: usize, mode: u32) -> u32 {
+    if da_pl_base_is_status(player, 0x7E) != 0 {
         return 0;
     }
 
@@ -5647,10 +5649,10 @@ pub unsafe fn fn_8004f300(player: usize, mode: u32) -> u32 {
         // replaced by (2, -2) for flag 0x3A or (8, 8) for flag 0x17.
         let mut first = W18_ZERO;
         let mut second = W18_ZERO;
-        if fn_80056cf0(player, 0x3A) != 0 {
+        if da_pl_base_is_status(player, 0x3A) != 0 {
             first = W18_TWO;
             second = W18_NEG_TWO;
-        } else if fn_80056cf0(player, 0x17) != 0 {
+        } else if da_pl_base_is_status(player, 0x17) != 0 {
             first = W18_EIGHT;
             second = W18_EIGHT;
         }
@@ -5672,7 +5674,7 @@ pub unsafe fn fn_8004f300(player: usize, mode: u32) -> u32 {
         }
     }
 
-    if result == 1 && fn_8004f480(player, out[0], mode) != 0 {
+    if result == 1 && da_pl_base_set_demo_out_dokan_action(player, out[0], mode) != 0 {
         1
     } else {
         0
@@ -5690,7 +5692,7 @@ pub unsafe fn fn_8004f300(player: usize, mode: u32) -> u32 {
 /// `0x8008E3D0`, and classified into mode `1`/`2`/`3` from the entry's
 /// `+0x10` halfword. Each mode talks to the resource manager
 /// (`0x800CFDE0`/`0x800CFCA0`), the spawn manager (`0x800D90C0`) and finally
-/// [`fn_8004e290`].
+/// [`da_pl_base_change_demo_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8004F480` at `0x8004F480` (484 bytes)
@@ -5708,7 +5710,7 @@ pub unsafe fn fn_8004f300(player: usize, mode: u32) -> u32 {
 ///
 /// # Side effects
 /// Writes `+0x3F8` and `+0x414`; may call `0x800CFCA0`, `0x800D90C0` and
-/// [`fn_8004e290`].
+/// [`da_pl_base_change_demo_state`].
 ///
 /// # Safety
 /// The manager pointers at `0x80429C94`/`0x80429FC0` and the stage record must
@@ -5716,7 +5718,7 @@ pub unsafe fn fn_8004f300(player: usize, mode: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every branch and the `entry + 1` mode word were checked.
-pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
+pub unsafe fn da_pl_base_set_demo_out_dokan_action(player: usize, id: u32, selector: u32) -> u32 {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_3f8(id);
 
     let record = w18_stage_record();
@@ -5724,7 +5726,7 @@ pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
 
     // observed 0x8004F4D8: the default mode is `1`.
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_414(1);
-    let entry_flags = platform::read_u16(entry + 0x10);
+    let entry_flags = PlUnk8008e3d0::at(entry).unk_10();
     if entry_flags & 0x0008 != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_414(2);
     } else if entry_flags & 0x0004 != 0 {
@@ -5746,21 +5748,21 @@ pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
             return 0;
         }
         platform::call4(0x800C_FCA0, resource, slot, id & 0xFF, 5);
-        if read_i8(entry + 0xB) == 0x16 {
-            fn_8004e290(player, W18_IFACE_80354AAC, 0);
+        if (PlUnk8008e3d0::at(entry).unk_b()) as i8 == 0x16 {
+            da_pl_base_change_demo_state(player, W18_IFACE_80354AAC, 0);
         } else {
-            fn_8004e290(player, interface, 0);
+            da_pl_base_change_demo_state(player, interface, 0);
         }
         1
     } else if mode == 2 {
-        platform::call1(0x800D_90C0, platform::read_u8(entry + 0xF) as u32);
-        fn_8004e290(player, interface, 0);
+        platform::call1(0x800D_90C0, PlUnk8008e3d0::at(entry).unk_f() as u32);
+        da_pl_base_change_demo_state(player, interface, 0);
         1
     } else if mode == 3 {
-        if read_i8(entry + 0xB) == 0x16 {
-            fn_8004e290(player, W18_IFACE_80354AAC, selector);
+        if (PlUnk8008e3d0::at(entry).unk_b()) as i8 == 0x16 {
+            da_pl_base_change_demo_state(player, W18_IFACE_80354AAC, selector);
         } else {
-            fn_8004e290(player, interface, 0);
+            da_pl_base_change_demo_state(player, interface, 0);
         }
         1
     } else {
@@ -5794,7 +5796,7 @@ pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
 ///
 /// # Side effects
 /// Writes `+0x418`, `+0x424`, `+0x428`; calls the `+0x294`, `+0x280` and
-/// `+0x5C` virtual slots and possibly [`fn_8004e050`].
+/// `+0x5C` virtual slots and possibly [`da_pl_base_stop_other`].
 ///
 /// # Safety
 /// `player + 0xDE8` must reach the effect interface object.
@@ -5802,7 +5804,7 @@ pub unsafe fn fn_8004f480(player: usize, id: u32, selector: u32) -> u32 {
 /// # Confidence
 /// high - the four `+0x424` constants and both gate fields were read from
 /// `main.elf`.
-pub unsafe fn fn_8004f740(player: usize, mode: u32) {
+pub unsafe fn da_pl_base_init_demo_out_dokan_ud(player: usize, mode: u32) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_418(mode as u8);
     let _ = call_actor_slot3(player, 0x294, ANIM_NAME_8035425C as u32, 0);
 
@@ -5824,7 +5826,7 @@ pub unsafe fn fn_8004f740(player: usize, mode: u32) {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_414() == 1
         && platform::read_u32(W18_MODE_80429CA0) == 1
     {
-        fn_8004e050(player);
+        da_pl_base_stop_other(player);
     }
 
     let _ = call_actor_slot1(player, 0x280);
@@ -5857,7 +5859,7 @@ pub unsafe fn fn_8004f740(player: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - direct stores plus one five-argument interface call.
-pub unsafe fn fn_800504b0(player: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_out_water_tank(player: usize) {
     let effect = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model() as usize;
     let _ = call_interface_slot_f32x3(
         effect,
@@ -5900,7 +5902,7 @@ pub unsafe fn fn_800504b0(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x38F` and may call [`fn_8004e290`] with selector `1`.
+/// Writes `+0x38F` and may call [`da_pl_base_change_demo_state`] with selector `1`.
 ///
 /// # Safety
 /// `player + 0x3F8` must hold a valid face id and the stage record must be
@@ -5908,7 +5910,7 @@ pub unsafe fn fn_800504b0(player: usize) {
 ///
 /// # Confidence
 /// high - three effect constants and the terrain copy are explicit.
-pub unsafe fn fn_80050a00(player: usize) {
+pub unsafe fn da_pl_base_set_exit_rail_dokan(player: usize) {
     let record = w18_stage_record();
     let entry = platform::call2(
         0x8008_E3D0,
@@ -5916,12 +5918,12 @@ pub unsafe fn fn_80050a00(player: usize) {
         crate::game::layouts::DaPlBase::at(player as usize).unk_3f8() & 0xFF,
     ) as usize;
 
-    crate::game::layouts::DActor::at(player as usize).set_layer(platform::read_u8(entry + 0xE));
+    crate::game::layouts::DActor::at(player as usize).set_layer(PlUnk8008e3d0::at(entry).unk_e());
 
-    match platform::read_u8(entry + 0xB) {
-        3 | 4 => fn_8004e290(player, W18_IFACE_8035482C, 1),
-        5 => fn_8004e290(player, W18_IFACE_803548AC, 1),
-        6 => fn_8004e290(player, W18_IFACE_803548EC, 1),
+    match PlUnk8008e3d0::at(entry).unk_b() {
+        3 | 4 => da_pl_base_change_demo_state(player, W18_IFACE_8035482C, 1),
+        5 => da_pl_base_change_demo_state(player, W18_IFACE_803548AC, 1),
+        6 => da_pl_base_change_demo_state(player, W18_IFACE_803548EC, 1),
         _ => {}
     }
 }
@@ -5964,7 +5966,7 @@ pub unsafe fn fn_80050a00(player: usize) {
 /// # Confidence
 /// high - the register-level float order and the `man+0x10 & 4` gate were
 /// checked against `main.elf`.
-pub unsafe fn fn_80050e60(
+pub unsafe fn da_pl_base_set_demo_goal(
     amount: f32,
     player: usize,
     position: *const f32,
@@ -5981,7 +5983,7 @@ pub unsafe fn fn_80050e60(
 
     DBaseActor::at(player as usize).pos().set_x(x);
     let _ = call_actor_slot3(player, 0x294, W18_ANIM_NAME_8035421C as u32, 0);
-    fn_8004e290(player, W18_IFACE_80354BAC, 0);
+    da_pl_base_change_demo_state(player, W18_IFACE_80354BAC, 0);
 
     DaPlBase::at(player as usize).set_unk_3fc(amount);
     DaPlBase::at(player as usize).set_unk_400(y);
@@ -6065,14 +6067,14 @@ pub unsafe fn fn_80050e60(
 ///
 /// # Confidence
 /// high - the return value is the inverted flag test.
-pub unsafe fn fn_80051080(player: usize) -> u32 {
-    if fn_80056cf0(player, 0x65) != 0 {
+pub unsafe fn da_pl_base_set_hide_not_goal_player(player: usize) -> u32 {
+    if da_pl_base_is_status(player, 0x65) != 0 {
         return 0;
     }
 
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(W18_ZERO);
     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W18_ZERO);
-    fn_80056c70(player, 0x6F);
+    da_pl_base_on_status(player, 0x6F);
     let _ = call_actor_slot1(player, 0x3A0);
     1
 }
@@ -6106,8 +6108,8 @@ pub unsafe fn fn_80051080(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four-slot loop and the two identical clears are explicit.
-pub unsafe fn fn_800510f0() {
-    if fn_8004e040() == 0 {
+pub unsafe fn da_pl_base_stop_goal_other() {
+    if da_pl_base_is_player_game_stop() == 0 {
         return;
     }
 
@@ -6117,7 +6119,7 @@ pub unsafe fn fn_800510f0() {
     let mut index = 0u32;
     while index < 4 {
         let actor = platform::call1(0x8005_FB90, index) as usize;
-        if actor != 0 && fn_80056cf0(actor, 0x65) != 0 {
+        if actor != 0 && da_pl_base_is_status(actor, 0x65) != 0 {
             let first = platform::call1(0x8005_F900, index) as usize;
             if first != 0 {
                 let value = DActor::at(first).exec_stop_mask();
@@ -6141,7 +6143,7 @@ pub unsafe fn fn_800510f0() {
 ///
 /// Clears the low nibble of the SDA state byte and sets bit `0x02` of `+0x38E`
 /// on the current and partner actors of every player slot whose flag `0x65` is
-/// clear. This is the inverse of [`fn_800510f0`].
+/// clear. This is the inverse of [`da_pl_base_stop_goal_other`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800511A0` at `0x800511A0` (152 bytes)
@@ -6161,15 +6163,15 @@ pub unsafe fn fn_800510f0() {
 /// The player array and the two actor lookups must be valid.
 ///
 /// # Confidence
-/// high - exact inverse of [`fn_800510f0`].
-pub unsafe fn fn_800511a0() {
+/// high - exact inverse of [`da_pl_base_stop_goal_other`].
+pub unsafe fn da_pl_base_play_goal_other() {
     let flags = platform::read_u8(BYTE_FLAGS_80429CF8);
     platform::write_u8(BYTE_FLAGS_80429CF8, flags & 0xF0);
 
     let mut index = 0u32;
     while index < 4 {
         let actor = platform::call1(0x8005_FB90, index) as usize;
-        if actor != 0 && fn_80056cf0(actor, 0x65) == 0 {
+        if actor != 0 && da_pl_base_is_status(actor, 0x65) == 0 {
             let first = platform::call1(0x8005_F900, index) as usize;
             if first != 0 {
                 let value = DActor::at(first).exec_stop_mask();
@@ -6216,17 +6218,17 @@ pub unsafe fn fn_800511a0() {
 ///
 /// # Confidence
 /// high - every slot and constant was read from `main.elf`.
-pub unsafe fn fn_80051240(player: usize) {
-    fn_80056c70(player, 0x65);
+pub unsafe fn da_pl_base_init_demo_goal_base(player: usize) {
+    da_pl_base_on_status(player, 0x65);
 
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1454() == 0 {
         let _ = call_actor_slot3(player, 0x434, 0x1F, 0);
-        fn_80056c70(player, 0x7E);
+        da_pl_base_on_status(player, 0x7E);
     }
 
     let _ = call_actor_slot(player, 0x40C, 0);
     let _ = call_actor_slot1(player, 0x3DC);
-    fn_80051aa0(player, 0, 0);
+    da_pl_base_set_demo_goal_mode(player, 0, 0);
 
     let effect = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model() as usize;
     let _ = call_interface_slot_f32x3(
@@ -6276,7 +6278,7 @@ pub unsafe fn fn_80051240(player: usize) {
 ///
 /// # Confidence
 /// high - the signed-count comparison and both multipliers were checked.
-pub unsafe fn fn_80051420(player: usize) -> f32 {
+pub unsafe fn da_pl_base_get_demo_goal_land_pos(player: usize) -> f32 {
     let manager = platform::read_u32(MANAGER_80429C94) as usize;
     let count = (DaPyDemoMng::at(manager).unk_1c()) as i32;
     let mut value = crate::game::layouts::DaPlBase::at(player as usize).unk_404() + W18_SIXTEEN * count as f32;
@@ -6293,9 +6295,9 @@ pub unsafe fn fn_80051420(player: usize) -> f32 {
 /// Clears event flag `0x7E`, probes the ground below the active slot and starts
 /// the airborne landing pose.
 ///
-/// The probe uses the computed [`fn_80051420`] Z, the current Y and the
+/// The probe uses the computed [`da_pl_base_get_demo_goal_land_pos`] Z, the current Y and the
 /// `0x803711EC`/`0x803711F0` effect vector. The vertical velocity is then set
-/// from [`fn_80051b40`] with `4.928` for `manager+0x1C < 2`, or `5.128`
+/// from [`da_pl_base_init_goal_jump`] with `4.928` for `manager+0x1C < 2`, or `5.128`
 /// otherwise.
 ///
 /// # Original
@@ -6311,7 +6313,7 @@ pub unsafe fn fn_80051420(player: usize) -> f32 {
 ///
 /// # Side effects
 /// Writes `+0x102 = 0x4000`, `+0x3F4 = 4`, the effect interface and the
-/// vertical motion block through [`fn_80051b40`].
+/// vertical motion block through [`da_pl_base_init_goal_jump`].
 ///
 /// # Safety
 /// `player + 0xDE8` and the manager at `0x80429C94` must be valid.
@@ -6319,12 +6321,12 @@ pub unsafe fn fn_80051420(player: usize) -> f32 {
 /// # Confidence
 /// high - the branch uses `manager+0x1C < 2` in the byte stream (Ghidra prints
 /// the same comparison).
-pub unsafe fn fn_80051490(player: usize) {
-    fn_80056cb0(player, 0x7E);
+pub unsafe fn da_pl_base_set_demo_goal_multi_jump(player: usize) {
+    da_pl_base_off_status(player, 0x7E);
 
     let z = crate::game::layouts::DBaseActor::at(player as usize).pos().z();
     let y = crate::game::layouts::DBaseActor::at(player as usize).pos().y();
-    let mut probe = crate::platform::GuestLocal::new( [fn_80051420(player), y, z]);
+    let mut probe = crate::platform::GuestLocal::new( [da_pl_base_get_demo_goal_land_pos(player), y, z]);
 
     let base = probe.as_mut_ptr();
     let _ = w18_ground_probe(
@@ -6350,9 +6352,9 @@ pub unsafe fn fn_80051490(player: usize) {
 
     let manager = platform::read_u32(MANAGER_80429C94) as usize;
     if ((DaPyDemoMng::at(manager).unk_1c()) as i32) < 2 {
-        fn_80051b40(player, W18_STEP_4_928, probe.as_ptr());
+        da_pl_base_init_goal_jump(player, W18_STEP_4_928, probe.as_ptr());
     } else {
-        fn_80051b40(player, W18_STEP_5_128, probe.as_ptr());
+        da_pl_base_init_goal_jump(player, W18_STEP_5_128, probe.as_ptr());
     }
 }
 
@@ -6379,14 +6381,14 @@ pub unsafe fn fn_80051490(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call `0x80195380`, `0x800CEA70`, `0x800E24B0` and [`fn_80051aa0`].
+/// May call `0x80195380`, `0x800CEA70`, `0x800E24B0` and [`da_pl_base_set_demo_goal_mode`].
 ///
 /// # Safety
 /// `player + 0xDE8` and the owner lookup `0x8005F900` must be valid.
 ///
 /// # Confidence
 /// high - the event ids and the `+0x1090` branch were read from `main.elf`.
-pub unsafe fn fn_80051930(player: usize) {
+pub unsafe fn da_pl_base_execute_demo_goal_kime_pose(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_3f0() != 0 {
         let effect = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model() as usize;
         // observed 0x80051958: `f1 = 107.0`, `r3 = effect + 0x28`.
@@ -6433,7 +6435,7 @@ pub unsafe fn fn_80051930(player: usize) {
     }
 
     if call_actor_slot(player, 0x284, 0) != 0 {
-        fn_80051aa0(player, 1, 0);
+        da_pl_base_set_demo_goal_mode(player, 1, 0);
     }
 }
 
@@ -6468,7 +6470,7 @@ pub unsafe fn fn_80051930(player: usize) {
 /// # Confidence
 /// high - `-0.28`, the `-4.0` clamp edge and the strict `vy < 0.0` teleport
 /// were read from `main.elf`.
-pub unsafe fn fn_80051bd0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_calc_goal_jump(player: usize) -> u32 {
     let count = crate::game::layouts::DaPlBase::at(player as usize).unk_44c();
     if count != 0 {
         let target = crate::game::layouts::DaPlBase::at(player as usize).unk_440();
@@ -6520,20 +6522,20 @@ pub unsafe fn fn_80051bd0(player: usize) -> u32 {
 /// `1` when mode `4` or `6` is active, `0` after the `0x71` reset.
 ///
 /// # Side effects
-/// May call [`fn_8004e290`] with the damage interface or [`fn_80056c70`].
+/// May call [`da_pl_base_change_demo_state`] with the damage interface or [`da_pl_base_on_status`].
 ///
 /// # Safety
-/// Same requirements as [`fn_8004db40`].
+/// Same requirements as [`da_pl_base_is_demo_type`].
 ///
 /// # Confidence
 /// high - two explicit mode tests and one interface call.
-pub unsafe fn fn_80051e70(player: usize) -> u32 {
-    if fn_8004db40(player, 4) == 0 {
-        if fn_8004db40(player, 6) == 0 {
-            fn_80056c70(player, 0x71);
+pub unsafe fn da_pl_base_start_control_demo(player: usize) -> u32 {
+    if da_pl_base_is_demo_type(player, 4) == 0 {
+        if da_pl_base_is_demo_type(player, 6) == 0 {
+            da_pl_base_on_status(player, 0x71);
             0
         } else {
-            fn_8004e290(player, IFACE_80354BEC, 0);
+            da_pl_base_change_demo_state(player, IFACE_80354BEC, 0);
             1
         }
     } else {
@@ -6569,8 +6571,8 @@ pub unsafe fn fn_80051e70(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two-stage interface lookup is explicit.
-pub unsafe fn fn_80051f30(player: usize, terrain: u8) {
-    if fn_80056cf0(player, 0x72) != 0 {
+pub unsafe fn da_pl_base_set_control_demo_dir(player: usize, terrain: u8) {
+    if da_pl_base_is_status(player, 0x72) != 0 {
         crate::game::layouts::DActor::at(player as usize).set_facing(terrain);
 
         let object = call_interface_slot0(player + 0x1464, 0x28) as usize;
@@ -6603,23 +6605,23 @@ pub unsafe fn fn_80051f30(player: usize, terrain: u8) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x450`, `+0x3F4` and `+0x45C`; calls [`fn_80057650`] twice.
+/// Writes `+0x450`, `+0x3F4` and `+0x45C`; calls [`da_pl_base_get_speed_data`] twice.
 ///
 /// # Safety
 /// The two pointers must be readable and the model block must be valid.
 ///
 /// # Confidence
 /// high - both operands are `lfs`/`stfs` and the limit is `model + 8`.
-pub unsafe fn fn_80052080(player: usize, value: *const f32, scale: *const f32) {
-    if fn_80056cf0(player, 0x72) != 0 {
+pub unsafe fn da_pl_base_set_control_demo_walk(player: usize, value: *const f32, scale: *const f32) {
+    if da_pl_base_is_status(player, 0x72) != 0 {
         let magnitude = unsafe { platform::read_f32(scale as usize) }.abs();
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_450(unsafe { platform::read_f32(value as usize) });
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_3f4(1);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_45c(magnitude);
 
-        let speed_data = fn_80057650(player) as usize;
+        let speed_data = da_pl_base_get_speed_data(player) as usize;
         if read_f32(speed_data + 8) < crate::game::layouts::DaPlBase::at(player as usize).unk_45c() {
-            let speed_data = fn_80057650(player) as usize;
+            let speed_data = da_pl_base_get_speed_data(player) as usize;
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_45c(read_f32(speed_data + 8));
         }
     }
@@ -6655,8 +6657,8 @@ pub unsafe fn fn_80052080(player: usize, value: *const f32, scale: *const f32) {
 ///
 /// # Confidence
 /// high - the `mulli 12` stride and the unmasked id were checked.
-pub unsafe fn fn_80052170(player: usize, param_2: u32) {
-    if fn_80056cf0(player, 0x72) != 0 {
+pub unsafe fn da_pl_base_set_control_demo_anm(player: usize, param_2: u32) {
+    if da_pl_base_is_status(player, 0x72) != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_3f4(2);
         let _ = call_actor_slot3(player, 0x294, ANIM_NAME_8035461C as u32, 0);
 
@@ -6687,21 +6689,21 @@ pub unsafe fn fn_80052170(player: usize, param_2: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_8004e290`] with `0x80354BEC` and selector `6`.
+/// May call [`da_pl_base_change_demo_state`] with `0x80354BEC` and selector `6`.
 ///
 /// # Safety
 /// `player + 0x1418` must be a live interface object.
 ///
 /// # Confidence
 /// high - the two interface calls and the `!= 6` gate are explicit.
-pub unsafe fn fn_80052390(player: usize) {
+pub unsafe fn da_pl_base_set_control_demo_kinopio_swim(player: usize) {
     let object = call_interface_slot0(player + 0x1418, 0x28) as usize;
     let ready = call_interface_slot(object, 0x10, IFACE_8035476C as u32);
 
     if ready != 0
-        || (fn_8004db40(player, 5) != 0 && crate::game::layouts::DaPlBase::at(player as usize).unk_3f4() != 6)
+        || (da_pl_base_is_demo_type(player, 5) != 0 && crate::game::layouts::DaPlBase::at(player as usize).unk_3f4() != 6)
     {
-        fn_8004e290(player, IFACE_80354BEC, 6);
+        da_pl_base_change_demo_state(player, IFACE_80354BEC, 6);
     }
 }
 
@@ -6724,16 +6726,16 @@ pub unsafe fn fn_80052390(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_8004e290`] with `0x80354BEC` and selector `8`.
+/// May call [`da_pl_base_change_demo_state`] with `0x80354BEC` and selector `8`.
 ///
 /// # Safety
-/// Same requirements as [`fn_8004dd70`].
+/// Same requirements as [`da_pl_base_is_control_demo_all`].
 ///
 /// # Confidence
 /// high - `r3` is the player in the byte stream even though Ghidra drops it.
-pub unsafe fn fn_80052420(player: usize) {
-    if fn_8004dd70(player) == 0 {
-        fn_8004e290(player, IFACE_80354BEC, 8);
+pub unsafe fn da_pl_base_set_control_demo_ending_dance(player: usize) {
+    if da_pl_base_is_control_demo_all(player) == 0 {
+        da_pl_base_change_demo_state(player, IFACE_80354BEC, 8);
     }
 }
 
@@ -6774,7 +6776,7 @@ pub unsafe fn fn_80052420(player: usize) {
 /// # Confidence
 /// high - the `1.2`/`4.0` rise, the strict `<` test and the overlap of the
 /// probe buffers were checked byte-for-byte.
-pub unsafe fn fn_80052500(
+pub unsafe fn da_pl_base_is_hit_ground_kinopio_walk(
     amount: f32,
     player: usize,
     direction: u32,
@@ -6838,7 +6840,7 @@ pub unsafe fn fn_80052500(
 ///
 /// When `+0x1008` is clear and the two "busy" bits (`0x18000000`) of `+0x10D4`
 /// are clear, it asks the actor's `+0xE8` slot for a scale byte and forwards it
-/// to the landing-smoke dispatcher [`fn_8004cb30`]. It then starts one sound
+/// to the landing-smoke dispatcher [`da_pl_base_set_land_smoke_effect`]. It then starts one sound
 /// selected by the current action state (`+0x111C`) and terrain type
 /// (`+0x1090`): `0x153` for state 5, `0x107` for terrain 3, `0x106` for state
 /// 7/11 and `0x105` for the remaining accepted states.
@@ -6855,7 +6857,7 @@ pub unsafe fn fn_80052500(
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_8004cb30`] and `0x80057E70` (sound/event starter); reads
+/// May call [`da_pl_base_set_land_smoke_effect`] and `0x80057E70` (sound/event starter); reads
 /// `+0x1008`, `+0x10D4`, `+0x111C` and `+0x1090`.
 ///
 /// # Safety
@@ -6864,14 +6866,14 @@ pub unsafe fn fn_80052500(
 /// # Confidence
 /// high - the state/terrain compare tree and both call targets were checked
 /// in `main.elf`; the sound ids are observed, their names are not.
-pub unsafe fn fn_80048c70(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_effect(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1008() != 0 {
         return;
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000 == 0 {
         let scale = call_actor_slot(player, 0xE8, 0xFFFF_FFFF) as u8;
-        fn_8004cb30(player, scale as u32);
+        da_pl_base_set_land_smoke_effect(player, scale as u32);
     }
 
     if (DaPlBase::at(player).state()) as i32 == 5 {
@@ -6923,10 +6925,10 @@ pub unsafe fn fn_80048c70(player: usize) {
 ///
 /// # Confidence
 /// high - the `beq` on the `+0xE0` result and both flag ids are direct.
-pub unsafe fn fn_80048eb0(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_kinopio_start(player: usize) {
     let _ = call_actor_slot1(player, 0x3A4);
-    fn_80056c70(player, 0x7F);
-    fn_80056c70(player, 0x7A);
+    da_pl_base_on_status(player, 0x7F);
+    da_pl_base_on_status(player, 0x7A);
 
     if call_actor_slot1(player, 0xE0) != 0 {
         platform::call3(0x8005_7E70, player as u32, 0x43C, 0);
@@ -6960,7 +6962,7 @@ pub unsafe fn fn_80048eb0(player: usize) {
 ///
 /// # Confidence
 /// high - pose/state stores and the effect vector were checked in `main.elf`.
-pub unsafe fn fn_80048f30(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_attack_start(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(1);
     let iface = w22_effect_interface(player);
     let _ = call_interface_slot_f32x3(
@@ -6996,7 +6998,7 @@ pub unsafe fn fn_80048f30(player: usize) {
 ///
 /// # Side effects
 /// Writes `+0x14A4`, `+0x11C`, `+0x110`, `+0x114`, `+0x118`, `+0xEC`,
-/// `+0x14A8`; sets event flag `0x1C`; calls [`fn_80048e10`].
+/// `+0x14A8`; sets event flag `0x1C`; calls [`da_pl_base_set_hip_block_break`].
 ///
 /// # Safety
 /// `player + 0x60` must hold a live vtable with a `+0x3C4` slot returning a
@@ -7005,7 +7007,7 @@ pub unsafe fn fn_80048f30(player: usize) {
 /// # Confidence
 /// high - the model pointer call and the `+0x14A0` branch were re-read from
 /// the instruction stream.
-pub unsafe fn fn_80048fa0(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_attack_fall(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(2);
     crate::game::layouts::DBaseActor::at(player as usize).set_accel(W22_TENTH);
     crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(W22_ZERO);
@@ -7020,8 +7022,8 @@ pub unsafe fn fn_80048fa0(player: usize) {
         crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W22_NEG_SIX);
     }
 
-    fn_80056c70(player, 0x1C);
-    fn_80048e10(player);
+    da_pl_base_on_status(player, 0x1C);
+    da_pl_base_set_hip_block_break(player);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a8(5);
 }
 
@@ -7054,7 +7056,7 @@ pub unsafe fn fn_80048fa0(player: usize) {
 /// # Confidence
 /// high - the effect id, both flag operations and the model copy were
 /// checked against `main.elf`.
-pub unsafe fn fn_80049050(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_stand_normal(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a8(0x14);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(4);
 
@@ -7068,9 +7070,9 @@ pub unsafe fn fn_80049050(player: usize) {
         0x12,
     );
 
-    fn_80056c70(player, 0x1E);
-    fn_80056cb0(player, 0x1C);
-    fn_80056c70(player, 0x9F);
+    da_pl_base_on_status(player, 0x1E);
+    da_pl_base_off_status(player, 0x1C);
+    da_pl_base_on_status(player, 0x9F);
 
     let speed_data = call_actor_slot1(player, 0x3C4) as usize;
     crate::game::layouts::DBaseActor::at(player as usize).set_gravity(f32::from_bits(platform::read_u32(speed_data)));
@@ -7104,7 +7106,7 @@ pub unsafe fn fn_80049050(player: usize) {
 ///
 /// # Confidence
 /// high - the vector pair and id are directly visible in the byte stream.
-pub unsafe fn fn_80049110(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_stand_normal_end(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(5);
     let iface = w22_effect_interface(player);
     let _ = call_interface_slot_f32x3(
@@ -7115,7 +7117,7 @@ pub unsafe fn fn_80049110(player: usize) {
         W22_ZERO,
         0x17,
     );
-    fn_80056cb0(player, 0x1E);
+    da_pl_base_off_status(player, 0x1E);
 }
 
 // ---------------------------------------------------------------------------
@@ -7144,7 +7146,7 @@ pub unsafe fn fn_80049110(player: usize) {
 ///
 /// # Confidence
 /// high - the vector pair and id are directly visible in the byte stream.
-pub unsafe fn fn_80049180(player: usize) {
+pub unsafe fn da_pl_base_set_hip_attack_to_stoop(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a4(6);
     let iface = w22_effect_interface(player);
     let _ = call_interface_slot_f32x3(
@@ -7155,7 +7157,7 @@ pub unsafe fn fn_80049180(player: usize) {
         W22_ZERO,
         0x13,
     );
-    fn_80056cb0(player, 0x1E);
+    da_pl_base_off_status(player, 0x1E);
 }
 
 // ---------------------------------------------------------------------------
@@ -7168,10 +7170,10 @@ pub unsafe fn fn_80049180(player: usize) {
 /// The function first restarts effect `0x12` unless the sub-object's `+0x154`
 /// word is already `0x12`. It then splits on bit 0 of `+0x10D4`:
 /// * clear: if the movement state at `+0xEA4` reports "active", select attack
-///   pose [`fn_80048fa0`];
+///   pose [`da_pl_base_set_hip_attack_attack_fall`];
 /// * set: when the sub-object's `+0x28` query is clear, either start the
-///   vertical pose [`fn_8004b460`] plus slot `+0x398`, or call slot `+0x448`;
-///   otherwise it either starts [`fn_80049110`] or [`fn_80049180`] after
+///   vertical pose [`da_pl_base_get_slip_max_speed_f`] plus slot `+0x398`, or call slot `+0x448`;
+///   otherwise it either starts [`da_pl_base_set_hip_attack_stand_normal_end`] or [`da_pl_base_set_hip_attack_to_stoop`] after
 ///   updating the `+0x6D8` latch and the `+0x14A8` action state.
 ///
 /// # Original
@@ -7187,8 +7189,8 @@ pub unsafe fn fn_80049180(player: usize) {
 ///
 /// # Side effects
 /// Writes `+0x10C`, `+0x14A8`, `+0x6D8`; may set/clear flags `0xAE`; starts
-/// effect `0x12`; calls [`fn_8004b1c0`], [`fn_8004b460`], [`fn_80048e10`],
-/// [`fn_80048fa0`], [`fn_80049110`] and [`fn_80049180`].
+/// effect `0x12`; calls [`da_pl_base_is_slip_saka`], [`da_pl_base_get_slip_max_speed_f`], [`da_pl_base_set_hip_block_break`],
+/// [`da_pl_base_set_hip_attack_attack_fall`], [`da_pl_base_set_hip_attack_stand_normal_end`] and [`da_pl_base_set_hip_attack_to_stoop`].
 ///
 /// # Safety
 /// The actor vtable, the sub-object at `+0xDE8` and the effect interface must
@@ -7198,7 +7200,7 @@ pub unsafe fn fn_80049180(player: usize) {
 /// high - the branch tree and latch offsets were checked in `main.elf`. The
 /// Ghidra `thunk_FUN_8005e500` is the one-instruction thunk at `0x8005E830`
 /// (`b 0x8005E500`), so the Rust calls `0x8005E500` directly.
-pub unsafe fn fn_80049540(player: usize) {
+pub unsafe fn da_pl_base_hip_action_stand_normal(player: usize) {
     let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let inner = DPyMdlMng::at(sub).model() as usize;
 
@@ -7217,20 +7219,20 @@ pub unsafe fn fn_80049540(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 == 0 {
         // observed 0x800496A4: the thunk at 0x8005E830 jumps to 0x8005E500.
         if platform::call1(0x8005_E500, (player + ACTOR_MOVE_STATE) as u32) != 0 {
-            fn_80048fa0(player);
+            da_pl_base_set_hip_attack_attack_fall(player);
         }
     } else if platform::call1(0x8016_9020, (inner + 0x28) as u32) == 0 {
-        if fn_8004b1c0(player) == 0 {
+        if da_pl_base_is_slip_saka(player) == 0 {
             let _ = call_actor_slot1(player, 0x448);
         } else {
-            let rate = fn_8004b460(player);
+            let rate = da_pl_base_get_slip_max_speed_f(player);
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(rate);
             let _ = call_actor_slot1(player, 0x398);
         }
     } else if platform::call1(0x8005_E500, (player + ACTOR_MOVE_STATE) as u32) != 0 {
         // observed 0x800495C4: `bc 4,2` (`bne`) selects 0x80048E10 for a
         // non-zero query result.
-        fn_80048e10(player);
+        da_pl_base_set_hip_block_break(player);
 
         if (crate::game::layouts::DaPlBase::at(player as usize).unk_6d8() as i32) == 0 {
             if crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 0x0040_0000 != 0 {
@@ -7245,12 +7247,12 @@ pub unsafe fn fn_80049540(player: usize) {
         }
 
         if crate::game::layouts::DaPlBase::at(player as usize).unk_14a8() == 0 {
-            fn_80056cb0(player, 0xAE);
-            fn_80049180(player);
+            da_pl_base_off_status(player, 0xAE);
+            da_pl_base_set_hip_attack_to_stoop(player);
         }
     } else {
-        fn_80056cb0(player, 0xAE);
-        fn_80049110(player);
+        da_pl_base_off_status(player, 0xAE);
+        da_pl_base_set_hip_attack_stand_normal_end(player);
     }
 }
 
@@ -7281,7 +7283,7 @@ pub unsafe fn fn_80049540(player: usize) {
 ///
 /// # Confidence
 /// high - the `beq` on `+0x390` and both slot ids are exact.
-pub unsafe fn fn_800496d0(player: usize) {
+pub unsafe fn da_pl_base_hip_action_stand_normal_end(player: usize) {
     if call_actor_slot1(player, 0x390) != 0 {
         return;
     }
@@ -7299,7 +7301,7 @@ pub unsafe fn fn_800496d0(player: usize) {
 // 0x80049760 - animation/landing slot choice (flag 0x439C)
 // ---------------------------------------------------------------------------
 
-/// Same shape as [`fn_800496d0`] but without the `+0x390` early-out and with
+/// Same shape as [`da_pl_base_hip_action_stand_normal_end`] but without the `+0x390` early-out and with
 /// the `0x8035439C` animation.
 ///
 /// # Original
@@ -7321,7 +7323,7 @@ pub unsafe fn fn_800496d0(player: usize) {
 ///
 /// # Confidence
 /// high - the branch and animation literal are exact.
-pub unsafe fn fn_80049760(player: usize) {
+pub unsafe fn da_pl_base_hip_action_to_stoop(player: usize) {
     let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let inner = DPyMdlMng::at(sub).model() as usize;
     if platform::call1(0x8016_9020, (inner + 0x28) as u32) == 0 {
@@ -7351,15 +7353,15 @@ pub unsafe fn fn_80049760(player: usize) {
 ///
 /// # Side effects
 /// Writes the `u16` result of slot `+0x444(player, +0x348)` at `+0x102`;
-/// zeroes `+0x10C`, `+0x110`, `+0x114`; calls [`fn_80048e40`] or
-/// [`fn_80048eb0`]; sets flags `0xA8`, `0xAA`, `0xAE`.
+/// zeroes `+0x10C`, `+0x110`, `+0x114`; calls [`da_pl_base_set_hip_attack_ready`] or
+/// [`da_pl_base_set_hip_attack_kinopio_start`]; sets flags `0xA8`, `0xAA`, `0xAE`.
 ///
 /// # Safety
 /// The actor vtable must be valid.
 ///
 /// # Confidence
 /// high - the `+0x14A0` dispatch and the `sth` width were checked.
-pub unsafe fn fn_800497e0(player: usize) {
+pub unsafe fn da_pl_base_initialize_state_hip_attack(player: usize) {
     let terrain = crate::game::layouts::DActor::at(player as usize).facing() as u32;
     let animation = call_actor_slot(player, 0x444, terrain) as u16;
     crate::game::layouts::DBaseActor::at(player as usize).angle().set_y((animation) as i16);
@@ -7369,14 +7371,14 @@ pub unsafe fn fn_800497e0(player: usize) {
     crate::game::layouts::DBaseActor::at(player as usize).set_gravity(W22_ZERO);
 
     match crate::game::layouts::DaPlBase::at(player as usize).unk_14a0() as i32 {
-        0 => fn_80048e40(player),
-        1 => fn_80048eb0(player),
+        0 => da_pl_base_set_hip_attack_ready(player),
+        1 => da_pl_base_set_hip_attack_kinopio_start(player),
         _ => {}
     }
 
-    fn_80056c70(player, 0xA8);
-    fn_80056c70(player, 0xAA);
-    fn_80056c70(player, 0xAE);
+    da_pl_base_on_status(player, 0xA8);
+    da_pl_base_on_status(player, 0xAA);
+    da_pl_base_on_status(player, 0xAE);
 }
 
 // ---------------------------------------------------------------------------
@@ -7407,13 +7409,13 @@ pub unsafe fn fn_800497e0(player: usize) {
 ///
 /// # Confidence
 /// high - the constant and every flag id were re-read from `main.elf`.
-pub unsafe fn fn_80049880(player: usize) {
+pub unsafe fn da_pl_base_finalize_state_hip_attack(player: usize) {
     crate::game::layouts::DBaseActor::at(player as usize).set_fall_speed_limit(W22_NEG_FOUR);
 
     for flag in [
         0x1Cu32, 0xA8, 0xAA, 0xC4, 0x22, 0x1D, 0x1E, 0x9F, 0xAE, 0x7F, 0x7A,
     ] {
-        fn_80056cb0(player, flag);
+        da_pl_base_off_status(player, flag);
     }
 
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_6d8(0);
@@ -7446,8 +7448,8 @@ pub unsafe fn fn_80049880(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears flags `0x1D`, `0xAA`, `0x22`; may call [`fn_80053700`],
-/// [`fn_80057ad0`] and `interface_call_desc`; copies `+0x14B0`/`+0x14B4` into
+/// Clears flags `0x1D`, `0xAA`, `0x22`; may call [`da_pl_base_set_cc_at_hip_attack`],
+/// [`da_pl_base_check_jump_trigger`] and `interface_call_desc`; copies `+0x14B0`/`+0x14B4` into
 /// `+0xAC`/`+0xB0`.
 ///
 /// # Safety
@@ -7457,25 +7459,25 @@ pub unsafe fn fn_80049880(player: usize) {
 /// # Confidence
 /// high - the branch tree, the `*12` index and the `0x80307C54` base are
 /// literal.
-pub unsafe fn fn_80049940(player: usize) {
-    fn_80056cb0(player, 0x1D);
+pub unsafe fn da_pl_base_execute_state_hip_attack(player: usize) {
+    da_pl_base_off_status(player, 0x1D);
 
-    if fn_80056cf0(player, 0x1C) != 0 {
-        fn_80053700(player);
+    if da_pl_base_is_status(player, 0x1C) != 0 {
+        da_pl_base_set_cc_at_hip_attack(player);
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x0001_0000 != 0 {
-        fn_80056cb0(player, 0xAA);
+        da_pl_base_off_status(player, 0xAA);
     }
 
-    if (crate::game::layouts::DaPlBase::at(player as usize).unk_14a4() as i32) < 4 || fn_80057ad0(player) == 0 {
+    if (crate::game::layouts::DaPlBase::at(player as usize).unk_14a4() as i32) < 4 || da_pl_base_check_jump_trigger(player) == 0 {
         // observed: r3 = player, r4 = 0x80307C54, r12 = table + 12 * pose.
         let descriptor =
             W22_POSE_TABLE_80307C54 + crate::game::layouts::DaPlBase::at(player as usize).unk_14a4() as usize * 12;
         interface_call_desc(Descriptor::new(descriptor), player as u32);
 
-        if fn_80056cf0(player, 0x22) != 0 {
-            fn_80056cb0(player, 0x22);
+        if da_pl_base_is_status(player, 0x22) != 0 {
+            da_pl_base_off_status(player, 0x22);
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_x(crate::game::layouts::DaPlBase::at(player as usize).unk_14b0());
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_y(crate::game::layouts::DaPlBase::at(player as usize).unk_14b4());
         }
@@ -7511,10 +7513,10 @@ pub unsafe fn fn_80049940(player: usize) {
 /// # Confidence
 /// high - the `0x14` action-state compare and the effect vector were checked
 /// in `main.elf`.
-pub unsafe fn fn_80049ab0(player: usize) {
-    fn_80056c70(player, 0x15);
-    fn_80056c70(player, 0x86);
-    fn_80056c70(player, 0x14);
+pub unsafe fn da_pl_base_initialize_state_jump_dai(player: usize) {
+    da_pl_base_on_status(player, 0x15);
+    da_pl_base_on_status(player, 0x86);
+    da_pl_base_on_status(player, 0x14);
 
     platform::call2(0x8005_E3B0, (player + ACTOR_MOVE_STATE) as u32, 0);
     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W22_ZERO);
@@ -7573,7 +7575,7 @@ pub unsafe fn fn_80049ab0(player: usize) {
 /// # Confidence
 /// high - the `fcmpo`/`bc 4,0` pair (`bge`) and the `<=` acceptance test were
 /// checked against `main.elf`.
-pub unsafe fn fn_80049c70(player: usize, hit: usize) -> u32 {
+pub unsafe fn da_pl_base_set_player_jump_dai(player: usize, hit: usize) -> u32 {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1008() != 0 {
         return 0;
     }
@@ -7633,7 +7635,7 @@ pub unsafe fn fn_80049c70(player: usize, hit: usize) -> u32 {
 /// # Confidence
 /// high - all three stores, the `4.0` subtraction and the `+0x6DC`/`+0x6E4`
 /// offsets were checked against `main.elf`.
-pub unsafe fn fn_80049d70(player: usize) {
+pub unsafe fn da_pl_base_set_player_jumo_dai_pos(player: usize) {
     let other = platform::call1(0x8016_2D00, crate::game::layouts::DaPlBase::at(player as usize).unk_1008()) as usize;
     if other == 0 {
         return;
@@ -7655,8 +7657,8 @@ pub unsafe fn fn_80049d70(player: usize) {
 
 /// Dispatches to the ground/air speed-table selector.
 ///
-/// Bit 0 of `+0x10D4` selects [`fn_8004ba50`] (the "on ground" branch); when
-/// it is clear the function forwards to [`fn_8004c310`]. Both are tail calls
+/// Bit 0 of `+0x10D4` selects [`da_pl_base_grand_power_set`] (the "on ground" branch); when
+/// it is clear the function forwards to [`da_pl_base_air_power_set`]. Both are tail calls
 /// with `player` still in `r3`.
 ///
 /// # Original
@@ -7678,11 +7680,11 @@ pub unsafe fn fn_80049d70(player: usize) {
 ///
 /// # Confidence
 /// high - the `rlwinm` bit test and both tail branches are exact.
-pub unsafe fn fn_8004c450(player: usize) {
+pub unsafe fn da_pl_base_power_set(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 != 0 {
-        fn_8004ba50(player);
+        da_pl_base_grand_power_set(player);
     } else {
-        fn_8004c310(player);
+        da_pl_base_air_power_set(player);
     }
 }
 
@@ -7714,7 +7716,7 @@ pub unsafe fn fn_8004c450(player: usize) {
 /// # Side effects
 /// Writes `+0x3F4`, `+0xB0`, `+0xEC`, `+0x145C`; sets/clears event flags
 /// `0x66`..`0x6A`; starts effects `0x56`, `0x57`, `0x59`, `0x8F`; calls
-/// [`fn_80051490`], [`fn_80051bd0`] and `0x80051AA0`.
+/// [`da_pl_base_set_demo_goal_multi_jump`], [`da_pl_base_calc_goal_jump`] and `0x80051AA0`.
 ///
 /// # Safety
 /// The player, manager `0x80429C94` and effect interface must be valid.
@@ -7723,7 +7725,7 @@ pub unsafe fn fn_8004c450(player: usize) {
 /// high - every switch case was read from `main.elf`. The case-1 target test
 /// deliberately calls the flag helper on the *other* actor (the pointer
 /// returned by `0x8005FB90`), not on `player`.
-pub unsafe fn fn_80051590(player: usize) {
+pub unsafe fn da_pl_base_execute_demo_goal_pole(player: usize) {
     match crate::game::layouts::DaPlBase::at(player as usize).unk_3f4() {
         0 => {
             let probe = platform::call3(
@@ -7745,11 +7747,11 @@ pub unsafe fn fn_80051590(player: usize) {
                     W22_ZERO,
                     0x56,
                 );
-                fn_80056c70(player, 0x66);
+                da_pl_base_on_status(player, 0x66);
             }
         }
         1 => {
-            if fn_80056cf0(player, 0x67) == 0 {
+            if da_pl_base_is_status(player, 0x67) == 0 {
                 return;
             }
 
@@ -7771,7 +7773,7 @@ pub unsafe fn fn_80051590(player: usize) {
                     // the player Y.
                     if limit < crate::game::layouts::DBaseActor::at(player as usize).pos().y() {
                         enter = true;
-                    } else if fn_80056cf0(target, 0x68) != 0 {
+                    } else if da_pl_base_is_status(target, 0x68) != 0 {
                         enter = true;
                     }
                 }
@@ -7779,7 +7781,7 @@ pub unsafe fn fn_80051590(player: usize) {
 
             if enter {
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_3f4(2);
-                fn_80056cb0(player, 0x66);
+                da_pl_base_off_status(player, 0x66);
                 let manager = platform::read_u32(MANAGER_80429C94) as usize;
                 DaPyDemoMng::at(manager).set_unk_10(DaPyDemoMng::at(manager).unk_10() | 1);
                 crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W22_NEG_ONE_POINT_NINE);
@@ -7793,7 +7795,7 @@ pub unsafe fn fn_80051590(player: usize) {
             // when the new Y is at or above the ground; clamp only below it.
             if y < ground {
                 crate::game::layouts::DBaseActor::at(player as usize).pos().set_y(ground);
-                fn_80056c70(player, 0x68);
+                da_pl_base_on_status(player, 0x68);
                 crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W22_ZERO);
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_3f4(3);
                 let iface = w22_effect_interface(player);
@@ -7808,12 +7810,12 @@ pub unsafe fn fn_80051590(player: usize) {
             }
         }
         3 => {
-            if fn_80056cf0(player, 0x69) != 0 {
-                fn_80051490(player);
+            if da_pl_base_is_status(player, 0x69) != 0 {
+                da_pl_base_set_demo_goal_multi_jump(player);
             }
         }
         4 => {
-            if fn_80051bd0(player) != 0 {
+            if da_pl_base_calc_goal_jump(player) != 0 {
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_3f4(5);
                 let iface = w22_effect_interface(player);
                 let _ = call_interface_slot_f32x3(
@@ -7846,7 +7848,7 @@ pub unsafe fn fn_80051590(player: usize) {
         }
         6 => {
             if crate::game::layouts::DaPlBase::at(player as usize).unk_145c() == 0 {
-                fn_80056c70(player, 0x6A);
+                da_pl_base_on_status(player, 0x6A);
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_3f4(7);
             }
         }
@@ -7860,7 +7862,7 @@ pub unsafe fn fn_80051590(player: usize) {
         }
         8 => {
             if crate::game::layouts::DaPlBase::at(player as usize).unk_145c() == 0 {
-                fn_80051aa0(player, 1, 0);
+                da_pl_base_set_demo_goal_mode(player, 1, 0);
             }
         }
         _ => {}
@@ -7896,7 +7898,7 @@ pub unsafe fn fn_80051590(player: usize) {
 ///
 /// # Side effects
 /// Writes `+0x348`, `+0x46C`..`+0x47C`, `+0x480`; sets/clears flag `0x75`;
-/// calls [`fn_8004db40`], [`fn_80052420`], [`fn_80051ef0`], the controller
+/// calls [`da_pl_base_is_demo_type`], [`da_pl_base_set_control_demo_ending_dance`], [`da_pl_base_end_control_demo`], the controller
 /// mask query `0x8006A200`, and the movement-state setters `0x8005E910`,
 /// `0x8005E930`, `0x8005E960`, `0x8005E980`.
 ///
@@ -7907,10 +7909,10 @@ pub unsafe fn fn_80051590(player: usize) {
 /// # Confidence
 /// high - the branch order, the 180-frame limit, the controller masks and the
 /// scene-X comparison were checked against `main.elf`.
-pub unsafe fn fn_80053120(player: usize) {
-    fn_80056cb0(player, 0x75);
+pub unsafe fn da_pl_base_update_ending_dance(player: usize) {
+    da_pl_base_off_status(player, 0x75);
 
-    if platform::read_u8(W22_MODE_8042A21F) == 0 || fn_8004db40(player, 4) != 0 {
+    if platform::read_u8(W22_MODE_8042A21F) == 0 || da_pl_base_is_demo_type(player, 4) != 0 {
         return;
     }
 
@@ -7926,23 +7928,23 @@ pub unsafe fn fn_80053120(player: usize) {
     let has_target =
         crate::game::layouts::PlUnk80429f50::at(entry).unk_14() != 0 || crate::game::layouts::PlUnk80429f50::at(entry).unk_8c() != 0;
 
-    if fn_8004db40(player, 6) == 0 {
+    if da_pl_base_is_demo_type(player, 6) == 0 {
         if has_target {
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_480(0);
         } else {
             let frames = crate::game::layouts::DaPlBase::at(player as usize).unk_480().wrapping_add(1);
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_480(frames);
             if frames >= 0xB4 {
-                fn_80052420(player);
+                da_pl_base_set_control_demo_ending_dance(player);
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_480(0);
             }
         }
     } else if has_target {
         // observed 0x800531FC: the call site also loads r4 = 0, but the
         // callee ignores every argument after the player.
-        fn_80051ef0(player);
-    } else if fn_80056cf0(player, 0x45) == 0 {
-        fn_80056c70(player, 0x75);
+        da_pl_base_end_control_demo(player);
+    } else if da_pl_base_is_status(player, 0x45) == 0 {
+        da_pl_base_on_status(player, 0x75);
 
         if platform::call1(0x8006_A200, 2) != 0 {
             crate::game::layouts::DActor::at(player as usize).set_facing(0);
@@ -8026,7 +8028,7 @@ pub unsafe fn fn_80053120(player: usize) {
 /// `1` when the damage path ran, `0` when it was suppressed.
 ///
 /// # Side effects
-/// May call [`fn_8004e290`] with `0x80354BEC` and selector `0`; writes
+/// May call [`da_pl_base_change_demo_state`] with `0x80354BEC` and selector `0`; writes
 /// `+0xEC = 0`, `+0x10C = 0`.
 ///
 /// # Safety
@@ -8036,8 +8038,8 @@ pub unsafe fn fn_80053120(player: usize) {
 /// # Confidence
 /// high - the four-part exception condition and both zero stores were checked
 /// against `main.elf`.
-pub unsafe fn fn_800533e0(player: usize) -> u32 {
-    if fn_80056cf0(player, 0x60) == 0 {
+pub unsafe fn da_pl_base_set_enemy_stage_clear_demo(player: usize) -> u32 {
+    if da_pl_base_is_status(player, 0x60) == 0 {
         return 0;
     }
 
@@ -8052,8 +8054,8 @@ pub unsafe fn fn_800533e0(player: usize) -> u32 {
         }
     }
 
-    if fn_8004db40(player, 4) == 0 {
-        fn_8004e290(player, IFACE_80354BEC, 0);
+    if da_pl_base_is_demo_type(player, 4) == 0 {
+        da_pl_base_change_demo_state(player, IFACE_80354BEC, 0);
     }
 
     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W22_ZERO);
@@ -8094,7 +8096,7 @@ pub unsafe fn fn_800533e0(player: usize) -> u32 {
 /// # Confidence
 /// medium - all offsets and constants are exact; the gameplay name of the
 /// records is inferred from their repeated layout.
-pub unsafe fn fn_80053540(player: usize) {
+pub unsafe fn da_pl_base_release_cc_data(player: usize) {
     platform::call1(0x8008_C380, (player + W22_EFFECT_SLOT_0) as u32);
     DActor::at(player).cc().set_unk_30(0x1FF);
     DActor::at(player).cc().set_unk_2d(0);
@@ -8154,7 +8156,7 @@ pub unsafe fn fn_80053540(player: usize) {
 /// # Confidence
 /// high - `addi r5,0,7` is `li r5,7` (rA = 0 reads as zero), so `+0x12DC`
 /// is the constant `7`, as the Ghidra C prints it.
-pub unsafe fn fn_80053650(player: usize, mode: u8) {
+pub unsafe fn da_pl_base_set_cc_at_body(player: usize, mode: u8) {
     let value = crate::game::layouts::DActor::at(player as usize).cc().unk_30();
 
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12c8(crate::game::layouts::DActor::at(player as usize).cc().unk_1c().to_bits());
@@ -8192,7 +8194,7 @@ pub unsafe fn fn_80053650(player: usize, mode: u8) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80053650`] with `10`; writes `+0x12E0 = 0x400` and
+/// Calls [`da_pl_base_set_cc_at_body`] with `10`; writes `+0x12E0 = 0x400` and
 /// `+0x123C = 0x400`.
 ///
 /// # Safety
@@ -8200,9 +8202,9 @@ pub unsafe fn fn_80053650(player: usize, mode: u8) {
 ///
 /// # Confidence
 /// high - the flag test, constant and both duration stores are exact.
-pub unsafe fn fn_800536b0(player: usize) {
-    if fn_80056cf0(player, 0x3C) != 0 {
-        fn_80053650(player, 10);
+pub unsafe fn da_pl_base_set_cc_at_penguin_slip(player: usize) {
+    if da_pl_base_is_status(player, 0x3C) != 0 {
+        da_pl_base_set_cc_at_body(player, 10);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_12e0(0x400);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_123c(0x400);
     }
@@ -8227,15 +8229,15 @@ pub unsafe fn fn_800536b0(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80053650`] with `7`; writes `+0x12E0 = 0` and `+0x123C = 0`.
+/// Calls [`da_pl_base_set_cc_at_body`] with `7`; writes `+0x12E0 = 0` and `+0x123C = 0`.
 ///
 /// # Safety
 /// `player` must be writable.
 ///
 /// # Confidence
 /// high - the mode argument and both duration stores are exact.
-pub unsafe fn fn_80053700(player: usize) {
-    fn_80053650(player, 7);
+pub unsafe fn da_pl_base_set_cc_at_hip_attack(player: usize) {
+    da_pl_base_set_cc_at_body(player, 7);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12e0(0);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_123c(0);
 }
@@ -8269,7 +8271,7 @@ pub unsafe fn fn_80053700(player: usize) {
 /// # Confidence
 /// high - the five calls, their slot order and their argument words are exact;
 /// the callee's gameplay role is `// unknown:`.
-pub unsafe fn fn_800534b0(player: usize, p2: u32, p3: u32) {
+pub unsafe fn da_pl_base_init_collision(player: usize, p2: u32, p3: u32) {
     platform::call3(
         EFFECT_RECORD_BIND,
         (player + W22_EFFECT_SLOT_0) as u32,
@@ -8328,7 +8330,7 @@ pub unsafe fn fn_800534b0(player: usize, p2: u32, p3: u32) {
 ///
 /// # Confidence
 /// high - the five calls and their slot order are exact.
-pub unsafe fn fn_80053600(player: usize) {
+pub unsafe fn da_pl_base_clear_cc_data(player: usize) {
     platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_0) as u32);
     platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_1) as u32);
     platform::call1(EFFECT_RECORD_RESET, (player + W22_EFFECT_SLOT_2) as u32);
@@ -8354,15 +8356,15 @@ pub unsafe fn fn_80053600(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80053650`] with `5`.
+/// Calls [`da_pl_base_set_cc_at_body`] with `5`.
 ///
 /// # Safety
 /// `player` must be writable through `+0x1238`.
 ///
 /// # Confidence
 /// high - the tail call and its mode argument are exact.
-pub unsafe fn fn_800536a0(player: usize) {
-    fn_80053650(player, 5);
+pub unsafe fn da_pl_base_set_cc_at_slip(player: usize) {
+    da_pl_base_set_cc_at_body(player, 5);
 }
 
 // ---------------------------------------------------------------------------
@@ -8395,7 +8397,7 @@ pub unsafe fn fn_800536a0(player: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the four-word copy and the flag id are exact.
-pub unsafe fn fn_80053740(player: usize) {
+pub unsafe fn da_pl_base_set_cc_at_star(player: usize) {
     crate::game::layouts::DActor::at(player as usize).cc().set_unk_2d(3);
     if crate::game::layouts::DaPlBase::at(player as usize).unk_12dc() & 7 == 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1191(3);
@@ -8408,7 +8410,7 @@ pub unsafe fn fn_80053740(player: usize) {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1378(crate::game::layouts::DaPlBase::at(player as usize).unk_1230());
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_137d(3);
     }
-    fn_80056c70(player, 0x84);
+    da_pl_base_on_status(player, 0x84);
 }
 
 // ---------------------------------------------------------------------------
@@ -8429,15 +8431,15 @@ pub unsafe fn fn_80053740(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80053650`] with `0x11`.
+/// Calls [`da_pl_base_set_cc_at_body`] with `0x11`.
 ///
 /// # Safety
 /// `player` must be writable through `+0x1238`.
 ///
 /// # Confidence
 /// high - the tail call and its mode argument are exact.
-pub unsafe fn fn_800537a0(player: usize) {
-    fn_80053650(player, 0x11);
+pub unsafe fn da_pl_base_set_cc_at_cannon(player: usize) {
+    da_pl_base_set_cc_at_body(player, 0x11);
 }
 
 // ---------------------------------------------------------------------------
@@ -8447,7 +8449,7 @@ pub unsafe fn fn_800537a0(player: usize) {
 /// `entryCollision`: registers the player's colliders for this frame.
 ///
 /// When event flags `4` and `6` are both clear, mirrors the run-state byte
-/// from [`fn_80053490`] into the five effect records (XOR `3` when `+0x1235`
+/// from [`da_pl_base_get_cc_line_kind`] into the five effect records (XOR `3` when `+0x1235`
 /// is `8`), copies the `+0x38F` byte into three run-state fields, drives the
 /// `+0x180` flag bit from event flag `0x74`, and stops each record whose mode
 /// condition holds.
@@ -8473,12 +8475,12 @@ pub unsafe fn fn_800537a0(player: usize) {
 /// # Confidence
 /// high - the flag gate, the XOR, the five stop conditions and every store
 /// are exact.
-pub unsafe fn fn_800537b0(player: usize) {
-    if fn_80056cf0(player, 4) != 0 || fn_80056cf0(player, 6) != 0 {
+pub unsafe fn da_pl_base_entry_collision(player: usize) {
+    if da_pl_base_is_status(player, 4) != 0 || da_pl_base_is_status(player, 6) != 0 {
         return;
     }
 
-    let mut state = fn_80053490(player);
+    let mut state = da_pl_base_get_cc_line_kind(player);
     crate::game::layouts::DActor::at(player as usize).cc().set_unk_9f(state);
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1235() == 8 {
         state ^= 3;
@@ -8490,15 +8492,15 @@ pub unsafe fn fn_800537b0(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_12a8(owner);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_13f0(owner);
 
-    if fn_80056cf0(player, 0x74) != 0 {
+    if da_pl_base_is_status(player, 0x74) != 0 {
         crate::game::layouts::DActor::at(player as usize).cc().set_unk_38(crate::game::layouts::DActor::at(player as usize).cc().unk_38() | 1);
     } else {
         crate::game::layouts::DActor::at(player as usize).cc().set_unk_38(crate::game::layouts::DActor::at(player as usize).cc().unk_38() & 0xFFFE);
     }
 
-    if fn_80056cf0(player, 0x7A) == 0 {
+    if da_pl_base_is_status(player, 0x7A) == 0 {
         platform::call1(EFFECT_RECORD_STOP, (player + W22_EFFECT_SLOT_0) as u32);
-        if fn_80056cf0(player, 0x78) != 0 {
+        if da_pl_base_is_status(player, 0x78) != 0 {
             platform::call1(EFFECT_RECORD_STOP, (player + W22_EFFECT_SLOT_1) as u32);
         }
     }
@@ -8544,7 +8546,7 @@ pub unsafe fn fn_800537b0(player: usize) {
 /// # Confidence
 /// medium - the branch tree, table indices and countdown are exact, but the
 /// `0x8015F480` helper and the slot `+0x114` identity are `// unknown:`.
-pub unsafe fn fn_800540f0(player: usize) {
+pub unsafe fn da_pl_base_calc_reduction_scale(player: usize) {
     let state = crate::game::layouts::DaPlBase::at(player as usize).unk_394() as i32;
     if state == 1 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_394(2);
@@ -8597,7 +8599,7 @@ pub unsafe fn fn_800540f0(player: usize) {
 /// # Confidence
 /// high - the `1.0f` constant (`0x8042B874`, `r2 - 0x780C`) was re-read from
 /// `work/dol/main.elf` and the three stores are exact.
-pub unsafe fn fn_800541c0(out: usize, object: usize) {
+pub unsafe fn da_pl_base_get_reduction_model_scale(out: usize, object: usize) {
     let f = DaPlBase::at(object).unk_39c();
     write_f32(out, 1.0 + f);
     write_f32(out + 4, 1.0 - f);
@@ -8631,7 +8633,7 @@ pub unsafe fn fn_800541c0(out: usize, object: usize) {
 ///
 /// # Confidence
 /// high - the two stores are exact.
-pub unsafe fn fn_800541e0(player: usize, p2: u32, p3: u32) {
+pub unsafe fn da_pl_base_set_no_hit_player(player: usize, p2: u32, p3: u32) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_3a8(p2);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_3ac(p3);
 }
@@ -8662,7 +8664,7 @@ pub unsafe fn fn_800541e0(player: usize, p2: u32, p3: u32) {
 ///
 /// # Confidence
 /// high - the decrement and the zero-gated clear are exact.
-pub unsafe fn fn_800541f0(player: usize) {
+pub unsafe fn da_pl_base_update_no_hit_player(player: usize) {
     let count = crate::game::layouts::DaPlBase::at(player as usize).unk_3ac() as i32;
     if count != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_3ac((count - 1) as u32);
@@ -8698,8 +8700,8 @@ pub unsafe fn fn_800541f0(player: usize) {
 ///
 /// # Confidence
 /// high - the flag id and the indirect store are exact.
-pub unsafe fn fn_80054230(player: usize, source: usize) {
-    fn_80056c70(player, 0x23);
+pub unsafe fn da_pl_base_set_hip_attack_damage_player(player: usize, source: usize) {
+    da_pl_base_on_status(player, 0x23);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1010(platform::read_u32(source));
 }
 
@@ -8729,7 +8731,7 @@ pub unsafe fn fn_80054230(player: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the zero early-out and the countdown branch are exact.
-pub unsafe fn fn_800542d0(player: usize) {
+pub unsafe fn da_pl_base_calc_no_hit_obj_bg_timer(player: usize) {
     let count = crate::game::layouts::DaPlBase::at(player as usize).unk_1124();
     if count == 0 {
         return;
@@ -8768,7 +8770,7 @@ pub unsafe fn fn_800542d0(player: usize) {
 ///
 /// # Confidence
 /// high - all twelve stores follow the listed word order exactly.
-pub unsafe fn fn_80054300(player: usize) {
+pub unsafe fn da_pl_base_set_old_bg_cross(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_10dc(crate::game::layouts::DaPlBase::at(player as usize).flags_10d4());
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_10e0(crate::game::layouts::DaPlBase::at(player as usize).flags_10d8());
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1108(crate::game::layouts::DaPlBase::at(player as usize).unk_1104());
@@ -8787,7 +8789,7 @@ pub unsafe fn fn_80054300(player: usize) {
 // 0x80054370 - clear the flags and re-seed the history tail
 // ---------------------------------------------------------------------------
 
-/// Shifts the history register with [`fn_80054300`], zeroes `+0x10D4` and
+/// Shifts the history register with [`da_pl_base_set_old_bg_cross`], zeroes `+0x10D4` and
 /// `+0x10D8`, carries `+0x110C` into `+0x1110`, and re-seeds the `+0x10C4..`
 /// floats and the `+0x1114`/`+0x1118` pair with `0.0`.
 ///
@@ -8803,7 +8805,7 @@ pub unsafe fn fn_80054300(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80054300`]; writes the flag words, `+0x110C..+0x1110` and the
+/// Calls [`da_pl_base_set_old_bg_cross`]; writes the flag words, `+0x110C..+0x1110` and the
 /// `+0x10C4..+0x10D0` float block.
 ///
 /// # Safety
@@ -8812,8 +8814,8 @@ pub unsafe fn fn_80054300(player: usize) {
 /// # Confidence
 /// high - the shift call, the `0.0f` word (`0x8042B878`, `r2 - 0x7808`) and
 /// every store are exact.
-pub unsafe fn fn_80054370(player: usize) {
-    fn_80054300(player);
+pub unsafe fn da_pl_base_clear_bg_check_info(player: usize) {
+    da_pl_base_set_old_bg_cross(player);
     crate::game::layouts::DaPlBase::at(player as usize).set_flags_10d8(0);
     crate::game::layouts::DaPlBase::at(player as usize).set_flags_10d4(0);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1110(crate::game::layouts::DaPlBase::at(player as usize).unk_110c());
@@ -8835,9 +8837,9 @@ pub unsafe fn fn_80054370(player: usize) {
 /// `bgCheck`: runs the frame's terrain collision for the player.
 ///
 /// Clears event flags `0x87`/`0x86`/`0x2C`/`0x5D`, snapshots `+0xB0` into
-/// `+0x1120` when flag bit `1` is set, runs [`fn_80054370`] and the counter at
+/// `+0x1120` when flag bit `1` is set, runs [`da_pl_base_clear_bg_check_info`] and the counter at
 /// `+0x1134`, then dispatches `0x80055810` (when `mode == 1`), `0x800544F0`
-/// plus actor slot `+0xFC` and [`fn_80055530`] plus actor slot `+0x100` each
+/// plus actor slot `+0xFC` and [`da_pl_base_check_damage_bg`] plus actor slot `+0x100` each
 /// gated on event flag `0x7E` being clear, with `0x80055330` always called.
 ///
 /// # Original
@@ -8863,26 +8865,26 @@ pub unsafe fn fn_80054370(player: usize) {
 /// high - the flag clears, the snapshot, the counter tick and the four branch
 /// gates are exact; the `0x800544F0`/`0x80055330`/`0x80055810` callee roles
 /// are `// unknown:`.
-pub unsafe fn fn_800543e0(player: usize, mode: u32) {
-    fn_80056cb0(player, 0x87);
-    fn_80056cb0(player, 0x86);
-    fn_80056cb0(player, 0x2C);
-    fn_80056cb0(player, 0x5D);
+pub unsafe fn da_pl_base_bg_check(player: usize, mode: u32) {
+    da_pl_base_off_status(player, 0x87);
+    da_pl_base_off_status(player, 0x86);
+    da_pl_base_off_status(player, 0x2C);
+    da_pl_base_off_status(player, 0x5D);
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 != 0 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1120(crate::game::layouts::DBaseActor::at(player as usize).pos().y().to_bits());
     }
-    fn_80054370(player);
-    let _ = fn_80052ed0((player + 0x1134) as *mut u32);
+    da_pl_base_clear_bg_check_info(player);
+    let _ = int_s_lib_calc_timer_int((player + 0x1134) as *mut u32);
     if mode == 1 {
         platform::call1(0x8005_5810, player as u32);
     }
-    if fn_80056cf0(player, 0x7E) == 0 {
+    if da_pl_base_is_status(player, 0x7E) == 0 {
         platform::call1(0x8005_44F0, player as u32);
         let _ = call_actor_slot1(player, 0xFC);
     }
     platform::call1(0x8005_5330, player as u32);
-    if fn_80056cf0(player, 0x7E) == 0 {
-        fn_80055530(player);
+    if da_pl_base_is_status(player, 0x7E) == 0 {
+        da_pl_base_check_damage_bg(player);
     }
     let _ = call_actor_slot1(player, 0x100);
 }
@@ -8922,7 +8924,7 @@ pub unsafe fn fn_800543e0(player: usize, mode: u32) {
 /// # Confidence
 /// medium - the offsets, the `0x800` mask test and the store are exact, but
 /// the `0x80065FC0` callee's role is `// unknown:`.
-pub unsafe fn fn_80054ef0(player: usize, index: u32) -> u32 {
+pub unsafe fn da_pl_base_is_carry_obj_bg_carried(player: usize, index: u32) -> u32 {
     let offset = (index & 0xFF) as usize * 4;
     let entry = platform::read_u32(player + crate::game::layouts::DActor::OFFSET_BC + 0x64 + offset) as usize;
     if entry != 0 {
@@ -8965,7 +8967,7 @@ pub unsafe fn fn_80054ef0(player: usize, index: u32) -> u32 {
 /// # Confidence
 /// medium - the slot call and the table index are exact, but the slot's
 /// gameplay meaning is inferred.
-pub unsafe fn fn_800552d0(player: usize) -> f32 {
+pub unsafe fn da_pl_base_get_water_check_pos_y(player: usize) -> f32 {
     let slot_result = call_actor_slot(player, 0xE8, 0xFFFF_FFFF);
     let scale = read_f32(SCALE_TABLE_802EEB80 + (slot_result & 0xFF) as usize * 4);
     crate::game::layouts::DBaseActor::at(player as usize).pos().y() + scale
@@ -9002,15 +9004,15 @@ pub unsafe fn fn_800552d0(player: usize) -> f32 {
 /// # Confidence
 /// high - the four-flag gate, the damage condition and both forced pairs are
 /// exact.
-pub unsafe fn fn_80055530(player: usize) {
-    if fn_80056cf0(player, 4) != 0
-        || fn_80056cf0(player, 6) != 0
-        || fn_80056cf0(player, 0x53) != 0
-        || fn_80056cf0(player, 0x6F) != 0
+pub unsafe fn da_pl_base_check_damage_bg(player: usize) {
+    if da_pl_base_is_status(player, 4) != 0
+        || da_pl_base_is_status(player, 6) != 0
+        || da_pl_base_is_status(player, 0x53) != 0
+        || da_pl_base_is_status(player, 0x6F) != 0
     {
         return;
     }
-    if fn_8004dde0(player) != 0 && fn_8004db40(player, 5) == 0 {
+    if da_pl_base_is_demo_all(player) != 0 && da_pl_base_is_demo_type(player, 5) == 0 {
         return;
     }
 
@@ -9056,7 +9058,7 @@ pub unsafe fn fn_80055530(player: usize) {
 ///
 /// # Confidence
 /// high - the byte-to-mode map and both slot ids are exact.
-pub unsafe fn fn_80055620(player: usize) -> u32 {
+pub unsafe fn da_pl_base_set_bg_damage(player: usize) -> u32 {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1148() == 0 {
         return 0;
     }
@@ -9080,7 +9082,7 @@ pub unsafe fn fn_80055620(player: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// `0x8042B9E8` - flag-mask `u32` table at `r2 - 0x7698` read by
-/// [`fn_800557e0`].
+/// [`da_pl_base_check_bg_cross_wall`].
 const FLAG_MASK_TABLE_8042B9E8: usize = 0x8042_B9E8;
 
 /// Tests `+0x10D4` against [`FLAG_MASK_TABLE_8042B9E8`][`(index & 0xFF)`] and
@@ -9107,7 +9109,7 @@ const FLAG_MASK_TABLE_8042B9E8: usize = 0x8042_B9E8;
 /// # Confidence
 /// high - the table address (`r2 - 0x7698`), the mask test and the sign-fold
 /// shift are exact; table contents were re-read from `work/dol/main.elf`.
-pub unsafe fn fn_800557e0(player: usize, index: u32) -> u32 {
+pub unsafe fn da_pl_base_check_bg_cross_wall(player: usize, index: u32) -> u32 {
     // observed: `addi r4,r2,-30360`: r2 - 0x7698 = 0x8042B9E8 (the shared
     // `FLAG_MASK_TABLE_8042BAE8` constant is 0x100 too high).
     let mask = platform::read_u32(FLAG_MASK_TABLE_8042B9E8 + (index & 0xFF) as usize * 4);
@@ -9141,8 +9143,8 @@ pub unsafe fn fn_800557e0(player: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the flag id, both stores and their order are literal in the export.
-pub unsafe fn fn_80057c80(player: usize) {
-    fn_80056cb0(player, 0xAC);
+pub unsafe fn da_pl_base_clear_follow_mame_kuribo(player: usize) {
+    da_pl_base_off_status(player, 0xAC);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1088(crate::game::layouts::DaPlBase::at(player as usize).unk_1084());
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1084(0);
 }
@@ -9151,7 +9153,7 @@ pub unsafe fn fn_80057c80(player: usize) {
 // 0x80057CC0 - return the +0x1088 scratch word
 // ---------------------------------------------------------------------------
 
-/// Returns the word that [`fn_80057c80`] rotates into `+0x1088`.
+/// Returns the word that [`da_pl_base_clear_follow_mame_kuribo`] rotates into `+0x1088`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80057CC0` at `0x80057CC0` (8 bytes)
@@ -9172,7 +9174,7 @@ pub unsafe fn fn_80057c80(player: usize) {
 ///
 /// # Confidence
 /// high - a single load at a literal offset.
-pub unsafe fn fn_80057cc0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_get_follow_mame_kuribo(player: usize) -> u32 {
     crate::game::layouts::DaPlBase::at(player as usize).unk_1088()
 }
 
@@ -9201,8 +9203,8 @@ pub unsafe fn fn_80057cc0(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two flag ids and the short-circuit order are explicit.
-pub unsafe fn fn_80057cd0(player: usize) -> u32 {
-    if fn_80056cf0(player, 0x53) == 0 && fn_80056cf0(player, 100) == 0 {
+pub unsafe fn da_pl_base_is_mask_draw(player: usize) -> u32 {
+    if da_pl_base_is_status(player, 0x53) == 0 && da_pl_base_is_status(player, 100) == 0 {
         1
     } else {
         0
@@ -9241,18 +9243,18 @@ pub unsafe fn fn_80057cd0(player: usize) -> u32 {
 /// medium - the flag flow is literal; the `0.0f` constant was recovered from
 /// `r2 - 0x7808` and the two float roles are inferred from the sibling motion
 /// code.
-pub unsafe fn fn_80057d70(player: usize) {
-    if fn_80056cf0(player, 0x59) == 0 || 0.0 < crate::game::layouts::DBaseActor::at(player as usize).speed().y() {
-        fn_80056cb0(player, 0x58);
+pub unsafe fn da_pl_base_update_ride_nat(player: usize) {
+    if da_pl_base_is_status(player, 0x59) == 0 || 0.0 < crate::game::layouts::DBaseActor::at(player as usize).speed().y() {
+        da_pl_base_off_status(player, 0x58);
         return;
     }
-    if fn_80056cf0(player, 0x58) != 0 {
+    if da_pl_base_is_status(player, 0x58) != 0 {
         return;
     }
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1160() < crate::game::layouts::DBaseActor::at(player as usize).pos().y() {
         return;
     }
-    fn_80056c70(player, 0x58);
+    da_pl_base_on_status(player, 0x58);
 }
 
 // ---------------------------------------------------------------------------
@@ -9284,11 +9286,11 @@ pub unsafe fn fn_80057d70(player: usize) {
 ///
 /// # Confidence
 /// high - both flag ids and the mode test are literal.
-pub unsafe fn fn_80057e00(player: usize, mode: u32) -> u32 {
-    if mode == 1 && fn_80056cf0(player, 0x75) != 0 {
+pub unsafe fn da_pl_base_is_sound_off(player: usize, mode: u32) -> u32 {
+    if mode == 1 && da_pl_base_is_status(player, 0x75) != 0 {
         return 1;
     }
-    if fn_80056cf0(player, 0xB5) != 0 {
+    if da_pl_base_is_status(player, 0xB5) != 0 {
         1
     } else {
         0
@@ -9300,7 +9302,7 @@ pub unsafe fn fn_80057e00(player: usize, mode: u32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Calls interface slot `+0x24` with `(receiver, param_2, 0)` when
-/// [`fn_80057e00`] says playback is not blocked.
+/// [`da_pl_base_is_sound_off`] says playback is not blocked.
 ///
 /// # Original
 /// - Ghidra: `FUN_80057E70` at `0x80057E70` (96 bytes)
@@ -9309,7 +9311,7 @@ pub unsafe fn fn_80057e00(player: usize, mode: u32) -> u32 {
 /// # Arguments
 /// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
 /// - `param_2`: forwarded as the second argument.
-/// - `mode`: forwarded to [`fn_80057e00`].
+/// - `mode`: forwarded to [`da_pl_base_is_sound_off`].
 ///
 /// # Returns
 /// Nothing.
@@ -9323,7 +9325,7 @@ pub unsafe fn fn_80057e00(player: usize, mode: u32) -> u32 {
 /// # Confidence
 /// high - the predicate call, receiver and slot offset are literal.
 pub unsafe fn fn_80057e70(player: usize, param_2: u32, mode: u32) {
-    if fn_80057e00(player, mode) == 0 {
+    if da_pl_base_is_sound_off(player, mode) == 0 {
         let _ = call_interface_slot2(player + INTERFACE_0DEC, 0x24, param_2, 0);
     }
 }
@@ -9333,7 +9335,7 @@ pub unsafe fn fn_80057e70(player: usize, param_2: u32, mode: u32) {
 // ---------------------------------------------------------------------------
 
 /// Calls interface slot `+0x30` with `(receiver, param_2, param_3, 0)` when
-/// [`fn_80057e00`] says playback is not blocked.
+/// [`da_pl_base_is_sound_off`] says playback is not blocked.
 ///
 /// # Original
 /// - Ghidra: `FUN_80057EE0` at `0x80057EE0` (112 bytes)
@@ -9344,7 +9346,7 @@ pub unsafe fn fn_80057e70(player: usize, param_2: u32, mode: u32) {
 /// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
 /// - `param_2`: forwarded as the second argument.
 /// - `param_3`: forwarded as the third argument.
-/// - `mode`: forwarded to [`fn_80057e00`].
+/// - `mode`: forwarded to [`da_pl_base_is_sound_off`].
 ///
 /// # Returns
 /// Nothing.
@@ -9357,8 +9359,8 @@ pub unsafe fn fn_80057e70(player: usize, param_2: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - the predicate call, receiver and slot offset are literal.
-pub unsafe fn fn_80057ee0(player: usize, param_2: u32, param_3: u32, mode: u32) {
-    if fn_80057e00(player, mode) == 0 {
+pub unsafe fn da_pl_base_start_sound_player(player: usize, param_2: u32, param_3: u32, mode: u32) {
+    if da_pl_base_is_sound_off(player, mode) == 0 {
         let _ = call_interface_slot3(player + INTERFACE_0DEC, 0x30, param_2, param_3, 0);
     }
 }
@@ -9368,7 +9370,7 @@ pub unsafe fn fn_80057ee0(player: usize, param_2: u32, param_3: u32, mode: u32) 
 // ---------------------------------------------------------------------------
 
 /// Calls interface slot `+0x28` with `(receiver, param_2, 0)` when
-/// [`fn_80057e00`] says playback is not blocked.
+/// [`da_pl_base_is_sound_off`] says playback is not blocked.
 ///
 /// # Original
 /// - Ghidra: `FUN_80057F60` at `0x80057F60` (96 bytes)
@@ -9378,7 +9380,7 @@ pub unsafe fn fn_80057ee0(player: usize, param_2: u32, param_3: u32, mode: u32) 
 /// # Arguments
 /// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
 /// - `param_2`: forwarded as the second argument.
-/// - `mode`: forwarded to [`fn_80057e00`].
+/// - `mode`: forwarded to [`da_pl_base_is_sound_off`].
 ///
 /// # Returns
 /// Nothing.
@@ -9391,8 +9393,8 @@ pub unsafe fn fn_80057ee0(player: usize, param_2: u32, param_3: u32, mode: u32) 
 ///
 /// # Confidence
 /// high - the predicate call, receiver and slot offset are literal.
-pub unsafe fn fn_80057f60(player: usize, param_2: u32, mode: u32) {
-    if fn_80057e00(player, mode) == 0 {
+pub unsafe fn da_pl_base_hold_sound_player_80057f60(player: usize, param_2: u32, mode: u32) {
+    if da_pl_base_is_sound_off(player, mode) == 0 {
         let _ = call_interface_slot2(player + INTERFACE_0DEC, 0x28, param_2, 0);
     }
 }
@@ -9402,7 +9404,7 @@ pub unsafe fn fn_80057f60(player: usize, param_2: u32, mode: u32) {
 // ---------------------------------------------------------------------------
 
 /// Calls interface slot `+0x34` with `(receiver, param_2, param_3, 0)` when
-/// [`fn_80057e00`] says playback is not blocked.
+/// [`da_pl_base_is_sound_off`] says playback is not blocked.
 ///
 /// # Original
 /// - Ghidra: `FUN_80057FD0` at `0x80057FD0` (112 bytes)
@@ -9413,7 +9415,7 @@ pub unsafe fn fn_80057f60(player: usize, param_2: u32, mode: u32) {
 /// - `player`: gameplay player object; `+0xDEC` is the interface receiver.
 /// - `param_2`: forwarded as the second argument.
 /// - `param_3`: forwarded as the third argument.
-/// - `mode`: forwarded to [`fn_80057e00`].
+/// - `mode`: forwarded to [`da_pl_base_is_sound_off`].
 ///
 /// # Returns
 /// Nothing.
@@ -9426,8 +9428,8 @@ pub unsafe fn fn_80057f60(player: usize, param_2: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - the predicate call, receiver and slot offset are literal.
-pub unsafe fn fn_80057fd0(player: usize, param_2: u32, param_3: u32, mode: u32) {
-    if fn_80057e00(player, mode) == 0 {
+pub unsafe fn da_pl_base_hold_sound_player_80057fd0(player: usize, param_2: u32, param_3: u32, mode: u32) {
+    if da_pl_base_is_sound_off(player, mode) == 0 {
         let _ = call_interface_slot3(player + INTERFACE_0DEC, 0x34, param_2, param_3, 0);
     }
 }
@@ -9462,8 +9464,8 @@ pub unsafe fn fn_80057fd0(player: usize, param_2: u32, param_3: u32, mode: u32) 
 /// medium - the predicate, `fabs` and argument order are explicit; the spawner
 /// takes the value as `f64` per the Ghidra prototype, matching
 /// `src/game/worldmap.rs`.
-pub unsafe fn fn_80058110(player: usize, param_2: u32) {
-    if fn_80057e00(player, 1) == 0 {
+pub unsafe fn da_pl_base_start_foot_sound_player(player: usize, param_2: u32) {
+    if da_pl_base_is_sound_off(player, 1) == 0 {
         call_f64_u32_u32_u32(
             SPAWN_8019A6D0,
             crate::game::layouts::DBaseActor::at(player as usize).forward_speed().abs() as f64,
@@ -9499,7 +9501,7 @@ pub unsafe fn fn_80058110(player: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - a single byte store at a literal offset.
-pub unsafe fn fn_800581a0(player: usize) {
+pub unsafe fn da_pl_base_clear_tread_count(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1080(0);
 }
 
@@ -9530,7 +9532,7 @@ pub unsafe fn fn_800581a0(player: usize) {
 ///
 /// # Confidence
 /// high - the signed compare and the increment are explicit.
-pub unsafe fn fn_800581b0(player: usize, limit: i32) -> u8 {
+pub unsafe fn da_pl_base_calc_tread_count(player: usize, limit: i32) -> u8 {
     let current = crate::game::layouts::DaPlBase::at(player as usize).unk_1080() as i8;
     if (current as i32) < limit {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1080(current.wrapping_add(1) as u8);
@@ -9563,7 +9565,7 @@ pub unsafe fn fn_800581b0(player: usize, limit: i32) -> u8 {
 ///
 /// # Confidence
 /// high - a single byte store at a literal offset.
-pub unsafe fn fn_80058250(player: usize) {
+pub unsafe fn da_pl_base_clear_combo_count(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1082(0);
 }
 
@@ -9594,7 +9596,7 @@ pub unsafe fn fn_80058250(player: usize) {
 ///
 /// # Confidence
 /// high - the signed compare and the increment are explicit.
-pub unsafe fn fn_80058260(player: usize, limit: i32) -> u8 {
+pub unsafe fn da_pl_base_calc_combo_count(player: usize, limit: i32) -> u8 {
     let current = crate::game::layouts::DaPlBase::at(player as usize).unk_1082() as i8;
     if (current as i32) < limit {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1082(current.wrapping_add(1) as u8);
@@ -9631,7 +9633,7 @@ pub unsafe fn fn_80058260(player: usize, limit: i32) -> u8 {
 /// # Confidence
 /// medium - the bit/slot stores are exact; the array's gameplay role is
 /// inferred from the paired `+0x3B0` presence mask.
-pub unsafe fn fn_80056370(player: usize, value: usize, index: u32) {
+pub unsafe fn da_pl_base_set_bg_press_req(player: usize, value: usize, index: u32) {
     let bit = 1u32.checked_shl(index).unwrap_or(0);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_3b0(crate::game::layouts::DaPlBase::at(player as usize).unk_3b0() | bit);
     let slot = player + (index as usize) * 4 + 0x3B8;
@@ -9669,7 +9671,7 @@ pub unsafe fn fn_80056370(player: usize, value: usize, index: u32) {
 /// # Confidence
 /// medium - the two fields and the `+0xE0` compare are exact; what the
 /// sub-objects represent is inferred.
-pub unsafe fn fn_800565a0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_is_enable_press_ud(player: usize) -> u32 {
     let first = crate::game::layouts::DActor::at(player as usize).bc().unk_58() as usize;
     let second = crate::game::layouts::DActor::at(player as usize).bc().unk_5c() as usize;
     if first != 0
@@ -9690,7 +9692,7 @@ pub unsafe fn fn_800565a0(player: usize) -> u32 {
 /// Returns `0` when both sub-object pointers are non-null and either equal or
 /// share the same `+0xE0` word; returns `1` otherwise.
 ///
-/// This is the sibling of [`fn_800565a0`] using the fields at `+0x254` and
+/// This is the sibling of [`da_pl_base_is_enable_press_ud`] using the fields at `+0x254` and
 /// `+0x250` (the two are compared in that order).
 ///
 /// # Original
@@ -9713,7 +9715,7 @@ pub unsafe fn fn_800565a0(player: usize) -> u32 {
 /// # Confidence
 /// medium - the two fields and the `+0xE0` compare are exact; what the
 /// sub-objects represent is inferred.
-pub unsafe fn fn_800565e0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_is_enable_press_lr(player: usize) -> u32 {
     let first = DActor::at(player).bc().unk_68() as usize;
     let second = crate::game::layouts::DActor::at(player as usize).bc().unk_64() as usize;
     if first != 0
@@ -9754,8 +9756,8 @@ pub unsafe fn fn_800565e0(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and tail call are literal, identical to
-/// [`fn_800414a0`].
-pub unsafe fn fn_80046670(this: usize, destroy: i32) -> usize {
+/// [`d_circle_light_mask_destruct`].
+pub unsafe fn s_f_state_da_pl_base_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 && destroy > 0 {
         platform::call1(DEALLOC_802B9280, this as u32);
     }
@@ -9766,7 +9768,7 @@ pub unsafe fn fn_80046670(this: usize, destroy: i32) -> usize {
 // 0x800466B0 - release an object and return it (second copy)
 // ---------------------------------------------------------------------------
 
-/// Second copy of [`fn_80046670`]; the decompiled bodies are identical.
+/// Second copy of [`s_f_state_da_pl_base_dtor`]; the decompiled bodies are identical.
 ///
 /// # Original
 /// - Ghidra: `FUN_800466B0` at `0x800466B0` (64 bytes)
@@ -9788,7 +9790,7 @@ pub unsafe fn fn_80046670(this: usize, destroy: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and tail call are literal and the size matches.
-pub unsafe fn fn_800466b0(this: usize, destroy: i32) -> usize {
+pub unsafe fn s_f_state_fct_da_pl_base_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 && destroy > 0 {
         platform::call1(DEALLOC_802B9280, this as u32);
     }
@@ -9831,8 +9833,8 @@ pub unsafe fn fn_800466b0(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// high - the vtable slot, the argument byte and the `0x2000` step are
 /// literal; the `short` return is read as the low half of `r3`, the same
-/// convention [`fn_800497e0`] already uses for slot `+0x444`.
-pub unsafe fn fn_80047490(player: usize) {
+/// convention [`da_pl_base_initialize_state_hip_attack`] already uses for slot `+0x444`.
+pub unsafe fn da_pl_base_turn_angle(player: usize) {
     let facing = crate::game::layouts::DActor::at(player as usize).facing() as u32;
     let raw = call_actor_slot(player, 0x444, facing);
     let target = (raw as u16 as i16) as i32;
@@ -9868,7 +9870,7 @@ pub unsafe fn fn_80047490(player: usize) {
 /// medium - the five arguments and the `short` truncation are literal, but the
 /// export types the helper as `short FUN_8015f200` while the translated
 /// `crate::game::task::step_angle_toward` describes the same arguments.
-pub unsafe fn fn_800474e0(player: usize, target: i16, divisor: i16) -> i32 {
+pub unsafe fn da_pl_base_add_calc_angle_y(player: usize, target: i16, divisor: i16) -> i32 {
     let raw = platform::call5(
         W72_ANGLE_APPROACH_8015F200,
         (player + 0x102) as u32,
@@ -9892,7 +9894,7 @@ pub unsafe fn fn_800474e0(player: usize, target: i16, divisor: i16) -> i32 {
 ///
 /// # Arguments
 /// - `_this`: ignored by the original; kept so the signature matches the call
-///   site in [`fn_80047530`].
+///   site in [`da_pl_base_turn_beside_angle`].
 /// - `index`: table index; only the low eight bits are used.
 ///
 /// # Returns
@@ -9908,7 +9910,7 @@ pub unsafe fn fn_800474e0(player: usize, target: i16, divisor: i16) -> i32 {
 /// medium - the `r2 - 0x77FC` base resolves to `0x8042B884` because this file
 /// already fixes `r2 = 0x80433080`; the element type is inferred from the
 /// `* 2` stride and the `short` read.
-pub unsafe fn fn_80047520(_this: usize, index: u32) -> i16 {
+pub unsafe fn da_pl_base_get_beside_muki_angle(_this: usize, index: u32) -> i16 {
     let addr = W72_ANGLE_TABLE_8042B884 + (index & 0xFF) as usize * 2;
     platform::read_u16(addr) as i16
 }
@@ -9936,11 +9938,11 @@ pub unsafe fn fn_80047520(_this: usize, index: u32) -> i16 {
 /// `player + 0x348` must be readable and `+0x102` writable.
 ///
 /// # Confidence
-/// high - both offsets, the table read through [`fn_80047520`] and the
+/// high - both offsets, the table read through [`da_pl_base_get_beside_muki_angle`] and the
 /// `0x2000` step are literal.
-pub unsafe fn fn_80047530(player: usize) {
+pub unsafe fn da_pl_base_turn_beside_angle(player: usize) {
     let index = crate::game::layouts::DActor::at(player as usize).facing() as u32;
-    let target = fn_80047520(player, index) as i32;
+    let target = da_pl_base_get_beside_muki_angle(player, index) as i32;
     platform::call3(W72_ANGLE_STEP_8015F340, (player + 0x102) as u32, target as u32, 0x2000);
 }
 
@@ -9971,7 +9973,7 @@ pub unsafe fn fn_80047530(player: usize) {
 /// # Confidence
 /// medium - the two comparisons are literal; the roles of `+0x0` and `+0x1008`
 /// are inferred as "owner" and "partner" from this symmetric test.
-pub unsafe fn fn_80047580(a: usize, b: usize) -> bool {
+pub unsafe fn da_pl_base_check_ride_actor(a: usize, b: usize) -> bool {
     crate::game::layouts::DaPlBase::at(a as usize).unk_1008() == crate::game::layouts::FBase::at(b).id()
         || DaPlBase::at(b).unk_1008() == crate::game::layouts::FBase::at(a).id()
 }
@@ -9995,12 +9997,12 @@ pub unsafe fn fn_80047580(a: usize, b: usize) -> bool {
 /// Clears one bit of the flag block.
 ///
 /// # Safety
-/// `player` must be a live actor accepted by [`fn_80056cb0`].
+/// `player` must be a live actor accepted by [`da_pl_base_off_status`].
 ///
 /// # Confidence
 /// high - the whole body is one tail call with the literal flag id.
-pub unsafe fn fn_800477a0(player: usize) {
-    fn_80056cb0(player, 0x52);
+pub unsafe fn da_pl_base_finalize_state_walk(player: usize) {
+    da_pl_base_off_status(player, 0x52);
 }
 
 // 0x800477B0 - clear event flag 0x52 if it is set
@@ -10022,14 +10024,14 @@ pub unsafe fn fn_800477a0(player: usize) {
 /// May clear one bit of the flag block.
 ///
 /// # Safety
-/// `player` must be a live actor accepted by [`fn_80056cf0`] and
-/// [`fn_80056cb0`].
+/// `player` must be a live actor accepted by [`da_pl_base_is_status`] and
+/// [`da_pl_base_off_status`].
 ///
 /// # Confidence
 /// high - the test-then-clear pair and the literal flag id are exact.
-pub unsafe fn fn_800477b0(player: usize) {
-    if fn_80056cf0(player, 0x52) != 0 {
-        fn_80056cb0(player, 0x52);
+pub unsafe fn da_pl_base_execute_state_walk(player: usize) {
+    if da_pl_base_is_status(player, 0x52) != 0 {
+        da_pl_base_off_status(player, 0x52);
     }
 }
 
@@ -10067,12 +10069,12 @@ pub unsafe fn fn_800477b0(player: usize) {
 ///
 /// # Confidence
 /// high - the order and the `+0x6EC` guard are literal.
-pub unsafe fn fn_800479a0(player: usize) {
-    fn_80056c70(player, 0xA0);
-    fn_80056c70(player, 0xA5);
-    fn_80056cb0(player, 0x88);
+pub unsafe fn da_pl_base_initialize_state_jump(player: usize) {
+    da_pl_base_on_status(player, 0xA0);
+    da_pl_base_on_status(player, 0xA5);
+    da_pl_base_off_status(player, 0x88);
     if crate::game::layouts::DaPlBase::at(player as usize).unk_6ec() != 0 {
-        fn_80056c70(player, 0x4D);
+        da_pl_base_on_status(player, 0x4D);
     }
 }
 
@@ -10104,21 +10106,21 @@ pub unsafe fn fn_800479a0(player: usize) {
 ///
 /// # Confidence
 /// high - every store, flag id and call argument is literal.
-pub unsafe fn fn_80047a00(player: usize) {
+pub unsafe fn da_pl_base_finalize_state_jump(player: usize) {
     crate::game::layouts::DBaseActor::at(player as usize).angle().set_x((0) as i16);
-    if fn_80056cf0(player, 0xA5) != 0 {
+    if da_pl_base_is_status(player, 0xA5) != 0 {
         platform::call1(W72_INTERFACE_STOP_8019ABB0, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_DEC) as u32);
     }
-    fn_80056cb0(player, 0x0A);
-    fn_80056cb0(player, 0x88);
-    fn_80056cb0(player, 0xA5);
-    fn_80056cb0(player, 0xAB);
-    fn_80056cb0(player, 0xA0);
-    fn_80056cb0(player, 0x4D);
+    da_pl_base_off_status(player, 0x0A);
+    da_pl_base_off_status(player, 0x88);
+    da_pl_base_off_status(player, 0xA5);
+    da_pl_base_off_status(player, 0xAB);
+    da_pl_base_off_status(player, 0xA0);
+    da_pl_base_off_status(player, 0x4D);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_6ec(0);
-    fn_8005e460(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 3);
-    fn_8005e460(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 4);
-    fn_8005e460(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 1);
+    d_ac_py_key_off_status(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 3);
+    d_ac_py_key_off_status(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 4);
+    d_ac_py_key_off_status(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 1);
 }
 
 // 0x80047AC0 - per-frame upkeep of the attach/hold state
@@ -10150,22 +10152,22 @@ pub unsafe fn fn_80047a00(player: usize) {
 /// # Confidence
 /// high - the guard order, the `1.0` threshold (`0x8042B878`, `r2 - 0x780C`)
 /// and every flag id are literal.
-pub unsafe fn fn_80047ac0(player: usize) {
+pub unsafe fn da_pl_base_execute_state_jump(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_6ec() == 0 {
-        fn_80056cb0(player, 0x4D);
+        da_pl_base_off_status(player, 0x4D);
     }
-    if fn_80056cf0(player, 0xA5) != 0 {
-        let mode = fn_8005e740(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4);
+    if da_pl_base_is_status(player, 0xA5) != 0 {
+        let mode = d_ac_py_key_button_jump(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4);
         if mode == 0 || crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 2 != 0 {
             platform::call1(W72_INTERFACE_STOP_8019ABB0, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_DEC) as u32);
-            fn_80056cb0(player, 0xA5);
+            da_pl_base_off_status(player, 0xA5);
         }
         // observed: `[+0xEC] <= 1.0` drops the flag as well.
         if crate::game::layouts::DBaseActor::at(player as usize).speed().y() <= 1.0 {
-            fn_80056cb0(player, 0xA5);
+            da_pl_base_off_status(player, 0xA5);
         }
     }
-    fn_80056c70(player, 0x0A);
+    da_pl_base_on_status(player, 0x0A);
 }
 
 // 0x80047B70 - "may attach" predicate plus effect
@@ -10195,8 +10197,8 @@ pub unsafe fn fn_80047ac0(player: usize) {
 /// medium - the predicate call and the returned flag are literal; the string
 /// at `0x803542DC` is identified only by sharing a slot with the documented
 /// `0x8035425C` name.
-pub unsafe fn fn_80047b70(player: usize) -> bool {
-    let allowed = fn_8005e6f0(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4);
+pub unsafe fn da_pl_base_set_crouch_jump(player: usize) -> bool {
+    let allowed = d_ac_py_key_trigger_jump(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4);
     if allowed {
         call_actor_slot3(player, 0x294, W72_ANIM_NAME_803542DC as u32, 0);
     }
@@ -10226,10 +10228,10 @@ pub unsafe fn fn_80047b70(player: usize) -> bool {
 ///
 /// # Confidence
 /// high - the three flag ids and the store are literal.
-pub unsafe fn fn_80047d10(player: usize) {
-    fn_80056cb0(player, 0xA0);
-    fn_80056cb0(player, 0x88);
-    fn_80056cb0(player, 0x4D);
+pub unsafe fn da_pl_base_finalize_state_fall(player: usize) {
+    da_pl_base_off_status(player, 0xA0);
+    da_pl_base_off_status(player, 0x88);
+    da_pl_base_off_status(player, 0x4D);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_6ec(0);
 }
 
@@ -10253,15 +10255,15 @@ pub unsafe fn fn_80047d10(player: usize) {
 ///
 /// # Safety
 /// `player + 0x6EC` must be readable and `player` must be accepted by
-/// [`fn_80056cb0`].
+/// [`da_pl_base_off_status`].
 ///
 /// # Confidence
 /// high - the guard and the single flag clear are literal.
-pub unsafe fn fn_80047d60(player: usize) {
+pub unsafe fn da_pl_base_execute_state_fall(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_6ec() != 0 {
         return;
     }
-    fn_80056cb0(player, 0x4D);
+    da_pl_base_off_status(player, 0x4D);
 }
 
 // ---------------------------------------------------------------------------
@@ -10271,7 +10273,7 @@ pub unsafe fn fn_80047d60(player: usize) {
 /// Releases the manager through `0x8015F800(this, 0)` and frees it with
 /// `0x802B9280` when `destroy` is positive.
 ///
-/// Same `(object, destroy)` shape as [`fn_800418c0`] and [`fn_80043430`].
+/// Same `(object, destroy)` shape as [`state_virtual_id_destroy_800418c0`] and [`state_id_destroy_80043430`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8005B0F0` at `0x8005B0F0` (92 bytes)
@@ -10293,7 +10295,7 @@ pub unsafe fn fn_80047d60(player: usize) {
 ///
 /// # Confidence
 /// high - the guard, the comma-expression order and the two calls are literal.
-pub unsafe fn fn_8005b0f0(this: usize, destroy: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_pl_base_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::call2(W72_RELEASE_8015F800, this as u32, 0);
         if destroy > 0 {
@@ -10335,15 +10337,15 @@ pub unsafe fn fn_8005b0f0(this: usize, destroy: i32) -> usize {
 /// child as its only argument.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80041a00`]; the export prints the virtual calls
+/// medium - identical to [`state_virtual_id_super_id_80041a00`]; the export prints the virtual calls
 /// with no argument, so the receiver is inferred from the standard
 /// `lwz r3, 0x30(rN); lwz r12, 0(r3)` sequence.
-pub unsafe fn fn_8005b230(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_pl_base_super_id(this: usize) -> usize {
     let mut node = this;
     let mut probe = 0;
     // observed: four unrolled probes, each advancing to the child it tested.
     while probe < 4 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let method = platform::read_u32(vtable + 0xC) as usize;
         if platform::call1(method, child as u32) != 0 {
@@ -10354,13 +10356,13 @@ pub unsafe fn fn_8005b230(this: usize) -> usize {
     }
     // observed: the fifth probe decides between returning `node` and recursing
     // on the child it just tested.
-    let child = platform::read_u32(node + 0x30) as usize;
+    let child = SFStateVirtualID::at(node as usize).unk_30() as usize;
     let vtable = platform::read_u32(child) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     if platform::call1(method, child as u32) != 0 {
         return node;
     }
-    fn_8005b230(child)
+    s_f_state_virtual_id_da_pl_base_super_id(child)
 }
 
 // ---------------------------------------------------------------------------
@@ -10370,7 +10372,7 @@ pub unsafe fn fn_8005b230(this: usize) -> usize {
 /// Compares the text after the last `:` of the object's own name with the text
 /// after the last `:` of `path`.
 ///
-/// Same `prefix:suffix` convention as [`fn_80041ae0`]; the object's name comes
+/// Same `prefix:suffix` convention as [`state_id_is_same_name_80041ae0`]; the object's name comes
 /// from virtual slot `+0x20` of its vtable at `+0x00`.
 ///
 /// # Original
@@ -10395,8 +10397,8 @@ pub unsafe fn fn_8005b230(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two `strrchr` calls, the conditional `+1` and the `strcmp == 0`
-/// test are literal and match [`fn_80041ae0`].
-pub unsafe fn fn_8005b310(this: usize, path: usize) -> bool {
+/// test are literal and match [`state_id_is_same_name_80041ae0`].
+pub unsafe fn s_f_state_id_da_pl_base_is_same_name(this: usize, path: usize) -> bool {
     let mut other = path;
     let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
     if colon != 0 {
@@ -10437,7 +10439,7 @@ pub unsafe fn fn_8005b310(this: usize, path: usize) -> bool {
 /// # Confidence
 /// medium - every call and the `== 2` test are literal; the role of the
 /// `0x8042A204` word and of slot `+0x424` is inferred from position only.
-pub unsafe fn fn_80046a50(this: usize) -> u32 {
+pub unsafe fn da_pl_base_create(this: usize) -> u32 {
     platform::call1(W87_MOVE_RESET_8005E030, (this + ACTOR_MOVE_STATE) as u32);
     if platform::read_i32(W87_MODE_8042A204) == 2 {
         platform::call2(W87_MOVE_MODE_8005E3B0, (this + ACTOR_MOVE_STATE) as u32, 8);
@@ -10482,28 +10484,28 @@ pub unsafe fn fn_80046a50(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the three copies, the four clears and the `0x83`/`0x82`
 /// swap are literal; the meaning of the flag ids is `// unknown:`.
-pub unsafe fn fn_80046ab0(this: usize) -> u32 {
-    fn_80056cb0(this, 1);
+pub unsafe fn da_pl_base_pre_execute(this: usize) -> u32 {
+    da_pl_base_off_status(this, 1);
     if platform::call1(W87_STATE_TEST_800643F0, this as u32) == 0 {
         return 0;
     }
-    if fn_80056cf0(this, 0x7D) != 0 {
+    if da_pl_base_is_status(this, 0x7D) != 0 {
         return 0;
     }
-    fn_80056c70(this, 1);
+    da_pl_base_on_status(this, 1);
     if crate::game::layouts::DaPlBase::at(this as usize).flags_10d8() & 2 != 0 {
         crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_x(f32::from_bits(crate::game::layouts::DaPlBase::at(this as usize).unk_1044().to_bits()));
         crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_y(f32::from_bits(crate::game::layouts::DaPlBase::at(this as usize).unk_1048().to_bits()));
         crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_z(f32::from_bits(crate::game::layouts::DaPlBase::at(this as usize).unk_104c().to_bits()));
     }
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_3b4(0);
-    fn_80056cb0(this, 0x84);
-    fn_80056cb0(this, 0xB7);
-    fn_80056cb0(this, 0x40);
-    fn_80056cb0(this, 0x61);
-    if fn_80056cf0(this, 0x83) != 0 {
-        fn_80056c70(this, 0x82);
-        fn_80056cb0(this, 0x83);
+    da_pl_base_off_status(this, 0x84);
+    da_pl_base_off_status(this, 0xB7);
+    da_pl_base_off_status(this, 0x40);
+    da_pl_base_off_status(this, 0x61);
+    if da_pl_base_is_status(this, 0x83) != 0 {
+        da_pl_base_on_status(this, 0x82);
+        da_pl_base_off_status(this, 0x83);
     }
     1
 }
@@ -10535,10 +10537,10 @@ pub unsafe fn fn_80046ab0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the store, the flag id and the receiver of the virtual call are
-/// literal; the slot argument is the object itself, as in [`fn_80047390`].
-pub unsafe fn fn_80047190(this: usize) -> u32 {
+/// literal; the slot argument is the object itself, as in [`da_pl_base_change_state`].
+pub unsafe fn da_pl_base_do_delete(this: usize) -> u32 {
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_6f4(1);
-    fn_80056c70(this, 0xB5);
+    da_pl_base_on_status(this, 0xB5);
     let interface = this + W87_ACTOR_INTERFACE;
     let vtable = platform::read_u32(interface) as usize;
     let method = platform::read_u32(vtable + 0x14) as usize;
@@ -10578,14 +10580,14 @@ pub unsafe fn fn_80047190(this: usize) -> u32 {
 /// # Confidence
 /// high - the flag test, the store order and the two-argument virtual call are
 /// literal.
-pub unsafe fn fn_80047390(this: usize, param_2: u32, param_3: u32) {
-    if fn_80056cf0(this, 3) == 0 {
-        fn_80058250(this);
+pub unsafe fn da_pl_base_change_state(this: usize, param_2: u32, param_3: u32) {
+    if da_pl_base_is_status(this, 3) == 0 {
+        da_pl_base_clear_combo_count(this);
         crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a4(0);
         crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a8(0);
         crate::game::layouts::DaPlBase::at(this as usize).set_unk_14ac(0);
-        fn_80056cb0(this, 0x97);
-        fn_80056cb0(this, 0x98);
+        da_pl_base_off_status(this, 0x97);
+        da_pl_base_off_status(this, 0x98);
         crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a0(param_3);
         let interface = this + W87_ACTOR_INTERFACE;
         let vtable = platform::read_u32(interface) as usize;
@@ -10622,8 +10624,8 @@ pub unsafe fn fn_80047390(this: usize, param_2: u32, param_3: u32) {
 /// # Confidence
 /// medium - the counter guard and the receiver are literal; the export prints
 /// the virtual call with no argument, so the `interface` argument is inferred
-/// from the same object being passed by [`fn_80047390`] and [`fn_80047190`].
-pub unsafe fn fn_80047440(this: usize) {
+/// from the same object being passed by [`da_pl_base_change_state`] and [`da_pl_base_do_delete`].
+pub unsafe fn da_pl_base_execute_state(this: usize) {
     let count = crate::game::layouts::DaPlBase::at(this as usize).unk_14a8() as i32;
     if count != 0 {
         crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a8((count - 1) as u32);
@@ -10669,7 +10671,7 @@ pub unsafe fn fn_80047440(this: usize) {
 /// restore are literal; the table values at `0x8042B888`/`0x8042B890` and the
 /// lower bound `0x8042B898` are not recoverable from the export, so they stay
 /// `// unknown:` constants.
-pub unsafe fn fn_80047800(this: usize) {
+pub unsafe fn da_pl_base_calc_speed_on_ice_lift(this: usize) {
     if (crate::game::layouts::DaPlBase::at(this as usize).powerup() as i32) == 5 {
         return;
     }
@@ -10685,7 +10687,7 @@ pub unsafe fn fn_80047800(this: usize) {
     // observed: the index is the *signed* `+0x2C8` compared against 0.0.
     let negative = (DActor::at(this).bc().unk_dc() < W87_ZERO_8042B878) as usize;
     let speed = crate::game::layouts::DBaseActor::at(this as usize).forward_speed();
-    let scaled = if fn_8005e7a0(this + ACTOR_MOVE_STATE, 0) == 0 {
+    let scaled = if d_ac_py_key_button_walk(this + ACTOR_MOVE_STATE, 0) == 0 {
         speed * read_f32(W87_RATE_IDLE_8042B890 + negative * 4)
     } else {
         speed * read_f32(W87_RATE_BUSY_8042B888 + negative * 4)
@@ -10735,14 +10737,14 @@ pub unsafe fn fn_80047800(this: usize) {
 /// high - the four guards, the `1.0` lower bound and the `3.0` multiplier
 /// (`0x8042B874` and `0x8042B8A0`) are literal; the rate's meaning is inferred
 /// from [`ACTOR_ANIM_RATE`].
-pub unsafe fn fn_80047920(this: usize) {
+pub unsafe fn da_pl_base_calc_acc_on_ice_lift(this: usize) {
     if crate::game::layouts::DaPlBase::at(this as usize).flags_10d8() & 2 == 0 {
         return;
     }
     if crate::game::layouts::DaPlBase::at(this as usize).flags_10d4() & 0x0080_0000 == 0 {
         return;
     }
-    if fn_8005e7a0(this + ACTOR_MOVE_STATE, 0) != 0 {
+    if d_ac_py_key_button_walk(this + ACTOR_MOVE_STATE, 0) != 0 {
         return;
     }
     if !(W87_ONE_8042B874 < DActor::at(this).bc().unk_dc().abs()) {
@@ -10780,7 +10782,7 @@ pub unsafe fn fn_80047920(this: usize) {
 /// medium - the two mask tests are literal; the export prints the probe with no
 /// argument, but the probe's own export declares `int param_1`, so the actor is
 /// passed through in `r3`.
-pub unsafe fn fn_80047ee0(this: usize) -> u32 {
+pub unsafe fn da_pl_base_check_stand_up_roof_on_lift(this: usize) -> u32 {
     if crate::game::layouts::DaPlBase::at(this as usize).flags_10d4() & 1 != 0
         && crate::game::layouts::DaPlBase::at(this as usize).flags_10d8() & 2 == 0
     {
@@ -10814,7 +10816,7 @@ pub unsafe fn fn_80047ee0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is one store.
-pub unsafe fn fn_8004a790(this: usize) {
+pub unsafe fn da_pl_base_cancel_cloud_on(this: usize) {
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_1008(0);
 }
 
@@ -10831,7 +10833,7 @@ pub unsafe fn fn_8004a790(this: usize) {
 ///
 /// The body has two independent halves, both gated on the ride flag:
 /// * when neither the player nor the owner has event flags `0x35`/`0x36`
-///   ([`fn_800538e0`]) and `|entry[+0x70]| >= 1.0`, the horizontal amount is
+///   ([`da_pl_base_is_action_revision_y`]) and `|entry[+0x70]| >= 1.0`, the horizontal amount is
 ///   accumulated (first call seeds `+0x1400/+0x13F4/+0x13F8`, later calls
 ///   scale by the previous step and re-capture `+0x13F4` when the step grew);
 /// * when the player *and* the owner both have the flag, the vertical amount
@@ -10854,7 +10856,7 @@ pub unsafe fn fn_8004a790(this: usize) {
 ///
 /// # Side effects
 /// Writes `+0x13F4`, `+0x13F8`, `+0x13FC`, `+0x1400`, `+0x1404` and
-/// `+0x1405`; calls [`fn_800538e0`] up to three times.
+/// `+0x1405`; calls [`da_pl_base_is_action_revision_y`] up to three times.
 ///
 /// # Safety
 /// `source + index * 4` must be a readable motion entry, `owner_host + 4`
@@ -10864,7 +10866,7 @@ pub unsafe fn fn_8004a790(this: usize) {
 /// medium - the stores, guards and the `1.0` threshold are literal; the first
 /// `FUN_800538e0()` call has no printed argument, so `player` is passed based
 /// on the live `r3`, and the field roles are inferred from the sibling bodies.
-pub unsafe fn fn_80053940(
+pub unsafe fn da_pl_base_set_cc_player_rev(
     player: usize,
     source: usize,
     owner_host: usize,
@@ -10878,9 +10880,9 @@ pub unsafe fn fn_80053940(
     let vertical = platform::read_f32(entry + 0x70);
     let owner_speed = DBaseActor::at(owner).forward_speed();
 
-    if fn_800538e0(player) == 0 {
+    if da_pl_base_is_action_revision_y(player) == 0 {
         // observed: `1.0 <= |entry[+0x70]|`, with the 1.0 from r2-0x780C.
-        if W87_ONE_8042B874 <= vertical.abs() && fn_800538e0(owner) == 0 {
+        if W87_ONE_8042B874 <= vertical.abs() && da_pl_base_is_action_revision_y(owner) == 0 {
             if crate::game::layouts::DaPlBase::at(player as usize).unk_1404() == 0 {
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_1400(amount);
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_13f4(owner_speed);
@@ -10897,7 +10899,7 @@ pub unsafe fn fn_80053940(
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_13f8(previous + step);
             }
         }
-    } else if fn_800538e0(owner) != 0 {
+    } else if da_pl_base_is_action_revision_y(owner) != 0 {
         if crate::game::layouts::DaPlBase::at(player as usize).unk_1405() == 0 {
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_1405(1);
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_13fc(vertical * amount);
@@ -10934,7 +10936,7 @@ pub unsafe fn fn_80053940(
 ///
 /// # Confidence
 /// high - the six stores and the shared `0.0f` source word are literal.
-pub unsafe fn fn_80053aa0(player: usize) {
+pub unsafe fn da_pl_base_clear_cc_player_rev(player: usize) {
     let zero = 0u32;
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_1400(f32::from_bits(zero));
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_13f4(f32::from_bits(zero));
@@ -10983,16 +10985,16 @@ pub unsafe fn fn_80053aa0(player: usize) {
 /// medium - the guard order, the three constants and the clamp are literal;
 /// the roles of `+0x1408` and the two `0x8042B9C8`/`0x8042B8DC` constants are
 /// inferred, since no other translated body reads them.
-pub unsafe fn fn_80053ad0(player: usize, out: *mut f32) -> u32 {
+pub unsafe fn da_pl_base_calc_cc_player_rev(player: usize, out: *mut f32) -> u32 {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_1404() == 0 {
         return 0;
     }
 
     let mut scale = crate::game::layouts::DaPlBase::at(player as usize).unk_1400();
-    if fn_80056cf0(player, 0x2C) != 0 || crate::game::layouts::DaPlBase::at(player as usize).unk_1408() != 0 {
+    if da_pl_base_is_status(player, 0x2C) != 0 || crate::game::layouts::DaPlBase::at(player as usize).unk_1408() != 0 {
         scale = W87_ZERO_8042B878;
     }
-    if fn_8004db40(player, 4) != 0
+    if da_pl_base_is_demo_type(player, 4) != 0
         && (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0
     {
         scale = W87_ZERO_8042B878;
@@ -11025,7 +11027,7 @@ pub unsafe fn fn_80053ad0(player: usize, out: *mut f32) -> u32 {
 
     platform::write_f32(out as usize, clamped);
 
-    if fn_8004db40(player, 4) != 0 || fn_80056cf0(player, 0x5F) != 0 {
+    if da_pl_base_is_demo_type(player, 4) != 0 || da_pl_base_is_status(player, 0x5F) != 0 {
         return 0;
     }
 
@@ -11087,7 +11089,7 @@ pub unsafe fn fn_80053ad0(player: usize, out: *mut f32) -> u32 {
 /// medium - every guard, call and comparison is literal; the meaning of the
 /// two collider records and of `0x8042B87C` is inferred from the three
 /// `0x8008C4xx` bound helpers they feed.
-pub unsafe fn fn_80053c80(player: usize, other: usize, area: usize) -> u32 {
+pub unsafe fn da_pl_base_is_enable_stamp_player_jump(player: usize, other: usize, area: usize) -> u32 {
     let owner = DCc::at(area).owner() as usize;
 
     if (crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1) != 0 {
@@ -11096,10 +11098,10 @@ pub unsafe fn fn_80053c80(player: usize, other: usize, area: usize) -> u32 {
     if crate::game::layouts::DBaseActor::at(player as usize).speed().y() >= W87_ZERO_8042B878 {
         return 0;
     }
-    if fn_80056cf0(player, 0x1C) != 0 {
+    if da_pl_base_is_status(player, 0x1C) != 0 {
         return 0;
     }
-    if fn_80056cf0(player, 0x1F) != 0 {
+    if da_pl_base_is_status(player, 0x1F) != 0 {
         return 0;
     }
     if call_actor_slot1(owner, 0x3CC) != 0 {
@@ -11108,10 +11110,10 @@ pub unsafe fn fn_80053c80(player: usize, other: usize, area: usize) -> u32 {
     if DaPlBase::at(owner).unk_3a4() != 0 {
         return 0;
     }
-    if fn_8004db40(player, 4) != 0 {
+    if da_pl_base_is_demo_type(player, 4) != 0 {
         return 0;
     }
-    if fn_8004db40(owner, 4) != 0 {
+    if da_pl_base_is_demo_type(owner, 4) != 0 {
         return 0;
     }
 
@@ -11150,8 +11152,8 @@ pub unsafe fn fn_80053c80(player: usize, other: usize, area: usize) -> u32 {
 /// # Confidence
 /// medium - the guard, the store and the slot are literal; the value at
 /// `0x8042B8A8` and the role of `+0x108` are inferred.
-pub unsafe fn fn_80053df0(player: usize) {
-    if fn_80056cf0(player, 0x3A) == 0 {
+pub unsafe fn da_pl_base_set_stamp_reduction(player: usize) {
+    if da_pl_base_is_status(player, 0x3A) == 0 {
         if W87_ZERO_8042B878 < crate::game::layouts::DBaseActor::at(player as usize).speed().y() {
             crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W87_ZERO_8042B878);
         }
@@ -11169,7 +11171,7 @@ pub unsafe fn fn_80053df0(player: usize) {
 ///
 /// While event flag `0x3A` is set the function only stores `1.0` in `+0xEC`
 /// and returns. Otherwise the effect strength is `0x8042B9CC`, replaced by
-/// `0x8042B8E4` when [`fn_80056bd0`] reports the airborne/knocked state. The
+/// `0x8042B8E4` when [`da_pl_base_is_mame_action`] reports the airborne/knocked state. The
 /// second argument of the slot is always the current horizontal speed
 /// `+0x10C`.
 ///
@@ -11202,14 +11204,14 @@ pub unsafe fn fn_80053df0(player: usize) {
 /// # Confidence
 /// medium - the branch tree, all four constants and the two call shapes are
 /// literal; the effect id `7` and the strength roles are inferred.
-pub unsafe fn fn_80053e60(player: usize, mode: u32, impulse: f32) {
-    if fn_80056cf0(player, 0x3A) != 0 {
+pub unsafe fn da_pl_base_set_stamp_player_jump(player: usize, mode: u32, impulse: f32) {
+    if da_pl_base_is_status(player, 0x3A) != 0 {
         crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W87_ONE_8042B874);
         return;
     }
 
     let mut strength = platform::read_f32(W91_HIT_STRENGTH_8042B9CC);
-    if fn_80056bd0(player) != 0 {
+    if da_pl_base_is_mame_action(player) != 0 {
         strength = platform::read_f32(W91_HIT_STRENGTH_AIR_8042B8E4);
     }
 
@@ -11265,7 +11267,7 @@ pub unsafe fn fn_80053e60(player: usize, mode: u32, impulse: f32) {
 ///
 /// # Confidence
 /// high - both requests, the clear call and the effect call are literal.
-pub unsafe fn fn_800564f0(player: usize, animation: u32) -> u32 {
+pub unsafe fn da_pl_base_set_press_bg_damage(player: usize, animation: u32) -> u32 {
     let started = if animation == 0x0B {
         call_actor_slot3(player, 0x450, 0, 0x0B)
     } else {
@@ -11323,11 +11325,11 @@ pub unsafe fn fn_800564f0(player: usize, animation: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards, the lookup and the two `<= 0.0` tests are literal.
-pub unsafe fn fn_80056900(player: usize) -> u32 {
+pub unsafe fn da_pl_base_is_ride_check_enable(player: usize) -> u32 {
     if crate::game::layouts::DBaseActor::at(player as usize).speed().y() > W87_ZERO_8042B878 {
         return 0;
     }
-    if fn_80056cf0(player, 0x4E) == 0 {
+    if da_pl_base_is_status(player, 0x4E) == 0 {
         return 1;
     }
     let linked =
@@ -11365,8 +11367,8 @@ pub unsafe fn fn_80056900(player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the flag id, the setter call and the store are literal.
-pub unsafe fn fn_80056980(player: usize, value: f32) {
-    fn_80056c70(player, 0x5D);
+pub unsafe fn da_pl_base_set_status5_d(player: usize, value: f32) {
+    da_pl_base_on_status(player, 0x5D);
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_10d0(value);
 }
 
@@ -11396,7 +11398,7 @@ pub unsafe fn fn_80056980(player: usize, value: f32) {
 ///
 /// # Confidence
 /// high - the stage compare and the slot id are literal.
-pub unsafe fn fn_80056bd0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_is_mame_action(player: usize) -> u32 {
     if crate::game::layouts::DaPlBase::at(player as usize).powerup() == 3 && call_actor_slot1(player, 0x3D0) == 0 {
         1
     } else {
@@ -11410,7 +11412,7 @@ pub unsafe fn fn_80056bd0(player: usize) -> u32 {
 
 /// Stores `1 << (flag & 31)` into the event-flag word that holds `flag`.
 ///
-/// Unlike [`fn_80056c70`], which ORs the bit into the existing word, this body
+/// Unlike [`da_pl_base_on_status`], which ORs the bit into the existing word, this body
 /// stores the bit alone, clearing every other flag that shares the word. The
 /// export's twisted shift expression is the standard `flag & 0x1F` sequence.
 ///
@@ -11435,7 +11437,7 @@ pub unsafe fn fn_80056bd0(player: usize) -> u32 {
 /// # Confidence
 /// medium - the store (not an OR) and the shift are literal; the intent to
 /// overwrite the word is unusual enough that it is called out here.
-pub unsafe fn fn_80056c30(player: usize, flag: u32) {
+pub unsafe fn da_pl_base_set_status(player: usize, flag: u32) {
     let word = event_flag_word(player, flag);
     platform::write_u32(word, 1u32 << (flag & 0x1F));
 }
@@ -11463,40 +11465,40 @@ pub unsafe fn fn_80056c30(player: usize, flag: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Decrements eleven `u32` counters and calls [`fn_800541f0`] and
-/// [`fn_800542d0`]; may raise event flag `0xBC`.
+/// Decrements eleven `u32` counters and calls [`da_pl_base_update_no_hit_player`] and
+/// [`da_pl_base_calc_no_hit_obj_bg_timer`]; may raise event flag `0xBC`.
 ///
 /// # Safety
 /// `player` must be writable; every listed offset must be a live counter.
 ///
 /// # Confidence
 /// high - all eleven offsets, the threshold and the two bit tests are literal.
-pub unsafe fn fn_80056d50(player: usize) {
-    if fn_80052ed0((player + 0x1074) as *mut u32) != 0 {
+pub unsafe fn da_pl_base_calc_timer_proc(player: usize) {
+    if int_s_lib_calc_timer_int((player + 0x1074) as *mut u32) != 0 {
         let value = crate::game::layouts::DaPlBase::at(player as usize).unk_1074();
         if (value as i32) < 0x3C {
             if (value & 4) != 0 {
-                fn_80056c70(player, 0xBC);
+                da_pl_base_on_status(player, 0xBC);
             }
         } else if (value & 8) != 0 {
-            fn_80056c70(player, 0xBC);
+            da_pl_base_on_status(player, 0xBC);
         }
     }
 
-    fn_80052ed0((player + 0x1078) as *mut u32);
-    fn_80052ed0((player + 0x107C) as *mut u32);
-    fn_80052ed0((player + 0x106C) as *mut u32);
-    fn_80052ed0((player + 0x43C) as *mut u32);
-    fn_80052ed0((player + 0x3A0) as *mut u32);
-    fn_80052ed0((player + 0x3A4) as *mut u32);
-    fn_80052ed0((player + 0x6EC) as *mut u32);
-    fn_80052ed0((player + 0x1408) as *mut u32);
-    fn_80052ed0((player + 0x468) as *mut u32);
-    fn_80052ed0((player + 0x488) as *mut u32);
-    fn_80052ed0((player + 0x48C) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x1078) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x107C) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x106C) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x43C) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x3A0) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x3A4) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x6EC) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x1408) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x468) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x488) as *mut u32);
+    int_s_lib_calc_timer_int((player + 0x48C) as *mut u32);
 
-    fn_800541f0(player);
-    fn_800542d0(player);
+    da_pl_base_update_no_hit_player(player);
+    da_pl_base_calc_no_hit_obj_bg_timer(player);
 }
 
 // ---------------------------------------------------------------------------
@@ -11514,7 +11516,7 @@ pub unsafe fn fn_80056d50(player: usize) {
 /// - `player`: gameplay player object.
 ///
 /// # Returns
-/// `*(*(player + 0xDE8) + 4)`, the same interface pointer [`fn_8004a400`]
+/// `*(*(player + 0xDE8) + 4)`, the same interface pointer [`da_pl_base_initialize_state_funsui`]
 /// loads before its `+0x5C` effect call.
 ///
 /// # Side effects
@@ -11525,7 +11527,7 @@ pub unsafe fn fn_80056d50(player: usize) {
 ///
 /// # Confidence
 /// high - the two loads are literal.
-pub unsafe fn fn_80056e30(player: usize) -> u32 {
+pub unsafe fn da_pl_base_get_model(player: usize) -> u32 {
     crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model()
 }
 
@@ -11534,7 +11536,7 @@ pub unsafe fn fn_80056e30(player: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Advances the `+0x10C4` cursor by `+0x10D0` (doubled while flag `0x5D` is
-/// set) and hands the sum to [`fn_80057820`].
+/// set) and hands the sum to [`da_pl_base_set_jump_add_speed_f`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80057860` at `0x80057860` (104 bytes)
@@ -11548,7 +11550,7 @@ pub unsafe fn fn_80056e30(player: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80057820`], which writes `+0x14C4` unless bit `0` of `+0x10D4`
+/// Calls [`da_pl_base_set_jump_add_speed_f`], which writes `+0x14C4` unless bit `0` of `+0x10D4`
 /// is set.
 ///
 /// # Safety
@@ -11557,15 +11559,15 @@ pub unsafe fn fn_80056e30(player: usize) -> u32 {
 /// # Confidence
 /// medium - the flag, the multiplier source (`0x8042B9C8`) and the addition
 /// are literal; the cursor role of `+0x10C4` is inferred from
-/// [`fn_80057820`]'s target field.
-pub unsafe fn fn_80057860(player: usize) {
+/// [`da_pl_base_set_jump_add_speed_f`]'s target field.
+pub unsafe fn da_pl_base_set_add_lift_speed_f(player: usize) {
     let mut delta = crate::game::layouts::DaPlBase::at(player as usize).unk_10d0();
-    if fn_80056cf0(player, 0x5D) != 0 {
+    if da_pl_base_is_status(player, 0x5D) != 0 {
         delta = platform::read_f32(W91_MOMENTUM_KICK_8042B9C8)
             * crate::game::layouts::DaPlBase::at(player as usize).unk_10d0();
     }
     let value = crate::game::layouts::DaPlBase::at(player as usize).unk_10c4() + delta;
-    fn_80057820(player, value);
+    da_pl_base_set_jump_add_speed_f(player, value);
 }
 
 // ---------------------------------------------------------------------------
@@ -11608,7 +11610,7 @@ pub unsafe fn fn_80057860(player: usize) {
 /// medium - every store and call is literal, but three callees are printed
 /// with no argument list (`0x80064110`, `0x80053540`, `0x802DCDB0`), so their
 /// receivers are inferred from the standard constructor shape.
-pub unsafe fn fn_800460d0(this: usize) {
+pub unsafe fn da_pl_base_ctor(this: usize) {
     platform::call0(W92_BASE_CTOR_80064110);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, W92_ACTOR_VTABLE_803084C8);
 
@@ -11676,7 +11678,7 @@ pub unsafe fn fn_800460d0(this: usize) {
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_ea0(0);
     platform::write_u32(effect, W92_EFFECT_VTABLE_803089C0);
 
-    fn_8005dfd0(this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4);
+    d_ac_py_key_ctor(this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4);
     platform::call1(W92_EFFECT_RECORD_CTOR_8008C200, (this + 0x1164) as u32);
     platform::call1(W92_EFFECT_RECORD_CTOR_8008C200, (this + 0x1208) as u32);
     platform::call1(W92_EFFECT_RECORD_CTOR_8008C200, (this + 0x12AC) as u32);
@@ -11722,7 +11724,7 @@ pub unsafe fn fn_800460d0(this: usize) {
     crate::game::layouts::DaPlBase::at(this as usize).set_unk_1035(1);
     DActor::at(this).bc().set_unk_98(crate::game::layouts::DActor::at(this as usize).owner_player() as u8);
 
-    fn_8004e290(this, IFACE_8035476C, 0);
+    da_pl_base_change_demo_state(this, IFACE_8035476C, 0);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let animate = platform::read_u32(vtable + 0x294) as usize;
     platform::call3(animate, this as u32, W92_ANIM_NAME_8035421C as u32, 0);
@@ -11766,10 +11768,10 @@ pub unsafe fn fn_800460d0(this: usize) {
 /// high - every guard, store and call is literal; the odd
 /// `this != -0x1464` / `this != -0x1418` tests are the compiler's "member
 /// address is non-null" form and are kept as plain address tests.
-pub unsafe fn fn_800467c0(this: usize, destroy: i32) -> usize {
+pub unsafe fn da_pl_base_dtor(this: usize, destroy: i32) -> usize {
     if this != 0 {
         platform::write_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR, W92_ACTOR_VTABLE_803084C8);
-        fn_80053540(this);
+        da_pl_base_release_cc_data(this);
         DaPlBase::at(this as usize).set_model_mng(0);
 
         // observed: both interface members are released with the wave-72
@@ -11785,7 +11787,7 @@ pub unsafe fn fn_800467c0(this: usize, destroy: i32) -> usize {
         platform::call2(W92_EFFECT_RECORD_DTOR_8008C260, (this + 0x12AC) as u32, 0xFFFF_FFFF);
         platform::call2(W92_EFFECT_RECORD_DTOR_8008C260, (this + 0x1208) as u32, 0xFFFF_FFFF);
         platform::call2(W92_EFFECT_RECORD_DTOR_8008C260, (this + 0x1164) as u32, 0xFFFF_FFFF);
-        fn_8005dff0((this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, -1);
+        d_ac_py_key_dtor((this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, -1);
 
         if this + crate::game::layouts::DaPlBase::OFFSET_UNK_DEC != 0 {
             platform::call4(
@@ -11842,8 +11844,8 @@ pub unsafe fn fn_800467c0(this: usize, destroy: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Six float stores, up to nineteen event-flag writes, [`fn_80057c80`],
-/// [`fn_80053aa0`], [`fn_80053600`] and the base hook `0x80064490`.
+/// Six float stores, up to nineteen event-flag writes, [`da_pl_base_clear_follow_mame_kuribo`],
+/// [`da_pl_base_clear_cc_player_rev`], [`da_pl_base_clear_cc_data`] and the base hook `0x80064490`.
 ///
 /// # Safety
 /// `player` must be a live actor and `mode` is forwarded unchanged to the base
@@ -11852,7 +11854,7 @@ pub unsafe fn fn_800467c0(this: usize, destroy: i32) -> usize {
 /// # Confidence
 /// high - the nine-flag run, the two conditional pairs and the unconditional
 /// tail call are literal.
-pub unsafe fn fn_80046fc0(player: usize, mode: u32) {
+pub unsafe fn da_pl_base_post_execute(player: usize, mode: u32) {
     if mode == 2 {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1038(crate::game::layouts::DBaseActor::at(player as usize).prev_pos().x() - crate::game::layouts::DBaseActor::at(player as usize).pos().x());
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_103c(crate::game::layouts::DBaseActor::at(player as usize).prev_pos().y() - crate::game::layouts::DBaseActor::at(player as usize).pos().y());
@@ -11867,29 +11869,29 @@ pub unsafe fn fn_80046fc0(player: usize, mode: u32) {
         ];
         let mut index = 0;
         while index < clears.len() {
-            fn_80056cb0(player, clears[index]);
+            da_pl_base_off_status(player, clears[index]);
             index += 1;
         }
 
         // observed: 0x8D is lowered only when set, and lowers 0x7D as well.
-        if fn_80056cf0(player, 0x8D) != 0 {
-            fn_80056cb0(player, 0x8D);
-            if fn_80056cf0(player, 0xB9) != 0 {
-                fn_80056c70(player, 0x7D);
+        if da_pl_base_is_status(player, 0x8D) != 0 {
+            da_pl_base_off_status(player, 0x8D);
+            if da_pl_base_is_status(player, 0xB9) != 0 {
+                da_pl_base_on_status(player, 0x7D);
             }
         }
 
         // observed: 0x2E is lowered first, then re-raised when 0x2D was set.
-        fn_80056cb0(player, 0x2E);
-        if fn_80056cf0(player, 0x2D) != 0 {
-            fn_80056cb0(player, 0x2D);
-            fn_80056c70(player, 0x2E);
+        da_pl_base_off_status(player, 0x2E);
+        if da_pl_base_is_status(player, 0x2D) != 0 {
+            da_pl_base_off_status(player, 0x2D);
+            da_pl_base_on_status(player, 0x2E);
         }
 
-        fn_80056cb0(player, 0xA4);
-        fn_80057c80(player);
-        fn_80053aa0(player);
-        fn_80053600(player);
+        da_pl_base_off_status(player, 0xA4);
+        da_pl_base_clear_follow_mame_kuribo(player);
+        da_pl_base_clear_cc_player_rev(player);
+        da_pl_base_clear_cc_data(player);
     }
     platform::call2(W92_BASE_TICK_80064490, player as u32, mode);
 }
@@ -11919,7 +11921,7 @@ pub unsafe fn fn_80046fc0(player: usize, mode: u32) {
 ///
 /// # Side effects
 /// May store `+0x488 = 3`, calls actor slots `+0x380`/`+0x37C`,
-/// `0x80070820`, [`fn_8005e7a0`] and [`fn_8004d260`].
+/// `0x80070820`, [`d_ac_py_key_button_walk`] and [`da_pl_base_set_run_foot_effect`].
 ///
 /// # Safety
 /// `player` must be a live actor with a readable class vtable at `+0x60`.
@@ -11927,7 +11929,7 @@ pub unsafe fn fn_80046fc0(player: usize, mode: u32) {
 /// # Confidence
 /// medium - every branch is literal; the two virtual slots and the meaning of
 /// the `+0x10D4` bits are inferred from their neighbours in this cluster.
-pub unsafe fn fn_80047630(player: usize) {
+pub unsafe fn da_pl_base_walk_action_move(player: usize) {
     let mut answer = 1u32;
     if crate::game::layouts::DBaseActor::at(player as usize).forward_speed() == ACTOR_ZERO {
         let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
@@ -11948,11 +11950,11 @@ pub unsafe fn fn_80047630(player: usize) {
                 }
                 answer = 0;
             }
-            if (flags & 0x0200_0000) != 0 || fn_8005e7a0(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 0) == 0 {
+            if (flags & 0x0200_0000) != 0 || d_ac_py_key_button_walk(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 0) == 0 {
                 call_actor_slot(player, 0x380, 1);
                 return;
             }
-        } else if fn_8005e7a0(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 0) == 0 {
+        } else if d_ac_py_key_button_walk(player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4, 0) == 0 {
             call_actor_slot(player, 0x380, 1);
             return;
         } else {
@@ -11962,7 +11964,7 @@ pub unsafe fn fn_80047630(player: usize) {
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_488(3);
     }
     call_actor_slot(player, 0x37C, answer);
-    fn_8004d260(player);
+    da_pl_base_set_run_foot_effect(player);
 }
 
 // ---------------------------------------------------------------------------
@@ -11995,10 +11997,10 @@ pub unsafe fn fn_80047630(player: usize) {
 /// # Confidence
 /// medium - the guards and stores are literal; the `+0x5C` call shape is read
 /// off the three `f1..f3` arguments the export prints.
-pub unsafe fn fn_80047c40(player: usize) {
-    fn_80056c70(player, 0xA0);
+pub unsafe fn da_pl_base_initialize_state_fall(player: usize) {
+    da_pl_base_on_status(player, 0xA0);
     if crate::game::layouts::DaPlBase::at(player as usize).unk_6ec() != 0 {
-        fn_80056c70(player, 0x4D);
+        da_pl_base_on_status(player, 0x4D);
     }
     if crate::game::layouts::DaPlBase::at(player as usize).unk_14a0() == 0 {
         let interface = crate::game::layouts::DPyMdlMng::at(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize).model() as usize;
@@ -12041,7 +12043,7 @@ pub unsafe fn fn_80047c40(player: usize) {
 /// - `this`: the actor.
 ///
 /// # Returns
-/// `1` when [`fn_80047ee0`] reported "cannot move", `0` otherwise.
+/// `1` when [`da_pl_base_check_stand_up_roof_on_lift`] reported "cannot move", `0` otherwise.
 ///
 /// # Side effects
 /// Two or three interface calls, one event flag and one animation restart.
@@ -12054,8 +12056,8 @@ pub unsafe fn fn_80047c40(player: usize) {
 /// medium - the control flow and the three call shapes are literal; the
 /// "brake" meaning of bit `0x4000` is inferred from the negative rate it
 /// selects.
-pub unsafe fn fn_80047dc0(this: usize) -> u32 {
-    if fn_80047ee0(this) != 0 {
+pub unsafe fn da_pl_base_set_cancel_crouch(this: usize) -> u32 {
+    if da_pl_base_check_stand_up_roof_on_lift(this) != 0 {
         return 0;
     }
     let interface =
@@ -12091,7 +12093,7 @@ pub unsafe fn fn_80047dc0(this: usize) -> u32 {
             -(read_f32(W92_BRAKE_RATE_8042CA70) as f64),
         );
     }
-    fn_80056c70(this, 0x52);
+    da_pl_base_on_status(this, 0x52);
     call_actor_slot3(this, 0x294, ANIM_NAME_8035425C as u32, 1);
     1
 }
@@ -12140,7 +12142,7 @@ pub unsafe fn fn_80047dc0(this: usize) -> u32 {
 /// `0x8042B8AC`) and `z` (`+0xB4`) into two stack words that are never read, so
 /// they are omitted. Its `0x43300000` sequence is the signed-int to double
 /// conversion and is written here as a plain `i32` cast.
-pub unsafe fn fn_80047f10(this: usize) -> u32 {
+pub unsafe fn da_pl_base_check_stand_up_roof(this: usize) -> u32 {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
 
     // observed: slot +0xEC is called with the receiver implicit in r3.
@@ -12228,7 +12230,7 @@ pub unsafe fn fn_80047f10(this: usize) -> u32 {
 /// medium - the point, the flags and the three comparisons are literal; the
 /// probe `0x800757B0` and the effect-height helper `0x8006CED0` are known only
 /// by address, and the two bytes are forwarded without a recovered meaning.
-pub unsafe fn fn_800556f0(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_sink_sand(player: usize) -> u32 {
     // observed: the probe point lifts the actor Y by 128.0f.
     let mut probe = crate::platform::GuestLocal::new( [0u32; 3]);
     let probe_addr = probe.as_mut_ptr() as usize;
@@ -12279,8 +12281,8 @@ pub unsafe fn fn_800556f0(player: usize) -> u32 {
 /// Leaves the automatic edge test when the carry manager is holding someone,
 /// the actor is in one of four gate states, or the edge-mode word is set;
 /// otherwise compares the actor X with the two bounds derived from the world
-/// object and calls [`fn_80055a00`] / [`fn_80055a70`] at the matching side,
-/// then runs [`fn_80055ae0`] unconditionally.
+/// object and calls [`da_pl_base_calc_side_limit_mult_l`] / [`da_pl_base_calc_side_limit_mult_r`] at the matching side,
+/// then runs [`da_pl_base_check_disp_side_lemit`] unconditionally.
 ///
 /// # Original
 /// - Ghidra: `FUN_80055810` at `0x80055810` (236 bytes)
@@ -12296,7 +12298,7 @@ pub unsafe fn fn_800556f0(player: usize) -> u32 {
 ///
 /// # Side effects
 /// Two bound queries (`0x80078A70` / `0x80078C10`), at most two clamp calls
-/// and one [`fn_80055ae0`] call.
+/// and one [`da_pl_base_check_disp_side_lemit`] call.
 ///
 /// # Safety
 /// `player` must be live, the carry-manager pointer at
@@ -12306,19 +12308,19 @@ pub unsafe fn fn_800556f0(player: usize) -> u32 {
 /// # Confidence
 /// medium - the guard chain and both comparisons are literal; the `f64`
 /// argument of each clamp call is not printed by the export and is supplied as
-/// the bound the sibling [`fn_80055ae0`] passes at the same call sites.
-pub unsafe fn fn_80055810(player: usize) {
+/// the bound the sibling [`da_pl_base_check_disp_side_lemit`] passes at the same call sites.
+pub unsafe fn da_pl_base_check_side_view_lemit(player: usize) {
     let manager = platform::read_u32(W98_CARRY_MANAGER_80429C94) as usize;
     // observed: `+0x94` is tested before the gate flags are read.
     let carrying = DaPyDemoMng::at(manager).unk_94() != 0;
-    let first = carrying || fn_8004db40(player, 4) == 0;
+    let first = carrying || da_pl_base_is_demo_type(player, 4) == 0;
 
     if !first {
         return;
     }
-    if fn_80056cf0(player, 0x53) != 0
-        || fn_80056cf0(player, 0x6F) != 0
-        || fn_80056cf0(player, 0x8D) != 0
+    if da_pl_base_is_status(player, 0x53) != 0
+        || da_pl_base_is_status(player, 0x6F) != 0
+        || da_pl_base_is_status(player, 0x8D) != 0
     {
         return;
     }
@@ -12330,14 +12332,14 @@ pub unsafe fn fn_80055810(player: usize) {
 
         let left = own + w98_call_owner_f64(0x8007_8A70, world) as f32;
         if x <= left {
-            fn_80055a00(left as f64, player);
+            da_pl_base_calc_side_limit_mult_l(left as f64, player);
         }
         let right = w98_call_owner_f64(0x8007_8C10, world) as f32 - own;
         if right <= x {
-            fn_80055a70(right as f64, player);
+            da_pl_base_calc_side_limit_mult_r(right as f64, player);
         }
     }
-    fn_80055ae0(player);
+    da_pl_base_check_disp_side_lemit(player);
 }
 
 // ---------------------------------------------------------------------------
@@ -12356,7 +12358,7 @@ pub unsafe fn fn_80055810(player: usize) {
 /// # Arguments
 /// - `target`: X target installed by `0x80055900`. The export loses this
 ///   register pair (`double param_1` in the callee); the sibling
-///   [`fn_80055ae0`] passes its left bound.
+///   [`da_pl_base_check_disp_side_lemit`] passes its left bound.
 /// - `this`: gameplay actor. `+0x10C` is the ground speed and `+0x348` the
 ///   facing byte.
 ///
@@ -12373,7 +12375,7 @@ pub unsafe fn fn_80055810(player: usize) {
 /// medium - the bit, the guard and both clamp values are literal
 /// (`-0.01f` at `0x8042B9F0`, `0.0f` at `0x8042B878`); the `f64` target comes
 /// from the call site, and `0x80055900` is untranslated.
-pub unsafe fn fn_80055a00(target: f64, this: usize) -> u32 {
+pub unsafe fn da_pl_base_calc_side_limit_mult_l(target: f64, this: usize) -> u32 {
     let flags = DaPlBase::at(this as usize).flags_10d4() | 0x0008_0000;
     DaPlBase::at(this as usize).set_flags_10d4(flags);
     // unknown: 0x80055900 turns a target X into heading and lateral speed.
@@ -12395,7 +12397,7 @@ pub unsafe fn fn_80055a00(target: f64, this: usize) -> u32 {
 // 0x80055A70 - clamp a positive ground speed to the right-facing minimum
 // ---------------------------------------------------------------------------
 
-/// Mirror of [`fn_80055a00`]: raises bit `0x100000` of `+0x10D4` and clamps a
+/// Mirror of [`da_pl_base_calc_side_limit_mult_l`]: raises bit `0x100000` of `+0x10D4` and clamps a
 /// positive ground speed to `+0.01f` while facing right (`+0x348 == 0`) or to
 /// `0.0f` otherwise.
 ///
@@ -12406,7 +12408,7 @@ pub unsafe fn fn_80055a00(target: f64, this: usize) -> u32 {
 ///
 /// # Arguments
 /// - `target`: X target installed by `0x80055900`, lost from the export for the
-///   same reason as in [`fn_80055a00`].
+///   same reason as in [`da_pl_base_calc_side_limit_mult_l`].
 /// - `this`: gameplay actor. `+0x10C` is the ground speed and `+0x348` the
 ///   facing byte.
 ///
@@ -12420,9 +12422,9 @@ pub unsafe fn fn_80055a00(target: f64, this: usize) -> u32 {
 /// `this` must be live and writable through `+0x10D4`/`+0x10C`.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_80055a00`] with the polarity and the facing test
+/// medium - same shape as [`da_pl_base_calc_side_limit_mult_l`] with the polarity and the facing test
 /// inverted; the `f64` target is supplied by the call site.
-pub unsafe fn fn_80055a70(target: f64, this: usize) -> u32 {
+pub unsafe fn da_pl_base_calc_side_limit_mult_r(target: f64, this: usize) -> u32 {
     let flags = DaPlBase::at(this as usize).flags_10d4() | 0x0010_0000;
     DaPlBase::at(this as usize).set_flags_10d4(flags);
     w98_call_f64_void(0x8005_5900, target, this as u32);
@@ -12466,7 +12468,7 @@ pub unsafe fn fn_80055a70(target: f64, this: usize) -> u32 {
 /// gate skipped the test.
 ///
 /// # Side effects
-/// Up to four `+0x14xx` writes and one [`fn_80055a00`] / [`fn_80055a70`] call.
+/// Up to four `+0x14xx` writes and one [`da_pl_base_calc_side_limit_mult_l`] / [`da_pl_base_calc_side_limit_mult_r`] call.
 ///
 /// # Safety
 /// The scene at [`W22_SCENE_80429E00`] must be readable through `+0x40` and
@@ -12476,8 +12478,8 @@ pub unsafe fn fn_80055a70(target: f64, this: usize) -> u32 {
 /// medium - every branch is literal; the two `f64` arguments of the clamp
 /// calls are not printed by the export and are supplied as the computed bound
 /// of the branch that calls them.
-pub unsafe fn fn_80055ae0(player: usize) -> u32 {
-    if fn_80056cf0(player, 0xB8) != 0 || fn_80056cf0(player, 0x81) != 0 {
+pub unsafe fn da_pl_base_check_disp_side_lemit(player: usize) -> u32 {
+    if da_pl_base_is_status(player, 0xB8) != 0 || da_pl_base_is_status(player, 0x81) != 0 {
         return 0;
     }
     if platform::read_i32(W98_EDGE_MODE_8042A208) == 1 {
@@ -12498,7 +12500,7 @@ pub unsafe fn fn_80055ae0(player: usize) -> u32 {
         if x < left {
             let bits = crate::game::layouts::DaPlBase::at(player as usize).unk_10dc();
             if bits & 0x400 != 0 || bits & 0x40 == 0 {
-                fn_80055a00(left as f64, player);
+                da_pl_base_calc_side_limit_mult_l(left as f64, player);
                 return 1;
             }
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_140d(1);
@@ -12513,7 +12515,7 @@ pub unsafe fn fn_80055ae0(player: usize) -> u32 {
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_1414(gap);
         }
         if x < left + crate::game::layouts::DaPlBase::at(player as usize).unk_1414() {
-            fn_80055a00(left as f64, player);
+            da_pl_base_calc_side_limit_mult_l(left as f64, player);
             return 1;
         }
     }
@@ -12522,7 +12524,7 @@ pub unsafe fn fn_80055ae0(player: usize) -> u32 {
         if right < x {
             let bits = crate::game::layouts::DaPlBase::at(player as usize).unk_10dc();
             if bits & 0x200 != 0 || bits & 0x20 == 0 {
-                fn_80055a70(right as f64, player);
+                da_pl_base_calc_side_limit_mult_r(right as f64, player);
                 return 1;
             }
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_140c(1);
@@ -12537,7 +12539,7 @@ pub unsafe fn fn_80055ae0(player: usize) -> u32 {
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_1410(gap);
         }
         if right + crate::game::layouts::DaPlBase::at(player as usize).unk_1410() < x {
-            fn_80055a70(right as f64, player);
+            da_pl_base_calc_side_limit_mult_r(right as f64, player);
             return 1;
         }
     }
@@ -12578,7 +12580,7 @@ pub unsafe fn fn_80055ae0(player: usize) -> u32 {
 /// # Confidence
 /// medium - the arithmetic and the branch tree are literal; both vtable slots
 /// and the `+0x90079` mode test are inferred from the shared fields.
-pub unsafe fn fn_80055db0(player: usize) {
+pub unsafe fn da_pl_base_under_over_check(player: usize) {
     let world = platform::read_u32(W98_WORLD_80429DD0) as usize;
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
     let limit = (DBgParameter::at(scene).y() - DBgParameter::at(scene).height()) - W98_DEPTH_MARGIN_8042B9BC;
@@ -12626,7 +12628,7 @@ pub unsafe fn fn_80055db0(player: usize) {
 ///
 /// # Side effects
 /// Three event-flag clears (`0xB9`, `0xBA`, `0xB6`), one height write, and
-/// calls to [`fn_80055db0`], [`fn_80055620`], `0x80056620` and `0x80055FF0`.
+/// calls to [`da_pl_base_under_over_check`], [`da_pl_base_set_bg_damage`], `0x80056620` and `0x80055FF0`.
 ///
 /// # Safety
 /// The player array at [`PLAYER_ARRAY_8042A1C8`] and the scene at
@@ -12636,14 +12638,14 @@ pub unsafe fn fn_80055db0(player: usize) {
 /// medium - the three ceilings are literal image floats; the two gate calls are
 /// the module's shared event flags, but the `0x120C..0x120E` triple is
 /// inferred to be an area/stage triple.
-pub unsafe fn fn_80055ef0(player: usize) {
-    fn_80056cb0(player, 0xB9);
-    fn_80056cb0(player, 0xBA);
-    fn_80056cb0(player, 0xB6);
+pub unsafe fn da_pl_base_check_disp_over(player: usize) {
+    da_pl_base_off_status(player, 0xB9);
+    da_pl_base_off_status(player, 0xBA);
+    da_pl_base_off_status(player, 0xB6);
 
-    let gated = fn_80056cf0(player, 4) != 0
-        || fn_80056cf0(player, 0x53) != 0
-        || fn_80056cf0(player, 0x7E) != 0;
+    let gated = da_pl_base_is_status(player, 4) != 0
+        || da_pl_base_is_status(player, 0x53) != 0
+        || da_pl_base_is_status(player, 0x7E) != 0;
     if !gated {
         let stage = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;
         let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
@@ -12659,12 +12661,12 @@ pub unsafe fn fn_80055ef0(player: usize) {
         if ceiling < crate::game::layouts::DBaseActor::at(player as usize).pos().y() {
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_y(ceiling);
         }
-        fn_80055db0(player);
+        da_pl_base_under_over_check(player);
         // unknown: 0x80056620 refreshes the model effect state; 0x80055FF0
         // closes the frame's edge update. Both are untranslated.
         platform::call1(0x8005_6620, player as u32);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_3b0(0);
-        fn_80055620(player);
+        da_pl_base_set_bg_damage(player);
         // observed: 0x80055FF0 sits inside the outer gate but outside the
         // 0x7E test, so it runs whenever the first two flags are clear.
         platform::call1(0x8005_5FF0, player as u32);
@@ -12700,7 +12702,7 @@ pub unsafe fn fn_80055ef0(player: usize) {
 /// # Confidence
 /// high - the table load, the sign-extended byte and the five-argument call are
 /// literal in the export.
-pub unsafe fn fn_80058280(this: usize, value: u32) {
+pub unsafe fn da_pl_base_start_quake_shock(this: usize, value: u32) {
     platform::call5(
         0x800D_8BB0,
         platform::read_u32(OWNER_TABLE_8042A008),
@@ -12741,7 +12743,7 @@ pub unsafe fn fn_80058280(this: usize, value: u32) {
 /// # Confidence
 /// medium - the two guards and the call are literal; the record's `+0x55` gate
 /// and `+0x04` selector are inferred from this single use.
-pub unsafe fn fn_800582a0(this: usize, value: u32) {
+pub unsafe fn da_pl_base_start_pattern_rumble(this: usize, value: u32) {
     let array = platform::read_u32(W98_OWNER_ARRAY_8042A028) as usize;
     let owner = (array as isize + 4 + crate::game::layouts::DActor::at(this as usize).owner_player() as isize * 4) as usize;
     let record = platform::read_u32(owner) as usize;
@@ -12784,7 +12786,7 @@ pub unsafe fn fn_800582a0(this: usize, value: u32) {
 /// # Confidence
 /// medium - the arithmetic and the `0.5f` scale are literal; the two selectors
 /// and the meaning of the two queried points are inferred.
-pub unsafe fn fn_800582f0(out: usize, this: usize) {
+pub unsafe fn da_pl_base_get_ankle_center_pos(out: usize, this: usize) {
     let mounted = DaPlBase::at(this as usize).model_mng() as usize;
     let source = DPyMdlMng::at(mounted).model();
 
@@ -12830,7 +12832,7 @@ pub unsafe fn fn_800582f0(out: usize, this: usize) {
 /// # Side effects
 /// Writes `+0xEC`, `+0x10C`, `+0xAC`, `+0x10C4..+0x10CC`, `+0x14C8` and
 /// `+0x106C`; calls the cue player `0x80057EE0`, the event setter
-/// [`fn_80056c70`] and three actor/animation predicates.
+/// [`da_pl_base_on_status`] and three actor/animation predicates.
 ///
 /// # Safety
 /// `player` must be a live actor with the class vtable at `+0x60` and the
@@ -12841,12 +12843,12 @@ pub unsafe fn fn_800582f0(out: usize, this: usize) {
 /// field roles are inferred from this single use, and `0x80070760` /
 /// `0x80070820` are called by address because their return types are not
 /// declared in the export.
-pub unsafe fn fn_80054f80(player: usize) {
+pub unsafe fn da_pl_base_post_bg_cross(player: usize) {
     let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
 
     if flags & 2 != 0 {
         let moving = crate::game::layouts::DBaseActor::at(player as usize).speed().y() > W87_ZERO_8042B878
-            || fn_80056cf0(player, 0x4E) != 0;
+            || da_pl_base_is_status(player, 0x4E) != 0;
         if moving && crate::game::layouts::DaPlBase::at(player as usize).unk_10dc() & 2 == 0 {
             let state = crate::game::layouts::DaPlBase::at(player as usize).flags_10d8();
             if state & 0x0200_0000 == 0 && state & 0x8000_0000 == 0 && state & 4 == 0 {
@@ -12858,21 +12860,21 @@ pub unsafe fn fn_80054f80(player: usize) {
                 };
                 if state & 0x0020_0000 == 0 {
                     if state & 0x0100_0000 == 0 {
-                        fn_80057ee0(player, 0x272, alternate, 0);
+                        da_pl_base_start_sound_player(player, 0x272, alternate, 0);
                     } else if state & 0x0400_0000 == 0 {
-                        fn_80057ee0(player, 0x281, alternate, 0);
+                        da_pl_base_start_sound_player(player, 0x281, alternate, 0);
                     } else {
-                        fn_80057ee0(player, 0x272, alternate, 0);
+                        da_pl_base_start_sound_player(player, 0x272, alternate, 0);
                     }
                 } else {
-                    fn_80057ee0(player, 0x273, alternate, 0);
+                    da_pl_base_start_sound_player(player, 0x273, alternate, 0);
                 }
             }
         }
         if crate::game::layouts::DBaseActor::at(player as usize).speed().y() > W87_ZERO_8042B878 {
             crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W87_ZERO_8042B878);
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_106c(0);
-            fn_80056c70(player, 0xBF);
+            da_pl_base_on_status(player, 0xBF);
         }
     }
 
@@ -12889,7 +12891,7 @@ pub unsafe fn fn_80054f80(player: usize) {
         if flags & 0x4000 == 0 && crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 4 == 0 {
             if flags & 0x0800_0000 == 0 {
                 // observed: `0x8004B1A0` and event `0x30` both fail -> -2.0.
-                if fn_8004b1a0(player) == 0 && fn_80056cf0(player, 0x30) == 0 {
+                if da_pl_base_is_saka(player) == 0 && da_pl_base_is_status(player, 0x30) == 0 {
                     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W103_NEG_TWO_8042B8D8);
                 } else {
                     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W87_ZERO_8042B878);
@@ -12904,7 +12906,7 @@ pub unsafe fn fn_80054f80(player: usize) {
         } else {
             crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(W87_ZERO_8042B878);
         }
-        if fn_80056cf0(player, 0x5F) != 0 {
+        if da_pl_base_is_status(player, 0x5F) != 0 {
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(W87_ZERO_8042B878);
         }
         if flags & 0x8000 != 0 && flags & 0x4000 == 0 {
@@ -12921,9 +12923,9 @@ pub unsafe fn fn_80054f80(player: usize) {
         {
             // observed: facing byte picks the left/right land cue.
             if crate::game::layouts::DActor::at(player as usize).facing() == 0 {
-                fn_80056c70(player, 0x1B);
+                da_pl_base_on_status(player, 0x1B);
             } else {
-                fn_80056c70(player, 0x1A);
+                da_pl_base_on_status(player, 0x1A);
             }
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(W87_ZERO_8042B878);
             let x = crate::game::layouts::DBaseActor::at(player as usize).prev_pos().x().to_bits();
@@ -12965,7 +12967,7 @@ pub unsafe fn fn_80054f80(player: usize) {
 /// The scene's water level advances one frame into `+0x113C`, the current level
 /// is written to `+0x1138`, and `0x80075270` classifies the point
 /// `(+0xAC, +0xB0)`. Codes `0`/`2` are refined with the player's own height
-/// from [`fn_800552d0`]; codes `3`/`4` arm `+0x114A` unless event `0x7E` is
+/// from [`da_pl_base_get_water_check_pos_y`]; codes `3`/`4` arm `+0x114A` unless event `0x7E` is
 /// set; code `2` records the water entry point; code `1` checks the surface
 /// depth and stores the `0x80076530` result at `+0x1140`.
 ///
@@ -12992,7 +12994,7 @@ pub unsafe fn fn_80054f80(player: usize) {
 /// # Confidence
 /// high - the classifier call, every mask and every store are literal; only the
 /// `CONCAT44(0x43300000, v ^ 0x80000000)` conversion is reduced to `as f32`.
-pub unsafe fn fn_80055330(player: usize) {
+pub unsafe fn da_pl_base_check_water(player: usize) {
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_114a(0);
     let previous = crate::game::layouts::DaPlBase::at(player as usize).unk_1138().to_bits();
     crate::game::layouts::DaPlBase::at(player as usize).set_unk_113c(previous);
@@ -13019,7 +13021,7 @@ pub unsafe fn fn_80055330(player: usize) {
     }
 
     if kind == 0 || kind == 2 {
-        let height = fn_800552d0(player);
+        let height = da_pl_base_get_water_check_pos_y(player);
         let code = query_water(x as f64, height as f64, terrain, (player + 0x1138) as u32) as u8;
         if code != 2 {
             return;
@@ -13030,7 +13032,7 @@ pub unsafe fn fn_80055330(player: usize) {
     }
 
     if kind.wrapping_sub(3) < 2 {
-        if fn_80056cf0(player, 0x7E) == 0 {
+        if da_pl_base_is_status(player, 0x7E) == 0 {
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_114a(kind as u8);
         }
     } else if kind == 2 {
@@ -13047,7 +13049,7 @@ pub unsafe fn fn_80055330(player: usize) {
         platform::call1(W103_GROUND_CODE_80075780, code.as_mut_ptr() as u32);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1158(code[0]);
     } else if kind == 1 {
-        let height = fn_800552d0(player) as f64;
+        let height = da_pl_base_get_water_check_pos_y(player) as f64;
         if height <= crate::game::layouts::DaPlBase::at(player as usize).unk_1138() as f64 {
             let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
             crate::game::layouts::DaPlBase::at(player as usize).set_flags_10d4(flags | 0x4000);
@@ -13108,13 +13110,13 @@ pub unsafe fn fn_80055330(player: usize) {
 /// medium - the equality test, the one-shot store and the `sin/cos` ratio are
 /// literal; the GQR-scaled `psq_l` halfword conversion is reduced to
 /// `angle * 1/256`, the scale the sibling bodies read from `0x8042B8C0`.
-pub unsafe fn fn_80055900(target: f64, this: usize) -> u32 {
+pub unsafe fn da_pl_base_rev_side_limit_common(target: f64, this: usize) -> u32 {
     let current = DBaseActor::at(this as usize).pos().x() as f64;
     if current == target {
         return 0;
     }
     let rising = current <= target;
-    if fn_80056cf0(this, 0x7E) == 0 {
+    if da_pl_base_is_status(this, 0x7E) == 0 {
         let angle = platform::call2(
             W103_SLOPE_80070920,
             (this + 0x1EC) as u32,
@@ -13162,7 +13164,7 @@ pub unsafe fn fn_80055900(target: f64, this: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears events through [`fn_80056c70`] and calls the actor vtable slots
+/// Clears events through [`da_pl_base_on_status`] and calls the actor vtable slots
 /// `+0xE0` and `+0x11C`. No memory is written directly.
 ///
 /// # Safety
@@ -13173,7 +13175,7 @@ pub unsafe fn fn_80055900(target: f64, this: usize) -> u32 {
 /// medium - the comparisons, the constants (re-read from `work/dol/main.elf`)
 /// and the call order are literal; the `+0x31C`/`+0x324` pair is inferred as
 /// the collision extents because only their signs are used here.
-pub unsafe fn fn_80055ff0(player: usize) {
+pub unsafe fn da_pl_base_check_display_out_dead(player: usize) {
     let world = platform::read_u32(W98_WORLD_80429DD0) as usize;
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
     let mode = platform::read_u32(W18_MODE_80429CA0);
@@ -13189,10 +13191,10 @@ pub unsafe fn fn_80055ff0(player: usize) {
     let top = crate::game::layouts::DBaseActor::at(player as usize).pos().y() + crate::game::layouts::DActor::at(player as usize).visible_offset().y() + crate::game::layouts::DActor::at(player as usize).visible_size().y();
 
     if top < inner - W103_SIXTEEN_8042B87C {
-        fn_80056c70(player, 0xB9);
-        fn_80056c70(player, 0xBA);
+        da_pl_base_on_status(player, 0xB9);
+        da_pl_base_on_status(player, 0xBA);
         if call_actor_slot1(player, 0xE0) != 0 {
-            fn_80056c70(player, 0xB6);
+            da_pl_base_on_status(player, 0xB6);
         }
     }
     if top < inner - limit {
@@ -13201,17 +13203,17 @@ pub unsafe fn fn_80055ff0(player: usize) {
 
     let split = crate::game::layouts::DBaseActor::at(player as usize).pos().y() + crate::game::layouts::DActor::at(player as usize).visible_offset().y() - crate::game::layouts::DActor::at(player as usize).visible_size().y();
     if W103_SIXTEEN_8042B87C + surface < split {
-        fn_80056c70(player, 0xB9);
+        da_pl_base_on_status(player, 0xB9);
     }
     if call_actor_slot1(player, 0xE0) != 0
         && W103_HUNDRED_TWENTY_EIGHT_8042B9E4 + surface < split
     {
-        fn_80056c70(player, 0xB6);
+        da_pl_base_on_status(player, 0xB6);
     }
 
-    if fn_80056cf0(player, 0x81) == 0 {
+    if da_pl_base_is_status(player, 0x81) == 0 {
         let mut margin = W87_ZERO_8042B878;
-        if fn_80056cf0(player, 0xB8) == 0 {
+        if da_pl_base_is_status(player, 0xB8) == 0 {
             let flag = DBg::at(world).auto_scroll_active();
             if flag == 0 || DBg::at(world).scroll_mode() == 4 {
                 if mode > 1 {
@@ -13236,10 +13238,10 @@ pub unsafe fn fn_80055ff0(player: usize) {
             + crate::game::layouts::DActor::at(player as usize).visible_offset().x()
             + crate::game::layouts::DActor::at(player as usize).visible_size().x();
         if x_high < (base - W103_SIXTEEN_8042B87C as f64) as f32 {
-            fn_80056c70(player, 0xB9);
-            fn_80056c70(player, 0xBA);
+            da_pl_base_on_status(player, 0xB9);
+            da_pl_base_on_status(player, 0xBA);
             if call_actor_slot1(player, 0xE0) != 0 {
-                fn_80056c70(player, 0xB6);
+                da_pl_base_on_status(player, 0xB6);
             }
         }
         if x_high < left {
@@ -13251,10 +13253,10 @@ pub unsafe fn fn_80055ff0(player: usize) {
             - crate::game::layouts::DActor::at(player as usize).visible_size().x();
         let right = (margin as f64 + right_edge as f64) as f32;
         if W103_SIXTEEN_8042B87C + right_edge < x_low {
-            fn_80056c70(player, 0xB9);
-            fn_80056c70(player, 0xBA);
+            da_pl_base_on_status(player, 0xB9);
+            da_pl_base_on_status(player, 0xBA);
             if call_actor_slot1(player, 0xE0) != 0 {
-                fn_80056c70(player, 0xB6);
+                da_pl_base_on_status(player, 0xB6);
             }
         }
         if right < x_low {
@@ -13272,7 +13274,7 @@ pub unsafe fn fn_80055ff0(player: usize) {
 /// Four independent gates set bits in the accepted-mask word at `+0x3B4`:
 /// the two "already in the corner" flag pairs, the area/level triple
 /// `+0x120C..+0x120E` on the world object, the two sub-object comparators
-/// [`fn_800565a0`] / [`fn_800565e0`], and the actor's `+0x118` probe. Event
+/// [`da_pl_base_is_enable_press_ud`] / [`da_pl_base_is_enable_press_lr`], and the actor's `+0x118` probe. Event
 /// `0x3C` blocks the last two gates.
 ///
 /// # Original
@@ -13300,7 +13302,7 @@ pub unsafe fn fn_80055ff0(player: usize) {
 /// `+0x3B4` pair is read as "requested / accepted" from the only two uses in
 /// this file, and the `0x800565A0`/`0x800565E0` roles follow their wave-49
 /// docs.
-pub unsafe fn fn_80056620(player: usize) -> u32 {
+pub unsafe fn da_pl_base_check_press_bg(player: usize) -> u32 {
     let state = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
     if (state & 0x0008_0000 != 0 && state & 0x40 != 0)
         || (state & 0x0010_0000 != 0 && state & 0x20 != 0)
@@ -13320,7 +13322,7 @@ pub unsafe fn fn_80056620(player: usize) -> u32 {
     }
 
     let request = crate::game::layouts::DaPlBase::at(player as usize).unk_3b0();
-    if request & 0x20A != 0 && request & 0x414 != 0 && fn_800565a0(player) != 0 {
+    if request & 0x20A != 0 && request & 0x414 != 0 && da_pl_base_is_enable_press_ud(player) != 0 {
         if request & 0x18 != 0 && call_actor_slot3(player, 0x118, 0xB, 1) != 0 {
             if request & 8 != 0 {
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_3b4(crate::game::layouts::DaPlBase::at(player as usize).unk_3b4() | 8);
@@ -13341,12 +13343,12 @@ pub unsafe fn fn_80056620(player: usize) -> u32 {
         }
     }
 
-    if fn_80056cf0(player, 0x3C) != 0 {
+    if da_pl_base_is_status(player, 0x3C) != 0 {
         return 0;
     }
 
     let request = crate::game::layouts::DaPlBase::at(player as usize).unk_3b0();
-    if request & 0x1140 != 0 && request & 0x8A0 != 0 && fn_800565e0(player) != 0 {
+    if request & 0x1140 != 0 && request & 0x8A0 != 0 && da_pl_base_is_enable_press_lr(player) != 0 {
         if request & 0x60 != 0 && call_actor_slot3(player, 0x118, 0xB, 0) != 0 {
             if request & 0x20 != 0 {
                 crate::game::layouts::DaPlBase::at(player as usize).set_unk_3b4(crate::game::layouts::DaPlBase::at(player as usize).unk_3b4() | 0x20);
@@ -13375,7 +13377,7 @@ pub unsafe fn fn_80056620(player: usize) -> u32 {
 
 /// Advances the player's horizontal velocity and position for one frame.
 ///
-/// [`fn_80053ad0`] reports whether the actor touched ground this frame; when it
+/// [`da_pl_base_calc_cc_player_rev`] reports whether the actor touched ground this frame; when it
 /// did, the `+0x110` animation rate is clamped to `[-0.5, 0.5]` and the `+0x10C`
 /// velocity is stepped through `0x8015F480` with the `1.8` / `1.0` multiplier
 /// selected by the current speed. The routine then clamps `+0x10C` (already
@@ -13383,7 +13385,7 @@ pub unsafe fn fn_80056620(player: usize) -> u32 {
 /// segment at `(x + step, y + height*0.5, z)`, folds the `+0x14C4`/`+0x14CC`
 /// impulses into the motion accumulator, applies the `+0x10C4..+0x10CC` delta to
 /// the position, and finally hands the resulting offset vector to
-/// [`fn_800573f0`].
+/// [`da_pl_base_pos_move_angle_player`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80056E40` at `0x80056E40` (888 bytes)
@@ -13399,8 +13401,8 @@ pub unsafe fn fn_80056620(player: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the velocity, position and animation-rate fields listed above and
-/// calls `0x8015F480`, [`fn_8004c780`], [`fn_8004d350`], `0x80075FD0` and
-/// [`fn_800573f0`].
+/// calls `0x8015F480`, [`da_pl_base_calc_wind_speed`], [`da_pl_base_set_sand_effect`], `0x80075FD0` and
+/// [`da_pl_base_pos_move_angle_player`].
 ///
 /// # Safety
 /// `player` must be a live actor with the animation controller at `+0x1EC` and
@@ -13411,13 +13413,13 @@ pub unsafe fn fn_80056620(player: usize) -> u32 {
 /// two-point probe's role is inferred from its `y + half*0.5` height, and the
 /// `+0x14C4`/`+0x14CC` pair is read as "pending impulse" from how it is
 /// consumed here.
-pub unsafe fn fn_80056e40(player: usize) {
+pub unsafe fn da_pl_base_calc_player_speed_xy(player: usize) {
     let mut amount = crate::platform::GuestLocal::new( W87_ZERO_8042B878);
-    let anchored = fn_80053ad0(player, (amount.as_mut_ptr() as *mut f32)) != 0;
+    let anchored = da_pl_base_calc_cc_player_rev(player, (amount.as_mut_ptr() as *mut f32)) != 0;
 
     let mut speed = crate::game::layouts::DBaseActor::at(player as usize).forward_speed_target();
-    if fn_80056cf0(player, 0xAC) != 0 {
-        let mut index = fn_80057cc0(player).wrapping_sub(1) as i32;
+    if da_pl_base_is_status(player, 0xAC) != 0 {
+        let mut index = da_pl_base_get_follow_mame_kuribo(player).wrapping_sub(1) as i32;
         if index < 0 {
             index = 0;
         }
@@ -13449,10 +13451,10 @@ pub unsafe fn fn_80056e40(player: usize) {
         target,
         (player + 0x10C) as u32,
     );
-    fn_8004c780(player);
+    da_pl_base_calc_wind_speed(player);
 
     let mut limit = W103_FIVE_8042B900;
-    if fn_80056cf0(player, 0x88) != 0 && W103_FIVE_8042B900 < speed.abs() {
+    if da_pl_base_is_status(player, 0x88) != 0 && W103_FIVE_8042B900 < speed.abs() {
         limit = speed.abs();
     }
     let sum = crate::game::layouts::DBaseActor::at(player as usize).forward_speed() + crate::game::layouts::DaPlBase::at(player as usize).unk_14c0();
@@ -13516,7 +13518,7 @@ pub unsafe fn fn_80056e40(player: usize) {
         }
     }
 
-    if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 != 0 && fn_80056cf0(player, 0x5F) != 0 {
+    if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 != 0 && da_pl_base_is_status(player, 0x5F) != 0 {
         crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(W87_ZERO_8042B878);
     }
     let horizontal = crate::game::layouts::DBaseActor::at(player as usize).forward_speed();
@@ -13526,7 +13528,7 @@ pub unsafe fn fn_80056e40(player: usize) {
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x1800_0000 != 0 {
         floor = W87_ZERO_8042B878;
     }
-    fn_8004d350(player);
+    da_pl_base_set_sand_effect(player);
 
     let dx = crate::game::layouts::DaPlBase::at(player as usize).unk_10c4();
     let dy = crate::game::layouts::DaPlBase::at(player as usize).unk_10c8();
@@ -13543,7 +13545,7 @@ pub unsafe fn fn_80056e40(player: usize) {
     crate::game::layouts::DBaseActor::at(player as usize).speed().set_y(vertical);
 
     let offset = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(player as usize).speed().x() + *accum, vertical, crate::game::layouts::DBaseActor::at(player as usize).speed().z()]);
-    fn_800573f0(player, offset.as_ptr() as usize);
+    da_pl_base_pos_move_angle_player(player, offset.as_ptr() as usize);
 }
 
 // ---------------------------------------------------------------------------
@@ -13585,12 +13587,12 @@ pub unsafe fn fn_80056e40(player: usize) {
 /// medium - the branches, the clamps and the two helper identities are literal;
 /// the GQR `psq_l` halfword conversions are reduced to `angle * 1/256`, the same
 /// scale the sibling bodies read from `0x8042B8C0`.
-pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
+pub unsafe fn da_pl_base_pos_move_angle_penguin(player: usize, v: usize, angle: i16) {
     let facing = crate::game::layouts::DActor::at(player as usize).facing() as usize;
     let state = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
-    let v0 = read_f32(v);
-    let v1 = read_f32(v + 4);
-    let v2 = read_f32(v + 8);
+    let v0 = MVec3::at(v).x();
+    let v1 = MVec3::at(v).y();
+    let v2 = MVec3::at(v).z();
 
     let mut side = W87_ZERO_8042B878;
     let mut forward = v1;
@@ -13648,7 +13650,7 @@ pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
 ///
 /// The rising/falling direction picks between `0x80070920` and `0x80070980`;
 /// event `0x3B` selects the "on a slope" form, which forwards to
-/// [`fn_800571c0`] with the extra heading, otherwise the vector is rotated by
+/// [`da_pl_base_pos_move_angle_penguin`] with the extra heading, otherwise the vector is rotated by
 /// the slope plus the `+0x1130` correction and published through `0x8006CD00`.
 ///
 /// # Original
@@ -13664,7 +13666,7 @@ pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
 /// Nothing.
 ///
 /// # Side effects
-/// May rewrite `v[0]` and calls `0x8006CD00` or [`fn_800571c0`].
+/// May rewrite `v[0]` and calls `0x8006CD00` or [`da_pl_base_pos_move_angle_penguin`].
 ///
 /// # Safety
 /// `v` must be readable and writable for three words and `player` must be a live
@@ -13674,9 +13676,9 @@ pub unsafe fn fn_800571c0(player: usize, v: usize, angle: i16) {
 /// medium - the cap, the event selection and the four rotations are literal;
 /// the `+0x1130` field is inferred as an extra heading from how it is added to
 /// the slope, and the GQR conversions are reduced to `angle * 1/256`.
-pub unsafe fn fn_800573f0(player: usize, v: usize) {
+pub unsafe fn da_pl_base_pos_move_angle_player(player: usize, v: usize) {
     let state = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
-    let speed = read_f32(v);
+    let speed = MVec3::at(v).x();
     if (speed > W87_ZERO_8042B878 && state & 0x40 != 0)
         || (speed < W87_ZERO_8042B878 && state & 0x20 != 0)
     {
@@ -13687,11 +13689,11 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
             } else {
                 W103_TWO_POINT_FIVE_8042B8CC
             };
-            write_f32(v, capped);
+            MVec3::at(v).set_x(capped);
         }
     }
 
-    let falling = read_f32(v) < W87_ZERO_8042B878;
+    let falling = MVec3::at(v).x() < W87_ZERO_8042B878;
     let mut angle = platform::call2(
         W103_SLOPE_80070920,
         (player + 0x1EC) as u32,
@@ -13705,16 +13707,16 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
         );
     }
 
-    if fn_80056cf0(player, 0x3B) == 0 {
+    if da_pl_base_is_status(player, 0x3B) == 0 {
         let mut extra = 0i16;
-        if fn_80056cf0(player, 0x13) != 0 {
+        if da_pl_base_is_status(player, 0x13) != 0 {
             extra = crate::game::layouts::DaPlBase::at(player as usize).unk_1130() as i16;
         }
         let slope_angle = angle as u16 as i16;
         // observed: each angle reaches SinFIdx/CosFIdx through `psq_l ...,1,3`; GQR3 is 0x00050005
-        // (u16), so a negative angle is read as 65536 - |a| (same in fn_800571c0 and fn_80055900).
-        let magnitude = read_f32(v).abs();
-        let forward = read_f32(v + 4);
+        // (u16), so a negative angle is read as 65536 - |a| (same in da_pl_base_pos_move_angle_penguin and da_pl_base_rev_side_limit_common).
+        let magnitude = MVec3::at(v).x().abs();
+        let forward = MVec3::at(v).y();
 
         let cos_slope = w103_sin_cos(
             W103_COS_80237C40,
@@ -13736,7 +13738,7 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
         let out = crate::platform::GuestLocal::new( [
             magnitude * cos_slope - forward * sin_extra,
             magnitude * sin_slope + forward * cos_extra.abs(),
-            read_f32(v + 8),
+            MVec3::at(v).z(),
         ]);
         platform::call2(
             W103_SET_VELOCITY_8006CD00,
@@ -13746,7 +13748,7 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
     } else {
         // observed: the export copies `v` to a stack triple; the callee only
         // reads it, so the source address is passed directly.
-        fn_800571c0(player, v, angle as u16 as i16);
+        da_pl_base_pos_move_angle_penguin(player, v, angle as u16 as i16);
     }
 }
 
@@ -13779,7 +13781,7 @@ pub unsafe fn fn_800573f0(player: usize, v: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `first` and forwards `second` as the receiver.
-pub unsafe fn fn_80059260(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_pl_base_execute_state(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0x18);
 }
@@ -13792,7 +13794,7 @@ pub unsafe fn fn_80059260(first: u32, second: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/80059290_FUN_80059290.c`
 ///
 /// # Arguments
-/// Same as [`fn_80059260`].
+/// Same as [`s_f_state_id_da_pl_base_execute_state`].
 ///
 /// # Returns
 /// Nothing.
@@ -13801,13 +13803,13 @@ pub unsafe fn fn_80059260(first: u32, second: u32) {
 /// Calls `0x802DCBFC(second, second, first)`.
 ///
 /// # Safety
-/// Same as [`fn_80059260`].
+/// Same as [`s_f_state_id_da_pl_base_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0xc` descriptor
 /// from `first` and forwards `second` as the receiver.
-pub unsafe fn fn_80059290(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_pl_base_initialize_state(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0xc`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(first as usize, second, 0xc);
 }
@@ -13820,7 +13822,7 @@ pub unsafe fn fn_80059290(first: u32, second: u32) {
 /// dispatches the landing/stop attack.
 ///
 /// The body first sets event flag `0x30` and refreshes the ground contact
-/// ([`fn_800536b0`] in stage mode `5`, [`fn_800536a0`] otherwise) whenever the
+/// ([`da_pl_base_set_cc_at_penguin_slip`] in stage mode `5`, [`da_pl_base_set_cc_at_slip`] otherwise) whenever the
 /// speed is non-zero. A pending ground-angle record (`+0x10DC & 1`, positive
 /// `+0x112A`, and a non-positive `+0x112C * +0x112E`) clears `+0x10D4` bit 0: the
 /// current speed is copied to `+0x110`, scaled by the cosine of `+0x112A` into
@@ -13829,9 +13831,9 @@ pub unsafe fn fn_80059290(first: u32, second: u32) {
 ///
 /// With the flag clear the body only reports the stop state through event flag
 /// `0x98`. With the flag set it either starts one of the two attack poses
-/// ([`fn_800484b0`] / [`fn_80048410`] when `|speed|` is under `1.1` and no
+/// ([`da_pl_base_set_slip_action_to_end`] / [`da_pl_base_set_slip_action_to_stoop`] when `|speed|` is under `1.1` and no
 /// `+0x48C` pose is active), enters the `+0x48C = 3` / `+0x14A8 = 8` landing
-/// pose when `+0x10D8 & 0x80` is set, or falls through to [`fn_800485a0`] when
+/// pose when `+0x10D8 & 0x80` is set, or falls through to [`da_pl_base_set_slip_action_view_limit_end`] when
 /// the speed is zero or negative and `+0x10D4 & 0x80000` is set.
 ///
 /// # Original
@@ -13853,9 +13855,9 @@ pub unsafe fn fn_80059290(first: u32, second: u32) {
 /// # Side effects
 /// Sets/clears event flags `0x30` and `0x98`, rewrites `+0x10C`, `+0x110`,
 /// `+0x114`, `+0x11C`, `+0xEC`, `+0x10D4`, `+0x48C` and `+0x14A8`, and may call
-/// [`fn_800484b0`], [`fn_80048410`], [`fn_80048550`], [`fn_800485a0`],
-/// [`fn_800536a0`], [`fn_800536b0`], [`fn_8004b160`], [`fn_8004b460`],
-/// [`fn_800557e0`] and the guest `0x80070820`.
+/// [`da_pl_base_set_slip_action_to_end`], [`da_pl_base_set_slip_action_to_stoop`], [`da_pl_base_set_slip_action_end`], [`da_pl_base_set_slip_action_view_limit_end`],
+/// [`da_pl_base_set_cc_at_slip`], [`da_pl_base_set_cc_at_penguin_slip`], [`da_pl_base_check_saka_reverse`], [`da_pl_base_get_slip_max_speed_f`],
+/// [`da_pl_base_check_bg_cross_wall`] and the guest `0x80070820`.
 ///
 /// # Safety
 /// `player` must be a live player actor with an animation controller at
@@ -13865,13 +13867,13 @@ pub unsafe fn fn_80059290(first: u32, second: u32) {
 /// medium - every branch, offset and constant is literal; the GQR3 halfword
 /// conversion is reduced to `angle * 1/256` as in the sibling bodies, and the
 /// `flag` argument and the `+0x198` word are only inferred.
-pub unsafe fn fn_80048630(player: usize, flag: u32) {
-    fn_80056c70(player, 0x30);
+pub unsafe fn da_pl_base_slip_action_move(player: usize, flag: u32) {
+    da_pl_base_on_status(player, 0x30);
     if crate::game::layouts::DBaseActor::at(player as usize).forward_speed() != ACTOR_ZERO {
         if crate::game::layouts::DaPlBase::at(player as usize).powerup() == 5 {
-            fn_800536b0(player);
+            da_pl_base_set_cc_at_penguin_slip(player);
         } else {
-            fn_800536a0(player);
+            da_pl_base_set_cc_at_slip(player);
         }
     }
 
@@ -13909,21 +13911,21 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
     let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
     if flags & 1 == 0 {
         if crate::game::layouts::DaPlBase::at(player as usize).unk_14a8() == 0 {
-            fn_80056cb0(player, 0x98);
+            da_pl_base_off_status(player, 0x98);
         } else {
             crate::game::layouts::DBaseActor::at(player as usize).set_gravity(ACTOR_ZERO);
-            fn_80056c70(player, 0x98);
+            da_pl_base_on_status(player, 0x98);
         }
     } else if !(crate::game::layouts::DBaseActor::at(player as usize).forward_speed() <= ACTOR_ZERO)
         || (flags & 0x0008_0000) == 0
     {
         // observed: `fcmpo` + `cror eq,lt,eq` + `bne`: NaN takes this path.
-        if fn_8004b160(player) != 0 {
-            fn_80048550(player);
+        if da_pl_base_check_saka_reverse(player) != 0 {
+            da_pl_base_set_slip_action_end(player);
         } else if crate::game::layouts::DaPlBase::at(player as usize).flags_10d8() & 0x80 != 0 {
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_48c(3);
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_14a8(8);
-            crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(fn_8004b460(player));
+            crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed_target(da_pl_base_get_slip_max_speed_f(player));
             let direction = crate::game::layouts::DActor::at(player as usize).facing() as u32;
             // observed: `bl 0x80070820` with r3 = this + 0x1EC, r4 = the facing byte.
             if platform::call2(0x8007_0820, (player + ACTOR_ANIM) as u32, direction) == 0 {
@@ -13941,14 +13943,14 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
                         || (ACTOR_ZERO < DActor::at(player).cc().unk_50()
                             && crate::game::layouts::DBaseActor::at(player as usize).forward_speed() <= ACTOR_ZERO);
                     if crossed {
-                        fn_80048550(player);
+                        da_pl_base_set_slip_action_end(player);
                     }
                 }
                 // observed: re-read at 0x80048814, after the possible 0x80048550.
                 if crate::game::layouts::DBaseActor::at(player as usize).forward_speed() == ACTOR_ZERO
-                    && fn_800557e0(player, crate::game::layouts::DActor::at(player as usize).facing() as u32) != 0
+                    && da_pl_base_check_bg_cross_wall(player, crate::game::layouts::DActor::at(player as usize).facing() as u32) != 0
                 {
-                    fn_80048550(player);
+                    da_pl_base_set_slip_action_end(player);
                 }
             }
         } else {
@@ -13962,14 +13964,14 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
             {
                 let state = (player + ACTOR_MOVE_STATE) as u32;
                 if platform::call1(0x8005_E830, state) == 0 {
-                    fn_800484b0(player);
+                    da_pl_base_set_slip_action_to_end(player);
                 } else {
-                    fn_80048410(player);
+                    da_pl_base_set_slip_action_to_stoop(player);
                 }
             }
         }
     } else {
-        fn_800485a0(player);
+        da_pl_base_set_slip_action_view_limit_end(player);
     }
 }
 
@@ -14006,7 +14008,7 @@ pub unsafe fn fn_80048630(player: usize, flag: u32) {
 /// high - all six instructions are literal; [`interface_call_desc`] now
 /// supplies the `r12` descriptor and [`crate::runtime::cpp::fn_802dcbfc`]
 /// takes `(this, pmf)`.
-pub unsafe fn fn_8004db00(object: u32, selector: u32) {
+pub unsafe fn da_pl_base_set_create_action(object: u32, selector: u32) {
     interface_call_desc(Descriptor::new(0x8030_8300 + selector as usize * 12), object);
 }
 
@@ -14048,7 +14050,7 @@ pub unsafe fn fn_8004db00(object: u32, selector: u32) {
 /// medium - every mask bit, flag bit, offset and call is literal; the meaning
 /// of the mask groups (direction nibble `0x2A`/`0x15`, the `0x1FE000` block)
 /// and of the two flag words is inferred from the bits they raise.
-pub unsafe fn fn_800544f0(player: usize) {
+pub unsafe fn da_pl_base_check_bg_cross(player: usize) {
     // observed: the guard tests `+0x10DC`, not `+0x10D4`.
     if (crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32) == 3
         && crate::game::layouts::DaPlBase::at(player as usize).unk_10dc() & 0x60 == 0
@@ -14077,7 +14079,7 @@ pub unsafe fn fn_800544f0(player: usize) {
         // observed: direct Rust callees with their own frame run in that frame
         // (`stwu r1,-0xB0` here), so their guest calls sit at the original depth.
         let hit = platform::in_frame(0x8007_2440, || {
-            crate::game::stage::fn_80072440(
+            crate::game::stage::d_bc_check_wall_player(
                 player + ACTOR_ANIM,
                 from.as_ptr() as usize,
                 to.as_ptr() as usize,
@@ -14089,15 +14091,15 @@ pub unsafe fn fn_800544f0(player: usize) {
         }
     }
 
-    fn_80056c70(player, 0x80);
+    da_pl_base_on_status(player, 0x80);
     // observed: `0x80071210` opens a 0x40 frame; without it a spawn below it
     // records a stack position 0x40 too high in `0x80429D98`.
     let mask = platform::in_frame(0x8007_1210, || {
-        crate::game::stage::fn_80071210(player + ACTOR_ANIM, player)
+        crate::game::stage::d_bc_check_bg_plr(player + ACTOR_ANIM, player)
     });
-    fn_80056cb0(player, 0x80);
+    da_pl_base_off_status(player, 0x80);
 
-    if fn_80056cf0(player, 0x7F) != 0 {
+    if da_pl_base_is_status(player, 0x7F) != 0 {
         return;
     }
 
@@ -14120,7 +14122,7 @@ pub unsafe fn fn_800544f0(player: usize) {
         if mask & 0x8000_0000 != 0 {
             w109_or32(player, ACTOR_FLAGS2, 0x0020_0000);
         }
-        let tag = crate::game::stage::fn_80070730(player + ACTOR_ANIM);
+        let tag = crate::game::stage::d_bc_get_head_attr(player + ACTOR_ANIM);
         if tag == 6 {
             w109_or32(player, ACTOR_FLAGS2, 4);
         }
@@ -14149,7 +14151,7 @@ pub unsafe fn fn_800544f0(player: usize) {
     }
 
     if mask & 0x001F_E000 == 0 {
-        if fn_80056cf0(player, 0x58) != 0 {
+        if da_pl_base_is_status(player, 0x58) != 0 {
             crate::game::layouts::DBaseActor::at(player as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaPlBase::at(player as usize).unk_1160().to_bits()));
             crate::game::layouts::DaPlBase::at(player as usize).set_unk_1128(0);
             w109_or32(player, ACTOR_FLAGS, 1);
@@ -14187,7 +14189,7 @@ pub unsafe fn fn_800544f0(player: usize) {
             (player + ACTOR_ANIM) as u32,
         );
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_1128(height as u16);
-        let inverted = crate::game::stage::fn_800708c0(player + ACTOR_ANIM, 0);
+        let inverted = crate::game::stage::d_bc_get_saka_angle(player + ACTOR_ANIM, 0);
         crate::game::layouts::DaPlBase::at(player as usize).set_unk_112c(inverted as u16);
         if mask & 0x4000 != 0 {
             w109_or32(player, ACTOR_FLAGS2, 0x80);
@@ -14207,7 +14209,7 @@ pub unsafe fn fn_800544f0(player: usize) {
             w109_or32(player, ACTOR_FLAGS, 0x0200_0000);
             crate::game::layouts::DBaseActor::at(player as usize).set_forward_speed(ACTOR_ZERO);
         }
-        let tag = crate::game::stage::fn_80070720(player + ACTOR_ANIM);
+        let tag = crate::game::stage::d_bc_get_foot_attr(player + ACTOR_ANIM);
         if tag == 3 {
             w109_or32(player, ACTOR_FLAGS, 0x0800_0000);
         } else if tag == 7 {
@@ -14253,7 +14255,7 @@ pub unsafe fn fn_800544f0(player: usize) {
                     DaPlBase::at(player).set_state(next);
                 }
                 8 => {
-                    if fn_80056cf0(player, 0x3C) == 0 {
+                    if da_pl_base_is_status(player, 0x3C) == 0 {
                         w109_or32(player, ACTOR_FLAGS2, 0x100);
                     } else {
                         let point = crate::platform::GuestLocal::new( [
@@ -14301,7 +14303,7 @@ pub unsafe fn fn_800544f0(player: usize) {
     }
 
     if crate::game::layouts::DBaseActor::at(player as usize).speed().y() < ACTOR_ZERO
-        && (fn_80056cf0(player, 0x14) != 0 || fn_80056cf0(player, 0x4E) != 0)
+        && (da_pl_base_is_status(player, 0x14) != 0 || da_pl_base_is_status(player, 0x4E) != 0)
     {
         w109_or32(player, ACTOR_FLAGS2, 0x42);
         w109_or32(player, ACTOR_FLAGS, 1);
@@ -14326,10 +14328,10 @@ pub unsafe fn fn_800544f0(player: usize) {
     if mask & 0x100 != 0 {
         w109_or32(player, ACTOR_FLAGS2, 0x2000_0000);
     }
-    if mask & 8 != 0 || fn_80056cf0(player, 0x1A) != 0 {
+    if mask & 8 != 0 || da_pl_base_is_status(player, 0x1A) != 0 {
         w109_or32(player, ACTOR_FLAGS, 0x20);
     }
-    if mask & 4 != 0 || fn_80056cf0(player, 0x1B) != 0 {
+    if mask & 4 != 0 || da_pl_base_is_status(player, 0x1B) != 0 {
         w109_or32(player, ACTOR_FLAGS, 0x40);
     }
 
@@ -14368,13 +14370,13 @@ pub unsafe fn fn_800544f0(player: usize) {
         }
         if mask & 0x80 != 0 {
             w109_or32(player, ACTOR_FLAGS, 0x80);
-            if platform::in_frame(0x8005_4EF0, || fn_80054ef0(player, 1)) != 0 {
+            if platform::in_frame(0x8005_4EF0, || da_pl_base_is_carry_obj_bg_carried(player, 1)) != 0 {
                 w109_or32(player, ACTOR_FLAGS, 0x200);
             }
         }
         if mask & 0x40 != 0 {
             w109_or32(player, ACTOR_FLAGS, 0x100);
-            if platform::in_frame(0x8005_4EF0, || fn_80054ef0(player, 0)) != 0 {
+            if platform::in_frame(0x8005_4EF0, || da_pl_base_is_carry_obj_bg_carried(player, 0)) != 0 {
                 w109_or32(player, ACTOR_FLAGS, 0x400);
             }
         }
@@ -14393,7 +14395,7 @@ pub unsafe fn fn_800544f0(player: usize) {
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 0x0800_0000 != 0 {
-        platform::in_frame(0x8005_56F0, || fn_800556f0(player));
+        platform::in_frame(0x8005_56F0, || da_pl_base_check_sink_sand(player));
     }
 
     if crate::game::layouts::DaPlBase::at(player as usize).flags_10d4() & 1 == 0 {
@@ -14408,16 +14410,16 @@ pub unsafe fn fn_800544f0(player: usize) {
     let flags = crate::game::layouts::DaPlBase::at(player as usize).flags_10d4();
     let flags2 = crate::game::layouts::DaPlBase::at(player as usize).flags_10d8();
     if flags & 2 != 0 && flags2 & 0x0080_0000 != 0 && flags2 & 0x8000_0000 == 0 {
-        fn_80056370(player, 0, 10);
+        da_pl_base_set_bg_press_req(player, 0, 10);
     }
     if flags & 1 != 0 && flags2 & 2 == 0 {
-        fn_80056370(player, 0, 9);
+        da_pl_base_set_bg_press_req(player, 0, 9);
     }
     if flags & 0x20 != 0 && flags & 0x80 == 0 {
-        fn_80056370(player, 0, 0xC);
+        da_pl_base_set_bg_press_req(player, 0, 0xC);
     }
     if flags & 0x40 != 0 && flags & 0x100 == 0 {
-        fn_80056370(player, 0, 0xB);
+        da_pl_base_set_bg_press_req(player, 0, 0xB);
     }
 }
 
@@ -14464,7 +14466,7 @@ pub unsafe fn fn_800544f0(player: usize) {
 /// medium - the two anchor loads, the `4096.0` scale, the four walks and the
 /// short-circuit are literal; which anchor word is x and which is y is
 /// inferred from the way each is used.
-pub unsafe fn fn_800569c0(_owner: usize, target: usize, reach: f32) -> u32 {
+pub unsafe fn da_pl_base_check_inside_cross_bg(_owner: usize, target: usize, reach: f32) -> u32 {
     let first = call_actor_slot1(target, 0xF0) as usize;
     if first == 0 {
         return 0;
@@ -14492,7 +14494,7 @@ pub unsafe fn fn_800569c0(_owner: usize, target: usize, reach: f32) -> u32 {
         let from = crate::platform::GuestLocal::new( [DBaseActor::at(target).pos().x(), y]);
         for dx in x_offset {
             let to = crate::platform::GuestLocal::new( [DBaseActor::at(target).pos().x() + dx, y]);
-            if crate::game::stage::fn_80072440(
+            if crate::game::stage::d_bc_check_wall_player(
                 target + ACTOR_ANIM,
                 from.as_ptr() as usize,
                 to.as_ptr() as usize,
@@ -14554,8 +14556,8 @@ pub unsafe fn fn_800569c0(_owner: usize, target: usize, reach: f32) -> u32 {
 /// low - every branch, offset and clamp is literal, but the roles of the three
 /// sub-object words, of the `0x100` selector and of the GQR3 halfword are
 /// inferred from this single call site.
-pub unsafe fn fn_800583a0(player: usize) {
-    if fn_80056cf0(player, 2) != 0 {
+pub unsafe fn da_pl_base_calc_head_attention_angle(player: usize) {
+    if da_pl_base_is_status(player, 2) != 0 {
         return;
     }
 
@@ -14565,8 +14567,8 @@ pub unsafe fn fn_800583a0(player: usize) {
     let facing = (crate::game::layouts::DBaseActor::at(player as usize).angle().y() as u16) as i16;
 
     if call_actor_slot1(player, 0x3CC) == 0
-        && fn_80056cf0(player, 0x94) == 0
-        && fn_80056cf0(player, 0x2E) == 0
+        && da_pl_base_is_status(player, 0x94) == 0
+        && da_pl_base_is_status(player, 0x2E) == 0
     {
         let flags = DPyMdlBase::at(body).unk_160();
         if flags & 0x180 != 0 {
@@ -14580,7 +14582,7 @@ pub unsafe fn fn_800583a0(player: usize) {
                     probe,
                     (body + 0xCC) as u32,
                 ) as usize;
-            } else if fn_80056cf0(player, 0x95) != 0 {
+            } else if da_pl_base_is_status(player, 0x95) != 0 {
                 target = platform::call3(
                     W109_TARGET_800693E0,
                     probe,
@@ -14608,7 +14610,7 @@ pub unsafe fn fn_800583a0(player: usize) {
 
                 let dx = point[0] - position[0];
                 let dy = point[1] - position[1];
-                let horizontal = crate::resource::archive::fn_802be470(
+                let horizontal = crate::resource::archive::egg_math_float_sqrt(
                     (dx * dx + W109_EIGHT_8042B938 * W109_EIGHT_8042B938) as f64,
                 );
                 let bearing = w109_bearing(dy as f64, horizontal);
@@ -14724,7 +14726,7 @@ unsafe fn plbase_model_slot_5c(this: usize, id: u32, f1: f32, f2: f32, f3: f32) 
 /// high - three instructions and a tail call taking only `this`.
 ///
 /// Symbol: `daPlBase_c::HipAction_AttackStart()`
-pub unsafe fn fn_80049250(this: usize) {
+pub unsafe fn da_pl_base_hip_action_attack_start(this: usize) {
     if DaPlBase::at(this as usize).unk_14a8() != 0 {
         return;
     }
@@ -14742,7 +14744,7 @@ pub unsafe fn fn_80049250(this: usize) {
 /// `0x8005E7A0` is the original's own frame slot.
 ///
 /// Symbol: `daPlBase_c::HipAction_AttackFall()`
-pub unsafe fn fn_80049270(this: usize) {
+pub unsafe fn da_pl_base_hip_action_attack_fall(this: usize) {
     let t = this as u32;
     let _ = crate::platform::call1(0x8004_8D70, t);
     if DaPlBase::at(this as usize).unk_14a8() == 0
@@ -14863,7 +14865,7 @@ pub unsafe fn fn_80049270(this: usize) {
 /// high - the state object at `+0x1464` is embedded (vtable at `this + 0x1464`).
 ///
 /// Symbol: `daPlBase_c::setFunsui()`
-pub unsafe fn fn_8004a210(this: usize) -> u32 {
+pub unsafe fn da_pl_base_set_funsui(this: usize) -> u32 {
     let t = this as u32;
     if crate::platform::call1(0x8004_DD00, t) != 0 {
         return 0;
@@ -14902,7 +14904,7 @@ pub unsafe fn fn_8004a210(this: usize) -> u32 {
 /// high - straight-line code; `f1` is kept in `f31` and stored as is.
 ///
 /// Symbol: `daPlBase_c::releaseFunsui(float)`
-pub unsafe fn fn_8004a350(this: usize, speed: f32) -> u32 {
+pub unsafe fn da_pl_base_release_funsui(this: usize, speed: f32) -> u32 {
     let t = this as u32;
     let machine = this + 0x1464;
     let machine_vtable = crate::platform::read_u32(machine) as usize;
@@ -14936,7 +14938,7 @@ pub unsafe fn fn_8004a350(this: usize, speed: f32) -> u32 {
 /// slot `+0x3AC` result is taken as the full `f1` double before `fadds`.
 ///
 /// Symbol: `daPlBase_c::setCloudOn(dActor_c*)`
-pub unsafe fn fn_8004a6a0(this: usize, cloud: usize) -> u32 {
+pub unsafe fn da_pl_base_set_cloud_on(this: usize, cloud: usize) -> u32 {
     let t = this as u32;
     if DaPlBase::at(this as usize).flags_10d4() & 1 != 0 {
         return 0;
@@ -14984,7 +14986,7 @@ pub unsafe fn fn_8004a6a0(this: usize, cloud: usize) -> u32 {
 /// high - straight-line code with two branches.
 ///
 /// Symbol: `daPlBase_c::DemoAnmNormal()`
-pub unsafe fn fn_8004ab90(this: usize) {
+pub unsafe fn da_pl_base_demo_anm_normal(this: usize) {
     let t = this as u32;
     if crate::platform::call2(0x8005_6CF0, t, 0x24) != 0 {
         let _ = crate::platform::call3(0x8004_74E0, t, 0, 10);
@@ -15010,7 +15012,7 @@ pub unsafe fn fn_8004ab90(this: usize) {
 /// it just set `+0x14A8 = 15`).
 ///
 /// Symbol: `daPlBase_c::DemoAnmBossGlad()`
-pub unsafe fn fn_8004ac90(this: usize) {
+pub unsafe fn da_pl_base_demo_anm_boss_glad(this: usize) {
     let t = this as u32;
     let _ = crate::platform::call3(0x8004_74E0, t, 0, 10);
     let step = DaPlBase::at(this as usize).unk_14a4();
@@ -15055,7 +15057,7 @@ pub unsafe fn fn_8004ac90(this: usize) {
 /// high - same shape as `DemoAnmBossGlad`'s first two cases.
 ///
 /// Symbol: `daPlBase_c::DemoAnmBossKeyGet()`
-pub unsafe fn fn_8004af20(this: usize) {
+pub unsafe fn da_pl_base_demo_anm_boss_key_get(this: usize) {
     let t = this as u32;
     let _ = crate::platform::call3(0x8004_74E0, t, 0, 10);
     let step = DaPlBase::at(this as usize).unk_14a4();
@@ -15095,7 +15097,7 @@ pub unsafe fn fn_8004af20(this: usize) {
 /// direction test is `((dir + 254) & 0xFF) <= 1` (unsigned).
 ///
 /// Symbol: `daPlBase_c::executeDemoInDokan(unsigned char)`
-pub unsafe fn fn_8004ea80(this: usize, dir: u32) {
+pub unsafe fn da_pl_base_execute_demo_in_dokan(this: usize, dir: u32) {
     let t = this as u32;
     let phase = DaPlBase::at(this as usize).unk_1458();
     if phase == 0 {
@@ -15251,7 +15253,7 @@ pub unsafe fn fn_8004ea80(this: usize, dir: u32) {
 /// `0x802EEB20`/`0x802EEB30` indexed by the rider's `+0x14D4` word.
 ///
 /// Symbol: `daPlBase_c::initDemoInDokanUD(unsigned char)`
-pub unsafe fn fn_8004ede0(this: usize, kind: u32) {
+pub unsafe fn da_pl_base_init_demo_in_dokan_ud(this: usize, kind: u32) {
     let t = this as u32;
     let holder = DaPlBase::at(this as usize).model_mng() as usize;
     let model = DPyMdlMng::at(holder).model() as usize;
@@ -15361,7 +15363,7 @@ pub unsafe fn fn_8004ede0(this: usize, kind: u32) {
 /// `r6 = *(this + 0xDE8)`; `0x802EEB40` is indexed by the `+0x1454` word.
 ///
 /// Symbol: `daPlBase_c::initDemoInDokanLR(unsigned char)`
-pub unsafe fn fn_8004efd0(this: usize, dir: u32) {
+pub unsafe fn da_pl_base_init_demo_in_dokan_lr(this: usize, dir: u32) {
     let t = this as u32;
     let holder = DaPlBase::at(this as usize).model_mng() as usize;
     let model = DPyMdlMng::at(holder).model() as usize;
@@ -15433,7 +15435,7 @@ pub unsafe fn fn_8004efd0(this: usize, dir: u32) {
 /// listing builds them from `r31`.
 ///
 /// Symbol: `daPlBase_c::executeDemoOutDokanUD()`
-pub unsafe fn fn_8004f860(this: usize) {
+pub unsafe fn da_pl_base_execute_demo_out_dokan_ud(this: usize) {
     let t = this as u32;
     let phase = DaPlBase::at(this as usize).unk_1458();
     if phase == 0 {
@@ -15533,7 +15535,7 @@ pub unsafe fn fn_8004f860(this: usize) {
 /// not set before these slot `+0x5C` calls, so only `r5` is passed on.
 ///
 /// Symbol: `daPlBase_c::initDemoOutDokanLR(unsigned char)`
-pub unsafe fn fn_8004fa70(this: usize, dir: u32) {
+pub unsafe fn da_pl_base_init_demo_out_dokan_lr(this: usize, dir: u32) {
     let t = this as u32;
     DaPlBase::at(this as usize).set_unk_418(dir as u8);
     if crate::platform::call2(0x8005_6CF0, t, 0x3A) != 0 {
@@ -15590,7 +15592,7 @@ pub unsafe fn fn_8004fa70(this: usize, dir: u32) {
 /// the `r2-0x7840` sign table is indexed by the `+0x348` byte.
 ///
 /// Symbol: `daPlBase_c::executeDemoOutDokanLR()`
-pub unsafe fn fn_8004fbb0(this: usize) {
+pub unsafe fn da_pl_base_execute_demo_out_dokan_lr(this: usize) {
     let t = this as u32;
     let holder = DaPlBase::at(this as usize).model_mng() as usize;
     let model = DPyMdlMng::at(holder).model() as usize;
@@ -15721,11 +15723,11 @@ pub unsafe fn fn_8004fbb0(this: usize) {
 /// `f2 = +0xB4`; its `r3` is returned.
 ///
 /// Symbol: `daPlBase_c::setObjDokanIn(dBg_ctr_c*, mVec3_c&, int)`
-pub unsafe fn fn_80050d40(this: usize, obj: usize, pos: usize, arg: u32) -> u32 {
+pub unsafe fn da_pl_base_set_obj_dokan_in(this: usize, obj: usize, pos: usize, arg: u32) -> u32 {
     DaPlBase::at(this).set_unk_41c(obj as u32);
     let z = DBaseActor::at(this as usize).pos().z();
-    let y = crate::platform::read_f32(pos + 4);
-    let x = crate::platform::read_f32(pos);
+    let y = MVec3::at(pos).y();
+    let x = MVec3::at(pos).x();
     DaPlBase::at(this as usize).set_unk_3fc(x);
     DaPlBase::at(this as usize).set_unk_400(y);
     DaPlBase::at(this as usize).set_unk_404(z);
@@ -15747,7 +15749,7 @@ pub unsafe fn fn_80050d40(this: usize, obj: usize, pos: usize, arg: u32) -> u32 
 /// high - nine `offStatus` calls in this order.
 ///
 /// Symbol: `daPlBase_c::finalizeDemoGoalBase()`
-pub unsafe fn fn_80051370(this: usize) {
+pub unsafe fn da_pl_base_finalize_demo_goal_base(this: usize) {
     let t = this as u32;
     let _ = crate::platform::call2(0x8005_6CB0, t, 0x65);
     let _ = crate::platform::call2(0x8005_6CB0, t, 0x66);
@@ -15770,7 +15772,7 @@ pub unsafe fn fn_80051370(this: usize) {
 /// high - two instructions; the callee is static and reads only `r3`.
 ///
 /// Symbol: `daPlBase_c::getHipAttackDamagePlayer()`
-pub unsafe fn fn_80054220(this: usize) -> u32 {
+pub unsafe fn da_pl_base_get_hip_attack_damage_player(this: usize) -> u32 {
     crate::platform::call1(0x8016_2D00, DaPlBase::at(this as usize).unk_1010())
 }
 
@@ -15784,7 +15786,7 @@ pub unsafe fn fn_80054220(this: usize) -> u32 {
 /// high - two stores.
 ///
 /// Symbol: `daPlBase_c::setNoHitObjBg(dActor_c*, int)`
-pub unsafe fn fn_800542c0(this: usize, a: u32, b: u32) {
+pub unsafe fn da_pl_base_set_no_hit_obj_bg(this: usize, a: u32, b: u32) {
     DActor::at(this as usize).bc().set_unk_54(a);
     DaPlBase::at(this as usize).set_unk_1124((b) as i32);
 }
@@ -15801,7 +15803,7 @@ pub unsafe fn fn_800542c0(this: usize, a: u32, b: u32) {
 /// selects the word at `this + 0x3B8 + 4 * i`, and `*r4` is re-read each time.
 ///
 /// Symbol: `daPlBase_c::isBgPress(dActor_c*)`
-pub unsafe fn fn_800563c0(this: usize, other: usize) -> u32 {
+pub unsafe fn da_pl_base_is_bg_press(this: usize, other: usize) -> u32 {
     let mask = DaPlBase::at(this as usize).unk_3b4();
     if mask == 0 {
         return 0;
@@ -15829,7 +15831,7 @@ pub unsafe fn fn_800563c0(this: usize, other: usize) -> u32 {
 /// high - a single virtual tail call through the actor vtable at `+0x60`.
 ///
 /// Symbol: `daPlBase_c::setItemCompleteVoice()`
-pub unsafe fn fn_80058170(this: usize) {
+pub unsafe fn da_pl_base_set_item_complete_voice(this: usize) {
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
     let _ = crate::platform::call3(crate::platform::read_u32(vtable + 0x434) as usize, this as u32, 0x38, 0);
 }
@@ -15846,7 +15848,7 @@ pub unsafe fn fn_80058170(this: usize) {
 /// `r13-0x59D8` (`0x80429CA8`) and `r4 == index` is a word compare.
 ///
 /// Symbol: `daPyDemoMng_c::setEnemyStageClearDemo(int)`
-pub unsafe fn fn_8005d6b0(this: usize, player: u32) {
+pub unsafe fn da_py_demo_mng_set_enemy_stage_clear_demo(this: usize, player: u32) {
     let _ = this;
     let mut index = 0u32;
     loop {

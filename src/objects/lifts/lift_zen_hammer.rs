@@ -96,7 +96,7 @@ pub unsafe fn fn_806e4540(actor: usize) {
 /// high - every offset, the vtable and both descriptors are literal; the class
 /// identity is `// inferred:` from the loader [`fn_806e4540`] that fills the
 /// same `+0x3EC`/`+0x408`/`+0x40C` triple.
-pub unsafe fn fn_806e44b0() -> usize {
+pub unsafe fn class_init_806e44b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5E0) as usize;
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);

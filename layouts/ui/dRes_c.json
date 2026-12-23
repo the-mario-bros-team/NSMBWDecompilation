@@ -1,0 +1,26 @@
+{
+  "name": "dRes_c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1764,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e4"
+    }
+  ]
+}

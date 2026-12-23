@@ -33,7 +33,7 @@ use crate::game::layouts::{DaEnCoinWindBase};
 /// medium - the four calls are literal; `0x80A46BF0` is not translated (its
 /// export dereferences a null object on the no-player path), so it stays a
 /// bare address.
-pub unsafe fn fn_80a46cc0(this: usize) {
+pub unsafe fn execute_state_wind_move(this: usize) {
     call1(EN59_FN_8007F950, (this + 0x534) as u32);
     call1(EN59_FN_80036A70, this as u32);
     call1(crate::platform::rel(EN59_FN_80A46BF0), this as u32);
@@ -67,7 +67,7 @@ pub unsafe fn fn_80a46cc0(this: usize) {
 ///
 /// # Confidence
 /// high - every constant, offset and call is literal in the export.
-pub unsafe fn fn_80a46d10(actor: usize) {
+pub unsafe fn initialize_state_pow_down(actor: usize) {
     call6_f64x4(
         W77_FN_8007FBF0,
         read_f32(crate::platform::rel(W77_DAT_80B2C7F0)) as f64,
@@ -128,7 +128,7 @@ pub unsafe fn fn_80a46d10(actor: usize) {
 /// # Confidence
 /// high - the guard, both probe calls, the random speed and the yaw step are
 /// literal.
-pub unsafe fn fn_80a46df0(actor: usize) {
+pub unsafe fn execute_state_pow_down(actor: usize) {
     call1(FN_8007F950, (actor + 0x534) as u32);
 
     if call1(W77_FN_80036A70, actor as u32) != 0 {
@@ -192,7 +192,7 @@ pub unsafe fn fn_80a46df0(actor: usize) {
 
 /// Allocating constructor of the second `0xAE8`-byte actor in this block.
 ///
-/// Identical to [`fn_80a45100`] except for the class vtable `0x80B4213C`.
+/// Identical to [`class_init_80a45100`] except for the class vtable `0x80B4213C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46870` at `0x80A46870` (376 bytes)
@@ -208,14 +208,14 @@ pub unsafe fn fn_80a46df0(actor: usize) {
 /// Allocates and initialises `0xAE8` bytes; the class vtable is
 /// `0x80B4213C`, the two temporary vtables are
 /// `0x80301EA8`/`0x80B3A828`/`0x80302D78`, and the same tail words as
-/// [`fn_80a45100`] are cleared.
+/// [`class_init_80a45100`] are cleared.
 ///
 /// # Safety
 /// Must run on a PowerPC target with the REL loaded.
 ///
 /// # Confidence
 /// high - size, vtables and every sub-object offset are literal.
-pub unsafe fn fn_80a46870() -> usize {
+pub unsafe fn class_init_80a46870() -> usize {
     let actor = call1(EN59_FN_801628C0, 0xAE8) as usize;
     if actor != 0 {
         call1(EN59_FN_80094E80, actor as u32);

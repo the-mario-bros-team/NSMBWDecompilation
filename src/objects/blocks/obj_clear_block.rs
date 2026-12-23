@@ -38,7 +38,7 @@ use crate::game::layouts::{DActorState, DaObjClearBlock};
 /// offsets and the record bytes are literal; `0x8007_0BA0` is called with two
 /// `lfs` values plus `r3 = 0` and `0x8070_7F40` has no translated body, so the
 /// `+0x3E8`/`+0x3E4` gate roles are `// inferred:` from their placement.
-pub unsafe fn fn_80708070(this: usize) {
+pub unsafe fn execute_state_wait_80708070(this: usize) {
     if DaObjClearBlock::at(this).effect_cooldown() != 0 {
         platform::write_u16(this + DaObjClearBlock::OFFSET_EFFECT_COOLDOWN, DaObjClearBlock::at(this).effect_cooldown() - 1);
     }
@@ -99,7 +99,7 @@ pub unsafe fn fn_80708070(this: usize) {
 /// # Confidence
 /// high - the size, constructor call and vtable are literal; the `this`
 /// argument of `0x80066FC0` is `// observed:` from the sibling constructors.
-pub unsafe fn fn_80707d40() -> usize {
+pub unsafe fn class_init_80707d40() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F0) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
@@ -207,7 +207,7 @@ pub unsafe fn fn_807082d0(this: usize, free: i32) -> usize {
     this
 }
 
-/// Reports whether the actor's horizontal position is exactly zero.
+/// Reports whether both displacement words are zero or the position query returns zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80707f40` at `0x8070_7F40` (272 bytes)

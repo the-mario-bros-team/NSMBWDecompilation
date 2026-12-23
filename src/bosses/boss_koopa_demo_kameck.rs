@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DaEnBossKoopaDemoKameck};
 use crate::game::bosses::*;
 
@@ -106,8 +107,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
     let mut has_rider = false;
     if rider != 0 {
         let mut tag = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0u32);
-        let vtable = platform::read_u32(rider) as usize;
-        let slot = platform::read_u32(vtable + 0x08) as usize;
+        let slot = object_method(rider, 0x08);
         let matched = platform::call2(slot, rider as u32, (tag.as_mut_ptr() as *mut u32) as u32);
         if matched != 0 {
             has_rider = true;
@@ -116,8 +116,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
     if !has_rider {
         rider = 0;
     }
-    let rider_vtable = platform::read_u32(rider) as usize;
-    let rider_slot = platform::read_u32(rider_vtable + 0x20) as usize;
+    let rider_slot = object_method(rider, 0x20);
     platform::call3(rider_slot, rider as u32, 0x0003_0001, 0);
 
     let mut damage_anim = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, a + 0x548, crate::platform::rel(0x80C6_2D68)));
@@ -188,7 +187,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
 /// # Confidence
 /// medium - the size, vtable, field offsets and array parameters are literal;
 /// the base constructor `0x80094E80` loses its `this` in the export.
-pub unsafe fn fn_80c2a390() -> usize {
+pub unsafe fn da_en_boss_koopa_demo_kameck_c_class_init() -> usize {
     let object = platform::call1(0x8016_28C0, 0x780) as usize;
     if object != 0 {
         // observed: the export prints `func_0x80094e80();`; the sibling
@@ -223,7 +222,7 @@ pub unsafe fn fn_80c2a390() -> usize {
     object
 }
 
-/// Element constructor for the `0x38`-stride array of [`fn_80c2a390`].
+/// Element constructor for the `0x38`-stride array of [`da_en_boss_koopa_demo_kameck_c_class_init`].
 ///
 /// Initialises the base object and installs vtable `0x80C60960` at `+0`.
 ///
@@ -353,7 +352,7 @@ pub unsafe fn fn_80c2c010(this: usize, free_it: i32) -> usize {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c2c350`] (allocation size `0x768`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_peach_c_class_init`] (allocation size `0x768`). The sibling
 /// [`fn_80c2c320`] differs only in the hidden `r12` adjustment (`+0x24` there,
 /// `+0x18` here).
 ///
@@ -385,7 +384,7 @@ pub unsafe fn fn_80c2c2f0(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c2c350`] (allocation size `0x768`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_peach_c_class_init`] (allocation size `0x768`). The sibling
 /// [`fn_80c2c2f0`] differs only in the hidden `r12` adjustment (`+0x18` there,
 /// `+0x24` here).
 ///

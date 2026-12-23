@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnJrClownBase, DaJrClownC};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -18,7 +19,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - writable object storage allocated by [`fn_8069db90`].
+/// * `actor` - writable object storage allocated by [`da_jr_clown_c_c_class_init`].
 ///
 /// # Returns
 /// The same `actor` pointer.
@@ -36,7 +37,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every store and both helper calls are explicit; the class name is
 /// `// unknown:` (the adjacent loader names `koopa_clown`).
-pub unsafe fn fn_8069dbc0(actor: usize) -> usize {
+pub unsafe fn da_jr_clown_c_da_jr_clown_c_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800A2D20.
     abi_call1!(0x800A_2D20, actor);
     platform::write_u32(actor + DaJrClownC::OFFSET_VPTR, crate::platform::rel(0x807F_1B38));
@@ -227,7 +228,7 @@ pub unsafe fn fn_8069dce0(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8069dc70_FUN_8069dc70.c`
 ///
 /// # Arguments
-/// * `object` - actor built by [`fn_8069dbc0`], or null.
+/// * `object` - actor built by [`da_jr_clown_c_da_jr_clown_c_c`], or null.
 /// * `free` - when positive the object storage is released.
 ///
 /// # Returns
@@ -242,7 +243,7 @@ pub unsafe fn fn_8069dce0(actor: usize) {
 /// # Confidence
 /// high - all three calls and the guard are literal; the extra
 /// `object + 0xD98 != 0` test is always true and is noted in the body.
-pub unsafe fn fn_8069dc70(object: usize, free: i32) -> usize {
+pub unsafe fn da_jr_clown_c_destruct(object: usize, free: i32) -> usize {
     if object != 0 {
         // observed: the C tests `object + 0xD98 != 0`, which holds for every
         // non-null object; the compiler emitted it as the sub-object guard.
@@ -323,10 +324,9 @@ pub unsafe fn fn_8069e370() -> u32 {
 /// medium - every comparison is literal; the interface query and the two limits
 /// are `// unknown:` role-wise (`+0xD7C` is clearly a cap).
 pub unsafe fn fn_8069e3d0(actor: usize) -> u32 {
-    let vtable = platform::read_u32(actor + DaJrClownC::OFFSET_VPTR) as usize;
-    let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
+    let holder = abi_call1!(actor_method(actor, 0x2DC), actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let idle = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface);
+    let idle = abi_call1!(object_method(interface, 0x0C), interface);
 
     if idle == 0 && DaJrClownC::at(actor).unk_d94() > 0 {
         return 0;
@@ -370,7 +370,7 @@ pub unsafe fn fn_8069e6c0(actor: usize) -> u32 {
     if abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) != 0 {
         let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
         let interface = platform::read_u32(holder + 0x5F8) as usize;
-        if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface) != 0 {
+        if abi_call1!(object_method(interface, 0x14), interface) != 0 {
             return 3;
         }
     }
@@ -439,8 +439,7 @@ pub unsafe fn fn_8069e880(actor: usize) {
     let flag = platform::read_f32(crate::platform::rel(0x807C_A21C)) != value;
     DActor::at(actor as usize).set_facing(flag as u8);
 
-    let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-    let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
+    let holder = abi_call1!(actor_method(actor, 0x2DC), actor) as usize;
     platform::write_u8(holder + 0x348, flag as u8);
 }
 
@@ -481,10 +480,9 @@ pub unsafe fn fn_8069e9b0(actor: usize) {
         transform.as_mut_ptr() as u32
     );
 
-    let vtable = platform::read_u32(actor + DaJrClownC::OFFSET_VPTR) as usize;
-    let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
+    let holder = abi_call1!(actor_method(actor, 0x2DC), actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let flags = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let flags = abi_call1!(object_method(interface, 0x14), interface);
 
     // unknown: 0x80064680 is the actor factory; 0x130 is the spawned kind.
     abi_call6!(
@@ -533,7 +531,7 @@ pub unsafe fn fn_8069ea30(actor: usize, value: u32) -> bool {
         actor + DActorMultiState::OFFSET_STATE_MGR
     ) as usize;
     let matches = abi_call2!(
-        platform::read_u32(platform::read_u32(holder) as usize + 0x18) as usize,
+        object_method(holder, 0x18),
         holder,
         crate::platform::rel(0x8082_B8B4u32)
     );
@@ -623,11 +621,11 @@ pub unsafe fn fn_8069eae0(actor: usize) {
 /// # Confidence
 /// medium - the slots, the constants and the stores are literal; the `+0x378`
 /// switch and the pinged slot are `// unknown:` role-wise.
-pub unsafe fn fn_8069f080(actor: usize) {
+pub unsafe fn da_jr_clown_c_initialize_state_move(actor: usize) {
     let vtable = platform::read_u32(actor + DaJrClownC::OFFSET_VPTR) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    let alive = abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x14) as usize, interface);
+    let alive = abi_call1!(object_method(interface, 0x14), interface);
     abi_call2!(
         platform::read_u32(vtable + 0x378) as usize,
         actor,
@@ -636,8 +634,8 @@ pub unsafe fn fn_8069f080(actor: usize) {
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
-    if abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x0C) as usize, interface) == 0 {
-        abi_call1!(platform::read_u32(platform::read_u32(interface) as usize + 0x10) as usize, interface);
+    if abi_call1!(object_method(interface, 0x0C), interface) == 0 {
+        abi_call1!(object_method(interface, 0x10), interface);
     }
 
     DaJrClownC::at(actor).set_unk_d7c(1);
@@ -671,7 +669,7 @@ pub unsafe fn fn_8069f080(actor: usize) {
 /// # Confidence
 /// medium - the stores and the call are literal; `0x80096240` is identified by
 /// its result width only and its exact meaning is `// unknown:`.
-pub unsafe fn fn_8069feb0(actor: usize) {
+pub unsafe fn da_jr_clown_c_finalize_state_bombard(actor: usize) {
     let landed = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
     DActor::at(actor as usize).set_facing(landed);
     DEn::at(actor).set_timer_0(0x3C);
@@ -705,7 +703,7 @@ pub unsafe fn fn_8069feb0(actor: usize) {
 /// high - the state boundaries and every argument are literal; the
 /// `(uVar2 & 1 & uVar3)` gate is the export's negative-comparison idiom for the
 /// two slot results being odd.
-pub unsafe fn fn_8069f640(this: usize) {
+pub unsafe fn da_jr_clown_c_execute_state_bombard_ready(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A1FC)); // 0.0
     let one = platform::read_f32(crate::platform::rel(0x807C_A21C)); // 1.0
     let decay = platform::read_f32(crate::platform::rel(0x807C_A1CC)); // 0.9
@@ -831,7 +829,7 @@ pub unsafe fn fn_8069f640(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// The same transform/angle writes as [`fn_8069f640`], plus the `+0x398`/
+/// The same transform/angle writes as [`da_jr_clown_c_execute_state_bombard_ready`], plus the `+0x398`/
 /// `+0x2E0` arming pair, the message `0x4F0`, sound `0x5BB`, `"launch_big"`,
 /// `"Wm_jr_shot"` and the `0x8082B878` cell.
 ///
@@ -842,7 +840,7 @@ pub unsafe fn fn_8069f640(this: usize) {
 /// high - state stores and call arguments are literal; the state-2/state-4
 /// constants are the ones the export names (`0x807CA24C` = 40.0,
 /// `0x807CA250` = 44.0), not the wave-128 prose values.
-pub unsafe fn fn_8069fab0(this: usize) {
+pub unsafe fn da_jr_clown_c_execute_state_large_bombard_ready(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A1FC)); // 0.0
     let one = platform::read_f32(crate::platform::rel(0x807C_A21C)); // 1.0
     let decay = platform::read_f32(crate::platform::rel(0x807C_A1CC)); // 0.9
@@ -985,7 +983,7 @@ pub unsafe fn fn_8069fab0(this: usize) {
 /// # Confidence
 /// high - the `_savegpr` "return value" the export shows is entry `r3`; every
 /// offset and immediate is literal.
-pub unsafe fn fn_806a0290(this: usize) {
+pub unsafe fn da_jr_clown_c_execute_state_damaged(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A1FC)); // 0.0
 
     vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
@@ -1109,7 +1107,7 @@ pub unsafe fn fn_806a0290(this: usize) {
 /// # Confidence
 /// high - all 52 words decode, the save/restore pair is a straight `_savegpr`
 /// helper, and the three columns plus both resets are literal.
-pub unsafe fn fn_8069f560(this: usize) {
+pub unsafe fn da_jr_clown_c_initialize_state_bombard_ready(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_A1FC)); // observed: 0.0
     DEnJrClownBase::at(this).set_unk_744(0);
     DBaseActor::at(this as usize).set_accel(zero);
@@ -1143,26 +1141,26 @@ pub unsafe fn fn_8069f560(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8069f9d0_FUN_8069f9d0.c`
 ///
 /// # Arguments
-/// * `this` - actor, exactly as [`fn_8069f560`].
+/// * `this` - actor, exactly as [`da_jr_clown_c_initialize_state_bombard_ready`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Identical to [`fn_8069f560`].
+/// Identical to [`da_jr_clown_c_initialize_state_bombard_ready`].
 ///
 /// # Safety
-/// Identical to [`fn_8069f560`].
+/// Identical to [`da_jr_clown_c_initialize_state_bombard_ready`].
 ///
 /// # Confidence
 /// high - byte-identical dataflow modulo relocation; no new constant or callee.
-pub unsafe fn fn_8069f9d0(this: usize) {
-    fn_8069f560(this);
+pub unsafe fn da_jr_clown_c_initialize_state_large_bombard_ready(this: usize) {
+    da_jr_clown_c_initialize_state_bombard_ready(this);
 }
 
 /// Rebuilds and normalises the 3x3 basis and forwards it through `+0xD98`.
 ///
-/// The same rebuild as [`fn_8069f560`] without the two prologue clears; instead
+/// The same rebuild as [`da_jr_clown_c_initialize_state_bombard_ready`] without the two prologue clears; instead
 /// of setting the `+0x360` flag, virtual slot `+0xB4` on the embedded object at
 /// `this+0xD98` receives the finished 3x4 matrix.
 ///
@@ -1208,8 +1206,8 @@ pub unsafe fn fn_8069e5f0(this: usize) {
 /// Per-frame shot update: gates on the shot-owner's two virtual queries, steps
 /// the `+0x740` transform and clamps `+0xEC`.
 ///
-/// This is the un-specialised body that the already-translated `fn_8069f640`
-/// tail repeats almost verbatim (`fn_8069f640` inlines the same `0x544` slot,
+/// This is the un-specialised body that the already-translated `da_jr_clown_c_execute_state_bombard_ready`
+/// tail repeats almost verbatim (`da_jr_clown_c_execute_state_bombard_ready` inlines the same `0x544` slot,
 /// the same `0x8015F470` transform write and the same `0x8006EF40`/`0x8006FA40`
 /// pair).
 ///
@@ -1239,10 +1237,10 @@ pub unsafe fn fn_8069e5f0(this: usize) {
 /// high - every displacement, slot and call target was re-read from the raw
 /// words `0x8069FF00..0x806A006C`. The export's `CONCAT44(0x4330,..) - double`
 /// shape is the compiler's signed-byte→float ladder (see the same correction in
-/// `fn_8069f640` / `fn_806843b0`): `lbzx` into `0x8042C1A0`, `extsb`, and the
+/// `da_jr_clown_c_execute_state_bombard_ready` / `fn_806843b0`): `lbzx` into `0x8042C1A0`, `extsb`, and the
 /// `0x807CA208` subtrahend is the `2^52 + 2^31` magic. The gate uses the two
 /// virtual results only through `== 0`, so the boolean is kept.
-pub unsafe fn fn_8069ff00(this: usize) {
+pub unsafe fn da_jr_clown_c_execute_state_bombard(this: usize) {
     abi_call1!(crate::platform::rel(0x8069_E5F0), this);
     vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
@@ -1257,7 +1255,7 @@ pub unsafe fn fn_8069ff00(this: usize) {
     }
 
     // observed: (char)0x8042C1A0[*(u8*)(this+0x348)] through the 2^52 ladder is
-    // a signed byte conversion (same idiom as fn_8069f640 and fn_806843b0).
+    // a signed byte conversion (same idiom as da_jr_clown_c_execute_state_bombard_ready and fn_806843b0).
     let step = platform::read_u8(0x8042_C1A0 + DActor::at(this as usize).facing() as usize) as i8;
     let height = platform::read_f32(crate::platform::rel(0x807C_A23C)) * step as f32; // 30.0
     call_f32x2_u32(
@@ -1587,7 +1585,7 @@ pub unsafe fn fn_806a12d0() -> u32 {
 }
 
 /// Allocates `0xEB0` bytes and forwards to the in-place constructor
-/// [`fn_8069dbc0`].
+/// [`da_jr_clown_c_da_jr_clown_c_c`].
 ///
 /// # Original
 /// `FUN_8069DB90`, `0x8069db90`, 48 bytes,
@@ -1602,17 +1600,17 @@ pub unsafe fn fn_806a12d0() -> u32 {
 /// `void`; the pointer is returned for the factory chain.
 ///
 /// # Side effects
-/// Calls [`fn_8069dbc0`] with the freshly allocated object.
+/// Calls [`da_jr_clown_c_da_jr_clown_c_c`] with the freshly allocated object.
 ///
 /// # Safety
-/// The allocator and [`fn_8069dbc0`]'s dependencies must be ready.
+/// The allocator and [`da_jr_clown_c_da_jr_clown_c_c`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_8069db90() -> usize {
+pub unsafe fn da_jr_clown_c_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xEB0) as usize;
     if actor != 0 {
-        platform::in_frame(crate::platform::rel(0x8069_DBC0u32), || fn_8069dbc0(actor));
+        platform::in_frame(crate::platform::rel(0x8069_DBC0u32), || da_jr_clown_c_da_jr_clown_c_c(actor));
     }
     actor
 }
@@ -1664,10 +1662,9 @@ pub unsafe fn fn_806a13c0(node: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
         // observed: Ghidra prints `(**(code **)(*child + 0xc))()` with no
         // arguments; the receiver is the child itself.
-        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+        if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
         current = child;
@@ -1712,8 +1709,7 @@ pub unsafe fn fn_806a14a0(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

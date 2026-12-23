@@ -1,0 +1,14 @@
+{
+  "name": "nw4rG3dResAnmTexSrt",
+  "base": null,
+  "size": 34,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 32,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_20"
+    }
+  ]
+}

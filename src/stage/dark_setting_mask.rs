@@ -35,7 +35,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the base call, the vtable and the byte store are literal.
-pub unsafe fn fn_800cc250(this: usize) -> usize {
+pub unsafe fn d_dark_setting_mask_construct(this: usize) -> usize {
     platform::call0(W85_BASE_CTOR);
     DDarkSettingMask::at(this).set_unk_0(W85_VT_80317728 as u32);
     DDarkSettingMask::at(this).set_unk_14(0);
@@ -48,7 +48,7 @@ pub unsafe fn fn_800cc250(this: usize) -> usize {
 
 /// Binds the second auxiliary mask object to its render target.
 ///
-/// Byte-for-byte the same body as [`fn_800cbfa0`], using the second object's
+/// Byte-for-byte the same body as [`d_dark_mask_create`], using the second object's
 /// limit/size helpers.
 ///
 /// # Original
@@ -74,7 +74,7 @@ pub unsafe fn fn_800cc250(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the export is identical to `0x800CBFA0`.
-pub unsafe fn fn_800cc2a0(object: u32, heap: u32, width: i32, height: i32) -> u32 {
+pub unsafe fn d_dark_setting_mask_create(object: u32, heap: u32, width: i32, height: i32) -> u32 {
     let created = platform::call3(W85_RENDER_CREATE, object, heap, 0);
     if created == 0 {
         return 0;
@@ -99,7 +99,7 @@ pub unsafe fn fn_800cc2a0(object: u32, heap: u32, width: i32, height: i32) -> u3
 
 /// Programs the cave-overlay GX state block.
 ///
-/// Like [`fn_800cc090`] but the alpha selector comes from `this+0x14`, the
+/// Like [`d_dark_mask_load_material`] but the alpha selector comes from `this+0x14`, the
 /// `0x801C8330` last word is `1`, the two `0x802D2Fxx` selectors are swapped
 /// and `0x801C8E70` takes `(0,3,0)`.
 ///
@@ -124,7 +124,7 @@ pub unsafe fn fn_800cc2a0(object: u32, heap: u32, width: i32, height: i32) -> u3
 ///
 /// # Confidence
 /// high - the differential literals and the byte load are visible.
-pub unsafe fn fn_800cc390(this: usize) {
+pub unsafe fn d_dark_setting_mask_load_material(this: usize) {
     platform::call1(0x801C_6AC0, 1);
     platform::call7(0x801C_6AF0, 4, 0, 0, 0, 0, 2, 2);
     platform::call1(0x801C_4A20, 0);

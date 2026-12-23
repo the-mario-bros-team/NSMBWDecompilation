@@ -11,6 +11,7 @@ pub use from_bases::*;
 mod from_bases {
     use crate::game::bases::*;
     use crate::game::layouts::{DCharacterChangeSelectBase, FBase, LytPane};
+    use crate::game::layouts::{CharacterSelectContents, CharacterSelectModel, CharacterSelectPreview};
 
 
 /// Constructs the character-change select screen object.
@@ -26,7 +27,7 @@ mod from_bases {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `object` - newly allocated `0x2F4`-byte object (see [`fn_80601d50`]).
+/// * `object` - newly allocated `0x2F4`-byte object (see [`d_character_change_select_base_c_class_init`]).
 ///
 /// # Returns
 /// The same `object` pointer.
@@ -43,7 +44,7 @@ mod from_bases {
 /// # Confidence
 /// high - all stores and calls are visible; vtable addresses are raw data
 /// pointers.
-pub unsafe fn fn_80601d80(object: usize) -> usize {
+pub unsafe fn character_change_select_base_construct(object: usize) -> usize {
     let character_change_select_base = DCharacterChangeSelectBase::at(object);
     let fbase = FBase::at(object);
     abi_call1!(0x8006_C420, object);
@@ -174,7 +175,7 @@ pub unsafe fn fn_80602160(screen: usize) -> bool {
 ///
 /// # Confidence
 /// high - every branch and store is visible.
-pub unsafe fn fn_806023c0(screen: usize) {
+pub unsafe fn character_change_select_base_clear_player_no(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let selected = character_change_select_base.unk_2d8() as i32;
     let chosen = character_change_select_base.unk_284() as usize;
@@ -194,13 +195,14 @@ pub unsafe fn fn_806023c0(screen: usize) {
 
     if selected >= 0 {
         let manager = character_change_select_base.unk_7c() as usize;
+        let contents = CharacterSelectContents::at(manager);
         let actor = platform::read_u32(manager + selected as usize * 4 + 0x20C) as usize;
         let flags = LytPane::at(actor as usize).flags_bb();
         LytPane::at(actor as usize).set_flags_bb(flags & 0xFE);
 
         let saved = character_change_select_base.unk_2ec();
-        platform::write_u32(manager + 0x24C, 0);
-        platform::write_u32(manager + 0x234, saved);
+        contents.set_unk_24c(0);
+        contents.set_unk_234(saved);
     }
 
     // observed: game mode 3 keeps the selection index for the caller.
@@ -217,7 +219,7 @@ pub unsafe fn fn_806023c0(screen: usize) {
 /// against class `0x80371870`) and not already chosen. The first free slot is
 /// recorded in the chosen array and selected. If a slot is already selected it
 /// is validated and, when its player disappeared, removed from the array and
-/// cleared via [`fn_806023c0`].
+/// cleared via [`character_change_select_base_clear_player_no`].
 ///
 /// # Original
 /// `FUN_80602460`, `0x80602460`, 404 bytes,
@@ -240,7 +242,7 @@ pub unsafe fn fn_806023c0(screen: usize) {
 ///
 /// # Confidence
 /// medium - slot-array semantics are inferred; the control flow is explicit.
-pub unsafe fn fn_80602460(screen: usize) -> u32 {
+pub unsafe fn character_change_select_base_update_remocon(screen: usize) -> u32 {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     // observed: 0x802DCD70 is a compiler save-register thunk, not a getter.
     let selected = character_change_select_base.unk_2d8() as i32;
@@ -297,7 +299,7 @@ pub unsafe fn fn_80602460(screen: usize) -> u32 {
     if vmethod1(player, 0x10, 0x8037_1870) == 0 {
         let slots = character_change_select_base.unk_280() as usize;
         platform::write_u32(slots + slot_index * 4, 0);
-        fn_806023c0(screen);
+        character_change_select_base_clear_player_no(screen);
         return 1;
     }
     0
@@ -327,7 +329,7 @@ pub unsafe fn fn_80602460(screen: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four comparisons are fully explicit.
-pub unsafe fn fn_80602600(screen: usize, character: i32) -> bool {
+pub unsafe fn character_change_select_base_is_character_locked(screen: usize, character: i32) -> bool {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let states = character_change_select_base.unk_280() as usize;
     let characters = character_change_select_base.unk_28c() as usize;
@@ -374,7 +376,7 @@ pub unsafe fn fn_80602600(screen: usize, character: i32) -> bool {
 /// # Confidence
 /// medium - table contents are read from REL data; the state numbering is
 /// inferred from the surrounding screen code.
-pub unsafe fn fn_806026f0(screen: usize, side: i32, character: i32) {
+pub unsafe fn character_change_select_base_calc_contents_icon(screen: usize, side: i32, character: i32) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let mut mapped = platform::read_u32(crate::platform::rel(0x807C_6670) + character as usize * 4);
 
@@ -385,7 +387,7 @@ pub unsafe fn fn_806026f0(screen: usize, side: i32, character: i32) {
         _ => side,
     };
 
-    if fn_80602600(screen, preview) {
+    if character_change_select_base_is_character_locked(screen, preview) {
         mapped = match mapped {
             0 => 3,
             1 => 4,
@@ -395,10 +397,11 @@ pub unsafe fn fn_806026f0(screen: usize, side: i32, character: i32) {
     }
 
     let owner = character_change_select_base.unk_74() as usize;
+    let preview_view = CharacterSelectPreview::at(owner);
     if side == 0 {
-        platform::write_u32(owner + 0x290, mapped);
+        preview_view.set_unk_290(mapped);
     } else {
-        platform::write_u32(owner + 0x298, mapped);
+        preview_view.set_unk_298(mapped);
     }
 }
 
@@ -423,7 +426,7 @@ pub unsafe fn fn_806026f0(screen: usize, side: i32, character: i32) {
 ///
 /// # Confidence
 /// high - one table read and one store.
-pub unsafe fn fn_806027c0(screen: usize) {
+pub unsafe fn character_change_select_base_init_decided_character(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let index = (character_change_select_base.unk_2e0() as i32) as usize;
     character_change_select_base.set_unk_2d4(platform::read_u32(crate::platform::rel(0x807C_6680) + index * 4));
@@ -452,7 +455,7 @@ pub unsafe fn fn_806027c0(screen: usize) {
 ///
 /// # Confidence
 /// medium - the main.dol table's meaning is unknown.
-pub unsafe fn fn_806027e0(screen: usize) {
+pub unsafe fn character_change_select_base_init_option(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let slot = (character_change_select_base.unk_2d8() as i32) as usize;
     let main_index = platform::read_i32(0x8035_4E60 + slot * 4) as usize;
@@ -483,7 +486,7 @@ pub unsafe fn fn_806027e0(screen: usize) {
 ///
 /// # Confidence
 /// high - four identical stores.
-pub unsafe fn fn_80602810(screen: usize) {
+pub unsafe fn character_change_select_base_reset_indicator(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let view = character_change_select_base.unk_7c() as usize;
     for offset in [0x20Cusize, 0x210, 0x214, 0x218] {
@@ -496,7 +499,7 @@ pub unsafe fn fn_80602810(screen: usize) {
 /// Commits the selected slot as the active preview.
 ///
 /// Reads the preview id for the slot, toggles the two preview cursors, calls
-/// [`fn_806026f0`] for the left side, marks the owner dirty, and tells the
+/// [`character_change_select_base_calc_contents_icon`] for the left side, marks the owner dirty, and tells the
 /// player manager to enter state 2.
 ///
 /// # Original
@@ -519,7 +522,7 @@ pub unsafe fn fn_80602810(screen: usize) {
 ///
 /// # Confidence
 /// high - every store is visible.
-pub unsafe fn fn_80602860(screen: usize) {
+pub unsafe fn character_change_select_base_ready_contents(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let slot = (character_change_select_base.unk_2d8() as i32) as usize;
     let preview = platform::read_u32(crate::platform::rel(0x807C_66A0) + slot * 4);
@@ -530,16 +533,18 @@ pub unsafe fn fn_80602860(screen: usize) {
     LytPane::at(left as usize).set_flags_bb(LytPane::at(left as usize).flags_bb() & 0xFE | 1);
     LytPane::at(right as usize).set_flags_bb(LytPane::at(right as usize).flags_bb() & 0xFE);
 
-    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, preview as i32));
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || character_change_select_base_calc_contents_icon(screen, 0, preview as i32));
 
     let owner = character_change_select_base.unk_74() as usize;
-    platform::write_u8(owner + 0x29D, 1);
-    platform::write_u32(owner + 0x284, character_change_select_base.unk_2d8());
+    let preview_view = CharacterSelectPreview::at(owner);
+    preview_view.set_unk_29d(1);
+    preview_view.set_unk_284(character_change_select_base.unk_2d8());
 
     let saved = character_change_select_base.unk_2ec();
     let manager = character_change_select_base.unk_7c() as usize;
-    platform::write_u32(manager + 0x24C, 2);
-    platform::write_u32(manager + 0x234, saved);
+    let contents = CharacterSelectContents::at(manager);
+    contents.set_unk_24c(2);
+    contents.set_unk_234(saved);
 }
 
 /// Copies the selected layout widget transform to the player manager.
@@ -579,19 +584,20 @@ pub unsafe fn fn_80602900(screen: usize) {
     );
 
     let owner = character_change_select_base.unk_74() as usize;
-    platform::write_u32(owner + 0x100, transform.words[0]);
-    platform::write_u32(owner + 0x104, transform.words[1]);
-    platform::write_u32(owner + 0x108, transform.words[2]);
-    platform::write_u32(owner + 0x10C, transform.words[3]);
-    platform::write_u8(owner + 0x110, transform.tail);
+    let preview_view = CharacterSelectPreview::at(owner);
+    preview_view.set_unk_100(transform.words[0]);
+    preview_view.set_unk_104(transform.words[1]);
+    preview_view.set_unk_108(transform.words[2]);
+    preview_view.set_unk_10c(transform.words[3]);
+    preview_view.set_unk_110(transform.tail);
 }
 
 /// Confirms the highlighted player slot.
 ///
 /// In game mode 3 the already-selected slot must be in state 3; its actor is
 /// shown and the player manager enters state 3. Otherwise the current
-/// selection is cleared and [`fn_80602460`] tries to choose a free slot; on
-/// success the slot is marked state 1 then 2, [`fn_80602860`] runs, and the
+/// selection is cleared and [`character_change_select_base_update_remocon`] tries to choose a free slot; on
+/// success the slot is marked state 1 then 2, [`character_change_select_base_ready_contents`] runs, and the
 /// owner/preview fields are updated.
 ///
 /// # Original
@@ -607,7 +613,7 @@ pub unsafe fn fn_80602900(screen: usize) {
 ///
 /// # Side effects
 /// Many stores into the screen, owner, player manager, and actor visibility
-/// bytes; calls [`fn_80602810`], [`fn_80602460`], and [`fn_80602860`].
+/// bytes; calls [`character_change_select_base_reset_indicator`], [`character_change_select_base_update_remocon`], and [`character_change_select_base_ready_contents`].
 ///
 /// # Safety
 /// `screen` and all cached pointers must be valid.
@@ -615,10 +621,10 @@ pub unsafe fn fn_80602900(screen: usize) {
 /// # Confidence
 /// high - both game-mode branches are explicit; only the semantic names of the
 /// manager fields are inferred.
-pub unsafe fn fn_80602a10(screen: usize) {
+pub unsafe fn character_change_select_base_finalize_state_on_stage_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     // observed: Ghidra lost the argument of FUN_80602810; it is `screen`.
-    fn_80602810(screen);
+    character_change_select_base_reset_indicator(screen);
 
     let left = character_change_select_base.unk_278() as usize;
     let right = character_change_select_base.unk_27c() as usize;
@@ -630,43 +636,46 @@ pub unsafe fn fn_80602a10(screen: usize) {
         let states = character_change_select_base.unk_280() as usize;
         if platform::read_i32(states + slot * 4) == 3 {
             let manager = character_change_select_base.unk_7c() as usize;
-            platform::write_u32(manager + 0x23C, slot as u32);
-            platform::write_u32(manager + 0x248, 3);
+            let contents = CharacterSelectContents::at(manager);
+            contents.set_unk_23c(slot as u32);
+            contents.set_unk_248(3);
 
             let actor = platform::read_u32(manager + slot * 4 + 0x20C) as usize;
             let flags = LytPane::at(actor as usize).flags_bb();
             LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 
             let saved = character_change_select_base.unk_2ec();
-            platform::write_u32(manager + 0x24C, 1);
-            platform::write_u32(manager + 0x234, saved);
+            contents.set_unk_24c(1);
+            contents.set_unk_234(saved);
         }
         return;
     }
 
     character_change_select_base.set_unk_2d8(0xFFFF_FFFF);
-    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || character_change_select_base_update_remocon(screen)) != 0 {
         let manager = character_change_select_base.unk_7c() as usize;
+        let contents_2 = CharacterSelectContents::at(manager);
         let slot = character_change_select_base.unk_2d8();
-        platform::write_u32(manager + 0x23C, slot);
-        platform::write_u32(manager + 0x248, 3);
+        contents_2.set_unk_23c(slot);
+        contents_2.set_unk_248(3);
 
         let actor = platform::read_u32(manager + slot as usize * 4 + 0x20C) as usize;
         let flags = LytPane::at(actor as usize).flags_bb();
         LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 
         let saved = character_change_select_base.unk_2ec();
-        platform::write_u32(manager + 0x24C, 0);
-        platform::write_u32(manager + 0x234, saved);
+        contents_2.set_unk_24c(0);
+        contents_2.set_unk_234(saved);
 
         let states = character_change_select_base.unk_280() as usize;
         platform::write_u32(states + slot as usize * 4, 1);
 
-        crate::platform::in_frame(crate::platform::rel(0x8060_2860u32), || fn_80602860(screen));
+        crate::platform::in_frame(crate::platform::rel(0x8060_2860u32), || character_change_select_base_ready_contents(screen));
 
         let owner = character_change_select_base.unk_78() as usize;
-        platform::write_u32(owner + 0x264, character_change_select_base.unk_2e0());
-        platform::write_u8(owner + 0x269, 1);
+        let preview_view = CharacterSelectPreview::at(owner);
+        preview_view.set_unk_264(character_change_select_base.unk_2e0());
+        preview_view.set_unk_269(1);
 
         let states = character_change_select_base.unk_280() as usize;
         platform::write_u32(states + slot as usize * 4, 2);
@@ -699,7 +708,7 @@ pub unsafe fn fn_80602a10(screen: usize) {
 ///
 /// # Confidence
 /// high - the branch and three stores are explicit.
-pub unsafe fn fn_80602b70(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     abi_call3!(0x800C_93D0, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 2, 0);
 
@@ -734,7 +743,7 @@ pub unsafe fn fn_80602b70(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80602460`], sound `0x80195380` with ids `0x79`/`0x7F`, and the
+/// Calls [`character_change_select_base_update_remocon`], sound `0x80195380` with ids `0x79`/`0x7F`, and the
 /// interface at `+0x228` with state object `0x80822B98` on success.
 ///
 /// # Safety
@@ -742,7 +751,7 @@ pub unsafe fn fn_80602b70(screen: usize) {
 ///
 /// # Confidence
 /// medium - the sound ids and "decide" role are inferred from the call shape.
-pub unsafe fn fn_80602db0(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_connect_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let mut accepted = false;
 
@@ -755,7 +764,7 @@ pub unsafe fn fn_80602db0(screen: usize) {
         // unknown: 0x80195380 queues a sound effect; 0x79 is a UI id.
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
         accepted = true;
-    } else if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) != 0 {
+    } else if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || character_change_select_base_update_remocon(screen)) != 0 {
         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7F, 1);
         accepted = true;
     }
@@ -771,7 +780,7 @@ pub unsafe fn fn_80602db0(screen: usize) {
 /// Cancels the pending change or commits it when a slot is already prepared.
 ///
 /// If no slot is selected, or its state is 0, the selection is cleared and the
-/// owner is marked for cancel; otherwise [`fn_80602860`] re-applies the
+/// owner is marked for cancel; otherwise [`character_change_select_base_ready_contents`] re-applies the
 /// selected preview. In both cases the second layout plays animation 0 and the
 /// screen is marked dirty.
 ///
@@ -787,7 +796,7 @@ pub unsafe fn fn_80602db0(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806023c0`] or [`fn_80602860`], writes cursor flags and owner
+/// Calls [`character_change_select_base_clear_player_no`] or [`character_change_select_base_ready_contents`], writes cursor flags and owner
 /// dirty bytes, then `0x800C92F0(layout, 0, 0)`.
 ///
 /// # Safety
@@ -795,7 +804,7 @@ pub unsafe fn fn_80602db0(screen: usize) {
 ///
 /// # Confidence
 /// high - both branches and all stores are explicit.
-pub unsafe fn fn_80603060(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_button_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let selected = character_change_select_base.unk_2d8() as i32;
     let slot_state = if selected >= 0 {
@@ -806,7 +815,7 @@ pub unsafe fn fn_80603060(screen: usize) {
     };
 
     if selected < 0 || slot_state == 0 {
-        fn_806023c0(screen);
+        character_change_select_base_clear_player_no(screen);
 
         let left = character_change_select_base.unk_278() as usize;
         let right = character_change_select_base.unk_27c() as usize;
@@ -817,7 +826,7 @@ pub unsafe fn fn_80603060(screen: usize) {
         platform::write_u8(character_change_select_base.unk_78() as usize + 0x26B, 1);
     } else {
         // observed: Ghidra lost the argument of FUN_80602860; it is `screen`.
-        crate::platform::in_frame(crate::platform::rel(0x8060_2860u32), || fn_80602860(screen));
+        crate::platform::in_frame(crate::platform::rel(0x8060_2860u32), || character_change_select_base_ready_contents(screen));
     }
 
     abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 0, 0);
@@ -849,7 +858,7 @@ pub unsafe fn fn_80603060(screen: usize) {
 ///
 /// # Confidence
 /// high - one call and one store.
-pub unsafe fn fn_806034d0(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_move_anime_start_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
     character_change_select_base.set_unk_296(1);
@@ -874,7 +883,7 @@ pub unsafe fn fn_806034d0(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x80195380`, `0x800C92F0`, and [`fn_806026f0`]; writes the owner's
+/// Calls `0x80195380`, `0x800C92F0`, and [`character_change_select_base_calc_contents_icon`]; writes the owner's
 /// `+0x264` and `screen + 0x296`.
 ///
 /// # Safety
@@ -883,7 +892,7 @@ pub unsafe fn fn_806034d0(screen: usize) {
 /// # Confidence
 /// high - both direction branches, the preview call, and the stores are
 /// explicit.
-pub unsafe fn fn_80603570(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_move_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x78, 1);
 
@@ -896,10 +905,11 @@ pub unsafe fn fn_80603570(screen: usize) {
         abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 2, 0);
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 1, character_change_select_base.unk_2e0() as i32));
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || character_change_select_base_calc_contents_icon(screen, 1, character_change_select_base.unk_2e0() as i32));
 
     let owner = character_change_select_base.unk_78() as usize;
-    platform::write_u32(owner + 0x264, character_change_select_base.unk_2e0());
+    let preview_view = CharacterSelectPreview::at(owner);
+    preview_view.set_unk_264(character_change_select_base.unk_2e0());
     character_change_select_base.set_unk_296(1);
 }
 
@@ -925,10 +935,11 @@ pub unsafe fn fn_80603570(screen: usize) {
 ///
 /// # Confidence
 /// high - the two guards and the dispatch are explicit.
-pub unsafe fn fn_80603610(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_move_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let owner = character_change_select_base.unk_78() as usize;
-    if platform::read_u8(owner + 0x26A) == 0
+    let preview_view = CharacterSelectPreview::at(owner);
+    if preview_view.unk_26a() == 0
         && abi_call2!(0x800C_9610, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0
     {
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2C58));
@@ -937,7 +948,7 @@ pub unsafe fn fn_80603610(screen: usize) {
 
 /// Undoes the side preview after the direction animation.
 ///
-/// This is the inverse of [`fn_80603570`]: direction 4 plays layout animation 3,
+/// This is the inverse of [`character_change_select_base_initialize_state_move_anime_end_wait`]: direction 4 plays layout animation 3,
 /// direction 5 plays animation 2, then it applies the left-side preview
 /// (`side = 0`) and clears `+0x296`.
 ///
@@ -953,14 +964,14 @@ pub unsafe fn fn_80603610(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x800C93D0` and [`fn_806026f0`]; writes `screen + 0x296`.
+/// Calls `0x800C93D0` and [`character_change_select_base_calc_contents_icon`]; writes `screen + 0x296`.
 ///
 /// # Safety
 /// `screen` must be a live select-screen object.
 ///
 /// # Confidence
 /// high - both direction branches and the preview call are explicit.
-pub unsafe fn fn_80603680(screen: usize) {
+pub unsafe fn character_change_select_base_finalize_state_move_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     // observed: the C reloads +0x2A0 for the second test; keep both loads.
     if (character_change_select_base.unk_2a0() as i32) == 4 {
@@ -971,7 +982,7 @@ pub unsafe fn fn_80603680(screen: usize) {
         abi_call3!(0x800C_93D0, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 2, 0);
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, character_change_select_base.unk_2e0() as i32));
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || character_change_select_base_calc_contents_icon(screen, 0, character_change_select_base.unk_2e0() as i32));
     character_change_select_base.set_unk_296(0);
 }
 
@@ -989,7 +1000,7 @@ pub unsafe fn fn_80603680(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806026f0`] with the preview id at `+0x2E0`, queries the layout
+/// Calls [`character_change_select_base_calc_contents_icon`] with the preview id at `+0x2E0`, queries the layout
 /// animation, then dispatches `0x80822B18` when no slot is selected or
 /// `0x80822C18` otherwise.
 ///
@@ -998,9 +1009,9 @@ pub unsafe fn fn_80603680(screen: usize) {
 ///
 /// # Confidence
 /// high - the branch and both state addresses are explicit.
-pub unsafe fn fn_80603110(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_button_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
-    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || character_change_select_base_calc_contents_icon(
         screen,
         0,
         character_change_select_base.unk_2e0() as i32,
@@ -1029,7 +1040,7 @@ pub unsafe fn fn_80603110(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806026f0`] with the preview id, then dispatches `0x80822C58` when
+/// Calls [`character_change_select_base_calc_contents_icon`] with the preview id, then dispatches `0x80822C58` when
 /// the owner at `[+0x78]` has a clear `+0x26A` byte.
 ///
 /// # Safety
@@ -1037,30 +1048,31 @@ pub unsafe fn fn_80603110(screen: usize) {
 ///
 /// # Confidence
 /// high - the two operations are explicit.
-pub unsafe fn fn_806031d0(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_arrow_disp_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
-    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || character_change_select_base_calc_contents_icon(
         screen,
         0,
         character_change_select_base.unk_2e0() as i32,
     ));
 
     let owner = character_change_select_base.unk_78() as usize;
-    if platform::read_u8(owner + 0x26A) == 0 {
+    let preview_view = CharacterSelectPreview::at(owner);
+    if preview_view.unk_26a() == 0 {
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2C58));
     }
 }
 
 /// Cycles the character preview, or accepts the current slot.
 ///
-/// The function first calls [`fn_80602460`]. A non-zero result clears the
+/// The function first calls [`character_change_select_base_update_remocon`]. A non-zero result clears the
 /// selection (`+0x2D8 = -1`) and dispatches `0x80822B98`. Otherwise it
 /// re-applies the preview and asks the player actor's virtual `+0x20` with
 /// `0x900`. When that answer is zero it treats the record at
 /// `0x80429F50[selected + 1]` as the input source: bit 3 advances the preview
 /// (2 -> 3), bit 2 rewinds it (3 -> 2), and the dispatch state is
 /// `0x80822CD8`. When the virtual answer is non-zero it maps the preview id
-/// through table `0x807C66B0`, rejects duplicates with [`fn_80602600`],
+/// through table `0x807C66B0`, rejects duplicates with [`character_change_select_base_is_character_locked`],
 /// advances the counter at `[+0x288]`, clamps it to `+0x2E8`, plays sound id 3
 /// in non-mode-3 games, and dispatches `0x80822D18`.
 ///
@@ -1089,16 +1101,16 @@ pub unsafe fn fn_806031d0(screen: usize) {
 /// # Confidence
 /// medium - the flow is explicit; the exact meaning of the input bits and the
 /// `0x900` virtual argument is inferred.
-pub unsafe fn fn_80603260(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_select_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
-    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || character_change_select_base_update_remocon(screen)) != 0 {
         character_change_select_base.set_unk_2d8(0xFFFF_FFFF);
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2B98));
         return;
     }
 
     let preview = character_change_select_base.unk_2e0() as i32;
-    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || fn_806026f0(screen, 0, preview));
+    crate::platform::in_frame(crate::platform::rel(0x8060_26F0u32), || character_change_select_base_calc_contents_icon(screen, 0, preview));
 
     let selected = character_change_select_base.unk_2d8() as i32;
     let player =
@@ -1117,7 +1129,8 @@ pub unsafe fn fn_80603260(screen: usize) {
             character_change_select_base.set_unk_2a0(5);
             character_change_select_base.set_unk_2e0((preview + 1) as u32);
             let owner = character_change_select_base.unk_78() as usize;
-            platform::write_u32(owner + 600, 1);
+            let preview_view = CharacterSelectPreview::at(owner);
+            preview_view.set_unk_258(1);
             vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2CD8));
             return;
         }
@@ -1132,7 +1145,8 @@ pub unsafe fn fn_80603260(screen: usize) {
         character_change_select_base.set_unk_2a0(4);
         character_change_select_base.set_unk_2e0((preview - 1) as u32);
         let owner = character_change_select_base.unk_78() as usize;
-        platform::write_u32(owner + 600, 2);
+        let preview_view_2 = CharacterSelectPreview::at(owner);
+        preview_view_2.set_unk_258(2);
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2CD8));
         return;
     }
@@ -1141,9 +1155,9 @@ pub unsafe fn fn_80603260(screen: usize) {
     // rejects a character already used by another ready slot.
     let mapped = platform::read_i32(elem(crate::platform::rel(0x807C_66B0), preview, 4));
     let duplicate = match mapped {
-        3 => fn_80602600(screen, 1),
-        2 => fn_80602600(screen, 3),
-        1 => fn_80602600(screen, 2),
+        3 => character_change_select_base_is_character_locked(screen, 1),
+        2 => character_change_select_base_is_character_locked(screen, 3),
+        1 => character_change_select_base_is_character_locked(screen, 2),
         _ => false,
     };
     if duplicate {
@@ -1167,7 +1181,7 @@ pub unsafe fn fn_80603260(screen: usize) {
 
 /// Commits the current preview as the selected character.
 ///
-/// Copies the preview id through [`fn_806027c0`], sets the owner/select dirty
+/// Copies the preview id through [`character_change_select_base_init_decided_character`], sets the owner/select dirty
 /// bytes, plays confirmation sound `0x79`, and records state 3 plus the preview
 /// id in the three four-entry arrays at `+0x280`, `+0x28C`, and `+0x290`.
 ///
@@ -1193,15 +1207,17 @@ pub unsafe fn fn_80603260(screen: usize) {
 ///
 /// # Confidence
 /// high - every store and the sound call are explicit.
-pub unsafe fn fn_80603700(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_hit_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
-    fn_806027c0(screen);
+    character_change_select_base_init_decided_character(screen);
 
     let owner = character_change_select_base.unk_78() as usize;
-    platform::write_u8(owner + 0x26B, 1);
+    let preview_view_2 = CharacterSelectPreview::at(owner);
+    preview_view_2.set_unk_26b(1);
 
     let preview_owner = character_change_select_base.unk_74() as usize;
-    platform::write_u8(preview_owner + 0x29E, 1);
+    let preview_view = CharacterSelectPreview::at(preview_owner);
+    preview_view.set_unk_29e(1);
     character_change_select_base.set_unk_296(1);
 
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
@@ -1230,7 +1246,7 @@ pub unsafe fn fn_80603700(screen: usize) {
 // chosen player slot at `+0x2D8`, the owner slot at `+0x2DC`, the preview id
 // source at `+0x2E0`, the counter pointer at `+0x288` and the dirty byte at
 // `+0x296`. `0x80354E60` is the shared four-word chosen-slot array.
-// Start with [`fn_80603860`] (placement) and [`fn_80603a10`] (sound + state).
+// Start with [`character_change_select_base_initialize_state_exit_anime_end_for_player_on_stage_wait`] (placement) and [`character_change_select_base_initialize_state_player_on_stage_wait`] (sound + state).
 // ---------------------------------------------------------------------------
 
 /// Places the previewed character's model in the selected player slot.
@@ -1260,7 +1276,7 @@ pub unsafe fn fn_80603700(screen: usize) {
 /// # Confidence
 /// medium - every load, store and call is literal; the `+0x2A4` triple is
 /// `// inferred:` as the owner's position from its destination `+0xAC`.
-pub unsafe fn fn_80603860(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_exit_anime_end_for_player_on_stage_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let preview = character_change_select_base.unk_2d4() as i32;
     let owner = character_change_select_base.unk_2dc() as i32;
@@ -1270,12 +1286,14 @@ pub unsafe fn fn_80603860(screen: usize) {
     let position_z = platform::read_u32(record + 0x2AC);
 
     let player = ptr_at(elem(screen + 0x80, preview, 4));
-    platform::write_u32(player + 0x22C, position_x);
-    platform::write_u32(player + 0x230, position_y);
-    platform::write_u32(player + 0x234, position_z);
+    let model_view = CharacterSelectModel::at(player);
+    model_view.set_unk_22c(position_x);
+    model_view.set_unk_230(position_y);
+    model_view.set_unk_234(position_z);
 
     // observed: the C re-reads the player record before the second store block.
     let player = ptr_at(elem(screen + 0x80, preview, 4));
+    let model_view_2 = CharacterSelectModel::at(player);
     // observed: the folded 2^52 sequence converts the u16 at
     // `*(0x8042A480) + 4` to a float; `0x807C66C8` is the subtrahend.
     let raw = platform::read_u16(ptr_at(ptr_at(0x8042_A480)) + 4) as u64;
@@ -1283,13 +1301,14 @@ pub unsafe fn fn_80603860(screen: usize) {
         f64::from_bits(0x4330_0000_0000_0000 | raw) - read_f64(crate::platform::rel(0x807C_66C8));
     let scaled = converted as f32 / platform::read_f32(screen + DCharacterChangeSelectBase::OFFSET_LAYOUT + 0x74)
         + platform::read_f32(crate::platform::rel(0x807C_66C0)) * platform::read_f32(crate::platform::rel(0x807C_7C30));
-    platform::write_f32(player + 0xAC, scaled);
-    platform::write_u32(player + 0xB0, position_y);
-    platform::write_u32(player + 0xB4, position_z);
+    model_view_2.set_unk_ac(scaled);
+    model_view_2.set_unk_b0(position_y);
+    model_view_2.set_unk_b4(position_z);
 
     let player = ptr_at(elem(screen + 0x80, preview, 4));
-    platform::write_u8(player + 0x267, 1);
-    platform::write_u8(player + 0x261, 1);
+    let model_view_3 = CharacterSelectModel::at(player);
+    model_view_3.set_unk_267(1);
+    model_view_3.set_unk_261(1);
 
     abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 4, 0);
     character_change_select_base.set_unk_296(1);
@@ -1317,7 +1336,7 @@ pub unsafe fn fn_80603860(screen: usize) {
 ///
 /// # Confidence
 /// high - the query, the guard and the dispatch are literal.
-pub unsafe fn fn_80603990(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_exit_anime_end_for_player_on_stage_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2DD8));
     }
@@ -1355,7 +1374,7 @@ pub unsafe fn fn_80603990(screen: usize) {
 ///
 /// # Confidence
 /// high - all six sound ids, the two guards and every store are literal.
-pub unsafe fn fn_80603a10(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_player_on_stage_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let preview = character_change_select_base.unk_2d4() as i32;
 
@@ -1381,12 +1400,13 @@ pub unsafe fn fn_80603a10(screen: usize) {
     platform::write_u32(elem(0x8035_4E60, selected, 4), preview as u32);
 
     let player = ptr_at(elem(screen + 0x80, preview, 4));
-    if platform::read_u8(player + 0x262) == 0 && platform::read_u8(player + 0x263) == 0 {
-        platform::write_u8(player + 0x263, 1);
-        platform::write_u32(player + 0x23C, 2);
-        platform::write_u32(player + 0x240, 1);
-        platform::write_u32(player + 0x250, platform::read_u32(crate::platform::rel(0x807C_66D0)));
-        platform::write_u8(player + 0x265, 1);
+    let model_view = CharacterSelectModel::at(player);
+    if model_view.unk_262() == 0 && model_view.unk_263() == 0 {
+        model_view.set_unk_263(1);
+        model_view.set_unk_23c(2);
+        model_view.set_unk_240(1);
+        model_view.set_unk_250(platform::read_u32(crate::platform::rel(0x807C_66D0)));
+        model_view.set_unk_265(1);
     }
 
     let player = ptr_at(elem(
@@ -1400,7 +1420,7 @@ pub unsafe fn fn_80603a10(screen: usize) {
 
 /// Cancels or accepts the current player slot after the slot scan.
 ///
-/// When [`fn_80602460`] reports no change, the function checks player slot
+/// When [`character_change_select_base_update_remocon`] reports no change, the function checks player slot
 /// `+0x2D8` through `0x800B53A0`; a live player plays sound `0x7A`, decrements
 /// the counter behind `+0x288` (clamped at zero) and queues `0x80822E58`.
 /// Otherwise the function marks `+0x299`, the preview record's `+0x269`, the
@@ -1430,9 +1450,9 @@ pub unsafe fn fn_80603a10(screen: usize) {
 /// # Confidence
 /// medium - the calls and stores are literal; the counter's unit and the two
 /// state objects' meaning are inferred from the surrounding handlers.
-pub unsafe fn fn_80603c60(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_player_disp(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
-    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || fn_80602460(screen)) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || character_change_select_base_update_remocon(screen)) == 0 {
         let slot = character_change_select_base.unk_2d8();
         if abi_call1!(0x800B_53A0, slot) != 0 {
             abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
@@ -1479,7 +1499,7 @@ pub unsafe fn fn_80603c60(screen: usize) {
 /// # Confidence
 /// high - both visibility updates, the animation and the two stores are
 /// literal.
-pub unsafe fn fn_80603eb0(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_player_exit_end_clear_wa_ku(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let pane = ptr_at(screen + 0x278);
     LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
@@ -1491,8 +1511,9 @@ pub unsafe fn fn_80603eb0(screen: usize) {
     let setting = character_change_select_base.unk_2ec();
     character_change_select_base.set_unk_296(1);
     let record = ptr_at(screen + 0x7C);
-    platform::write_u32(record + 0x24C, 0);
-    platform::write_u32(record + 0x234, setting);
+    let contents = CharacterSelectContents::at(record);
+    contents.set_unk_24c(0);
+    contents.set_unk_234(setting);
 }
 
 /// Dispatches the empty-selection state once animation `-1` has finished.
@@ -1517,7 +1538,7 @@ pub unsafe fn fn_80603eb0(screen: usize) {
 ///
 /// # Confidence
 /// high - the query, guard and dispatch are literal.
-pub unsafe fn fn_80603f30(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_player_exit_end_clear_wa_ku(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2B58));
     }
@@ -1539,7 +1560,7 @@ pub unsafe fn fn_80603f30(screen: usize) {
 ///
 /// # Side effects
 /// Sets the `+0x264` pane visible, clears `+0x278` and sets `+0x27C`, calls
-/// [`fn_80602810`], and when a slot is selected marks its row in the interface
+/// [`character_change_select_base_reset_indicator`], and when a slot is selected marks its row in the interface
 /// record (`+0x23C`, `+0x248 = 3`, pane visibility, `+0x24C = 2`,
 /// `+0x234 = +0x2EC`). It then sets `+0x296`, clears `+0x2A0`, starts animation
 /// `0` and sets the two owner dirty bytes.
@@ -1551,7 +1572,7 @@ pub unsafe fn fn_80603f30(screen: usize) {
 /// # Confidence
 /// high - the guard and every store are explicit; the "selected row" reading
 /// follows the identical store pattern in [`fn_806060a0`].
-pub unsafe fn fn_80603fa0(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_connect_cut_enter_wait_window_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let pane = ptr_at(screen + 0x264);
     LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
@@ -1560,20 +1581,22 @@ pub unsafe fn fn_80603fa0(screen: usize) {
     let pane = ptr_at(screen + 0x27C);
     LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
-    fn_80602810(screen);
+    character_change_select_base_reset_indicator(screen);
 
     let selected = character_change_select_base.unk_2d8() as i32;
     if selected >= 0 {
         let record = ptr_at(screen + 0x7C);
-        platform::write_u32(record + 0x23C, selected as u32);
-        platform::write_u32(record + 0x248, 3);
+        let contents = CharacterSelectContents::at(record);
+        contents.set_unk_23c(selected as u32);
+        contents.set_unk_248(3);
         let pane = ptr_at(record + selected as usize * 4 + 0x20C);
         LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
         let setting = character_change_select_base.unk_2ec();
         let record = ptr_at(screen + 0x7C);
-        platform::write_u32(record + 0x24C, 2);
-        platform::write_u32(record + 0x234, setting);
+        let contents_2 = CharacterSelectContents::at(record);
+        contents_2.set_unk_24c(2);
+        contents_2.set_unk_234(setting);
     }
 
     character_change_select_base.set_unk_296(1);
@@ -1605,7 +1628,7 @@ pub unsafe fn fn_80603fa0(screen: usize) {
 ///
 /// # Confidence
 /// high - the query and both branches are literal.
-pub unsafe fn fn_80604090(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_connect_cut_enter_wait_window_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     if abi_call2!(0x800C_9610, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         if (character_change_select_base.unk_2d8() as i32) < 0 {
@@ -1637,7 +1660,7 @@ pub unsafe fn fn_80604090(screen: usize) {
 ///
 /// # Confidence
 /// high - two literal operations.
-pub unsafe fn fn_80604130(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_exit_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     abi_call3!(0x800C_92F0, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 4, 0);
     character_change_select_base.set_unk_296(1);
@@ -1665,7 +1688,7 @@ pub unsafe fn fn_80604130(screen: usize) {
 ///
 /// # Confidence
 /// high - the query, guard and dispatch are literal.
-pub unsafe fn fn_80604170(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DCharacterChangeSelectBase::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2A58));
     }
@@ -1756,17 +1779,17 @@ pub unsafe fn fn_80601f50(this: usize, free: i32) -> usize {
 /// Nothing; the constructor's result is discarded, matching the C.
 ///
 /// # Side effects
-/// Calls the allocator at `0x801628C0` and, on success, [`fn_80601d80`].
+/// Calls the allocator at `0x801628C0` and, on success, [`character_change_select_base_construct`].
 ///
 /// # Safety
 /// Must run on the target allocator.
 ///
 /// # Confidence
 /// high - allocation size and constructor call are explicit.
-pub unsafe fn fn_80601d50() -> usize {
+pub unsafe fn d_character_change_select_base_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x2F4) as usize;
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8060_1D80u32), || fn_80601d80(object))
+        crate::platform::in_frame(crate::platform::rel(0x8060_1D80u32), || character_change_select_base_construct(object))
     } else {
         0
     }
@@ -2124,6 +2147,7 @@ pub use from_player::*;
 mod from_player {
     use crate::game::player::*;
     use crate::game::layouts::{DCharacterChangeSelectBase};
+    use crate::game::layouts::{CharacterSelectModel};
 
 
 // ---------------------------------------------------------------------------
@@ -2135,8 +2159,8 @@ mod from_player {
 ///
 /// The body runs only when the `+0x299` dirty byte is set. In game mode `3`
 /// with a selected slot whose state is `3`, it:
-/// 1. refreshes the preview tables through [`crate::game::bases::fn_806027e0`]
-///    and [`crate::game::bases::fn_806027c0`];
+/// 1. refreshes the preview tables through [`crate::game::bases::character_change_select_base_init_option`]
+///    and [`crate::game::bases::character_change_select_base_init_decided_character`];
 /// 2. reads three words at `+0x2A4 + preview_slot * 0xC` (a per-player color
 ///    or transform block);
 /// 3. copies `+0x2F0`, those three words into the actor's `+0x25C`,
@@ -2168,7 +2192,7 @@ mod from_player {
 /// # Confidence
 /// medium - the flow is explicit; the exact meaning of the color/transform
 /// block at `+0x2A4` and the `+0x25C` field is inferred from the copies.
-pub unsafe fn fn_80602c20(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     if character_change_select_base.unk_299() == 0 {
         return;
@@ -2181,8 +2205,8 @@ pub unsafe fn fn_80602c20(screen: usize) {
     // element address is formed with signed arithmetic exactly as in the C.
     let state_entry = states.wrapping_add((slot as isize).wrapping_mul(4)) as usize;
     if mode == 3 && platform::read_i32(state_entry) == 3 {
-        crate::game::bases::fn_806027e0(screen);
-        crate::game::bases::fn_806027c0(screen);
+        crate::game::bases::character_change_select_base_init_option(screen);
+        crate::game::bases::character_change_select_base_init_decided_character(screen);
 
         let block_offset = ((character_change_select_base.unk_2dc() as i32) as isize).wrapping_mul(0x0C);
         let block = (screen as isize).wrapping_add(block_offset) as usize;
@@ -2195,13 +2219,14 @@ pub unsafe fn fn_80602c20(screen: usize) {
             .wrapping_add(preview.wrapping_mul(4))
             .wrapping_add(0x80) as usize;
         let actor = platform::read_u32(actor_address) as usize;
-        platform::write_u32(actor + 0x25C, character_change_select_base.unk_2f0());
-        platform::write_u32(actor + 0x22C, x);
-        platform::write_u32(actor + 0x230, y);
-        platform::write_u32(actor + 0x234, z);
-        platform::write_u32(actor + 0xAC, x);
-        platform::write_u32(actor + 0xB0, y);
-        platform::write_u32(actor + 0xB4, z);
+        let model_view = CharacterSelectModel::at(actor);
+        model_view.set_unk_25c(character_change_select_base.unk_2f0());
+        model_view.set_unk_22c(x);
+        model_view.set_unk_230(y);
+        model_view.set_unk_234(z);
+        model_view.set_unk_ac(f32::from_bits(x));
+        model_view.set_unk_b0(y);
+        model_view.set_unk_b4(z);
 
         call_interface_slot(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2E18));
     } else if mode == 3 || slot < 0 {
@@ -2218,7 +2243,7 @@ pub unsafe fn fn_80602c20(screen: usize) {
 /// Confirms the selected player slot, plays the confirmation sound, and
 /// dispatches the success or failure state object.
 ///
-/// The function first calls [`crate::game::bases::fn_80602460`] (first-free /
+/// The function first calls [`crate::game::bases::character_change_select_base_update_remocon`] (first-free /
 /// validate slot). If that succeeds it resolves the player object from the
 /// global pointer array at `0x80377C88`, calls its vtable slot `+0x20` with
 /// `0x900`, and on a non-zero result plays sound `0x79` and dispatches
@@ -2246,9 +2271,9 @@ pub unsafe fn fn_80602c20(screen: usize) {
 /// # Confidence
 /// medium - the call sequence is explicit; the vtable slot `+0x20` and sound
 /// id `0x79` are observed but their semantic roles are inferred.
-pub unsafe fn fn_80602ee0(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_select_start_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
-    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || crate::game::bases::fn_80602460(screen)) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8060_2460u32), || crate::game::bases::character_change_select_base_update_remocon(screen)) == 0 {
         let slot = (character_change_select_base.unk_2d8() as i32) as isize;
         let player_entry = (0x8037_7C88usize as isize)
             .wrapping_add(slot.wrapping_mul(4)) as usize;
@@ -2291,7 +2316,7 @@ pub unsafe fn fn_80602ee0(screen: usize) {
 ///
 /// # Confidence
 /// high - two explicit operations.
-pub unsafe fn fn_80602fb0(screen: usize) {
+pub unsafe fn character_change_select_base_initialize_state_button_exit_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     platform::call3(0x800C_92F0, character_change_select_base.layout().addr, 4, 0);
     character_change_select_base.set_unk_296(1);
@@ -2323,7 +2348,7 @@ pub unsafe fn fn_80602fb0(screen: usize) {
 ///
 /// # Confidence
 /// high - the query, branch, and dispatch are explicit.
-pub unsafe fn fn_80602ff0(screen: usize) {
+pub unsafe fn character_change_select_base_execute_state_button_exit_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     if platform::call2(0x800C_9610, character_change_select_base.layout().addr, 0xFFFF_FFFF) == 0 {
         call_interface_slot(screen + DCharacterChangeSelectBase::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2BD8));

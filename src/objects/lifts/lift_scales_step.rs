@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaLiftScalesStep, FBase};
 use crate::game::layouts::{DaLiftScalesStepActor, DaLiftScalesStepRider};
+use crate::game::layouts::{DaLiftScalesStepNode};
 
 
 /// Constructs the actor whose class vtable is `0x807FBA7C`.
@@ -39,7 +40,7 @@ use crate::game::layouts::{DaLiftScalesStepActor, DaLiftScalesStepRider};
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_806db0e0(actor: usize) {
+pub unsafe fn da_lift_scales_step_c(actor: usize) {
     // observed: 0x802DCD68 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_BA7C));
@@ -106,7 +107,7 @@ pub unsafe fn fn_806db0e0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears the per-player flags at `+0x584..+0x589`, the rider counter `+0x56C`
+/// Clears the per-player flags at `+0x584..+0x587`, the rider counter `+0x56C`
 /// and the span `+0x57C`, then walks the `+0x500` child list: every player adds
 /// one to the counter, plus one for kind `2` with a `0x1520` rider and one when
 /// the virtual `+0x3C8` test succeeds. Each player's flag becomes `1` (plain
@@ -133,7 +134,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
 
     let mut node = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_500() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = DaLiftScalesStepNode::at(node).unk_4() as usize;
         let kind = DActor::at(rider).kind();
         if kind == 1 || kind == 2 {
             let pointer = actor_method0(rider, 0x6C) as usize;
@@ -173,10 +174,10 @@ pub unsafe fn fn_806db6e0(this: usize) {
         }
 
         crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_588(1);
-        let distance = platform::read_f32(node + 0x24);
+        let distance = DaLiftScalesStepNode::at(node).unk_24();
         let span = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_57c() + (distance - crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_578());
         crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_57c(span);
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftScalesStepNode::at(node).unk_c() as usize;
     }
 
     let mut change = 0u32;
@@ -332,7 +333,7 @@ pub unsafe fn fn_806dba30(actor: usize) -> u8 {
 /// # Confidence
 /// medium - the second and third calls are literal; the export prints the first
 /// one without arguments, so `this` is `// inferred:` to still be in `r3`.
-pub unsafe fn fn_806dbae0(this: usize) {
+pub unsafe fn execute_state_release_806dbae0(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);
     abi_call2!(0x8006_4F50, this, 0);
@@ -359,7 +360,7 @@ pub unsafe fn fn_806dbae0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the interface offset are literal.
-pub unsafe fn fn_806dbb20(this: usize) {
+pub unsafe fn initialize_state_no_disp_806dbb20(this: usize) {
     abi_call1!(0x800D_AED0, this + 0x4F0);
     fn_806db9d0(this);
 }
@@ -379,14 +380,14 @@ pub unsafe fn fn_806dbb20(this: usize) {
 ///
 /// # Side effects
 /// Calls `0x800DAE80(+0x4F0)` and clears the four flags with [`fn_806db9d0`].
-/// This is the counterpart of [`fn_806dbb20`], which uses `0x800DAED0`.
+/// This is the counterpart of [`initialize_state_no_disp_806dbb20`], which uses `0x800DAED0`.
 ///
 /// # Safety
 /// `this` must be live.
 ///
 /// # Confidence
 /// high - both calls and the interface offset are literal.
-pub unsafe fn fn_806dbb80(this: usize) {
+pub unsafe fn initialize_state_disp(this: usize) {
     abi_call1!(0x800D_AE80, this + 0x4F0);
     fn_806db9d0(this);
 }
@@ -415,7 +416,7 @@ pub unsafe fn fn_806dbb80(this: usize) {
 /// medium - the copy and the virtual slot are literal; the export prints
 /// `FUN_806db6e0()` without an argument, so `this` is `// inferred:` to still be
 /// in `r3`.
-pub unsafe fn fn_806dbbd0(this: usize) {
+pub unsafe fn execute_state_disp(this: usize) {
     abi_call1!(crate::platform::rel(0x806D_B6E0), this);
     crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_530(crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16);
     vmethod0(this + 0x4F0, 0xC);
@@ -556,7 +557,7 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
     vmethod1(actor + DaLiftScalesStep::OFFSET_HOLD_INTERFACE, 0x18, crate::platform::rel(0x8082_DB68));
 
     // unknown: 0x800DF860 packs eight halfwords into a display parameter block
-    // (`fn_800df860`); the `0x800` words are per-block scaling constants.
+    // (`d_rot_shake_init_800df860`); the `0x800` words are per-block scaling constants.
     call_u32x9(0x800D_F860, (actor + DaLiftScalesStep::OFFSET_UNK_4C8) as u32, 0x80, 0x10, 2, 0x800, 0, 0, 8, 0x80);
     call_u32x9(0x800D_F860, (actor + DaLiftScalesStep::OFFSET_UNK_4DC) as u32, 0x40, 0x10, 2, 0x800, 0, 0, 8, 0x80);
 
@@ -627,18 +628,18 @@ pub unsafe fn fn_806db300(this: usize, count: u32) -> usize {
 ///
 /// # Side effects
 /// Calls `0x801628C0(0x608)` and, when it succeeds, the in-place constructor
-/// [`fn_806db0e0`] with the new object.
+/// [`da_lift_scales_step_c`] with the new object.
 ///
 /// # Safety
-/// The heap allocator and the NW4R builders used by [`fn_806db0e0`] must be
+/// The heap allocator and the NW4R builders used by [`da_lift_scales_step_c`] must be
 /// available.
 ///
 /// # Confidence
 /// high - the allocation size and the single call are literal.
-pub unsafe fn fn_806db0b0() -> usize {
+pub unsafe fn class_init_806db0b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x608) as usize;
     if actor != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806D_B0E0u32), || fn_806db0e0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x806D_B0E0u32), || da_lift_scales_step_c(actor));
     }
     actor
 }

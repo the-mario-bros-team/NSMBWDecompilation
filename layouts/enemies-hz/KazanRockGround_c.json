@@ -1,0 +1,19 @@
+{
+  "name": "KazanRockGround_c",
+  "fields": [
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "ground_y",
+      "note": "scene ground record at 0x80429E00; added to the rock's threshold in fn_806b1ab0; base of the fall threshold in fn_806b1ae0"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "drop_margin",
+      "note": "subtracted from ground_y in fn_806b1ae0 to form the fall threshold"
+    }
+  ]
+}

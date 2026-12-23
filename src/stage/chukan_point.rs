@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DAcPy, DActor, DActorState, DBaseActor, DBg, DCcStageFieldsS, DaChukanPoint, DaPlBase, FBase, FBaseStageFieldsS, SDisplayOwnerS, SFStateMgr, SStageInfoS};
 use crate::game::bases::*;
 
@@ -36,13 +37,13 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the tag addresses and branch direction are literal; the tag
 /// meanings are inferred from the flag-pole names at the call sites.
-pub unsafe fn fn_806751f0(this: usize, _player: usize) {
+pub unsafe fn chukan_point_select_anim_set(this: usize, _player: usize) {
     let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
         SFStateMgr::at(interface as usize).unk_28() as usize,
         this + DActorState::OFFSET_STATE_MGR
     ) as usize;
-    let target_vtable = platform::read_u32(target) as usize;
+    let target_vtable = SVtableObjectS::at(target as usize).vtable() as usize;
     let selected: u32 = if abi_call2!(
         platform::read_u32(target_vtable + 0x14) as usize,
         target,
@@ -90,7 +91,7 @@ pub unsafe fn fn_806751f0(this: usize, _player: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the byte-to-float conversion is
 /// Ghidra's `CONCAT44(0x43300000, ...)` widening.
-pub unsafe fn fn_806752a0(this: usize, player: usize) {
+pub unsafe fn chukan_point_begin_capture_anim(this: usize, player: usize) {
     let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     let slot_pointer = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     // observed: the C reads the slot as a signed `char` and rejects negatives.
@@ -136,7 +137,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 /// already owns the `0x80829ED8`/`0x80829F58` tags. It then spawns the capture
 /// (`0x80675620`), updates the actor (`0x806752A0`), plays
 /// `Wm_ob_flagget`, sets the global captured flag, and refreshes the animation
-/// selection with [`fn_806751f0`].
+/// selection with [`chukan_point_select_anim_set`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806753b0` at `0x806753b0` (616 bytes)
@@ -161,7 +162,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 /// # Confidence
 /// medium - the guards, tags and stores are literal; two arguments dropped by
 /// Ghidra (`0x8005F900`) are restored from the surrounding slot byte.
-pub unsafe fn fn_806753b0(event: usize, other: usize) {
+pub unsafe fn chukan_point_run_capture_sequence(event: usize, other: usize) {
     let player = DCcStageFieldsS::at(other).unk_4() as usize;
     let state = DActor::at(player as usize).kind();
     if state.wrapping_sub(1) >= 2 {
@@ -176,7 +177,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         SFStateMgr::at(interface as usize).unk_28() as usize,
         actor + DActorState::OFFSET_STATE_MGR
     ) as usize;
-    let target_vtable = platform::read_u32(target) as usize;
+    let target_vtable = SVtableObjectS::at(target as usize).vtable() as usize;
     if abi_call2!(
         platform::read_u32(target_vtable + 0x14) as usize,
         target,
@@ -188,7 +189,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
             SFStateMgr::at(interface as usize).unk_28() as usize,
             actor + DActorState::OFFSET_STATE_MGR
         ) as usize;
-        let target_vtable = platform::read_u32(target) as usize;
+        let target_vtable = SVtableObjectS::at(target as usize).vtable() as usize;
         if abi_call2!(
             platform::read_u32(target_vtable + 0x14) as usize,
             target,
@@ -256,7 +257,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
             0
         );
     }
-    crate::platform::in_frame(crate::platform::rel(0x8067_52A0u32), || fn_806752a0(actor, player));
+    crate::platform::in_frame(crate::platform::rel(0x8067_52A0u32), || chukan_point_begin_capture_anim(actor, player));
     let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x41C) as usize, player);
     platform::write_u8(actor + DActor::OFFSET_OWNER_PLAYER, player_slot);
@@ -271,7 +272,7 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xAC, 1);
     let global = platform::read_u32(0x8042_9DD0) as usize;
     DBg::at(global as usize).set_unk_90124(1);
-    crate::platform::in_frame(crate::platform::rel(0x8067_51F0u32), || fn_806751f0(actor, player));
+    crate::platform::in_frame(crate::platform::rel(0x8067_51F0u32), || chukan_point_select_anim_set(actor, player));
 }
 
 /// Switches the touched player onto the flag-pole capture pose.
@@ -304,8 +305,8 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
 /// # Confidence
 /// medium - every call and the guard are literal; the role of `+0x1090` and of
 /// `0x800D8D30` is `// inferred:` from the flag-capture caller
-/// [`fn_806753b0`].
-pub unsafe fn fn_80675620(_actor: usize, player: usize) {
+/// [`chukan_point_run_capture_sequence`].
+pub unsafe fn chukan_point_switch_player_pose(_actor: usize, player: usize) {
     if (DaPlBase::at(player).powerup() & 0xFF) != 0 {
         return;
     }
@@ -353,7 +354,7 @@ pub unsafe fn fn_80675620(_actor: usize, player: usize) {
 ///
 /// # Confidence
 /// high - the four call arguments and the two object fields are literal.
-pub unsafe fn fn_806756b0(this: usize, time: f32, name: usize, flag: u32) {
+pub unsafe fn chukan_point_bind_clip(this: usize, time: f32, name: usize, flag: u32) {
     let clip = abi_call2!(0x8023_A0B0, this + DaChukanPoint::OFFSET_UNK_3EC, name);
     let mut binding = crate::platform::GuestLocal::new( [clip]);
     abi_call4!(
@@ -380,7 +381,7 @@ pub unsafe fn fn_806756b0(this: usize, time: f32, name: usize, flag: u32) {
 /// # Arguments
 /// * `this` - flag-pole actor; archive `+0x3EC`, model `+0x3F0`, block `+0x49C`.
 /// * `name` - pane-name pointer; the export never reads it, but every caller
-///   passes the same name it gives [`fn_806756b0`], so it is `// inferred:` to
+///   passes the same name it gives [`chukan_point_bind_clip`], so it is `// inferred:` to
 ///   be the dropped argument of `0x8023A270`.
 /// * `flag` - fifth argument of `0x80167800`.
 ///
@@ -396,7 +397,7 @@ pub unsafe fn fn_806756b0(this: usize, time: f32, name: usize, flag: u32) {
 /// # Confidence
 /// medium - every field, constant and call is literal; only the dropped `name`
 /// argument and the `+0x498` cache role are inferred.
-pub unsafe fn fn_80675720(this: usize, name: usize, flag: u32) {
+pub unsafe fn chukan_point_bind_pane(this: usize, name: usize, flag: u32) {
     // observed: the export prints `func_0x8023a270(param_1 + 0x3ec)` with one
     // argument although the neighbouring 0x8023A0B0 call takes the name.
     let pane = abi_call2!(0x8023_A270, this + DaChukanPoint::OFFSET_UNK_3EC, name);
@@ -432,7 +433,7 @@ pub unsafe fn fn_80675720(this: usize, name: usize, flag: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806756b0`] and [`fn_80675720`] with the unnamed clip `0x807EAE68`.
+/// Calls [`chukan_point_bind_clip`] and [`chukan_point_bind_pane`] with the unnamed clip `0x807EAE68`.
 ///
 /// # Safety
 /// The actor's archive, model and animation blocks must be live.
@@ -440,9 +441,9 @@ pub unsafe fn fn_80675720(this: usize, name: usize, flag: u32) {
 /// # Confidence
 /// high - the two calls are literal; `4503601774854152.0 - DAT_807C9270` is
 /// Ghidra's signed-int-to-float bias for the literal `8.0`.
-pub unsafe fn fn_80675790(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 8.0, crate::platform::rel(0x807E_AE68), 0));
-    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE68), 0));
+pub unsafe fn da_chukan_point_initialize_state_wait(this: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || chukan_point_bind_clip(this, 8.0, crate::platform::rel(0x807E_AE68), 0));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || chukan_point_bind_pane(this, crate::platform::rel(0x807E_AE68), 0));
 }
 
 /// Advances the swing pose and hands the normalised time to both clip blocks.
@@ -472,7 +473,7 @@ pub unsafe fn fn_80675790(this: usize) {
 /// # Confidence
 /// medium - the call chain is literal; the clamp direction and the `0x807C9278`
 /// limit role are `// inferred:` from the two-argument float call.
-pub unsafe fn fn_80675820(this: usize) {
+pub unsafe fn da_chukan_point_execute_state_wait(this: usize) {
     let progress = call_f32_1(0x8016_80C0, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
     let mut clamped = crate::platform::GuestLocal::new( [progress]);
     call_f32x2_u32(
@@ -501,8 +502,8 @@ pub unsafe fn fn_80675820(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806756b0`] with the `swing` name and time `4.0`, calls
-/// [`fn_80675720`] with the same name and flag `1`, and resets both blocks to the
+/// Calls [`chukan_point_bind_clip`] with the `swing` name and time `4.0`, calls
+/// [`chukan_point_bind_pane`] with the same name and flag `1`, and resets both blocks to the
 /// constant at `0x807C9248`.
 ///
 /// # Safety
@@ -511,9 +512,9 @@ pub unsafe fn fn_80675820(this: usize) {
 /// # Confidence
 /// high - both names, both constants and the flag are literal; the time is
 /// `4503601774854148.0 - DAT_807C9270` = `4.0`.
-pub unsafe fn fn_806758b0(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE70), 1));
-    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE70), 1));
+pub unsafe fn da_chukan_point_initialize_state_swing(this: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || chukan_point_bind_clip(this, 4.0, crate::platform::rel(0x807E_AE70), 1));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || chukan_point_bind_pane(this, crate::platform::rel(0x807E_AE70), 1));
     let reset = platform::read_f32(crate::platform::rel(0x807C_9248));
     call_f32_u32(0x8016_80E0, reset, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
     call_f32_u32x2(0x8016_7B40, reset, (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
@@ -533,7 +534,7 @@ pub unsafe fn fn_806758b0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806756b0`] and [`fn_80675720`] with `wait_sea` and flag `0`.
+/// Calls [`chukan_point_bind_clip`] and [`chukan_point_bind_pane`] with `wait_sea` and flag `0`.
 ///
 /// # Safety
 /// The actor's archive, model and animation blocks must be live.
@@ -541,9 +542,9 @@ pub unsafe fn fn_806758b0(this: usize) {
 /// # Confidence
 /// high - the two calls are literal; the time is
 /// `4503601774854174.0 - DAT_807C9270` = `30.0`.
-pub unsafe fn fn_80675a60(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 30.0, crate::platform::rel(0x807E_AE78), 0));
-    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE78), 0));
+pub unsafe fn da_chukan_point_initialize_state_sea_wait(this: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || chukan_point_bind_clip(this, 30.0, crate::platform::rel(0x807E_AE78), 0));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || chukan_point_bind_pane(this, crate::platform::rel(0x807E_AE78), 0));
 }
 
 /// Holds the current pose by copying the `+0x4D8` scale into both blocks.
@@ -567,7 +568,7 @@ pub unsafe fn fn_80675a60(this: usize) {
 ///
 /// # Confidence
 /// high - the field reads, the two writes and the two virtual calls are literal.
-pub unsafe fn fn_80675af0(this: usize) {
+pub unsafe fn da_chukan_point_execute_state_sea_wait(this: usize) {
     let scale = crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d8();
     call_f32_u32(0x8016_80E0, scale, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
     call_f32_u32x2(0x8016_7B40, scale, (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
@@ -590,8 +591,8 @@ pub unsafe fn fn_80675af0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806756b0`] with `swing_sea` and time `4.0`, then
-/// [`fn_80675720`] with `swing` and flag `1`, and resets both blocks to
+/// Calls [`chukan_point_bind_clip`] with `swing_sea` and time `4.0`, then
+/// [`chukan_point_bind_pane`] with `swing` and flag `1`, and resets both blocks to
 /// `0x807C9248`.
 ///
 /// # Safety
@@ -600,9 +601,9 @@ pub unsafe fn fn_80675af0(this: usize) {
 /// # Confidence
 /// high - the two different names, the time and the flag are literal; the second
 /// name really is `swing`, not `swing_sea`, in the export.
-pub unsafe fn fn_80675b60(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE84), 1));
-    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE70), 1));
+pub unsafe fn da_chukan_point_initialize_state_sea_swing(this: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || chukan_point_bind_clip(this, 4.0, crate::platform::rel(0x807E_AE84), 1));
+    crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || chukan_point_bind_pane(this, crate::platform::rel(0x807E_AE70), 1));
     let reset = platform::read_f32(crate::platform::rel(0x807C_9248));
     call_f32_u32(0x8016_80E0, reset, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
     call_f32_u32x2(0x8016_7B40, reset, (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
@@ -635,8 +636,8 @@ pub unsafe fn fn_80675b60(this: usize) {
 ///
 /// # Confidence
 /// high - the guard pair and both virtual calls are literal; the state tag is
-/// the same one wave 57 recorded in [`fn_806751f0`].
-pub unsafe fn fn_80675c10(this: usize) {
+/// the same one wave 57 recorded in [`chukan_point_select_anim_set`].
+pub unsafe fn da_chukan_point_execute_state_sea_swing(this: usize) {
     abi_call1!(0x8008_C380, this + DActor::OFFSET_CC);
     vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x1C);
     vmethod0(this + DaChukanPoint::OFFSET_UNK_49C, 0x14);
@@ -678,7 +679,7 @@ pub unsafe fn fn_80675c10(this: usize) {
 /// high - the `0xFF` seed, the `(value - 1) & 0xFFFF < 4` clamp, the
 /// `2^52` integer-to-float conversion and the call shapes were all read from
 /// the raw words; the `extsb` before `0x8005F900` is kept.
-pub unsafe fn fn_80675090(this: usize) {
+pub unsafe fn da_chukan_point_set_cyuukan_data(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_owner_player((0xFF as u8) as i8);
 
     let scene = platform::read_u32(0x8042_A1C8) as usize;
@@ -766,8 +767,8 @@ pub unsafe fn fn_80675090(this: usize) {
 ///
 /// # Confidence
 /// high - the `60.0` window, the four calls and the guard pair are literal and
-/// match [`fn_80675c10`], which uses the same tail with `0x80829F18`.
-pub unsafe fn fn_80675960(this: usize) {
+/// match [`da_chukan_point_execute_state_sea_swing`], which uses the same tail with `0x80829F18`.
+pub unsafe fn da_chukan_point_execute_state_swing(this: usize) {
     abi_call1!(0x8008_C380, this + DActor::OFFSET_CC);
     vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x1C);
     vmethod0(this + DaChukanPoint::OFFSET_UNK_49C, 0x14);
@@ -813,7 +814,7 @@ pub unsafe fn fn_80675960(this: usize) {
 ///
 /// # Confidence
 /// high - every string, getter and binding call is explicit.
-pub unsafe fn fn_80674c00(actor: usize) {
+pub unsafe fn chukan_point_load_middle_flag(actor: usize) {
     let chukan_point = DaChukanPoint::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -932,7 +933,7 @@ pub unsafe fn fn_80674c00(actor: usize) {
 ///
 /// # Confidence
 /// high - the allocation size, vtables and offsets are literal.
-pub unsafe fn fn_806749c0() -> usize {
+pub unsafe fn da_chukan_point_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4E0) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -969,7 +970,7 @@ pub unsafe fn fn_806749c0() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80674e00_FUN_80674e00.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806749c0`].
+/// * `this` - live actor from [`da_chukan_point_c_class_init`].
 ///
 /// # Returns
 /// Always `1`, matching the C.
@@ -982,7 +983,7 @@ pub unsafe fn fn_806749c0() -> usize {
 ///
 /// # Confidence
 /// high - the single virtual call and the constant return are literal.
-pub unsafe fn fn_80674e00(this: usize) -> u32 {
+pub unsafe fn chukan_point_advance_model_iface(this: usize) -> u32 {
     vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x14);
     1
 }
@@ -1001,14 +1002,14 @@ pub unsafe fn fn_80674e00(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80674e50_FUN_80674e50.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806749c0`].
+/// * `this` - live actor from [`da_chukan_point_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
 /// Writes the matrix/rotation blocks at `+0x7C`, `+0xDC` and the model at
-/// `+0x3F0`; finally calls [`fn_80674f40`].
+/// `+0x3F0`; finally calls [`chukan_point_sample_frame4`].
 ///
 /// # Safety
 /// The actor and its model interface must be live.
@@ -1016,7 +1017,7 @@ pub unsafe fn fn_80674e00(this: usize) -> u32 {
 /// # Confidence
 /// medium - the sequence is literal; the float prototype of `0x801C0BD0` is
 /// taken from its other call sites in this file.
-pub unsafe fn fn_80674e50(this: usize) {
+pub unsafe fn chukan_point_rebuild_transform(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -1049,7 +1050,7 @@ pub unsafe fn fn_80674e50(this: usize) {
     abi_call2!(0x8016_A170, this + DaChukanPoint::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, this + DaChukanPoint::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, this + DaChukanPoint::OFFSET_UNK_3F0, 0);
-    crate::platform::in_frame(crate::platform::rel(0x8067_4F40u32), || fn_80674f40(this));
+    crate::platform::in_frame(crate::platform::rel(0x8067_4F40u32), || chukan_point_sample_frame4(this));
 }
 
 /// Samples animation frame `4` and copies it into the `+0x4C8` clip state.
@@ -1073,7 +1074,7 @@ pub unsafe fn fn_80674e50(this: usize) {
 ///
 /// # Confidence
 /// high - both call arguments and the frame index are literal.
-pub unsafe fn fn_80674f40(this: usize) {
+pub unsafe fn chukan_point_sample_frame4(this: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 13]); // 52-byte animation sample
     abi_call3!(
         0x8016_8180,
@@ -1105,8 +1106,8 @@ pub unsafe fn fn_80674f40(this: usize) {
 ///
 /// # Confidence
 /// high - the three constants and the clamp are literal.
-pub unsafe fn fn_80674f90(this: usize) {
-    let speed = crate::platform::in_frame(crate::platform::rel(0x8067_4FF0u32), || fn_80674ff0());
+pub unsafe fn chukan_point_scale_from_speed(this: usize) {
+    let speed = crate::platform::in_frame(crate::platform::rel(0x8067_4FF0u32), || chukan_point_player_forward_speed());
     let mut scale = platform::read_f32(crate::platform::rel(0x807C_9248))
         + platform::read_f32(crate::platform::rel(0x807C_925C)) * speed;
     let cap = platform::read_f32(crate::platform::rel(0x807C_9260));
@@ -1140,7 +1141,7 @@ pub unsafe fn fn_80674f90(this: usize) {
 /// # Confidence
 /// medium - the load is literal; the `f32` return width is inferred from the
 /// `(double)fVar1` conversion in the export.
-pub unsafe fn fn_80674ff0() -> f32 {
+pub unsafe fn chukan_point_player_forward_speed() -> f32 {
     let player = abi_call2!(0x8016_2D50, 0x79, 0) as usize;
     if player != 0 {
         FBaseStageFieldsS::at(player).unk_394().abs()
@@ -1171,7 +1172,7 @@ pub unsafe fn fn_80674ff0() -> f32 {
 ///
 /// # Confidence
 /// high - the null test, the comma operator and the count test are literal.
-pub unsafe fn fn_806760a0(object: usize, count: i32) -> usize {
+pub unsafe fn chukan_point_release_actor(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if count > 0 {
@@ -1211,8 +1212,8 @@ pub unsafe fn fn_806760a0(object: usize, count: i32) -> usize {
 /// `0x807C_9268`, `extsb r6,r6`, `li r5,5`, `lwz r3,-0x5fb0(0x8043)` =
 /// `*(0x8042A050)`, `b 0x800E20A0`) is inside the declared size. The float
 /// arguments are `lfs` loads, so the two-float/four-integer helper is used
-/// rather than the `f64` form of [`fn_8066cb40`].
-pub unsafe fn fn_80675040(this: usize) {
+/// rather than the `f64` form of [`da_castle_boss_key_initialize_state_demo_catch`].
+pub unsafe fn chukan_point_countdown_emit_effect(this: usize) {
     if (crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d4() as i32) <= 0 {
         return;
     }

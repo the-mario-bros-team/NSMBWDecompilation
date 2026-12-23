@@ -13,7 +13,7 @@ use crate::game::player::*;
 // ---------------------------------------------------------------------------
 
 /// Calls `0x8005DC80` on each of the 177 (`0x84C / 0xC`) 12-byte entries, then
-/// re-seeds the whole table through [`fn_8005dd30`].
+/// re-seeds the whole table through [`d_py_anm_main_hio_reset_param`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DCD0` at `0x8005DCD0` (96 bytes)
@@ -27,14 +27,14 @@ use crate::game::player::*;
 /// `table`, unchanged.
 ///
 /// # Side effects
-/// Calls `0x8005DC80` 177 times and [`fn_8005dd30`] once.
+/// Calls `0x8005DC80` 177 times and [`d_py_anm_main_hio_reset_param`] once.
 ///
 /// # Safety
 /// `table` must be writable for `0x84C` bytes.
 ///
 /// # Confidence
 /// high - the loop bound, stride and both calls are exact.
-pub unsafe fn fn_8005dcd0(table: usize) -> usize {
+pub unsafe fn d_py_anm_main_hio_ctor(table: usize) -> usize {
     let mut entry = table;
     loop {
         let _ = platform::call1(TRACK_CLEAR_8005DC80, entry as u32);
@@ -43,7 +43,7 @@ pub unsafe fn fn_8005dcd0(table: usize) -> usize {
             break;
         }
     }
-    fn_8005dd30(table);
+    d_py_anm_main_hio_reset_param(table);
     table
 }
 
@@ -51,7 +51,7 @@ pub unsafe fn fn_8005dcd0(table: usize) -> usize {
 // 0x8005DD30 - seed the 177 entries with their index
 // ---------------------------------------------------------------------------
 
-/// Calls [`fn_8005dca0`] on each of the 177 12-byte entries, passing the entry's
+/// Calls [`d_py_anm_hio_reset_param`] on each of the 177 12-byte entries, passing the entry's
 /// index.
 ///
 /// # Original
@@ -66,18 +66,18 @@ pub unsafe fn fn_8005dcd0(table: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes every entry through [`fn_8005dca0`].
+/// Writes every entry through [`d_py_anm_hio_reset_param`].
 ///
 /// # Safety
 /// `table` must be writable for `0x84C` bytes.
 ///
 /// # Confidence
 /// high - the loop bound and stride are exact.
-pub unsafe fn fn_8005dd30(table: usize) {
+pub unsafe fn d_py_anm_main_hio_reset_param(table: usize) {
     let mut entry = table;
     let mut index = 0u32;
     while index < TRACK_ENTRY_COUNT {
-        fn_8005dca0(entry, index);
+        d_py_anm_hio_reset_param(entry, index);
         index += 1;
         entry += TRACK_ENTRY_STRIDE;
     }

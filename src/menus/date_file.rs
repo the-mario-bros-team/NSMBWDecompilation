@@ -38,7 +38,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dCourseTimeUp_c` table.
-pub unsafe fn fn_8060f490(actor: usize) -> usize {
+pub unsafe fn date_file_construct(actor: usize) -> usize {
     let date_file = DDateFile::at(actor);
     let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
@@ -106,7 +106,7 @@ pub unsafe fn fn_8060f490(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the body and offsets are explicit; the element role is
-/// `// inferred:` from the `0x802DC9A0` call in [`fn_8060f490`].
+/// `// inferred:` from the `0x802DC9A0` call in [`date_file_construct`].
 pub unsafe fn fn_8060f590(element: usize) -> usize {
     // observed: `0x802D7AA0` is a main.dol base constructor; Ghidra drops its
     // receiver, but the call site leaves `r3 = param_1` untouched.
@@ -154,7 +154,7 @@ pub unsafe fn fn_8060f590(element: usize) -> usize {
 ///
 /// # Confidence
 /// high - the animation index and the flag store are literal.
-pub unsafe fn fn_80610020(screen: usize) {
+pub unsafe fn date_file_initialize_state_hit_anime_end_wait(screen: usize) {
     let date_file = DDateFile::at(screen);
     abi_call3!(0x800C_92F0, screen + DDateFile::OFFSET_LAYOUT, 2, 0);
     date_file.set_unk_e4d(1);
@@ -185,7 +185,7 @@ pub unsafe fn fn_80610020(screen: usize) {
 ///
 /// # Confidence
 /// high - the idle guard, both flags and both descriptor addresses are literal.
-pub unsafe fn fn_80610060(screen: usize) {
+pub unsafe fn date_file_execute_state_hit_anime_end_wait(screen: usize) {
     let date_file = DDateFile::at(screen);
     if abi_call2!(0x800C_9610, screen + DDateFile::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         if date_file.unk_e4b() == 0 || date_file.unk_e4e() == 0 {
@@ -217,7 +217,7 @@ pub unsafe fn fn_80610060(screen: usize) {
 ///
 /// # Confidence
 /// high - both animation ids and the store are literal.
-pub unsafe fn fn_80610100(screen: usize) {
+pub unsafe fn date_file_initialize_state_interrupt_save_mark_exit(screen: usize) {
     let date_file = DDateFile::at(screen);
     abi_call2!(0x800C_9490, screen + DDateFile::OFFSET_LAYOUT, 5);
     abi_call3!(0x800C_92F0, screen + DDateFile::OFFSET_LAYOUT, 6, 0);
@@ -246,7 +246,7 @@ pub unsafe fn fn_80610100(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and the descriptor are literal.
-pub unsafe fn fn_80610150(screen: usize) {
+pub unsafe fn date_file_execute_state_interrupt_save_mark_exit(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DDateFile::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3998));
     }
@@ -273,7 +273,7 @@ pub unsafe fn fn_80610150(screen: usize) {
 ///
 /// # Confidence
 /// high - the two-argument animation call and the store are literal.
-pub unsafe fn fn_806101c0(screen: usize) {
+pub unsafe fn date_file_initialize_state_select_copy_file_anime_start(screen: usize) {
     let date_file = DDateFile::at(screen);
     abi_call2!(0x800C_9380, screen + DDateFile::OFFSET_LAYOUT, 3);
     date_file.set_unk_e4d(1);
@@ -301,7 +301,7 @@ pub unsafe fn fn_806101c0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard and all three animation operations are literal.
-pub unsafe fn fn_80610230(screen: usize) {
+pub unsafe fn date_file_initialize_state_off_anime_end_wait(screen: usize) {
     let date_file = DDateFile::at(screen);
     if abi_call2!(0x800C_9610, screen + DDateFile::OFFSET_LAYOUT, 3) != 0 {
         abi_call2!(0x800C_9490, screen + DDateFile::OFFSET_LAYOUT, 3);
@@ -334,7 +334,7 @@ pub unsafe fn fn_80610230(screen: usize) {
 ///
 /// # Confidence
 /// high - the mode test and both descriptors are literal.
-pub unsafe fn fn_80610290(screen: usize) {
+pub unsafe fn date_file_execute_state_off_anime_end_wait(screen: usize) {
     let date_file = DDateFile::at(screen);
     if (date_file.unk_dd8() as i32) == 1 {
         vmethod1(screen + DDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_39D8));
@@ -476,7 +476,7 @@ pub unsafe fn fn_8060f8b0(actor: usize) -> bool {
 /// medium - the stores, the animation id and the channel calls are literal;
 /// the channel helper `0x801637D0` is identified by the same call shape used in
 /// the wave-16 screen writer.
-pub unsafe fn fn_8060fce0(actor: usize) {
+pub unsafe fn date_file_initialize_state_initial_setup(actor: usize) {
     let date_file = DDateFile::at(actor);
     let animation = date_file.unk_ddc() as usize;
     platform::write_u32(animation + 0x44, platform::read_u32(crate::platform::rel(0x807C_6A18usize)));
@@ -519,7 +519,7 @@ pub unsafe fn fn_8060fce0(actor: usize) {
 ///
 /// # Confidence
 /// high - every case value, event pointer and call is literal.
-pub unsafe fn fn_8060fe20(actor: usize) {
+pub unsafe fn date_file_execute_state_action_wait(actor: usize) {
     let date_file = DDateFile::at(actor);
     match date_file.unk_dd8() as i32 {
         1 => {
@@ -577,7 +577,7 @@ pub unsafe fn fn_8060fe20(actor: usize) {
 ///
 /// # Confidence
 /// high - the frame write and the flag store are literal.
-pub unsafe fn fn_8060ff70(actor: usize) {
+pub unsafe fn date_file_initialize_state_on_anime_end_wait(actor: usize) {
     let date_file = DDateFile::at(actor);
     abi_call3!(0x800C_92F0, actor + DDateFile::OFFSET_LAYOUT, 0, 0);
     date_file.set_unk_e4d(1);
@@ -604,7 +604,7 @@ pub unsafe fn fn_8060ff70(actor: usize) {
 ///
 /// # Confidence
 /// high - the query, the compare and the event are literal.
-pub unsafe fn fn_8060ffb0(actor: usize) {
+pub unsafe fn date_file_execute_state_on_anime_end_wait(actor: usize) {
     if abi_call2!(0x800C_9610, actor + DDateFile::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(actor + DDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3998));
     }

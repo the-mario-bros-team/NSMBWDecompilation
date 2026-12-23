@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DMask};
 use crate::game::stage::*;
 
@@ -39,7 +40,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// medium - the call and all three arguments are literal; the callee's result
 /// is discarded, so the loaded handle is not stored here.
-pub unsafe fn fn_800cab10(index: u32) -> u32 {
+pub unsafe fn d_mask_get_mask_tex(index: u32) -> u32 {
     let archive = read_u32(G_ARC_MANAGER) as usize + 4;
     platform::call3(
         W85_ARC_LOAD,
@@ -74,7 +75,7 @@ pub unsafe fn fn_800cab10(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - three literal stores.
-pub unsafe fn fn_800cb470(this: usize) {
+pub unsafe fn d_mask_construct(this: usize) {
     let mask = DMask::at(this);
     mask.set_unk_0(0x8031_7768);
     mask.set_unk_4(0);
@@ -109,7 +110,7 @@ pub unsafe fn fn_800cb470(this: usize) {
 /// # Confidence
 /// medium - the call and the store are literal; `0x800CAB10` is translated
 /// here as `void`, so the returned handle is taken from the call's `r3`.
-pub unsafe fn fn_800cb630(this: usize, index: u32) {
+pub unsafe fn d_mask_set_texture(this: usize, index: u32) {
     let handle = platform::call1(0x800C_AB10, index);
     write_u32(DMask::at(this).unk_4() as usize + 8, handle);
 }
@@ -142,7 +143,7 @@ pub unsafe fn fn_800cb630(this: usize, index: u32) {
 /// # Confidence
 /// medium - the guard and the free are literal; the export prints no argument
 /// for `0x802B9280`, so the freed pointer is supplied explicitly.
-pub unsafe fn fn_800cc650(this: usize, size: i32) -> usize {
+pub unsafe fn d_mask_destruct(this: usize, size: i32) -> usize {
     if this != 0 && size > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -180,7 +181,7 @@ pub unsafe fn fn_800cc650(this: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - both dispatches and the null guard are literal.
-pub unsafe fn fn_800cb5d0(this: usize) {
+pub unsafe fn d_mask_draw(this: usize) {
     let mask = DMask::at(this);
     call_vtable_slot1(mask.unk_4() as usize, 0x14);
     let second = mask.unk_8() as usize;
@@ -221,11 +222,11 @@ pub unsafe fn fn_800cb5d0(this: usize) {
 /// # Confidence
 /// medium - the dispatch chain is literal; only the intermediate tables' roles
 /// are inferred.
-pub unsafe fn fn_800cb5b0(this: usize) {
+pub unsafe fn d_mask_execute(this: usize) {
     // r3 = the object at `*(this+4)+0xC`; its vtable's slot 8, tail-called
     // with that object as `this`.
     let object = read_u32(DMask::at(this).unk_4() as usize + 0xc);
-    let vtable = read_u32(object as usize) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let function = read_u32(vtable + 8) as usize;
     platform::call1(function, object);
 }

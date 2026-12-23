@@ -9,11 +9,11 @@ use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{BirikyuMakerSpawn, DBaseActor, DaEnBirikyuMaker, FBase};
 
-/// Class vtable installed at +0x60 by the allocating constructor (fn_80a1ada0).
+/// Class vtable installed at +0x60 by the allocating constructor (da_en_birikyu_maker_c_class_init).
 const CLASS_VT: usize = 0x80B3_7D08;
-/// Float 16.0 multiplying (spawn nibble + 1) to give the spawn period (fn_80a1af40).
+/// Float 16.0 multiplying (spawn nibble + 1) to give the spawn period (da_en_birikyu_maker_create).
 const PERIOD_SCALE: usize = 0x80B2_B530;
-/// Double 2^52 bias used to convert the spawn nibble to float (fn_80a1af40).
+/// Double 2^52 bias used to convert the spawn nibble to float (da_en_birikyu_maker_create).
 const INT_BIAS_F64: usize = 0x80B2_B538;
 /// Zero word copied into the spawn timer when the state-0 spawn succeeds (fn_80a1b300).
 const TIMER_ZERO: usize = 0x80B2_B580;
@@ -44,7 +44,7 @@ const TABLE_80B2B540: usize = 0x80B2_B540;
 /// # Confidence
 /// high - the size, the vtable, the transform offset and the zero store are
 /// all literal.
-pub unsafe fn fn_80a1ada0() -> usize {
+pub unsafe fn da_en_birikyu_maker_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x630) as usize;
     let base_maker = DaEnBirikyuMaker::at(base as usize);
     if base != 0 {
@@ -212,7 +212,7 @@ pub unsafe fn fn_80a1af00(object: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// medium - every field and the `2^52` idiom are literal; the argument of
 /// `0x80A1B060` is dropped by the export and restored here.
-pub unsafe fn fn_80a1af40(actor: usize) -> u32 {
+pub unsafe fn da_en_birikyu_maker_create(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let maker = DaEnBirikyuMaker::at(actor);

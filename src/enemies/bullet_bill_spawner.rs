@@ -8,6 +8,27 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DActor, DBaseActor, DaWakiKiller, SpawnerGlobal};
+
+/// The float written to +0x3DC when the proximity cue fires (da_waki_killer_execute_state_move).
+const CUE_OFFSET: usize = 0x807C_E4D0;
+/// The float added to the camera-relative height for the cue (da_waki_killer_execute_state_move).
+const CUE_BASE: usize = 0x807C_E4F8;
+/// Four-entry float table of quad x offsets, indexed by the mode byte at +0x3EC (fn_80748b20).
+const MODE_X_OFFSET_TABLE: usize = 0x807C_E4C0;
+/// The float 8.0 added to the anchor height (z) and subtracted from the x base in placement mode 2 and up (fn_80748b20).
+const EIGHT: usize = 0x807C_E4D8;
+/// The float 1500.0 used as the y of every score-popup quad (fn_80748b20).
+const QUAD_Y: usize = 0x807C_E4D4;
+/// The float 32.0 that the mode-0 x offset starts from (fn_80748b20).
+const OFFSET_32: usize = 0x807C_E4DC;
+/// The float 16.0 that the sub-index multiplies into the copy span (fn_80748b20).
+const SPAN_UNIT: usize = 0x807C_E4E0;
+/// The float 0.5 that scales the span in the odd modes (fn_80748b20).
+const HALF: usize = 0x807C_E4E4;
+/// The float 14.0 added to the span to form the step between copies (fn_80748b20).
+const STEP_BASE: usize = 0x807C_E4E8;
+
 /// Runs the proximity cue of the character-matched spawner.
 ///
 /// While any player is inside the rectangle at `+0x3D8`, the frame counter at
@@ -40,7 +61,8 @@ use crate::game::bases::*;
 /// `0x80748A50`'s result across a 64-bit temporary, which is written here as
 /// the plain boolean it is, and `0x80748B20` is left untranslated (mangled
 /// paired-single export) and called by address.
-pub unsafe fn fn_80748d50(actor: usize) {
+pub unsafe fn da_waki_killer_execute_state_move(actor: usize) {
+    let spawner = DaWakiKiller::at(actor);
     let mut inside = false;
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
@@ -54,35 +76,34 @@ pub unsafe fn fn_80748d50(actor: usize) {
         return;
     }
 
-    let counter = platform::read_u16(actor + 0x3E8);
+    let counter = spawner.counter();
     if counter != 0 {
-        platform::write_u16(actor + 0x3E8, counter - 1);
+        spawner.set_counter(counter - 1);
     }
 
-    if platform::read_u16(actor + 0x3E8) == 0x1E {
+    if spawner.counter() == 0x1E {
         // observed: the C reserves 20 bytes of stack for `0x80064740`'s output.
         let mut probe = crate::platform::GuestLocal::new( [0u32; 5]);
         let nearest = abi_call2!(0x8006_4740, actor, probe.as_mut_ptr() as u32) as usize;
+        let nearest_body = DBaseActor::at(nearest as usize);
         if nearest == 0 {
             return;
         }
 
         // observed: the three words are contiguous at +0x3D8..+0x3E0.
-        platform::write_u32(actor + 0x3D8, platform::read_u32(nearest + 0xB0));
-        platform::write_f32(actor + 0x3DC, platform::read_f32(crate::platform::rel(0x807C_E4D0)));
+        spawner.set_nearest_height(nearest_body.pos().y().to_bits());
+        spawner.set_cue_offset(platform::read_f32(crate::platform::rel(CUE_OFFSET)));
         // observed 0x80748DF0..0x80748E20: `lwz r4,-0x6200(r4)` loads the camera
         // pointer from 0x80429E00 and the two terms are its +0x38/+0x40 floats,
         // added together before the 64.0 constant.
         let camera = platform::read_u32(0x8042_9E00) as usize;
-        platform::write_f32(
-            actor + 0x3D4,
-            platform::read_f32(crate::platform::rel(0x807C_E4F8))
-                + (platform::read_f32(camera + 0x38)
-                    + platform::read_f32(camera + 0x40)),
-        );
+        let camera_global = SpawnerGlobal::at(camera as usize);
+        spawner.set_cue_height(platform::read_f32(crate::platform::rel(CUE_BASE))
+                + (camera_global.unk_38()
+                    + camera_global.unk_40()));
 
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0x3D4);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DaWakiKiller::OFFSET_CUE_HEIGHT);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -92,9 +113,9 @@ pub unsafe fn fn_80748d50(actor: usize) {
         );
     }
 
-    if platform::read_u16(actor + 0x3E8) == 0 {
+    if spawner.counter() == 0 {
         let jitter = abi_call1!(0x800B_2EE0, 0x40) as u16;
-        platform::write_u16(actor + 0x3E8, jitter.wrapping_add(0xF0));
+        spawner.set_counter(jitter.wrapping_add(0xF0));
         // unknown: 0x80748B20 spawns the `0x7F` effect burst; its export is a
         // mangled paired-single block, so only the call is modelled.
         abi_call1!(crate::platform::rel(0x8074_8B20), actor);
@@ -270,11 +291,13 @@ pub unsafe fn fn_80749150(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the four-slot scan and the single conditional call are literal.
 pub unsafe fn fn_807489c0(actor: usize) {
-    let character = platform::read_u8(actor + 0x349) as i8;
+    let act = DActor::at(actor);
+    let character = act.unk_349() as i8;
     let mut present = false;
     for index in 0..4 {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && platform::read_u8(player + 0x349) as i8 == character {
+        let player_act = DActor::at(player as usize);
+        if player != 0 && player_act.unk_349() as i8 == character {
             present = true;
         }
     }
@@ -311,16 +334,18 @@ pub unsafe fn fn_807489c0(actor: usize) {
 /// # Confidence
 /// high - the view index, the four comparisons and both results are literal.
 pub unsafe fn fn_80748a50(actor: usize, player: usize) -> u32 {
+    let player_body = DBaseActor::at(player);
+    let spawner = DaWakiKiller::at(actor);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
-        platform::read_u8(actor + 0x3EB) as u32,
+        spawner.view_index() as u32,
         rect.as_mut_ptr() as u32
     );
 
-    let x = platform::read_f32(player + 0xAC);
-    let y = platform::read_f32(player + 0xB0);
+    let x = player_body.pos().x();
+    let y = player_body.pos().y();
     if x < rect[0] || rect[0] + rect[2] < x || rect[1] < y || y < rect[1] - rect[3] {
         0
     } else {
@@ -358,19 +383,21 @@ pub unsafe fn fn_80748a50(actor: usize, player: usize) -> u32 {
 /// medium - offsets are exact but the three-float layout of the global prop and
 /// of the `0x80064740` actor is not visible in this REL.
 pub unsafe fn fn_80748b20(this: usize) {
+    let spawner = DaWakiKiller::at(this);
     // unknown: the global prop at 0x80429E00 exposes +0x38/+0x3C/+0x40, and the
     // actor returned by 0x80064740 exposes +0xB0/+0xD4; which lane is the anchor
     // height and which two form a bounding box is not visible here.
     let prop = platform::read_u32(0x8042_9E00) as usize;
-    let height = platform::read_f32(prop + 0x38) + platform::read_f32(prop + 0x40);
-    let z = platform::read_f32(crate::platform::rel(0x807C_E4D8)) + height; // 8.0 + height
-    let y = platform::read_f32(crate::platform::rel(0x807C_E4D4)); // 1500.0
+    let prop_global = SpawnerGlobal::at(prop as usize);
+    let height = prop_global.unk_38() + prop_global.unk_40();
+    let z = platform::read_f32(crate::platform::rel(EIGHT)) + height; // 8.0 + height
+    let y = platform::read_f32(crate::platform::rel(QUAD_Y)); // 1500.0
 
-    let x = match platform::read_u8(this + 0x3EA) {
+    let x = match spawner.placement_mode() {
         0 => {
             let jitter = abi_call1!(0x800B_2EE0, 127);
-            let offset = platform::read_f32(crate::platform::rel(0x807C_E4DC)) + jitter as f32; // 32.0
-            platform::read_f32(prop + 0x3C) - offset
+            let offset = platform::read_f32(crate::platform::rel(OFFSET_32)) + jitter as f32; // 32.0
+            prop_global.unk_3c() - offset
         }
         1 => {
             let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -379,40 +406,41 @@ pub unsafe fn fn_80748b20(this: usize) {
                 this,
                 scratch.as_mut_ptr() as usize
             );
+            let body = DBaseActor::at(actor as usize);
             if actor == 0 {
                 return;
             }
-            platform::read_f32(actor as usize + 0xB0)
-                + platform::read_f32(actor as usize + 0xD4)
+            body.pos().y()
+                + body.center_offset().y()
         }
         _ => {
-            let jitter = abi_call1!(0x800B_2EE0, platform::read_u32(this + 0x3E4));
-            (platform::read_f32(this + 0x3E0)
-                + platform::read_f32(crate::platform::rel(0x807C_E4E0)) * jitter as f32) // 16.0
-                - platform::read_f32(crate::platform::rel(0x807C_E4D8)) // 8.0
+            let jitter = abi_call1!(0x800B_2EE0, spawner.random_bound());
+            (spawner.x_base()
+                + platform::read_f32(crate::platform::rel(SPAN_UNIT)) * jitter as f32) // 16.0
+                - platform::read_f32(crate::platform::rel(EIGHT)) // 8.0
         }
     };
 
-    let mode = platform::read_u8(this + 0x3EC) as usize;
-    let sub = platform::read_u8(this + 0x3ED) as u32;
-    let mut middle = x + platform::read_f32(crate::platform::rel(0x807C_E4C0) + mode * 4);
-    let span = platform::read_f32(crate::platform::rel(0x807C_E4E0)) * sub as f32; // 16.0 * sub
+    let mode = spawner.quad_count() as usize;
+    let sub = spawner.sub_index() as u32;
+    let mut middle = x + platform::read_f32(crate::platform::rel(MODE_X_OFFSET_TABLE) + mode * 4);
+    let span = platform::read_f32(crate::platform::rel(SPAN_UNIT)) * sub as f32; // 16.0 * sub
     if (mode & 1) == 0 {
         if mode == 2 {
             middle += span;
         }
     } else {
-        middle += platform::read_f32(crate::platform::rel(0x807C_E4E4)) * span; // 0.5
+        middle += platform::read_f32(crate::platform::rel(HALF)) * span; // 0.5
         if mode == 3 {
             middle += span;
         }
     }
-    let step = platform::read_f32(crate::platform::rel(0x807C_E4E8)) + span; // 14.0 + span
+    let step = platform::read_f32(crate::platform::rel(STEP_BASE)) + span; // 14.0 + span
 
     // `addi r5,r1,0x10`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut quad = crate::platform::GuestLocal::at_frame(0x10, [z, middle, y]);
     let mut copy = 0u32;
-    while copy < platform::read_u8(this + 0x3EC) as u32 + 1 {
+    while copy < spawner.quad_count() as u32 + 1 {
         abi_call5!(
             0x8006_4610,
             127,

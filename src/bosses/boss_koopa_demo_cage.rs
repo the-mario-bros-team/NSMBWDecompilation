@@ -176,7 +176,7 @@ pub unsafe fn fn_80c2a050(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - every call and store is literal.
-pub unsafe fn fn_80c295c0() -> usize {
+pub unsafe fn da_en_boss_koopa_demo_cage_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x6B0) as usize;
     if this != 0 {
         platform::call1(0x8009_4E80, this as u32);
@@ -420,7 +420,7 @@ pub unsafe fn fn_80c29670() -> u32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0x780`-byte actor constructor [`fn_80c2a390`]; the second
+/// bytes before the `0x780`-byte actor constructor [`da_en_boss_koopa_demo_kameck_c_class_init`]; the second
 /// half [`fn_80c2a360`] is `0x30` bytes further on.
 ///
 /// # Original
@@ -451,7 +451,7 @@ pub unsafe fn fn_80c2a330(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0x780`-byte actor constructor [`fn_80c2a390`]; the first
+/// bytes before the `0x780`-byte actor constructor [`da_en_boss_koopa_demo_kameck_c_class_init`]; the first
 /// half [`fn_80c2a330`] is `0x30` bytes earlier.
 ///
 /// # Original

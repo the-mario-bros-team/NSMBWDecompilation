@@ -34,7 +34,7 @@ use crate::game::layouts::{DInfoWindow};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dGameOver_c` table.
-pub unsafe fn fn_8061c1c0(actor: usize) -> usize {
+pub unsafe fn info_window_construct(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DInfoWindow::OFFSET_VPTR, crate::platform::rel(0x807D_7E90));

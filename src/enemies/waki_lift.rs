@@ -32,7 +32,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - `li r3,0x3A8`, the `mr r31,r3`/`beq` guard, the argument-less
-/// `bl 0x80064110` (the actor is the incoming `r3`, as in [`fn_807a4f60`]) and
+/// `bl 0x80064110` (the actor is the incoming `r3`, as in [`da_yoshi_fire_c_class_init`]) and
 /// `lis r3,0x8080; addi r3,r3,-13856` = `0x807FC9E0` are literal.
 pub unsafe fn fn_806e1780() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3A8) as usize;

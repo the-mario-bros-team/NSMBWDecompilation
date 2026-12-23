@@ -1,0 +1,44 @@
+{
+  "name": "TextSurface",
+  "base": null,
+  "size": 76,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "left"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "top"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "right"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "bottom"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y"
+    }
+  ]
+}

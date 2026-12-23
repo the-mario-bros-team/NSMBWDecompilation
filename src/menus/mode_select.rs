@@ -40,7 +40,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dMiniGameWire_c` table and vtable family.
-pub unsafe fn fn_80622e00(actor: usize) -> usize {
+pub unsafe fn mode_select_construct(actor: usize) -> usize {
     let mode_select = DModeSelect::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -69,7 +69,7 @@ pub unsafe fn fn_80622e00(actor: usize) -> usize {
 // `dModeSelect_c` member bodies, `0x80622EB0..0x80623860`.
 //
 // These routines operate on the mode-select screen whose class vtable
-// `0x807DA178` is stored at `+0x60` by [`fn_80622e00`] and whose six state
+// `0x807DA178` is stored at `+0x60` by [`mode_select_construct`] and whose six state
 // descriptors `0x80825580..0x808256C0` are registered by [`fn_80623ab0`]
 // (Ghidra names them `dModeSelect_c::StateID_*`). Observed layout used below:
 // NW4R layout block at `+0x74` (its vtable word at `+0x7C`), the state object
@@ -369,7 +369,7 @@ pub unsafe fn fn_806233a0(screen: usize) {
 ///
 /// # Confidence
 /// high - four literal calls with literal animation ids.
-pub unsafe fn fn_806234d0(screen: usize) {
+pub unsafe fn mode_select_initialize_state_open_anime_end_wait(screen: usize) {
     abi_call1!(0x800C_9500, screen + DModeSelect::OFFSET_LAYOUT);
     abi_call3!(0x800C_93D0, screen + DModeSelect::OFFSET_LAYOUT, 1, 0);
     abi_call3!(0x800C_93D0, screen + DModeSelect::OFFSET_LAYOUT, 2, 0);
@@ -401,7 +401,7 @@ pub unsafe fn fn_806234d0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, the descriptor address and the dispatch are literal.
-pub unsafe fn fn_80623530(screen: usize) {
+pub unsafe fn mode_select_execute_state_open_anime_end_wait(screen: usize) {
     if abi_call1!(0x800C_9640, screen + DModeSelect::OFFSET_LAYOUT) == 0 {
         vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5600));
     }
@@ -431,7 +431,7 @@ pub unsafe fn fn_80623530(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, both index offsets and the copy are literal.
-pub unsafe fn fn_806235b0(screen: usize) {
+pub unsafe fn mode_select_initialize_state_button_change_anime_end_wait(screen: usize) {
     let mode_select = DModeSelect::at(screen);
     abi_call1!(0x800C_9500, screen + DModeSelect::OFFSET_LAYOUT);
     let previous = mode_select.unk_268() as i32;
@@ -467,7 +467,7 @@ pub unsafe fn fn_806235b0(screen: usize) {
 ///
 /// # Confidence
 /// high - guard, descriptor and dispatch are literal.
-pub unsafe fn fn_80623620(screen: usize) {
+pub unsafe fn mode_select_execute_state_button_change_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DModeSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5640));
     }
@@ -501,7 +501,7 @@ pub unsafe fn fn_80623620(screen: usize) {
 /// # Confidence
 /// medium - every mask, index and descriptor is literal; the meaning of the
 /// two flag bits (`// inferred:` pad direction) is not provable here.
-pub unsafe fn fn_806236b0(screen: usize) {
+pub unsafe fn mode_select_execute_state_select_wait(screen: usize) {
     let mode_select = DModeSelect::at(screen);
     let current = mode_select.unk_264() as i32;
 
@@ -555,7 +555,7 @@ pub unsafe fn fn_806236b0(screen: usize) {
 ///
 /// # Confidence
 /// high - guard, descriptor and dispatch are literal.
-pub unsafe fn fn_806237e0(screen: usize) {
+pub unsafe fn mode_select_execute_state_hit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DModeSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DModeSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_56C0));
     }
@@ -586,7 +586,7 @@ pub unsafe fn fn_806237e0(screen: usize) {
 /// # Confidence
 /// medium - guard, stores and descriptor are literal; the two flag roles are
 /// `// inferred:` from their use in the sibling state handlers.
-pub unsafe fn fn_80623860(screen: usize) {
+pub unsafe fn mode_select_execute_state_exit_anime_end_wait(screen: usize) {
     let mode_select = DModeSelect::at(screen);
     if abi_call2!(0x800C_9610, screen + DModeSelect::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         mode_select.set_unk_26d(0);

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaObjRoy};
 use crate::game::bases::*;
 
@@ -34,7 +35,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the `-256`/`16`/`-1` constants, the `0x808083E8` scale and the
 /// `0x533` sound id are literal.
-pub unsafe fn fn_80719460(this: usize) {
+pub unsafe fn da_obj_roy_initialize_state_appear(this: usize) {
     let index = DaObjRoy::at(this).unk_694() as usize;
     let scale = platform::read_f32(crate::platform::rel(0x807C_CDFC));
     let x = platform::read_f32(crate::platform::rel(0x8082_FF10)) + scale * platform::read_f32(crate::platform::rel(0x8080_83D4) + index * 4);
@@ -114,7 +115,7 @@ pub unsafe fn fn_80719460(this: usize) {
 /// and the name at `0x808083C0` is `"Wm_ro_pipeappear"`. `0x806601B0` returns
 /// single precision (`lfs r1`/`fdivs`), so Ghidra's `double` is a prototype
 /// artifact. The `unaff_GQR0`/`ldexpf` blocks are compiler noise (GQR0 = 0).
-pub unsafe fn fn_807195a0(this: usize) {
+pub unsafe fn da_obj_roy_execute_state_appear(this: usize) {
     let state = DaObjRoy::at(this).unk_69c();
     let index = DaObjRoy::at(this).unk_694() as usize;
     if state == 0 {
@@ -169,7 +170,7 @@ pub unsafe fn fn_807195a0(this: usize) {
             abi_call1!(0x800D_8A80, platform::read_u32(0x8042_A008));
             DaObjRoy::at(this).set_unk_a08(platform::read_f32(crate::platform::rel(0x807C_CE00)));
             abi_call2!(
-                platform::read_u32(platform::read_u32(this + DActor::OFFSET_VPTR) as usize + 0xD4) as usize,
+                actor_method(this, 0xD4),
                 this,
                 crate::platform::rel(0x8082_FFA8u32)
             );

@@ -35,7 +35,7 @@ use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInne
 /// # Confidence
 /// medium - the search argument is `// inferred:` from the live register, as
 /// at the identical coin entry `0x80A42BC0`; the rest of the flow is explicit.
-pub unsafe fn fn_80ad8a60(this: usize) {
+pub unsafe fn execute_state_search_id_80ad8a60(this: usize) {
     // inferred: Ghidra prints no argument for the search, but the actor is
     // still live in r3.
     let target = crate::platform::in_frame(crate::platform::rel(0x80AD_8790u32), || fn_80ad8790(this));

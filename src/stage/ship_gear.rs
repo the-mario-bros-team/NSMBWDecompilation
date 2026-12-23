@@ -17,7 +17,7 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - gear object from [`fn_80734950`]; accessor `+0x3D0`,
+/// * `actor` - gear object from [`da_ship_gear_c_class_init`]; accessor `+0x3D0`,
 ///   resource `+0x3EC`, model `+0x3F0`, variant `+0x514`.
 ///
 /// # Returns
@@ -34,7 +34,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the table base and index field are explicit.
-pub unsafe fn fn_80734d70(actor: usize) {
+pub unsafe fn ship_gear_load_model(actor: usize) {
     let ship_gear = DaShipGear::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -105,7 +105,7 @@ pub unsafe fn fn_80734d70(actor: usize) {
 /// `0x807CD8E0`=0.00390625, `0x807CD8E4`=0.5); the sample is `lha 0x51C` ->
 /// `sth` -> `psq_l ...,1,3` with GQR3 = 0x00050005, i.e. the stored halfword
 /// reinterpreted as an unsigned 16-bit sample.
-pub unsafe fn fn_80734e30(this: usize) {
+pub unsafe fn da_ship_gear_execute_ride(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_D8D0));
     crate::game::layouts::DaShipGear::at(this as usize).set_unk_518(0);
     crate::game::layouts::DaShipGear::at(this as usize).set_unk_524(zero);
@@ -177,7 +177,7 @@ pub unsafe fn fn_80734e30(this: usize) {
 /// high - the kind test, the `lwz r12,0x60` / slot `0x6C` dispatch and the
 /// `lbz`+`extsb` sign extension are all explicit; the `+0x6C` slot is modelled
 /// with [`actor_method0`], which reads the vtable at `obj+0x60`.
-pub unsafe fn fn_80734d00(this: usize, actor: usize) {
+pub unsafe fn da_ship_gear_set_ride_on(this: usize, actor: usize) {
     let kind = DActor::at(actor).kind();
     if kind == 1 || kind == 2 {
         let slot_ptr = actor_method0(actor, 0x6C) as usize;
@@ -195,7 +195,7 @@ pub unsafe fn fn_80734d00(this: usize, actor: usize) {
 /// Registers the single `daShipGear_c` state descriptor.
 ///
 /// The descriptor uses vtable `0x8080DA18`, the nine-word block at
-/// `0x8080D9D8`, callback [`fn_80735140`], and the node at `0x80830F10`.
+/// `0x8080D9D8`, callback [`da_ship_gear_state_destruct`], and the node at `0x80830F10`.
 ///
 /// # Original
 /// `FUN_80735030`, `0x80735030`, 268 bytes,
@@ -217,7 +217,7 @@ pub unsafe fn fn_80734d00(this: usize, actor: usize) {
 ///
 /// # Confidence
 /// high - the `StateID_Move` string and every descriptor field are explicit.
-pub unsafe fn fn_80735030() {
+pub unsafe fn da_ship_gear_register_states() {
     // observed: StateID_Move.
     register_state_desc(
         crate::platform::rel(0x8083_0F20),
@@ -251,7 +251,7 @@ pub unsafe fn fn_80735030() {
 ///
 /// # Confidence
 /// high - standard registered-destructor shape.
-pub unsafe fn fn_80735140(state: usize, free: i32) -> usize {
+pub unsafe fn da_ship_gear_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -284,8 +284,8 @@ pub unsafe fn fn_80735140(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every store is explicit; `// inferred:` the `obj_Hgear` pairing
-/// comes from [`fn_80734d70`].
-pub unsafe fn fn_80734950() -> usize {
+/// comes from [`ship_gear_load_model`].
+pub unsafe fn da_ship_gear_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x540) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -302,7 +302,7 @@ pub unsafe fn fn_80734950() -> usize {
 /// Runs one frame of the rotating audio emitter and returns `1`.
 ///
 /// Order of operations: virtual `+0x10` of the `+0x394` interface, then
-/// [`fn_80734e30`] (which clears `+0x518` and the four `+0x524` outputs),
+/// [`da_ship_gear_execute_ride`] (which clears `+0x518` and the four `+0x524` outputs),
 /// then the facing `+0x104` is advanced by the signed rate `+0x51C`
 /// (`+` when the variant byte `+0x348` is zero, `-` otherwise), then
 /// `0x8007FDA0(this + 0x430)` refreshes the collision/animation block.
@@ -324,7 +324,7 @@ pub unsafe fn fn_80734950() -> usize {
 /// `1` (the C's `undefined4` return is `li r3,1`).
 ///
 /// # Side effects
-/// One interface virtual call, [`fn_80734e30`], one `0x8007FDA0` call, and up
+/// One interface virtual call, [`da_ship_gear_execute_ride`], one `0x8007FDA0` call, and up
 /// to four pairs of player calls.
 ///
 /// # Safety
@@ -336,9 +336,9 @@ pub unsafe fn fn_80734950() -> usize {
 /// the loop bound is `cmpi cr0,31,r31,4` + `bc 12,0`, the skip test is
 /// `fcmpu` against `0.0` from `0x807CD8D0`, and the `r30 += 4` pointer advance
 /// gives the `+0x524 + i*4` stride.
-pub unsafe fn fn_80734b00(this: usize) -> u32 {
+pub unsafe fn ship_gear_run_audio_emitter(this: usize) -> u32 {
     vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
-    crate::platform::in_frame(crate::platform::rel(0x8073_4E30u32), || fn_80734e30(this));
+    crate::platform::in_frame(crate::platform::rel(0x8073_4E30u32), || da_ship_gear_execute_ride(this));
 
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
         let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16 as i32

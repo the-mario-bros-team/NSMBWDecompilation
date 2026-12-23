@@ -24,7 +24,7 @@ use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e0ea0_FUN_806e0ea0.c`
 ///
 /// # Arguments
-/// * `this` - actor built by [`fn_806e08a0`]; key word at `+0x6FC`.
+/// * `this` - actor built by [`class_init_806e08a0`]; key word at `+0x6FC`.
 ///
 /// # Returns
 /// Nothing.
@@ -40,7 +40,7 @@ use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 /// high - both call targets are already-translated neighbours, and the
 /// `lwz r12,0x394` / `lwz r12,0x18(r12)` / `addi r3,r31,916` /
 /// `addi r4,r4,-8472` sequence is the exact `vmethod1` shape.
-pub unsafe fn fn_806e0ea0(this: usize) {
+pub unsafe fn execute_state_search_id_806e0ea0(this: usize) {
     let found = crate::platform::in_frame(crate::platform::rel(0x806E_0DC0u32), || fn_806e0dc0(this));
     if found != 0 {
         fn_806e0e20(this, found);
@@ -166,7 +166,7 @@ pub unsafe fn fn_806e10c0(state: usize, free: i32) -> usize {
 /// high - the size, both vtables, every offset and every call are literal; only
 /// the `this` of the argument-less `0x80066FC0` is inferred from the sibling
 /// constructors.
-pub unsafe fn fn_806e08a0() -> usize {
+pub unsafe fn class_init_806e08a0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x708) as usize;
     if actor != 0 {
         // observed: the C prints `func_0x80066fc0()`; the base constructor takes
@@ -200,7 +200,7 @@ pub unsafe fn fn_806e08a0() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e0d60_FUN_806e0d60.c`
 ///
 /// # Arguments
-/// * `this` - live actor built by [`fn_806e08a0`].
+/// * `this` - live actor built by [`class_init_806e08a0`].
 ///
 /// # Returns
 /// Nothing.

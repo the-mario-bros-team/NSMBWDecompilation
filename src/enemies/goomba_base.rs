@@ -8,6 +8,9 @@
 use crate::ui::hud::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnKuriboBase};
+
 /// Probes the ground under the scene and reports whether the quicksand cell is
 /// there.
 ///
@@ -24,7 +27,7 @@ use crate::ui::hud::*;
 /// - Ghidra: `FUN_800319a0` at `0x8003_19A0` (144 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800319a0_FUN_800319a0.c`
 /// - observed: `bl 0x80070cb0` / `cmpi` guard, then the same two lookups and
-///   the same `0x8000` + cell-type-3 test as [`fn_800275f0`].
+///   the same `0x8000` + cell-type-3 test as [`sand_effect_set`].
 ///
 /// # Arguments
 /// - `this`: scene with the position at `+0xAC`, the `+0x1EC` sub-object and
@@ -45,17 +48,18 @@ use crate::ui::hud::*;
 /// # Confidence
 /// high - every branch and bit test is literal; `// inferred:` the
 /// "quicksand cell" reading comes from the spawn that the sibling body
-/// [`fn_80031a30`] performs with the same lookup pair, not from this body.
-pub unsafe fn fn_800319a0(this: usize) -> u32 {
-    if platform::call1(FN_80070CB0_B, p32(this + 0x1EC)) != 0 {
+/// [`da_en_kuribo_base_ryusa_effect`] performs with the same lookup pair, not from this body.
+pub unsafe fn da_en_kuribo_base_check_ryusa(this: usize) -> u32 {
+    let act = DActor::at(this);
+    if platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize)) != 0 {
         let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
         let position_ptr = position.as_mut_ptr() as usize;
-        platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
+        platform::call2(D_BASE_ACTOR_GET_CENTER_POS, p32(position_ptr), p32(this));
 
         // observed: both lookups re-read the same two words from the buffer.
         let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
-        let flag_word = call_2f_1u(FN_80070BA0, position[0], position[1], selector);
-        let cell_word = call_2f_1u(FN_80070BF0, position[0], position[1], selector);
+        let flag_word = call_2f_1u(D_BC_GET_UNIT_TYPE, position[0], position[1], selector);
+        let cell_word = call_2f_1u(D_BC_GET_UNIT_KIND, position[0], position[1], selector);
 
         if (flag_word & 0x8000) != 0 && ((cell_word >> 16) & 0xFF) == 3 {
             return 1;
@@ -97,17 +101,18 @@ pub unsafe fn fn_800319a0(this: usize) -> u32 {
 /// # Confidence
 /// high - all six operands and the `5500.0` height are literal; `// inferred:`
 /// the "spawn effect" role comes from the quicksand archive name.
-pub unsafe fn fn_80031a30(this: usize) {
+pub unsafe fn da_en_kuribo_base_ryusa_effect(this: usize) {
+    let kuribo_base = DaEnKuriboBase::at(this);
     let mut position = crate::platform::GuestLocal::new([0.0f32; 3]);
     let position_ptr = position.as_mut_ptr() as usize;
-    platform::call2(FN_8006CED0, p32(position_ptr), p32(this));
+    platform::call2(D_BASE_ACTOR_GET_CENTER_POS, p32(position_ptr), p32(this));
 
     let mut point = crate::platform::GuestLocal::new([position[0], position[1], read_f32(F32_SDA2_7BA4_B)]);
     let point_ptr = point.as_mut_ptr() as usize;
-    let method = vtable_method(this + 0x720, 0, 0xA0);
+    let method = vtable_method(kuribo_base.unk_720_addr() as usize, 0, 0xA0);
     platform::call6(
         method,
-        p32(this + 0x720),
+        p32(kuribo_base.unk_720_addr() as usize),
         p32(S_WM_EN_QUICKSAND_B),
         0,
         p32(point_ptr),
@@ -147,9 +152,9 @@ pub unsafe fn fn_80031a30(this: usize) {
 /// high - two branches, one `lfsx`, one `fadds`, one `stfs`; `// inferred:` the
 /// "ground height versus off-ground" reading comes from the `-2500.0` fallback
 /// and the table values `1500.0`/`-2500.0`/`1.0`.
-pub unsafe fn fn_80031b30(this: usize) {
+pub unsafe fn da_en_kuribo_base_set_layer_pos(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).layer() == 0 {
-        let index = platform::read_u8(this + 0x391) as usize;
+        let index = platform::read_u8(this + DActor::OFFSET_UNK_391) as usize;
         let offset = read_f32(TABLE_GROUND_Z_B + index * 4);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(crate::game::layouts::DaEnKuriboBase::at(this as usize).unk_5ec() + offset);
     } else {
@@ -208,7 +213,8 @@ pub unsafe fn fn_80031b30(this: usize) {
 /// field roles (colour, knockback triple, descriptor pointer) are inferred from
 /// the sibling hit bodies (`fn_8002...` uses the same three SDA2 words as
 /// "colour words"), not from this body.
-pub unsafe fn fn_80031b70(this: usize) {
+pub unsafe fn da_en_kuribo_base_set_death_info_hasami(this: usize) {
+    let body = DBaseActor::at(this);
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
     let below = !((x - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x()) >= read_f32(F32_SDA2_7BA8_B));
@@ -223,7 +229,7 @@ pub unsafe fn fn_80031b70(this: usize) {
     let manager = platform::read_u32(G_SDA_5924_B);
     let mut screen = crate::platform::GuestLocal::new([0.0f32; 2]);
     let screen_ptr = screen.as_mut_ptr() as usize;
-    platform::call2(FN_8006A4B0, p32(screen_ptr), p32(this + 0xAC));
+    platform::call2(D_AUDIO_CVT_SND_OBJCT_POS, p32(screen_ptr), p32(body.pos().addr as usize));
     platform::call4(FN_80197F00_B, manager, 0x17B, p32(screen_ptr), 0);
 
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
@@ -279,21 +285,22 @@ pub unsafe fn fn_80031b70(this: usize) {
 /// `// inferred:` the "cell type < 2 means no ground" reading of the second
 /// lookup is taken from the neighbouring probe bodies, which use the same two
 /// lookups with a different bit test.
-pub unsafe fn fn_80031cc0(this: usize) {
+pub unsafe fn da_en_kuribo_base_set_cc_line(this: usize) {
+    let act = DActor::at(this);
     let half_width = read_f32(F32_SDA2_7B9C_B) + crate::game::layouts::DActor::at(this as usize).cc().unk_24();
     let centre_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DActor::at(this as usize).cc().unk_1c();
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DActor::at(this as usize).cc().unk_20();
     let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
 
-    let right_flag = call_2f_1u(FN_80070BA0, centre_x + half_width, y, selector);
-    let right_cell = call_2f_1u(FN_80070BF0, centre_x + half_width, y, selector) as u8;
-    let left_flag = call_2f_1u(FN_80070BA0, centre_x - half_width, y, selector);
-    let left_cell = call_2f_1u(FN_80070BF0, centre_x - half_width, y, selector) as u8;
+    let right_flag = call_2f_1u(D_BC_GET_UNIT_TYPE, centre_x + half_width, y, selector);
+    let right_cell = call_2f_1u(D_BC_GET_UNIT_KIND, centre_x + half_width, y, selector) as u8;
+    let left_flag = call_2f_1u(D_BC_GET_UNIT_TYPE, centre_x - half_width, y, selector);
+    let left_cell = call_2f_1u(D_BC_GET_UNIT_KIND, centre_x - half_width, y, selector) as u8;
 
     let right_hit = (right_flag & 0x400) != 0 && right_cell >= 2;
     let left_hit = (left_flag & 0x400) != 0 && left_cell >= 2;
     if right_hit || left_hit {
-        if platform::read_u8(this + 0x391) == 0 {
+        if !act.unk_391() {
             crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(1);
         } else {
             crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(2);
@@ -359,44 +366,45 @@ pub unsafe fn fn_80031cc0(this: usize) {
 /// 64-bit slot. The reconstruction keeps the numeric value and widens it
 /// (`read_f32(..) as f64`), which is the convention already used by
 /// [`fn_80030140`] and by `crate::game::enemies` for the same callee.
-pub unsafe fn fn_80031df0(actor: usize) {
-    let handle = crate::platform::GuestLocal::new( platform::call2(FN_8023A0B0, (actor + 0x540) as u32, p32(SDA_BASE - 0x7DE8)));
+pub unsafe fn da_en_kuribo_base_set_walk_anm(actor: usize) {
+    let kuribo_base = DaEnKuriboBase::at(actor);
+    let handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_CHR, kuribo_base.unk_540_addr(), p32(SDA_BASE - 0x7DE8)));
     platform::call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        kuribo_base.unk_584_addr(),
+        kuribo_base.unk_544_addr(),
         p32((handle.as_ptr() as *const u32) as usize),
         0,
     );
     w205f_call_f64_u32x2(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(F32_SDA2_7B98_C) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        kuribo_base.unk_544_addr(),
+        kuribo_base.unk_584_addr(),
     );
-    let _ = call_f64_u32(FN_801680E0, read_f32(F32_SDA2_7B98_C) as f64, (actor + 0x584) as u32);
+    let _ = call_f64_u32(BANM_SET_RATE, read_f32(F32_SDA2_7B98_C) as f64, kuribo_base.unk_584_addr());
     w205f_call_f64_u32x2(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(F32_SDA2_7BA8_C) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x5C0) as u32,
+        kuribo_base.unk_544_addr(),
+        kuribo_base.unk_5c0_addr(),
     );
     w205f_call_f64_u32x2(
         FN_80166F10_C,
         read_f32(F32_SDA2_7B94_C) as f64,
-        (actor + 0x5C0) as u32,
+        kuribo_base.unk_5c0_addr(),
         0,
     );
-    let _ = platform::call3(FN_80166F40_C, (actor + 0x5C0) as u32, 0, 0);
+    let _ = platform::call3(FN_80166F40_C, kuribo_base.unk_5c0_addr(), 0, 0);
     let frame = platform::call1(FN_800B2EE0_C, 0xB4) as f32;
-    w205f_call_f64_u32x2(FN_80166EF0, frame as f64, (actor + 0x5C0) as u32, 0);
+    w205f_call_f64_u32x2(ANM_TEX_PAT_SET_FRAME, frame as f64, kuribo_base.unk_5c0_addr(), 0);
 }
 
 /// Releases both part objects through their virtual destructors.
 ///
 /// Slot `+0x1C` of the `+0x544` object's vtable is called with the object
 /// itself, then slot `+0x14` of the `+0x5C0` object's vtable. This is the
-/// teardown counterpart of the bind sequence in [`fn_80031df0`].
+/// teardown counterpart of the bind sequence in [`da_en_kuribo_base_set_walk_anm`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80032300` at `0x80032300` (80 bytes)
@@ -422,16 +430,17 @@ pub unsafe fn fn_80031df0(actor: usize) {
 /// # Confidence
 /// high - the two vtable offsets, the two receiver adjustments and the call
 /// order are literal.
-pub unsafe fn fn_80032300(this: usize) {
+pub unsafe fn da_en_kuribo_base_play_walk_anm(this: usize) {
+    let kuribo_base = DaEnKuriboBase::at(this);
     let release_a = vtable_method(this, 0x544, 0x1C);
-    platform::call1(release_a, p32(this + 0x544));
+    platform::call1(release_a, p32(kuribo_base.unk_544_addr() as usize));
     let release_b = vtable_method(this, 0x5C0, 0x14);
-    platform::call1(release_b, p32(this + 0x5C0));
+    platform::call1(release_b, p32(kuribo_base.unk_5c0_addr() as usize));
 }
 
 /// Release wrapper for the `0x8015F800` sub-object.
 ///
-/// The same skeleton as [`fn_80026850`]: run `0x8015F800(this, 0)`, then free
+/// The same skeleton as [`s_f_state_virtual_id_da_en_bros_base_destruct`]: run `0x8015F800(this, 0)`, then free
 /// a positive `mode`. The original repeats the null test inside the taken
 /// branch (`cmpi`/`beq` at `0x80032EB0` and `0x80032EB4`) because the test is
 /// the inlined body's own guard; it is reproduced.
@@ -441,7 +450,7 @@ pub unsafe fn fn_80032300(this: usize) {
 /// - Evidence: `work/ghidra/main-gb/export/80032e90_FUN_80032e90.c`
 /// - observed: the terminal `blr` is at `0x80032EE8`, so the real extent is
 ///   `0x5C` = 92 bytes, exactly the manifest size. The twin
-///   [`fn_80026850`] is also 92 bytes and carries the same extra branch.
+///   [`s_f_state_virtual_id_da_en_bros_base_destruct`] is also 92 bytes and carries the same extra branch.
 ///
 /// # Arguments
 /// - `this`: record to release; may be null.
@@ -458,14 +467,14 @@ pub unsafe fn fn_80032300(this: usize) {
 ///
 /// # Confidence
 /// high - the same three instructions as the translated `0x8001D710` /
-/// `0x8001F380` / [`fn_80026850`], including the redundant inner branch.
-pub unsafe fn fn_80032e90(this: usize, mode: i32) -> usize {
+/// `0x8001F380` / [`s_f_state_virtual_id_da_en_bros_base_destruct`], including the redundant inner branch.
+pub unsafe fn s_f_state_virtual_id_da_en_kuribo_base_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         if this != 0 {
-            platform::call2(FN_8015F800, p32(this), 0);
+            platform::call2(S_STATE_ID_DT, p32(this), 0);
         }
         if mode > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -505,12 +514,12 @@ pub unsafe fn fn_80032e90(this: usize, mode: i32) -> usize {
 /// words must point at an object with a readable vtable.
 ///
 /// # Confidence
-/// high - word-for-word identical to [`fn_800269b0`] (same five probes, same
+/// high - word-for-word identical to [`s_f_state_virtual_id_da_en_bros_base_super_id`] (same five probes, same
 /// tail recursion, same `mr r3,r31` returns).
-pub unsafe fn fn_80032fe0(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_kuribo_base_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let keep = platform::call1(vtable_method(child, 0, 0x0C), p32(child));
         if keep != 0 {
             return current;
@@ -520,8 +529,8 @@ pub unsafe fn fn_80032fe0(node: usize) -> usize {
 
     // Recursion head: the child of the fifth node, matching `lwz r3,0x30(r31)`
     // at `0x80033094` followed by `bl 0x80032fe0`.
-    let child = platform::read_u32(current + 0x30) as usize;
-    platform::in_frame(0x8003_2FE0u32, || fn_80032fe0(child))
+    let child = AgOwnerChainNode::at(current as usize).owner() as usize;
+    platform::in_frame(0x8003_2FE0u32, || s_f_state_virtual_id_da_en_kuribo_base_super_id(child))
 }
 
 /// Compares the tail of `name` after the first `':'` against this object's
@@ -557,18 +566,18 @@ pub unsafe fn fn_80032fe0(node: usize) -> usize {
 /// NUL-terminated strings.
 ///
 /// # Confidence
-/// medium - byte-identical to the translated [`fn_80026a90`] apart from the
+/// medium - byte-identical to the translated [`s_f_state_id_da_en_bros_base_is_same_name`] apart from the
 /// three `bl` displacements (three words differ), so the sequence is proven;
 /// the string-helper identities are inferred from this call shape only.
-pub unsafe fn fn_800330c0(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_kuribo_base_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
-    let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
+    let hit = platform::call2(STRRCHR, key as u32, 0x3A);
     if hit != 0 {
         key = hit as usize + 1;
     }
     let current = platform::call1(vtable_method(this, 0, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, current, 0x3A);
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key as u32) == 0
+    let tail = platform::call2(STRRCHR, current, 0x3A);
+    platform::call2(STRCMP, tail.wrapping_add(1), key as u32) == 0
 }
 
 /// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
@@ -607,13 +616,13 @@ pub unsafe fn fn_800330c0(this: usize, name: usize) -> bool {
 /// # Note
 /// `interface_call` models the `r12` selector directly; the `+0x18` interface
 /// offset is the third argument.
-pub unsafe fn fn_80033180(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_kuribo_base_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
 /// Forwards `(b, b, a)` to `0x802DCBFC` with the interface at `a + 0x24`.
 ///
-/// Twin of [`fn_80033180`]; the only difference is `addi r12,r5,0x24`.
+/// Twin of [`s_f_state_id_da_en_kuribo_base_execute_state`]; the only difference is `addi r12,r5,0x24`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800331b0` at `0x800331B0` (48 bytes)
@@ -638,6 +647,6 @@ pub unsafe fn fn_80033180(a: u32, b: u32) {
 /// # Confidence
 /// high - byte-identical to the translated [`fn_8002cb40`] apart from the `bl`
 /// displacement.
-pub unsafe fn fn_800331b0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_kuribo_base_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

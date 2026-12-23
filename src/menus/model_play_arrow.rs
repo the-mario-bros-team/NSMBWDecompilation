@@ -38,7 +38,7 @@ use crate::game::layouts::{DModelPlayArrow};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dModeSelect_c` table and vtable family.
-pub unsafe fn fn_806240a0(actor: usize) -> usize {
+pub unsafe fn model_play_arrow_construct(actor: usize) -> usize {
     let model_play_arrow = DModelPlayArrow::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -157,7 +157,7 @@ pub unsafe fn fn_806241d0(this: usize, free: i32) -> usize {
 /// medium - both probes, the short-circuit order and the descriptor are
 /// literal; the virtual target and the meaning of the descriptor are inferred
 /// from the call shape.
-pub unsafe fn fn_80624810(this: usize) {
+pub unsafe fn model_play_arrow_execute_state_on_stage_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 0) == 0
         && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 1) == 0
     {
@@ -259,7 +259,7 @@ pub unsafe fn fn_80624230(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - both byte pairs, both animation indices (`0` and `1`) and the dirty
 /// flag are literal in the raw words (`lbz`/`stb` at `0x257`..`0x25A`).
-pub unsafe fn fn_80624790(this: usize) {
+pub unsafe fn model_play_arrow_initialize_state_on_stage_anime_end_wait(this: usize) {
     let model_play_arrow = DModelPlayArrow::at(this);
     if model_play_arrow.unk_257() != model_play_arrow.unk_258() {
         abi_call3!(0x800C_92F0, this + DModelPlayArrow::OFFSET_LAYOUT, 0, 0);
@@ -300,7 +300,7 @@ pub unsafe fn fn_80624790(this: usize) {
 /// # Confidence
 /// high - the mode comparison against `2`, the four flag/animation indices and
 /// the final store are literal in the raw words.
-pub unsafe fn fn_80624930(this: usize) {
+pub unsafe fn model_play_arrow_initialize_state_hit_anime_end_wait(this: usize) {
     let model_play_arrow = DModelPlayArrow::at(this);
     if (model_play_arrow.unk_25c() as i32) == 2 {
         abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
@@ -344,8 +344,8 @@ pub unsafe fn fn_80624930(this: usize) {
 /// high - the two probe ids, the short-circuit order, the `+0x18` slot and the
 /// descriptor literal `0x8082_5748` are read directly from the raw words; the
 /// descriptor name comes from [`fn_80624ee0`]. Byte-identical in shape to
-/// [`fn_80624810`].
-pub unsafe fn fn_806249b0(this: usize) {
+/// [`model_play_arrow_execute_state_on_stage_anime_end_wait`].
+pub unsafe fn model_play_arrow_execute_state_hit_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 4) == 0
         && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 5) == 0
     {
@@ -377,12 +377,12 @@ pub unsafe fn fn_806249b0(this: usize) {
 /// idle it dispatches the `+0x18` virtual of `this + 0x70`.
 ///
 /// # Safety
-/// Same as [`fn_806249b0`].
+/// Same as [`model_play_arrow_execute_state_hit_anime_end_wait`].
 ///
 /// # Confidence
 /// high - both ids, the guard order, the slot and the descriptor are literal;
 /// the descriptor name comes from [`fn_80624ee0`].
-pub unsafe fn fn_80624b60(this: usize) {
+pub unsafe fn model_play_arrow_execute_state_left_or_right_exit_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 6) == 0
         && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 7) == 0
     {
@@ -393,7 +393,7 @@ pub unsafe fn fn_80624b60(this: usize) {
 /// Returns `dModelPlayArrow_c` to `StartWait` when neither `0x800C9610` probe
 /// reports a live handle.
 ///
-/// Same two probes as [`fn_80624b60`] (ids `6` and `7`) but the descriptor is
+/// Same two probes as [`model_play_arrow_execute_state_left_or_right_exit_anime_end_wait`] (ids `6` and `7`) but the descriptor is
 /// `0x8082_5708`, registered by [`fn_80624ee0`] as
 /// `dModelPlayArrow_c::StateID_StartWait`.
 ///
@@ -414,13 +414,13 @@ pub unsafe fn fn_80624b60(this: usize) {
 /// idle it dispatches the `+0x18` virtual of `this + 0x70`.
 ///
 /// # Safety
-/// Same as [`fn_806249b0`].
+/// Same as [`model_play_arrow_execute_state_hit_anime_end_wait`].
 ///
 /// # Confidence
-/// high - the body is identical to [`fn_80624b60`] except for the descriptor
+/// high - the body is identical to [`model_play_arrow_execute_state_left_or_right_exit_anime_end_wait`] except for the descriptor
 /// word (`0x80825708` instead of `0x80825788`); both ids and the slot are
 /// literal.
-pub unsafe fn fn_80624c80(this: usize) {
+pub unsafe fn model_play_arrow_execute_state_exit_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 6) == 0
         && abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 7) == 0
     {
@@ -509,7 +509,7 @@ pub unsafe fn fn_806245f0(this: usize) -> f32 {
 /// `0x801637D0` and `0x801644D0` stay `// unknown:`; only the argument shape is
 /// asserted (float in `f1`, binding pointer in `r3`, slot address for the
 /// release).
-pub unsafe fn fn_80624880(this: usize) {
+pub unsafe fn model_play_arrow_finalize_state_on_stage_anime_end_wait(this: usize) {
     let model_play_arrow = DModelPlayArrow::at(this);
     let frame = crate::platform::in_frame(crate::platform::rel(0x8062_45F0u32), || fn_806245f0(this));
     if model_play_arrow.unk_257() != 0 {
@@ -535,7 +535,7 @@ pub unsafe fn fn_80624880(this: usize) {
 
 /// Retires the single model animation selected by the mode word.
 ///
-/// Unlike [`fn_80624880`], which handles both latches, this body picks one
+/// Unlike [`model_play_arrow_finalize_state_on_stage_anime_end_wait`], which handles both latches, this body picks one
 /// side from `+0x25C == 2`: the `2`/`+0x50` side or the `3`/`+0x78` side, then
 /// clears `+0x25C` and `+0x256`.
 ///
@@ -556,13 +556,13 @@ pub unsafe fn fn_80624880(this: usize) {
 /// `0x801644D0` release and two stores.
 ///
 /// # Safety
-/// Same as [`fn_80624880`].
+/// Same as [`model_play_arrow_finalize_state_on_stage_anime_end_wait`].
 ///
 /// # Confidence
 /// high - the mode comparison against `2`, both animation indices, both binding
 /// offsets and the trailing stores are literal; the callee roles are the same
-/// `// unknown:` set used by [`fn_80624880`].
-pub unsafe fn fn_80624a20(this: usize) {
+/// `// unknown:` set used by [`model_play_arrow_finalize_state_on_stage_anime_end_wait`].
+pub unsafe fn model_play_arrow_finalize_state_hit_anime_end_wait(this: usize) {
     let model_play_arrow = DModelPlayArrow::at(this);
     let frame = crate::platform::in_frame(crate::platform::rel(0x8062_45F0u32), || fn_806245f0(this));
     if (model_play_arrow.unk_25c() as i32) == 2 {
@@ -611,7 +611,7 @@ pub unsafe fn fn_80624a20(this: usize) {
 /// high - the mode comparison against `4`, both flag/animation indices and all
 /// five byte offsets are literal in the raw words (`stb` at `0x257`..`0x25A`,
 /// `0x256`).
-pub unsafe fn fn_80624ad0(this: usize) {
+pub unsafe fn model_play_arrow_initialize_state_left_or_right_exit_anime_end_wait(this: usize) {
     let model_play_arrow = DModelPlayArrow::at(this);
     if (model_play_arrow.unk_25c() as i32) == 4 {
         // unknown: 0x800C9490 applies an NW4R layout animation flag.
@@ -656,7 +656,7 @@ pub unsafe fn fn_80624ad0(this: usize) {
 /// # Confidence
 /// high - both guards, both animation indices and every byte offset are literal
 /// in the raw words.
-pub unsafe fn fn_80624be0(this: usize) {
+pub unsafe fn model_play_arrow_initialize_state_exit_anime_end_wait(this: usize) {
     let model_play_arrow = DModelPlayArrow::at(this);
     if model_play_arrow.unk_257() != 0 {
         abi_call2!(0x800C_9490, this + DModelPlayArrow::OFFSET_LAYOUT, 2);

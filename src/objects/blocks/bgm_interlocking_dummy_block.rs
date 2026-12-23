@@ -14,7 +14,7 @@ use crate::game::layouts::{FBase};
 
 /// Runs the `daBgmInterlockingDummyBlock_c` animation attach / clip poll.
 ///
-/// While the sub-state word `+0x360` is `1` the body waits for the player's two
+/// While the state word `+0x360` is `1` the body waits for the player's two
 /// "holding" bytes (`+0x3F8`/`+0x3F9`), then binds the player's animation into
 /// the handle selected by the hand byte (`+0x3F4` in sub-state `0`, `+0x3F5`
 /// in sub-state `1`): `+0x584` when the byte is clear, `+0x5BC` when it is set.
@@ -48,7 +48,7 @@ use crate::game::layouts::{FBase};
 /// sources (`+0x3E4`/`+0x3E8`) and both BSS messages are literal. `observed:`
 /// the sub-state-0 arms are keyed on `+0x3F4` **clear** for the `+0x584`
 /// handle, the reverse of the wave-149 prose.
-pub unsafe fn fn_8064f0a0(this: usize) {
+pub unsafe fn execute_state_wait_for_normal(this: usize) {
     let player = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
     let state = crate::game::layouts::DActor::at(this as usize).action_state();
     if state == 1 {
@@ -149,7 +149,7 @@ pub unsafe fn fn_8064f0a0(this: usize) {
 /// # Confidence
 /// high - the mode tests, the `+0x5F4`/`+0x5F8` payloads, the `0.0` easing and
 /// the `+0x3F4..+0x3F7` byte shuffles are literal.
-pub unsafe fn fn_8064ed70(this: usize) {
+pub unsafe fn initialize_state_wait_for_leader(this: usize) {
     match DaBgmInterlockingDummyBlock::at(this).mode() {
         2 => {
             let mut payload = crate::platform::GuestLocal::new( DaBgmInterlockingDummyBlock::at(this).ltor_clip());
@@ -218,7 +218,7 @@ pub unsafe fn fn_8064ed70(this: usize) {
 /// # Confidence
 /// high - the mode `2`/`3` split, the `+0x5AC`/`+0x5E4` payloads, the `1.0`
 /// subtrahend and the flag bytes are literal.
-pub unsafe fn fn_8064eeb0(this: usize) {
+pub unsafe fn execute_state_wait_for_leader(this: usize) {
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
     let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
@@ -278,8 +278,8 @@ pub unsafe fn fn_8064eeb0(this: usize) {
 /// # Confidence
 /// high - the `(x - 1.0) - 10.0` gate, the `1.0`/`10.0`/`0.0` constants from
 /// `0x807C8704`/`0x807C870C`/`0x807C8708`, the field split against
-/// [`fn_8064eeb0`] and the `0x808282B8` descriptor are all literal.
-pub unsafe fn fn_8064f390(this: usize) {
+/// [`execute_state_wait_for_leader`] and the `0x808282B8` descriptor are all literal.
+pub unsafe fn execute_state_move_right_leader(this: usize) {
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
     if camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
@@ -353,7 +353,7 @@ pub unsafe fn fn_8064f390(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Mirrors [`fn_8064f390`] with the two direction blocks swapped, and clears
+/// Mirrors [`execute_state_move_right_leader`] with the two direction blocks swapped, and clears
 /// the `+0x3F4`/`+0x3F5` camera bytes instead of setting them.
 ///
 /// # Safety
@@ -361,11 +361,11 @@ pub unsafe fn fn_8064f390(this: usize) {
 /// `0x806505B0` callable.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_8064f390`] with
+/// high - byte-for-byte the same shape as [`execute_state_move_right_leader`] with
 /// `0x5E4 <-> 0x5AC`, `0x5BC <-> 0x584`, `0x5F4 <-> 0x5F8`,
 /// `0x80828278 <-> 0x808282B8` and `li r0,0` instead of `li r0,1`; all four
 /// differences were read from the raw words.
-pub unsafe fn fn_8064f6a0(this: usize) {
+pub unsafe fn execute_state_move_left_leader(this: usize) {
     abi_call1!(crate::platform::rel(0x8064_EC70), this);
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
     if camera == 0 || Unk808283E8::at(camera).unk_3dc() == 0 {
@@ -445,11 +445,11 @@ pub unsafe fn fn_8064f6a0(this: usize) {
 /// `this` must be live; `0x808283E8` must be null or a valid camera record.
 ///
 /// # Confidence
-/// high - a member of the [`fn_8064f390`]/[`fn_8064f6a0`] family with the
+/// high - a member of the [`execute_state_move_right_leader`]/[`execute_state_move_left_leader`] family with the
 /// length gate and `0x8064EC70` calls absent; every field offset, the two
 /// guards, the `0x8082_8338` descriptor and the camera speed sources
 /// `+0x3EC`/`+0x3F0` were read from the raw words.
-pub unsafe fn fn_8064f510(this: usize) {
+pub unsafe fn execute_state_move_right_normal(this: usize) {
     let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
 
@@ -519,7 +519,7 @@ pub unsafe fn fn_8064f510(this: usize) {
 }
 
 /// Re-arms the `BGM_anim_dummy` `+0x584` clip once the `+0x5BC` clip has handed
-/// the pan back, switching the `+0x600` mode between `0` and `1`.
+/// the pan back, dispatching on the `+0x600` mode (`0` or `1`) without changing it.
 ///
 /// # Original
 /// - Ghidra: `FUN_8064f820` at `0x8064F820` (360 bytes)
@@ -534,7 +534,7 @@ pub unsafe fn fn_8064f510(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Mirrors [`fn_8064f510`] with the camera guards inverted
+/// Mirrors [`execute_state_move_right_normal`] with the camera guards inverted
 /// (`+0x3F6 != 0 && +0x3F4 == 0` for mode `0`, `+0x3F7 != 0 && +0x3F5 == 0`
 /// for mode `1`), the `+0x584` mover/clip pair substituted for `+0x5BC`/
 /// `+0x5F8`, and the `0xD4` callback dispatched with `0x808282F8`.
@@ -543,10 +543,10 @@ pub unsafe fn fn_8064f510(this: usize) {
 /// `this` must be live; `0x808283E8` must be null or a valid camera record.
 ///
 /// # Confidence
-/// high - the same body as [`fn_8064f510`] with `0x5F4 <-> 0x5F8`,
+/// high - the same body as [`execute_state_move_right_normal`] with `0x5F4 <-> 0x5F8`,
 /// `0x584 <-> 0x5BC`, `0x8082_82F8 <-> 0x8082_8338` and all four guard bytes
 /// flipped; both differences were read from the raw words.
-pub unsafe fn fn_8064f820(this: usize) {
+pub unsafe fn execute_state_move_left_normal(this: usize) {
     let mode = DaBgmInterlockingDummyBlock::at(this).mode();
     let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
 
@@ -987,7 +987,7 @@ pub unsafe fn fn_8064eb50(this: usize) {
 ///
 /// # Confidence
 /// high - exact signature `pub unsafe fn fn_8064ec70(this: usize)`: it takes
-/// only `r3`, has no return value, and the translated `fn_8064eeb0` already
+/// only `r3`, has no return value, and the translated `execute_state_wait_for_leader` already
 /// calls it three times per branch through `abi_call1!(0x8064_EC70, this)`.
 /// The mode `2`/`3` split, the `+0x3F4`/`+0x3F5` direction bytes, and the four
 /// camera slots `0x3E4`/`0x3EC`/`0x3E8`/`0x3F0` are literal.

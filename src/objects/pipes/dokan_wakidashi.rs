@@ -45,7 +45,7 @@ use crate::game::layouts::{DaDokanWakidashiProbe, Unk80429F10};
 ///
 /// # Confidence
 /// high - the allocation, vtable store and six field writes are literal.
-pub unsafe fn fn_80b18940() -> usize {
+pub unsafe fn class_init_80b18940() -> usize {
     let actor = call1(FN_801628C0, 0x3C0) as usize;
     if actor == 0 {
         return 0;

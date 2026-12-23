@@ -40,7 +40,7 @@ use crate::game::layouts::{DaEnObjBlockHolder, DaPlBase};
 /// medium - the guard and the state word are literal; `0x80037060` has no
 /// export row, so its `0x1E9` scan is decoded from the `main.dol` image and the
 /// role of the matched record is inferred from the caller family.
-pub unsafe fn fn_80ad47e0(this: usize) {
+pub unsafe fn execute_state_serch_rail_id_80ad47e0(this: usize) {
     if call1(W154_FN_80037060, this as u32) != 0 {
         w130_state_call(this, crate::platform::rel(W154_STATE_80B76630));
     }
@@ -50,7 +50,7 @@ pub unsafe fn fn_80ad47e0(this: usize) {
 
 /// Acquires the `0x1C0` carrier record and enters the carrier state.
 ///
-/// The same shape as [`fn_80ad47e0`], but the scan helper is
+/// The same shape as [`execute_state_serch_rail_id_80ad47e0`], but the scan helper is
 /// [`W154_FN_80037110`]: it matches `word >> 24` against `+0x71C`, writes
 /// `+0x6BC`, `+0x70C` and `+0x720`, and answers `1` on success.
 ///
@@ -71,7 +71,7 @@ pub unsafe fn fn_80ad47e0(this: usize) {
 /// # Confidence
 /// medium - the guard and the state word are literal; `0x80037110` is decoded
 /// from the `main.dol` image and the record role is inferred from the caller.
-pub unsafe fn fn_80ad4850(this: usize) {
+pub unsafe fn execute_state_serch_obj_pol_id_80ad4850(this: usize) {
     if call1(W154_FN_80037110, this as u32) != 0 {
         w130_state_call(this, crate::platform::rel(W154_STATE_80B76630));
     }
@@ -81,7 +81,7 @@ pub unsafe fn fn_80ad4850(this: usize) {
 
 /// Runs one of the two carrier steps selected by `+0x84C`.
 ///
-/// Mode `4` runs [`fn_80ad4000`] (the `+0x664/+0x662` kill gate); every other
+/// Mode `4` runs [`enter_popped`] (the `+0x664/+0x662` kill gate); every other
 /// value runs [`fn_80ad3d50`] (the bubble step). `0x80021780` validates the
 /// actor afterwards.
 ///
@@ -101,9 +101,9 @@ pub unsafe fn fn_80ad4850(this: usize) {
 ///
 /// # Confidence
 /// high - the `== 4` select, both call targets and the shared tail are literal.
-pub unsafe fn fn_80ad48c0(this: usize) {
+pub unsafe fn execute_state_wait_80ad48c0(this: usize) {
     if DaEnObjBlock::at(this).state_phase() == 4 {
-        crate::platform::in_frame(crate::platform::rel(0x80AD_4000u32), || fn_80ad4000(this));
+        crate::platform::in_frame(crate::platform::rel(0x80AD_4000u32), || enter_popped(this));
     } else {
         crate::platform::in_frame(crate::platform::rel(0x80AD_3D50u32), || fn_80ad3d50(this));
     }
@@ -133,7 +133,7 @@ pub unsafe fn fn_80ad48c0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the base-destructor call and the flag test are literal.
-pub unsafe fn fn_80ad4dc0(this: usize, flags: i32) -> usize {
+pub unsafe fn destroy_80ad4dc0(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(EN65_FN_8015F800, this as u32, 0);
         if flags > 0 {
@@ -383,7 +383,7 @@ pub unsafe fn fn_80ad4220(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the offset call, the sample and the two stores are literal.
-pub unsafe fn fn_80ad3ce0(this: usize) {
+pub unsafe fn sample_rail_position(this: usize) {
     call2_f64(
         W130_FN_800C1510,
         DaEnObjBlock::at(this).rail_offset() as f64,
@@ -577,7 +577,7 @@ pub unsafe fn fn_80ad42e0(this: usize) {
 /// high - the amplitude, the scale, the bias and both key values are literal;
 /// `fmuls` takes its third operand from bits 21-25, which is what makes the two
 /// keys `4.0` and `-4.0` rather than `4.0` and `4.0 * 0.0`.
-pub unsafe fn fn_80ad3c10(this: usize) {
+pub unsafe fn seed_track(this: usize) {
     let amp = read_f32(crate::platform::rel(W134_DAT_80B3093C));
     let zero = read_f32(crate::platform::rel(W134_DAT_80B3092C));
 
@@ -672,7 +672,7 @@ pub unsafe fn fn_80ad42b0(this: usize) {
 /// # Confidence
 /// high - the gate, the five stores, both record writes and the `0x273` player
 /// call are literal; the `+0x6A8` y is negated after the `16.0` add.
-pub unsafe fn fn_80ad4000(this: usize) {
+pub unsafe fn enter_popped(this: usize) {
     if DaEnObjBlock::at(this).pop_timer() != 0 {
         return;
     }
@@ -797,7 +797,7 @@ pub unsafe fn fn_80ad4000(this: usize) {
 /// high - the gate, the lookup argument, all seven stores and `500.0` are
 /// literal. The Ghidra export drops the `+0x620` term of the last store; the
 /// raw stream at `0x80AD4674` (`fadds f3,f4,f3`) and `0x80AD46A4` keeps it.
-pub unsafe fn fn_80ad45e0(this: usize) {
+pub unsafe fn commit_holder_offset(this: usize) {
     if DaEnObjBlock::at(this).record_selector() == 0 || DaEnObjBlock::at(this).holder_id() == 0 {
         return;
     }
@@ -828,7 +828,7 @@ pub unsafe fn fn_80ad45e0(this: usize) {
 /// Advances the carrier frame: either the height wrap or the direct y step.
 ///
 /// The `+0x71C`/`+0x6BC` gates and the [`FN_80162D00`] / [`FN_80162510`]
-/// holder resolution are shared with [`fn_80ad45e0`]. The holder's `+0x524`
+/// holder resolution are shared with [`commit_holder_offset`]. The holder's `+0x524`
 /// offset is the per-frame step. When `+0x720` is zero, `+0x81C + step` is
 /// wrapped by `0x80101AA0` into the camera height window, `+0xAC` takes the
 /// result, `+0xB0` becomes `+0x820 + +0x61C` and `+0x838` the frame delta
@@ -854,7 +854,7 @@ pub unsafe fn fn_80ad45e0(this: usize) {
 /// # Confidence
 /// high - both arms, the one float constant and the widened wrap call are
 /// literal.
-pub unsafe fn fn_80ad46c0(this: usize) {
+pub unsafe fn advance_frame(this: usize) {
     if DaEnObjBlock::at(this).record_selector() == 0 || DaEnObjBlock::at(this).holder_id() == 0 {
         return;
     }

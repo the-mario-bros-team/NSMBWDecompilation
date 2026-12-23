@@ -1269,7 +1269,7 @@ pub unsafe fn fn_8003a410(this: usize, kind: u32) {
 /// # Confidence
 /// high - the template address, the eleven stores and the virtual slot are
 /// literal; the record roles follow the shared `+0x414` layout documented at
-/// `fn_80033f10` in this module.
+/// `da_en_lkuribo_base_set_death_info_hasami` in this module.
 pub unsafe fn fn_8003a490(this: usize, source: usize) {
     let direction = crate::game::layouts::DActor::at(this as usize).facing();
     let slot = vtable_method(source, 0x60, 0x6C);
@@ -1552,7 +1552,7 @@ pub unsafe fn fn_8003ac00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - every store, index and constant is literal; the near-twin
-/// `fn_80033f10` in this module differs only in the `y` term (it uses plain
+/// `da_en_lkuribo_base_set_death_info_hasami` in this module differs only in the `y` term (it uses plain
 /// `+0xB0`) and in the descriptor block (`0x802EE6A8`), and its doc records the
 /// same side expression with the opposite polarity - this body follows the
 /// `cror` fields (`BT=2`, `BA=1`, `BB=2`), which merge `GT|EQ` and therefore
@@ -2031,7 +2031,7 @@ pub unsafe fn fn_8003be80(this: usize) {
 ///   (88 bytes) and `functions.tsv` counts four alignment bytes.
 /// - observed: the second null test at `0x8003C6B4` (`4182000C`) re-uses the
 ///   `cr0` of the first `cmpi`, so it can never be taken; the same dead
-///   duplicate appears in `fn_800365d0`. It is not reproduced.
+///   duplicate appears in `s_f_state_virtual_id_da_en_net_noko_destruct`. It is not reproduced.
 ///
 /// # Arguments
 /// - `ptr`: the state record to release; returned unchanged.
@@ -2099,7 +2099,7 @@ pub unsafe fn fn_8003c690(ptr: usize, size: i32) -> usize {
 /// high - the five unrolled `lwz r3,0x30(...)` / `lwz r12,0x0(r3)` /
 /// `lwz r12,0xc(r12)` / `bcctr` groups, the four `lwz r31,0x30(r31)` advances
 /// and the `bl 0x8003C7F0` map one-to-one onto the loop below; the sequence is
-/// instruction-for-instruction the same as [`fn_80023a60`]. The meaning of the
+/// instruction-for-instruction the same as [`super_id`]. The meaning of the
 /// `+0x0C` predicate is *not* proven and stays unnamed.
 pub unsafe fn fn_8003c7f0(this: usize) -> usize {
     let mut node = this;
@@ -2149,7 +2149,7 @@ pub unsafe fn fn_8003c7f0(this: usize) -> usize {
 /// `name` and the name returned by slot `+0x20` must be readable strings.
 ///
 /// # Confidence
-/// high for the instruction sequence (byte-identical to [`fn_8001d930`]);
+/// high for the instruction sequence (byte-identical to [`s_f_state_id_da_boss_demo_is_same_name`]);
 /// medium for the role of `0x802E1C40`/`0x802E1AB4`, which are identified as
 /// string search/compare only from this call shape.
 pub unsafe fn fn_8003c8d0(this: usize, name: usize) -> bool {
@@ -2193,7 +2193,7 @@ pub unsafe fn fn_8003c8d0(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the operand permutation is literal, the callee is unresolved. The
-/// body is byte-identical to [`fn_8001d9f0`], whose `r12` also carries `+0x18`.
+/// body is byte-identical to [`s_f_state_id_da_boss_demo_execute_state`], whose `r12` also carries `+0x18`.
 pub unsafe fn fn_8003c990(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
@@ -2222,7 +2222,7 @@ pub unsafe fn fn_8003c990(a: u32, b: u32) {
 /// `a` must be a live object whose embedded descriptor is valid.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_8001da20`], whose `r12` carries `+0x24`;
+/// medium - byte-identical to [`s_f_state_id_da_boss_demo_finalize_state`], whose `r12` carries `+0x24`;
 /// the callee is unresolved.
 pub unsafe fn fn_8003c9c0(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);

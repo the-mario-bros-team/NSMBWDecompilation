@@ -1186,7 +1186,7 @@ pub unsafe fn fn_80030910(this: usize) {
 /// # Confidence
 /// high - `cmpi cr0,3,r3,0` / `beq` / `li r4,0` / `bl 0x8015f800` /
 /// `cmpi cr0,31,r31,0` / `ble` / `bl 0x802b9280` / `mr r3,r30` reproduce the
-/// body, and the same shape is already documented for [`fn_80015e80`].
+/// body, and the same shape is already documented for [`s_f_state_fct_dt_80015e80`].
 ///
 /// Ghidra: 80030e90 80030e90_FUN_80030e90.c
 pub unsafe fn fn_80030e90(this: usize, free: i32) -> usize {
@@ -1315,7 +1315,7 @@ pub unsafe fn fn_800310c0(this: usize, key: u32) -> bool {
 /// interface descriptor at `a + 0x18`.
 ///
 /// The body is the same five-instruction forwarder as
-/// [`fn_8002bde0`]/[`fn_800182d0`]: `r5` receives `a`, `r3` and `r4` both
+/// [`s_f_state_id_da_en_door_execute_state`]/[`s_f_state_id_execute_state_800182d0`]: `r5` receives `a`, `r3` and `r4` both
 /// receive `b`, and `r12` - the register `0x802DCBFC` dereferences for its
 /// `{offset, index, slot}` triple - receives `a + 0x18`. The stub then adds the
 /// offset to `r3`, resolves the slot through `r4`'s side of the dispatch and

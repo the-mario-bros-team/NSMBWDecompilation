@@ -37,7 +37,7 @@ use crate::game::layouts::{DaEnRedRingSlot};
 ///
 /// # Confidence
 /// high - both calls and the buffer size are literal.
-pub unsafe fn fn_80af01e0(actor: usize) {
+pub unsafe fn undef_80_a92_e80(actor: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
     call3(
         FN_80168180,
@@ -178,7 +178,7 @@ pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
 /// # Confidence
 /// high - the name literal, the two blend constants and every call are
 /// literal.
-pub unsafe fn fn_80af03a0(actor: usize) {
+pub unsafe fn initialize_state_wait_80af03a0(actor: usize) {
     let mut node = crate::platform::GuestLocal::new( [0u32; 1]);
     node[0] = call2(FN_8023A0B0, (actor + DaEnRedRing::OFFSET_UNK_540) as u32, crate::platform::rel(0x80B6_2360)); // "red_ring"
     call4(
@@ -239,7 +239,7 @@ pub unsafe fn fn_80af03a0(actor: usize) {
 /// medium - the five arguments and the guard are literal; the callee at
 /// `0x80AF0370` cannot be reconstructed, and the role of the two globals is
 /// inferred from the emission call.
-pub unsafe fn fn_80af0440(actor: usize) {
+pub unsafe fn finalize_state_wait(actor: usize) {
     call5_f64x2(
         FN_800B1100,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x() as f64,
@@ -290,7 +290,7 @@ pub unsafe fn fn_80af0440(actor: usize) {
 /// # Confidence
 /// high - the loop bounds, both mask tests, the two distance helpers, the
 /// sound id and the two state records are literal.
-pub unsafe fn fn_80af04a0(actor: usize) {
+pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
     invoke_slot(actor + 0x544, 0x1C);
     invoke_slot(actor + 0x5C0, 0x14);
 
@@ -370,7 +370,7 @@ pub unsafe fn fn_80af04a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the constants, the two branches and the table scaling are literal.
-pub unsafe fn fn_80af0660(actor: usize) {
+pub unsafe fn execute_state_vanish_80af0660(actor: usize) {
     invoke_slot(actor + 0x544, 0x1C);
     invoke_slot(actor + 0x5C0, 0x14);
 
@@ -534,7 +534,7 @@ pub unsafe fn fn_80af0cc0(first: u32, second: u32) {
 /// position by them (`0x80064AF0`), builds the matrix at `+0x7C`
 /// (`0x801C0BD0`), writes the pitch/yaw/roll components and commits the matrix
 /// plus the `+0xDC` scale vector to the `+0x544` holder. It then copies that
-/// matrix into the effect record at `+0x6C8` through [`fn_80af01e0`] and
+/// matrix into the effect record at `+0x6C8` through [`undef_80_a92_e80`] and
 /// repeats the whole sequence for the `+0x5EC` holder with the position
 /// lowered by `20.0` (`0x80B312A8`).
 ///
@@ -597,7 +597,7 @@ pub unsafe fn fn_80af0010(actor: usize) {
     call2(FN_8016A170, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
     call2(FN_8016A150, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
     call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
-    platform::in_frame(crate::platform::rel(0x80AF_01E0u32), || fn_80af01e0(actor));
+    platform::in_frame(crate::platform::rel(0x80AF_01E0u32), || undef_80_a92_e80(actor));
 
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),

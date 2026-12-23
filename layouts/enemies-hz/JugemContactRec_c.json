@@ -1,0 +1,12 @@
+{
+  "name": "JugemContactRec_c",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "target",
+      "note": "read in fn_80a91ea0 and fn_80a91ec0 as the contacting actor; zero returns early"
+    }
+  ]
+}

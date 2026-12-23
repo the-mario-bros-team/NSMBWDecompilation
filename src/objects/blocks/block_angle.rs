@@ -34,7 +34,7 @@ use crate::game::layouts::{DaEnBlockAngleFound, DaEnBlockAngleSecond};
 /// # Confidence
 /// medium - the gate, the call order and the state token are literal; the
 /// argument of the zero-argument `0x80A1E990` call is the still-live `r3`.
-pub unsafe fn fn_80a1edf0(this: usize) {
+pub unsafe fn execute_state_search_id_80a1edf0(this: usize) {
     let target = crate::platform::in_frame(crate::platform::rel(0x80A1_E7E0u32), || fn_80a1e7e0(this));
     if target == 0 {
         return;
@@ -46,8 +46,8 @@ pub unsafe fn fn_80a1edf0(this: usize) {
     w130_state_call(this, crate::platform::rel(W133_TOKEN_80B6F718));
 }
 
-/// Runs the frame handler only while the captured angle is still one of the
-/// four cardinal directions.
+/// Runs the frame handler when there is no target or the tracked flag is clear. With
+/// the tracked flag set, it runs only while the captured angle is a cardinal direction.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1ee80` at `0x80A1EE80` (144 bytes)
@@ -69,7 +69,7 @@ pub unsafe fn fn_80a1edf0(this: usize) {
 /// # Confidence
 /// high - the three-arm gate, the four cardinal values (`0`, `0x4000`,
 /// `0xC000`, `0x8000`) and the early return are literal.
-pub unsafe fn fn_80a1ee80(this: usize) {
+pub unsafe fn execute_state_wait_80a1ee80(this: usize) {
     if DaEnBlockAngle::at(this).target_id() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
     } else if DaEnBlockAngle::at(this).found_kind() == 1 {
@@ -105,7 +105,7 @@ pub unsafe fn fn_80a1ee80(this: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the unchanged `r3` are literal.
-pub unsafe fn fn_80a1ef30(this: usize) {
+pub unsafe fn execute_state_non_move_wait(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
     call1(W133_FN_80021780, this as u32);
 }
@@ -308,7 +308,7 @@ pub unsafe fn fn_80a1e200(this: usize) -> u32 {
 /// Otherwise it may emit the impact record and retire the actor, always rises
 /// `+0xB4` by `1.0`, dispatches the `+0xD4` class slot for controller modes 1
 /// and 2, copies `+0x694` to `+0x38D`, runs [`fn_80a1e170`], dispatches the
-/// effect row and finally submits a 20-byte position record.
+/// effect row and finally submits a 24-byte position record.
 ///
 /// # Safety
 /// The `+0x394` holder, the actor's class vtable and both external managers
@@ -420,7 +420,7 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
     call2(W133_FN_80022600, this as u32, record.as_mut_ptr() as u32);
 }
 
-/// Finds the nearest actor of kind `0x1A3` or `0x1A4` whose side byte matches
+/// Finds the first actor of kind `0x1A3` or `0x1A4` in list order whose side byte
 /// `+0x728`.
 ///
 /// # Original

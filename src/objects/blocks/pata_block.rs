@@ -32,7 +32,7 @@ use crate::game::layouts::{DaEnPataBlockContact};
 ///
 /// # Confidence
 /// high - one vtable call, three adds and one tail helper.
-pub unsafe fn fn_80ade300(this: usize) {
+pub unsafe fn execute_state_fly_normal(this: usize) {
     let vtable = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
     write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION, DaEnPataBlock::at(this).accum_position().x() + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
@@ -42,7 +42,7 @@ pub unsafe fn fn_80ade300(this: usize) {
 }
 
 /// Frame step without the offset integration, byte-shorter sibling of
-/// [`fn_80ade300`].
+/// [`execute_state_fly_normal`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ade450` at `0x80ADE450` (68 bytes)
@@ -60,7 +60,7 @@ pub unsafe fn fn_80ade300(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is those two calls.
-pub unsafe fn fn_80ade450(this: usize) {
+pub unsafe fn execute_state_fly_up_down(this: usize) {
     let vtable = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
     call1(crate::platform::rel(W130_FN_80ADDA40), this as u32);
@@ -86,7 +86,7 @@ pub unsafe fn fn_80ade450(this: usize) {
 /// # Confidence
 /// high - the dispatch, the before/after read of `+0xAC` and the `fcmpo`/`cror`
 /// predicate are literal; the single `psq_st` pairs only spill `f31`.
-pub unsafe fn fn_80ade3a0(this: usize) {
+pub unsafe fn execute_state_fly_8_loop(this: usize) {
     let sub_object = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
@@ -491,9 +491,11 @@ pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
 ///   `+0x60` its vtable.
 ///
 /// # Side effects
-/// When the contact is type `0xD` with a positive `+0xEC`, copies the
-/// `vt[0x6C]` byte of the contact (or of its `0x8013AAA0` owner when node
-/// `0x45` is present) into `actor + 0x38D` and calls `0x80ADDE10(actor, 0)`.
+/// When the contact is type `0xD` and the speed test on `+0xEC` passes, copies the
+/// `vt[0x6C]` byte of the contact into `actor + 0x38D`. With node `0x45` present the
+/// test reads the `0x8013AAA0` owner's `+0xEC`, and the byte comes from the owner when
+/// the contact's vtable slot `0xE0` returns nonzero, else from the contact; then calls
+/// `0x80ADDE10(actor, 0)`.
 ///
 /// # Safety
 /// The contact and its optional owner object must be live.
@@ -548,9 +550,9 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
 ///
 /// # Side effects
 /// Copies the `vt[0x6C]` byte of the contact into `actor + 0x38D` and calls
-/// `0x80ADDE10(actor, 0)` when the flag word has bit `0x800` clear, when
-/// `0x80065FC0` reports a hit, when the state byte is not 9, or (for types
-/// `0x36..0x3A`) when the `0x80353A64` kind test matches.
+/// `0x80ADDE10(actor, 0)` when bit `0x800` of the flag word is set, `0x80065FC0` reports
+/// no hit, and the state byte is 9. Otherwise (bit clear, a hit, or state byte not 9)
+/// it fires only for types `0x36..0x3A` when the `0x80353A64` kind test matches.
 ///
 /// # Safety
 /// The contact, its `+0x394` owner and both vtables must be live.
@@ -699,7 +701,7 @@ pub unsafe fn fn_80add930(this: usize) {
 /// high - every field and vtable word is literal. `0x80094E80` is called with
 /// `r3 = this` even though Ghidra prints no argument: the stream sets `r3` once
 /// at `0x80ADD284` and never reloads it before the call at `0x80ADD28C`.
-pub unsafe fn fn_80add260() -> usize {
+pub unsafe fn class_init_80add260() -> usize {
     let actor = call1(W130_FN_801628C0, 0x898) as usize;
     if actor == 0 {
         return 0;

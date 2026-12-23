@@ -6,6 +6,17 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DaEnBigPile, DaEnBigPileLeft};
+
+/// Final vtable of daEnBigPileLeft_c, stored at +0x60 last.
+const CLASS_VTABLE: usize = 0x80B3_68F8;
+/// Module data at `0x80B2_B208`.
+const REC_80B2B208: usize = 0x80B2_B208;
+/// Module data at `0x80B2_B22C`.
+const REC_80B2B22C: usize = 0x80B2_B22C;
+/// Module data at `0x80B2_B250`.
+const PARAM_80B2B250: usize = 0x80B2_B250;
 
 
 /// Allocates and constructs one `0x6D0`-byte block actor, shared by the four
@@ -35,30 +46,32 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size, both vtables of each holder, every offset and the
 /// final class vtable are literal.
-pub unsafe fn fn_80a17150() -> usize {
-    let base = call1(FN_801628C0, 0x6D0) as usize;
+pub unsafe fn da_en_big_pile_left_c_class_init() -> usize {
+    let base = call1(F_BASE_NW, 0x6D0) as usize;
+    let base_left = DaEnBigPileLeft::at(base as usize);
+    let base_sup = DaEnBigPile::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, 0x8030_1BF8);
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        platform::write_u32(base + 0x584, 0);
-        platform::write_u32(base + 0x588, DAT_803295D8);
-        platform::write_u32(base + 0x58C, 0);
-        platform::write_u32(base + 0x590, 0);
-        call1(FN_8016A5E0, (base + 0x594) as u32);
-        platform::write_u32(base + 0x588, DAT_80329548);
-        platform::write_u32(base + 0x5B0, 0);
-        platform::write_u32(base + 0x5B4, 0);
-        platform::write_u32(base + 0x5B8, DAT_803295D8);
-        platform::write_u32(base + 0x5BC, 0);
-        platform::write_u32(base + 0x5C0, 0);
-        call1(FN_8016A5E0, (base + 0x5C4) as u32);
-        platform::write_u32(base + 0x5B8, DAT_80329578 as u32);
-        platform::write_u32(base + 0x5E0, 0);
-        call1(FN_8008C200, (base + 0x608) as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(W68_VT_80B368F8) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, 0x8030_1BF8);
+        call1(D_HEAP_ALLOCATOR_CT, base_sup.unk_524_addr());
+        base_sup.set_unk_540(0);
+        call1(MDL_CT, base_sup.unk_544_addr());
+        base_sup.set_unk_584(0);
+        platform::write_u32(base_sup.unk_588_addr() as usize, DAT_803295D8);
+        base_left.set_unk_58c(0);
+        base_left.set_unk_590(0);
+        call1(M_ALLOCATOR_CT, base_left.unk_594_addr());
+        platform::write_u32(base_sup.unk_588_addr() as usize, DAT_80329548);
+        base_left.set_unk_5b0(0);
+        base_sup.set_unk_5b4(0);
+        platform::write_u32(base_sup.unk_5b8_addr() as usize, DAT_803295D8);
+        base_left.set_unk_5bc(0);
+        base_left.set_unk_5c0(0);
+        call1(M_ALLOCATOR_CT, base_left.unk_5c4_addr());
+        platform::write_u32(base_sup.unk_5b8_addr() as usize, DAT_80329578 as u32);
+        base_left.set_unk_5e0(0);
+        call1(D_CC_CT, base_left.record_list_addr());
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VTABLE) as u32);
     }
     base
 }
@@ -77,7 +90,7 @@ pub unsafe fn fn_80a17150() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: actor created by [`fn_80a17150`].
+/// - `this`: actor created by [`da_en_big_pile_left_c_class_init`].
 ///
 /// # Side effects
 /// Rebuilds two record lists, writes five words and applies one animation
@@ -91,33 +104,36 @@ pub unsafe fn fn_80a17150() -> usize {
 /// high - both record pointers, the type byte, the four copied words and the
 /// blend call are literal, and the copied values were read from the REL image.
 pub unsafe fn fn_80a17230(this: usize) {
+    let act = DActor::at(this);
+    let left = DaEnBigPileLeft::at(this);
+    let sup = DaEnBigPile::at(this);
     call3(
-        FN_8008C3E0,
-        (this + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         this as u32,
-        crate::platform::rel(W68_REC_80B2B208) as u32,
+        crate::platform::rel(REC_80B2B208) as u32,
     );
     call3(
-        FN_8008C3E0,
-        (this + 0x608) as u32,
+        D_CC_SET,
+        left.record_list_addr(),
         this as u32,
-        crate::platform::rel(W68_REC_80B2B22C) as u32,
+        crate::platform::rel(REC_80B2B22C) as u32,
     );
 
-    platform::write_u8(this + 0x6A6, 2);
+    left.set_block_type(2);
     for (index, offset) in [0x648usize, 0x64C, 0x650, 0x654].iter().enumerate() {
         platform::write_u32(
             this + offset,
-            platform::read_u32(crate::platform::rel(W68_PARAM_80B2B250) + index * 4),
+            platform::read_u32(crate::platform::rel(PARAM_80B2B250) + index * 4),
         );
     }
 
-    call1(FN_8008C330, (this + 0x148) as u32);
-    call1(FN_8008C330, (this + 0x608) as u32);
+    call1(D_CC_ENTRY, act.cc().addr);
+    call1(D_CC_ENTRY, left.record_list_addr());
     call3_f64(
-        FN_80167B20,
-        read_f32(crate::platform::rel(W68_PARAM_80B2B250)) as f64,
-        (this + 0x5B8) as u32,
+        ANM_TEX_SRT_SET_FRAME,
+        read_f32(crate::platform::rel(PARAM_80B2B250)) as f64,
+        sup.unk_5b8_addr(),
         0,
     );
 }
@@ -151,16 +167,18 @@ pub unsafe fn fn_80a17230(this: usize) {
 /// # Confidence
 /// high - the five destructors, their order, the zero guard and the mode test
 /// are literal.
-pub unsafe fn fn_80a17550(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_big_pile_left_destruct(this: usize, mode: i32) -> usize {
+    let left = DaEnBigPileLeft::at(this);
+    let sup = DaEnBigPile::at(this);
     if this != 0 {
-        call2(FN_8008C260, (this + 0x608) as u32, 0xFFFF_FFFF);
-        call2(FN_801676A0, (this + 0x5B8) as u32, 0xFFFF_FFFF);
-        call2(FN_80166A70, (this + 0x588) as u32, 0xFFFF_FFFF);
-        call2(FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, this as u32, 0);
+        call2(D_CC_DT, left.record_list_addr(), 0xFFFF_FFFF);
+        call2(ANM_TEX_SRT_DT, sup.unk_5b8_addr(), 0xFFFF_FFFF);
+        call2(ANM_TEX_PAT_DT, sup.unk_588_addr(), 0xFFFF_FFFF);
+        call2(MDL_DT, sup.unk_544_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, sup.unk_524_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if mode > 0 {
-            call1(FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this

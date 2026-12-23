@@ -32,7 +32,7 @@ use crate::game::layouts::{DActorState, DaLiftRideHMove, FBase};
 ///
 /// # Confidence
 /// high - both calls and both offsets are literal.
-pub unsafe fn fn_806d4af0(actor: usize) {
+pub unsafe fn initialize_state_no_disp_806d4af0(actor: usize) {
     abi_call1!(0x800B_FFC0, actor + 0x57C);
     abi_call1!(0x800D_AED0, actor + 0x508);
 }
@@ -64,7 +64,7 @@ pub unsafe fn fn_806d4af0(actor: usize) {
 /// high - both input masks, the three pose copies and the state object are
 /// literal; the burst callee 0x806D4A20 stays untranslated (paired-single
 /// export) and is called by address.
-pub unsafe fn fn_806d4b50(actor: usize) {
+pub unsafe fn execute_state_no_disp_806d4b50(actor: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
@@ -109,7 +109,7 @@ pub unsafe fn fn_806d4b50(actor: usize) {
 /// medium - every offset and store is literal; the argument roles of
 /// `0x800C0260` and the meaning of the two `+0x5A4` slots are inferred from the
 /// index arithmetic.
-pub unsafe fn fn_806d4c10(actor: usize) {
+pub unsafe fn execute_state_move_806d4c10(actor: usize) {
     let mut command = crate::platform::GuestLocal::new( [0u32; 4]);
     let index = crate::game::layouts::DActor::at(actor as usize).facing() & 1;
     command[0] = index as u32;
@@ -167,7 +167,7 @@ pub unsafe fn fn_806d4c10(actor: usize) {
 /// integer conversion, `0x807CB66C = 16.0` and `0x807CB640 = 0.5` are literal;
 /// the slot is entered with `r3 = this` and its float in `f1` (Ghidra prints the
 /// argument as `(double)` from the missing prototype).
-pub unsafe fn fn_806d4d30(this: usize) {
+pub unsafe fn execute_state_fall_806d4d30(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     // observed: 0x807CB66C = 16.0 and 0x807CB640 = 0.5.
     let steps = ((FBase::at(this).params() & 0xF) + 1) as f32;
@@ -183,7 +183,7 @@ pub unsafe fn fn_806d4d30(this: usize) {
 // Number-panel lift actor (0x806D5110..0x806D6E90)
 // ---------------------------------------------------------------------------
 //
-// `// inferred:` the `0xF10`-byte actor built by [`fn_806d5290`] owns
+// `// inferred:` the `0xF10`-byte actor built by [`class_init_806d5290`] owns
 //   * nine `0x5C`-byte motion/panel records at `+0xBB4` (built by the
 //     `0x802DC9A0` array helper),
 //   * eight `0x58`-byte flat panel records at `+0x4C4`,
@@ -255,7 +255,7 @@ pub unsafe fn fn_806d5110(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every allocation, store and call argument is explicit. The class
 /// identity is `// unknown:`; only the size and vtable identify the copy.
-pub unsafe fn fn_806d44b0() -> usize {
+pub unsafe fn class_init_806d44b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5C8) as usize;
     if actor != 0 {
         // observed: the export prints `func_0x80066fc0()` with no argument;

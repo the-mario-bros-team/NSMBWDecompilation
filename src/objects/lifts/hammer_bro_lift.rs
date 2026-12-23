@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnLiftHammerBros};
 use crate::game::layouts::{DaEnLiftHammerBrosOwner};
+use crate::game::layouts::{DaEnLiftHammerBrosHandle};
 
 
 /// Binds the `jump_st` clip to the actor's second holder and resets its scale.
@@ -35,7 +36,7 @@ use crate::game::layouts::{DaEnLiftHammerBrosOwner};
 /// # Confidence
 /// high - the clip name at `0x80B56468`, the two constants and every store are
 /// literal.
-pub unsafe fn fn_80ab9030(actor: usize) {
+pub unsafe fn initialize_state_jump_st(actor: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
     record[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(0x80B5_6468)); // "jump_st"
     call4(
@@ -233,7 +234,7 @@ pub unsafe fn fn_80ab8d50(actor: usize) -> u32 {
     if handle == 0 {
         0
     } else {
-        platform::read_u32(handle + 4)
+        DaEnLiftHammerBrosHandle::at(handle).unk_4()
     }
 }
 

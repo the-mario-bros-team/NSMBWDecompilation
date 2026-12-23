@@ -1,8 +1,8 @@
-//! Unit pokey_el: class daEnSanboEl_c (src/enemies/pokey_el.rs), derived from dEn_c (layouts/actor/daEnSanboEl_c.json), 0x618 bytes, constructed by fn_80afc990.
+//! Unit pokey_el: class daEnSanboEl_c (src/enemies/pokey_el.rs), derived from dEn_c (layouts/actor/daEnSanboEl_c.json), 0x618 bytes, constructed by da_en_sanbo_el_post_draw.
 //! One segment of the sanbo column (the Pokey-like body of daEnSanbo_c, layouts/enemies-hz/daEnSanbo_c.json); each segment is connected to its parent and reads the parent's position.
 //! States, in link order: Move, Vacume, DamageJump, DamageJump_Fin, DamageFall, CriticalFall, FreezeFall, Ice; registered by register_sanbo_el_states.
-//! Per-state update functions: Move fn_80afd910, Vacume fn_80afdcf0, DamageJump fn_80afdac0, DamageJump_Fin fn_80afdd50, CriticalFall fn_80afdfb0, FreezeFall fn_80afe2c0.
-//! Start with fn_80afc990 (construction) and register_sanbo_el_states, then fn_80afcc50 (per-frame execute), then the state functions above.
+//! Per-state update functions: Move da_en_sanbo_el_execute_state_move, Vacume da_en_sanbo_el_execute_state_vacume, DamageJump da_en_sanbo_el_execute_state_damage_jump, DamageJump_Fin da_en_sanbo_el_execute_state_damage_jump_fin, CriticalFall da_en_sanbo_el_execute_state_critical_fall, FreezeFall da_en_sanbo_el_execute_state_freeze_fall.
+//! Start with da_en_sanbo_el_post_draw (construction) and register_sanbo_el_states, then da_en_sanbo_el_execute (per-frame execute), then the state functions above.
 
 #![allow(unused_imports)]
 
@@ -80,7 +80,7 @@ const F_1_34: usize = W144_F32_80B317C4;
 ///
 /// # Confidence
 /// high - the call and the store are literal.
-pub unsafe fn fn_80afdca0(actor: usize) {
+pub unsafe fn da_en_sanbo_el_initialize_state_vacume(actor: usize) {
     let segment = DaEnSanboEl::at(actor);
     let act = DActor::at(actor);
     call1(D_CC_RELEASE, act.cc().addr);
@@ -107,7 +107,7 @@ pub unsafe fn fn_80afdca0(actor: usize) {
 /// # Confidence
 /// medium - both calls are literal; the export drops the argument of
 /// `0x80AFD860` even though that body reads `param_1`.
-pub unsafe fn fn_80afdcf0(actor: usize) {
+pub unsafe fn da_en_sanbo_el_execute_state_vacume(actor: usize) {
     fn_80afd860(actor);
     platform::in_frame(rel(0x80AF_D880u32), || fn_80afd880(actor));
 }
@@ -132,7 +132,7 @@ pub unsafe fn fn_80afdcf0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two sign tests and the two byte stores are literal.
-pub unsafe fn fn_80afde80(actor: usize) {
+pub unsafe fn da_en_sanbo_el_initialize_state_damage_fall(actor: usize) {
     let en = DEn::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -163,14 +163,14 @@ pub unsafe fn fn_80afde80(actor: usize) {
 /// - `actor`: the sanbo actor.
 ///
 /// # Side effects
-/// Identical to [`fn_80afde80`]: releases `+0x148`, writes `+0x348` and `+0x459`.
+/// Identical to [`da_en_sanbo_el_initialize_state_damage_fall`]: releases `+0x148`, writes `+0x348` and `+0x459`.
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80afde80`].
-pub unsafe fn fn_80afdf20(actor: usize) {
+/// high - byte-for-byte the same body as [`da_en_sanbo_el_initialize_state_damage_fall`].
+pub unsafe fn da_en_sanbo_el_initialize_state_critical_fall(actor: usize) {
     let en = DEn::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -210,7 +210,7 @@ pub unsafe fn fn_80afdf20(actor: usize) {
 /// # Confidence
 /// medium - the four step combinations are literal; the `0x80B317FC` table is
 /// read as a signed halfword and its physical meaning is not established.
-pub unsafe fn fn_80afdfb0(actor: usize) {
+pub unsafe fn da_en_sanbo_el_execute_state_critical_fall(actor: usize) {
     let segment = DaEnSanboEl::at(actor);
     let en = DEn::at(actor);
     let act = DActor::at(actor);
@@ -269,7 +269,7 @@ pub unsafe fn fn_80afdfb0(actor: usize) {
 /// # Confidence
 /// medium - the two per-side tables and the six-argument effect call are
 /// literal; the role of the effect itself is inferred from its position.
-pub unsafe fn fn_80afe1d0(actor: usize) {
+pub unsafe fn da_en_sanbo_el_initialize_state_freeze_fall(actor: usize) {
     let segment = DaEnSanboEl::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -321,7 +321,7 @@ pub unsafe fn fn_80afe1d0(actor: usize) {
 /// # Confidence
 /// medium - the two adds are literal; the export drops the argument of
 /// `0x8006CDE0` even though the sibling body passes `param_1`.
-pub unsafe fn fn_80afe2c0(actor: usize) {
+pub unsafe fn da_en_sanbo_el_execute_state_freeze_fall(actor: usize) {
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
     let landing = en.unk_459() as usize;
@@ -365,7 +365,7 @@ pub unsafe fn fn_80afe2c0(actor: usize) {
 /// high - the words and the export agree. The specification's prose
 /// (`docs/SPEC_WAVE140_ENEMIES.md` rank 5) has the two y arms swapped; the
 /// literal `fcmpo`/`bge` tests bank while `this.y >= target`.
-pub unsafe fn fn_80afdac0(this: usize) {
+pub unsafe fn da_en_sanbo_el_execute_state_damage_jump(this: usize) {
     let segment = DaEnSanboEl::at(this);
     let body = DBaseActor::at(this);
     let player = w141_current_player(this);
@@ -450,7 +450,7 @@ pub unsafe fn fn_80afdac0(this: usize) {
 /// medium - every operand, the `(index - 1) & 3` row clip and the table values
 /// are literal, but `0x80AFD170` is not translated here, so its delta is used as
 /// returned with the role taken from the specification.
-pub unsafe fn fn_80afd910(this: usize) {
+pub unsafe fn da_en_sanbo_el_execute_state_move(this: usize) {
     let segment = DaEnSanboEl::at(this);
     let body = DBaseActor::at(this);
     let player = w141_current_player(this);
@@ -521,7 +521,7 @@ pub unsafe fn fn_80afd910(this: usize) {
 /// # Confidence
 /// high - the table selector, the `0x100` step, the `0x800` spin and the
 /// `1536.0` amplitude are literal; the `qr3` load is the pinned u16 widen.
-pub unsafe fn fn_80afdd50(this: usize) {
+pub unsafe fn da_en_sanbo_el_execute_state_damage_jump_fin(this: usize) {
     let segment = DaEnSanboEl::at(this);
     let body = DBaseActor::at(this);
     let child = call1(F_BASE_GET_CONNECT_PARENT, this as u32) as usize;
@@ -669,7 +669,7 @@ pub unsafe fn register_sanbo_el_states() {
 /// # Confidence
 /// medium - the layout is literal; the roles of `0x80069020` and `0x802DC9A0`
 /// are inferred from the following binder.
-pub unsafe fn fn_80afc990() -> usize {
+pub unsafe fn da_en_sanbo_el_post_draw() -> usize {
     let actor = call1(F_BASE_NW, 0x618) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -798,7 +798,7 @@ pub unsafe fn fn_80afcb50(actor: usize) {
 /// # Confidence
 /// medium - the branch and the stores are literal; the `+0x10` virtual slot
 /// role is inferred.
-pub unsafe fn fn_80afcc50(actor: usize) -> u32 {
+pub unsafe fn da_en_sanbo_el_execute(actor: usize) -> u32 {
     let segment = DaEnSanboEl::at(actor);
     let multi = DActorMultiState::at(actor);
     let act = DActor::at(actor);
@@ -1499,7 +1499,7 @@ pub unsafe fn fn_80afedd0(this: usize) -> usize {
 /// # Confidence
 /// high - the two `strrchr` calls, both `+1` skips and the `strcmp` are literal.
 /// The second `+1` is unconditional, exactly as in the shipped stream.
-pub unsafe fn fn_80afeeb0(this: usize, name: *const u8) -> u32 {
+pub unsafe fn da_en_sanbo_el_post_delete(this: usize, name: *const u8) -> u32 {
     let mut candidate = name as u32;
     let first = call2(STRRCHR, candidate, 0x3A);
     if first != 0 {
@@ -1536,7 +1536,7 @@ pub unsafe fn fn_80afeeb0(this: usize, name: *const u8) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both calls and the `> 0` test are explicit.
-pub unsafe fn fn_80afec20(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_sanbo_el_create_80afec20(state: usize, mode: i32) -> usize {
     if state != 0 {
         let _ = call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1546,7 +1546,7 @@ pub unsafe fn fn_80afec20(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Callback for the Ice state, with the same behaviour as fn_80afec20.
+/// Callback for the Ice state, with the same behaviour as da_en_sanbo_el_create_80afec20.
 ///
 /// # Original
 /// - Ghidra: `FUN_80afec80` at `0x80AFEC80` (92 bytes)
@@ -1569,7 +1569,7 @@ pub unsafe fn fn_80afec20(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the second `beq` at `0x80AFECA4` tests the same `CR0` as the first and
 /// is therefore unreachable; the observable behaviour matches the sibling.
-pub unsafe fn fn_80afec80(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_sanbo_el_create_80afec80(state: usize, mode: i32) -> usize {
     if state != 0 {
         // observed: the second `beq` on the same compare is dead code; only the
         // live path is modelled.
@@ -1602,7 +1602,7 @@ pub unsafe fn fn_80afec80(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80afef70(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_sanbo_el_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1628,7 +1628,7 @@ pub unsafe fn fn_80afef70(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80afefa0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_sanbo_el_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

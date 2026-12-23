@@ -11,6 +11,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState};
 use crate::game::layouts::{DaEnRedcoin};
 use crate::game::layouts::{DBgParameter, DaPlBase, FBase};
+use crate::game::layouts::{DaEnRedcoinEventRecord};
 
 
 /// Scans the four players and selects the red-coin item they should receive.
@@ -45,7 +46,7 @@ use crate::game::layouts::{DBgParameter, DaPlBase, FBase};
 /// # Confidence
 /// medium - the masks, the stage window, the table index and the two arrays
 /// are literal; the meaning of the item ids is inferred from the drop path.
-pub unsafe fn fn_80af15b0(owner: usize) {
+pub unsafe fn select_items(owner: usize) {
     for index in 0..4usize {
         platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_67C + index * 4, 0);
 
@@ -103,7 +104,7 @@ pub unsafe fn fn_80af15b0(owner: usize) {
 ///
 /// # Confidence
 /// high - both mask tests, the two stores and the state record are literal.
-pub unsafe fn fn_80af18b0(actor: usize) {
+pub unsafe fn execute_state_move_80af18b0(actor: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x80AF_1200u32), || fn_80af1200(actor)) == 0 {
         let mask_table = platform::read_u32(DAT_8042A078) as usize;
         if (platform::read_u32(mask_table + 4) & DaEnRedcoin::at(actor).unk_35c()) == 0
@@ -154,7 +155,7 @@ pub unsafe fn fn_80af18b0(actor: usize) {
 /// medium - every branch, constant and call is literal; `0x80AF16A0` cannot
 /// be reconstructed, and the mask helper `0x802DD1EC` returns a 64-bit clear
 /// mask whose two halves clear the two table words.
-pub unsafe fn fn_80af19b0(actor: usize) {
+pub unsafe fn execute_state_get_demo(actor: usize) {
     let phase = crate::game::layouts::DaEnRedcoin::at(actor as usize).unk_670();
     if phase == 0 {
         call1(FN_8006CDE0, actor as u32);
@@ -250,7 +251,7 @@ pub unsafe fn fn_80af19b0(actor: usize) {
 /// # Confidence
 /// high - the four-slot stride, the `1 << i` mask, the `(i << 16) | 0x2080`
 /// parameter and the six-float record are literal.
-pub unsafe fn fn_80af16a0(this: usize) {
+pub unsafe fn award_items(this: usize) {
     let lift = read_f32(crate::platform::rel(0x80B3_1338));
     let zero = read_f32(crate::platform::rel(0x80B3_12F8));
 
@@ -392,7 +393,7 @@ pub unsafe fn register_redcoin_states() {
 /// # Confidence
 /// high - the size, the vtable address and all four constructor calls are
 /// literal.
-pub unsafe fn fn_80af0cf0() -> usize {
+pub unsafe fn class_init_80af0cf0() -> usize {
     let object = call1(FN_801628C0, 0x6A8) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);
@@ -452,7 +453,7 @@ pub unsafe fn fn_80af0ef0(actor: usize) -> u32 {
 /// - index `8`: drops the large item (`0x800B3510`), finds the matching stage
 ///   object through `0x80162D50(0x1EF, cursor)`, derives the variant from that
 ///   object's `+0x04` word (`>> 4 & 3`), flushes the effect context, plays
-///   sound `0x243` and runs the per-player pass [`fn_80af15b0`];
+///   sound `0x243` and runs the per-player pass [`select_items`];
 /// - any other index: lazily initialises the item table at `0x80B779C0` with
 ///   ids `0x23C..0x242`, spawns the matching item (`0x800B3540`) and plays the
 ///   same sound with that id.
@@ -494,8 +495,8 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
     // observed: the per-player event record is four bytes wide.
     let event_record = platform::read_u32(DAT_80429F10) as usize
         + DaEnRedcoin::at(actor).unk_668() as usize * 4;
-    let counter = platform::read_u32(event_record + 0x114).wrapping_add(1);
-    platform::write_u32(event_record + 0x114, counter);
+    let counter = (DaEnRedcoinEventRecord::at(event_record as usize).unk_114()).wrapping_add(1);
+    DaEnRedcoinEventRecord::at(event_record as usize).set_unk_114(counter);
 
     // 0x80B312FC = 8.0, 0x80B31320 = 5500.0: the effect column.
     let mut sparkle = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -538,8 +539,8 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
     call2(W73_FN_80060690, 100, player);
 
     // observed: the same counter is clamped again after the drop call.
-    if platform::read_u32(event_record + 0x114) > 7 {
-        platform::write_u32(event_record + 0x114, 0);
+    if DaEnRedcoinEventRecord::at(event_record as usize).unk_114() > 7 {
+        DaEnRedcoinEventRecord::at(event_record as usize).set_unk_114(0);
     }
 
     let mut sound_manager = platform::read_u32(DAT_80429D60);
@@ -584,7 +585,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
         };
         // r3 = the object the lookup above returned
         call1(W73_FN_80058170, found);
-        crate::platform::in_frame(crate::platform::rel(0x80AF_15B0u32), || fn_80af15b0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80AF_15B0u32), || select_items(actor));
     } else {
         if platform::read_u8(crate::platform::rel(0x80B7_79DC)) == 0 {
             for (index, id) in [0x23Cu32, 0x23D, 0x23E, 0x23F, 0x240, 0x241, 0x242]

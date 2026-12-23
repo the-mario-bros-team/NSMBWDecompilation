@@ -1,6 +1,6 @@
 //! `daWmSinkShip_c`: the sinking ship of the world map, 4 functions.
 //!
-//! Start at [`fn_807796c0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_sink_ship_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmSinkShip`] view of guest memory
 //! (`layouts/worldmap/daWmSinkShip_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -46,7 +46,7 @@ const VTABLE: u32 = 0x8081_7DE0;
 /// # Confidence
 /// high - base constructor, both stores, the vtable literal and the two member
 /// constructors are all explicit.
-pub unsafe fn fn_807794a0(actor: usize) -> usize {
+pub unsafe fn da_wm_sink_ship_ctor(actor: usize) -> usize {
     let sink_ship = DaWmSinkShip::at(actor);
     // observed: 0x800F5FD0 is the shared actor base constructor; Ghidra drops
     // its `this`, which is still `r3` at the call site.
@@ -86,7 +86,7 @@ pub unsafe fn fn_807794a0(actor: usize) -> usize {
 /// # Confidence
 /// medium - the calls and strings are explicit; the class name is
 /// `// inferred:` from the adjacent `daWmSandPillar_c` state table.
-pub unsafe fn fn_807796c0(actor: usize) {
+pub unsafe fn da_wm_sink_ship_create_model(actor: usize) {
     let sink_ship = DaWmSinkShip::at(actor);
     // unknown: 0x800690C0 constructs a resource accessor; G_GAME_HEAP is a
     // main.dol allocator/arena handle and 0x20 the alignment.
@@ -178,9 +178,9 @@ pub unsafe fn fn_80779820() {
 /// `this` must be live and the holder at `+0x1A4` initialised.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_80777d20`] with the holder base
+/// high - byte-for-byte the same shape as [`da_wm_sand_pillar_calc_model`] with the holder base
 /// changed to `+0x1A4`.
-pub unsafe fn fn_80779770(this: usize) {
+pub unsafe fn da_wm_sink_ship_calc_model(this: usize) {
     let sink_ship = DaWmSinkShip::at(this);
     let body = DBaseActor::at(this);
     let x = body.pos().x();

@@ -47,7 +47,7 @@ use crate::game::layouts::{DSelectPlayer};
 /// # Confidence
 /// medium - flow and all addresses are explicit; the input-bit and `0x900`
 /// meanings follow the shared select-screen pattern.
-pub unsafe fn fn_8063f300(handler: usize) {
+pub unsafe fn select_player_execute_state_multi_start_member_select(handler: usize) {
     let select_player = DSelectPlayer::at(handler);
     let current = select_player.unk_26c() as i32;
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
@@ -113,7 +113,7 @@ pub unsafe fn fn_8063f300(handler: usize) {
 ///
 /// # Confidence
 /// high - the three animation ids and the `+0x270` test are explicit.
-pub unsafe fn fn_8063f550(handler: usize) {
+pub unsafe fn select_player_initialize_state_exit_anime_end_wait(handler: usize) {
     let select_player = DSelectPlayer::at(handler);
     abi_call3!(0x800C_92F0, handler + DSelectPlayer::OFFSET_LAYOUT, 0x17, 0);
     if (select_player.unk_270() as i32) == 1 {
@@ -151,7 +151,7 @@ pub unsafe fn fn_8063f550(handler: usize) {
 ///
 /// # Confidence
 /// high - all three ids and the all-idle condition are explicit.
-pub unsafe fn fn_8063f5c0(handler: usize) {
+pub unsafe fn select_player_execute_state_exit_anime_end_wait(handler: usize) {
     if abi_call2!(0x800C_9610, handler + DSelectPlayer::OFFSET_LAYOUT, 0x17) == 0
         && abi_call2!(0x800C_9610, handler + DSelectPlayer::OFFSET_LAYOUT, 0x18) == 0
         && abi_call2!(0x800C_9610, handler + DSelectPlayer::OFFSET_LAYOUT, 0x19) == 0
@@ -189,7 +189,7 @@ pub unsafe fn fn_8063f5c0(handler: usize) {
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dPointResultMulti_c` table and vtable family.
-pub unsafe fn fn_8063e7c0(actor: usize) -> usize {
+pub unsafe fn select_player_construct(actor: usize) -> usize {
     let select_player = DSelectPlayer::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -367,7 +367,7 @@ pub unsafe fn fn_8063e950(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the loop counts (1..=8), the three call targets and the zero
 /// arguments are literal.
-pub unsafe fn fn_8063ee20(this: usize) {
+pub unsafe fn select_player_initialize_state_on_stage_anime_end_wait(this: usize) {
     // observed: 0x807E133C holds this address.
     abi_call1!(0x800C_9500, this + DSelectPlayer::OFFSET_LAYOUT);
     for slot in 1..9u32 {
@@ -398,9 +398,9 @@ pub unsafe fn fn_8063ee20(this: usize) {
 /// `this+0xAC` must be a live animation object and `*(this+0x70)` a live vtable.
 ///
 /// # Confidence
-/// medium - the same shape as [`fn_80638050`] with a different handle offset and
+/// medium - the same shape as [`point_result_date_file_execute_state_on_satge_anime_end_check`] with a different handle offset and
 /// descriptor; the comparison helper's meaning is inferred.
-pub unsafe fn fn_8063ee90(this: usize) {
+pub unsafe fn select_player_execute_state_on_stage_anime_end_wait(this: usize) {
     // observed: 0x807E1330 holds this address.
     let state = abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, 0xFFFF_FFFFu32);
     if state == 0 {
@@ -430,9 +430,9 @@ pub unsafe fn fn_8063ee90(this: usize) {
 /// `this+0xAC` must be a live animation object and `*(this+0x70)` a live vtable.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_8063ee90`]; the only difference is the `r4`
+/// medium - identical shape to [`select_player_execute_state_on_stage_anime_end_wait`]; the only difference is the `r4`
 /// tag (`1` instead of `-1`) and the descriptor.
-pub unsafe fn fn_8063ef10(this: usize) {
+pub unsafe fn select_player_execute_state_info_on_stage_anime_end_wait(this: usize) {
     // observed: 0x807E1354 holds this address.
     let state = abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, 1);
     if state == 0 {
@@ -462,8 +462,8 @@ pub unsafe fn fn_8063ef10(this: usize) {
 /// `this+0xAC` must be a live animation object and `*(this+0x70)` a live vtable.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_8063ee90`]; only the descriptor differs.
-pub unsafe fn fn_8063f4e0(this: usize) {
+/// medium - identical shape to [`select_player_execute_state_on_stage_anime_end_wait`]; only the descriptor differs.
+pub unsafe fn select_player_execute_state_start_member_button_anime(this: usize) {
     // observed: 0x807E13E4 holds this address.
     let state = abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, 0xFFFF_FFFFu32);
     if state == 0 {
@@ -494,7 +494,7 @@ pub unsafe fn fn_8063f4e0(this: usize) {
 /// # Confidence
 /// high - the archive name, the `0x1A`/`0x6B`/`0x6C`/`2` row ids and the
 /// `+0x244`/`+0x260` handle destinations are literal.
-pub unsafe fn fn_8063eaf0(this: usize) -> u32 {
+pub unsafe fn select_player_create_layout(this: usize) -> u32 {
     let select_player = DSelectPlayer::at(this);
     if select_player.unk_268() != 0 {
         return 1;
@@ -533,7 +533,7 @@ pub unsafe fn fn_8063eaf0(this: usize) -> u32 {
 /// Handles the `dSelectPlayer_c` player-slot highlight for the single-player
 /// start screen.
 ///
-/// The sibling of [`fn_8063f300`] for the four-slot variant. A zero index is
+/// The sibling of [`select_player_execute_state_multi_start_member_select`] for the four-slot variant. A zero index is
 /// not moved by the `+4`/`+8` bits; instead bit 0 of the frame-record flags
 /// restores the remembered index at `+0x27C`. A nonzero index is moved by bits
 /// `+4`/`+8` (clamped to `1..3`), and bit 1 latches the current index into
@@ -570,7 +570,7 @@ pub unsafe fn fn_8063eaf0(this: usize) -> u32 {
 /// and the `bc 12,6` at `0x8063_F174` tests the dead `cr1` result of the
 /// `cmpi cr1,6,r6,0` at `0x8063_F14C` (`r6` is nonzero there), so the
 /// `+0x27C` latch is unconditional exactly as the export prints it.
-pub unsafe fn fn_8063f120(handler: usize) {
+pub unsafe fn select_player_execute_state_start_member_select(handler: usize) {
     let select_player = DSelectPlayer::at(handler);
     let current = select_player.unk_26c() as i32;
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
@@ -661,7 +661,7 @@ pub unsafe fn fn_8063f120(handler: usize) {
 /// high - the poll arguments, the `rlwinm ...,27,27` bit-`0x10` test, and both
 /// descriptors (`0x75A0` on the clear path, `0x75E0` on the set path) are
 /// literal and match Ghidra's branch sense.
-pub unsafe fn fn_8063f060(this: usize) {
+pub unsafe fn select_player_execute_state_button_change_anime_end_wait(this: usize) {
     let select_player = DSelectPlayer::at(this);
     if abi_call2!(0x800C_9610, this + DSelectPlayer::OFFSET_LAYOUT, select_player.unk_274()) != 0 {
         return;
@@ -701,7 +701,7 @@ pub unsafe fn fn_8063f060(this: usize) {
 /// # Confidence
 /// high - all three call sites are literal; the raw `bc 12,2` at `0x8063F494`
 /// jumps to the `+9` arm when bit `0x10` is clear, matching Ghidra's ordering.
-pub unsafe fn fn_8063f450(this: usize) {
+pub unsafe fn select_player_initialize_state_start_member_button_anime(this: usize) {
     let select_player = DSelectPlayer::at(this);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x79, 1);
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
@@ -749,7 +749,7 @@ pub unsafe fn fn_8063f450(this: usize) {
 /// The export prints the two sides of the bit test as distinct branches, but
 /// the raw words at `0x8063EFCC` and `0x8063EFE4` are identical, so the first
 /// `+0x274 + 0xE` apply is unconditional.
-pub unsafe fn fn_8063ef90(this: usize) {
+pub unsafe fn select_player_initialize_state_button_change_anime_end_wait(this: usize) {
     let select_player = DSelectPlayer::at(this);
     abi_call1!(0x800C_9500, this + DSelectPlayer::OFFSET_LAYOUT);
     let frame = select_player.unk_274() as i32;

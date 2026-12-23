@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DaLemmyFootholdMain};
 use crate::game::bases::*;
 
@@ -33,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the size, vtable and every sub-object constructor are explicit; the
 /// class is `// inferred:` from the `boss_lemmy_ashiba` loaders below.
-pub unsafe fn fn_806c5db0() -> usize {
+pub unsafe fn da_lemmy_foothold_main_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6A8) as usize;
     if object != 0 {
         abi_call1!(0x8009_4E80, object);
@@ -257,8 +258,7 @@ pub unsafe fn fn_806c7240(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

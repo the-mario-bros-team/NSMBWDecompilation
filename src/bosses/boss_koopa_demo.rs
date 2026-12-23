@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaPlBase, FBase};
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActorState, DBaseActor, DaBossKoopaDemo};
@@ -46,7 +48,7 @@ use crate::game::bases::*;
 /// instructions; the timer values differ from the wave-140 prose (`+0x3D0` is
 /// compared with `5`/`165`, `330` and `850`), `0x8065DCA0`/`0x806601B0` are
 /// unclaimed siblings and `0x80C6xxxx` are action ids.
-pub unsafe fn fn_8065f910(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
     let players = platform::read_u8(0x8042_9CA8);
     let camera = platform::read_u32(0x8042_9C94) as usize;
     let input = platform::read_u32(0x8042_A4A8) as usize;
@@ -80,16 +82,13 @@ pub unsafe fn fn_8065f910(this: usize) {
             if DaBossKoopaDemo::at(this).unk_3d0() >= 330 || skip {
                 abi_call2!(0x8006_A730, 0x1A, 0);
                 let p102 = abi_call2!(0x8016_2D50, 0x102, 0) as usize;
-                platform::write_u32(
-                    p102 + 0x120,
-                    platform::read_u32(p102 + 0x120) | 8,
-                );
-                platform::write_i32(p102 + 0x380, 3);
+                DBaseActor::at(p102).set_flags_120(DBaseActor::at(p102).flags_120() | 8);
+                DActor::at(p102).set_unk_380(3);
                 if abi_call1!(crate::platform::rel(0x8065_DCA0), this) == 0 {
                     DaBossKoopaDemo::at(this).set_unk_3d0(-1);
                     DaBossKoopaDemo::at(this).set_unk_3e0(1);
                 } else {
-                    let f = ptr_at(ptr_at(p102 + 0x60) + 0xD4);
+                    let f = actor_method(p102, 0xD4);
                     abi_call2!(f, p102, crate::platform::rel(0x80C6_F11Cu32));
                     DaBossKoopaDemo::at(this).set_unk_3d0(-1);
                     DaBossKoopaDemo::at(this).set_unk_3e0(2);
@@ -105,14 +104,14 @@ pub unsafe fn fn_8065f910(this: usize) {
                     if players & (1u8 << slot) != 0 {
                         let p = abi_call1!(0x8005_F900, slot as u32) as usize;
                         let offset = platform::read_f32(crate::platform::rel(0x807E_7304) + offset_index * 4);
-                        let x = crate::platform::GuestLocal::new( offset + platform::read_f32(p102 + 0xAC));
-                        if platform::read_f32(p + 0xAC) == *x {
+                        let x = crate::platform::GuestLocal::new( offset + DBaseActor::at(p102).pos().x());
+                        if DBaseActor::at(p).pos().x() == *x {
                             // observed: the facing bit follows the sign of the
                             // rail offset, not of the final position.
                             // observed: the facing (`li r4,0`/`li r4,1`) is
                             // left in r4, which 0x80051F30 stores at `+0x348`.
                             let facing = if offset < 0.0f32 { 0u32 } else { 1u32 };
-                            if facing != platform::read_u8(p + 0x348) as u32 {
+                            if facing != DActor::at(p).facing() as u32 {
                                 abi_call2!(0x8005_1F30, p, facing);
                             }
                         } else {
@@ -130,7 +129,7 @@ pub unsafe fn fn_8065f910(this: usize) {
                 }
             }
             if aligned && DaBossKoopaDemo::at(this).unk_3d0() >= 60 {
-                let f = ptr_at(ptr_at(p102 + 0x60) + 0xD4);
+                let f = actor_method(p102, 0xD4);
                 abi_call2!(f, p102, crate::platform::rel(0x80C6_F11Cu32));
                 abi_call2!(0x8019_C250, input, 5);
                 DaBossKoopaDemo::at(this).set_unk_3d0(-1);
@@ -192,22 +191,10 @@ pub unsafe fn fn_8065f910(this: usize) {
             if done || skip {
                 abi_call2!(0x8019_BC50, input, 1);
                 DaBossKoopaDemo::at(this).set_unk_9cc4(0.0);
-                platform::write_u32(
-                    p102 + 0x120,
-                    platform::read_u32(p102 + 0x120) & !8,
-                );
-                platform::write_f32(
-                    p101 + 0xAC,
-                    DBaseActor::at(this as usize).pos().x() + platform::read_f32(crate::platform::rel(0x807E_732C)),
-                );
-                platform::write_f32(
-                    p101 + 0xB0,
-                    DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807E_7330)),
-                );
-                platform::write_f32(
-                    p101 + 0xB4,
-                    DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807E_7334)),
-                );
+                DBaseActor::at(p102).set_flags_120(DBaseActor::at(p102).flags_120() & !8);
+                DBaseActor::at(p101).pos().set_x(DBaseActor::at(this as usize).pos().x() + platform::read_f32(crate::platform::rel(0x807E_732C)));
+                DBaseActor::at(p101).pos().set_y(DBaseActor::at(this as usize).pos().y() + platform::read_f32(crate::platform::rel(0x807E_7330)));
+                DBaseActor::at(p101).pos().set_z(DBaseActor::at(this as usize).pos().z() + platform::read_f32(crate::platform::rel(0x807E_7334)));
                 // observed: the five `0x101` rectangle words, x then y.
                 platform::write_f32(
                     p101 + 0x758,
@@ -230,13 +217,10 @@ pub unsafe fn fn_8065f910(this: usize) {
                     platform::read_f32(crate::platform::rel(0x807E_737C)) + DBaseActor::at(this as usize).pos().y(),
                 );
 
-                let f = ptr_at(ptr_at(p101 + 0x60) + 0xD4);
+                let f = actor_method(p101, 0xD4);
                 abi_call2!(f, p101, crate::platform::rel(0x80C6_EE4Cu32));
-                platform::write_u32(
-                    p101 + 0x120,
-                    platform::read_u32(p101 + 0x120) | 8,
-                );
-                platform::write_i32(p101 + 0x380, 2);
+                DBaseActor::at(p101).set_flags_120(DBaseActor::at(p101).flags_120() | 8);
+                DActor::at(p101).set_unk_380(2);
 
                 let viewport = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
                 DaBossKoopaDemo::at(this).set_unk_9c2c(call_f32_1(0x800E_7E20, viewport as u32));
@@ -258,7 +242,7 @@ pub unsafe fn fn_8065f910(this: usize) {
         6 => {
             if DaBossKoopaDemo::at(this).unk_3d0() == 4 {
                 let p102 = abi_call2!(0x8016_2D50, 0x102, 0) as usize;
-                let f = ptr_at(ptr_at(p102 + 0x60) + 0xD4);
+                let f = actor_method(p102, 0xD4);
                 abi_call2!(f, p102, crate::platform::rel(0x80C6_F15Cu32));
             }
             if DaBossKoopaDemo::at(this).unk_3d0() == 6 {
@@ -616,7 +600,7 @@ pub unsafe fn fn_806601b0(position: usize, low: usize, high: usize) -> f32 {
 /// `0x800E7E5x`/`0x800E7Exx` accessor contracts are not described by this REL,
 /// so their roles stay `// unknown:`. The `0x802DCD58`/`0x802DCDA4` prologue and
 /// epilogue are the `_savegpr`/`_restgpr` compiler helpers and are not emitted.
-pub unsafe fn fn_8065dd50(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
     let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     // observed: entry `lbz 0x3F4(r28)` + `neg`/`or`/`rlwinm` at 0x8065DD94
     let flag = platform::read_u8(crate::platform::rel(0x807E_72B4)) != 0;
@@ -653,7 +637,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
     let top = abi_call2!(0x8016_2D50, 0x21, 0) as usize;
     let offset = (call0_f32(0x800B_30C0) - platform::read_f32(top + 0xAC)) as i32 as i16;
     let singleton = platform::read_u32(0x8042_9D64) as usize;
-    let slot = platform::read_u32(platform::read_u32(singleton) as usize + 0x2C) as usize;
+    let slot = object_method(singleton, 0x2C);
     abi_call4!(slot, singleton, 795, offset as i32 as u32, 0);
 
     let state = DaBossKoopaDemo::at(this).unk_3e0() as u32;
@@ -710,7 +694,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
                     let count = DaBossKoopaDemo::at(this).unk_9cd0() as usize;
                     platform::write_u32(
                         this + count * 4 + 0x9CD4,
-                        platform::read_u32(actor + 4) & 0xF,
+                        FBase::at(actor).params() & 0xF,
                     );
                     DaBossKoopaDemo::at(this).set_unk_9cd0((count as u32) + 1);
                 }
@@ -726,14 +710,14 @@ pub unsafe fn fn_8065dd50(this: usize) {
                     0x8005_F900,
                     platform::read_u32(this + outer as usize * 4 + 0x9CD4),
                 ) as usize;
-                let left_height = platform::read_f32(left + 0xAC);
+                let left_height = DBaseActor::at(left).pos().x();
                 let mut inner = outer + 1;
                 while inner < count {
                     let right = platform::call1(
                         0x8005_F900,
                         platform::read_u32(this + inner as usize * 4 + 0x9CD4),
                     ) as usize;
-                    if left_height < platform::read_f32(right + 0xAC) {
+                    if left_height < DBaseActor::at(right).pos().x() {
                         fn_8065e440(
                             this + outer as usize * 4 + 0x9CD4,
                             this + inner as usize * 4 + 0x9CD4,
@@ -800,7 +784,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
                 0x8005_F900,
                 platform::read_u32(this + index * 4 + 0x9CD4),
             ) as usize;
-            if platform::read_u32(actor + 0x10D4) & 1 != 0 {
+            if DaPlBase::at(actor).flags_10d4() & 1 != 0 {
                 let target = top - step * (index as f32 + 1.0);
                 // observed: the "previous actor" read is `+0x9CD0 + 4*index`,
                 // i.e. the entry one slot earlier in the sorted list.
@@ -811,7 +795,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
                         platform::read_u32(this + index * 4 + 0x9CD0),
                     ) as usize;
                     let delta =
-                        platform::read_f32(previous + 0xAC) - DBaseActor::at(actor).pos().x();
+                        DBaseActor::at(previous).pos().x() - DBaseActor::at(actor).pos().x();
                     factor = 0.0; // observed: 0x807C8AE8
                     if 0.0 < delta {
                         factor = if step < delta {
@@ -850,7 +834,7 @@ pub unsafe fn fn_8065dd50(this: usize) {
         if window_a != 0 && window_b != 0 && holding {
             call_f32_u32(0x800E_7ED0, DaBossKoopaDemo::at(this).disp_9c38(), moving as u32);
             call_f32_u32(0x800E_80C0, DaBossKoopaDemo::at(this).disp_9c48(), moving as u32);
-            let slot = platform::read_u32(platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize + 0x18) as usize;
+            let slot = object_method(this + DActorState::OFFSET_STATE_MGR, 0x18);
             abi_call2!(slot, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_8D5Cu32));
         }
     }
@@ -896,16 +880,16 @@ pub unsafe fn fn_8065dd50(this: usize) {
 /// `>= 4`/`>= 3`/`>= 3`. Ghidra drops the `r4` argument on the `+0x60`-vtable
 /// slot `0xD4` calls; that argument is restored here. `0x8005C9D0`'s contract
 /// and the clip ids' meanings stay `// unknown:`.
-pub unsafe fn fn_8065f090(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
     /// Runs the two-level interface query used by the state machine.
     ///
     /// # Safety
     /// `actor + 0x394` must hold a vtable whose `+0x28` entry returns a live
     /// secondary table with a callable `+0x14` entry.
     unsafe fn iface_query(actor: usize, id: u32) -> u32 {
-        let slot = platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x28) as usize;
+        let slot = object_method(actor + 0x394, 0x28);
         let holder = abi_call1!(slot, actor + 0x394) as usize;
-        let value_slot = platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize;
+        let value_slot = object_method(holder, 0x14);
         abi_call2!(value_slot, holder, id)
     }
 
@@ -1030,7 +1014,7 @@ pub unsafe fn fn_8065f090(this: usize) {
             }
         } else if DaBossKoopaDemo::at(this).unk_3d0() >= 7 {
             // observed: `DAT_807e72e4 = 7`
-            let slot = platform::read_u32(platform::read_u32(best + 0x394) as usize + 0x18) as usize;
+            let slot = object_method(best + 0x394, 0x18);
             abi_call2!(slot, best + 0x394, crate::platform::rel(0x8082_917Cu32));
             DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
         }
@@ -1061,7 +1045,7 @@ pub unsafe fn fn_8065f090(this: usize) {
         if abi_call1!(0x8005_C9D0, platform::read_u32(0x8042_9C94)) != 0
             && DaBossKoopaDemo::at(this).unk_3d0() >= 90
         {
-            let slot = platform::read_u32(platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize + 0x18) as usize;
+            let slot = object_method(this + DActorState::OFFSET_STATE_MGR, 0x18);
             abi_call2!(slot, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_8E1Cu32));
         }
     }
@@ -1116,16 +1100,16 @@ pub unsafe fn fn_8065f090(this: usize) {
 /// Ghidra also drops the float argument on the three `+0x9C2C`..`+0x9C48`
 /// [`fn_8065c210`] calls and the `r4` flag on `0x80051F30`; both are restored
 /// from the register state. The accessor contracts stay `// unknown:`.
-pub unsafe fn fn_80661070(this: usize) {
+pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
     /// Runs the two-level interface query used by the state gates.
     ///
     /// # Safety
     /// `actor + 0x394` must hold a vtable whose `+0x28` entry returns a live
     /// secondary table with a callable `+0x14` entry.
     unsafe fn iface_query(actor: usize, id: u32) -> u32 {
-        let slot = platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x28) as usize;
+        let slot = object_method(actor + 0x394, 0x28);
         let holder = abi_call1!(slot, actor + 0x394) as usize;
-        let value_slot = platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize;
+        let value_slot = object_method(holder, 0x14);
         abi_call2!(value_slot, holder, id)
     }
 
@@ -1367,7 +1351,7 @@ pub unsafe fn fn_80661070(this: usize) {
             }
         }
         3 => {
-            if platform::read_u32(platform::read_u32(0x8042_A328) as usize + 0x444) == 0 {
+            if object_method(0x8042_A328, 0x444) as u32 == 0 {
                 abi_call2!(0x8006_A730, 0x1B, 0);
                 DaBossKoopaDemo::at(this).set_unk_3d0(0xFFFF_FFFFu32 as i32);
                 DaBossKoopaDemo::at(this).set_unk_3e0(4);
@@ -1515,7 +1499,7 @@ pub unsafe fn fn_80661070(this: usize) {
                     // observed: byte gate at 0x807E7408
                     if platform::read_u8(crate::platform::rel(0x807E_7408)) == 0 {
                         if call0_f32(0x800B_2EF0) < 0.5 {
-                            abi_call2!(0x8005_E960, player + 0xEA4, 0x100);
+                            abi_call2!(0x8005_E960, player + DaPlBase::OFFSET_UNK_EA4, 0x100);
                         }
                     } else {
                         abi_call2!(0x8005_2170, player, 0xAE);
@@ -1563,7 +1547,7 @@ pub unsafe fn fn_80661070(this: usize) {
 /// medium - the size, vtable, array offsets, strides and counts are literal; the
 /// element destructors `0x80641E50`/`fn_80657200`/`0x80646C90` and the class
 /// name are `// unknown:` role-wise.
-pub unsafe fn fn_8065be80() -> usize {
+pub unsafe fn da_boss_koopa_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9CE8) as usize;
     if object != 0 {
         // observed: `func_0x80066fc0()` prints no argument; the sibling
@@ -1731,8 +1715,7 @@ pub unsafe fn fn_8065c100(this: usize) {
 
     let record = crate::platform::GuestLocal::new( [y, x, 7100.0f32]); // observed: 7100.0 is 0x807C8AF0
     let receiver = this + DaBossKoopaDemo::OFFSET_UNK_99E4;
-    let vtable = platform::read_u32(receiver) as usize;
-    let method = platform::read_u32(vtable + 0xB0) as usize;
+    let method = object_method(receiver, 0xB0);
     abi_call4!(
         method,
         receiver,
@@ -1790,8 +1773,7 @@ pub unsafe fn fn_8065c260(this: usize) {
     let value = ((offset - height) + radius) as i32 as i16;
 
     let singleton = platform::read_u32(0x8043_9D64) as usize;
-    let vtable = platform::read_u32(singleton) as usize;
-    let method = platform::read_u32(vtable + 0x2C) as usize;
+    let method = object_method(singleton, 0x2C);
     abi_call4!(method, singleton, 796u32, value as i32 as u32, 0u32);
 }
 
@@ -1810,7 +1792,7 @@ pub unsafe fn fn_8065c260(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8065c370_FUN_8065c370.c`
 ///
 /// # Arguments
-/// * `this` - the `0x9CE8` manager built by [`fn_8065be80`]; destinations
+/// * `this` - the `0x9CE8` manager built by [`da_boss_koopa_demo_c_class_init`]; destinations
 ///   `+0x9C54` (five words), `+0x9C74` (five floats), `+0x9CC8`.
 ///
 /// # Returns
@@ -1842,7 +1824,7 @@ pub unsafe fn fn_8065c370(this: usize) {
     // observed: five node values, 12-byte records at 0x807E6F40.
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
-        let nodes = platform::read_u32(platform::read_u32(resource + 0x14) as usize + 8) as usize;
+        let nodes = object_method(resource + 0x14, 8);
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
         let node = platform::read_u16(record) as usize;
         let frame = platform::read_u16(record + 4) as usize;
@@ -2245,7 +2227,7 @@ pub unsafe fn fn_8065c9a0(
 
 /// Destroys a callback state object and optionally frees it.
 ///
-/// Same code as [`fn_80656b70`]; the extra `cmpwi r3,0` pair is a compiler
+/// Same code as [`block_wind_tag_destroy_callback_state`]; the extra `cmpwi r3,0` pair is a compiler
 /// artefact of the inlined null test, not a second guard.
 ///
 /// # Original
@@ -2378,7 +2360,7 @@ pub unsafe fn fn_806627f0(node: usize) -> usize {
 ///   `+4` halfword of the 12-byte record as the frame index.
 ///
 /// # Arguments
-/// * `this` - the `0x9CE8` animation manager built by `fn_8065be80`; sources
+/// * `this` - the `0x9CE8` animation manager built by `da_boss_koopa_demo_c_class_init`; sources
 ///   `+0x9C54` (four-byte words), `+0x9C74` (floats), `+0x9CC8` (clamp input).
 ///
 /// # Returns
@@ -2427,7 +2409,7 @@ pub unsafe fn fn_8065c740(this: usize) {
     let count = platform::read_i32(crate::platform::rel(0x807E_6F3C));
     for index in 0..count.max(0) as usize {
         let record = crate::platform::rel(0x807E_6F40) + index * 12;
-        let nodes = platform::read_u32(platform::read_u32(resource + 0x14) as usize + 8) as usize;
+        let nodes = object_method(resource + 0x14, 8);
         let node = platform::read_u16(record) as usize;
         let frame = platform::read_u16(record + 4) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
@@ -2548,8 +2530,8 @@ pub unsafe fn fn_8065cb20(
             // `fadds fctiwz` gives 8 + 16*(x - n) and -(16*(y - n) - 8).
             let gx = (half + step * ((x0 + j as i32 - base) as f32)) as i32;
             let gy = (-(step * ((y0 + i as i32 - base) as f32) - half)) as i32;
-            platform::write_u16(coord + 0x3E4, gx as u16);
-            platform::write_u16(coord + 0x3E6, gy as u16);
+            platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4, gx as u16);
+            platform::write_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6, gy as u16);
 
             let first = abi_call5!(
                 0x8007_75A0,
@@ -2559,43 +2541,43 @@ pub unsafe fn fn_8065cb20(
                 0,
                 1
             ) as u16;
-            platform::write_u16(cell + 0x1CE4, first);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4, first);
             let second = abi_call5!(
                 0x8007_75A0,
                 platform::read_u32(0x8042_9DD0),
-                platform::read_u16(coord + 0x3E4) as u32,
-                platform::read_u16(coord + 0x3E6) as u32,
+                platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as u32,
+                platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as u32,
                 1,
                 1
             ) as u16;
-            platform::write_u16(cell + 0x2964, second);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964, second);
 
-            if platform::read_u16(cell + 0x1CE4) == 0x1E {
-                platform::write_u16(cell + 0x1CE4, 0);
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) == 0x1E {
+                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4, 0);
             }
-            if platform::read_u16(cell + 0x1CE4) != 0 {
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) != 0 {
                 found = true;
             }
 
-            platform::write_u8(flag + 0x4EEC, 0);
+            platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC, 0);
             for e in 0..43usize {
                 let record = crate::platform::rel(0x807E_703C) + e * 12;
-                if platform::read_u16(record) == platform::read_u16(cell + 0x1CE4) {
-                    platform::write_u8(flag + 0x4EEC, platform::read_u8(record + 8));
-                    platform::write_u8(flag + 0x4EED, platform::read_u8(record + 9));
+                if platform::read_u16(record) == platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) {
+                    platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC, platform::read_u8(record + 8));
+                    platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED, platform::read_u8(record + 9));
                     break;
                 }
             }
-            platform::write_u8(flag + 0x4EEE, 0);
+            platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE, 0);
             for e in 0..7usize {
                 let record = crate::platform::rel(0x807E_7240) + e * 12;
-                if platform::read_u16(record) == platform::read_u16(cell + 0x2964) {
-                    platform::write_u8(flag + 0x4EEE, platform::read_u8(record + 8));
+                if platform::read_u16(record) == platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) {
+                    platform::write_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE, platform::read_u8(record + 8));
                     break;
                 }
             }
-            platform::write_u16(cell + 0x35E4, 0x296);
-            platform::write_u16(cell + 0x4264, 0x296);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, 0x296);
+            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0x296);
         }
     }
     if !found {
@@ -2611,12 +2593,12 @@ pub unsafe fn fn_8065cb20(
                 let cell = this + i * 2 + j * 0x50;
                 let coord = this + i * 4 + j * 0xA0;
                 let flag = this + i * 12 + j * 0x1E0;
-                if platform::read_u16(cell + 0x1CE4).wrapping_sub(0x2C0) >= 0x40 {
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4).wrapping_sub(0x2C0) >= 0x40 {
                     continue;
                 }
 
-                let cy = platform::read_u16(coord + 0x3E6) as f32;
-                let cx = platform::read_u16(coord + 0x3E4) as f32;
+                let cy = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as f32;
+                let cx = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as f32;
                 let dy = -cy - y;
                 let dx = cx - x;
                 let dist = call_f32_f32(0x802E_8868, dx * dx + dy * dy);
@@ -2624,44 +2606,44 @@ pub unsafe fn fn_8065cb20(
                     continue;
                 }
 
-                platform::write_u16(cell + 0x1CE4, 0xFF);
-                platform::write_u16(cell + 0x35E4, 0);
-                if platform::read_u16(cell + 0x2964) != 0 {
-                    platform::write_u16(cell + 0x2964, 0xFF);
-                    platform::write_u16(cell + 0x4264, 0);
+                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4, 0xFF);
+                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, 0);
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) != 0 {
+                    platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964, 0xFF);
+                    platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0);
                 }
 
                 platform::write_u8(
-                    flag + 0x4EF8,
-                    platform::read_u8(flag + 0x4EF8) | 4,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EF8,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EF8) | 4,
                 );
                 platform::write_u8(
-                    flag + 0x50CC,
-                    platform::read_u8(flag + 0x50CC) | 8,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_50CC,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_50CC) | 8,
                 );
                 platform::write_u8(
-                    flag + 0x4EE0,
-                    platform::read_u8(flag + 0x4EE0) | 1,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EE0,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EE0) | 1,
                 );
                 platform::write_u8(
-                    flag + 0x4D0C,
-                    platform::read_u8(flag + 0x4D0C) | 2,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4D0C,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4D0C) | 2,
                 );
                 platform::write_u8(
-                    flag + 0x4EF9,
-                    platform::read_u8(flag + 0x4EF9) | 6,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EF9,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EF9) | 6,
                 );
                 platform::write_u8(
-                    flag + 0x50D9,
-                    platform::read_u8(flag + 0x50D9) | 0xC,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_50D9,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_50D9) | 0xC,
                 );
                 platform::write_u8(
-                    flag + 0x50CD,
-                    platform::read_u8(flag + 0x50CD) | 9,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_50CD,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_50CD) | 9,
                 );
                 platform::write_u8(
-                    flag + 0x4EEE,
-                    platform::read_u8(flag + 0x4EEE) | 0xA,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) | 0xA,
                 );
                 let roll = call_f32_0(0x800B_2EF0);
                 let extra = if platform::read_f32(crate::platform::rel(0x807E_7294)) <= roll {
@@ -2670,8 +2652,8 @@ pub unsafe fn fn_8065cb20(
                     4
                 };
                 platform::write_u8(
-                    flag + 0x4EEE,
-                    platform::read_u8(flag + 0x4EEE) | extra,
+                    flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                    platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) | extra,
                 );
                 marked = true;
             }
@@ -2687,54 +2669,54 @@ pub unsafe fn fn_8065cb20(
             for j in 1..(limit as usize) {
                 let cell = this + i * 2 + j * 0x50;
                 let flag = this + i * 12 + j * 0x1E0;
-                if platform::read_u16(cell + 0x1CE4).wrapping_sub(0x2C0) >= 0x40 {
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4).wrapping_sub(0x2C0) >= 0x40 {
                     continue;
                 }
-                if platform::read_u8(flag + 0x4EEC) & 5 != 0 {
-                    let a = platform::read_u16(cell + 0x1D34);
+                if platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) & 5 != 0 {
+                    let a = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34);
                     if a == 0 || a == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 2,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 2,
                         );
                     }
-                    let b = platform::read_u16(cell + 0x1C94);
+                    let b = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94);
                     if b == 0 || b == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 8,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 8,
                         );
                     }
                 }
-                if platform::read_u8(flag + 0x4EEC) & 0xA != 0 {
-                    let a = platform::read_u16(cell + 0x1CE6);
+                if platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) & 0xA != 0 {
+                    let a = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE6);
                     if a == 0 || a == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 1,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 1,
                         );
                     }
-                    let b = platform::read_u16(cell + 0x1CE2);
+                    let b = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2);
                     if b == 0 || b == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 4,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 4,
                         );
                     }
                 }
-                if platform::read_u8(flag + 0x4EEC) & 5 != 0 {
-                    let a = platform::read_u16(cell + 0x1D34);
+                if platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) & 5 != 0 {
+                    let a = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34);
                     if a == 0 || a == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 2,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 2,
                         );
                     }
-                    let b = platform::read_u16(cell + 0x1C94);
+                    let b = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94);
                     if b == 0 || b == 0xFF {
                         platform::write_u8(
-                            flag + 0x4EEC,
-                            platform::read_u8(flag + 0x4EEC) | 8,
+                            flag + DaBossKoopaDemo::OFFSET_UNK_4EEC,
+                            platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) | 8,
                         );
                     }
                 }
@@ -2745,31 +2727,31 @@ pub unsafe fn fn_8065cb20(
             for j in 1..(limit as usize) {
                 let cell = this + i * 2 + j * 0x50;
                 let flag = this + i * 12 + j * 0x1E0;
-                if platform::read_u16(cell + 0x1CE4).wrapping_sub(0x2C0) >= 0x40 {
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4).wrapping_sub(0x2C0) >= 0x40 {
                     continue;
                 }
-                if platform::read_u16(cell + 0x1CE2) == 0
-                    || platform::read_u16(cell + 0x1CE2) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EED,
-                        platform::read_u8(flag + 0x4EED) | 6,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EED,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) | 6,
                     );
                 }
-                if platform::read_u16(cell + 0x1C92) == 0
-                    || platform::read_u16(cell + 0x1C92) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C92) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C92) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EED,
-                        platform::read_u8(flag + 0x4EED) | 0xC,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EED,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) | 0xC,
                     );
                 }
-                if platform::read_u16(cell + 0x1C94) == 0
-                    || platform::read_u16(cell + 0x1C94) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EED,
-                        platform::read_u8(flag + 0x4EED) | 9,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EED,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) | 9,
                     );
                 }
             }
@@ -2779,37 +2761,37 @@ pub unsafe fn fn_8065cb20(
             for j in 1..(limit as usize) {
                 let cell = this + i * 2 + j * 0x50;
                 let flag = this + i * 12 + j * 0x1E0;
-                let id1 = platform::read_u16(cell + 0x1CE4);
+                let id1 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4);
                 if id1 != 0 && id1 != 0xFF {
                     continue;
                 }
-                if platform::read_u16(cell + 0x2964).wrapping_sub(0x280) >= 0x20
-                    && platform::read_u16(cell + 0x2964) != 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964).wrapping_sub(0x280) >= 0x20
+                    && platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) != 0xFF
                 {
                     continue;
                 }
-                if platform::read_u16(cell + 0x1D34) == 0
-                    || platform::read_u16(cell + 0x1D34) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1D34) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EEE,
-                        platform::read_u8(flag + 0x4EEE) & 0xFD,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) & 0xFD,
                     );
                 }
-                if platform::read_u16(cell + 0x1CE2) == 0
-                    || platform::read_u16(cell + 0x1CE2) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE2) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EEE,
-                        platform::read_u8(flag + 0x4EEE) & 0xFB,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) & 0xFB,
                     );
                 }
-                if platform::read_u16(cell + 0x1C94) == 0
-                    || platform::read_u16(cell + 0x1C94) == 0xFF
+                if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0
+                    || platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1C94) == 0xFF
                 {
                     platform::write_u8(
-                        flag + 0x4EEE,
-                        platform::read_u8(flag + 0x4EEE) & 0xF7,
+                        flag + DaBossKoopaDemo::OFFSET_UNK_4EEE,
+                        platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) & 0xF7,
                     );
                 }
             }
@@ -2822,14 +2804,14 @@ pub unsafe fn fn_8065cb20(
         for j in 0..n {
             let cell = this + i * 0x50 + j * 2;
             let flag = this + i * 12 + j * 0x1E0;
-            let id1 = platform::read_u16(cell + 0x1CE4);
+            let id1 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4);
 
             if id1.wrapping_sub(0x2C0) >= 0x40 {
                 // Layer 1 only exists for cells whose layer-0 id is empty.
                 if id1 != 0 && id1 != 0xFF {
                     continue;
                 }
-                let id2 = platform::read_u16(cell + 0x2964);
+                let id2 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964);
                 if id2.wrapping_sub(0x280) >= 0x20 && id2 != 0xFF {
                     continue;
                 }
@@ -2838,7 +2820,7 @@ pub unsafe fn fn_8065cb20(
                 let mut acc = 0.0f32;
                 for e in 0..7usize {
                     let record = crate::platform::rel(0x807E_7240) + e * 12;
-                    if platform::read_u8(record + 8) != platform::read_u8(flag + 0x4EEE) {
+                    if platform::read_u8(record + 8) != platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEE) {
                         continue;
                     }
                     if platform::read_u16(record) == id2 {
@@ -2857,10 +2839,10 @@ pub unsafe fn fn_8065cb20(
                 if best < 7 {
                     let record = crate::platform::rel(0x807E_7240) + best * 12;
                     if platform::read_u16(record) != id2 {
-                        platform::write_u16(cell + 0x4264, platform::read_u16(record + 2));
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, platform::read_u16(record + 2));
                     }
                 } else {
-                    platform::write_u16(cell + 0x4264, 0);
+                    platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0);
                 }
             } else {
                 let roll = call_f32_0(0x800B_2EF0);
@@ -2868,10 +2850,10 @@ pub unsafe fn fn_8065cb20(
                 let mut acc = 0.0f32;
                 for e in 0..43usize {
                     let record = crate::platform::rel(0x807E_703C) + e * 12;
-                    if platform::read_u8(record + 8) != platform::read_u8(flag + 0x4EEC) {
+                    if platform::read_u8(record + 8) != platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC) {
                         continue;
                     }
-                    if platform::read_u8(record + 9) != platform::read_u8(flag + 0x4EED) {
+                    if platform::read_u8(record + 9) != platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED) {
                         continue;
                     }
                     if platform::read_u16(record) == id1 {
@@ -2890,30 +2872,30 @@ pub unsafe fn fn_8065cb20(
                 if best < 43 {
                     let record = crate::platform::rel(0x807E_703C) + best * 12;
                     if platform::read_u16(record) != id1 {
-                        platform::write_u16(cell + 0x35E4, platform::read_u16(record + 2));
-                        let id2 = platform::read_u16(cell + 0x2964);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, platform::read_u16(record + 2));
+                        let id2 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964);
                         if best == 0x17 {
                             if id2.wrapping_sub(0x200) < 0x80 {
-                                platform::write_u16(cell + 0x4264, id2.wrapping_sub(0x6A));
+                                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_sub(0x6A));
                             }
                         } else if best == 0x19 {
                             if id2.wrapping_sub(0x200) < 0x80 {
-                                platform::write_u16(cell + 0x4264, id2.wrapping_add(0x16));
+                                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_add(0x16));
                             }
                         } else if best == 0x26 {
                             if id2.wrapping_sub(0x200) < 0x80 {
-                                platform::write_u16(cell + 0x4264, id2.wrapping_add(0x16));
+                                platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_add(0x16));
                             }
                         }
                     }
                 } else {
-                    let anim = platform::read_u8(flag + 0x4EEC);
+                    let anim = platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EEC);
                     let special = anim.wrapping_sub(0x0D) < 3
                         || anim.wrapping_sub(0x0A) < 2
                         || anim == 7
                         || anim == 5;
                     if special {
-                        let sub = platform::read_u8(flag + 0x4EED);
+                        let sub = platform::read_u8(flag + DaBossKoopaDemo::OFFSET_UNK_4EED);
                         let variant = if sub == platform::read_u8(crate::platform::rel(0x807E_7081)) {
                             platform::read_u16(crate::platform::rel(0x807E_707A))
                         } else if sub == platform::read_u8(crate::platform::rel(0x807E_70E1)) {
@@ -2927,16 +2909,16 @@ pub unsafe fn fn_8065cb20(
                         } else {
                             platform::read_u16(crate::platform::rel(0x807E_7086))
                         };
-                        platform::write_u16(cell + 0x35E4, variant);
-                        let id2 = platform::read_u16(cell + 0x2964);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, variant);
+                        let id2 = platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964);
                         if id2.wrapping_sub(0x300) < 0x80 {
-                            platform::write_u16(cell + 0x4264, id2.wrapping_sub(0x26A));
+                            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_sub(0x26A));
                         } else if id2.wrapping_sub(0x380) < 0x80 {
-                            platform::write_u16(cell + 0x4264, id2.wrapping_sub(0x2EA));
+                            platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, id2.wrapping_sub(0x2EA));
                         }
                     } else {
-                        platform::write_u16(cell + 0x35E4, 0x15C);
-                        platform::write_u16(cell + 0x4264, 0xAD);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4, 0x15C);
+                        platform::write_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264, 0xAD);
                     }
                 }
             }
@@ -2952,34 +2934,34 @@ pub unsafe fn fn_8065cb20(
             let coord = this + i * 4 + j * 0xA0;
             let lookup = platform::read_u32(0x8042_9DD0);
 
-            if platform::read_u16(cell + 0x1CE4) != 0
-                && platform::read_u16(cell + 0x35E4) < 0x296
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_1CE4) != 0
+                && platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4) < 0x296
             {
                 abi_call5!(
                     0x8007_7860,
                     lookup,
-                    platform::read_u16(coord + 0x3E4) as u32,
-                    platform::read_u16(coord + 0x3E6) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as u32,
                     0,
-                    platform::read_u16(cell + 0x35E4) as u32
+                    platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4) as u32
                 );
             }
-            if platform::read_u16(cell + 0x2964) != 0
-                && platform::read_u16(cell + 0x4264) < 0x296
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_2964) != 0
+                && platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264) < 0x296
             {
                 abi_call5!(
                     0x8007_7860,
                     lookup,
-                    platform::read_u16(coord + 0x3E4) as u32,
-                    platform::read_u16(coord + 0x3E6) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as u32,
+                    platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as u32,
                     1,
-                    platform::read_u16(cell + 0x4264) as u32
+                    platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_4264) as u32
                 );
             }
 
-            if platform::read_u16(cell + 0x35E4) == 0 {
-                let px = platform::read_u16(coord + 0x3E4) as f32;
-                let py = platform::read_u16(coord + 0x3E6) as f32;
+            if platform::read_u16(cell + DaBossKoopaDemo::OFFSET_UNK_35E4) == 0 {
+                let px = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E4) as f32;
+                let py = platform::read_u16(coord + DaBossKoopaDemo::OFFSET_UNK_3E6) as f32;
                 if written < max_out {
                     platform::write_f32(cursor, px);
                     platform::write_f32(cursor + 4, -py);

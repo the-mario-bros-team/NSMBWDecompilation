@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBg, DBgParameter};
 use crate::game::layouts::{DActorCreateMng};
 use crate::game::player::*;
 
@@ -46,7 +47,7 @@ use crate::game::player::*;
 /// `0x80068090` (real body 40 bytes; 44 in `functions.tsv` with the pad).
 ///
 /// Symbol: `dActorCreateMng_c::ScroolAreaInCheck(int, int, int, int, int, int)`
-pub unsafe fn fn_80068070(
+pub unsafe fn d_actor_create_mng_scrool_area_in_check(
     _context: u32,
     a: i32,
     b: i32,
@@ -68,7 +69,7 @@ pub unsafe fn fn_80068070(
 }
 
 // ---------------------------------------------------------------------------
-// 0x800680A0 - 4-byte tail branch to fn_80068070
+// 0x800680A0 - 4-byte tail branch to d_actor_create_mng_scrool_area_in_check
 // ---------------------------------------------------------------------------
 
 /// Literal thunk: one `b 0x80068070` instruction and nothing else.
@@ -82,17 +83,17 @@ pub unsafe fn fn_80068070(
 /// - Evidence: `work/ghidra/main-gb/export/800680a0_thunk_FUN_80068070.c`
 ///
 /// # Arguments
-/// Identical to [`fn_80068070`]: `(_context, a, b, c, d, e, f)`.
+/// Identical to [`d_actor_create_mng_scrool_area_in_check`]: `(_context, a, b, c, d, e, f)`.
 ///
 /// # Returns
-/// Whatever [`fn_80068070`] returns (`1` or `0`).
+/// Whatever [`d_actor_create_mng_scrool_area_in_check`] returns (`1` or `0`).
 ///
 /// # Confidence
 /// high - the single 4-byte branch is literal and the target is the
 /// immediately preceding predicate; there is no other code in the 4-byte body.
 ///
 /// Symbol: `dActorCreateMng_c::ScroolAreaInLoopCheck(int, int, int, int, int, int)`
-pub unsafe fn fn_800680a0(
+pub unsafe fn d_actor_create_mng_scrool_area_in_loop_check(
     context: u32,
     a: i32,
     b: i32,
@@ -101,7 +102,7 @@ pub unsafe fn fn_800680a0(
     e: i32,
     f: i32,
 ) -> u32 {
-    fn_80068070(context, a, b, c, d, e, f)
+    d_actor_create_mng_scrool_area_in_check(context, a, b, c, d, e, f)
 }
 
 // ---------------------------------------------------------------------------
@@ -132,7 +133,7 @@ pub unsafe fn fn_800680a0(
 /// `0x8006831C` (real body 12 bytes; 16 in `functions.tsv` with the pad).
 ///
 /// Symbol: `dActorCreateMng_c::GroupIdCheck(unsigned long)`
-pub unsafe fn fn_80068310(_context: u32, value: u32) -> u32 {
+pub unsafe fn d_actor_create_mng_group_id_check(_context: u32, value: u32) -> u32 {
     (value >> 24).leading_zeros() >> 5
 }
 
@@ -182,7 +183,7 @@ pub unsafe fn fn_80068310(_context: u32, value: u32) -> u32 {
 /// medium - the arithmetic, every block word and all four branches are literal;
 /// "pinned cell" / "facing selector" are inferred from how `+0xBD4`/`+0xBD8`
 /// are re-used by [`fn_80068850`].
-pub unsafe fn fn_80068620(player: usize) {
+pub unsafe fn d_actor_create_mng_map_actor_scrool_create_check(player: usize) {
     if platform::read_u32(W18_FLAGS_80429F80) & 1 != 0 {
         return;
     }
@@ -192,10 +193,10 @@ pub unsafe fn fn_80068620(player: usize) {
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
     let world = platform::read_u32(W98_WORLD_80429DD0) as usize;
 
-    let x0 = platform::read_f32(scene + 0x38) as i32;
-    let y0 = -(platform::read_f32(scene + 0x3C) as i32);
-    let x1 = platform::read_f32(scene + 0x40) as i32;
-    let y1 = platform::read_f32(scene + 0x44) as i32;
+    let x0 = DBgParameter::at(scene).x() as i32;
+    let y0 = -(DBgParameter::at(scene).y() as i32);
+    let x1 = DBgParameter::at(scene).width() as i32;
+    let y1 = DBgParameter::at(scene).height() as i32;
 
     // observed: `addi ...,-32/-16` and the four `srawi ...,4` at 0x80068694..
     let x_min = (x0 - 0x20) >> 4;
@@ -205,7 +206,7 @@ pub unsafe fn fn_80068620(player: usize) {
 
     let last_x: i32;
     let last_y: i32;
-    if platform::read_f32(world + 0x9000C) == platform::read_f32(world + 0x90014) {
+    if DBg::at(world).zoom_rate() == f32::from_bits(DBg::at(world).unk_90014()) {
         // observed 0x80068778: both direction bytes are the scene's (`r7`).
         let face_x = platform::read_u8(scene + 0x80);
         let (dir_x, pin_x) = if face_x == 0 {
@@ -285,7 +286,7 @@ pub unsafe fn fn_80068620(player: usize) {
 ///
 /// # Confidence
 /// high - the whole body is five instructions.
-pub unsafe fn fn_80068ba0(counter: usize) {
+pub unsafe fn d_actor_create_mng_inc_zpos_count(counter: usize) {
     let value = platform::read_i32(counter).wrapping_add(1);
     platform::write_i32(counter, value);
     if value >= 30 {
@@ -322,18 +323,18 @@ pub unsafe fn fn_80068ba0(counter: usize) {
 /// `1900.0f - 16.0f * (counter before increment)`.
 ///
 /// # Side effects
-/// Increments the counter via [`fn_80068ba0`].
+/// Increments the counter via [`d_actor_create_mng_inc_zpos_count`].
 ///
 /// # Safety
 /// `counter` must be a readable/writable `i32`.
 ///
 /// # Confidence
 /// high - the constants and both arithmetic instructions are literal.
-pub unsafe fn fn_80068bc0(counter: usize) -> f32 {
+pub unsafe fn d_actor_create_mng_add_zpos_count(counter: usize) -> f32 {
     let base = platform::read_f32(F32_1900_8042BBC0_E);
     let step = platform::read_f32(F32_16_8042BBC4_E);
     let value = base - step * (platform::read_i32(counter) as f32);
-    fn_80068ba0(counter);
+    d_actor_create_mng_inc_zpos_count(counter);
     value
 }
 
@@ -347,7 +348,7 @@ pub unsafe fn fn_80068bc0(counter: usize) -> f32 {
 /// - Ghidra: `FUN_80068C30` at `0x80068C30` (32 bytes)
 /// - Symbol: `dActorCreateMng_c::incZposCount_layer2()`
 /// - Evidence: `work/ghidra/main-gb/export/80068c30_FUN_80068c30.c`
-/// - observed: the byte-for-byte twin of [`fn_80068ba0`] with `0x4(r3)`;
+/// - observed: the byte-for-byte twin of [`d_actor_create_mng_inc_zpos_count`] with `0x4(r3)`;
 ///   `blr` at `0x80068C4C`, next entry `0x80068C50`.
 ///
 /// # Arguments
@@ -361,7 +362,7 @@ pub unsafe fn fn_80068bc0(counter: usize) -> f32 {
 ///
 /// # Confidence
 /// high - five instructions, no other effects.
-pub unsafe fn fn_80068c30(counter: usize) {
+pub unsafe fn d_actor_create_mng_inc_zpos_count_layer2(counter: usize) {
     let value = DActorCreateMng::at(counter).unk_4().wrapping_add(1);
     DActorCreateMng::at(counter).set_unk_4(value);
     if value >= 30 {
@@ -391,18 +392,18 @@ pub unsafe fn fn_80068c30(counter: usize) {
 /// `-2500.0f + 16.0f * (counter before increment)`.
 ///
 /// # Side effects
-/// Increments the counter via [`fn_80068c30`].
+/// Increments the counter via [`d_actor_create_mng_inc_zpos_count_layer2`].
 ///
 /// # Safety
 /// `counter` must be a readable/writable `i32`.
 ///
 /// # Confidence
 /// high - the constants and both arithmetic instructions are literal.
-pub unsafe fn fn_80068c50(counter: usize) -> f32 {
+pub unsafe fn d_actor_create_mng_add_zpos_count_layer2(counter: usize) -> f32 {
     let base = platform::read_f32(F32_NEG2500_8042BBD0_E);
     let step = platform::read_f32(F32_16_8042BBC4_E);
     let value = base + step * (DActorCreateMng::at(counter).unk_4() as f32);
-    fn_80068c30(counter);
+    d_actor_create_mng_inc_zpos_count_layer2(counter);
     value
 }
 
@@ -430,7 +431,7 @@ pub unsafe fn fn_80068c50(counter: usize) -> f32 {
 ///
 /// # Confidence
 /// high - five instructions, no other effects.
-pub unsafe fn fn_80068cc0(counter: usize) {
+pub unsafe fn d_actor_create_mng_inc_map_obj_zpos_count(counter: usize) {
     let value = DActorCreateMng::at(counter).unk_8().wrapping_add(1);
     DActorCreateMng::at(counter).set_unk_8(value);
     if value >= 30 {
@@ -460,18 +461,18 @@ pub unsafe fn fn_80068cc0(counter: usize) {
 /// `400.0f - 8.0f * (counter before increment)`.
 ///
 /// # Side effects
-/// Increments the counter via [`fn_80068cc0`].
+/// Increments the counter via [`d_actor_create_mng_inc_map_obj_zpos_count`].
 ///
 /// # Safety
 /// `counter` must be a readable/writable `i32`.
 ///
 /// # Confidence
 /// high - the constants and both arithmetic instructions are literal.
-pub unsafe fn fn_80068ce0(counter: usize) -> f32 {
+pub unsafe fn d_actor_create_mng_add_map_obj_zpos_count(counter: usize) -> f32 {
     let base = platform::read_f32(F32_400_8042BBD4_E);
     let step = platform::read_f32(F32_8_8042BBD8_E);
     let value = base - step * (DActorCreateMng::at(counter).unk_8() as f32);
-    fn_80068cc0(counter);
+    d_actor_create_mng_inc_map_obj_zpos_count(counter);
     value
 }
 
@@ -502,7 +503,7 @@ pub unsafe fn fn_80068ce0(counter: usize) -> f32 {
 ///
 /// # Confidence
 /// high - five instructions, no other effects.
-pub unsafe fn fn_80068d50(counter: usize) {
+pub unsafe fn d_actor_create_mng_inc_map_obj_zpos_count_layer2(counter: usize) {
     let value = ((DActorCreateMng::at(counter).unk_c()) as i32).wrapping_add(1);
     DActorCreateMng::at(counter).set_unk_c(value as u32);
     if value >= 30 {
@@ -560,7 +561,7 @@ pub unsafe fn fn_80068d50(counter: usize) {
 /// The counter goes through the `0x8042BBC8 = 0x43300000_80000000` bias pair:
 /// `xoris` flips bit 31 and the subtracted double is `2^52 + 2^31`, so the word
 /// is read as **signed** (`counter as i32 as f32`), not as unsigned.
-pub unsafe fn fn_80068d70(this: usize) -> f32 {
+pub unsafe fn d_actor_create_mng_add_map_obj_zpos_count_layer2(this: usize) -> f32 {
     let counter = DActorCreateMng::at(this).unk_c();
     let step = platform::read_f32(F_8042BBD8_F);
     let base = platform::read_f32(F_8042BBDC_F);

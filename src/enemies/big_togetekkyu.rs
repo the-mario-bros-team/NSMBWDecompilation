@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnBigTogetekkyu, FBase, TogetekkyuContact};
+use crate::game::layouts::{AgOwnerChainNode, BigTogetekkyuOther, DActor, DBaseActor, DaEnBigTogetekkyu, FBase, TogetekkyuContact};
 
 
 /// Main per-frame handler of the `Wm_en_iron` actor.
@@ -43,7 +43,7 @@ use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnBigTogetekk
 /// # Confidence
 /// medium - every branch, mask, table base and call is literal; the semantic
 /// role of the `0x15` action mask and of the `0x800957B0` probe is inferred.
-pub unsafe fn fn_80a14e80(this: usize) {
+pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let togetekkyu = DaEnBigTogetekkyu::at(this);
@@ -172,7 +172,7 @@ pub unsafe fn fn_80a14e80(this: usize) {
 /// # Confidence
 /// high - the size, vtable, sub-object offsets and cleared words are all
 /// literal.
-pub unsafe fn fn_80a14700() -> usize {
+pub unsafe fn da_en_big_togetekkyu_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x798) as usize;
     let base_togetekkyu = DaEnBigTogetekkyu::at(base as usize);
     if base != 0 {
@@ -231,7 +231,7 @@ pub unsafe fn fn_80a14700() -> usize {
 /// # Confidence
 /// medium - every call, lane and table index is literal; the roles of the
 /// duplicated scale/height pairs are inferred from the seed pattern.
-pub unsafe fn fn_80a147c0(this: usize) -> u32 {
+pub unsafe fn da_en_big_togetekkyu_create(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let togetekkyu = DaEnBigTogetekkyu::at(this);
@@ -478,12 +478,13 @@ pub unsafe fn fn_80a14a60(this: usize) -> u32 {
 /// medium - every comparison, negation and store is literal; the `0x5A` id and
 /// the meaning of the `0x80064A30` comparison byte are inferred from the
 /// `countLeadingZeros` form.
-pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
+pub unsafe fn da_en_big_togetekkyu_hit_callback_shell(this: usize, _param_2: u32, info: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let contact = TogetekkyuContact::at(info);
     let togetekkyu = DaEnBigTogetekkyu::at(this);
     let other = contact.other() as usize;
+    let other_obj = BigTogetekkyuOther::at(other as usize);
     let other_fbase = FBase::at(other as usize);
     let other_body = DBaseActor::at(other as usize);
     let comparison = call2_f64_f64(
@@ -518,7 +519,7 @@ pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
                     0,
                 );
                 togetekkyu.set_pair_guard(1);
-                platform::write_u32(other + 0x568, 1);
+                other_obj.set_unk_568(1);
             }
         }
     }
@@ -547,7 +548,7 @@ pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
 /// # Confidence
 /// medium - the slot is literal; the export omits the argument because `r3`
 /// already holds the holder address.
-pub unsafe fn fn_80a14c90(this: usize) -> u32 {
+pub unsafe fn da_en_big_togetekkyu_draw(this: usize) -> u32 {
     let togetekkyu = DaEnBigTogetekkyu::at(this);
     let holder = togetekkyu.anim_holder_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
@@ -846,7 +847,7 @@ pub unsafe fn fn_80a15490(this: usize) {
 /// Normalises a state/name descriptor: builds its name object and, for a
 /// positive mode, hands it to the engine's second callback.
 ///
-/// Byte-for-byte the same body as [`fn_80a135a0`]; this is the first entry of
+/// Byte-for-byte the same body as [`da_en_big_icicle_create_80a135a0`]; this is the first entry of
 /// the `big_renga_block` skeleton.
 ///
 /// # Original

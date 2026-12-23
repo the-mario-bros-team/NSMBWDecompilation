@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{Unk80429E00};
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaWarpCannon};
@@ -39,11 +40,11 @@ use crate::game::layouts::{FBase};
 /// high - the threshold, three global writes and event address are explicit;
 /// the pointer/value split of the two `0x80429xxx` globals is `// inferred:`
 /// from the C's pointer arithmetic.
-pub unsafe fn fn_8074fa80(actor: usize) {
+pub unsafe fn execute_state_wait_8074fa80(actor: usize) {
     let required = platform::read_i32(0x8042_9CA0);
     if required > 0 && crate::platform::in_frame(crate::platform::rel(0x8074_F580u32), || fn_8074f580(actor)) >= required as u32 {
         let manager = platform::read_u32(0x8042_9E00) as usize;
-        platform::write_u32(manager + 0x58, DBgParameter::at(manager).x().to_bits());
+        platform::write_u32(manager + Unk80429E00::OFFSET_UNK_58, DBgParameter::at(manager).x().to_bits());
 
         let state = platform::read_u32(0x8042_9DD0) as usize;
         DBg::at(state).set_unk_90114(0x0E);
@@ -74,7 +75,7 @@ pub unsafe fn fn_8074fa80(actor: usize) {
 ///
 /// # Confidence
 /// high - the position copy and all four sound arguments are explicit.
-pub unsafe fn fn_8074fb70(actor: usize) {
+pub unsafe fn initialize_state_cannon_up(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -112,7 +113,7 @@ pub unsafe fn fn_8074fb70(actor: usize) {
 ///
 /// # Confidence
 /// high - the nine-argument call and the countdown store are explicit.
-pub unsafe fn fn_8074fc20(actor: usize) {
+pub unsafe fn initialize_state_body_roll_wait(actor: usize) {
     call_u32x9(
         0x800D_F860,
         (actor + 0x664) as u32,
@@ -151,7 +152,7 @@ pub unsafe fn fn_8074fc20(actor: usize) {
 ///
 /// # Confidence
 /// high - the angle read, countdown and event address are explicit.
-pub unsafe fn fn_8074fc90(actor: usize) {
+pub unsafe fn execute_state_body_roll_wait(actor: usize) {
     let angle = abi_call1!(0x800D_F890, actor + 0x664) as u16;
     DaWarpCannon::at(actor).set_unk_6a2(angle);
     let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
@@ -181,8 +182,8 @@ pub unsafe fn fn_8074fc90(actor: usize) {
 /// `actor` must be live and the audio manager initialised.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_8074fb70`] with a different sound id.
-pub unsafe fn fn_8074fd00(actor: usize) {
+/// high - identical shape to [`initialize_state_cannon_up`] with a different sound id.
+pub unsafe fn initialize_state_body_roll(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -221,7 +222,7 @@ pub unsafe fn fn_8074fd00(actor: usize) {
 ///
 /// # Confidence
 /// high - the unsigned mask, `0x200` step and clamp constant are explicit.
-pub unsafe fn fn_8074fd60(actor: usize) {
+pub unsafe fn execute_state_body_roll(actor: usize) {
     abi_call3!(0x8015_F4F0, actor + DaWarpCannon::OFFSET_UNK_6A2, 0x4000, 0x93);
 
     let base = DaWarpCannon::at(actor).unk_6a0() as i32 as u32;
@@ -258,7 +259,7 @@ pub unsafe fn fn_8074fd60(actor: usize) {
 ///
 /// # Confidence
 /// high - the nine-argument call and countdown store are explicit.
-pub unsafe fn fn_8074fdf0(actor: usize) {
+pub unsafe fn initialize_state_gun_up_wait(actor: usize) {
     call_u32x9(
         0x800D_F860,
         (actor + 0x664) as u32,
@@ -297,7 +298,7 @@ pub unsafe fn fn_8074fdf0(actor: usize) {
 ///
 /// # Confidence
 /// high - the halfword wrap and event address are explicit.
-pub unsafe fn fn_8074fe60(actor: usize) {
+pub unsafe fn execute_state_gun_up_wait(actor: usize) {
     let angle = abi_call1!(0x800D_F890, actor + 0x664) as u16;
     DaWarpCannon::at(actor).set_unk_6a0((angle.wrapping_sub(0x6000)) as i16);
     let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
@@ -327,8 +328,8 @@ pub unsafe fn fn_8074fe60(actor: usize) {
 /// `actor` must be live and the audio manager initialised.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_8074fb70`] with a different sound id.
-pub unsafe fn fn_8074fed0(actor: usize) {
+/// high - identical shape to [`initialize_state_cannon_up`] with a different sound id.
+pub unsafe fn initialize_state_gun_up(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -366,7 +367,7 @@ pub unsafe fn fn_8074fed0(actor: usize) {
 ///
 /// # Confidence
 /// high - the step, limit and event address are explicit.
-pub unsafe fn fn_8074ff30(actor: usize) {
+pub unsafe fn execute_state_gun_up(actor: usize) {
     if abi_call3!(0x8015_F4F0, actor + DaWarpCannon::OFFSET_UNK_6A2, 0x2000, 0x100) != 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_1C78));
     }
@@ -394,7 +395,7 @@ pub unsafe fn fn_8074ff30(actor: usize) {
 ///
 /// # Confidence
 /// high - the nine-argument call and countdown store are explicit.
-pub unsafe fn fn_8074ff90(actor: usize) {
+pub unsafe fn initialize_state_shoot_wait(actor: usize) {
     call_u32x9(
         0x800D_F860,
         (actor + 0x664) as u32,
@@ -413,7 +414,7 @@ pub unsafe fn fn_8074ff90(actor: usize) {
 /// Advances the warp-cannon's render angle by a quarter turn and counts down
 /// its re-fire delay.
 ///
-/// `// observed:` the neighbouring [`fn_8074fc90`] stores the angle from
+/// `// observed:` the neighbouring [`execute_state_body_roll_wait`] stores the angle from
 /// `0x800DF890` unchanged; this handler adds `0x2000` (a quarter turn in the
 /// 16-bit angle unit) before the store.
 ///
@@ -440,7 +441,7 @@ pub unsafe fn fn_8074ff90(actor: usize) {
 /// # Confidence
 /// high - the angle read, the `+0x2000` bias, the countdown and the event
 /// address are all literal.
-pub unsafe fn fn_80750000(actor: usize) {
+pub unsafe fn execute_state_shoot_wait(actor: usize) {
     let angle = abi_call1!(0x800D_F890, actor + 0x664) as i16;
     DaWarpCannon::at(actor).set_unk_6a2(angle.wrapping_add(0x2000) as u16);
     let countdown = DaWarpCannon::at(actor).unk_6a5().wrapping_sub(1);
@@ -479,9 +480,9 @@ pub unsafe fn fn_80750000(actor: usize) {
 /// # Confidence
 /// medium - the two blends and the countdown are literal; the two global field
 /// roles are inferred from their neighbouring uses.
-pub unsafe fn fn_80750090(actor: usize) {
+pub unsafe fn execute_state_scroll(actor: usize) {
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let mut scene_value = crate::platform::GuestLocal::new( platform::read_u32(scene + 0x58));
+    let mut scene_value = crate::platform::GuestLocal::new( platform::read_u32(scene + Unk80429E00::OFFSET_UNK_58));
     call_f32x4_u32(
         0x8015_F140,
         platform::read_f32(crate::platform::rel(0x807C_E758)),
@@ -490,7 +491,7 @@ pub unsafe fn fn_80750090(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_E75C)),
         ((scene_value.as_mut_ptr() as *mut u32)) as u32,
     );
-    platform::write_u32(scene + 0x58, *scene_value);
+    platform::write_u32(scene + Unk80429E00::OFFSET_UNK_58, *scene_value);
 
     let world = platform::read_u32(0x8042_9DD0) as usize;
     let mut world_value = crate::platform::GuestLocal::new( DBg::at(world).unk_90110());
@@ -536,7 +537,7 @@ pub unsafe fn fn_80750090(actor: usize) {
 /// # Confidence
 /// medium - the call sequence and all offsets are literal; the name at
 /// `0x80812370` and the role of `0x8074F600` are not named by the export.
-pub unsafe fn fn_80750180(actor: usize) {
+pub unsafe fn initialize_state_shoot(actor: usize) {
     let mut resource = crate::platform::GuestLocal::new( [0u32; 1]);
     resource[0] = abi_call2!(0x8023_A0B0, actor + DaWarpCannon::OFFSET_UNK_3EC, crate::platform::rel(0x8081_2370u32));
     abi_call4!(
@@ -627,7 +628,7 @@ pub unsafe fn fn_80750220(actor: usize, free_count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal; the body is byte-identical to
-/// [`fn_80751740`] and [`fn_80751f80`].
+/// [`water_bubble_parent_release_object`] and [`fn_80751f80`].
 pub unsafe fn fn_80750a70(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

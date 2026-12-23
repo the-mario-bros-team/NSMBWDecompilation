@@ -1,9 +1,9 @@
 //! `daEnPuku_c`, the Cheep Cheep, including the spiked one
 //! (`pukupuku_toge`).
 //!
-//! Start at [`fn_80ae5980`] (`classInit`), [`register_puku_states`] (the
-//! fifteen `daEnPuku_c::StateID_*` states) and [`fn_80ae7320`] /
-//! [`fn_80ae7470`] (the two models). Each state has an entry, an execute and an
+//! Start at [`construct_puku`] (`classInit`), [`register_puku_states`] (the
+//! fifteen `daEnPuku_c::StateID_*` states) and [`build_model_pukupuku`] /
+//! [`build_model_pukupuku_toge`] (the two models). Each state has an entry, an execute and an
 //! exit function; the steering helpers they share are between `0x80AE7600`
 //! and `0x80AE8F40`. The class layout is
 //! `layouts/enemies-ag/daEnPuku_c.json`.
@@ -148,7 +148,7 @@ use super::common_ag::*;
 ///
 /// # Confidence
 /// high - both calls, the copy and the flag are literal.
-pub unsafe fn fn_80ae85a0(actor: usize) {
+pub unsafe fn da_en_puku_initialize_state_hell_src_return(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     puku.set_clip_pending(1);
@@ -168,7 +168,7 @@ pub unsafe fn fn_80ae85a0(actor: usize) {
 
 /// State entry: reset the movement triple and clear the pending clip flag.
 ///
-/// Calls [`fn_80ae71a0`] with `slot = 0` (primary speed triple) and clears
+/// Calls [`set_mode_speed`] with `slot = 0` (primary speed triple) and clears
 /// `+0xE9A`.
 ///
 /// # Original
@@ -187,9 +187,9 @@ pub unsafe fn fn_80ae85a0(actor: usize) {
 ///
 /// # Confidence
 /// high - two statements, both literal.
-pub unsafe fn fn_80ae8ca0(actor: usize) {
+pub unsafe fn da_en_puku_initialize_state_lr_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
-    fn_80ae71a0(actor, 0);
+    set_mode_speed(actor, 0);
     puku.set_clip_pending(0);
 }
 
@@ -214,7 +214,7 @@ pub unsafe fn fn_80ae8ca0(actor: usize) {
 ///
 /// # Confidence
 /// high - the blend constant `0x80B30FE0` (2.0) and `0xB4` are literal.
-pub unsafe fn fn_80ae8ef0(actor: usize) {
+pub unsafe fn da_en_puku_initialize_state_lr_src_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     call2_f64(
         BANM_SET_RATE,
@@ -228,9 +228,9 @@ pub unsafe fn fn_80ae8ef0(actor: usize) {
 /// latches and advance the model.
 ///
 /// The normalised velocity triple at `+0xE8` is blended into the yaw with
-/// [`fn_80ae7810`] at rate `0x200`; the base update `0x800955F0` runs, then
-/// the clip latches [`fn_80ae7240`], the spin arming [`fn_80ae76c0`], the
-/// ceiling clamp [`fn_80ae65c0`], the matrix virtual slot `+0x1C` on `+0x544`
+/// [`blend_yaw_toward`] at rate `0x200`; the base update `0x800955F0` runs, then
+/// the clip latches [`clip_latch_a`], the spin arming [`arm_spin`], the
+/// ceiling clamp [`clamp_to_ceiling`], the matrix virtual slot `+0x1C` on `+0x544`
 /// and finally the shared timer step `0x80AE6560`.
 ///
 /// # Original
@@ -253,7 +253,7 @@ pub unsafe fn fn_80ae8ef0(actor: usize) {
 /// # Confidence
 /// medium - every call is explicit; `0x80AE6560`'s export is a
 /// `halt_baddata` stub, so it is invoked by address as the original does.
-pub unsafe fn fn_80ae90c0(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_escape_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
     let mut direction = crate::platform::GuestLocal::new( [
@@ -262,11 +262,11 @@ pub unsafe fn fn_80ae90c0(actor: usize) {
         platform::read_u32(crate::platform::rel(ZERO)),
     ]);
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
-    platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, direction.as_mut_ptr() as usize, 0x200));
+    platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x200));
     call1(D_EN_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || fn_80ae7240(actor));
-    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
-    fn_80ae65c0(actor);
+    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || clip_latch_a(actor));
+    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || arm_spin(actor));
+    clamp_to_ceiling(actor);
 
     let holder = puku.model_addr() as usize;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
@@ -303,7 +303,7 @@ pub unsafe fn fn_80ae90c0(actor: usize) {
 /// # Confidence
 /// medium - every table index, clamp and call is literal; the `+2000` element
 /// and the `+0xE7C`/`+0xE80` gate are inferred to be a height table.
-pub unsafe fn fn_80ae7f10(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
     let zero = read_f32(crate::platform::rel(ZERO)); // 0.0
@@ -349,8 +349,8 @@ pub unsafe fn fn_80ae7f10(actor: usize) {
             zero,
         ]);
         call1(0x8017_0A00, direction.as_mut_ptr() as u32);
-        platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, direction.as_mut_ptr() as usize, 0x100));
-        platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
+        platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x100));
+        platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || arm_spin(actor));
     }
 
     if puku.unk_e7c() != 0 && puku.unk_e80() != 0 {
@@ -368,7 +368,7 @@ pub unsafe fn fn_80ae7f10(actor: usize) {
         vmethod(puku.model_addr() as usize, 0, 0x1C),
         puku.model_addr(),
     );
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` facing step: chooses the side from the contact offset and
@@ -396,7 +396,7 @@ pub unsafe fn fn_80ae7f10(actor: usize) {
 /// medium - the two thresholds, the sign test and the state word are literal;
 /// the export converts both booleans through the `2^52` magic before testing
 /// them against zero, which is the compiler's plain "flag != 0".
-pub unsafe fn fn_80ae8a10(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_water_wait(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let mut probe = crate::platform::GuestLocal::new( [0f32; 2]);
@@ -415,7 +415,7 @@ pub unsafe fn fn_80ae8a10(actor: usize) {
         vmethod(puku.model_addr() as usize, 0, 0x1C),
         puku.model_addr(),
     );
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` clamped tilt step with the motion commit.
@@ -441,7 +441,7 @@ pub unsafe fn fn_80ae8a10(actor: usize) {
 /// # Confidence
 /// medium - the ramp and every call are literal; `0x8006CD90`'s role is not
 /// named by the export and is kept as a distinct engine step.
-pub unsafe fn fn_80ae8b80(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_water_move(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
     let zero = read_f32(crate::platform::rel(ZERO)); // 0.0
@@ -467,17 +467,17 @@ pub unsafe fn fn_80ae8b80(actor: usize) {
 
     let mut direction = crate::platform::GuestLocal::new( [body.speed().x(), body.speed().y(), zero]);
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
-    platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, direction.as_mut_ptr() as usize, 0x100));
+    platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x100));
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || fn_80ae7240(actor));
-    fn_80ae65c0(actor);
-    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
+    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || clip_latch_a(actor));
+    clamp_to_ceiling(actor);
+    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || arm_spin(actor));
     call1(
         vmethod(puku.model_addr() as usize, 0, 0x1C),
         puku.model_addr(),
     );
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` edge/attack step: switches to `LrTurnSwim` or `LrSrcSwim`.
@@ -505,7 +505,7 @@ pub unsafe fn fn_80ae8b80(actor: usize) {
 /// # Confidence
 /// medium - the window arithmetic and the three state words are literal; the
 /// `+0x618..+0x620` triple is described by its use only.
-pub unsafe fn fn_80ae8cf0(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_lr_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -519,25 +519,25 @@ pub unsafe fn fn_80ae8cf0(actor: usize) {
 
     // the `changeState` slot is looked up before the tests below.
     let switch_state = vmethod(actor, 0x60, 0xD4);
-    if puku.unk_e84() == 2 && platform::in_frame(crate::platform::rel(0x80AE_7A50u32), || fn_80ae7a50(actor)) != 0 {
-        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) == 0 {
+    if puku.unk_e84() == 2 && platform::in_frame(crate::platform::rel(0x80AE_7A50u32), || contact_within_96(actor)) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || player_damage_mask_hit(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) == 0 {
             call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_SRC_SWIM as u32));
         }
     } else if beyond {
         call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_TURN_SWIM as u32));
     }
 
-    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
+    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || arm_spin(actor));
     call1(
         vmethod(puku.model_addr() as usize, 0, 0x1C),
         puku.model_addr(),
     );
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` escape/damage step: switches to `EscapeSwim` or `HellSrcRetur`.
 ///
-/// The countdown `+0xEC4` is decremented, the clip latch [`fn_80ae7240`] runs
+/// The countdown `+0xEC4` is decremented, the clip latch [`clip_latch_a`] runs
 /// and the damage-mask test decides between `EscapeSwim` (`0x80B77450`) and,
 /// when a contact is within `0x80B310F0` and `0x80B310F4` allows it,
 /// `HellSrcRetur` (`0x80B77290`).
@@ -559,36 +559,36 @@ pub unsafe fn fn_80ae8cf0(actor: usize) {
 /// # Confidence
 /// medium - the two thresholds and every branch are literal; the export passes
 /// a third argument to `FUN_80ae7e00` that the callee ignores.
-pub unsafe fn fn_80ae8f40(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_lr_src_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let timer = puku.escape_cooldown();
     if timer != 0 {
         puku.set_escape_cooldown(timer - 1);
     }
 
-    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || fn_80ae7240(actor));
+    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || clip_latch_a(actor));
     // the `changeState` slot is looked up before the tests below.
     let switch_state = vmethod(actor, 0x60, 0xD4);
-    if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || player_damage_mask_hit(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) != 0 {
         call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_ESCAPE_SWIM as u32));
     } else {
         // observed: `mr r4,r3` keeps 0x80AE7CA0's contact for 0x80AE7E00.
-        let target = platform::in_frame(crate::platform::rel(0x80AE_7CA0u32), || fn_80ae7ca0(read_f32(crate::platform::rel(PURSUIT_RADIUS)) as f64, actor));
+        let target = platform::in_frame(crate::platform::rel(0x80AE_7CA0u32), || pursue_contact(read_f32(crate::platform::rel(PURSUIT_RADIUS)) as f64, actor));
         if target == 0 {
             call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_ESCAPE_SWIM as u32));
         } else if puku.escape_cooldown() == 0
-            && platform::in_frame(crate::platform::rel(0x80AE_7E00u32), || fn_80ae7e00(read_f32(crate::platform::rel(ATTACK_REACH)) as f64, actor, target))
+            && platform::in_frame(crate::platform::rel(0x80AE_7E00u32), || contact_farther_than(read_f32(crate::platform::rel(ATTACK_REACH)) as f64, actor, target))
         {
             call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_HELL_SRC_RETURN as u32));
         }
     }
 
-    fn_80ae65c0(actor);
+    clamp_to_ceiling(actor);
     call1(
         vmethod(puku.model_addr() as usize, 0, 0x1C),
         puku.model_addr(),
     );
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` water-move step: chase the contact, then hold the water band.
@@ -598,12 +598,12 @@ pub unsafe fn fn_80ae8f40(actor: usize) {
 /// cleared through the per-side table `0x80B30F18`. With a contact, phase `0`
 /// idles, phase `1` steers toward it (the normalised `contact - position`
 /// vector is scaled by `0.75`) and phase `2` blends the yaw through
-/// [`fn_80ae79e0`] and drops back to phase `0` once the blend moved.
+/// [`blend_yaw_from_speed`] and drops back to phase `0` once the blend moved.
 ///
 /// The steering step also snaps to phase `2` when the contact is within `2.0`
 /// of the actor, and when the actor leaves the `13.0` band on its own side.
 /// Finally the `13.0`/`96.0` band with the `104.0` reach
-/// ([`fn_80ae78a0`]) enters phase `1`.
+/// ([`contact_in_band`]) enters phase `1`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae8140` at `0x80AE8140` (716 bytes)
@@ -623,7 +623,7 @@ pub unsafe fn fn_80ae8f40(actor: usize) {
 /// # Confidence
 /// medium - every call, table and branch is literal; `+0xEAE` is a three-valued
 /// phase (0 = idle, 1 = contact, 2 = return) inferred from its transitions only.
-pub unsafe fn fn_80ae8140(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_src_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -659,7 +659,7 @@ pub unsafe fn fn_80ae8140(actor: usize) {
                 world[1] - body.pos().y(),
                 world[2] - body.pos().z(),
             ]);
-            platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, delta.as_mut_ptr() as usize, 0x100));
+            platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, delta.as_mut_ptr() as usize, 0x100));
             delta[2] = zero;
             call1(0x8017_0A00, delta.as_mut_ptr() as u32);
 
@@ -676,7 +676,7 @@ pub unsafe fn fn_80ae8140(actor: usize) {
                 puku.set_cooldown(8);
                 puku.set_steer_phase(2);
             }
-            fn_80ae65c0(actor);
+            clamp_to_ceiling(actor);
 
             let band = read_f32(crate::platform::rel(SIDE_BAND)); // 13.0
             if side == 0 {
@@ -699,33 +699,33 @@ pub unsafe fn fn_80ae8140(actor: usize) {
                 puku.model_addr(),
             );
             steered = true;
-        } else if platform::in_frame(crate::platform::rel(0x80AE_79E0u32), || fn_80ae79e0(actor)) != 0 {
+        } else if platform::in_frame(crate::platform::rel(0x80AE_79E0u32), || blend_yaw_from_speed(actor)) != 0 {
             puku.set_steer_phase(0);
         }
     }
 
     if !steered && !no_contact {
         let half = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(SIDE_BAND)), read_f32(crate::platform::rel(NEAR_RANGE))]); // 13.0, 96.0
-        if platform::in_frame(crate::platform::rel(0x80AE_78A0u32), || fn_80ae78a0(actor, contact as u32, half.as_ptr() as usize, crate::platform::rel(REACH))) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AE_78A0u32), || contact_in_band(actor, contact as u32, half.as_ptr() as usize, crate::platform::rel(REACH))) != 0 {
             puku.set_steer_phase(1);
         }
     }
     if !steered {
-        platform::in_frame(crate::platform::rel(0x80AE_7F10u32), || fn_80ae7f10(actor));
-        fn_80ae65c0(actor);
+        platform::in_frame(crate::platform::rel(0x80AE_7F10u32), || da_en_puku_execute_state_swim(actor));
+        clamp_to_ceiling(actor);
     }
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` attack/escape step: runs only while the `+0xEC0` latch is
 /// clear.
 ///
 /// Both countdowns `+0xEC0` and `+0xEC4` are decremented first. While `+0xEC0`
-/// is non-zero the body just ticks the shared motion step [`fn_80ae7b00`].
+/// is non-zero the body just ticks the shared motion step [`squash_ramp_step`].
 /// When it reaches zero the `+0x584` clip restarts with blend `2.0`, the
-/// damage-mask test [`fn_80ae7e90`] or a failed 0.8-speed pursuit
-/// ([`fn_80ae7ca0`]) enters `EscapeSwim` (`0x80B77450`), and otherwise a
-/// contact beyond `256.0` ([`fn_80ae7e00`]) with `+0xEC4` expired enters
+/// damage-mask test [`player_damage_mask_hit`] or a failed 0.8-speed pursuit
+/// ([`pursue_contact`]) enters `EscapeSwim` (`0x80B77450`), and otherwise a
+/// contact beyond `256.0` ([`contact_farther_than`]) with `+0xEC4` expired enters
 /// `HellSrcRetur` (`0x80B77290`).
 ///
 /// # Original
@@ -747,7 +747,7 @@ pub unsafe fn fn_80ae8140(actor: usize) {
 /// medium - the sequence is literal; the export passes a third word
 /// (`iVar1`) to `FUN_80ae7e00` that the reconstructed callee does not use, so
 /// it is dropped here (the callee only reads `f1` and `r4`).
-pub unsafe fn fn_80ae8440(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_hell_src_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let latch = puku.attack_latch();
     if latch != 0 {
@@ -764,32 +764,32 @@ pub unsafe fn fn_80ae8440(actor: usize) {
             read_f32(crate::platform::rel(TWO)) as f64, // 2.0
             puku.anm_chr_addr(),
         );
-        platform::in_frame(crate::platform::rel(0x80AE_7BF0u32), || fn_80ae7bf0(actor));
-        platform::in_frame(crate::platform::rel(0x80AE_7240u32), || fn_80ae7240(actor));
+        platform::in_frame(crate::platform::rel(0x80AE_7BF0u32), || squash_decay(actor));
+        platform::in_frame(crate::platform::rel(0x80AE_7240u32), || clip_latch_a(actor));
 
-        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || player_damage_mask_hit(actor, platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1) as u32)) != 0 {
             switch_state(actor, crate::platform::rel(STATE_ID_ESCAPE_SWIM)); // StateID_EscapeSwim
         } else {
             // observed: `mr r4,r3` keeps 0x80AE7CA0's contact for 0x80AE7E00.
-            let target = platform::in_frame(crate::platform::rel(0x80AE_7CA0u32), || fn_80ae7ca0(read_f32(crate::platform::rel(PURSUIT_RADIUS)) as f64, actor));
+            let target = platform::in_frame(crate::platform::rel(0x80AE_7CA0u32), || pursue_contact(read_f32(crate::platform::rel(PURSUIT_RADIUS)) as f64, actor));
             if target == 0 {
                 // 0.8: the pursuit step found no contact.
                 switch_state(actor, crate::platform::rel(STATE_ID_ESCAPE_SWIM)); // StateID_EscapeSwim
             } else if puku.escape_cooldown() == 0
-                && platform::in_frame(crate::platform::rel(0x80AE_7E00u32), || fn_80ae7e00(read_f32(crate::platform::rel(ATTACK_REACH)) as f64, actor, target))
+                && platform::in_frame(crate::platform::rel(0x80AE_7E00u32), || contact_farther_than(read_f32(crate::platform::rel(ATTACK_REACH)) as f64, actor, target))
             {
                 switch_state(actor, crate::platform::rel(STATE_ID_HELL_SRC_RETURN)); // StateID_HellSrcRetur
             }
         }
 
-        fn_80ae65c0(actor);
+        clamp_to_ceiling(actor);
         call1(
             vmethod(puku.model_addr() as usize, 0, 0x1C),
             puku.model_addr(),
         );
-        fn_80ae6560(actor);
+        effect_timer_tick(actor);
     } else {
-        fn_80ae7b00(actor);
+        squash_ramp_step(actor);
     }
 }
 
@@ -797,8 +797,8 @@ pub unsafe fn fn_80ae8440(actor: usize) {
 /// and enters `SrcSwim` or `LrSwim` when all three hold.
 ///
 /// The three tests are: the pending word `+0xE9A` still clear, the per-side
-/// x direction from `0x80B310F8` blended by [`fn_80ae7810`] with rate `0x100`,
-/// and the clip latch [`fn_80ae7bf0`]. On completion the speeds are reset
+/// x direction from `0x80B310F8` blended by [`blend_yaw_toward`] with rate `0x100`,
+/// and the clip latch [`squash_decay`]. On completion the speeds are reset
 /// through `0x80B30F18`, `+0xE6C` is cleared, and `+0xE68 == 1` selects
 /// `SrcSwim` (`0x80B77210`) while anything else selects `LrSwim`
 /// (`0x80B77390`) and re-anchors `+0x620` at the current x.
@@ -820,11 +820,11 @@ pub unsafe fn fn_80ae8440(actor: usize) {
 ///
 /// # Confidence
 /// high - the three-way counter, both tables and both state words are literal.
-pub unsafe fn fn_80ae8610(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_hell_src_return(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || fn_80ae7240(actor));
+    platform::in_frame(crate::platform::rel(0x80AE_7240u32), || clip_latch_a(actor));
 
     let side = puku.saved_side() as usize;
     let mut done = (puku.clip_pending() == 0) as u8;
@@ -834,10 +834,10 @@ pub unsafe fn fn_80ae8610(actor: usize) {
         read_f32(crate::platform::rel(ZERO)),            // 0.0
         read_f32(crate::platform::rel(ZERO)),            // 0.0
     ]);
-    if platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, direction.as_mut_ptr() as usize, 0x100)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x100)) != 0 {
         done += 1;
     }
-    if platform::in_frame(crate::platform::rel(0x80AE_7BF0u32), || fn_80ae7bf0(actor)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AE_7BF0u32), || squash_decay(actor)) != 0 {
         done += 1;
     }
 
@@ -860,13 +860,13 @@ pub unsafe fn fn_80ae8610(actor: usize) {
         vmethod(puku.model_addr() as usize, 0, 0x1C),
         puku.model_addr(),
     );
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` rise/descend step: steers toward the contact with a `64.0`
 /// vertical bias and keeps the `13.0`/`64.0` band with the `192.0` reach.
 ///
-/// This is the sibling of [`fn_80ae8140`]: the same `+0xEAE` phase machine,
+/// This is the sibling of [`da_en_puku_execute_state_src_swim`]: the same `+0xEAE` phase machine,
 /// but the pursuit vector is `(contact.x - x, contact.y - y + 64.0, 0)` when
 /// the actor already sits above the contact and `... - 64.0` when it does not.
 /// The blended speed is scaled by `0.5` (`0x80B31010`) and the side table
@@ -890,7 +890,7 @@ pub unsafe fn fn_80ae8610(actor: usize) {
 /// # Confidence
 /// medium - every call and constant is literal; the `+0xEAE` phase meaning and
 /// the `64.0` vertical bias are inferred from the arithmetic.
-pub unsafe fn fn_80ae8780(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_reverse_src_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -933,7 +933,7 @@ pub unsafe fn fn_80ae8780(actor: usize) {
             let vertical = bias - above;
 
             let mut delta = crate::platform::GuestLocal::new( [world[0] - body.pos().x(), vertical, zero]);
-            platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, delta.as_mut_ptr() as usize, 0x100));
+            platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, delta.as_mut_ptr() as usize, 0x100));
             call1(0x8017_0A00, delta.as_mut_ptr() as u32);
 
             let scale = read_f32(crate::platform::rel(HALF)); // 0.5
@@ -943,7 +943,7 @@ pub unsafe fn fn_80ae8780(actor: usize) {
             call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
             let half = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(SIDE_BAND)), read_f32(crate::platform::rel(BIAS_UP))]); // 13.0, 64.0
-            if platform::in_frame(crate::platform::rel(0x80AE_78A0u32), || fn_80ae78a0(actor, contact as u32, half.as_ptr() as usize, crate::platform::rel(BAND_REACH))) == 0 {
+            if platform::in_frame(crate::platform::rel(0x80AE_78A0u32), || contact_in_band(actor, contact as u32, half.as_ptr() as usize, crate::platform::rel(BAND_REACH))) == 0 {
                 puku.set_steer_phase(2);
                 puku.set_cooldown(8);
                 body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(RETURN_SPEED_X) + side * 4)));
@@ -957,23 +957,23 @@ pub unsafe fn fn_80ae8780(actor: usize) {
                 puku.model_addr(),
             );
             steered = true;
-        } else if platform::in_frame(crate::platform::rel(0x80AE_79E0u32), || fn_80ae79e0(actor)) != 0 {
+        } else if platform::in_frame(crate::platform::rel(0x80AE_79E0u32), || blend_yaw_from_speed(actor)) != 0 {
             puku.set_steer_phase(0);
         }
     }
 
     if !steered && !no_contact {
         let half = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(SIDE_BAND)), read_f32(crate::platform::rel(BIAS_UP))]); // 13.0, 64.0
-        if platform::in_frame(crate::platform::rel(0x80AE_78A0u32), || fn_80ae78a0(actor, contact as u32, half.as_ptr() as usize, crate::platform::rel(BAND_REACH))) != 0 {
+        if platform::in_frame(crate::platform::rel(0x80AE_78A0u32), || contact_in_band(actor, contact as u32, half.as_ptr() as usize, crate::platform::rel(BAND_REACH))) != 0 {
             puku.set_steer_phase(1);
         }
     }
     if !steered {
-        platform::in_frame(crate::platform::rel(0x80AE_7F10u32), || fn_80ae7f10(actor));
+        platform::in_frame(crate::platform::rel(0x80AE_7F10u32), || da_en_puku_execute_state_swim(actor));
     }
-    fn_80ae65c0(actor);
-    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
-    fn_80ae6560(actor);
+    clamp_to_ceiling(actor);
+    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || arm_spin(actor));
+    effect_timer_tick(actor);
 }
 
 /// `daEnPuku_c` turn-swim step: sets the x speed from the cosine of the
@@ -1001,10 +1001,10 @@ pub unsafe fn fn_80ae8780(actor: usize) {
 /// medium - the arithmetic, the helper and the state word are literal; the
 /// export wraps the short-to-double conversion in paired-single (`GQR3`)
 /// noise and then multiplies the raw halfword, which is what is reproduced.
-pub unsafe fn fn_80ae8e40(actor: usize) {
+pub unsafe fn da_en_puku_execute_state_lr_turn_swim(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
-    if platform::in_frame(crate::platform::rel(0x80AE_72B0u32), || fn_80ae72b0(actor)) != 0 {
+    if platform::in_frame(crate::platform::rel(0x80AE_72B0u32), || clip_latch_b(actor)) != 0 {
         switch_state(actor, crate::platform::rel(STATE_ID_LR_SWIM)); // StateID_LrSwim
     }
 
@@ -1019,12 +1019,12 @@ pub unsafe fn fn_80ae8e40(actor: usize) {
         .set_x(platform::fmuls(read_f32(crate::platform::rel(HALF)) as f64, cosine));
 
     call1(D_EN_POS_MOVE, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
+    platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || arm_spin(actor));
     call1(
         vmethod(puku.model_addr() as usize, 0, 0x1C),
         puku.model_addr(),
     );
-    fn_80ae6560(actor);
+    effect_timer_tick(actor);
 }
 
 
@@ -1214,7 +1214,7 @@ pub unsafe fn register_puku_states() {
 /// # Confidence
 /// high - every store and call is literal; only the base constructor's
 /// implicit `this` argument had to be restored (Ghidra prints none).
-pub unsafe fn fn_80ae5980() -> usize {
+pub unsafe fn construct_puku() -> usize {
     let actor = call1(F_BASE_NW, 0xEC8) as usize;
     let puku = DaEnPuku::at(actor);
     if actor == 0 {
@@ -1266,7 +1266,7 @@ pub unsafe fn fn_80ae5980() -> usize {
 /// # Confidence
 /// medium - the clamp and constant are literal; the `+0x8FEC4` element is
 /// inferred to be the ceiling height from its use in the same expression.
-pub unsafe fn fn_80ae65c0(actor: usize) -> u32 {
+pub unsafe fn clamp_to_ceiling(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let stage = platform::read_u32(0x8042_9DD0) as usize;
     let stage_obj = CheepCheepStage::at(stage as usize);
@@ -1336,7 +1336,7 @@ pub unsafe fn fn_80ae6600(_unused: u32, a: u32, b: u32, c: u32, d: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every slot and constant is literal.
-pub unsafe fn fn_80ae6880(
+pub unsafe fn seed_hit_record(
     x: f64,
     y: f64,
     z: f64,
@@ -1377,7 +1377,7 @@ pub unsafe fn fn_80ae6880(
 ///
 /// # Confidence
 /// high - single store of `0x80B30FD8` (`0.0`).
-pub unsafe fn fn_80ae6f00(actor: usize) {
+pub unsafe fn clear_vertical_scale(actor: usize) {
     let puku = DaEnPuku::at(actor);
     puku.set_vertical_scale(read_f32(crate::platform::rel(ZERO)));
 }
@@ -1409,7 +1409,7 @@ pub unsafe fn fn_80ae6f00(actor: usize) {
 /// # Confidence
 /// high - the call and the sign trick are explicit; only the callee's role is
 /// inferred from its use as a region test.
-pub unsafe fn fn_80ae7160(actor: usize, point: usize) -> u32 {
+pub unsafe fn point_in_layer(actor: usize, point: usize) -> u32 {
     let act = DActor::at(actor);
     let result = call2_f64_2u32(
         D_BC_CHECK_WATER,
@@ -1447,7 +1447,7 @@ pub unsafe fn fn_80ae7160(actor: usize, point: usize) -> u32 {
 /// # Confidence
 /// high - the four tables, the index and the stores are literal; the table
 /// values were read from the REL image.
-pub unsafe fn fn_80ae71a0(actor: usize, slot: u32) {
+pub unsafe fn set_mode_speed(actor: usize, slot: u32) {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1494,7 +1494,7 @@ pub unsafe fn fn_80ae71a0(actor: usize, slot: u32) {
 /// # Confidence
 /// medium - the guard and the latch are literal; the two-word clip range at
 /// `0x80B30F10` is passed by address and its meaning is inferred.
-pub unsafe fn fn_80ae7240(actor: usize) -> u32 {
+pub unsafe fn clip_latch_a(actor: usize) -> u32 {
     let puku = DaEnPuku::at(actor);
     if puku.clip_pending() == 0 {
         return 0;
@@ -1506,7 +1506,7 @@ pub unsafe fn fn_80ae7240(actor: usize) -> u32 {
     1
 }
 
-/// Second clip latch, identical to [`fn_80ae7240`] but with the range word
+/// Second clip latch, identical to [`clip_latch_a`] but with the range word
 /// `0x80B31094` instead of `0x80B30F14`.
 ///
 /// # Original
@@ -1528,7 +1528,7 @@ pub unsafe fn fn_80ae7240(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - as `0x80AE7240`; only the range word differs.
-pub unsafe fn fn_80ae72b0(actor: usize) -> u32 {
+pub unsafe fn clip_latch_b(actor: usize) -> u32 {
     let puku = DaEnPuku::at(actor);
     if puku.clip_pending() == 0 {
         return 0;
@@ -1567,7 +1567,7 @@ pub unsafe fn fn_80ae72b0(actor: usize) -> u32 {
 /// # Confidence
 /// high - both asset strings, the clip name and every holder store are
 /// explicit.
-pub unsafe fn fn_80ae7320(actor: usize) {
+pub unsafe fn build_model_pukupuku(actor: usize) {
     let puku = DaEnPuku::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1645,7 +1645,7 @@ pub unsafe fn fn_80ae7320(actor: usize) {
 
 /// Builds the spiky `pukupuku_toge` model, its clips and its holders.
 ///
-/// Same shape as [`fn_80ae7320`] with `g3d/pukupuku_toge.brres` under the name
+/// Same shape as [`build_model_pukupuku`] with `g3d/pukupuku_toge.brres` under the name
 /// `pukupuku_toge` (`0x80B609B8` / `0x80B609D0`) and the `swim` clip for the
 /// `+0x584` holder. It additionally binds the look-at holder `+0x5C0` to the
 /// model (vtable slot `+0x18`), then zeroes both animation timelines with
@@ -1670,7 +1670,7 @@ pub unsafe fn fn_80ae7320(actor: usize) {
 /// # Confidence
 /// high - both asset strings, the clip name and every holder store are
 /// explicit.
-pub unsafe fn fn_80ae7470(actor: usize) {
+pub unsafe fn build_model_pukupuku_toge(actor: usize) {
     let puku = DaEnPuku::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1788,7 +1788,7 @@ pub unsafe fn fn_80ae7470(actor: usize) {
 ///
 /// # Confidence
 /// high - the two array bases, the cursor wrap and the state gate are literal.
-pub unsafe fn fn_80ae7620(actor: usize) {
+pub unsafe fn trail_push(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
     let countdown = puku.trail_countdown();
@@ -1850,7 +1850,7 @@ pub unsafe fn fn_80ae76b0() {}
 /// # Confidence
 /// medium - the guard and stores are literal; the callee's role is inferred
 /// from the player-table argument.
-pub unsafe fn fn_80ae76c0(actor: usize) {
+pub unsafe fn arm_spin(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let player = call1(0x8006_65A0, platform::read_u32(PLAYER_MANAGER));
     if player != 0 && puku.spin_pending() == 0 {
@@ -1887,7 +1887,7 @@ pub unsafe fn fn_80ae76c0(actor: usize) {
 /// # Confidence
 /// medium - the virtual slots and `0x80358004` are explicit, but the target
 /// class is not named by the export.
-pub unsafe fn fn_80ae7720(actor: usize) {
+pub unsafe fn advance_spin(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
     let holder = actor + STATE_MGR;
@@ -1959,7 +1959,7 @@ pub unsafe fn fn_80ae7720(actor: usize) {
 /// # Confidence
 /// high - the mirrored angle, the two shifts and the blend call are literal;
 /// the return is inferred from the caller's use as a flag.
-pub unsafe fn fn_80ae7810(actor: usize, vector: usize, step: u32) -> u32 {
+pub unsafe fn blend_yaw_toward(actor: usize, vector: usize, step: u32) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let x = read_f32(vector);
@@ -2007,7 +2007,7 @@ pub unsafe fn fn_80ae7810(actor: usize, vector: usize, step: u32) -> u32 {
 /// # Confidence
 /// medium - the arithmetic and every comparison are literal; the position
 /// query's two output slots are assigned as x and y by their compared fields.
-pub unsafe fn fn_80ae78a0(
+pub unsafe fn contact_in_band(
     actor: usize,
     contact: u32,
     half: usize,
@@ -2050,7 +2050,7 @@ pub unsafe fn fn_80ae78a0(
 /// whether the blend moved.
 ///
 /// The velocity triple is built from `+0xE8`, `+0xEC` and `0.0`, normalised by
-/// `0x80170A00`, then handed to [`fn_80ae7810`] with rate `0x100`.
+/// `0x80170A00`, then handed to [`blend_yaw_toward`] with rate `0x100`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae79e0` at `0x80AE79E0` (104 bytes)
@@ -2061,17 +2061,17 @@ pub unsafe fn fn_80ae78a0(
 /// - `actor`: actor with the velocity triple at `+0xE8`.
 ///
 /// # Returns
-/// `1` when [`fn_80ae7810`] reports movement, else `0`.
+/// `1` when [`blend_yaw_toward`] reports movement, else `0`.
 ///
 /// # Side effects
-/// Writes the yaw through [`fn_80ae7810`].
+/// Writes the yaw through [`blend_yaw_toward`].
 ///
 /// # Safety
 /// `actor` must be a live actor.
 ///
 /// # Confidence
 /// high - the normalise call, the rate and the boolean fold are literal.
-pub unsafe fn fn_80ae79e0(actor: usize) -> u32 {
+pub unsafe fn blend_yaw_from_speed(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let mut direction = crate::platform::GuestLocal::new( [
         body.speed().x().to_bits(),
@@ -2079,7 +2079,7 @@ pub unsafe fn fn_80ae79e0(actor: usize) -> u32 {
         platform::read_u32(crate::platform::rel(ZERO)),
     ]);
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
-    let result = platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, direction.as_mut_ptr() as usize, 0x100));
+    let result = platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x100));
     (result != 0) as u32
 }
 
@@ -2109,7 +2109,7 @@ pub unsafe fn fn_80ae79e0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the threshold `0x80B3109C` (96.0) and every call are literal.
-pub unsafe fn fn_80ae7a50(actor: usize) -> u32 {
+pub unsafe fn contact_within_96(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
     let contact = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
@@ -2152,7 +2152,7 @@ pub unsafe fn fn_80ae7a50(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both clamps, the six-phase limit and the two factors are literal.
-pub unsafe fn fn_80ae7b00(actor: usize) -> u32 {
+pub unsafe fn squash_ramp_step(actor: usize) -> u32 {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -2201,7 +2201,7 @@ pub unsafe fn fn_80ae7b00(actor: usize) -> u32 {
 
 /// Decays the squash back to `1.0` and commits the two scale speeds.
 ///
-/// If [`fn_80ae7b00`] reports that the ramp finished, the scale at `+0xDC` is
+/// If [`squash_ramp_step`] reports that the ramp finished, the scale at `+0xDC` is
 /// shaved by `0.125` per frame down to `1.0` and copied to `+0xE0`/`+0xE4`.
 /// The speeds are always recomputed: `+0x170 = 6.0 * +0xE0` and
 /// `+0x16C = 8.0 * +0xDC`. The return value is whether the scale reached
@@ -2226,11 +2226,11 @@ pub unsafe fn fn_80ae7b00(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the deca step, the floor and both factors are literal.
-pub unsafe fn fn_80ae7bf0(actor: usize) -> u32 {
+pub unsafe fn squash_decay(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let one = read_f32(crate::platform::rel(ONE)); // 1.0
-    if fn_80ae7b00(actor) == 0 && one != body.scale().x() {
+    if squash_ramp_step(actor) == 0 && one != body.scale().x() {
         let mut scale = body.scale().x() - read_f32(crate::platform::rel(SQUASH_DECAY)); // 0.125
         if scale <= one {
             scale = one;
@@ -2275,7 +2275,7 @@ pub unsafe fn fn_80ae7bf0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the mask halves and the AND/OR are literal; the exact meaning of
 /// the two globals is inferred from the damage context.
-pub unsafe fn fn_80ae7e90(_actor: usize, player: u32) -> u32 {
+pub unsafe fn player_damage_mask_hit(_actor: usize, player: u32) -> u32 {
     if player == 0 {
         return 0;
     }
@@ -2298,7 +2298,7 @@ pub unsafe fn fn_80ae7e90(_actor: usize, player: u32) -> u32 {
 
 /// Registration callback shared by the eleven non-death `daEnPuku_c` records.
 ///
-/// Same two-call shape as [`fn_80ae33c0`]: `0x8015F800(state, 0)` on a non-null
+/// Same two-call shape as [`da_en_pata_create_80ae33c0`]: `0x8015F800(state, 0)` on a non-null
 /// state, then `0x802B9280(state)` when the mode is positive.
 ///
 /// # Original
@@ -2321,7 +2321,7 @@ pub unsafe fn fn_80ae7e90(_actor: usize, player: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is byte-for-byte the module-wide callback shape.
-pub unsafe fn fn_80aea530(state: usize, mode: i32) -> usize {
+pub unsafe fn state_register_callback(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -2333,7 +2333,7 @@ pub unsafe fn fn_80aea530(state: usize, mode: i32) -> usize {
 
 // 0x80AEA590 (92 bytes) is the second copy of that callback, installed by the
 // four death records (vtable 0x80B61068). It is byte-identical to
-// `fn_80aea530`, so it is deliberately not duplicated here; see the wave-104
+// `state_register_callback`, so it is deliberately not duplicated here; see the wave-104
 // coverage doc.
 
 /// Extra callback word of the `StateID_Ice` record.
@@ -2452,7 +2452,7 @@ pub unsafe fn fn_80aea620() -> u32 {
 /// # Confidence
 /// medium - the five-step unrolling and the recursion are explicit; the
 /// predicate's meaning is not named by the export.
-pub unsafe fn fn_80aea710(node: usize) -> usize {
+pub unsafe fn walk_child_links(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -2461,7 +2461,7 @@ pub unsafe fn fn_80aea710(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x80AE_A710u32), || fn_80aea710(current))
+    platform::in_frame(crate::platform::rel(0x80AE_A710u32), || walk_child_links(current))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.
@@ -2491,7 +2491,7 @@ pub unsafe fn fn_80aea710(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the flow is explicit; the string helpers are identified by use.
-pub unsafe fn fn_80aea7f0(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_puku_post_delete(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -2522,12 +2522,12 @@ pub unsafe fn fn_80aea7f0(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn fn_80aea8b0(actor: usize, free: u32) {
+pub unsafe fn da_en_puku_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
 /// Second 48-byte deleting-destructor forwarder, identical to
-/// [`fn_80aea8b0`].
+/// [`da_en_puku_draw`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aea8e0` at `0x80AEA8E0` (48 bytes)
@@ -2546,7 +2546,7 @@ pub unsafe fn fn_80aea8b0(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AEA8B0`.
-pub unsafe fn fn_80aea8e0(actor: usize, free: u32) {
+pub unsafe fn da_en_puku_pre_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
@@ -2580,7 +2580,7 @@ pub unsafe fn fn_80aea8e0(actor: usize, free: u32) {
 /// call was recovered from the instruction words at `0x80AE6584..0x80AE65B4`
 /// (mode load, `0x40` reload, kind select, two `lfs`, stage pointer, `bl` to
 /// `0x80078470`), whose callee is not named anywhere in the exports.
-pub unsafe fn fn_80ae6560(actor: usize) {
+pub unsafe fn effect_timer_tick(actor: usize) {
     let puku = DaEnPuku::at(actor);
     let timer = puku.effect_timer();
     if timer != 0 {
@@ -2612,7 +2612,7 @@ pub unsafe fn fn_80ae6560(actor: usize) {
 /// The side comes from the sign of the contact's x speed `+0xE8`
 /// (`clz(0.0 <= v) >> 5` in the C is exactly `v < 0`). The body then requests
 /// the `0x17B` sound at the actor position, builds the `+0x414` hit record
-/// through [`fn_80ae6880`] with the per-side speed from `0x80B30F18`, and
+/// through [`seed_hit_record`] with the per-side speed from `0x80B30F18`, and
 /// returns `1`.
 ///
 /// # Original
@@ -2639,7 +2639,7 @@ pub unsafe fn fn_80ae6560(actor: usize) {
 /// medium - every call and offset is literal; the `0x17B` id and the
 /// `0x80B30F18` speed table are identified by their use, and the class byte is
 /// the first byte of the contact's name.
-pub unsafe fn fn_80ae6d70(actor: usize, _unused: u32, contact: usize) -> u32 {
+pub unsafe fn damage_step(actor: usize, _unused: u32, contact: usize) -> u32 {
     let act = DActor::at(actor);
     let contact_fbase = FBase::at(contact);
     let body = DBaseActor::at(actor);
@@ -2686,7 +2686,7 @@ pub unsafe fn fn_80ae6d70(actor: usize, _unused: u32, contact: usize) -> u32 {
         0,
     );
 
-    fn_80ae6880(
+    seed_hit_record(
         read_f32(crate::platform::rel(SIDE_SPEED_X) + side as usize * 4) as f64,
         read_f32(0x8042_C1BC) as f64,
         read_f32(0x8042_C1C0) as f64,
@@ -2728,7 +2728,7 @@ pub unsafe fn fn_80ae6d70(actor: usize, _unused: u32, contact: usize) -> u32 {
 /// # Confidence
 /// medium - the three mode rows and every word are literal; the repeated
 /// fourth word is copied three times by the original and its role is unknown.
-pub unsafe fn fn_80ae6f10(actor: usize) -> u32 {
+pub unsafe fn spawn_effect_block(actor: usize) -> u32 {
     let puku = DaEnPuku::at(actor);
     let body = DBaseActor::at(actor);
     let mode = puku.unk_e84();
@@ -2814,7 +2814,7 @@ pub unsafe fn fn_80ae6f10(actor: usize) -> u32 {
 /// medium - the direction algebra and every call are literal; the
 /// `+0xD0..+0xD8` triple is inferred to be the contact offset because it is
 /// added to the contact position.
-pub unsafe fn fn_80ae7ca0(scale: f64, actor: usize) -> usize {
+pub unsafe fn pursue_contact(scale: f64, actor: usize) -> usize {
     let puku = DaEnPuku::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -2840,7 +2840,7 @@ pub unsafe fn fn_80ae7ca0(scale: f64, actor: usize) -> usize {
 
     let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     if act.facing() == side {
-        platform::in_frame(crate::platform::rel(0x80AE_7810u32), || fn_80ae7810(actor, direction.as_mut_ptr() as usize, 0x200));
+        platform::in_frame(crate::platform::rel(0x80AE_7810u32), || blend_yaw_toward(actor, direction.as_mut_ptr() as usize, 0x200));
     } else {
         act.set_facing(side);
         puku.set_clip_pending(1);
@@ -2881,7 +2881,7 @@ pub unsafe fn fn_80ae7ca0(scale: f64, actor: usize) -> usize {
 /// # Confidence
 /// medium - the arithmetic and comparison are literal; the `unaff_GQR0`
 /// block only loads the two floats written by `0x8006CED0`, so it is omitted.
-pub unsafe fn fn_80ae7e00(radius: f64, actor: usize, target: usize) -> bool {
+pub unsafe fn contact_farther_than(radius: f64, actor: usize, target: usize) -> bool {
     let body = DBaseActor::at(actor);
     let mut world = crate::platform::GuestLocal::new( [0f32; 3]);
     // observed: `addi r3,r1,16` with `r4` (the target) passed straight
@@ -2936,7 +2936,7 @@ pub unsafe fn fn_80ae7e00(radius: f64, actor: usize, target: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard, both calls and the returned pointer are literal.
-pub unsafe fn fn_80aea590(actor: usize, free: u32) -> usize {
+pub unsafe fn da_en_puku_create(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if (free as i32) > 0 {
@@ -2970,7 +2970,7 @@ pub unsafe fn fn_80aea590(actor: usize, free: u32) -> usize {
 /// # Confidence
 /// high - the translate/rotation order, both scale signs and the three
 /// `+0x0C/+0x1C/+0x2C` read-back slots are literal in the export.
-pub unsafe fn fn_80ae63d0(this: usize) {
+pub unsafe fn refresh_matrix(this: usize) {
     let puku = DaEnPuku::at(this);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -3095,7 +3095,7 @@ pub unsafe fn fn_80ae63d0(this: usize) {
 /// # Confidence
 /// high - every offset, both template blocks and the slot call are literal; the
 /// side byte is not bounds-checked in the original either.
-pub unsafe fn fn_80ae69e0(this: usize, point_src: usize, pair: usize) {
+pub unsafe fn fill_contact_record(this: usize, point_src: usize, pair: usize) {
     let point_source = CheepCheepPointSource::at(point_src);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);

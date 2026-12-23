@@ -127,7 +127,7 @@ pub unsafe fn fn_807146f0(actor: usize) {
 /// # Confidence
 /// high - every vtable, offset, count and helper call is literal; the class
 /// name is `// inferred:` from the `lift_boss_ludwig` loader [`fn_807146f0`].
-pub unsafe fn fn_807144c0(actor: usize) -> usize {
+pub unsafe fn da_obj_ludwig_da_obj_ludwig_c(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_71E0));
     abi_call1!(0x8006_9020, actor + DaObjLudwig::OFFSET_ALLOCATOR_524);
@@ -611,7 +611,7 @@ pub unsafe fn fn_80714f40(actor: usize) {
 /// # Confidence
 /// medium - the sequence, the two mixes and the two stores are literal; the
 /// meaning of the two per-track float fields is `// unknown:`.
-pub unsafe fn fn_80714fd0(actor: usize) {
+pub unsafe fn da_obj_ludwig_initialize_state_battle_ready(actor: usize) {
     let rate = platform::read_f32(crate::platform::rel(0x807C_CC48));
     let vertical_first = DaObjLudwig::at(actor).unk_5ec() as usize;
     let vertical_second = DaObjLudwig::at(actor).unk_5f4() as usize;
@@ -660,7 +660,7 @@ pub unsafe fn fn_80714fd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the call list and the final copy are literal.
-pub unsafe fn fn_80715070(actor: usize) {
+pub unsafe fn da_obj_ludwig_execute_state_battle_ready(actor: usize) {
     vmethod0(actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM, 0x14);
     abi_call1!(0x8006_CDE0, actor);
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
@@ -691,7 +691,7 @@ pub unsafe fn fn_80715070(actor: usize) {
 ///
 /// # Confidence
 /// high - all six calls and the copy are literal.
-pub unsafe fn fn_807150f0(actor: usize) {
+pub unsafe fn da_obj_ludwig_execute_state_battle(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8071_4D40u32), || fn_80714d40(actor));
     abi_call1!(0x8006_CDE0, actor);
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
@@ -723,7 +723,7 @@ pub unsafe fn fn_807150f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the compare and both constants are literal.
-pub unsafe fn fn_80715170(actor: usize) {
+pub unsafe fn da_obj_ludwig_execute_state_end_demo(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8071_4D40u32), || fn_80714d40(actor));
     abi_call1!(0x8006_CDE0, actor);
     platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
@@ -739,10 +739,10 @@ pub unsafe fn fn_80715170(actor: usize) {
 
 
 /// Factory for the Ludwig lift object: allocates `0x890` bytes and constructs it, returning the object or 0.
-pub unsafe fn fn_80714490() -> usize {
+pub unsafe fn da_obj_ludwig_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x890);
     if object != 0 {
-        platform::in_frame(crate::platform::rel(0x8071_44C0u32), || fn_807144c0(object as usize));
+        platform::in_frame(crate::platform::rel(0x8071_44C0u32), || da_obj_ludwig_da_obj_ludwig_c(object as usize));
     }
     object as usize // r3: the new actor (the constructor returns it), or 0
 }
@@ -773,7 +773,7 @@ pub unsafe fn fn_80714490() -> usize {
 ///
 /// # Confidence
 /// high - every guard and release call is literal.
-pub unsafe fn fn_807151f0(actor: usize, free: i32) -> usize {
+pub unsafe fn da_obj_ludwig_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
         let inline = actor + DaObjLudwig::OFFSET_EFFECT;
         platform::write_u32(inline, 0x8032_9958);

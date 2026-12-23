@@ -1,6 +1,6 @@
 //! `daWmIbara_c`: the World 5 bramble (`CS_W5_Ibara` model), 10 functions.
 //!
-//! Start at [`fn_8078f880`] (it loads the model and its clips). The fields are
+//! Start at [`da_wm_ibara_create_model`] (it loads the model and its clips). The fields are
 //! typed by the [`DaWmIbara`] view of guest memory
 //! (`layouts/worldmap/daWmIbara_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -48,7 +48,7 @@ const STR_CS_W5_IBARA: usize = 0x8081_A968;
 /// # Confidence
 /// high - the two `addi`-built vtable addresses decode to `0x807E3E98`,
 /// `0x803295D8` and `0x80329578`, and every store is literal.
-pub unsafe fn fn_8078f500(this: usize) -> usize {
+pub unsafe fn da_wm_ibara_ctor(this: usize) -> usize {
     let ibara = DaWmIbara::at(this);
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
     ibara.set_unk_184(-1);
@@ -345,7 +345,7 @@ pub unsafe fn fn_8078fc80(_this: usize) {
 /// medium - all 146 words decode and every string and float is read, but the
 /// `0x80069xxx`/`0x800F2Axx` helpers are thin unledgered tail calls and
 /// `0x8016A3A0`'s kind word is named by its shape, not by a symbol.
-pub unsafe fn fn_8078f880(actor: usize) {
+pub unsafe fn da_wm_ibara_create_model(actor: usize) {
     let ibara = DaWmIbara::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -536,12 +536,12 @@ pub unsafe fn fn_8078ff30(this: usize) {
 ///
 /// # Confidence
 /// high - the body is character-for-character the already-translated
-/// [`fn_8075aa50`] with the animation object moved from `+0x1A8` to `+0x1A4`;
+/// [`da_wm_anchor_calc_model`] with the animation object moved from `+0x1A8` to `+0x1A4`;
 /// the angle loads are `lha` and are copied bit-exactly into `u16` slots.
-pub unsafe fn fn_8078fad0(this: usize) {
+pub unsafe fn da_wm_ibara_calc_model(this: usize) {
     let body = DBaseActor::at(this);
     // observed: f1..f3 are the position arguments and the integer r3 is the
-    // matrix pointer, exactly as in fn_8075aa50.
+    // matrix pointer, exactly as in da_wm_anchor_calc_model.
     call_f32x3_u32(
         PSMTX_TRANS,
         body.pos().x(),

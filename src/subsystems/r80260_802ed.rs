@@ -21,9 +21,9 @@
 //!
 //! # Start here
 //!
-//! * `resource::archive` - read `fn_8026f770` first (the reader layout and the
-//!   path normaliser), then `fn_8026fc50`, `fn_8026fdb0`, `fn_8026f930` and
-//!   `fn_8026f2d0`.
+//! * `resource::archive` - read `nw4r_snd_nand_sound_archive_open` first (the reader layout and the
+//!   path normaliser), then `nw4r_snd_nand_sound_archive_load_header`, `nw4r_snd_nand_sound_archive_nand_file_stream_read`, `nw4r_snd_nand_sound_archive_close` and
+//!   `nw4r_snd_detail_mml_parser_read_arg`.
 //! * `game::player` - read `fn_80270000` first (the pool header), then
 //!   `fn_80270120` ΓåÆ `fn_802701a0` ΓåÆ `fn_80270330` ΓåÆ `fn_80270410`, and
 //!   `fn_80270b70` + `fn_80270720` for the completion path.
@@ -5637,7 +5637,7 @@ pub unsafe fn fn_802be830(this: u32, other: u32) {
 /// # Arguments
 /// * `this` - three-float vertex record written at `+0x00..+0x08`.
 /// * `frame` - object whose `+0x20` slot yields the position triple
-///   (second argument of [`crate::resource::archive::fn_802bf080`]).
+///   (second argument of [`crate::resource::archive::egg_projection_data_un_project`]).
 /// * `basis` - object whose `+0x20` slot writes the projected triple; also
 ///   the basis argument of `0x802BF080`.
 /// * `mode` - forwarded to `0x802BF080`.
@@ -5653,11 +5653,11 @@ pub unsafe fn fn_802be830(this: u32, other: u32) {
 /// # Confidence
 /// medium - the two calls, the stack offsets and every arithmetic step are
 /// literal; the meaning of the three-float records is inferred from
-/// [`crate::resource::archive::fn_802bf080`].
+/// [`crate::resource::archive::egg_projection_data_un_project`].
 pub unsafe fn fn_802bf210(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
     let mut position = GuestLocal::at_frame(0x44, [0f32; 3]);
     platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::fn_802bf080(
+        crate::resource::archive::egg_projection_data_un_project(
             position.as_mut_ptr() as usize,
             frame,
             basis,
@@ -5713,7 +5713,7 @@ pub unsafe fn fn_802bf210(this: usize, frame: usize, basis: usize, mode: u32, t:
 /// is inferred from `0x802BF080`.
 pub unsafe fn fn_802bf300(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
     platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::fn_802bf080(this, frame, basis, mode)
+        crate::resource::archive::egg_projection_data_un_project(this, frame, basis, mode)
     });
     let mut projected = GuestLocal::at_frame(0x38, [0f32; 3]);
     let slot = platform::read_u32(platform::read_u32(basis) as usize + 0x20) as usize;
@@ -5774,7 +5774,7 @@ pub unsafe fn fn_802bf440(this: usize) {
         let record = platform::call1(slot, manager as u32) as usize;
         width = platform::read_u16(platform::read_u32(record) as usize + 0x04) as f32;
     }
-    crate::resource::archive::fn_802bf420(zero, height, zero, width, this);
+    crate::resource::archive::egg_ortho_data_set_tblr(zero, height, zero, width, this);
 }
 
 /// `r2 - 0x3ECC` -> `0x8042F1B4`: the zero component used by
@@ -5828,7 +5828,7 @@ const SDA_802BF440_MANAGER: usize = 0x8042_AE48;
 pub unsafe fn fn_802bf7f0(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
     let mut position = GuestLocal::at_frame(0x14, [0f32; 3]);
     platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::fn_802bf080(
+        crate::resource::archive::egg_projection_data_un_project(
             position.as_mut_ptr() as usize,
             frame,
             basis,
@@ -5837,7 +5837,7 @@ pub unsafe fn fn_802bf7f0(this: usize, frame: usize, basis: usize, mode: u32, t:
     });
     let mut row = GuestLocal::at_frame(0x08, [0f32; 3]);
     platform::in_frame(0x802B_E8D0, || {
-        crate::resource::archive::fn_802be8d0(row.as_mut_ptr() as usize, basis)
+        crate::resource::archive::egg_base_camera_get_look_vector(row.as_mut_ptr() as usize, basis)
     });
     let step = t - position[2] / row[2];
     platform::write_f32(this, position[0] + step * row[0]);
@@ -5883,7 +5883,7 @@ pub unsafe fn fn_802bf7f0(this: usize, frame: usize, basis: usize, mode: u32, t:
 pub unsafe fn fn_802bf890(this: usize, frame: usize, basis: usize, mode: u32, t: f32) {
     let mut position = GuestLocal::at_frame(0x14, [0f32; 3]);
     platform::in_frame(0x802B_F080, || {
-        crate::resource::archive::fn_802bf080(
+        crate::resource::archive::egg_projection_data_un_project(
             position.as_mut_ptr() as usize,
             frame,
             basis,
@@ -5892,7 +5892,7 @@ pub unsafe fn fn_802bf890(this: usize, frame: usize, basis: usize, mode: u32, t:
     });
     let mut row = GuestLocal::at_frame(0x08, [0f32; 3]);
     platform::in_frame(0x802B_E8D0, || {
-        crate::resource::archive::fn_802be8d0(row.as_mut_ptr() as usize, basis)
+        crate::resource::archive::egg_base_camera_get_look_vector(row.as_mut_ptr() as usize, basis)
     });
     let step = t - position[1] / row[1];
     platform::write_f32(this, position[0] + step * row[0]);
@@ -6721,22 +6721,22 @@ unsafe fn build_effect_matrix(this: usize) {
     let f2 = (two * platform::read_f32(this + 0x48)) * platform::read_f32(this + 0x5c);
     let f27 = (f2 * platform::read_f32(this + 0x60)) * half;
     let f29 = f2 * half;
-    let (f28, f27) = if crate::resource::archive::fn_802bf9b0(this) != 0 {
+    let (f28, f27) = if crate::resource::archive::egg_perspective_data_is_mirror_x(this) != 0 {
         (f27, -f27)
     } else {
         (-f27, f27)
     };
-    let (f30, f29) = if crate::resource::archive::fn_802bf9c0(this) != 0 {
+    let (f30, f29) = if crate::resource::archive::egg_perspective_data_is_mirror_y(this) != 0 {
         (-f29, f29)
     } else {
         (f29, -f29)
     };
-    let scale = crate::resource::archive::fn_802bf060() as f32;
+    let scale = crate::resource::archive::egg_projection_data_get_wide_tv_mag_x() as f32;
     let s = 1.0 / ((f27 - f28) * scale);
     let p48 = platform::read_f32(this + 0x48);
     platform::write_f32(this + 0x08, 0.0);
     platform::write_f32(this + 0x04, (two * p48) * s);
-    let scale = crate::resource::archive::fn_802bf060() as f32;
+    let scale = crate::resource::archive::egg_projection_data_get_wide_tv_mag_x() as f32;
     let p4c = platform::read_f32(this + 0x4c);
     let inv_d = 1.0 / (f30 - f29);
     let inv_dx = 1.0 / (p4c - p48);

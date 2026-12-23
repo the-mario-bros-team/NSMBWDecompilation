@@ -1,0 +1,63 @@
+{
+  "name": "daFarBG_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1104,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_450",
+      "evidence": "cleared or updated by fn_80117dc0"
+    },
+    {
+      "offset": 1108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_454",
+      "evidence": "cleared or updated by fn_80117dc0"
+    },
+    {
+      "offset": 1116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_45c",
+      "evidence": "cleared or updated by fn_80117dc0"
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_460",
+      "evidence": "cleared or updated by fn_80117dc0"
+    },
+    {
+      "offset": 1128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_468",
+      "evidence": "cleared or updated by fn_80117dc0"
+    },
+    {
+      "offset": 1132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_46c",
+      "evidence": "cleared or updated by fn_80117dc0"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_474",
+      "evidence": "cleared or updated by fn_80117dc0"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_478",
+      "evidence": "cleared or updated by fn_80117dc0"
+    }
+  ]
+}

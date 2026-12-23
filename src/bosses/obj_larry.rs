@@ -167,7 +167,7 @@ pub unsafe fn fn_807137a0(probe: usize, start: usize, target: usize) -> f64 {
 /// `+0x6D6` halfword through GQR3 (unsigned 16-bit). `0x8082_F8C4` is a `f32`
 /// field of the REL's BSS workspace block at `0x8082_F8C0`; its runtime value is
 /// not visible in this REL, so it is read rather than folded.
-pub unsafe fn fn_80713b00(this: usize) {
+pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
     let old_angle = DaObjLarry::at(this).unk_6d4();
     let new_angle = DaObjLarry::at(this).unk_6d6().wrapping_add(0xB6);
     DaObjLarry::at(this).set_unk_6d6(new_angle);
@@ -240,9 +240,9 @@ pub unsafe fn fn_80713b00(this: usize) {
 /// # Confidence
 /// high - the two `u16/256` sine inputs, the `8.0 * (-16.0 - 32.0*sin)` swing
 /// scalar and the `state[0x8082_F8C4] + (swing - 160.0) + (32.0 - |swing|)*sin`
-/// height match the already translated sibling [`fn_80713b00`]; `0x8082_F8C4`
+/// height match the already translated sibling [`da_obj_larry_execute_state_brake`]; `0x8082_F8C4`
 /// is the BSS `f32` at the `0x8082_F8C0` workspace and is read, not folded.
-pub unsafe fn fn_80713250(this: usize) {
+pub unsafe fn da_obj_larry_initialize_state_stop(this: usize) {
     let source = DaObjLarry::at(this).unk_6d0() as usize;
     let angle = platform::read_u16(source + 0xC) as i16;
     DaObjLarry::at(this).set_unk_6d4(angle as u16);

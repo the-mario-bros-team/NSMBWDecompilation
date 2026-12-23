@@ -1,7 +1,7 @@
 //! `daWmDokanRoute_c`: the pipe route actor (`cobDokanRoute`) that draws a
 //! warp-pipe connection, 12 functions.
 //!
-//! Start at [`fn_80762970`] (it loads the model and builds its two clips). The
+//! Start at [`da_wm_dokan_route_create_model`] (it loads the model and builds its two clips). The
 //! fields are typed by the [`DaWmDokanRoute`] view of guest memory
 //! (`layouts/worldmap/daWmDokanRoute_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -47,7 +47,7 @@ const VTABLE: u32 = 0x8081_5560;
 ///
 /// # Confidence
 /// high - both array descriptors and every store are literal.
-pub unsafe fn fn_807626a0(actor: usize) -> usize {
+pub unsafe fn da_wm_dokan_route_ctor(actor: usize) -> usize {
     let dokan_route = DaWmDokanRoute::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     dokan_route.set_unk_184(0xFFFF_FFFF);
@@ -136,7 +136,7 @@ pub unsafe fn fn_807626a0(actor: usize) -> usize {
 /// Dispatches the class callback `+0x60` with the current player and its
 /// character byte, calls the state interface handler once, then runs the
 /// position update `0x80762CE0`, the part tick `0x80762B20` and the transform
-/// writer [`fn_80762b30`].
+/// writer [`da_wm_dokan_route_calc_model`].
 ///
 /// # Safety
 /// `actor` must be live; the player manager `0x8042A1AC` must be initialised and
@@ -177,7 +177,7 @@ pub unsafe fn fn_80762890(actor: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8076_2CE0), actor);
     abi_call1!(crate::platform::rel(0x8076_2B20), actor);
     platform::in_frame(crate::platform::rel(0x8076_2B30u32), || {
-        fn_80762b30(actor, actor + 0x1AC)
+        da_wm_dokan_route_calc_model(actor, actor + 0x1AC)
     });
     1
 }
@@ -205,7 +205,7 @@ pub unsafe fn fn_80762890(actor: usize) -> u32 {
 /// # Confidence
 /// high - every offset and store is literal; the transform builders are the
 /// family used by the neighbouring bodies.
-pub unsafe fn fn_80762b30(actor: usize, part: usize) {
+pub unsafe fn da_wm_dokan_route_calc_model(actor: usize, part: usize) {
     let body = DBaseActor::at(actor);
     let x = body.pos().x();
     let y = body.pos().y();
@@ -432,7 +432,7 @@ pub unsafe fn fn_80762b20(this: usize) -> u32 {
 /// the `+0x220` flag, the whole word is the `0x80167B60` argument) and
 /// `0x807CEE5C` is `0.0`; both were read from the ELF. The class name is
 /// `// inferred:` from the loaded resource.
-pub unsafe fn fn_80762970(actor: usize) {
+pub unsafe fn da_wm_dokan_route_create_model(actor: usize) {
     let dokan_route = DaWmDokanRoute::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,

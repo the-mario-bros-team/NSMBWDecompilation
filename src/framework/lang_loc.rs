@@ -30,7 +30,7 @@ use crate::game::worldmap::*;
 ///
 /// # Confidence
 /// high - four literal stores.
-pub unsafe fn fn_80107c70(record: usize) {
+pub unsafe fn lang_loc_construct(record: usize) {
     let loc = LangLoc::at(record);
     loc.set_language(0xFFFF_FFFF);
     loc.set_locale(0xFFFF_FFFF);
@@ -63,7 +63,7 @@ pub unsafe fn fn_80107c70(record: usize) {
 ///
 /// # Confidence
 /// high - every table entry of the two-level switch is literal in the export.
-pub unsafe fn fn_80107c90(record: usize, mode: u32, pointer: u32) {
+pub unsafe fn lang_loc_initialize(record: usize, mode: u32, pointer: u32) {
     let loc = LangLoc::at(record);
     loc.set_locale(mode);
     loc.set_strings(pointer);

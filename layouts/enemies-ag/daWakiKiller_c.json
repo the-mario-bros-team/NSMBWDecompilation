@@ -1,0 +1,67 @@
+{
+  "name": "daWakiKiller_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "f32",
+      "name": "cue_height"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "u32",
+      "name": "nearest_height"
+    },
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "f32",
+      "name": "cue_offset"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "f32",
+      "name": "x_base"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "u32",
+      "name": "random_bound"
+    },
+    {
+      "offset": 1000,
+      "size": 2,
+      "type": "u16",
+      "name": "counter"
+    },
+    {
+      "offset": 1002,
+      "size": 1,
+      "type": "u8",
+      "name": "placement_mode"
+    },
+    {
+      "offset": 1003,
+      "size": 1,
+      "type": "u8",
+      "name": "view_index"
+    },
+    {
+      "offset": 1004,
+      "size": 1,
+      "type": "u8",
+      "name": "quad_count"
+    },
+    {
+      "offset": 1005,
+      "size": 1,
+      "type": "u8",
+      "name": "sub_index"
+    }
+  ]
+}

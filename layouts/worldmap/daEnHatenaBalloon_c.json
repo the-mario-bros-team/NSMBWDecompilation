@@ -1,0 +1,54 @@
+{
+  "name": "daEnHatenaBalloon_c",
+  "base": "dEn_c",
+  "fields": [
+    {
+      "offset": 2000,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7d0"
+    },
+    {
+      "offset": 2056,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_808"
+    },
+    {
+      "offset": 2072,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_818"
+    },
+    {
+      "offset": 2075,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_81b"
+    },
+    {
+      "offset": 2132,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_854"
+    },
+    {
+      "offset": 2136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_858"
+    },
+    {
+      "offset": 2140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_85c"
+    },
+    {
+      "offset": 2144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_860"
+    }
+  ]
+}

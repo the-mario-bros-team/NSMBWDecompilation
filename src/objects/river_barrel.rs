@@ -32,7 +32,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - the size, the base call and the vtable are explicit; the class name
 /// stays `// unknown:`.
-pub unsafe fn fn_8072ae50() -> usize {
+pub unsafe fn class_init_8072ae50() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3D0) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

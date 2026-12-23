@@ -39,7 +39,7 @@ use crate::game::layouts::{DaEnBlueCoinPlayer};
 /// medium - every constant and call is literal; the two scene-side helpers are
 /// named from their bodies, and the `0x2F` value is left unexplained because no
 /// consumer is in this run.
-pub unsafe fn fn_80a258a0(actor: usize) {
+pub unsafe fn execute_state_wait_80a258a0(actor: usize) {
     if call0_ret_u32(W76_FN_80081BA0) == 0 {
         DaEnBlueCoin::at(actor).set_unk_6a0(0);
         return;
@@ -86,7 +86,7 @@ pub unsafe fn fn_80a258a0(actor: usize) {
 ///
 /// # Confidence
 /// high - all five constants, the timer value and the sound id are literal.
-pub unsafe fn fn_80a25950(actor: usize) {
+pub unsafe fn initialize_state_demo_up(actor: usize) {
     DaEnBlueCoin::at(actor).set_unk_93c(0x1C);
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(read_f32(crate::platform::rel(W76_DAT_80B2E428)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(read_f32(crate::platform::rel(W76_DAT_80B2E42C)));
@@ -140,7 +140,7 @@ pub unsafe fn fn_80a25950(actor: usize) {
 /// medium - the call order, constants and offsets are literal; that
 /// `0x80060250` adds the coin score follows from its own export, while the
 /// effect's six-argument shape is inferred from the `0x800E20A0` prototype.
-pub unsafe fn fn_80a25a20(actor: usize) {
+pub unsafe fn execute_state_demo_up_80a25a20(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
@@ -207,7 +207,7 @@ pub unsafe fn fn_80a25a20(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, the four tables, the offsets and every call are literal.
-pub unsafe fn fn_80a250a0() -> usize {
+pub unsafe fn class_init_80a250a0() -> usize {
     let actor = call1(FN_801628C0, 0x940) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
@@ -408,7 +408,7 @@ pub unsafe fn fn_80a25730(actor: usize) {
 /// # Confidence
 /// medium - the two loop bodies, the two class ids and the two offsets are
 /// literal; that `+0x3E8` is the coin counter is inferred from the increment
-/// and from the `0x80060250` score call in [`fn_80a25a20`].
+/// and from the `0x80060250` score call in [`execute_state_demo_up_80a25a20`].
 pub unsafe fn fn_80a257e0(actor: usize) {
     let owner = DaEnBlueCoin::at(actor).unk_938();
 
@@ -490,7 +490,7 @@ pub unsafe fn fn_80a25db0(state: usize, free_flag: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80aa6240`].
+/// Same modelled `r12` convention as [`da_en_keronpa_draw_80aa6240`].
 ///
 /// # Confidence
 /// medium - the call is literal; the `r12` receiver shuffle is outside the

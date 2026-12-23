@@ -36,7 +36,7 @@ use crate::game::layouts::{DSequenceBG};
 /// # Confidence
 /// high - every store and both calls are explicit; the class name comes from
 /// the adjacent `dSelectPlayer_c` registration strings.
-pub unsafe fn fn_8063ffa0(screen: usize) -> usize {
+pub unsafe fn sequence_bg_construct(screen: usize) -> usize {
     let sequence_bg = DSequenceBG::at(screen);
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, screen);

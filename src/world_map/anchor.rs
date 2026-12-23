@@ -1,7 +1,7 @@
 //! `daWmAnchor_c`: the anchor of the airship on the world map (`cobAnchor`
 //! model), 6 functions.
 //!
-//! Start at [`fn_8075a6c0`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_anchor_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmAnchor`] view of guest memory (`layouts/worldmap/daWmAnchor_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -51,7 +51,7 @@ const VTABLE: u32 = 0x8081_4310;
 /// high - the vtable and all offsets are explicit; the base-constructor `this`
 /// at `0x800F5FD0` is reconstructed from the call shape shared by all 52 call
 /// sites in the export.
-pub unsafe fn fn_8075a6c0(actor: usize) -> usize {
+pub unsafe fn da_wm_anchor_ctor(actor: usize) -> usize {
     let anchor = DaWmAnchor::at(actor);
     // observed: 0x800F5FD0 is a shared actor base constructor; all 52 call
     // sites in the export lose its `this`, so the actor is passed explicitly.
@@ -141,7 +141,7 @@ pub unsafe fn fn_8075a7f0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the two string addresses (`0x80814300`, `0x808142F0`) identify the
 /// `cobAnchor` resource and `g3d/model.brres` container.
-pub unsafe fn fn_8075a9a0(actor: usize) {
+pub unsafe fn da_wm_anchor_create_model(actor: usize) {
     let anchor = DaWmAnchor::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -207,7 +207,7 @@ pub unsafe fn fn_8075a9a0(actor: usize) {
 /// # Confidence
 /// medium - the halfword vectors are explicit, but the exact engine API of
 /// `0x8016EF50` is not named.
-pub unsafe fn fn_8075aa50(actor: usize) {
+pub unsafe fn da_wm_anchor_calc_model(actor: usize) {
     let anchor = DaWmAnchor::at(actor);
     let body = DBaseActor::at(actor);
     let source_x = body.angle().x() as u16;

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaFloorJrC};
 use crate::game::bases::*;
 
@@ -69,7 +71,7 @@ pub unsafe fn fn_80684b90(actor: usize) {
 
 /// Initialises the `0x8A8`-byte board actor in place with vtable `0x807EDB10`.
 ///
-/// This is the in-place twin of [`fn_80683750`] with one extra vtable; the
+/// This is the in-place twin of [`da_floor_jr_a_da_floor_jr_a_c`] with one extra vtable; the
 /// `0x806842D0` allocator wrapper runs the *twin* (`0x80683750`) and then
 /// overwrites `+0x60` with `0x807ED83C`.
 ///
@@ -95,7 +97,7 @@ pub unsafe fn fn_80684b90(actor: usize) {
 ///
 /// # Confidence
 /// high - the vtable and all four builders are explicit.
-pub unsafe fn fn_80684a30(actor: usize) -> usize {
+pub unsafe fn da_floor_jr_c_da_floor_jr_c_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaFloorJrC::OFFSET_VPTR, crate::platform::rel(0x807E_DB10));
@@ -483,7 +485,7 @@ pub unsafe fn fn_80685140(actor: usize) {
 ///
 /// # Confidence
 /// high - every copy and clear is literal.
-pub unsafe fn fn_80685260(actor: usize) {
+pub unsafe fn da_floor_jr_c_clear_player_info(actor: usize) {
     DaFloorJrC::at(actor).set_unk_674(DaFloorJrC::at(actor).unk_670().to_bits());
     DaFloorJrC::at(actor).set_unk_670(f32::from_bits(DaFloorJrC::at(actor).unk_66c().to_bits()));
 
@@ -523,7 +525,7 @@ pub unsafe fn fn_80685260(actor: usize) {
 ///
 /// # Confidence
 /// high - the two byte tests and both return values are literal.
-pub unsafe fn fn_806852c0(actor: usize, slot: usize) -> u32 {
+pub unsafe fn da_floor_jr_c_check_player_flag(actor: usize, slot: usize) -> u32 {
     if platform::read_u8(actor + slot + 0x686) == 0 {
         return 0;
     }
@@ -981,31 +983,31 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
 /// `this`, the low word `other`). The `char` id is `extsb`-signed, so negative
 /// ids index before `+0x686`.
 pub unsafe fn fn_80684680(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
-        let id = platform::read_u16(other + 8);
+    if DActor::at(other).kind() != 1 {
+        let id = FBase::at(other).profile_name();
         let slot = DaFloorJrC::at(this).unk_668() as usize;
         if id == 0x130 {
             platform::write_u8(other + slot + 0x5FA, 1);
             if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
-                let method = ptr_at(ptr_at(other + 0x60) + 0xD4);
+                let method = actor_method(other, 0xD4);
                 abi_call2!(method, other, crate::platform::rel(0x8082_8A60u32));
                 DActor::at(this).set_owner_player(platform::read_u8(actor_method0(other, 0x6C) as usize) as i8);
             } else if platform::read_u8(other + slot + 0x5FA) != 0
                 && platform::read_u8(other + slot + 0x608) == 0
-                && platform::read_f32(other + 0xEC) <= platform::read_f32(crate::platform::rel(0x807C_9860))
+                && DBaseActor::at(other).speed().y() <= platform::read_f32(crate::platform::rel(0x807C_9860))
             {
                 call_f32_u32(
                     crate::platform::rel(0x8068_5050),
-                    platform::read_f32(other + 0xEC) * platform::read_f32(crate::platform::rel(0x807C_9804)),
+                    DBaseActor::at(other).speed().y() * platform::read_f32(crate::platform::rel(0x807C_9804)),
                     this as u32,
                 );
             }
         } else if id == 0x135 {
             if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 && platform::read_u8(crate::platform::rel(0x807C_A498)) != 0 {
-                platform::write_f32(other + 0xEC, platform::read_f32(crate::platform::rel(0x807C_A4A8)));
+                DBaseActor::at(other).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_A4A8)));
             }
         } else if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
-            platform::write_f32(other + 0xEC, platform::read_f32(crate::platform::rel(0x807C_9870)));
+            DBaseActor::at(other).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_9870)));
         }
         return;
     }
@@ -1016,11 +1018,11 @@ pub unsafe fn fn_80684680(this: usize, other: usize) {
     platform::write_u8(cell + 0x686, 1);
     if abi_call2!(crate::platform::rel(0x8068_52C0), this, carried as i32 as u32) == 0 {
         if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
-            let method = ptr_at(ptr_at(other + 0x60) + 0x3FC);
+            let method = actor_method(other, 0x3FC);
             call_f32x2_u32x4(
                 method,
                 platform::read_f32(crate::platform::rel(0x807C_981C)),
-                platform::read_f32(other + 0xE8),
+                DBaseActor::at(other).speed().x(),
                 other as u32,
                 1,
                 2,
@@ -1061,7 +1063,7 @@ pub unsafe fn fn_80684680(this: usize, other: usize) {
 
     // observed: three class tokens are tested in turn; the third shares the
     // second's `0.05` factor, and only `0.03`/`0.05`/`0.0` are reachable.
-    let mut factor = platform::read_f32(other + 0xEC);
+    let mut factor = DBaseActor::at(other).speed().y();
     let mut token = vmethod0(other + 0x1464, 0x28) as usize;
     if vmethod1(token, 0x10, 0x8035_425C) != 0 {
         factor *= platform::read_f32(crate::platform::rel(0x807C_9800));

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossCastleLudwig};
 use crate::game::bosses::*;
 
@@ -49,7 +50,7 @@ use crate::game::bosses::*;
 /// medium - every read, store and branch is exact; the rig and list roles are
 /// inferred from the shapes, and the export prints one store as
 /// `x - (fVar1 - fVar1)`, which is preserved.
-pub unsafe fn fn_80c0cf60(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_execute_state_demo_awake_end(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -154,7 +155,7 @@ pub unsafe fn fn_80c0cf60(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds, offsets and action address are exact.
-pub unsafe fn fn_80c0c650(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_initialize_state_go_up_to_airship(actor: usize) {
     DaEnBossCastleLudwig::at(actor).set_vertical_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7474))));
     let mut index = 0usize;
     while index < 3 {
@@ -186,7 +187,7 @@ pub unsafe fn fn_80c0c650(actor: usize) {
 ///
 /// # Confidence
 /// high - offsets, constants and store order are exact.
-pub unsafe fn fn_80c0b810(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_initialize_state_air_struggle(actor: usize) {
     let clip = platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C5_B964));
     let mut args = crate::platform::GuestLocal::new( [clip]);
     platform::call4(
@@ -242,7 +243,7 @@ pub unsafe fn fn_80c0b810(actor: usize) {
 ///
 /// # Confidence
 /// high - the call sequence and comparison are literal.
-pub unsafe fn fn_80c0b900(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_execute_state_air_struggle(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -278,7 +279,7 @@ pub unsafe fn fn_80c0b900(actor: usize) {
 /// # Confidence
 /// medium - every store and call is exact; `0x80C3F840` has no separate
 /// export and is called through its raw address.
-pub unsafe fn fn_80c0b9e0(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_initialize_state_air_stomp(actor: usize) {
     platform::call1(crate::platform::rel(0x80C3_F840), actor as u32);
     vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, (actor + DEnBoss::OFFSET_SOUND) as u32, 0x4C8, 0);
     DBaseActor::at(actor).set_accel(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_7474))));
@@ -306,7 +307,7 @@ pub unsafe fn fn_80c0b9e0(actor: usize) {
 /// # Confidence
 /// high - the abs/divide chain is literal, including the `0x43300000` bias
 /// read from `0x80C57490`.
-pub unsafe fn fn_80c0bea0(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_initialize_state_shell_atk_ed(actor: usize) {
     DBaseActor::at(actor as usize).angle().set_z((0) as i16);
     // observed: `lha r4,0x70(r4)` - a signed halfword at 0x80C5B8A8, not a word.
     let divisor = int_to_double(read_i16(crate::platform::rel(0x80C5_B8A8)) as i32 as u32, read_f64(crate::platform::rel(0x80C5_7490)));
@@ -332,7 +333,7 @@ pub unsafe fn fn_80c0bea0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three operations are literal.
-pub unsafe fn fn_80c0c9f0(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_initialize_state_demo_wait(actor: usize) {
     platform::call1(0x800A_E420, actor as u32);
     platform::call1(0x8008_C380, (actor + DActor::OFFSET_CC) as u32);
     DActor::at(actor as usize).set_action_state(1);
@@ -365,7 +366,7 @@ pub unsafe fn fn_80c0c9f0(actor: usize) {
 /// # Confidence
 /// medium - all branches, stores and constants are literal; the two vector
 /// samples passed to `0x8006A3F0` are reconstructed from their stack slots.
-pub unsafe fn fn_80c0c6f0(actor: usize) {
+pub unsafe fn da_en_boss_castle_ludwig_execute_state_go_up_to_airship(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -420,9 +421,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
         let target = DaEnBossCastleLudwig::at(actor).drop_effect() as usize;
         let mut rate = (((DBaseActor::at(target).pos().y() as f64) - drop) as f32)
             / platform::read_f32(crate::platform::rel(0x80C5_74DC)); // 1000.0
-        let context = platform::read_u32(
-            platform::read_u32(0x8042_9D40) as usize + 0x18,
-        ) as usize;
+        let context = object_method(0x8042_9D40, 0x18);
 
         DaEnBossCastleLudwig::at(actor).set_vertical_accel(rate);
         rate += DaEnBossCastleLudwig::at(actor).vertical_speed();
@@ -502,7 +501,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
 /// # Confidence
 /// medium - all stores, sizes and call arguments are literal; the element
 /// roles are inferred from their constructors and destructors.
-pub unsafe fn fn_80c0a0d0() -> usize {
+pub unsafe fn da_en_boss_castle_ludwig_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x12E8) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -1213,7 +1212,7 @@ pub unsafe fn fn_80c0ab10(actor: usize) {
 ///
 /// # Confidence
 /// medium - every field, tag and call is literal.
-pub unsafe fn fn_80c0add0(actor: usize, mode: u32) {
+pub unsafe fn da_en_boss_castle_ludwig_post_execute(actor: usize, mode: u32) {
     if mode == 2 {
         // observed: the second and third calls in this same export print the
         // receiver argument `(actor + 0x394)`; the first drops it.
@@ -1699,7 +1698,7 @@ pub unsafe fn fn_80c0e060() -> usize {
 /// `main.dol` (module 0, addend `0x80162D00`), so the loaded word becomes the
 /// single argument of `0x80162D00`, the bank lookup that selects its bucket
 /// with `id & 7` and returns the node's `+0x08` descriptor word (or zero on a
-/// miss; see [`crate::resource::registry::fn_80162d00`]).
+/// miss; see [`crate::resource::registry::f_manager_search_base_by_id`]).
 ///
 /// `// inferred:` `+0x770` holds a handle, not a pointer: the four callers in
 /// this REL (`0x80C0B194`, `0x80C0C24C`, `0x80C0C2CC`, `0x80C0C3E4`) reach

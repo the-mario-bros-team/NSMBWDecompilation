@@ -1,0 +1,11 @@
+{
+  "name": "bounceBallReport_c",
+  "fields": [
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    }
+  ]
+}

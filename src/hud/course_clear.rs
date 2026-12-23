@@ -33,7 +33,7 @@ use crate::game::layouts::LytPane;
 ///
 /// # Confidence
 /// high - the body is explicit; the element role is `// inferred:` from the
-/// `0x802DC9A0` call in [`fn_8060f490`].
+/// `0x802DC9A0` call in [`date_file_construct`].
 pub unsafe fn fn_8060c0f0(element: usize, free: i32) -> usize {
     if element != 0 {
         platform::write_u32(element, 0x8032_9958);
@@ -79,7 +79,7 @@ pub unsafe fn fn_8060c0f0(element: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dContinue_c` table and vtable family.
-pub unsafe fn fn_8060c000(actor: usize) -> usize {
+pub unsafe fn course_clear_construct(actor: usize) -> usize {
     let course_clear = DCourseClear::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -143,7 +143,7 @@ pub unsafe fn fn_8060c000(actor: usize) -> usize {
 /// # Confidence
 /// high - both calls and both literal channel indices are visible in the export
 /// and the raw words.
-pub unsafe fn fn_8060c910(this: usize) {
+pub unsafe fn course_clear_initialize_state_exit_anime_end_check(this: usize) {
     abi_call2!(0x800C_9490, this + 0x70, 1);
     abi_call3!(0x800C_92F0, this + 0x70, 2, 0);
 }
@@ -410,7 +410,7 @@ pub unsafe fn fn_8060c5f0(this: usize) -> u32 {
 /// # Confidence
 /// high - the `-1` argument, the `result == 0` test, the `+0x18` slot and the
 /// descriptor address are literal.
-pub unsafe fn fn_8060c840(this: usize) {
+pub unsafe fn course_clear_execute_state_on_satge_anime_end_check(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; -1 means "any".
     if abi_call2!(0x800C_9610, this + DCourseClear::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         // observed: descriptor name at 0x807D3B5C is
@@ -446,7 +446,7 @@ pub unsafe fn fn_8060c840(this: usize) {
 /// # Confidence
 /// high - the `-1` argument, both byte stores, the `+0x18` slot and the
 /// descriptor address are literal.
-pub unsafe fn fn_8060c960(this: usize) {
+pub unsafe fn course_clear_execute_state_exit_anime_end_check(this: usize) {
     let course_clear = DCourseClear::at(this);
     // unknown: 0x800C9610 queries an NW4R layout animation; -1 means "any".
     if abi_call2!(0x800C_9610, this + DCourseClear::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {

@@ -126,11 +126,11 @@ pub unsafe fn fn_806f2a90(actor: usize, free: i32) -> usize {
 // This pass stays inside the mini-game object family of the `0x806F` bucket.
 // The behavioural core is the nine-body state machine at
 // `0x806F8EE0..0x806F9410`, which drives the `0x398`-byte manager built by
-// [`fn_806f8a70`]/[`fn_806f8ad0`]. Shared layout of that class:
+// [`class_init_806f8a70`]/[`fn_806f8ad0`]. Shared layout of that class:
 //
 // * `+0x60` class vtable (`0x80802530`), `+0xA0` the state interface used for
 //   event dispatch, `+0x74..+0xA0` four 0x0C-byte per-player records whose
-//   first word is a count (stride helpers: [`fn_806f8eb0`]).
+//   first word is a count (stride helpers: [`hit_balloon`]).
 // * `+0xDC` state id, `+0xE0` active flag, `+0xE4`/`+0xE8` a compared pair,
 //   `+0xEC` and `+0xF0` frame timers.
 // * The three state descriptors `0x8082ECB0`/`0x8082ECF0`/`0x8082ED30`

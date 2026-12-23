@@ -36,7 +36,7 @@ use crate::game::path::*;
 ///
 /// # Confidence
 /// high - the call order, operands and conditional store are explicit.
-pub unsafe fn fn_8000f370(this: usize, param_2: u32, param_3: u32) -> bool {
+pub unsafe fn scn_group_share_proc_create(this: usize, param_2: u32, param_3: u32) -> bool {
     // observed 0x8000F384..0x8000F398: r4 = param_3, r5 = 0x20, r3 = this+8.
     call3(FN_8016A690, (this + 8) as u32, param_3, 0x20);
 

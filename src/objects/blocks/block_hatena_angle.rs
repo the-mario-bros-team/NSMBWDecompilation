@@ -35,7 +35,7 @@ use crate::game::layouts::{DaEnBlockHatenaAngle};
 /// high - the size, both vtable words and the two holder calls are literal; the
 /// export prints `0x80094E80()` without an argument, and its receiver is the
 /// fresh object in `r3`.
-pub unsafe fn fn_80a1dad0() -> usize {
+pub unsafe fn class_init_80a1dad0() -> usize {
     let object = call1(FN_801628C0, 0x730);
     if object != 0 {
         let this = object as usize;

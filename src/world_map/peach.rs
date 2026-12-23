@@ -1,6 +1,6 @@
 //! `daWmPeach_c`: Princess Peach on the world map, 7 functions.
 //!
-//! Start at [`fn_807769f0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_peach_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmPeach`] view of guest memory
 //! (`layouts/worldmap/daWmPeach_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -48,8 +48,8 @@ const VTABLE: u32 = 0x8081_74B8;
 /// # Confidence
 /// high - the vtable, every offset and the five `0x802DC9A0` arguments are
 /// literal. The `r4` descriptor is still live at the `0x80069020` call, so it
-/// is forwarded exactly as the sibling constructor [`fn_807760b0`] does.
-pub unsafe fn fn_80776750(actor: usize) -> usize {
+/// is forwarded exactly as the sibling constructor [`da_wm_note_ctor`] does.
+pub unsafe fn da_wm_peach_ctor(actor: usize) -> usize {
     let peach = DaWmPeach::at(actor);
     // observed: 0x800F5FD0 is the shared actor base constructor; Ghidra loses
     // its `this` argument, so the actor is passed explicitly.
@@ -91,7 +91,7 @@ pub unsafe fn fn_80776750(actor: usize) -> usize {
 /// and the `peach` model (`0x808174B0`), installs the model at `+0x1A4`,
 /// fills the two `0x38`-stride pane records at `+0x1E4` from the names at
 /// `0x80817488` (colour bytes at `0x807CF4B8`, clip time `0x807CF4C0`),
-/// calls the model vtable slot `+0x18`, then [`fn_80776b50`]. Finishes with
+/// calls the model vtable slot `+0x18`, then [`da_wm_peach_calc_model`]. Finishes with
 /// `0x800F2A30` and `0x800690E0`.
 ///
 /// # Safety
@@ -99,7 +99,7 @@ pub unsafe fn fn_80776750(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - every address, pool size and loop bound is literal.
-pub unsafe fn fn_807769f0(this: usize) {
+pub unsafe fn da_wm_peach_create_model(this: usize) {
     let peach = DaWmPeach::at(this);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -154,7 +154,7 @@ pub unsafe fn fn_807769f0(this: usize) {
         );
     }
     vmethod1(this + 0x1A4, 0x18, (this + 0x1E4) as u32);
-    crate::platform::in_frame(crate::platform::rel(0x8077_6B50u32), || fn_80776b50(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_6B50u32), || da_wm_peach_calc_model(this));
     abi_call1!(0x800F_2A30, peach.model_addr());
     abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, this + 0x184);
 }
@@ -185,7 +185,7 @@ pub unsafe fn fn_807769f0(this: usize) {
 /// # Confidence
 /// high - the position words are the lost `f32` arguments of `0x801C0BD0`
 /// (the same shape as [`fn_80650d40`]); all other calls are literal.
-pub unsafe fn fn_80776b50(this: usize) {
+pub unsafe fn da_wm_peach_calc_model(this: usize) {
     let peach = DaWmPeach::at(this);
     let body = DBaseActor::at(this);
     // observed: the three position words are the lost arguments of 0x801C0BD0.

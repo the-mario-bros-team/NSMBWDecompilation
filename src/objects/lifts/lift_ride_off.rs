@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftRideOff};
 use crate::game::layouts::{DaLiftRideOffChain, DaLiftRideOffNode, DaLiftRideOffPanel, DaLiftRideOffRecord, DaLiftRideOffSlot};
+use crate::game::layouts::{DaLiftRideOffItem};
 
 
 /// Switches state when a rider joins the chain.
@@ -34,7 +35,7 @@ use crate::game::layouts::{DaLiftRideOffChain, DaLiftRideOffNode, DaLiftRideOffP
 ///
 /// # Confidence
 /// high - the prolog, the gate and the state object are literal.
-pub unsafe fn fn_806d6e90(actor: usize) {
+pub unsafe fn execute_state_wait_806d6e90(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     if fn_806d6890(actor) != 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D7D0));
@@ -67,7 +68,7 @@ pub unsafe fn fn_806d6e90(actor: usize) {
 /// medium - the comparison and the three stores are literal; the redraw callee
 /// `0x806D6680` is only identifiable as the panel updater from its `+0xF0B`
 /// read.
-pub unsafe fn fn_806d6f20(actor: usize) {
+pub unsafe fn execute_state_move_806d6f20(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
     let previous = DaLiftRideOff::at(actor).previous_count();
@@ -101,9 +102,9 @@ pub unsafe fn fn_806d6f20(actor: usize) {
 /// `actor` must be live and the number panel constructed.
 ///
 /// # Confidence
-/// medium - identical to [`fn_806d6f20`] except for the sense of the
+/// medium - identical to [`execute_state_move_806d6f20`] except for the sense of the
 /// comparison and the target state; both are literal.
-pub unsafe fn fn_806d6fd0(actor: usize) {
+pub unsafe fn execute_state_stop(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
     let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
     let previous = DaLiftRideOff::at(actor).previous_count();
@@ -259,7 +260,7 @@ pub unsafe fn fn_806d5680(actor: usize) {
 /// high - every allocation, store and call argument is explicit. The class
 /// identity is `// unknown:`; the `0xF10` size and the field layout come from
 /// the sibling `0x5C`-stride actor at `0x806F0140`.
-pub unsafe fn fn_806d5290() -> usize {
+pub unsafe fn class_init_806d5290() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xF10) as usize;
     if actor != 0 {
         // observed: the export prints `func_0x80066fc0()` with no argument;
@@ -322,7 +323,7 @@ pub unsafe fn fn_806d5290() -> usize {
 /// high - two literal byte stores.
 pub unsafe fn fn_806d53f0(record: usize) {
     platform::write_u8(record, 0xFF);
-    platform::write_u8(record + 1, 0xFF);
+    DaLiftRideOffRecord::at(record).set_unk_1(0xFF);
 }
 
 /// Arms one digit record with a target index.
@@ -349,8 +350,8 @@ pub unsafe fn fn_806d53f0(record: usize) {
 /// high - three literal byte stores.
 pub unsafe fn fn_806d5400(record: usize, index: u8) {
     platform::write_u8(record, index);
-    platform::write_u8(record + 1, index);
-    platform::write_u8(record + 2, 0);
+    DaLiftRideOffRecord::at(record).set_unk_1(index);
+    DaLiftRideOffRecord::at(record).set_unk_2(0);
 }
 
 /// Tests whether a digit record still has a valid current index.
@@ -364,7 +365,7 @@ pub unsafe fn fn_806d5400(record: usize, index: u8) {
 /// * `record` - three-byte digit record.
 ///
 /// # Returns
-/// 1 when the current index is below 8; otherwise `0xFFFFFFFF` when the
+/// 1 when the current index is below 8; otherwise `1` when the
 /// previous index is below 8, else 0.
 ///
 /// # Side effects
@@ -381,7 +382,7 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
     }
     // observed 0x806D543C: `rlwinm r3,r0,1,31,31` returns 1 when record[1] < 8
     // (sign bit rotated into bit 0), not 0xFFFF_FFFF.
-    (((platform::read_u8(record + 1) as i32 - 8) as u32) >> 31)
+    (((DaLiftRideOffRecord::at(record).unk_1() as i32 - 8) as u32) >> 31)
 }
 
 /// Advances one digit record by one frame.
@@ -399,7 +400,7 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// While the timer byte runs down, hides the panel at the current index (or
+/// When the timer byte is zero, hides the panel at the current index (or
 /// both panels when the indices differ), then moves the current index up and
 /// the previous index down. The timer is armed to 4 and decremented once.
 ///
@@ -412,9 +413,9 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
 /// [`fn_806d5420`] call omits its argument in the export.
 pub unsafe fn fn_806d5450(record: usize, panels: usize) {
     if fn_806d5420(record) != 0 {
-        if platform::read_u8(record + 2) == 0 {
+        if DaLiftRideOffRecord::at(record).unk_2() == 0 {
             let current = platform::read_u8(record) as usize;
-            let previous = platform::read_u8(record + 1) as usize;
+            let previous = DaLiftRideOffRecord::at(record).unk_1() as usize;
             let step = platform::read_f32(crate::platform::rel(0x807C_B684));
             if current == previous {
                 call_f32_u32(0x800D_81D0, step, (panels + current * 0x58) as u32);
@@ -429,12 +430,12 @@ pub unsafe fn fn_806d5450(record: usize, panels: usize) {
             if platform::read_u8(record) < 8 {
                 platform::write_u8(record, platform::read_u8(record) + 1);
             }
-            if platform::read_u8(record + 1) < 8 {
-                platform::write_u8(record + 1, platform::read_u8(record + 1) - 1);
+            if DaLiftRideOffRecord::at(record).unk_1() < 8 {
+                DaLiftRideOffRecord::at(record).set_unk_1(DaLiftRideOffRecord::at(record).unk_1() - 1);
             }
-            platform::write_u8(record + 2, 4);
+            DaLiftRideOffRecord::at(record).set_unk_2(4);
         }
-        platform::write_u8(record + 2, platform::read_u8(record + 2) - 1);
+        DaLiftRideOffRecord::at(record).set_unk_2(DaLiftRideOffRecord::at(record).unk_2() - 1);
     }
 }
 
@@ -529,7 +530,7 @@ pub unsafe fn fn_806d5570(slot: usize, id: u32) {
 /// * `slot` - eight-byte ridden record.
 ///
 /// # Returns
-/// 1 when the counter byte at `+4` is zero, else 0.
+/// 1 when the counter byte at `+4` is non-zero, else 0.
 ///
 /// # Side effects
 /// None.
@@ -538,7 +539,7 @@ pub unsafe fn fn_806d5570(slot: usize, id: u32) {
 /// `slot` must be readable.
 ///
 /// # Confidence
-/// high - the negate-and-shift is the compiler's `byte == 0` test.
+/// high - the negate-and-shift is the compiler's `byte != 0` test.
 pub unsafe fn fn_806d5580(slot: usize) -> u32 {
     let counter = DaLiftRideOffSlot::at(slot).unk_4() as u32;
     // observed: `-(uint)b >> 31`, i.e. the sign bit of `-b`.
@@ -1193,10 +1194,10 @@ pub unsafe fn fn_806d6890(actor: usize) -> u32 {
     loop {
         let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
         while node != 0 {
-            if platform::read_u32(node + 4) != 0 {
+            if DaLiftRideOffNode::at(node).unk_4() != 0 {
                 return 1;
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaLiftRideOffNode::at(node).unk_c() as usize;
         }
         record += 0x5C;
         if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
@@ -1366,12 +1367,12 @@ pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
             count = abi_call5!(
                 crate::platform::rel(0x806D_6950),
                 actor,
-                platform::read_u32(node + 4),
+                DaLiftRideOffNode::at(node).unk_4(),
                 weight.as_mut_ptr() as u32,
                 ids.as_mut_ptr() as u32,
                 count
             );
-            node = platform::read_u32(node + 0x0C) as usize;
+            node = DaLiftRideOffNode::at(node).unk_c() as usize;
         }
         record += 0x5C;
         if record >= end {
@@ -1457,7 +1458,7 @@ pub unsafe fn fn_806d73f0(actor: usize, free: i32) -> usize {
     actor
 }
 
-/// Initialises the sixteen `0x58`-byte records at `+0x4C4` for the first panel.
+/// Initialises the eight `0x58`-byte records at `+0x4C4` for the first panel.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d5970` at `0x806D5970` (276 bytes)
@@ -1476,7 +1477,7 @@ pub unsafe fn fn_806d73f0(actor: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// For every record from `+0x4C4` up to `+0x784` it writes six floats from
-/// `0x807CB6C0..0x807CB6D4`, the six halfword presets
+/// `0x807CB6C0..0x807CB6D4`, the seven halfword presets
 /// `0x80`/`0x300`/`0x40`/`0x20`/`2`/`8`/`0x80`, and calls `0x80088DD0`.
 ///
 /// # Safety
@@ -1506,7 +1507,7 @@ pub unsafe fn fn_806d5970(actor: usize) {
     }
 }
 
-/// Initialises the sixteen `0x58`-byte records at `+0x4C4` for the second panel.
+/// Initialises the eight `0x58`-byte records at `+0x4C4` for the second panel.
 ///
 /// # Original
 /// - Ghidra: `FUN_806d5a90` at `0x806D5A90` (276 bytes)
@@ -1611,7 +1612,7 @@ pub unsafe fn fn_806d65a0(this: usize) {
 /// `this` must be writable over `+0xF00..+0xB4`.
 ///
 /// # Confidence
-/// high - the same oscillator as [`fn_80704050`] on the next slot pair.
+/// high - the same oscillator as [`nice_boat_oscillate_base_height`] on the next slot pair.
 pub unsafe fn fn_806d6530(this: usize) {
     let phase = DaLiftRideOff::at(this).bob_phase().wrapping_sub(0x100);
     DaLiftRideOff::at(this).set_bob_phase(phase);
@@ -1809,7 +1810,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
 /// # Side effects
 /// Writes up to `count + 1` words into `ids`, writes `weight`, arms the ridden
 /// slot ring through [`fn_806d5da0`]/[`fn_806d5e30`], and recurses into chain
-/// links and `0x8005_7CC0`-resolved followers.
+/// links and `0x8016_2D00`-resolved followers.
 ///
 /// # Safety
 /// `node` and every chain link must be readable, `ids` must have room for at
@@ -1893,12 +1894,12 @@ pub unsafe fn fn_806d6950(
         while item != 0 {
             count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(
                 root,
-                platform::read_u32(item + 4) as usize,
+                DaLiftRideOffItem::at(item).unk_4() as usize,
                 weight,
                 ids,
                 count,
             ));
-            item = platform::read_u32(item + 0x6C) as usize;
+            item = DaLiftRideOffItem::at(item).unk_6c() as usize;
         }
     }
 
@@ -1997,7 +1998,8 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
 /// class byte is `1` or `2` and whose virtual `+0x6C` id byte is below `4` is
 /// bucketed by its `+0xAC` distance into eight `48.0`-wide bands starting at
 /// `-192.0`. When `other` is class `1` and its id slot is still empty, the
-/// matching digit record is armed through [`fn_806d5c60`] and the slot is set
+/// band is passed to [`fn_806d5c60`], which arms the first free digit
+/// record, and the slot is set
 /// to `4`. The eight band counters end up at `+0x3A` of the eight `0x58`-byte
 /// panel records from `+0x4C4`.
 ///
@@ -2045,7 +2047,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
     while record < this + DaLiftRideOff::OFFSET_UNK_EF0 {
         let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
         while node != 0 {
-            let actor = platform::read_u32(node + 4) as usize;
+            let actor = DaLiftRideOffNode::at(node).unk_4() as usize;
             let class = DActor::at(actor).kind();
             let mut target = 0usize;
             if class == 1 || class == 2 {
@@ -2088,7 +2090,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
                     }
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaLiftRideOffNode::at(node).unk_c() as usize;
         }
         record += 0x5C;
     }

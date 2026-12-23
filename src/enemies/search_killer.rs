@@ -10,7 +10,7 @@ use crate::game::enemies::*;
 
 /// Second byte-identical copy of the `0xA20`-byte `killer_mag` constructor.
 ///
-/// The export differs from [`fn_80aa62a0`] only in its symbol name; every
+/// The export differs from [`da_en_killer_c_class_init`] only in its symbol name; every
 /// allocation size, offset and call is the same.
 ///
 /// # Original
@@ -25,10 +25,10 @@ use crate::game::enemies::*;
 /// Allocates heap memory and runs the base constructor and holders.
 ///
 /// # Safety
-/// Same requirements as [`fn_80aa62a0`].
+/// Same requirements as [`da_en_killer_c_class_init`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80aa62a0`].
+/// high - byte-identical to [`da_en_killer_c_class_init`].
 pub unsafe fn fn_80aa63e0() -> usize {
     let this = call1(FN_801628C0, 0xA20) as usize;
     if this != 0 {

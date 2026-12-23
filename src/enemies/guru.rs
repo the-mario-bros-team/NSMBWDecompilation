@@ -6,6 +6,17 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnGuru};
+
+/// Module data at `0x80B2_DA20`.
+const F32_80B2DA20: usize = 0x80B2_DA20;
+/// Module data at `0x80B2_DA24`.
+const F32_80B2DA24: usize = 0x80B2_DA24;
+/// Module data at `0x80B2_DA28`.
+const F32_80B2DA28: usize = 0x80B2_DA28;
+/// Module data at `0x80B2_DA2C`.
+const F32_80B2DA2C: usize = 0x80B2_DA2C;
 
 
 /// `daEnGuru_c` `rotate` clip binder.
@@ -20,7 +31,7 @@ use crate::game::enemies::*;
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x5D8` `guru` actor built by [`fn_80a6e4d0`].
+/// * `actor` - the `0x5D8` `guru` actor built by [`da_en_guru_c_class_init`].
 ///
 /// # Side effects
 /// Reads the model at `+0x540`, writes the clip pair into a stack slot bound to
@@ -31,26 +42,26 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the clip name, the three holders and the four calls are explicit.
-pub unsafe fn fn_80a6e930(actor: usize) {
+pub unsafe fn da_en_guru_initialize_state_roll(actor: usize) {
     // observed: only word 0 of the five-word slot is initialised before the
     // attach call; the rest is stack padding in the original frame.
     let mut clip_slot = crate::platform::GuestLocal::new( [0u32; 5]);
-    clip_slot[0] = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(STR_ROTATE) as u32);
+    clip_slot[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnGuru::OFFSET_UNK_540) as u32, crate::platform::rel(STR_ROTATE) as u32);
 
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        (actor + DaEnGuru::OFFSET_UNK_584) as u32,
+        (actor + DaEnGuru::OFFSET_UNK_544) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2DA1C)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaEnGuru::OFFSET_UNK_544) as u32,
+        (actor + DaEnGuru::OFFSET_UNK_584) as u32,
     );
-    call2_f64(FN_801680E0, read_f32(crate::platform::rel(DAT_80B2DA0C)) as f64, (actor + 0x584) as u32);
+    call2_f64(BANM_SET_RATE, read_f32(crate::platform::rel(DAT_80B2DA0C)) as f64, (actor + DaEnGuru::OFFSET_UNK_584) as u32);
 }
 
 /// `daEnGuru_c` per-frame step: advance the rotate animation and the angle.
@@ -76,12 +87,13 @@ pub unsafe fn fn_80a6e930(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the `i16` add and the tail call are explicit.
-pub unsafe fn fn_80a6e9c0(actor: usize) {
-    let vtable = platform::read_u32(actor + 0x544) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + 0x544) as u32);
+pub unsafe fn da_en_guru_execute_state_roll(actor: usize) {
+    let guru = DaEnGuru::at(actor);
+    let vtable = guru.unk_544() as usize;
+    call1(platform::read_u32(vtable + 0x1C) as usize, (actor + DaEnGuru::OFFSET_UNK_544) as u32);
 
     // observed: the turn rate is a signed 16-bit angle increment.
-    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16).wrapping_add(platform::read_u16(actor + 0x5D4));
+    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16).wrapping_add(guru.unk_5d4());
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_z((angle) as i16);
 
     // unknown: 0x80A6EA20 converts the angle to a model matrix but its export
@@ -117,16 +129,17 @@ pub unsafe fn fn_80a6e9c0(actor: usize) {
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object call are explicit.
-pub unsafe fn fn_80a6e4d0() -> usize {
-    let base = call1(FN_801628C0, 0x5D8) as usize;
+pub unsafe fn da_en_guru_c_class_init() -> usize {
+    let base = call1(F_BASE_NW, 0x5D8) as usize;
+    let guru = DaEnGuru::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(VTABLE_GURU));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        call1(FN_80168D10, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, crate::platform::rel(VTABLE_GURU_ROTATE));
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(VTABLE_GURU));
+        call1(D_HEAP_ALLOCATOR_CT, guru.unk_524_addr());
+        guru.set_unk_540(0);
+        call1(MDL_CT, (base + DaEnGuru::OFFSET_UNK_544) as u32);
+        call1(FANM_CT, (base + DaEnGuru::OFFSET_UNK_584) as u32);
+        guru.set_unk_584(crate::platform::rel(VTABLE_GURU_ROTATE));
     }
     base
 }
@@ -157,10 +170,11 @@ pub unsafe fn fn_80a6e4d0() -> usize {
 /// # Confidence
 /// high - asset strings, holder offsets and every call are explicit.
 pub unsafe fn fn_80a6e680(actor: usize) {
+    let guru = DaEnGuru::at(actor);
     // observed: reset the model holder at +0x524.
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        guru.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -168,39 +182,39 @@ pub unsafe fn fn_80a6e680(actor: usize) {
     );
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         crate::platform::rel(STR_GURU) as u32,
         crate::platform::rel(STR_G3D_GURU) as u32,
     );
-    platform::write_u32(actor + 0x540, model);
+    guru.set_unk_540(model);
 
-    let body = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(STR_GURU) as u32);
+    let body = call2(RES_FILE_GET_RES_MDL, (actor + DaEnGuru::OFFSET_UNK_540) as u32, crate::platform::rel(STR_GURU) as u32);
     let mut body_slot = crate::platform::GuestLocal::new( [body, 0, 0, 0]);
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        (actor + DaEnGuru::OFFSET_UNK_544) as u32,
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        guru.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, (actor + DaEnGuru::OFFSET_UNK_544) as u32);
 
-    let mut clip = call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(STR_ROTATE) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnGuru::OFFSET_UNK_540) as u32, crate::platform::rel(STR_ROTATE) as u32);
     let mut body_pair = crate::platform::GuestLocal::new( [body]);
     let mut clip_pair = crate::platform::GuestLocal::new( [clip]);
     call5(
-        FN_801650D0,
-        (actor + 0x584) as u32,
+        ANM_CHR_CREATE,
+        (actor + DaEnGuru::OFFSET_UNK_584) as u32,
         body_pair.as_mut_ptr() as u32,
         clip_pair.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        guru.unk_524_addr(),
         0,
     );
 
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, guru.unk_524_addr());
 }
 
 /// Shared state-object release callback (first of three copies).
@@ -231,9 +245,9 @@ pub unsafe fn fn_80a6e680(actor: usize) {
 /// registrations.
 pub unsafe fn fn_80a6ed10(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -318,18 +332,21 @@ pub unsafe fn fn_80a6ee60(param_1: u32, param_2: u32) {
 /// high - the `72`/`32` radii and the `-3` bias are literal; the `f31` park is
 /// cosmetic and is folded into one `cos`/`sin` pair here.
 pub unsafe fn fn_80a6ea20(this: usize) {
-    let heading = read_i16(this + 0x104);
-    let angle = (heading as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2DA20));
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let guru = DaEnGuru::at(this);
+    let heading = body.angle().z();
+    let angle = (heading as u16) as f32 * read_f32(crate::platform::rel(F32_80B2DA20));
     let cos = w141_cos16(angle);
     let sin = w141_sin16(angle);
 
-    let outer = read_f32(crate::platform::rel(W143_F32_80B2DA24));
-    write_f32(this + 0x164, outer * cos);
-    write_f32(this + 0x168, outer * sin - read_f32(crate::platform::rel(W143_F32_80B2DA28)));
-    write_f32(this + 0x5BC, read_f32(this + 0xAC) + outer * cos);
-    write_f32(this + 0x5C0, read_f32(this + 0xB0) + outer * sin);
+    let outer = read_f32(crate::platform::rel(F32_80B2DA24));
+    act.cc().set_unk_1c(outer * cos);
+    act.cc().set_unk_20(outer * sin - read_f32(crate::platform::rel(F32_80B2DA28)));
+    guru.set_unk_5bc(body.pos().x() + outer * cos);
+    guru.set_unk_5c0(body.pos().y() + outer * sin);
 
-    let inner = read_f32(crate::platform::rel(W143_F32_80B2DA2C));
-    write_f32(this + 0x5C8, read_f32(this + 0xAC) + inner * cos);
-    write_f32(this + 0x5CC, read_f32(this + 0xB0) + inner * sin);
+    let inner = read_f32(crate::platform::rel(F32_80B2DA2C));
+    guru.set_unk_5c8(body.pos().x() + inner * cos);
+    guru.set_unk_5cc(body.pos().y() + inner * sin);
 }

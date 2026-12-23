@@ -7,6 +7,7 @@
 
 use crate::game::worldmap::*;
 use crate::game::layouts::{DAcCursor};
+use crate::game::layouts::{DAcCursorPosition};
 
 
 /// Stores the address of one `0x98`-byte slot into `+0x604`.
@@ -31,7 +32,7 @@ use crate::game::layouts::{DAcCursor};
 ///
 /// # Confidence
 /// high - one multiply, one add and one store, all literal.
-pub unsafe fn fn_8010f7a0(object: usize, index: u32) {
+pub unsafe fn set_lyt(object: usize, index: u32) {
     DAcCursor::at(object).set_unk_604((object + index as usize * 0x98 + 0x144) as u32);
 }
 
@@ -62,7 +63,7 @@ pub unsafe fn fn_8010f7a0(object: usize, index: u32) {
 /// # Confidence
 /// medium - the branch ladder and every store are literal; the SDA roles are
 /// inferred from the surrounding warning code.
-pub unsafe fn fn_8010f600(object: usize) -> u32 {
+pub unsafe fn execute_8010f600(object: usize) -> u32 {
     let previous = platform::read_u8(W103_SDA_5394) as i8;
     let pads = platform::call1(
         W103_FUN_802BC8F0,
@@ -71,8 +72,8 @@ pub unsafe fn fn_8010f600(object: usize) -> u32 {
     let mut outside = pads < 1;
     if !outside {
         let position = platform::read_u32(W103_SDA_7A08) as usize;
-        let width = read_f32(position + 8);
-        let height = read_f32(position + 0xC);
+        let width = DAcCursorPosition::at(position).unk_8();
+        let height = DAcCursorPosition::at(position).unk_c();
         outside = read_f32(W103_R2_5D24) < height
             || height < read_f32(W103_R2_5D28)
             || read_f32(W103_R2_5D2C) < width

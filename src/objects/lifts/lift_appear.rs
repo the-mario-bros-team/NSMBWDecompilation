@@ -46,7 +46,7 @@ use crate::game::layouts::{DLiftAppear};
 /// medium - the arithmetic and stores are literal; the GQR fixed-point
 /// conversion of the `s16` angle is reproduced as a direct `s16`-to-`f64`
 /// conversion.
-pub unsafe fn fn_800bfe90(this: usize) {
+pub unsafe fn calc_boyon(this: usize) {
     let state = read_u8(this + DLiftAppear::OFFSET_UNK_A);
     if state == 1 {
         let height = read_f32(this + DLiftAppear::OFFSET_UNK_4);

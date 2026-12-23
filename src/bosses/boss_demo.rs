@@ -33,7 +33,7 @@ use crate::ui::hud::*;
 ///
 /// # Confidence
 /// high - the null guard, destructor call and free guard are literal.
-pub unsafe fn fn_8001d710(this: usize, flag: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_boss_demo_destruct(this: usize, flag: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if flag > 0 {
@@ -94,7 +94,7 @@ pub unsafe fn fn_8001d710(this: usize, flag: i32) -> usize {
 /// high - the five unrolled probes pass `r3 = [node+0x30]` to slot `+0xC`,
 /// and the failure path returns `r31` (the fourth child) unless the fifth
 /// child is null, in which case it recurses with that child.
-pub unsafe fn fn_8001d850(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_boss_demo_super_id(this: usize) -> usize {
     let mut parent = this;
     for _ in 0..4 {
         let child = platform::read_u32(parent + 0x30) as usize;
@@ -112,7 +112,7 @@ pub unsafe fn fn_8001d850(this: usize) -> usize {
     if child != 0 {
         return parent;
     }
-    platform::in_frame(0x8001_D850u32, || fn_8001d850(child))
+    platform::in_frame(0x8001_D850u32, || s_f_state_virtual_id_da_boss_demo_super_id(child))
 }
 
 /// Compares a name against the object's own name after the first `':'`.
@@ -137,7 +137,7 @@ pub unsafe fn fn_8001d850(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `':'` search, the tail advance and the comparison are literal.
-pub unsafe fn fn_8001d930(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_boss_demo_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
     let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
     if hit != 0 {
@@ -169,7 +169,7 @@ pub unsafe fn fn_8001d930(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the operand permutation is literal, the callee is unresolved.
-pub unsafe fn fn_8001d9f0(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_boss_demo_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
@@ -193,7 +193,7 @@ pub unsafe fn fn_8001d9f0(a: u32, b: u32) {
 /// `a` must be a live object whose embedded descriptor is valid.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_8001d9f0`].
-pub unsafe fn fn_8001da20(a: u32, b: u32) {
+/// medium - byte-identical to [`s_f_state_id_da_boss_demo_execute_state`].
+pub unsafe fn s_f_state_id_da_boss_demo_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

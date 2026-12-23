@@ -124,7 +124,7 @@ pub unsafe fn fn_80a16410(this: usize) {
 ///
 /// # Confidence
 /// high - both gates, the mask operands and the two calls are literal.
-pub unsafe fn fn_80a16760(this: usize) {
+pub unsafe fn execute_state_wait_80a16760(this: usize) {
     if DaEnBigBlock::at(this).scene_latch() != 0
         && (platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & DaEnBigBlock::at(this).unk_35c() == 0
             && platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) == 0)
@@ -164,7 +164,7 @@ pub unsafe fn fn_80a16760(this: usize) {
 ///
 /// # Confidence
 /// high - the masks, the two stores and the three calls are literal.
-pub unsafe fn fn_80a16820(this: usize) {
+pub unsafe fn execute_state_off_disp(this: usize) {
     if platform::read_u32(platform::read_u32(DAT_8042A078) as usize + 4) & DaEnBigBlock::at(this).unk_35c() != 0
         || platform::read_u32(platform::read_u32(DAT_8042A078) as usize) & platform::read_u32(this + DActor::OFFSET_UNK_358) != 0
     {
@@ -213,7 +213,7 @@ pub unsafe fn fn_80a16820(this: usize) {
 /// # Confidence
 /// high - allocation size, both vtables, every offset and the container's
 /// element size/count are literal.
-pub unsafe fn fn_80a15c20() -> usize {
+pub unsafe fn class_init_80a15c20() -> usize {
     let base = call1(FN_801628C0, 0x820) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -246,12 +246,12 @@ pub unsafe fn fn_80a15c20() -> usize {
 /// runs, the word at `+0x604` becomes `0x260` and the height setter
 /// `0x80021690` is called with the spawn `y`.
 ///
-/// Three more words are cleared (`+0xD0..+0xD8`, `+0x320`) and `+0x324` gets
+/// Four more words are cleared (`+0xD0`, `+0xD4`, `+0xD8`, `+0x320`) and `+0x324` gets
 /// `12.0`. The scene byte `0x80429D19` is latched into `+0x81A`, and the
 /// spawn gate decides the first state:
 ///
-/// * gate closed (scene byte clear, or neither player mask matches the actor's
-///   `+0x358`/`+0x35C` words): switch to `0x80B6F318`;
+/// * gate closed (scene byte set, and neither mask test against
+///   `0x80429D20`/`0x80429D24` passes): switch to `0x80B6F318`;
 /// * gate open and the `0x800B0FD0` lookup returns 0: arm `+0x810`, stop the
 ///   animation and switch to `0x80B6F2D8`;
 /// * gate open and the lookup hits: retire through `0x80162510`.
@@ -262,7 +262,7 @@ pub unsafe fn fn_80a15c20() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: brick actor created by [`fn_80a15c20`].
+/// - `this`: brick actor created by [`class_init_80a15c20`].
 ///
 /// # Returns
 /// Always 1.
@@ -434,7 +434,7 @@ pub unsafe fn fn_80a160d0(this: usize) {
 ///
 /// On a hit the two selection byte groups `+0x668..+0x66B` are collapsed into
 /// `+0x81B` (the last byte that is not `0xFF` wins) for whichever of
-/// `+0x67F` (selection 2) or `+0x680 == 2` (selection 3) is set. Then:
+/// `+0x67F` (selection 1) or `+0x680 == 2` (selection 2) is set. Then:
 ///
 /// * `+0x816 == 0` (single brick): request position, run [`fn_80a16410`], play
 ///   the `0x800B1100` effect and retire;

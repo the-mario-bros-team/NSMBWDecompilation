@@ -9,6 +9,7 @@ use crate::game::stage::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftNormalModelDraw};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftNormalModelDrawPoint};
 
 
 // ---------------------------------------------------------------------------
@@ -40,7 +41,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - three copies, one multiply-add and the `0.5f` are literal.
-pub unsafe fn fn_800c0540(actor: usize) {
+pub unsafe fn center_pos_set(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).scale().z().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).speed().x().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + read_f32(W71_F_687C) * read_f32(actor + DActor::OFFSET_UNK_128));
@@ -81,7 +82,7 @@ pub unsafe fn fn_800c0540(actor: usize) {
 ///
 /// # Confidence
 /// high - the three table bases, the strides and all eight calls are literal.
-pub unsafe fn fn_800c0310(this: usize) {
+pub unsafe fn modelset(this: usize) {
     let kind = read_i32(this + DActor::OFFSET_UNK_130) as usize;
     let archive = read_u32(G_ARC_MANAGER) as usize + 4;
     let resource = platform::call3(
@@ -180,7 +181,7 @@ pub unsafe fn fn_800c0310(this: usize) {
 /// medium - every call and offset is literal; the scratch-block layout is
 /// reconstructed from the stack frame and the roles of the four draw helpers are
 /// inferred from their use.
-pub unsafe fn fn_800c0440(this: usize) {
+pub unsafe fn repeat_set(this: usize) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x88]);
     let base = block.as_mut_ptr() as usize;
@@ -234,7 +235,7 @@ pub unsafe fn fn_800c0440(this: usize) {
 ///   `*param_2`/`param_2[1]` store pairs.
 /// - observed: the `GQR3` default-mode blocks around `param_4` are the
 ///   fixed-point-to-single idiom; they are reproduced as `param_4 as f32`,
-///   the same reading as [`fn_800b3000`].
+///   the same reading as [`d_game_com_calc_xy`].
 ///
 /// # Arguments
 /// - `this`: stage block; `+0x128` is the raw distance and `+0x12C` the arm
@@ -256,9 +257,9 @@ pub unsafe fn fn_800c0440(this: usize) {
 /// # Confidence
 /// medium - every offset, constant and sign is literal; the two `GQR3`
 /// dequantisation blocks are reproduced as a plain `i16` to `f32` cast.
-pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
+pub unsafe fn side_pos_set(this: usize, point: usize, flag: u32, angle: i16) {
     let raw = read_f32(W106_F_687C) * read_f32(this + DActor::OFFSET_UNK_128);
-    let y = read_f32(point + 4);
+    let y = DaLiftNormalModelDrawPoint::at(point).unk_4();
     let x = read_f32(point) + raw;
     let base = if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         read_f32(W106_F_6878)
@@ -273,12 +274,12 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
         let cosine = call1_f64(W100_TRIG_COS, radians);
         write_f32(point, crate::platform::fsubs(x as f64, crate::platform::fmuls(distance, cosine) as f64));
         let sine = call1_f64(W102_TRIG_SIN, radians);
-        write_f32(point + 4, crate::platform::fsubs(y as f64, crate::platform::fmuls(distance, sine) as f64));
+        DaLiftNormalModelDrawPoint::at(point).set_unk_4(crate::platform::fsubs(y as f64, crate::platform::fmuls(distance, sine) as f64));
     } else {
         let cosine = call1_f64(W100_TRIG_COS, radians);
         write_f32(point, crate::platform::fadds(x as f64, crate::platform::fmuls(distance, cosine) as f64));
         let sine = call1_f64(W102_TRIG_SIN, radians);
-        write_f32(point + 4, crate::platform::fadds(y as f64, crate::platform::fmuls(distance, sine) as f64));
+        DaLiftNormalModelDrawPoint::at(point).set_unk_4(crate::platform::fadds(y as f64, crate::platform::fmuls(distance, sine) as f64));
     }
 }
 
@@ -290,7 +291,7 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
 ///
 /// The three `u16` angles at `+0x11C..+0x120` rotate everything. Model `+0x20`
 /// uses the `+0xE0..+0xE8` plus `+0xF8..+0x100` position after
-/// [`fn_800c0570`] with flag `0` and a zero translation; model `+0x60` (only
+/// [`side_pos_set`] with flag `0` and a zero translation; model `+0x60` (only
 /// when `+0x124` is set) uses the `+0xEC..+0xF4` position with the same sums
 /// and passes `+0x124` as the first word of the `0x8016A150` vector; model `+0xA0` reuses the first
 /// position, pushes it forward with flag `1`, drops it by `r2-0x6878` when
@@ -328,7 +329,7 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
 /// # Confidence
 /// medium - every offset, call and store is literal; the dropped heading
 /// argument of the first call is the only inference.
-pub unsafe fn fn_800c07b0(this: usize) {
+pub unsafe fn draw_800c07b0(this: usize) {
     let angles = [
         read_u16(this + DBaseActor::OFFSET_ACCEL),
         DaLiftNormalModelDraw::at(this).unk_11e(),
@@ -341,7 +342,7 @@ pub unsafe fn fn_800c07b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + DBaseActor::OFFSET_ANGLE),
     ]);
-    crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, point.as_mut_ptr() as usize, 0, heading));
+    crate::platform::in_frame(0x800C_0570, || side_pos_set(this, point.as_mut_ptr() as usize, 0, heading));
     let translate = [zero, zero, zero];
     w106_bind_model(this, 0x20, &mut point, angles, &translate);
 
@@ -361,7 +362,7 @@ pub unsafe fn fn_800c07b0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DBaseActor::at(this as usize).speed_target().z(),
         crate::game::layouts::DBaseActor::at(this as usize).speed().x() + read_f32(this + DBaseActor::OFFSET_ANGLE),
     ]);
-    crate::platform::in_frame(0x800C_0570, || fn_800c0570(this, third.as_mut_ptr() as usize, 1, heading));
+    crate::platform::in_frame(0x800C_0570, || side_pos_set(this, third.as_mut_ptr() as usize, 1, heading));
     if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         third[2] -= read_f32(W106_F_6878);
     }

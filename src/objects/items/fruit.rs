@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnFruit, FBase};
 use crate::game::layouts::{DaEnFruitActor, DaEnFruitReference, Unk8042A008};
+use crate::game::layouts::{DaEnFruitPosition};
 
 
 /// Advances the four-step blink timer at `+0x674`/`+0x67C` and re-seeds the
@@ -42,7 +43,7 @@ use crate::game::layouts::{DaEnFruitActor, DaEnFruitReference, Unk8042A008};
 ///
 /// # Confidence
 /// high - the branch, table mask and both stores are explicit.
-pub unsafe fn fn_80a5c4b0(actor: usize) {
+pub unsafe fn execute_state_wait_80a5c4b0(actor: usize) {
     let reference = platform::read_u32(DAT_8042A008) as usize;
     if Unk8042A008::at(reference).unk_38() == 0 {
         DaEnFruit::at(actor).set_unk_67c(0);
@@ -437,7 +438,7 @@ pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
 /// `extraout_f1` is not a missing argument.
 pub unsafe fn fn_80a5c660(this: usize, position: usize) {
     DaEnFruit::at(this).set_unk_a4(platform::read_u32(position));
-    platform::write_u32(this + DaEnFruit::OFFSET_UNK_A8, platform::read_u32(position + 4));
+    platform::write_u32(this + DaEnFruit::OFFSET_UNK_A8, DaEnFruitPosition::at(position).unk_4());
 
     let mut slot = 0usize;
     while call2(0x8027_5560, this as u32, slot as u32) < 1 {

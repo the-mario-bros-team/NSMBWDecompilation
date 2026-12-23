@@ -36,7 +36,7 @@ use crate::game::layouts::{AgOwnerChainNode, DBaseActor, DaEnGokubutoBigPileUnde
 /// high - the allocation size, every store and the final class table are
 /// explicit; the class label is inferred from the model bound by
 /// [`fn_80a69270`].
-pub unsafe fn fn_80a69190() -> usize {
+pub unsafe fn da_en_gokubuto_big_pile_under_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6A8) as usize;
     let pile = DaEnGokubutoBigPileUnder::at(actor as usize);
     if actor != 0 {
@@ -77,14 +77,14 @@ pub unsafe fn fn_80a69190() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - first-variant `daikonbouBig` actor from [`fn_80a69190`].
+/// * `actor` - first-variant `daikonbouBig` actor from [`da_en_gokubuto_big_pile_under_c_class_init`].
 ///
 /// # Side effects
 /// Loads a BRRES archive, binds model/animation holders and writes
 /// `+0x540`, `+0x584` and the holder tables.
 ///
 /// # Safety
-/// `actor` must be the live actor created by [`fn_80a69190`].
+/// `actor` must be the live actor created by [`da_en_gokubuto_big_pile_under_c_class_init`].
 ///
 /// # Confidence
 /// high - every model name, holder offset and call is explicit in the export.

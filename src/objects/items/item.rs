@@ -91,7 +91,7 @@ const CLIP_NAME_TABLE: usize = DAT_80B4E4B0;
 /// # Confidence
 /// high - the three additions, the name and the five call arguments are
 /// explicit.
-pub unsafe fn fn_80a855a0(actor: usize) {
+pub unsafe fn play_get_item_effect(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
     write_f32(base, DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).center_offset().x());
@@ -306,7 +306,7 @@ pub unsafe fn fn_80a85cd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two guards and the three constants are explicit.
-pub unsafe fn fn_80a85d20(actor: usize) -> f32 {
+pub unsafe fn calc_z_pos(actor: usize) -> f32 {
     if DActor::at(actor).layer() == 1 {
         return read_f32(crate::platform::rel(DAT_80B2E580));
     }
@@ -354,7 +354,7 @@ pub unsafe fn fn_80a85d60(actor: usize) {
 /// Resets every motion field and switches to the same landing/idle state.
 ///
 /// This is the "item appears and drops" reset: speeds are cleared, the depth
-/// (`pos.z`) comes from [`fn_80a85d20`] (`calcZPos`), and the state change is the
+/// (`pos.z`) comes from [`calc_z_pos`] (`calcZPos`), and the state change is the
 /// one made by [`fn_80a85d60`].
 ///
 /// # Original
@@ -381,7 +381,7 @@ pub unsafe fn fn_80a85e10(actor: usize) {
     DBaseActor::at(actor).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5B4))));
     DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
-    DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+    DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
 
     if call1(crate::platform::rel(0x80A8_9430), actor as u32) == 0 {
         let state = if DaEnItem::at(actor).item_type() == 2 {
@@ -741,7 +741,7 @@ pub unsafe fn fn_80a86330(actor: usize) {
 ///
 /// # Confidence
 /// high - the single call, the store and the return value are explicit.
-pub unsafe fn fn_80a86420(actor: usize) -> bool {
+pub unsafe fn check_water(actor: usize) -> bool {
     let hit = call2(WATER_FLAG_CHECK, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32);
     if hit != 0 {
         DEn::at(actor).set_in_water(true);
@@ -1002,10 +1002,10 @@ pub unsafe fn fn_80a86680(actor: usize) {
 /// # Confidence
 /// high - every phase, both tables and the sound call are explicit. Ghidra
 /// prints `FUN_80a85d20()` without the actor because it lost the parameter;
-/// the call is modelled as [`fn_80a85d20`] with the actor.
+/// the call is modelled as [`calc_z_pos`] with the actor.
 pub unsafe fn fn_80a86750(actor: usize) {
     if DaEnItem::at(actor).pop_phase() == 0 {
-        DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+        DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
         DaEnItem::at(actor).set_pop_timer(0x20);
 
         let rate_684 = platform::read_u32(crate::platform::rel(DAT_80B2E684));
@@ -1134,7 +1134,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip index, the three stores and the copy are explicit.
-pub unsafe fn fn_80a869f0(actor: usize) {
+pub unsafe fn initialize_state_up_move(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 0));
     DaEnItem::at(actor).set_appear_delay(0x1A);
     DaEnItem::at(actor).set_appear_phase(0);
@@ -1165,7 +1165,7 @@ pub unsafe fn fn_80a869f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the thresholds, the two modes and the four calls are explicit.
-pub unsafe fn fn_80a86a50(actor: usize) {
+pub unsafe fn execute_state_up_move(actor: usize) {
     if (DaEnItem::at(actor).follow_mode() as u32) == 1 {
         crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || fn_80a85c70(actor));
     } else if (DaEnItem::at(actor).follow_mode() as u32) == 2 {
@@ -1192,7 +1192,7 @@ pub unsafe fn fn_80a86a50(actor: usize) {
 
 /// Per-frame variant that keeps the item in the `wait` clip while airborne.
 ///
-/// Same follow modes as [`fn_80a86a50`], but [`fn_80a85590`] is called directly
+/// Same follow modes as [`execute_state_up_move`], but [`fn_80a85590`] is called directly
 /// and the landing call is guarded by item state
 /// `+0xD94 != 3`.
 ///
@@ -1212,7 +1212,7 @@ pub unsafe fn fn_80a86a50(actor: usize) {
 ///
 /// # Confidence
 /// high - the two modes, the state guard and the call order are explicit.
-pub unsafe fn fn_80a86b60(actor: usize) {
+pub unsafe fn execute_state_down_move(actor: usize) {
     if (DaEnItem::at(actor).follow_mode() as u32) == 1 {
         crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || fn_80a85c70(actor));
     } else if (DaEnItem::at(actor).follow_mode() as u32) == 2 {
@@ -1254,7 +1254,7 @@ pub unsafe fn fn_80a86b60(actor: usize) {
 ///
 /// # Confidence
 /// medium - the two stage globals and the truncated callee are address-only.
-pub unsafe fn fn_80a86bf0(actor: usize) {
+pub unsafe fn initialize_state_drop_move(actor: usize) {
     DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -1301,7 +1301,7 @@ pub unsafe fn fn_80a86bf0(actor: usize) {
         call2(crate::platform::rel(0x80A8_5200), actor as u32, 1);
         DActor::at(actor).bc().set_unk_4c(f32::from_bits(DBaseActor::at(actor).pos().x().to_bits()));
         call1(crate::platform::rel(0x80A8_6600), actor as u32);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || check_water(actor));
     }
 }
 
@@ -1326,7 +1326,7 @@ pub unsafe fn fn_80a86bf0(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and every call are explicit.
-pub unsafe fn fn_80a86d70(actor: usize) {
+pub unsafe fn execute_state_drop_move(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         call1(crate::platform::rel(0x80A8_5650), actor as u32);
         crate::platform::in_frame(crate::platform::rel(0x80A8_6330u32), || fn_80a86330(actor));
@@ -1371,7 +1371,7 @@ pub unsafe fn fn_80a86d70(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip index, the timer and the two position writes are explicit.
-pub unsafe fn fn_80a86e40(actor: usize) {
+pub unsafe fn initialize_state_red_coin_flash(actor: usize) {
     DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -1388,7 +1388,7 @@ pub unsafe fn fn_80a86e40(actor: usize) {
 
 /// Per-frame fall and wobble handler.
 ///
-/// Repeats the drop placement of [`fn_80a86e40`], decrements the ring timer
+/// Repeats the drop placement of [`initialize_state_red_coin_flash`], decrements the ring timer
 /// `+0xE08`, and toggles the wobble byte `+0xE00` every `14` frames. After six
 /// toggles it stores `pos.z = 600.0` and switches to the `0x80B73738` state.
 ///
@@ -1409,7 +1409,7 @@ pub unsafe fn fn_80a86e40(actor: usize) {
 ///
 /// # Confidence
 /// high - the counter, the parity test and the state record are explicit.
-pub unsafe fn fn_80a86ed0(actor: usize) {
+pub unsafe fn execute_state_red_coin_flash(actor: usize) {
     let player = call1(GET_PLAYER, DaEnItem::at(actor).owner_player()) as usize;
     if player != 0 {
         DBaseActor::at(actor).pos().set_x(f32::from_bits(DBaseActor::at(player).pos().x().to_bits()));
@@ -1468,7 +1468,7 @@ pub unsafe fn fn_80a86ed0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the `0x8042C1B8` multiplier is address-only.
-pub unsafe fn fn_80a87310(actor: usize) {
+pub unsafe fn initialize_state_kinoko_move(actor: usize) {
     if DaEnItem::at(actor).unk_dfb() == 0 {
         DBaseActor::at(actor).speed().set_x(call1_ret_f32(crate::platform::rel(0x80A8_4ED0), actor as u32));
     } else {
@@ -1477,7 +1477,7 @@ pub unsafe fn fn_80a87310(actor: usize) {
     DaEnItem::at(actor).set_unk_df4(1);
     DaEnItem::at(actor).set_unk_e04(1);
 
-    if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor)) {
+    if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || check_water(actor)) {
         let half = read_f32(crate::platform::rel(DAT_80B2E59C));
         let scaled = half * read_f32(DAT_8042C1B8);
         DBaseActor::at(actor).speed_target().set_y(DBaseActor::at(actor).speed_target().y() * half);
@@ -1513,7 +1513,7 @@ pub unsafe fn fn_80a87310(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch, mask and store is explicit.
-pub unsafe fn fn_80a873c0(actor: usize) {
+pub unsafe fn execute_state_kinoko_move(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
@@ -1560,7 +1560,7 @@ pub unsafe fn fn_80a873c0(actor: usize) {
         }
     }
 
-    DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+    DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
     if (DaEnItem::at(actor).unk_d94() as u32) == 3
         && DBaseActor::at(actor).speed().y() <= read_f32(crate::platform::rel(DAT_80B2E4B4))
     {
@@ -1598,7 +1598,7 @@ pub unsafe fn fn_80a873c0(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and the two calls are explicit.
-pub unsafe fn fn_80a875b0(actor: usize) {
+pub unsafe fn initialize_state_star_move(actor: usize) {
     if DaEnItem::at(actor).unk_dfb() == 0 {
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5C0))));
         let side = DActor::at(actor).facing() as usize;
@@ -1613,7 +1613,7 @@ pub unsafe fn fn_80a875b0(actor: usize) {
         actor as u32,
         (actor + DBaseActor::OFFSET_POS) as u32,
     );
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || check_water(actor));
 }
 
 /// Per-frame update of the held-item state that plays the `0x264` sound.
@@ -1624,7 +1624,7 @@ pub unsafe fn fn_80a875b0(actor: usize) {
 /// smoke and emits the sound through `0x80198C30`. Bit `1` sets `+0xEC` to
 /// `-2.0`; bit `2` mirrors `+0x348` and negates `+0xE8`. A successful
 /// collection (`0x80065110`) retires the item, otherwise the y is stepped with
-/// [`fn_80a85d20`] and the fall handler runs.
+/// [`calc_z_pos`] and the fall handler runs.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87640` at `0x80A87640` (408 bytes)
@@ -1645,7 +1645,7 @@ pub unsafe fn fn_80a875b0(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch, mask and call is explicit in the export.
-pub unsafe fn fn_80a87640(actor: usize) {
+pub unsafe fn execute_state_star_move(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
@@ -1701,7 +1701,7 @@ pub unsafe fn fn_80a87640(actor: usize) {
         }
     }
 
-    DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+    DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
     if call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(actor));
     }
@@ -1713,7 +1713,7 @@ pub unsafe fn fn_80a87640(actor: usize) {
 /// Phase `0` clears the pop phase `+0xDC8`, runs the pop machine, nudges
 /// `+0xB0` by `16.0` away from the direction stored in `+0xDAC`, and arms the
 /// `+0xD74` timer. Phases `1`/`2` set the side byte `+0xDF2`, take the y from
-/// [`fn_80a85d20`], arm the pop phase `3` and clear the two motion words.
+/// [`calc_z_pos`], arm the pop phase `3` and clear the two motion words.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a877e0` at `0x80A877E0` (236 bytes)
@@ -1732,7 +1732,7 @@ pub unsafe fn fn_80a87640(actor: usize) {
 ///
 /// # Confidence
 /// high - all three phases and every store are explicit.
-pub unsafe fn fn_80a877e0(actor: usize) {
+pub unsafe fn initialize_state_propeller_move(actor: usize) {
     if DaEnItem::at(actor).unk_dc0() == 0 {
         DaEnItem::at(actor).set_pop_phase(0);
         crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
@@ -1751,7 +1751,7 @@ pub unsafe fn fn_80a877e0(actor: usize) {
             1
         };
         DaEnItem::at(actor).set_go_left(side);
-        DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+        DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
         DaEnItem::at(actor).set_pop_phase(3);
         DaEnItem::at(actor).set_pop_timer(0x20);
         DaEnItem::at(actor).set_unk_dbc(1);
@@ -1783,7 +1783,7 @@ pub unsafe fn fn_80a877e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two countdown tests and every call are explicit.
-pub unsafe fn fn_80a878e0(actor: usize) {
+pub unsafe fn execute_state_propeller_move(actor: usize) {
     if DaEnItem::at(actor).state_timer() != 0 {
         let timer = DaEnItem::at(actor).state_timer() - 1;
         DaEnItem::at(actor).set_state_timer(timer);
@@ -1806,7 +1806,7 @@ pub unsafe fn fn_80a878e0(actor: usize) {
 ///
 /// Type `0xB` sets the drop variant `+0xDAC = 2`, clears the pop phase, runs
 /// the pop machine and uses `4000.0` as y. Every other type takes the y from
-/// [`fn_80a85d20`], clears the motion words and sets `+0xEC = 4.0`. Both paths
+/// [`calc_z_pos`], clears the motion words and sets `+0xEC = 4.0`. Both paths
 /// arm the `+0xDD4`/`+0xDD6` timers, the appear delay and the contact test;
 /// the non-`0xB` path also arms the `out2` clip and halves a fresh contact.
 ///
@@ -1827,14 +1827,14 @@ pub unsafe fn fn_80a878e0(actor: usize) {
 ///
 /// # Confidence
 /// high - both type paths and the damped-contact block are explicit.
-pub unsafe fn fn_80a87980(actor: usize) {
+pub unsafe fn initialize_state_egg_create_up(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         DaEnItem::at(actor).set_unk_dac(2);
         DaEnItem::at(actor).set_pop_phase(0);
         crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
         DBaseActor::at(actor).pos().set_z(read_f32(crate::platform::rel(DAT_80B2E5C8)));
     } else {
-        DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+        DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
         DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5C0))));
         DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -1849,7 +1849,7 @@ pub unsafe fn fn_80a87980(actor: usize) {
 
     if DaEnItem::at(actor).item_type() != 0xB {
         call1(crate::platform::rel(0x80A8_6600), actor as u32);
-        if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor)) {
+        if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || check_water(actor)) {
             let half = read_f32(crate::platform::rel(DAT_80B2E59C));
             let scaled = half * read_f32(DAT_8042C1B8);
             let speed = DBaseActor::at(actor).speed().y() * half;
@@ -1885,7 +1885,7 @@ pub unsafe fn fn_80a87980(actor: usize) {
 /// # Confidence
 /// high - both type paths, the input bit and the collection branch are
 /// explicit.
-pub unsafe fn fn_80a87a90(actor: usize) {
+pub unsafe fn execute_state_egg_create_up(actor: usize) {
     if DaEnItem::at(actor).unk_dbc() == 0 {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
@@ -1911,7 +1911,7 @@ pub unsafe fn fn_80a87a90(actor: usize) {
         crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
 
         if call1(HASAMARE_BG_CHECK, actor as u32) == 0 {
-            DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+            DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
             if DaEnItem::at(actor).unk_dd6() == 0
                 && call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0
             {
@@ -1946,7 +1946,7 @@ pub unsafe fn fn_80a87a90(actor: usize) {
 ///
 /// # Confidence
 /// high - the two speed constants and the timer are explicit.
-pub unsafe fn fn_80a87bb0(actor: usize) {
+pub unsafe fn initialize_state_obliquely_move(actor: usize) {
     let side = DActor::at(actor).facing() as usize;
     DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B8) + side * 4)));
     if (DaEnItem::at(actor).unk_d94() as u32) == 5 {
@@ -1956,7 +1956,7 @@ pub unsafe fn fn_80a87bb0(actor: usize) {
     }
     DaEnItem::at(actor).set_unk_dd8(8);
     call1(crate::platform::rel(0x80A8_6600), actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || check_water(actor));
 }
 
 /// Per-frame update of the ground-move state.
@@ -1980,7 +1980,7 @@ pub unsafe fn fn_80a87bb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the countdown and the three exit calls are explicit.
-pub unsafe fn fn_80a87c40(actor: usize) {
+pub unsafe fn execute_state_obliquely_move(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
@@ -2020,7 +2020,7 @@ pub unsafe fn fn_80a87c40(actor: usize) {
 ///
 /// # Confidence
 /// high - every store is explicit.
-pub unsafe fn fn_80a87cc0(actor: usize) {
+pub unsafe fn initialize_state_meter_drop_move(actor: usize) {
     DBaseActor::at(actor).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5B0))));
     DBaseActor::at(actor).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -2055,7 +2055,7 @@ pub unsafe fn fn_80a87cc0(actor: usize) {
 ///
 /// # Confidence
 /// high - the float guard and the two timers are explicit.
-pub unsafe fn fn_80a87d50(actor: usize) {
+pub unsafe fn execute_state_meter_drop_move(actor: usize) {
     if DaEnItem::at(actor).unk_dd8() == 0 {
         call1(crate::platform::rel(0x80A8_5650), actor as u32);
     }
@@ -2077,7 +2077,7 @@ pub unsafe fn fn_80a87d50(actor: usize) {
 /// The hover branch drops `+0xB0` by `32.0`, clears `+0xEC` and writes the
 /// AABB `0/16/0/32` plus extents `272/272/96/96`. The other branch sets the
 /// upward speed `3.0`, the `0x1C` timer, the release speed and the turn rate.
-/// Both then run the contact test and [`fn_80a85d20`]; the hover branch
+/// Both then run the contact test and [`calc_z_pos`]; the hover branch
 /// finishes with the `-0.0625` animation step and the `-2.0` fall speed.
 ///
 /// # Original
@@ -2096,7 +2096,7 @@ pub unsafe fn fn_80a87d50(actor: usize) {
 ///
 /// # Confidence
 /// high - both variants and every constant are explicit.
-pub unsafe fn fn_80a87de0(actor: usize) {
+pub unsafe fn initialize_state_coin_jump(actor: usize) {
     if DaEnItem::at(actor).unk_d98() == 3 {
         let y = DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(DAT_80B2E6B0));
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -2118,8 +2118,8 @@ pub unsafe fn fn_80a87de0(actor: usize) {
         DBaseActor::at(actor).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor));
-    DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || check_water(actor));
+    DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
     DEn::at(actor).set_in_water(false);
 
     if DaEnItem::at(actor).unk_d98() == 3 {
@@ -2156,7 +2156,7 @@ pub unsafe fn fn_80a87de0(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer, the two score paths and the retire call are explicit.
-pub unsafe fn fn_80a87f20(actor: usize) {
+pub unsafe fn execute_state_coin_jump(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
@@ -2217,7 +2217,7 @@ pub unsafe fn fn_80a87f20(actor: usize) {
 ///
 /// # Confidence
 /// high - the single guard and the three calls are explicit.
-pub unsafe fn fn_80a88040(actor: usize) {
+pub unsafe fn execute_state_control_move(actor: usize) {
     if DaEnItem::at(actor).unk_dfe() != 0 {
         fn_80a865e0(actor);
         crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
@@ -2249,7 +2249,7 @@ pub unsafe fn fn_80a88040(actor: usize) {
 ///
 /// # Confidence
 /// high - every store and the five call arguments are explicit.
-pub unsafe fn fn_80a88090(actor: usize) {
+pub unsafe fn initialize_state_free_drop(actor: usize) {
     DBaseActor::at(actor).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5B0))));
     DBaseActor::at(actor).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -2295,7 +2295,7 @@ pub unsafe fn fn_80a88090(actor: usize) {
 ///
 /// # Confidence
 /// high - the countdown and all five calls are explicit.
-pub unsafe fn fn_80a88150(actor: usize) {
+pub unsafe fn execute_state_free_drop(actor: usize) {
     if DaEnItem::at(actor).state_timer() != 0 {
         let timer = DaEnItem::at(actor).state_timer() - 1;
         DaEnItem::at(actor).set_state_timer(timer);
@@ -2332,7 +2332,7 @@ pub unsafe fn fn_80a88150(actor: usize) {
 ///
 /// # Confidence
 /// high - both type paths and every store are explicit.
-pub unsafe fn fn_80a881d0(actor: usize) {
+pub unsafe fn initialize_state_obliquely_jump_move(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         DBaseActor::at(actor).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E590))));
         DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E670))));
@@ -2401,7 +2401,7 @@ pub unsafe fn fn_80a881d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both paths and the four-bit mask are explicit.
-pub unsafe fn fn_80a88300(actor: usize) {
+pub unsafe fn execute_state_obliquely_jump_move(actor: usize) {
     if DaEnItem::at(actor).state_timer() != 0 {
         let timer = DaEnItem::at(actor).state_timer() - 1;
         DaEnItem::at(actor).set_state_timer(timer);
@@ -2455,12 +2455,12 @@ pub unsafe fn fn_80a88300(actor: usize) {
 
 /// Chooses the launch velocity for item type `0xB` or for the bounce state.
 ///
-/// Type `0xB` takes the y from [`fn_80a85d20`] and either a randomised
+/// Type `0xB` takes the y from [`calc_z_pos`] and either a randomised
 /// horizontal/vertical pair (`0.5 + rand(0.5)`, `3.5 + rand(1.1) - 1.0`) when
 /// `+0xDA8 == 0`, or the side-symmetric `1.8` tilt with `2.5` at `+0xEC`.
 /// Other types use `0.3 + rand(0.7)` with `2.5 + rand(2.1)` on the randomised
 /// path, or the `1.8` tilt with `3.4` on the fixed path. The chosen state is
-/// then armed through [`fn_80a881d0`].
+/// then armed through [`initialize_state_obliquely_jump_move`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88480` at `0x80A88480` (360 bytes)
@@ -2472,7 +2472,7 @@ pub unsafe fn fn_80a88300(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0xB4`, `+0xE8`, `+0xEC`, `+0xF0`, `+0xD7C` and calls
-/// [`fn_80a881d0`]. The Ghidra GQR save/restore pseudo-ops are not real calls
+/// [`initialize_state_obliquely_jump_move`]. The Ghidra GQR save/restore pseudo-ops are not real calls
 /// and are omitted.
 ///
 /// # Safety
@@ -2481,9 +2481,9 @@ pub unsafe fn fn_80a88300(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit, but the `0x800B2F10` jitter helper is
 /// modelled from its call shape only.
-pub unsafe fn fn_80a88480(actor: usize) {
+pub unsafe fn initialize_state_block_appear_multi_jump_up(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
-        DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+        DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
         let speed = read_f32(crate::platform::rel(DAT_80B2E5E4));
         if DaEnItem::at(actor).unk_da8() == 0 {
             let jitter = call1_f64_ret_f32(0x800B_2F10, read_f32(crate::platform::rel(DAT_80B2E59C)) as f64) as f64;
@@ -2495,7 +2495,7 @@ pub unsafe fn fn_80a88480(actor: usize) {
             DBaseActor::at(actor).speed().set_x(x as f32);
             DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
             DBaseActor::at(actor).speed().set_y((read_f32(crate::platform::rel(DAT_80B2E5C4)) as f64 + jitter2) as f32 - read_f32(crate::platform::rel(DAT_80B2E590)));
-            crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || fn_80a881d0(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || initialize_state_obliquely_jump_move(actor));
             DaEnItem::at(actor).set_pop_timer(0x40);
             return;
         }
@@ -2519,7 +2519,7 @@ pub unsafe fn fn_80a88480(actor: usize) {
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E6DC))));
         DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || fn_80a881d0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || initialize_state_obliquely_jump_move(actor));
 }
 
 /// Enters the bounce state, with a special path for item type `0xB`.
@@ -2538,7 +2538,7 @@ pub unsafe fn fn_80a88480(actor: usize) {
 /// * `actor` - item entering the bounce.
 ///
 /// # Side effects
-/// Many field writes, the `0x800B2F10` jitter calls, [`fn_80a881d0`] and the
+/// Many field writes, the `0x800B2F10` jitter calls, [`initialize_state_obliquely_jump_move`] and the
 /// contact test.
 ///
 /// # Safety
@@ -2547,10 +2547,10 @@ pub unsafe fn fn_80a88480(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit, but the jitter helper is modelled from its
 /// call shape only.
-pub unsafe fn fn_80a88610(actor: usize) {
+pub unsafe fn initialize_state_block_appear_multi_jump_down(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         DBaseActor::at(actor).pos().set_y(DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(DAT_80B2E58C)));
-        DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+        DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
         DaEnItem::at(actor).set_unk_dac(3);
         DaEnItem::at(actor).set_pop_phase(2);
         DaEnItem::at(actor).set_appear_delay(2);
@@ -2601,8 +2601,8 @@ pub unsafe fn fn_80a88610(actor: usize) {
             DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E670))));
             DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         }
-        crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || fn_80a881d0(actor));
-        if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || fn_80a86420(actor)) {
+        crate::platform::in_frame(crate::platform::rel(0x80A8_81D0u32), || initialize_state_obliquely_jump_move(actor));
+        if crate::platform::in_frame(crate::platform::rel(0x80A8_6420u32), || check_water(actor)) {
             let half = read_f32(crate::platform::rel(DAT_80B2E59C));
             let scaled = half * read_f32(DAT_8042C1B8);
             let speed = DBaseActor::at(actor).speed().y() * half;
@@ -2617,7 +2617,7 @@ pub unsafe fn fn_80a88610(actor: usize) {
 /// Dispatches the per-frame update between the `0xB` and the generic paths.
 ///
 /// Type `0xB` runs the timer, base, appear and pop steps directly; every other
-/// type forwards to [`fn_80a88300`] with the same actor.
+/// type forwards to [`execute_state_obliquely_jump_move`] with the same actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88810` at `0x80A88810` (164 bytes)
@@ -2629,14 +2629,14 @@ pub unsafe fn fn_80a88610(actor: usize) {
 ///
 /// # Side effects
 /// The `0xB` path runs five helpers; the other path forwards to
-/// [`fn_80a88300`].
+/// [`execute_state_obliquely_jump_move`].
 ///
 /// # Safety
 /// The actor and its class vtable must be live.
 ///
 /// # Confidence
 /// high - the type guard and both paths are explicit.
-pub unsafe fn fn_80a88810(actor: usize) {
+pub unsafe fn execute_state_block_appear_multi_jump_down(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         if DaEnItem::at(actor).state_timer() != 0 {
             let timer = DaEnItem::at(actor).state_timer() - 1;
@@ -2655,7 +2655,7 @@ pub unsafe fn fn_80a88810(actor: usize) {
         crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
         crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_8300u32), || fn_80a88300(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_8300u32), || execute_state_obliquely_jump_move(actor));
     }
 }
 
@@ -2684,7 +2684,7 @@ pub unsafe fn fn_80a88810(actor: usize) {
 ///
 /// # Confidence
 /// high - both variants and every constant are explicit.
-pub unsafe fn fn_80a888c0(actor: usize) {
+pub unsafe fn initialize_state_big_coin_jump(actor: usize) {
     if DaEnItem::at(actor).unk_d98() == 3 {
         let y = DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(DAT_80B2E628));
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -2714,7 +2714,7 @@ pub unsafe fn fn_80a888c0(actor: usize) {
         actor as u32,
         (actor + DBaseActor::OFFSET_POS) as u32,
     );
-    DBaseActor::at(actor).pos().set_z(fn_80a85d20(actor));
+    DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
     DEn::at(actor).set_in_water(false);
 
     if DaEnItem::at(actor).unk_d98() == 3 {
@@ -2750,7 +2750,7 @@ pub unsafe fn fn_80a888c0(actor: usize) {
 /// # Confidence
 /// medium - the two `main.dol` tables are address-only; their element types are
 /// `// unknown:`.
-pub unsafe fn fn_80a88a20(actor: usize) {
+pub unsafe fn execute_state_big_coin_jump(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
 
@@ -2776,7 +2776,7 @@ pub unsafe fn fn_80a88a20(actor: usize) {
 /// velocity words `+0xDC/+0xE0/+0xE4` from owner `+0x8F8`. If the item is
 /// still attached (`0x80A85650` non-zero), the `0x800B1100` effect/score
 /// request runs with the two words at `+0xC00`/`+0xC04`. The tail takes the y
-/// from [`fn_80a85d20`], adding `80.0` when no player carries the item.
+/// from [`calc_z_pos`], adding `80.0` when no player carries the item.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88d50` at `0x80A88D50` (204 bytes)
@@ -2795,7 +2795,7 @@ pub unsafe fn fn_80a88a20(actor: usize) {
 ///
 /// # Confidence
 /// medium - the `0x800B1100` argument roles are inferred from the call shape.
-pub unsafe fn fn_80a88d50(actor: usize) {
+pub unsafe fn execute_state_akoya_link_wait(actor: usize) {
     // observed: `0x80A88D64 bl 0x80162590` runs with r3 still holding the actor
     // (the prologue only does `mr r31,r3`), and the callee's first instruction
     // is `lwz r3,0x10(r3)`; the query therefore takes `this`.
@@ -2823,7 +2823,7 @@ pub unsafe fn fn_80a88d50(actor: usize) {
         call1(crate::platform::rel(0x80A8_5590), actor as u32);
     }
 
-    let release_y = fn_80a85d20(actor);
+    let release_y = calc_z_pos(actor);
     DBaseActor::at(actor).pos().set_z(release_y);
     if DActor::at(actor).layer() == 0 {
         DBaseActor::at(actor).pos().set_z(release_y + read_f32(crate::platform::rel(DAT_80B2E628)));
@@ -2882,7 +2882,7 @@ pub unsafe fn fn_80a86600(actor: usize) {
 ///
 /// # Confidence
 /// high - the call, the two constants and the copied height are explicit.
-pub unsafe fn fn_80a86b00(actor: usize) {
+pub unsafe fn initialize_state_down_move(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 2));
     DaEnItem::at(actor).set_appear_delay(0x1A);
     DaEnItem::at(actor).set_appear_phase(0);
@@ -3031,7 +3031,7 @@ pub unsafe fn fn_80a85ef0(this: usize) {
 /// # Confidence
 /// high - the nine words are decoded from the ELF and the tail branch is
 /// confirmed by the REL import addend `0x800D8B00`.
-pub unsafe fn fn_80a863d0(this: usize) {
+pub unsafe fn play_get_item_quake(this: usize) {
     let player = DaEnItem::at(this).unk_dff() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
     let _ = call6(W139_FN_800D8B00, object, player, 7, 2, 0, 0);
@@ -3059,7 +3059,7 @@ pub unsafe fn fn_80a863d0(this: usize) {
 /// import addend) are exact, but the callee has no `main.dol` export, so its
 /// role is inferred from its position after `FUN_800d8c60` and its identical
 /// `extsb.` player test.
-pub unsafe fn fn_80a86400(this: usize) {
+pub unsafe fn start_get_item_shock(this: usize) {
     let player = DaEnItem::at(this).unk_dff() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
     // observed: the callee saves only r3..r6, so the r7 fill is documented but
@@ -3092,8 +3092,8 @@ pub unsafe fn fn_80a86400(this: usize) {
 ///
 /// # Side effects
 /// May clear `+0xBEC` and `+0xDFF`, plays SE `0x116` through `0x80198C30`, and
-/// calls `0x800E24B0`/`0x800A7860`/`0x80162510` plus [`fn_80a863d0`],
-/// [`fn_80a86400`] and [`fn_80a855a0`].
+/// calls `0x800E24B0`/`0x800A7860`/`0x80162510` plus [`play_get_item_quake`],
+/// [`start_get_item_shock`] and [`play_get_item_effect`].
 ///
 /// # Safety
 /// `this`, the player object and the player's vtable must be valid.
@@ -3102,7 +3102,7 @@ pub unsafe fn fn_80a86400(this: usize) {
 /// high - the guard pair, the six state arms, the `kind`-to-clip table and both
 /// hit values are literal; only the `0x8005F900` slot argument is inferred from
 /// the `extsb` staged in `r3` at `0x80A85680`.
-pub unsafe fn fn_80a85650(this: usize) -> u32 {
+pub unsafe fn collect_item(this: usize) -> u32 {
     if DaEnItem::at(this).unk_bec() == 0 {
         return 0;
     }
@@ -3120,7 +3120,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
 
     let state = DaEnItem::at(this).item_type();
     if state == 6 {
-        fn_80a863d0(this);
+        play_get_item_quake(this);
         w144_actor_vcall(player as u32, 0x418);
         call4(
             W145_FN_800E24B0,
@@ -3129,7 +3129,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
             slot as u32,
             1,
         );
-        crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || fn_80a855a0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || play_get_item_effect(this));
         call1(DELETE_REQUEST, this as u32);
         return 1;
     }
@@ -3141,7 +3141,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
     }
 
     if state == 2 {
-        fn_80a863d0(this);
+        play_get_item_quake(this);
         let target = call1(W145_FN_8005FB90, slot as u32) as usize;
         if target != 0 {
             let vtable = platform::read_u32(target + DBase::OFFSET_VPTR) as usize;
@@ -3160,7 +3160,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
             platform::read_u32(DAT_80429F10),
             slot as u32,
         );
-        crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || fn_80a855a0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || play_get_item_effect(this));
         call1(DELETE_REQUEST, this as u32);
         return 1;
     }
@@ -3220,7 +3220,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
     }
 
     if hit == 2 && index != 6 {
-        fn_80a863d0(this);
+        play_get_item_quake(this);
         let mut position = crate::platform::GuestLocal::new( [0u8; 16]);
         call2(
             0x8006_A4B0,
@@ -3237,7 +3237,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
     }
 
     if hit == 1 {
-        fn_80a86400(this);
+        start_get_item_shock(this);
         call2(
             W145_FN_800A7860,
             platform::read_u32(DAT_80429F10),
@@ -3252,7 +3252,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
         slot as u32,
         1,
     );
-    crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || fn_80a855a0(this));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_55A0u32), || play_get_item_effect(this));
     call1(DELETE_REQUEST, this as u32);
     1
 }
@@ -3295,7 +3295,7 @@ pub unsafe fn fn_80a85650(this: usize) -> u32 {
 /// `docs/REL_ELF_MAPPING.md`; every other branch, step and constant is literal.
 /// The export's `+0xE04 != 0 || +0xDF4 == 0` test is kept (the specification's
 /// "and" reading is wrong; `0x80A873C0` carries the identical branch).
-pub unsafe fn fn_80a87030(this: usize) {
+pub unsafe fn execute_state_wait_80a87030(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
     fn_80a85c30(this);
@@ -3362,7 +3362,7 @@ pub unsafe fn fn_80a87030(this: usize) {
     }
 
     if DaEnItem::at(this).unk_da0() == 0 {
-        DBaseActor::at(this).pos().set_z(fn_80a85d20(this));
+        DBaseActor::at(this).pos().set_z(calc_z_pos(this));
     }
 
     if DaEnItem::at(this).unk_d94() == 3 {
@@ -3384,7 +3384,7 @@ pub unsafe fn fn_80a87030(this: usize) {
 
     fn_80a85590(this);
     crate::platform::in_frame(crate::platform::rel(0x80A8_5520u32), || fn_80a85520(this));
-    if crate::platform::in_frame(crate::platform::rel(0x80A8_5650u32), || fn_80a85650(this)) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A8_5650u32), || collect_item(this)) == 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(this));
     }
     DaEnItem::at(this).set_unk_df4(armed as u8);
@@ -3425,7 +3425,7 @@ pub unsafe fn fn_80a87030(this: usize) {
 /// `GQR3 = 0x00050005`, the `1/256`, `16.0` and `20.0` constants are literal,
 /// and the `y` term adds `16.0` after the single-precision narrowing exactly as
 /// the export shows.
-pub unsafe fn fn_80a88bc0(this: usize) {
+pub unsafe fn execute_state_big_coin_break(this: usize) {
     let zero = read_f32(crate::platform::rel(0x80B2_E4B4));
     let scroll = DaEnItem::at(this).unk_d60() - read_f32(crate::platform::rel(0x80B2_E5DC));
     DaEnItem::at(this).set_unk_d60(scroll);
@@ -3720,7 +3720,7 @@ pub unsafe fn fn_80a89460(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same shape as [`fn_80ab4fc0`] and
-/// [`fn_80a41dc0`]; both calls and the guard are explicit.
+/// [`state_init_or_teardown`]; both calls and the guard are explicit.
 pub unsafe fn fn_80a8a5c0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -3798,7 +3798,7 @@ pub unsafe fn fn_80a8a680() -> usize {
 /// owner, and returns the *previous* object when the call is non-zero. After
 /// five successful links the function recurses on the sixth owner instead of
 /// looping; the original nests five identical blocks. This is the same body as
-/// [`fn_80a41f80`] in the coin block.
+/// [`find_ready_owner`] in the coin block.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8a770` at `0x80A8A770` (224 bytes)
@@ -3836,7 +3836,7 @@ pub unsafe fn fn_80a8a770(actor: usize) -> usize {
 ///
 /// `0x802E1C40` finds `':'` and the code skips it. The same suffix is extracted
 /// from virtual slot `+0x20` on the actor, then `0x802E1AB4` (string compare)
-/// decides equality. This is [`fn_80a42060`] without the null guard on the
+/// decides equality. This is [`actor_name_suffix_equals`] without the null guard on the
 /// actor's own colon.
 ///
 /// # Original
@@ -3901,7 +3901,7 @@ pub unsafe fn fn_80a8a850(actor: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - every size, vtable, offset and store value is literal.
-pub unsafe fn fn_80a83de0() -> usize {
+pub unsafe fn class_init_80a83de0() -> usize {
     let base = call1(FN_801628C0, 0x0E68) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -4416,7 +4416,7 @@ pub unsafe fn fn_80a84f10(this: usize, index: u32) {
 
 // --- 131b.8 `0x80A84A00` 10-link chain emitter ------------------------------
 
-/// Renders the ten spiral links of the actor whose solver is [`fn_80a88bc0`].
+/// Renders the ten spiral links of the actor whose solver is [`execute_state_big_coin_break`].
 ///
 /// The `+0xE00` done flag short-circuits to `1`; the `+0xDF7` release flag
 /// selects either the release-only path (finalise `+0x544`, plus the `+0xE48`

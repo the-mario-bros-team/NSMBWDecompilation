@@ -41,7 +41,7 @@ use crate::game::layouts::{DCollectionCoinRecord, DCollectionCoinSlot, DCollecti
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:`
 /// from the adjacent `dCharacterChangeSelectContents_c` table and vtable family.
-pub unsafe fn fn_806068e0(actor: usize) -> usize {
+pub unsafe fn d_collection_coin_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807D_23F0));
@@ -107,7 +107,7 @@ pub unsafe fn fn_806068e0(actor: usize) -> usize {
 //   `+0x7C` 24 per-column pane records (four bytes each, indices 0..0x17),
 //   `+0xB44` the selected column, `+0xB48` the number of available columns and
 //   `+0xB51` nine per-column availability bytes.
-// Start with [`fn_80606ec0`] (the layout) and [`fn_80607680`] (the refresh).
+// Start with [`fn_80606ec0`] (the layout) and [`initialize_state_initial`] (the refresh).
 // ---------------------------------------------------------------------------
 
 /// Loads the `worldCollectionCoin_21` layout and binds its panes.
@@ -575,13 +575,13 @@ pub unsafe fn fn_80607590(screen: usize, slot: usize) {
 /// `// inferred:` from the `0xC0`/`0x10` strides of the caller's tables.
 pub unsafe fn fn_80607620(screen: usize, slot: usize, row: usize, column: usize) {
     let record = ptr_at(screen + slot * 4 + 0x7C);
-    platform::write_u8(record + 0x289, 1);
-    platform::write_u8(record + 0x28B, 1);
-    platform::write_u8(record + 0x28A, 0);
+    DCollectionCoinRecord::at(record as usize).set_unk_289(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_28b(1);
+    DCollectionCoinRecord::at(record as usize).set_unk_28a(0);
     let source = screen + row * 0xC0 + column * 0x10;
-    platform::write_u32(record + 0x27C, DCollectionCoinSource::at(source as usize).unk_47c());
-    platform::write_u32(record + 0x280, DCollectionCoinSource::at(source as usize).unk_480());
-    platform::write_u32(record + 0x284, DCollectionCoinSource::at(source as usize).unk_484());
+    DCollectionCoinRecord::at(record as usize).set_unk_27c(DCollectionCoinSource::at(source as usize).unk_47c());
+    DCollectionCoinRecord::at(record as usize).set_unk_280(DCollectionCoinSource::at(source as usize).unk_480());
+    DCollectionCoinRecord::at(record as usize).set_unk_284(DCollectionCoinSource::at(source as usize).unk_484());
 }
 
 /// Refreshes all 24 coin-column pane records from the selected column.
@@ -607,7 +607,7 @@ pub unsafe fn fn_80607620(screen: usize, slot: usize, row: usize, column: usize)
 ///
 /// # Confidence
 /// high - the 12-iteration loop and both index forms are literal.
-pub unsafe fn fn_80607680(screen: usize) {
+pub unsafe fn initialize_state_initial(screen: usize) {
     abi_call3!(0x800C_93D0, screen + 0xE0, 1, 0);
     abi_call3!(0x800C_93D0, screen + 0xE0, 2, 0);
     abi_call3!(0x800C_93D0, screen + 0xE0, 0, 0);
@@ -636,7 +636,7 @@ pub unsafe fn fn_80607680(screen: usize) {
 // players by twelve characters), the selected column at `+0xB44`, the
 // unlocked-column bytes at `+0xB51..+0xB59`, the saved row order at `+0x7C`
 // (copied into both layouts) and the transition words at `+0xB3C`/`+0xB40`.
-// Start with [`fn_80607740`] (the table build) and [`fn_80607a50`] (the pane
+// Start with [`execute_state_initial`] (the table build) and [`execute_state_on_stage_setup_80607a50`] (the pane
 // refresh).
 // ---------------------------------------------------------------------------
 
@@ -672,7 +672,7 @@ pub unsafe fn fn_80607680(screen: usize) {
 /// # Confidence
 /// medium - the loops, strides and calls are literal; the table/field roles are
 /// `// inferred:` from the colocated refresh helpers.
-pub unsafe fn fn_80607740(screen: usize) {
+pub unsafe fn execute_state_initial(screen: usize) {
     let save = abi_call2!(
         0x800E_0380,
         platform::read_u32(0x8042_A040),
@@ -747,7 +747,7 @@ pub unsafe fn fn_80607740(screen: usize) {
 ///
 /// # Confidence
 /// high - the loop, the two helper calls and every store are literal.
-pub unsafe fn fn_80607a50(screen: usize) {
+pub unsafe fn execute_state_on_stage_setup_80607a50(screen: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8060_72E0u32), || fn_806072e0(screen));
     crate::platform::in_frame(crate::platform::rel(0x8060_74E0u32), || fn_806074e0(screen));
 
@@ -789,7 +789,7 @@ pub unsafe fn fn_80607a50(screen: usize) {
 ///
 /// # Confidence
 /// high - the scan, both flags and the three animation starts are literal.
-pub unsafe fn fn_80607b10(screen: usize) {
+pub unsafe fn initialize_state_open_anime_end_wait(screen: usize) {
     let cursor = DCollectionCoin::at(screen).unk_b44();
     let has_previous = cursor > 0;
 
@@ -841,7 +841,7 @@ pub unsafe fn fn_80607b10(screen: usize) {
 ///
 /// # Confidence
 /// high - the two guards and the dispatch are literal.
-pub unsafe fn fn_80607bc0(screen: usize) {
+pub unsafe fn execute_state_open_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + 0xE0, 0xFFFF_FFFF) == 0
         && platform::read_u8(ptr_at(screen + 0xDC) + 0x256) == 0
     {
@@ -875,11 +875,11 @@ pub unsafe fn fn_80607bc0(screen: usize) {
 /// # Confidence
 /// medium - the flag bits and the record path are literal; the two destinations
 /// are named from the wave-63 cursor helpers.
-pub unsafe fn fn_80607c50(screen: usize) {
+pub unsafe fn execute_state_key_wait(screen: usize) {
     let frames = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let record = ptr_at(frames + index * 4 + 4);
-    let flags = platform::read_u32(record + 0x1C);
+    let flags = DCollectionCoinRecord::at(record as usize).unk_1c();
 
     if flags & 8 != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8060_7380u32), || fn_80607380(screen));
@@ -915,7 +915,7 @@ pub unsafe fn fn_80607c50(screen: usize) {
 ///
 /// # Confidence
 /// high - the branch, the twelve-iteration loop and the sound id are literal.
-pub unsafe fn fn_80607d00(screen: usize) {
+pub unsafe fn initialize_state_world_change_wait(screen: usize) {
     let record = ptr_at(screen + 0xDC);
     if DCollectionCoin::at(screen).unk_b40() == 1 {
         DCollectionCoinRecord::at(record as usize).set_unk_25c(2);
@@ -957,7 +957,7 @@ pub unsafe fn fn_80607d00(screen: usize) {
 ///
 /// # Confidence
 /// high - both transition branches and the second gate are literal.
-pub unsafe fn fn_80607db0(screen: usize) {
+pub unsafe fn execute_state_world_change_wait(screen: usize) {
     if DCollectionCoin::at(screen).unk_b3c() as u32 != 0 {
         let transition = DCollectionCoin::at(screen).unk_b3c();
         if transition == 1 {
@@ -1002,7 +1002,7 @@ pub unsafe fn fn_80607db0(screen: usize) {
 ///
 /// # Confidence
 /// high - the scans, the loop and every store are literal.
-pub unsafe fn fn_80607e50(screen: usize) {
+pub unsafe fn finalize_state_world_change_wait(screen: usize) {
     if DCollectionCoin::at(screen).unk_b4e() == 0 {
         abi_call3!(0x800C_93D0, screen + 0xE0, 1, 0);
     } else {
@@ -1067,7 +1067,7 @@ pub unsafe fn fn_80607e50(screen: usize) {
 ///
 /// # Confidence
 /// high - two literal operations.
-pub unsafe fn fn_80608040(screen: usize) {
+pub unsafe fn initialize_state_exit_anime_end_wait(screen: usize) {
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7A, 1);
     abi_call3!(0x800C_92F0, screen + 0xE0, 5, 0);
 }
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_80608040(screen: usize) {
 ///
 /// # Confidence
 /// high - the query, guard and dispatch are literal.
-pub unsafe fn fn_80608090(screen: usize) {
+pub unsafe fn execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + 0xE0, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + 0x420, 0x18, crate::platform::rel(0x8082_3070));
     }

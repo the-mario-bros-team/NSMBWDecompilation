@@ -9,6 +9,7 @@ use crate::game::stage::*;
 use crate::game::layouts::{DaLiftAllHitDraw};
 use crate::game::layouts::{DaLiftAllHitDrawBase, DaLiftAllHitDrawCell};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftAllHitDrawPoint};
 
 
 // ---------------------------------------------------------------------------
@@ -37,7 +38,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - the tag, the grid call and the close are literal.
-pub unsafe fn fn_800be340(this: usize) {
+pub unsafe fn init_800be340(this: usize) {
     platform::call5(
         W88_INSTANCE_OPEN,
         this as u32,
@@ -91,7 +92,7 @@ pub unsafe fn fn_800be340(this: usize) {
 /// medium - every store offset and stride is literal; the two `f64` parameters
 /// and the packed `(this, index)` pair follow the register-save convention used
 /// by [`fn_800b7b10`] and the other wave-100 lift helpers.
-pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: i32) {
+pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, mode: i32) {
     let neg_top = -top as f32;
     let step = read_f32(W104_F_6908);
     let z = read_u32(W104_F_690C);
@@ -158,8 +159,8 @@ pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: 
 ///
 /// The two flag arrays at `+0x9028` (`u16`, `0x200` bytes) and `+0x9228`
 /// (`u32`, `0x400` bytes) are cleared, the variant's model is loaded through
-/// `0x800DF180`, and the rows are emitted by [`fn_800bd7a0`] and
-/// [`fn_800bd970`]: one optional top row, one row per column, the final row and
+/// `0x800DF180`, and the rows are emitted by [`toge_hline_texset`] and
+/// [`hline_texset`]: one optional top row, one row per column, the final row and
 /// one optional closing row.
 ///
 /// # Original
@@ -181,13 +182,13 @@ pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: 
 /// every cell matrix.
 ///
 /// # Safety
-/// `this` must own the full grid described at [`fn_800bd970`].
+/// `this` must own the full grid described at [`hline_texset`].
 ///
 /// # Confidence
 /// medium - every store, bit test and call is literal; the unrolled zeroing is
 /// compacted into two flat loops and the per-strip `this/index/mode` triple of
 /// `0x800BD970` is passed through [`call2_f64_3u32`].
-pub unsafe fn fn_800be000(this: usize) {
+pub unsafe fn texset(this: usize) {
     let mut index = 0usize;
     while index < 0x100 {
         write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + index * 4, 0);
@@ -213,7 +214,7 @@ pub unsafe fn fn_800be000(this: usize) {
     let mut y = (read_f32(W104_F_6910) * ((columns << 4) as f32)) as f64;
     if flags & 8 != 0 {
         y += read_f32(W104_F_6914) as f64;
-        crate::platform::in_frame(0x800B_D7A0, || fn_800bd7a0(x, y, this, 0, 0));
+        crate::platform::in_frame(0x800B_D7A0, || toge_hline_texset(x, y, this, 0, 0));
         y -= read_f32(W104_F_6914) as f64;
     }
     let mut slot = u32::from(flags & 8 != 0);
@@ -231,7 +232,7 @@ pub unsafe fn fn_800be000(this: usize) {
     slot += 1;
     call2_f64_3u32(0x800B_D970, x, y, this as u32, slot, 2);
     if flags & 4 != 0 {
-        crate::platform::in_frame(0x800B_D7A0, || fn_800bd7a0(
+        crate::platform::in_frame(0x800B_D7A0, || toge_hline_texset(
             x,
             y - read_f32(W104_F_6914) as f64,
             this,
@@ -279,8 +280,8 @@ pub unsafe fn fn_800be000(this: usize) {
 /// `0x8016EEF0` exactly as the export shows.
 pub unsafe fn fn_800be390(this: usize, point: usize) {
     let px = read_f32(point) + DaLiftAllHitDraw::at(this).unk_9020();
-    let py = read_f32(point + 4) + DaLiftAllHitDraw::at(this).unk_9024();
-    let pz = read_f32(point + 8);
+    let py = DaLiftAllHitDrawPoint::at(point).unk_4() + DaLiftAllHitDraw::at(this).unk_9024();
+    let pz = DaLiftAllHitDrawPoint::at(point).unk_8();
     let bias = read_f32(W104_F_6914);
     let scale = read_f32(W104_F_6918);
     let z = read_f32(W104_F_690C);
@@ -387,7 +388,7 @@ pub unsafe fn fn_800be390(this: usize, point: usize) {
 /// - `x`: first `f64` register (`f1`); the export negates it as the origin.
 /// - `y`: second `f64` register (`f2`); the row coordinate.
 /// - `this`: lift object (`r3`), the `+0x9628`/`+0x9630` layout of
-///   [`fn_800be000`].
+///   [`texset`].
 /// - `index`: cell row (`r4`), the `0x30` stride inside a `0x300` layer.
 /// - `mode`: strip mode (`0..3`), indexing both per-mode tables.
 ///
@@ -407,8 +408,8 @@ pub unsafe fn fn_800be390(this: usize, point: usize) {
 /// dead `GQR0` paired-single stores at the top are not reproduced (they write
 /// only stack words nothing reads), and the `param_5` table index is read as
 /// `mode` because it indexes four entries per strip exactly like the sibling
-/// [`fn_800bd7a0`].
-pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
+/// [`toge_hline_texset`].
+pub unsafe fn hline_texset(x: f64, y: f64, this: usize, index: i32, mode: i32) {
     let x = x as f32;
     let y = y as f32;
     let neg_x = -x;

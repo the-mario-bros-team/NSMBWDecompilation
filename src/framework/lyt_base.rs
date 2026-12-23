@@ -18,7 +18,7 @@ use crate::game::stage::*;
 /// Runs the geometry base constructor, installs the embedded base vtable at
 /// `+0x08`, constructs the archive accessor at `+0xAC`, and clears the two
 /// table counts. The tables themselves are allocated later by
-/// [`fn_800c8fb0`] and [`fn_800c90f0`].
+/// [`lyt_base_anime_res_register`] and [`lyt_base_group_register`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800c8950` at `0x800C8950` (80 bytes)
@@ -42,7 +42,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - both calls, the vtable store and the two clears are literal.
-pub unsafe fn fn_800c8950(this: usize) -> usize {
+pub unsafe fn lyt_base_construct(this: usize) -> usize {
     let lyt = LytBase::at(this);
     platform::call1(W59_BASE_CTOR, this as u32);
     lyt.set_sub_vtable(W59_MANAGER_SUB_VTABLE as u32);
@@ -84,7 +84,7 @@ pub unsafe fn fn_800c8950(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard, both destructors and the free are literal.
-pub unsafe fn fn_800c89a0(this: usize, free_count: i32) -> usize {
+pub unsafe fn lyt_base_destroy(this: usize, free_count: i32) -> usize {
     if this != 0 {
         platform::call2(W59_ACCESSOR_RELEASE, LytBase::at(this).accessor_addr(), 0xFFFF_FFFF);
         platform::call2(W59_BASE_DTOR, this as u32, 0);
@@ -135,7 +135,7 @@ pub unsafe fn fn_800c89a0(this: usize, free_count: i32) -> usize {
 /// # Confidence
 /// high - the 4-byte `b 0x80007320` is verified in the ELF (displacement
 /// `-0xC1770`) and the export is the target body verbatim.
-pub unsafe fn fn_800c8a90(this: usize, arg: u32) -> usize {
+pub unsafe fn lyt_base_find_text_box(this: usize, arg: u32) -> usize {
     crate::render::geometry::fn_80007320(this, arg)
 }
 
@@ -180,7 +180,7 @@ pub unsafe fn fn_800c8a90(this: usize, arg: u32) -> usize {
 /// # Confidence
 /// medium - every load, offset and call is literal; the child pointer is
 /// `link - 4` because the original walks `piVar4 + -1` (`int *` arithmetic).
-pub unsafe fn fn_800c8aa0(_this: usize, node: usize) {
+pub unsafe fn lyt_base_alloc_string_buffer(_this: usize, node: usize) {
     if node != 0 {
         let vtable = read_u32(node) as usize;
         let mut cursor = platform::call1(read_u32(vtable + 0xC) as usize, node as u32) as usize;
@@ -210,7 +210,7 @@ pub unsafe fn fn_800c8aa0(_this: usize, node: usize) {
     let head = node + LytPane::OFFSET_FIRST_CHILD;
     let mut link = LytPane::at(node).first_child() as usize;
     while link != head {
-        crate::platform::in_frame(0x800C_8AA0, || fn_800c8aa0(_this, link.wrapping_sub(4)));
+        crate::platform::in_frame(0x800C_8AA0, || lyt_base_alloc_string_buffer(_this, link.wrapping_sub(4)));
         link = read_u32(link) as usize;
     }
 }
@@ -257,7 +257,7 @@ pub unsafe fn fn_800c8aa0(_this: usize, node: usize) {
 /// medium - the calls and the 99-byte limits are literal; Ghidra aliases the
 /// template copy with the neighbouring local, so one 100-byte buffer is used
 /// for both.
-pub unsafe fn fn_800c8bb0(this: usize, name: u32, mode: u32, alternate: i32) -> u32 {
+pub unsafe fn lyt_base_read_resource_ex(this: usize, name: u32, mode: u32, alternate: i32) -> u32 {
     let lyt = LytBase::at(this);
     let mut leaf = crate::platform::GuestLocal::new( [0u8;
  100]);
@@ -303,21 +303,21 @@ pub unsafe fn fn_800c8bb0(this: usize, name: u32, mode: u32, alternate: i32) -> 
 /// # Arguments
 /// - `this`: resource-set object.
 /// - `name`: leaf name string.
-/// - `alternate`: forwarded as the fourth argument of [`fn_800c8bb0`].
+/// - `alternate`: forwarded as the fourth argument of [`lyt_base_read_resource_ex`].
 ///
 /// # Returns
 /// Nothing; the loader result is dropped, exactly as in the original.
 ///
 /// # Side effects
-/// See [`fn_800c8bb0`].
+/// See [`lyt_base_read_resource_ex`].
 ///
 /// # Safety
-/// Same contract as [`fn_800c8bb0`].
+/// Same contract as [`lyt_base_read_resource_ex`].
 ///
 /// # Confidence
 /// high - one call with a literal zero argument.
-pub unsafe fn fn_800c8cb0(this: u32, name: u32, alternate: u32) -> u32 {
-    fn_800c8bb0(this as usize, name, 0, alternate as i32)
+pub unsafe fn lyt_base_read_resource(this: u32, name: u32, alternate: u32) -> u32 {
+    lyt_base_read_resource_ex(this as usize, name, 0, alternate as i32)
 }
 
 // ---------------------------------------------------------------------------
@@ -352,7 +352,7 @@ pub unsafe fn fn_800c8cb0(this: u32, name: u32, alternate: u32) -> u32 {
 /// # Confidence
 /// medium - the loop and offsets are literal; the packed prologue return is
 /// decoded as `r3 = ids`, `r4 = owner` from the two uses.
-pub unsafe fn fn_800c8d60(owner: usize, ids: usize, out: usize, count: i32) {
+pub unsafe fn lyt_base_n_pane_register(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND, ids, owner, out, count);
 }
 
@@ -366,7 +366,7 @@ pub unsafe fn fn_800c8d60(owner: usize, ids: usize, out: usize, count: i32) {
 /// # Original
 /// - Ghidra: `FUN_800c8dd0` at `0x800C8DD0` (104 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800c8dd0_FUN_800c8dd0.c`
-/// - observed: the same loop as [`fn_800c8d60`] with
+/// - observed: the same loop as [`lyt_base_n_pane_register`] with
 ///   `uVar1 = FUN_80007470(...)` and `FUN_802dcdc0();`
 ///
 /// # Arguments
@@ -382,12 +382,12 @@ pub unsafe fn fn_800c8d60(owner: usize, ids: usize, out: usize, count: i32) {
 /// Writes `count` words to `out`.
 ///
 /// # Safety
-/// Same contract as [`fn_800c8d60`].
+/// Same contract as [`lyt_base_n_pane_register`].
 ///
 /// # Confidence
 /// medium - the loop is literal; `0x80007470` filters on the `r13-0x48A0`
 /// list, per its own body in `render::geometry`.
-pub unsafe fn fn_800c8dd0(owner: usize, ids: usize, out: usize, count: i32) {
+pub unsafe fn lyt_base_w_pane_register(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND_C, ids, owner, out, count);
 }
 
@@ -401,7 +401,7 @@ pub unsafe fn fn_800c8dd0(owner: usize, ids: usize, out: usize, count: i32) {
 /// # Original
 /// - Ghidra: `FUN_800c8e40` at `0x800C8E40` (104 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800c8e40_FUN_800c8e40.c`
-/// - observed: the same loop as [`fn_800c8d60`] with
+/// - observed: the same loop as [`lyt_base_n_pane_register`] with
 ///   `uVar1 = FUN_800073d0(...)` and `FUN_802dcdc0();`
 ///
 /// # Arguments
@@ -417,12 +417,12 @@ pub unsafe fn fn_800c8dd0(owner: usize, ids: usize, out: usize, count: i32) {
 /// Writes `count` words to `out`.
 ///
 /// # Safety
-/// Same contract as [`fn_800c8d60`].
+/// Same contract as [`lyt_base_n_pane_register`].
 ///
 /// # Confidence
 /// medium - the loop is literal; `0x800073D0` filters on the `r13-0x48B0`
 /// list, per its own body in `render::geometry`.
-pub unsafe fn fn_800c8e40(owner: usize, ids: usize, out: usize, count: i32) {
+pub unsafe fn lyt_base_p_pane_register(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND_B, ids, owner, out, count);
 }
 
@@ -436,7 +436,7 @@ pub unsafe fn fn_800c8e40(owner: usize, ids: usize, out: usize, count: i32) {
 /// # Original
 /// - Ghidra: `FUN_800c8eb0` at `0x800C8EB0` (104 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800c8eb0_FUN_800c8eb0.c`
-/// - observed: the same loop as [`fn_800c8d60`] with
+/// - observed: the same loop as [`lyt_base_n_pane_register`] with
 ///   `uVar1 = thunk_FUN_80007320(...)` and `FUN_802dcdc0();`
 ///
 /// # Arguments
@@ -452,12 +452,12 @@ pub unsafe fn fn_800c8e40(owner: usize, ids: usize, out: usize, count: i32) {
 /// Writes `count` words to `out`.
 ///
 /// # Safety
-/// Same contract as [`fn_800c8d60`].
+/// Same contract as [`lyt_base_n_pane_register`].
 ///
 /// # Confidence
 /// medium - the loop is literal; `0x802DCD64` is the thunk that reaches
 /// `0x80007320`, which filters on the `r13-0x48A8` list.
-pub unsafe fn fn_800c8eb0(owner: usize, ids: usize, out: usize, count: i32) {
+pub unsafe fn lyt_base_t_pane_register(owner: usize, ids: usize, out: usize, count: i32) {
     w59_resolve_ids(W59_NODE_FIND_A, ids, owner, out, count);
 }
 
@@ -499,7 +499,7 @@ pub unsafe fn fn_800c8eb0(owner: usize, ids: usize, out: usize, count: i32) {
 /// # Confidence
 /// medium - the loop, both callees and the argument order are literal; the
 /// effect's role is inferred from the call shape.
-pub unsafe fn fn_800c8f20(owner: usize, ids: usize, indices: usize, mode: u32, count: i32) {
+pub unsafe fn lyt_base_t_pane_name_register(owner: usize, ids: usize, indices: usize, mode: u32, count: i32) {
     let kind = call0_ret(W59_KIND_VALUE);
     let mut i = 0i32;
     let mut src = ids;
@@ -527,7 +527,7 @@ pub unsafe fn fn_800c8f20(owner: usize, ids: usize, indices: usize, mode: u32, c
 /// Allocates the `0x1C`-stride channel table and binds one resource per id.
 ///
 /// The table is created with `0x802DC7E0` (stride `0x1C`, constructor
-/// [`fn_800c9060`], destructor [`fn_800c90b0`]) and stored at `+0x180`, the
+/// [`m2d_anm_res_v2_construct`], destructor [`m2d_anm_res_v2_destroy`]) and stored at `+0x180`, the
 /// count at `+0x18C`. Each entry is then handed to `0x80163E60` together with
 /// its id, the accessor saved at `+0x84` and `this+0x10`.
 ///
@@ -560,7 +560,7 @@ pub unsafe fn fn_800c8f20(owner: usize, ids: usize, indices: usize, mode: u32, c
 /// # Confidence
 /// high - the allocation, the array constructor, the stride and the loop are
 /// all literal.
-pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
+pub unsafe fn lyt_base_anime_res_register(this: usize, ids: usize, count: i32) {
     let lyt = LytBase::at(this);
     let accessor = lyt.resource_accessor();
     let size = count.wrapping_mul(0x1C).wrapping_add(0x10) as u32;
@@ -598,7 +598,7 @@ pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
 /// Allocates the `0x28`-stride descriptor table and its byte-flag array.
 ///
 /// The table is created with `0x802DC7E0` (stride `0x28`, constructor
-/// `0x800C91B0`, destructor [`fn_800c9230`]) and stored at `+0x184`; the flag
+/// `0x800C91B0`, destructor [`m2d_anm_group_destroy`]) and stored at `+0x184`; the flag
 /// array comes from [`W59_ALLOC`] and goes to `+0x188`; the count to `+0x190`.
 /// Each entry is bound with `0x801643B0(dest, channel_table + index*0x1C, id)`.
 ///
@@ -629,7 +629,7 @@ pub unsafe fn fn_800c8fb0(this: usize, ids: usize, count: i32) {
 /// # Confidence
 /// medium - the allocation, stride and count are literal; the constructor is
 /// an address inside this very function, so only its address is provable.
-pub unsafe fn fn_800c90f0(this: usize, ids: usize, indices: usize, count: i32) {
+pub unsafe fn lyt_base_group_register(this: usize, ids: usize, indices: usize, count: i32) {
     let lyt = LytBase::at(this);
     let size = count.wrapping_mul(0x28).wrapping_add(0x10) as u32;
     let cookie = platform::call1(W59_ALLOC, size);
@@ -698,7 +698,7 @@ pub unsafe fn fn_800c90f0(this: usize, ids: usize, indices: usize, count: i32) {
 /// # Confidence
 /// medium - the record arithmetic and all four calls are literal; the value
 /// constant is data, and the flag byte role is inferred from its writers.
-pub unsafe fn fn_800c9270(this: usize, index: i32) {
+pub unsafe fn lyt_base_anime_start_base_setup(this: usize, index: i32) {
     let lyt = LytBase::at(this);
     let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
@@ -716,7 +716,7 @@ pub unsafe fn fn_800c9270(this: usize, index: i32) {
 
 /// Starts one entry, optionally re-aligning its channel to the upper edge.
 ///
-/// After [`fn_800c9270`] the function, when `offset != 0`, writes the
+/// After [`lyt_base_anime_start_base_setup`] the function, when `offset != 0`, writes the
 /// channel's `+0x04` limit minus `r2-0x677C` and applies the descriptor again.
 /// In both cases the channel's `+0x14` state byte ends up `1`.
 ///
@@ -737,19 +737,19 @@ pub unsafe fn fn_800c9270(this: usize, index: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c9270`], plus the optional re-alignment and the `+0x14 = 1`
+/// As [`lyt_base_anime_start_base_setup`], plus the optional re-alignment and the `+0x14 = 1`
 /// store.
 ///
 /// # Safety
-/// Same contract as [`fn_800c9270`].
+/// Same contract as [`lyt_base_anime_start_base_setup`].
 ///
 /// # Confidence
 /// medium - the branch and the arithmetic are literal; Ghidra drops the
 /// channel argument of the second `0x801637D0` call, which is taken from the
 /// record's first word as in the sibling branch.
-pub unsafe fn fn_800c92f0(this: usize, index: i32, offset: i32) {
+pub unsafe fn lyt_base_anime_start_setup(this: usize, index: i32, offset: i32) {
     let lyt = LytBase::at(this);
-    crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
+    crate::platform::in_frame(0x800C_9270, || lyt_base_anime_start_base_setup(this, index));
     let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
     let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
@@ -781,16 +781,16 @@ pub unsafe fn fn_800c92f0(this: usize, index: i32, offset: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c9270`], then clears the channel's `+0x14`.
+/// As [`lyt_base_anime_start_base_setup`], then clears the channel's `+0x14`.
 ///
 /// # Safety
-/// Same contract as [`fn_800c9270`].
+/// Same contract as [`lyt_base_anime_start_base_setup`].
 ///
 /// # Confidence
 /// high - one call and one store.
-pub unsafe fn fn_800c9380(this: usize, index: i32) {
+pub unsafe fn lyt_base_loop_anime_start_setup(this: usize, index: i32) {
     let lyt = LytBase::at(this);
-    crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
+    crate::platform::in_frame(0x800C_9270, || lyt_base_anime_start_base_setup(this, index));
     let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
     let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
@@ -826,18 +826,18 @@ pub unsafe fn fn_800c9380(this: usize, index: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// As [`fn_800c9270`], plus the `+0x14 = 3` store.
+/// As [`lyt_base_anime_start_base_setup`], plus the `+0x14 = 3` store.
 ///
 /// # Safety
-/// Same contract as [`fn_800c9270`].
+/// Same contract as [`lyt_base_anime_start_base_setup`].
 ///
 /// # Confidence
 /// medium - all loads, stores and the final `3` are literal; Ghidra drops the
 /// channel argument of the second `0x801637D0` call, which is taken from the
 /// record's first word.
-pub unsafe fn fn_800c93d0(this: usize, index: i32, offset: i32) {
+pub unsafe fn lyt_base_reverse_anime_start_setup(this: usize, index: i32, offset: i32) {
     let lyt = LytBase::at(this);
-    crate::platform::in_frame(0x800C_9270, || fn_800c9270(this, index));
+    crate::platform::in_frame(0x800C_9270, || lyt_base_anime_start_base_setup(this, index));
     let table = lyt.groups() as usize;
     let record = table.wrapping_add(index.wrapping_mul(0x28) as usize);
     let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
@@ -881,7 +881,7 @@ pub unsafe fn fn_800c93d0(this: usize, index: i32, offset: i32) {
 ///
 /// # Confidence
 /// high - the guard, the call and the two stores are literal.
-pub unsafe fn fn_800c9490(this: usize, index: i32) {
+pub unsafe fn lyt_base_anime_end_setup(this: usize, index: i32) {
     let lyt = LytBase::at(this);
     let flags = lyt.group_active() as usize;
     if read_u8(flags + index as usize) != 0 {
@@ -912,7 +912,7 @@ pub unsafe fn fn_800c9490(this: usize, index: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// One [`fn_800c9490`] call per entry and a `+0x194` store.
+/// One [`lyt_base_anime_end_setup`] call per entry and a `+0x194` store.
 ///
 /// # Safety
 /// The `+0x184`/`+0x188` tables must be live and the count non-negative.
@@ -920,12 +920,12 @@ pub unsafe fn fn_800c9490(this: usize, index: i32) {
 /// # Confidence
 /// high - the loop bound, the call and the cursor store are literal
 /// (`400` is `0x190`).
-pub unsafe fn fn_800c9500(this: usize) {
+pub unsafe fn lyt_base_all_anime_end_setup(this: usize) {
     let lyt = LytBase::at(this);
     let count = lyt.group_count();
     let mut index = 0i32;
     while index < count {
-        crate::platform::in_frame(0x800C_9490, || fn_800c9490(this, index));
+        crate::platform::in_frame(0x800C_9490, || lyt_base_anime_end_setup(this, index));
         index += 1;
     }
     lyt.set_current_group(lyt.group_count());
@@ -940,7 +940,7 @@ pub unsafe fn fn_800c9500(this: usize) {
 /// For each flagged entry the channel object is queried with `0x801637F0`:
 /// when it reports "not at the end" the channel is advanced with `0x801636C0`
 /// and the descriptor is re-applied, otherwise the entry is cleared through
-/// [`fn_800c9490`]. The record pointer advances by `0x28` for every index,
+/// [`lyt_base_anime_end_setup`]. The record pointer advances by `0x28` for every index,
 /// including the ones that were skipped.
 ///
 /// # Original
@@ -967,7 +967,7 @@ pub unsafe fn fn_800c9500(this: usize) {
 /// # Confidence
 /// medium - the loop and all three calls are literal; the channel object is
 /// the record's first word, inferred from the sibling routines.
-pub unsafe fn fn_800c9560(this: usize) {
+pub unsafe fn lyt_base_anime_play(this: usize) {
     let lyt = LytBase::at(this);
     let count = lyt.group_count();
     let mut index = 0i32;
@@ -982,7 +982,7 @@ pub unsafe fn fn_800c9560(this: usize) {
                 platform::call1(W59_CHANNEL_STEP, channel as u32);
                 platform::call1(W59_DESCRIPTOR_APPLY, record as u32);
             } else {
-                crate::platform::in_frame(0x800C_9490, || fn_800c9490(this, index));
+                crate::platform::in_frame(0x800C_9490, || lyt_base_anime_end_setup(this, index));
             }
         }
         offset += 0x28;
@@ -1019,7 +1019,7 @@ pub unsafe fn fn_800c9560(this: usize) {
 ///
 /// # Confidence
 /// high - both branches are one load each.
-pub unsafe fn fn_800c9610(this: usize, index: i32) -> u8 {
+pub unsafe fn lyt_base_is_anime(this: usize, index: i32) -> u8 {
     let lyt = LytBase::at(this);
     let flags = lyt.group_active() as usize;
     if index < 0 {
@@ -1056,7 +1056,7 @@ pub unsafe fn fn_800c9610(this: usize, index: i32) -> u8 {
 ///
 /// # Confidence
 /// high - the countdown loop and the early return are literal.
-pub unsafe fn fn_800c9640(this: usize) -> u32 {
+pub unsafe fn lyt_base_is_all_anime(this: usize) -> u32 {
     let lyt = LytBase::at(this);
     let mut remaining = lyt.group_count();
     let mut index = 0i32;
@@ -1106,14 +1106,14 @@ pub unsafe fn fn_800c9640(this: usize) -> u32 {
 ///
 /// # Safety
 /// `this+0xAC` must be a live accessor; the tables must be either null or the
-/// arrays built by [`fn_800c8fb0`]/[`fn_800c90f0`]. After a successful call
+/// arrays built by [`lyt_base_anime_res_register`]/[`lyt_base_group_register`]. After a successful call
 /// the object owns no tables.
 ///
 /// # Confidence
 /// medium - the loops and both deletions are literal; `0x80163FB0` always
 /// returns 1 in this image, so the documented early exit is dead in practice
 /// and is kept as printed.
-pub unsafe fn fn_800c9930(this: usize) -> u32 {
+pub unsafe fn lyt_base_do_delete(this: usize) -> u32 {
     let lyt = LytBase::at(this);
     let count = lyt.anim_count();
     if count != 0 {

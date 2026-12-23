@@ -1,7 +1,7 @@
 # Readable Rust: stage
 
-State of the `stage` system (`src/stage/`, `src/game/stage.rs`). `dBc_c`, `dCc_c` and `dRc_c`
-(`src/stage/bc.rs`, `cc.rs`) belong to the player session.
+State of the `stage` system (`src/stage/`, `src/game/stage.rs`). `bc.rs` and `cc.rs` (`dBc_c`,
+`dCc_c`) were typed last; their classes' base layouts stay in `layouts/actor/`.
 
 ## Done
 
@@ -23,13 +23,15 @@ pass had made write one pointer's vector through the other (`eacb451c`).
 
 ## Left
 
-- 63 function-and-pointer pairs still address an object without a view, and 265 rows are not
-  object fields. All are listed in [`stage-raw.md`](stage-raw.md).
+- No object field is left as an unexplained raw offset in the stage files. The 278
+  function-and-pointer pairs that still use `read_*`/`write_*` on an address are listed with their
+  reason in [`stage-raw.md`](stage-raw.md).
 - 145 `fn_<address>` functions have no rename row: nothing but offsets to name them by.
 - Local names and `unk_` fields: `bg.rs`, `ice.rs`, `far_bg.rs` and `nice_boat.rs` have the most.
 
 ## Treat with care
 
+- Some docs in `bc.rs` call a `dBc_c` a "scroll layer" (`fn_80075070`, `fn_800751c0`, `fn_80075230`).
 - The class of a pointer in the scripted passes comes from reading the function, not from the
   binary. The least certain: `dEn_c` on receivers in `src/game/stage.rs`, `dCamera_c` and
   `dMdCamera_c`, `dAcPy_c` for `getConnectParent` results in `ice.rs`, and `sStageOrigin_s` for

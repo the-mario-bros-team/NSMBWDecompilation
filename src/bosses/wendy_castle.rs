@@ -34,7 +34,7 @@ use crate::game::bosses::*;
 /// medium - the `-u | u >= 0` test is reproduced literally; the intermediate
 /// call at slot `+0x28` is printed without its receiver, reconstructed as the
 /// sub-object at `+0x394`.
-pub unsafe fn fn_80c169a0(actor: usize) {
+pub unsafe fn da_en_boss_castle_wendy_execute_state_demo_awake(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
 
     let owner = DaEnBossCastleWendy::at(actor).effect_fa0() as usize;
@@ -79,7 +79,7 @@ pub unsafe fn fn_80c169a0(actor: usize) {
 /// # Confidence
 /// high - the arithmetic and call order are literal; the GQR preamble is
 /// compiler bookkeeping and is not translated.
-pub unsafe fn fn_80c16b10(actor: usize) {
+pub unsafe fn da_en_boss_castle_wendy_execute_state_jump(actor: usize) {
     let delta = call_f32_1(0x8016_80C0, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32) as f64;
     let name = if DaEnBossCastleWendy::at(actor).unk_fb4() == 0 {
         crate::platform::rel(0x80C5_E28C) // s_jumpA
@@ -129,7 +129,7 @@ pub unsafe fn fn_80c16b10(actor: usize) {
 
 /// Per-frame `jumpB` handler.
 ///
-/// Identical in shape to [`fn_80c16b10`]; only the clip names differ:
+/// Identical in shape to [`da_en_boss_castle_wendy_execute_state_jump`]; only the clip names differ:
 /// `jumpB` on dry ground and `jumpB_water` in water.
 ///
 /// # Original
@@ -142,15 +142,15 @@ pub unsafe fn fn_80c16b10(actor: usize) {
 ///   `+0xFA4..+0xFB8` and water flag `+0xFB4`.
 ///
 /// # Side effects
-/// As [`fn_80c16b10`], with the `jumpB` clip pair.
+/// As [`da_en_boss_castle_wendy_execute_state_jump`], with the `jumpB` clip pair.
 ///
 /// # Safety
 /// Model, animation and class objects must be initialized.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80c16b10`] except the two clip
+/// high - byte-for-byte the same body as [`da_en_boss_castle_wendy_execute_state_jump`] except the two clip
 /// addresses.
-pub unsafe fn fn_80c16d00(actor: usize) {
+pub unsafe fn da_en_boss_castle_wendy_execute_state_big_jump(actor: usize) {
     let delta = call_f32_1(0x8016_80C0, (actor + DEnTorideKokoopa::OFFSET_ANIM) as u32) as f64;
     let name = if DaEnBossCastleWendy::at(actor).unk_fb4() == 0 {
         crate::platform::rel(0x80C5_E2A0) // s_jumpB
@@ -200,7 +200,7 @@ pub unsafe fn fn_80c16d00(actor: usize) {
 
 /// State entry that starts the `damage` clip and zeros the velocity.
 ///
-/// [`fn_80c4d1c0`] is called first (the export prints it without arguments;
+/// [`da_en_boss_wendy_initialize_state_die_fumi`] is called first (the export prints it without arguments;
 /// the receiver is `actor`). The three current velocity words `+0xE8..+0xF0`
 /// are saved to `+0xFA4..+0xFAC`, the vertical speed `+0xB4` and the word
 /// `+0xF8` are overwritten, the absolute word `0x8082FFEC` becomes 3 and the
@@ -216,7 +216,7 @@ pub unsafe fn fn_80c16d00(actor: usize) {
 /// * `actor` - actor entering the state.
 ///
 /// # Side effects
-/// Calls [`fn_80c4d1c0`] and writes the velocity copy, `+0xB4`, `+0xF8`,
+/// Calls [`da_en_boss_wendy_initialize_state_die_fumi`] and writes the velocity copy, `+0xB4`, `+0xF8`,
 /// `0x8082FFEC`, the owner flag at `+0x3D4`, `+0xFBC`, `+0xFC0` and `+0x360`.
 ///
 /// # Safety
@@ -226,8 +226,8 @@ pub unsafe fn fn_80c16d00(actor: usize) {
 /// # Confidence
 /// medium - the stores are literal; the export prints the first call without
 /// its receiver, reconstructed as `actor`.
-pub unsafe fn fn_80c17550(actor: usize) {
-    platform::in_frame(crate::platform::rel(0x80C4_D1C0u32), || fn_80c4d1c0(actor));
+pub unsafe fn da_en_boss_castle_wendy_initialize_state_die_fumi(actor: usize) {
+    platform::in_frame(crate::platform::rel(0x80C4_D1C0u32), || da_en_boss_wendy_initialize_state_die_fumi(actor));
 
     let vertical = platform::read_u32(crate::platform::rel(0x80C5_786C));
     DaEnBossCastleWendy::at(actor).set_velocity_x(f32::from_bits(DBaseActor::at(actor as usize).speed().x().to_bits()));
@@ -272,7 +272,7 @@ pub unsafe fn fn_80c17550(actor: usize) {
 ///
 /// # Confidence
 /// high - every allocation, store and guard is literal.
-pub unsafe fn fn_80c15c20() -> usize {
+pub unsafe fn da_en_boss_castle_wendy_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0xFD0) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -305,7 +305,7 @@ pub unsafe fn fn_80c15c20() -> usize {
 /// `0x80162920`.
 ///
 /// # Safety
-/// `this` must be null or a live object from [`fn_80c15c20`].
+/// `this` must be null or a live object from [`da_en_boss_castle_wendy_c_class_init`].
 ///
 /// # Confidence
 /// high - the nested null test and the call order are literal.
@@ -588,7 +588,7 @@ pub unsafe fn fn_80c16520(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the branch, the pointer chase and the position words are literal.
-pub unsafe fn fn_80c166e0(actor: usize) {
+pub unsafe fn da_en_boss_castle_wendy_jump_effect(actor: usize) {
     let name = if DaEnBossCastleWendy::at(actor).unk_fb4() == 0 {
         platform::read_u32(DEnTorideKokoopa::at(actor).effect_names() as usize + 4)
     } else {
@@ -746,7 +746,7 @@ pub unsafe fn fn_80c18470(object: usize, name: usize) -> bool {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0xE80`-byte actor constructor [`fn_80c18590`]; the second
+/// bytes before the `0xE80`-byte actor constructor [`da_en_boss_iggy_c_class_init`]; the second
 /// half [`fn_80c18560`] is `0x30` bytes further on.
 ///
 /// # Original
@@ -777,7 +777,7 @@ pub unsafe fn fn_80c18530(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0xE80`-byte actor constructor [`fn_80c18590`]; the first
+/// bytes before the `0xE80`-byte actor constructor [`da_en_boss_iggy_c_class_init`]; the first
 /// half [`fn_80c18530`] is `0x30` bytes earlier.
 ///
 /// # Original

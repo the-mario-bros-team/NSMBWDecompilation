@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, BaramakiCannon, BaramakiRecordTable, BaramakiSpawnRecord, BaramakiTiming, DBaseActor, DaEnBaramakiGesso};
+use crate::game::layouts::{AgOwnerChainNode, BaramakiCannon, BaramakiRecordTable, BaramakiSpawnRecord, BaramakiTiming, BlooperNannyObject, BlooperNannyTarget, DBaseActor, DaEnBaramakiGesso};
 
 /// daEnBaramakiGesso_c::StateID_Attack (states.txt).
 const STATE_BARAMAKI_GESSO_ATTACK: usize = 0x80B6_E8F4;
@@ -23,13 +23,13 @@ const PHASE_PER_ANGLE: usize = 0x80B2_AA9C;
 const CIRCLE_RADIUS: usize = 0x80B2_AA98;
 /// The 0.125 rate and dead-band of the placement step (fn_80a06560).
 const PLACEMENT_RATE: usize = 0x80B2_AAA0;
-/// Initial value of the +0x1154 and +0x1158 step limits (fn_80a06b00).
+/// Initial value of the +0x1154 and +0x1158 step limits (da_en_baramaki_gesso_initialize_state_attack).
 const STEP_LIMIT_INIT: usize = 0x80B2_AAA8;
 /// Per-slot i16 angle offsets added to the base angle (fn_80a06560).
 const SLOT_ANGLE_TABLE: usize = 0x80B2_AA90;
-/// First float argument of the 0x80A61A80 call in fn_80a06b00.
+/// First float argument of the 0x80A61A80 call in da_en_baramaki_gesso_initialize_state_attack.
 const CLIP_ARG_FIRST: usize = 0x80B2_D384;
-/// Second float argument of the 0x80A61A80 call in fn_80a06b00.
+/// Second float argument of the 0x80A61A80 call in da_en_baramaki_gesso_initialize_state_attack.
 const CLIP_ARG_SECOND: usize = 0x80B2_D380;
 /// Module data at `0x80B7_2490`.
 const TOKEN_80B72490: u32 = 0x80B7_2490;
@@ -60,7 +60,7 @@ const VTABLE_80329958: u32 = 0x8032_9958;
 /// # Confidence
 /// high - the `fctiwz` + `slwi 8` conversion, the `0xFFFF` store and the four
 /// constants are literal.
-pub unsafe fn fn_80a06b00(this: usize) {
+pub unsafe fn da_en_baramaki_gesso_initialize_state_attack(this: usize) {
     let gesso = DaEnBaramakiGesso::at(this);
     platform::in_frame(crate::platform::rel(0x80A6_1A80u32), || fn_80a61a80(
         read_f32(crate::platform::rel(CLIP_ARG_FIRST)) as f64,
@@ -473,10 +473,11 @@ pub unsafe fn fn_80a06190(slots: usize) -> u32 {
         // unknown: no arguments are printed at this call site; the callee is
         // treated as a parameterless query returning an object pointer.
         let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(cursor)) as usize;
+        let object_obj = BlooperNannyObject::at(object as usize);
         if object == 0 {
             return count;
         }
-        if platform::read_u8(object + 0x5BC) == 0 {
+        if object_obj.unk_5bc() == 0 {
             return count;
         }
         count += 1;
@@ -520,7 +521,7 @@ pub unsafe fn fn_80a06190(slots: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both calls are explicit.
-pub unsafe fn fn_80a06f30(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_baramaki_gesso_create(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -652,7 +653,7 @@ pub unsafe fn fn_80a07080(this: usize) -> usize {
 /// # Confidence
 /// medium - every search, offset and comparison is literal; the string helpers'
 /// exact names are inferred from the `':'` operand and the `== 0` result test.
-pub unsafe fn fn_80a07160(this: usize, name: usize) -> bool {
+pub unsafe fn da_en_baramaki_gesso_post_delete(this: usize, name: usize) -> bool {
     let mut suffix = name;
     let found = call2(STRRCHR, name as u32, 0x3A);
     if found != 0 {
@@ -704,7 +705,7 @@ pub unsafe fn fn_80a06760(this: usize) {
             continue;
         }
         let object = object as usize;
-        if platform::read_u8(object + 0x5BC) == 0 {
+        if BlooperNannyObject::at(object as usize).unk_5bc() == 0 {
             continue;
         }
         w130_state_call(object, crate::platform::rel(TOKEN_80B72490));
@@ -741,10 +742,11 @@ pub unsafe fn fn_80a06800(this: usize) {
             continue;
         }
         let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, occupant);
+        let object_obj = BlooperNannyObject::at(object as usize);
         if object == 0 {
             continue;
         }
-        if platform::read_u8(object as usize + 0x5BC) == 0 {
+        if object_obj.unk_5bc() == 0 {
             continue;
         }
         call1(F_BASE_DELETE_REQUEST, object);
@@ -771,7 +773,7 @@ pub unsafe fn fn_80a06800(this: usize) {
 ///
 /// # Confidence
 /// medium - the instruction sequence is identical to [`fn_80a03270`].
-pub unsafe fn fn_80a07220(first: u32, second: u32) {
+pub unsafe fn da_en_baramaki_gesso_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -795,7 +797,7 @@ pub unsafe fn fn_80a07220(first: u32, second: u32) {
 ///
 /// # Confidence
 /// medium - the instruction sequence is identical to [`fn_80a03270`].
-pub unsafe fn fn_80a07250(first: u32, second: u32) {
+pub unsafe fn da_en_baramaki_gesso_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -885,16 +887,17 @@ pub unsafe fn fn_80a06560(this: usize) {
             continue;
         }
         let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, id) as usize;
+        let target_obj = BlooperNannyTarget::at(target as usize);
         let target_body = DBaseActor::at(target as usize);
         if target == 0 {
             continue;
         }
-        if platform::read_u8(target + 0x5BC) == 0 {
+        if target_obj.unk_5bc() == 0 {
             continue;
         }
 
         if gesso.placement_mode() == 0 {
-            let slot = platform::read_u8(target + 0x5C0) as usize;
+            let slot = target_obj.unk_5c0() as usize;
             let angle =
                 gesso.base_angle().wrapping_add(read_i16(crate::platform::rel(SLOT_ANGLE_TABLE) + slot * 2));
             let phase = (angle as u16) as f32 * unit;
@@ -935,7 +938,7 @@ pub unsafe fn fn_80a06560(this: usize) {
             target_body.angle().set_y((body.angle().y()) as i16);
             target_body.angle().set_z((body.angle().z()) as i16);
         } else {
-            let index = platform::read_u8(target + 0x5C0) as usize + 1;
+            let index = target_obj.unk_5c0() as usize + 1;
             let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
             let base = record.as_mut_ptr() as usize;
             fn_80a06130(base, gesso.record_table_addr() as usize, index);

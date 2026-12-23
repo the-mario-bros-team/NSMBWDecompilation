@@ -15,7 +15,7 @@ use crate::game::stage::*;
 
 /// Programs the third mask-scene GX state block.
 ///
-/// Same calls as [`fn_800cbae0`] with two differences: the
+/// Same calls as [`tex_mask_cave_color_load_material`] with two differences: the
 /// `0x801C47D0(0,1,4,0x3C,0,0x7D)` call runs before the two colour calls, and
 /// the final alpha of `0x801C82F0` is `2`.
 ///
@@ -39,7 +39,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the call order and all literals are visible.
-pub unsafe fn fn_800cbd20(this: usize) {
+pub unsafe fn tex_mask_dark_load_material(this: usize) {
     platform::call0(0x801C_4070);
     platform::call2(0x801C_37C0, 9, 1);
     platform::call5(0x801C_40B0, 0, 9, 1, 4, 0);

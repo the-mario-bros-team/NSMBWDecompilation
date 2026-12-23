@@ -34,7 +34,7 @@ use crate::game::layouts::{DaMtHanachanManager};
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daMiniGameWireMeshMgrObj_c` state table.
-pub unsafe fn fn_806ff7b0() -> usize {
+pub unsafe fn class_init_806ff7b0() -> usize {
     let manager = abi_call1!(0x8016_28C0, 0x3D0) as usize;
     if manager != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

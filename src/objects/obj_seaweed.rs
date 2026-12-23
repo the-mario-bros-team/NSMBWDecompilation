@@ -36,7 +36,7 @@ use crate::game::layouts::{DaObjSeaweed};
 /// high - the allocation size, vtable and every field offset are explicit;
 /// `observed:` the export prints `func_0x80094e80()` without its `this`, which
 /// is still the newly allocated object in `r3`, as in the sibling constructors.
-pub unsafe fn fn_80719d00() -> usize {
+pub unsafe fn class_init_80719d00() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5C8) as usize;
     if object == 0 {
         return 0;
@@ -65,7 +65,7 @@ pub unsafe fn fn_80719d00() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8071a230_FUN_8071a230.c`
 ///
 /// # Arguments
-/// * `this` - object returned by [`fn_80719d00`], or `0`.
+/// * `this` - object returned by [`class_init_80719d00`], or `0`.
 /// * `free_flag` - when positive, `0x80162920` releases the storage.
 ///
 /// # Returns

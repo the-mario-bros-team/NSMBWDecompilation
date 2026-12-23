@@ -35,8 +35,8 @@ use crate::game::player::*;
 /// # Confidence
 /// medium - the compare, the call and the increment are literal; the counter
 /// is inferred to be a reference count from the matching release
-/// [`fn_8005d830`].
-pub unsafe fn fn_8005d7e0(value: u32) -> u32 {
+/// [`d_ac_py_hio_speed_dtor`].
+pub unsafe fn d_ac_py_hio_speed_ctor(value: u32) -> u32 {
     // observed: `0x8005D880` takes `this` in r3 and the count in r4 (it
     // indexes a 0xF0-byte table at 0x80354C30 by it).
     let count = platform::read_i32(W91_REFCOUNT_80429C98);
@@ -77,7 +77,7 @@ pub unsafe fn fn_8005d7e0(value: u32) -> u32 {
 /// medium - the null guard, the decrement and the `release > 0` test are
 /// literal; the argument of the free call is dropped by Ghidra and is passed
 /// as `value`, the only live candidate.
-pub unsafe fn fn_8005d830(value: u32, release: i32) -> u32 {
+pub unsafe fn d_ac_py_hio_speed_dtor(value: u32, release: i32) -> u32 {
     if value != 0 {
         let count = platform::read_i32(W91_REFCOUNT_80429C98);
         platform::write_i32(W91_REFCOUNT_80429C98, count - 1);
@@ -93,7 +93,9 @@ pub unsafe fn fn_8005d830(value: u32, release: i32) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Copies record `index` of the two `0xF0`-byte frame records at
-/// `0x80354C30` into `dst`, word for word. The export expands all sixty words
+/// `0x80354C30` into `dst`, word for word.
+///
+/// The export expands all sixty words
 /// because of store scheduling; the source and destination are contiguous.
 ///
 /// # Original
@@ -119,7 +121,7 @@ pub unsafe fn fn_8005d830(value: u32, release: i32) -> u32 {
 /// medium - the guard and the sixty-word block are literal; the argument order
 /// comes from the outlined-prologue pair, where the pointer is the high half
 /// and the index the low half.
-pub unsafe fn fn_8005d880(dst: usize, index: u32) {
+pub unsafe fn d_ac_py_hio_speed_init(dst: usize, index: u32) {
     if index >= 2 {
         return;
     }

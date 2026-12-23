@@ -31,7 +31,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the load, the call and the store are literal.
-pub unsafe fn fn_80752ca0(this: usize) {
+pub unsafe fn da_water_move_execute_state_udmove(this: usize) {
     let base_actor = DBaseActor::at(this);
     let value = base_actor.pos().y();
     // observed 0x80752CB0..0x80752CB8: r3 is still `this`.
@@ -63,10 +63,10 @@ pub unsafe fn fn_80752ca0(this: usize) {
 ///
 /// # Confidence
 /// high - the load, the call and the store are literal.
-pub unsafe fn fn_80752d10(this: usize) {
+pub unsafe fn da_water_move_execute_state_lrmove(this: usize) {
     let base_actor = DBaseActor::at(this);
     let value = base_actor.pos().x();
-    // observed: r3 is still `this`, as in [`fn_80752ca0`].
+    // observed: r3 is still `this`, as in [`da_water_move_execute_state_udmove`].
     let result = crate::platform::guest_fn!(crate::platform::rel(0x8075_2AC0usize), fn(u32, f32) -> f32)(
         this as u32,
         value,
@@ -103,7 +103,7 @@ pub unsafe fn fn_80752d10(this: usize) {
 /// # Confidence
 /// high - all nine parameter words per state and every link address are
 /// explicit.
-pub unsafe fn fn_80752dd0() {
+pub unsafe fn da_water_move_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_1ED0),
         crate::platform::rel(0x8081_2F0C),
@@ -152,7 +152,7 @@ pub unsafe fn fn_80752dd0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80753050(state: usize, free: i32) -> usize {
+pub unsafe fn da_water_move_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -187,7 +187,7 @@ pub unsafe fn fn_80753050(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the allocation, vtable, two literal vtables and every field write
 /// are explicit.
-pub unsafe fn fn_80752100() -> usize {
+pub unsafe fn da_water_move_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4C0) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
@@ -230,7 +230,7 @@ pub unsafe fn fn_80752100() -> usize {
 /// # Confidence
 /// high - both arguments and the constant return are explicit; the callee
 /// role remains unresolved.
-pub unsafe fn fn_807525a0(actor: usize) -> u32 {
+pub unsafe fn water_move_notify_field_4a4(actor: usize) -> u32 {
     abi_call2!(
         0x800E_BB30,
         platform::read_u32(0x8042_A100),
@@ -247,7 +247,7 @@ pub unsafe fn fn_807525a0(actor: usize) -> u32 {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x4C0`-byte [`fn_80752100`] object; variant `+0x4B4`,
+/// * `actor` - the `0x4C0`-byte [`da_water_move_c_class_init`] object; variant `+0x4B4`,
 ///   interface `+0x3D4`, resource `+0x3F0`, model `+0x3F4`, animation
 ///   `+0x434`, clip `+0x438`.
 ///
@@ -266,7 +266,7 @@ pub unsafe fn fn_807525a0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the strings, variant tables, priorities and clip construction are
 /// explicit; `0x800DF180` remains the unresolved BRRES loader.
-pub unsafe fn fn_807525e0(actor: usize) {
+pub unsafe fn water_move_load_model(actor: usize) {
     let water_move = DaWaterMove::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -354,7 +354,7 @@ pub unsafe fn fn_807525e0(actor: usize) {
 ///
 /// # Arguments
 /// * `this` - the `0x4C0`-byte `obj_waterfloat` actor (constructor
-///   [`fn_80752100`]).
+///   [`da_water_move_c_class_init`]).
 ///
 /// # Returns
 /// Nothing.
@@ -370,7 +370,7 @@ pub unsafe fn fn_807525e0(actor: usize) {
 /// medium - every float, call and branch is literal, but `0x8015F140`'s
 /// `(target, rate, limit, band)` contract and `0x8016EEF0`'s `s16 * 1/256`
 /// rotation are taken from their `main.dol` bodies, not from this caller.
-pub unsafe fn fn_80752730(this: usize) {
+pub unsafe fn water_move_update_model_transform(this: usize) {
     let base_actor = DBaseActor::at(this);
     let water_move = DaWaterMove::at(this);
     // 1. Position and the three s16 angles, adjusted in place.
@@ -489,7 +489,7 @@ pub unsafe fn fn_80752730(this: usize) {
 /// high - the `psq_l` with GQR3 type 5 is an unsigned-halfword sample, so the
 /// dequantise is `u16 as f32`; `0x80237C40` is the cosine helper and
 /// `0x80237BD0` the sine helper, as established for `fn_806b1970`'s siblings.
-pub unsafe fn fn_80752b90(this: usize) {
+pub unsafe fn water_move_recompute_wobble(this: usize) {
     let water_move = DaWaterMove::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_E84C));
     let radius = platform::read_f32(crate::platform::rel(0x807C_E850));
@@ -533,7 +533,7 @@ pub unsafe fn fn_80752b90(this: usize) {
 /// single-precision `fadds`, the `x <= +0x484` selection and both
 /// `+0x47C[u]` edge loads match the raw words. The `-0.0`-free negation is
 /// guarded by `cmpli 1`, i.e. only the exact value `1` mirrors the step.
-pub unsafe fn fn_80752ac0(x: f32, this: usize) -> f32 {
+pub unsafe fn water_move_step_bounce_window(x: f32, this: usize) -> f32 {
     let actor = DActor::at(this);
     let water_move = DaWaterMove::at(this);
     let direction = actor.facing();
@@ -599,7 +599,7 @@ pub unsafe fn fn_80752ac0(x: f32, this: usize) -> f32 {
 /// medium - the iteration, state gate, query and mask table `0x807CE840` are
 /// literal; the semantics of the `0x800EBAB0` result and of the vtable slot
 /// are `// inferred:`.
-pub unsafe fn fn_807529b0(this: usize) {
+pub unsafe fn water_move_reevaluate_player_mask(this: usize) {
     let water_move = DaWaterMove::at(this);
     let mut mask = 0u8;
     let mut node = 0usize;

@@ -1,0 +1,14 @@
+{
+  "name": "HbmMenuChild",
+  "base": null,
+  "size": 522,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 521,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_209"
+    }
+  ]
+}

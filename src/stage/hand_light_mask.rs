@@ -42,7 +42,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - every store and the vtable are literal; the descriptor's role is
 /// inferred from the duplicated copy.
-pub unsafe fn fn_800ccd90(this: usize) {
+pub unsafe fn d_hand_light_mask_construct(this: usize) {
     let hand_light_mask = DHandLightMask::at(this);
     hand_light_mask.set_unk_0(W85_VT_80317830 as u32);
     let a = read_u32(W85_ROW_DESCRIPTOR);
@@ -101,7 +101,7 @@ pub unsafe fn fn_800ccd90(this: usize) {
 /// # Confidence
 /// high - the loader arguments, the two allocations and the five-word bind are
 /// literal.
-pub unsafe fn fn_800cce00(this: usize, archive: u32) -> u32 {
+pub unsafe fn d_hand_light_mask_create(this: usize, archive: u32) -> u32 {
     let hand_light_mask = DHandLightMask::at(this);
     platform::call6(
         0x8016_A960,
@@ -114,14 +114,14 @@ pub unsafe fn fn_800cce00(this: usize, archive: u32) -> u32 {
     );
     let mut record = platform::call1(0x802B_9210, 0x34) as usize;
     if record != 0 {
-        record = crate::platform::in_frame(0x800C_AFD0, || fn_800cafd0(record, 0x8035_9C50));
+        record = crate::platform::in_frame(0x800C_AFD0, || quad_construct(record, 0x8035_9C50));
     } else {
         record = 0;
     }
     hand_light_mask.set_unk_30(record as u32);
     let mut helper = platform::call1(0x802B_9210, 0xc) as usize;
     if helper != 0 {
-        fn_800cb470(helper);
+        d_mask_construct(helper);
     } else {
         helper = 0;
     }

@@ -13,7 +13,7 @@ use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnMet};
 const STATE_TURN: usize = 0x80B7_5C30;
 /// daEnMet_c Upmet_Turn state record (states.txt).
 const STATE_UPMET_TURN: usize = 0x80B7_5C70;
-/// daEnMet_c vtable installed by the constructor fn_80ac47d0.
+/// daEnMet_c vtable installed by the constructor da_en_met_c_class_init.
 const MET_VTABLE: usize = 0x80B5_92A8;
 /// Word holding the model node name used when binding g3d/met.brres (fn_80ac4b50 doc).
 const MODEL_NAME: usize = 0x80B5_926C;
@@ -95,7 +95,7 @@ const LB_80A0B5A0: usize = 0x80A0_B5A0;
 /// medium - the four region words, the two blend constants and every store are
 /// literal; the region predicates' meaning is inferred from the shared
 /// `0x8035xxxx` block.
-pub unsafe fn fn_80ac5650(this: usize) {
+pub unsafe fn da_en_met_initialize_state_walk(this: usize) {
     let met = DaEnMet::at(this);
     let mut matches = true;
     for region in [
@@ -167,7 +167,7 @@ pub unsafe fn fn_80ac5650(this: usize) {
 /// # Confidence
 /// medium - every call, offset and comparison is literal; the roles of `+0x45D`
 /// and `+0x44C` are inferred from their guards.
-pub unsafe fn fn_80ac57e0(this: usize) {
+pub unsafe fn da_en_met_execute_state_walk(this: usize) {
     let act = DActor::at(this);
     let en = DEn::at(this);
     let met = DaEnMet::at(this);
@@ -235,7 +235,7 @@ pub unsafe fn fn_80ac57e0(this: usize) {
 ///
 /// # Confidence
 /// high - the two blends, the three tables and every store are literal.
-pub unsafe fn fn_80ac5960(this: usize) {
+pub unsafe fn da_en_met_initialize_state_upmet_walk(this: usize) {
     let met = DaEnMet::at(this);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnMet::OFFSET_MODEL_PTR) as u32, crate::platform::rel(CLIP_NAME) as u32);
     let mut clip_word = crate::platform::GuestLocal::new( [clip]);
@@ -289,7 +289,7 @@ pub unsafe fn fn_80ac5960(this: usize) {
 /// # Confidence
 /// medium - every call and comparison is literal; the `+0x874` latch role and
 /// the five-float probe block are inferred.
-pub unsafe fn fn_80ac5a30(this: usize) {
+pub unsafe fn da_en_met_execute_state_upmet_walk(this: usize) {
     let act = DActor::at(this);
     let met = DaEnMet::at(this);
     release_via_slot(met.anim_holder_addr() as usize, 0x1C);
@@ -350,7 +350,7 @@ pub unsafe fn fn_80ac5a30(this: usize) {
 /// # Confidence
 /// medium - every call, constant and branch is literal; the `+0x2E4` slot's
 /// meaning is inferred from its guard.
-pub unsafe fn fn_80ac5bc0(this: usize) {
+pub unsafe fn da_en_met_execute_state_turn(this: usize) {
     let act = DActor::at(this);
     let en = DEn::at(this);
     let met = DaEnMet::at(this);
@@ -403,7 +403,7 @@ pub unsafe fn fn_80ac5bc0(this: usize) {
 ///
 /// # Confidence
 /// high - the call order, the mask test and both stores are literal.
-pub unsafe fn fn_80ac5d00(this: usize) {
+pub unsafe fn da_en_met_execute_state_upmet_turn(this: usize) {
     let act = DActor::at(this);
     let met = DaEnMet::at(this);
     release_via_slot(met.anim_holder_addr() as usize, 0x1C);
@@ -461,7 +461,7 @@ pub unsafe fn fn_80ac5d00(this: usize) {
 /// medium - every size, offset and store is literal; the base constructor's
 /// receiver is inferred (Ghidra shows no visible argument), and the class
 /// label comes from the shared layout, not from this export.
-pub unsafe fn fn_80ac47d0() -> usize {
+pub unsafe fn da_en_met_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x880) as usize;
     let base_met = DaEnMet::at(base as usize);
     if base != 0 {
@@ -481,7 +481,7 @@ pub unsafe fn fn_80ac47d0() -> usize {
 
 /// First normaliser of the `0x80AC6BA0` state-descriptor skeleton.
 ///
-/// Same body as [`fn_80ac4410`]: reset through `0x8015F800`, then release
+/// Same body as [`da_en_mecha_koopa_create_80ac4410`]: reset through `0x8015F800`, then release
 /// through `0x802B9280` when `mode` is positive.
 ///
 /// # Original
@@ -551,7 +551,7 @@ pub unsafe fn fn_80ac6c00(descriptor: usize, mode: i32) -> u32 {
 ///
 /// The four producers of this skeleton return the shared `0x80353A6x`/
 /// `0x80353B2x` base states; `0x80353AA4` and `0x80353B24` are also compared by
-/// the `Wm_en_quicksand` block ([`fn_80ad0070`], [`fn_80ad10a0`]).
+/// the `Wm_en_quicksand` block ([`da_en_noko_draw_80ad0070`], [`da_en_noko_initialize_state_walk`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac6c60` at `0x80AC6C60` (12 bytes)
@@ -681,7 +681,7 @@ pub unsafe fn fn_80ac6d80(node: usize) -> usize {
 /// Tests whether this actor's type name equals `other` after both have been
 /// reduced to the part after their last `:`.
 ///
-/// Byte-identical to [`fn_80ac46b0`].
+/// Byte-identical to [`da_en_mecha_koopa_post_delete`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac6e60` at `0x80AC6E60` (136 bytes)

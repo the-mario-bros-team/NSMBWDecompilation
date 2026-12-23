@@ -37,7 +37,7 @@ use crate::game::worldmap::*;
 /// high - every store and the four-argument state-manager call are literal;
 /// the "screen controller" role is inferred from the `dGoalManager_c` state
 /// names in `0x8010B890`.
-pub unsafe fn fn_8010af70(this: usize) -> usize {
+pub unsafe fn goal_manager_ct(this: usize) -> usize {
     platform::call0(FUN_8006C420);
     platform::write_u32(this + crate::game::layouts::DGoalManager::OFFSET_VPTR, W97_VTABLE_803222F0 as u32);
     crate::game::layouts::DGoalManager::at(this as usize).set_unk_74(W97_TABLE_80322370 as u32);
@@ -79,8 +79,8 @@ pub unsafe fn fn_8010af70(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two guards and the call are literal; the free argument is
-/// recovered from the sibling [`fn_8010b090`], which prints `param_1`.
-pub unsafe fn fn_8010b010(this: usize, free_base: i32) -> usize {
+/// recovered from the sibling [`s_state_mgr_c_d_goal_manager_c_s_state_method_usr_fi_c_s_f_state_fct_c_s_state_id_chk_cdestructor`], which prints `param_1`.
+pub unsafe fn s_f_state_dt(this: usize, free_base: i32) -> usize {
     if this != 0 && free_base > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -88,7 +88,7 @@ pub unsafe fn fn_8010b010(this: usize, free_base: i32) -> usize {
 }
 
 /// Frees a screen sub-object when asked (byte-identical to
-/// [`fn_8010b010`]).
+/// [`s_f_state_dt`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8010B050` at `0x8010B050` (64 bytes)
@@ -109,7 +109,7 @@ pub unsafe fn fn_8010b010(this: usize, free_base: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical control flow to `0x8010B010`.
-pub unsafe fn fn_8010b050(this: usize, free_base: i32) -> usize {
+pub unsafe fn s_f_state_fct_dt_8010b050(this: usize, free_base: i32) -> usize {
     if this != 0 && free_base > 0 {
         platform::call1(FUN_802B9280, this as u32);
     }
@@ -138,7 +138,7 @@ pub unsafe fn fn_8010b050(this: usize, free_base: i32) -> usize {
 /// medium - the store and the slot offset are literal, but the export drops
 /// the receiver; every sibling slot call in this group passes `this + 0x74`,
 /// which is the receiver used here.
-pub unsafe fn fn_8010b1f0(this: usize) -> u32 {
+pub unsafe fn goal_manager_execute(this: usize) -> u32 {
     let _ = vcall0(this + 0x74, 0x10);
     1
 }
@@ -171,7 +171,7 @@ pub unsafe fn fn_8010b1f0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the loop, mask test and event are literal; the `+0xB0` owner and
 /// `+0x375` byte roles are inferred from the surrounding handlers.
-pub unsafe fn fn_8010b2c0(this: usize) {
+pub unsafe fn goal_manager_execute_state_ki_me_pose_start_wait(this: usize) {
     let state = platform::read_u32(SDA_59EC_PTR) as usize;
     let mut slot = 0usize;
     loop {
@@ -214,7 +214,7 @@ pub unsafe fn fn_8010b2c0(this: usize) {
 /// # Confidence
 /// medium - the mirrored mask test and event are literal; the state name is
 /// read from the `0x8010B890` table.
-pub unsafe fn fn_8010b370(this: usize) {
+pub unsafe fn goal_manager_execute_state_ki_me_pose(this: usize) {
     let state = platform::read_u32(SDA_59EC_PTR) as usize;
     let mut slot = 0usize;
     loop {
@@ -255,7 +255,7 @@ pub unsafe fn fn_8010b370(this: usize) {
 /// # Confidence
 /// medium - the loop and its `slot == 1` skip are literal; the animation and
 /// state roles are inferred.
-pub unsafe fn fn_8010b420(this: usize) {
+pub unsafe fn goal_manager_execute_state_message_on_stage(this: usize) {
     let owner = crate::game::layouts::DGoalManager::at(this as usize).unk_b0() as usize;
     let mut slot = 0usize;
     let mut finished = true;
@@ -301,7 +301,7 @@ pub unsafe fn fn_8010b420(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the flag/owner roles are
 /// inferred from the state handlers.
-pub unsafe fn fn_8010b570(this: usize) {
+pub unsafe fn goal_manager_execute_state_message_exit(this: usize) {
     let owner = crate::game::layouts::DGoalManager::at(this as usize).unk_b0() as usize;
     if platform::read_u8(owner + 0x376) != 0 {
         platform::call1(W97_FUN_8005C1A0, platform::read_u32(SDA_59EC_PTR));
@@ -338,7 +338,7 @@ pub unsafe fn fn_8010b570(this: usize) {
 /// medium - the mode branch, the four-iteration table walk and the indexed
 /// table read are literal; the pane roles come from `0x800CE940`'s use in
 /// `src/engine/display.rs`.
-pub unsafe fn fn_8010b5f0() {
+pub unsafe fn goal_manager_initialize_state_clear_wait() {
     let state = platform::read_u32(SDA_59EC_PTR);
     let mode = if platform::call1(W97_FUN_8005B7D0, state) == 0 {
         1
@@ -378,12 +378,12 @@ pub unsafe fn fn_8010b5f0() {
 /// # Confidence
 /// high - the argument order is literal; the callee role is unknown.
 /// `// unknown:` `0x802DCBFC` is not identified in the image.
-pub unsafe fn fn_8010b830(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_execute_state_8010b830(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Forwards three arguments to `0x802DCBFC` (byte-identical to
-/// [`fn_8010b830`]).
+/// [`s_f_state_id_execute_state_8010b830`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8010B860` at `0x8010B860` (48 bytes)
@@ -404,7 +404,7 @@ pub unsafe fn fn_8010b830(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - identical instruction sequence to `0x8010B830`.
-pub unsafe fn fn_8010b860(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_initialize_state_8010b860(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0xc, second, first);
 }
 
@@ -431,7 +431,7 @@ pub unsafe fn fn_8010b860(first: u32, second: u32) {
 /// # Confidence
 /// high - the comma-operator order (destroy first, free conditionally) is
 /// literal.
-pub unsafe fn fn_8010bf30(this: usize, free_base: i32) -> usize {
+pub unsafe fn s_f_state_id_dt_8010bf30(this: usize, free_base: i32) -> usize {
     if this != 0 {
         platform::call2(FUN_8015F800, this as u32, 0);
         if free_base > 0 {

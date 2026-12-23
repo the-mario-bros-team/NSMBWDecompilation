@@ -32,7 +32,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - allocation size, base call and vtable store are literal; the dropped
 /// `this` of the base constructor is restored as `object`.
-pub unsafe fn fn_806537e0() -> usize {
+pub unsafe fn class_init_806537e0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object == 0 {
         return 0;

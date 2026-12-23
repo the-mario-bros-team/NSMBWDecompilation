@@ -40,7 +40,7 @@ use crate::game::layouts::{DBaseActor, DStockItemBlock, DStockItemDest, DStockIt
 /// # Confidence
 /// medium - the body is explicit; the class name is the one the name table and
 /// the `dStockItem_c::StateID_*` descriptors give.
-pub unsafe fn fn_80641d20(actor: usize) -> usize {
+pub unsafe fn d_stock_item_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_2660));
@@ -83,7 +83,7 @@ pub unsafe fn fn_80641d20(actor: usize) -> usize {
 ///
 /// The element is a base object plus class vtable `0x807E2740`: the shared
 /// element pair `0x80641E10`/`0x80641E50` is installed by the `0x802DC9A0`
-/// array builder in [`fn_80641d20`] (four elements at `+0x32C`) and by the
+/// array builder in [`d_stock_item_c`] (four elements at `+0x32C`) and by the
 /// larger item actors at `0x8065BE80`, `0x80683750`, `0x806B6DE0` and
 /// `0x8070F270` (one, two, four and twelve elements).
 ///
@@ -106,8 +106,8 @@ pub unsafe fn fn_80641d20(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - both stores are literal; Ghidra drops the `this` argument of
-/// `0x802D7AA0` exactly as it does in [`fn_80641d20`], which passes `+0x77C`.
-pub unsafe fn fn_80641e10(element: usize) -> usize {
+/// `0x802D7AA0` exactly as it does in [`d_stock_item_c`], which passes `+0x77C`.
+pub unsafe fn construct_item_element(element: usize) -> usize {
     abi_call1!(0x802D_7AA0, element);
     platform::write_u32(element, crate::platform::rel(0x807E_2740));
     element
@@ -116,8 +116,8 @@ pub unsafe fn fn_80641e10(element: usize) -> usize {
 /// Destroys one `0x114`-byte element of a `dStockItem_c` inline array.
 ///
 /// This is the element destructor handed to the `0x802DC9A0` array builder in
-/// [`fn_80641d20`] and in the four larger item actors listed on
-/// [`fn_80641e10`].
+/// [`d_stock_item_c`] and in the four larger item actors listed on
+/// [`construct_item_element`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80641E50` at `0x80641E50` (92 bytes)
@@ -141,7 +141,7 @@ pub unsafe fn fn_80641e10(element: usize) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression and both calls are literal.
-pub unsafe fn fn_80641e50(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_item_element(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x802D_7B20, element, 0);
         if free > 0 {
@@ -153,7 +153,7 @@ pub unsafe fn fn_80641e50(element: usize, free: i32) -> usize {
 
 /// Releases an item-window helper block without running a base destructor.
 ///
-/// Same free gate as [`fn_80641e50`], but the block has no `0x802D7B20` base
+/// Same free gate as [`destroy_item_element`], but the block has no `0x802D7B20` base
 /// destructor; the export shows only the optional `0x802B9280` release. No
 /// direct caller survives in the REL, so only the release shape is known.
 ///
@@ -178,7 +178,7 @@ pub unsafe fn fn_80641e50(element: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the guard and the single call are literal; only the callers and the
 /// block layout are unknown.
-pub unsafe fn fn_80641ef0(block: usize, free: i32) -> usize {
+pub unsafe fn free_block_if_requested(block: usize, free: i32) -> usize {
     if block != 0 && free > 0 {
         abi_call1!(0x802B_9280, block);
     }
@@ -188,7 +188,7 @@ pub unsafe fn fn_80641ef0(block: usize, free: i32) -> usize {
 /// Opens the `stockItem` window once and seeds the seven item slots.
 ///
 /// The body is guarded by the `+0x8DC` "already initialised" byte. It mounts
-/// `stockItem/stockItem.arc` through [`fn_80642250`], then for each of the
+/// `stockItem/stockItem.arc` through [`create_layout`], then for each of the
 /// seven ids in the table at `0x807C8264` (values `0..6`) asks the main.dol
 /// manager at `0x80429F7C` whether the player already owns the item, and keeps
 /// the answer in the `+0x8B4` word array. It then hides the eight item panes
@@ -220,12 +220,12 @@ pub unsafe fn fn_80641ef0(block: usize, free: i32) -> usize {
 /// medium - every store, the loop bound and the id table are literal; the
 /// manager pointer at `0x80429F7C` and the query `0x800BB380` are `// inferred:`
 /// from their use (the manager is dereferenced, not used as an address).
-pub unsafe fn fn_806420b0(this: usize) -> u32 {
+pub unsafe fn open_item_window(this: usize) -> u32 {
     if DStockItem::at(this).window_initialised() != 0 {
         return 1;
     }
 
-    let loaded = crate::platform::in_frame(crate::platform::rel(0x8064_2250u32), || fn_80642250(this));
+    let loaded = crate::platform::in_frame(crate::platform::rel(0x8064_2250u32), || create_layout(this));
     if !loaded {
         return 0;
     }
@@ -234,7 +234,7 @@ pub unsafe fn fn_806420b0(this: usize) -> u32 {
     // `0x800BB380` query takes it as its first argument.
     let manager = platform::read_u32(0x8042_9F7C);
     for index in 0..7 {
-        let item = fn_80642230(this, index);
+        let item = item_id_for_slot(this, index);
         // observed: the callee returns a `char`, so the store keeps the
         // sign-extended value the C casts to `int`.
         let owned = abi_call2!(0x800B_B380, manager, item) as u8 as i8 as i32;
@@ -268,7 +268,7 @@ pub unsafe fn fn_806420b0(this: usize) -> u32 {
 /// Returns one entry of the seven-item id table at `0x807C8264`.
 ///
 /// The table holds `0..6`; the ids are passed to the ownership query
-/// `0x800BB380` by [`fn_806420b0`]. The first C argument is unused.
+/// `0x800BB380` by [`open_item_window`]. The first C argument is unused.
 ///
 /// # Original
 /// - Ghidra: `FUN_80642230` at `0x80642230` (20 bytes)
@@ -290,7 +290,7 @@ pub unsafe fn fn_806420b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one table read, table contents verified in the REL image.
-pub unsafe fn fn_80642230(_this: usize, index: usize) -> u32 {
+pub unsafe fn item_id_for_slot(_this: usize, index: usize) -> u32 {
     platform::read_u32(crate::platform::rel(0x807C_8264) + index * 4)
 }
 
@@ -326,7 +326,7 @@ pub unsafe fn fn_80642230(_this: usize, index: usize) -> u32 {
 /// medium - every string, count and store is literal; the roles of the
 /// unprototyped layout calls `0x800C8D60`/`0x800C8E40`/`0x800C8F20` are
 /// `// inferred:` from the neighbouring loaders in this file.
-pub unsafe fn fn_80642250(this: usize) -> bool {
+pub unsafe fn create_layout(this: usize) -> bool {
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
     let loaded = abi_call3!(0x800C_8CB0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, crate::platform::rel(0x807E_2610u32), 0);
@@ -395,9 +395,9 @@ pub unsafe fn fn_80642340(this: u32) -> u32 {
 ///
 /// Guarded by both initialisation bytes `+0x8DC`/`+0x8DD`. The body raises the
 /// interface slot `+0x10`, recalculates the layout, resets the pane alpha
-/// through [`fn_80642470`], draws the layout, and then runs the three hidden
+/// through [`reset_icon_scale_when_anim_done`], draws the layout, and then runs the three hidden
 /// helpers: the seven-pane rebuild `0x80642540`, the paired-single draw pass
-/// `0x80642D20` and the column transform [`fn_80642f30`].
+/// `0x80642D20` and the column transform [`apply_column_transform`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80642380` at `0x80642380` (144 bytes)
@@ -421,7 +421,7 @@ pub unsafe fn fn_80642340(this: u32) -> u32 {
 /// medium - the guard, the call order and the fall-through `1` are literal;
 /// the interface slot is printed without arguments in the export and the two
 /// big helpers are address-only calls.
-pub unsafe fn fn_80642380(this: usize) -> u32 {
+pub unsafe fn run_item_window_frame(this: usize) -> u32 {
     if DStockItem::at(this).window_initialised() != 0 && DStockItem::at(this).window_active() != 0 {
         // observed: the export prints this interface slot without arguments;
         // vmethod0 still passes the interface receiver, like every other call
@@ -429,7 +429,7 @@ pub unsafe fn fn_80642380(this: usize) -> u32 {
         vmethod0(this + DStockItem::OFFSET_INTERFACE, 0x10);
         // unknown: 0x800C9560 recalculates the NW4R layout.
         abi_call1!(0x800C_9560, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
-        crate::platform::in_frame(crate::platform::rel(0x8064_2470u32), || fn_80642470(this));
+        crate::platform::in_frame(crate::platform::rel(0x8064_2470u32), || reset_icon_scale_when_anim_done(this));
         let layout_vtable = DStockItem::at(this).layout_vtable() as usize;
         let draw = platform::read_u32(layout_vtable + 0x10) as usize;
         abi_call1!(draw, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
@@ -472,7 +472,7 @@ pub unsafe fn fn_80642380(this: usize) -> u32 {
 /// medium - the guard, the latch value and the float compares are literal;
 /// the two field names are `// inferred:` from their use elsewhere in this
 /// class.
-pub unsafe fn fn_80642470(this: usize) {
+pub unsafe fn reset_icon_scale_when_anim_done(this: usize) {
     if DStockItem::at(this).anim_latch() == 0x1E {
         return;
     }
@@ -519,7 +519,7 @@ pub unsafe fn fn_80642470(this: usize) {
 /// # Confidence
 /// medium - the stride and offset are literal; that the words are message ids
 /// is `// inferred:` from the `0x800C9A60` text writers in this class.
-pub unsafe fn fn_80642510(this: usize, index: usize) -> u32 {
+pub unsafe fn get_icon_picture_i_dfor_player(this: usize, index: usize) -> u32 {
     let row = DStockItem::at(this).used_slot_count() - 1;
     let address = crate::platform::rel(0x807C_8308u32) as isize + row as isize * 0x10 + index as isize * 4;
     platform::read_u32(address as usize)
@@ -551,8 +551,8 @@ pub unsafe fn fn_80642510(this: usize, index: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - both stores are literal; the block/pane split is `// inferred:`
-/// from the two callers [`fn_80643350`] and `0x80642A20`.
-pub unsafe fn fn_80642cc0(this: usize, value: u32, index: usize) {
+/// from the two callers [`execute_state_window_open_init`] and `0x80642A20`.
+pub unsafe fn set_window_slot_value(this: usize, value: u32, index: usize) {
     let block = DStockItem::at(this).model_block() as usize;
     DStockItemBlock::at(block).set_unk_262(1);
     platform::write_u32(block + DStockItemBlock::OFFSET_UNK_264 + index * 4, value);
@@ -582,7 +582,7 @@ pub unsafe fn fn_80642cc0(this: usize, value: u32, index: usize) {
 ///
 /// # Confidence
 /// high - the latch value, the animation index and the dirty store are literal.
-pub unsafe fn fn_80643300(this: usize) {
+pub unsafe fn initialize_state_window_open_init(this: usize) {
     DStockItem::at(this).set_anim_latch((0x1E) as i32);
     abi_call3!(0x800C_93D0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0, 0);
     let block = DStockItem::at(this).model_block() as usize;
@@ -596,7 +596,7 @@ pub unsafe fn fn_80643300(this: usize) {
 /// re-maps it through the main.dol table `0x80354E60` to reach that player's
 /// pane wrapper at `+0x2E4`, setting its two dirty bytes. `+0x8B0` counts the
 /// used slots. Every `+0x8B4` item word is then copied into the window block
-/// through [`fn_80642cc0`], the interface slot `+0x18` is raised.
+/// through [`set_window_slot_value`], the interface slot `+0x18` is raised.
 ///
 /// # Original
 /// - Ghidra: `FUN_80643350` at `0x80643350` (248 bytes)
@@ -625,7 +625,7 @@ pub unsafe fn fn_80643300(this: usize) {
 /// medium - all stores, the loop bounds and the transition pointer are literal;
 /// the identity of the `0x80354E60` table is `// inferred:` from the
 /// surrounding class.
-pub unsafe fn fn_80643350(screen: usize) {
+pub unsafe fn execute_state_window_open_init(screen: usize) {
     // unknown: 0x800CDC60 returns the text-encoding object; discarded here.
     call0_ret(0x800C_DC60);
     // observed: 0x80429F7C holds a pointer; the export's `_DAT_` name hides it.
@@ -651,7 +651,7 @@ pub unsafe fn fn_80643350(screen: usize) {
 
     for index in 0..7 {
         let value = platform::read_u32(screen + DStockItem::OFFSET_ITEM_SLOT_WORD + index * 4);
-        fn_80642cc0(screen, value, index);
+        set_window_slot_value(screen, value, index);
     }
 
     vmethod1(screen + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7928));
@@ -685,7 +685,7 @@ pub unsafe fn fn_80643350(screen: usize) {
 /// # Confidence
 /// medium - the manager read, the seven slot probes and both transition
 /// pointers are literal; `+0xAF8` is `// inferred:` to be the current player.
-pub unsafe fn fn_80643560(this: usize) {
+pub unsafe fn execute_state_window_open_anime_end_wait(this: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) != 0 {
         return;
@@ -745,7 +745,7 @@ pub unsafe fn fn_80643560(this: usize) {
 ///
 /// # Confidence
 /// high - every index, call and store is literal.
-pub unsafe fn fn_80643710(this: usize) {
+pub unsafe fn initialize_state_button_change_anime_end_wait(this: usize) {
     let previous = DStockItem::at(this).committed_column();
     if previous >= 0 {
         abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, (previous + 0x16) as u32, 0);
@@ -787,7 +787,7 @@ pub unsafe fn fn_80643710(this: usize) {
 /// # Confidence
 /// high - the animation gate, the copy and both transition pointers are
 /// literal.
-pub unsafe fn fn_806437b0(this: usize) {
+pub unsafe fn execute_state_button_change_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) != 0 {
         return;
     }
@@ -804,7 +804,7 @@ pub unsafe fn fn_806437b0(this: usize) {
 //
 // These bodies belong to the screen whose state table, destructor and
 // constructor were recorded in wave 13 as `dStaffCreditScore_c`
-// (`0x806415D0`, destructor `0x80641C00`, constructor [`fn_80641d20`]): layout
+// (`0x806415D0`, destructor `0x80641C00`, constructor [`d_stock_item_c`]): layout
 // at `+0x70` with its animator at `+0x74`, the interface vtable group at
 // `+0x208`/`+0x20C`, the selected column at `+0x8A0`, seven column records at
 // `+0x8B4`, a timer at `+0x8A8`, the scroll direction at `+0x314` and four
@@ -839,7 +839,7 @@ pub unsafe fn fn_806437b0(this: usize) {
 /// medium - every store and call is literal; the matrix field order and the
 /// role of the `0x800B32E0` conversion are `// inferred:` from the shape of the
 /// block, and the twelve source words are kept in the export's order.
-pub unsafe fn fn_80642df0(this: usize) {
+pub unsafe fn spawn_column_effect(this: usize) {
     let column = DStockItem::at(this).selected_column();
     let table = platform::read_i32(crate::platform::rel(0x807C_8370) + column as usize * 4);
     let source = platform::read_u32(this + table as usize * 4 + 0x24C) as usize;
@@ -900,7 +900,7 @@ pub unsafe fn fn_80642df0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Copies the same twelve transform words as [`fn_80642df0`], runs them through
+/// Copies the same twelve transform words as [`spawn_column_effect`], runs them through
 /// `0x800B32E0`, and forwards the result to the item interface at `+0x77C`
 /// virtual slot `+0xB0`.
 ///
@@ -910,7 +910,7 @@ pub unsafe fn fn_80642df0(this: usize) {
 /// # Confidence
 /// medium - every store and the virtual dispatch are literal; the block field
 /// order is preserved from the export and its meaning is `// inferred:`.
-pub unsafe fn fn_80642f30(this: usize) {
+pub unsafe fn apply_column_transform(this: usize) {
     let column = DStockItem::at(this).cached_column();
     if column == 0xE {
         return;
@@ -977,7 +977,7 @@ pub unsafe fn fn_80642f30(this: usize) {
 /// medium - the guards, table indices and sound ids are literal; the role of
 /// the `0x800FC850` query and of the two `0x80354E70`/`0x80354E80` arrays is
 /// `// inferred:` from their use as pad and player status words.
-pub unsafe fn fn_80643040(owner: usize) -> u32 {
+pub unsafe fn check_item_select(owner: usize) -> u32 {
     let mode = DStockItem::at(owner).selected_column() as usize;
     DStockItem::at(owner).set_query_kind(platform::read_u32(crate::platform::rel(0x807C_838C) + mode * 4));
     let mut result = 0u32;
@@ -1050,7 +1050,7 @@ pub unsafe fn fn_80643040(owner: usize) -> u32 {
 /// Reads the `0x800B53A0` pause flag, scans the pad word at
 /// `0x80429F50 + index * 4 + 4` and, on a change, stores the direction in
 /// `+0x314` and calls the truncated cursor scanner `0x80643260`. On confirm it
-/// runs [`fn_80643040`] and sends `0x80827A68` to the interface at `+0x20C`
+/// runs [`check_item_select`] and sends `0x80827A68` to the interface at `+0x20C`
 /// (a cursor move sends `0x80827968`); the cancel path sends `0x80827A28`.
 ///
 /// # Safety
@@ -1061,7 +1061,7 @@ pub unsafe fn fn_80643040(owner: usize) -> u32 {
 /// medium - every guard, sound id and dispatch is literal; `0x80643260` is
 /// truncated by `halt_baddata` in its own export and stays an address call
 /// (`// partial:`), and the pad-word role is `// inferred:`.
-pub unsafe fn fn_80643880(this: usize) {
+pub unsafe fn execute_state_item_select_wait(this: usize) {
     let pad_base = platform::read_u32(0x8042_9F50) as usize;
     let mut cursor = crate::platform::GuestLocal::new( [DStockItem::at(this).selected_column()]);
     let paused = abi_call1!(0x800B_53A0, 0);
@@ -1086,7 +1086,7 @@ pub unsafe fn fn_80643880(this: usize) {
             }
             if cursor[0] == DStockItem::at(this).selected_column() {
                 if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x900) != 0 {
-                    if crate::platform::in_frame(crate::platform::rel(0x8064_3040u32), || fn_80643040(this)) == 0 {
+                    if crate::platform::in_frame(crate::platform::rel(0x8064_3040u32), || check_item_select(this)) == 0 {
                         abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7B, 1);
                     } else {
                         abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_80643880(this: usize) {
 /// # Confidence
 /// medium - the pad masks, counter and dispatches are literal; `0x80643260`
 /// stays an address call because its export is truncated (`// partial:`).
-pub unsafe fn fn_80643ac0(this: usize) {
+pub unsafe fn execute_state_succession_item_select_wait(this: usize) {
     let pad_base = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let flags = platform::read_u32(platform::read_u32(pad_base + index * 4 + 4) as usize + 0x14);
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_80643ac0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the clip index are literal.
-pub unsafe fn fn_80643c90(this: usize) {
+pub unsafe fn initialize_state_window_close_anime_end_wait(this: usize) {
     // unknown: 0x800C9500/0x800C92F0 are the NW4R layout stop/start pair.
     abi_call1!(0x800C_9500, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
     abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0x1D, 0);
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_80643c90(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both stores and the dispatch are literal.
-pub unsafe fn fn_80643cd0(this: usize) {
+pub unsafe fn execute_state_window_close_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) == 0 {
         // observed: the C adds the offset to the symbol address directly.
         platform::write_u8(platform::read_u32(0x8042_9F7C) as usize + 0xAFC, 0);
@@ -1243,7 +1243,7 @@ pub unsafe fn fn_80643cd0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls the untranslated table refresher `0x80642A20`, then [`fn_80642df0`]
+/// Calls the untranslated table refresher `0x80642A20`, then [`spawn_column_effect`]
 /// (the `Wm_2d_stockitem` spawn), and starts clip `selected + 0xF` on the
 /// animator at `+0x74`.
 ///
@@ -1254,10 +1254,10 @@ pub unsafe fn fn_80643cd0(this: usize) {
 /// medium - the three calls and the clip arithmetic are literal; `0x80642A20`
 /// is left as an address call because its 660-byte body was not reconstructed
 /// in this pass.
-pub unsafe fn fn_80643e50(this: usize) {
+pub unsafe fn initialize_state_hit_anime_end_wait(this: usize) {
     // unknown: 0x80642A20 rebuilds the screen's column table.
     platform::call1(crate::platform::rel(0x8064_2A20), this as u32);
-    crate::platform::in_frame(crate::platform::rel(0x8064_2DF0u32), || fn_80642df0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8064_2DF0u32), || spawn_column_effect(this));
     abi_call3!(0x800C_92F0, this + DStockItem::OFFSET_LAYOUT_CONTEXT, DStockItem::at(this).selected_column() + 0xF, 0);
 }
 
@@ -1283,7 +1283,7 @@ pub unsafe fn fn_80643e50(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the dispatch are literal.
-pub unsafe fn fn_80643ea0(this: usize) {
+pub unsafe fn execute_state_hit_anime_end_wait(this: usize) {
     if abi_call2!(0x800C_9610, this + DStockItem::OFFSET_LAYOUT_CONTEXT, 0xFFFF_FFFF) == 0 {
         vmethod1(this + DStockItem::OFFSET_INTERFACE, 0x18, crate::platform::rel(0x8082_7AA8));
     }
@@ -1313,7 +1313,7 @@ pub unsafe fn fn_80643ea0(this: usize) {
 /// # Confidence
 /// medium - the button masks, the counter and the dispatch are literal; the
 /// `+0x8A8` role as a cooldown is `// inferred:` from its decrement.
-pub unsafe fn fn_80643f30(this: usize) {
+pub unsafe fn execute_state_window_close_wait(this: usize) {
     let first = platform::read_u32(platform::read_u32(0x8042_A028) as usize + 4) as usize;
     if DStockItemFirst::at(first).unk_10() == 0 {
         if vmethod1(platform::read_u32(0x8042_A468) as usize, 0x20, 0x100) != 0 {
@@ -1434,7 +1434,7 @@ pub unsafe fn fn_80641f90(this: usize, free: i32) -> usize {
 /// `0x80354E60` player table index are literal; the twelve-word matrix shadow
 /// copies the export keeps at `r1+0x138`/`r1+0x108` are dead stack traffic and
 /// are not reproduced.
-pub unsafe fn fn_80642540(this: usize) {
+pub unsafe fn calc_pos_scale(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_834C));
     let scale = platform::read_f32(crate::platform::rel(0x807C_8348)); // 0.9
     let height = platform::read_f32(crate::platform::rel(0x807C_8350)); // 26.0
@@ -1565,7 +1565,7 @@ pub unsafe fn fn_80642540(this: usize) {
 /// # Confidence
 /// medium - every operand and call is explicit; the three `0x80354E6x/7x/8x`
 /// tables are `.bss` and their element meaning is inferred.
-pub unsafe fn fn_80642a20(this: usize) {
+pub unsafe fn calc2_d_player_item_update(this: usize) {
     // unknown: three main.dol .bss player tables, four words each, filled at
     // run time: `0x80354E60` = player -> object id, `0x80354E70` = per-player
     // current index, `0x80354E80` = per-player claimed flag.
@@ -1702,7 +1702,7 @@ pub unsafe fn fn_80642a20(this: usize) {
 /// high - the four guards, both strides and all stores are literal. Note that
 /// `0x807678C0` receives the pane pointer in `r3` even though Ghidra prints no
 /// argument.
-pub unsafe fn fn_80643d40(this: usize) {
+pub unsafe fn finalize_state_window_close_anime_end_wait(this: usize) {
     let mut index = 0usize;
     while index < 4 {
         if platform::read_u8(this + DStockItem::OFFSET_PLAYER_ACTIVE + index) != 0 {
@@ -1756,7 +1756,7 @@ pub unsafe fn fn_80643d40(this: usize) {
 /// # Confidence
 /// high - all 57 words decode, both loops and all five call sites are literal,
 /// and the three channel helpers are already translated with this signature.
-pub unsafe fn fn_80643470(this: usize) {
+pub unsafe fn initialize_state_window_open_anime_end_wait(this: usize) {
     // unknown: 0x800C9500 clears and rewinds the animation-channel array.
     abi_call1!(0x800C_9500, this + DStockItem::OFFSET_LAYOUT_CONTEXT);
     // observed: `li r30,1` / `cmpwi r30,7` / `ble` -> channels 1 through 7.
@@ -1775,7 +1775,7 @@ pub unsafe fn fn_80643470(this: usize) {
         let record = platform::read_u32(this + DStockItem::OFFSET_SLOT_RECORD + 4 * i) as usize;
         DStockItemRecord::at(record).set_unk_209(1);
         // unknown: 0x807678C0 resets the actor behind one record.
-        crate::platform::in_frame(crate::platform::rel(0x8076_78C0u32), || fn_807678c0(record));
+        crate::platform::in_frame(crate::platform::rel(0x8076_78C0u32), || da_wm_item_update_visiblity(record));
         DStockItemRecord::at(record).set_unk_204((platform::read_u32(this + DStockItem::OFFSET_ITEM_SLOT_WORD + 4 * i) == 0) as u32);
     }
 
@@ -1811,7 +1811,7 @@ pub unsafe fn fn_80643470(this: usize) {
 /// # Confidence
 /// medium - the loop, the state skip, the actor indirection and the lift are
 /// literal; only the contract of vtable slot `0xB0` is unknown.
-pub unsafe fn fn_80642d20(this: usize) {
+pub unsafe fn calc_use_effects(this: usize) {
     let lift = platform::read_f32(crate::platform::rel(0x807C_8350)); // observed: 26.0
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
 
@@ -1863,8 +1863,8 @@ pub unsafe fn fn_80642d20(this: usize) {
 /// high - the `26.0` constant (`0x807C8350`), the `mulli 0x114`, the five
 /// register moves and the seven call arguments are raw-byte verified.
 pub unsafe fn fn_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
-    let value = platform::read_f32(record + 4) + 26.0;
-    platform::write_f32(record + 4, value);
+    let value = DStockItemRecord::at(record).unk_4() + 26.0;
+    DStockItemRecord::at(record).set_unk_4(value);
     platform::call7(
         0x8008_FBF0,
         owner,
@@ -1911,8 +1911,8 @@ pub unsafe fn fn_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
 /// high - both loops, the `addic.`-driven `i32`/`u32` split, the `rlwinm` `<<2`
 /// stride and the final `lwz r0,0x8a0(r3)` are literal; the terminal
 /// `b 0x80195380` is the sound queue already used by `fn_806376e0` and
-/// `fn_80602db0` (Ghidra's `halt_baddata` is only the unmodelled tail call).
-pub unsafe fn fn_80643260(this: usize, cursor: usize) {
+/// `character_change_select_base_execute_state_connect_wait` (Ghidra's `halt_baddata` is only the unmodelled tail call).
+pub unsafe fn step_column_cursor(this: usize, cursor: usize) {
     if DStockItem::at(this).scroll_direction() == 1 {
         loop {
             let index = platform::read_i32(cursor);
@@ -1950,7 +1950,7 @@ pub unsafe fn fn_80643260(this: usize, cursor: usize) {
 /// `ButtonChangeAnimeEndWait`, `ItemSelectWait`,
 /// `SuccessionItemSelectWait`, `WindowCloseAnimeEndWait`,
 /// `HitAnimeEndWait` and `WindowCloseWait`. All use state vtable `0x807E2AF8`
-/// and destructor [`fn_806448c0`].
+/// and destructor [`destroy_state_descriptor`].
 ///
 /// The body starts with the class registration and configuration block:
 /// `0x80600160(0, 0x806448A0, 0x808278B0)` links a class-name node whose
@@ -1979,7 +1979,7 @@ pub unsafe fn fn_80643260(this: usize, cursor: usize) {
 /// # Confidence
 /// high - every state string, parameter block, vtable and the class node are
 /// explicit; only the class callback's body is unavailable.
-pub unsafe fn fn_806441e0() {
+pub unsafe fn register_item_states() {
     // observed: class-name/configuration prelude.
     platform::write_u32(crate::platform::rel(0x807E_20EC), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x807E_20F8), platform::read_u32(crate::platform::rel(0x807C_83C4usize)));
@@ -2084,7 +2084,7 @@ pub unsafe fn fn_806441e0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806448c0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_descriptor(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -2118,7 +2118,7 @@ pub unsafe fn fn_806448c0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80644180(interface: usize, object: u32) -> u32 {
+pub unsafe fn dispatch_interface_18_80644180(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2146,6 +2146,6 @@ pub unsafe fn fn_80644180(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806441b0(interface: usize, object: u32) -> u32 {
+pub unsafe fn dispatch_interface_0c(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0xC)
 }

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SArchiveCellS;
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaFarBG, DaFarBGCMdlDataT, FBase, FBaseStageFieldsS, MVec2, MVec3, SFarBgCellGroupS, SFarBgCellS, SFarBgGridS, SFarBgParamNodeS, SFarBgQuadS, SFarBgRowGroupS, SFarBgTileS, SResDictNodeS, SSceneColliderS};
 use crate::game::worldmap::*;
 
@@ -77,7 +79,7 @@ pub unsafe fn wm_volcano_effect_apply(actor: usize, arg: u32, index: usize) -> u
 /// # Confidence
 /// medium - all calls and stores are literal; the `r13` block role as screen
 /// extents is inferred from the `720`/`768` values and their halving.
-pub unsafe fn fn_80115d10(object: usize) -> u32 {
+pub unsafe fn da_far_bg_create(object: usize) -> u32 {
     let width = read_f32(W89_R2_5C18_720);
     let height = read_f32(W89_R2_5C14_768);
     let half = read_f32(W89_R2_5C10_HALF);
@@ -130,7 +132,7 @@ pub unsafe fn fn_80115d10(object: usize) -> u32 {
 /// # Confidence
 /// medium - the record layout is literal, but the vtable receiver and the
 /// stack record's consumer are inferred from the call shape.
-pub unsafe fn fn_80116050(object: usize, source: usize) -> u32 {
+pub unsafe fn da_far_bg_entry_model(object: usize, source: usize) -> u32 {
     let far_bgc_mdl_data_t = DaFarBGCMdlDataT::at(source);
     if DaFarBGCMdlDataT::at(source).present() == 0 {
         return 0;
@@ -184,7 +186,7 @@ pub unsafe fn fn_80116050(object: usize, source: usize) -> u32 {
 /// # Confidence
 /// medium - the register roles are literal; only the semantics of the two
 /// forwarding words (object pointer vs. format argument) are inferred from use.
-pub unsafe fn fn_80116340(
+pub unsafe fn da_far_bg_get_res(
     owner: usize,
     format_arg: u32,
     layout: u32,
@@ -235,7 +237,7 @@ pub unsafe fn fn_80116340(
 ///
 /// # Confidence
 /// high - the whole decision tree is literal.
-pub unsafe fn fn_80116930(_object: usize, a: i32, b: i32, c: i32) -> u32 {
+pub unsafe fn da_far_bg_get_repeat_type(_object: usize, a: i32, b: i32, c: i32) -> u32 {
     if (a == 0 && c == 0) || b == 0 {
         return 0;
     }
@@ -283,7 +285,7 @@ pub unsafe fn fn_80116930(_object: usize, a: i32, b: i32, c: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the two calls, the arguments and the stores are literal.
-pub unsafe fn fn_80116a30(object: usize) {
+pub unsafe fn da_far_bg_set_bg_data_p(object: usize) {
     let first = platform::call1(W89_FUN_80081C40, 0);
     crate::game::layouts::DaFarBG::at(object as usize).set_unk_3bc(first);
     let second = platform::call1(W89_FUN_80081C40, 1);
@@ -311,7 +313,7 @@ pub unsafe fn fn_80116a30(object: usize) {
 ///
 /// # Confidence
 /// high - the selector, the `0xFFFF` guard and the table read are literal.
-pub unsafe fn fn_80116a70(object: usize, variant: i32) -> f64 {
+pub unsafe fn da_far_bg_get_h_scroll_spd_ratio(object: usize, variant: i32) -> f64 {
     let grid = if variant == 0 {
         platform::call1(W89_FUN_80118D80, object as u32)
     } else {
@@ -344,8 +346,8 @@ pub unsafe fn fn_80116a70(object: usize, variant: i32) -> f64 {
 /// The selected grid record must be live and readable through `+4`.
 ///
 /// # Confidence
-/// high - identical to [`fn_80116a70`] with the `+4` halfword.
-pub unsafe fn fn_80116ac0(object: usize, variant: i32) -> f64 {
+/// high - identical to [`da_far_bg_get_h_scroll_spd_ratio`] with the `+4` halfword.
+pub unsafe fn da_far_bg_get_v_scroll_spd_ratio(object: usize, variant: i32) -> f64 {
     let grid = if variant == 0 {
         platform::call1(W89_FUN_80118D80, object as u32)
     } else {
@@ -381,7 +383,7 @@ pub unsafe fn fn_80116ac0(object: usize, variant: i32) -> f64 {
 ///
 /// # Confidence
 /// high - the eight-way state dispatch and each field read are literal.
-pub unsafe fn fn_80116b10(object: usize) -> f64 {
+pub unsafe fn da_far_bg_get_scroll_base_y(object: usize) -> f64 {
     let state = DaFarBG::at(object).unk_4e0();
     let world = platform::read_u32(W89_SDA_58B0) as usize;
     let value = match state {
@@ -415,7 +417,7 @@ pub unsafe fn fn_80116b10(object: usize) -> f64 {
 ///
 /// # Confidence
 /// high - the unsigned range test was reduced to the equivalent state match.
-pub unsafe fn fn_80116bb0(object: usize) -> u32 {
+pub unsafe fn da_far_bg_get_scroll_base_type(object: usize) -> u32 {
     match DaFarBG::at(object).unk_4e0() {
         2 | 3 => 1,
         7 => 2,
@@ -447,7 +449,7 @@ pub unsafe fn fn_80116bb0(object: usize) -> u32 {
 /// # Confidence
 /// medium - the three formulas are literal; the `short` narrowing at `+0x5F8`
 /// and the unsigned form of `cell - 1` are compiler-idiom reconstructions.
-pub unsafe fn fn_80116c00(speed: f64, object: usize, cell: i32, count: i32) -> f64 {
+pub unsafe fn da_far_bg_get_model_base_pos_x(speed: f64, object: usize, cell: i32, count: i32) -> f64 {
     let far_bg = DaFarBG::at(object);
     let mode = far_bg.unk_5f0();
     let base = far_bg.unk_5ec();
@@ -501,7 +503,7 @@ pub unsafe fn fn_80116c00(speed: f64, object: usize, cell: i32, count: i32) -> f
 /// # Confidence
 /// medium - the float-to-unsigned truncation and the odd rounding are literal
 /// but the extents' role as screen coverage is inferred.
-pub unsafe fn fn_80117a10(_object: usize, columns: usize, rows: usize) -> u32 {
+pub unsafe fn da_far_bg_get_model_num_xy(_object: usize, columns: usize, rows: usize) -> u32 {
     let world = platform::read_u32(W89_SDA_58B0) as usize;
     let mut width = ((DBg::at(world as usize).area_right() - DBg::at(world as usize).area_left())
         / read_f32(W89_SDA_5388_WIDTH)) as u32;
@@ -545,7 +547,7 @@ pub unsafe fn fn_80117a10(_object: usize, columns: usize, rows: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80117c10(object: usize, free: i32) -> usize {
+pub unsafe fn da_far_bg_bg_data_t_destruct(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::call2(FUN_8015F800, object as u32, 0);
         if free > 0 {
@@ -575,7 +577,7 @@ pub unsafe fn fn_80117c10(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the index expression and the load are literal.
-pub unsafe fn fn_80118d80(object: usize) -> u32 {
+pub unsafe fn da_far_bg_get_my_bg_data_p(object: usize) -> u32 {
     let index = DaFarBG::at(object).unk_4e4() as usize;
     platform::read_u32(object + index * 4 + DaFarBG::OFFSET_UNK_3BC)
 }
@@ -600,7 +602,7 @@ pub unsafe fn fn_80118d80(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two-way branch and both loads are literal.
-pub unsafe fn fn_80118da0(object: usize) -> u32 {
+pub unsafe fn da_far_bg_get_other_bg_data_p(object: usize) -> u32 {
     let far_bg = DaFarBG::at(object);
     if far_bg.unk_4e4() == 0 {
         far_bg.unk_3c0()
@@ -633,9 +635,9 @@ pub unsafe fn fn_80118da0(object: usize) -> u32 {
 /// # Confidence
 /// medium - the vtable slot and receiver are inferred from the indirect call;
 /// the address arithmetic and the byte store are literal.
-pub unsafe fn fn_801191e0(base: usize, arg: u32, index: i32) -> u8 {
+pub unsafe fn da_far_bg_mdl_data_t_update_kazan_effect(base: usize, arg: u32, index: i32) -> u8 {
     let object = base + (index as usize) * 0x114 + 0x18;
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let entry = platform::read_u32(vtable + 0xB0) as usize;
     let result = platform::call4(entry, object as u32, arg, 0, 0) as u8;
     platform::write_u8(base + index as usize + SFarBgTileS::OFFSET_UNK_12, result);
@@ -662,7 +664,7 @@ pub unsafe fn fn_801191e0(base: usize, arg: u32, index: i32) -> u8 {
 ///
 /// # Confidence
 /// high - the `3 < index` guard and the table read are literal.
-pub unsafe fn fn_8011a1a0(object: usize) -> f64 {
+pub unsafe fn da_far_bg_get_zoom_magnif(object: usize) -> f64 {
     let grid = platform::call1(W89_FUN_80118D80, object as u32) as usize;
     let mut index = SFarBgGridS::at(grid as usize).size_class() as usize;
     if index > 3 {
@@ -676,7 +678,7 @@ pub unsafe fn fn_8011a1a0(object: usize) -> f64 {
 /// Splits the `+0x04` nibble into `+0x4E4`, copies both player grid records,
 /// classifies the three id halfwords into `+0x4E0`, records the `+0x480`
 //// `+0x484` course dimensions, resolves the `0xD3` event object into
-/// `+0x5EC`/`+0x5F0`, runs [`fn_80119060`] and seeds the 100-entry `+0x658`
+/// `+0x5EC`/`+0x5F0`, runs [`da_far_bg_check_resource`] and seeds the 100-entry `+0x658`
 /// halfword table.
 ///
 /// # Original
@@ -702,11 +704,11 @@ pub unsafe fn fn_8011a1a0(object: usize) -> f64 {
 /// medium - the whole ladder is literal; `0x80116A30` is printed without its
 /// argument, so `object` is passed explicitly, and the `0x80119060` return is
 /// read although Ghidra declares that callee `void`.
-pub unsafe fn fn_80116110(object: usize) -> u32 {
+pub unsafe fn da_far_bg_initialize(object: usize) -> u32 {
     crate::game::layouts::DaFarBG::at(object as usize).set_unk_4e4(FBase::at(object).params() & 0xF);
     platform::call1(W94_FUN_80116A30, object as u32);
     // observed: the export repeats the same getter three times; it is pure.
-    let grid = fn_80118d80(object);
+    let grid = da_far_bg_get_my_bg_data_p(object);
     let class = platform::call4(
         W94_FUN_80116930,
         object as u32,
@@ -718,7 +720,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
     if class == 0 {
         return 0;
     }
-    let other = fn_80118da0(object);
+    let other = da_far_bg_get_other_bg_data_p(object);
     let second = platform::call4(
         W94_FUN_80116930,
         object as u32,
@@ -733,9 +735,9 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
             crate::game::layouts::DaFarBG::at(object as usize).set_unk_3bc(0);
         }
     }
-    let grid = fn_80118d80(object) as usize;
+    let grid = da_far_bg_get_my_bg_data_p(object) as usize;
     crate::game::layouts::DaFarBG::at(object as usize).set_unk_480(signed_to_double(SFarBgGridS::at(grid as usize).width_cells() as i32, W89_R2_5C08_BIAS) as f32);
-    let grid = fn_80118d80(object) as usize;
+    let grid = da_far_bg_get_my_bg_data_p(object) as usize;
     crate::game::layouts::DaFarBG::at(object as usize).set_unk_484(signed_to_double(SFarBgGridS::at(grid as usize).height_cells() as i32, W89_R2_5C08_BIAS) as f32);
     let event = platform::call2(W94_FUN_80162D50, 0xD3, 0) as usize;
     if event == 0 {
@@ -752,7 +754,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
             crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f0(2);
         }
     }
-    if crate::platform::in_frame(0x8011_9060, || fn_80119060(object)) == 0 {
+    if crate::platform::in_frame(0x8011_9060, || da_far_bg_check_resource(object)) == 0 {
         return 0;
     }
     crate::game::layouts::DBaseActor::at(object as usize).scale().set_x(f32::from_bits(platform::read_u32(W89_R2_5C20_ONE)));
@@ -791,7 +793,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
 ///
 /// # Side effects
 /// Allocates `0x8C50` bytes, writes `+0x3B8`, fills the array, then calls
-/// [`fn_8011a1e0`].
+/// [`da_far_bg_calc_model_base_pos`].
 ///
 /// # Safety
 /// `object` must be live and the allocator must succeed before the fill runs.
@@ -799,7 +801,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
 /// # Confidence
 /// high - the allocation, the two constants and the two nested loops are
 /// literal.
-pub unsafe fn fn_80117ac0(object: usize) {
+pub unsafe fn da_far_bg_init_bg_data(object: usize) {
     let far_bg = DaFarBG::at(object);
     let raw = platform::call1(FUN_802B9250, 0x8C50);
     let base = platform::call5(
@@ -851,7 +853,7 @@ pub unsafe fn fn_80117ac0(object: usize) {
             record += 0x30;
         }
     }
-    crate::platform::in_frame(0x8011_A1E0, || fn_8011a1e0(object));
+    crate::platform::in_frame(0x8011_A1E0, || da_far_bg_calc_model_base_pos(object));
 }
 
 /// Marks the `A..F` tile flags of both players from the archive name list.
@@ -885,7 +887,7 @@ pub unsafe fn fn_80117ac0(object: usize) {
 /// # Confidence
 /// medium - the loop, names and masks are literal; the `owner + index` sum is
 /// emitted literally as `add r31,r3,r4`.
-pub unsafe fn fn_80117c50(owner: u32, index: u32, archive: usize) {
+pub unsafe fn da_far_bg_set_scroll_flag(owner: u32, index: u32, archive: usize) {
     let far_bg = DaFarBG::at(owner as usize);
     let owner = owner as usize;
     let index = index as usize;
@@ -920,7 +922,7 @@ pub unsafe fn fn_80117c50(owner: u32, index: u32, archive: usize) {
 ///
 /// Reads a six-float extent record through `0x80164B20`/`0x80254110`, divides
 /// the `1.0f` reference by its first and sixth entries, then eases `+0xDC` and
-/// `+0xE0` toward `1.0f` with the [`fn_8011a1a0`] interpolation factor.
+/// `+0xE0` toward `1.0f` with the [`da_far_bg_get_zoom_magnif`] interpolation factor.
 ///
 /// # Original
 /// - Ghidra: `FUN_801183B0` at `0x801183B0` (160 bytes)
@@ -941,7 +943,7 @@ pub unsafe fn fn_80117c50(owner: u32, index: u32, archive: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; the six-float record comes from
 /// `0x80254110`, whose prototype is inferred from the stack layout.
-pub unsafe fn fn_801183b0(object: usize) {
+pub unsafe fn da_far_bg_calc_scale(object: usize) {
     let far_bg = DaFarBG::at(object);
     let base_actor = DBaseActor::at(object);
     let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -955,7 +957,7 @@ pub unsafe fn fn_801183b0(object: usize) {
     let one = read_f32(W89_R2_5C20_ONE);
     far_bg.set_unk_48c(read_f32(W94_R2_5BF4_INV204) * (one / extents[0]));
     far_bg.set_unk_490(read_f32(W94_R2_5BF0_INV112) * (one / extents[5]));
-    let factor = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(object));
+    let factor = crate::platform::in_frame(0x8011_A1A0, || da_far_bg_get_zoom_magnif(object));
     let x = far_bg.unk_48c();
     base_actor.scale().set_x(x - ((x - one) as f64 * factor) as f32);
     let y = far_bg.unk_490();
@@ -994,7 +996,7 @@ pub unsafe fn fn_801183b0(object: usize) {
 /// medium - the comparison, masks, calls and register roles are literal; the
 /// `+0xEC` table and `+0x10` index of the child are inferred from their use as
 /// an address and an entry stride.
-pub unsafe fn fn_80118860(owner: usize, object: usize) {
+pub unsafe fn da_far_bg_set_culling_info(owner: usize, object: usize) {
     let mut key = crate::platform::GuestLocal::new( [0u32; 1]);
     key[0] = platform::call1(W94_FUN_80168400, object as u32);
     let count = platform::call1(W94_FUN_8023B360, key.as_ptr() as u32);
@@ -1070,7 +1072,7 @@ pub unsafe fn fn_80118860(owner: usize, object: usize) {
 ///
 /// # Confidence
 /// high - the three loads, three stores and the `0xC` stride are literal.
-pub unsafe fn fn_801189e0(out: usize, base: usize, index: i32) {
+pub unsafe fn da_far_bg_get_scroll_diff(out: usize, base: usize, index: i32) {
     let m_vec3 = MVec3::at(out);
     let far_bg = DaFarBG::at(base);
     let other = base + index as usize * 0xC;
@@ -1110,8 +1112,8 @@ pub unsafe fn fn_801189e0(out: usize, base: usize, index: i32) {
 /// medium - the ladder and buffers are literal; the export prints the return
 /// type as `void` and drops the `0x80118D80` argument, but its callers read the
 /// result and `r3` is explicitly published before the epilogue.
-pub unsafe fn fn_80119060(object: usize) -> u32 {
-    let grid = fn_80118d80(object) as usize;
+pub unsafe fn da_far_bg_check_resource(object: usize) -> u32 {
+    let grid = da_far_bg_get_my_bg_data_p(object) as usize;
     let mut layout_a = crate::platform::GuestLocal::new( [0u8; 64]);
     let mut layout_b = crate::platform::GuestLocal::new( [0u8; 64]);
     let mut layout_c = crate::platform::GuestLocal::new( [0u8; 64]);
@@ -1178,7 +1180,7 @@ pub unsafe fn fn_80119060(object: usize) -> u32 {
 /// # Confidence
 /// high - the scene pointer, the `0.5f` constant and the two formulas are
 /// literal.
-pub unsafe fn fn_80119140(out: usize) {
+pub unsafe fn da_far_bg_get_screen_center_pos(out: usize) {
     let m_vec2 = MVec2::at(out);
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let half = read_f32(W89_R2_5C10_HALF);
@@ -1188,7 +1190,7 @@ pub unsafe fn fn_80119140(out: usize) {
 
 /// Chooses between the `0x80101950` position and the scene-floor fallback.
 ///
-/// Evaluates [`fn_8011a1a0`] for `param`; when its absolute value exceeds float
+/// Evaluates [`da_far_bg_get_zoom_magnif`] for `param`; when its absolute value exceeds float
 /// epsilon the helper copies the three words at `0x80101950(0) + 0x378` to the
 /// output, otherwise it copies the scene floor `+0x38` and `+0x3C - 0x44`.
 ///
@@ -1198,7 +1200,7 @@ pub unsafe fn fn_80119140(out: usize) {
 ///
 /// # Arguments
 /// * `out` - receives three position words.
-/// * `param` - selector forwarded to [`fn_8011a1a0`].
+/// * `param` - selector forwarded to [`da_far_bg_get_zoom_magnif`].
 ///
 /// # Returns
 /// Nothing.
@@ -1213,9 +1215,9 @@ pub unsafe fn fn_80119140(out: usize) {
 /// # Confidence
 /// medium - the branch and stores are literal; the `0x80101950` argument is
 /// taken from the export and its role is unknown.
-pub unsafe fn fn_8011a100(out: usize, param: u32) {
+pub unsafe fn da_far_bg_get_camera_pos(out: usize, param: u32) {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
-    let value = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(param as usize));
+    let value = crate::platform::in_frame(0x8011_A1A0, || da_far_bg_get_zoom_magnif(param as usize));
     if read_f32(W94_R2_5BE8_EPS) < value.abs() as f32 {
         let object = platform::call1(W94_FUN_80101950, 0) as usize;
         platform::write_u32(out + MVec3::OFFSET_X, platform::read_u32(object + DActor::OFFSET_UNK_370 + 8));
@@ -1254,10 +1256,10 @@ pub unsafe fn fn_8011a100(out: usize, param: u32) {
 ///
 /// # Confidence
 /// high - the seven-way ladder and the two output pointers are literal.
-pub unsafe fn fn_8011a1e0(object: usize) {
+pub unsafe fn da_far_bg_calc_model_base_pos(object: usize) {
     let mut columns = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut rows = crate::platform::GuestLocal::<u32>::new( 0u32);
-    fn_80117a10(
+    da_far_bg_get_model_num_xy(
         object,
         ((columns.as_mut_ptr() as *mut u32)) as usize,
         ((rows.as_mut_ptr() as *mut u32)) as usize,
@@ -1304,11 +1306,11 @@ pub unsafe fn fn_8011a1e0(object: usize) {
 /// # Confidence
 /// medium - every branch, scale and store is literal; the quad role and the
 /// `+0x438..+0x448` weights are inferred from their use as per-quad scale.
-pub unsafe fn fn_80118450(this: usize) {
+pub unsafe fn da_far_bg_calc_scroll_bg(this: usize) {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
     let mut centre = crate::platform::GuestLocal::new( [0f32; 2]);
-    fn_80119140(centre.as_mut_ptr() as usize);
+    da_far_bg_get_screen_center_pos(centre.as_mut_ptr() as usize);
     let mut x = read_f32(INIT_WORD_80377DC8);
     let mut y = read_f32(INIT_WORD_80377DC8 + 4);
     let _tail = read_f32(INIT_WORD_80377DC8 + 8);
@@ -1339,17 +1341,17 @@ pub unsafe fn fn_80118450(this: usize) {
         }
         x = crate::game::layouts::DaFarBG::at(this as usize).unk_4e8();
     }
-    match fn_80116bb0(this) {
+    match da_far_bg_get_scroll_base_type(this) {
         0 => {
             let half = DBg::at(scene as usize).unk_44() * read_f32(W100_R2_5C10_HALF);
-            y = ((centre[1] - half) as f64 - fn_80116b10(this)) as f32;
+            y = ((centre[1] - half) as f64 - da_far_bg_get_scroll_base_y(this)) as f32;
         }
         1 => {
             let half = DBg::at(scene as usize).unk_44() * read_f32(W100_R2_5C10_HALF);
-            y = ((centre[1] + half) as f64 - fn_80116b10(this)) as f32;
+            y = ((centre[1] + half) as f64 - da_far_bg_get_scroll_base_y(this)) as f32;
         }
         2 => {
-            y = (centre[1] as f64 - fn_80116b10(this)) as f32;
+            y = (centre[1] as f64 - da_far_bg_get_scroll_base_y(this)) as f32;
         }
         _ => {}
     }
@@ -1412,7 +1414,7 @@ pub unsafe fn fn_80118450(this: usize) {
 /// # Confidence
 /// medium - the loop bounds and time clamps are literal; `0x80167B80` is
 /// declared `double` and its result is used as a frame limit.
-pub unsafe fn fn_80118dc0(this: usize) {
+pub unsafe fn da_far_bg_update_anim(this: usize) {
     if platform::call1(W100_FUN_800B3B50, 0xFFFF_FFFF) != 0
         || (platform::read_u8(W100_SDA_5986_INPUT) & 0xF) != 0
     {
@@ -1548,7 +1550,7 @@ pub unsafe fn fn_80118dc0(this: usize) {
 /// export prints the six emitter operands in a different order from the raw
 /// `fmr` sequence, so this body follows the instruction order
 /// `(f31, f30, f29, f28, f27, f26)` with `f31 = 0.5 * -scene[+0x40]`.
-pub unsafe fn fn_80118760(this: usize) {
+pub unsafe fn da_far_bg_init_frustum(this: usize) {
     let half = read_f32(W89_R2_5C10_HALF);
     let one = read_f32(W89_R2_5C20_ONE);
     let far = read_f32(W100_R2_5BE0_20000);
@@ -1628,7 +1630,7 @@ pub unsafe fn fn_80118760(this: usize) {
 /// by address because its archive-handle result is not part of its translated
 /// signature, and `0x80169CD0`/`0x80168D10` receive the freshly allocated
 /// pointer as their dropped argument.
-pub unsafe fn fn_80116430(
+pub unsafe fn da_far_bg_create_model(
     controller: usize,
     variant: u32,
     records: usize,
@@ -1744,7 +1746,7 @@ pub unsafe fn fn_80116430(
             0x18,
             far_bgc_mdl_data_t.effect(),
         );
-        if platform::read_i32(cell as usize + 0x24) == 0 {
+        if SArchiveCellS::at(cell as usize).unk_24() == 0 {
             let _ = call_f64_u32(
                 FUN_801680E0,
                 read_f32(W89_R2_5C1C_ZERO) as f64,
@@ -1899,8 +1901,8 @@ pub unsafe fn fn_80116430(
 
 /// Rebuilds the whole `3 x 9` background grid.
 ///
-/// [`fn_80117ac0`] resets the grid, then 27 `0x240`-byte tile records are
-/// allocated from `0x802B9210` and built with [`fn_80116430`]; the row variant
+/// [`da_far_bg_init_bg_data`] resets the grid, then 27 `0x240`-byte tile records are
+/// allocated from `0x802B9210` and built with [`da_far_bg_create_model`]; the row variant
 /// halfword comes from `0x80118D80` (`+0xA`, `+0xC`, `+0xE`) and the `+0x5E4`
 /// count is bumped once per set bit of `+0x5EB`. The optional tenth tile
 /// (`+0x104`, always row `1`) exists only when `0x80081BE0(1,1,1)` is non-zero.
@@ -1930,9 +1932,9 @@ pub unsafe fn fn_80116430(
 /// medium - the allocation, the 27-record walk, the bit ladder and the two
 /// interpolation formulas are literal; the export's initial `GQR0` block only
 /// spills unused incoming paired-single registers and is not reproduced.
-pub unsafe fn fn_80117dc0(controller: usize) {
+pub unsafe fn da_far_bg_create_heap(controller: usize) {
     let far_bg = DaFarBG::at(controller);
-    crate::platform::in_frame(0x8011_7AC0, || fn_80117ac0(controller));
+    crate::platform::in_frame(0x8011_7AC0, || da_far_bg_init_bg_data(controller));
     far_bg.set_unk_5e4(0);
     for row in 0..3usize {
         for column in 0..9usize {
@@ -1958,18 +1960,18 @@ pub unsafe fn fn_80117dc0(controller: usize) {
             DaFarBGCMdlDataT::at(record as usize).set_unk_12(0);
             DaFarBGCMdlDataT::at(record as usize).set_unk_13(0);
             DaFarBGCMdlDataT::at(record as usize).set_present(0);
-            let grid = fn_80118d80(controller) as usize;
+            let grid = da_far_bg_get_my_bg_data_p(controller) as usize;
             let variant = match row {
                 0 => SFarBgGridS::at(grid as usize).bg_id_a(),
                 1 => SFarBgGridS::at(grid as usize).bg_id_b(),
                 2 => SFarBgGridS::at(grid as usize).bg_id_c(),
                 _ => 0,
             };
-            crate::platform::in_frame(0x8011_6430, || fn_80116430(controller, variant as u32, record, first));
+            crate::platform::in_frame(0x8011_6430, || da_far_bg_create_model(controller, variant as u32, record, first));
         }
         let slot = platform::read_u32(controller + row * 0x24 + DaFarBG::OFFSET_UNK_3C4) as usize;
         let mut key = crate::platform::GuestLocal::new( platform::call1(W94_FUN_80168400, platform::read_u32(slot)));
-        crate::platform::in_frame(0x8011_7C50, || fn_80117c50(controller as u32, row as u32, ((key.as_mut_ptr() as *mut u32)) as usize));
+        crate::platform::in_frame(0x8011_7C50, || da_far_bg_set_scroll_flag(controller as u32, row as u32, ((key.as_mut_ptr() as *mut u32)) as usize));
     }
     let mode = platform::call3(W106_FUN_80081BE0, 1, 1, 1);
     far_bg.set_unk_434(if mode == 0 { 3 } else { 1 });
@@ -1997,12 +1999,12 @@ pub unsafe fn fn_80117dc0(controller: usize) {
         DaFarBGCMdlDataT::at(record as usize).set_unk_12(0);
         DaFarBGCMdlDataT::at(record as usize).set_unk_13(0);
         DaFarBGCMdlDataT::at(record as usize).set_present(0);
-        crate::platform::in_frame(0x8011_6430, || fn_80116430(controller, 0x104, record, 1));
+        crate::platform::in_frame(0x8011_6430, || da_far_bg_create_model(controller, 0x104, record, 1));
     }
     if far_bg.unk_430() != 0 {
         let slot = far_bg.unk_430() as usize;
         let mut key = crate::platform::GuestLocal::new( platform::call1(W94_FUN_80168400, platform::read_u32(slot)));
-        crate::platform::in_frame(0x8011_7C50, || fn_80117c50(
+        crate::platform::in_frame(0x8011_7C50, || da_far_bg_set_scroll_flag(
             controller as u32,
             far_bg.unk_434(),
             ((key.as_mut_ptr() as *mut u32)) as usize,
@@ -2016,16 +2018,14 @@ pub unsafe fn fn_80117dc0(controller: usize) {
         }
     }
     let zero = read_f32(W89_R2_5C1C_ZERO);
-    for offset in [
-        0x43Cu16, 0x438, 0x448, 0x444, 0x454, 0x450, 0x460, 0x45C, 0x46C, 0x468, 0x478, 0x474,
-    ] {
-        write_f32(controller + offset as usize, zero);
+    for offset in [DaFarBG::OFFSET_UNK_43C, DaFarBG::OFFSET_UNK_438, DaFarBG::OFFSET_UNK_448, DaFarBG::OFFSET_UNK_444, DaFarBG::OFFSET_UNK_454, DaFarBG::OFFSET_UNK_450, DaFarBG::OFFSET_UNK_460, DaFarBG::OFFSET_UNK_45C, DaFarBG::OFFSET_UNK_46C, DaFarBG::OFFSET_UNK_468, DaFarBG::OFFSET_UNK_478, DaFarBG::OFFSET_UNK_474] {
+        write_f32(controller + offset, zero);
     }
-    let first_a = crate::platform::in_frame(0x8011_6A70, || fn_80116a70(controller, 0));
-    let first_b = crate::platform::in_frame(0x8011_6AC0, || fn_80116ac0(controller, 0));
+    let first_a = crate::platform::in_frame(0x8011_6A70, || da_far_bg_get_h_scroll_spd_ratio(controller, 0));
+    let first_b = crate::platform::in_frame(0x8011_6AC0, || da_far_bg_get_v_scroll_spd_ratio(controller, 0));
     far_bg.set_unk_438(first_a as f32);
     far_bg.set_unk_43c(first_b as f32);
-    if fn_80118da0(controller) == 0 {
+    if da_far_bg_get_other_bg_data_p(controller) == 0 {
         let mut cursor = controller;
         let count = platform::read_i32(controller + DaFarBG::OFFSET_UNK_5E4);
         let mut row = 1;
@@ -2040,9 +2040,9 @@ pub unsafe fn fn_80117dc0(controller: usize) {
     let bias = W89_R2_5C08_BIAS;
     let count = far_bg.unk_5e4();
     let delta = signed_to_double(count as i32, bias);
-    let second_a = crate::platform::in_frame(0x8011_6A70, || fn_80116a70(controller, 1));
+    let second_a = crate::platform::in_frame(0x8011_6A70, || da_far_bg_get_h_scroll_spd_ratio(controller, 1));
     let mut step_a = (((first_a - second_a) as f32) / (delta as f32)).abs() as f64;
-    let second_b = crate::platform::in_frame(0x8011_6AC0, || fn_80116ac0(controller, 1));
+    let second_b = crate::platform::in_frame(0x8011_6AC0, || da_far_bg_get_v_scroll_spd_ratio(controller, 1));
     let mut step_b = (((first_b - second_b) as f32) / (delta as f32)).abs();
     if (far_bg.unk_438() - (step_a * (delta as f32 as f64)) as f32) <= 0.0
         || (far_bg.unk_43c() - (step_b * (delta as f32)) as f64 as f32) <= 0.0
@@ -2103,13 +2103,13 @@ pub unsafe fn fn_80117dc0(controller: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Up to 54 virtual calls through [`fn_801191e0`] or
+/// Up to 54 virtual calls through [`da_far_bg_mdl_data_t_update_kazan_effect`] or
 /// [`wm_volcano_effect_apply`], one collider word clear, and one
 /// `0x8006A4B0` + `0x80198C30` sound post on the first frame.
 ///
 /// # Safety
 /// `this` must be live; the collider, the scene object read by
-/// [`fn_80119140`] and the sound object at `r13 - 0x5920` must be non-null;
+/// [`da_far_bg_get_screen_center_pos`] and the sound object at `r13 - 0x5920` must be non-null;
 /// every non-null tile record must expose a readable vtable.
 ///
 /// # Confidence
@@ -2121,7 +2121,7 @@ pub unsafe fn fn_80117dc0(controller: usize) {
 /// the record's "exists"/"hit" flags because `0x80119C50` writes `+0x14`, and
 /// `+0x5F4`/`+0x5F6` are the per-clip selector halfwords forwarded to
 /// `0x80168230` (role inferred from the call shape).
-pub unsafe fn fn_80119240(this: usize) {
+pub unsafe fn da_far_bg_effect_execute(this: usize) {
     // observed: `(FUN_800b3b50(0xffffffff) == 0 && (r13-0x5986 & 0xF) == 0)
     // && *(int *)(this + 0x4E4) != 1` guards the whole body.
     if platform::call1(W100_FUN_800B3B50, 0xFFFF_FFFF) != 0
@@ -2138,7 +2138,7 @@ pub unsafe fn fn_80119240(this: usize) {
     }
 
     let mut centre = crate::platform::GuestLocal::new( [0f32; 2]);
-    fn_80119140(centre.as_mut_ptr() as usize);
+    da_far_bg_get_screen_center_pos(centre.as_mut_ptr() as usize);
 
     // observed: the best position starts at the scene centre projected by
     // `0x80119140`, with `0.0` for Z, and the best distance at `1e6`.
@@ -2174,7 +2174,7 @@ pub unsafe fn fn_80119240(this: usize) {
                         if refreshing {
                             if platform::read_u8(record + clip as usize + DaFarBGCMdlDataT::OFFSET_UNK_12) != 0 {
                                 // observed: `FUN_801191e0` (slot `+0xB0`).
-                                crate::platform::in_frame(0x8011_91E0, || fn_801191e0(record, position.as_mut_ptr() as u32, clip));
+                                crate::platform::in_frame(0x8011_91E0, || da_far_bg_mdl_data_t_update_kazan_effect(record, position.as_mut_ptr() as u32, clip));
                             }
                         } else {
                             // observed: `FUN_80119180` (slot `+0xA0`, volcano).
@@ -2263,7 +2263,7 @@ pub unsafe fn fn_80119240(this: usize) {
 /// `r1+0x8C` probe (adjusted in the long chain), the two others `(-p0, -p1,
 /// -p2)` and `(p0, p1, p2)` (`(0, p1, p2)` in the short chain), exactly as
 /// below.
-pub unsafe fn fn_801194a0(this: usize) {
+pub unsafe fn da_far_bg_calc_base_pos_and_mtx(this: usize) {
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let grid = crate::game::layouts::DaFarBG::at(this as usize).unk_3b8() as usize;
     let column = crate::game::layouts::DaFarBG::at(this as usize).unk_5f8() as u32;
@@ -2285,13 +2285,13 @@ pub unsafe fn fn_801194a0(this: usize) {
     // observed: both terms are narrowed to `float` before use.
     let cell_x = (SFarBgCellS::at(cell).unk_0() as f64 + crate::game::layouts::DaFarBG::at(this as usize).unk_480() as f64) as f32;
     let cell_y = (SFarBgCellS::at(cell as usize).y() as f64 + crate::game::layouts::DaFarBG::at(this as usize).unk_484() as f64) as f32;
-    let size = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(this));
+    let size = crate::platform::in_frame(0x8011_A1A0, || da_far_bg_get_zoom_magnif(this));
 
     // observed: `addi r3,r1,0x8C` / `bl 0x8011A100`: the original's own slot.
     // The address is taken here, in this body's frame, not inside `in_frame`.
     let mut probe = crate::platform::GuestLocal::at_frame_unwritten(0x8C, [0f32; 3]);
     let probe_at = probe.as_mut_ptr() as usize;
-    crate::platform::in_frame(0x8011_A100, || fn_8011a100(probe_at, this as u32));
+    crate::platform::in_frame(0x8011_A100, || da_far_bg_get_camera_pos(probe_at, this as u32));
     let depth = DBg::at(scene as usize).unk_44() as f64;
 
     let mut buffer = crate::platform::GuestLocal::new( [0f32; 12]);
@@ -2317,9 +2317,9 @@ pub unsafe fn fn_801194a0(this: usize) {
             buffer.as_mut_ptr() as u32,
         );
         w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -da_far_bg_get_scroll_base_y(this), 0.0);
         w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
-        if fn_80116bb0(this) == 1 {
+        if da_far_bg_get_scroll_base_type(this) == 1 {
             w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
             w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         }
@@ -2355,9 +2355,9 @@ pub unsafe fn fn_801194a0(this: usize) {
             probe[1] as f64,
             probe[2] as f64,
         );
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -da_far_bg_get_scroll_base_y(this), 0.0);
         w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
-        if fn_80116bb0(this) == 1 {
+        if da_far_bg_get_scroll_base_type(this) == 1 {
             w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
             w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         }
@@ -2374,7 +2374,7 @@ pub unsafe fn fn_801194a0(this: usize) {
             w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         }
 
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, fn_80116b10(this), 0.0);
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, da_far_bg_get_scroll_base_y(this), 0.0);
         w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         call_f64_f64_f64_u32(
             W107_FUN_801C0C60,
@@ -2384,7 +2384,7 @@ pub unsafe fn fn_801194a0(this: usize) {
             buffer.as_mut_ptr() as u32,
         );
         w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
-        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
+        w114_translate(buffer.as_mut_ptr() as usize, 0.0, -da_far_bg_get_scroll_base_y(this), 0.0);
         w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
 
         w114_translate(
@@ -2452,13 +2452,13 @@ pub unsafe fn fn_801194a0(this: usize) {
 /// # Confidence
 /// medium - every guard, offset, rectangle term and matrix call is literal.
 /// The class word is read as an integer and `9` is the empty marker (the same
-/// value the export prints as `1.26117e-44` in [`fn_801194a0`]); the bytes at
+/// value the export prints as `1.26117e-44` in [`da_far_bg_calc_base_pos_and_mtx`]); the bytes at
 /// `+0x11`, `+0x14` and `+0x10` are read as the record's "exists", "on screen"
-/// and "inset" flags from their use here and in [`fn_80119240`]. The two
+/// and "inset" flags from their use here and in [`da_far_bg_effect_execute`]. The two
 /// null-guards on the record pointers are host-safety additions: the export
 /// dereferences `+0x3C4..+0x430` unconditionally because the constructor
 /// always fills them.
-pub unsafe fn fn_80119c50(this: usize) {
+pub unsafe fn da_far_bg_reserve_model(this: usize) {
     // observed: 27 record pointers at `+0x3C4 + n * 4`, then `+0x430`.
     let mut index = 0;
     while index < 27 {
@@ -2525,7 +2525,7 @@ pub unsafe fn fn_80119c50(this: usize) {
                 while clip < 6 {
                     if (1u32 << clip) & mask as u32 != 0 {
                         let mut corner = crate::platform::GuestLocal::new( [0f32; 3]);
-                        fn_801189e0(corner.as_mut_ptr() as usize, this, clip);
+                        da_far_bg_get_scroll_diff(corner.as_mut_ptr() as usize, this, clip);
                         let centre_x = matrix[3] + corner[0];
                         let centre_y = matrix[7] + corner[1];
                         let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);

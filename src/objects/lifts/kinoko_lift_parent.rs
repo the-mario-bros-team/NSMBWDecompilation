@@ -31,7 +31,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - the allocation, base call and vtable are explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806b4870() -> usize {
+pub unsafe fn class_init_806b4870() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x398) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110.

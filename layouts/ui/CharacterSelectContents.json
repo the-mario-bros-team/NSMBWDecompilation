@@ -1,0 +1,32 @@
+{
+  "name": "CharacterSelectContents",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_234"
+    },
+    {
+      "offset": 572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_23c"
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    },
+    {
+      "offset": 588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24c"
+    }
+  ]
+}

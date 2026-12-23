@@ -38,7 +38,7 @@ use crate::game::layouts::{DaMovePipeCursor};
 ///
 /// # Confidence
 /// high - the four guards and calls are literal.
-pub unsafe fn fn_800448a0(this: usize, destroy: i32) -> usize {
+pub unsafe fn destroy_800448a0(this: usize, destroy: i32) -> usize {
     if this != 0 {
         if this + 0x3C8 != 0 {
             platform::call2(W72_MEMBER_STOP_8016A030, (this + 0x3C8) as u32, 0);
@@ -84,7 +84,7 @@ pub unsafe fn fn_800448a0(this: usize, destroy: i32) -> usize {
 /// medium - the sequence is literal; the two independent four-byte buffers are
 /// inferred from the stack layout (`local_18` and `local_14` are two separate
 /// `0x8010A2C0`/`0x8010A350` outputs).
-pub unsafe fn fn_80044460(this: usize) {
+pub unsafe fn create_mdl_80044460(this: usize) {
     platform::call6(
         W92_SCENE_OPEN_8016A960,
         (this + 0x3A8) as u32,
@@ -174,7 +174,7 @@ pub unsafe fn fn_80044460(this: usize) {
 /// exactly eight records; the `psq_l` halfword conversion is reduced to
 /// `angle * 1/256` (the scale the sibling bodies read from `0x8042B8C0`), and
 /// the radius global's role is inferred.
-pub unsafe fn fn_80044550(owner: usize) {
+pub unsafe fn make_line_data(owner: usize) {
     // observed: `lha` + `addi -0x4000` + `extsh` re-truncates the delta to s16.
     let delta = (DaMovePipe::at(owner).unk_44e()).wrapping_sub(0x4000);
     let step = delta as f32 * W106_STEP_SCALE_8042B7DC;

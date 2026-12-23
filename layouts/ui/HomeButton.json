@@ -1,0 +1,602 @@
+{
+  "name": "HomeButton",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c"
+    },
+    {
+      "offset": 128,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_80"
+    },
+    {
+      "offset": 129,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_81"
+    },
+    {
+      "offset": 130,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_82"
+    },
+    {
+      "offset": 131,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_83"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88"
+    },
+    {
+      "offset": 140,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8c"
+    },
+    {
+      "offset": 142,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8e"
+    },
+    {
+      "offset": 143,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8f"
+    },
+    {
+      "offset": 144,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_90"
+    },
+    {
+      "offset": 145,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_91"
+    },
+    {
+      "offset": 146,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_92"
+    },
+    {
+      "offset": 147,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_93"
+    },
+    {
+      "offset": 148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_94"
+    },
+    {
+      "offset": 149,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_95"
+    },
+    {
+      "offset": 150,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_96"
+    },
+    {
+      "offset": 151,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_97"
+    },
+    {
+      "offset": 152,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_98"
+    },
+    {
+      "offset": 153,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_99"
+    },
+    {
+      "offset": 154,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9a"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8"
+    },
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20c"
+    },
+    {
+      "offset": 560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_230"
+    },
+    {
+      "offset": 564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_234"
+    },
+    {
+      "offset": 568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_238"
+    },
+    {
+      "offset": 588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24c"
+    },
+    {
+      "offset": 592,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_250"
+    },
+    {
+      "offset": 596,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_254"
+    },
+    {
+      "offset": 668,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_29c"
+    },
+    {
+      "offset": 672,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2a0"
+    },
+    {
+      "offset": 680,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2a8"
+    },
+    {
+      "offset": 700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2bc"
+    },
+    {
+      "offset": 1096,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_448"
+    },
+    {
+      "offset": 1108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_454"
+    },
+    {
+      "offset": 1112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_458"
+    },
+    {
+      "offset": 1116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_45c"
+    },
+    {
+      "offset": 1120,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_460"
+    },
+    {
+      "offset": 1121,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_461"
+    },
+    {
+      "offset": 1122,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_462"
+    },
+    {
+      "offset": 1123,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_463"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_618"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_61c"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620"
+    },
+    {
+      "offset": 1572,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_624"
+    },
+    {
+      "offset": 1574,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_626"
+    },
+    {
+      "offset": 1576,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_628"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_62c"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_630"
+    },
+    {
+      "offset": 1940,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_794"
+    },
+    {
+      "offset": 1944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_798"
+    },
+    {
+      "offset": 1948,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_79c"
+    },
+    {
+      "offset": 11804,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e1c"
+    },
+    {
+      "offset": 11808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e20"
+    },
+    {
+      "offset": 11812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e24"
+    },
+    {
+      "offset": 23624,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5c48"
+    },
+    {
+      "offset": 23628,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4c"
+    },
+    {
+      "offset": 23632,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c50"
+    },
+    {
+      "offset": 35444,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8a74"
+    },
+    {
+      "offset": 35448,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8a78"
+    },
+    {
+      "offset": 35452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8a7c"
+    },
+    {
+      "offset": 47264,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8a0"
+    },
+    {
+      "offset": 47268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8a4"
+    },
+    {
+      "offset": 47272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8a8"
+    },
+    {
+      "offset": 59084,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e6cc"
+    },
+    {
+      "offset": 59088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e6d0"
+    },
+    {
+      "offset": 59092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e6d4"
+    },
+    {
+      "offset": 70904,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_114f8"
+    },
+    {
+      "offset": 70908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114fc"
+    },
+    {
+      "offset": 70912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_11500"
+    },
+    {
+      "offset": 82724,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14324"
+    },
+    {
+      "offset": 82728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14328"
+    },
+    {
+      "offset": 82732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1432c"
+    },
+    {
+      "offset": 82740,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14334"
+    },
+    {
+      "offset": 82744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14338"
+    },
+    {
+      "offset": 82748,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1433c"
+    },
+    {
+      "offset": 82752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14340"
+    },
+    {
+      "offset": 82760,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14348"
+    },
+    {
+      "offset": 83632,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_146b0"
+    },
+    {
+      "offset": 83636,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_146b4"
+    },
+    {
+      "offset": 83640,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_146b8"
+    }
+  ]
+}

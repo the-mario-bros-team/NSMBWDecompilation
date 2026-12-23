@@ -92,7 +92,7 @@ pub unsafe fn wm_magma_wave_effect(actor: usize) {
 /// # Confidence
 /// medium - the loop bounds and calls are literal; the "identity" role of
 /// `+0x2A78` is inferred from the equality test.
-pub unsafe fn fn_8011bda0(record: usize) {
+pub unsafe fn da_ice_delete_ready(record: usize) {
     let mut slot: u32 = 0;
     while slot < 4 {
         let player = platform::call1(FUN_8005F900, slot);
@@ -132,7 +132,7 @@ pub unsafe fn fn_8011bda0(record: usize) {
 ///
 /// # Confidence
 /// high - the eight comparisons and the null substitution are literal.
-pub unsafe fn fn_8011c630(object: usize, values: usize) {
+pub unsafe fn da_ice_init_effect(object: usize, values: usize) {
     let ice_ef_scale = DIceEfScale::at(values);
     let mut is_default = false;
     if ice_ef_scale.unk_0() == read_f32(DEF_VEC_80358BA8)
@@ -183,7 +183,7 @@ pub unsafe fn fn_8011c630(object: usize, values: usize) {
 /// # Confidence
 /// high - the index load, the `mulli 12`, the table base and the `bl` are
 /// literal.
-pub unsafe fn fn_8011d6e0(value: u32) {
+pub unsafe fn da_ice_enlarge_bgc(value: u32) {
     // observed 0x8011D6F4..0x8011D700: index +0x5EC, table 0x802F4CD8 in r4
     // and r12 = table + 12 * index.
     let _ = interface_call2::<u32>(
@@ -214,7 +214,7 @@ pub unsafe fn fn_8011d6e0(value: u32) {
 ///
 /// # Confidence
 /// high - the operand order matches [`fn_80114fc0`] and the export exactly.
-pub unsafe fn fn_8011d8c0(object: usize) {
+pub unsafe fn da_ice_enemy_attach(object: usize) {
     let ice = DaIce::at(object);
     let target = call0_u32(FUN_80162590) as usize;
     let high = ice.unk_5a4();
@@ -246,7 +246,7 @@ pub unsafe fn fn_8011d8c0(object: usize) {
 ///
 /// # Confidence
 /// high - the null check and single load are literal.
-pub unsafe fn fn_8011f3f0(this: u32) -> u32 {
+pub unsafe fn da_ice_get_parent_id(this: u32) -> u32 {
     // observed: `r3` passes straight through to 0x80162590.
     let object = crate::platform::call1(FUN_80162590, this);
     if object == 0 {
@@ -276,7 +276,7 @@ pub unsafe fn fn_8011f3f0(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both calls, the sentinel and the tag `2` are literal.
-pub unsafe fn fn_8011f5d0(object: usize) {
+pub unsafe fn da_ice_execute_state_freeze(object: usize) {
     let mut id = crate::platform::GuestLocal::new( [0u32; 1]);
     id[0] = 0xFFFF_FFFF;
     if platform::call2(FUN_8011EDA0, object as u32, id.as_mut_ptr() as u32) != 0 {
@@ -310,7 +310,7 @@ pub unsafe fn fn_8011f5d0(object: usize) {
 /// # Confidence
 /// medium - the arithmetic and both calls are literal; the descriptor fields
 /// are inferred collider words.
-pub unsafe fn fn_8011d450(object: usize) {
+pub unsafe fn da_ice_set_bc(object: usize) {
     let ice = DaIce::at(object);
     let kind = (FBase::at(object).params() >> 16) & 3;
     if kind == 1 {
@@ -368,7 +368,7 @@ pub unsafe fn fn_8011d450(object: usize) {
 ///
 /// # Confidence
 /// medium - constants and calls are literal; the descriptor roles are inferred.
-pub unsafe fn fn_8011d590(object: usize) {
+pub unsafe fn da_ice_set_carry_bc(object: usize) {
     let ice = DaIce::at(object);
     let kind = (FBase::at(object).params() >> 16) & 3;
     if kind == 1 {
@@ -432,7 +432,7 @@ pub unsafe fn fn_8011d590(object: usize) {
 /// # Confidence
 /// medium - the branch tree is literal; "player kind" and "height" are inferred
 /// from the sibling contact handlers.
-pub unsafe fn fn_8011dbb0(object: usize, other: usize) -> u32 {
+pub unsafe fn da_ice_check_push_sink(object: usize, other: usize) -> u32 {
     let base_actor = DBaseActor::at(other);
     let ice = DaIce::at(object);
     let kind = DActor::at(other).kind();
@@ -485,7 +485,7 @@ pub unsafe fn fn_8011dbb0(object: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one load.
-pub unsafe fn fn_8011dce0(object: usize) -> u32 {
+pub unsafe fn da_ice_get_manager(object: usize) -> u32 {
     DaIce::at(object).unk_61c()
 }
 
@@ -509,7 +509,7 @@ pub unsafe fn fn_8011dce0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal `return 0`.
-pub unsafe fn fn_8011de40() -> u32 {
+pub unsafe fn da_ice_check_upper_break() -> u32 {
     0
 }
 
@@ -537,7 +537,7 @@ pub unsafe fn fn_8011de40() -> u32 {
 /// # Confidence
 /// medium - the query chain, sound call and event id are literal; the kind byte
 /// role is inferred from the sibling handlers.
-pub unsafe fn fn_8011dcf0(object: usize, other: usize) -> u32 {
+pub unsafe fn da_ice_check_under_break(object: usize, other: usize) -> u32 {
     let base = object + DActorState::OFFSET_STATE_MGR;
     let component = vcall0(base, 0x28) as usize;
     if vcall1(component, 0x14, DATA_803758B8 as u32) == 0 {
@@ -589,7 +589,7 @@ pub unsafe fn fn_8011dcf0(object: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the query and the call are literal; the event `3` is inferred.
-pub unsafe fn fn_8011de50(object: usize, other: usize) -> u32 {
+pub unsafe fn da_ice_check_side_break(object: usize, other: usize) -> u32 {
     let base = object + DActorState::OFFSET_STATE_MGR;
     let component = vcall0(base, 0x28) as usize;
     let query = vcall1(component, 0x14, DATA_803759F8 as u32);
@@ -625,7 +625,7 @@ pub unsafe fn fn_8011de50(object: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - calls and stores are literal; the sound modes are inferred.
-pub unsafe fn fn_8011df00(object: usize) {
+pub unsafe fn da_ice_break_effect(object: usize) {
     let base_actor = DBaseActor::at(object);
     let ice = DaIce::at(object);
     let probe = call_f64_f64_u32_u32_ret(
@@ -657,14 +657,14 @@ pub unsafe fn fn_8011df00(object: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_8011df00`], except the fallback submits mode `3`.
+/// Same as [`da_ice_break_effect`], except the fallback submits mode `3`.
 ///
 /// # Safety
 /// `object` must be live and `0x80075270` must accept the position pair.
 ///
 /// # Confidence
-/// medium - identical structure to [`fn_8011df00`]; only the mode differs.
-pub unsafe fn fn_8011df90(object: usize) {
+/// medium - identical structure to [`da_ice_break_effect`]; only the mode differs.
+pub unsafe fn da_ice_melt_effect(object: usize) {
     let probe = call_f64_f64_u32_u32_ret(
         FUN_80075270,
         crate::game::layouts::DBaseActor::at(object as usize).pos().x() as f64,
@@ -704,7 +704,7 @@ pub unsafe fn fn_8011df90(object: usize) {
 ///
 /// # Confidence
 /// medium - the gates and calls are literal; the child-record role is inferred.
-pub unsafe fn fn_8011e020(object: usize, other: usize) {
+pub unsafe fn da_ice_call_back_head(object: usize, other: usize) {
     let ice = DaIce::at(object);
     let mut disabled = true;
     if ice.unk_60c() == 0 {
@@ -721,7 +721,7 @@ pub unsafe fn fn_8011e020(object: usize, other: usize) {
         return;
     }
     if (ice.unk_538() & 0xE) == 0
-        && crate::platform::in_frame(0x8011_DCF0, || fn_8011dcf0(object, other)) == 0
+        && crate::platform::in_frame(0x8011_DCF0, || da_ice_check_under_break(object, other)) == 0
     {
         return;
     }
@@ -769,7 +769,7 @@ pub unsafe fn fn_8011e020(object: usize, other: usize) {
 ///
 /// # Confidence
 /// medium - every branch and call is literal; the event ids are inferred.
-pub unsafe fn fn_8011e1a0(object: usize, other: usize) {
+pub unsafe fn da_ice_call_back_foot(object: usize, other: usize) {
     let ice = DaIce::at(object);
     let mut disabled = true;
     if ice.unk_60c() == 0 {
@@ -805,13 +805,13 @@ pub unsafe fn fn_8011e1a0(object: usize, other: usize) {
         if !any_present {
             return;
         }
-        if crate::platform::in_frame(0x8011_DBB0, || fn_8011dbb0(object, other)) != 0 {
+        if crate::platform::in_frame(0x8011_DBB0, || da_ice_check_push_sink(object, other)) != 0 {
             vcall1(base, 0x18, DATA_803756F8 as u32);
         }
         return;
     }
     if (ice.unk_538() & 0xE) == 0
-        && fn_8011de40() == 0
+        && da_ice_check_upper_break() == 0
     {
         return;
     }
@@ -857,7 +857,7 @@ pub unsafe fn fn_8011e1a0(object: usize, other: usize) {
 ///
 /// # Confidence
 /// medium - the branch tree is literal; the `0x3C` test is an inferred state.
-pub unsafe fn fn_8011e420(object: usize, other: usize) {
+pub unsafe fn da_ice_call_back_wall(object: usize, other: usize) {
     let ice = DaIce::at(object);
     let mut disabled = true;
     if ice.unk_60c() == 0 {
@@ -879,7 +879,7 @@ pub unsafe fn fn_8011e420(object: usize, other: usize) {
     let side = (!(DBaseActor::at(object).pos().x() >= DBaseActor::at(other).pos().x())) as u32;
     let kind = DActor::at(other).kind();
     let gate = (ice.unk_538() & 0xE) != 0
-        || crate::platform::in_frame(0x8011_DE50, || fn_8011de50(object, other)) != 0;
+        || crate::platform::in_frame(0x8011_DE50, || da_ice_check_side_break(object, other)) != 0;
     if kind == 1 {
         if !gate {
             return;
@@ -947,7 +947,7 @@ pub unsafe fn fn_8011e420(object: usize, other: usize) {
 /// # Confidence
 /// medium - the stores and calls are literal; the player field roles are
 /// inferred from the sibling handlers.
-pub unsafe fn fn_8011eb00(object: usize, flag: u8, id: u32) {
+pub unsafe fn da_ice_break_req(object: usize, flag: u8, id: u32) {
     let ice = DaIce::at(object);
     let player = call0_u32(FUN_80162590) as usize;
     DAcPyStageFieldsS::at(player).set_unk_459(flag);
@@ -993,7 +993,7 @@ pub unsafe fn fn_8011eb00(object: usize, flag: u8, id: u32) {
 ///
 /// # Confidence
 /// medium - the two `+0x61C` lookups and all stores are literal.
-pub unsafe fn fn_8011ebb0(object: usize) {
+pub unsafe fn da_ice_floatbreak_req(object: usize) {
     let player = call0_u32(FUN_80162590) as usize;
     let child = platform::call1(FUN_8011DCE0, object as u32) as usize;
     platform::write_u8(player + DActor::OFFSET_OWNER_PLAYER, SIceChildS::at(child as usize).tag_30() as u8);
@@ -1025,7 +1025,7 @@ pub unsafe fn fn_8011ebb0(object: usize) {
 /// # Confidence
 /// medium - the nested failure order is literal; the reported id is inferred to
 /// be a contact/attack kind.
-pub unsafe fn fn_8011eda0(object: usize, mode: u32) -> u32 {
+pub unsafe fn da_ice_check_pl_hasami(object: usize, mode: u32) -> u32 {
     let mut id = crate::platform::GuestLocal::<u32>::new( 0);
     let mut ok = platform::call3(
         FUN_8011EEF0,
@@ -1086,7 +1086,7 @@ pub unsafe fn fn_8011eda0(object: usize, mode: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the list walk and mask are literal; the "attacking" bit is inferred.
-pub unsafe fn fn_8011ee80(object: usize, out: u32) -> u32 {
+pub unsafe fn da_ice_check_pl_attach_head(object: usize, out: u32) -> u32 {
     if out != 0 {
         platform::write_u32(out as usize, 0);
     }
@@ -1131,7 +1131,7 @@ pub unsafe fn fn_8011ee80(object: usize, out: u32) -> u32 {
 /// # Confidence
 /// medium - the walk is literal; the `+0x10D4` bit and name id roles are
 /// inferred.
-pub unsafe fn fn_8011eef0(object: usize, out: u32, id_out: u32) -> u32 {
+pub unsafe fn da_ice_check_pl_attach_foot(object: usize, out: u32, id_out: u32) -> u32 {
     if out != 0 {
         platform::write_u32(out as usize, 0);
     }
@@ -1191,7 +1191,7 @@ pub unsafe fn fn_8011eef0(object: usize, out: u32, id_out: u32) -> u32 {
 /// # Confidence
 /// medium - the list walk, masks, call and register roles are literal; the
 /// return value is recovered from the callers because the export says `void`.
-pub unsafe fn fn_8011efe0(owner: usize, mode: u32, out: u32) -> u32 {
+pub unsafe fn da_ice_check_pl_attach_wall(owner: usize, mode: u32, out: u32) -> u32 {
     let base_actor = DBaseActor::at(owner);
     let selector = mode;
     if out != 0 {
@@ -1268,7 +1268,7 @@ pub unsafe fn fn_8011efe0(owner: usize, mode: u32, out: u32) -> u32 {
 /// # Confidence
 /// medium - all arithmetic is literal; the strength/resistance roles are
 /// inferred from the `-2`/`-1`/`0` comparison ladder.
-pub unsafe fn fn_8011f130(owner: usize, actor: usize, hint: u32) -> u32 {
+pub unsafe fn da_ice_check_pl_hasami_wall(owner: usize, actor: usize, hint: u32) -> u32 {
     let zero = read_f32(R2_5B54_ZERO) as f64;
     let hint_scale = read_f32(R2_5AD0_HINT_TABLE + (hint as usize) * 4);
     let mut strength = read_f32(R2_5AC8_NEG2) as f64;
@@ -1310,7 +1310,7 @@ pub unsafe fn fn_8011f130(owner: usize, actor: usize, hint: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the inverted query chain and gates are literal.
-pub unsafe fn fn_8011f2e0(object: usize) -> u32 {
+pub unsafe fn da_ice_can_carry(object: usize) -> u32 {
     let ice = DaIce::at(object);
     if (ice.unk_608() & 2) == 0 {
         return 0;
@@ -1351,7 +1351,7 @@ pub unsafe fn fn_8011f2e0(object: usize) -> u32 {
 /// # Confidence
 /// medium - the position, channel and constants are literal; the record layout
 /// follows the sibling [`wm_magma_wave_effect`].
-pub unsafe fn fn_8011f520(object: usize) {
+pub unsafe fn da_ice_poison_effect(object: usize) {
     let ice = DaIce::at(object);
     let position = crate::platform::GuestLocal::<[u32; 3]>::new( [
         platform::read_u32(object + DBaseActor::OFFSET_POS),
@@ -1392,7 +1392,7 @@ pub unsafe fn fn_8011f520(object: usize) {
 ///
 /// # Confidence
 /// medium - every store and constant is literal; field roles are inferred.
-pub unsafe fn fn_8011f630(object: usize) {
+pub unsafe fn da_ice_initialize_state_hop(object: usize) {
     let player = call0_u32(FUN_80162590) as usize;
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_x(DBaseActor::at(player as usize).speed().x());
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(DBaseActor::at(player as usize).speed().y());
@@ -1400,7 +1400,7 @@ pub unsafe fn fn_8011f630(object: usize) {
     crate::game::layouts::DBaseActor::at(object as usize).set_gravity(read_f32(R2_5AC0_NEG0_1875));
     crate::game::layouts::DaIce::at(object as usize).set_unk_604(3);
     crate::game::layouts::DaIce::at(object as usize).set_unk_608(crate::game::layouts::DaIce::at(object as usize).unk_608() & 0xFFFF_FFFD);
-    for offset in [0x554usize, 0x564, 0x574] {
+    for offset in [DaIce::OFFSET_UNK_554, DaIce::OFFSET_UNK_564, DaIce::OFFSET_UNK_574] {
         platform::write_u32(object + offset, platform::read_u32(object + offset) | 0x44);
     }
     crate::game::layouts::DBaseActor::at(object as usize).pos().set_z(read_f32(R2_5ABC_1000));
@@ -1438,7 +1438,7 @@ pub unsafe fn fn_8011f630(object: usize) {
 /// # Confidence
 /// medium - the branch structure, masks and calls are literal; state roles are
 /// inferred from the sibling handlers.
-pub unsafe fn fn_8011f700(object: usize) {
+pub unsafe fn da_ice_execute_state_hop(object: usize) {
     // observed 0x8011F71C: `r3` is still the object.
     platform::call1(FUN_8006CDE0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
@@ -1508,7 +1508,7 @@ pub unsafe fn fn_8011f700(object: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the height-field descriptor roles
 /// are inferred.
-pub unsafe fn fn_8011f8d0(object: usize) {
+pub unsafe fn da_ice_execute_state_land(object: usize) {
     let mut probe_height = crate::platform::GuestLocal::new( read_f32(R2_5B54_ZERO));
     let probe = call_f64_f64_u32_u32_ret(
         FUN_80075270,
@@ -1625,7 +1625,7 @@ pub unsafe fn fn_8011f8d0(object: usize) {
 ///
 /// # Confidence
 /// high - all three reads, three writes and the query are literal.
-pub unsafe fn fn_8011fc00(object: usize) {
+pub unsafe fn da_ice_execute_state_cover(object: usize) {
     let target = call0_u32(FUN_80162590) as usize;
     let x = DBaseActor::at(target as usize).pos().x();
     let y = DBaseActor::at(target as usize).pos().y();
@@ -1671,7 +1671,7 @@ pub unsafe fn fn_8011fc00(object: usize) {
 /// medium - the state arithmetic and calls are literal; the child id roles are
 /// inferred. `0x8011DA30` is called with `object` even though Ghidra prints no
 /// argument.
-pub unsafe fn fn_8011fed0(object: usize) {
+pub unsafe fn da_ice_execute_state_float(object: usize) {
     platform::call1(FUN_8011DA30, object as u32);
     platform::call1(FUN_8011DAB0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
@@ -1721,7 +1721,7 @@ pub unsafe fn fn_8011fed0(object: usize) {
         - read_f32(R2_5B5C_HALF) * crate::game::layouts::DaIce::at(object as usize).unk_5b8();
     if crate::game::layouts::DBaseActor::at(object as usize).pos().y() < limit {
         if platform::call2(FUN_8006EF40, (object + DActor::OFFSET_BC) as u32, 0) != 0 {
-            crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
+            crate::platform::in_frame(0x8011_EBB0, || da_ice_floatbreak_req(object));
         }
     } else {
         vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, DATA_803757B8 as u32);
@@ -1750,7 +1750,7 @@ pub unsafe fn fn_8011fed0(object: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the teardown call and the signed free test are literal.
-pub unsafe fn fn_80123130(actor: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_c_da_ice_c_dt(actor: usize, count: i32) -> usize {
     if actor != 0 {
         platform::call2(FUN_8015F800, actor as u32, 0);
         if count > 0 {
@@ -1781,12 +1781,12 @@ pub unsafe fn fn_80123130(actor: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the argument permutation is literal.
-pub unsafe fn fn_80123250(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_c_da_ice_c_execute_state(first: u32, second: u32) {
     // observed: the export passes param_2 twice and param_1 third.
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second, byte-identical copy of [`fn_80123250`].
+/// Second, byte-identical copy of [`s_f_state_id_c_da_ice_c_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80123280` at `0x80123280` (48 bytes)
@@ -1807,7 +1807,7 @@ pub unsafe fn fn_80123250(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the argument permutation is literal.
-pub unsafe fn fn_80123280(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_c_da_ice_c_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 /// Clears the `0x40000000` status bit and zeroes one field of a global record.
@@ -1831,7 +1831,7 @@ pub unsafe fn fn_80123280(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the mask, the call and the single store are literal.
-pub unsafe fn fn_80120cf0(object: usize) {
+pub unsafe fn da_ice_finalize_state_fall(object: usize) {
     crate::game::layouts::DaIce::at(object as usize).set_unk_574(crate::game::layouts::DaIce::at(object as usize).unk_574() & 0xBFFF_FFFF);
     let record = call0_u32(FUN_8011DCE0) as usize;
     SIceChildS::at(record as usize).set_active_2c(0);
@@ -1860,7 +1860,7 @@ pub unsafe fn fn_80120cf0(object: usize) {
 /// medium - every store and call is literal; `0x8005F900` is printed with a
 /// `void` prototype although its `r3` result is passed on, so the return is
 /// taken as the player pointer (the call sites at `0x80123740` do the same).
-pub unsafe fn fn_80121440(object: usize) {
+pub unsafe fn da_ice_finalize_state_carry(object: usize) {
     let player = platform::call1(FUN_8005F900, crate::game::layouts::DaIce::at(object as usize).unk_5c4());
     platform::call2(FUN_8012E510, player, object as u32);
     crate::game::layouts::DActor::at(object as usize).set_unk_12c(crate::game::layouts::DActor::at(object as usize).unk_12c() & 0xFFFF_FFFC);
@@ -1876,7 +1876,7 @@ pub unsafe fn fn_80121440(object: usize) {
 ///
 /// # Arguments
 /// * `object` - course-background object.
-/// * `arg` - forwarded to [`fn_8011c100`] through the lost register pair.
+/// * `arg` - forwarded to [`da_ice_init_size`] through the lost register pair.
 /// * `source` - pointer to the eight-word record.
 ///
 /// # Returns
@@ -1893,7 +1893,7 @@ pub unsafe fn fn_80121440(object: usize) {
 /// # Confidence
 /// medium - Ghidra prints the first call with no arguments, so the forwarding
 /// of `object`/`arg` to `0x8011C100` is inferred from its signature.
-pub unsafe fn fn_8011c040(object: usize, arg: u32, source: usize) {
+pub unsafe fn da_ice_set_info(object: usize, arg: u32, source: usize) {
     platform::call2(W89_FUN_8011C100, object as u32, arg);
     platform::call1(W89_FUN_8011C190, object as u32);
     platform::call1(W89_FUN_8011C2B0, object as u32);
@@ -1936,7 +1936,7 @@ pub unsafe fn fn_8011c040(object: usize, arg: u32, source: usize) {
 /// # Confidence
 /// high - the table stride, the three scale factors and every store are
 /// literal.
-pub unsafe fn fn_8011c100(object: usize, source: usize) {
+pub unsafe fn da_ice_init_size(object: usize, source: usize) {
     let m_vec3 = MVec3::at(source);
     let base_actor = DBaseActor::at(object);
     let ice = DaIce::at(object);
@@ -1980,7 +1980,7 @@ pub unsafe fn fn_8011c100(object: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the product and the three ordered thresholds are literal.
-pub unsafe fn fn_8011c2b0(object: usize) {
+pub unsafe fn da_ice_init_weight(object: usize) {
     let ice = DaIce::at(object);
     let extent = ice.unk_5b4() * ice.unk_5b8();
     if extent < read_f32(W89_R2_5B48_600) {
@@ -2016,7 +2016,7 @@ pub unsafe fn fn_8011c2b0(object: usize) {
 /// # Confidence
 /// medium - both probes are GQR-reconstruction records, so only their return
 /// booleans are used; Ghidra also drops the object argument on `0x8011C750`.
-pub unsafe fn fn_8011c6e0(object: usize, try_fallback: i32) -> u32 {
+pub unsafe fn da_ice_check_instant_break(object: usize, try_fallback: i32) -> u32 {
     let first = platform::call1(W89_FUN_8011C750, object as u32);
     if first != 0 {
         return 1;
@@ -2049,7 +2049,7 @@ pub unsafe fn fn_8011c6e0(object: usize, try_fallback: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the probe call, four stores and the mask are literal.
-pub unsafe fn fn_801202a0(object: usize) {
+pub unsafe fn da_ice_initialize_state_float_wait(object: usize) {
     let _ = call_f64_f64_u32_u32_ret(
         FUN_80075270,
         crate::game::layouts::DBaseActor::at(object as usize).pos().x() as f64,
@@ -2084,8 +2084,8 @@ pub unsafe fn fn_801202a0(object: usize) {
 ///
 /// # Confidence
 /// high - every store and the child call are literal.
-pub unsafe fn fn_80120720(object: usize) {
-    let child = fn_8011dce0(object) as usize;
+pub unsafe fn da_ice_initialize_state_toge_float(object: usize) {
+    let child = da_ice_get_manager(object) as usize;
     SIceChildS::at(child as usize).set_active_2c(0);
     crate::game::layouts::DaIce::at(object as usize).set_unk_5c8(read_f32(W91_R2_5A7C_0_4));
     crate::game::layouts::DaIce::at(object as usize).set_unk_5cc(read_f32(R2_5B54_ZERO));
@@ -2117,8 +2117,8 @@ pub unsafe fn fn_80120720(object: usize) {
 /// # Confidence
 /// medium - the arithmetic and calls are literal; the fall-state roles of
 /// `+0x360`/`+0x5C8`/`+0x5CC` are inferred from this pair of handlers.
-pub unsafe fn fn_80120780(object: usize) {
-    let _ = fn_8011dce0(object);
+pub unsafe fn da_ice_execute_state_toge_float(object: usize) {
+    let _ = da_ice_get_manager(object);
     platform::call1(FUN_8011DAB0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
     if crate::game::layouts::DActor::at(object as usize).action_state() == 1 {
@@ -2166,7 +2166,7 @@ pub unsafe fn fn_80120780(object: usize) {
             vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, W91_DATA_80375838 as u32);
         }
     } else {
-        crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
+        crate::platform::in_frame(0x8011_EBB0, || da_ice_floatbreak_req(object));
     }
 }
 
@@ -2193,8 +2193,8 @@ pub unsafe fn fn_80120780(object: usize) {
 ///
 /// # Confidence
 /// medium - the constants and calls are literal; the state roles are inferred
-/// from [`fn_80120780`].
-pub unsafe fn fn_80120950(object: usize) {
+/// from [`da_ice_execute_state_toge_float`].
+pub unsafe fn da_ice_execute_state_shake_float(object: usize) {
     platform::call0(FUN_8011DAB0);
     platform::call1(FUN_8006CD40, object as u32);
     if crate::game::layouts::DActor::at(object as usize).action_state() == 1 {
@@ -2238,7 +2238,7 @@ pub unsafe fn fn_80120950(object: usize) {
         crate::game::layouts::DBaseActor::at(object as usize).pos().set_y(floor);
     }
     if platform::call2(FUN_8006EF40, (object + DActor::OFFSET_BC) as u32, 0) != 0 {
-        crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
+        crate::platform::in_frame(0x8011_EBB0, || da_ice_floatbreak_req(object));
     }
 }
 
@@ -2263,7 +2263,7 @@ pub unsafe fn fn_80120950(object: usize) {
 ///
 /// # Confidence
 /// high - the timer, three zero stores, call and mask are literal.
-pub unsafe fn fn_80120ac0(object: usize) {
+pub unsafe fn da_ice_initialize_state_air(object: usize) {
     let zero = read_f32(R2_5B54_ZERO);
     crate::game::layouts::DaIce::at(object as usize).set_unk_604(0x78);
     crate::game::layouts::DBaseActor::at(object as usize).speed().set_x(zero);
@@ -2296,8 +2296,8 @@ pub unsafe fn fn_80120ac0(object: usize) {
 /// # Confidence
 /// medium - both calls and the two constants are literal; the two branch
 /// meanings are inferred from the surrounding reset handlers.
-pub unsafe fn fn_80120c70(object: usize) {
-    let _ = fn_8011dce0(object);
+pub unsafe fn da_ice_initialize_state_fall(object: usize) {
+    let _ = da_ice_get_manager(object);
     crate::game::layouts::DaIce::at(object as usize).set_unk_5fc(f32::from_bits(crate::game::layouts::DBaseActor::at(object as usize).pos().y().to_bits()));
     let component = vcall0(object + DActorState::OFFSET_STATE_MGR, 0x2C) as usize;
     let matched = vcall1(component, 0x14, DATA_80375878 as u32);
@@ -2331,8 +2331,8 @@ pub unsafe fn fn_80120c70(object: usize) {
 ///
 /// # Confidence
 /// high - every store, constant and the child call are literal.
-pub unsafe fn fn_80120fd0(object: usize) {
-    let child = fn_8011dce0(object) as usize;
+pub unsafe fn da_ice_initialize_state_dive(object: usize) {
+    let child = da_ice_get_manager(object) as usize;
     SIceChildS::at(child as usize).set_active_2c(1);
     SIceChildS::at(child as usize).set_state_04(SIceChildS::at(child as usize).saved_08());
     // observed: the child is still in r3 for 0x800B8B30.
@@ -2371,8 +2371,8 @@ pub unsafe fn fn_80120fd0(object: usize) {
 ///
 /// # Confidence
 /// high - every store, constant and the child call are literal.
-pub unsafe fn fn_801211e0(object: usize) {
-    let child = fn_8011dce0(object) as usize;
+pub unsafe fn da_ice_initialize_state_yogan_dive(object: usize) {
+    let child = da_ice_get_manager(object) as usize;
     SIceChildS::at(child as usize).set_active_2c(1);
     SIceChildS::at(child as usize).set_state_04(SIceChildS::at(child as usize).saved_08());
     // observed: the child is still in r3 for 0x800B8B30.
@@ -2412,14 +2412,14 @@ pub unsafe fn fn_801211e0(object: usize) {
 ///
 /// # Confidence
 /// high - every store, mask and call is literal.
-pub unsafe fn fn_80121390(object: usize) {
-    let child = fn_8011dce0(object) as usize;
+pub unsafe fn da_ice_initialize_state_carry(object: usize) {
+    let child = da_ice_get_manager(object) as usize;
     SIceChildS::at(child as usize).set_active_2c(1);
     SIceChildS::at(child as usize).set_state_04(SIceChildS::at(child as usize).saved_08());
     // observed: the child is still in r3 for 0x800B8B30.
     platform::call1(W91_FUN_800B8B30, child as u32);
     crate::game::layouts::DaIce::at(object as usize).set_unk_5dc(0);
-    crate::platform::in_frame(0x8011_D590, || fn_8011d590(object));
+    crate::platform::in_frame(0x8011_D590, || da_ice_set_carry_bc(object));
     let half = read_f32(R2_5B5C_HALF);
     let one = read_f32(R2_5B68_ONE);
     crate::game::layouts::DActor::at(object as usize).cc().set_unk_2d(9);
@@ -2463,7 +2463,7 @@ pub unsafe fn fn_80121390(object: usize) {
 /// medium - all stores and calls are literal; the inverted
 /// `countLeadingZeros` test is rendered as `height < 0`, and the mode values
 /// `1..3` are inferred from the neighbouring handlers.
-pub unsafe fn fn_801214a0(object: usize) {
+pub unsafe fn da_ice_execute_state_carry(object: usize) {
     let player = platform::call1(FUN_8005F900, crate::game::layouts::DaIce::at(object as usize).unk_5c4()) as usize;
     let mut mode = 3u8;
     if platform::call1(W91_FUN_8011EC10, object as u32) != 0 {
@@ -2482,7 +2482,7 @@ pub unsafe fn fn_801214a0(object: usize) {
     let height = DBaseActor::at(player as usize).pos_change().x();
     let side = (!(height >= 0.0)) as u32;
     let _ = platform::call1(FUN_80162590, object as u32);
-    let _ = fn_8011dce0(object);
+    let _ = da_ice_get_manager(object);
     let mut blocked = platform::call2(FUN_80056CF0, player as u32, 0x46);
     if blocked != 0 || DBaseActor::at(player as usize).pos_change().y() > 0.0 {
         crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(read_f32(R2_5B08_THREE));
@@ -2490,7 +2490,7 @@ pub unsafe fn fn_801214a0(object: usize) {
         crate::game::layouts::DBaseActor::at(object as usize).speed().set_y(read_f32(R2_5B54_ZERO));
         if on_ground != 0 {
             crate::game::layouts::DActor::at(object as usize).set_facing((side ^ 1) as u8);
-            crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, side as u8, crate::game::layouts::DaIce::at(object as usize).unk_5c4()));
+            crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(object, side as u8, crate::game::layouts::DaIce::at(object as usize).unk_5c4()));
             return;
         }
         let mut contact = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -2500,7 +2500,7 @@ pub unsafe fn fn_801214a0(object: usize) {
             ((contact.as_mut_ptr() as *mut u32)) as u32,
         );
         if hit != 0 && *contact != 0 {
-            crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, side as u8, crate::game::layouts::DaIce::at(object as usize).unk_5c4()));
+            crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(object, side as u8, crate::game::layouts::DaIce::at(object as usize).unk_5c4()));
             return;
         }
     }
@@ -2558,8 +2558,8 @@ pub unsafe fn fn_801214a0(object: usize) {
 ///
 /// # Confidence
 /// high - every store and the call are literal.
-pub unsafe fn fn_80121760(object: usize) {
-    let child = fn_8011dce0(object) as usize;
+pub unsafe fn da_ice_finalize_state_drop(object: usize) {
+    let child = da_ice_get_manager(object) as usize;
     SIceChildS::at(child as usize).set_active_2c(0);
     SIceChildS::at(child as usize).set_state_04(SIceChildS::at(child as usize).saved_08());
     // observed: the child is still in r3 for 0x800B8B30.
@@ -2593,12 +2593,12 @@ pub unsafe fn fn_80121760(object: usize) {
 /// # Confidence
 /// medium - every branch is literal; the `+0x184` store is a code pointer and
 /// the two probe meanings are inferred from the sibling handlers.
-pub unsafe fn fn_801217c0(object: usize) {
+pub unsafe fn da_ice_execute_state_drop(object: usize) {
     // observed 0x801217D8: `r3` is still the object.
     platform::call1(FUN_8006CDE0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
     platform::call1(FUN_80162590, object as u32);
-    let child = fn_8011dce0(object) as usize;
+    let child = da_ice_get_manager(object) as usize;
     let mut ground = crate::platform::GuestLocal::new( read_f32(R2_5B54_ZERO));
     let probe = call_f64_f64_u32_u32_ret(
         FUN_80075270,
@@ -2633,7 +2633,7 @@ pub unsafe fn fn_801217c0(object: usize) {
         vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, DATA_80375978 as u32);
     } else if probe == 4 {
         platform::call1(FUN_8008C380, (object + DActor::OFFSET_CC) as u32);
-        crate::platform::in_frame(0x8011_F520, || fn_8011f520(object));
+        crate::platform::in_frame(0x8011_F520, || da_ice_poison_effect(object));
         SIceChildS::at(child as usize).set_done_14(1);
         vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, DATA_80375978 as u32);
     } else if platform::call1(FUN_80072BC0, (object + DActor::OFFSET_BC) as u32) == 0 {
@@ -2642,7 +2642,7 @@ pub unsafe fn fn_801217c0(object: usize) {
             crate::game::layouts::DBaseActor::at(object as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(object as usize).speed().x());
         }
     } else {
-        crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(
+        crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(
             object,
             crate::game::layouts::DActor::at(object as usize).facing() ^ 1,
             0xFFFF_FFFF,
@@ -2674,13 +2674,13 @@ pub unsafe fn fn_801217c0(object: usize) {
 /// # Confidence
 /// medium - the branch structure and every call are literal; the `r13`
 /// globals are resolved as the sound manager and scene pointer.
-pub unsafe fn fn_80121b00(object: usize) {
+pub unsafe fn da_ice_execute_state_throw(object: usize) {
     // observed 0x80121B20: `r3` is still the object for 0x8006CD90.
     platform::call1(FUN_8006CD90, object as u32);
     platform::call1(FUN_8006CDE0, object as u32);
     platform::call1(FUN_8006CD40, object as u32);
     let player = platform::call1(FUN_80162590, object as u32);
-    let _child = fn_8011dce0(object) as usize;
+    let _child = da_ice_get_manager(object) as usize;
     let mut ground = crate::platform::GuestLocal::new( read_f32(R2_5B54_ZERO));
     let probe = call_f64_f64_u32_u32_ret(
         FUN_80075270,
@@ -2711,7 +2711,7 @@ pub unsafe fn fn_80121b00(object: usize) {
         vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, DATA_80375978 as u32);
     } else if probe == 4 {
         platform::call1(FUN_8008C380, (object + DActor::OFFSET_CC) as u32);
-        crate::platform::in_frame(0x8011_F520, || fn_8011f520(object));
+        crate::platform::in_frame(0x8011_F520, || da_ice_poison_effect(object));
         vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, DATA_80375978 as u32);
     } else {
         let state = platform::call1(FUN_80070CB0, (object + DActor::OFFSET_BC) as u32);
@@ -2752,7 +2752,7 @@ pub unsafe fn fn_80121b00(object: usize) {
             );
         }
         if platform::call2(FUN_8006FA40, (object + DActor::OFFSET_BC) as u32, 0) != 0 {
-            crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(
+            crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(
                 object,
                 crate::game::layouts::DActor::at(object as usize).facing() ^ 1,
                 (crate::game::layouts::DActor::at(object as usize).owner_player() as u8) as i8 as i32 as u32,
@@ -2794,14 +2794,14 @@ pub unsafe fn fn_80121b00(object: usize) {
 /// # Confidence
 /// medium - both calls are literal; the export prints `0x8011DF90` without
 /// arguments, so the actor is supplied from the caller.
-pub unsafe fn fn_80121d50(object: usize) {
-    crate::platform::in_frame(0x8011_DF90, || fn_8011df90(object));
+pub unsafe fn da_ice_initialize_state_melt_normal(object: usize) {
+    crate::platform::in_frame(0x8011_DF90, || da_ice_melt_effect(object));
     platform::call1(FUN_8007F950, (object + DaIce::OFFSET_UNK_460) as u32);
 }
 
 /// Initialises the ice object's placement state and name component.
 ///
-/// Runs [`fn_8011b9f0`] then [`fn_8011be70`], clears the `+0xDC` triple, copies
+/// Runs [`da_ice_create_mdl`] then [`da_ice_calc_mdl`], clears the `+0xDC` triple, copies
 /// the current position into `+0x590`, latches the two status bits into
 /// `+0x608` and offset `+0x614`, and posts the name selected by `+0x614`
 /// through the `+0x394` component.
@@ -2827,9 +2827,9 @@ pub unsafe fn fn_80121d50(object: usize) {
 /// # Confidence
 /// medium - the state ladder and stores are literal; the `+0x614` case roles are
 /// inferred from the four name records and the `0x80075270` range test.
-pub unsafe fn fn_8011b770(object: usize) -> u32 {
+pub unsafe fn da_ice_create(object: usize) -> u32 {
     let f_base = FBase::at(object);
-    crate::platform::in_frame(0x8011_B9F0, || fn_8011b9f0(object));
+    crate::platform::in_frame(0x8011_B9F0, || da_ice_create_mdl(object));
     let one = platform::read_u32(R2_5B68_ONE);
     crate::game::layouts::DBaseActor::at(object as usize).scale().set_x(f32::from_bits(one));
     crate::game::layouts::DBaseActor::at(object as usize).scale().set_y(f32::from_bits(one));
@@ -2857,7 +2857,7 @@ pub unsafe fn fn_8011b770(object: usize) -> u32 {
     crate::game::layouts::DaIce::at(object as usize).set_unk_588(DBaseActor::at(owner as usize).pos().y() - crate::game::layouts::DBaseActor::at(object as usize).pos().y());
     crate::game::layouts::DaIce::at(object as usize).set_unk_58c(DBaseActor::at(owner as usize).pos().z() - crate::game::layouts::DBaseActor::at(object as usize).pos().z());
     crate::game::layouts::DaIce::at(object as usize).set_unk_61c((owner + 0x484) as u32);
-    crate::platform::in_frame(0x8011_BE70, || fn_8011be70(object));
+    crate::platform::in_frame(0x8011_BE70, || da_ice_calc_mdl(object));
     crate::game::layouts::DaIce::at(object as usize).set_unk_600((2) as i32);
     crate::game::layouts::DaIce::at(object as usize).set_unk_5ec(0);
     crate::game::layouts::DaIce::at(object as usize).set_unk_610(crate::game::layouts::DBaseActor::at(object as usize).pos().x());
@@ -2930,7 +2930,7 @@ pub unsafe fn fn_8011b770(object: usize) -> u32 {
 /// # Confidence
 /// medium - every call and store is literal; the `0x24` record size and the two
 /// `ice_A1` tables come from the export and `main.elf` strings.
-pub unsafe fn fn_8011b9f0(object: usize) {
+pub unsafe fn da_ice_create_mdl(object: usize) {
     let index = FBase::at(object).params() as usize & 0xF;
     platform::call5(
         W94_FUN_800690C0,
@@ -3021,7 +3021,7 @@ pub unsafe fn fn_8011b9f0(object: usize) {
 /// medium - the sequence and constants are literal; the two matrix buffers are
 /// modelled as 64-byte scratch records, which is larger than the export's
 /// printed extents.
-pub unsafe fn fn_8011be70(object: usize) {
+pub unsafe fn da_ice_calc_mdl(object: usize) {
     let ice = DaIce::at(object);
     let base_actor = DBaseActor::at(object);
     let mut angles = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -3123,7 +3123,7 @@ pub unsafe fn fn_8011be70(object: usize) {
 /// # Confidence
 /// medium - the two name gates and the arithmetic are literal; `0x8011CA90` is
 /// a GQR-reconstruction record skipped in wave 89, called here by address.
-pub unsafe fn fn_8011c190(object: usize) {
+pub unsafe fn da_ice_init_pos(object: usize) {
     let base_actor = DBaseActor::at(object);
     let probe = crate::platform::guest_fn!(W94_FUN_8011CA90, fn(usize, *mut f32) -> u32);
     let component = vcall0(object + DActorState::OFFSET_STATE_MGR, 0x28) as usize;
@@ -3172,9 +3172,9 @@ pub unsafe fn fn_8011c190(object: usize) {
 /// # Confidence
 /// medium - the ladder and constants are literal; the three name records and the
 /// `+0x143` ground id are taken directly from the export.
-pub unsafe fn fn_8011ceb0(object: usize) -> u32 {
+pub unsafe fn da_ice_is_quake_damage(object: usize) -> u32 {
     let base_actor = DBaseActor::at(object);
-    let child = fn_8011dce0(object) as usize;
+    let child = da_ice_get_manager(object) as usize;
     if platform::read_i32(child + SIceChildS::OFFSET_STATE_04) < 3 {
         return 0;
     }
@@ -3218,7 +3218,7 @@ pub unsafe fn fn_8011ceb0(object: usize) -> u32 {
 /// When status bit `20` is clear, writes the `+0xAC` vector into the
 /// `r13 - 0x5770` scene slot, clears its `+0x154` index and posts the
 /// `0x800E23C0` sound placement for indices `0..=7`. It then runs
-/// [`fn_8011eb00`] with the `0x800B2EE0(2)` id.
+/// [`da_ice_break_req`] with the `0x800B2EE0(2)` id.
 ///
 /// # Original
 /// - Ghidra: `FUN_8011D050` at `0x8011D050` (172 bytes)
@@ -3232,7 +3232,7 @@ pub unsafe fn fn_8011ceb0(object: usize) -> u32 {
 ///
 /// # Side effects
 /// Calls `0x80162590`, `0x800A7C60`, `0x800A7C00`, `0x800E23C0`,
-/// `0x800B2EE0` and [`fn_8011eb00`].
+/// `0x800B2EE0` and [`da_ice_break_req`].
 ///
 /// # Safety
 /// The scene slot at `r13 - 0x5770` and the sound bank must be live.
@@ -3240,7 +3240,7 @@ pub unsafe fn fn_8011ceb0(object: usize) -> u32 {
 /// # Confidence
 /// medium - the calls and stores are literal; `0x80162590` is printed without
 /// its argument and the tile is passed explicitly.
-pub unsafe fn fn_8011d050(object: usize) {
+pub unsafe fn da_ice_quake_damage(object: usize) {
     let _ = platform::call1(FUN_80162590, object as u32);
     if (FBase::at(object).params() >> 0x14) & 1 == 0 {
         let scene = platform::read_u32(SDA_5770_OBJECT) as usize;
@@ -3267,7 +3267,7 @@ pub unsafe fn fn_8011d050(object: usize) {
         }
     }
     let flag = platform::call1(FUN_800B2EE0, 2);
-    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, flag as u8, 0xFFFF_FFFF));
+    crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(object, flag as u8, 0xFFFF_FFFF));
 }
 
 /// Advances the `+0x134` sound slot and posts one placement event.
@@ -3285,7 +3285,7 @@ pub unsafe fn fn_8011d050(object: usize) {
 ///
 /// # Arguments
 /// * `owner` - background object (incoming `r3`).
-/// * `low` - flag passed to [`fn_8011eb00`] (incoming `r4`).
+/// * `low` - flag passed to [`da_ice_break_req`] (incoming `r4`).
 /// * `event` - tile/event object (incoming `r5`).
 ///
 /// # Returns
@@ -3293,7 +3293,7 @@ pub unsafe fn fn_8011d050(object: usize) {
 ///
 /// # Side effects
 /// Writes `+0x134`, the player's `+0x38D` name byte and calls `0x8009F710`,
-/// `0x800E20A0`, `0x800CE8C0` and [`fn_8011eb00`].
+/// `0x800E20A0`, `0x800CE8C0` and [`da_ice_break_req`].
 ///
 /// # Safety
 /// `owner`, the player record and the `+0x60` vtable must be live.
@@ -3301,7 +3301,7 @@ pub unsafe fn fn_8011d050(object: usize) {
 /// # Confidence
 /// medium - the ladder is literal; `low` is the word the export forwarded as
 /// the `u8` flag of `0x8011EB00`.
-pub unsafe fn fn_8011d100(owner: u32, low: u32, event: usize) {
+pub unsafe fn da_ice_combobreak_req(owner: u32, low: u32, event: usize) {
     let player = platform::call1(FUN_80162590, owner) as usize;
     let vtable = platform::read_u32(event + DActor::OFFSET_VPTR) as usize;
     let get_name = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(usize) -> usize);
@@ -3330,13 +3330,13 @@ pub unsafe fn fn_8011d100(owner: u32, low: u32, event: usize) {
             name as i32 as u32,
         );
     }
-    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
+    crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(owner as usize, low as u8, 0xFFFF_FFFF));
     platform::write_u8(player + DActor::OFFSET_OWNER_PLAYER, name as u8);
 }
 
 /// Advances the `+0x134` sound slot through `0x8009F690` and posts the event.
 ///
-/// The variant of [`fn_8011d100`] that asks `0x8009F690` for the slot instead of
+/// The variant of [`da_ice_combobreak_req`] that asks `0x8009F690` for the slot instead of
 /// incrementing `+0x134`.
 ///
 /// # Original
@@ -3348,14 +3348,14 @@ pub unsafe fn fn_8011d100(owner: u32, low: u32, event: usize) {
 ///
 /// # Arguments
 /// * `owner` - background object (incoming `r3`).
-/// * `low` - flag passed to [`fn_8011eb00`] (incoming `r4`).
+/// * `low` - flag passed to [`da_ice_break_req`] (incoming `r4`).
 /// * `event` - tile/event object (incoming `r5`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_8011d100`], with `0x8009F690` supplying the slot.
+/// Same as [`da_ice_combobreak_req`], with `0x8009F690` supplying the slot.
 ///
 /// # Safety
 /// `owner`, the player record and the `+0x60` vtable must be live.
@@ -3363,7 +3363,7 @@ pub unsafe fn fn_8011d100(owner: u32, low: u32, event: usize) {
 /// # Confidence
 /// medium - the two call variants share the literal ladder and only the slot
 /// source differs.
-pub unsafe fn fn_8011d1e0(owner: u32, low: u32, event: usize) {
+pub unsafe fn da_ice_plcombobreak_req(owner: u32, low: u32, event: usize) {
     let player = platform::call1(FUN_80162590, owner) as usize;
     let vtable = platform::read_u32(event + DActor::OFFSET_VPTR) as usize;
     let get_name = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(usize) -> usize);
@@ -3387,7 +3387,7 @@ pub unsafe fn fn_8011d1e0(owner: u32, low: u32, event: usize) {
             name as i32 as u32,
         );
     }
-    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
+    crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(owner as usize, low as u8, 0xFFFF_FFFF));
     platform::write_u8(player + DActor::OFFSET_OWNER_PLAYER, name as u8);
 }
 
@@ -3405,14 +3405,14 @@ pub unsafe fn fn_8011d1e0(owner: u32, low: u32, event: usize) {
 ///
 /// # Arguments
 /// * `owner` - background object (incoming `r3`).
-/// * `low` - flag passed to [`fn_8011eb00`] (incoming `r4`).
+/// * `low` - flag passed to [`da_ice_break_req`] (incoming `r4`).
 /// * `event` - tile/event object (incoming `r5`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x8009F5F0`, `0x8009F710`, `0x800E20A0` and [`fn_8011eb00`].
+/// Calls `0x8009F5F0`, `0x8009F710`, `0x800E20A0` and [`da_ice_break_req`].
 ///
 /// # Safety
 /// `owner` and the `+0x60` vtable must be live.
@@ -3420,7 +3420,7 @@ pub unsafe fn fn_8011d1e0(owner: u32, low: u32, event: usize) {
 /// # Confidence
 /// medium - the sequence is literal; the slot id comes from a callee whose
 /// prototype is inferred from its single argument.
-pub unsafe fn fn_8011d2b0(owner: u32, low: u32, event: usize) {
+pub unsafe fn da_ice_treadcombobreak_req(owner: u32, low: u32, event: usize) {
     let player = platform::call1(FUN_80162590, owner) as usize;
     let slot = platform::call1(W94_FUN_8009F5F0, event as u32);
     let channel = platform::call2(FUN_8009F710, (player + 0x510) as u32, slot);
@@ -3440,7 +3440,7 @@ pub unsafe fn fn_8011d2b0(owner: u32, low: u32, event: usize) {
         channel,
         name as i32 as u32,
     );
-    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
+    crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(owner as usize, low as u8, 0xFFFF_FFFF));
     let vtable = platform::read_u32(event + DActor::OFFSET_VPTR) as usize;
     let get_name = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(usize) -> usize);
     platform::write_u8(player + DActor::OFFSET_OWNER_PLAYER, platform::read_u8(get_name(event)));
@@ -3448,7 +3448,7 @@ pub unsafe fn fn_8011d2b0(owner: u32, low: u32, event: usize) {
 
 /// Posts the `0x8009F630` tile sound slot.
 ///
-/// The variant of [`fn_8011d2b0`] that resolves the slot through `0x8009F630`.
+/// The variant of [`da_ice_treadcombobreak_req`] that resolves the slot through `0x8009F630`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8011D380` at `0x8011D380` (204 bytes)
@@ -3459,22 +3459,22 @@ pub unsafe fn fn_8011d2b0(owner: u32, low: u32, event: usize) {
 ///
 /// # Arguments
 /// * `owner` - background object (incoming `r3`).
-/// * `low` - flag passed to [`fn_8011eb00`] (incoming `r4`).
+/// * `low` - flag passed to [`da_ice_break_req`] (incoming `r4`).
 /// * `event` - tile/event object (incoming `r5`).
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x8009F630`, `0x8009F710`, `0x800E20A0` and [`fn_8011eb00`].
+/// Calls `0x8009F630`, `0x8009F710`, `0x800E20A0` and [`da_ice_break_req`].
 ///
 /// # Safety
 /// `owner` and the `+0x60` vtable must be live.
 ///
 /// # Confidence
-/// medium - the body is byte-for-byte the same ladder as [`fn_8011d2b0`] with a
+/// medium - the body is byte-for-byte the same ladder as [`da_ice_treadcombobreak_req`] with a
 /// different slot getter.
-pub unsafe fn fn_8011d380(owner: u32, low: u32, event: usize) {
+pub unsafe fn da_ice_starbreak_req(owner: u32, low: u32, event: usize) {
     let player = platform::call1(FUN_80162590, owner) as usize;
     let slot = platform::call1(W94_FUN_8009F630, event as u32);
     let channel = platform::call2(FUN_8009F710, (player + 0x510) as u32, slot);
@@ -3495,7 +3495,7 @@ pub unsafe fn fn_8011d380(owner: u32, low: u32, event: usize) {
         channel,
         name as i32 as u32,
     );
-    crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(owner as usize, low as u8, 0xFFFF_FFFF));
+    crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(owner as usize, low as u8, 0xFFFF_FFFF));
     let vtable = platform::read_u32(event + DActor::OFFSET_VPTR) as usize;
     let get_name = crate::platform::guest_fn!(platform::read_u32(vtable + 0x6C) as usize, fn(usize) -> usize);
     platform::write_u8(player + DActor::OFFSET_OWNER_PLAYER, platform::read_u8(get_name(event)));
@@ -3505,7 +3505,7 @@ pub unsafe fn fn_8011d380(owner: u32, low: u32, event: usize) {
 ///
 /// Orders the two incoming records by their `0xAC` coordinate, and when the
 /// partner's `+0x08` id is `0x19B` compares the two `+0x61C` child pointers; if
-/// they already match the handler exits. Otherwise it posts [`fn_8011eb00`] with
+/// they already match the handler exits. Otherwise it posts [`da_ice_break_req`] with
 /// the ordering flag and mirrors status bit `2`.
 ///
 /// # Original
@@ -3524,7 +3524,7 @@ pub unsafe fn fn_8011d380(owner: u32, low: u32, event: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x8011DCE0` twice and [`fn_8011eb00`]; writes the `r3` record's
+/// Calls `0x8011DCE0` twice and [`da_ice_break_req`]; writes the `r3` record's
 /// `+0xA1`.
 ///
 /// # Safety
@@ -3533,21 +3533,21 @@ pub unsafe fn fn_8011d380(owner: u32, low: u32, event: usize) {
 /// # Confidence
 /// medium - the ordering and child comparison are literal; the count-leading-zero
 /// result is reduced to the boolean `0xAC` order.
-pub unsafe fn fn_8011ea00(second: usize, first: usize) {
+pub unsafe fn da_ice_cc_call_back_water(second: usize, first: usize) {
     let cc = DCc::at(second);
     let object = DCcStageFieldsS::at(second).unk_4() as usize;
     let partner = DCcStageFieldsS::at(first).unk_4() as usize;
     let ordered = DBaseActor::at(object as usize).pos().x() <= DBaseActor::at(partner as usize).pos().x();
     if FBase::at(partner as usize).profile_name() == 0x19B {
         // observed 0x8011EA38/0x8011EA50: the argument is `partner` ([arg2+4]).
-        let a = fn_8011dce0(partner);
-        let b = fn_8011dce0(object);
+        let a = da_ice_get_manager(partner);
+        let b = da_ice_get_manager(object);
         if b == a {
             return;
         }
     }
     if DCc::at(first).unk_2d() == 4 {
-        crate::platform::in_frame(0x8011_EB00, || fn_8011eb00(object, ordered as u8, 0xFFFF_FFFF));
+        crate::platform::in_frame(0x8011_EB00, || da_ice_break_req(object, ordered as u8, 0xFFFF_FFFF));
         cc.set_unk_a1(cc.unk_a1() | 2);
     }
 }
@@ -3581,10 +3581,10 @@ pub unsafe fn fn_8011ea00(second: usize, first: usize) {
 /// medium - the field map and the constructor arguments are literal; the two
 /// `0x80162590` call sites drop their argument in the export and are restored
 /// to `this`, and the `LAB_` callbacks are stored by address.
-pub unsafe fn fn_8011c310(this: usize) {
+pub unsafe fn da_ice_init_collision(this: usize) {
     let player = platform::call1(FUN_80162590, this as u32) as usize;
     crate::game::layouts::DActor::at(this as usize).set_layer(DActor::at(player as usize).layer());
-    crate::platform::in_frame(0x8011_D450, || fn_8011d450(this));
+    crate::platform::in_frame(0x8011_D450, || da_ice_set_bc(this));
     let component = this + DActorState::OFFSET_STATE_MGR;
     let name = vcall0(component, 0x28) as usize;
     if vcall1(name, 0x14, DATA_803758F8 as u32) != 0 {
@@ -3718,7 +3718,7 @@ pub unsafe fn fn_8011c310(this: usize) {
 /// medium - the guards, the speed test and the posted records are literal; the
 /// two argument-less `0x80075270`/`0x80162590` calls take `this` and the object
 /// respectively, inferred from the surrounding bodies.
-pub unsafe fn fn_8011fcf0(this: usize) {
+pub unsafe fn da_ice_execute_state_sink(this: usize) {
     let previous = crate::game::layouts::DaIce::at(this as usize).unk_5f4();
     w98_call_f64_f64_u32_u32(
         FUN_80075270,
@@ -3794,7 +3794,7 @@ pub unsafe fn fn_8011fcf0(this: usize) {
 /// medium - every guard, store and call is literal; the `unaff_GQR0` block's
 /// `ldexpf` result is discarded, so the float operands are the plain `r2`
 /// loads shown in the body.
-pub unsafe fn fn_801200c0(object: usize) {
+pub unsafe fn da_ice_execute_state_small_float(object: usize) {
     platform::call1(W102_FUN_8011DAB0, object as u32);
     platform::call1(W102_FUN_8006CD40, object as u32);
     let state = crate::game::layouts::DActor::at(object as usize).action_state() as i32;
@@ -3883,7 +3883,7 @@ pub unsafe fn fn_801200c0(object: usize) {
 /// # Confidence
 /// medium - the branch ladder, the two easing calls and every store are
 /// literal; the `unaff_GQR0` scaffolding's `ldexpf` result is discarded.
-pub unsafe fn fn_80120520(object: usize) {
+pub unsafe fn da_ice_execute_state_push_sink(object: usize) {
     let previous = crate::game::layouts::DaIce::at(object as usize).unk_5f4();
     w102_call_f64_f64_u32_u32(
         W102_FUN_80075270,
@@ -3977,7 +3977,7 @@ pub unsafe fn fn_80120520(object: usize) {
 /// # Confidence
 /// medium - every branch and call is literal; the `unaff_GQR0` block's
 /// `ldexpf` result is discarded.
-pub unsafe fn fn_80120b40(object: usize) {
+pub unsafe fn da_ice_execute_state_air(object: usize) {
     let timer = (crate::game::layouts::DaIce::at(object as usize).unk_604() as i32) - 1;
     crate::game::layouts::DaIce::at(object as usize).set_unk_604(timer as u32);
     if timer == 0 {
@@ -4051,7 +4051,7 @@ pub unsafe fn fn_80120b40(object: usize) {
 /// medium - the ladder, the probe and the stores are literal; the vtable slot
 /// `0xC8` takes the receiver as its first integer argument and one `f64`, which
 /// the export prints as `(double, this, &record)`.
-pub unsafe fn fn_80120d30(object: usize) {
+pub unsafe fn da_ice_execute_state_fall(object: usize) {
     platform::call1(W102_FUN_8008C330, (object + DActor::OFFSET_CC) as u32);
     platform::call1(W102_FUN_8006CDE0, object as u32);
     platform::call1(W102_FUN_8006CD40, object as u32);
@@ -4174,7 +4174,7 @@ pub unsafe fn fn_80120d30(object: usize) {
 /// # Confidence
 /// medium - the guards, the easing call and the stores are literal; the
 /// `unaff_GQR0` block's `ldexpf` result is discarded.
-pub unsafe fn fn_80121090(object: usize) {
+pub unsafe fn da_ice_execute_state_dive(object: usize) {
     let zero = read_f32(R2_5B54_ZERO) as f64;
     let height = crate::game::layouts::DBaseActor::at(object as usize).pos().y() as f64;
     if (crate::game::layouts::DBaseActor::at(object as usize).speed().y() as f64) < zero {
@@ -4244,7 +4244,7 @@ pub unsafe fn fn_80121090(object: usize) {
 /// # Confidence
 /// medium - the flag words and stores are literal; the `fVar5 < fVar6 &&
 /// fVar6 < fVar5` comparison is reproduced exactly as the export prints it.
-pub unsafe fn fn_80121990(object: usize) {
+pub unsafe fn da_ice_initialize_state_throw(object: usize) {
     let player = platform::call1(W102_FUN_8005F900, (crate::game::layouts::DActor::at(object as usize).owner_player() as u8) as i8 as u32) as usize;
     let quarter = read_f32(W102_R2_5A94);
     let side = crate::game::layouts::DActor::at(object as usize).facing() as usize * 4;
@@ -4304,7 +4304,7 @@ pub unsafe fn fn_80121990(object: usize) {
 /// # Confidence
 /// medium - the four probes, the short-circuit returns and the arithmetic are
 /// literal; the probe's third argument role (layer) is inferred from `+0x38F`.
-pub unsafe fn fn_8011ec10(object: usize) -> u32 {
+pub unsafe fn da_ice_check_net_in(object: usize) -> u32 {
     let ice = DaIce::at(object);
     let base_actor = DBaseActor::at(object);
     let half_width =
@@ -4375,7 +4375,7 @@ pub unsafe fn fn_8011ec10(object: usize) -> u32 {
 /// medium - the two branches and every write are literal; the callee
 /// `0x8012DE80` is passed two arguments and its role is inferred from the
 /// surrounding position math.
-pub unsafe fn fn_8011f1d0(out: usize, object: usize) {
+pub unsafe fn da_ice_calc_carry_pos(out: usize, object: usize) {
     let zero = read_f32(W103_R2_5B54) as f64;
     let handle = platform::call1(
         W103_FUN_8005F900,
@@ -4462,7 +4462,7 @@ pub unsafe fn fn_8011f1d0(out: usize, object: usize) {
 /// # Confidence
 /// medium - the bit gate, the bounds and the four comparisons are literal; the
 /// export prints the same receiver for all four edge calls, which is reproduced.
-pub unsafe fn fn_8011c750(this: usize) -> u32 {
+pub unsafe fn da_ice_check_player_in(this: usize) -> u32 {
     let half = read_f32(R2_5B5C_HALF);
     let half_width = crate::game::layouts::DaIce::at(this as usize).unk_5b4() * half;
     let min_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - half_width;
@@ -4519,7 +4519,7 @@ pub unsafe fn fn_8011c750(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every loop bound, step and comparison is literal.
-pub unsafe fn fn_8011c8b0(this: usize) -> u32 {
+pub unsafe fn da_ice_check_bg_in(this: usize) -> u32 {
     let step = read_f32(W106_R2_5B24_SIXTEEN);
     let half = read_f32(R2_5B5C_HALF);
     let inset = read_f32(R2_5B28_FOUR);
@@ -4618,7 +4618,7 @@ pub unsafe fn fn_8011c8b0(this: usize) -> u32 {
 /// # Confidence
 /// high - the sentinel, the step, the include/exclude bounds and the store are
 /// literal; the 42-float export buffer is modelled as a 64-float array.
-pub unsafe fn fn_8011ca90(this: usize, out: usize) -> bool {
+pub unsafe fn da_ice_calc_land_line(this: usize, out: usize) -> bool {
     let step = read_f32(R2_5B4C_EIGHT);
     let sentinel = read_f32(W106_R2_5B1C_NEG3E7);
     let zero = read_f32(R2_5B54_ZERO);
@@ -4711,7 +4711,7 @@ pub unsafe fn fn_8011ca90(this: usize, out: usize) -> bool {
 /// medium - the state gate, the clamps and the two conversions are literal;
 /// `GQR3` is `0x00050005` (type `5`, unsigned 16-bit, scale `0`) as written by
 /// `0x8025EEB0`/`0x802AB4F0`/`0x802C2750`, so the `psq_l` value is `(u16)`.
-pub unsafe fn fn_8011d930(this: usize) {
+pub unsafe fn da_ice_shake(this: usize) {
     if (crate::game::layouts::DaIce::at(this as usize).unk_614() as i32) == 5 {
         let mut first = crate::game::layouts::DaIce::at(this as usize).unk_5e0().wrapping_add(0x180);
         if first > 0x5000 {
@@ -4768,8 +4768,8 @@ pub unsafe fn fn_8011d930(this: usize) {
 /// # Confidence
 /// medium - the offset table, the conversion, the `768.0` scale and both stores
 /// are literal; `GQR3` is the unsigned-16-bit `0x00050005` value (see
-/// [`fn_8011d930`]).
-pub unsafe fn fn_8011da30(this: usize) {
+/// [`da_ice_shake`]).
+pub unsafe fn da_ice_calc_float_angle(this: usize) {
     let player = platform::call1(FUN_80162590, this as u32) as usize;
     let parity = (platform::read_u8(player + DaPlBase::OFFSET_UNK_480) & 1) as usize;
     let offset = platform::read_u16(W106_R2_5AE8_OFFSETS + parity * 2) as i16;
@@ -4814,9 +4814,9 @@ pub unsafe fn fn_8011da30(this: usize) {
 ///
 /// # Confidence
 /// medium - the clamp ladder, both trig calls and the three stores are literal;
-/// `GQR3` is the unsigned-16-bit `0x00050005` value (see [`fn_8011d930`]) and
+/// `GQR3` is the unsigned-16-bit `0x00050005` value (see [`da_ice_shake`]) and
 /// `0x8015F480` is called with the two doubles the export prints.
-pub unsafe fn fn_8011dab0(this: usize) {
+pub unsafe fn da_ice_calc_float_speed(this: usize) {
     let limit = crate::game::layouts::DaIce::at(this as usize).unk_5c8();
     let step = crate::game::layouts::DaIce::at(this as usize).unk_5cc();
     let mut speed = crate::game::layouts::DBaseActor::at(this as usize).forward_speed();
@@ -4890,7 +4890,7 @@ pub unsafe fn fn_8011dab0(this: usize) {
 /// `GQR3` is `0x00050005`, see the module notes); the `r2 - 0x5A90`/
 /// `r2 - 0x5A88` values are read from their SDA slots because only their
 /// offsets are known.
-pub unsafe fn fn_80120310(object: usize) {
+pub unsafe fn da_ice_execute_state_float_wait(object: usize) {
     platform::call3(W108_FUN_8015F4F0, (object + DBaseActor::OFFSET_ANGLE + 4) as u32, 0, 0x10);
     let previous = crate::game::layouts::DaIce::at(object as usize).unk_5f4();
     w102_call_f64_f64_u32_u32(
@@ -4946,7 +4946,7 @@ pub unsafe fn fn_80120310(object: usize) {
             vcall1(object + DActorState::OFFSET_STATE_MGR, 0x18, W102_DAT_803756F8 as u32);
         }
     } else {
-        crate::platform::in_frame(0x8011_EBB0, || fn_8011ebb0(object));
+        crate::platform::in_frame(0x8011_EBB0, || da_ice_floatbreak_req(object));
     }
 }
 
@@ -5000,7 +5000,7 @@ pub unsafe fn fn_80120310(object: usize) {
 /// the dead-band is recovered rather than guessed. The `r2 - 0x5A3C` /
 /// `-0x5A8C` / `-0x5A94` / `-0x5A48` slots keep their offsets as names because
 /// their `f32` values live in `main.elf`'s `.sdata2`.
-pub unsafe fn fn_80121280(object: usize) {
+pub unsafe fn da_ice_execute_state_yogan_dive(object: usize) {
     let zero = read_f32(R2_5B54_ZERO);
     if crate::game::layouts::DBaseActor::at(object as usize).speed().y() < zero
         && w102_ease(

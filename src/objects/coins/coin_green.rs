@@ -12,6 +12,7 @@ use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnGreenCoin};
 use crate::game::layouts::{DaEnGreenCoinDestination, Unk80429D40, Unk80429F10};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaEnGreenCoinOwner, DaEnGreenCoinTarget};
 
 
 /// Spawns the balloon's burst effect.
@@ -37,7 +38,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - the guard, vector, effect ids and state record are explicit.
-pub unsafe fn fn_80a6c2f0(actor: usize) {
+pub unsafe fn execute_state_wait_80a6c2f0(actor: usize) {
     if DaEnGreenCoin::at(actor).unk_628() != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
@@ -97,7 +98,7 @@ pub unsafe fn fn_80a6c2f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the flag test and all three vtable slots are explicit.
-pub unsafe fn fn_80a6c3e0(actor: usize) {
+pub unsafe fn execute_state_move_80a6c3e0(actor: usize) {
     call1(crate::platform::rel(DAT_80A6BE90), actor as u32);
     if platform::read_u8(DAT_80429CFA) & 8 == 0 {
         let vtable = DaEnGreenCoin::at(actor).unk_544() as usize;
@@ -223,7 +224,7 @@ pub unsafe fn fn_80a6c810(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the allocation size, every store and the class table are explicit.
-pub unsafe fn fn_80a6ba60() -> usize {
+pub unsafe fn class_init_80a6ba60() -> usize {
     let actor = call1(FN_801628C0, 0x630) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
@@ -359,10 +360,10 @@ pub unsafe fn fn_80a6bd30(actor: usize) {
 /// medium - the copy is explicit; the wrapper/event roles are inferred from
 /// the two indirections.
 pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
-    let other = platform::read_u32(target + 4) as usize;
+    let other = DaEnGreenCoinTarget::at(target).unk_4() as usize;
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
-        let destination = platform::read_u32(owner + 4) as usize;
+        let destination = DaEnGreenCoinOwner::at(owner).unk_4() as usize;
         let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         let type_ptr = call1(
             platform::read_u32(vtable + 0x6C) as usize,
@@ -531,14 +532,14 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - balloon actor from [`fn_80a6ba60`].
+/// * `actor` - balloon actor from [`class_init_80a6ba60`].
 ///
 /// # Side effects
 /// Loads a BRRES archive and initialises the model, matrix and animation
 /// holders at `+0x524`, `+0x544`, `+0x584`, `+0x5BC` and `+0x5E8`.
 ///
 /// # Safety
-/// `actor` must be the live actor created by [`fn_80a6ba60`].
+/// `actor` must be the live actor created by [`class_init_80a6ba60`].
 ///
 /// # Confidence
 /// medium - every call is explicit; the actor parameter is recovered from the

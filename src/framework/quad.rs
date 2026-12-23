@@ -43,7 +43,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the vtable, the header arguments, the guard and the copy are literal.
-pub unsafe fn fn_800cafd0(this: usize, source: usize) -> usize {
+pub unsafe fn quad_construct(this: usize, source: usize) -> usize {
     write_u32(this, W85_VT_803177FC as u32);
     platform::call5(
         W85_HEADER_INIT,
@@ -87,7 +87,7 @@ pub unsafe fn fn_800cafd0(this: usize, source: usize) -> usize {
 ///
 /// # Confidence
 /// high - the copy is fully unrolled and every offset is literal.
-pub unsafe fn fn_800cb080(this: usize, source: usize) {
+pub unsafe fn quad_set_pos(this: usize, source: usize) {
     let positions = Quad::at(this).positions_addr() as usize;
     for index in 0..12usize {
         write_u32(positions + index * 4, read_u32(source + index * 4));

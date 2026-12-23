@@ -1,6 +1,6 @@
 //! `daWmTogezo_c`: the Spiny of the world map (`togezo` model), 6 functions.
 //!
-//! Start at [`fn_80784360`] (it loads the model resources). The fields are
+//! Start at [`da_wm_togezo_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmTogezo`] view of guest memory
 //! (`layouts/worldmap/daWmTogezo_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -50,7 +50,7 @@ const VTABLE: u32 = 0x8081_8A20;
 ///
 /// # Confidence
 /// high - the vtable, every offset and the animation-slot count are literal.
-pub unsafe fn fn_807840f0(actor: usize) -> usize {
+pub unsafe fn da_wm_togezo_ctor(actor: usize) -> usize {
     let togezo = DaWmTogezo::at(actor);
     // observed: 0x800F5FD0 is the shared actor base constructor; its `this`
     // argument is dropped in every export, so the actor is passed explicitly.
@@ -79,7 +79,7 @@ pub unsafe fn fn_807840f0(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80784360_FUN_80784360.c`
 ///
 /// # Arguments
-/// * `actor` - the actor built by [`fn_807840f0`]; model setup at `+0x188`,
+/// * `actor` - the actor built by [`da_wm_togezo_ctor`]; model setup at `+0x188`,
 ///   resource handle at `+0x1A4`, animation object at `+0x1A8`.
 ///
 /// # Returns
@@ -95,7 +95,7 @@ pub unsafe fn fn_807840f0(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - both resource strings and every offset are literal.
-pub unsafe fn fn_80784360(actor: usize) {
+pub unsafe fn da_wm_togezo_create_model(actor: usize) {
     let togezo = DaWmTogezo::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -156,7 +156,7 @@ pub unsafe fn fn_80784360(actor: usize) {
 /// `0x8016xxxx` calls are identified as transform writers by argument shape
 /// only. The three `+0xAC..+0xB4` copies in the export are dead stores and are
 /// omitted.
-pub unsafe fn fn_80784410(actor: usize, model: usize) {
+pub unsafe fn da_wm_togezo_calc_model(actor: usize, model: usize) {
     let body = DBaseActor::at(actor);
     // observed: the three halfwords go to `8`, `0xC` and `0x10(r1)`, whose
     // addresses are handed to `0x8016EF50`.

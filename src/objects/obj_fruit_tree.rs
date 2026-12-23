@@ -35,7 +35,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaObjFruitTree};
 /// # Confidence
 /// high - every size, offset, vtable and constructor call is literal; the
 /// `this` argument of `0x80094E80` is `// observed:` from the siblings.
-pub unsafe fn fn_80708450() -> usize {
+pub unsafe fn class_init_80708450() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5C0) as usize;
     if object != 0 {
         abi_call1!(0x8009_4E80, object);

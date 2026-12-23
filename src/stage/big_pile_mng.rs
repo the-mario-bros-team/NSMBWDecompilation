@@ -35,7 +35,7 @@ use crate::ui::hud::*;
 ///
 /// # Confidence
 /// high - the bound check, first-zero search and count update are literal.
-pub unsafe fn fn_8001f6c0(this: usize, value: u32) -> u32 {
+pub unsafe fn big_pile_mng_entry(this: usize, value: u32) -> u32 {
     let big_pile_mng = BigPileMng::at(this);
     if big_pile_mng.unk_4() > 0xC {
         return 0;
@@ -82,7 +82,7 @@ pub unsafe fn fn_8001f6c0(this: usize, value: u32) -> u32 {
 /// # Confidence
 /// high - the three-by-four unrolled comparisons reduce to twelve literal
 /// slot tests.
-pub unsafe fn fn_8001f740(this: usize, value: u32) {
+pub unsafe fn big_pile_mng_remove(this: usize, value: u32) {
     let big_pile_mng = BigPileMng::at(this);
     let mut index = 0usize;
     while index < 0xC {
@@ -124,7 +124,7 @@ pub unsafe fn fn_8001f740(this: usize, value: u32) {
 /// # Confidence
 /// medium - the loop and stores are literal; the meaning of slot `+0x280` and of
 /// the global at `SDA_BASE - 0x5480` is inferred.
-pub unsafe fn fn_8001f800(this: usize) {
+pub unsafe fn big_pile_mng_wait(this: usize) {
     let mut index = 0usize;
     while index < 0xC {
         let slot = platform::read_u32(this + BigPileMng::OFFSET_UNK_C + index * 4) as usize;
@@ -166,8 +166,8 @@ pub unsafe fn fn_8001f800(this: usize) {
 /// Ghidra prints the call with no operands, but `0x80020100`'s own export takes
 /// one object pointer and the slot is the only live operand at the call site,
 /// so it is passed as `r3`; the same twelve-slot table is used by
-/// [`fn_8001f6c0`] and [`fn_8001f800`].
-pub unsafe fn fn_8001f8a0(this: usize) {
+/// [`big_pile_mng_entry`] and [`big_pile_mng_wait`].
+pub unsafe fn big_pile_mng_move(this: usize) {
     let mut index = 0usize;
     while index < 0xC {
         let scene = platform::read_u32(this + BigPileMng::OFFSET_UNK_C + index * 4) as usize;
@@ -205,7 +205,7 @@ pub unsafe fn fn_8001f8a0(this: usize) {
 /// medium - both guards, the register-preserved return value and the two call
 /// operands (`r3`/`r4`) are literal; the callee's element size is outside this
 /// lane, so only the two operands are recorded.
-pub unsafe fn fn_80020850(this: usize, count: i32) -> usize {
+pub unsafe fn big_pile_mng_destruct(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call2(FN_802B9280, p32(this), count as u32);
     }

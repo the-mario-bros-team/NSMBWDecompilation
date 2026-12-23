@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActorStageFieldsS, DActorState, DBaseActor, DBg, DaBlockWindTag, SStageInfoS, SStageObjectS};
 use crate::game::bases::*;
 
@@ -42,7 +43,7 @@ use crate::game::bases::*;
 /// medium - every offset, threshold and branch is literal; `0x80162D00`'s
 /// record layout (a height/nozzle pair) is inferred from the two compared
 /// floats, and `0x806564A0` is called address-only.
-pub unsafe fn fn_806566f0(actor: usize) {
+pub unsafe fn da_block_wind_tag_execute_state_timing_move(actor: usize) {
     let record = abi_call1!(0x8016_2D00, crate::game::layouts::DaBlockWindTag::at(actor as usize).unk_3d0()) as usize;
     // observed: 0.0f is `0x807C8910`, 0.1f `0x807C8918`, 0.2f `0x807C891C`.
     let zero = platform::read_f32(crate::platform::rel(0x807C_8910));
@@ -123,7 +124,7 @@ pub unsafe fn fn_806566f0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80656500`]; while `+0x3E8 == 1` it dispatches the `+0x394`
+/// Calls [`block_wind_tag_capture_profile_word`]; while `+0x3E8 == 1` it dispatches the `+0x394`
 /// interface's virtual `+0x18` with tag `0x80828920`, otherwise with
 /// `0x808288E0`.
 ///
@@ -134,15 +135,15 @@ pub unsafe fn fn_806566f0(actor: usize) {
 /// high - the guard, the `== 1` test, the `+0x18` slot and both tag addresses
 /// are literal; the two tags are `// unknown:` beyond being interface
 /// descriptors.
-pub unsafe fn fn_80656570(this: usize) {
-    if !crate::platform::in_frame(crate::platform::rel(0x8065_6500u32), || fn_80656500(this)) {
+pub unsafe fn da_block_wind_tag_execute_state_search_id(this: usize) {
+    if !crate::platform::in_frame(crate::platform::rel(0x8065_6500u32), || block_wind_tag_capture_profile_word(this)) {
         return;
     }
 
     // observed: `0x394(r31)` is the interface pointer and `0x18(r12)` its slot,
     // so the receiver is the embedded object at `this + 0x394`.
     let interface = this + DActorState::OFFSET_STATE_MGR;
-    let vtable = platform::read_u32(interface) as usize;
+    let vtable = SVtableObjectS::at(interface as usize).vtable() as usize;
     let entry = platform::read_u32(vtable + 0x18) as usize;
     let tag = if crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e8() == 1 {
         crate::platform::rel(0x8082_8920u32)
@@ -179,10 +180,10 @@ pub unsafe fn fn_80656570(this: usize) {
 ///
 /// # Confidence
 /// high - the `addis r5,r5,9` + `-0x158` addressing resolves to
-/// `[0x80429DD0] + 0x8FEA8` (same base as `fn_806488e0`), `0x807C8910` is
+/// `[0x80429DD0] + 0x8FEA8` (same base as `da_b_gpolygon_execute_state_auto_scroll`), `0x807C8910` is
 /// `0.0`, and the `8`/`0x20` arms are the two `li` at `0x8065668C`/`0x80656680`.
-pub unsafe fn fn_80656610(this: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x8065_6080u32), || fn_80656080(this)) == 0 {
+pub unsafe fn da_block_wind_tag_execute_state_move(this: usize) {
+    if crate::platform::in_frame(crate::platform::rel(0x8065_6080u32), || block_wind_tag_player_in_camera_window(this)) == 0 {
         return;
     }
     let timer = crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e0();
@@ -201,7 +202,7 @@ pub unsafe fn fn_80656610(this: usize) {
         } else {
             8
         });
-    crate::platform::in_frame(crate::platform::rel(0x8065_6310u32), || fn_80656310(this, 1));
+    crate::platform::in_frame(crate::platform::rel(0x8065_6310u32), || block_wind_tag_play_cue_sound(this, 1));
 }
 
 
@@ -227,7 +228,7 @@ pub unsafe fn fn_80656610(this: usize) {
 /// # Confidence
 /// high - the size, both calls and the vtable word are literal; the class
 /// stays `// unknown:`.
-pub unsafe fn fn_80655f20() -> usize {
+pub unsafe fn da_block_wind_tag_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x408) as usize;
     if object != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.
@@ -259,8 +260,8 @@ pub unsafe fn fn_80655f20() -> usize {
 ///
 /// # Confidence
 /// high - the call and the constant return are explicit; the body is identical
-/// to [`fn_80651470`].
-pub unsafe fn fn_80656040(actor: usize) -> u32 {
+/// to [`big_hana_mgr_call_iface_virtual10`].
+pub unsafe fn block_wind_tag_notify_iface_394(actor: usize) -> u32 {
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     1
 }
@@ -289,7 +290,7 @@ pub unsafe fn fn_80656040(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the guard, the subtract and both stores are literal; the role of
 /// `0x800B2EE0` (timer or frame delta) is `// unknown:`.
-pub unsafe fn fn_806561b0(actor: usize, sample: u32) -> i32 {
+pub unsafe fn block_wind_tag_accumulate_timer_sample(actor: usize, sample: u32) -> i32 {
     let block_wind_tag = DaBlockWindTag::at(actor);
     // unknown: 0x800B2EE0 converts its argument into the same time base that is
     // cached at +0x3E4.
@@ -333,7 +334,7 @@ pub unsafe fn fn_806561b0(actor: usize, sample: u32) -> i32 {
 /// medium - every branch and store is literal; the layout of the sample buffer
 /// written by `0x8008E890` is not visible in this REL (only `+4` and `+0xC` are
 /// read), so the buffer stays a raw word array.
-pub unsafe fn fn_80656310(this: usize, kind: u32) {
+pub unsafe fn block_wind_tag_play_cue_sound(this: usize, kind: u32) {
     // observed: `addi r5,r1,8`, filled by 0x8008E890; the vector at `r1 + 0x18`
     // is built in its tail once the sample has been read.
     let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]); // unknown: 0x8008E890 sample layout
@@ -397,7 +398,7 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
 ///
 /// Reads the global timer object's heights `+0x3C` and `+0x44`, computes
 /// `+0x3C - 16`, quantises the absolute sample offset to a 16-unit step, asks
-/// [`fn_806561b0`] for a correction count, and returns `error - 16 * count`.
+/// [`block_wind_tag_accumulate_timer_sample`] for a correction count, and returns `error - 16 * count`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80656260` at `0x80656260` (172 bytes)
@@ -411,7 +412,7 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
 /// The residual height in `f1`.
 ///
 /// # Side effects
-/// One call to [`fn_806561b0`]; no writes.
+/// One call to [`block_wind_tag_accumulate_timer_sample`]; no writes.
 ///
 /// # Safety
 /// The BSS pointer at `0x80429E00` must point at the live timer object.
@@ -420,7 +421,7 @@ pub unsafe fn fn_80656310(this: usize, kind: u32) {
 /// medium - the body is fully decoded and the export agrees; the timer object
 /// behind `0x80429E00` is BSS (no shipped bytes), so only its two float fields
 /// are modelled.
-pub unsafe fn fn_80656260(this: usize) -> f32 {
+pub unsafe fn block_wind_tag_height_error(this: usize) -> f32 {
     // unknown: timer object behind 0x80429E00 (main.dol BSS); +0x3C/+0x44 are
     // f32 heights and are the only fields this caller touches.
     let timer = ptr_at(0x8042_9E00);
@@ -437,7 +438,7 @@ pub unsafe fn fn_80656260(this: usize) -> f32 {
 
     // observed: `fctiwz` - round toward zero into the 32-bit GPR.
     let sample = sample as i32;
-    let count = crate::platform::in_frame(crate::platform::rel(0x8065_61B0u32), || fn_806561b0(this, sample as u32));
+    let count = crate::platform::in_frame(crate::platform::rel(0x8065_61B0u32), || block_wind_tag_accumulate_timer_sample(this, sample as u32));
 
     // observed: 0x43300000 ladder over the returned integer.
     let converted = f64::from_bits(0x4330_0000_0000_0000 | (count as u32 as u64 ^ 0x8000_0000))
@@ -468,7 +469,7 @@ pub unsafe fn fn_80656260(this: usize) -> f32 {
 /// # Confidence
 /// high - the mask shift, the four inclusive window comparisons and the
 /// `0x3B0` record stride are literal.
-pub unsafe fn fn_80656080(this: usize) -> u32 {
+pub unsafe fn block_wind_tag_player_in_camera_window(this: usize) -> u32 {
     let mask = crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3d4() as u8;
     if mask == 0 {
         return 0;
@@ -536,8 +537,8 @@ pub unsafe fn fn_80656080(this: usize) -> u32 {
 /// # Confidence
 /// high - the flag test, both arithmetic orders and the `32.0` operand are
 /// literal; `+0x38`/`+0x40` are the left edge and width used by
-/// [`fn_806515b0`] for the same scene object.
-pub unsafe fn fn_80656210(_this: usize, flag: u32) -> f32 {
+/// [`big_hana_mgr_probe_vertical_extent`] for the same scene object.
+pub unsafe fn block_wind_tag_scene_edge(_this: usize, flag: u32) -> f32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let left = DBg::at(scene as usize).unk_38();
     if flag != 0 {
@@ -556,14 +557,14 @@ pub unsafe fn fn_80656210(_this: usize, flag: u32) -> f32 {
 ///
 /// # Arguments
 /// * `this` - the `Wm_jr_bomb` actor.
-/// * `flag` - forwarded to [`fn_80656210`]; the caller
-///   [`fn_806566f0`] passes its `falling` result.
+/// * `flag` - forwarded to [`block_wind_tag_scene_edge`]; the caller
+///   [`da_block_wind_tag_execute_state_timing_move`] passes its `falling` result.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Fills the stack vector `{fn_80656210(this, flag), fn_80656260(this), 500.0}`
+/// Fills the stack vector `{block_wind_tag_scene_edge(this, flag), block_wind_tag_height_error(this), 500.0}`
 /// and passes it with a `0x800B2EE0(2)` selector to `0x80A46F60`.
 ///
 /// # Safety
@@ -575,12 +576,12 @@ pub unsafe fn fn_80656210(_this: usize, flag: u32) -> f32 {
 /// two-way selector and the payload address in `r3` are literal; `0x80A46F60`
 /// is outside this REL's text, so `// inferred:` it is the positional
 /// sound/effect dispatch that consumes the vector and variant index.
-pub unsafe fn fn_806564a0(this: usize, flag: u32) {
+pub unsafe fn block_wind_tag_submit_probe_payload(this: usize, flag: u32) {
     // observed 0x806564E0: `addi r3,r1,8`; the callee keeps the address in a
     // global, so the payload is the frame's own slot.
     let mut payload = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
-    payload[0] = fn_80656210(this, flag);
-    payload[1] = crate::platform::in_frame(crate::platform::rel(0x8065_6260u32), || fn_80656260(this));
+    payload[0] = block_wind_tag_scene_edge(this, flag);
+    payload[1] = crate::platform::in_frame(crate::platform::rel(0x8065_6260u32), || block_wind_tag_height_error(this));
     payload[2] = platform::read_f32(crate::platform::rel(0x807C_8914));
 
     let variant = abi_call1!(0x800B_2EE0, 2);
@@ -609,8 +610,8 @@ pub unsafe fn fn_806564a0(this: usize, flag: u32) {
 /// # Confidence
 /// high - the id, the null test and the copy are literal. `// inferred:` the
 /// record is the profile `0x79` actor handle consumed later by
-/// `0x80162D00` in [`fn_806566f0`].
-pub unsafe fn fn_80656500(this: usize) -> bool {
+/// `0x80162D00` in [`da_block_wind_tag_execute_state_timing_move`].
+pub unsafe fn block_wind_tag_capture_profile_word(this: usize) -> bool {
     let record = abi_call2!(0x8016_2D50, 0x79, 0);
     if record == 0 {
         return false;
@@ -645,7 +646,7 @@ pub unsafe fn fn_80656500(this: usize) -> bool {
 /// # Confidence
 /// high - every word matches `0x806511D0`, including both call targets and the
 /// `cmpwi cr7` free test.
-pub unsafe fn fn_80656b70(state: usize, free: i32) -> usize {
+pub unsafe fn block_wind_tag_destroy_callback_state(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

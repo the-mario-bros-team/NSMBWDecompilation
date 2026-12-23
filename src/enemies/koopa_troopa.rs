@@ -1,8 +1,8 @@
 //! Koopa Troopa actor, class daEnNoko_c (model g3d/nokonokoA.brres, with a shell variant).
-//! Spawn: fn_80acf800 allocates and constructs the actor; fn_80acf950 is the spawn initializer (variant from the spawn word); fn_80acfc20 binds the model and animations.
+//! Spawn: da_en_noko_create_80acf800 allocates and constructs the actor; da_en_noko_create_80acf950 is the spawn initializer (variant from the spawn word); fn_80acfc20 binds the model and animations.
 //! Controller states (names in the shared state table): Walk 0x80B763B0, Turn 0x80B763F0, WindTurn 0x80B76430, BgmDance 0x80B764B0, BgmDanceEd 0x80B764F0. Entry states without names: BlockAppear and SpitOut_Ready.
-//! Per-frame code: walk fn_80ad1240, turn fn_80ad16a0, wind turn fn_80ad17a0, BGM dance fn_80ad1a50, BGM dance end fn_80ad1bb0; draw hook fn_80ad0070.
-//! Start reading at fn_80ad10a0 (walk entry), then fn_80ad1240 (walk step).
+//! Per-frame code: walk da_en_noko_execute_state_walk, turn da_en_noko_execute_state_turn, wind turn da_en_noko_execute_state_wind_turn, BGM dance da_en_noko_execute_state_bgm_dance, BGM dance end da_en_noko_execute_state_bgm_dance_ed; draw hook da_en_noko_draw_80ad0070.
+//! Start reading at da_en_noko_initialize_state_walk (walk entry), then da_en_noko_execute_state_walk (walk step).
 //! Field names are in koopa_troopa.layout; offsets below 0x524 belong to the base classes.
 
 #![allow(unused_imports)]
@@ -102,7 +102,7 @@ const STR_WALK_A: u32 = W134_STR_WALK_A;
 ///
 /// # Confidence
 /// high - the four compares and every store are literal.
-pub unsafe fn fn_80ad10a0(this: usize) {
+pub unsafe fn da_en_noko_initialize_state_walk(this: usize) {
     let koopa = DaEnNoko::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -180,7 +180,7 @@ pub unsafe fn fn_80ad10a0(this: usize) {
 /// medium - the float math is literal; the `0x8042C1A0` sign table is the
 /// documented per-side `{+1, -1}` pair, and the `0x43300000` sequence is the
 /// standard signed-int to `double` conversion.
-pub unsafe fn fn_80ad1240(this: usize) {
+pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
     let koopa = DaEnNoko::at(this);
     let en = DEn::at(this);
     let act = DActor::at(this);
@@ -287,7 +287,7 @@ pub unsafe fn fn_80ad1490(this: usize) {
 ///
 /// # Confidence
 /// high - the call sequence, the flag test and the state word are literal.
-pub unsafe fn fn_80ad16a0(this: usize) {
+pub unsafe fn da_en_noko_execute_state_turn(this: usize) {
     let koopa = DaEnNoko::at(this);
     let body = DBaseActor::at(this);
     call1(
@@ -334,7 +334,7 @@ pub unsafe fn fn_80ad16a0(this: usize) {
 ///
 /// # Confidence
 /// high - the compare and the state word are literal.
-pub unsafe fn fn_80ad17a0(this: usize) {
+pub unsafe fn da_en_noko_execute_state_wind_turn(this: usize) {
     let koopa = DaEnNoko::at(this);
     let body = DBaseActor::at(this);
     call1(
@@ -375,7 +375,7 @@ pub unsafe fn fn_80ad17a0(this: usize) {
 ///
 /// # Confidence
 /// high - the clip name, the constant and the reset call are literal.
-pub unsafe fn fn_80ad1860(this: usize) {
+pub unsafe fn da_en_noko_initialize_state_block_appear(this: usize) {
     let en = DEn::at(this);
     let act = DActor::at(this);
     platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(
@@ -410,7 +410,7 @@ pub unsafe fn fn_80ad1860(this: usize) {
 /// medium - the resolve-by-pointer call `0x80162D00` is modelled with the one
 /// argument its call site prints, although another caller in the file uses it
 /// with none.
-pub unsafe fn fn_80ad1920(this: usize) {
+pub unsafe fn da_en_noko_execute_state_spit_out_ready(this: usize) {
     let act = DActor::at(this);
     if act.unk_368() != 0 {
         let source = call1(
@@ -450,7 +450,7 @@ pub unsafe fn fn_80ad1920(this: usize) {
 ///
 /// # Confidence
 /// high - the table read, the countdown and the two stores are literal.
-pub unsafe fn fn_80ad19c0(this: usize) {
+pub unsafe fn da_en_noko_initialize_state_bgm_dance(this: usize) {
     let koopa = DaEnNoko::at(this);
     let body = DBaseActor::at(this);
     let index = koopa.clip_index() as usize;
@@ -490,7 +490,7 @@ pub unsafe fn fn_80ad19c0(this: usize) {
 ///
 /// # Confidence
 /// high - the countdown and both angle writes are literal.
-pub unsafe fn fn_80ad1a50(this: usize) {
+pub unsafe fn da_en_noko_execute_state_bgm_dance(this: usize) {
     let koopa = DaEnNoko::at(this);
     let body = DBaseActor::at(this);
     call1(
@@ -541,7 +541,7 @@ pub unsafe fn fn_80ad1a50(this: usize) {
 ///
 /// # Confidence
 /// high - every table read and store is literal.
-pub unsafe fn fn_80ad1b20(this: usize) {
+pub unsafe fn da_en_noko_initialize_state_bgm_dance_ed(this: usize) {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -582,7 +582,7 @@ pub unsafe fn fn_80ad1b20(this: usize) {
 ///
 /// # Confidence
 /// high - the decrement, the angle step and the final snap are literal.
-pub unsafe fn fn_80ad1bb0(this: usize) {
+pub unsafe fn da_en_noko_execute_state_bgm_dance_ed(this: usize) {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -641,7 +641,7 @@ pub unsafe fn fn_80ad1bb0(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, every offset and the two vtable slots are literal.
-pub unsafe fn fn_80ad0070(this: usize) -> u32 {
+pub unsafe fn da_en_noko_draw_80ad0070(this: usize) -> u32 {
     let koopa = DaEnNoko::at(this);
     let multi = DActorMultiState::at(this);
     if koopa.mode_flag() == 0 {
@@ -1471,7 +1471,7 @@ pub unsafe fn fn_80ad1df0(this: usize) {
 /// # Confidence
 /// high - the null guard, the base-destructor call and the flag test are
 /// literal.
-pub unsafe fn fn_80ad2660(this: usize, flags: i32) -> usize {
+pub unsafe fn da_en_noko_create_80ad2660(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if flags > 0 {
@@ -1500,7 +1500,7 @@ pub unsafe fn fn_80ad2660(this: usize, flags: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical statement sequence to `0x80AD2660`.
-pub unsafe fn fn_80ad26c0(this: usize, flags: i32) -> usize {
+pub unsafe fn da_en_noko_create_80ad26c0(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if flags > 0 {
@@ -1610,7 +1610,7 @@ pub unsafe fn fn_80ad2820(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - flow is explicit; the string-helper identities are inferred.
-pub unsafe fn fn_80ad2900(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_noko_post_delete(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -1646,7 +1646,7 @@ pub unsafe fn fn_80ad2900(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - the `(second, second, first)` reshuffle is literal; neither the
 /// target's role nor the meaning of the two words is established.
-pub unsafe fn fn_80ad29c0(first: u32, second: u32) {
+pub unsafe fn da_en_noko_draw_80ad29c0(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -1669,7 +1669,7 @@ pub unsafe fn fn_80ad29c0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// low - identical literal reshuffle; target role unknown.
-pub unsafe fn fn_80ad29f0(first: u32, second: u32) {
+pub unsafe fn da_en_noko_pre_draw(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
@@ -1746,7 +1746,7 @@ pub unsafe fn fn_80ad0960(this: usize) {
 /// high - the allocation size, all sixteen stores, the three holder builders
 /// and the single slot dispatch are literal; the base constructor receives the
 /// still-live `r3`, which Ghidra prints as a zero-argument call.
-pub unsafe fn fn_80acf800() -> usize {
+pub unsafe fn da_en_noko_create_80acf800() -> usize {
     let actor = call1(F_BASE_NW, 0xA18) as usize;
     if actor == 0 {
         return 0;
@@ -1809,7 +1809,7 @@ pub unsafe fn fn_80acf800() -> usize {
 ///
 /// # Confidence
 /// high - the two guards and the single call are the whole body.
-pub unsafe fn fn_80acf910(this: u32, flag: i32) -> u32 {
+pub unsafe fn da_en_noko_create_80acf910(this: u32, flag: i32) -> u32 {
     if this != 0 && flag > 0 {
         let _ = call1(DL, this);
     }
@@ -1848,7 +1848,7 @@ pub unsafe fn fn_80acf910(this: u32, flag: i32) -> u32 {
 /// byte and the `0x8042BB20` float are read at run time instead of transcribed,
 /// and the `0x802DCD68`/`0x802DCDB4` pair are the `_savegpr`/`_restgpr` helpers
 /// that preserve `r3`.
-pub unsafe fn fn_80acf950(this: usize) -> u32 {
+pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -2102,7 +2102,7 @@ pub unsafe fn fn_80acfc20(this: usize) {
 /// high - the nested three-way ladder and its modes are literal; the two
 /// zero-argument exports (`0x80095240`, `0x8006A200`) are called with the
 /// still-live `r3`/`r4` in the stream.
-pub unsafe fn fn_80acfe60(this: usize) -> u32 {
+pub unsafe fn da_en_noko_pre_execute(this: usize) -> u32 {
     if call1(D_EN_PRE_EXECUTE, this as u32) == 0 {
         return 0;
     }

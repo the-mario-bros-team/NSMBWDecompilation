@@ -1,0 +1,62 @@
+{
+  "name": "DateFile",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 504,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f8"
+    },
+    {
+      "offset": 3544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dd8"
+    },
+    {
+      "offset": 3572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_df4"
+    },
+    {
+      "offset": 3648,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e40"
+    },
+    {
+      "offset": 3657,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e49"
+    },
+    {
+      "offset": 3658,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e4a"
+    },
+    {
+      "offset": 3660,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e4c"
+    },
+    {
+      "offset": 3661,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e4d"
+    },
+    {
+      "offset": 3664,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e50"
+    }
+  ]
+}

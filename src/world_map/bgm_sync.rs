@@ -30,7 +30,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// medium - the divide and the result rounding are literal; the leading call's
 /// arguments are not printed, and the `GQR0` `ldexpf` result is discarded.
-pub unsafe fn fn_80102db0(value: f64, mode: u32) -> f64 {
+pub unsafe fn d_wm_bgm_sync_get_anm_rate(value: f64, mode: u32) -> f64 {
     platform::call0(W103_FUN_8006A230);
     let divisor = crate::platform::in_frame(0x8010_2E00, || fn_80102e00(mode as usize));
     (value as f32 / divisor as f32) as f64

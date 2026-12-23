@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaPeachForCastleDemo};
 use crate::game::bases::*;
 
@@ -35,7 +36,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every store and both callees are literal; `// observed:` the export
 /// drops the `this` argument of `0x80094E80`.
-pub unsafe fn fn_80722970(actor: usize) -> usize {
+pub unsafe fn da_peach_for_castle_demo_da_peach_for_castle_demo_c(actor: usize) -> usize {
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaPeachForCastleDemo::OFFSET_VPTR, crate::platform::rel(0x8080_A720));
     abi_call1!(0x8006_9020, actor + DaPeachForCastleDemo::OFFSET_ALLOCATOR);
@@ -54,7 +55,7 @@ pub unsafe fn fn_80722970(actor: usize) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80722b00_FUN_80722b00.c`
 ///
 /// # Arguments
-/// * `actor` - Peach ship from [`fn_80722970`]; accessor `+0x524`, resource
+/// * `actor` - Peach ship from [`da_peach_for_castle_demo_da_peach_for_castle_demo_c`]; accessor `+0x524`, resource
 ///   `+0x540`, model `+0x544`, clip holder `+0x584`.
 ///
 /// # Returns
@@ -187,8 +188,7 @@ pub unsafe fn fn_80722de0(actor: usize) {
 /// # Confidence
 /// high - the slot, the table and the truncation are literal.
 pub unsafe fn fn_80722ea0(actor: usize) -> i32 {
-    let vtable = platform::read_u32(actor + DaPeachForCastleDemo::OFFSET_VPTR) as usize;
-    let method = platform::read_u32(vtable + 0x2BC) as usize;
+    let method = actor_method(actor, 0x2BC);
     let function = crate::platform::guest_fn!(method, fn(u32) -> i16);
     let speed = function(actor as u32) as i32;
     let scale = platform::read_u8(0x8042_C1A0 + DActor::at(actor).facing() as usize) as i8
@@ -219,7 +219,7 @@ pub unsafe fn fn_80722ea0(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the clip name and the four calls are explicit.
-pub unsafe fn fn_80723360(actor: usize) {
+pub unsafe fn da_peach_for_castle_demo_initialize_state_demo_help_me(actor: usize) {
     let facing = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
     DActor::at(actor).set_facing(facing);
 
@@ -266,7 +266,7 @@ pub unsafe fn fn_80723360(actor: usize) {
 /// The new object, or `0` when the allocator fails.
 ///
 /// # Side effects
-/// Allocates 1,488 bytes through `0x801628C0` and runs [`fn_80722970`] when
+/// Allocates 1,488 bytes through `0x801628C0` and runs [`da_peach_for_castle_demo_da_peach_for_castle_demo_c`] when
 /// the allocation succeeded.
 ///
 /// # Safety
@@ -275,11 +275,11 @@ pub unsafe fn fn_80723360(actor: usize) {
 ///
 /// # Confidence
 /// high - the size, the null guard and the constructor call are literal.
-pub unsafe fn fn_80722900() -> usize {
+pub unsafe fn da_peach_for_castle_demo_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5D0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of the local constructor.
-        platform::in_frame(crate::platform::rel(0x8072_2970u32), || fn_80722970(actor));
+        platform::in_frame(crate::platform::rel(0x8072_2970u32), || da_peach_for_castle_demo_da_peach_for_castle_demo_c(actor));
     }
     actor
 }
@@ -436,7 +436,7 @@ pub unsafe fn fn_80723b10(object: usize, name: usize) -> bool {
 
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
 ///
-/// Per-class copy of [`fn_807203d0`]; the byte stream at `0x80723A30` is
+/// Per-class copy of [`peach_castle_block_walk_child_chain`]; the byte stream at `0x80723A30` is
 /// identical to it, so the body is the same walk with a self-recursive tail.
 ///
 /// # Original

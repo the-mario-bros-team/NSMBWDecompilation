@@ -31,7 +31,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - every slot, offset and store is literal.
-pub unsafe fn fn_80c2cc60(actor: usize) {
+pub unsafe fn da_en_boss_koopa_demo_peach_execute_state_call(actor: usize) {
     vcall1(actor + DaEnBossKoopaDemoPeach::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopaDemoPeach::OFFSET_MODEL) as u32);
     vcall1(actor + DaEnBossKoopaDemoPeach::OFFSET_TEX_PAT_ANIM, 0x14, (actor + DaEnBossKoopaDemoPeach::OFFSET_TEX_PAT_ANIM) as u32);
 
@@ -156,7 +156,7 @@ pub unsafe fn fn_80c2c5d0(actor: usize) {
 ///
 /// # Confidence
 /// high - every call argument, vtable and offset is literal.
-pub unsafe fn fn_80c2c350() -> usize {
+pub unsafe fn da_en_boss_koopa_demo_peach_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x768) as usize;
     if this != 0 {
         platform::call1(0x8009_4E80, this as u32);
@@ -337,8 +337,8 @@ pub unsafe fn fn_80c2c8d0() -> i32 {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of the W4 flying-boss destructor pair; it sits
-/// immediately before the `0xD98`-allocation factory [`fn_80c2e490`] and the W4
-/// constructor [`fn_80c2e4d0`]. The sibling [`fn_80c2e460`] differs only in
+/// immediately before the `0xD98`-allocation factory [`da_en_boss_koopa_jr_a_c_class_init`] and the W4
+/// constructor [`da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c`]. The sibling [`fn_80c2e460`] differs only in
 /// the hidden `r12` adjustment (`+0x24` there, `+0x18` here).
 ///
 /// # Original
@@ -369,8 +369,8 @@ pub unsafe fn fn_80c2e430(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of the W4 flying-boss destructor pair; it sits
-/// immediately before the `0xD98`-allocation factory [`fn_80c2e490`] and the W4
-/// constructor [`fn_80c2e4d0`]. The sibling [`fn_80c2e430`] differs only in
+/// immediately before the `0xD98`-allocation factory [`da_en_boss_koopa_jr_a_c_class_init`] and the W4
+/// constructor [`da_en_boss_koopa_jr_a_da_en_boss_koopa_jr_a_c`]. The sibling [`fn_80c2e430`] differs only in
 /// the hidden `r12` adjustment (`+0x18` there, `+0x24` here).
 ///
 /// # Original

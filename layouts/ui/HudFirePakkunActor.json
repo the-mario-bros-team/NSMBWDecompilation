@@ -1,0 +1,68 @@
+{
+  "name": "HudFirePakkunActor",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a4"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b0"
+    },
+    {
+      "offset": 1728,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6c0"
+    },
+    {
+      "offset": 1736,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6c8"
+    },
+    {
+      "offset": 1740,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6cc"
+    },
+    {
+      "offset": 1744,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6d0"
+    },
+    {
+      "offset": 1764,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e4"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_740"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_754"
+    }
+  ]
+}

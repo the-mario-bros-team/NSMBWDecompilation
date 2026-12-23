@@ -640,7 +640,7 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
 
 /// `:`-suffix name predicate of the third shell.
 ///
-/// Identical to [`fn_80a05ba0`], [`fn_80a0d230`] and [`fn_80a08340`].
+/// Identical to [`da_en_buku_post_delete`], [`fn_80a0d230`] and [`fn_80a08340`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f100` at `0x80A0F100` (136 bytes)

@@ -117,7 +117,7 @@ pub unsafe fn wm_fireball_hit_update(actor: usize) -> bool {
 /// # Confidence
 /// medium - the control flow is literal, but the collision/state field roles
 /// are inferred from the callee names and the nearby `0x8011AE20` probe.
-pub unsafe fn fn_8011ad90(object: usize) -> i32 {
+pub unsafe fn da_fire_ball_player_killcheck_bg(object: usize) -> i32 {
     if (DActor::at(object).bc().unk_88() & 0x8000) != 0 {
         let probe =
             platform::call2(FUN_800D9920, (object + 0x2DC) as u32, 0x200) as u16 as i16;
@@ -159,7 +159,7 @@ pub unsafe fn fn_8011ad90(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the double getter call and the bit test are literal.
-pub unsafe fn fn_8011ae20(object: usize) -> bool {
+pub unsafe fn da_fire_ball_player_killcheck_ride(object: usize) -> bool {
     let handle = platform::call1(FUN_800D9900, (object + 0x2DC) as u32);
     if handle == 0 {
         return false;
@@ -189,7 +189,7 @@ pub unsafe fn fn_8011ae20(object: usize) -> bool {
 ///
 /// # Confidence
 /// high - a single masked load.
-pub unsafe fn fn_8011ae80(object: usize) -> u32 {
+pub unsafe fn da_fire_ball_player_bound_check(object: usize) -> u32 {
     DActor::at(object).bc().unk_88() & 0x1F_E000
 }
 
@@ -216,7 +216,7 @@ pub unsafe fn fn_8011ae80(object: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the comparisons are literal; what the two tables mean is unknown.
-pub unsafe fn fn_8011af20(index: usize, mode: i32) -> bool {
+pub unsafe fn da_fire_ball_player_is_fire_ball_enable(index: usize, mode: i32) -> bool {
     if platform::read_i32(TBL_80375540 + index * 4) < 6 {
         if mode == 1 {
             return true;
@@ -249,9 +249,9 @@ pub unsafe fn fn_8011af20(index: usize, mode: i32) -> bool {
 /// `entry` must be null or a live record.
 ///
 /// # Confidence
-/// high - identical structure to [`fn_80114940`], which is byte-for-byte the
+/// high - identical structure to [`state_id_destroy_80114940`], which is byte-for-byte the
 /// same sequence.
-pub unsafe fn fn_8011b1b0(entry: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_fire_ball_player_dtor(entry: usize, free: i32) -> usize {
     if entry != 0 {
         platform::call2(FUN_8015F800, entry as u32, 0);
         if free > 0 {
@@ -283,7 +283,7 @@ pub unsafe fn fn_8011b1b0(entry: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the two separator scans and the final compare are literal.
-pub unsafe fn fn_8011b3e0(object: usize, name: u32) -> bool {
+pub unsafe fn s_f_state_id_da_fire_ball_player_is_same_name(object: usize, name: u32) -> bool {
     let mut rhs = name;
     let sep = platform::call2(FUN_802E1C40, rhs, 0x3A);
     if sep != 0 {
@@ -315,8 +315,8 @@ pub unsafe fn fn_8011b3e0(object: usize, name: u32) -> bool {
 /// `0x802DCBFC` must accept these three integer words.
 ///
 /// # Confidence
-/// high - same body as [`fn_80114a60`].
-pub unsafe fn fn_8011b4a0(a: u32, b: u32) {
+/// high - same body as [`state_id_execute_state_80114a60`].
+pub unsafe fn s_f_state_id_da_fire_ball_player_execute_state(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x18, b, a);
 }
 
@@ -341,8 +341,8 @@ pub unsafe fn fn_8011b4a0(a: u32, b: u32) {
 /// `0x802DCBFC` must accept these three integer words.
 ///
 /// # Confidence
-/// high - same body as [`fn_80114a60`].
-pub unsafe fn fn_8011b4d0(a: u32, b: u32) {
+/// high - same body as [`state_id_execute_state_80114a60`].
+pub unsafe fn s_f_state_id_da_fire_ball_player_finalize_state(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x24, b, a);
 }
 
@@ -369,7 +369,7 @@ pub unsafe fn fn_8011b4d0(a: u32, b: u32) {
 /// # Confidence
 /// medium - the chain arithmetic and recursion are literal; the vtable
 /// receiver's `this` argument is inferred from the call shape.
-pub unsafe fn fn_8011b300(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_fire_ball_player_super_id(object: usize) -> usize {
     let mut current = object;
     for _ in 0..5 {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -378,7 +378,7 @@ pub unsafe fn fn_8011b300(object: usize) -> usize {
         }
         current = child;
     }
-    fn_8011b300(current)
+    s_f_state_virtual_id_da_fire_ball_player_super_id(current)
 }
 
 /// Tests the object against the player position with one mixed vector.
@@ -409,7 +409,7 @@ pub unsafe fn fn_8011b300(object: usize) -> usize {
 /// medium - the calls and the `(-x | x) >> 31` normalisation are literal; the
 /// first probe vector mixes the player's `x` with the object's `y`/`z` exactly
 /// as the export prints it.
-pub unsafe fn fn_8011a800(object: usize) -> u32 {
+pub unsafe fn da_fire_ball_player_check_init_vanish(object: usize) -> u32 {
     if platform::call2(FUN_8006FA40, (object + 0x1EC) as u32, 0) != 0 {
         return 1;
     }
@@ -461,7 +461,7 @@ pub unsafe fn fn_8011a800(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the probe offsets, the two limits and the band test are literal.
-pub unsafe fn fn_8011a8b0(object: usize, out: usize) -> u32 {
+pub unsafe fn da_fire_ball_player_check_init_line(object: usize, out: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
     probe[0] = DBaseActor::at(object).pos().x();
     probe[1] = read_f32(W94_R2_5B7C_TEN) + DBaseActor::at(object).pos().y();
@@ -514,7 +514,7 @@ pub unsafe fn fn_8011a8b0(object: usize, out: usize) -> u32 {
 /// # Confidence
 /// medium - every branch and call is literal; the sound id `0x268` and the
 /// `r13 - 0x5920` bank are named from the call site.
-pub unsafe fn fn_8011aa50(object: usize, event: usize) {
+pub unsafe fn da_fire_ball_player_fireball_collcheck(object: usize, event: usize) {
     if platform::read_u32(event + 0x34) & 2 == 0 {
         return;
     }
@@ -581,7 +581,7 @@ pub unsafe fn fn_8011aa50(object: usize, event: usize) {
 /// # Confidence
 /// medium - the index expression and stores are literal; the table entries are
 /// `main.elf` bytes and their semantic role is unknown.
-pub unsafe fn fn_8011ae90(object: usize, param_2: u32, param_3: u32) {
+pub unsafe fn da_fire_ball_player_set_saka_speed(object: usize, param_2: u32, param_3: u32) {
     let selector = DActor::at(object).facing();
     // observed 0x8011AEC8: `extsb` before the `xoris` idiom, so the table byte is signed.
     let value = unsigned_to_double(platform::read_u8(W94_TBL_8042C1A0 + selector as usize) as i8 as i32 as u32)

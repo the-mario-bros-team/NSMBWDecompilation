@@ -1,21 +1,47 @@
-//! `daEnPata_c`: 23 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Koopa Paratroopa: the winged Koopa enemy, class daEnPata_c (class from the daEnPata_c::StateID strings; the Rust file calls the actor wing_pata).
+//! Its four registered states are UDfly (up-down flight), LRfly (left-right flight), PataJ (dive) and PataJTurn (jump turn); register_pata_states names them.
+//! The state word is 4 in UDfly, 3 in LRfly and 2 in the dive; each state's init function sets it.
+//! Models: a body model with the flyA clip and skl_root_shell node, plus a wing model with the wing_pata clip, each with an animation holder.
+//! Per-frame code: da_en_pata_execute_state_u_dfly (UDfly), da_en_pata_execute_state_l_rfly (LRfly), da_en_pata_execute_state_pata_j (dive) and da_en_pata_execute_state_pata_j_turn (jump turn); the speed steps are fn_80ae22c0, fn_80ae2330, fn_80ae23a0 and fn_80ae2410, and the wing swing is fn_80ae2250.
+//! Start at da_en_pata_execute_state_u_dfly and da_en_pata_execute_state_pata_j for the state logic, and at da_en_pata_create_80ae15b0 for construction.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnPata, FBase, RootShellNode};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_1: usize = W89_F32_ONE;
+const STR_FLY_A: usize = W89_STR_FLYA;
+const STR_WING_PATA: usize = W89_STR_WING_PATA;
+const F_1_2: usize = W89_SIDE_SPEED;
+const F_0: usize = W89_F32_ZERO;
+const STATE_PATA_JTURN: usize = W89_STATE_B;
+const F_NEG_0_1406: usize = 0x80B3_0DC0;
+const F_0_6875: usize = W89_SIDE_OFFSET;
+const F_NEG_4: usize = 0x80B3_0DC4;
+const F_8: usize = 0x80B3_0D88;
+const F_3_563: usize = 0x80B3_0DA0;
+const STATE_PATA_J: usize = W89_STATE_A;
+const STATE_UDFLY: u32 = 0x80B7_6ED0;
+const STR_DA_EN_PATA_C_STATE_ID_UDFLY: u32 = 0x80B6_02C8;
+const STATE_LRFLY: u32 = 0x80B7_6F10;
+const STR_DA_EN_PATA_C_STATE_ID_LRFLY: u32 = 0x80B6_02E4;
+const STATE_PATA_J_2: u32 = 0x80B7_6F50;
+const STR_DA_EN_PATA_C_STATE_ID_PATA_J: u32 = 0x80B6_0300;
+const STATE_PATA_JTURN_2: u32 = 0x80B7_6F90;
+const STR_DA_EN_PATA_C_STATE_ID_PATA_JTURN: u32 = 0x80B6_031C;
+const STR_SKL_ROOT_SHELL: usize = W89_STR_SKL_ROOT_SHELL;
+const F_0_01563: usize = 0x80B3_0DAC;
+const F_0_003906: usize = W145_F32_80B30DA4;
+const F_1_5: usize = W145_F32_80B30DA8;
 
 
-/// Enters the `wing_pata` state `4`: bind `flyA` and `wing_pata`, then pick a
-/// spawn speed.
-///
-/// The two binders run at frame `1.0`, the state word `+0x77C` becomes `4`,
-/// and bit 8 of the actor flag word at `+0x4` selects the direction: off it
-/// keeps the side byte and sets the `0x20` timer with a positive speed, on it
-/// the speed is zeroed and the `0x80` timer armed. Both write the per-side
-/// speed from `0x80B30D60` into `+0x118`.
+/// Starts the up-down flight: binds the flyA and wing_pata clips, sets the state to 4, and sets the
+/// timer and vertical speed for the spawn direction, a short timer with a spawn speed or a long
+/// timer with zero vertical speed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae25e0` at `0x80AE25E0` (208 bytes)
@@ -35,42 +61,41 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - every store and table is literal; the role of bit 8 of `+0x4` is
 /// inferred as the reversed-spawn direction.
-pub unsafe fn fn_80ae25e0(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
-    platform::in_frame(crate::platform::rel(0x80AE_2570u32), || fn_80ae2570(
-        read_f32(crate::platform::rel(W89_F32_ONE)) as f64,
+pub unsafe fn da_en_pata_initialize_state_u_dfly(this: usize) {
+    let pata = DaEnPata::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+    platform::in_frame(rel(0x80AE_2570u32), || fn_80ae2570(
+        ro_f32(F_1) as f64,
         this,
-        crate::platform::rel(W89_STR_WING_PATA) as u32,
+        rel(STR_WING_PATA) as u32,
         0,
     ));
-    platform::write_u32(this + 0x77C, 4);
+    pata.set_state(4 as i32);
 
-    let side = platform::read_u8(this + 0xA94) as usize;
-    if (platform::read_u32(this + 4) >> 8) & 1 == 0 {
-        let speed = read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4 * side);
-        platform::write_u16(this + 0xA96, 0x20);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(speed);
-        crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(speed);
-        crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+    let side = pata.side() as usize;
+    if (fbase.params() >> 8) & 1 == 0 {
+        let speed = read_f32(rel(F_1_2) + 4 * side);
+        pata.set_timer(0x20);
+        body.speed().set_y(speed);
+        body.set_fall_speed_limit(speed);
+        act.set_action_state(1);
     } else {
-        let speed = read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4 * side);
-        platform::write_u16(this + 0xA96, 0x80);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
-        crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(speed);
-        crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+        let speed = read_f32(rel(F_1_2) + 4 * side);
+        pata.set_timer(0x80);
+        body.speed().set_y(ro_f32(F_0));
+        body.set_fall_speed_limit(speed);
+        act.set_action_state(1);
     }
 }
 
-/// `wing_pata` phase machine: `1` decelerate, `2` settle, `3` wait for the
-/// controller.
-///
-/// Both holders are stepped through slot `+0x1C` and the `+0xAA4` effect latch
-/// is released once `0x80169020` reports the `+0x83C` clip finished. Phase `1`
-/// calls [`fn_80ae23a0`], runs the base step `0x8006CD40` and counts `+0xA96`
-/// down to phase `2`. Phase `2` calls [`fn_80ae2410`], runs the base step and
-/// starts the `0x1E`-frame countdown at `+0x500` once the forward speed
-/// reaches `0.0`, moving to phase `3`. Phase `3` returns to phase `1` with the
-/// `0x80` timer as soon as the countdown expires.
+/// Runs the up-down flight each frame: steps both models, releases the effect latch once the wing
+/// clip has finished, and runs the phase machine. Phase 1 decelerates the vertical speed and counts
+/// the timer down, phase 2 settles the vertical speed to zero and starts the wait timer for 30
+/// frames, and phase 3 flips the side and returns to phase 1 with a long timer once the wait timer
+/// runs out.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae26c0` at `0x80AE26C0` (320 bytes)
@@ -90,49 +115,48 @@ pub unsafe fn fn_80ae25e0(this: usize) {
 ///
 /// # Confidence
 /// high - the three phases, the timers and the latch release are literal.
-pub unsafe fn fn_80ae26c0(this: usize) {
-    invoke_slot(this + 0x7FC, 0x1C);
-    invoke_slot(this + 0xA1C, 0x1C);
+pub unsafe fn da_en_pata_execute_state_u_dfly(this: usize) {
+    let pata = DaEnPata::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    invoke_slot(pata.model_addr() as usize, 0x1C);
+    invoke_slot(pata.wing_model_addr() as usize, 0x1C);
 
-    if platform::read_u32(this + 0xAA4) != 0
-        && call1(FN_80169020, (this + 0x83C) as u32) != 0
+    if pata.effect_latch() != 0
+        && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
-        platform::write_u32(this + 0xAA4, 0);
+        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        pata.set_effect_latch(0);
     }
 
-    let phase = crate::game::layouts::DActor::at(this as usize).action_state();
+    let phase = act.action_state();
     if phase == 1 {
         fn_80ae23a0(this);
-        call1(FN_8006CD40, this as u32);
-        let timer = read_i16(this + 0xA96) - 1;
-        platform::write_u16(this + 0xA96, timer as u16);
+        call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+        let timer = pata.timer() - 1;
+        pata.set_timer(timer as i16);
         if timer < 1 {
-            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
+            act.set_action_state(2);
         }
     } else if phase == 2 {
         fn_80ae2410(this);
-        call1(FN_8006CD40, this as u32);
-        if crate::game::layouts::DBaseActor::at(this as usize).speed().y() == read_f32(crate::platform::rel(W89_F32_ZERO)) {
-            crate::game::layouts::DEn::at(this as usize).set_timer_0(0x1E);
-            crate::game::layouts::DActor::at(this as usize).set_action_state(3);
+        call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+        if body.speed().y() == ro_f32(F_0) {
+            en.set_timer_0(0x1E);
+            act.set_action_state(3);
         }
-    } else if phase == 3 && (crate::game::layouts::DEn::at(this as usize).timer_0() as i16) == 0 {
-        platform::write_u16(this + 0xA96, 0x80);
-        let side = platform::read_u8(this + 0xA94) ^ 1;
-        platform::write_u8(this + 0xA94, side);
-        crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+    } else if phase == 3 && (en.timer_0() as i16) == 0 {
+        pata.set_timer(0x80);
+        let side = pata.side() ^ 1;
+        pata.set_side(side);
+        act.set_action_state(1);
     }
 }
 
-/// Enters the `wing_pata` state `3`: bind both clips, then reverse the side.
-///
-/// The two binders run at frame `1.0`, `+0x77C` becomes `3`, and bit 8 of the
-/// actor flag word at `+0x4` again selects the direction. In the reversed case
-/// the side byte `+0xA94` and the class side byte `+0x348` are flipped and the
-/// `0x80` timer is armed; both branches zero `+0xEC`. Finally the second
-/// halfword of the rotation triple (`+0x102`) is loaded from the per-side
-/// angle table at `0x80B3081C`.
+/// Starts the left-right flight: binds the flyA and wing_pata clips, sets the state to 3, and
+/// either sets a short timer with a spawn speed or flips the side and sets a long timer with zero
+/// lateral speed. It then sets the Y angle from the per-side angle table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2800` at `0x80AE2800` (252 bytes)
@@ -152,45 +176,46 @@ pub unsafe fn fn_80ae26c0(this: usize) {
 /// # Confidence
 /// medium - the tables, the flip and every store are literal; the role of bit
 /// 8 of `+0x4` is inferred as the reversed-spawn direction.
-pub unsafe fn fn_80ae2800(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
-    platform::in_frame(crate::platform::rel(0x80AE_2570u32), || fn_80ae2570(
-        read_f32(crate::platform::rel(W89_F32_ONE)) as f64,
+pub unsafe fn da_en_pata_initialize_state_l_rfly(this: usize) {
+    let pata = DaEnPata::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+    platform::in_frame(rel(0x80AE_2570u32), || fn_80ae2570(
+        ro_f32(F_1) as f64,
         this,
-        crate::platform::rel(W89_STR_WING_PATA) as u32,
+        rel(STR_WING_PATA) as u32,
         0,
     ));
-    platform::write_u32(this + 0x77C, 3);
+    pata.set_state(3 as i32);
 
-    if (platform::read_u32(this + 4) >> 8) & 1 == 0 {
-        let side = platform::read_u8(this + 0xA94) as usize;
-        let speed = read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4 * side);
-        platform::write_u16(this + 0xA96, 0x20);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(speed);
-        crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+    if (fbase.params() >> 8) & 1 == 0 {
+        let side = pata.side() as usize;
+        let speed = read_f32(rel(F_1_2) + 4 * side);
+        pata.set_timer(0x20);
+        body.speed().set_x(speed);
+        body.speed_target().set_x(speed);
+        act.set_action_state(1);
     } else {
-        let side = (platform::read_u8(this + 0xA94) ^ 1) as usize;
-        platform::write_u8(this + 0xA94, side as u8);
-        crate::game::layouts::DActor::at(this as usize).set_facing(side as u8);
-        let speed = read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4 * side);
-        platform::write_u16(this + 0xA96, 0x80);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W89_F32_ZERO)));
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(speed);
-        crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+        let side = (pata.side() ^ 1) as usize;
+        pata.set_side(side as u8);
+        act.set_facing(side as u8);
+        let speed = read_f32(rel(F_1_2) + 4 * side);
+        pata.set_timer(0x80);
+        body.speed().set_x(ro_f32(F_0));
+        body.speed_target().set_x(speed);
+        act.set_action_state(1);
     }
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(W89_SIDE_ANGLE) + 2 * platform::read_u8(this + 0xA94) as usize)) as i16);
+    body.speed().set_y(ro_f32(F_0));
+    body.angle().set_y((platform::read_u16(rel(W89_SIDE_ANGLE) + 2 * pata.side() as usize)) as i16);
 }
 
-/// `wing_pata` phase machine with the angle step folded in.
-///
-/// Both holders are stepped, the un-translated angle/height step
-/// [`W89_FN_80AE2250`] runs, the `+0xAA4` latch is released once the `+0x83C`
-/// clip finishes, and the phase word `+0x360` then drives [`fn_80ae22c0`] /
-/// [`fn_80ae2330`] exactly as [`fn_80ae26c0`] does. Phase `2` additionally
-/// flips the side bytes `+0xA94`/`+0x348` when the lateral speed reaches
-/// `0.0`; phase `3` waits for class slot `+0x2E4` before returning to `1`.
+/// Runs the left-right flight each frame: steps both models, swings the wing, releases the effect
+/// latch once the wing clip has finished, and runs the phase machine. Phase 1 decelerates the
+/// lateral speed and counts the timer down, phase 2 settles the lateral speed to zero and then
+/// flips the side and enters phase 3, and phase 3 returns to phase 1 with a long timer once the
+/// controller allows it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2910` at `0x80AE2910` (340 bytes)
@@ -212,50 +237,49 @@ pub unsafe fn fn_80ae2800(this: usize) {
 /// # Confidence
 /// medium - every call and store is literal; `0x80AE2250` is not translated
 /// (it is `GQR`-scaled), so its effect on `+0xB0`/`+0xAA8` is not reproduced.
-pub unsafe fn fn_80ae2910(this: usize) {
-    invoke_slot(this + 0x7FC, 0x1C);
-    invoke_slot(this + 0xA1C, 0x1C);
-    call1(crate::platform::rel(W89_FN_80AE2250), this as u32);
+pub unsafe fn da_en_pata_execute_state_l_rfly(this: usize) {
+    let pata = DaEnPata::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    invoke_slot(pata.model_addr() as usize, 0x1C);
+    invoke_slot(pata.wing_model_addr() as usize, 0x1C);
+    call1(rel(W89_FN_80AE2250), this as u32);
 
-    if platform::read_u32(this + 0xAA4) != 0
-        && call1(FN_80169020, (this + 0x83C) as u32) != 0
+    if pata.effect_latch() != 0
+        && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
-        platform::write_u32(this + 0xAA4, 0);
+        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        pata.set_effect_latch(0);
     }
 
-    let phase = crate::game::layouts::DActor::at(this as usize).action_state();
+    let phase = act.action_state();
     if phase == 1 {
         fn_80ae22c0(this);
-        call1(FN_8006CD40, this as u32);
-        let timer = read_i16(this + 0xA96) - 1;
-        platform::write_u16(this + 0xA96, timer as u16);
+        call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+        let timer = pata.timer() - 1;
+        pata.set_timer(timer as i16);
         if timer < 1 {
-            crate::game::layouts::DActor::at(this as usize).set_action_state(2);
+            act.set_action_state(2);
         }
     } else if phase == 2 {
         fn_80ae2330(this);
-        call1(FN_8006CD40, this as u32);
-        if crate::game::layouts::DBaseActor::at(this as usize).speed().x() == read_f32(crate::platform::rel(W89_F32_ZERO)) {
-            crate::game::layouts::DActor::at(this as usize).set_action_state(3);
-            let side = platform::read_u8(this + 0xA94) ^ 1;
-            platform::write_u8(this + 0xA94, side);
-            crate::game::layouts::DActor::at(this as usize).set_facing(side);
+        call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+        if body.speed().x() == ro_f32(F_0) {
+            act.set_action_state(3);
+            let side = pata.side() ^ 1;
+            pata.set_side(side);
+            act.set_facing(side);
         }
     } else if phase == 3 && w89_class_slot(this, 0x2E4) != 0 {
-        platform::write_u16(this + 0xA96, 0x80);
-        crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+        pata.set_timer(0x80);
+        act.set_action_state(1);
     }
 }
 
-/// Enters the `wing_pata` state `2`: dive, with both clips rebound.
-///
-/// When the controller's `+0x2C` list reports the record `0x80B76F90` through
-/// slot `+0x18`, both the `flyA` and the `wing_pata` clips are rebound. The
-/// state word becomes `2`, the lateral speed `+0xE8` is taken from the
-/// per-side table `0x80B30DB8` through the class side byte `+0x348`, and
-/// `+0x114`, `+0xF8` and `+0x168` are seeded with `-0.140625`, `-4.0` and
-/// `8.0`.
+/// Starts the dive: when the controller's current record is the PataJTurn record, rebinds the flyA
+/// and wing_pata clips. It then sets the state to 2, sets gravity, sets the lateral speed from the
+/// per-side offset table, sets the vertical speed target to -4.0, and sets a value of 8.0 in the
+/// class's control block.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2a70` at `0x80AE2A70` (208 bytes)
@@ -275,36 +299,34 @@ pub unsafe fn fn_80ae2910(this: usize) {
 /// # Confidence
 /// medium - every table and store is literal; the `0x80B76F90` record is
 /// identified only by address.
-pub unsafe fn fn_80ae2a70(this: usize) {
-    let node = controller_slot(this + 0x394, 0x2C);
-    if object_has_name(node, crate::platform::rel(W89_STATE_B), 0x18) != 0 {
-        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
-        platform::in_frame(crate::platform::rel(0x80AE_2570u32), || fn_80ae2570(
-            read_f32(crate::platform::rel(W89_F32_ONE)) as f64,
+pub unsafe fn da_en_pata_initialize_state_pata_j(this: usize) {
+    let pata = DaEnPata::at(this);
+    let multi = DActorMultiState::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let node = controller_slot(multi.state_mgr_addr() as usize, 0x2C);
+    if object_has_name(node, rel(STATE_PATA_JTURN), 0x18) != 0 {
+        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        platform::in_frame(rel(0x80AE_2570u32), || fn_80ae2570(
+            ro_f32(F_1) as f64,
             this,
-            crate::platform::rel(W89_STR_WING_PATA) as u32,
+            rel(STR_WING_PATA) as u32,
             0,
         ));
     }
-    platform::write_u32(this + 0x77C, 2);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(0x80B3_0DC0))); // -0.140625
-    let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W89_SIDE_OFFSET) + 4 * side));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(0x80B3_0DC4))); // -4.0
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(read_f32(crate::platform::rel(0x80B3_0D88))); // 8.0
+    pata.set_state(2 as i32);
+    body.set_gravity(ro_f32(F_NEG_0_1406)); // -0.140625
+    let side = act.facing() as usize;
+    body.speed().set_x(read_f32(rel(F_0_6875) + 4 * side));
+    body.speed_target().set_y(ro_f32(F_NEG_4)); // -4.0
+    act.cc().set_unk_20(ro_f32(F_8)); // 8.0
 }
 
-/// `wing_pata` landing/walk step: ground probe plus collision dispatch.
-///
-/// Both holders are stepped, then the six standard base steps run
-/// (`0x8006CDE0` position, `0x800955F0`, `0x80097170` matrix, `0x80096F60`,
-/// `0x8006EF40` collision, `0x80097050`). A positive ground probe
-/// (`0x80070CB0` on `+0x1EC`) raises the landing smoke [`fn_80ad1010`] and
-/// seeds `+0xEC` with `3.5625`. The `+0xAA4` latch is released as elsewhere.
-/// Collision bits `0x3C000000` of `+0x274` zero the forward speed; the side
-/// band `0x15 << +0x348` either switches to the `0x80B76F90` record and
-/// releases the controller when the `+0xA9A` countdown is spent, or snaps the
-/// current height to `+0xB8`.
+/// Runs the dive step each frame: steps both models and the base physics, and plays the landing
+/// smoke and sets the vertical speed to 3.5625 when the actor lands on ground. A ceiling or floor
+/// hit zeroes the vertical speed. A side-wall hit either switches to the PataJTurn record and
+/// releases the controller once the landing countdown is spent, or restores the previous horizontal
+/// position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2b50` at `0x80AE2B50` (364 bytes)
@@ -327,58 +349,59 @@ pub unsafe fn fn_80ae2a70(this: usize) {
 /// medium - every call, mask and store is literal; the individual base steps
 /// are identified only by address, and `+0xB8` is read as the snapped height
 /// from its use.
-pub unsafe fn fn_80ae2b50(this: usize) {
-    invoke_slot(this + 0x7FC, 0x1C);
-    invoke_slot(this + 0xA1C, 0x1C);
+pub unsafe fn da_en_pata_execute_state_pata_j(this: usize) {
+    let pata = DaEnPata::at(this);
+    let multi = DActorMultiState::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    invoke_slot(pata.model_addr() as usize, 0x1C);
+    invoke_slot(pata.wing_model_addr() as usize, 0x1C);
 
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
     call3_f64(
-        FN_80097170,
-        read_f32(crate::platform::rel(W89_F32_ONE)) as f64,
+        DO_STUFF_AND_MARK_DEAD,
+        ro_f32(F_1) as f64,
         this as u32,
-        (this + 0xAC) as u32,
+        body.pos().addr,
     );
-    call1(FN_80096F60, this as u32);
+    call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
     call2(
-        FN_8006EF40,
-        (this + 0x1EC) as u32,
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        D_BC_CHECK_HEAD,
+        act.bc().addr,
+        act.bc().unk_88(),
     );
-    call1(FN_80097050, this as u32);
+    call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
-    if call1(FN_80070CB0, (this + 0x1EC) as u32) != 0 {
-        platform::in_frame(crate::platform::rel(0x80AD_1010u32), || fn_80ad1010(this));
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_0DA0))); // 3.5625
+    if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
+        platform::in_frame(rel(0x80AD_1010u32), || fn_80ad1010(this));
+        body.speed().set_y(ro_f32(F_3_563)); // 3.5625
     }
-    if platform::read_u32(this + 0xAA4) != 0
-        && call1(FN_80169020, (this + 0x83C) as u32) != 0
+    if pata.effect_latch() != 0
+        && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
-        platform::write_u32(this + 0xAA4, 0);
+        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        pata.set_effect_latch(0);
     }
 
-    let mask = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
+    let mask = act.bc().unk_88();
     if (mask & 0x3C00_0000) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
+        body.speed().set_y(ro_f32(F_0));
     }
-    if (mask & (0x15u32 << crate::game::layouts::DActor::at(this as usize).facing())) != 0 {
-        if read_i16(this + 0xA9A) < 1 {
-            switch_state(this, crate::platform::rel(W89_STATE_B));
-            invoke_slot(this + 0x394, 0x1C);
+    if (mask & (0x15u32 << act.facing())) != 0 {
+        if pata.landing_countdown() < 1 {
+            switch_state(this, rel(STATE_PATA_JTURN));
+            invoke_slot(multi.state_mgr_addr() as usize, 0x1C);
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x().to_bits()));
+            body.pos().set_x(body.prev_pos().x());
         }
     }
 }
 
-/// `wing_pata` idle step: same base stack as [`fn_80ae2b50`] without the
-/// landing smoke.
-///
-/// The extra `0x8006CD90` step runs before `0x8006CDE0`. A positive ground
-/// probe still seeds `+0xEC` with `3.5625`, collision bits `0x3C000000` zero
-/// it, and the side band `0x15 << +0x348` either switches to the `0x80B76F50`
-/// record or flips the side byte and mirrors the lateral speed `+0xE8`.
+/// Runs the jump-turn step each frame: steps both models and the base physics, sets the vertical
+/// speed to 3.5625 on ground and zero on a ceiling or floor hit. A side-wall hit reverses the
+/// facing and negates the lateral speed. Without a side-wall hit, it switches to the PataJ record
+/// once the controller allows it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2d00` at `0x80AE2D00` (376 bytes)
@@ -399,51 +422,54 @@ pub unsafe fn fn_80ae2b50(this: usize) {
 /// # Confidence
 /// medium - every call, mask and store is literal; the individual base steps
 /// are identified only by address.
-pub unsafe fn fn_80ae2d00(this: usize) {
-    invoke_slot(this + 0x7FC, 0x1C);
-    invoke_slot(this + 0xA1C, 0x1C);
+pub unsafe fn da_en_pata_execute_state_pata_j_turn(this: usize) {
+    let pata = DaEnPata::at(this);
+    let multi = DActorMultiState::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    invoke_slot(pata.model_addr() as usize, 0x1C);
+    invoke_slot(pata.wing_model_addr() as usize, 0x1C);
 
-    if platform::read_u32(this + 0xAA4) != 0
-        && call1(FN_80169020, (this + 0x83C) as u32) != 0
+    if pata.effect_latch() != 0
+        && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(crate::platform::rel(0x80AD_0E40u32), || fn_80ad0e40(read_f32(crate::platform::rel(W89_F32_ONE)) as f64, this, crate::platform::rel(W89_STR_FLYA) as u32, 0));
-        platform::write_u32(this + 0xAA4, 0);
+        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        pata.set_effect_latch(0);
     }
 
-    call1(FN_8006CD90, this as u32);
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
-    call1(FN_80096F60, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
+    call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
     call2(
-        FN_8006EF40,
-        (this + 0x1EC) as u32,
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        D_BC_CHECK_HEAD,
+        act.bc().addr,
+        act.bc().unk_88(),
     );
-    call1(FN_80097050, this as u32);
+    call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
-    if call1(FN_80070CB0, (this + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_0DA0))); // 3.5625
+    if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
+        body.speed().set_y(ro_f32(F_3_563)); // 3.5625
     }
-    let mask = crate::game::layouts::DActor::at(this as usize).bc().unk_88();
+    let mask = act.bc().unk_88();
     if (mask & 0x3C00_0000) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(W89_F32_ZERO)));
+        body.speed().set_y(ro_f32(F_0));
     }
-    if (mask & (0x15u32 << crate::game::layouts::DActor::at(this as usize).facing())) == 0 {
+    if (mask & (0x15u32 << act.facing())) == 0 {
         if w89_class_slot(this, 0x2E4) != 0 {
-            switch_state(this, crate::platform::rel(W89_STATE_A));
-            invoke_slot(this + 0x394, 0x1C);
+            switch_state(this, rel(STATE_PATA_J));
+            invoke_slot(multi.state_mgr_addr() as usize, 0x1C);
         }
     } else {
-        let side = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
-        crate::game::layouts::DActor::at(this as usize).set_facing(side);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
+        let side = act.facing() ^ 1;
+        act.set_facing(side);
+        body.speed().set_x(-body.speed().x());
     }
 }
 
 
-/// Registers the four `daEnPata_c` states: `UDfly` (up/down flight), `LRfly`
-/// (left/right flight), `PataJ` (jump) and `PataJTurn` (jump turn). All use
-/// vtable `0x80B6033C` and callback `0x80AE33C0`.
+/// Registers the four states UDfly, LRfly, PataJ and PataJTurn, each with the shared state callback
+/// and the same vtable, with their names from the state name strings.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae3080` at `0x80AE3080` (824 bytes)
@@ -460,54 +486,46 @@ pub unsafe fn fn_80ae2d00(this: usize) {
 /// high - four distinct `daEnPata_c::StateID_*` strings.
 pub unsafe fn register_pata_states() {
     register_state(
-        crate::platform::rel(0x80B7_6EC0),
-        crate::platform::rel(0x80B7_6ED0),
-        crate::platform::rel(0x80B6_02C8), // StateID_UDfly
-        crate::platform::rel(0x80B6_033C),
-        crate::platform::rel(0x80B6_0238),
-        crate::platform::rel(0x80AE_33C0),
+        rel(0x80B7_6EC0),
+        rel(STATE_UDFLY as usize),
+        rel(STR_DA_EN_PATA_C_STATE_ID_UDFLY as usize), // StateID_UDfly
+        rel(0x80B6_033C),
+        rel(0x80B6_0238),
+        rel(0x80AE_33C0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_6F00),
-        crate::platform::rel(0x80B7_6F10),
-        crate::platform::rel(0x80B6_02E4), // StateID_LRfly
-        crate::platform::rel(0x80B6_033C),
-        crate::platform::rel(0x80B6_025C),
-        crate::platform::rel(0x80AE_33C0),
+        rel(0x80B7_6F00),
+        rel(STATE_LRFLY as usize),
+        rel(STR_DA_EN_PATA_C_STATE_ID_LRFLY as usize), // StateID_LRfly
+        rel(0x80B6_033C),
+        rel(0x80B6_025C),
+        rel(0x80AE_33C0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_6F40),
-        crate::platform::rel(0x80B7_6F50),
-        crate::platform::rel(0x80B6_0300), // StateID_PataJ
-        crate::platform::rel(0x80B6_033C),
-        crate::platform::rel(0x80B6_0280),
-        crate::platform::rel(0x80AE_33C0),
+        rel(0x80B7_6F40),
+        rel(STATE_PATA_J_2 as usize),
+        rel(STR_DA_EN_PATA_C_STATE_ID_PATA_J as usize), // StateID_PataJ
+        rel(0x80B6_033C),
+        rel(0x80B6_0280),
+        rel(0x80AE_33C0),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_6F80),
-        crate::platform::rel(0x80B7_6F90),
-        crate::platform::rel(0x80B6_031C), // StateID_PataJTurn
-        crate::platform::rel(0x80B6_033C),
-        crate::platform::rel(0x80B6_02A4),
-        crate::platform::rel(0x80AE_33C0),
+        rel(0x80B7_6F80),
+        rel(STATE_PATA_JTURN_2 as usize),
+        rel(STR_DA_EN_PATA_C_STATE_ID_PATA_JTURN as usize), // StateID_PataJTurn
+        rel(0x80B6_033C),
+        rel(0x80B6_02A4),
+        rel(0x80AE_33C0),
         None,
     );
 }
 
-/// Allocating constructor of the `0xAB0`-byte `wing_pata` actor.
-///
-/// Allocates `0xAB0` bytes, runs the non-standard base constructor
-/// `0x80037EF0`, installs the temporary vtable `0x80B5B10C`, then builds the
-/// whole skeleton: model holder `+0x7DC`, a `0` word at `+0x7F8`, the
-/// `+0x7FC` owner, the `0x80B330E0` animation holder at `+0x83C`, the
-/// `0x8016A5E0` sub-object at `+0x884` with the temporary callback
-/// `0x803295D8` replaced by `0x80329548`, the `0x802D7AA0` helper at `+0x8D8`
-/// (vtable `0x8032989C`, slot `+0x98` invoked immediately), the second vtable
-/// `0x80B5B440` and owner back-pointer at `+0xA10`/`+0xA14`, the final class
-/// vtable `0x80B5FED4`, and a second pair of holders at `+0xA1C`/`+0xA5C`.
+/// Allocates and constructs a new Koopa Paratroopa actor: runs the base constructors, creates the
+/// heap, the body model, the animation holders, the allocator and the effect, then builds the wing
+/// model and its animation holder. It returns the new actor, or zero when allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae15b0` at `0x80AE15B0` (332 bytes)
@@ -529,26 +547,26 @@ pub unsafe fn register_pata_states() {
 /// # Confidence
 /// high - the size, every offset and both helper vtables are literal; the
 /// `-0x7FCD6764` literal in the export is the `0x8032989C` vtable.
-pub unsafe fn fn_80ae15b0() -> usize {
-    let this = call1(FN_801628C0, 0xAB0) as usize;
+pub unsafe fn da_en_pata_create_80ae15b0() -> usize {
+    let this = call1(F_BASE_NW, 0xAB0) as usize;
     if this == 0 {
         return this;
     }
     call1(FN_80037EF0, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x80B5_B10C));
-    call1(FN_80069020, (this + 0x7DC) as u32);
+    platform::write_u32(this + 0x60, rel(0x80B5_B10C));
+    call1(D_HEAP_ALLOCATOR_CT, (this + 0x7DC) as u32);
     platform::write_u32(this + 0x7F8, 0);
-    call1(FN_80169CD0, (this + 0x7FC) as u32);
-    call1(FN_80168D10, (this + 0x83C) as u32);
-    platform::write_u32(this + 0x83C, crate::platform::rel(0x80B3_30E0));
+    call1(MDL_CT, (this + 0x7FC) as u32);
+    call1(FANM_CT, (this + 0x83C) as u32);
+    platform::write_u32(this + 0x83C, rel(0x80B3_30E0));
     platform::write_u32(this + 0x874, 0);
     platform::write_u32(this + 0x878, 0x8032_95D8);
     platform::write_u32(this + 0x87C, 0);
     platform::write_u32(this + 0x880, 0);
-    call1(FN_8016A5E0, (this + 0x884) as u32);
+    call1(M_ALLOCATOR_CT, (this + 0x884) as u32);
     platform::write_u32(this + 0x878, 0x8032_9548);
     platform::write_u32(this + 0x8A0, 0);
-    call1(FN_802D7AA0, (this + 0x8D8) as u32);
+    call1(EFFECT_CT, (this + 0x8D8) as u32);
     platform::write_u32(this + 0x9EC, 0);
     platform::write_u32(this + 0x9F0, 0);
     platform::write_u8(this + 0x9F4, 0);
@@ -561,26 +579,21 @@ pub unsafe fn fn_80ae15b0() -> usize {
     let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
     call1(helper_init, (this + 0x8D8) as u32);
 
-    platform::write_u32(this + 0xA10, crate::platform::rel(0x80B5_B440));
+    platform::write_u32(this + 0xA10, rel(0x80B5_B440));
     platform::write_u32(this + 0xA14, this as u32);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x80B5_FED4));
+    platform::write_u32(this + 0x60, rel(0x80B5_FED4));
     platform::write_u32(this + 0xA18, 0);
-    call1(FN_80169CD0, (this + 0xA1C) as u32);
-    call1(FN_80168D10, (this + 0xA5C) as u32);
-    platform::write_u32(this + 0xA5C, crate::platform::rel(0x80B3_30E0));
+    call1(MDL_CT, (this + 0xA1C) as u32);
+    call1(FANM_CT, (this + 0xA5C) as u32);
+    platform::write_u32(this + 0xA5C, rel(0x80B3_30E0));
     platform::write_u32(this + 0xAA0, 0);
     platform::write_u32(this + 0xAA4, 0);
     platform::write_u16(this + 0xAA8, 0);
     this
 }
 
-/// Base retire step plus the holder release once the actor is running.
-///
-/// `0x80AD0070` is the world-map base "retire" step; its export is printed
-/// without arguments, but the receiver in `r3` is still this actor, because
-/// the call is the first instruction of the body. When the state word
-/// `+0x77C` is greater than `1`, the first animation holder `+0xA1C` is
-/// released through its `+0x14` slot. The function reports `1`.
+/// Draw entry of the actor: runs the base retire step, then once the state is at least 2 calls one
+/// function on the wing model. It returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae19b0` at `0x80AE19B0` (80 bytes)
@@ -603,15 +616,16 @@ pub unsafe fn fn_80ae15b0() -> usize {
 /// medium - the guard, the release and the return are literal; the base call
 /// is printed without arguments, so its receiver is inferred from the register
 /// it can only still hold at that point.
-pub unsafe fn fn_80ae19b0(this: usize) -> u32 {
-    platform::in_frame(crate::platform::rel(0x80AD_0070u32), || fn_80ad0070(this));
-    if platform::read_i32(this + 0x77C) > 1 {
-        invoke_slot(this + 0xA1C, 0x14);
+pub unsafe fn da_en_pata_draw_80ae19b0(this: usize) -> u32 {
+    let pata = DaEnPata::at(this);
+    platform::in_frame(rel(0x80AD_0070u32), || da_en_noko_draw_80ad0070(this));
+    if pata.state() > 1 {
+        invoke_slot(pata.wing_model_addr() as usize, 0x14);
     }
     1
 }
 
-/// Releases both `wing_pata` animation holders.
+/// Releases the wing animation holder and the wing model by calling one function on each.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1a00` at `0x80AE1A00` (80 bytes)
@@ -630,17 +644,14 @@ pub unsafe fn fn_80ae19b0(this: usize) -> u32 {
 /// # Confidence
 /// high - the two dispatches are the whole function.
 pub unsafe fn fn_80ae1a00(this: usize) {
-    invoke_slot(this + 0xA5C, 0x10);
-    invoke_slot(this + 0xA1C, 0x10);
+    let pata = DaEnPata::at(this);
+    invoke_slot(pata.wing_anm_addr() as usize, 0x10);
+    invoke_slot(pata.wing_model_addr() as usize, 0x10);
 }
 
-/// Rebuilds the `wing_pata` matrices from the `skl_root_shell` node.
-///
-/// `0x80AD0440` rebuilds the actor matrix; then, once the state word `+0x77C`
-/// is above `1`, [`fn_80ae1cc0`] reads the `skl_root_shell` node frame, the
-/// matrix holder `+0xA1C` is loaded with it (`0x8016A170`), scaled by the
-/// `{1.0, 1.0, 1.0}` vector read from `0x80B30D98`, and committed with
-/// `0x8016A1A0(holder, 0)`.
+/// Updates the wing matrix each frame: runs the base matrix step and, once the state is at least 2,
+/// loads the skeleton root frame into the wing model's transform, applies unit scale and calculates
+/// the model.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1a50` at `0x80AE1A50` (124 bytes)
@@ -660,26 +671,25 @@ pub unsafe fn fn_80ae1a00(this: usize) {
 /// # Confidence
 /// high - the vector, the three matrix calls and the state guard are literal.
 pub unsafe fn fn_80ae1a50(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80AD_0440u32), || fn_80ad0440(this));
-    if platform::read_i32(this + 0x77C) > 1 {
-        let mut scratch = crate::platform::GuestLocal::new( [0u8; 52]);
-        let scale = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(W89_F32_ONE)); 3]);
-        platform::in_frame(crate::platform::rel(0x80AE_1CC0u32), || fn_80ae1cc0(this, scratch.as_mut_ptr() as usize));
+    let pata = DaEnPata::at(this);
+    platform::in_frame(rel(0x80AD_0440u32), || fn_80ad0440(this));
+    if pata.state() > 1 {
+        let mut scratch = GuestLocal::new([0u8; 52]);
+        let scale = GuestLocal::new([ro_f32(F_1); 3]);
+        platform::in_frame(rel(0x80AE_1CC0u32), || fn_80ae1cc0(this, scratch.as_mut_ptr() as usize));
         call2(
-            FN_8016A170,
-            (this + 0xA1C) as u32,
+            SCN_LEAF_SET_LOCAL_MTX,
+            pata.wing_model_addr(),
             scratch.as_mut_ptr() as u32,
         );
-        call2(FN_8016A150, (this + 0xA1C) as u32, scale.as_ptr() as u32);
-        call2(FN_8016A1A0, (this + 0xA1C) as u32, 0);
+        call2(SCN_LEAF_SET_SCALE, pata.wing_model_addr(), scale.as_ptr() as u32);
+        call2(SCN_LEAF_CALC, pata.wing_model_addr(), 0);
     }
 }
 
-/// Copies one `skl_root_shell` node frame into a caller buffer.
-///
-/// The model holder `+0x7FC` yields a node container with `0x80168400`; the
-/// node named `skl_root_shell` is looked up with `0x8023B200` and its `+0xC`
-/// frame word is handed to `0x80168180` together with the output buffer.
+/// Looks up the skeleton root shell node of the body model, takes its frame value (zero if the node
+/// is missing) and fills the caller's buffer with the body model's node world matrix for that
+/// frame.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1cc0` at `0x80AE1CC0` (112 bytes)
@@ -700,26 +710,23 @@ pub unsafe fn fn_80ae1a50(this: usize) {
 /// medium - the lookup and the frame read are literal, but the `+0xC` field is
 /// only established as the node frame by the shape of its use.
 pub unsafe fn fn_80ae1cc0(this: usize, out: usize) {
-    let mut holder = crate::platform::GuestLocal::new( [call1(FN_80168400, (this + 0x7FC) as u32)]);
+    let pata = DaEnPata::at(this);
+    let mut holder = GuestLocal::new([call1(BMDL_GET_RES_MDL, pata.model_addr())]);
     let node = call2(
-        0x8023_B200,
+        RES_MDL_GET_RES_NODE,
         holder.as_mut_ptr() as u32,
-        crate::platform::rel(W89_STR_SKL_ROOT_SHELL) as u32,
+        rel(STR_SKL_ROOT_SHELL) as u32,
     ) as usize;
     let frame = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        RootShellNode::at(node).frame()
     };
-    call3(FN_80168180, (this + 0x7FC) as u32, frame, out as u32);
+    call3(BMDL_GET_NODE_WORLD_MTX, pata.model_addr(), frame, out as u32);
 }
 
-/// Switches the `wing_pata` state when the controller names the right record.
-///
-/// The state object comes from controller slot `+0x28` and is compared
-/// against the BSS record `0x80B76F90` through its `+0x14` name method. On a
-/// match the class switches to the `0x80B76F50` record; otherwise the
-/// `0x80AD07D0` turn helper runs.
+/// Checks the controller's current record: if it is the PataJTurn record, switches the actor to the
+/// PataJ state; otherwise it runs the shared turn step.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae1d30` at `0x80AE1D30` (140 bytes)
@@ -739,18 +746,17 @@ pub unsafe fn fn_80ae1cc0(this: usize, out: usize) {
 /// medium - the dispatch chain is literal; the two BSS records are named only
 /// by address because the export never prints their symbols.
 pub unsafe fn fn_80ae1d30(this: usize) {
-    let state = controller_slot(this + 0x394, 0x28);
-    if object_has_name(state, crate::platform::rel(W89_STATE_B), 0x14) != 0 {
-        switch_state(this, crate::platform::rel(W89_STATE_A));
+    let multi = DActorMultiState::at(this);
+    let state = controller_slot(multi.state_mgr_addr() as usize, 0x28);
+    if object_has_name(state, rel(STATE_PATA_JTURN), 0x14) != 0 {
+        switch_state(this, rel(STATE_PATA_J));
     } else {
-        platform::in_frame(crate::platform::rel(0x80AD_07D0u32), || fn_80ad07d0(this));
+        platform::in_frame(rel(0x80AD_07D0u32), || fn_80ad07d0(this));
     }
 }
 
-/// Step the `+0xE8` lateral speed towards `-1.0` in the active direction.
-///
-/// With side byte `+0xA94` set the speed moves down by `0.015625` and clamps
-/// at `-1.0`; otherwise it moves up and clamps at `+1.0`.
+/// Steps the lateral speed by a small amount: toward -1 when the side is set, toward +1 otherwise,
+/// and clamps it at those limits.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae22c0` at `0x80AE22C0` (104 bytes)
@@ -769,26 +775,25 @@ pub unsafe fn fn_80ae1d30(this: usize) {
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
 pub unsafe fn fn_80ae22c0(this: usize) {
-    let step = read_f32(crate::platform::rel(0x80B3_0DAC)); // 0.015625
-    if platform::read_u8(this + 0xA94) != 0 {
-        let value = read_f32(this + 0xE8) - step;
-        write_f32(this + 0xE8, value);
-        if value < read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4) {
-            write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4)); // -1.0
+    let pata = DaEnPata::at(this);
+    let body = DBaseActor::at(this);
+    let step = ro_f32(F_0_01563); // 0.015625
+    if pata.side() != 0 {
+        let value = body.speed().x() - step;
+        body.speed().set_x(value);
+        if value < read_f32(rel(F_1_2) + 4) {
+            body.speed().set_x(read_f32(rel(F_1_2) + 4)); // -1.0
         }
         return;
     }
-    let value = read_f32(this + 0xE8) + step;
-    write_f32(this + 0xE8, value);
-    if value > read_f32(crate::platform::rel(W89_SIDE_SPEED)) {
-        write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_SIDE_SPEED))); // +1.0
+    let value = body.speed().x() + step;
+    body.speed().set_x(value);
+    if value > ro_f32(F_1_2) {
+        body.speed().set_x(ro_f32(F_1_2)); // +1.0
     }
 }
 
-/// Step the `+0xE8` lateral speed towards zero.
-///
-/// With side byte `+0xA94` set the speed moves up by `0.015625`, otherwise
-/// down; both branches clamp at `0.0`.
+/// Steps the lateral speed toward zero from either direction, clamping at zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2330` at `0x80AE2330` (100 bytes)
@@ -807,25 +812,26 @@ pub unsafe fn fn_80ae22c0(this: usize) {
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
 pub unsafe fn fn_80ae2330(this: usize) {
-    let step = read_f32(crate::platform::rel(0x80B3_0DAC)); // 0.015625
-    if platform::read_u8(this + 0xA94) != 0 {
-        let value = read_f32(this + 0xE8) + step;
-        write_f32(this + 0xE8, value);
-        if value > read_f32(crate::platform::rel(W89_F32_ZERO)) {
-            write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_F32_ZERO)));
+    let pata = DaEnPata::at(this);
+    let body = DBaseActor::at(this);
+    let step = ro_f32(F_0_01563); // 0.015625
+    if pata.side() != 0 {
+        let value = body.speed().x() + step;
+        body.speed().set_x(value);
+        if value > ro_f32(F_0) {
+            body.speed().set_x(ro_f32(F_0));
         }
         return;
     }
-    let value = read_f32(this + 0xE8) - step;
-    write_f32(this + 0xE8, value);
-    if value < read_f32(crate::platform::rel(W89_F32_ZERO)) {
-        write_f32(this + 0xE8, read_f32(crate::platform::rel(W89_F32_ZERO)));
+    let value = body.speed().x() - step;
+    body.speed().set_x(value);
+    if value < ro_f32(F_0) {
+        body.speed().set_x(ro_f32(F_0));
     }
 }
 
-/// Step the `+0xEC` forward speed towards `-1.0` in the active direction.
-///
-/// Same shape as [`fn_80ae22c0`] but on the forward speed.
+/// Steps the vertical speed by a small amount: toward -1 when the side is set, toward +1 otherwise,
+/// and clamps it at those limits.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae23a0` at `0x80AE23A0` (104 bytes)
@@ -844,25 +850,25 @@ pub unsafe fn fn_80ae2330(this: usize) {
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
 pub unsafe fn fn_80ae23a0(this: usize) {
-    let step = read_f32(crate::platform::rel(0x80B3_0DAC)); // 0.015625
-    if platform::read_u8(this + 0xA94) != 0 {
-        let value = read_f32(this + 0xEC) - step;
-        write_f32(this + 0xEC, value);
-        if value < read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4) {
-            write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_SIDE_SPEED) + 4)); // -1.0
+    let pata = DaEnPata::at(this);
+    let body = DBaseActor::at(this);
+    let step = ro_f32(F_0_01563); // 0.015625
+    if pata.side() != 0 {
+        let value = body.speed().y() - step;
+        body.speed().set_y(value);
+        if value < read_f32(rel(F_1_2) + 4) {
+            body.speed().set_y(read_f32(rel(F_1_2) + 4)); // -1.0
         }
         return;
     }
-    let value = read_f32(this + 0xEC) + step;
-    write_f32(this + 0xEC, value);
-    if value > read_f32(crate::platform::rel(W89_SIDE_SPEED)) {
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_SIDE_SPEED))); // +1.0
+    let value = body.speed().y() + step;
+    body.speed().set_y(value);
+    if value > ro_f32(F_1_2) {
+        body.speed().set_y(ro_f32(F_1_2)); // +1.0
     }
 }
 
-/// Step the `+0xEC` forward speed towards zero.
-///
-/// Same shape as [`fn_80ae2330`] but on the forward speed.
+/// Steps the vertical speed toward zero from either direction, clamping at zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2410` at `0x80AE2410` (100 bytes)
@@ -881,27 +887,26 @@ pub unsafe fn fn_80ae23a0(this: usize) {
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
 pub unsafe fn fn_80ae2410(this: usize) {
-    let step = read_f32(crate::platform::rel(0x80B3_0DAC)); // 0.015625
-    if platform::read_u8(this + 0xA94) != 0 {
-        let value = read_f32(this + 0xEC) + step;
-        write_f32(this + 0xEC, value);
-        if value > read_f32(crate::platform::rel(W89_F32_ZERO)) {
-            write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_F32_ZERO)));
+    let pata = DaEnPata::at(this);
+    let body = DBaseActor::at(this);
+    let step = ro_f32(F_0_01563); // 0.015625
+    if pata.side() != 0 {
+        let value = body.speed().y() + step;
+        body.speed().set_y(value);
+        if value > ro_f32(F_0) {
+            body.speed().set_y(ro_f32(F_0));
         }
         return;
     }
-    let value = read_f32(this + 0xEC) - step;
-    write_f32(this + 0xEC, value);
-    if value < read_f32(crate::platform::rel(W89_F32_ZERO)) {
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(W89_F32_ZERO)));
+    let value = body.speed().y() - step;
+    body.speed().set_y(value);
+    if value < ro_f32(F_0) {
+        body.speed().set_y(ro_f32(F_0));
     }
 }
 
-/// Binds a named clip to the `+0xA1C`/`+0xA5C` holder pair.
-///
-/// `0x8023A0B0` looks the clip up on the model whose pointer sits at
-/// `+0xA18`, `0x801651F0` attaches it to the `+0xA1C` matrix together with the
-/// caller flag, and `0x80169F80` applies the frame that arrives in `f1`.
+/// Binds a named clip to the wing model and its animation holder, applies the given frame, and sets
+/// the play flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2570` at `0x80AE2570` (112 bytes)
@@ -925,16 +930,16 @@ pub unsafe fn fn_80ae2410(this: usize) {
 /// the caller passes the clip-name pointer in this slot and the lookup cannot
 /// work without it, so it is forwarded; that is the one inference here.
 pub unsafe fn fn_80ae2570(frame: f64, actor: usize, name: u32, flag: u32) {
-    let clip = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (actor + 0xA18) as u32, name)]);
+    let clip = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0xA18) as u32, name)]);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         (actor + 0xA5C) as u32,
         (actor + 0xA1C) as u32,
         clip.as_ptr() as u32,
         flag,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         frame,
         (actor + 0xA1C) as u32,
         (actor + 0xA5C) as u32,
@@ -969,11 +974,8 @@ pub unsafe fn fn_80ae2570(frame: f64, actor: usize, name: u32, flag: u32) {
 //
 // Every address here is a synthetic analysis address (base `0x80A00000`).
 
-/// Shared per-registration callback of the four Pata fly states.
-///
-/// Calls `0x8015F800(state, 0)` on a non-null state and, only for a positive
-/// mode, the extra dispose call `0x802B9280(state)`. The state pointer is
-/// returned unchanged, exactly like the module-wide callback [`fn_80ab4fc0`].
+/// State callback for the registered states: when given a state object it calls the engine state
+/// helper on it, and for a positive mode also calls the second helper. It returns the state object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae33c0` at `0x80AE33C0` (88 bytes)
@@ -996,17 +998,18 @@ pub unsafe fn fn_80ae2570(frame: f64, actor: usize, name: u32, flag: u32) {
 /// # Confidence
 /// high - the guard, the two calls and the `> 0` test are literal, and the
 /// callback is installed four times by `0x80AE3080`.
-pub unsafe fn fn_80ae33c0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_pata_create_80ae33c0(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(0x8015_F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(0x802B_9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
 }
 
-/// First 48-byte deleting-destructor forwarder of the Pata fly records.
+/// Forwards one teardown-style call on the actor's embedded interface to a shared thunk, passing
+/// the free flag through.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae34e0` at `0x80AE34E0` (48 bytes)
@@ -1025,12 +1028,12 @@ pub unsafe fn fn_80ae33c0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn fn_80ae34e0(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_draw_80ae34e0(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
-/// Second 48-byte deleting-destructor forwarder, identical to
-/// [`fn_80ae34e0`].
+/// Forwards one teardown-style call on the actor's second embedded interface to the same shared
+/// thunk, passing the free flag through.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae3510` at `0x80AE3510` (48 bytes)
@@ -1049,19 +1052,14 @@ pub unsafe fn fn_80ae34e0(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE34E0`.
-pub unsafe fn fn_80ae3510(actor: usize, free: u32) {
+pub unsafe fn da_en_pata_pre_draw(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
 // --- 127b.1 `0x80AE2250` `qr3` wing step ------------------------------------
 
-/// Swings a wing vertically from a 16-bit angle.
-///
-/// The angle at `+0xAA8` is read as `s16`, widened through the `qr3` halfword
-/// load (one unsigned 16-bit element, `GQR3 = 0x00050005`), scaled by `1/256`
-/// and handed to `sin_angle16` at `0x80237BD0`. The same angle then advances by
-/// `0xC00` (3/16 turn) and is stored back, and the wing height becomes
-/// `+0x8B0 + 1.5 * sin`.
+/// Swings the wing: advances the wing angle by a fixed step and sets the wing height to the base
+/// height plus 1.5 times the sine of the angle.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae2250` at `0x80AE2250` (108 bytes)
@@ -1082,13 +1080,12 @@ pub unsafe fn fn_80ae3510(actor: usize, free: u32) {
 /// high - the `lha`/`sth` round-trip, the one `qr3` widen, the `0xC00` step and
 /// the `1.5` amplitude are literal in the raw stream.
 pub unsafe fn fn_80ae2250(this: usize) {
-    let angle = platform::read_u16(this + 0xAA8) as i16;
-    let phase = (angle as u16) as f32 * read_f32(crate::platform::rel(W145_F32_80B30DA4));
+    let pata = DaEnPata::at(this);
+    let body = DBaseActor::at(this);
+    let angle = pata.wing_angle();
+    let phase = (angle as u16) as f32 * ro_f32(F_0_003906);
     let wing = w141_sin16(phase);
 
-    platform::write_u16(this + 0xAA8, angle.wrapping_add(0xC00) as u16);
-    write_f32(
-        this + 0xB0,
-        read_f32(this + 0x8B0) + read_f32(crate::platform::rel(W145_F32_80B30DA8)) * wing,
-    );
+    pata.set_wing_angle((angle.wrapping_add(0xC00)) as i16);
+    body.pos().set_y(pata.base_height() + ro_f32(F_1_5) * wing);
 }

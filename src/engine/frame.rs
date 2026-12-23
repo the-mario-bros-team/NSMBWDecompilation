@@ -2,16 +2,16 @@
 //!
 //! ## What this module covers
 //!
-//! The 360-byte frame body [`fn_800e4e40`], plus the three one-word getters it
-//! calls: [`fn_80107850`] (the main object's byte at `+4`), [`fn_80109340`]
-//! (display-manager pointer) and [`fn_80107f10`] (layout-object pointer). The
+//! The 360-byte frame body [`d_sys_execute`], plus the three one-word getters it
+//! calls: [`d_dvd_err_is_error_occured`] (the main object's byte at `+4`), [`d_hbm_manage_get_instance`]
+//! (display-manager pointer) and [`d_reset_manage_get_instance`] (layout-object pointer). The
 //! getters are translated here for readers and for later modules; the frame
 //! itself still calls their original addresses so its call sequence stays a
 //! literal copy of `0x800E4E40`.
 //!
 //! Wave 20 adds three frame-support bodies from the same engine band: the
-//! `0x800D08A0` renderer thunk [`fn_800d08a0`], the static heap registration
-//! [`fn_800c9a10`], and the vertex-buffer builder [`fn_800e2ad0`]. They are the
+//! `0x800D08A0` renderer thunk [`d_pad_end_pad_br`], the static heap registration
+//! [`fn_800c9a10`], and the vertex-buffer builder [`d_spline_construct`]. They are the
 //! pieces the frame and the scene draw code reach that were still untranslated
 //! in `0x800C0000..0x80100000`.
 //!
@@ -83,7 +83,7 @@
 //!
 //! ## Start here
 //!
-//! [`fn_800e4e40`] reads top to bottom in the same order as the original. Each
+//! [`d_sys_execute`] reads top to bottom in the same order as the original. Each
 //! numbered step in the body matches the table above. The three getters are
 //! the values it reads at the boundaries between subsystem steps.
 //!
@@ -91,9 +91,9 @@
 //!
 //! | Address | Rust function | Role | Confidence |
 //! |---|---|---|---|
-//! | `0x800D08A0` | [`fn_800d08a0`] | renderer vtable slot `+0x0C` (frame step 27) | high |
+//! | `0x800D08A0` | [`d_pad_end_pad_br`] | renderer vtable slot `+0x0C` (frame step 27) | high |
 //! | `0x800C9A10` | [`fn_800c9a10`] | construct and register the static heap object | high |
-//! | `0x800E2AD0` | [`fn_800e2ad0`] | build two 0x0C-stride vertex arrays | high |
+//! | `0x800E2AD0` | [`d_spline_construct`] | build two 0x0C-stride vertex arrays | high |
 //!
 //! All three are `translated`; the only inferred parts are the `r3`
 //! this-pointer of the renderer call and the role of the second vertex array.
@@ -103,7 +103,7 @@
 //!
 //! Wave 26 adds the two scene-transition position wrappers that feed
 //! `0x800E2220` / `0x800E2340`, plus five helpers of the 0x0C-stride vertex
-//! array whose builder is [`fn_800e2ad0`]:
+//! array whose builder is [`d_spline_construct`]:
 //!
 //! | Address | Rust function | Role | Confidence |
 //! |---|---|---|---|
@@ -131,7 +131,7 @@
 //!
 //! ## Status
 //!
-//! [`fn_800e4e40`] is `translated` with `high` confidence for the call order
+//! [`d_sys_execute`] is `translated` with `high` confidence for the call order
 //! and the two counters. The *roles* of most callees are inferred; they are
 //! documented as opaque addresses, never given invented symbol names. The
 //! three getters are `translated` with `high` confidence.
@@ -139,6 +139,7 @@
 //! The wave-20 trio is also `translated` with `high` confidence; see the
 //! per-function notes for the two inferred details.
 
+use crate::game::layouts::{DDvdErr, DSpline, DisplayMgr, MPad, SplineVertex};
 use crate::engine::dsys;
 use crate::platform;
 
@@ -340,7 +341,7 @@ const FN_800DC480: usize = 0x800D_C480;
 
 /// `0x80102140()` - for each non-null slot at `0x803741D0`, calls `0x800DDC50`.
 ///
-/// Already translated as [`crate::engine::globals::fn_80102140`]; the frame
+/// Already translated as [`crate::engine::globals::d_sc_stage_play`]; the frame
 /// calls the address to keep this module a pure sequencer.
 const FN_80102140: usize = 0x8010_2140;
 
@@ -460,7 +461,7 @@ unsafe fn bump_u32(addr: usize) {
 /// high - all 360 bytes are accounted for and the call order is literal. The
 /// roles of the opaque callees are `// inferred:` and are marked at each
 /// constant.
-pub unsafe fn fn_800e4e40() {
+pub unsafe fn d_sys_execute() {
     // Step 1 - 0x800E4E40: the main object's byte at +4, through 0x80107850.
     let flag_before = platform::call1(FN_80107850, platform::read_u32(G_MAIN_OBJECT)) & 0xFF;
 
@@ -469,10 +470,10 @@ pub unsafe fn fn_800e4e40() {
     // zero; that expression is 1 only when `mode == 2`, so the test is
     // `mode != 2`.
     let display = call0_ret(FN_80109340);
-    let mode_before_is_not_2 = platform::read_i32(display as usize + 0x1D0) != 2;
+    let mode_before_is_not_2 = DisplayMgr::at(display as usize).unk_1d0() != 2;
 
     // Step 3 - 0x800E4E58: dSys begin-of-frame step.
-    platform::in_frame(0x800E_46E0, || dsys::fn_800e46e0());
+    platform::in_frame(0x800E_46E0, || dsys::d_sys_begin_frame());
 
     // Step 4 - 0x800E4E60: audio step.
     platform::call0(FN_80164D50);
@@ -484,7 +485,7 @@ pub unsafe fn fn_800e4e40() {
     platform::call0(FN_80164EC0);
 
     // Step 7 - 0x800E4E78: dSys mid-frame step.
-    dsys::fn_800e4660();
+    dsys::d_sys_begin_render();
 
     // Step 8 - 0x800E4E80: only outside display mode 2 and with the main flag
     // clear. 0x800B64E0 takes a pointer to a function-pointer slot.
@@ -513,7 +514,7 @@ pub unsafe fn fn_800e4e40() {
     platform::call1(FN_801097F0, display);
 
     // Step 13 - 0x800E4ED8: dSys flag step.
-    dsys::fn_800e4680();
+    dsys::d_sys_end_render();
 
     // Step 14 - 0x800E4EE0: outside display mode 2, clear the 0x80377AB0
     // struct and drain the queue at r13-0x52B4.
@@ -549,7 +550,7 @@ pub unsafe fn fn_800e4e40() {
     // a second, independent comparison: 0x80109660 above may have changed the
     // state from 1 to 3, so the value is not the same as in step 2.
     let display = call0_ret(FN_80109340);
-    let mode_after_is_not_2 = platform::read_i32(display as usize + 0x1D0) != 2;
+    let mode_after_is_not_2 = DisplayMgr::at(display as usize).unk_1d0() != 2;
 
     // Step 21 - 0x800E4F50: four-slot (player) update.
     platform::call0(FN_800DC480);
@@ -578,14 +579,14 @@ pub unsafe fn fn_800e4e40() {
 
     // Step 26 - 0x800E4FB4: controller tick. The original reaches
     // 0x8006A320 through the 4-byte thunk at 0x800E4820.
-    dsys::fn_800e4820();
+    dsys::d_sys_calc_audio();
 
     // Step 27 - 0x800E4FBC: renderer end-of-frame step (via the thunk at
     // 0x800D08A0 in the original).
     platform::call0(FN_8016F410);
 
     // Step 28 - 0x800E4FC4: dSys end-of-frame step.
-    platform::in_frame(0x800E_4740, || dsys::fn_800e4740());
+    platform::in_frame(0x800E_4740, || dsys::d_sys_end_frame());
 
     // Step 29 - 0x800E4FCC: the global frame counter, always last.
     bump_u32(G_FRAME_COUNTER);
@@ -618,8 +619,9 @@ pub unsafe fn fn_800e4e40() {
 ///
 /// # Confidence
 /// high - the body is a single load.
-pub unsafe fn fn_80107850(object: u32) -> u8 {
-    platform::read_u8(object as usize + 4)
+pub unsafe fn d_dvd_err_is_error_occured(object: u32) -> u8 {
+    let object_view = DDvdErr::at(object as usize);
+    object_view.error_shown()
 }
 
 /// Returns the display-manager pointer (`r13 - 0x53CC`).
@@ -645,7 +647,7 @@ pub unsafe fn fn_80107850(object: u32) -> u8 {
 ///
 /// # Confidence
 /// high - one load.
-pub unsafe fn fn_80109340() -> u32 {
+pub unsafe fn d_hbm_manage_get_instance() -> u32 {
     platform::read_u32(G_DISPLAY_MANAGER)
 }
 
@@ -672,7 +674,7 @@ pub unsafe fn fn_80109340() -> u32 {
 ///
 /// # Confidence
 /// high - one load.
-pub unsafe fn fn_80107f10() -> u32 {
+pub unsafe fn d_reset_manage_get_instance() -> u32 {
     platform::read_u32(G_LAYOUT_OBJECT)
 }
 
@@ -704,7 +706,7 @@ const W_STATIC_HEAP_OBJECT: usize = 0x8035_9470;
 /// the heap object.
 const W_STATIC_HEAP_LINK: usize = 0x8035_9460;
 
-/// `0x8031B010`: vtable installed at `object + 0` by [`fn_800e2ad0`].
+/// `0x8031B010`: vtable installed at `object + 0` by [`d_spline_construct`].
 const VTABLE_8031B010: u32 = 0x8031_B010;
 
 /// `0x80015E30`: element type descriptor passed to `0x802DC7E0`.
@@ -729,7 +731,7 @@ const FN_800E5400: usize = 0x800E_5400;
 const FN_800E5480: usize = 0x800E_5480;
 
 /// `0x80377DC8..0x80377DD0`: three words copied into every vertex by
-/// [`fn_800e2ad0`]. `// unknown:` a constant vector, read from memory instead
+/// [`d_spline_construct`]. `// unknown:` a constant vector, read from memory instead
 /// of assumed to be zero.
 const W_80377DC8: usize = 0x8037_7DC8;
 const W_80377DCC: usize = 0x8037_7DCC;
@@ -744,7 +746,7 @@ const W_80377DD0: usize = 0x8037_7DD0;
 /// # Original
 /// - Ghidra: `thunk_FUN_8016f410` at `0x800D08A0` (4 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800d08a0_thunk_FUN_8016f410.c`
-/// - Caller: [`fn_800e4e40`] step 27 (`0x800E4FBC`)
+/// - Caller: [`d_sys_execute`] step 27 (`0x800E4FBC`)
 ///
 /// # Arguments
 /// None.
@@ -763,9 +765,10 @@ const W_80377DD0: usize = 0x8037_7DD0;
 /// high - the two loads and the call are literal. `// inferred:` the object is
 /// passed in `r3` (the register still holds it at the call site), matching the
 /// vtable-call convention.
-pub unsafe fn fn_800d08a0() {
+pub unsafe fn d_pad_end_pad_br() {
     let holder = platform::read_u32(G_RENDERER_5220) as usize;
-    let target = platform::read_u32(holder + 0x10) as usize;
+    let holder_view = MPad::at(holder);
+    let target = holder_view.unk_10() as usize;
     let entry = platform::read_u32(target + 0x0C) as usize;
     // observed 0x8016F410: `r3` keeps the holder; `+0x10` holds the vtable.
     let _ = platform::call1(entry, holder as u32);
@@ -838,12 +841,13 @@ pub unsafe fn fn_800c9a10() {
 /// high - every size, loop bound and store is explicit. `// inferred:` the
 /// second array is the strip/fan index buffer because its size is
 /// `count * byte_6 + 1`.
-pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> usize {
+pub unsafe fn d_spline_construct(object: usize, count: u16, byte_6: u8, byte_7: u8) -> usize {
+    let object_view = DSpline::at(object);
     // observed: the halfword at +4 is written before the vtable word.
-    platform::write_u16(object + 4, count);
+    object_view.set_unk_4(count);
     platform::write_u32(object, VTABLE_8031B010);
-    platform::write_u8(object + 6, byte_6);
-    platform::write_u8(object + 7, byte_7);
+    object_view.set_unk_6(byte_6);
+    object_view.set_unk_7(byte_7);
 
     let bytes_a = count as u32 * 0x0C + 0x10;
     let raw_a = platform::call1(FN_802B9250, bytes_a);
@@ -855,7 +859,7 @@ pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> 
         0x0C,
         count as u32,
     );
-    platform::write_u32(object + 0x08, array_a);
+    object_view.set_unk_8(array_a);
 
     let count_b = count as u32 * byte_6 as u32 + 1;
     let raw_b = platform::call1(FN_802B9250, count_b * 0x0C + 0x10);
@@ -867,16 +871,16 @@ pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> 
         0x0C,
         count_b,
     );
-    platform::write_u32(object + 0x0C, array_b);
+    object_view.set_unk_c(array_b);
 
     // First array: one constant vector per vertex.
     let mut offset = 0usize;
     let mut index = 0u32;
-    while index < platform::read_u16(object + 4) as u32 {
-        let base = platform::read_u32(object + 0x08) as usize + offset;
-        platform::write_u32(base, platform::read_u32(W_80377DC8));
-        platform::write_u32(base + 4, platform::read_u32(W_80377DCC));
-        platform::write_u32(base + 8, platform::read_u32(W_80377DD0));
+    while index < object_view.unk_4() as u32 {
+        let base = object_view.unk_8() as usize + offset;
+        SplineVertex::at(base).set_unk_0(platform::read_u32(W_80377DC8));
+        SplineVertex::at(base).set_unk_4(platform::read_u32(W_80377DCC));
+        SplineVertex::at(base).set_unk_8(platform::read_u32(W_80377DD0));
         offset += 0x0C;
         index += 1;
     }
@@ -884,11 +888,11 @@ pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> 
     // Second array: the C re-reads both factors on every iteration.
     let mut offset = 0usize;
     let mut index = 0u32;
-    while index < platform::read_u16(object + 4) as u32 * platform::read_u8(object + 6) as u32 + 1 {
-        let base = platform::read_u32(object + 0x0C) as usize + offset;
-        platform::write_u32(base, platform::read_u32(W_80377DC8));
-        platform::write_u32(base + 4, platform::read_u32(W_80377DCC));
-        platform::write_u32(base + 8, platform::read_u32(W_80377DD0));
+    while index < object_view.unk_4() as u32 * object_view.unk_6() as u32 + 1 {
+        let base = object_view.unk_c() as usize + offset;
+        SplineVertex::at(base).set_unk_0(platform::read_u32(W_80377DC8));
+        SplineVertex::at(base).set_unk_4(platform::read_u32(W_80377DCC));
+        SplineVertex::at(base).set_unk_8(platform::read_u32(W_80377DD0));
         offset += 0x0C;
         index += 1;
     }
@@ -903,7 +907,7 @@ pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> 
 //
 // Two small wrappers convert a 3-D position into the stack vector the scene
 // transition expects (`0x800E2220` / `0x800E2340`), and five bodies finish the
-// 0x0C-stride vertex-array class whose builder is [`fn_800e2ad0`]:
+// 0x0C-stride vertex-array class whose builder is [`d_spline_construct`]:
 //
 // | address | body | role |
 // |---|---|---|
@@ -1084,7 +1088,7 @@ pub unsafe fn scene_transition_position_b(x: f64, y: f64, sink: u32, object: usi
 /// - Evidence: `work/ghidra/main-gb/export/800e2c70_FUN_800e2c70.c`
 ///
 /// # Arguments
-/// * `builder` - 0x10-byte header built by [`fn_800e2ad0`]: `+4` count,
+/// * `builder` - 0x10-byte header built by [`d_spline_construct`]: `+4` count,
 ///   `+6` multiplier, `+8` source array, `+0xC` destination array.
 ///
 /// # Returns
@@ -1100,8 +1104,9 @@ pub unsafe fn scene_transition_position_b(x: f64, y: f64, sink: u32, object: usi
 /// high - the count expressions, the call arguments and the stride are
 /// literal. `// unknown:` the scale constant's numeric value.
 pub unsafe fn vertex_finalize_indices(builder: usize) {
+    let builder_view = DSpline::at(builder);
     let source = read_word(builder, 0x08) as usize;
-    let count = platform::read_u16(builder + 4) as u32;
+    let count = builder_view.unk_4() as u32;
     let destination = read_word(builder, 0x0C) as usize;
     let _ = call_f64_u32x5(
         FN_800E2DE0,
@@ -1113,8 +1118,8 @@ pub unsafe fn vertex_finalize_indices(builder: usize) {
         8,
     );
 
-    let count_all = platform::read_u16(builder + 4) as u32
-        * platform::read_u8(builder + 6) as u32
+    let count_all = builder_view.unk_4() as u32
+        * builder_view.unk_6() as u32
         + 1;
     let mut out = destination;
     let mut index = 0u32;
@@ -1181,9 +1186,10 @@ pub unsafe fn vertex_set(builder: usize, index: u32, source: usize) {
 /// # Confidence
 /// high - one branch and two multiply-adds.
 pub unsafe fn vertex_count(builder: usize) -> u32 {
-    let count = platform::read_u16(builder + 4) as u32;
-    let multiplier = platform::read_u8(builder + 6) as u32;
-    if platform::read_u8(builder + 7) == 0 {
+    let builder_view = DSpline::at(builder);
+    let count = builder_view.unk_4() as u32;
+    let multiplier = builder_view.unk_6() as u32;
+    if builder_view.unk_7() == 0 {
         count * multiplier + 1
     } else {
         count * multiplier
@@ -1281,7 +1287,7 @@ pub unsafe fn curve_weight_product(value: f64) -> f64 {
 // It was re-walked against `work/dol/main.elf` for this wave: the first word is
 // `stwu r1,-0x10(r1)` + `mflr r0`, the recursive descent ends on a single
 // `blr` at `0x800E2C6C`, and no extent in `src/` starts or overlaps the address
-// ([`fn_800e2ad0`] ends at `0x800E2C2C`, one zero word follows, and
+// ([`d_spline_construct`] ends at `0x800E2C2C`, one zero word follows, and
 // [`vertex_finalize_indices`] starts at `0x800E2C70`).
 //
 // | address | extent | bytes | role |
@@ -1297,7 +1303,7 @@ const W273_FN_802B9280: usize = 0x802B_9280;
 /// ([`crate::ui::hud::fn_80038040`]): only `this != 0 && release > 0` frees the
 /// storage through `0x802B9280(this)`; the receiver is returned either way. The
 /// vtable slot identifies it as the deleting destructor of the class whose
-/// constructor is [`fn_800e2ad0`] (`0x8031B018` is slot 0 of `0x8031B010`).
+/// constructor is [`d_spline_construct`] (`0x8031B018` is slot 0 of `0x8031B010`).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800E2C30`.
@@ -1306,7 +1312,7 @@ const W273_FN_802B9280: usize = 0x802B_9280;
 ///   [`vertex_finalize_indices`] starts immediately at `0x800E2C70`.
 /// - Reach: no `b` or `bl` in the executable segments targets it.
 /// - Table: data word `0x8031B018`, slot 0 of the vtable `0x8031B010`
-///   ([`VTABLE_8031B010`]) installed by [`fn_800e2ad0`]. Not inside a pointer
+///   ([`VTABLE_8031B010`]) installed by [`d_spline_construct`]. Not inside a pointer
 ///   run.
 /// - Observed: `stwu r1,-0x10(r1)`; `mflr r0`; `cmpi cr0,0,r3,0`;
 ///   `stw r0,0x14(r1)`; `stw r31,0xC(r1)`; `mr r31,r3`; `bc 12,2`
@@ -1326,7 +1332,7 @@ const W273_FN_802B9280: usize = 0x802B_9280;
 ///
 /// # Safety
 /// A non-null `this` with a positive `release` must be the header allocated by
-/// [`fn_800e2ad0`] and accepted by `0x802B9280`.
+/// [`d_spline_construct`] and accepted by `0x802B9280`.
 ///
 /// # Confidence
 /// high - the two guards, the free call and the returned receiver are literal;

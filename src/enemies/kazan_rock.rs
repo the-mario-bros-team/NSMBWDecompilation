@@ -1,15 +1,23 @@
-//! `daKazanRock_c`: 20 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daKazanRock_c: the falling rock of the kazan (volcano) set; the unit is kazan_rock.
+//! Two states, Fall and BigFall, registered by fn_806b23f0; each has its own execute step (da_kazan_rock_execute_state_fall, da_kazan_rock_execute_state_big_fall) that rotates the rock, searches once for a landing point and sends it to the landing virtual.
+//! da_kazan_rock_execute is the per-frame execute shared by both: interface and clip refresh, transform, landing dust, grounded latch, landing sound, drop check.
+//! Constructor da_kazan_rock_create_806b1500; model and clip setup fn_806b1730; destructor da_kazan_rock_destruct.
+//! Collision callback da_kazan_rock_create_806b1da0 and target flag fn_806b1eb0; ground tests fn_806b1ab0 and fn_806b1ae0.
+//! Start at da_kazan_rock_execute (per-frame step) and fn_806b1b10 (activation).
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DCc, DaKazanRock, FBase, KazanRockGround, KazanRockHitTarget, KazanRockHolder};
+use crate::platform::GuestLocal;
+use crate::enemies::common_ag::{D_BASE_ACTOR_POS_MOVE, D_BC_CHECK_WATER, PSMTX_TRANS};
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// First execute variant: ages the rotation, walks the collision object, and
-/// either starts the landing sequence or retires the actor.
+/// Falling-state execute step: adds the angle step to the rotation, steps the collision object, and
+/// then either searches for a landing point (once, while landing_done is clear) and sends it to the
+/// actor's landing virtual, or, when the collision is blocked or the status bit is set, starts the
+/// rock and flags its target.
 ///
 /// # Original
 /// `FUN_806b2010`, `0x806b2010`, 292 bytes,
@@ -34,65 +42,66 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the three angle adds, both condition tests, the search call and the
 /// virtual dispatch are explicit.
-pub unsafe fn fn_806b2010(actor: usize) {
-    platform::call1(0x8006_CD40, actor as u32);
+pub unsafe fn da_kazan_rock_execute_state_fall(actor: usize) {
+    let rock = DaKazanRock::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    platform::call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let angle_x =
-        (platform::read_u16(actor + 0x100) as i16).wrapping_add(
-            platform::read_u16(actor + 0x45C) as i16,
+        (body.angle().x()).wrapping_add(
+            rock.unk_45c() as i16,
         );
     let angle_y =
-        (platform::read_u16(actor + 0x102) as i16).wrapping_add(
-            platform::read_u16(actor + 0x45E) as i16,
+        (body.angle().y()).wrapping_add(
+            rock.unk_45e() as i16,
         );
     let angle_z =
-        (platform::read_u16(actor + 0x104) as i16).wrapping_add(
-            platform::read_u16(actor + 0x460) as i16,
+        (body.angle().z()).wrapping_add(
+            rock.unk_460() as i16,
         );
-    platform::write_u16(actor + 0x100, angle_x as u16);
-    platform::write_u16(actor + 0x102, angle_y as u16);
-    platform::write_u16(actor + 0x104, angle_z as u16);
+    body.angle().set_x(angle_x as i16);
+    body.angle().set_y(angle_y as i16);
+    body.angle().set_z(angle_z as i16);
 
-    abi_call1!(0x8007_2BC0, actor + 0x1EC);
-    let blocked = abi_call1!(0x8007_0CB0, actor + 0x1EC);
-    if blocked == 0 && (platform::read_u32(actor + 0x274) & 0x40_0000) == 0 {
-        if platform::read_u32(actor + 0x46C) == 0 {
-            let mut landing_y = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x807C_A94C)));
+    abi_call1!(0x8007_2BC0, act.bc().addr as usize);
+    let blocked = abi_call1!(0x8007_0CB0, act.bc().addr as usize);
+    if blocked == 0 && (act.bc().unk_88() & 0x40_0000) == 0 {
+        if rock.unk_46c() == 0 {
+            let mut landing_y = GuestLocal::new(platform::read_f32(rel(0x807C_A94C)));
             let result = call_f32x2_u32x2(
-                0x8007_5270,
-                platform::read_f32(actor + 0xAC),
-                platform::read_f32(actor + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_A960)),
-                platform::read_u8(actor + 0x38F) as u32,
+                D_BC_CHECK_WATER,
+                body.pos().x(),
+                body.pos().y() - platform::read_f32(rel(0x807C_A960)),
+                act.layer() as u32,
                 ((landing_y.as_mut_ptr() as *mut f32)) as u32,
             );
             if result == 3 {
-                let mut target = crate::platform::GuestLocal::new( [
-                    platform::read_u32(actor + 0xAC),
+                let mut target = GuestLocal::new([
+                    body.pos().x().to_bits(),
                     landing_y.to_bits(),
-                    platform::read_u32(crate::platform::rel(0x807C_A964)),
+                    platform::read_u32(rel(0x807C_A964)),
                 ]);
-                let vtable = platform::read_u32(actor + 0x60) as usize;
+                let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
                 let function = platform::read_u32(vtable + 0xCC) as usize;
                 call_f32_u32x2(
                     function,
-                    platform::read_f32(crate::platform::rel(0x807C_A968)),
+                    platform::read_f32(rel(0x807C_A968)),
                     actor as u32,
                     target.as_mut_ptr() as u32,
                 );
-                platform::write_u32(actor + 0x46C, 1);
+                rock.set_unk_46c(1);
             }
         }
     } else {
-        platform::in_frame(crate::platform::rel(0x806B_1B10u32), || fn_806b1b10(actor));
-        platform::in_frame(crate::platform::rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
+        platform::in_frame(rel(0x806B_1B10u32), || fn_806b1b10(actor));
+        platform::in_frame(rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
     }
 }
 
-/// Second execute variant: same as [`fn_806b2010`] with different thresholds.
-///
-/// Differs only in the landing offset (`0x807CA940` instead of `0x807CA960`)
-/// and the virtual weight (`0x807CA938` instead of `0x807CA968`), and in that
-/// the `+0x40_0000` flag test gates a nested `else` branch.
+/// Big-fall execute step: the same flow as the falling step, but the landing search uses a
+/// different offset and weight, and the fallback branch only starts the rock and flags its target
+/// when the status bit is clear.
 ///
 /// # Original
 /// `FUN_806b2230`, `0x806b2230`, 320 bytes,
@@ -106,70 +115,74 @@ pub unsafe fn fn_806b2010(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_806b2010`].
+/// Same as [`da_kazan_rock_execute_state_fall`].
 ///
 /// # Safety
-/// Same as [`fn_806b2010`].
+/// Same as [`da_kazan_rock_execute_state_fall`].
 ///
 /// # Confidence
 /// high - the body is the sibling of `0x806B2010`; both differing constants
 /// and the extra flag test are explicit.
-pub unsafe fn fn_806b2230(actor: usize) {
-    platform::call1(0x8006_CD40, actor as u32);
+pub unsafe fn da_kazan_rock_execute_state_big_fall(actor: usize) {
+    let rock = DaKazanRock::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    platform::call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let angle_x =
-        (platform::read_u16(actor + 0x100) as i16).wrapping_add(
-            platform::read_u16(actor + 0x45C) as i16,
+        (body.angle().x()).wrapping_add(
+            rock.unk_45c() as i16,
         );
     let angle_y =
-        (platform::read_u16(actor + 0x102) as i16).wrapping_add(
-            platform::read_u16(actor + 0x45E) as i16,
+        (body.angle().y()).wrapping_add(
+            rock.unk_45e() as i16,
         );
     let angle_z =
-        (platform::read_u16(actor + 0x104) as i16).wrapping_add(
-            platform::read_u16(actor + 0x460) as i16,
+        (body.angle().z()).wrapping_add(
+            rock.unk_460() as i16,
         );
-    platform::write_u16(actor + 0x100, angle_x as u16);
-    platform::write_u16(actor + 0x102, angle_y as u16);
-    platform::write_u16(actor + 0x104, angle_z as u16);
+    body.angle().set_x(angle_x as i16);
+    body.angle().set_y(angle_y as i16);
+    body.angle().set_z(angle_z as i16);
 
-    abi_call1!(0x8007_2BC0, actor + 0x1EC);
-    let blocked = abi_call1!(0x8007_0CB0, actor + 0x1EC);
-    if blocked == 0 && (platform::read_u32(actor + 0x274) & 0x40_0000) == 0 {
-        if platform::read_u32(actor + 0x46C) == 0 {
-            let mut landing_y = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x807C_A94C)));
+    abi_call1!(0x8007_2BC0, act.bc().addr as usize);
+    let blocked = abi_call1!(0x8007_0CB0, act.bc().addr as usize);
+    if blocked == 0 && (act.bc().unk_88() & 0x40_0000) == 0 {
+        if rock.unk_46c() == 0 {
+            let mut landing_y = GuestLocal::new(platform::read_f32(rel(0x807C_A94C)));
             let result = call_f32x2_u32x2(
-                0x8007_5270,
-                platform::read_f32(actor + 0xAC),
-                platform::read_f32(actor + 0xB0) - platform::read_f32(crate::platform::rel(0x807C_A940)),
-                platform::read_u8(actor + 0x38F) as u32,
+                D_BC_CHECK_WATER,
+                body.pos().x(),
+                body.pos().y() - platform::read_f32(rel(0x807C_A940)),
+                act.layer() as u32,
                 ((landing_y.as_mut_ptr() as *mut f32)) as u32,
             );
             if result == 3 {
-                let mut target = crate::platform::GuestLocal::new( [
-                    platform::read_u32(actor + 0xAC),
+                let mut target = GuestLocal::new([
+                    body.pos().x().to_bits(),
                     landing_y.to_bits(),
-                    platform::read_u32(crate::platform::rel(0x807C_A964)),
+                    platform::read_u32(rel(0x807C_A964)),
                 ]);
-                let vtable = platform::read_u32(actor + 0x60) as usize;
+                let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
                 let function = platform::read_u32(vtable + 0xCC) as usize;
                 call_f32_u32x2(
                     function,
-                    platform::read_f32(crate::platform::rel(0x807C_A938)),
+                    platform::read_f32(rel(0x807C_A938)),
                     actor as u32,
                     target.as_mut_ptr() as u32,
                 );
-                platform::write_u32(actor + 0x46C, 1);
+                rock.set_unk_46c(1);
             }
         }
-    } else if (platform::read_u32(actor + 0x274) & 0x40_0000) == 0 {
-        platform::in_frame(crate::platform::rel(0x806B_1B10u32), || fn_806b1b10(actor));
-        platform::in_frame(crate::platform::rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
+    } else if (act.bc().unk_88() & 0x40_0000) == 0 {
+        platform::in_frame(rel(0x806B_1B10u32), || fn_806b1b10(actor));
+        platform::in_frame(rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
     }
 }
 
 
-/// Registers the two `daKazanRock_c` states: `Fall` and `BigFall`.
+/// Registers the rock's two states, Fall and BigFall, each with the shared state callback that
+/// destroys a state object.
 ///
 /// # Original
 /// `FUN_806B23F0`, `0x806B23F0`, 448 bytes,
@@ -195,25 +208,26 @@ pub unsafe fn fn_806b2230(actor: usize) {
 pub unsafe fn fn_806b23f0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     register_state_desc(
-        crate::platform::rel(0x8082_C0C8),
-        crate::platform::rel(0x807F_5210),
-        crate::platform::rel(0x807F_524C),
-        crate::platform::rel(0x807F_51C8),
-        crate::platform::rel(0x806B_25B0),
-        crate::platform::rel(0x8082_C0B8),
+        rel(0x8082_C0C8),
+        rel(0x807F_5210),
+        rel(0x807F_524C),
+        rel(0x807F_51C8),
+        rel(0x806B_25B0),
+        rel(0x8082_C0B8),
     );
     register_state_desc(
-        crate::platform::rel(0x8082_C108),
-        crate::platform::rel(0x807F_522C),
-        crate::platform::rel(0x807F_524C),
-        crate::platform::rel(0x807F_51EC),
-        crate::platform::rel(0x806B_25B0),
-        crate::platform::rel(0x8082_C0F8),
+        rel(0x8082_C108),
+        rel(0x807F_522C),
+        rel(0x807F_524C),
+        rel(0x807F_51EC),
+        rel(0x806B_25B0),
+        rel(0x8082_C0F8),
     );
 }
 
-/// Allocates `0x480` bytes and constructs an actor with an accessor, a model
-/// holder and one helper pair.
+/// Constructor: allocates the rock object, runs the base actor constructor, installs the rock's
+/// vtable, sets up the accessor, clears the resource pointer, builds the model holder and the
+/// helper object, and returns the new object or zero when allocation fails.
 ///
 /// # Original
 /// `FUN_806B1500`, `0x806b1500`, 152 bytes,
@@ -237,12 +251,12 @@ pub unsafe fn fn_806b23f0() {
 /// # Confidence
 /// high - every call and field offset is explicit; the class name is
 /// `// unknown:`.
-pub unsafe fn fn_806b1500() -> usize {
+pub unsafe fn da_kazan_rock_create_806b1500() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x480) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_50E8));
+        platform::write_u32(actor + 0x60, rel(0x807F_50E8));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
@@ -256,7 +270,9 @@ pub unsafe fn fn_806b1500() -> usize {
     actor
 }
 
-/// Loads the `kazan_rock` BRRES and binds its variant model and clip.
+/// Loads the rock's resource file and binds its model and animation for the current variant: the
+/// model goes on the model holder, the clip is created from the animation, and the accessor is
+/// closed at the end.
 ///
 /// # Original
 /// `FUN_806B1730`, `0x806b1730`, 256 bytes,
@@ -286,9 +302,10 @@ pub unsafe fn fn_806b1500() -> usize {
 /// high - the resource strings, both tables and the binding offsets are
 /// explicit; the variant meaning is `// inferred:`.
 pub unsafe fn fn_806b1730(actor: usize) {
+    let rock = DaKazanRock::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        rock.unk_3d0_addr() as usize,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -299,48 +316,46 @@ pub unsafe fn fn_806b1730(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x807F_50B0u32),
-        crate::platform::rel(0x807F_5098u32)
+        rel(0x807F_50B0u32),
+        rel(0x807F_5098u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    rock.set_unk_3ec(resource);
 
-    let variant = platform::read_u32(actor + 0x464) as usize;
-    let pane = platform::read_u32(crate::platform::rel(0x807F_5080) + variant * 4);
+    let variant = rock.unk_464() as usize;
+    let pane = platform::read_u32(rel(0x807F_5080) + variant * 4);
     let model = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
-    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    let mut model_binding = GuestLocal::new([model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        rock.unk_3f0_addr() as usize,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        rock.unk_3d0_addr() as usize,
         0x128,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_4BF0, rock.unk_3f0_addr() as usize);
 
-    let animation_pane = platform::read_u32(crate::platform::rel(0x807F_508C) + variant * 4);
+    let animation_pane = platform::read_u32(rel(0x807F_508C) + variant * 4);
     let animation = abi_call2!(0x8023_A190, actor + 0x3EC, animation_pane);
-    let mut clip_binding = crate::platform::GuestLocal::new( [model]);
-    let mut clip_source = crate::platform::GuestLocal::new( [animation]);
+    let mut clip_binding = GuestLocal::new([model]);
+    let mut clip_source = GuestLocal::new([animation]);
     abi_call6!(
         0x8016_5C30,
-        actor + 0x430,
+        rock.unk_430_addr() as usize,
         clip_binding.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        rock.unk_3d0_addr() as usize,
         0,
         1
     );
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, rock.unk_3d0_addr() as usize);
 }
 
-/// Advances the actor one frame and returns `1`.
-///
-/// Refreshes the interface at `+0x394` (virtual `+0x10`) and the clip block at
-/// `+0x430` (virtual `+0x14`), rebuilds the model transform, spawns the landing
-/// dust while `+0x46C` is clear, latches the ground test into `+0x468`, plays
-/// sound `0x2CC` on the first grounded frame, and calls `0x806B1AE0`.
+/// Per-frame execute shared by both states: refreshes the interface and clip, rebuilds the
+/// transform, plays the variant's one-shot effect while landing_done is clear, latches the ground
+/// test into grounded on the first check, plays the landing sound on the first grounded frame, and
+/// runs the drop check. Always returns 1.
 ///
 /// # Original
 /// `FUN_806b1830`, `0x806b1830`, 232 bytes,
@@ -348,7 +363,7 @@ pub unsafe fn fn_806b1730(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - live `0x480`-byte `kazan_rock` object from [`fn_806b1500`].
+/// * `actor` - live `0x480`-byte `kazan_rock` object from [`da_kazan_rock_create_806b1500`].
 ///
 /// # Returns
 /// Always `1`, matching the C's `return 1;`.
@@ -365,28 +380,31 @@ pub unsafe fn fn_806b1730(actor: usize) {
 /// # Confidence
 /// high - every call, store and constant is explicit; `0x806B1AE0` is called
 /// by address because its own decompilation ends in `halt_baddata`.
-pub unsafe fn fn_806b1830(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
-    vmethod0(actor + 0x430, 0x14);
+pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
+    let rock = DaKazanRock::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    vmethod0(rock.unk_394_addr() as usize, 0x10);
+    vmethod0(rock.unk_430_addr() as usize, 0x14);
 
-    platform::in_frame(crate::platform::rel(0x806B_1970u32), || fn_806b1970(actor));
+    platform::in_frame(rel(0x806B_1970u32), || fn_806b1970(actor));
 
-    if platform::read_u32(actor + 0x46C) == 0 {
-        platform::in_frame(crate::platform::rel(0x806B_1D40u32), || fn_806b1d40(actor));
+    if rock.unk_46c() == 0 {
+        platform::in_frame(rel(0x806B_1D40u32), || fn_806b1d40(actor));
     }
 
-    if platform::read_u32(actor + 0x468) == 0 {
+    if rock.unk_468() == 0 {
         let landed = fn_806b1ab0(actor);
-        platform::write_u32(actor + 0x468, landed as u32);
+        rock.set_unk_468(landed as u32);
         if landed {
             // observed: the C sizes this scratch block as 8 bytes; the callee
             // writes the converted position consumed by the sound call.
             // The original's slots: `r1 + 8` and `r1 + 0x10`.
             let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 2]);
             let position = crate::platform::GuestLocal::at_frame(0x10, [
-                platform::read_f32(actor + 0xAC),
-                platform::read_f32(actor + 0xB0) - platform::read_f32(actor + 0x31C),
-                platform::read_f32(actor + 0xB4),
+                body.pos().x(),
+                body.pos().y() - act.visible_size().y(),
+                body.pos().z(),
             ]);
             abi_call2!(
                 0x8006_A4B0,
@@ -405,17 +423,13 @@ pub unsafe fn fn_806b1830(actor: usize) -> u32 {
 
     // observed: the decompiler truncates 0x806B1AE0 at `halt_baddata`; the
     // call site itself is intact, so the callee stays an address.
-    abi_call1!(crate::platform::rel(0x806B_1AE0), actor);
+    abi_call1!(rel(0x806B_1AE0), actor);
     1
 }
 
-/// Rebuilds the model transform from the actor position and rotation.
-///
-/// Copies the position at `+0xAC..+0xB4` and the three `s16` angles at
-/// `+0x100..+0x104`, lets `0x80064AF0` adjust the pair, builds the matrix at
-/// `+0x7C` with `0x801C0BD0`, applies the three rotation components, hands the
-/// result to the model holder at `+0x3F0`, and snapshots it through
-/// [`fn_806b1a60`].
+/// Rebuilds the model transform from the rock's position and rotation: adjusts the pair through a
+/// helper, builds the transform matrix, applies the three rotation components through setters,
+/// updates the model, and copies the result into the effect position.
 ///
 /// # Original
 /// `FUN_806b1970`, `0x806b1970`, 228 bytes,
@@ -439,15 +453,17 @@ pub unsafe fn fn_806b1830(actor: usize) -> u32 {
 /// high - every call, offset and argument is explicit; the float arguments are
 /// single precision even though the C prints `(double)`.
 pub unsafe fn fn_806b1970(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+    let rock = DaKazanRock::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+    let mut angles = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -457,28 +473,28 @@ pub unsafe fn fn_806b1970(actor: usize) {
         1
     );
     call_f32x3_u32(
-        0x801C_0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // observed: each setter receives a pointer to one halfword copy.
-    let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
-    let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
-    let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    let mut angle_y = GuestLocal::new([angles[1]]);
+    abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, angle_y.as_mut_ptr() as u32);
+    let mut angle_x = GuestLocal::new([angles[0]]);
+    abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, angle_x.as_mut_ptr() as u32);
+    let mut angle_z = GuestLocal::new([angles[2]]);
+    abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
-    platform::in_frame(crate::platform::rel(0x806B_1A60u32), || fn_806b1a60(actor));
+    abi_call2!(0x8016_A170, rock.unk_3f0_addr() as usize, body.matrix_addr() as usize);
+    abi_call2!(0x8016_A150, rock.unk_3f0_addr() as usize, body.scale().addr as usize);
+    abi_call2!(0x8016_A1A0, rock.unk_3f0_addr() as usize, 0);
+    platform::in_frame(rel(0x806B_1A60u32), || fn_806b1a60(actor));
 }
 
-/// Snapshots the current model transform into the effect position at `+0x470`.
+/// Copies the current model transform into the effect position.
 ///
 /// # Original
 /// `FUN_806b1a60`, `0x806b1a60`, 68 bytes,
@@ -502,17 +518,19 @@ pub unsafe fn fn_806b1970(actor: usize) {
 /// high - the two calls, their arguments and the 52-byte scratch block are
 /// explicit.
 pub unsafe fn fn_806b1a60(actor: usize) {
-    let mut transform = crate::platform::GuestLocal::new( [0u8; 52]);
+    let rock = DaKazanRock::at(actor);
+    let mut transform = GuestLocal::new([0u8; 52]);
     abi_call3!(
         0x8016_8180,
-        actor + 0x3F0,
+        rock.unk_3f0_addr() as usize,
         0,
         transform.as_mut_ptr() as u32
     );
     abi_call2!(0x8016_F130, transform.as_mut_ptr() as u32, actor + 0x470);
 }
 
-/// Tests whether the actor has reached the ground listed by the scene.
+/// Returns whether the rock's height has reached the scene's ground height plus the rock's small
+/// margin.
 ///
 /// # Original
 /// `FUN_806b1ab0`, `0x806b1ab0`, 44 bytes,
@@ -535,16 +553,15 @@ pub unsafe fn fn_806b1a60(actor: usize) {
 /// # Confidence
 /// high - the single comparison and both offsets are explicit.
 pub unsafe fn fn_806b1ab0(actor: usize) -> bool {
-    platform::read_f32(actor + 0xB0)
-        <= platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x3C) + platform::read_f32(actor + 0x31C)
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    body.pos().y()
+        <= platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x3C) + act.visible_size().y()
 }
 
-/// Starts the actor when it is still inactive.
-///
-/// Lazily initialises the two sound ids at `0x8082C138`/`0x8082C13C`, then -
-/// only while the activation byte `+0xB` is clear - selects the sound from
-/// `0x8082C138[+0x464]`, queues it, spawns the two dust effects, and calls
-/// `0x80162510`.
+/// Starts the rock once: fills the shared sound table on first use and, while the activation flag
+/// is clear, plays the variant's sound at the rock's position, spawns the two landing effects, and
+/// calls the activation helper on the rock.
 ///
 /// # Original
 /// `FUN_806b1b10`, `0x806b1b10`, 200 bytes,
@@ -568,18 +585,21 @@ pub unsafe fn fn_806b1ab0(actor: usize) -> bool {
 /// # Confidence
 /// high - the lazy-init guard, the table read and the branch are explicit.
 pub unsafe fn fn_806b1b10(actor: usize) {
+    let rock = DaKazanRock::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
     // observed: the table is built once, guarded by the byte at 0x8082C140.
-    if platform::read_u8(crate::platform::rel(0x8082_C140)) == 0 {
-        platform::write_u32(crate::platform::rel(0x8082_C138), 0x2CA);
-        platform::write_u32(crate::platform::rel(0x8082_C13C), 0x2CB);
-        platform::write_u8(crate::platform::rel(0x8082_C140), 1);
+    if platform::read_u8(rel(0x8082_C140)) == 0 {
+        platform::write_u32(rel(0x8082_C138), 0x2CA);
+        platform::write_u32(rel(0x8082_C13C), 0x2CB);
+        platform::write_u8(rel(0x8082_C140), 1);
     }
 
-    if platform::read_u8(actor + 0xB) == 0 {
-        let variant = platform::read_u32(actor + 0x464) as usize;
-        let sound = platform::read_u32(crate::platform::rel(0x8082_C138) + variant * 4);
-        let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    if !fbase.delete_request() {
+        let variant = rock.unk_464() as usize;
+        let sound = platform::read_u32(rel(0x8082_C138) + variant * 4);
+        let mut sample = GuestLocal::new([0u32; 3]);
+        abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -587,13 +607,14 @@ pub unsafe fn fn_806b1b10(actor: usize) {
             sample.as_ptr() as u32,
             0
         );
-        platform::in_frame(crate::platform::rel(0x806B_1BE0u32), || fn_806b1be0(actor));
-        platform::in_frame(crate::platform::rel(0x806B_1C90u32), || fn_806b1c90(actor));
+        platform::in_frame(rel(0x806B_1BE0u32), || fn_806b1be0(actor));
+        platform::in_frame(rel(0x806B_1C90u32), || fn_806b1c90(actor));
         abi_call1!(0x8016_2510, actor);
     }
 }
 
-/// Spawns the landing dust cloud selected by the variant field `+0x464`.
+/// Spawns the landing dust cloud at the rock's position, choosing the effect and its height from
+/// the variant.
 ///
 /// # Original
 /// `FUN_806b1be0`, `0x806b1be0`, 168 bytes,
@@ -617,19 +638,21 @@ pub unsafe fn fn_806b1b10(actor: usize) {
 /// high - every constant and the two variant branches are explicit; the
 /// 6-float block is reconstructed from the contiguous stack locals.
 pub unsafe fn fn_806b1be0(actor: usize) {
-    let zero = platform::read_f32(crate::platform::rel(0x807C_A94C));
-    let (effect, height) = if platform::read_u32(actor + 0x464) == 0 {
-        (4u32, platform::read_f32(crate::platform::rel(0x807C_A930)))
+    let rock = DaKazanRock::at(actor);
+    let body = DBaseActor::at(actor);
+    let zero = platform::read_f32(rel(0x807C_A94C));
+    let (effect, height) = if rock.unk_464() == 0 {
+        (4u32, platform::read_f32(rel(0x807C_A930)))
     } else {
-        (5u32, platform::read_f32(crate::platform::rel(0x807C_A934)))
+        (5u32, platform::read_f32(rel(0x807C_A934)))
     };
 
     // observed: locals -0x18..-0x4 form one 24-byte block; `&local_18` is the
     // only pointer passed, so the callee reads position and size together.
-    let mut parameters = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + zero,
-        platform::read_f32(actor + 0xB0) + height,
-        platform::read_f32(actor + 0xB4) + zero,
+    let mut parameters = GuestLocal::new([
+        body.pos().x() + zero,
+        body.pos().y() + height,
+        body.pos().z() + zero,
         zero,
         height,
         zero,
@@ -643,7 +666,8 @@ pub unsafe fn fn_806b1be0(actor: usize) {
     );
 }
 
-/// Spawns the two box-smoke effects at the model position.
+/// Spawns the box smoke and grain effects at the effect position, with variant-specific scales and
+/// a height taken from the rock's own height.
 ///
 /// # Original
 /// `FUN_806b1c90`, `0x806b1c90`, 172 bytes,
@@ -667,21 +691,23 @@ pub unsafe fn fn_806b1be0(actor: usize) {
 /// # Confidence
 /// high - both strings, both table reads and the vector order are explicit.
 pub unsafe fn fn_806b1c90(actor: usize) {
-    let variant = platform::read_u32(actor + 0x464) as usize;
+    let rock = DaKazanRock::at(actor);
+    let body = DBaseActor::at(actor);
+    let variant = rock.unk_464() as usize;
     // observed: the C stores x, z, then y+0x807CA948 into the vector.
-    let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x470),
-        platform::read_f32(actor + 0x474),
-        platform::read_f32(crate::platform::rel(0x807C_A948)) + platform::read_f32(actor + 0xB4),
+    let mut position = GuestLocal::new([
+        rock.unk_470(),
+        rock.unk_474(),
+        platform::read_f32(rel(0x807C_A948)) + body.pos().z(),
     ]);
-    let smoke_scale = platform::read_u32(crate::platform::rel(0x807C_A950) + variant * 4);
-    let mut smoke = crate::platform::GuestLocal::new( [smoke_scale; 3]);
-    let grain_scale = platform::read_u32(crate::platform::rel(0x807C_A958) + variant * 4);
-    let mut grain = crate::platform::GuestLocal::new( [grain_scale; 3]);
+    let smoke_scale = platform::read_u32(rel(0x807C_A950) + variant * 4);
+    let mut smoke = GuestLocal::new([smoke_scale; 3]);
+    let grain_scale = platform::read_u32(rel(0x807C_A958) + variant * 4);
+    let mut grain = GuestLocal::new([grain_scale; 3]);
 
     abi_call5!(
         0x8016_C890,
-        crate::platform::rel(0x807F_50BCu32),
+        rel(0x807F_50BCu32),
         0,
         position.as_mut_ptr() as u32,
         0,
@@ -689,7 +715,7 @@ pub unsafe fn fn_806b1c90(actor: usize) {
     );
     abi_call5!(
         0x8016_C890,
-        crate::platform::rel(0x807F_50D0u32),
+        rel(0x807F_50D0u32),
         0,
         position.as_mut_ptr() as u32,
         0,
@@ -697,7 +723,8 @@ pub unsafe fn fn_806b1c90(actor: usize) {
     );
 }
 
-/// Starts the one-shot effect chosen by the variant field `+0x464`.
+/// Starts the one-shot effect for the variant at the effect position: one effect for variant zero,
+/// a different one otherwise.
 ///
 /// # Original
 /// `FUN_806b1d40`, `0x806b1d40`, 96 bytes,
@@ -721,27 +748,25 @@ pub unsafe fn fn_806b1c90(actor: usize) {
 /// high - the branch and the record are explicit; the two callees stay
 /// unresolved addresses.
 pub unsafe fn fn_806b1d40(actor: usize) {
+    let rock = DaKazanRock::at(actor);
+    let body = DBaseActor::at(actor);
     // observed: the record order in memory is x, z, y+0x807CA948.
-    let mut record = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x470),
-        platform::read_f32(actor + 0x474),
-        platform::read_f32(crate::platform::rel(0x807C_A948)) + platform::read_f32(actor + 0xB4),
+    let mut record = GuestLocal::new([
+        rock.unk_470(),
+        rock.unk_474(),
+        platform::read_f32(rel(0x807C_A948)) + body.pos().z(),
     ]);
-    if platform::read_u32(actor + 0x464) == 0 {
+    if rock.unk_464() == 0 {
         abi_call1!(0x8009_4600, record.as_mut_ptr() as u32);
     } else {
         abi_call1!(0x8009_4630, record.as_mut_ptr() as u32);
     }
 }
 
-/// Collision callback for the actor.
-///
-/// Reads the other actor from `collision + 4` and its state byte `+0x38C`.
-/// For states `1`/`2` it sets bit 1 of `record + 0xA1` and asks the other
-/// actor's virtual `+0x3D4`; when that returns zero it dispatches virtual
-/// `+0x3F4`, otherwise it starts this actor through [`fn_806b1b10`]. For any
-/// state other than `3` it plays one of two collision sounds based on
-/// `collision + 0x2D`.
+/// Collision callback for the rock's collider: when the other object is in state 1 or 2, it marks
+/// the collider as hit and asks the other object whether it handles the contact; if not, it
+/// forwards the contact to the other object's second handler, and if so, it starts the rock. For
+/// other states except 3 it plays one of two contact sounds chosen by the collision kind.
 ///
 /// # Original
 /// `FUN_806b1da0`, `0x806b1da0`, 268 bytes,
@@ -766,26 +791,26 @@ pub unsafe fn fn_806b1d40(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches, the flag write and the virtual slots are explicit.
-pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
-    let other = platform::read_u32(collision + 4) as usize;
-    let owner = platform::read_u32(record + 4);
-    let state = platform::read_u8(other + 0x38C);
+pub unsafe fn da_kazan_rock_create_806b1da0(record: usize, collision: usize) {
+    let other = DCc::at(collision).owner() as usize;
+    let owner = DCc::at(record).owner();
+    let state = DActor::at(other).kind();
 
     if state == 1 || state == 2 {
-        platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
-        let vtable = platform::read_u32(other + 0x60) as usize;
+        DCc::at(record).set_unk_a1(DCc::at(record).unk_a1() | 2);
+        let vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
         let handled = abi_call1!(platform::read_u32(vtable + 0x3D4) as usize, other);
         if handled == 0 {
             let respond = platform::read_u32(vtable + 0x3F4) as usize;
             abi_call3!(respond, other, owner, 0);
         } else {
-            platform::in_frame(crate::platform::rel(0x806B_1B10u32), || fn_806b1b10(owner as usize));
+            platform::in_frame(rel(0x806B_1B10u32), || fn_806b1b10(owner as usize));
         }
     } else if state != 3 {
-        let kind = platform::read_u8(collision + 0x2D);
+        let kind = DCc::at(collision).unk_2d();
         if kind == 1 {
-            let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, other + 0xAC);
+            let mut sample = GuestLocal::new([0u32; 2]);
+            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, DBaseActor::at(other).pos().addr as usize);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -794,8 +819,8 @@ pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
                 0
             );
         } else if kind == 2 {
-            let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, other + 0xAC);
+            let mut sample = GuestLocal::new([0u32; 2]);
+            abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, DBaseActor::at(other).pos().addr as usize);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -807,11 +832,8 @@ pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
     }
 }
 
-/// Marks a hit flag on the actor that this effect is attached to.
-///
-/// Looks the owner up with `0x800D9900(actor + 0x2DC)`, reads its object at
-/// `+4`, then switches on the object's id at `+8`: `0x23B` sets
-/// `+0x135B`, `0x1EC` sets `+0x484`.
+/// Looks up the record linked to the rock and, depending on the id of the object it points to, sets
+/// one of two flags on that object.
 ///
 /// # Original
 /// `FUN_806b1eb0`, `0x806b1eb0`, 100 bytes,
@@ -834,24 +856,23 @@ pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
 /// high - the lookup chain, both ids and both stores are explicit; the ids are
 /// `// unknown:` class discriminators.
 pub unsafe fn fn_806b1eb0(actor: usize) {
-    let holder = abi_call1!(0x800D_9900, actor + 0x2DC) as usize;
+    let act = DActor::at(actor);
+    let holder = abi_call1!(0x800D_9900, act.rc().addr as usize) as usize;
     if holder != 0 {
-        let target = platform::read_u32(holder + 4) as usize;
+        let target = KazanRockHolder::at(holder).target_obj() as usize;
         if target != 0 {
-            let id = platform::read_u16(target + 8);
+            let id = KazanRockHitTarget::at(target).object_id();
             if id == 0x23B {
-                platform::write_u8(target + 0x135B, 1);
+                KazanRockHitTarget::at(target).set_flag_23b(1);
             } else if id == 0x1EC {
-                platform::write_u8(target + 0x484, 1);
+                KazanRockHitTarget::at(target).set_flag_1ec(1);
             }
         }
     }
 }
 
-/// Destroys the `kazan_rock` actor and optionally frees it.
-///
-/// Tears down the clip block at `+0x430`, the model holder at `+0x3F0`, the
-/// accessor at `+0x3D0`, and the base object, in that order.
+/// Destructor: tears down the clip, the model holder and the accessor, then the base object, and
+/// frees the storage when asked. Returns the object.
 ///
 /// # Original
 /// `FUN_806b2370`, `0x806b2370`, 128 bytes,
@@ -859,7 +880,7 @@ pub unsafe fn fn_806b1eb0(actor: usize) {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object from [`fn_806b1500`], or zero.
+/// * `actor` - object from [`da_kazan_rock_create_806b1500`], or zero.
 /// * `free` - positive when the caller owns the storage and wants it released.
 ///
 /// # Returns
@@ -875,11 +896,12 @@ pub unsafe fn fn_806b1eb0(actor: usize) {
 /// # Confidence
 /// high - the guard, the four teardown calls and the optional free are
 /// explicit.
-pub unsafe fn fn_806b2370(actor: usize, free: i32) -> usize {
+pub unsafe fn da_kazan_rock_destruct(actor: usize, free: i32) -> usize {
+    let rock = DaKazanRock::at(actor);
     if actor != 0 {
-        abi_call2!(0x8016_5E70, actor + 0x430, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, actor + 0x3F0, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, actor + 0x3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_5E70, rock.unk_430_addr() as usize, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, rock.unk_3f0_addr() as usize, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, rock.unk_3d0_addr() as usize, 0xFFFF_FFFF);
         abi_call2!(0x8006_71B0, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);
@@ -888,10 +910,7 @@ pub unsafe fn fn_806b2370(actor: usize, free: i32) -> usize {
     actor
 }
 
-/// Destroys a registered `daKazanRock_c` state object and optionally frees it.
-///
-/// This is the callback that [`fn_806b23f0`] registers for
-/// `StateID_Fall` and `StateID_BigFall`.
+/// Destroys a registered state object and frees it when asked.
 ///
 /// # Original
 /// `FUN_806b25b0`, `0x806b25b0`, 88 bytes,
@@ -913,7 +932,7 @@ pub unsafe fn fn_806b2370(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body and both call sites in `fn_806b23f0` are explicit.
-pub unsafe fn fn_806b25b0(state: usize, free: i32) -> usize {
+pub unsafe fn da_kazan_rock_create_806b25b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -923,7 +942,8 @@ pub unsafe fn fn_806b25b0(state: usize, free: i32) -> usize {
     state
 }
 
-/// Drops the actor when it is below the ground threshold at `0x80429E00`.
+/// Drops the rock when its height falls below the scene's ground height minus the drop margin, by
+/// handing it to the base fall handler; otherwise returns the rock unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b1ae0` at `0x806B1AE0` (40 bytes)
@@ -947,9 +967,10 @@ pub unsafe fn fn_806b25b0(state: usize, free: i32) -> usize {
 /// high - the two ground loads, the `fsubs`/`fcmpo` comparison and the
 /// `bclr` are literal; the export's truncation is the tail branch.
 pub unsafe fn fn_806b1ae0(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
     let ground = platform::read_u32(0x8042_9E00) as usize;
-    let threshold = platform::read_f32(ground + 0x3C) - platform::read_f32(ground + 0x44);
-    if platform::read_f32(actor + 0xB0) < threshold {
+    let threshold = KazanRockGround::at(ground).ground_y() - KazanRockGround::at(ground).drop_margin();
+    if body.pos().y() < threshold {
         return abi_call2!(0x8006_4F50, actor, 0);
     }
     actor as u32
@@ -980,8 +1001,7 @@ pub unsafe fn fn_806b1ae0(actor: usize) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Draw entry: forwards its arguments to the interface's draw dispatch and returns the result.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b26d0` at `0x806B26D0` (48 bytes)
@@ -1004,7 +1024,7 @@ pub unsafe fn fn_806b1ae0(actor: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b26d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_kazan_rock_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1033,8 +1053,8 @@ pub unsafe fn fn_806b26d0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Pre-draw entry: forwards its arguments to the interface's preDraw dispatch and returns the
+/// result.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b2700` at `0x806B2700` (48 bytes)
@@ -1057,6 +1077,6 @@ pub unsafe fn fn_806b26d0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b2700(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_kazan_rock_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

@@ -14,7 +14,7 @@ use crate::game::layouts::{Unk80429D40};
 
 /// Allocating constructor of the `0xAE0`-byte actor in this block.
 ///
-/// The same sub-object chain as [`fn_80a45100`] with one word less of
+/// The same sub-object chain as [`class_init_80a45100`] with one word less of
 /// animation storage; the class vtable written last is `0x80B41AC4`.
 ///
 /// # Original
@@ -30,14 +30,14 @@ use crate::game::layouts::{Unk80429D40};
 /// # Side effects
 /// Allocates and initialises `0xAE0` bytes; writes the temporary vtables
 /// `0x80301EA8`/`0x80B3A828`/`0x80302D78` and the class vtable `0x80B41AC4`;
-/// clears the same tail words as [`fn_80a45100`].
+/// clears the same tail words as [`class_init_80a45100`].
 ///
 /// # Safety
 /// Must run on a PowerPC target with the REL loaded.
 ///
 /// # Confidence
 /// high - size, vtables and every sub-object offset are literal.
-pub unsafe fn fn_80a45c30() -> usize {
+pub unsafe fn class_init_80a45c30() -> usize {
     let actor = call1(EN59_FN_801628C0, 0xAE0) as usize;
     if actor != 0 {
         call1(EN59_FN_80094E80, actor as u32);

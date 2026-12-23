@@ -10,6 +10,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaLiftRemoconSeesaw};
 use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftRemoconSeesawRecord};
 
 
 /// Constructs the `0x560`-byte `remo_lift` actor in place.
@@ -37,7 +38,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - every store and constructor call is explicit.
-pub unsafe fn fn_806d15a0(actor: usize) -> usize {
+pub unsafe fn da_lift_remocon_seesaw_c(actor: usize) -> usize {
     abi_call1!(0x8006_6FC0, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, 0x8030_73C0);
     abi_call1!(0x800D_B130, actor + 0x3D0);
@@ -378,7 +379,7 @@ pub unsafe fn fn_806d1d30(actor: usize) {
 /// # Confidence
 /// medium - the two clamps and both constants are explicit; the float
 /// prototype is `// inferred:` from the `(double)` casts in the C.
-pub unsafe fn fn_806d1e70(actor: usize) -> u32 {
+pub unsafe fn calculate_angle(actor: usize) -> u32 {
     let angle = call_f32x2_u32(
         0x800B_3980,
         platform::read_f32(crate::platform::rel(0x807C_B4F0)),
@@ -454,7 +455,7 @@ pub unsafe fn fn_806d1670(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `lbz`+`extsb`, the two `lfs` constants (`5.0f32`,
 /// `1.0f32`) and the tail branch are literal.
-pub unsafe fn fn_806d1ed0(this: usize) -> u32 {
+pub unsafe fn calculate_initial_angle(this: usize) -> u32 {
     let value = DaLiftRemoconSeesaw::at(this).rider_slot() as i32;
     call_f32x2_u32(
         0x800B_3980,
@@ -575,7 +576,8 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
 /// `0` while `+0x52C` is still non-zero.
 ///
 /// # Side effects
-/// When the gate passes it clears `+0x52C`, calls `0x800B3750(riders, 0, 0x14)`,
+/// When `riders >= 0` and the gate at `0x80043A30` passes, it clears `+0x52C`.
+/// Once `+0x52C` is zero and `riders != -1`, it calls `0x800B3750(riders, 0, 0x14)`,
 /// posts sound `0x2A7` through `0x80198C30`, and resets `+0x534`/`+0x53C`.
 ///
 /// # Safety
@@ -651,8 +653,8 @@ pub unsafe fn fn_806d2330(actor: usize) {
 /// three-frame debounce it computes the pointer angle through `0x806D1ED0`,
 /// checks it against a `±910` band around the centre `+0x54C`, and then walks
 /// the current angle `+0x54A` toward the clamped target (`±0x1A2C`) one `0x600`
-/// quantum at a time. Each completed move plays cue `683`, resets the
-/// eight-tick counter and rumbles every player in the incoming mask. The angle
+/// quantum at a time. Each completed move plays cue `683` and rumbles every player in the
+/// incoming mask. The angle
 /// is mirrored, negated, into the model yaw `+0x104`.
 ///
 /// # Original
@@ -720,7 +722,7 @@ pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
 
     // Clamped target angle (-0x1A2B..0x1A2C) and its quantum index.
     let target_index = if rider_present {
-        (crate::platform::in_frame(crate::platform::rel(0x806D_1E70u32), || fn_806d1e70(this)) as u16 as i16 as i32) / 1536
+        (crate::platform::in_frame(crate::platform::rel(0x806D_1E70u32), || calculate_angle(this)) as u16 as i16 as i32) / 1536
     } else {
         0
     } as i16;
@@ -876,7 +878,7 @@ pub unsafe fn fn_806d21a0(this: usize) -> u32 {
 ///
 /// # Side effects
 /// Calls the mask driver `0x800441E0(this, &out)`, up to two `0x806D21D0`
-/// release attempts, the centre probe [`fn_806d1ed0`], the mount cue
+/// release attempts, the centre probe [`calculate_initial_angle`], the mount cue
 /// `0x80198C30(*(0x80429D60), 0x2A6, position, 0x80069530(rider))`, the seat
 /// effect [`fn_806d21a0`], `0x806D22B0(this)` and finally [`fn_806d1ef0`] unless
 /// the main.dol byte `*(0x80429D48) + 0xBCB` is non-zero.
@@ -916,7 +918,7 @@ pub unsafe fn fn_806d2390(this: usize) {
         if (DaLiftRemoconSeesaw::at(this).rider_slot()) < 0 {
             DaLiftRemoconSeesaw::at(this).set_move_wanted(0);
             DaLiftRemoconSeesaw::at(this).set_rider_slot((cached) as i8);
-            DaLiftRemoconSeesaw::at(this).set_beam_centre((fn_806d1ed0(this) as u16) as i16);
+            DaLiftRemoconSeesaw::at(this).set_beam_centre((calculate_initial_angle(this) as u16) as i16);
             DaLiftRemoconSeesaw::at(this).set_release_flag(1);
             let handle = abi_call1!(
                 0x8006_9530,
@@ -949,7 +951,7 @@ pub unsafe fn fn_806d2390(this: usize) {
 
 /// Releases the player slot named at `+0x430` and raises id `0` for it.
 ///
-/// The sibling of [`fn_806d0780`] with the pending word at `+0x53C` and the
+/// The sibling of [`release_rider_slot`] with the pending word at `+0x53C` and the
 /// release id `0`: `-1` clears the pending word, otherwise the scene record at
 /// `0x8042A320 + slot * 0x23C` is released when `+0x381` is zero or `+0x368`
 /// equals `0`. Called at the end of the translated [`fn_806d2390`].
@@ -984,9 +986,9 @@ pub unsafe fn fn_806d22b0(this: usize) {
     } else if DaLiftRemoconSeesaw::at(this).release_flag() != 0 {
         let players = platform::read_u32(0x8042_A320) as usize;
         let record = players + slot as i32 as usize * 0x23C;
-        if platform::read_u8(record + 0x381) == 0 {
+        if DaLiftRemoconSeesawRecord::at(record as usize).unk_381() == 0 {
             release = true;
-        } else if platform::read_u32(record + 0x368) == 0 {
+        } else if DaLiftRemoconSeesawRecord::at(record as usize).unk_368() == 0 {
             release = true;
         }
     }

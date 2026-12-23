@@ -232,7 +232,7 @@ pub unsafe fn fn_80ab7210(actor: usize, free_flag: i32) -> usize {
 /// `state` must be a valid state object or null.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80ab4fc0`] and [`fn_80ab6a50`].
+/// high - byte-identical to [`fn_80ab4fc0`] and [`da_en_land_barrel_create_80ab6a50`].
 pub unsafe fn fn_80ab7570(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);

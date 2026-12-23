@@ -16,14 +16,14 @@
 //! | `0x80040800` | `fn_80040800` | [`crate::runtime::cpp`] |
 //! | `0x800408C0` | `fn_800408c0` | [`crate::runtime::cpp`] |
 //! | `0x800483F0` | `fn_800483f0` | [`crate::runtime::cpp`] (appended) |
-//! | `0x80048C40` | `fn_80048c40` | [`crate::game::player`] |
-//! | `0x8004B160` | `fn_8004b160` | [`crate::game::player`] |
-//! | `0x8004B1A0` | `fn_8004b1a0` | [`crate::game::player`] |
-//! | `0x8004B1C0` | `fn_8004b1c0` | [`crate::game::player`] |
-//! | `0x8004B520` | `fn_8004b520` | [`crate::game::player`] |
-//! | `0x8004BF00` | `fn_8004bf00` | [`crate::game::player`] |
+//! | `0x80048C40` | `da_pl_base_set_vs_pl_hip_attack_effect` | [`crate::game::player`] |
+//! | `0x8004B160` | `da_pl_base_check_saka_reverse` | [`crate::game::player`] |
+//! | `0x8004B1A0` | `da_pl_base_is_saka` | [`crate::game::player`] |
+//! | `0x8004B1C0` | `da_pl_base_is_slip_saka` | [`crate::game::player`] |
+//! | `0x8004B520` | `da_pl_base_get_saka_stop_accele` | [`crate::game::player`] |
+//! | `0x8004BF00` | `da_pl_base_get_power_change_type` | [`crate::game::player`] |
 //! | `0x8004BF80` | `fn_8004bf80` | [`crate::game::player`] |
-//! | `0x8004CD20` | `fn_8004cd20` | [`crate::game::player`] |
+//! | `0x8004CD20` | `da_pl_base_set_sand_funsui_land_effect` | [`crate::game::player`] |
 //! | `0x8004DE30` | `fn_8004de30` | [`crate::runtime::cpp`] (appended) |
 //! | `0x80041C00` | `fn_80041c00` | [`crate::game::actors::dokan`] |
 //! | `0x80041D40` | `fn_80041d40` | [`crate::game::actors::dokan`] |
@@ -1116,7 +1116,7 @@ pub unsafe fn fn_80069d70(this: u32, free_it: i32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x8007C950`.
 /// - Address: `0x8007C950`, extent `0x64` bytes (end `0x8007C9B4`), ending at the `bclr 20,0`.
 /// - Table: slot `0` of `0x802EF8B0` (word at `0x802EF8B0`), the four-entry
-///   comparator table indexed by the selection byte in `fn_8007ca90`.
+///   comparator table indexed by the selection byte in `d_bg_c_update_player_scroll_extents`.
 /// - Observed: `stwu r1,-0x20`; `r5 = r3`, `r31 = r4`; loads
 ///   `G_CAMERA_OWNER` (`r13-0x58B0`); calls `0x8007C7D0` twice with `r3` =
 ///   manager and `f1` = each actor's `+0x152C` float; `fmr f31` the first
@@ -1142,8 +1142,8 @@ pub unsafe fn fn_80069d70(this: u32, free_it: i32) -> u32 {
 /// CR bit are literal.
 pub unsafe fn fn_8007c950(a: u32, b: u32) -> u32 {
     let manager = read_u32(crate::game::stage::G_CAMERA_OWNER) as usize;
-    let first = crate::game::stage::fn_8007c7d0(read_f32(a as usize + 0x152C), manager);
-    let second = crate::game::stage::fn_8007c7d0(read_f32(b as usize + 0x152C), manager);
+    let first = crate::game::stage::camera_depth_nudge_outside_x_window(read_f32(a as usize + 0x152C), manager);
+    let second = crate::game::stage::camera_depth_nudge_outside_x_window(read_f32(b as usize + 0x152C), manager);
     (first > second) as u32
 }
 
@@ -1153,7 +1153,7 @@ pub unsafe fn fn_8007c950(a: u32, b: u32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x8007C9C0`.
 /// - Address: `0x8007C9C0`, extent `0x64` bytes (end `0x8007CA24`), ending at the `bclr 20,0`.
 /// - Table: slot `2` of `0x802EF8B0` (word at `0x802EF8B8`), the four-entry
-///   comparator table indexed by the selection byte in `fn_8007ca90`.
+///   comparator table indexed by the selection byte in `d_bg_c_update_player_scroll_extents`.
 /// - Observed: the same body as [`fn_8007c950`], except the final
 ///   `rlwinm r3,r3,1,31,31` extracts the less-than bit instead of the
 ///   greater-than bit.
@@ -1175,8 +1175,8 @@ pub unsafe fn fn_8007c950(a: u32, b: u32) -> u32 {
 /// high - only the extracted CR bit differs from [`fn_8007c950`].
 pub unsafe fn fn_8007c9c0(a: u32, b: u32) -> u32 {
     let manager = read_u32(crate::game::stage::G_CAMERA_OWNER) as usize;
-    let first = crate::game::stage::fn_8007c7d0(read_f32(a as usize + 0x152C), manager);
-    let second = crate::game::stage::fn_8007c7d0(read_f32(b as usize + 0x152C), manager);
+    let first = crate::game::stage::camera_depth_nudge_outside_x_window(read_f32(a as usize + 0x152C), manager);
+    let second = crate::game::stage::camera_depth_nudge_outside_x_window(read_f32(b as usize + 0x152C), manager);
     (first < second) as u32
 }
 
@@ -2429,7 +2429,7 @@ pub unsafe fn fn_80045f40(this: u32, pair_a: u32, pair_b: u32) {
             read_u32(pair_b as usize + 4),
         ],
     );
-    crate::stage::bg_ctr::fn_8007fad0(
+    crate::stage::bg_ctr::d_bg_ctr_set_vec2(
         this.wrapping_add(0x3E0),
         this,
         first.as_ptr() as usize,

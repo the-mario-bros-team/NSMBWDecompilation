@@ -1,0 +1,17 @@
+{
+  "name": "goombaLargeBaseNode_c",
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30"
+    }
+  ]
+}

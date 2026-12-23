@@ -1,0 +1,11 @@
+{
+  "name": "boomerangbrosChild_c",
+  "fields": [
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_410"
+    }
+  ]
+}

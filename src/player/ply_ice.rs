@@ -340,7 +340,7 @@ pub unsafe fn wm_map_object_exit_if_flagged(object: usize) -> bool {
 /// medium - every call and offset is literal; this is the `+0x3B0` variant of
 /// wave 94's `+0x3EC` loader and the two `r13 - 0x62E8`/`- 0x62E4` name slots
 /// are read as word pointers.
-pub unsafe fn fn_8014aaf0(object: usize) {
+pub unsafe fn da_ply_ice_create_model(object: usize) {
     platform::call5(
         W94_FUN_800690C0,
         (object + 0x394) as u32,
@@ -423,7 +423,7 @@ pub unsafe fn fn_8014aaf0(object: usize) {
 ///
 /// # Confidence
 /// medium - the body is one call, but the argument is implicit in the export.
-pub unsafe fn fn_8014b000(this: usize) {
+pub unsafe fn da_ply_ice_call_back_foot(this: usize) {
     platform::call1(W101_FUN_8014AFC0, this as u32);
 }
 
@@ -448,7 +448,7 @@ pub unsafe fn fn_8014b000(this: usize) {
 ///
 /// # Confidence
 /// medium - the body is one call, but the argument is implicit in the export.
-pub unsafe fn fn_8014b020(this: usize) {
+pub unsafe fn da_ply_ice_call_back_head(this: usize) {
     platform::call1(W101_FUN_8014AFC0, this as u32);
 }
 
@@ -473,7 +473,7 @@ pub unsafe fn fn_8014b020(this: usize) {
 ///
 /// # Confidence
 /// medium - the body is one call, but the argument is implicit in the export.
-pub unsafe fn fn_8014b040(this: usize) {
+pub unsafe fn da_ply_ice_call_back_wall(this: usize) {
     platform::call1(W101_FUN_8014AFC0, this as u32);
 }
 
@@ -510,7 +510,7 @@ pub unsafe fn fn_8014b040(this: usize) {
 /// # Confidence
 /// medium - every threshold and store is literal; the `+0x514` bit roles and
 /// the sound id `6` are inferred.
-pub unsafe fn fn_8014ac10(object: usize) {
+pub unsafe fn da_ply_ice_execute_action(object: usize) {
     let owner = platform::call1(FUN_80162590, object as u32);
     if owner == 0 {
         platform::call1(FUN_80162510, object as u32);

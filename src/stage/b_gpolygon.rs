@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaBGpolygon, FBase, SSceneColliderS, SSelectionRecordS};
 use crate::game::bases::*;
 
@@ -38,8 +39,8 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the two nibble extracts, the `* 0x3C` scale and the `0x80648550`
 /// call are literal (`rlwinm 12,28,31` = `(flags >> 20) & 0xF`,
-/// `rlwinm 8,28,31` = `(flags >> 24) & 0xF`, as in `fn_80648300`).
-pub unsafe fn fn_80649010(this: usize) {
+/// `rlwinm 8,28,31` = `(flags >> 24) & 0xF`, as in `b_gpolygon_arm_upward_pitch`).
+pub unsafe fn da_b_gpolygon_initialize_state_switch_auto_scr_down_wait(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let flags = FBase::at(this).params();
     let low = (((flags >> 20) & 0xF) as u16).wrapping_mul(0x3C);
@@ -84,7 +85,7 @@ pub unsafe fn fn_80649010(this: usize) {
 /// high - all 215 words decode, the 8-byte phase table `0x807C8518` and every
 /// float are read out of the image, and both `qr3` loads are `(f32)(u16)` under
 /// `GQR3 = 0x00050005`.
-pub unsafe fn fn_80648cb0(this: usize) {
+pub unsafe fn da_b_gpolygon_execute_state_wait_auto_scroll(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let base_actor = DBaseActor::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_8510)); // 1/256
@@ -220,8 +221,8 @@ pub unsafe fn fn_80648cb0(this: usize) {
 /// medium-high - the two `fcmpo` guards, the `1.8`/`8.0` constants
 /// (`0x807C_8514`/`0x807C_847C`), the zero check against `0x807C_850C` and the
 /// `(int)(short)` clamp are literal; `0x8064_8470`'s float argument and the cue
-/// role of the driver slot are inferred from the sibling `fn_806485c0`.
-pub unsafe fn fn_806488e0(this: usize) {
+/// role of the driver slot are inferred from the sibling `b_gpolygon_ramp_pitch`.
+pub unsafe fn da_b_gpolygon_execute_state_auto_scroll(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let height = DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8();
     b_gpolygon.set_unk_1a49c(height);
@@ -261,7 +262,7 @@ pub unsafe fn fn_806488e0(this: usize) {
 
     if DBg::at(screen as usize).unk_9002c() == 3 && b_gpolygon.unk_1a4b4() != 0.0 {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let cue_height = DBg::at(camera as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
@@ -285,9 +286,9 @@ pub unsafe fn fn_806488e0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// In direction `0` runs [`fn_80648770`]; in direction `1` adds the step and
+/// In direction `0` runs [`b_gpolygon_shift_scan_mask`]; in direction `1` adds the step and
 /// clamps at `|+0x1A4B0|`; otherwise subtracts the step and clamps at
-/// `0x807C850C` (`0.0`), releasing [`fn_80648770`] once the latch clears.
+/// `0x807C850C` (`0.0`), releasing [`b_gpolygon_shift_scan_mask`] once the latch clears.
 /// Both moving directions post cue `0x305`/`0x306` through the `0x80429D64`
 /// driver slot `+0x2C` while `+0x1A4F9` is clear. The tail writes `+0x1A49C`,
 /// runs `0x80648470` and forwards the height pair to `0x800E4550` with
@@ -302,15 +303,15 @@ pub unsafe fn fn_806488e0(this: usize) {
 /// `0x800E4550` argument split were checked against the raw words. Ghidra
 /// prints `_DAT_80429E00 + 0x4C` as a flat float, but the code loads the
 /// pointer at `0x80429E00` first (the same `lwz` appears in
-/// [`fn_806485c0`]); `0x8042A078` is the low half of the `0x8042A078`/
+/// [`b_gpolygon_ramp_pitch`]); `0x8042A078` is the low half of the `0x8042A078`/
 /// `0x8042A07C` mask and is passed as the first integer argument.
-pub unsafe fn fn_80648aa0(this: usize) {
+pub unsafe fn da_b_gpolygon_execute_state_switch(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let base_actor = DBaseActor::at(this);
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let camera = platform::read_u32(0x8042_9E00) as usize;
         let height = DBg::at(camera as usize).unk_4c()
@@ -319,7 +320,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
     };
 
     if b_gpolygon.unk_1a4f6() == 0 {
-        fn_80648770(this);
+        b_gpolygon_shift_scan_mask(this);
     } else if b_gpolygon.unk_1a4f6() == 1 {
         let risen = b_gpolygon.unk_1a4b8() + b_gpolygon.unk_1a4b4();
         b_gpolygon.set_unk_1a4b8(risen);
@@ -341,7 +342,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
             cue(0x306);
         }
         if b_gpolygon.unk_1a4f6() != 0 {
-            fn_80648770(this);
+            b_gpolygon_shift_scan_mask(this);
         }
     }
 
@@ -393,7 +394,7 @@ pub unsafe fn fn_80648aa0(this: usize) {
 /// high - the `fmuls` by `0x807C8484` (`0.5`), the `fcmpo` against
 /// `0x807C8538` (`-8.0`), the `+0xB0` reload and both call targets are literal;
 /// only the `f2`/`f0` roles were checked against the raw `ec420032`/`ec211028`.
-pub unsafe fn fn_80649190(this: usize) {
+pub unsafe fn da_b_gpolygon_execute_state_switch_auto_scr_reserve_up(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let step = platform::read_f32(crate::platform::rel(0x807C_8484)) * b_gpolygon.unk_1a4b4(); // 0.5
     let mut offset = b_gpolygon.unk_1a4b8() - step;
@@ -405,7 +406,7 @@ pub unsafe fn fn_80649190(this: usize) {
         b_gpolygon.set_unk_1a4b8(offset);
         clamped = true;
     }
-    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
+    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || b_gpolygon_advance_sine_sample(this))
         + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
     if clamped {
@@ -443,9 +444,9 @@ pub unsafe fn fn_80649190(this: usize) {
 /// high - the `lhz`/`sth` pair makes `+0x1A4EE` unsigned, the decrement is
 /// guarded by its own non-zero test, and both message addresses are literal;
 /// Ghidra's `(short)` cast on that counter is wrong and was not copied.
-pub unsafe fn fn_80649380(this: usize) {
+pub unsafe fn da_b_gpolygon_execute_state_switch_auto_scr_up_wait(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
-    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
+    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || b_gpolygon_advance_sine_sample(this))
         + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
 
@@ -491,9 +492,9 @@ pub unsafe fn fn_80649380(this: usize) {
 /// high - the `li r4,1` step argument, the `== 2` gate and the message address
 /// are literal; the call order (latch first, then the two float helpers) is the
 /// raw `bl` order at `0x8064957C`/`0x80649588`/`0x806495A4`.
-pub unsafe fn fn_80649560(this: usize) {
+pub unsafe fn da_b_gpolygon_execute_state_switch_auto_scr_down_move(this: usize) {
     let latch = abi_call2!(crate::platform::rel(0x8064_85C0), this, 1u32);
-    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this))
+    let height = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || b_gpolygon_advance_sine_sample(this))
         + (DBaseActor::at(this).pos().y() + DaBGpolygon::at(this).unk_1a4b8());
     call_f32_u32(crate::platform::rel(0x8064_8470), height, this as u32);
     if latch == 2 {
@@ -501,10 +502,10 @@ pub unsafe fn fn_80649560(this: usize) {
     }
 }
 
-/// Advances the bob height with [`fn_80648710`]'s sine and re-publishes it.
+/// Advances the bob height with [`b_gpolygon_advance_sine_sample`]'s sine and re-publishes it.
 ///
-/// Computes `phase + ([+0xB0] + [+0x1A4B8])`, passes it to [`fn_80648470`],
-/// and then, when [`fn_80648550`] reports mode `2`, decrements the `+0x1A4EE`
+/// Computes `phase + ([+0xB0] + [+0x1A4B8])`, passes it to [`b_gpolygon_publish_bob_height`],
+/// and then, when [`b_gpolygon_classify_pad_byte`] reports mode `2`, decrements the `+0x1A4EE`
 /// countdown and fires the `+0x394` vtable slot `+0x18` with `0x80827E50`
 /// when `+0x1A4E0 == 1` or when the countdown reached zero. Finally it stores
 /// the fresh mode back into `+0x1A4E0`.
@@ -522,8 +523,8 @@ pub unsafe fn fn_80649560(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Advances `+0x1A4EA` (through `fn_80648710`), writes `+0x4CC`/`+0x504`
-/// (through `fn_80648470`), decrements `+0x1A4EE`, may dispatch the `+0x18`
+/// Advances `+0x1A4EA` (through `b_gpolygon_advance_sine_sample`), writes `+0x4CC`/`+0x504`
+/// (through `b_gpolygon_publish_bob_height`), decrements `+0x1A4EE`, may dispatch the `+0x18`
 /// slot, and writes `+0x1A4E0`.
 ///
 /// # Safety
@@ -533,14 +534,14 @@ pub unsafe fn fn_80649560(this: usize) {
 /// high - the `fadds`/`fadds` chain, the `cmpi 2`, the `addi -1` on the
 /// halfword, the `cmpi 1`/`cmpi 0` pair (both lead to the same
 /// `0x80827E50` call), and the final store are literal. The `+0x394` dispatch
-/// matches the `vmethod1` shape already used by `fn_8063d260`.
-pub unsafe fn fn_80649090(this: usize) {
+/// matches the `vmethod1` shape already used by `point_result_multi_execute_state_play_point_calc`.
+pub unsafe fn da_b_gpolygon_execute_state_switch_auto_scr_down_wait(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
-    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
+    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || b_gpolygon_advance_sine_sample(this));
     let value = phase + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
-    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
+    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || b_gpolygon_publish_bob_height(value, this));
 
-    if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this)) == 2 {
+    if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || b_gpolygon_classify_pad_byte(this)) == 2 {
         let countdown = b_gpolygon.unk_1a4ee();
         if countdown != 0 {
             b_gpolygon.set_unk_1a4ee(countdown - 1);
@@ -552,14 +553,14 @@ pub unsafe fn fn_80649090(this: usize) {
             vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7E50));
         }
     }
-    let mode = crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this));
+    let mode = crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || b_gpolygon_classify_pad_byte(this));
     b_gpolygon.set_unk_1a4e0(mode);
 }
 
 /// Steps the `+0x1A4B8` height once and re-publishes it, with the mode dispatch.
 ///
-/// Runs [`fn_806485c0`] with `silent = 1`, advances the height through
-/// [`fn_80648710`] and [`fn_80648470`], and then, when [`fn_80648550`] reports
+/// Runs [`b_gpolygon_ramp_pitch`] with `silent = 1`, advances the height through
+/// [`b_gpolygon_advance_sine_sample`] and [`b_gpolygon_publish_bob_height`], and then, when [`b_gpolygon_classify_pad_byte`] reports
 /// mode `2` and the step helper returned `1`, fires the `+0x394` slot `+0x18`
 /// with `0x80827ED0`. Outside mode `2`, a non-negative `+0x1A4B8` fires it
 /// with `0x80827F50`.
@@ -577,8 +578,8 @@ pub unsafe fn fn_80649090(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x1A4B8` (through `fn_806485c0`), `+0x4CC`/`+0x504` (through
-/// `fn_80648470`), and may dispatch one `+0x18` state descriptor.
+/// Writes `+0x1A4B8` (through `b_gpolygon_ramp_pitch`), `+0x4CC`/`+0x504` (through
+/// `b_gpolygon_publish_bob_height`), and may dispatch one `+0x18` state descriptor.
 ///
 /// # Safety
 /// `this` must be live and the `+0x394` vtable slot `+0x18` must be callable.
@@ -587,14 +588,14 @@ pub unsafe fn fn_80649090(this: usize) {
 /// high - the `li r4,1` before `0x806485C0`, the `cmpi 2`/`cmpi 1` nesting,
 /// the two descriptors `0x80827ED0`/`0x80827F50`, and the folded
 /// `fcmpo`+`cror` test `0.0 <= [+0x1A4B8]` are literal.
-pub unsafe fn fn_80649280(this: usize) {
+pub unsafe fn da_b_gpolygon_execute_state_switch_auto_scr_up_move(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
-    let stepped = crate::platform::in_frame(crate::platform::rel(0x8064_85C0u32), || fn_806485c0(this, 1));
-    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
+    let stepped = crate::platform::in_frame(crate::platform::rel(0x8064_85C0u32), || b_gpolygon_ramp_pitch(this, 1));
+    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || b_gpolygon_advance_sine_sample(this));
     let value = phase + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
-    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
+    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || b_gpolygon_publish_bob_height(value, this));
 
-    if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || fn_80648550(this)) == 2 {
+    if crate::platform::in_frame(crate::platform::rel(0x8064_8550u32), || b_gpolygon_classify_pad_byte(this)) == 2 {
         if stepped == 1 {
             vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7ED0));
         }
@@ -607,7 +608,7 @@ pub unsafe fn fn_80649280(this: usize) {
 ///
 /// Computes `+0x1A4B8 + 0.5 * +0x1A4B4` in double precision, rounds to single,
 /// and clamps it to `8.0 + +0x1A4B0`. It then re-publishes the height through
-/// [`fn_80648710`] and [`fn_80648470`], and fires the `+0x394` slot `+0x18`
+/// [`b_gpolygon_advance_sine_sample`] and [`b_gpolygon_publish_bob_height`], and fires the `+0x394` slot `+0x18`
 /// with `0x80827F50` when the clamp triggered.
 ///
 /// # Original
@@ -623,7 +624,7 @@ pub unsafe fn fn_80649280(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x1A4B8`, `+0x4CC`/`+0x504` (through `fn_80648470`), and may
+/// Writes `+0x1A4B8`, `+0x4CC`/`+0x504` (through `b_gpolygon_publish_bob_height`), and may
 /// dispatch one `+0x18` state descriptor.
 ///
 /// # Safety
@@ -634,7 +635,7 @@ pub unsafe fn fn_80649280(this: usize) {
 /// sharing those bits), the `fmul`/`fadd`/`frsp` triple, the `8.0`
 /// (`0x807C847C`) limit bias, and the `clamped` flag in `r31` that selects the
 /// `0x80827F50` dispatch are literal.
-pub unsafe fn fn_80649460(this: usize) {
+pub unsafe fn da_b_gpolygon_execute_state_switch_auto_scr_reserve_down(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let limit = platform::read_f32(crate::platform::rel(0x807C_847C)) + b_gpolygon.unk_1a4b0();
     // observed: `lfd` 0.5, `fmul`, double `fadd`, `frsp`.
@@ -647,9 +648,9 @@ pub unsafe fn fn_80649460(this: usize) {
         clamped = true;
     }
 
-    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || fn_80648710(this));
+    let phase = crate::platform::in_frame(crate::platform::rel(0x8064_8710u32), || b_gpolygon_advance_sine_sample(this));
     let value = phase + (DBaseActor::at(this).pos().y() + b_gpolygon.unk_1a4b8());
-    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || fn_80648470(value, this));
+    crate::platform::in_frame(crate::platform::rel(0x8064_8470u32), || b_gpolygon_publish_bob_height(value, this));
 
     if clamped {
         vmethod1(this + DaBGpolygon::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_7F50));
@@ -680,7 +681,7 @@ pub unsafe fn fn_80649460(this: usize) {
 /// # Confidence
 /// high - the null test, the unconditional destructor, the signed `amount > 0`
 /// test and the two callees are literal.
-pub unsafe fn fn_80649fd0(this: usize, amount: i32) -> usize {
+pub unsafe fn b_gpolygon_destroy_owner(this: usize, amount: i32) -> usize {
     if this != 0 {
         // unknown: 0x8015F800 is the shared destructor entry; the 0 is its
         // release-mode word.
@@ -832,7 +833,7 @@ pub unsafe fn fn_8064a120(interface: usize, object: u32) -> u32 {
 /// medium - the two guards and the return values are literal; the meaning of
 /// the `0x800643F0`/`0x80064F50` queries is `// inferred:` from their use as
 /// player liveness and state tests.
-pub unsafe fn fn_80647b50(this: usize) -> u32 {
+pub unsafe fn b_gpolygon_local_player_can_join(this: usize) -> u32 {
     if platform::call1(0x8006_43F0, this as u32) == 0 {
         return 0;
     }
@@ -871,7 +872,7 @@ pub unsafe fn fn_80647b50(this: usize) -> u32 {
 /// medium - every store and call is literal; `0x80647E60` is left as an address
 /// call because its 512-byte export was not reconstructed in this pass, and the
 /// `+0x1A4DC` role is `// inferred:` from the table lookup.
-pub unsafe fn fn_80648260(this: usize, flags: u32) {
+pub unsafe fn b_gpolygon_move_pitch_toward_table(this: usize, flags: u32) {
     let b_gpolygon = DaBGpolygon::at(this);
     // unknown: 0x80647E60 rewrites the actor's five-word position record.
     abi_call3!(crate::platform::rel(0x8064_7E60), this, flags, 1);
@@ -906,7 +907,7 @@ pub unsafe fn fn_80648260(this: usize, flags: u32) {
 /// # Side effects
 /// Applies `0x80647E60` with `param_3 = 0`, stores `((flags >> 24) & 0xF) * 10`
 /// at `+0x1A4F0` and, in phase `0`, sets `+0x1A4BC` from `0x807C8508`, moves the
-/// shared screen base height through [`fn_80648440`], sets the base flag to
+/// shared screen base height through [`b_gpolygon_publish_height_both_slots`], sets the base flag to
 /// `3`, stores `+0x1A4DC = 0x1F` and calls the `+0x60` virtual slot `+0x20`.
 ///
 /// # Safety
@@ -915,14 +916,14 @@ pub unsafe fn fn_80648260(this: usize, flags: u32) {
 /// # Confidence
 /// medium - all constants and stores are literal; the pitch and cooldown roles
 /// of `+0x1A4BC`/`+0x1A4DC` are `// inferred:` from the two sibling bodies.
-pub unsafe fn fn_80648300(this: usize, flags: u32) {
+pub unsafe fn b_gpolygon_arm_upward_pitch(this: usize, flags: u32) {
     let b_gpolygon = DaBGpolygon::at(this);
     abi_call3!(crate::platform::rel(0x8064_7E60), this, flags, 0);
     b_gpolygon.set_unk_1a4f0((((flags >> 24) & 0xF) as u16) * 10);
     let lift = platform::read_f32(crate::platform::rel(0x807C_8508));
     if b_gpolygon.unk_1a4d0() == 0 {
         b_gpolygon.set_unk_1a4bc(lift);
-        fn_80648440((DBaseActor::at(this).pos().y() - lift) as f64, this);
+        b_gpolygon_publish_height_both_slots((DBaseActor::at(this).pos().y() - lift) as f64, this);
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(3);
         b_gpolygon.set_unk_1a4dc(0x1F);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
@@ -947,7 +948,7 @@ pub unsafe fn fn_80648300(this: usize, flags: u32) {
 ///
 /// # Side effects
 /// Applies `0x80647E60` with `param_3 = 0` and, in phase `0`, sets `+0x1A4BC`
-/// from `0x807C847C`, moves the base height through [`fn_80648440`] and sets
+/// from `0x807C847C`, moves the base height through [`b_gpolygon_publish_height_both_slots`] and sets
 /// the shared base flag to `4`.
 ///
 /// # Safety
@@ -956,14 +957,14 @@ pub unsafe fn fn_80648300(this: usize, flags: u32) {
 /// # Confidence
 /// medium - the guard and every store are literal; the flag value `4` is
 /// `// inferred:` as the downward variant of the `3` written by
-/// [`fn_80648300`].
-pub unsafe fn fn_806483b0(this: usize, flags: u32) {
+/// [`b_gpolygon_arm_upward_pitch`].
+pub unsafe fn b_gpolygon_arm_downward_pitch(this: usize, flags: u32) {
     let b_gpolygon = DaBGpolygon::at(this);
     abi_call3!(crate::platform::rel(0x8064_7E60), this, flags, 0);
     let drop = platform::read_f32(crate::platform::rel(0x807C_847C));
     if b_gpolygon.unk_1a4d0() == 0 {
         b_gpolygon.set_unk_1a4bc(drop);
-        fn_80648440((DBaseActor::at(this).pos().y() - drop) as f64, this);
+        b_gpolygon_publish_height_both_slots((DBaseActor::at(this).pos().y() - drop) as f64, this);
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(4);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let restart = platform::read_u32(vtable + 0x20) as usize;
@@ -993,7 +994,7 @@ pub unsafe fn fn_806483b0(this: usize, flags: u32) {
 ///
 /// # Confidence
 /// high - the single guard and both stores are literal.
-pub unsafe fn fn_80648440(value: f64, this: usize) {
+pub unsafe fn b_gpolygon_publish_height_both_slots(value: f64, this: usize) {
     if DaBGpolygon::at(this).unk_1a4e4() != 0 {
         return;
     }
@@ -1026,7 +1027,7 @@ pub unsafe fn fn_80648440(value: f64, this: usize) {
 /// # Confidence
 /// medium - the shifts, masks and return values are literal; the meaning of the
 /// two `0x8042A078` words is `// inferred:` as the two halves of the mask.
-pub unsafe fn fn_80648550(this: usize) -> u32 {
+pub unsafe fn b_gpolygon_classify_pad_byte(this: usize) -> u32 {
     let slot = DaBGpolygon::at(this).unk_1a4f7();
     if slot == 0 {
         return 0;
@@ -1071,12 +1072,12 @@ pub unsafe fn fn_80648550(this: usize) -> u32 {
 /// # Confidence
 /// medium - the arithmetic, clamps and cue ids are literal; the driver slot and
 /// the `+0x1A4F9` mute flag are `// inferred:`.
-pub unsafe fn fn_806485c0(this: usize, silent: u32) -> u32 {
+pub unsafe fn b_gpolygon_ramp_pitch(this: usize, silent: u32) -> u32 {
     let b_gpolygon = DaBGpolygon::at(this);
     let limit = platform::read_f32(crate::platform::rel(0x807C_850C));
     let cue = |id: u32| {
         let driver = platform::read_u32(0x8042_9D64) as usize;
-        let vtable = platform::read_u32(driver) as usize;
+        let vtable = SVtableObjectS::at(driver as usize).vtable() as usize;
         let play = platform::read_u32(vtable + 0x2C) as usize;
         let height = DBg::at(platform::read_u32(0x8042_9E00) as usize).unk_4c()
             - (b_gpolygon.unk_1a49c() - b_gpolygon.unk_1a4bc());
@@ -1140,7 +1141,7 @@ pub unsafe fn fn_806485c0(this: usize, silent: u32) -> u32 {
 /// # Confidence
 /// high - the four strings, the 8-entry direction table and every bitfield mask
 /// are literal; the 64-bit pair from `0x800E45C0` is stored word for word.
-pub unsafe fn fn_80647e60(this: usize, packed: u32, reset: i32) {
+pub unsafe fn b_gpolygon_spawn_packed_actor(this: usize, packed: u32, reset: i32) {
     let b_gpolygon = DaBGpolygon::at(this);
     let base_actor = DBaseActor::at(this);
     let first_flag = platform::read_u8(0x8042_9D18);
@@ -1230,7 +1231,7 @@ pub unsafe fn fn_80647e60(this: usize, packed: u32, reset: i32) {
 /// 64-bit shift pair exactly), but the roles of the two masks, the 64-bit word
 /// and the `0x8042A078` selection record are `// unknown:`, so only the data flow
 /// is provable.
-pub unsafe fn fn_80648770(this: usize) {
+pub unsafe fn b_gpolygon_shift_scan_mask(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     // unknown: [0x8042A078] is a main.dol pointer to a two-word selection record.
     let selection = platform::read_u32(0x8042_A078) as usize;
@@ -1298,7 +1299,7 @@ pub unsafe fn fn_80648770(this: usize) {
 /// height `[0x80429DD0] + 0x8FE64` into `+0xAC`, and picks the depth `+0xB4`
 /// and `+0x1A4A0` from `0x807C846C` (`6016.0`), `0x807C8470` (`7100.0`) or
 /// `0x807C8474` (`4.0`) according to the state byte `+0x1A4FA`. It then feeds
-/// the height to [`fn_80648440`], builds a stack copy of `(+0xAC, +0xB0, +0xB4)`,
+/// the height to [`b_gpolygon_publish_height_both_slots`], builds a stack copy of `(+0xAC, +0xB0, +0xB4)`,
 /// derives the screen-space pair `+0x1A4C0`/`+0x1A4C4`, and - while the
 /// `+0x1A4D8` guard is clear - shifts the copy and `+0x1A4C4` down by `8.0`
 /// (`0x807C847C`) and submits the pairs to `0x800EAA00`/`0x800EBBE0`.
@@ -1318,7 +1319,7 @@ pub unsafe fn fn_80648770(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes eleven words/bytes of the actor, calls [`fn_80648440`] and the two
+/// Writes eleven words/bytes of the actor, calls [`b_gpolygon_publish_height_both_slots`] and the two
 /// projection helpers with a shared three-float stack vector.
 ///
 /// # Safety
@@ -1332,7 +1333,7 @@ pub unsafe fn fn_80648770(this: usize) {
 /// the fifth argument of `0x800EAA00`: for state bytes `>= 7` the raw code
 /// branches to the call with `r29` never assigned, so the register is
 /// caller-live-in garbage; the body models that unreachable arm as `0`.
-pub unsafe fn fn_80648060(this: usize) {
+pub unsafe fn b_gpolygon_project_marker_to_screen(this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let base_actor = DBaseActor::at(this);
     let screen = platform::read_u32(0x8042_9DD0) as usize;
@@ -1352,7 +1353,7 @@ pub unsafe fn fn_80648060(this: usize) {
     b_gpolygon.set_unk_1a4a0(depth);
     base_actor.pos().set_z(depth);
 
-    fn_80648440(b_gpolygon.unk_1a49c() as f64, this);
+    b_gpolygon_publish_height_both_slots(b_gpolygon.unk_1a49c() as f64, this);
 
     // observed: one stack vector shared by both projection calls.
     let mut local = crate::platform::GuestLocal::new( [
@@ -1440,8 +1441,8 @@ pub unsafe fn fn_80648060(this: usize) {
 /// high - the `lha`/`addi 0x200`/`sth` triple, the GQR3 unsigned-16 sample, the
 /// `0x807C8510 = 0.00390625` scale and the `0x807C8474 = 4.0` scale are literal.
 /// Only the low halfword survives the `sth`, so the signed load is modelled as
-/// `read_u16(..) + 0x200` (same reduction as `fn_80734e30`).
-pub unsafe fn fn_80648710(this: usize) -> f32 {
+/// `read_u16(..) + 0x200` (same reduction as `da_ship_gear_execute_ride`).
+pub unsafe fn b_gpolygon_advance_sine_sample(this: usize) -> f32 {
     let b_gpolygon = DaBGpolygon::at(this);
     // observed: `lha 0xffffa4ea(r4)` with r4 = this + 0x20000, then `addi 0x200`
     // and `sth` back; both addresses resolve to this + 0x1A4EA.
@@ -1472,7 +1473,7 @@ pub unsafe fn fn_80648710(this: usize) -> f32 {
 /// # Arguments
 /// * `value` - single-precision height. Ghidra types it `double` only because
 ///   the callee is unprototyped; the body opens with `fsubs` and every caller
-///   (including `fn_80649090`, `fn_80649280`, `fn_80649460`) hands over a
+///   (including `da_b_gpolygon_execute_state_switch_auto_scr_down_wait`, `da_b_gpolygon_execute_state_switch_auto_scr_up_move`, `da_b_gpolygon_execute_state_switch_auto_scr_reserve_down`) hands over a
 ///   single-precision `f1`.
 /// * `this` - bob actor; offset selector `+0x1A4D8`, gates `+0x1A4D0`/
 ///   `+0x1A4E4`, and source floats `+0x1A4A8`/`+0x1A4C0`/`+0x1A4C4`.
@@ -1494,7 +1495,7 @@ pub unsafe fn fn_80648710(this: usize) -> f32 {
 /// `0x8FEC4`/`0x8FEC8` swap and the five-argument `0x800EBBA0` call
 /// (`f1 = [+0x1A4C0]`, `f2`, `r3 = [0x8042A100]`, `r4 = &{x, value, z}`,
 /// `r5 = [+0x1A4D4]`) are all explicit.
-pub unsafe fn fn_80648470(value: f32, this: usize) {
+pub unsafe fn b_gpolygon_publish_bob_height(value: f32, this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let base_actor = DBaseActor::at(this);
     let mut offset = platform::read_f32(crate::platform::rel(0x807C_850C)); // 0.0
@@ -1567,7 +1568,7 @@ pub unsafe fn fn_80648470(value: f32, this: usize) {
 /// # Confidence
 /// high - the array shape, both calls and the free gate are literal; only the
 /// class name is unknown.
-pub unsafe fn fn_80646cd0(this: usize, free: i32) -> usize {
+pub unsafe fn b_gpolygon_destroy_screen_object(this: usize, free: i32) -> usize {
     if this != 0 {
         // unknown: 0x802DCA98 is the inline-array destructor; 0x80601CD0 is the
         // 0x0C-byte element destructor, also used at 0x806B6DE0 / 0x8070F270.
@@ -1606,7 +1607,7 @@ pub unsafe fn fn_80646cd0(this: usize, free: i32) -> usize {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_80646c90(this: usize, count: u32) -> usize {
+pub unsafe fn b_gpolygon_destructor_a(this: usize, count: u32) -> usize {
     // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
     if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);

@@ -1,0 +1,38 @@
+{
+  "name": "daEnEatJugem_c",
+  "base": "dEn_c",
+  "size": 1520,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_holder"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "resource"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "model_record"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "anim_holder"
+    },
+    {
+      "offset": 1468,
+      "size": 1,
+      "type": "sub",
+      "name": "scratch_matrix"
+    }
+  ]
+}

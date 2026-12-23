@@ -45,7 +45,7 @@ use crate::game::layouts::{DaLiftRemoconMainSlot};
 /// # Confidence
 /// high - the export is eight unrolled byte compares against `+0x442..+0x449`;
 /// folding them into a loop cannot change the result.
-pub unsafe fn fn_80043cd0(object: usize, id: u8) -> bool {
+pub unsafe fn buffer_entry_cansel_check(object: usize, id: u8) -> bool {
     let mut index = 0;
     while index < W72_ATTACH_SLOTS {
         if platform::read_u8(object + W72_ATTACH_TABLE + index) == id {
@@ -80,7 +80,7 @@ pub unsafe fn fn_80043cd0(object: usize, id: u8) -> bool {
 ///
 /// # Confidence
 /// high - eight unrolled sentinel tests and stores, folded into one loop.
-pub unsafe fn fn_80043da0(object: usize, id: u8) {
+pub unsafe fn player_no_ride_entry(object: usize, id: u8) {
     let mut index = 0;
     while index < W72_ATTACH_SLOTS {
         let slot = object + W72_ATTACH_TABLE + index;
@@ -122,7 +122,7 @@ pub unsafe fn fn_80043da0(object: usize, id: u8) {
 /// # Confidence
 /// high - the `7 - from` counter, the early return on an empty successor and
 /// the copy-then-clear pair are literal.
-pub unsafe fn fn_80043e60(object: usize, from: i32) {
+pub unsafe fn player_no_ride_sort(object: usize, from: i32) {
     if from > 6 {
         return;
     }
@@ -144,7 +144,7 @@ pub unsafe fn fn_80043e60(object: usize, from: i32) {
 // 0x80043EB0 - remove an id and compact the table
 
 /// Clears the first entry equal to `id` and closes the hole with
-/// [`fn_80043e60`] when the following entry is still occupied.
+/// [`player_no_ride_sort`] when the following entry is still occupied.
 ///
 /// # Original
 /// - Ghidra: `FUN_80043EB0` at `0x80043EB0` (80 bytes)
@@ -159,7 +159,7 @@ pub unsafe fn fn_80043e60(object: usize, from: i32) {
 ///
 /// # Side effects
 /// Writes one `0xFF` sentinel and possibly shifts the tail through
-/// [`fn_80043e60`].
+/// [`player_no_ride_sort`].
 ///
 /// # Safety
 /// `object + 0x442` must be readable and writable for eight bytes.
@@ -167,7 +167,7 @@ pub unsafe fn fn_80043e60(object: usize, from: i32) {
 /// # Confidence
 /// high - the bounded eight-iteration search, the sentinel store and the
 /// `+0x443` emptiness test are literal.
-pub unsafe fn fn_80043eb0(object: usize, id: u8) {
+pub unsafe fn player_no_ride_delete(object: usize, id: u8) {
     let mut index = 0;
     while index < W72_ATTACH_SLOTS {
         let slot = object + W72_ATTACH_TABLE + index;
@@ -177,7 +177,7 @@ pub unsafe fn fn_80043eb0(object: usize, id: u8) {
             if DaLiftRemoconMainSlot::at(slot as usize).unk_1() == W72_ATTACH_EMPTY {
                 return;
             }
-            fn_80043e60(object, index as i32);
+            player_no_ride_sort(object, index as i32);
             return;
         }
         index += 1;
@@ -191,10 +191,10 @@ pub unsafe fn fn_80043eb0(object: usize, id: u8) {
 ///
 /// For every slot `0..=3` that no live player occupies:
 /// * when the mask gained the bit, the slot id is appended with
-///   [`fn_80043da0`] unless it is already present;
+///   [`player_no_ride_entry`] unless it is already present;
 /// * when the mask lost the bit, the owner is asked through actor slot `+0xE0`
 ///   whether it still needs the slot; a refusal keeps the bit in the cached
-///   mask, otherwise the id is removed with [`fn_80043eb0`].
+///   mask, otherwise the id is removed with [`player_no_ride_delete`].
 ///
 /// Bits the owner refuses to release are OR-ed into the byte written back at
 /// `+0x440`.
@@ -225,7 +225,7 @@ pub unsafe fn fn_80043eb0(object: usize, id: u8) {
 /// medium - the loop, the bit rotation and every branch are literal; the two
 /// `+0xE0` receivers are inferred because the export prints them with no
 /// argument list.
-pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
+pub unsafe fn player_no_ride_check(owner: u32, mask: usize) -> u32 {
     // `mr r26,r3` / `mr r27,r4`: a method, so the owner (`this`) is `r3` and
     // the mask `r4`. The parameter types stay as the native-hooks adapter
     // reads them (`gprs[3] as u32`, `gprs[4] as usize`).
@@ -250,11 +250,11 @@ pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
                     if call_actor_slot(owner, 0xE0, slot) == 0 {
                         carry |= bit;
                     } else {
-                        fn_80043eb0(owner, slot as u8);
+                        player_no_ride_delete(owner, slot as u8);
                     }
                 } else if wanted != 0 && was_present == 0 {
-                    if !fn_80043cd0(owner, slot as u8) {
-                        fn_80043da0(owner, slot as u8);
+                    if !buffer_entry_cansel_check(owner, slot as u8) {
+                        player_no_ride_entry(owner, slot as u8);
                     }
                 }
             }
@@ -296,7 +296,7 @@ pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
 /// # Confidence
 /// high - every guard and call is literal; the null test on `this + 0x3D0` is
 /// kept because the original emits it even though it can never be zero.
-pub unsafe fn fn_80044390(this: usize, destroy: i32) -> usize {
+pub unsafe fn destroy_80044390(this: usize, destroy: i32) -> usize {
     if this != 0 {
         if this + DaLiftRemoconMain::OFFSET_RIDE_CTR != 0 {
             platform::call2(W72_MEMBER_STOP_800DAE00, (this + DaLiftRemoconMain::OFFSET_RIDE_CTR) as u32, 0);
@@ -360,7 +360,7 @@ pub unsafe fn fn_80044390(this: usize, destroy: i32) -> usize {
 /// medium - the chain walk, both slot-`0x6C` calls, the `0x28` arm value, the
 /// countdown loop and the return are literal; the meaning of the `+0x450`
 /// bytes and of the `1`/`2` kinds is inferred.
-pub unsafe fn fn_800441e0(owner: usize, out: usize) -> u32 {
+pub unsafe fn player_ride_check(owner: usize, out: usize) -> u32 {
     let mut mask = 0u32;
 
     let mut link = platform::read_u32(owner + W106_LIST_HEAD) as usize;
@@ -372,8 +372,8 @@ pub unsafe fn fn_800441e0(owner: usize, out: usize) -> u32 {
             if actor != 0 && call_actor_slot1(actor, 0xE0) != 0 {
                 present = true;
             }
-            if !present && fn_80056cf0(actor, 0x45) == 0 {
-                fn_80056c70(actor, 0x5C);
+            if !present && da_pl_base_is_status(actor, 0x45) == 0 {
+                da_pl_base_on_status(actor, 0x5C);
                 // observed: vtable slot +0x6C returns the address of the slot
                 // index byte, and the original calls it once per use.
                 let first = call_actor_slot1(actor, 0x6C) as usize;

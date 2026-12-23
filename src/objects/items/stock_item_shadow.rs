@@ -37,7 +37,7 @@ use crate::game::layouts::{DStockItemShadowBase, LytPane};
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dStockItem_c` table and vtable family.
-pub unsafe fn fn_806449e0(actor: usize) -> usize {
+pub unsafe fn d_stock_item_shadow_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807E_2D58));

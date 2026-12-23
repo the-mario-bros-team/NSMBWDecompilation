@@ -24,18 +24,18 @@ use crate::game::bases::*;
 ///
 /// # Side effects
 /// When `+0x440` is still zero, switches the state object to descriptor
-/// `0x80830D60`; always runs [`fn_80732c00`].
+/// `0x80830D60`; always runs [`rotarion_ghost_parent_step_angle`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x394` a live state object.
 ///
 /// # Confidence
 /// high - the latch, the descriptor and the tail call are literal.
-pub unsafe fn fn_80732c80(actor: usize) {
+pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_small_wait(actor: usize) {
     if DaRotarionGhostParent::at(actor).unk_440() == 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0D60));
     }
-    fn_80732c00(actor);
+    rotarion_ghost_parent_step_angle(actor);
 }
 
 /// Advances the float accumulator up to its upper limit, then steps the angle.
@@ -55,14 +55,14 @@ pub unsafe fn fn_80732c80(actor: usize) {
 /// # Side effects
 /// Adds `DAT_807cd7b8[index]` to `+0x454`; when the result reaches `+0x450` it
 /// clamps to the limit and switches to descriptor `0x80830DA0`. Always runs
-/// [`fn_80732c00`].
+/// [`rotarion_ghost_parent_step_angle`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x438` must index the float table in range.
 ///
 /// # Confidence
 /// high - the table, the clamp and the descriptor are literal.
-pub unsafe fn fn_80732d00(actor: usize) {
+pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_big_zoom(actor: usize) {
     let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
     let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + rotarion_ghost_parent.unk_438() as usize * 4);
     let value = rotarion_ghost_parent.unk_454() + step;
@@ -71,7 +71,7 @@ pub unsafe fn fn_80732d00(actor: usize) {
         rotarion_ghost_parent.set_unk_454(rotarion_ghost_parent.unk_450());
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0DA0));
     }
-    fn_80732c00(actor);
+    rotarion_ghost_parent_step_angle(actor);
 }
 
 /// Enters descriptor `0x80830DE0` once, then applies the angle step.
@@ -89,18 +89,18 @@ pub unsafe fn fn_80732d00(actor: usize) {
 ///
 /// # Side effects
 /// When `+0x440` is still zero, switches to descriptor `0x80830DE0`; always runs
-/// [`fn_80732c00`].
+/// [`rotarion_ghost_parent_step_angle`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x394` a live state object.
 ///
 /// # Confidence
 /// high - the latch, the descriptor and the tail call are literal.
-pub unsafe fn fn_80732da0(actor: usize) {
+pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_big_wait(actor: usize) {
     if DaRotarionGhostParent::at(actor).unk_440() == 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0DE0));
     }
-    fn_80732c00(actor);
+    rotarion_ghost_parent_step_angle(actor);
 }
 
 /// Retreats the float accumulator to its lower limit, then steps the angle.
@@ -120,14 +120,14 @@ pub unsafe fn fn_80732da0(actor: usize) {
 /// # Side effects
 /// Subtracts `DAT_807cd7b8[index]` from `+0x454`; when the result falls to
 /// `+0x44C` it clamps and switches to descriptor `0x80830D20`. Always runs
-/// [`fn_80732c00`].
+/// [`rotarion_ghost_parent_step_angle`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x438` must index the float table in range.
 ///
 /// # Confidence
 /// high - the table, the clamp and the descriptor are literal.
-pub unsafe fn fn_80732e20(actor: usize) {
+pub unsafe fn da_rotarion_ghost_parent_execute_state_rotetion_small_zoom(actor: usize) {
     let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
     let step = platform::read_f32(crate::platform::rel(0x807C_D7B8) + rotarion_ghost_parent.unk_438() as usize * 4);
     let value = rotarion_ghost_parent.unk_454() - step;
@@ -136,7 +136,7 @@ pub unsafe fn fn_80732e20(actor: usize) {
         rotarion_ghost_parent.set_unk_454(rotarion_ghost_parent.unk_44c());
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0D20));
     }
-    fn_80732c00(actor);
+    rotarion_ghost_parent_step_angle(actor);
 }
 
 
@@ -165,7 +165,7 @@ pub unsafe fn fn_80732e20(actor: usize) {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// `daRotDokanCannon_c` state table.
-pub unsafe fn fn_807327d0() -> usize {
+pub unsafe fn da_rotarion_ghost_parent_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x460) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -212,7 +212,7 @@ pub unsafe fn fn_807327d0() -> usize {
 /// # Confidence
 /// high - the six arguments, the null test and the single store are literal; the
 /// meaning of `0x171` and of the returned record is `// unknown:`.
-pub unsafe fn fn_80732b90(actor: usize, param: u32, slot: i32) {
+pub unsafe fn rotarion_ghost_parent_spawn_child(actor: usize, param: u32, slot: i32) {
     // unknown: 0x80064680 is the actor factory; 0x171 is its actor kind and the
     // returned record carries the new actor handle in its first word.
     let record = abi_call6!(
@@ -257,7 +257,7 @@ pub unsafe fn fn_80732b90(actor: usize, param: u32, slot: i32) {
 /// # Confidence
 /// high - the flag, the index, the table and the wrapping add/subtract are
 /// literal.
-pub unsafe fn fn_80732c00(actor: usize) {
+pub unsafe fn rotarion_ghost_parent_step_angle(actor: usize) {
     let rotarion_ghost_parent = DaRotarionGhostParent::at(actor);
     let step = platform::read_u16(crate::platform::rel(0x807C_D7B0) + rotarion_ghost_parent.unk_434() as usize * 2) as i16;
     let angle = rotarion_ghost_parent.unk_448() as i16;
@@ -293,7 +293,7 @@ pub unsafe fn fn_80732c00(actor: usize) {
 /// high - the comma expression, the free guard and the returned pointer are
 /// literal; the class ownership is `// inferred:` from the neighbouring
 /// `0x80732B90..0x80732E20` state-helper group.
-pub unsafe fn fn_80733240(object: usize, free: i32) -> usize {
+pub unsafe fn rotarion_ghost_parent_destroy_instance(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

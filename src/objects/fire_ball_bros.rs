@@ -42,7 +42,7 @@ use crate::game::layouts::{DaFireBallBrosNode};
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// adjacent `daFireBlitz_c` state table and vtable cluster.
-pub unsafe fn fn_8067ba70() -> usize {
+pub unsafe fn class_init_8067ba70() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x558) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

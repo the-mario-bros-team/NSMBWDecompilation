@@ -33,7 +33,7 @@ use crate::game::layouts::DBase;
 /// medium - allocation size, base constructor and vtable store are explicit;
 /// the class identity, the constructor prototype and the object's role are
 /// `// unknown:`.
-pub unsafe fn fn_806d1470() -> usize {
+pub unsafe fn class_init_806d1470() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3D0) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

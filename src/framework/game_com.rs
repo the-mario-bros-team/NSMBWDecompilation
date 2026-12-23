@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{GameStopOwner, GxColorS10, Point2, SpriteRange};
 use crate::game::layouts::{
     Bmdl, DBgParameter, DHbmManage, DInfo, DProfile2b9, DRemoconMng, DRemoconMngDConnect, DSaveMng,
     DfukidashiInfo, DfukidashiManager, GXRenderModeObj, LytMaterial,
@@ -51,43 +52,47 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - every compare and branch is a literal transcription of the
 /// export; the rectangle roles are inferred from the call sites.
-pub unsafe fn fn_800b3100(
+pub unsafe fn d_game_com_check_rectangle_overlap(
     a_first: usize,
     a_second: usize,
     b_first: usize,
     b_second: usize,) -> u32 {
+    let a_first_view = Point2::at(a_first);
+    let a_second_view = Point2::at(a_second);
+    let b_first_view = Point2::at(b_first);
+    let b_second_view = Point2::at(b_second);
     // observed: each axis is reduced to min/max with two compares.
-    let mut a_x_min = read_f32(a_second);
-    if read_f32(a_first) < read_f32(a_second) {
-        a_x_min = read_f32(a_first);
+    let mut a_x_min = a_second_view.x();
+    if a_first_view.x() < a_second_view.x() {
+        a_x_min = a_first_view.x();
     }
-    let mut a_x_max = read_f32(a_second);
-    if read_f32(a_second) < read_f32(a_first) {
-        a_x_max = read_f32(a_first);
+    let mut a_x_max = a_second_view.x();
+    if a_second_view.x() < a_first_view.x() {
+        a_x_max = a_first_view.x();
     }
-    let mut a_y_min = read_f32(a_second + 4);
-    if read_f32(a_first + 4) < read_f32(a_second + 4) {
-        a_y_min = read_f32(a_first + 4);
+    let mut a_y_min = a_second_view.y();
+    if a_first_view.y() < a_second_view.y() {
+        a_y_min = a_first_view.y();
     }
-    let mut a_y_max = read_f32(a_second + 4);
-    if read_f32(a_second + 4) < read_f32(a_first + 4) {
-        a_y_max = read_f32(a_first + 4);
+    let mut a_y_max = a_second_view.y();
+    if a_second_view.y() < a_first_view.y() {
+        a_y_max = a_first_view.y();
     }
-    let mut b_x_min = read_f32(b_second);
-    if read_f32(b_first) < read_f32(b_second) {
-        b_x_min = read_f32(b_first);
+    let mut b_x_min = b_second_view.x();
+    if b_first_view.x() < b_second_view.x() {
+        b_x_min = b_first_view.x();
     }
-    let mut b_x_max = read_f32(b_second);
-    if read_f32(b_second) < read_f32(b_first) {
-        b_x_max = read_f32(b_first);
+    let mut b_x_max = b_second_view.x();
+    if b_second_view.x() < b_first_view.x() {
+        b_x_max = b_first_view.x();
     }
-    let mut b_y_min = read_f32(b_second + 4);
-    if read_f32(b_first + 4) < read_f32(b_second + 4) {
-        b_y_min = read_f32(b_first + 4);
+    let mut b_y_min = b_second_view.y();
+    if b_first_view.y() < b_second_view.y() {
+        b_y_min = b_first_view.y();
     }
-    let mut b_y_max = read_f32(b_second + 4);
-    if read_f32(b_second + 4) < read_f32(b_first + 4) {
-        b_y_max = read_f32(b_first + 4);
+    let mut b_y_max = b_second_view.y();
+    if b_second_view.y() < b_first_view.y() {
+        b_y_max = b_first_view.y();
     }
     // observed: the x test, kept as the shipped nested condition.
     let x_overlap = if b_x_min <= a_x_max {
@@ -159,7 +164,7 @@ pub unsafe fn fn_800b3100(
 /// # Confidence
 /// high - the address arithmetic and the `countLeadingZeros` / `>> 5`
 /// idiom are literal; `leading_zeros` is the same 32-bit count.
-pub unsafe fn fn_800b4710(index: u32) -> u32 {
+pub unsafe fn d_game_com_player_enter_check(index: u32) -> u32 {
     let owner = read_u32(G_STAGE_SLOT_OWNER) as usize;
     let word = read_u32(owner + DInfo::OFFSET_UNK_384 + index as usize * 4);
     word.wrapping_sub(3).leading_zeros() >> 5
@@ -196,21 +201,21 @@ pub unsafe fn fn_800b4710(index: u32) -> u32 {
 /// medium - the gate, clamps and store are literal; the roles of the
 /// `+0x3E4` / `+0x3E8` indices and of the two tables are inferred from
 /// [`course_manager_clear_tile_lists`].
-pub unsafe fn fn_800b4fb0(value: i32) {
+pub unsafe fn d_game_com_set_multi_course_clear(value: i32) {
     if read_u32(G_COURSE_MODE) & 0x10 == 0 {
         return;
     }
     // observed: `manager = *(r13 - 0x5704)`; clamp +0x3E4 to [0, 10],
     // +1000 to [0, 9]; idx = b + a * 10; entry = manager + idx * 8.
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    let mut a = read_i32(manager + 0x3e4);
+    let mut a = DInfo::at(manager).unk_3e4();
     if a < 0 {
         a = 0;
     }
     if a > 10 {
         a = 10;
     }
-    let mut b = read_i32(manager + 0x3e8);
+    let mut b = DInfo::at(manager).unk_3e8();
     if b < 0 {
         b = 0;
     }
@@ -242,7 +247,7 @@ pub unsafe fn fn_800b4fb0(value: i32) {
 /// - Ghidra: `FUN_800b5040` at `0x800B5040` (168 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/800b5040_FUN_800b5040.c`
 /// - observed: same mode-`0x10` gate and the same clamped index as
-///   [`fn_800b4fb0`]; reads `+0x404` (mode bit `0x40`) or `+0x774`,
+///   [`d_game_com_set_multi_course_clear`]; reads `+0x404` (mode bit `0x40`) or `+0x774`,
 ///   returns unless the value is `1` or `3`, then stores `value - 1`.
 ///
 /// # Arguments
@@ -258,20 +263,20 @@ pub unsafe fn fn_800b4fb0(value: i32) {
 ///
 /// # Confidence
 /// medium - the gate, clamps and `1` / `3` test are literal; the table
-/// roles are inferred as in [`fn_800b4fb0`].
-pub unsafe fn fn_800b5040() {
+/// roles are inferred as in [`d_game_com_set_multi_course_clear`].
+pub unsafe fn d_game_com_off_multi_course_clear() {
     if read_u32(G_COURSE_MODE) & 0x10 == 0 {
         return;
     }
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    let mut a = read_i32(manager + 0x3e4);
+    let mut a = DInfo::at(manager).unk_3e4();
     if a < 0 {
         a = 0;
     }
     if a > 10 {
         a = 10;
     }
-    let mut b = read_i32(manager + 0x3e8);
+    let mut b = DInfo::at(manager).unk_3e8();
     if b < 0 {
         b = 0;
     }
@@ -322,7 +327,7 @@ pub unsafe fn fn_800b5040() {
 ///
 /// # Confidence
 /// high - the call order and the forwarded value are literal.
-pub unsafe fn fn_800b2e70() {
+pub unsafe fn d_game_com_init_random_seed() {
     let value = platform::call1(0x800D_9760, 0);
     // observed: 0x800B2EB0 stores r3, which still holds 0x800D9760's result.
     platform::call1(0x800B_2EB0, value);
@@ -357,9 +362,9 @@ pub unsafe fn fn_800b2e70() {
 /// # Confidence
 /// medium - the multiply and the single-float rounding are literal; the factor
 /// is read through a call whose return type is inferred from the use.
-pub unsafe fn fn_800b2f10(value: f64) -> f64 {
+pub unsafe fn d_game_com_rnd_f(value: f64) -> f64 {
     // `0x80161490` returns its value in `f1`, not `r3`.
-    let factor = crate::resource::registry::fn_80161490(W50_F_SCALE_RECORD);
+    let factor = crate::resource::registry::c_random_get_random_f_by_asm(W50_F_SCALE_RECORD);
     ((value * factor as f64) as f32) as f64
 }
 
@@ -390,7 +395,7 @@ pub unsafe fn fn_800b2f10(value: f64) -> f64 {
 ///
 /// # Confidence
 /// high - both object calls, the three helpers and the two stores are literal.
-pub unsafe fn fn_800b2fb0() {
+pub unsafe fn d_game_com_init_game() {
     platform::call1(0x800E_02D0, read_u32(W50_G_SCENE_A));
     platform::call1(0x800B_B400, read_u32(W50_G_SCENE_B));
     platform::call0(0x8005_EA60);
@@ -426,7 +431,7 @@ pub unsafe fn fn_800b2fb0() {
 ///
 /// # Confidence
 /// high - the two loads, the multiply and the add are literal.
-pub unsafe fn fn_800b30c0() -> f64 {
+pub unsafe fn d_game_com_get_disp_center_x() -> f64 {
     let camera = DBgParameter::at(read_u32(W50_G_CAMERA) as usize);
     let step = read_f32(W50_F_CAMERA_STEP);
     (camera.x() + camera.width() * step) as f64
@@ -458,7 +463,7 @@ pub unsafe fn fn_800b30c0() -> f64 {
 ///
 /// # Confidence
 /// high - the two loads, the multiply and the subtract are literal.
-pub unsafe fn fn_800b30e0() -> f64 {
+pub unsafe fn d_game_com_get_disp_center_y() -> f64 {
     let camera = DBgParameter::at(read_u32(W50_G_CAMERA) as usize);
     let step = read_f32(W50_F_CAMERA_STEP);
     (camera.y() - camera.height() * step) as f64
@@ -500,7 +505,7 @@ pub unsafe fn fn_800b30e0() -> f64 {
 /// # Confidence
 /// high - the sentinel, the table lookup and the two forwarding calls are
 /// literal.
-pub unsafe fn fn_800b3540(text_a: u32, text_b: u32, row: u32, alternate: i32) {
+pub unsafe fn d_game_com_create_small_score(text_a: u32, text_b: u32, row: u32, alternate: i32) {
     let colour = if row == 0xFFFF_FFFF {
         4
     } else {
@@ -538,11 +543,11 @@ pub unsafe fn fn_800b3540(text_a: u32, text_b: u32, row: u32, alternate: i32) {
 /// Emits one text draw; the `0x14`/`0` pair is literal.
 ///
 /// # Safety
-/// Same requirements as [`fn_800b3540`].
+/// Same requirements as [`d_game_com_create_small_score`].
 ///
 /// # Confidence
 /// high - the call and its two constants are literal.
-pub unsafe fn fn_800b35b0(text: u32) {
+pub unsafe fn d_game_com_create_small_all1up(text: u32) {
     platform::call4(W62_DRAW_TEXT, read_u32(W62_TEXT_OBJECT), text, 0x14, 0);
 }
 
@@ -589,7 +594,7 @@ pub unsafe fn fn_800b35b0(text: u32) {
 /// # Confidence
 /// medium - every offset, stride and early return is literal; the record roles
 /// (slot actor state versus shared status byte) are inferred from the strides.
-pub unsafe fn fn_800b3600(slot: i32, kind: i32) {
+pub unsafe fn d_game_com_show_fukidashi(slot: i32, kind: i32) {
     if read_u32(W62_SCENE_FREEZE) != 0 {
         return;
     }
@@ -662,7 +667,7 @@ pub unsafe fn fn_800b3600(slot: i32, kind: i32) {
 ///
 /// # Confidence
 /// high - the null guard and the four-argument call are literal.
-pub unsafe fn fn_800b3720(a: u32, b: u32, c: u32) {
+pub unsafe fn d_game_com_hide_fukidashi_for_level(a: u32, b: u32, c: u32) {
     let scene = read_u32(W62_SCENE_OBJECT);
     if scene == 0 {
         return;
@@ -697,7 +702,7 @@ pub unsafe fn fn_800b3720(a: u32, b: u32, c: u32) {
 ///
 /// # Confidence
 /// high - the null guard and the three-argument call are literal.
-pub unsafe fn fn_800b3780(a: u32, b: u32) {
+pub unsafe fn d_game_com_hide_fukidashi_for_session(a: u32, b: u32) {
     let scene = read_u32(W62_SCENE_OBJECT);
     if scene == 0 {
         return;
@@ -731,7 +736,7 @@ pub unsafe fn fn_800b3780(a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - the null guard and the three-argument call are literal.
-pub unsafe fn fn_800b37b0(a: u32, b: u32) {
+pub unsafe fn d_game_com_fun_800b37b0(a: u32, b: u32) {
     let scene = read_u32(W62_SCENE_OBJECT);
     if scene == 0 {
         return;
@@ -746,7 +751,7 @@ pub unsafe fn fn_800b37b0(a: u32, b: u32) {
 /// Recomputes the packed status word published by the course manager.
 ///
 /// Bit 0 is the AND of the two ready flags, bit 1 comes from
-/// [`fn_800b3b20`], bit 2 is set when either the optional ready object accepts
+/// [`warning_manager_is_warning`], bit 2 is set when either the optional ready object accepts
 /// `0x800D14E0` or the ready owner's `+0xB8` byte is non-zero, and bit 3 is set
 /// when the current state object's `+0x1D0` word equals `2` (state kind from
 /// `0x80109340`). The word is stored when it changed; when it becomes zero the
@@ -775,14 +780,14 @@ pub unsafe fn fn_800b37b0(a: u32, b: u32) {
 /// # Confidence
 /// medium - every branch and mask is literal; the two argless callees only
 /// return pointers here, and the state-kind field role is inferred.
-pub unsafe fn fn_800b3a30() {
+pub unsafe fn d_game_com_set_game_stop() {
     let old = read_u32(W62_STATUS_WORD);
     platform::call1(0x8006_A830, old);
     let mut flags = 0u32;
     if read_u8(W62_READY_FLAG_A) != 0 && read_u8(W62_READY_FLAG_B) != 0 {
         flags |= 1;
     }
-    if fn_800b3b20() != 0 {
+    if warning_manager_is_warning() != 0 {
         flags |= 2;
     }
     if read_u32(W62_READY_OBJECT) != 0 && platform::call1(0x800D_14E0, 0) != 0 {
@@ -790,7 +795,8 @@ pub unsafe fn fn_800b3a30() {
     }
     if read_u32(W62_READY_OWNER) != 0 {
         let owner = read_u32(W62_READY_OWNER) as usize;
-        if read_u8(owner + 0xB8) != 0 {
+        let owner_view = GameStopOwner::at(owner);
+        if owner_view.unk_b8() != 0 {
             flags |= 4;
         }
     }
@@ -847,7 +853,7 @@ pub unsafe fn fn_800b3a30() {
 /// # Confidence
 /// medium - the call order, the `0x10` size and the flag are literal; the
 /// transform layout is not visible in the export.
-pub unsafe fn fn_800b3b60(first: usize, second: usize, target: usize, alternate: i32) {
+pub unsafe fn d_game_com_layout_disp_number(first: usize, second: usize, target: usize, alternate: i32) {
     let mut transform = crate::platform::GuestLocal::new( [0u8;
  0x24]);
     let first_word = read_u32(first);
@@ -921,7 +927,7 @@ pub unsafe fn fn_800b3b60(first: usize, second: usize, target: usize, alternate:
 /// # Confidence
 /// medium - the strides, call order and kind are literal; the vtable test is
 /// inferred from the decompiled shape.
-pub unsafe fn fn_800b3e50(param_1: u32, param_2: u32) {
+pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
     let owner = param_1;
     let token = param_2;
     let mut block = crate::platform::GuestLocal::new( [0u8;
@@ -963,7 +969,7 @@ pub unsafe fn fn_800b3e50(param_1: u32, param_2: u32) {
 
 /// Publishes the current effect list with command kind `1`.
 ///
-/// This is the [`fn_800b3e50`] twin with only two descriptors
+/// This is the [`d_game_com_set_soft_light_player`] twin with only two descriptors
 /// (`r13-0x7BB8` / `r13-0x7BB0`) and kind `1` in the final call.
 ///
 /// # Original
@@ -983,15 +989,15 @@ pub unsafe fn fn_800b3e50(param_1: u32, param_2: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_800b3e50`], with kind `1`.
+/// Same shape as [`d_game_com_set_soft_light_player`], with kind `1`.
 ///
 /// # Safety
-/// Same as [`fn_800b3e50`].
+/// Same as [`d_game_com_set_soft_light_player`].
 ///
 /// # Confidence
 /// medium - identical literal structure to the kind-3 sibling; only the two
 /// descriptor addresses and the kind differ.
-pub unsafe fn fn_800b3f50(param_1: u32, param_2: u32) {
+pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
     let owner = param_1;
     let token = param_2;
     let mut block = crate::platform::GuestLocal::new( [0u8;
@@ -1033,7 +1039,7 @@ pub unsafe fn fn_800b3f50(param_1: u32, param_2: u32) {
 ///
 /// Four descriptors (`r13-0x7BA8..0x7B90`) are registered before the walk;
 /// the traversal and the kind-`5` submission are identical to
-/// [`fn_800b3e50`].
+/// [`d_game_com_set_soft_light_player`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b4050` at `0x800B4050` (284 bytes)
@@ -1052,14 +1058,14 @@ pub unsafe fn fn_800b3f50(param_1: u32, param_2: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_800b3e50`], with four descriptors and kind `5`.
+/// Same shape as [`d_game_com_set_soft_light_player`], with four descriptors and kind `5`.
 ///
 /// # Safety
-/// Same as [`fn_800b3e50`].
+/// Same as [`d_game_com_set_soft_light_player`].
 ///
 /// # Confidence
 /// medium - literal sibling of the kind-3 pass.
-pub unsafe fn fn_800b4050(param_1: u32, param_2: u32) {
+pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
     let owner = param_1;
     let token = param_2;
     let mut block = crate::platform::GuestLocal::new( [0u8;
@@ -1103,7 +1109,7 @@ pub unsafe fn fn_800b4050(param_1: u32, param_2: u32) {
 ///
 /// Six descriptors (`r13-0x7B88..0x7B60`) are registered before the walk;
 /// the traversal and the kind-`4` submission are identical to
-/// [`fn_800b3e50`].
+/// [`d_game_com_set_soft_light_player`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b4170` at `0x800B4170` (316 bytes)
@@ -1122,14 +1128,14 @@ pub unsafe fn fn_800b4050(param_1: u32, param_2: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_800b3e50`], with six descriptors and kind `4`.
+/// Same shape as [`d_game_com_set_soft_light_player`], with six descriptors and kind `4`.
 ///
 /// # Safety
-/// Same as [`fn_800b3e50`].
+/// Same as [`d_game_com_set_soft_light_player`].
 ///
 /// # Confidence
 /// medium - literal sibling of the kind-3 pass.
-pub unsafe fn fn_800b4170(param_1: u32, param_2: u32) {
+pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
     let owner = param_1;
     let token = param_2;
     let mut block = crate::platform::GuestLocal::new( [0u8;
@@ -1175,7 +1181,7 @@ pub unsafe fn fn_800b4170(param_1: u32, param_2: u32) {
 ///
 /// Four descriptors (`r13-0x7B58..0x7B40`) are registered before the walk;
 /// the traversal and the kind-`2` submission are identical to
-/// [`fn_800b3e50`].
+/// [`d_game_com_set_soft_light_player`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b42b0` at `0x800B42B0` (284 bytes)
@@ -1194,14 +1200,14 @@ pub unsafe fn fn_800b4170(param_1: u32, param_2: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same shape as [`fn_800b3e50`], with four descriptors and kind `2`.
+/// Same shape as [`d_game_com_set_soft_light_player`], with four descriptors and kind `2`.
 ///
 /// # Safety
-/// Same as [`fn_800b3e50`].
+/// Same as [`d_game_com_set_soft_light_player`].
 ///
 /// # Confidence
 /// medium - literal sibling of the kind-3 pass.
-pub unsafe fn fn_800b42b0(param_1: u32, param_2: u32) {
+pub unsafe fn d_game_com_set_soft_light_map_obj(param_1: u32, param_2: u32) {
     let owner = param_1;
     let token = param_2;
     let mut block = crate::platform::GuestLocal::new( [0u8;
@@ -1264,7 +1270,7 @@ pub unsafe fn fn_800b42b0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the shared object and both arg lists are literal.
-pub unsafe fn fn_800b44d0(a: u32, b: u32, c: u32) {
+pub unsafe fn d_game_com_select_cursor_setup(a: u32, b: u32, c: u32) {
     let object = read_u32(W62_TEXT_OBJECT_B);
     platform::call4(0x8010_C7F0, object, a, b, c);
     platform::call3(0x8010_C9A0, object, a, b);
@@ -1301,7 +1307,7 @@ pub unsafe fn fn_800b44d0(a: u32, b: u32, c: u32) {
 /// # Confidence
 /// high - the event id, guards and store are literal; the event role is
 /// inferred from the neighbouring lookup helper.
-pub unsafe fn fn_800b4540() {
+pub unsafe fn d_game_com_easy_pairing_stop() {
     let event = platform::call2(0x8006_C500, 0x2B9, 0);
     if event == 0 {
         return;
@@ -1320,7 +1326,7 @@ pub unsafe fn fn_800b4540() {
 
 /// Arms the completion flag of event `0x2B9`.
 ///
-/// Same lookup and guard as [`fn_800b4540`], but instead of cancelling it sets
+/// Same lookup and guard as [`d_game_com_easy_pairing_stop`], but instead of cancelling it sets
 /// byte `+0x27B` to `1`.
 ///
 /// # Original
@@ -1343,7 +1349,7 @@ pub unsafe fn fn_800b4540() {
 ///
 /// # Confidence
 /// high - the event id, guards and store are literal.
-pub unsafe fn fn_800b45a0() {
+pub unsafe fn d_game_com_easy_pairing_resume() {
     let event = platform::call2(0x8006_C500, 0x2B9, 0);
     if event == 0 {
         return;
@@ -1359,7 +1365,7 @@ pub unsafe fn fn_800b45a0() {
 // 0x800B4600
 // ---------------------------------------------------------------------------
 
-/// Tail-branch thunk for [`fn_800b4610`] (the mode classifier).
+/// Tail-branch thunk for [`d_game_com_get_language_hbm`] (the mode classifier).
 ///
 /// The four-byte body is a single unconditional branch to `0x800B4610`;
 /// expressing it as a call to the translated function keeps the same
@@ -1372,7 +1378,7 @@ pub unsafe fn fn_800b45a0() {
 /// - observed: `functions.tsv` gives 4 bytes, and the word at `0x800B4600` in
 ///   `work/dol/main.elf` is `0x48000010`, i.e. `b 0x800B4610` (opcode 18,
 ///   `LI = +0x10`). The export prints the target's body, which is the
-///   `FUN_801dd320` mode check already translated as [`fn_800b4610`].
+///   `FUN_801dd320` mode check already translated as [`d_game_com_get_language_hbm`].
 ///
 /// # Arguments
 /// None. The branch forwards the caller's registers unchanged, but the target
@@ -1382,17 +1388,17 @@ pub unsafe fn fn_800b45a0() {
 /// The target's `r3`: `3` or `4` from the low byte of `0x801DD320`, else `1`.
 ///
 /// # Side effects
-/// Those of [`fn_800b4610`] - the `0x801DD320` query only, no stores.
+/// Those of [`d_game_com_get_language_hbm`] - the `0x801DD320` query only, no stores.
 ///
 /// # Safety
 /// `0x801DD320` must be callable without arguments, exactly as for
-/// [`fn_800b4610`].
+/// [`d_game_com_get_language_hbm`].
 ///
 /// # Confidence
 /// high - the 4-byte `b 0x800B4610` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn fn_800b4600() -> u32 {
-    fn_800b4610()
+pub unsafe fn d_game_com_get_language6() -> u32 {
+    d_game_com_get_language_hbm()
 }
 
 // ---------------------------------------------------------------------------
@@ -1422,7 +1428,7 @@ pub unsafe fn fn_800b4600() -> u32 {
 ///
 /// # Confidence
 /// high - the mask, the two comparisons and the fallback are literal.
-pub unsafe fn fn_800b4610() -> u32 {
+pub unsafe fn d_game_com_get_language_hbm() -> u32 {
     let mode = platform::call1(0x801D_D320, 0) & 0xFF;
     if mode != 3 && mode != 4 {
         1
@@ -1468,10 +1474,10 @@ pub unsafe fn fn_800b4610() -> u32 {
 /// medium - the memset/append order and the three fragment addresses are
 /// literal; `0x802E1A68` is taken as `strncat` from the wave-59 path builders
 /// and `0x800046B4` as the memset wrapper.
-pub unsafe fn fn_800b4650(text: u32, buffer: u32) {
+pub unsafe fn d_game_com_area_language_folder(text: u32, buffer: u32) {
     platform::call3(MEMSET_WRAPPER, buffer, 0, 100);
     platform::call3(W59_STRNCAT, buffer, (SDA_BASE - 0x7B28) as u32, 99);
-    let mode = fn_800b4610() as u8;
+    let mode = d_game_com_get_language_hbm() as u8;
     if mode == 3 {
         platform::call3(W59_STRNCAT, buffer, (SDA_BASE - 0x7B18) as u32, 99);
     } else if mode == 4 {
@@ -1511,7 +1517,7 @@ pub unsafe fn fn_800b4650(text: u32, buffer: u32) {
 ///
 /// # Confidence
 /// high - the null guard and the four-argument call are literal.
-pub unsafe fn fn_800b3750(a: u32, b: u32, c: u32) {
+pub unsafe fn d_game_com_hide_fukidashi_temporarily(a: u32, b: u32, c: u32) {
     let scene = read_u32(W62_SCENE_OBJECT);
     if scene == 0 {
         return;
@@ -1525,7 +1531,7 @@ pub unsafe fn fn_800b3750(a: u32, b: u32, c: u32) {
 
 /// Clears the packed course-manager status word.
 ///
-/// The word is the one [`fn_800b3a30`] recomputes at `r13-0x5738`; this entry
+/// The word is the one [`d_game_com_set_game_stop`] recomputes at `r13-0x5738`; this entry
 /// is the unconditional reset used when a course is torn down.
 ///
 /// # Original
@@ -1547,7 +1553,7 @@ pub unsafe fn fn_800b3750(a: u32, b: u32, c: u32) {
 ///
 /// # Confidence
 /// high - one literal word store.
-pub unsafe fn fn_800b3a20() {
+pub unsafe fn d_game_com_clear_game_stop() {
     write_u32(W62_STATUS_WORD, 0);
 }
 
@@ -1576,7 +1582,7 @@ pub unsafe fn fn_800b3a20() {
 ///
 /// # Confidence
 /// high - one load and one mask.
-pub unsafe fn fn_800b3b50(mask: u32) -> u32 {
+pub unsafe fn d_game_com_is_game_stop(mask: u32) -> u32 {
     read_u32(W62_STATUS_WORD) & mask
 }
 
@@ -1617,7 +1623,7 @@ pub unsafe fn fn_800b3b50(mask: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every literal, guard and store is spelled out in the export.
-pub unsafe fn fn_800b3c50(this: usize, index: u32) {
+pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
     if read_u8(W75_COLOR_A_READY) == 0 {
         let mut offset = 0;
         while offset < 16 {
@@ -1640,15 +1646,17 @@ pub unsafe fn fn_800b3c50(this: usize, index: u32) {
     let base = index as usize * 4;
     let material = LytMaterial::at(record);
     let color_0 = material.tev_color_0_addr() as usize;
+    let color_0_view = GxColorS10::at(color_0);
     let color_1 = material.tev_color_1_addr() as usize;
-    write_u16(color_0, read_u8(W75_COLOR_TABLE_A + base) as u16);
-    write_u16(color_0 + 2, read_u8(W75_COLOR_TABLE_A + base + 1) as u16);
-    write_u16(color_0 + 4, read_u8(W75_COLOR_TABLE_A + base + 2) as u16);
-    write_u16(color_0 + 6, read_u8(W75_COLOR_TABLE_A + base + 3) as u16);
-    write_u16(color_1, read_u8(W75_COLOR_TABLE_B + base) as u16);
-    write_u16(color_1 + 2, read_u8(W75_COLOR_TABLE_B + base + 1) as u16);
-    write_u16(color_1 + 4, read_u8(W75_COLOR_TABLE_B + base + 2) as u16);
-    write_u16(color_1 + 6, read_u8(W75_COLOR_TABLE_B + base + 3) as u16);
+    let color_1_view = GxColorS10::at(color_1);
+    color_0_view.set_r(read_u8(W75_COLOR_TABLE_A + base) as u16);
+    color_0_view.set_g(read_u8(W75_COLOR_TABLE_A + base + 1) as u16);
+    color_0_view.set_b(read_u8(W75_COLOR_TABLE_A + base + 2) as u16);
+    color_0_view.set_a(read_u8(W75_COLOR_TABLE_A + base + 3) as u16);
+    color_1_view.set_r(read_u8(W75_COLOR_TABLE_B + base) as u16);
+    color_1_view.set_g(read_u8(W75_COLOR_TABLE_B + base + 1) as u16);
+    color_1_view.set_b(read_u8(W75_COLOR_TABLE_B + base + 2) as u16);
+    color_1_view.set_a(read_u8(W75_COLOR_TABLE_B + base + 3) as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1686,7 +1694,7 @@ pub unsafe fn fn_800b3c50(this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - both guards, the four literals and both calls are literal.
-pub unsafe fn fn_800b4de0() -> u32 {
+pub unsafe fn d_game_com_is_now_course_clear() -> u32 {
     if read_i32(W88_G_SELECT_BUSY) == 0
         && read_u8(W88_DAT_80315B9D) != 0x28
         && read_u16(W88_G_AREA_ID) as i16 == 5
@@ -1738,7 +1746,7 @@ pub unsafe fn fn_800b4de0() -> u32 {
 ///
 /// # Confidence
 /// high - the bound, both arms and the table stride are literal.
-pub unsafe fn fn_800b4e80(kind: u32, arg: i32) -> u32 {
+pub unsafe fn d_game_com_is_world_clear(kind: u32, arg: i32) -> u32 {
     if kind < 9 {
         let record = platform::call2(W88_SLOT_OPEN, read_u32(G_WORLD_STATE), arg as u32);
         if kind == 8 {
@@ -1791,7 +1799,7 @@ pub unsafe fn fn_800b4e80(kind: u32, arg: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the guard and stores are literal; the two `r2` words are unnamed.
-pub unsafe fn fn_800b50f0(out: usize) {
+pub unsafe fn d_game_com_disp_size_scale(out: usize) {
     let word = if call0_ret(W88_BANK_READY) as u8 == 1 {
         read_u32(W88_R2_6AE8)
     } else {
@@ -1809,7 +1817,7 @@ pub unsafe fn fn_800b50f0(out: usize) {
 ///
 /// Two sweeps run over the eight kinds: the first stops at the first flag that
 /// cannot be read, and when all eight read back the "all" entry `8` is written.
-/// The second sweep writes every kind whose [`fn_800b4e80`] reports non-zero.
+/// The second sweep writes every kind whose [`d_game_com_is_world_clear`] reports non-zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b5400` at `0x800B5400` (176 bytes)
@@ -1832,7 +1840,7 @@ pub unsafe fn fn_800b50f0(out: usize) {
 ///
 /// # Confidence
 /// high - both loops, the base and the two calls are literal.
-pub unsafe fn fn_800b5400() {
+pub unsafe fn d_game_com_set_world_clear_flag() {
     let flags = DSaveMng::at(read_u32(G_WORLD_STATE) as usize).header().addr as usize;
     let mut all = true;
     let mut index = 0u32;
@@ -1848,7 +1856,7 @@ pub unsafe fn fn_800b5400() {
     }
     let mut index = 0u32;
     while index < 8 {
-        if crate::platform::in_frame(0x800B_4E80, || fn_800b4e80(index, -1)) != 0 {
+        if crate::platform::in_frame(0x800B_4E80, || d_game_com_is_world_clear(index, -1)) != 0 {
             platform::call2(W88_FLAG_SET, flags as u32, index);
         }
         index += 1;
@@ -1892,7 +1900,7 @@ pub unsafe fn fn_800b5400() {
 /// # Confidence
 /// high - the 4-byte `b 0x801DD1D0` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn fn_800b54b0() -> u8 {
+pub unsafe fn d_game_com_get_aspect_ratio() -> u8 {
     call0_ret(0x801D_D1D0) as u8
 }
 
@@ -1932,7 +1940,7 @@ pub unsafe fn fn_800b54b0() -> u8 {
 /// # Confidence
 /// medium - the fill is exact, but `0x800B2EE0` is typed `void` by Ghidra and
 /// its `r3` is used here as the swap index.
-pub unsafe fn fn_800b54c0(bytes: usize, len: i32) {
+pub unsafe fn d_game_com_set_random_array(bytes: usize, len: i32) {
     if len > 0 {
         let count = len as usize;
         let mut index = 0usize;
@@ -1984,21 +1992,23 @@ pub unsafe fn fn_800b54c0(bytes: usize, len: i32) {
 /// # Confidence
 /// medium - the arithmetic and both reject arms are literal; the export drops
 /// the float argument of `0x80082240`, so the sum is passed there by inference.
-pub unsafe fn fn_800b55f0(point: usize, rect: usize) -> u32 {
+pub unsafe fn d_game_com_some_check(point: usize, rect: usize) -> u32 {
+    let rect_view = SpriteRange::at(rect);
+    let point_view = Point2::at(point);
     let scene = read_u32(G_BG_SCENE) as usize;
     let camera = DBgParameter::at(scene);
-    let sum_x = (read_f32(point) + read_f32(rect)) - read_f32(rect + 8);
+    let sum_x = (point_view.x() + rect_view.unk_0()) - rect_view.unk_8();
     // observed: `0x80082240` receives the raw point x (`f1` is still the
     // `lfs` of `point`), not the summed coordinate.
-    let x = sum_x - bg_scene_wrap_x(read_f32(point), scene);
-    let z = (read_f32(rect + 0xc) + (read_f32(point + 4) + read_f32(rect + 4)))
+    let x = sum_x - bg_scene_wrap_x(point_view.x(), scene);
+    let z = (rect_view.unk_c() + (point_view.y() + rect_view.unk_4()))
         - camera.y();
-    if x + read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 8) < read_f32(W94_F_SCREEN_X)
+    if x + read_f32(W94_F_SPRITE_MARGIN) * rect_view.unk_8() < read_f32(W94_F_SCREEN_X)
         || camera.width() < x
     {
         return 1;
     }
-    if read_f32(W94_F_SCREEN_X) < z - read_f32(W94_F_SPRITE_MARGIN) * read_f32(rect + 0xc)
+    if read_f32(W94_F_SCREEN_X) < z - read_f32(W94_F_SPRITE_MARGIN) * rect_view.unk_c()
         || z < -camera.height()
     {
         return 1;
@@ -2041,7 +2051,8 @@ pub unsafe fn fn_800b55f0(point: usize, rect: usize) -> u32 {
 /// # Confidence
 /// medium - the divisions and the branch are literal; the flag returned by
 /// `0x801DD1D0` and the unit of the four divisors are inferred.
-pub unsafe fn fn_800b37e0(point: usize, mode: i32) {
+pub unsafe fn d_game_com_get_lyt_to2_d_eff(point: usize, mode: i32) {
+    let point_view = Point2::at(point);
     let wide = call0_ret(0x801D_D1D0) as u8;
     let (scale_x, scale_y) = if wide == 0 {
         let y = if mode == 0 {
@@ -2058,8 +2069,8 @@ pub unsafe fn fn_800b37e0(point: usize, mode: i32) {
         let y = GXRenderModeObj::at(display).efb_height() as f32 / read_f32(W94_F_ASPECT_D);
         (read_f32(W94_F_6AF8) / read_f32(W94_F_ASPECT_C), y)
     };
-    write_f32(point, read_f32(point) / scale_x);
-    write_f32(point + 4, read_f32(point + 4) / scale_y);
+    point_view.set_x(point_view.x() / scale_x);
+    point_view.set_y(point_view.y() / scale_y);
 }
 
 // ---------------------------------------------------------------------------
@@ -2093,7 +2104,7 @@ pub unsafe fn fn_800b37e0(point: usize, mode: i32) {
 ///
 /// # Confidence
 /// high - every byte, both guards and both virtual calls are literal.
-pub unsafe fn fn_800b4730(this: usize, index: u32) {
+pub unsafe fn d_game_com_player1up_color(this: usize, index: u32) {
     // unknown: the colour blocks' meaning; only the literal bytes are known.
     const BLOCK_A: [u8; 20] = [
         0xff, 0xff, 0x32, 0xff, 0xd2, 0xff, 0x00, 0xff, 0xd2, 0xf0, 0xff, 0xff, 0xff, 0xff, 0x64,
@@ -2150,7 +2161,7 @@ pub unsafe fn fn_800b4730(this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - one store to a named small-data address.
-pub unsafe fn fn_800b2eb0(value: u32) {
+pub unsafe fn d_game_com_set_random_seed(value: u32) {
     write_u32(W50_F_SCALE_RECORD, value);
 }
 
@@ -2175,7 +2186,7 @@ pub unsafe fn fn_800b2eb0(value: u32) {
 ///
 /// # Confidence
 /// high - one load from a named small-data address.
-pub unsafe fn fn_800b2ec0() -> u32 {
+pub unsafe fn d_game_com_get_random_seed() -> u32 {
     read_u32(W50_F_SCALE_RECORD)
 }
 
@@ -2200,13 +2211,13 @@ pub unsafe fn fn_800b2ec0() -> u32 {
 ///
 /// # Confidence
 /// high - the call and both arguments are literal.
-pub unsafe fn fn_800b2ed0(value: u32) -> u32 {
+pub unsafe fn d_game_com_get_random(value: u32) -> u32 {
     platform::call2(0x8016_1460, W50_F_SCALE_RECORD as u32, value)
 }
 
 /// Stores a word in the scale record through `0x80161460`.
 ///
-/// A byte-for-byte duplicate of [`fn_800b2ed0`]: the link step kept both
+/// A byte-for-byte duplicate of [`d_game_com_get_random`]: the link step kept both
 /// copies, so both are translated.
 ///
 /// # Original
@@ -2228,7 +2239,7 @@ pub unsafe fn fn_800b2ed0(value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the call and both arguments are literal.
-pub unsafe fn fn_800b2ee0(value: u32) -> u32 {
+pub unsafe fn d_game_com_rnd_int(value: u32) -> u32 {
     platform::call2(0x8016_1460, W50_F_SCALE_RECORD as u32, value)
 }
 
@@ -2253,7 +2264,7 @@ pub unsafe fn fn_800b2ee0(value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the call and its argument are literal.
-pub unsafe fn fn_800b2f00() {
+pub unsafe fn d_game_com_rnd() {
     platform::call1(0x8016_1490, W50_F_SCALE_RECORD as u32);
 }
 
@@ -2290,7 +2301,7 @@ pub unsafe fn fn_800b2f00() {
 /// # Confidence
 /// medium - the guard and both priorities are literal; the table roles are
 /// inferred from the `+0x10` loaded flag and the two constants.
-pub unsafe fn fn_800b53a0(index: i32) -> u32 {
+pub unsafe fn d_game_com_chk_cancel_button(index: i32) -> u32 {
     let manager = read_u32(W100_G_SLOT_TABLE) as usize;
     let slot =
         read_u32(manager + DRemoconMng::OFFSET_CONNECTS + index as usize * 4) as usize;
@@ -2338,7 +2349,7 @@ pub unsafe fn fn_800b53a0(index: i32) -> u32 {
 /// arithmetic through a paired-single `GQR3` default-mode conversion, which is
 /// reproduced as a plain `i16` to `f32` cast (the same reading as
 /// [`stage_circle_wrap`]).
-pub unsafe fn fn_800b3000(first: f64, second: f64, out: usize, angle: i16) {
+pub unsafe fn d_game_com_calc_xy(first: f64, second: f64, out: usize, angle: i16) {
     // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
     let radians = (read_f32(W104_F_6B0C) * angle as u16 as f32) as f64;
     let sine = call1_f64(W104_TRIG_SIN, radians);
@@ -2353,7 +2364,7 @@ pub unsafe fn fn_800b3000(first: f64, second: f64, out: usize, angle: i16) {
 
 /// Converts a two-word point into screen-relative units.
 ///
-/// [`fn_800b30c0`] and [`fn_800b30e0`] supply the camera offsets that are
+/// [`d_game_com_get_disp_center_x`] and [`d_game_com_get_disp_center_y`] supply the camera offsets that are
 /// subtracted from `point[0]`/`point[1]`. The x divisor is `[owner+0x40] /
 /// r2-0x6AF8`; the y divisor is `[owner+0x44]` over the display width (or the
 /// wide-screen word) times `r2-0x6AF4`. `0x801DD1D0` picks the branch.
@@ -2380,13 +2391,14 @@ pub unsafe fn fn_800b3000(first: f64, second: f64, out: usize, angle: i16) {
 ///
 /// # Confidence
 /// medium - every division and both branches are literal; the display pair and
-/// the role of `0x801DD1D0` are the same as in [`fn_800b37e0`].
-pub unsafe fn fn_800b33d0(point: usize) {
+/// the role of `0x801DD1D0` are the same as in [`d_game_com_get_lyt_to2_d_eff`].
+pub unsafe fn d_game_com_get_glb_pos_to_lyt(point: usize) {
+    let point_view = Point2::at(point);
     let owner = read_u32(W104_G_SCREEN_OWNER) as usize;
     let camera = DBgParameter::at(owner);
     let scale_x = camera.width() / read_f32(W94_F_6AF8);
-    write_f32(point, (read_f32(point) as f64 - fn_800b30c0()) as f32);
-    write_f32(point + 4, (read_f32(point + 4) as f64 - fn_800b30e0()) as f32);
+    point_view.set_x((point_view.x() as f64 - d_game_com_get_disp_center_x()) as f32);
+    point_view.set_y((point_view.y() as f64 - d_game_com_get_disp_center_y()) as f32);
     let wide = call0_ret(0x801D_D1D0) as u8;
     // The render mode is one level down: `lwz r3,-0x5200(r13); lwz r3,0(r3)`.
     let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
@@ -2395,6 +2407,6 @@ pub unsafe fn fn_800b33d0(point: usize) {
     } else {
         camera.height() / GXRenderModeObj::at(display).efb_height() as f32
     };
-    write_f32(point, read_f32(point) / scale_x);
-    write_f32(point + 4, read_f32(point + 4) / scale_y);
+    point_view.set_x(point_view.x() / scale_x);
+    point_view.set_y(point_view.y() / scale_y);
 }

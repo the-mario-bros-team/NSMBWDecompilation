@@ -40,7 +40,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
-pub unsafe fn fn_80640480(actor: usize) -> usize {
+pub unsafe fn staff_credit_score_construct(actor: usize) -> usize {
     let staff_credit_score = DStaffCreditScore::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -69,7 +69,7 @@ pub unsafe fn fn_80640480(actor: usize) -> usize {
 // `dStaffCreditScore_c` helper tail (0x80640530..0x80641300)
 //
 // These are the member bodies of the screen whose in-place constructor is
-// [`fn_80640480`] and whose eight-state table is [`fn_806415d0`]. The class
+// [`staff_credit_score_construct`] and whose eight-state table is [`fn_806415d0`]. The class
 // keeps four player columns at `+0x288/+0x28C/+0x290/+0x294` (current score),
 // the matching `+0x298..+0x2A4` latches, the "column selected" bytes at
 // `+0x281..+0x284`, a `+0x2B0` maximum, the winning column at `+0x2B4` and the
@@ -234,7 +234,7 @@ pub unsafe fn fn_80640610(state: usize, free: i32) -> usize {
 /// medium - every string address, count and store is literal; the roles of the
 /// unprototyped layout calls `0x800C8FB0`/`0x800C90F0`/`0x800C8EB0` are
 /// `// inferred:` from neighbouring layout loaders in this file.
-pub unsafe fn fn_80640890(this: usize) -> bool {
+pub unsafe fn staff_credit_score_create_layout(this: usize) -> bool {
     let staff_credit_score = DStaffCreditScore::at(this);
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
@@ -286,13 +286,13 @@ pub unsafe fn fn_80640890(this: usize) -> bool {
 /// # Confidence
 /// high - the loop bound, both offsets and the store are literal, and the
 /// callee `0x80640AC0` now has a translated body.
-pub unsafe fn fn_80640b40(this: usize) {
+pub unsafe fn staff_credit_score_update_coin_counts(this: usize) {
     for slot in 0..4usize {
         let current = platform::read_i32(this + slot * 4 + 0x298);
         let wanted = platform::read_i32(this + slot * 4 + 0x288);
         if current != wanted {
             platform::write_i32(this + slot * 4 + 0x298, wanted);
-            fn_80640ac0(this, slot);
+            staff_credit_score_set_coin_count(this, slot);
         }
     }
 }
@@ -313,14 +313,14 @@ pub unsafe fn fn_80640b40(this: usize) {
 /// # Side effects
 /// Releases the layout through `0x800C9500`, clears bit 0 of the root pane's
 /// `+0xBB` visibility byte, sets the four scores to zero and their latches to
-/// `-1`, re-runs [`fn_80640b40`] and clears `+0x27E`/`+0x27F`.
+/// `-1`, re-runs [`staff_credit_score_update_coin_counts`] and clears `+0x27E`/`+0x27F`.
 ///
 /// # Safety
 /// `this` must be a live screen whose `+0x244` pane pointer is valid.
 ///
 /// # Confidence
 /// high - the visibility bit, the eight stores and the call are literal.
-pub unsafe fn fn_80640bb0(this: usize) {
+pub unsafe fn staff_credit_score_initialize_state_on_stage_wait(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     // unknown: 0x800C9500 releases an NW4R layout context.
     abi_call1!(0x800C_9500, this + DStaffCreditScore::OFFSET_LAYOUT);
@@ -334,7 +334,7 @@ pub unsafe fn fn_80640bb0(this: usize) {
     staff_credit_score.set_unk_2a0(0xFFFF_FFFF);
     staff_credit_score.set_unk_294(0);
     staff_credit_score.set_unk_2a4(0xFFFF_FFFF);
-    crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || fn_80640b40(this));
+    crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || staff_credit_score_update_coin_counts(this));
     staff_credit_score.set_unk_27e(0);
     staff_credit_score.set_unk_27f(0);
 }
@@ -361,7 +361,7 @@ pub unsafe fn fn_80640bb0(this: usize) {
 ///
 /// # Confidence
 /// high - the four-way guard, animation indices and visibility bit are literal.
-pub unsafe fn fn_80640c80(this: usize) {
+pub unsafe fn staff_credit_score_initialize_state_on_stage_anime_end_wait(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     for slot in 0..4usize {
         if platform::read_u8(this + slot + 0x27A) != 0 {
@@ -395,7 +395,7 @@ pub unsafe fn fn_80640c80(this: usize) {
 ///
 /// # Confidence
 /// high - the animation query and virtual dispatch are literal.
-pub unsafe fn fn_80640d10(this: usize) {
+pub unsafe fn staff_credit_score_execute_state_on_stage_anime_end_wait(this: usize) {
     // unknown: 0x800C9610 queries an NW4R layout animation; -1 means "any".
     if abi_call2!(0x800C_9610, this + DStaffCreditScore::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
@@ -423,7 +423,7 @@ pub unsafe fn fn_80640d10(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the index bias and the four-way loop are literal.
-pub unsafe fn fn_80640d80(this: usize) {
+pub unsafe fn staff_credit_score_initialize_state_now_disp(this: usize) {
     for slot in 0..4usize {
         if platform::read_u8(this + slot + 0x27A) != 0 {
             abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, slot + 4, 0);
@@ -445,7 +445,7 @@ pub unsafe fn fn_80640d80(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Re-runs [`fn_80640b40`], then sends one of three parameter blocks to the
+/// Re-runs [`staff_credit_score_update_coin_counts`], then sends one of three parameter blocks to the
 /// `+0x208` interface slot `+0x18` depending on `+0x27E`, `+0x27F` and
 /// `+0x280`.
 ///
@@ -454,10 +454,10 @@ pub unsafe fn fn_80640d80(this: usize) {
 ///
 /// # Confidence
 /// high - the three-way flag ladder and all three block addresses are literal.
-pub unsafe fn fn_80640de0(this: usize) {
+pub unsafe fn staff_credit_score_execute_state_now_disp(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     // observed: the export drops the `this` argument of 0x80640B40.
-    crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || fn_80640b40(this));
+    crate::platform::in_frame(crate::platform::rel(0x8064_0B40u32), || staff_credit_score_update_coin_counts(this));
     if staff_credit_score.unk_27e() == 0 {
         if staff_credit_score.unk_27f() == 0 {
             if staff_credit_score.unk_280() != 0 {
@@ -508,7 +508,7 @@ pub unsafe fn fn_80640de0(this: usize) {
 /// medium - every offset and branch is literal, but the export leaves the
 /// sound id in `unaff_r27` for table values outside `0..3`, so that case is
 /// modelled as sound `0`.
-pub unsafe fn fn_80640ea0(this: usize) {
+pub unsafe fn staff_credit_score_initialize_state_high_score_check(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     abi_call1!(0x8005_CB70, platform::read_u32(0x8042_9C94));
     staff_credit_score.set_unk_285(1);
@@ -589,7 +589,7 @@ pub unsafe fn fn_80640ea0(this: usize) {
 ///
 /// # Confidence
 /// high - both branches and the virtual dispatch are literal.
-pub unsafe fn fn_80641040(this: usize) {
+pub unsafe fn staff_credit_score_execute_state_high_score_check(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     if (staff_credit_score.unk_2b4() as i32) < 0 {
         vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
@@ -622,7 +622,7 @@ pub unsafe fn fn_80641040(this: usize) {
 /// medium - the guards, offsets, count `1` and animation `0xD` are literal; the
 /// label object at `+0x258` is `// inferred:` from its use as the formatter's
 /// output slot.
-pub unsafe fn fn_806410d0(this: usize) {
+pub unsafe fn staff_credit_score_initialize_state_high_score_anime_end_wait(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     if (staff_credit_score.unk_2b4() as i32) >= 0 && (staff_credit_score.unk_2b0() as i32) != 0 {
         abi_call4!(
@@ -658,7 +658,7 @@ pub unsafe fn fn_806410d0(this: usize) {
 ///
 /// # Confidence
 /// high - the three-way guard and the dispatch are literal.
-pub unsafe fn fn_80641140(this: usize) {
+pub unsafe fn staff_credit_score_execute_state_high_score_anime_end_wait(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     if (staff_credit_score.unk_2b4() as i32) < 0 || (staff_credit_score.unk_2b0() as i32) == 0 {
         vmethod1(this + DStaffCreditScore::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7740));
@@ -690,7 +690,7 @@ pub unsafe fn fn_80641140(this: usize) {
 /// # Confidence
 /// medium - the mask, the two calls and the flag store are literal; the callee
 /// `0x800CE120` is `// inferred:` as the score writer from its argument shape.
-pub unsafe fn fn_806411d0(this: usize) {
+pub unsafe fn staff_credit_score_finalize_state_high_score_anime_end_wait(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     if (staff_credit_score.unk_2b0() as i32) != 0 {
         let player = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
@@ -721,7 +721,7 @@ pub unsafe fn fn_806411d0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, marker test and both calls are literal.
-pub unsafe fn fn_80641280(this: usize) {
+pub unsafe fn staff_credit_score_initialize_state_no1_player_ki_me(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     if (staff_credit_score.unk_2b4() as i32) >= 0 {
         for slot in 0..4usize {
@@ -759,7 +759,7 @@ pub unsafe fn fn_80641280(this: usize) {
 /// # Confidence
 /// medium - the pointer chain and the dispatch are literal; the chain is
 /// `// inferred:` as a live-object field from its null test.
-pub unsafe fn fn_80641300(this: usize) {
+pub unsafe fn staff_credit_score_execute_state_no1_player_ki_me(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     let mut busy = false;
     if (staff_credit_score.unk_2b4() as i32) >= 0 {
@@ -799,7 +799,7 @@ pub unsafe fn fn_80641300(this: usize) {
 /// * `this` - credit screen; four pane handles at `+0x248`, four score words at
 ///   `+0x288`.
 /// * `column` - score column index `0..3`; the caller
-///   (`fn_80640b40`) supplies exactly that range.
+///   (`staff_credit_score_update_coin_counts`) supplies exactly that range.
 ///
 /// # Returns
 /// Nothing (the `0x800B3B60` tail call is the last instruction).
@@ -815,7 +815,7 @@ pub unsafe fn fn_80641300(this: usize) {
 /// high - the four compare arms (`cmpi 0..3`) with their `0/1/3/2` results, both
 /// scale-by-four shifts, the three offsets and the `r6 = 1` selector are literal
 /// in the words at `0x80640AC0..0x80640B30`.
-pub unsafe fn fn_80640ac0(this: usize, column: usize) {
+pub unsafe fn staff_credit_score_set_coin_count(this: usize, column: usize) {
     // observed: 0x80354E60 is the main.dol player/seat word table.
     let seat = platform::read_u32(0x8035_4E60 + column * 4);
     // observed: the shipped switch maps 2 and 3 onto each other.

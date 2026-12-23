@@ -9,7 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftZenShiro};
-use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZenShiroSource};
+use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZenShiroPoint, DaLiftZenShiroSource};
 
 
 /// Follows the captured actor and switches to the `Vanish` descriptor when it
@@ -21,7 +21,7 @@ use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZe
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e6530_FUN_806e6530.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806e5ac0`]; the capture handle is `+0x468`.
+/// * `this` - live actor from [`class_init_806e5ac0`]; the capture handle is `+0x468`.
 ///
 /// # Returns
 /// Nothing.
@@ -29,7 +29,8 @@ use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZe
 /// # Side effects
 /// Resolves `+0x468` through `0x80162D00`; when it is gone, retires the actor via
 /// `0x80064D10(this, 1)`. Otherwise it may advance the model slot `+0x1C`,
-/// copies the capture's `+0x524` height into `+0xAC` or `+0xB0` (side `+0x593`),
+/// sets `+0xAC` to `+0x560` plus the capture's `+0x524` height, or `+0xB0` to
+/// `+0x564` plus it (side `+0x593`),
 /// copies `+0x528` into `+0x57C`, dispatches `0x8082E2D0` when the capture is in
 /// `0x80B76B68`, and refreshes the range at `+0x46C`.
 ///
@@ -41,7 +42,7 @@ use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZe
 /// medium - every branch, offset and call is literal; the state id is named from
 /// the registration table rather than from the local class, which is
 /// `// unknown:`.
-pub unsafe fn fn_806e6530(this: usize) {
+pub unsafe fn execute_state_move_806e6530(this: usize) {
     let captured = abi_call1!(0x8016_2D00, crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_468()) as usize;
     if captured == 0 {
         abi_call2!(0x8006_4D10, this, 1);
@@ -73,7 +74,7 @@ pub unsafe fn fn_806e6530(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e6640_FUN_806e6640.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806e5ac0`].
+/// * `this` - live actor from [`class_init_806e5ac0`].
 ///
 /// # Returns
 /// Nothing.
@@ -87,7 +88,7 @@ pub unsafe fn fn_806e6530(this: usize) {
 ///
 /// # Confidence
 /// high - the activation call and the three data words are literal.
-pub unsafe fn fn_806e6640(this: usize) {
+pub unsafe fn initialize_state_vanish(this: usize) {
     abi_call1!(0x8007_F950, this + 0x46C);
     let first = platform::read_u32(crate::platform::rel(0x807F_D570));
     crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_588(platform::read_u32(crate::platform::rel(0x807F_D574)));
@@ -106,13 +107,13 @@ pub unsafe fn fn_806e6640(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e66a0_FUN_806e66a0.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806e5ac0`]; the capture handle is `+0x468`.
+/// * `this` - live actor from [`class_init_806e5ac0`]; the capture handle is `+0x468`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Mirrors [`fn_806e6530`] but writes `0x8082E290` when the capture's state query
+/// Mirrors [`execute_state_move_806e6530`] but writes `0x8082E290` when the capture's state query
 /// returns zero, and retires the actor when the capture is gone.
 ///
 /// # Safety
@@ -122,7 +123,7 @@ pub unsafe fn fn_806e6640(this: usize) {
 /// # Confidence
 /// medium - every branch and offset is literal; the state id is named from the
 /// registration table rather than from the local class, which is `// unknown:`.
-pub unsafe fn fn_806e66a0(this: usize) {
+pub unsafe fn execute_state_vanish_806e66a0(this: usize) {
     let captured = abi_call1!(0x8016_2D00, crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_468()) as usize;
     if captured == 0 {
         abi_call2!(0x8006_4D10, this, 1);
@@ -168,9 +169,9 @@ pub unsafe fn fn_806e66a0(this: usize) {
 ///
 /// # Confidence
 /// medium - all three call sites, the stack out-parameter and both virtual
-/// words are literal; `0x806E5D60`'s export takes no argument (it never reads
-/// `r3`), and `0x8082E290` is a zero-fill cell.
-pub unsafe fn fn_806e6450(this: usize) {
+/// words are literal; `0x806E5D60` reads the `+0x592` kind from its argument `r3`
+/// (see [`fn_806e5d60`]), and `0x8082E290` is a zero-fill cell.
+pub unsafe fn execute_state_searchparent(this: usize) {
     // unknown: 0x806E5D60 returns the peer/sub-object pointer or 0. The callee
     // never reads r3, so the register still holds `this` here.
     let peer = abi_call1!(crate::platform::rel(0x806E_5D60), this) as usize;
@@ -185,7 +186,7 @@ pub unsafe fn fn_806e6450(this: usize) {
         call_f32x2_u32x2(
             crate::platform::rel(0x806E_5FE0),
             platform::read_f32(source),
-            platform::read_f32(source + 4),
+            platform::read_f32(source + DaLiftZenShiroPoint::OFFSET_Y),
             this as u32,
             *state,
         );
@@ -217,7 +218,7 @@ pub unsafe fn fn_806e6450(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e64d0_FUN_806e64d0.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806e5ac0`].
+/// * `this` - live actor from [`class_init_806e5ac0`].
 ///
 /// # Returns
 /// Nothing.
@@ -234,7 +235,7 @@ pub unsafe fn fn_806e6450(this: usize) {
 /// high - the three loaded words were re-read from the REL
 /// (`0x807FD564 = 0`, `0x807FD568 = -1`, `0x807FD56C = 0x806E5F30`) and the
 /// stores are unswapped (`+0x584` gets the first word, `+0x588` the second).
-pub unsafe fn fn_806e64d0(this: usize) {
+pub unsafe fn initialize_state_move_806e64d0(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806E_60D0u32), || fn_806e60d0(this));
 
     // observed: `lwzu r3,-0xd564(r4)` / `lwz r0,4(r4)` / `lwz r0,8(r4)`.
@@ -432,8 +433,8 @@ pub unsafe fn fn_806e5d60(actor: usize) -> usize {
     }
 }
 
-/// Copies a spawn descriptor into the `lift_zen_shiro` actor and returns its
-/// four-bit kind.
+/// Copies a spawn descriptor into the `lift_zen_shiro` actor and writes its
+/// four-bit kind to `kind_out`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806E5DC0` at `0x806E5DC0` (40 bytes)
@@ -492,9 +493,9 @@ pub unsafe fn fn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
 /// The allocator and the three constructors must be initialised.
 ///
 /// # Confidence
-/// high - the size, vtable, offsets and all four constructor calls are literal;
+/// high - the size, vtable, offsets and all five constructor calls are literal;
 /// only the `this` of the argument-less `0x80066FC0` is inferred.
-pub unsafe fn fn_806e5ac0() -> usize {
+pub unsafe fn class_init_806e5ac0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x598) as usize;
     if actor != 0 {
         // observed: the C prints `func_0x80066fc0()`; the base constructor takes
@@ -515,8 +516,8 @@ pub unsafe fn fn_806e5ac0() -> usize {
 ///
 /// The world position is read through `0x8006CED0`, the transform is built at
 /// `+0x7C`, the animation angle comes from the actor's own `+0x590` word, and the
-/// model object at `+0x3F0` receives both the matrix and the rotation before its
-/// update slot `+0x14` runs.
+/// model object at `+0x3F0` receives the matrix and the `+0xDC` scale before its
+/// update slot `+0x14` runs. The angle goes to the matrix first, through `0x8016EEF0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e5f30` at `0x806E5F30` (136 bytes)
@@ -524,7 +525,7 @@ pub unsafe fn fn_806e5ac0() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e5f30_FUN_806e5f30.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806e5ac0`].
+/// * `this` - live actor from [`class_init_806e5ac0`].
 ///
 /// # Returns
 /// Nothing.
@@ -565,7 +566,7 @@ pub unsafe fn fn_806e5f30(this: usize) {
 /// # Arguments
 /// * `forward` - first travel component.
 /// * `lateral` - second travel component, stored negated.
-/// * `this` - live actor from [`fn_806e5ac0`].
+/// * `this` - live actor from [`class_init_806e5ac0`].
 ///
 /// # Returns
 /// Nothing.
@@ -602,7 +603,7 @@ pub unsafe fn fn_806e5fc0(forward: f32, lateral: f32, this: usize) {
 /// # Arguments
 /// * `forward` - first size component.
 /// * `lateral` - second size component; stored negated in the corner quad.
-/// * `this` - live actor from [`fn_806e5ac0`].
+/// * `this` - live actor from [`class_init_806e5ac0`].
 /// * `index` - unsigned slot index scaled by `0x807CBD38`.
 ///
 /// # Returns
@@ -658,7 +659,7 @@ pub unsafe fn fn_806e5fe0(forward: f32, lateral: f32, this: usize, index: u32) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e60d0_FUN_806e60d0.c`
 ///
 /// # Arguments
-/// * `this` - live actor from [`fn_806e5ac0`].
+/// * `this` - live actor from [`class_init_806e5ac0`].
 ///
 /// # Returns
 /// Nothing.

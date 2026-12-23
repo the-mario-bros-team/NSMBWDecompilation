@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaUnteiRope, FBase};
+use crate::game::layouts::{DaUnteiRopePoint};
 
 
 /// Allocates `0x640` bytes and constructs the `untei_rope` actor whose
@@ -37,7 +38,7 @@ use crate::game::layouts::{DaUnteiRope, FBase};
 /// # Confidence
 /// high - allocation and every store are explicit; the class name is
 /// `// inferred:` from the adjacent `untei_rope` loader.
-pub unsafe fn fn_80745a80() -> usize {
+pub unsafe fn class_init_80745a80() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x640) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
@@ -423,8 +424,8 @@ pub unsafe fn fn_80745c40(this: usize, point: *const f32) {
     call_f32x3_u32(
         0x801C_0C60,
         platform::read_f32(point as usize),
-        platform::read_f32(point as usize + 4),
-        platform::read_f32(point as usize + 8),
+        DaUnteiRopePoint::at(point as usize).unk_4(),
+        DaUnteiRopePoint::at(point as usize).unk_8(),
         matrix.as_mut_ptr() as u32,
     );
     abi_call3!(

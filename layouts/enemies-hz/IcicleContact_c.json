@@ -1,0 +1,12 @@
+{
+  "name": "IcicleContact_c",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "other_actor",
+      "note": "read in fn_80a11cb0 as the contacted actor and passed as receiver"
+    }
+  ]
+}

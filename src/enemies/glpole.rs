@@ -6,8 +6,41 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_D5CC`.
+const F32_80B2D5CC: usize = 0x80B2_D5CC;
+/// Module data at `0x80B2_D628`.
+const F32_80B2D628: usize = 0x80B2_D628;
+/// Module data at `0x80B2_D680`.
+const F32_80B2D680: usize = 0x80B2_D680;
+/// Module data at `0x80B2_D5B8`.
+const F32_80B2D5B8: usize = 0x80B2_D5B8;
+/// Module data at `0x80B2_D684`.
+const F32_80B2D684: usize = 0x80B2_D684;
+/// Module data at `0x80B2_D5DC`.
+const F32_80B2D5DC: usize = 0x80B2_D5DC;
+/// Module data at `0x80B4_939C`.
+const F32_80B4939C: usize = 0x80B4_939C;
+/// Module data at `0x80B4_93A0`.
+const F32_80B493A0: usize = 0x80B4_93A0;
+/// Module data at `0x80B4_93A4`.
+const F32_80B493A4: usize = 0x80B4_93A4;
+/// Module data at `0x80B2_D688`.
+const F32_80B2D688: usize = 0x80B2_D688;
+/// Module data at `0x80B2_D68C`.
+const F32_80B2D68C: usize = 0x80B2_D68C;
+/// Module data at `0x80B2_D6B4`.
+const F32_80B2D6B4: usize = 0x80B2_D6B4;
+/// Module data at `0x80B2_D6B0`.
+const F32_80B2D6B0: usize = 0x80B2_D6B0;
+/// Module data at `0x80B2_D5E8`.
+const F64_80B2D5E8: usize = 0x80B2_D5E8;
+/// Module data at `0x80B2_D5CC`.
+const F32_80B2D5CC_D5CC: usize = 0x80B2_D5CC;
+/// Module data at `0x80B2_D5D4`.
+const F32_80B2D5D4: usize = 0x80B2_D5D4;
 use super::common_ag::*;
-use crate::game::layouts::{DBaseActor, DaEnGlpole, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DaEnGlpole, FBase};
 
 /// Module data at `0x8042_9E00`.
 const DATA_80429E00: usize = 0x8042_9E00;
@@ -93,7 +126,7 @@ const STR_80B49400: u32 = 0x80B4_9400;
 /// # Confidence
 /// high - every offset, call and table store is explicit; the composite
 /// layout is read directly from the body.
-pub unsafe fn fn_80a66a70(actor: usize) -> usize {
+pub unsafe fn da_en_glpole_da_en_glpole_c(actor: usize) -> usize {
     let goal = DaEnGlpole::at(actor);
     call1(D_EN_CT, actor as u32);
     platform::write_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(DAT_80B49418) as u32);
@@ -195,7 +228,7 @@ pub unsafe fn fn_80a66c00(actor: usize, mode: i32) -> usize {
 ///
 /// Initialises the holder through `0x80168D10` and installs the
 /// animation-holder table `0x80B330E0` at `+0x00`. This is the constructor
-/// function pointer stored in the `+0x60C` container of [`fn_80a66a70`].
+/// function pointer stored in the `+0x60C` container of [`da_en_glpole_da_en_glpole_c`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66c40` at `0x80A66C40` (60 bytes)
@@ -245,7 +278,7 @@ pub unsafe fn fn_80a66c40(holder: usize) -> usize {
 ///
 /// # Confidence
 /// high - the four branches are the whole body.
-pub unsafe fn fn_80a67a60(_owner: u32, mask: u32, index: i32) -> u32 {
+pub unsafe fn da_en_glpole_is_top_of_flag_pole(_owner: u32, mask: u32, index: i32) -> u32 {
     if index >= 0 && index < 4 && (mask & (1u32 << index)) != 0 {
         1
     } else {
@@ -285,7 +318,7 @@ pub unsafe fn fn_80a67ae0(_actor: u32, object: u32) -> u32 {
     // observed: `addi r3,r1,8` with `r4` (the object) passed straight through.
     call2(D_BASE_ACTOR_GET_CENTER_POS, world.as_mut_ptr() as u32, object);
     let shifted = world[0] - read_f32(platform::read_u32(DATA_80429E00) as usize + 0x38);
-    let outside = shifted < read_f32(crate::platform::rel(W124_F32_80B2D5CC))
+    let outside = shifted < read_f32(crate::platform::rel(F32_80B2D5CC))
         || read_f32(platform::read_u32(DATA_80429E00) as usize + 0x40) < shifted;
     outside as u32
 }
@@ -335,15 +368,15 @@ pub unsafe fn fn_80a67b40(actor: usize) {
         }
         cursor = object;
         let object = object as usize;
-        let flags = platform::read_u32(object + 0x120);
+        let flags = DBaseActor::at(object as usize).flags_120();
         if (flags & 0x40) == 0 {
             let candidate = (flags & 0x10) != 0 || (flags & 0x20) != 0;
-            if candidate && platform::read_u8(object + 0x36C) != 2 {
+            if candidate && DActor::at(object as usize).unk_36c() != 2 {
                 let rejected = platform::in_frame(crate::platform::rel(0x80A6_7AE0u32), || fn_80a67ae0(actor as u32, object as u32));
-                if rejected == 0 && platform::read_u8(object + 0x390) == 0 {
+                if rejected == 0 && !DActor::at(object as usize).unk_390() {
                     let mut point = crate::platform::GuestLocal::new( [0f32; 6]);
                     call2(D_BASE_ACTOR_GET_CENTER_POS, point.as_mut_ptr() as u32, object as u32);
-                    if (platform::read_u32(object + 0x120) & 0x20) == 0 {
+                    if (DBaseActor::at(object as usize).flags_120() & 0x20) == 0 {
                         let stamp = call0_ret_u32(DA_PY_MNG_GET_NUM_IN_GAME);
                         if stamp != 1 {
                             if budget == 0 {
@@ -397,8 +430,8 @@ pub unsafe fn fn_80a67b40(actor: usize) {
                 call1(F_BASE_DELETE_REQUEST, object as u32);
             }
         } else {
-            let kind = platform::read_u8(object + 0x38C);
-            let mut bits = platform::read_u8(object + 0x38E);
+            let kind = DActor::at(object as usize).kind();
+            let mut bits = DActor::at(object as usize).exec_stop_mask();
             if kind == 1 {
                 bits &= 0xFD;
             } else if kind == 3 {
@@ -408,7 +441,7 @@ pub unsafe fn fn_80a67b40(actor: usize) {
             } else {
                 continue;
             }
-            platform::write_u8(object + 0x38E, bits);
+            DActor::at(object as usize).set_exec_stop_mask(bits);
         }
     }
 }
@@ -472,7 +505,7 @@ pub unsafe fn fn_80a67d50(actor: usize) -> i32 {
     let mut index = 0;
     while index < 4 {
         let slot = actor + 0xA38 + index * 0x10;
-        if read_f32(slot + FBase::OFFSET_PARAMS) != read_f32(crate::platform::rel(W124_F32_80B2D5CC))
+        if read_f32(slot + FBase::OFFSET_PARAMS) != read_f32(crate::platform::rel(F32_80B2D5CC))
             && platform::read_u8(slot + FBase::OFFSET_CREATE_REQUEST) == 0
         {
             platform::write_u8(slot + FBase::OFFSET_CREATE_REQUEST, 1);
@@ -509,14 +542,14 @@ pub unsafe fn fn_80a67d50(actor: usize) -> i32 {
 /// # Confidence
 /// medium - the position arithmetic and the loop are literal; the effect
 /// helper's argument roles are inferred from the call order.
-pub unsafe fn fn_80a67e70(actor: usize) {
+pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     let count = goal.slot_count();
     if count == 0 {
         return;
     }
     let mut point = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(W124_F32_80B2D628)),
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(F32_80B2D628)),
         0.0,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
     ]);
@@ -577,6 +610,7 @@ pub unsafe fn fn_80a67e70(actor: usize) {
 /// live incoming registers `r3..r6` are the printed parameters from the call
 /// sites.
 pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32) -> u32 {
+    let target_body = DBaseActor::at(target);
     let goal = DaEnGlpole::at(actor);
     // observed: the export recovers `actor`, `target`, `player` and `bucket`
     // from the four live incoming registers `r3..r6`; the `0x802DCD70`
@@ -585,18 +619,18 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
     let mut x = crate::game::layouts::DBaseActor::at(actor as usize).pos().x();
     // observed: the export loads `+0xB0` into the y slot of the spawn vector
     // and overwrites it before the spawn, so only the recomputed y is used.
-    let height = goal.reference_height() - read_f32(target + 0xB0);
+    let height = goal.reference_height() - target_body.pos().y();
 
     let mut bucket = bucket;
     if bucket == 0xFFFF {
         bucket = 0;
         let mut remaining = height;
-        if remaining < read_f32(crate::platform::rel(W124_F32_80B2D5CC)) {
-            remaining = read_f32(crate::platform::rel(W124_F32_80B2D5CC));
+        if remaining < read_f32(crate::platform::rel(F32_80B2D5CC)) {
+            remaining = read_f32(crate::platform::rel(F32_80B2D5CC));
         }
-        while read_f32(crate::platform::rel(W124_F32_80B2D5CC)) <= remaining - read_f32(crate::platform::rel(W124_F32_80B2D680)) {
+        while read_f32(crate::platform::rel(F32_80B2D5CC)) <= remaining - read_f32(crate::platform::rel(F32_80B2D680)) {
             bucket += 1;
-            remaining -= read_f32(crate::platform::rel(W124_F32_80B2D680));
+            remaining -= read_f32(crate::platform::rel(F32_80B2D680));
         }
         if (bucket & 0xFFFF) > 6 {
             bucket = 7;
@@ -608,11 +642,11 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
         state = 10;
     }
     if state != 10 {
-        if (bucket & 0xFFFF) == 0 && fn_80a67a60(actor as u32, goal.recorded_mask() as u32, player as i32) != 0 {
+        if (bucket & 0xFFFF) == 0 && da_en_glpole_is_top_of_flag_pole(actor as u32, goal.recorded_mask() as u32, player as i32) != 0 {
             state = 9;
         }
         let slot = goal.slot_count() as usize;
-        write_f32(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A3C, read_f32(target + 0xB0));
+        write_f32(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A3C, target_body.pos().y());
         platform::write_u16(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A38, state as u16);
         platform::write_u8(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A44, player as u8);
         platform::write_u32(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A40, (slot + 1) as u32);
@@ -622,7 +656,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
         } else {
             platform::in_frame(crate::platform::rel(0x80A6_7D50u32), || fn_80a67d50(actor));
         }
-        x -= read_f32(crate::platform::rel(W124_F32_80B2D628));
+        x -= read_f32(crate::platform::rel(F32_80B2D628));
         let y = goal.spawn_base_y() + read_f32(crate::platform::rel(TBL_80B2D618) + slot * 4);
         let mut point = crate::platform::GuestLocal::new( [x, y, z]);
         if state == 9 {
@@ -682,13 +716,13 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
 pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
     let goal = DaEnGlpole::at(actor);
     let mut point = crate::platform::GuestLocal::new( [
-        read_f32(crate::platform::rel(W124_F32_80B2D5B8)) + goal.unk_a84(),
-        read_f32(crate::platform::rel(W124_F32_80B2D5B8)) + read_f32(crate::platform::rel(W124_F32_80B2D684)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
-        read_f32(crate::platform::rel(W124_F32_80B2D5CC)),
+        read_f32(crate::platform::rel(F32_80B2D5B8)) + goal.unk_a84(),
+        read_f32(crate::platform::rel(F32_80B2D5B8)) + read_f32(crate::platform::rel(F32_80B2D684)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
+        read_f32(crate::platform::rel(F32_80B2D5CC)),
     ]);
     let found = call4_f64(
         vmethod(target, VPTR, 0x130),
-        (read_f32(crate::platform::rel(W124_F32_80B2D5DC)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(W124_F32_80B2D5B8)))
+        (read_f32(crate::platform::rel(F32_80B2D5DC)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(F32_80B2D5B8)))
             as f64,
         target as u32,
         point.as_mut_ptr() as u32,
@@ -736,8 +770,8 @@ pub unsafe fn fn_80a68170(actor: usize, target: usize, player: u32) {
 /// epilogue artefacts are elided and hide no value.
 pub unsafe fn fn_80a682a0(actor: usize) -> u32 {
     let goal = DaEnGlpole::at(actor);
-    let left = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(W124_F32_80B4939C));
-    let right = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(W124_F32_80B4939C));
+    let left = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() - read_f32(crate::platform::rel(F32_80B4939C));
+    let right = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + read_f32(crate::platform::rel(F32_80B4939C));
     let mut bit = 1u8;
     let mut index = 0u32;
     loop {
@@ -787,7 +821,7 @@ pub unsafe fn fn_80a682a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four bit tests and the equality idiom are literal.
-pub unsafe fn fn_80a68380(actor: usize) -> u32 {
+pub unsafe fn da_en_glpole_is_all_player_on_pole(actor: usize) -> u32 {
     let goal = DaEnGlpole::at(actor);
     let bits = goal.attached_mask();
     let mut count = (bits & 1 != 0) as u32;
@@ -875,9 +909,10 @@ pub unsafe fn fn_80a683d0(actor: usize) {
 /// medium - both slot calls and the kind test are literal; the second call's
 /// receiver is dropped in the export and is inferred to be the rider.
 pub unsafe fn fn_80a68460(_actor: usize, target: usize) -> u32 {
+    let target_act = DActor::at(target);
     let vtable = platform::read_u32(target + VPTR) as usize;
     let mut attached = call1(platform::read_u32(vtable + 0xE0) as usize, target as u32);
-    if attached == 0 && platform::read_u8(target + 0x38C) == 2 {
+    if attached == 0 && target_act.kind() == 2 {
         let rider = call1(DA_YOSHI_GET_PLAYER_RIDE_ON, target as u32) as usize;
         if rider != 0 {
             let rider_vtable = platform::read_u32(rider + VPTR) as usize;
@@ -995,7 +1030,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
 
     // Timed path.
     if goal.attached_mask() == 0 {
-        goal.set_timer(read_f32(crate::platform::rel(W124_F32_80B493A0)) as u16);
+        goal.set_timer(read_f32(crate::platform::rel(F32_80B493A0)) as u16);
     }
     let mut bit = 1u8;
     let mut index = 0u32;
@@ -1019,7 +1054,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
             break;
         }
     }
-    if fn_80a68380(actor) != 0 {
+    if da_en_glpole_is_all_player_on_pole(actor) != 0 {
         goal.set_timer(0);
         goal.set_all_attached(1);
     }
@@ -1042,7 +1077,7 @@ pub unsafe fn fn_80a684f0(actor: usize) {
             );
         } else {
             goal.set_all_attached(1);
-            goal.set_timer(read_f32(crate::platform::rel(W124_F32_80B493A4)) as u16);
+            goal.set_timer(read_f32(crate::platform::rel(F32_80B493A4)) as u16);
         }
     }
 }
@@ -1079,9 +1114,9 @@ pub unsafe fn fn_80a68850(actor: usize) {
     call1(platform::read_u32(vtable + 0x1C) as usize, goal.goal_flag_addr());
 
     let frame = call1_ret_f32(BANM_GET_FRAME, goal.wait_pattern_addr()) as f64;
-    if frame == read_f32(crate::platform::rel(W124_F32_80B2D5CC)) as f64
-        || frame == read_f32(crate::platform::rel(W124_F32_80B2D688)) as f64
-        || frame == read_f32(crate::platform::rel(W124_F32_80B2D68C)) as f64
+    if frame == read_f32(crate::platform::rel(F32_80B2D5CC)) as f64
+        || frame == read_f32(crate::platform::rel(F32_80B2D688)) as f64
+        || frame == read_f32(crate::platform::rel(F32_80B2D68C)) as f64
     {
         call3_f64(ANM_TEX_SRT_SET_FRAME, 0.0, goal.wait_srt_addr(), 0);
     }
@@ -1108,7 +1143,7 @@ pub unsafe fn fn_80a68850(actor: usize) {
 ///
 /// # Confidence
 /// high - the two calls are the whole body.
-pub unsafe fn fn_80a68910(actor: usize) {
+pub unsafe fn da_en_glpole_execute_state_check(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A6_84F0u32), || fn_80a684f0(actor));
     platform::in_frame(crate::platform::rel(0x80A6_8850u32), || fn_80a68850(actor));
 }
@@ -1138,7 +1173,7 @@ pub unsafe fn fn_80a68910(actor: usize) {
 /// # Confidence
 /// medium - every offset and both guards are literal; the three global roles
 /// are inferred from the neighbouring teardown code.
-pub unsafe fn fn_80a689c0(actor: usize) {
+pub unsafe fn da_en_glpole_initialize_state_flagdown(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     goal.set_saved_height(goal.base_height());
     platform::write_u8(platform::read_u32(DATA_80429D48) as usize + 0xBCA, 1);
@@ -1180,7 +1215,7 @@ pub unsafe fn fn_80a689c0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic, table index and stores are literal; the leading
 /// [`fn_80a68850`] call is printed without a receiver and is inferred.
-pub unsafe fn fn_80a68a50(actor: usize) {
+pub unsafe fn da_en_glpole_execute_state_flagdown(actor: usize) {
     let goal = DaEnGlpole::at(actor);
     // inferred: the export prints this call without arguments; r3 is `actor`.
     platform::in_frame(crate::platform::rel(0x80A6_8850u32), || fn_80a68850(actor));
@@ -1191,8 +1226,8 @@ pub unsafe fn fn_80a68a50(actor: usize) {
             0xB0,
             1,
         );
-        let floor = read_f32(crate::platform::rel(W124_F32_80B2D6B4));
-        let height = goal.fall_height() - read_f32(crate::platform::rel(W124_F32_80B2D6B0));
+        let floor = read_f32(crate::platform::rel(F32_80B2D6B4));
+        let height = goal.fall_height() - read_f32(crate::platform::rel(F32_80B2D6B0));
         let slot = goal.slot_count() as isize - 1;
         let factor = read_f32(crate::platform::rel(TBL_80B2D6A0).wrapping_add((slot * 4) as usize));
         goal.set_fall_height(height);
@@ -1253,7 +1288,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
         .wrapping_add(goal.frame_count_b())
         ^ 0x8000_0000;
     let biased = f64::from_bits((0x4330_0000u64 << 32) | count as u64);
-    let frame = (biased - read_f64(crate::platform::rel(W145_F64_80B2D5E8))) as f32;
+    let frame = (biased - read_f64(crate::platform::rel(F64_80B2D5E8))) as f32;
 
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1273,7 +1308,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     goal.set_brres(brres);
 
     // --- baseA character at +0x54C and tex-pattern holder at +0x700 ---
-    let mut chr = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x548) as u32, crate::platform::rel(STR_80B493E0))]);
+    let mut chr = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B493E0))]);
     call6(
         MDL_CREATE,
         goal.base_a_addr(),
@@ -1285,7 +1320,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, goal.base_a_addr());
 
-    let mut pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x548) as u32, crate::platform::rel(STR_80B493E0))]);
+    let mut pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B493E0))]);
     call6(
         ANM_TEX_PAT_CREATE,
         goal.tex_pattern_addr(),
@@ -1313,7 +1348,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, goal.tex_pattern_addr(), 0);
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B2D5CC)) as f64,
+        read_f32(crate::platform::rel(F32_80B2D5CC_D5CC)) as f64,
         goal.tex_pattern_addr(),
         0,
     );
@@ -1321,7 +1356,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     // --- toride_std character at +0x5CC and holder at +0x6D4 ---
     let mut toride = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493E8),
     )]);
     call6(
@@ -1337,12 +1372,12 @@ pub unsafe fn fn_80a673d0(this: usize) {
 
     let mut toride_pat = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_TEX_PAT,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493E8),
     )]);
     call6(
         ANM_TEX_PAT_CREATE,
-        (this + 0x6D4) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
         toride.as_ptr() as u32,
         toride_pat.as_mut_ptr() as u32,
         goal.model_loader_addr(),
@@ -1351,7 +1386,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call5(
         ANM_TEX_PAT_SET_ANM,
-        (this + 0x6D4) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
         goal.toride_std_addr(),
         toride_pat.as_ptr() as u32,
         0,
@@ -1362,19 +1397,19 @@ pub unsafe fn fn_80a673d0(this: usize) {
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         holder as u32,
-        (this + 0x6D4) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
     );
-    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + 0x6D4) as u32, 0);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + DaEnGlpole::OFFSET_UNK_6D4) as u32, 0);
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B2D5CC)) as f64,
-        (this + 0x6D4) as u32,
+        read_f32(crate::platform::rel(F32_80B2D5CC_D5CC)) as f64,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
         0,
     );
 
     let mut vis = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_VIS,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493E8),
     )]);
     call5(
@@ -1394,13 +1429,13 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B2D5D4)) as f64,
+        read_f32(crate::platform::rel(F32_80B2D5D4)) as f64,
         goal.toride_std_addr(),
         goal.vis_holder_addr(),
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B2D5CC)) as f64,
+        read_f32(crate::platform::rel(F32_80B2D5CC_D5CC)) as f64,
         goal.vis_holder_addr(),
     );
     call2_f64(FANM_SET_FRAME, frame as f64, goal.vis_holder_addr());
@@ -1408,7 +1443,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     // --- goal_flag character at +0x58C, its +0x60C and +0x6A8 holders ---
     let mut flag = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493F4),
     )]);
     call6(
@@ -1421,9 +1456,9 @@ pub unsafe fn fn_80a673d0(this: usize) {
         0,
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, goal.goal_flag_addr());
-    call2(MDL_SET_CALLBACK, goal.goal_flag_addr(), (this + 0x524) as u32);
+    call2(MDL_SET_CALLBACK, goal.goal_flag_addr(), (this + DaEnGlpole::OFFSET_UNK_524) as u32);
 
-    let mut wait_pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x548) as u32, crate::platform::rel(STR_80B49400))]);
+    let mut wait_pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B49400))]);
     call5(
         ANM_CHR_CREATE,
         goal.wait_pattern_addr(),
@@ -1441,18 +1476,18 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B2D5D4)) as f64,
+        read_f32(crate::platform::rel(F32_80B2D5D4)) as f64,
         goal.goal_flag_addr(),
         goal.wait_pattern_addr(),
     );
 
-    let flag_pat = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x548) as u32, crate::platform::rel(STR_80B493F4));
+    let flag_pat = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B493F4));
     goal.set_goal_flag_pattern(flag_pat);
     let mut flag_pat_pair = crate::platform::GuestLocal::new( [flag_pat]);
     let mut flag_chr = crate::platform::GuestLocal::new( [flag[0]]);
     call6(
         ANM_TEX_PAT_CREATE,
-        (this + 0x6A8) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
         flag_chr.as_mut_ptr() as u32,
         flag_pat_pair.as_mut_ptr() as u32,
         goal.model_loader_addr(),
@@ -1461,7 +1496,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call5(
         ANM_TEX_PAT_SET_ANM,
-        (this + 0x6A8) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
         goal.goal_flag_addr(),
         flag_pat_pair.as_ptr() as u32,
         0,
@@ -1472,17 +1507,17 @@ pub unsafe fn fn_80a673d0(this: usize) {
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         holder as u32,
-        (this + 0x6A8) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
     );
-    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + 0x6A8) as u32, 0);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + DaEnGlpole::OFFSET_UNK_6A8) as u32, 0);
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
-        read_f32(crate::platform::rel(W145_F32_80B2D5CC)) as f64,
-        (this + 0x6A8) as u32,
+        read_f32(crate::platform::rel(F32_80B2D5CC_D5CC)) as f64,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
         0,
     );
 
-    let mut tex_srt = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_SRT, (this + 0x548) as u32, crate::platform::rel(STR_80B49400))]);
+    let mut tex_srt = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_SRT, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B49400))]);
     call6(
         ANM_TEX_SRT_CREATE,
         goal.wait_srt_addr(),
@@ -1502,7 +1537,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call3_f64(
         MDL_SET_ANM,
-        read_f32(crate::platform::rel(W145_F32_80B2D5D4)) as f64,
+        read_f32(crate::platform::rel(F32_80B2D5D4)) as f64,
         goal.goal_flag_addr(),
         goal.wait_srt_addr(),
     );

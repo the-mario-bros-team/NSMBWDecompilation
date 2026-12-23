@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{StageResList};
 use crate::game::stage::*;
 
 
@@ -68,9 +69,10 @@ pub unsafe fn stage_resources_ready() -> u32 {
         }
         let entry_list = read_u32(table + 4) as usize;
         let entry = entry_list + offset;
-        if read_u16(entry) == 3 {
-            let ids = read_u32(entry + 4) as usize;
-            let id_count = read_u16(entry + 2) as u32;
+        let entry_view = StageResList::at(entry);
+        if entry_view.kind() == 3 {
+            let ids = entry_view.ids() as usize;
+            let id_count = entry_view.id_count() as u32;
             for i in 0..id_count {
                 let id = read_u16(ids + i as usize * 2) as u32;
                 if platform::call1(DDYL_READY, id) != 1 {

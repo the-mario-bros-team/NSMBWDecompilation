@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossLemmy};
 use crate::game::bosses::*;
 
@@ -36,7 +37,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// medium - all stores and branches are literal; the export prints the
 /// `0x801680E0` rate call with no blend constant at this site.
-pub unsafe fn fn_80c396e0(actor: usize) {
+pub unsafe fn da_en_boss_lemmy_initialize_state_chase_st(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -96,7 +97,7 @@ pub unsafe fn fn_80c396e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip string, notification and all three stores are literal.
-pub unsafe fn fn_80c39eb0(actor: usize) {
+pub unsafe fn da_en_boss_lemmy_initialize_state_stop(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -158,7 +159,7 @@ pub unsafe fn fn_80c39eb0(actor: usize) {
 /// # Confidence
 /// medium - the conditional bind, the facing table and the multiplies are
 /// literal; the export prints the clip lookup with no name argument.
-pub unsafe fn fn_80c3ae00(actor: usize) {
+pub unsafe fn da_en_boss_lemmy_initialize_state_demo_wait(actor: usize) {
     let table = DaEnBossLemmy::at(actor).clip_table() as usize;
     if table != 0 && platform::read_u32(table) != 0 {
         let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, platform::read_u32(table))]);
@@ -228,7 +229,7 @@ pub unsafe fn fn_80c3ae00(actor: usize) {
 /// # Confidence
 /// high - the tier branches, the direction byte and the bias address are
 /// literal.
-pub unsafe fn fn_80c399b0(actor: usize) {
+pub unsafe fn da_en_boss_lemmy_initialize_state_chase(actor: usize) {
     let tier_object = DEnBoss::at(actor).hit_points() as usize;
     let first = vcall0(tier_object, 0x0C);
     let mut factor = platform::read_f32(crate::platform::rel(0x80C6_62B0));
@@ -259,8 +260,8 @@ pub unsafe fn fn_80c399b0(actor: usize) {
 ///
 /// The raw text is one instruction, `b 0x800AE500`, so every register is
 /// inherited from the caller. The `main.dol` inventory has no recovered body
-/// for `0x800AE500`; the two other call sites in this module ([`fn_80c02b20`]
-/// and [`fn_80c102a0`]) are exported as argument-less calls, so it is modelled
+/// for `0x800AE500`; the two other call sites in this module ([`da_en_boss_castle_iggy_finalize_state_demo_wait`]
+/// and [`da_en_boss_castle_morton_finalize_state_demo_wait`]) are exported as argument-less calls, so it is modelled
 /// as a no-argument call.
 ///
 /// # Original
@@ -286,7 +287,7 @@ pub unsafe fn fn_80c399b0(actor: usize) {
 /// medium - the four-byte branch target is exact, but the callee body and its
 /// argument list are absent from the `main.dol` inventory, so the call model
 /// cannot be proven.
-pub unsafe fn fn_80c3af50() {
+pub unsafe fn da_en_boss_lemmy_finalize_state_demo_wait() {
     platform::call0(0x800A_E500);
 }
 
@@ -318,7 +319,7 @@ pub unsafe fn fn_80c3af50() {
 /// medium - the four-byte branch target is exact, but the callee body and its
 /// argument list are absent from the `main.dol` inventory, so the call model
 /// cannot be proven.
-pub unsafe fn fn_80c3af60(this: u32) {
+pub unsafe fn da_en_boss_lemmy_execute_state_demo_wait(this: u32) {
     // `b 0x800AE510`: a tail call with r3 unchanged.
     platform::call1(0x800A_E510, this);
 }
@@ -464,7 +465,7 @@ pub unsafe fn fn_80c37df0(actor: usize) -> u32 {
     DaEnBossLemmy::at(actor).set_unk_e74(created);
 
     let child = vcall1(actor + DaEnBossLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
-    let child_fn = platform::read_u32(platform::read_u32(child + 0x60) as usize + 0x288) as usize;
+    let child_fn = actor_method(child, 0x288);
     let child_value = crate::platform::guest_fn!(child_fn, fn(u32) -> f32)(child as u32) as f64;
 
     DEnTorideKokoopa::at(actor).set_effect_names(crate::platform::rel(0x80C5_8540)); // s_Wm_le_shelltail
@@ -508,7 +509,7 @@ pub unsafe fn fn_80c37df0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every store and constant is literal.
-pub unsafe fn fn_80c37cb0() -> usize {
+pub unsafe fn da_en_boss_lemmy_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0xFF0) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -557,7 +558,7 @@ pub unsafe fn fn_80c37cb0() -> usize {
 /// # Confidence
 /// medium - the control flow and stores are literal; `0x80C38FC0` keeps its
 /// raw address and the meaning of the `5` impact id is inferred.
-pub unsafe fn fn_80c38c30(actor: usize, other: usize) {
+pub unsafe fn da_en_boss_lemmy_set_fire_damage(actor: usize, other: usize) {
     DEnTorideKokoopa::at(actor).set_unk_84c(0x3C);
 
     let query_object = DEnBoss::at(actor).hit_points() as usize;
@@ -688,7 +689,7 @@ pub unsafe fn fn_80c38900(actor: usize) {
 /// high - both name pointers and the bit test are literal; the `+0x28` slot is
 /// called once without an argument and once with `actor + 0x394`, exactly as
 /// printed by the export.
-pub unsafe fn fn_80c390b0(actor: usize) -> u32 {
+pub unsafe fn da_en_boss_lemmy_is_quake_damage(actor: usize) -> u32 {
     if DEnBoss::at(actor).quake_taken() != 0 {
         return 0;
     }
@@ -882,7 +883,7 @@ pub unsafe fn fn_80c38bc0(actor: usize, r4: u32) {
 ///
 /// # Confidence
 /// high - the three calls and the optional notification are literal.
-pub unsafe fn fn_80c38ee0(actor: usize) {
+pub unsafe fn da_en_boss_lemmy_set_quake_damage(actor: usize) {
     platform::call1(0x800A_99D0, actor as u32);
     fn_80c38fc0(actor);
     let phase = vcall1(actor + DaEnBossLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
@@ -943,8 +944,7 @@ pub unsafe fn fn_80c38fc0(actor: usize) {
 /// recover the jump table and reports the indirect call as a call.
 pub unsafe fn fn_80c38fd0(this: usize) {
     let controller = this + DaEnBossLemmy::OFFSET_EFFECT;
-    let vtable = platform::read_u32(controller) as usize;
-    let function = platform::read_u32(vtable + 0xA0) as usize;
+    let function = object_method(controller, 0xA0);
     platform::call6(
         function,
         controller as u32,
@@ -1096,7 +1096,7 @@ pub unsafe fn fn_80c3d190(this: usize, free_it: i32) -> usize {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0x1118`-byte actor constructor [`fn_80c3d5a0`]; the
+/// bytes before the `0x1118`-byte actor constructor [`da_en_boss_ludwig_c_class_init`]; the
 /// second half [`fn_80c3d570`] is `0x30` bytes further on.
 ///
 /// # Original
@@ -1126,7 +1126,7 @@ pub unsafe fn fn_80c3d540(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits `0x60`
-/// bytes before the `0x1118`-byte actor constructor [`fn_80c3d5a0`]; the first
+/// bytes before the `0x1118`-byte actor constructor [`da_en_boss_ludwig_c_class_init`]; the first
 /// half [`fn_80c3d540`] is `0x30` bytes earlier.
 ///
 /// # Original
@@ -1509,7 +1509,7 @@ pub unsafe fn fn_80c3d2b0() -> u32 {
 // --- Wave 32, cluster 2: the 0x80C37D60 factory run ------------------------
 //
 // Nine 12-byte bodies at 0x80C37D60..0x80C37DE0, one contiguous run between
-// the 164-byte helper fn_80c37cb0 and the 620-byte Larry actor constructor
+// the 164-byte helper da_en_boss_lemmy_c_class_init and the 620-byte Larry actor constructor
 // fn_80c37df0. Every body is the same three instructions (`lis r3,0` /
 // `addi r3,r3,0` / `blr`), and the raw text of all nine was checked in
 // work/rels/d_en_bossNP.rel.

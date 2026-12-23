@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dDemoMessage_c` table.
-pub unsafe fn fn_80611e00(actor: usize) -> usize {
+pub unsafe fn d_draw_game_d_draw_game_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     let screen = DDrawGame::at(actor);
     abi_call1!(0x8006_C420, actor);
@@ -63,7 +63,7 @@ pub unsafe fn fn_80611e00(actor: usize) -> usize {
 // ---------------------------------------------------------------------------
 // Draw screen tail (0x80611EB0..0x806124F0)
 //
-// The `draw/draw.arc` screen constructed by [`fn_80611e00`]: layout `+0x70`
+// The `draw/draw.arc` screen constructed by [`d_draw_game_d_draw_game_c`]: layout `+0x70`
 // with its vtable word at `+0x78`, interface at `+0x208`, art pane at `+0x244`,
 // number pane at `+0x248`, flags `+0x24D`/`+0x24E`, word `+0x250`.
 // ---------------------------------------------------------------------------
@@ -198,7 +198,7 @@ pub unsafe fn fn_80611f90(element: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80612130_FUN_80612130.c`
 ///
 /// # Arguments
-/// * `screen` - draw screen built by [`fn_80611e00`]; layout `+0x70` with its
+/// * `screen` - draw screen built by [`d_draw_game_d_draw_game_c`]; layout `+0x70` with its
 ///   vtable word at `+0x78`.
 ///
 /// # Returns
@@ -290,8 +290,8 @@ pub unsafe fn fn_806122f0() {}
 ///
 /// # Confidence
 /// medium - the count-leading-zeros fold is literal; the queried value's
-/// meaning is `// inferred:` from [`fn_8064bcd0`].
-pub unsafe fn fn_80612310(screen: usize) {
+/// meaning is `// inferred:` from [`da_battle_game_execute_state_demo_start_wait`].
+pub unsafe fn d_draw_game_execute_state_fade_in_end_wait(screen: usize) {
     let manager = platform::read_u32(0x8042_A440) as usize;
     let value = vmethod0(manager, 0x10) as i32;
     // observed: Ghidra spells the test `countLeadingZeros(value - 1) >> 5`,
@@ -322,7 +322,7 @@ pub unsafe fn fn_80612310(screen: usize) {
 ///
 /// # Confidence
 /// high - the call and the bit set are literal.
-pub unsafe fn fn_806123a0(screen: usize) {
+pub unsafe fn d_draw_game_initialize_state_on_stage_anime_end_wait(screen: usize) {
     abi_call3!(0x800C_92F0, DDrawGame::at(screen).layout_addr() as usize, 0, 0);
     let pane = LytPane::at(DDrawGame::at(screen).root_pane() as usize);
     pane.set_flags_bb(pane.flags_bb() | 1);
@@ -350,7 +350,7 @@ pub unsafe fn fn_806123a0(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, slot and descriptor are literal.
-pub unsafe fn fn_806123f0(screen: usize) {
+pub unsafe fn d_draw_game_execute_state_on_stage_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, DDrawGame::at(screen).layout_addr() as usize, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DDrawGame::OFFSET_STATE_MGR_VTABLE, 0x18, crate::platform::rel(0x8082_3CB0));
     }
@@ -378,7 +378,7 @@ pub unsafe fn fn_806123f0(screen: usize) {
 /// # Confidence
 /// high - the call and the store are literal; the `+0x250` role is
 /// `// unknown:`.
-pub unsafe fn fn_80612460(screen: usize) {
+pub unsafe fn d_draw_game_initialize_state_disp_end_wait(screen: usize) {
     abi_call2!(0x800C_9380, DDrawGame::at(screen).layout_addr() as usize, 1);
     DDrawGame::at(screen).set_unk_250(0);
 }
@@ -406,7 +406,7 @@ pub unsafe fn fn_80612460(screen: usize) {
 ///
 /// # Confidence
 /// high - the guard, descriptor and both stores are literal.
-pub unsafe fn fn_806124f0(screen: usize) {
+pub unsafe fn d_draw_game_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, DDrawGame::at(screen).layout_addr() as usize, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DDrawGame::OFFSET_STATE_MGR_VTABLE, 0x18, crate::platform::rel(0x8082_3C70));
         DDrawGame::at(screen).set_exit_done(1);

@@ -11,7 +11,7 @@ use crate::game::bosses::*;
 
 /// Bounce/phase runner, Morton-range variant with a different facing flip.
 ///
-/// The body matches [`fn_80c198b0`] state for state, with three differences:
+/// The body matches [`da_en_boss_iggy_execute_state_shell_atk`] state for state, with three differences:
 /// the bounce constant is `0x80C58B00`, the played id is `0x512`, the child
 /// helper is `0x80C43D10`, and the final action string is `0x80C70604`.
 ///
@@ -34,7 +34,7 @@ use crate::game::bosses::*;
 /// medium - the stores and branches are exact; the Morton-range attribution
 /// comes from the neighbouring registrar, and the remaining callee roles are
 /// inferred from the sibling above.
-pub unsafe fn fn_80c44770(actor: usize) {
+pub unsafe fn da_en_boss_morton_execute_state_shell_atk(actor: usize) {
     platform::call1(0x8006_CD90, actor as u32);
     platform::call1(0x8006_CDE0, actor as u32);
     platform::call1(0x8009_55F0, actor as u32);
@@ -94,7 +94,7 @@ pub unsafe fn fn_80c44770(actor: usize) {
 ///
 /// # Confidence
 /// high - the clip, effect call, relay call and timer are literal.
-pub unsafe fn fn_80c44570(actor: usize) {
+pub unsafe fn da_en_boss_morton_initialize_state_quake(actor: usize) {
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
         0x8023_A0B0,
         (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32,
@@ -159,7 +159,7 @@ pub unsafe fn fn_80c44570(actor: usize) {
 ///
 /// # Confidence
 /// high - the constant 4, the two bind chains and both rates are literal.
-pub unsafe fn fn_80c44c30(actor: usize) {
+pub unsafe fn da_en_boss_morton_initialize_state_demo_fall(actor: usize) {
     let blend = int_to_double(4, read_f64(crate::platform::rel(0x80C5_8B20))) as f32 as f64;
 
     let mut clip_word = crate::platform::GuestLocal::new( [platform::call2(
@@ -240,7 +240,7 @@ pub unsafe fn fn_80c44c30(actor: usize) {
 /// # Confidence
 /// high - the side call, the two-entry table, the mask and all stores are
 /// literal.
-pub unsafe fn fn_80c446f0(actor: usize) {
+pub unsafe fn da_en_boss_morton_initialize_state_shell_atk(actor: usize) {
     let side = platform::call2(0x8009_6240, actor as u32, (actor + DBaseActor::OFFSET_POS) as u32) as u8;
     let rate = platform::read_u32(crate::platform::rel(0x80C5_8B50)); // 0.3
     let entry = platform::read_u32(crate::platform::rel(0x80C5_8A38) + side as usize * 4); // +4.0 / -4.0
@@ -280,7 +280,7 @@ pub unsafe fn fn_80c446f0(actor: usize) {
 /// # Confidence
 /// medium - both constants and the predicate are literal; the export's GQR
 /// preamble is noise and the predicate's role is unknown.
-pub unsafe fn fn_80c44110(this: usize) {
+pub unsafe fn da_en_boss_morton_initialize_state_jump(this: usize) {
     platform::call1(0x800A_B9F0, this as u32);
 
     let mut elevation = platform::read_f32(crate::platform::rel(0x80C5_8B38)); // observed: 30.0
@@ -696,11 +696,11 @@ pub unsafe fn fn_80c43860(base: usize) {
         platform::write_u32(slot + 0xE80, 0);
         let other = platform::call1(0x8005_F900, index) as usize;
         if other != 0
-            && platform::call1(0x8007_0CB0, (other + 0x1EC) as u32) != 0
-            && platform::read_u8(other + 0x349) == platform::read_u8(base + 0x349)
+            && platform::call1(0x8007_0CB0, (other + DActor::OFFSET_BC) as u32) != 0
+            && DActor::at(other).unk_349() == DActor::at(base).unk_349()
         {
             platform::call2(0x8013_7510, other as u32, 1);
-            platform::write_u32(base + 0xE7C, 100);
+            DaEnBossMorton::at(base).set_countdown(100);
             platform::write_u32(slot + 0xE80, 1);
         }
     }
@@ -875,8 +875,8 @@ pub unsafe fn fn_80c43900(mut owner: usize) {
 /// # Confidence
 /// medium - the size, both vtables and the self pointer are literal; the
 /// base-constructor argument is inferred from the identical wave-21 body
-/// [`fn_80c18590`].
-pub unsafe fn fn_80c42c80() -> usize {
+/// [`da_en_boss_iggy_c_class_init`].
+pub unsafe fn da_en_boss_morton_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0xEA0) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_80c46640(node: usize) -> usize {
 /// medium - every store, branch and constant is literal; the export's
 /// paired-single/GQR preamble and its `double` promotion of single-precision
 /// values are decompiler artifacts, modelled as `f32` here, and the direction
-/// table's role is inferred from [`fn_80c3e970`]/[`fn_80c27980`].
+/// table's role is inferred from [`da_en_boss_ludwig_initialize_state_air_rise_1st`]/[`da_en_boss_koopa_initialize_state_defeat`].
 pub unsafe fn fn_80c43b20(target: f32, actor: usize) {
     // unknown: the export opens with four `unaff_GQR0`/`ldexpf` blocks from the
     // paired-single register save area; they have no memory effect.
@@ -1459,7 +1459,7 @@ pub unsafe fn fn_80c46550() -> u32 {
 /// `// inferred:` first half of the Roy teardown pair; the sibling
 /// [`fn_80c46810`] differs only in the hidden `r12` adjustment (`+0x18` here,
 /// `+0x24` there). The pair sits immediately before the Roy base constructor
-/// [`fn_80c46840`] and the `0x80C468E0` factory block.
+/// [`da_en_boss_roy_c_class_init`] and the `0x80C468E0` factory block.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).

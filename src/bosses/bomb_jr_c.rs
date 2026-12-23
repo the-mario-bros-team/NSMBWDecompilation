@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaBombJrC};
 use crate::game::bases::*;
@@ -142,7 +143,7 @@ pub unsafe fn fn_80657150(object: usize) -> usize {
 /// medium - every store, offset and array argument is literal; Ghidra drops the
 /// `this` argument of `0x80094E80` and of `0x802D7AA0`, and the class identity
 /// stays `// unknown:`.
-pub unsafe fn fn_80656f60(object: usize) -> usize {
+pub unsafe fn da_bomb_jr_c_da_bomb_jr_c_c(object: usize) -> usize {
     // observed: `func_0x80094e80()` prints no argument; the sibling
     // constructors pass the new object in `r3`.
     abi_call1!(0x8009_4E80, object);
@@ -289,9 +290,8 @@ pub unsafe fn fn_80657200(object: usize, free: i32) -> usize {
 /// medium - the slot, the argument address and the receiver are literal; the
 /// descriptor's contents and the slot's role are `// unknown:`.
 pub unsafe fn fn_80657390(actor: usize) {
-    let vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
     abi_call2!(
-        platform::read_u32(vtable + 0xD4) as usize,
+        actor_method(actor, 0xD4),
         actor,
         crate::platform::rel(0x8082_8AA0u32)
     );
@@ -443,9 +443,8 @@ pub unsafe fn fn_80657bb0(actor: usize) {
 /// `+0x298` slot with no arguments, so `this = actor` is inferred from the
 /// surrounding calls.
 pub unsafe fn fn_80657b30(actor: usize) {
-    let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
     abi_call1!(
-        platform::read_u32(class_vtable + 0x298) as usize,
+        actor_method(actor, 0x298),
         actor as u32
     );
     abi_call2!(0x8016_A1A0, actor + DaBombJrC::OFFSET_MODEL, 0);
@@ -575,7 +574,7 @@ pub unsafe fn fn_80657ea0(actor: usize) {
 /// # Confidence
 /// high - the direction test, the fuse arithmetic, the probe, the sound id and
 /// both descriptor addresses are literal.
-pub unsafe fn fn_80658280(actor: usize) {
+pub unsafe fn da_bomb_jr_c_execute_state_fall(actor: usize) {
     vmethod0(actor + DaBombJrC::OFFSET_MODEL, 0x1C);
 
     // observed: -1.0f is `0x807C899C`, 1.0f `0x807C8998`, 0.0f `0x807C8988`.
@@ -596,9 +595,8 @@ pub unsafe fn fn_80658280(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8AA0u32)
         );
@@ -623,9 +621,8 @@ pub unsafe fn fn_80658280(actor: usize) {
             position.as_ptr() as u32,
             0
         );
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8A20u32)
         );
@@ -634,7 +631,7 @@ pub unsafe fn fn_80658280(actor: usize) {
 
 /// Runs the sibling frame of the bomb with the `0x80199390` sound form.
 ///
-/// Same shape as [`fn_80658280`] but stores `*actor` as the sound emitter, uses
+/// Same shape as [`da_bomb_jr_c_execute_state_fall`] but stores `*actor` as the sound emitter, uses
 /// sound id `0x5BF` through `0x80199390`, decrements the fuse by
 /// `+0x5F4 * direction`, clamps the `+0xEC` timer to `0.0` when it falls below
 /// zero, then re-arms the fuse and the `+0x7B` probe.
@@ -663,7 +660,7 @@ pub unsafe fn fn_80658280(actor: usize) {
 /// # Confidence
 /// medium - every offset, call and constant is literal; the export spells the
 /// receiver as a word array, so several offsets are `index * 4`.
-pub unsafe fn fn_806584b0(actor: usize) {
+pub unsafe fn da_bomb_jr_c_execute_state_roll_over(actor: usize) {
     vmethod0(actor + DaBombJrC::OFFSET_MODEL, 0x1C);
 
     // unknown: 0x8015F4F0 resets the `+0x5F4` part with the halfword at
@@ -709,9 +706,8 @@ pub unsafe fn fn_806584b0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
-        let class_vtable = platform::read_u32(actor + DaBombJrC::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            actor_method(actor, 0xD4),
             actor as u32,
             crate::platform::rel(0x8082_8AA0u32)
         );
@@ -750,7 +746,7 @@ pub unsafe fn fn_806584b0(actor: usize) {
 /// # Confidence
 /// high - all three strings, the `0.8` factor, the flag words, the callback
 /// address and the four-slot loop are literal.
-pub unsafe fn fn_806587b0(actor: usize) {
+pub unsafe fn da_bomb_jr_c_initialize_state_explode(actor: usize) {
     // observed: 1.0f is `0x807C8964`, 0.8f `0x807C89C8`, 24.0f `0x807C89B0`
     // and 2.2f `0x807C894C`.
     let scale = DBaseActor::at(actor as usize).scale().x() * platform::read_f32(crate::platform::rel(0x807C_8964));
@@ -864,7 +860,7 @@ pub unsafe fn fn_806587b0(actor: usize) {
 /// the constant `0x807C8954` = `7.5` are literal. `// inferred:` `+0xEC` is the
 /// vertical velocity, the same triple `+0xE8`/`+0xEC`/`+0xF0` used by
 /// [`fn_80657ea0`].
-pub unsafe fn fn_80658610(actor: usize) {
+pub unsafe fn da_bomb_jr_c_initialize_state_rise(actor: usize) {
     let sound = platform::read_u32(0x8042_9D60);
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -911,7 +907,7 @@ pub unsafe fn fn_80658610(actor: usize) {
 /// `0x80169F80` + `0x801680E0`), the clip string is the exported
 /// `s_launch_bomb_807e60e0`, and `0x807C8988 = 0.0`, `0x807C8998 = 1.0`,
 /// `0x807C8928 = 0.15` were read out of the image (`fneg` for `+0x114`).
-pub unsafe fn fn_80658080(this: usize) {
+pub unsafe fn da_bomb_jr_c_initialize_state_appear(this: usize) {
     let clip = abi_call2!(0x8023_A0B0, this + DaBombJrC::OFFSET_RES_FILE, crate::platform::rel(0x807E_60E0u32));
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call4!(
@@ -970,7 +966,7 @@ pub unsafe fn fn_80658080(this: usize) {
 /// are literal. The `(double)CONCAT44(0x43300000, x ^ 0x80000000)` block minus
 /// `0x807C89A0` (`2^52 + 2^31`) is the compiler's signed-byte-to-double
 /// conversion, so `+0xE8` is `table[+0x348] as f32 * 0.7`.
-pub unsafe fn fn_806583e0(this: usize) {
+pub unsafe fn da_bomb_jr_c_initialize_state_roll_over(this: usize) {
     let radius = fn_80657fe0(this);
 
     // observed: 0x807C8978 = 2.0, 0x807C89B8 = 32768.0, 0x807C8930 = 0.7,
@@ -1017,7 +1013,7 @@ pub unsafe fn fn_806583e0(this: usize) {
 ///
 /// # Confidence
 /// high - the `cmpwi` on `2`, the 14 byte pairs and the tail call are literal.
-pub unsafe fn fn_80657c10(this: usize, mode: i32) {
+pub unsafe fn da_bomb_jr_c_post_execute(this: usize, mode: i32) {
     if mode == 2 {
         actor_method0(this, 0x298);
         for offset in 0..14usize {
@@ -1063,7 +1059,7 @@ pub unsafe fn fn_80657c10(this: usize, mode: i32) {
 /// `1.5` constant at `0x807C8980` and the `fadds`/`fmuls`/`fcmpo` ladder are
 /// literal. The export's `ldexpf` guards are GQR0 noise (the prologue only
 /// saves `f30`/`f31`).
-pub unsafe fn fn_80658140(this: usize) {
+pub unsafe fn da_bomb_jr_c_execute_state_appear(this: usize) {
     let update = ptr_at((DaBombJrC::at(this).model() as usize) + 0x1C);
     abi_call1!(update, this + DaBombJrC::OFFSET_MODEL);
     abi_call1!(0x8006_CDE0, this);
@@ -1116,7 +1112,7 @@ pub unsafe fn fn_80658140(this: usize) {
 /// high - `0x807C8988`/`0x807C8998`/`0x807C899C` are `0.0`/`1.0`/`-1.0` and
 /// `0x807C89C0` is the `0.0` double used by the `fcmpo`; the `lha`/`mullw`/
 /// `extsh` ladder and the `lhz +0x500` guard are literal.
-pub unsafe fn fn_80658690(this: usize) {
+pub unsafe fn da_bomb_jr_c_execute_state_rise(this: usize) {
     let update = ptr_at((DaBombJrC::at(this).model() as usize) + 0x1C);
     abi_call1!(update, this + DaBombJrC::OFFSET_MODEL);
 
@@ -1453,7 +1449,7 @@ pub unsafe fn fn_80656d20(this: usize, event: usize) {
 /// # Confidence
 /// high - the size literal, the allocator call, the null test and the
 /// constructor call are literal; the constructor itself stays address-only.
-pub unsafe fn fn_80656cf0() -> usize {
+pub unsafe fn da_bomb_jr_c_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x7B0) as usize;
     if object != 0 {
         abi_call1!(crate::platform::rel(0x8065_6F60), object);
@@ -1498,12 +1494,11 @@ pub unsafe fn fn_80656eb0(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
-    if platform::read_u8(other + 0x38C).wrapping_sub(1) < 2 {
-        let vtable = platform::read_u32(other + 0x60) as usize;
-        let function = platform::read_u32(vtable + 0x3F4) as usize;
+    if DActor::at(other).kind().wrapping_sub(1) < 2 {
+        let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
     }
-    if platform::read_u16(other + 8) == 0x12A {
+    if FBase::at(other).profile_name() == 0x12A {
         let name = actor_method0(owner, 0x6C) as usize;
         let first = platform::read_u8(name) as i8 as i32;
         abi_call2!(crate::platform::rel(0x8069_EA30), other as u32, first as u32);

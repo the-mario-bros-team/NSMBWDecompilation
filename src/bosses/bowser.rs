@@ -272,26 +272,26 @@ pub unsafe fn fn_80c22ca0(actor: usize) {
     let mut trail = crate::platform::GuestLocal::new( [0f32; 12]);
     for record in 0..4 {
         let rec = actor + record * 0x140;
-        let counter = platform::read_i32(rec + 0x10C0) + 1;
-        platform::write_u32(rec + 0x10C0, counter as u32);
+        let counter = platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) + 1;
+        platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C0, counter as u32);
         if counter < hit_count as i32 {
             let mut pos = crate::platform::GuestLocal::new( [0f32; 3]);
             platform::call4(
                 0x800E_7880,
                 pos.as_mut_ptr() as u32,
                 model as u32,
-                platform::read_u32(rec + 0x10C4),
-                (rec + 0x10C8) as u32,
+                platform::read_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4),
+                (rec + DaEnBossKoopa::OFFSET_UNK_10C8) as u32,
             );
             trail[record * 3] = pos[0];
             trail[record * 3 + 1] = pos[1];
             trail[record * 3 + 2] = pos[2];
-            if max_index <= platform::read_i32(rec + 0x10D4) {
+            if max_index <= platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4) {
                 let trail_pos = (trail.as_ptr() as u32) + (record * 3 * 4) as u32;
                 vcall6(
-                    rec + 0x10D8,
+                    rec + DaEnBossKoopa::OFFSET_UNK_10D8,
                     0xA0,
-                    (rec + 0x10D8) as u32,
+                    (rec + DaEnBossKoopa::OFFSET_UNK_10D8) as u32,
                     crate::platform::rel(0x80C6_1194),
                     0,
                     trail_pos,
@@ -318,14 +318,14 @@ pub unsafe fn fn_80c22ca0(actor: usize) {
         let mut matched = false;
         for record in 0..4 {
             let rec = actor + record * 0x140;
-            if platform::read_i32(rec + 0x10C0) < hit_count as i32 {
+            if platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) < hit_count as i32 {
                 let dx = positions[consumed * 3] - trail[record * 3];
                 let dy = positions[consumed * 3 + 1] - trail[record * 3 + 1];
                 let mut delta = crate::platform::GuestLocal::new( [dx, dy, table_z]);
                 let dist = call_f32_1(0x801C_14C0, delta.as_mut_ptr() as u32) as f64;
                 if dist <= distance_limit {
                     let rec = actor + record * 0x140;
-                    if platform::read_i32(rec + 0x10D4) < max_index {
+                    if platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4) < max_index {
                         if platform::read_u8(crate::platform::rel(0x80C6_1DAC)) == 0 {
                             let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
                             platform::call3(
@@ -365,45 +365,45 @@ pub unsafe fn fn_80c22ca0(actor: usize) {
                                 angle2.as_mut_ptr() as u32,
                             );
 
-                            let age = platform::read_i32(rec + 0x10D4);
+                            let age = platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4);
                             let age_f = int_to_double(age as u32, bias) as f32;
                             let inv_age = (decay_scale / int_to_double((age + 1) as u32, bias))
                                 as f32;
-                            let vx = platform::read_f32(rec + 0x10C8) * age_f
+                            let vx = platform::read_f32(rec + DaEnBossKoopa::OFFSET_UNK_10C8) * age_f
                                 + (velocity[0] as f64 * delta_scale) as f32;
-                            let vy = platform::read_f32(rec + 0x10CC) * age_f
+                            let vy = platform::read_f32(rec + DaEnBossKoopa::OFFSET_UNK_10CC) * age_f
                                 + (velocity[1] as f64 * delta_scale) as f32;
-                            let vz = platform::read_f32(rec + 0x10D0) * age_f
+                            let vz = platform::read_f32(rec + DaEnBossKoopa::OFFSET_UNK_10D0) * age_f
                                 + (velocity[2] as f64 * delta_scale) as f32;
-                            platform::write_f32(rec + 0x10C8, vx * inv_age);
-                            platform::write_f32(rec + 0x10CC, vy * inv_age);
-                            platform::write_f32(rec + 0x10D0, vz * inv_age);
+                            platform::write_f32(rec + DaEnBossKoopa::OFFSET_UNK_10C8, vx * inv_age);
+                            platform::write_f32(rec + DaEnBossKoopa::OFFSET_UNK_10CC, vy * inv_age);
+                            platform::write_f32(rec + DaEnBossKoopa::OFFSET_UNK_10D0, vz * inv_age);
 
                             let mut out = crate::platform::GuestLocal::new( [0f32; 3]);
                             platform::call4(
                                 0x800E_7880,
                                 out.as_mut_ptr() as u32,
                                 model as u32,
-                                platform::read_u32(rec + 0x10C4),
-                                (rec + 0x10C8) as u32,
+                                platform::read_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4),
+                                (rec + DaEnBossKoopa::OFFSET_UNK_10C8) as u32,
                             );
                             trail[record * 3] = out[0];
                             trail[record * 3 + 1] = out[1];
                             trail[record * 3 + 2] = out[2];
                         }
                         // observed: saturate the counter at zero.
-                        let value = platform::read_i32(rec + 0x10C0) - trail_offset;
+                        let value = platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) - trail_offset;
                         platform::write_u32(
-                            rec + 0x10C0,
+                            rec + DaEnBossKoopa::OFFSET_UNK_10C0,
                             if value > 0 { value as u32 } else { 0 },
                         );
                     } else {
-                        platform::write_u32(rec + 0x10C0, 0xFFFF_FFFF);
+                        platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C0, 0xFFFF_FFFF);
                     }
                     matched = true;
                     platform::write_u32(
-                        rec + 0x10D4,
-                        (platform::read_i32(rec + 0x10D4) + 1) as u32,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10D4,
+                        (platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10D4) + 1) as u32,
                     );
                     break;
                 }
@@ -413,7 +413,7 @@ pub unsafe fn fn_80c22ca0(actor: usize) {
         if !matched {
             for record in 0..4 {
                 let rec = actor + record * 0x140;
-                if hit_count as i32 <= platform::read_i32(rec + 0x10C0) {
+                if hit_count as i32 <= platform::read_i32(rec + DaEnBossKoopa::OFFSET_UNK_10C0) {
                     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
                     platform::call3(
                         0x8016_8180,
@@ -453,20 +453,20 @@ pub unsafe fn fn_80c22ca0(actor: usize) {
                     );
 
                     let handle = handles[consumed];
-                    platform::write_u32(rec + 0x10D4, 1);
-                    platform::write_u32(rec + 0x10C0, count_minus_offset as u32);
-                    platform::write_u32(rec + 0x10C4, handle);
+                    platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10D4, 1);
+                    platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C0, count_minus_offset as u32);
+                    platform::write_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4, handle);
 
                     platform::write_f32(
-                        rec + 0x10C8,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10C8,
                         (velocity[0] as f64 * delta_scale) as f32,
                     );
                     platform::write_f32(
-                        rec + 0x10CC,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10CC,
                         (velocity[1] as f64 * delta_scale) as f32,
                     );
                     platform::write_f32(
-                        rec + 0x10D0,
+                        rec + DaEnBossKoopa::OFFSET_UNK_10D0,
                         (velocity[2] as f64 * delta_scale) as f32,
                     );
 
@@ -475,8 +475,8 @@ pub unsafe fn fn_80c22ca0(actor: usize) {
                         0x800E_7880,
                         out.as_mut_ptr() as u32,
                         model as u32,
-                        platform::read_u32(rec + 0x10C4),
-                        (rec + 0x10C8) as u32,
+                        platform::read_u32(rec + DaEnBossKoopa::OFFSET_UNK_10C4),
+                        (rec + DaEnBossKoopa::OFFSET_UNK_10C8) as u32,
                     );
                     trail[record * 3] = out[0];
                     trail[record * 3 + 1] = out[1];
@@ -1083,7 +1083,7 @@ pub unsafe fn fn_80c243f0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every branch, table index, effect name and store is literal.
-pub unsafe fn fn_80c24730(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_roar(actor: usize) {
     if DaEnBossKoopa::at(actor).death_state_778() != 0 {
         return;
     }
@@ -1208,7 +1208,7 @@ pub unsafe fn fn_80c24730(actor: usize) {
 /// medium - every branch and store is exact; the export's paired-single GQR
 /// preamble is decompiler bookkeeping and is not translated, and the scene
 /// field roles are inferred from the wave-4 usage.
-pub unsafe fn fn_80c24c00(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
     // unknown: the export begins and ends with `unaff_GQR0`/`ldexpf` register
     // spill noise from paired-single code; it has no memory effect.
 
@@ -1440,7 +1440,7 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the angle math and stores are exact; the missing `0x8006CED0`
 /// argument is inferred and [`fn_80c228a0`] was recovered from the raw REL.
-pub unsafe fn fn_80c27230(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
 
     let fire_frame = platform::read_i32(crate::platform::rel(0x80C6_140C));
@@ -1560,7 +1560,7 @@ pub unsafe fn fn_80c27230(actor: usize) {
 /// # Confidence
 /// medium - branches and stores are exact; [`fn_80c228a0`] was recovered from
 /// the raw REL and its arguments are taken from the call site.
-pub unsafe fn fn_80c27860(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
 
     let index = DaEnBossKoopa::at(actor).shot_index() as usize;
@@ -1585,7 +1585,7 @@ pub unsafe fn fn_80c27860(actor: usize) {
         let mirror = ((!(-(((zeros >> 5) & 1) as i32))) as u16) & 0x8000;
 
         // observed: FUN_80c228a0(param_1, &local_1c) - same shape as
-        // fn_80c27230, with the table-driven heading computed below.
+        // da_en_boss_koopa_execute_state_fire, with the table-driven heading computed below.
         let handle = fn_80c228a0(actor, position.as_mut_ptr() as usize);
         let heading = mirror.wrapping_add((side * step) as u16);
         platform::call2(crate::platform::rel(0x806B_AEB0), handle, heading as i16 as i32 as u32);
@@ -1964,7 +1964,7 @@ pub unsafe fn fn_80c23cd0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the export drops the argument to `0x802B9280`, and [`fn_80c06c50`]
 /// is the byte-identical already-translated twin.
-pub unsafe fn fn_80c21730(this: usize, free_it: i32) -> usize {
+pub unsafe fn da_en_boss_koopa_c_node_callback_node_callback_c(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -2037,7 +2037,7 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
 
     // observed: the signed halfword 0x3000 at 0x80C613E0 scaled by the
     // direction byte at 0x8042C1A1; the same expression is translated in
-    // fn_80c27980.
+    // da_en_boss_koopa_initialize_state_defeat.
     let heading = (read_i16(crate::platform::rel(0x80C6_13E0)) as i32 * side) as i16;
     DBaseActor::at(this as usize).angle().set_x((0) as i16);
     DBaseActor::at(this as usize).angle().set_z((0) as i16);
@@ -2664,7 +2664,7 @@ pub unsafe fn fn_80c228a0(this: usize, position: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the clip names, loop bound/stride and every store are literal.
-pub unsafe fn fn_80c27980(actor: usize) {
+pub unsafe fn da_en_boss_koopa_initialize_state_defeat(actor: usize) {
 
     let mut clip = crate::platform::GuestLocal::new( [platform::call2(0x8023_A0B0, (actor + DaEnBossKoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_137C))]);
     call_ff_uuuu(
@@ -2749,7 +2749,7 @@ pub unsafe fn fn_80c27980(actor: usize) {
 /// # Confidence
 /// medium - branches and stores are exact; the GQR preamble is compiler noise
 /// and the scene field roles are inferred.
-pub unsafe fn fn_80c27ad0(actor: usize) {
+pub unsafe fn da_en_boss_koopa_execute_state_defeat(actor: usize) {
     // unknown: the export's `unaff_GQR0`/`ldexpf` blocks are paired-single
     // register-save noise, not game state.
 
@@ -2839,7 +2839,7 @@ pub unsafe fn fn_80c27ad0(actor: usize) {
 /// # Confidence
 /// high - the stores are a flat sequence; the one dropped argument, to
 /// `0x800983C0`, is recovered from the callee and from `r3` at the call site.
-pub unsafe fn fn_80c215c0() -> usize {
+pub unsafe fn da_en_boss_koopa_c_class_init() -> usize {
     let this = platform::call1(0x8016_28C0, 0x15C8) as usize;
     if this != 0 {
         // The export prints no argument, but the callee `0x800983C0` takes the
@@ -2998,7 +2998,7 @@ pub unsafe fn fn_80c29270(this: usize, free_it: i32) -> usize {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` first half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c295c0`] (allocation size `0x6B0`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_cage_c_class_init`] (allocation size `0x6B0`). The sibling
 /// [`fn_80c29590`] differs only in the hidden `r12` adjustment (`+0x24` there,
 /// `+0x18` here).
 ///
@@ -3030,7 +3030,7 @@ pub unsafe fn fn_80c29560(param_1: u32, param_2: u32) {
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///
 /// `// inferred:` second half of a destructor-adapter pair that sits immediately
-/// before the actor constructor [`fn_80c295c0`] (allocation size `0x6B0`). The sibling
+/// before the actor constructor [`da_en_boss_koopa_demo_cage_c_class_init`] (allocation size `0x6B0`). The sibling
 /// [`fn_80c29560`] differs only in the hidden `r12` adjustment (`+0x18` there,
 /// `+0x24` here).
 ///

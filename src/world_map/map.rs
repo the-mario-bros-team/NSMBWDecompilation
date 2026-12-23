@@ -112,7 +112,7 @@ unsafe fn cur_connect(map: DaWmMap) -> usize {
 ///
 /// # Confidence
 /// high - the vtable, four pool arguments and every call are literal.
-pub unsafe fn fn_80771540(this: usize) -> usize {
+pub unsafe fn da_wm_map_ctor(this: usize) -> usize {
     let map = DaWmMap::at(this);
     // observed: the base constructor takes `this` as its hidden argument.
     abi_call1!(D_WM_DEMO_ACTOR_CT, this);
@@ -894,7 +894,7 @@ pub unsafe fn fn_80774750(this: usize) {
 /// the `count == 4`/`cell[12] == 0` gate and every call argument are literal;
 /// the `divw` at `0x80772944` (outside the wave-147 decoder table) was decoded
 /// by hand as `divw r0,r3,r22`.
-pub unsafe fn fn_807727d0(this: usize) {
+pub unsafe fn da_wm_map_create_enemy_actors(this: usize) {
     let map = DaWmMap::at(this);
     let body = DBaseActor::at(this);
     let manager = platform::read_u32(G_DINFO) as usize;
@@ -1575,7 +1575,7 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
 /// # Confidence
 /// high - the `0x16518`/`0x3394` arithmetic, the `1/2/4` masks and the `1`
 /// result on an unmatched area are literal.
-pub unsafe fn fn_80774d00(this: usize, arg2: usize, arg3: usize) -> u32 {
+pub unsafe fn da_wm_map_is_ibara_route_open(this: usize, arg2: usize, arg3: usize) -> u32 {
     let map = DaWmMap::at(this);
     let manager = platform::read_u32(G_DINFO);
     let mode = abi_call2!(
@@ -1633,7 +1633,7 @@ pub unsafe fn fn_80774d00(this: usize, arg2: usize, arg3: usize) -> u32 {
 /// # Confidence
 /// high - the two recovered arguments, the `0x16518` stride, the `0xC0` unit
 /// bound and the selector order (`1` then `0`) are all literal.
-pub unsafe fn fn_80774bd0(this: usize, needle: u32) -> u32 {
+pub unsafe fn da_wm_map_is_route_open(this: usize, needle: u32) -> u32 {
     let map = DaWmMap::at(this);
     let stages = map.unk_3390();
 
@@ -1712,7 +1712,7 @@ pub unsafe fn fn_80774bd0(this: usize, needle: u32) -> u32 {
 /// `beq` sends the zero result to the `0x800FC9C0` block. (2) The `0x278`
 /// flag word at `0x80774304..0x80774320` is the node flags `| 0xFF`, plus
 /// `0x10000` unless `name[3]` is `'0'`.
-pub unsafe fn fn_807740d0(this: usize) {
+pub unsafe fn da_wm_map_create_map_actors(this: usize) {
     let map = DaWmMap::at(this);
     let body = DBaseActor::at(this);
     let mut list = crate::platform::GuestLocal::new( abi_call1!(

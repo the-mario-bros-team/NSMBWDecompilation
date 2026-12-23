@@ -1,6 +1,6 @@
 //! `daWmToride_c`: the tower fortress of the world map, 10 functions.
 //!
-//! Start at [`fn_80784c70`] (it loads the model resources). The fields are
+//! Start at [`da_wm_toride_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmToride`] view of guest memory
 //! (`layouts/worldmap/daWmToride_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -52,7 +52,7 @@ const VTABLE: u32 = 0x8081_8B58;
 /// # Confidence
 /// high - every constant and offset is literal; the two-step `+0x294` vtable
 /// write is preserved.
-pub unsafe fn fn_807848c0(actor: usize) -> usize {
+pub unsafe fn da_wm_toride_ctor(actor: usize) -> usize {
     let toride = DaWmToride::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     toride.set_unk_184(0xFFFF_FFFF);
@@ -110,13 +110,13 @@ pub unsafe fn fn_807848c0(actor: usize) -> usize {
 pub unsafe fn fn_80784a30(actor: usize) -> u32 {
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8078_4C70u32), || fn_80784c70(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8078_4C70u32), || da_wm_toride_create_model(actor));
     let scale = platform::read_u32(crate::platform::rel(0x807C_F8F0));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(scale));
-    crate::platform::in_frame(crate::platform::rel(0x8078_4E50u32), || fn_80784e50(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8078_4E50u32), || da_wm_toride_calc_model(actor));
     crate::platform::in_frame(crate::platform::rel(0x8078_4F00u32), || fn_80784f00(actor));
     let world = platform::read_u8(0x8042_A24D) as u32;
     if abi_call1!(0x800F_B2D0, world) == 0 {
@@ -171,7 +171,7 @@ pub unsafe fn fn_80784a30(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the loop bounds, strides and both string tables are literal; the
 /// `0x8016xxxx` calls are named by argument shape only.
-pub unsafe fn fn_80784c70(actor: usize) {
+pub unsafe fn da_wm_toride_create_model(actor: usize) {
     let toride = DaWmToride::at(actor);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -278,7 +278,7 @@ pub unsafe fn fn_80784c70(actor: usize) {
 /// # Confidence
 /// medium - the rotation copies are literal; the three `0x8016xxxx` callees
 /// are identified by argument shape only.
-pub unsafe fn fn_80784e50(actor: usize) {
+pub unsafe fn da_wm_toride_calc_model(actor: usize) {
     let toride = DaWmToride::at(actor);
     let body = DBaseActor::at(actor);
     let mut rot_x = crate::platform::GuestLocal::new(body.angle().x() as u16);

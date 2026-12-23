@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the gate, the two arguments of `0x80166EF0` and the vtable slot are
 /// literal; the animation name is a runtime-built BSS string.
-pub unsafe fn fn_8064ac90(this: usize) {
+pub unsafe fn da_auto_scrool_swich_execute_state_hit_wait(this: usize) {
     if DaAutoScroolSwich::at(this).unk_764() != 0 {
         return;
     }
@@ -301,7 +301,7 @@ pub unsafe fn fn_8064a5f0(this: usize) {
 
 /// Destroys a resource owner, then releases it when the count is positive.
 ///
-/// Same 22-instruction shape as [`fn_80649fd0`]; the shipped image carries one
+/// Same 22-instruction shape as [`b_gpolygon_destroy_owner`]; the shipped image carries one
 /// copy per owning class.
 ///
 /// # Original
@@ -321,7 +321,7 @@ pub unsafe fn fn_8064a5f0(this: usize) {
 ///
 /// # Confidence
 /// high - the two callees and both guards are literal.
-pub unsafe fn fn_8064b040(this: usize, amount: i32) -> usize {
+pub unsafe fn auto_scrool_swich_destroy_owner(this: usize, amount: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if amount > 0 {
@@ -352,7 +352,7 @@ pub unsafe fn fn_8064b040(this: usize, amount: i32) -> usize {
 ///
 /// # Confidence
 /// high - one call, `li r3,1` and the frame restore are literal.
-pub unsafe fn fn_8064a4f0(this: usize) -> u32 {
+pub unsafe fn auto_scrool_swich_reset_member(this: usize) -> u32 {
     abi_call1!(0x8007_F950, this + DaAutoScroolSwich::OFFSET_UNK_534);
     1
 }
@@ -383,7 +383,7 @@ pub unsafe fn fn_8064a4f0(this: usize) -> u32 {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_8064a210(this: usize, count: u32) -> usize {
+pub unsafe fn auto_scrool_swich_destructor_a(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -416,7 +416,7 @@ pub unsafe fn fn_8064a210(this: usize, count: u32) -> usize {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_8064a250(this: usize, count: u32) -> usize {
+pub unsafe fn auto_scrool_swich_destructor_a_2(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -450,7 +450,7 @@ pub unsafe fn fn_8064a250(this: usize, count: u32) -> usize {
 /// (`0x80301EA8` then `0x807E39AC`) and every store are literal; the class is
 /// `// inferred:` from the adjacent `block_arrow` loader `fn_8064a6d0`, which
 /// binds `+0x6A0`/`+0x6BC`/`+0x6C0`/`+0x698` and loads `0x807E3988`.
-pub unsafe fn fn_8064a150() -> usize {
+pub unsafe fn da_auto_scrool_swich_c_class_init() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by this family.
     let object = abi_call1!(0x8016_28C0, 0x780) as usize;
     if object != 0 {
@@ -506,7 +506,7 @@ pub unsafe fn fn_8064a150() -> usize {
 /// high - Ghidra's `param_1[0x1d9]` is the raw `lwz 0x764(r3)`, the three-way
 /// split is the `cmpi`/`cmp`/`bc 12,2` chain at `0x8064a844..0x8064a860`, and
 /// the early `li r3,0` exit is the only `return false`.
-pub unsafe fn fn_8064a820(this: usize) -> bool {
+pub unsafe fn auto_scrool_swich_claim_shared_slot(this: usize) -> bool {
     let holder = platform::read_u32(0x8042_9D40) as usize;
     let current = SSceneColliderS::at(holder as usize).unk_20() as usize;
 
@@ -565,7 +565,7 @@ pub unsafe fn fn_8064a820(this: usize) -> bool {
 /// the `cmpi 1` direction tests, and the `+4` second-phase counter are literal.
 /// The halfwords are signed on load and truncated on store, so the arithmetic
 /// is modelled as `i16` with a wrapping `u16` store.
-pub unsafe fn fn_8064a9e0(this: usize) {
+pub unsafe fn auto_scrool_swich_rotate_two_phase(this: usize) {
     let auto_scrool_swich = DaAutoScroolSwich::at(this);
     if auto_scrool_swich.unk_768() == 0 {
         return;
@@ -646,7 +646,7 @@ pub unsafe fn fn_8064a9e0(this: usize) {
 /// `+0x807C858C = {3,2,0,1}`, `+0x807C8590 = {2,3,1,0}`,
 /// `+0x807C8568 = {49152,16384,32768,0,...}`) and the `addis 9` relocation of
 /// the global byte is literal.
-pub unsafe fn fn_8064aac0(this: usize) {
+pub unsafe fn auto_scrool_swich_reset_motion_state(this: usize) {
     let auto_scrool_swich = DaAutoScroolSwich::at(this);
     let actor = DActor::at(this);
     let base_actor = DBaseActor::at(this);

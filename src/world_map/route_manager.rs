@@ -1,11 +1,17 @@
-//! `dWmRouteManager_c`: 4 functions.
+//! `dWmRouteManager_c`: the walker along a world-map route, 4 functions.
 //!
-//! Moved from `src/game/worldmap.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`d_wm_route_manager_update_end_pos`] (its first function). The fields are typed by the
+//! [`DWmRouteManager`] view of guest memory
+//! (`layouts/worldmap/dWmRouteManager_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{DWmRouteManager};
 
 
 /// Copies three consecutive 32-bit words from `src` into `dst + 0x1C`.
@@ -32,13 +38,14 @@ use crate::game::worldmap::*;
 ///
 /// # Confidence
 /// high - three loads and three stores, order preserved.
-pub unsafe fn fn_80103d90(dst: usize, src: usize) {
+pub unsafe fn d_wm_route_manager_update_end_pos(dst: usize, src: usize) {
+    let route = DWmRouteManager::at(dst);
     let y = platform::read_u32(src + 4);
     let z = platform::read_u32(src + 8);
     let x = platform::read_u32(src);
-    platform::write_u32(dst + 0x1C, x);
-    platform::write_u32(dst + 0x20, y);
-    platform::write_u32(dst + 0x24, z);
+    route.set_unk_1c(x);
+    route.set_unk_20(y);
+    route.set_unk_24(z);
 }
 
 /// Resets three motion fields to `0.0`, `0.0` and `9999.0`.
@@ -67,12 +74,13 @@ pub unsafe fn fn_80103d90(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - three constant copies; both r2 values are resolved.
-pub unsafe fn fn_80103e20(param_1: usize) {
+pub unsafe fn d_wm_route_manager_reset_route(param_1: usize) {
+    let route = DWmRouteManager::at(param_1);
     // observed: one load of 0.0 is reused for both +0x28 and +0x2C.
     let zero = platform::read_u32(R2_5EB8_ZERO);
-    platform::write_u32(param_1 + 0x28, zero);
-    platform::write_u32(param_1 + 0x2C, zero);
-    platform::write_u32(param_1 + 0x34, platform::read_u32(R2_5EA4_9999));
+    route.set_unk_28(f32::from_bits(zero));
+    route.set_unk_2c(f32::from_bits(zero));
+    route.set_unk_34(f32::from_bits(platform::read_u32(R2_5EA4_9999)));
 }
 
 /// Advances a damped/zoomed motion value.
@@ -107,13 +115,14 @@ pub unsafe fn fn_80103e20(param_1: usize) {
 /// # Confidence
 /// high for the arithmetic and clamps; medium for the "damped zoom" role.
 pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
+    let route = DWmRouteManager::at(record);
     let distance = wm_effect_weight(record, record + 0x1C);
-    let limit = read_f32(record + 0x18);
-    let old_position = read_f32(record + 0x2C);
+    let limit = route.unk_18();
+    let old_position = route.unk_2c();
     if (distance - old_position as f64) as f32 <= limit {
-        if 0.0f32 < read_f32(record + 0x34) {
-            let counter = platform::read_u32(record + 0x14);
-            let position = read_f32(record + 0x28);
+        if 0.0f32 < route.unk_34() {
+            let counter = route.unk_14();
+            let position = route.unk_28();
             // observed: the 0x43300000 double-bias pattern converts the
             // unsigned counter to `(counter as i32) as f64`.
             let counter_signed = counter as i32 as f32;
@@ -121,29 +130,29 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
             let product_signed = product as i32 as f32;
             let numerator = (-2.0f32 * limit + 2.0f32 * position * counter_signed)
                 - position;
-            write_f32(record + 0x34, numerator / product_signed);
+            route.set_unk_34(numerator / product_signed);
         }
-        let moved = read_f32(record + 0x28) + read_f32(record + 0x34);
-        write_f32(record + 0x28, moved);
+        let moved = route.unk_28() + route.unk_34();
+        route.set_unk_28(moved);
         if moved < 0.05f32 {
-            write_f32(record + 0x28, 0.05f32);
+            route.set_unk_28(0.05f32);
         }
-        platform::write_u8(record + 0x30, 1);
+        route.set_unk_30(1);
     } else {
-        let moved = read_f32(record + 0x28) + read_f32(record + 0x0C);
-        write_f32(record + 0x28, moved);
-        let clamp = read_f32(record + 0x10);
+        let moved = route.unk_28() + route.unk_c();
+        route.set_unk_28(moved);
+        let clamp = route.unk_10();
         if clamp < moved {
-            write_f32(record + 0x28, clamp);
+            route.set_unk_28(clamp);
         }
-        platform::write_u8(record + 0x30, 0);
+        route.set_unk_30(0);
     }
     let target = (distance - 0.01f32 as f64) as f32;
-    let moved = read_f32(record + 0x2C) + read_f32(record + 0x28);
-    write_f32(record + 0x2C, moved);
+    let moved = route.unk_2c() + route.unk_28();
+    route.set_unk_2c(moved);
     if target < moved {
-        write_f32(record + 0x2C, target);
-        write_f32(record + 0x34, 9999.0f32);
+        route.set_unk_2c(target);
+        route.set_unk_34(9999.0f32);
     }
     target < moved
 }
@@ -163,7 +172,7 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
 /// * `query` - address of the 3-float query vector.
 ///
 /// # Returns
-/// Result of [`fn_80106c70`].
+/// Result of [`d_wm_spline_get_length_to`].
 ///
 /// # Side effects
 /// None beyond the callee.
@@ -175,5 +184,6 @@ pub unsafe fn wm_effect_motion_step(record: usize) -> bool {
 /// # Confidence
 /// medium - the second argument is inferred from the only caller.
 pub unsafe fn wm_effect_weight(record: usize, query: usize) -> f64 {
-    fn_80106c70(platform::read_u32(record + 0x04) as usize, query)
+    let route = DWmRouteManager::at(record);
+    d_wm_spline_get_length_to(route.unk_4() as usize, query)
 }

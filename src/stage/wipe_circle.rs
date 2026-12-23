@@ -39,7 +39,7 @@ use crate::ui::hud::*;
 /// medium - the Ghidra call prints two operands although the callee also reads a
 /// third (`param_3`); that operand is not recovered, and the call stays
 /// two-operand exactly as exported.
-pub unsafe fn fn_8001b3a0(this: usize, colour: usize, status: u32) -> usize {
+pub unsafe fn d_wipe_circle_construct(this: usize, colour: usize, status: u32) -> usize {
     // observed: `local_18[0] = *param_2` then the address of `local_18` is
     // passed, so the callee reads a stack copy of the first source word.
     let mut copied = crate::platform::GuestLocal::new(platform::read_u32(colour));
@@ -85,7 +85,7 @@ pub unsafe fn fn_8001b3a0(this: usize, colour: usize, status: u32) -> usize {
 /// # Confidence
 /// medium - the fixed names, guards and stores are literal, but the five
 /// SDA/SDA2 tables are unnamed in the export.
-pub unsafe fn fn_8001b470(this: usize) -> u32 {
+pub unsafe fn d_wipe_circle_create_layout(this: usize) -> u32 {
     let wipe_circle = DWipeCircle::at(this);
     if wipe_circle.unk_1c0() != 0 {
         return 1;
@@ -170,7 +170,7 @@ pub unsafe fn fn_8001b470(this: usize) -> u32 {
 /// high - the guard, both stores and the three calls are literal; the
 /// `0x802EE038` operand is the 12-byte record table the dispatch indexes, and
 /// [`interface_call2`] now forwards it in `r4` as well as deriving `r12`.
-pub unsafe fn fn_8001b580(this: usize) -> u32 {
+pub unsafe fn d_wipe_circle_calc(this: usize) -> u32 {
     let wipe_circle = DWipeCircle::at(this);
     if wipe_circle.unk_1c0() != 0 && wipe_circle.unk_1bc() != 3 {
         // observed: `mulli r0,r0,12` / `add r12,r4,r0` / `bl 0x802DCBFC` with
@@ -216,7 +216,7 @@ pub unsafe fn fn_8001b580(this: usize) -> u32 {
 /// # Confidence
 /// medium - the guard, both branches and the five stores are literal; the scene
 /// state values come from an unidentified virtual method.
-pub unsafe fn fn_8001b920(this: usize) {
+pub unsafe fn d_wipe_circle_anime_end_check(this: usize) {
     let wipe_circle = DWipeCircle::at(this);
     if platform::call2(FN_800C9610, p32(this + DWipeCircle::OFFSET_UNK_14), 0xFFFF_FFFF) != 0 {
         return;
@@ -267,7 +267,7 @@ pub unsafe fn fn_8001b920(this: usize) {
 ///
 /// # Confidence
 /// high - both branches and every store are literal.
-pub unsafe fn fn_8001ba20(this: usize, mode: i32) {
+pub unsafe fn d_wipe_circle_set_status(this: usize, mode: i32) {
     let wipe_circle = DWipeCircle::at(this);
     if mode == 0 {
         wipe_circle.set_unk_4(0);
@@ -306,7 +306,7 @@ pub unsafe fn fn_8001ba20(this: usize, mode: i32) {
 /// - Evidence: `work/ghidra/main-gb/export/8001b620_FUN_8001b620.c`
 ///
 /// # Arguments
-/// - `this`: `wipeCircle` scene built by [`fn_8001b470`].
+/// - `this`: `wipeCircle` scene built by [`d_wipe_circle_create_layout`].
 ///
 /// # Returns
 /// Nothing.
@@ -326,7 +326,7 @@ pub unsafe fn fn_8001ba20(this: usize, mode: i32) {
 /// with `ldexpf`/`unaff_GQR0` noise (the same artefact as [`fn_80176410`]), so
 /// the table entry is read as one `f32`; the entry type and the meaning of
 /// `SDA2_BASE - 0x7E8C` are inferred.
-pub unsafe fn fn_8001b620(this: usize) {
+pub unsafe fn d_wipe_circle_center_pos_set(this: usize) {
     let wipe_circle = DWipeCircle::at(this);
     // observed: `uVar1` is the SDA2 word also stored into `+0x1B4`/`+0x1B8`
     // by the builder, so the same constant is reused here.

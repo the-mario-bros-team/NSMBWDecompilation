@@ -1,8 +1,8 @@
 //! `dMarioMdl_c`, the player model for Mario and Luigi.
 //!
 //! It builds on the common player model (`dPlayerMdl_c`, constructed by
-//! `0x800D2DD0`) and adds the choice of head. Start at [`fn_800ca060`], the
-//! constructor; [`fn_800caa10`] picks the head.
+//! `0x800D2DD0`) and adds the choice of head. Start at [`d_mario_mdl_ctor`], the
+//! constructor; [`d_mario_mdl_set_head_id`] picks the head.
 
 #![allow(unused_imports)]
 
@@ -15,7 +15,9 @@ use crate::game::stage::*;
 // ---------------------------------------------------------------------------
 
 /// `setHeadID`: selects the head model (`+0x86C`); head 1 also sets bit 0 of
-/// `+0x17C`. While the global at `0x80429CE8` is set, character 0 is forced to
+/// `+0x17C`.
+///
+/// While the global at `0x80429CE8` is set, character 0 is forced to
 /// head 1 with that bit clear.
 ///
 /// # Original
@@ -42,7 +44,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the guard, the two fields and the bit operations are literal.
-pub unsafe fn fn_800caa10(this: usize, state: i32) {
+pub unsafe fn d_mario_mdl_set_head_id(this: usize, state: i32) {
     let cave = read_u32(W85_G_CAVE_ACTIVE);
     if cave != 0 && DMarioMdl::at(this).character() == 0 {
         DMarioMdl::at(this).set_head_id(1);
@@ -89,7 +91,7 @@ pub unsafe fn fn_800caa10(this: usize, state: i32) {
 /// literal; only the two pivot tables' roles are unknown.
 /// `player` is the incoming `r4`, live into the base constructor `0x800D2DD0`
 /// (its `0x800D5330` keeps it: `mr r30,r4`).
-pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
+pub unsafe fn d_mario_mdl_ctor(this: usize, player: u32) -> usize {
     platform::call2(0x800D_2DD0, this as u32, player);
     write_u32(this, 0x8031_75E0);
     DMarioMdl::at(this).set_unk_824(0);
@@ -142,12 +144,12 @@ pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
 /// Releases the embedded array and the pivot block; may free `this`.
 ///
 /// # Safety
-/// `this` must be a record built by [`fn_800ca060`] (or `0`).
+/// `this` must be a record built by [`d_mario_mdl_ctor`] (or `0`).
 ///
 /// # Confidence
 /// high - the guard and all four calls with their literal arguments are
 /// printed in the export.
-pub unsafe fn fn_800ca120(this: usize, size: i32) -> usize {
+pub unsafe fn d_mario_mdl_dtor(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8016_6A70, (this + 0x840) as u32, 0xffff_ffff);
         platform::call4(0x802D_CA98, (this + 0x828) as u32, 0x8016_A340, 0xc, 2);
@@ -185,7 +187,7 @@ pub unsafe fn fn_800ca120(this: usize, size: i32) -> usize {
 ///
 /// # Confidence
 /// high - both calls are literal; `0x800CAA10` is already translated here.
-pub unsafe fn fn_800ca1a0(this: usize) {
+pub unsafe fn d_mario_mdl_initialize(this: usize) {
     platform::call0(0x800D_3280);
-    fn_800caa10(this, 0);
+    d_mario_mdl_set_head_id(this, 0);
 }

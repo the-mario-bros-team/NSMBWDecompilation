@@ -311,7 +311,7 @@ pub unsafe fn stage_effect_iceball_remove(param_1: u32) {
 ///
 /// # Confidence
 /// high - the whole body is the single literal call.
-pub unsafe fn fn_800945d0(value: u32) {
+pub unsafe fn effect_manager_set_kazan_hahen_fall_smoke_effect(value: u32) {
     platform::call6(0x8016_D640, 0x8035_6A80, 0x8031_1B40, 0, value, 0, 0);
 }
 
@@ -355,7 +355,7 @@ pub unsafe fn fn_800945d0(value: u32) {
 /// medium - every id, gate and call is literal; the two doubles taken from the
 /// frame (`+0x14`/`+0x18`) are the `(size, angle)` pair `0x8016C830` expects,
 /// which the export does not name.
-pub unsafe fn fn_80093530() {
+pub unsafe fn effect_manager_calc_group() {
     if platform::call1(0x800B_3B50, 0xFFFF_FFFF) != 0 {
         return;
     }
@@ -506,7 +506,7 @@ pub unsafe fn fn_80093530() {
 
 /// Rebuilds the effect table without the four-player filter.
 ///
-/// This is the unconditional sibling of [`fn_80093530`]: the same camera sample
+/// This is the unconditional sibling of [`effect_manager_calc_group`]: the same camera sample
 /// and the same eight-float matrix builder, but the instances are
 /// `3, 2, [1], 0xB..0xE, [0], 7..0xA, 4` - no `5`, and the `0xB`/`7` loops do
 /// not test `0x80061080`. The `[n]` instances are gated on the `+0x394` byte of
@@ -531,12 +531,12 @@ pub unsafe fn fn_80093530() {
 /// ready byte.
 ///
 /// # Safety
-/// Same contract as [`fn_80093530`]; the gate object must be live.
+/// Same contract as [`effect_manager_calc_group`]; the gate object must be live.
 ///
 /// # Confidence
 /// medium - every id, gate and call is literal; the `(size, angle)` reading of
-/// the two frame doubles is the same inference as in [`fn_80093530`].
-pub unsafe fn fn_80093a50() {
+/// the two frame doubles is the same inference as in [`effect_manager_calc_group`].
+pub unsafe fn effect_manager_calc_group_for_wm() {
     let mut frame = crate::platform::GuestLocal::new( [0u32; 7]);
     frame[0] = call0_ret(0x8016_4B30);
     let mut origin = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -713,7 +713,7 @@ pub unsafe fn fn_80093a50() {
 /// # Confidence
 /// medium - every guard, offset, extent and call is literal; the record's field
 /// roles come only from the stores, and the `r2` slots are read at runtime.
-pub unsafe fn fn_80093f10(pane: u32, mode: u32) {
+pub unsafe fn effect_manager_draw(pane: u32, mode: u32) {
     let table = call0_ret(W113_CALL_80286630);
     let present = platform::call2(W113_CALL_80286B50, table, mode);
     if present == 0 || read_u8(W105_G_TABLE_READY) == 0 {

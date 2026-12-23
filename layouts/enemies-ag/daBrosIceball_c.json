@@ -1,0 +1,13 @@
+{
+  "name": "daBrosIceball_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3d4"
+    }
+  ]
+}

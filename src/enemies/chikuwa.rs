@@ -68,7 +68,7 @@ const HALF_80B2BF38: usize = 0x80B2_BF38;
 /// # Confidence
 /// high - every branch, constant and call is literal; the two empty argument
 /// lists of the export are the original `r3` receiver.
-pub unsafe fn fn_80a327c0(this: usize) {
+pub unsafe fn da_en_chikuwa_execute_state_wait(this: usize) {
     let chikuwa = DaEnChikuwa::at(this);
     platform::in_frame(crate::platform::rel(0x80A3_24E0u32), || fn_80a324e0(this));
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
@@ -123,7 +123,7 @@ pub unsafe fn fn_80a327c0(this: usize) {
 /// # Confidence
 /// high - the contact query, the five stores and the dispatch are literal; the
 /// `0x80097170` call takes `1.0` as its double argument.
-pub unsafe fn fn_80a328d0(this: usize) {
+pub unsafe fn da_en_chikuwa_execute_state_down_move(this: usize) {
     let body = DBaseActor::at(this);
     let chikuwa = DaEnChikuwa::at(this);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
@@ -174,7 +174,7 @@ pub unsafe fn fn_80a328d0(this: usize) {
 /// # Confidence
 /// high - the step, the comparison, the two fixed-point conversions and the
 /// three mirrored stores are literal.
-pub unsafe fn fn_80a329b0(this: usize) {
+pub unsafe fn da_en_chikuwa_execute_state_zoom_up(this: usize) {
     let chikuwa = DaEnChikuwa::at(this);
     let one = read_f32(crate::platform::rel(FLOAT_80B2BF20));
     let timer = chikuwa.timer() + read_f32(crate::platform::rel(FLOAT_80B2BF40));

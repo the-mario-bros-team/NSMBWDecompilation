@@ -31,11 +31,11 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the three local calls and the event address are literal.
-pub unsafe fn fn_80754740(actor: usize) {
-    let owner = crate::platform::in_frame(crate::platform::rel(0x8075_4670u32), || fn_80754670());
+pub unsafe fn da_water_all_rail_execute_state_search_nice_boat(actor: usize) {
+    let owner = crate::platform::in_frame(crate::platform::rel(0x8075_4670u32), || water_all_rail_find_owner());
     if owner != 0 {
-        fn_807546b0(actor, owner);
-        crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || fn_807546c0(actor));
+        water_all_rail_store_owner_handle(actor, owner);
+        crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || water_all_rail_resolve_owner_height(actor));
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_2090));
     }
 }
@@ -56,7 +56,7 @@ pub unsafe fn fn_80754740(actor: usize) {
 /// # Side effects
 /// Leaves to event `0x808320D0` when the owner is gone; otherwise adds the
 /// height delta from `0x80754620` to `+0x1A4AC`, writes it through
-/// [`fn_807545c0`] and advances the 7-bit phase counter `+0x1A4B8`.
+/// [`water_all_rail_advance_height`] and advances the 7-bit phase counter `+0x1A4B8`.
 ///
 /// # Safety
 /// `actor` must be live and the world pointer valid.
@@ -65,15 +65,15 @@ pub unsafe fn fn_80754740(actor: usize) {
 /// medium - the sequence is literal; `0x80754620` leaves its delta as a single
 /// in `f1` (`fmuls` at `0x8075465C`/`0x80754660`), so its modelled body is
 /// called directly.
-pub unsafe fn fn_807547d0(actor: usize) {
+pub unsafe fn da_water_all_rail_execute_state_rail_move(actor: usize) {
     let water_all_rail = DaWaterAllRail::at(actor);
-    if !crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || fn_807546c0(actor)) {
+    if !crate::platform::in_frame(crate::platform::rel(0x8075_46C0u32), || water_all_rail_resolve_owner_height(actor)) {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_20D0));
     }
     // observed: 0x80754620 leaves its single-precision delta in `f1`.
     let delta =
-        crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || fn_80754620(actor));
-    fn_807545c0(water_all_rail.unk_1a4ac() + delta, actor);
+        crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || water_all_rail_sine_offset(actor));
+    water_all_rail_advance_height(water_all_rail.unk_1a4ac() + delta, actor);
     let phase = water_all_rail.unk_1a4b8().wrapping_add(1) & 0x7F;
     water_all_rail.set_unk_1a4b8(phase);
 }
@@ -93,19 +93,19 @@ pub unsafe fn fn_807547d0(actor: usize) {
 ///
 /// # Side effects
 /// Adds the height delta from `0x80754620` to `+0x1A498`, writes the result
-/// through [`fn_807545c0`] and advances the 7-bit phase counter `+0x1A4B8`.
+/// through [`water_all_rail_advance_height`] and advances the 7-bit phase counter `+0x1A4B8`.
 ///
 /// # Safety
 /// `actor` must be live and the world pointer valid.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_807547d0`] without the owner check; the delta
+/// medium - same shape as [`da_water_all_rail_execute_state_rail_move`] without the owner check; the delta
 /// is the single that `0x80754620` leaves in `f1`.
-pub unsafe fn fn_80754870(actor: usize) {
+pub unsafe fn da_water_all_rail_execute_state_rail_end(actor: usize) {
     let water_all_rail = DaWaterAllRail::at(actor);
     let delta =
-        crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || fn_80754620(actor));
-    fn_807545c0(water_all_rail.unk_1a498() + delta, actor);
+        crate::platform::in_frame(crate::platform::rel(0x8075_4620u32), || water_all_rail_sine_offset(actor));
+    water_all_rail_advance_height(water_all_rail.unk_1a498() + delta, actor);
     let phase = water_all_rail.unk_1a4b8().wrapping_add(1) & 0x7F;
     water_all_rail.set_unk_1a4b8(phase);
 }
@@ -137,7 +137,7 @@ pub unsafe fn fn_80754870(actor: usize) {
 ///
 /// # Confidence
 /// high - every name, descriptor and parameter address is explicit.
-pub unsafe fn fn_80754a30() {
+pub unsafe fn da_water_all_rail_register_states() {
     register_state_desc(
         crate::platform::rel(0x8083_2050),
         crate::platform::rel(0x8081_340C),
@@ -186,7 +186,7 @@ pub unsafe fn fn_80754a30() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80754cb0(state: usize, free: i32) -> usize {
+pub unsafe fn da_water_all_rail_state_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -223,7 +223,7 @@ pub unsafe fn fn_80754cb0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// `daWaterXinfinitMove_c` state table.
-pub unsafe fn fn_807540e0() -> usize {
+pub unsafe fn da_water_all_rail_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x1A4C0) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -304,7 +304,7 @@ pub unsafe fn fn_807540e0() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80754370_FUN_80754370.c`
 ///
 /// # Arguments
-/// * `actor` - the `0x570`-byte actor from [`fn_807518c0`].
+/// * `actor` - the `0x570`-byte actor from [`class_init_807518c0`].
 ///
 /// # Returns
 /// `1` (the frame-handler convention).
@@ -318,7 +318,7 @@ pub unsafe fn fn_807540e0() -> usize {
 ///
 /// # Confidence
 /// high - the virtual slot and both releases are literal.
-pub unsafe fn fn_80754370(actor: usize) -> u32 {
+pub unsafe fn water_all_rail_shut_down(actor: usize) -> u32 {
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call1!(0x800E_AA70, actor + DaWaterAllRail::OFFSET_UNK_3D0);
     abi_call1!(0x800E_CAE0, actor + DaWaterAllRail::OFFSET_UNK_514);
@@ -346,7 +346,7 @@ pub unsafe fn fn_80754370(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the `0x5A` argument are literal.
-pub unsafe fn fn_807543c0(actor: usize) -> u32 {
+pub unsafe fn water_all_rail_restart_motion(actor: usize) -> u32 {
     abi_call1!(0x800E_DE10, actor + DaWaterAllRail::OFFSET_UNK_514);
     abi_call2!(0x800E_AB20, actor + DaWaterAllRail::OFFSET_UNK_3D0, 0x5A);
     1
@@ -373,7 +373,7 @@ pub unsafe fn fn_807543c0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - single call and constant result.
-pub unsafe fn fn_80754400(actor: usize) -> u32 {
+pub unsafe fn water_all_rail_stop_motion(actor: usize) -> u32 {
     abi_call1!(0x800E_DEB0, actor + DaWaterAllRail::OFFSET_UNK_514);
     1
 }
@@ -400,7 +400,7 @@ pub unsafe fn fn_80754400(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two identical stores of the argument.
-pub unsafe fn fn_807545a0(value: f32) {
+pub unsafe fn water_all_rail_publish_height(value: f32) {
     let world = platform::read_u32(0x8042_9DD0) as usize;
     platform::write_f32(world + DBg::OFFSET_UNK_8FEC4, value);
     platform::write_f32(world + DBg::OFFSET_UNK_8FEC8, value);
@@ -429,7 +429,7 @@ pub unsafe fn fn_807545a0(value: f32) {
 ///
 /// # Confidence
 /// high - the arithmetic and all five stores are literal.
-pub unsafe fn fn_807545c0(value: f32, actor: usize) {
+pub unsafe fn water_all_rail_advance_height(value: f32, actor: usize) {
     let water_all_rail = DaWaterAllRail::at(actor);
     let world = platform::read_u32(0x8042_9DD0) as usize;
     let reference = platform::read_f32(crate::platform::rel(0x807C_E8B8));
@@ -465,7 +465,7 @@ pub unsafe fn fn_807545c0(value: f32, actor: usize) {
 /// # Confidence
 /// high - the type and the walk are literal; the C's redundant zero branch is
 /// collapsed.
-pub unsafe fn fn_80754670() -> usize {
+pub unsafe fn water_all_rail_find_owner() -> usize {
     abi_call2!(0x8016_2D50, 0x1DC, 0) as usize
 }
 
@@ -491,7 +491,7 @@ pub unsafe fn fn_80754670() -> usize {
 ///
 /// # Confidence
 /// high - single load and single store.
-pub unsafe fn fn_807546b0(actor: usize, source: usize) {
+pub unsafe fn water_all_rail_store_owner_handle(actor: usize, source: usize) {
     DaWaterAllRail::at(actor).set_unk_1a484(platform::read_u32(source));
 }
 
@@ -516,7 +516,7 @@ pub unsafe fn fn_807546b0(actor: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the guard and the copy are literal.
-pub unsafe fn fn_807546c0(actor: usize) -> bool {
+pub unsafe fn water_all_rail_resolve_owner_height(actor: usize) -> bool {
     let owner =
         abi_call1!(0x8016_2D00, DaWaterAllRail::at(actor).unk_1a484()) as usize;
     if owner != 0 {
@@ -546,7 +546,7 @@ pub unsafe fn fn_807546c0(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the `addis`-scaled global store and the `bctr` tail are literal.
-pub unsafe fn fn_80754570(this: usize) -> u32 {
+pub unsafe fn water_all_rail_set_global_byte_dispatch(this: usize) -> u32 {
     let base = (platform::read_u32(0x8042_9DD0) + 0x9_0000) as usize;
     DBg::at(base as usize).set_unk_2c(1);
     actor_method0(this, 0x20)
@@ -579,7 +579,7 @@ pub unsafe fn fn_80754570(this: usize) -> u32 {
 /// # Confidence
 /// high - the `rlwinm` mask folds to `(x & 0x7F) << 9`, and the constants are
 /// `0.00390625` at `0x807C_E8C0` and `3.0` at `0x807C_E8C4`.
-pub unsafe fn fn_80754620(this: usize) -> f32 {
+pub unsafe fn water_all_rail_sine_offset(this: usize) -> f32 {
     let raw = DaWaterAllRail::at(this).unk_1a4b8();
     let angle = ((raw as u32) << 9) & 0xFE00;
     let sine = f32_of_f32(0x8023_7BD0, platform::read_f32(crate::platform::rel(0x807C_E8C0)) * angle as f32);
@@ -624,7 +624,7 @@ pub unsafe fn fn_80754620(this: usize) -> f32 {
 /// high - every offset, the `8.0` bias, both `6000.0`/`8800.0` literals and the
 /// three-float point are literal. `0x800789A0`/`0x80078B40` are float getters
 /// (`fsubs` on their results), matching their documented `f32` returns.
-pub unsafe fn fn_80754430(this: usize) {
+pub unsafe fn water_all_rail_reseat_lift(this: usize) {
     let base_actor = DBaseActor::at(this);
     let water_all_rail = DaWaterAllRail::at(this);
     let scene = platform::read_u32(0x8042_9DD0) as usize;

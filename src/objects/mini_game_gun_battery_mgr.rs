@@ -30,7 +30,7 @@ use crate::game::layouts::DBase;
 ///
 /// # Confidence
 /// high - the size and the constructor call are explicit.
-pub unsafe fn fn_806f8a70() -> usize {
+pub unsafe fn class_init_806f8a70() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x398) as usize;
     if object != 0 {
         crate::platform::in_frame(crate::platform::rel(0x806F_8AD0u32), || fn_806f8ad0(object));
@@ -62,7 +62,7 @@ pub unsafe fn fn_806f8a70() -> usize {
 ///
 /// # Confidence
 /// high - the vtable, the size and the global are literal; the same idiom is
-/// recorded for [`fn_80720630`].
+/// recorded for [`peach_castle_sequence_mgr_finish_construct`].
 pub unsafe fn fn_806f8ad0(this: usize) -> usize {
     platform::call1(0x8006_4110, this as u32);
     platform::write_u32(this + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_2530));

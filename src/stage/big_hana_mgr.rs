@@ -17,14 +17,14 @@ use crate::game::bases::*;
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x3E0`-byte object from [`fn_80651390`]. Ghidra lost this
-///   argument on the call to [`fn_806517c0`].
+/// * `actor` - the `0x3E0`-byte object from [`da_big_hana_mgr_c_class_init`]. Ghidra lost this
+///   argument on the call to [`big_hana_mgr_any_player_above`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806517c0`] and dispatches through `+0x394`.
+/// Calls [`big_hana_mgr_any_player_above`] and dispatches through `+0x394`.
 ///
 /// # Safety
 /// `actor` and its interface vtable must be valid.
@@ -32,8 +32,8 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the call and dispatch are explicit; the lost argument is inferred
 /// from the callee's body.
-pub unsafe fn fn_80651910(actor: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x8065_17C0u32), || fn_806517c0(actor)) != 0 {
+pub unsafe fn da_big_hana_mgr_execute_state_wait(actor: usize) {
+    if crate::platform::in_frame(crate::platform::rel(0x8065_17C0u32), || big_hana_mgr_any_player_above(actor)) != 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_86A0));
     }
 }
@@ -54,7 +54,7 @@ pub unsafe fn fn_80651910(actor: usize) {
 /// # Side effects
 /// When the owner's `+0x168` is zero, clears the ring count at `0x80828430`
 /// and the two spawn words of each 12-byte record at `0x80828438`; then calls
-/// [`crate::game::stage::fn_800a7640`] and `0x800D90C0` with the descriptor's
+/// [`crate::game::stage::actor_replace_cached_ref_168`] and `0x800D90C0` with the descriptor's
 /// low byte.
 ///
 /// # Safety
@@ -64,7 +64,7 @@ pub unsafe fn fn_80651910(actor: usize) {
 /// medium - the guard, the stores and the ring arithmetic are literal; the
 /// role of `0x800A7640` is `// inferred:` from its body, which swaps the
 /// cached actor at `owner + 0x168` after refreshing the previous one.
-pub unsafe fn fn_80651990(actor: usize) {
+pub unsafe fn da_big_hana_mgr_initialize_state_waki(actor: usize) {
     // observed: 0x80429F10 holds a pointer to the scene/owner object; it is
     // written as `param_1 + 0x32C` in FUN_807B73D0.
     let owner = platform::read_u32(0x8042_9F10) as usize;
@@ -80,7 +80,7 @@ pub unsafe fn fn_80651990(actor: usize) {
         }
     }
 
-    // [`crate::game::stage::fn_800a7640`]: stores the actor at `owner + 0x168`
+    // [`crate::game::stage::actor_replace_cached_ref_168`]: stores the actor at `owner + 0x168`
     // after arming the previously cached one.
     abi_call2!(0x800A_7640, owner, actor);
     abi_call1!(0x800D_90C0, crate::game::layouts::DaBigHanaMgr::at(actor as usize).unk_3d0() & 0xFF);
@@ -121,8 +121,8 @@ pub unsafe fn fn_80651990(actor: usize) {
 /// put), the `-1` words at `+0x1DC`/`+0x1E0` that clear the last entry's first
 /// two words, the descriptor word
 /// `0x807E5408` and both callees are literal; the entry field roles are
-/// inferred from [`fn_806514d0`].
-pub unsafe fn fn_80651a60(this: usize) {
+/// inferred from [`big_hana_mgr_create_actor_from_sprite`].
+pub unsafe fn da_big_hana_mgr_execute_state_waki(this: usize) {
     let queue = crate::platform::rel(0x8082_8430usize);
 
     // observed: `0 < *(int*)0x80828430`.
@@ -130,11 +130,11 @@ pub unsafe fn fn_80651a60(this: usize) {
         return;
     }
     // observed: `addi r4,r1,0x14` (0x80651A88): the uninitialised 20-byte
-    // frame slot, which 0x80651640 (through fn_806515b0) fills with three
+    // frame slot, which 0x80651640 (through big_hana_mgr_probe_vertical_extent) fills with three
     // floats when it accepts; the factory below gets the same slot.
     let mut scratch = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0u32; 5]);
     let scratch_ptr = scratch.as_mut_ptr() as usize;
-    if !platform::in_frame(crate::platform::rel(0x8065_15B0u32), || fn_806515b0(this, scratch_ptr)) {
+    if !platform::in_frame(crate::platform::rel(0x8065_15B0u32), || big_hana_mgr_probe_vertical_extent(this, scratch_ptr)) {
         return;
     }
 
@@ -176,9 +176,9 @@ pub unsafe fn fn_80651a60(this: usize) {
     }
 
     // observed: `addi r4,r1,0x14` (0x80651BF0): the slot filled above.
-    let created = crate::platform::in_frame(crate::platform::rel(0x8065_14D0u32), || fn_806514d0(this, scratch.as_mut_ptr() as usize, descriptor.as_ptr() as usize));
+    let created = crate::platform::in_frame(crate::platform::rel(0x8065_14D0u32), || big_hana_mgr_create_actor_from_sprite(this, scratch.as_mut_ptr() as usize, descriptor.as_ptr() as usize));
     crate::game::layouts::DaBigHanaMgr::at(this as usize).set_unk_3d8(created);
-    crate::platform::in_frame(crate::platform::rel(0x8065_1830u32), || fn_80651830(this, descriptor.as_ptr() as usize));
+    crate::platform::in_frame(crate::platform::rel(0x8065_1830u32), || big_hana_mgr_compute_scaled_float(this, descriptor.as_ptr() as usize));
 }
 
 
@@ -212,7 +212,7 @@ pub unsafe fn fn_80651a60(this: usize) {
 /// # Confidence
 /// high - allocation size, vtable, and field stores are explicit; only the
 /// class name is unknown.
-pub unsafe fn fn_80651390() -> usize {
+pub unsafe fn da_big_hana_mgr_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3E0) as usize;
     if object == 0 {
         return 0;
@@ -244,7 +244,7 @@ pub unsafe fn fn_80651390() -> usize {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x3E0`-byte object from [`fn_80651390`].
+/// * `actor` - the `0x3E0`-byte object from [`da_big_hana_mgr_c_class_init`].
 ///
 /// # Returns
 /// `true` when the threshold condition held, matching the C's `bVar1`.
@@ -259,7 +259,7 @@ pub unsafe fn fn_80651390() -> usize {
 /// # Confidence
 /// medium - the comparison is explicit; the clock source and the lost argument
 /// to `0x80162510` are inferred from the surrounding code.
-pub unsafe fn fn_806513f0(actor: usize) -> bool {
+pub unsafe fn big_hana_mgr_advance_state_on_clock(actor: usize) -> bool {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let camera = platform::read_u32(0x8042_9DD0) as usize;
 
@@ -286,7 +286,7 @@ pub unsafe fn fn_806513f0(actor: usize) -> bool {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x3E0`-byte object from [`fn_80651390`].
+/// * `actor` - the `0x3E0`-byte object from [`da_big_hana_mgr_c_class_init`].
 ///
 /// # Returns
 /// Always `1`.
@@ -300,7 +300,7 @@ pub unsafe fn fn_806513f0(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the call and the constant return are explicit.
-pub unsafe fn fn_80651470(actor: usize) -> u32 {
+pub unsafe fn big_hana_mgr_call_iface_virtual10(actor: usize) -> u32 {
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     1
 }
@@ -338,7 +338,7 @@ pub unsafe fn fn_80651470(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the table chain is explicit; the record roles are inferred from
 /// `src/game/stage.rs` and `0x80651A60`.
-pub unsafe fn fn_806514d0(param_1: usize, out: usize, descriptor: usize) -> u32 {
+pub unsafe fn big_hana_mgr_create_actor_from_sprite(param_1: usize, out: usize, descriptor: usize) -> u32 {
     let s_spawn_request_s = SSpawnRequestS::at(descriptor);
     let _ = param_1;
 
@@ -387,7 +387,7 @@ pub unsafe fn fn_806514d0(param_1: usize, out: usize, descriptor: usize) -> u32 
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x3E0`-byte object from [`fn_80651390`].
+/// * `actor` - the `0x3E0`-byte object from [`da_big_hana_mgr_c_class_init`].
 /// * `out` - three writable `f32` words, passed straight on to `0x80651640`
 ///   (its `out`), which fills them when it returns non-zero.
 ///
@@ -404,7 +404,7 @@ pub unsafe fn fn_806514d0(param_1: usize, out: usize, descriptor: usize) -> u32 
 ///
 /// # Confidence
 /// medium - the comparison is explicit; both helper callees are address-only.
-pub unsafe fn fn_806515b0(actor: usize, out: usize) -> bool {
+pub unsafe fn big_hana_mgr_probe_vertical_extent(actor: usize, out: usize) -> bool {
     // unknown: 0x80651640 is the rejected paired-single reconstruction; it
     // uses its return value as a boolean. The original passes r3 = actor and
     // its own entry r4 (`out`) through (0x806515C4).
@@ -450,7 +450,7 @@ pub unsafe fn fn_806515b0(actor: usize, out: usize) -> bool {
 /// # Confidence
 /// medium - the loop is explicit; `0x8005F900` is typed `void` in its own C
 /// file but used as a pointer here, so the return value is treated as a pointer.
-pub unsafe fn fn_806517c0(actor: usize) -> u32 {
+pub unsafe fn big_hana_mgr_any_player_above(actor: usize) -> u32 {
     let mut index = 0u32;
     loop {
         // unknown: 0x8005F900 resolves a player index through 0x80354E10 and
@@ -482,7 +482,7 @@ pub unsafe fn fn_806517c0(actor: usize) -> u32 {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `actor` - the `0x3E0`-byte object from [`fn_80651390`].
+/// * `actor` - the `0x3E0`-byte object from [`da_big_hana_mgr_c_class_init`].
 /// * `descriptor` - 12-byte record with the byte id at `+4` and table index at
 ///   `+8`.
 ///
@@ -500,7 +500,7 @@ pub unsafe fn fn_806517c0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the arithmetic is explicit; the record roles and the float's
 /// physical meaning are inferred.
-pub unsafe fn fn_80651830(actor: usize, descriptor: usize) {
+pub unsafe fn big_hana_mgr_compute_scaled_float(actor: usize, descriptor: usize) {
     let s_spawn_request_s = SSpawnRequestS::at(descriptor);
     let sprite = abi_call1!(0x800D_90C0, s_spawn_request_s.sprite_id() & 0xFF) as usize;
 
@@ -556,7 +556,7 @@ pub unsafe fn fn_80651830(actor: usize, descriptor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the signed test are literal.
-pub unsafe fn fn_80651f60(object: usize, free: i32) -> usize {
+pub unsafe fn big_hana_mgr_destroy_registered_object(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -588,7 +588,7 @@ pub unsafe fn fn_80651f60(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `lwz`/`cmpi`/`bc` and the `li r3,0` return are literal, and the
 /// fall-through is a tail branch to `0x80162D00`.
-pub unsafe fn fn_80651590(this: usize) -> u32 {
+pub unsafe fn big_hana_mgr_dispatch_if_set(this: usize) -> u32 {
     let value = crate::game::layouts::DaBigHanaMgr::at(this as usize).unk_3d8();
     if value == 0 {
         0
@@ -635,7 +635,7 @@ pub unsafe fn fn_80651590(this: usize) -> u32 {
 /// GQR/`ldexpf` reconstruction in the export is compiler noise. The grid's
 /// meaning and the two probe words are `// inferred:` from the shape; wave 3
 /// rejected this body as a paired-single artifact, which this decode disproves.
-pub unsafe fn fn_80651640(this: usize, out: usize) -> u32 {
+pub unsafe fn big_hana_mgr_scan_spawn_grid(this: usize, out: usize) -> u32 {
     let m_vec3 = MVec3::at(out);
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let cam_sum = DBg::at(camera as usize).unk_38() + DBg::at(camera as usize).unk_40();

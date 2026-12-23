@@ -1,7 +1,7 @@
 //! `daWmKinokoRed_c`: the red Toad House, a thin class over `daWmKinokoBase_c`,
 //! 1 function.
 //!
-//! Start at [`fn_8076bec0`] (its only function). The fields are typed by the
+//! Start at [`da_wm_kinoko_red_ctor`] (its only function). The fields are typed by the
 //! [`DaWmKinokoRed`] view of guest memory
 //! (`layouts/worldmap/daWmKinokoRed_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -38,7 +38,7 @@ use crate::game::layouts::{DaWmKinokoRed};
 /// # Confidence
 /// high - the base call, the `lis`/`addi` vtable address and the `stw` are
 /// literal.
-pub unsafe fn fn_8076bec0(this: usize) -> usize {
+pub unsafe fn da_wm_kinoko_red_ctor(this: usize) -> usize {
     let kinoko_red = DaWmKinokoRed::at(this);
     abi_call1!(crate::platform::rel(0x8076_B3F0), this);
     platform::write_u32(this + DaWmKinokoRed::OFFSET_VPTR, crate::platform::rel(0x8081_66E0));

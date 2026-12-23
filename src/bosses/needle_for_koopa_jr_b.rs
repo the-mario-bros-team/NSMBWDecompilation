@@ -93,21 +93,21 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
 // ---------------------------------------------------------------------------
 //
 // This window is the helper tail of the `0xE18`-byte boat-light actor built by
-// [`fn_80701820`] and loaded by [`fn_80702750`]. Its create body `0x807041B0`
+// [`da_nice_boat_c_class_init`] and loaded by [`nice_boat_load_boat_light_model`]. Its create body `0x807041B0`
 // calls the palette clear `0x80701CD0` and the array reset `0x80702DF0`; the
 // per-frame bodies `0x80702E40`, `0x80702EA0`, `0x807032E0`, `0x80703390` and
 // `0x80703CA0`/`0x80703D70` drive the rest. Three field groups recur:
 //
 // * `+0x574`: an inline array of two `0xE8`-byte objects (constructor
-//   [`fn_80701a00`], destructor [`fn_80701a90`]).
+//   [`nice_boat_construct_light_element_e8`], destructor [`nice_boat_destroy_light_element_e8`]).
 // * `+0x744`: an inline array of five `0x90`-byte light objects, each preceded
 //   by a three-byte colour record at `+0xA2C + index * 3` (helpers
-//   [`fn_80702330`], [`fn_80702350`], [`fn_80702380`]).
+//   [`nice_boat_set_colour_record_indices`], [`nice_boat_colour_record_in_range`], [`nice_boat_advance_colour_record`]).
 // * `+0xA14`: a palette block: four float colour words at `+0x00`, a fade
 //   speed at `+0x0C`, four flags at `+0x10..+0x13` and current/previous palette
-//   indices at `+0x14`/`+0x15` (helpers [`fn_80701c90`]..[`fn_80701ef0`]).
+//   indices at `+0x14`/`+0x15` (helpers [`nice_boat_init_palette`]..[`nice_boat_play_previous_palette_sound`]).
 // * `+0xDAC`: four two-byte player switch records (helpers
-//   [`fn_80702470`]/[`fn_807024c0`]/[`fn_80702520`]).
+//   [`nice_boat_start_switch_sound`]/[`nice_boat_stop_switch_sound`]/[`nice_boat_debounce_switch_record`]).
 //
 // The NW4R member types embedded in these objects are not in the REL, so the
 // bodies keep the literal offsets and leave the type names `// unknown:`.
@@ -174,7 +174,7 @@ pub unsafe fn fn_807001c0(owner: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every offset, stride and call is literal.
-pub unsafe fn fn_80700820(owner: usize) {
+pub unsafe fn da_needle_for_koopa_jr_b_initialize_state_die(owner: usize) {
     abi_call1!(0x8008_C380, owner + DActor::OFFSET_CC);
 
     let mut sun = owner + DaNeedleForKoopaJrB::OFFSET_UNK_8FC;
@@ -226,7 +226,7 @@ pub unsafe fn fn_80700820(owner: usize) {
 /// high - every vtable, size, count and store is literal; the layout
 /// `0x544..0x8C4`, `0x8FC..0x192C`, `0x192C..0x295C`, `0x295C..0x398C` is
 /// exactly `count * size`.
-pub unsafe fn fn_806ffb50(this: usize) -> usize {
+pub unsafe fn da_needle_for_koopa_jr_b_da_needle_for_koopa_jr_b_c(this: usize) -> usize {
     abi_call1!(0x8009_4E80, this);
     platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_3AC0));
     abi_call1!(0x8006_9020, this + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524);
@@ -278,7 +278,7 @@ pub unsafe fn fn_806ffb50(this: usize) -> usize {
 /// Commits the electric-line host and re-emits the three effects on its four
 /// nodes.
 ///
-/// The per-frame companion of [`fn_80700820`] in the same `0xE18`-byte owner:
+/// The per-frame companion of [`da_needle_for_koopa_jr_b_initialize_state_die`] in the same `0xE18`-byte owner:
 /// it commits the host object at `+0x8C4` through its virtual `+0x14`, plays SE
 /// `0x5B3` at the owner position, then rebuilds one vector per node from the
 /// base position and emits `Wm_jr_electricglow` and `Wm_jr_electricspark` on all
@@ -311,7 +311,7 @@ pub unsafe fn fn_806ffb50(this: usize) -> usize {
 /// medium - all 150 words decoded and all six geometry constants read;
 /// `0x80199390`/`0x8006A4B0` stay address-only and the host `+0x14` slot is
 /// `// inferred:` from its single call site.
-pub unsafe fn fn_807005c0(this: usize) {
+pub unsafe fn da_needle_for_koopa_jr_b_execute_state_idle(this: usize) {
     // 1. commit the host (no argument beyond the object itself).
     vmethod0(this + DaNeedleForKoopaJrB::OFFSET_MAT_CLR_ANIM, 0x14);
 
@@ -415,7 +415,7 @@ pub unsafe fn fn_807005c0(this: usize) {
 /// three integer-to-float conversions (`3`, the loop index and the character
 /// byte). The strings are `0x80803A5C` = `boss_koopaJr_toge` and `0x80803A70` =
 /// `Wm_jr_electricstart`.
-pub unsafe fn fn_807003c0(this: usize) {
+pub unsafe fn da_needle_for_koopa_jr_b_initialize_state_idle(this: usize) {
     // observed: `li r0,3` converted with the 0x4330/`xoris` pair, clamped up to
     // 1.0 (`fcmpo` + `fmr`), then 208.0 divided by it: the 3-step spacing is
     // 208.0 / 3.0 and spans y - 104.0 .. y + 104.0.
@@ -496,7 +496,7 @@ pub unsafe fn fn_807003c0(this: usize) {
 /// high - the signed-byte table load, the `fmuls` product and the
 /// `fcmpo`/`bc 4,1` (branch unless greater) are all literal; Ghidra's
 /// `DAT_807cc4dc < X` is the same `X > 0.0` test.
-pub unsafe fn fn_80700320(this: usize) {
+pub unsafe fn da_needle_for_koopa_jr_b_execute_state_demo_awake(this: usize) {
     // observed: `0x800955F0` is the shared actor step; Ghidra loses its `this`.
     abi_call1!(0x8009_55F0, this);
     let row = DActor::at(this as usize).facing() as usize;
@@ -537,7 +537,7 @@ pub unsafe fn fn_80700320(this: usize) {
 /// # Confidence
 /// high - every array descriptor (`0x128`×`0xE`, `0x40`×`0xE`), the two `-1`
 /// sentinels and the `free_flag > 0` branch are literal.
-pub unsafe fn fn_806ffc50(this: usize, free_flag: i32) -> usize {
+pub unsafe fn da_needle_for_koopa_jr_b_destruct(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_295C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);
         abi_call4!(0x802D_CA98, this + DaNeedleForKoopaJrB::OFFSET_UNK_192C, crate::platform::rel(0x8065_7200u32), 0x128, 0x0E);

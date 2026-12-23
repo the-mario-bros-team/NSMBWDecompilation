@@ -243,7 +243,7 @@ pub unsafe fn fn_80b08b40(this: usize) {
 /// release for a positive mode.
 ///
 /// The first three families of this section all open with a copy of this
-/// helper; it is identical to [`fn_80b085b0`] and [`fn_80b068d0`].
+/// helper; it is identical to [`fn_80b085b0`] and [`da_en_snake_block_create_80b068d0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b091f0` at `0x80B091F0` (88 bytes)

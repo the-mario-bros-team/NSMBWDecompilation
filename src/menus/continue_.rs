@@ -40,7 +40,7 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// medium - the body is explicit; the class name is `// unknown:` and only the
 /// shared descriptor context is inferred.
-pub unsafe fn fn_80609f90(actor: usize) -> usize {
+pub unsafe fn continue_construct(actor: usize) -> usize {
     let continue_screen = DContinue::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
@@ -76,8 +76,8 @@ pub unsafe fn fn_80609f90(actor: usize) -> usize {
 // panes at `+0x248`, the per-player pane handles at `+0x24C`, the four counts
 // at `+0x2A8`, the second counts at `+0x2B8`, the "can continue" flags at
 // `+0x2D8`, the cursor at `+0x2CC`, the timer at `+0x2D0` and the "has save"
-// flag at `+0x2E0`. Start with [`fn_8060a350`] (the layout) and
-// [`fn_8060b1e0`] (the per-frame timer).
+// flag at `+0x2E0`. Start with [`continue_create_layout`] (the layout) and
+// [`continue_execute_state_end_wait`] (the per-frame timer).
 // ---------------------------------------------------------------------------
 
 /// Loads the `continue.arc` layout and binds the continue-screen panes.
@@ -105,7 +105,7 @@ pub unsafe fn fn_80609f90(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - all eight calls, their counts and every offset are literal.
-pub unsafe fn fn_8060a350(screen: usize) -> bool {
+pub unsafe fn continue_create_layout(screen: usize) -> bool {
     let continue_screen = DContinue::at(screen);
     // observed: 0x800C8CB0 mounts "continue_continue.arc" (0x807D30B0).
     let loaded = abi_call3!(0x800C_8CB0, screen + DContinue::OFFSET_LAYOUT, crate::platform::rel(0x807D_30B0u32), 0);
@@ -156,8 +156,8 @@ pub unsafe fn fn_8060a350(screen: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the arithmetic is literal; the table's role as the per-player
-/// layout record is `// inferred:` from its use in [`fn_8060ad60`].
-pub unsafe fn fn_8060a5a0(screen: usize, slot: usize) -> u32 {
+/// layout record is `// inferred:` from its use in [`continue_execute_state_continue_count_up`].
+pub unsafe fn continue_get_pane_idx(screen: usize, slot: usize) -> u32 {
     let continue_screen = DContinue::at(screen);
     // observed: `-0x7F839780` is the 32-bit address 0x807C6880. The PowerPC
     // arithmetic wraps at 32 bits, so the index is applied with wrapping ops.
@@ -189,8 +189,8 @@ pub unsafe fn fn_8060a5a0(screen: usize, slot: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the loop is literal; the `+0x2A8` slots are `// inferred:` as the
-/// animation handlers that [`fn_8060af20`] advances.
-pub unsafe fn fn_8060a720(screen: usize) {
+/// animation handlers that [`continue_execute_state_rest_count_up`] advances.
+pub unsafe fn continue_set_continue(screen: usize) {
     for index in 0..4 {
         if platform::read_u8(screen + index + 0x2D8) != 0 {
             let pane = platform::read_u32(crate::platform::rel(0x807C_68D8) + index * 4) as usize;
@@ -218,15 +218,15 @@ pub unsafe fn fn_8060a720(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_8060a720`] but for the `+0x2B8` handlers and the
+/// Same as [`continue_set_continue`] but for the `+0x2B8` handlers and the
 /// `0x807C68E8` pane table.
 ///
 /// # Safety
 /// `screen` must be live and the coin pane handles bound.
 ///
 /// # Confidence
-/// medium - identical to [`fn_8060a720`] except for the offsets and table.
-pub unsafe fn fn_8060a7b0(screen: usize) {
+/// medium - identical to [`continue_set_continue`] except for the offsets and table.
+pub unsafe fn continue_set_rest(screen: usize) {
     for index in 0..4 {
         if platform::read_u8(screen + index + 0x2D8) != 0 {
             let pane = platform::read_u32(crate::platform::rel(0x807C_68E8) + index * 4) as usize;
@@ -268,8 +268,8 @@ pub unsafe fn fn_8060a7b0(screen: usize) {
 ///
 /// # Confidence
 /// medium - every load and store is literal; the meaning of the two main.dol
-/// tables is `// inferred:` from the matching reset in [`fn_8060b020`].
-pub unsafe fn fn_8060a840(screen: usize) {
+/// tables is `// inferred:` from the matching reset in [`continue_finalize_state_rest_count_up`].
+pub unsafe fn continue_set_player_info(screen: usize) {
     let continue_screen = DContinue::at(screen);
     continue_screen.set_unk_2a4(0);
     for index in 0..4 {
@@ -309,7 +309,7 @@ pub unsafe fn fn_8060a840(screen: usize) {
 /// Nothing; returns immediately when the pending flag is clear.
 ///
 /// # Side effects
-/// Clears `+0x2D6`/`+0x2D7`, re-runs [`fn_8060a840`], sets the `+0x248` pane's
+/// Clears `+0x2D6`/`+0x2D7`, re-runs [`continue_set_player_info`], sets the `+0x248` pane's
 /// `+0xBB` bit 0 from `+0x2E0` and dispatches either `0x80823300` or
 /// `0x80823340` through the `+0x208` interface.
 ///
@@ -318,14 +318,14 @@ pub unsafe fn fn_8060a840(screen: usize) {
 ///
 /// # Confidence
 /// high - both branches and the interface dispatch are literal.
-pub unsafe fn fn_8060aae0(screen: usize) {
+pub unsafe fn continue_execute_state_start_wait(screen: usize) {
     let continue_screen = DContinue::at(screen);
     if continue_screen.unk_2d6() == 0 {
         return;
     }
     continue_screen.set_unk_2d6(0);
     continue_screen.set_unk_2d7(0);
-    crate::platform::in_frame(crate::platform::rel(0x8060_A840u32), || fn_8060a840(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8060_A840u32), || continue_set_player_info(screen));
 
     let pane = ptr_at(screen + 0x248);
     let flags = LytPane::at(pane as usize).flags_bb();
@@ -360,7 +360,7 @@ pub unsafe fn fn_8060aae0(screen: usize) {
 ///
 /// # Confidence
 /// high - the single gate and call are literal.
-pub unsafe fn fn_8060abc0(screen: usize) {
+pub unsafe fn continue_execute_state_black_in_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3340));
     }
@@ -389,9 +389,9 @@ pub unsafe fn fn_8060abc0(screen: usize) {
 /// # Confidence
 /// medium - the calls are literal; the first call's argument is dropped by the
 /// export and `// inferred:` to be `screen`, which is still in `r3`.
-pub unsafe fn fn_8060ac30(screen: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || fn_8060a720(screen));
-    crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || fn_8060a7b0(screen));
+pub unsafe fn continue_initialize_state_open_anime_end_wait(screen: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || continue_set_continue(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || continue_set_rest(screen));
     abi_call3!(0x800C_92F0, screen + DContinue::OFFSET_LAYOUT, 0, 0);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x7F, 1);
 }
@@ -416,8 +416,8 @@ pub unsafe fn fn_8060ac30(screen: usize) {
 /// `screen` must be live.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_8060abc0`] with a different descriptor.
-pub unsafe fn fn_8060ac90(screen: usize) {
+/// high - identical shape to [`continue_execute_state_black_in_anime_end_wait`] with a different descriptor.
+pub unsafe fn continue_execute_state_open_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3380));
     }
@@ -451,7 +451,7 @@ pub unsafe fn fn_8060ac90(screen: usize) {
 /// # Confidence
 /// high - the clamp, the digit loop and the cue are literal; `0x8060A950` is
 /// called by address because its own body is deferred (see the coverage doc).
-pub unsafe fn fn_8060ad60(screen: usize) {
+pub unsafe fn continue_execute_state_continue_count_up(screen: usize) {
     for index in 0..4 {
         if platform::read_u8(screen + index + 0x2D8) != 0 {
             let slot = screen + index * 4 + 0x2A8;
@@ -469,7 +469,7 @@ pub unsafe fn fn_8060ad60(screen: usize) {
             abi_call3!(crate::platform::rel(0x8060_A950), screen, index, digits);
         }
     }
-    crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || fn_8060a720(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8060_A720u32), || continue_set_continue(screen));
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA5, 1);
     abi_call3!(0x800C_92F0, screen + DContinue::OFFSET_LAYOUT, 1, 0);
 }
@@ -495,7 +495,7 @@ pub unsafe fn fn_8060ad60(screen: usize) {
 ///
 /// # Confidence
 /// high - the gate and dispatch are literal.
-pub unsafe fn fn_8060ae40(screen: usize) {
+pub unsafe fn continue_execute_state_continue_count_up_8060ae40(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3400));
     }
@@ -525,7 +525,7 @@ pub unsafe fn fn_8060ae40(screen: usize) {
 ///
 /// # Confidence
 /// high - the five-step gate and the four guarded increments are literal.
-pub unsafe fn fn_8060af20(screen: usize) {
+pub unsafe fn continue_execute_state_rest_count_up(screen: usize) {
     let continue_screen = DContinue::at(screen);
     if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 2) != 0 {
         return;
@@ -548,7 +548,7 @@ pub unsafe fn fn_8060af20(screen: usize) {
             let value = continue_screen.unk_2c4() as i32;
             continue_screen.set_unk_2c4((value + 1) as u32);
         }
-        crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || fn_8060a7b0(screen));
+        crate::platform::in_frame(crate::platform::rel(0x8060_A7B0u32), || continue_set_rest(screen));
         let progress = continue_screen.unk_2c8() as i32;
         continue_screen.set_unk_2c8((progress + 1) as u32);
         abi_call3!(0x800C_92F0, screen + DContinue::OFFSET_LAYOUT, 2, 0);
@@ -583,8 +583,8 @@ pub unsafe fn fn_8060af20(screen: usize) {
 ///
 /// # Confidence
 /// medium - the dispatch and stores are literal; the record stride and field
-/// roles are `// inferred:` from [`fn_8060a840`], which reads the same base.
-pub unsafe fn fn_8060b020() {
+/// roles are `// inferred:` from [`continue_set_player_info`], which reads the same base.
+pub unsafe fn continue_finalize_state_rest_count_up() {
     for index in 0..4 {
         let player = platform::read_u32(crate::platform::rel(0x807C_6820) + index * 4) as usize;
         if platform::read_u32(0x8035_4E90 + player * 4) != 0 {
@@ -629,7 +629,7 @@ pub unsafe fn fn_8060b020() {
 ///
 /// # Confidence
 /// high - the gate and dispatch are literal.
-pub unsafe fn fn_8060b150(screen: usize) {
+pub unsafe fn continue_execute_state_color_recover(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_34C0));
     }
@@ -661,7 +661,7 @@ pub unsafe fn fn_8060b150(screen: usize) {
 /// medium - the timer arithmetic and the four-cue chain are literal; the
 /// `0x900` input bit and the manager's slot `0x20` are `// inferred:` from the
 /// surrounding input code.
-pub unsafe fn fn_8060b1e0(screen: usize) {
+pub unsafe fn continue_execute_state_end_wait(screen: usize) {
     let continue_screen = DContinue::at(screen);
     if (continue_screen.unk_2d0() as i32) != 0 {
         let timer = continue_screen.unk_2d0() as i32;
@@ -727,7 +727,7 @@ pub unsafe fn fn_8060b1e0(screen: usize) {
 /// # Confidence
 /// medium - the loop is literal; the `(char)` cast is preserved as
 /// `as u8 as i8`, and the callee's role is `// unknown:` beyond a save write.
-pub unsafe fn fn_8060b330(screen: usize) {
+pub unsafe fn continue_finalize_state_end_wait(screen: usize) {
     let save = abi_call2!(
         0x800E_0380,
         platform::read_u32(0x8042_A040),
@@ -760,7 +760,7 @@ pub unsafe fn fn_8060b330(screen: usize) {
 ///
 /// # Confidence
 /// high - the gate and dispatch are literal.
-pub unsafe fn fn_8060b3c0(screen: usize) {
+pub unsafe fn continue_execute_state_exit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DContinue::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3540));
     }
@@ -788,7 +788,7 @@ pub unsafe fn fn_8060b3c0(screen: usize) {
 ///
 /// # Confidence
 /// high - the store and dispatch are literal.
-pub unsafe fn fn_8060b440(screen: usize) {
+pub unsafe fn continue_execute_state_black_exit_anime_end_wait(screen: usize) {
     let continue_screen = DContinue::at(screen);
     if abi_call2!(0x800C_9610, screen + DContinue::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         continue_screen.set_unk_2d7(1);
@@ -947,7 +947,7 @@ pub unsafe fn fn_8060a120(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the four-entry `0x807C68C0` table (`10, 11, 13, 12`), the `0xE`
 /// sentinel and the source/destination offsets are literal.
-pub unsafe fn fn_8060a5d0(this: usize) {
+pub unsafe fn continue_set_card_position(this: usize) {
     let context = this;
     let mut successes = 0u32;
     for index in 0..4u32 {
@@ -1010,7 +1010,7 @@ pub unsafe fn fn_8060a5d0(this: usize) {
 /// earlier wave-86 deferral ("stack slots assigned out of address order") is
 /// resolved by that mapping. The product order `0.5 * 0.16 * node[+0x4C] *
 /// count` is Ghidra's, and `0x807C6918`/`0x807C691C` are `0.5`/`0.16`.
-pub unsafe fn fn_8060a950(owner: usize, index: u32, count: u32) {
+pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32) {
     let slot = platform::read_u32(crate::platform::rel(0x807C_6908) + index as usize * 4);
     let node = platform::read_u32(owner + slot as usize * 4 + 0x284) as usize;
 

@@ -30,7 +30,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the two calls and the `1.0f` argument (`0x807C9E10`) are literal.
-pub unsafe fn fn_80693080(actor: usize) {
+pub unsafe fn da_ice_cube_initialize_state_wait(actor: usize) {
     abi_call3!(0x8016_7B60, actor + DaIceCube::OFFSET_UNK_434, 0, 0);
     call_f32_u32x2(
         0x8016_9F80,
@@ -65,7 +65,7 @@ pub unsafe fn fn_80693080(actor: usize) {
 /// medium - the decompiler renders the divisor as a `2^52` double subtraction;
 /// re-reading the pool shows the constant is `60.0`, so the factor is `1/60`,
 /// but that reconstruction is an interpretation of the magic sequence.
-pub unsafe fn fn_806930f0(actor: usize) {
+pub unsafe fn da_ice_cube_initialize_state_melt(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let ice_cube = DaIceCube::at(actor);
     // observed: `1.0 / (float)(4503601774854204.0 - DAT_807c9e38)`; the pool
@@ -106,7 +106,7 @@ pub unsafe fn fn_806930f0(actor: usize) {
 ///
 /// # Confidence
 /// high - both strings, the priority and all bindings are explicit.
-pub unsafe fn fn_80692c90(actor: usize) {
+pub unsafe fn ice_cube_load_lift_icebox_model(actor: usize) {
     let ice_cube = DaIceCube::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -190,7 +190,7 @@ pub unsafe fn fn_80692c90(actor: usize) {
 /// # Confidence
 /// high - every offset, sub-vtable and table pointer is explicit; the class
 /// name is `// unknown:`.
-pub unsafe fn fn_80692920() -> usize {
+pub unsafe fn da_ice_cube_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0xDA0) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -312,7 +312,7 @@ pub unsafe fn fn_80692920() -> usize {
 /// # Confidence
 /// high - identical call order to the `kazan_rock` transform
 /// [`fn_806b92c0`], with all three angle halfwords explicit.
-pub unsafe fn fn_80692e80(actor: usize) {
+pub unsafe fn ice_cube_write_model_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -355,7 +355,7 @@ pub unsafe fn fn_80692e80(actor: usize) {
 
 /// Releases a destroyed stage object.
 ///
-/// Byte-identical to [`fn_80696830`]; see that body for the shared semantics.
+/// Byte-identical to [`sand_pillar_release_object`]; see that body for the shared semantics.
 ///
 /// # Original
 /// - Ghidra: `FUN_80693530` at `0x80693530` (88 bytes)
@@ -376,8 +376,8 @@ pub unsafe fn fn_80692e80(actor: usize) {
 /// `object` must be null or a live object of the matching class.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_80696830`].
-pub unsafe fn fn_80693530(object: usize, free: i32) -> usize {
+/// high - the body is byte-identical to [`sand_pillar_release_object`].
+pub unsafe fn ice_cube_release_stage_object(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -408,7 +408,7 @@ pub unsafe fn fn_80693530(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the exact sibling of `0x8068AB10` with the `+0x554` field.
-pub unsafe fn fn_80693060(this: usize) -> u32 {
+pub unsafe fn ice_cube_clear_flag_bit2(this: usize) -> u32 {
     let ice_cube = DaIceCube::at(this);
     ice_cube.set_unk_554(ice_cube.unk_554() & 0xFFFF_FFFD);
     abi_call2!(0x800B_8250, this + DaIceCube::OFFSET_UNK_554, 4)

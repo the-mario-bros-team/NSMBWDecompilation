@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the state machine, both clamps, the step table and the sound ids are
 /// literal; `0x80757280` and `0x802DE514` stay address-only calls.
-pub unsafe fn fn_80757320(this: usize) {
+pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
     let wire_remocon = DaWireRemocon::at(this);
     let mut chosen = crate::platform::GuestLocal::new( [0u8; 8]);
     let mask = abi_call2!(crate::platform::rel(0x8075_6FD0), this, chosen.as_mut_ptr()) as u8;
@@ -238,7 +238,7 @@ pub unsafe fn fn_80757320(this: usize) {
 /// # Confidence
 /// medium - the body is explicit; the class name is `// inferred:` from the
 /// `daWireMove_c` state table.
-pub unsafe fn fn_80756700() -> usize {
+pub unsafe fn da_wire_remocon_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x640) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -273,7 +273,7 @@ pub unsafe fn fn_80756700() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x640`-byte actor from [`fn_80756700`]; flags `+0x04`,
+/// * `actor` - the `0x640`-byte actor from [`da_wire_remocon_c_class_init`]; flags `+0x04`,
 ///   variant fields `+0x610..+0x61C`.
 ///
 /// # Returns
@@ -282,7 +282,7 @@ pub unsafe fn fn_80756700() -> usize {
 /// # Side effects
 /// Derives the variant from the low nibble of the flags through the tables at
 /// `0x807CE990`/`0x807CE998`, seeds y from `0x807CE9A4`, loads the
-/// `remo_kanaami` model through [`fn_80756c70`], builds the ten-word
+/// `remo_kanaami` model through [`wire_remocon_load_model`], builds the ten-word
 /// `0x8007FB10` parameter block, starts the clip, installs the three
 /// `0x807CE9B8`/`0x807CE9A8` values and fires state event `0x80832280`.
 ///
@@ -292,7 +292,7 @@ pub unsafe fn fn_80756700() -> usize {
 /// # Confidence
 /// high - the table indices, all ten parameter words and every call are
 /// explicit; the role is `// inferred:` from the `remo_kanaami` loader.
-pub unsafe fn fn_80756830(actor: usize) -> u32 {
+pub unsafe fn wire_remocon_init_actor(actor: usize) -> u32 {
     let wire_remocon = DaWireRemocon::at(actor);
     DBaseActor::at(actor).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_E9A4)));
     platform::call1(0x8004_3CA0, actor as u32);
@@ -308,7 +308,7 @@ pub unsafe fn fn_80756830(actor: usize) -> u32 {
     wire_remocon.set_unk_618(table_scale);
     platform::write_i32(actor + DaWireRemocon::OFFSET_UNK_61C, table_word.wrapping_neg());
 
-    crate::platform::in_frame(crate::platform::rel(0x8075_6C70u32), || fn_80756c70(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_6C70u32), || wire_remocon_load_model(actor));
     wire_remocon.set_unk_63d(0xFF);
 
     // observed: the ten-word block is two overlapping views: the first pointer
@@ -357,14 +357,14 @@ pub unsafe fn fn_80756830(actor: usize) -> u32 {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - the `0x640`-byte actor from [`fn_80756700`].
+/// * `actor` - the `0x640`-byte actor from [`da_wire_remocon_c_class_init`].
 ///
 /// # Returns
 /// Always `1`.
 ///
 /// # Side effects
 /// Calls virtual slot `+0x10` on `+0x394`, runs the animation teardown
-/// [`fn_80756e90`], releases the clip at `+0x524` and calls
+/// [`wire_remocon_update_rider_anim`], releases the clip at `+0x524` and calls
 /// `0x80064F50(actor, 0)`.
 ///
 /// # Safety
@@ -372,11 +372,11 @@ pub unsafe fn fn_80756830(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the virtual slot and all three teardown calls are explicit.
-pub unsafe fn fn_80756970(actor: usize) -> u32 {
+pub unsafe fn remo_kanaami_release(actor: usize) -> u32 {
     let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
     let slot = platform::read_u32(state as usize + 0x10);
     abi_call1!(slot as usize, actor + DActorState::OFFSET_STATE_MGR);
-    crate::platform::in_frame(crate::platform::rel(0x8075_6E90u32), || fn_80756e90(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_6E90u32), || wire_remocon_update_rider_anim(actor));
     abi_call1!(0x8007_FDA0, actor + DaWireRemocon::OFFSET_UNK_524);
     abi_call2!(0x8006_4F50, actor, 0);
     1
@@ -409,7 +409,7 @@ pub unsafe fn fn_80756970(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every string, pointer array and animation call is explicit.
-pub unsafe fn fn_80756c70(actor: usize) {
+pub unsafe fn wire_remocon_load_model(actor: usize) {
     let wire_remocon = DaWireRemocon::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -532,7 +532,7 @@ pub unsafe fn fn_80756c70(actor: usize) {
 ///
 /// # Confidence
 /// high - the effect name, position words and arguments are explicit.
-pub unsafe fn fn_80756e30(actor: usize) {
+pub unsafe fn wire_remocon_spawn_burst_effect(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         platform::read_u32(actor + DBaseActor::OFFSET_POS),
         platform::read_u32(actor + DBaseActor::OFFSET_POS + 4),
@@ -575,7 +575,7 @@ pub unsafe fn fn_80756e30(actor: usize) {
 /// high - the count conversion, both transitions and the animation completion
 /// gate are explicit; the `0x43300000` block is the usual unsigned-to-double
 /// conversion and is kept bit-for-bit.
-pub unsafe fn fn_80756e90(actor: usize) {
+pub unsafe fn wire_remocon_update_rider_anim(actor: usize) {
     let wire_remocon = DaWireRemocon::at(actor);
     let count = if wire_remocon.unk_63d() != 0xFF {
         // r3 = the sign-extended byte at +0x63D (0x80756EB0).
@@ -594,11 +594,11 @@ pub unsafe fn fn_80756e90(actor: usize) {
         if wire_remocon.unk_638() == 0 {
             wire_remocon.set_unk_4f0(1);
             wire_remocon.set_unk_634(1);
-            crate::platform::in_frame(crate::platform::rel(0x8075_6E30u32), || fn_80756e30(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8075_6E30u32), || wire_remocon_spawn_burst_effect(actor));
         } else if count == 0 {
             wire_remocon.set_unk_4f0(3);
             wire_remocon.set_unk_634(2);
-            crate::platform::in_frame(crate::platform::rel(0x8075_6E30u32), || fn_80756e30(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8075_6E30u32), || wire_remocon_spawn_burst_effect(actor));
         }
     }
 
@@ -656,7 +656,7 @@ pub unsafe fn fn_80756e90(actor: usize) {
 ///
 /// # Confidence
 /// high - the timer guard, sound id and position copy are explicit.
-pub unsafe fn fn_80757060(actor: usize, player: i8) -> u32 {
+pub unsafe fn wire_remocon_start_interaction(actor: usize, player: i8) -> u32 {
     let wire_remocon = DaWireRemocon::at(actor);
     if wire_remocon.unk_630() != 0
         && player >= 0
@@ -709,7 +709,7 @@ pub unsafe fn fn_80757060(actor: usize, player: i8) -> u32 {
 ///
 /// # Confidence
 /// high - the flag, sound id and context call are explicit.
-pub unsafe fn fn_80757140(actor: usize) {
+pub unsafe fn wire_remocon_play_rider_sound(actor: usize) {
     let wire_remocon = DaWireRemocon::at(actor);
     wire_remocon.set_unk_60c(1);
     let sound_context = abi_call1!(
@@ -750,7 +750,7 @@ pub unsafe fn fn_80757140(actor: usize) {
 ///
 /// # Confidence
 /// high - the increment, threshold and three stores are explicit.
-pub unsafe fn fn_80757220(actor: usize) {
+pub unsafe fn wire_remocon_advance_interaction_timer(actor: usize) {
     let wire_remocon = DaWireRemocon::at(actor);
     let timer = wire_remocon.unk_608() + 1;
     wire_remocon.set_unk_608(timer);
@@ -792,7 +792,7 @@ pub unsafe fn fn_80757220(actor: usize) {
 ///
 /// # Confidence
 /// high - the null test, both calls and the return are literal.
-pub unsafe fn fn_80757900(this: u32, owned: i32) -> u32 {
+pub unsafe fn wire_remocon_release_optional_object(this: u32, owned: i32) -> u32 {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0u32);
         if owned > 0 {
@@ -826,7 +826,7 @@ pub unsafe fn fn_80757900(this: u32, owned: i32) -> u32 {
 /// # Confidence
 /// high - `lbz` + `extsb` + the two `lfs` loads and the tail branch are literal;
 /// the export truncates at `halt_baddata`.
-pub unsafe fn fn_807571c0(this: usize) -> u32 {
+pub unsafe fn wire_remocon_scale_signed_byte(this: usize) -> u32 {
     let value = DaWireRemocon::at(this).unk_63d() as i8 as i32;
     call_f32x2_u32(
         0x800B_3980,
@@ -836,7 +836,7 @@ pub unsafe fn fn_807571c0(this: usize) -> u32 {
     )
 }
 
-/// Clamps [`fn_807571c0`] to `[-0x1A2C, 0x1A2C]`.
+/// Clamps [`wire_remocon_scale_signed_byte`] to `[-0x1A2C, 0x1A2C]`.
 ///
 /// # Original
 /// - Ghidra: `FUN_807571e0` at `0x807571E0` (64 bytes)
@@ -844,7 +844,7 @@ pub unsafe fn fn_807571c0(this: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807571e0_FUN_807571e0.c`
 ///
 /// # Arguments
-/// * `this` - object forwarded to [`fn_807571c0`].
+/// * `this` - object forwarded to [`wire_remocon_scale_signed_byte`].
 ///
 /// # Returns
 /// The sign-extended 16-bit value, or the matching clamp constant.
@@ -858,8 +858,8 @@ pub unsafe fn fn_807571c0(this: usize) -> u32 {
 /// # Confidence
 /// high - both `cmpi` bounds (`0x1A2C`, `-0x1A2C`) and the two `li` constants
 /// (`0x1A2C`, `0xFFFFE5D4`) are literal.
-pub unsafe fn fn_807571e0(this: usize) -> u32 {
-    let raw = fn_807571c0(this);
+pub unsafe fn wire_remocon_clamp_scaled_byte(this: usize) -> u32 {
+    let raw = wire_remocon_scale_signed_byte(this);
     let signed = raw as u16 as i16 as i32;
     if signed >= 0x1A2C {
         0x1A2C
@@ -899,7 +899,7 @@ pub unsafe fn fn_807571e0(this: usize) -> u32 {
 /// record tests, the `beqlr` at `0x807572E4` and the `b 0x800B3600` at
 /// `0x807572F4` are read straight out of the raw words; the tail branch is
 /// modelled as the equivalent final call.
-pub unsafe fn fn_80757280(this: usize) {
+pub unsafe fn wire_remocon_clear_ride_slot(this: usize) {
     let wire_remocon = DaWireRemocon::at(this);
     let mut dead = false;
     let slot = wire_remocon.unk_63d() as i8;
@@ -948,7 +948,7 @@ pub unsafe fn fn_80757280(this: usize) {
 /// # Confidence
 /// high - the `extsb`, the `or`+`rlwinm` mask and the `stb` to `r28` are
 /// literal; the bit table was read from the REL.
-pub unsafe fn fn_80756fd0(this: usize, out: usize) -> u32 {
+pub unsafe fn wire_remocon_build_availability_mask(this: usize, out: usize) -> u32 {
     let mut flags = 0u8;
     for slot in 0..4u32 {
         if abi_call2!(0x8008_0490, this + DaWireRemocon::OFFSET_UNK_524, slot) != 0 {

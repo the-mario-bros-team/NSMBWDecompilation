@@ -1,0 +1,17 @@
+{
+  "name": "climbingKoopaSpawned_c",
+  "fields": [
+    {
+      "offset": 840,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_348"
+    },
+    {
+      "offset": 872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_368"
+    }
+  ]
+}

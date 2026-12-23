@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DBg;
+use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DCamera, DMaskMng, SMaskMngObjS, SStageInfoS, SStageObjectS};
 use crate::game::stage::*;
 
@@ -315,7 +317,7 @@ pub unsafe fn stage_point_section_code(this: usize) {
         stage = 0;
     }
     let camera = read_u32(G_CAMERA_OWNER) as usize;
-    let y = read_f32(camera + CAMERA_Y_FIELD);
+    let y = DBg::at(camera).area_top();
     let x = call1_f32(CAMERA_LEFT, camera as u32);
     let z = read_f32(STAGE_POINT_Z);
     let mut point = crate::platform::GuestLocal::new( [x, y, z]);
@@ -349,7 +351,7 @@ pub unsafe fn stage_point_section_code(this: usize) {
 ///
 /// # Side effects
 /// Allocates the `0x4000`-byte block and the two aux objects created by
-/// [`fn_800cd580`].
+/// [`d_mask_mng_create_heap`].
 ///
 /// # Safety
 /// `manager+4` must be writable and the root heap live.
@@ -357,7 +359,7 @@ pub unsafe fn stage_point_section_code(this: usize) {
 /// # Confidence
 /// medium - every argument is literal, but `0x8016A960` is called only through
 /// its shipped address, so its exact signature is taken from the caller.
-pub unsafe fn fn_800cd520(manager: usize) {
+pub unsafe fn d_mask_mng_create(manager: usize) {
     let create = crate::platform::guest_fn!(W71_ALLOC_INIT, fn(u32, u32, u32, u32, u32, u32) -> u32);
     let _ = create(
         (manager + 4) as u32,
@@ -367,7 +369,7 @@ pub unsafe fn fn_800cd520(manager: usize) {
         0x20,
         0,
     );
-    crate::platform::in_frame(0x800C_D580, || fn_800cd580(manager));
+    crate::platform::in_frame(0x800C_D580, || d_mask_mng_create_heap(manager));
     let finish = crate::platform::guest_fn!(W71_ALLOC_FINISH, fn(u32) -> u32);
     let _ = finish((manager + 4) as u32);
 }
@@ -403,7 +405,7 @@ pub unsafe fn fn_800cd520(manager: usize) {
 /// # Confidence
 /// medium - the sizes, slots and ids are literal; the constructors are printed
 /// without a parameter list, so the allocation is inferred as their `r3`.
-pub unsafe fn fn_800cd580(manager: usize) -> u32 {
+pub unsafe fn d_mask_mng_create_heap(manager: usize) -> u32 {
     let mask_mng = DMaskMng::at(manager);
     let storage_a = platform::call1(W71_ALLOC_SMALL, 0x14);
     let mut object_a = 0u32;
@@ -469,7 +471,7 @@ pub unsafe fn fn_800cd580(manager: usize) -> u32 {
 /// medium - all offsets and calls are literal; both virtual calls are printed
 /// without arguments, so the receiver is restored from `r3` as the object
 /// pointer.
-pub unsafe fn fn_800cd610(this: usize) {
+pub unsafe fn d_mask_mng_draw(this: usize) {
     let mask_mng = DMaskMng::at(this);
     let ready = crate::game::actor::call0_r(W85_MASK_REFRESH_TEST);
     if ready == 0 {
@@ -481,7 +483,7 @@ pub unsafe fn fn_800cd610(this: usize) {
     SMaskMngObjS::at(first as usize).set_far_a(zero);
     SMaskMngObjS::at(first as usize).set_far_b(zero);
     SMaskMngObjS::at(first as usize).set_far(far);
-    let vtable = read_u32(first) as usize;
+    let vtable = SVtableObjectS::at(first as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, first as u32);
     let byte = crate::game::actor::call0_r(W85_MASK_CELL_BYTE) as u8;
     let second = mask_mng.unk_28() as usize;
@@ -489,7 +491,7 @@ pub unsafe fn fn_800cd610(this: usize) {
     SMaskMngObjS::at(second as usize).set_far_a(zero);
     SMaskMngObjS::at(second as usize).set_far_b(zero);
     SMaskMngObjS::at(second as usize).set_far(far);
-    let vtable = read_u32(second) as usize;
+    let vtable = SVtableObjectS::at(second as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, second as u32);
 }
 
@@ -520,7 +522,7 @@ pub unsafe fn fn_800cd610(this: usize) {
 /// # Confidence
 /// high - one load, no branches; the same shape as the already translated
 /// `0x800CD230`.
-pub unsafe fn fn_800cd220() -> f32 {
+pub unsafe fn d_mask_mng_get_cave_radius() -> f32 {
     read_f32(0x8031_7890)
 }
 
@@ -553,4 +555,4 @@ pub unsafe fn fn_800cd220() -> f32 {
 ///
 /// # Confidence
 /// high - the body is a single return; the role is unknown.
-pub unsafe fn fn_800cd600() {}
+pub unsafe fn d_mask_mng_execute() {}

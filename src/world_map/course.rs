@@ -1,7 +1,7 @@
 //! `daWmCourse_c`: a course node's model on the world map (`cobCourse`), 17
 //! functions.
 //!
-//! Start at [`fn_807605c0`] (the constructor). The fields are typed by the
+//! Start at [`da_wm_course_ctor`] (the constructor). The fields are typed by the
 //! [`DaWmCourse`] view of guest memory (`layouts/worldmap/daWmCourse_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -44,7 +44,7 @@ const STR_G3D_MODEL_BRRES: usize = 0x8081_5080;
 ///
 /// # Confidence
 /// high - the vtable, both sizes and every store are literal.
-pub unsafe fn fn_807605c0(door: usize) -> usize {
+pub unsafe fn da_wm_course_ctor(door: usize) -> usize {
     let course = DaWmCourse::at(door);
     abi_call1!(D_WM_DEMO_ACTOR_CT, door);
     course.set_unk_184(0xFFFF_FFFF);
@@ -84,7 +84,7 @@ pub unsafe fn fn_807605c0(door: usize) -> usize {
 /// Dispatches the class callback `+0x60` with the current player object and its
 /// character byte, advances the state word (`fn_80760ff0`), publishes the
 /// position when the object is not the local player's, rebuilds the transform
-/// (`fn_80760f40`), runs the cue fade (`0x80761880`, GQR-rejected so called by
+/// (`da_wm_course_calc_model`), runs the cue fade (`0x80761880`, GQR-rejected so called by
 /// address), ticks the active animation slot and the part.
 ///
 /// # Safety
@@ -118,7 +118,7 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
             body.pos().addr
         );
     }
-    crate::platform::in_frame(crate::platform::rel(0x8076_0F40u32), || fn_80760f40(door));
+    crate::platform::in_frame(crate::platform::rel(0x8076_0F40u32), || da_wm_course_calc_model(door));
     // observed: 0x80761880 is a paired-single body; it is called by address.
     abi_call1!(crate::platform::rel(0x8076_1880), door);
 
@@ -184,7 +184,7 @@ pub unsafe fn fn_80760b50(door: usize) -> u32 {
 /// the many one-word queries (`0x800FD7E0`, `0x800FD800`, `0x800FD2E0`,
 /// `0x800FC370`, `0x800FB1A0`) have hidden receivers and their roles are
 /// inferred from the branch structure.
-pub unsafe fn fn_80760b90(door: usize) {
+pub unsafe fn da_wm_course_create_model(door: usize) {
     let course = DaWmCourse::at(door);
     let fbase = FBase::at(door);
     abi_call5!(
@@ -396,14 +396,14 @@ pub unsafe fn fn_80760b90(door: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same pipeline as [`fn_807601a0`], with the part at `+0x1A8`.
+/// Same pipeline as [`da_wm_cloud_calc_model`], with the part at `+0x1A8`.
 ///
 /// # Safety
 /// `door` must be live and writable at `+0x7C..+0x1A8`.
 ///
 /// # Confidence
 /// high - the three calls and the angle/position reads are literal.
-pub unsafe fn fn_80760f40(door: usize) {
+pub unsafe fn da_wm_course_calc_model(door: usize) {
     let body = DBaseActor::at(door);
     let x = body.pos().x();
     let y = body.pos().y();

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaJrClownForJrCDemo};
 use crate::game::bases::*;
 
@@ -17,13 +18,13 @@ use crate::game::bases::*;
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - writable object storage allocated by [`fn_806a15c0`].
+/// * `actor` - writable object storage allocated by [`da_jr_clown_for_jr_c_demo_c_class_init`].
 ///
 /// # Returns
 /// The same `actor` pointer.
 ///
 /// # Side effects
-/// Calls [`fn_806992e0`] to run the common base initialiser, then replaces the
+/// Calls [`da_jr_clown_b_da_jr_clown_b_c`] to run the common base initialiser, then replaces the
 /// vtable at `+0x60` with `0x807F22E0`.
 ///
 /// # Safety
@@ -31,14 +32,14 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the delegated base call and the final vtable are explicit.
-pub unsafe fn fn_806a15f0(actor: usize) -> usize {
-    platform::in_frame(crate::platform::rel(0x8069_92E0u32), || fn_806992e0(actor));
+pub unsafe fn da_jr_clown_for_jr_c_demo_da_jr_clown_for_jr_c_demo_c(actor: usize) -> usize {
+    platform::in_frame(crate::platform::rel(0x8069_92E0u32), || da_jr_clown_b_da_jr_clown_b_c(actor));
     platform::write_u32(actor + DaJrClownForJrCDemo::OFFSET_VPTR, crate::platform::rel(0x807F_22E0));
     actor
 }
 
 
-/// Allocates `0xDE8` bytes and forwards to [`fn_806a15f0`].
+/// Allocates `0xDE8` bytes and forwards to [`da_jr_clown_for_jr_c_demo_da_jr_clown_for_jr_c_demo_c`].
 ///
 /// # Original
 /// `FUN_806A15C0`, `0x806a15c0`, 48 bytes,
@@ -53,17 +54,17 @@ pub unsafe fn fn_806a15f0(actor: usize) -> usize {
 /// `void`; the pointer is returned for the factory chain.
 ///
 /// # Side effects
-/// Calls [`fn_806a15f0`] with the freshly allocated object.
+/// Calls [`da_jr_clown_for_jr_c_demo_da_jr_clown_for_jr_c_demo_c`] with the freshly allocated object.
 ///
 /// # Safety
-/// The allocator and [`fn_806a15f0`]'s dependencies must be ready.
+/// The allocator and [`da_jr_clown_for_jr_c_demo_da_jr_clown_for_jr_c_demo_c`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
-pub unsafe fn fn_806a15c0() -> usize {
+pub unsafe fn da_jr_clown_for_jr_c_demo_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0xDE8) as usize;
     if actor != 0 {
-        platform::in_frame(crate::platform::rel(0x806A_15F0u32), || fn_806a15f0(actor));
+        platform::in_frame(crate::platform::rel(0x806A_15F0u32), || da_jr_clown_for_jr_c_demo_da_jr_clown_for_jr_c_demo_c(actor));
     }
     actor
 }
@@ -215,8 +216,7 @@ pub unsafe fn fn_806a2090(node: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
-        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+        if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
         current = child;
@@ -255,8 +255,7 @@ pub unsafe fn fn_806a2170(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

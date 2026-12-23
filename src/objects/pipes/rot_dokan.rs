@@ -37,7 +37,7 @@ use crate::game::layouts::{DaRotDokanObject, DaRotDokanTarget, DaRotDokanWatched
 /// # Confidence
 /// medium - the descriptor address and the call order are literal; the callees
 /// are untranslated.
-pub unsafe fn fn_807304d0(actor: usize) {
+pub unsafe fn execute_state_ready_807304d0(actor: usize) {
     let hit = abi_call2!(crate::platform::rel(0x8072_FB30), actor, 0);
     if hit != 0 {
         abi_call2!(crate::platform::rel(0x8072_FBA0), actor, hit);
@@ -73,7 +73,7 @@ pub unsafe fn fn_807304d0(actor: usize) {
 /// high - the guard, the callee and the descriptor are explicit; the C prints the
 /// callee without arguments, but [`fn_8072fc60`] is translated in this file and
 /// takes the actor.
-pub unsafe fn fn_80730570(actor: usize) {
+pub unsafe fn execute_state_wait_80730570(actor: usize) {
     // observed: the export prints `FUN_8072fc60()` with the `this` argument
     // dropped; the sibling body fn_8072fc60 takes the actor.
     if crate::platform::in_frame(crate::platform::rel(0x8072_FC60u32), || fn_8072fc60(actor)) {
@@ -104,7 +104,7 @@ pub unsafe fn fn_80730570(actor: usize) {
 /// medium - the two calls are literal; the C drops both `this` arguments, so the
 /// signatures come from the translated sibling [`fn_8072fd20`] and from the
 /// neighbouring call sites.
-pub unsafe fn fn_807305d0(actor: usize) {
+pub unsafe fn finalize_state_turn(actor: usize) {
     // observed: the export prints `FUN_8072fd20()` with the argument dropped.
     crate::platform::in_frame(crate::platform::rel(0x8072_FD20u32), || fn_8072fd20(actor));
     abi_call1!(crate::platform::rel(0x8072_FE10), actor);
@@ -133,7 +133,7 @@ pub unsafe fn fn_807305d0(actor: usize) {
 /// # Confidence
 /// medium - the descriptor and the guard are literal; `0x80730360` is a
 /// paired-single export and stays an address call.
-pub unsafe fn fn_80730610(actor: usize) {
+pub unsafe fn execute_state_turn(actor: usize) {
     // observed: the export prints `FUN_80730360()` with the argument dropped.
     abi_call1!(crate::platform::rel(0x8073_0360), actor);
     if crate::platform::in_frame(crate::platform::rel(0x8072_FCC0u32), || fn_8072fcc0(actor)) {
@@ -256,7 +256,7 @@ pub unsafe fn fn_80730970(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every store is explicit; `// inferred:` the `obj_dokan` pairing
 /// comes from [`fn_8072f430`].
-pub unsafe fn fn_8072f250() -> usize {
+pub unsafe fn class_init_8072f250() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x500) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
@@ -279,7 +279,7 @@ pub unsafe fn fn_8072f250() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - pipe object from [`fn_8072f250`]; parent `+0x3D0`, resource
+/// * `actor` - pipe object from [`class_init_8072f250`]; parent `+0x3D0`, resource
 ///   `+0x3EC`, first model `+0x3F0`, list pointer `+0x3FC`, count `+0x400`.
 ///
 /// # Returns
@@ -940,7 +940,7 @@ pub unsafe fn fn_8072fe10(this: usize) {
 /// # Confidence
 /// high - every store, both angle helpers and the `sqrt` input are literal; the
 /// helper identities match their already translated uses in [`fn_806eae50`]
-/// and [`fn_807073d0`].
+/// and [`obj_center2_scale_signed_byte`].
 pub unsafe fn fn_8072fba0(this: usize, target: usize) {
     DaRotDokan::at(this).set_unk_4e8(platform::read_u32(target));
 
@@ -949,12 +949,12 @@ pub unsafe fn fn_8072fba0(this: usize, target: usize) {
     let distance = call_f32_f32(0x802B_E470, dx * dx + dy * dy);
     DaRotDokan::at(this).set_unk_4ec(distance);
 
-    let target_yaw = fn_807073d0(target);
+    let target_yaw = obj_center2_scale_signed_byte(target);
     let this_yaw = DBaseActor::at(this).angle().z() as i32;
     DaRotDokan::at(this).set_unk_4f0((this_yaw.wrapping_sub(target_yaw) as u16) as i16);
 
     let aim = call_f32x2(0x8016_11C0, dy, dx);
-    let target_aim = fn_807073d0(target);
+    let target_aim = obj_center2_scale_signed_byte(target);
     DaRotDokan::at(this).set_unk_4f2((aim.wrapping_sub(target_aim as u32) as u16) as i16);
 
     platform::write_u32(this + DaRotDokan::OFFSET_UNK_4F8, DaRotDokanTarget::at(target).unk_3e1() as u32);
@@ -993,7 +993,7 @@ pub unsafe fn fn_8072fba0(this: usize, target: usize) {
 /// # Confidence
 /// medium - the arithmetic, the two offsets and `0x807CD644` (`0.00390625`)
 /// are literal; the circular-placement reading and the sine/cosine identity are
-/// `// inferred:` (same helper pair as the translated [`fn_80734e30`]).
+/// `// inferred:` (same helper pair as the translated [`da_ship_gear_execute_ride`]).
 pub unsafe fn fn_80730360(this: usize) {
     let parent = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     let facing = DBaseActor::at(parent).angle().z() as i32

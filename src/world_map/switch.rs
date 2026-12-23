@@ -1,6 +1,6 @@
 //! `daWmSwitch_c`: the switch actor of the world map, 4 functions.
 //!
-//! Start at [`fn_807826b0`] (it loads the model resources). The fields are
+//! Start at [`da_wm_switch_create_model`] (it loads the model resources). The fields are
 //! typed by the [`DaWmSwitch`] view of guest memory
 //! (`layouts/worldmap/daWmSwitch_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -46,7 +46,7 @@ const VTABLE: u32 = 0x8081_8660;
 /// # Confidence
 /// high - every offset, vtable and call is literal; `0x800F5FD0` loses its
 /// `this` in the export, as in the other constructors of this file.
-pub unsafe fn fn_80782280(actor: usize) -> usize {
+pub unsafe fn da_wm_switch_ctor(actor: usize) -> usize {
     let switch = DaWmSwitch::at(actor);
     abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
     switch.set_unk_184(0xFFFF_FFFF);
@@ -90,7 +90,7 @@ pub unsafe fn fn_80782280(actor: usize) -> usize {
 /// medium - the angle writes and adapter calls are literal; `0x801C0BD0`
 /// prints only its matrix argument, so the three position words it loads are
 /// reconstructed as the lost `f32` arguments (same shape as `fn_80650d40`).
-pub unsafe fn fn_807828c0(actor: usize) {
+pub unsafe fn da_wm_switch_calc_model(actor: usize) {
     let switch = DaWmSwitch::at(actor);
     let body = DBaseActor::at(actor);
     let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
@@ -200,7 +200,7 @@ pub unsafe fn fn_80782970(this: usize, id: i32, flag: i32) {
 /// high - every offset, the `0x224` record size and the two string addresses
 /// (`0x80818640` = `g3d/model.brres`, `0x80818650` = `cobHatenaSwitch`) are
 /// literal; the vtable slot call is a plain `vmethod1` on the `+0x1A4` member.
-pub unsafe fn fn_807826b0(this: usize) {
+pub unsafe fn da_wm_switch_create_model(this: usize) {
     let switch = DaWmSwitch::at(this);
     // 0x800690C0 constructs the resource accessor; G_GAME_HEAP is a main.dol
     // allocator handle and 0x20 the alignment.
