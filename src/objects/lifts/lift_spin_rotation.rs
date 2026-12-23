@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftSpinRotation, FBase};
 
 
 /// Snaps the second model back and enters the reset state when the frame
@@ -39,7 +40,7 @@ pub unsafe fn fn_806dfcc0(actor: usize) {
     if actor_method0(actor, 0xE4) == 2 {
         fn_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
         crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_5f4(crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_602());
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DF28));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF28));
     }
 }
 
@@ -78,13 +79,13 @@ pub unsafe fn fn_806dff70(actor: usize) {
     let state = actor_method0(actor, 0xE4);
     if crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_664() == 0 {
         crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_6a8(0);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DFA8));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DFA8));
     } else if state == 2 {
         let rest = crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_624() + crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_648();
         if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() != rest {
             fn_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
             crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_5f4(crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_602());
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DF28));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF28));
         }
     }
 }
@@ -142,7 +143,7 @@ pub unsafe fn fn_806dfdb0(actor: usize) {
     if clamp {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(height);
         crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_6a9(2);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DF68));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF68));
     } else {
         if (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_654() as i32) == 0 {
             let sound = platform::read_u32(0x8042_9D60);
@@ -176,7 +177,7 @@ pub unsafe fn fn_806dfdb0(actor: usize) {
         if state == 2 {
             fn_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
         } else {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_DF68));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF68));
         }
     }
 }
@@ -266,7 +267,7 @@ pub unsafe fn fn_806e0110(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_624());
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
         crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_6a9(0);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEE8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DEE8));
     } else if state == 2 {
         if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6a9() == 0 {
             fn_806dfc40(
@@ -275,7 +276,7 @@ pub unsafe fn fn_806e0110(this: usize) {
             );
             crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_5f4(crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_602());
         }
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DF28));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF28));
     } else {
         let debounce = crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6a9();
         if debounce != 0 {
@@ -330,10 +331,10 @@ pub unsafe fn fn_806dec80() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x700) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u8(object + 0x3D0, 0);
+        DaLiftSpinRotation::at(object).set_unk_3d0(0);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_C428));
         abi_call1!(0x8006_9020, object + 0x3D4);
-        platform::write_u32(object + 0x3F0, 0);
+        DaLiftSpinRotation::at(object).set_unk_3f0(0);
         abi_call1!(0x8016_9CD0, object + 0x3F4);
         abi_call1!(0x8016_9CD0, object + 0x434);
         abi_call5!(0x802D_C9A0, object + 0x474, 0x800D_B130, crate::platform::rel(0x8066_91D0u32), 0x60, 4);
@@ -369,9 +370,9 @@ pub unsafe fn fn_806dec80() -> usize {
 /// high - the position sums, the angle slots and the seven calls are literal.
 pub unsafe fn fn_806df1c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        DBaseActor::at(actor).pos().x() + platform::read_f32(actor + 0x6EC),
-        DBaseActor::at(actor).pos().y() + platform::read_f32(actor + 0x6F0),
-        DBaseActor::at(actor).pos().z() + platform::read_f32(actor + 0x6F4),
+        DBaseActor::at(actor).pos().x() + DaLiftSpinRotation::at(actor).unk_6ec(),
+        DBaseActor::at(actor).pos().y() + DaLiftSpinRotation::at(actor).unk_6f0(),
+        DBaseActor::at(actor).pos().z() + platform::read_f32(actor + DaLiftSpinRotation::OFFSET_UNK_6F4),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).angle().x() as u16,
@@ -431,11 +432,11 @@ pub unsafe fn fn_806df1c0(actor: usize) {
 /// high - the offset, the angle zeroes and the calls are literal.
 pub unsafe fn fn_806df2c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x608),
+        DaLiftSpinRotation::at(actor).unk_608(),
         DBaseActor::at(actor).pos().y() - platform::read_f32(crate::platform::rel(0x807C_BA40)),
         DBaseActor::at(actor).pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x5F6), 0u16, 0u16]);
+    let mut angles = crate::platform::GuestLocal::new( [DaLiftSpinRotation::at(actor).unk_5f6(), 0u16, 0u16]);
     abi_call3!(
         0x8006_4AF0,
         position.as_mut_ptr() as u32,
@@ -458,7 +459,7 @@ pub unsafe fn fn_806df2c0(actor: usize) {
     abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_104.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, actor + 0x3F4, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + 0x3F4, actor + 0x614);
+    abi_call2!(0x8016_A150, actor + 0x3F4, actor + DaLiftSpinRotation::OFFSET_UNK_614);
     abi_call2!(0x8016_A1A0, actor + 0x3F4, 0);
 }
 
@@ -488,14 +489,14 @@ pub unsafe fn fn_806df2c0(actor: usize) {
 /// high - the three angle loads, the height offset and the calls are literal.
 pub unsafe fn fn_806df3b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x608),
+        DaLiftSpinRotation::at(actor).unk_608(),
         DBaseActor::at(actor).pos().y() - platform::read_f32(crate::platform::rel(0x807C_BA70)),
         DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x638),
-        platform::read_u16(actor + 0x63A),
-        platform::read_u16(actor + 0x63C),
+        DaLiftSpinRotation::at(actor).unk_638(),
+        DaLiftSpinRotation::at(actor).unk_63a(),
+        DaLiftSpinRotation::at(actor).unk_63c(),
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -519,7 +520,7 @@ pub unsafe fn fn_806df3b0(actor: usize) {
     abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_104.as_mut_ptr() as u32);
 
     abi_call2!(0x8016_A170, actor + 0x434, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + 0x434, actor + 0x614);
+    abi_call2!(0x8016_A150, actor + 0x434, actor + DaLiftSpinRotation::OFFSET_UNK_614);
     abi_call2!(0x8016_A1A0, actor + 0x434, 0);
 }
 
@@ -564,7 +565,7 @@ pub unsafe fn fn_806df4b0(actor: usize) {
     );
     crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_3f0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807F_C3C4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftSpinRotation::OFFSET_UNK_3F0, crate::platform::rel(0x807F_C3C4u32));
     let mut slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -612,9 +613,9 @@ pub unsafe fn fn_806df570(actor: usize) {
         crate::platform::rel(0x807F_C3E8u32),
         crate::platform::rel(0x807F_C3CCu32)
     );
-    platform::write_u32(actor + 0x3F0, resource);
+    DaLiftSpinRotation::at(actor).set_unk_3f0(resource);
 
-    let model_a = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807F_C3FCu32));
+    let model_a = abi_call2!(0x8023_9E30, actor + DaLiftSpinRotation::OFFSET_UNK_3F0, crate::platform::rel(0x807F_C3FCu32));
     let mut slot_a = crate::platform::GuestLocal::new( [model_a]);
     abi_call6!(
         0x8016_9D90,
@@ -627,7 +628,7 @@ pub unsafe fn fn_806df570(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F4);
 
-    let model_b = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x807F_C410u32));
+    let model_b = abi_call2!(0x8023_9E30, actor + DaLiftSpinRotation::OFFSET_UNK_3F0, crate::platform::rel(0x807F_C410u32));
     let mut slot_b = crate::platform::GuestLocal::new( [model_b]);
     abi_call6!(
         0x8016_9D90,
@@ -711,7 +712,7 @@ pub unsafe fn fn_806df770(actor: usize) {
 /// # Confidence
 /// high - both branches and all four halfword updates are literal.
 pub unsafe fn fn_806dfc40(actor: usize, delta: i16) {
-    if platform::read_u32(actor + 0x654) == 0 {
+    if DaLiftSpinRotation::at(actor).unk_654() == 0 {
         let heading = DBaseActor::at(actor).angle().y() as u16;
         if DActor::at(actor).facing() == 1 {
             DBaseActor::at(actor).angle().set_y((heading.wrapping_add(delta as u16)) as i16);
@@ -719,11 +720,11 @@ pub unsafe fn fn_806dfc40(actor: usize, delta: i16) {
             DBaseActor::at(actor).angle().set_y((heading.wrapping_sub(delta as u16)) as i16);
         }
     }
-    let tilt = platform::read_u16(actor + 0x63A);
+    let tilt = DaLiftSpinRotation::at(actor).unk_63a();
     if DActor::at(actor).facing() == 1 {
-        platform::write_u16(actor + 0x63A, tilt.wrapping_add(delta as u16));
+        DaLiftSpinRotation::at(actor).set_unk_63a(tilt.wrapping_add(delta as u16));
     } else {
-        platform::write_u16(actor + 0x63A, tilt.wrapping_sub(delta as u16));
+        DaLiftSpinRotation::at(actor).set_unk_63a(tilt.wrapping_sub(delta as u16));
     }
 }
 
@@ -760,7 +761,7 @@ pub unsafe fn fn_806ded20(this: usize) -> u32 {
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_654(0);
     abi_call1!(crate::platform::rel(0x806D_F4B0), this);
 
-    let word = platform::read_u32(this + 4);
+    let word = FBase::at(this).params();
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_6f8(word >> 28);
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_658((word >> 24) & 0xF);
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_650((word >> 4) & 0xF);
@@ -837,7 +838,7 @@ pub unsafe fn fn_806ded20(this: usize) -> u32 {
     crate::game::layouts::DActor::at(this as usize).unk_328().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BA5C))));
     call_u32x9(
         0x800D_F860,
-        (this + 0x5F4) as u32,
+        (this + DaLiftSpinRotation::OFFSET_UNK_5F4) as u32,
         0x40,
         0x20,
         2,
@@ -857,9 +858,9 @@ pub unsafe fn fn_806ded20(this: usize) -> u32 {
 
     if (crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6f8() as i32) == 0 {
         crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_658(0);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DFA8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DFA8));
     } else {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEE8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DEE8));
     }
     1
 }
@@ -1236,7 +1237,7 @@ pub unsafe fn fn_806dfa60(this: usize) {
 /// and `this+0x474`..`this+0x594`), the five halfword stores, the three
 /// `fsubs` pairs and the four tail calls are literal in the raw words.
 pub unsafe fn fn_806defd0(this: usize) -> u32 {
-    vmethod0(this + 0x394, 0x10);
+    vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
     crate::platform::in_frame(crate::platform::rel(0x806D_FA60u32), || fn_806dfa60(this));
     vmethod0(this + 0x474, 0xC);
     vmethod0(this + 0x4D4, 0xC);
@@ -1248,7 +1249,7 @@ pub unsafe fn fn_806defd0(this: usize) -> u32 {
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_5fa(1);
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_5fe(0x20);
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_600(0x10);
-    abi_call1!(0x800D_F890, this + 0x5F4);
+    abi_call1!(0x800D_F890, this + DaLiftSpinRotation::OFFSET_UNK_5F4);
 
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_62c(crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_620() - crate::game::layouts::DBaseActor::at(this as usize).pos().x());
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_630(crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_624() - crate::game::layouts::DBaseActor::at(this as usize).pos().y());
