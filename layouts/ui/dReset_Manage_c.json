@@ -1,0 +1,176 @@
+{
+  "name": "dReset_Manage_c",
+  "base": null,
+  "size": 64,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "heap",
+      "note": "ctor 0x80107F20 takes an EGG heap; Configure passes it to operator new"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "child",
+      "note": "Configure 0x80107FC0 stores the 0x24-byte object; its vtable slots 0x08..0x1C are called"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "mode",
+      "note": "ModeProc 0x801084E0 indexes both mode tables with it"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "mode_pending",
+      "note": "ModeRequest 0x80108660 stores it; 6 means none"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "mode_prev",
+      "note": "ModeProc copies the old mode here"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "exec",
+      "note": "ModeRequestSafetyWait(Exec_e) 0x80108670; ExecProcMain switches on it"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "ev_hbm_reset",
+      "note": "SetHbmReset 0x80108390"
+    },
+    {
+      "offset": 25,
+      "size": 1,
+      "type": "u8",
+      "name": "ev_hbm_return_menu",
+      "note": "SetHbmReturnMenu 0x80108380"
+    },
+    {
+      "offset": 26,
+      "size": 1,
+      "type": "u8",
+      "name": "reset_callback_flag",
+      "note": "ResetCallback 0x80108C00"
+    },
+    {
+      "offset": 27,
+      "size": 1,
+      "type": "u8",
+      "name": "power_callback_flag",
+      "note": "PowerCallback 0x80108C30"
+    },
+    {
+      "offset": 28,
+      "size": 1,
+      "type": "u8",
+      "name": "ev_interior_return",
+      "note": "SetInteriorReturnDataManager 0x801083C0"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20",
+      "note": "SetDelayReset 0x801083A0 stores 2"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24",
+      "note": "SetDelayPowerOff 0x801083B0 stores 2"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "soft_reset_stage",
+      "note": "SetSoftResetScene 0 to 1, SetSoftResetFinish 1 to 2"
+    },
+    {
+      "offset": 44,
+      "size": 1,
+      "type": "u8",
+      "name": "soft_reset_permitted",
+      "note": "PermitSoftReset 0x80108170"
+    },
+    {
+      "offset": 45,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d",
+      "note": "PostDeleteScene 0x801082D0 gate"
+    },
+    {
+      "offset": 46,
+      "size": 1,
+      "type": "u8",
+      "name": "soft_reset_requested",
+      "note": "ModeRequestSoftReset 0x801086B0"
+    },
+    {
+      "offset": 47,
+      "size": 1,
+      "type": "u8",
+      "name": "fade_out_requested",
+      "note": "FadeOutRequest 0x80108D70 / FadeOutCancel 0x80108E80"
+    },
+    {
+      "offset": 48,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_30",
+      "note": "FadeOutCalc 0x80108D80 reads it"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34",
+      "note": "FadeOutCalc calls it when non-null"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38",
+      "note": "ExecProcPre calls it when non-null"
+    },
+    {
+      "offset": 60,
+      "size": 1,
+      "type": "u8",
+      "name": "boot_complete",
+      "note": "BootComplete 0x80108150"
+    },
+    {
+      "offset": 61,
+      "size": 1,
+      "type": "u8",
+      "name": "active_save_window",
+      "note": "ActiveSaveWindow 0x80108160"
+    },
+    {
+      "offset": 62,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3e",
+      "note": "FadeOutCalc reads it with IsDiskError"
+    }
+  ]
+}
