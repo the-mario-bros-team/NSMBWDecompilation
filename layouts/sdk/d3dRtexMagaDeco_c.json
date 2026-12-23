@@ -1,0 +1,9 @@
+{
+  "name": "d3dRtexMagaDeco_c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":null,"type":"object","name":"unk_8"}
+  ]
+}

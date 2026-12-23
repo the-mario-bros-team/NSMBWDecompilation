@@ -1,0 +1,9 @@
+{
+  "name": "nw4rSndSound3DEngine",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":4,"size":null,"type":"object","name":"unk_4"}
+  ]
+}

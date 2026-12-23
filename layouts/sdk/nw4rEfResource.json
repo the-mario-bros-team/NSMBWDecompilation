@@ -1,0 +1,11 @@
+{
+  "name": "nw4rEfResource",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":12,"size":4,"type":"u32","name":"unk_c"},
+    {"offset":16,"size":null,"type":"object","name":"unk_10"},
+    {"offset":28,"size":4,"type":"u32","name":"unk_1c"}
+  ]
+}

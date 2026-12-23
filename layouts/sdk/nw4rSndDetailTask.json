@@ -1,0 +1,10 @@
+{
+  "name": "nw4rSndDetailTask",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":4,"size":null,"type":"object","name":"unk_4"},
+    {"offset":12,"size":1,"type":"u8","name":"unk_c"}
+  ]
+}
