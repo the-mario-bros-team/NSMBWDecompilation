@@ -11,7 +11,7 @@
 
 use crate::game::bosses::*;
 use super::engine::*;
-use crate::game::layouts::{DWmPyCam1, DWmPyCamBase};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam1, DWmPyCamBase, DaWmPlayer};
 
 
 /// Returns the scenario-dependent boss phase id.
@@ -39,7 +39,8 @@ use crate::game::layouts::{DWmPyCam1, DWmPyCamBase};
 /// byte is inferred.
 pub unsafe fn fn_80c525a0() -> u32 {
     let global = platform::read_u32(0x8042_A1A0) as usize;
-    let mode = platform::read_i32(global + 0x240);
+    let wm_player = DaWmPlayer::at(global);
+    let mode = (wm_player.unk_240() as i32);
     let staging = platform::read_u32(crate::platform::rel(0x80C6_C81C));
 
     if mode == 4 {
@@ -247,7 +248,9 @@ pub unsafe fn fn_80c52670(this: usize, update: i32) {
     let cam_base = DWmPyCamBase::at(this);
     let step = platform::read_f32(crate::platform::rel(0x80C5_92B8));
     let scene = platform::read_u32(0x8042_A1A0) as usize;
-    let z_step = platform::read_f32(scene + 0xB4) - platform::read_f32(scene + 0xC0);
+    let demo = DWmDemoActor::at(scene);
+    let body = DBaseActor::at(scene);
+    let z_step = demo.unk_b4() - body.prev_pos().z();
 
     cam_base.set_unk_24(cam_base.unk_24() + step);
     cam_base.set_unk_28(cam_base.unk_28() + step);

@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, WmKillerBulletUnk1b4};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase};
 
 /// `"killer"`
 const STR_KILLER: usize = 0x8081_6180;
@@ -571,16 +571,14 @@ pub unsafe fn fn_80769290(actor: usize) {
     killer_bullet.set_unk_1cc((0) as i32);
 
     let projectile = killer_bullet.unk_1b4() as usize;
-    platform::write_u32(
-        projectile + 0x20C,
-        fbase.params() & 0xFF,
-    );
+    let bullet_1b4 = WmKillerBulletUnk1b4::at(projectile);
+    bullet_1b4.set_unk_20c((fbase.params() & 0xFF) as i32);
     killer_bullet.set_unk_1f8(0);
 
     let delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(projectile + 0x1F8) - body.pos().x(),
-        platform::read_f32(projectile + 0x1FC) - body.pos().y(),
-        platform::read_f32(projectile + 0x200) - body.pos().z(),
+        bullet_1b4.unk_1f8() - body.pos().x(),
+        bullet_1b4.unk_1fc() - body.pos().y(),
+        bullet_1b4.unk_200() - body.pos().z(),
     ]);
     abi_call2!(0x800F_6410, actor, delta.as_ptr() as u32);
 
@@ -650,9 +648,11 @@ pub unsafe fn fn_807694b0(actor: usize) -> u32 {
 pub unsafe fn fn_80769520(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let player = platform::read_u32(0x8042_A1A0) as usize;
+    let demo = DWmDemoActor::at(player);
     let projectile = killer_bullet.unk_1b4() as usize;
+    let bullet_1b4 = WmKillerBulletUnk1b4::at(projectile);
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
-    vector[0] = (platform::read_f32(player + 0xAC) - platform::read_f32(projectile + 0xAC))
+    vector[0] = (demo.unk_ac() - bullet_1b4.unk_ac())
         .to_bits();
     vector[1] = platform::read_u32(crate::platform::rel(0x807C_EFF4));
     vector[2] = platform::read_u32(crate::platform::rel(0x807C_EFF4));
@@ -685,9 +685,10 @@ pub unsafe fn fn_80769590(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let projectile = killer_bullet.unk_1b4() as usize;
-    body.pos().set_x(f32::from_bits(platform::read_u32(projectile + 0x1EC)));
-    body.pos().set_y(f32::from_bits(platform::read_u32(projectile + 0x1F0)));
-    body.pos().set_z(f32::from_bits(platform::read_u32(projectile + 0x1F4)));
+    let bullet_1b4 = WmKillerBulletUnk1b4::at(projectile);
+    body.pos().set_x(f32::from_bits(bullet_1b4.unk_1ec()));
+    body.pos().set_y(f32::from_bits(bullet_1b4.unk_1f0()));
+    body.pos().set_z(f32::from_bits(bullet_1b4.unk_1f4()));
     let colour = platform::read_u32(crate::platform::rel(0x807C_F038));
     body.scale().set_x(f32::from_bits(colour));
     body.scale().set_y(f32::from_bits(colour));
@@ -811,11 +812,12 @@ pub unsafe fn fn_80769620(actor: usize) {
 pub unsafe fn fn_80769640(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let projectile = killer_bullet.unk_1b4() as usize;
+    let bullet_1b4 = WmKillerBulletUnk1b4::at(projectile);
     for index in 0..10 {
         fn_807683c0(projectile, index, 0);
         fn_807683a0(projectile, index);
     }
-    let current = platform::read_i32(projectile + 0x20C);
+    let current = bullet_1b4.unk_20c();
     let next = if current == 9 { 0 } else { current + 1 };
     fn_807683c0(projectile, next, 1);
 }
@@ -868,10 +870,11 @@ pub unsafe fn fn_807696d0(actor: usize) {
     killer_bullet.set_unk_1d4(1);
     if call0_ret(0x8010_1090) == 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
+        let demo = DWmDemoActor::at(player);
         let scale = platform::read_f32(crate::platform::rel(0x807C_F03C));
-        let x = body.pos().x() + platform::read_f32(player + 0xAC);
-        let y = body.pos().y() + platform::read_f32(player + 0xB0);
-        let z = body.pos().z() + platform::read_f32(player + 0xB4);
+        let x = body.pos().x() + demo.unk_ac();
+        let y = body.pos().y() + demo.unk_b0();
+        let z = body.pos().z() + demo.unk_b4();
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
         point[0] = (x * scale).to_bits();
         point[1] = (y * scale).to_bits();
@@ -892,22 +895,23 @@ pub unsafe fn fn_807696d0(actor: usize) {
         platform::write_u32(crate::platform::rel(0x8083_273C), fbase.params() >> 8 & 0xFF);
 
         let projectile = killer_bullet.unk_1b4() as usize;
+    let bullet_1b4 = WmKillerBulletUnk1b4::at(projectile);
         platform::write_u32(
             crate::platform::rel(0x8083_2728),
-            (platform::read_f32(projectile + 0x200)
-                - platform::read_f32(projectile + 0xB4))
+            (bullet_1b4.unk_200()
+                - bullet_1b4.unk_b4())
                 .to_bits(),
         );
         platform::write_u32(
             crate::platform::rel(0x8083_2724),
-            (platform::read_f32(projectile + 0x1FC)
-                - platform::read_f32(projectile + 0xB0))
+            (bullet_1b4.unk_1fc()
+                - bullet_1b4.unk_b0())
                 .to_bits(),
         );
         platform::write_u32(
             crate::platform::rel(0x8083_2720),
-            (platform::read_f32(projectile + 0x1F8)
-                - platform::read_f32(projectile + 0xAC))
+            (bullet_1b4.unk_1f8()
+                - bullet_1b4.unk_ac())
                 .to_bits(),
         );
         abi_call5!(0x8010_16B0, platform::read_u32(0x8042_A1AC), 0x28, 0, 0, 0x80);

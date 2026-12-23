@@ -1,0 +1,65 @@
+{
+  "name": "WmKillerBulletUnk1b4",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 492,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1ec"
+    },
+    {
+      "offset": 496,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f0"
+    },
+    {
+      "offset": 500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f4"
+    },
+    {
+      "offset": 504,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1f8"
+    },
+    {
+      "offset": 508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1fc"
+    },
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_200"
+    },
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_20c"
+    }
+  ]
+}

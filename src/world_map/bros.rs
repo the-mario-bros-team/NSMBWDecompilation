@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DaWmBros, FBase, SceneA18C};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmBros, FBase};
 
 /// `"bros"`
 const STR_BROS: usize = 0x8081_A274;
@@ -618,7 +618,8 @@ pub unsafe fn fn_8078d0e0(this: usize, id: u32) -> u32 {
         return 1;
     }
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    let slot = scene + platform::read_u32(scene + 0x338C) as usize * 0x16518 + 0x3394;
+    let world_scene = SceneA18C::at(scene);
+    let slot = scene + (world_scene.unk_338c() as u32) as usize * 0x16518 + 0x3394;
     let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, slot, id);
     let state = abi_call1!(crate::platform::rel(0x8078_D020), name);
     if state == 6 {

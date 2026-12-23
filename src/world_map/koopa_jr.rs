@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DaWmKoopaJr, DaWmPlayer};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmKoopaJr};
 
 /// `"koopaJr_all_root"`
 const STR_KOOPAJR_ALL_ROOT: usize = 0x8081_6AB0;
@@ -119,6 +119,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     // observed: the entry loads; the r3 receiver survives the f31 spill.
     let player = platform::read_u32(0x8042_A1A0) as usize;
+    let wm_player = DaWmPlayer::at(player);
     let world = platform::read_u32(0x8042_A27C) as usize;
     let manager = platform::read_u32(0x8042_A26C) as usize;
     let state = koopa_jr.unk_340();
@@ -133,7 +134,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 0x8010_0200,
                 target.as_mut_ptr() as u32,
                 platform::read_u32(0x8042_A18C),
-                platform::read_u32(player + 0x22C)
+                wm_player.unk_22c()
             );
             koopa_jr.set_unk_344(target[0]);
             koopa_jr.set_unk_348(target[1]);

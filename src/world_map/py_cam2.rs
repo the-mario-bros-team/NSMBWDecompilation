@@ -11,7 +11,7 @@
 
 use crate::game::bosses::*;
 use super::engine::*;
-use crate::game::layouts::{DWmPyCam2, DWmPyCamBase};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam2, DWmPyCamBase, DaWmPlayer, SceneA18C};
 
 
 /// Per-frame update for the `0x80C53C60` effect body.
@@ -46,11 +46,13 @@ pub unsafe fn fn_80c53c60(this: usize) {
     let cam = DWmPyCam2::at(this);
     let cam_base = DWmPyCamBase::at(this);
     let global = platform::read_u32(0x8042_A1A0) as usize;
-    let sample = platform::read_f32(global + 0xB4);
+    let demo = DWmDemoActor::at(global);
+    let body = DBaseActor::at(global);
+    let sample = demo.unk_b4();
     let inside = cam.unk_68() <= sample
         && sample <= cam.unk_5c();
     if inside {
-        let delta = sample - platform::read_f32(global + 0xC0);
+        let delta = sample - body.prev_pos().z();
         cam_base.set_unk_2c(cam_base.unk_2c() + delta);
     }
 
@@ -162,10 +164,12 @@ pub unsafe fn fn_80c53860(actor: usize) {
     let cam = DWmPyCam2::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     let manager = platform::read_u32(0x8042_A18C) as usize;
-    let row = platform::read_i32(manager + 0x338C) as isize;
+    let world_scene = SceneA18C::at(manager);
+    let row = world_scene.unk_338c() as isize;
     let scene = (manager as isize + row * 0xBF8 + 0x1A0) as usize;
     let stage = (manager as isize + row * 0x16518 + 0x3394) as usize;
     let other = platform::read_u32(0x8042_A1A0) as usize;
+    let wm_player = DaWmPlayer::at(other);
 
     platform::call2(0x800F_1040, scene as u32, (actor + 0x3C) as u32);
     platform::call2(0x800F_1160, scene as u32, (actor + 0x48) as u32);
@@ -186,7 +190,7 @@ pub unsafe fn fn_80c53860(actor: usize) {
     platform::write_u32(crate::platform::rel(0x80C6_C81C), 4);
 
     if platform::read_i32(platform::read_u32(0x8042_9F7C) as usize + 0x60) == 0 {
-        let slot = platform::read_u32(other + 0x22C);
+        let slot = wm_player.unk_22c();
         let mut phase = 5i32;
 
         if platform::call3(0x800F_57A0, stage as u32, slot, 4) != 0
@@ -296,7 +300,9 @@ pub unsafe fn fn_80c53f90(actor: usize, notify: i32) {
     let cam_base = DWmPyCamBase::at(actor);
     let zero = platform::read_f32(crate::platform::rel(0x80C5_92B8)); // 0.0
     let manager = platform::read_u32(0x8042_A1A0) as usize;
-    let delta_x = platform::read_f32(manager + 0xAC) - platform::read_f32(manager + 0xB8);
+    let demo = DWmDemoActor::at(manager);
+    let body = DBaseActor::at(manager);
+    let delta_x = demo.unk_ac() - body.prev_pos().x();
 
     let y = cam_base.unk_28() + zero;
     let z = cam_base.unk_2c() + zero;
@@ -405,7 +411,8 @@ pub unsafe fn fn_80c55220(
 /// high - the mode tests and the three results are literal.
 pub unsafe fn fn_80c53ec0() -> u32 {
     let manager = platform::read_u32(0x8042_A1A0) as usize;
-    let mode = platform::read_i32(manager + 0x240);
+    let wm_player = DaWmPlayer::at(manager);
+    let mode = (wm_player.unk_240() as i32);
     if mode == 2 {
         if platform::read_u32(crate::platform::rel(0x80C6_C81C)) != 4 {
             return 4;

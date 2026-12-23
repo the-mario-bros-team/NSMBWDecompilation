@@ -13,7 +13,7 @@
 
 use crate::game::bosses::*;
 use super::engine::*;
-use crate::game::layouts::{DWmPyCamBase};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCamBase, DaWmPlayer, SceneA18C};
 
 
 /// Constructs an effect/interval object in caller-provided storage.
@@ -502,6 +502,9 @@ pub unsafe fn fn_80c56b20(_unused: u32, mask: u32) -> u32 {
 pub unsafe fn fn_80c56390(actor: usize) -> f64 {
     let cam = DWmPyCamBase::at(actor);
     let manager = platform::read_u32(0x8042_A1A0) as usize;
+    let wm_player = DaWmPlayer::at(manager);
+    let demo = DWmDemoActor::at(manager);
+    let body = DBaseActor::at(manager);
     let stage = platform::read_u32(0x8042_A1AC) as usize;
 
     let mut first: [f32; 3];
@@ -509,10 +512,10 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
 
     let query = platform::call1(crate::platform::rel(0x807A_7F80), stage as u32);
     if query == 0 || platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, stage as u32) == 0x44 {
-        if platform::read_i32(manager + 0x22C) == platform::read_i32(manager + 0x230) {
+        if (wm_player.unk_22c() as i32) == (wm_player.unk_230() as i32) {
             return platform::read_f32(crate::platform::rel(0x80C5_932C)) as f64; // 0.0
         }
-        if platform::read_i32(manager + 0x22C) < 0 || platform::read_i32(manager + 0x230) < 0 {
+        if (wm_player.unk_22c() as i32) < 0 || (wm_player.unk_230() as i32) < 0 {
             return platform::read_f32(crate::platform::rel(0x80C5_932C)) as f64;
         }
 
@@ -521,7 +524,7 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
             0x8010_0200,
             player.as_mut_ptr() as u32,
             platform::read_u32(0x8042_A18C),
-            platform::read_u32(manager + 0x22C),
+            wm_player.unk_22c(),
         );
         first = *player;
 
@@ -530,19 +533,19 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
             0x8010_0200,
             destination.as_mut_ptr() as u32,
             platform::read_u32(0x8042_A18C),
-            platform::read_u32(manager + 0x230),
+            wm_player.unk_230(),
         );
         second = *destination;
     } else {
         first = [
-            platform::read_f32(manager + 0x264),
-            platform::read_f32(manager + 0x268),
-            platform::read_f32(manager + 0x26C),
+            wm_player.unk_264(),
+            wm_player.unk_268(),
+            wm_player.unk_26c(),
         ];
         second = [
-            platform::read_f32(manager + 0x1FC),
-            platform::read_f32(manager + 0x200),
-            platform::read_f32(manager + 0x204),
+            wm_player.unk_1fc(),
+            wm_player.unk_200(),
+            wm_player.unk_204(),
         ];
         if platform::read_f32(crate::platform::rel(0x80C5_9330)) != cam.unk_190() {
             second[1] = first[1] + cam.unk_190();
@@ -558,21 +561,21 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
     let mut distance_a = sqrt(squared_a) as f64;
 
     let mut c = crate::platform::GuestLocal::new( [
-        platform::read_f32(manager + 0xAC),
+        demo.unk_ac(),
         0.0,
-        platform::read_f32(manager + 0xB4),
+        demo.unk_b4(),
     ]);
     let mut d = crate::platform::GuestLocal::new( [
-        platform::read_f32(manager + 0xB8),
+        body.prev_pos().x(),
         0.0,
-        platform::read_f32(manager + 0xC0),
+        body.prev_pos().z(),
     ]);
     let squared_b = call_f32_2(0x801C_1650, c.as_mut_ptr() as u32, d.as_mut_ptr() as u32);
     let distance_b = sqrt(squared_b) as f64;
 
     if platform::read_f32(crate::platform::rel(0x80C5_932C)) as f64 == distance_a {
-        distance_a = (platform::read_f32(manager + 0xB0)
-            - platform::read_f32(manager + 0xBC)) as f64;
+        distance_a = (demo.unk_b0()
+            - demo.unk_bc()) as f64;
     } else {
         distance_a =
             ((distance_b as f32 * (second[1] - first[1])) / distance_a as f32) as f64;
@@ -884,6 +887,7 @@ pub unsafe fn fn_80c56ec0(
     mask: u32,
 ) -> u32 {
     let world = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(world);
 
     fn_80c56b20(actor as u32, mask);
     let bit = platform::in_frame(crate::platform::rel(0x80C5_6B90u32), || fn_80c56b90(actor as u32, mask)) as usize;
@@ -904,7 +908,7 @@ pub unsafe fn fn_80c56ec0(
     let flag_ptr = actor + bit + 0x1B4;
     if platform::read_u8(flag_ptr) == 0 {
         let world_base = world
-            + platform::read_u32(world + 0x338C).wrapping_mul(0x16518) as usize
+            + (world_scene.unk_338c() as u32).wrapping_mul(0x16518) as usize
             + 0x3394;
         if platform::call3(0x800F_57A0, world_base as u32, tile, mask) != 0 {
             let mut next = index + 1;
@@ -913,7 +917,7 @@ pub unsafe fn fn_80c56ec0(
                 if platform::call1(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, next_row as u32) != 1 {
                     tile = platform::call2(DA_WM_MAP_GET_INDEX, world as u32, next_row as u32);
                     let world_base = world
-                        + platform::read_u32(world + 0x338C)
+                        + (world_scene.unk_338c() as u32)
                             .wrapping_mul(0x16518) as usize
                         + 0x3394;
                     if platform::call3(

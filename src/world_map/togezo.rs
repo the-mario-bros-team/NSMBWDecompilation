@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPlayer, DaWmTogezo};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmTogezo};
 
 /// `"g3d/togezo.brres"`
 const STR_G3D_TOGEZO_BRRES: usize = 0x8081_8A00;
@@ -215,9 +215,10 @@ pub unsafe fn fn_807844d0(actor: usize) {
     body.scale().set_y(f32::from_bits(zero));
     body.scale().set_z(f32::from_bits(zero));
     let source = platform::read_u32(0x8042_A1A0) as usize;
-    body.pos().set_x(f32::from_bits(platform::read_u32(source + 0xAC)));
-    let y = platform::read_f32(source + 0xB0);
-    body.pos().set_z(f32::from_bits(platform::read_u32(source + 0xB4)));
+    let demo = DWmDemoActor::at(source);
+    body.pos().set_x(demo.unk_ac());
+    let y = demo.unk_b0();
+    body.pos().set_z(demo.unk_b4());
     body.pos().set_y(y - platform::read_f32(crate::platform::rel(0x807C_F8D8)));
     togezo.set_unk_224(0);
 }
@@ -257,9 +258,11 @@ pub unsafe fn fn_80784650(actor: usize) {
     body.set_draw_enabled(true);
     body.angle().set_x(0);
     let camera = platform::read_u32(0x8042_A1A0) as usize;
-    let x = platform::read_u32(camera + 0xAC);
-    let y = platform::read_u32(camera + 0xB0);
-    let z = platform::read_u32(camera + 0xB4);
+    let wm_player = DaWmPlayer::at(camera);
+    let demo = DWmDemoActor::at(camera);
+    let x = demo.unk_ac().to_bits();
+    let y = demo.unk_b0().to_bits();
+    let z = demo.unk_b4().to_bits();
     body.pos().set_x(f32::from_bits(x));
     body.pos().set_y(f32::from_bits(y));
     body.pos().set_z(f32::from_bits(z));
@@ -271,7 +274,7 @@ pub unsafe fn fn_80784650(actor: usize) {
         0x8010_0200,
         (point.as_mut_ptr() as *mut f32) as u32,
         platform::read_u32(0x8042_A18C),
-        platform::read_u32(camera + 0x22C)
+        wm_player.unk_22c()
     );
     let spawn = crate::platform::GuestLocal::new( [
         point[0] - platform::read_f32(crate::platform::rel(0x807C_F8DC)),

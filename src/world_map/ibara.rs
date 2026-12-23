@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmIbara};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmIbara};
 
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_A950;
@@ -239,10 +239,11 @@ pub unsafe fn fn_807901e0(this: usize) {
 /// mode value are literal in the words at `0x8078FC80..0x8078FF24`.
 pub unsafe fn fn_8078fc80(_this: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(manager);
     let slot = call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF;
-    let player = platform::read_u32(manager + 0x54) & 0xFF;
+    let player = info.unk_54() & 0xFF;
     let class = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, player);
-    let sub_type = platform::read_u32(manager + 0x60);
+    let sub_type = info.unk_60();
     let mode = abi_call2!(D_INFO_GET_IBARA_NOW, manager, slot);
     let mut name = crate::platform::GuestLocal::new( [0u8; 0x28]);
     abi_call3!(

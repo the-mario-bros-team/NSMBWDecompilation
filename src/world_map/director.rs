@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmDirector};
 
 /// `"cobKinoko1up"`
 const STR_COBKINOKO1UP: usize = 0x8081_A824;
@@ -512,18 +512,19 @@ pub unsafe fn fn_8078f1d0(this: usize) {
 pub unsafe fn fn_8078f1f0(this: usize) {
     let director = DaWmDirector::at(this);
     let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+    let select_mng = DCourseSelectManager::at(player);
     if director.unk_1b4() < 1 {
         if director.unk_1b0() == 0 {
             let board = platform::read_u32(0x8042_9F7C) as usize;
-            platform::write_u8(player + 0x547, 1);
+            select_mng.set_unk_547(1);
             if platform::read_u8(board + 0x380) == 0 {
-                platform::write_u32(player + 0x55C, 0x18);
+                select_mng.set_unk_55c(0x18);
             } else {
-                platform::write_u32(player + 0x55C, 0x17);
+                select_mng.set_unk_55c(0x17);
             }
             fn_8078e680(this);
             director.set_unk_1b0(1);
-        } else if platform::read_u8(player + 0x547) == 0 {
+        } else if select_mng.unk_547() == 0 {
             // observed: Ghidra prints `FUN_8078e690()` without its argument.
             fn_8078e690(this);
             abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
@@ -693,8 +694,9 @@ pub unsafe fn fn_8078eee0() -> u32 {
 /// forwarded explicitly.
 pub unsafe fn fn_8078eb40() -> u32 {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    let a = platform::read_u32(manager + 0x54);
-    let b = platform::read_u32(manager + 0x50);
+    let info = DInfo::at(manager);
+    let a = info.unk_54();
+    let b = info.unk_50();
 
     abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, b, a);
     abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a);
@@ -703,7 +705,7 @@ pub unsafe fn fn_8078eb40() -> u32 {
         if abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, b, a) != 0 {
             return 1;
         }
-        if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a) != 0 && platform::read_u8(manager + 0x6D) == 0 {
+        if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a) != 0 && info.unk_6d() == 0 {
             return 1;
         }
     } else {
@@ -713,17 +715,17 @@ pub unsafe fn fn_8078eb40() -> u32 {
         // observed: `r3` is still the zero return of the `0x800FC970(7)` probe.
         if a == 0x17
             && abi_call1!(D_WM_LIB_HAS_KOOPA_SHIP_STOP, 0) != 0
-            && platform::read_u32(manager + 0x60) == 2
+            && info.unk_60() == 2
         {
             return 1;
         }
-        if a == 0x25 && b == 7 && platform::read_u32(manager + 0x60) == 2 {
+        if a == 0x25 && b == 7 && info.unk_60() == 2 {
             return 1;
         }
         if abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, b, a) != 0 {
             return 1;
         }
-        if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a) != 0 && platform::read_u8(manager + 0x6D) == 0 {
+        if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, b, a) != 0 && info.unk_6d() == 0 {
             return 1;
         }
     }

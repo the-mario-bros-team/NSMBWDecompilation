@@ -10,8 +10,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DInfo, DWmConnect};
 use super::engine::*;
-use crate::game::layouts::{DWmConnect};
 
 
 /// Constructs one `0x3F08`-byte record of the manager's third inline array.
@@ -134,7 +134,8 @@ pub unsafe fn d_wm_connect_dtor(this: usize, free: i32) -> usize {
 pub unsafe fn fn_80772180(this: usize) -> u32 {
     let connect = DWmConnect::at(this);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
-    let player = platform::read_u32(manager + 0x54) & 0xFF;
+    let info = DInfo::at(manager);
+    let player = info.unk_54() & 0xFF;
     if player == 0xFF {
         return 0;
     }
@@ -150,7 +151,7 @@ pub unsafe fn fn_80772180(this: usize) -> u32 {
     if mode == 7 && player == 0x25 {
         return 0;
     }
-    let player_object = platform::read_u32(manager + 0x44);
+    let player_object = info.unk_44();
     let first = abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, mode, player, player_object);
     if first == 0 && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, mode, player, player_object) == 0 {
         return 0;
