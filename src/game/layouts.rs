@@ -15137,6 +15137,45 @@ impl DaEnGlpole {
     #[inline] pub unsafe fn set_eligible_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ELIGIBLE_MASK, v) }
 }
 
+/// `daEnGuraYuka_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnGuraYuka { pub addr: u32 }
+impl DaEnGuraYuka {
+    pub const SIZE: usize = 0x4a0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_BASE_HEIGHT: usize = 0x480;
+    #[inline] pub unsafe fn base_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT) }
+    #[inline] pub unsafe fn set_base_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BASE_HEIGHT, v) }
+    pub const OFFSET_SPRING_OFFSET: usize = 0x484;
+    #[inline] pub unsafe fn spring_offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPRING_OFFSET) }
+    #[inline] pub unsafe fn set_spring_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPRING_OFFSET, v) }
+    pub const OFFSET_SPRING_SPEED: usize = 0x488;
+    #[inline] pub unsafe fn spring_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPRING_SPEED) }
+    #[inline] pub unsafe fn set_spring_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPRING_SPEED, v) }
+    pub const OFFSET_SPRING_TERM: usize = 0x48c;
+    #[inline] pub unsafe fn spring_term(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPRING_TERM) }
+    #[inline] pub unsafe fn set_spring_term(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPRING_TERM, v) }
+    pub const OFFSET_TILT: usize = 0x490;
+    #[inline] pub unsafe fn tilt(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TILT) as i16 }
+    #[inline] pub unsafe fn set_tilt(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TILT, v as u16) }
+    pub const OFFSET_TILT_LIMIT: usize = 0x492;
+    #[inline] pub unsafe fn tilt_limit(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_TILT_LIMIT) }
+    #[inline] pub unsafe fn set_tilt_limit(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_TILT_LIMIT, v) }
+    pub const OFFSET_ROLL_FEEDBACK: usize = 0x494;
+    #[inline] pub unsafe fn roll_feedback(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_ROLL_FEEDBACK) as i16 }
+    #[inline] pub unsafe fn set_roll_feedback(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_ROLL_FEEDBACK, v as u16) }
+    pub const OFFSET_WOBBLE: usize = 0x496;
+    #[inline] pub unsafe fn wobble(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_WOBBLE) as i16 }
+    #[inline] pub unsafe fn set_wobble(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_WOBBLE, v as u16) }
+    pub const OFFSET_NEIGHBOUR_MASK: usize = 0x498;
+    #[inline] pub unsafe fn neighbour_mask(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_NEIGHBOUR_MASK) }
+    #[inline] pub unsafe fn set_neighbour_mask(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_NEIGHBOUR_MASK, v) }
+}
+
 /// `daEnIbaramushiBox_c`
 #[derive(Clone, Copy)]
 pub struct DaEnIbaramushiBox { pub addr: u32 }
@@ -16507,6 +16546,38 @@ impl FireSnakeSegment {
     pub const OFFSET_UNK_4BC: usize = 0x4bc;
     #[inline] pub unsafe fn unk_4bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4BC) }
     #[inline] pub unsafe fn set_unk_4bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4BC, v) }
+}
+
+/// `guraYukaLink_c`
+#[derive(Clone, Copy)]
+pub struct GuraYukaLink { pub addr: u32 }
+impl GuraYukaLink {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_ITEM: usize = 0x4;
+    #[inline] pub unsafe fn item(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ITEM) }
+    #[inline] pub unsafe fn set_item(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ITEM, v) }
+    pub const OFFSET_NEXT: usize = 0xc;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
+    pub const OFFSET_UNK_6C: usize = 0x6c;
+    #[inline] pub unsafe fn unk_6c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_6C) }
+    #[inline] pub unsafe fn set_unk_6c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C, v) }
+}
+
+/// `guraYukaRiderList_c`
+#[derive(Clone, Copy)]
+pub struct GuraYukaRiderList { pub addr: u32 }
+impl GuraYukaRiderList {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_HEAD: usize = 0xc;
+    #[inline] pub unsafe fn head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAD) }
+    #[inline] pub unsafe fn set_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAD, v) }
 }
 
 /// `jumpPukuContact_c`
@@ -26927,6 +26998,20 @@ mod tests {
     }
 
     #[test]
+    fn da_en_gura_yuka_c_layout() {
+        assert_eq!(DaEnGuraYuka::SIZE, 0x4a0);
+        assert_eq!(DaEnGuraYuka::OFFSET_BASE_HEIGHT, 0x480);
+        assert_eq!(DaEnGuraYuka::OFFSET_SPRING_OFFSET, 0x484);
+        assert_eq!(DaEnGuraYuka::OFFSET_SPRING_SPEED, 0x488);
+        assert_eq!(DaEnGuraYuka::OFFSET_SPRING_TERM, 0x48c);
+        assert_eq!(DaEnGuraYuka::OFFSET_TILT, 0x490);
+        assert_eq!(DaEnGuraYuka::OFFSET_TILT_LIMIT, 0x492);
+        assert_eq!(DaEnGuraYuka::OFFSET_ROLL_FEEDBACK, 0x494);
+        assert_eq!(DaEnGuraYuka::OFFSET_WOBBLE, 0x496);
+        assert_eq!(DaEnGuraYuka::OFFSET_NEIGHBOUR_MASK, 0x498);
+    }
+
+    #[test]
     fn da_en_ibaramushi_box_c_layout() {
         assert_eq!(DaEnIbaramushiBox::SIZE, 0xa4);
         assert_eq!(DaEnIbaramushiBox::OFFSET_OWNER_ACTOR, 0x4);
@@ -27420,6 +27505,18 @@ mod tests {
         assert_eq!(FireSnakeSegment::OFFSET_UNK_428, 0x428);
         assert_eq!(FireSnakeSegment::OFFSET_UNK_42C, 0x42c);
         assert_eq!(FireSnakeSegment::OFFSET_UNK_4BC, 0x4bc);
+    }
+
+    #[test]
+    fn gura_yuka_link_c_layout() {
+        assert_eq!(GuraYukaLink::OFFSET_ITEM, 0x4);
+        assert_eq!(GuraYukaLink::OFFSET_NEXT, 0xc);
+        assert_eq!(GuraYukaLink::OFFSET_UNK_6C, 0x6c);
+    }
+
+    #[test]
+    fn gura_yuka_rider_list_c_layout() {
+        assert_eq!(GuraYukaRiderList::OFFSET_HEAD, 0xc);
     }
 
     #[test]
