@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaKatamukiyuka};
 
 
 /// Allocates `0x498` bytes and constructs an actor with a model holder and a
@@ -43,7 +44,7 @@ pub unsafe fn fn_806af8c0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_4AD8));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaKatamukiyuka::at(actor).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
         abi_call1!(0x800D_B130, actor + 0x434);
     }
@@ -95,10 +96,10 @@ pub unsafe fn fn_806af930(actor: usize, variant: usize) {
         crate::platform::rel(0x807F_4AC0u32),
         crate::platform::rel(0x807F_4AA4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaKatamukiyuka::at(actor).set_unk_3ec(resource);
 
     let pane = platform::read_u32(crate::platform::rel(0x807C_A648) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaKatamukiyuka::OFFSET_UNK_3EC, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -238,7 +239,7 @@ pub unsafe fn fn_806afab0(tag: u32) -> usize {
 /// # Confidence
 /// high - the single load and store are literal.
 pub unsafe fn fn_806afaf0(this: usize, source: usize) {
-    platform::write_u32(this + 0x430, platform::read_u32(source));
+    DaKatamukiyuka::at(this).set_unk_430(platform::read_u32(source));
 }
 
 /// Copies a heading with a half-turn offset.
@@ -289,7 +290,7 @@ pub unsafe fn fn_806afb00(this: usize, other: usize) {
 /// # Confidence
 /// high - the lookup, the guard and the heading copy are literal.
 pub unsafe fn fn_806afb10(this: usize) -> usize {
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this + 0x430)) as usize;
+    let target = abi_call1!(0x8016_2D00, DaKatamukiyuka::at(this).unk_430()) as usize;
     if target != 0 {
         fn_806afb00(this, target);
     }
@@ -324,7 +325,7 @@ pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
     if target != 0 {
         fn_806afaf0(this, target);
         fn_806afb00(this, target);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_BEC8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_BEC8));
     }
     target
 }
@@ -355,10 +356,10 @@ pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
 /// medium - both branches are literal; the two virtual slots and
 /// `0x80064D10` are `// inferred:` release/advance hooks.
 pub unsafe fn fn_806afd00(this: usize) -> u32 {
-    let target = platform::read_u32(this + 0x430);
+    let target = DaKatamukiyuka::at(this).unk_430();
     if target == 0 || crate::platform::in_frame(crate::platform::rel(0x806A_FB10u32), || fn_806afb10(this)) != 0 {
-        vmethod0(this + 0x394, 0x10);
-        platform::write_u16(this + 0x474, DBaseActor::at(this).angle().z() as u16);
+        vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
+        DaKatamukiyuka::at(this).set_unk_474(DBaseActor::at(this).angle().z() as u16);
         vmethod0(this + 0x434, 0xC);
     } else {
         abi_call2!(0x8006_4D10, this, 1);
