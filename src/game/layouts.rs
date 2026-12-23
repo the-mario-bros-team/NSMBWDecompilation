@@ -15035,6 +15035,63 @@ impl DaEnDokanPakkunUp {
     #[inline] pub unsafe fn set_unk_6dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6DC, v) }
 }
 
+/// `daEnFireBar_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnFireBar { pub addr: u32 }
+impl DaEnFireBar {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_SUB: usize = 0x524;
+    #[inline] pub fn model_sub_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_SUB as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_BODY_HOLDER: usize = 0x544;
+    #[inline] pub fn body_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_BODY_HOLDER as u32 }
+    pub const OFFSET_SEG_X: usize = 0x56c;
+    #[inline] pub unsafe fn seg_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SEG_X) }
+    #[inline] pub unsafe fn set_seg_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SEG_X, v) }
+    pub const OFFSET_SEG_Y: usize = 0x570;
+    #[inline] pub unsafe fn seg_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SEG_Y) }
+    #[inline] pub unsafe fn set_seg_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SEG_Y, v) }
+    pub const OFFSET_UNK_5E8: usize = 0x5e8;
+    #[inline] pub unsafe fn unk_5e8(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5E8) }
+    #[inline] pub unsafe fn set_unk_5e8(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
+    pub const OFFSET_SEG_SIDE: usize = 0x5ef;
+    #[inline] pub unsafe fn seg_side(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SEG_SIDE) }
+    #[inline] pub unsafe fn set_seg_side(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SEG_SIDE, v) }
+    pub const OFFSET_SEG_OFFSET_X: usize = 0x1ef0;
+    #[inline] pub unsafe fn seg_offset_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SEG_OFFSET_X) }
+    #[inline] pub unsafe fn set_seg_offset_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SEG_OFFSET_X, v) }
+    pub const OFFSET_SEG_OFFSET_Y: usize = 0x1ef4;
+    #[inline] pub unsafe fn seg_offset_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SEG_OFFSET_Y) }
+    #[inline] pub unsafe fn set_seg_offset_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SEG_OFFSET_Y, v) }
+    pub const OFFSET_RENDER_HOLDER_A: usize = 0x20d0;
+    #[inline] pub fn render_holder_a_addr(&self) -> u32 { self.addr + Self::OFFSET_RENDER_HOLDER_A as u32 }
+    pub const OFFSET_RENDER_HOLDER_B: usize = 0x2208;
+    #[inline] pub fn render_holder_b_addr(&self) -> u32 { self.addr + Self::OFFSET_RENDER_HOLDER_B as u32 }
+    pub const OFFSET_RENDER_HOLDER_C: usize = 0x2340;
+    #[inline] pub fn render_holder_c_addr(&self) -> u32 { self.addr + Self::OFFSET_RENDER_HOLDER_C as u32 }
+    pub const OFFSET_VARIANT: usize = 0x247c;
+    #[inline] pub unsafe fn variant(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_VARIANT) }
+    #[inline] pub unsafe fn set_variant(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_SPIN_ANGLE: usize = 0x2480;
+    #[inline] pub unsafe fn spin_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPIN_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_spin_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPIN_ANGLE, v as u16) }
+    pub const OFFSET_SPIN_STEP: usize = 0x2482;
+    #[inline] pub unsafe fn spin_step(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_SPIN_STEP) as i16 }
+    #[inline] pub unsafe fn set_spin_step(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_SPIN_STEP, v as u16) }
+    pub const OFFSET_SEGMENT_COUNT: usize = 0x2484;
+    #[inline] pub unsafe fn segment_count(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_SEGMENT_COUNT) }
+    #[inline] pub unsafe fn set_segment_count(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_SEGMENT_COUNT, v) }
+    pub const OFFSET_MIRROR: usize = 0x2486;
+    #[inline] pub unsafe fn mirror(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_MIRROR) }
+    #[inline] pub unsafe fn set_mirror(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_MIRROR, v) }
+}
+
 /// `daEnFireSnake_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnFireSnake { pub addr: u32 }
@@ -17282,6 +17339,25 @@ impl FireSnakeSegment {
     pub const OFFSET_UNK_4BC: usize = 0x4bc;
     #[inline] pub unsafe fn unk_4bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4BC) }
     #[inline] pub unsafe fn set_unk_4bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4BC, v) }
+}
+
+/// `firebarVec3_c`
+#[derive(Clone, Copy)]
+pub struct FirebarVec3 { pub addr: u32 }
+impl FirebarVec3 {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_X: usize = 0x0;
+    #[inline] pub unsafe fn x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_X) }
+    #[inline] pub unsafe fn set_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_X, v) }
+    pub const OFFSET_Y: usize = 0x4;
+    #[inline] pub unsafe fn y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Y) }
+    #[inline] pub unsafe fn set_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Y, v) }
+    pub const OFFSET_Z: usize = 0x8;
+    #[inline] pub unsafe fn z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_Z) }
+    #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
 }
 
 /// `guraYukaLink_c`
@@ -27787,6 +27863,27 @@ mod tests {
     }
 
     #[test]
+    fn da_en_fire_bar_c_layout() {
+        assert_eq!(DaEnFireBar::OFFSET_MODEL_SUB, 0x524);
+        assert_eq!(DaEnFireBar::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnFireBar::OFFSET_BODY_HOLDER, 0x544);
+        assert_eq!(DaEnFireBar::OFFSET_SEG_X, 0x56c);
+        assert_eq!(DaEnFireBar::OFFSET_SEG_Y, 0x570);
+        assert_eq!(DaEnFireBar::OFFSET_UNK_5E8, 0x5e8);
+        assert_eq!(DaEnFireBar::OFFSET_SEG_SIDE, 0x5ef);
+        assert_eq!(DaEnFireBar::OFFSET_SEG_OFFSET_X, 0x1ef0);
+        assert_eq!(DaEnFireBar::OFFSET_SEG_OFFSET_Y, 0x1ef4);
+        assert_eq!(DaEnFireBar::OFFSET_RENDER_HOLDER_A, 0x20d0);
+        assert_eq!(DaEnFireBar::OFFSET_RENDER_HOLDER_B, 0x2208);
+        assert_eq!(DaEnFireBar::OFFSET_RENDER_HOLDER_C, 0x2340);
+        assert_eq!(DaEnFireBar::OFFSET_VARIANT, 0x247c);
+        assert_eq!(DaEnFireBar::OFFSET_SPIN_ANGLE, 0x2480);
+        assert_eq!(DaEnFireBar::OFFSET_SPIN_STEP, 0x2482);
+        assert_eq!(DaEnFireBar::OFFSET_SEGMENT_COUNT, 0x2484);
+        assert_eq!(DaEnFireBar::OFFSET_MIRROR, 0x2486);
+    }
+
+    #[test]
     fn da_en_fire_snake_c_layout() {
         assert_eq!(DaEnFireSnake::SIZE, 0x14e0);
         assert_eq!(DaEnFireSnake::OFFSET_HEAP_ALLOCATOR, 0x524);
@@ -28600,6 +28697,13 @@ mod tests {
         assert_eq!(FireSnakeSegment::OFFSET_UNK_428, 0x428);
         assert_eq!(FireSnakeSegment::OFFSET_UNK_42C, 0x42c);
         assert_eq!(FireSnakeSegment::OFFSET_UNK_4BC, 0x4bc);
+    }
+
+    #[test]
+    fn firebar_vec3_c_layout() {
+        assert_eq!(FirebarVec3::OFFSET_X, 0x0);
+        assert_eq!(FirebarVec3::OFFSET_Y, 0x4);
+        assert_eq!(FirebarVec3::OFFSET_Z, 0x8);
     }
 
     #[test]

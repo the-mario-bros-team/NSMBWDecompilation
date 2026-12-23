@@ -1,0 +1,109 @@
+{
+  "name": "daEnFireBar_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_sub"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "model"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "body_holder"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "f32",
+      "name": "seg_x"
+    },
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "f32",
+      "name": "seg_y"
+    },
+    {
+      "offset": 1512,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1519,
+      "size": 1,
+      "type": "u8",
+      "name": "seg_side"
+    },
+    {
+      "offset": 7920,
+      "size": 4,
+      "type": "f32",
+      "name": "seg_offset_x"
+    },
+    {
+      "offset": 7924,
+      "size": 4,
+      "type": "f32",
+      "name": "seg_offset_y"
+    },
+    {
+      "offset": 8400,
+      "size": 1,
+      "type": "sub",
+      "name": "render_holder_a"
+    },
+    {
+      "offset": 8712,
+      "size": 1,
+      "type": "sub",
+      "name": "render_holder_b"
+    },
+    {
+      "offset": 9024,
+      "size": 1,
+      "type": "sub",
+      "name": "render_holder_c"
+    },
+    {
+      "offset": 9340,
+      "size": 4,
+      "type": "i32",
+      "name": "variant"
+    },
+    {
+      "offset": 9344,
+      "size": 2,
+      "type": "i16",
+      "name": "spin_angle"
+    },
+    {
+      "offset": 9346,
+      "size": 2,
+      "type": "i16",
+      "name": "spin_step"
+    },
+    {
+      "offset": 9348,
+      "size": 2,
+      "type": "u16",
+      "name": "segment_count"
+    },
+    {
+      "offset": 9350,
+      "size": 2,
+      "type": "u16",
+      "name": "mirror"
+    }
+  ]
+}

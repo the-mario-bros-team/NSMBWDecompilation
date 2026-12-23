@@ -6,6 +6,35 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnFireBar, FBase, FirebarVec3};
+
+/// The float 12.0: the first ring radius and the growth per slot in fn_80a56920.
+const RING_RADIUS: usize = 0x80B2_CEF8;
+/// The float 1/256: the scale from the 16-bit angle to the table phase.
+const PHASE_UNIT: usize = 0x80B2_CEFC;
+/// The float 8.0: the node height added to the actor y for the emitted holders.
+const Y_LIFT: usize = 0x80B2_CEF0;
+/// The float 32.0 subtracted from the actor z for the model placement.
+const MODEL_DROP: usize = 0x80B2_CF00;
+/// The scale word copied three times for the actor-level emits in fn_80a56b10.
+const FIRST_SCALE_WORD: usize = 0x80B2_CEE0;
+/// The scale word copied three times for the per-segment emits in fn_80a56b10.
+const SEGMENT_SCALE_WORD: usize = 0x80B2_CEEC;
+/// The float 4.0: distance of the two cell probes to either side of a point.
+const PROBE_HALF_WIDTH: usize = 0x80B2_CEC0;
+/// The Wm_en_firebar effect name emitted through the holder at +0x20D0.
+const EMIT_NAME_A: usize = 0x80B4_67C4;
+/// The Wm_en_firebar effect name emitted through the holder at +0x2208.
+const EMIT_NAME_B: usize = 0x80B4_67B0;
+/// The Wm_en_firebar effect name emitted through the holder at +0x2340.
+const EMIT_NAME_C: usize = 0x80B4_679C;
+/// Module data at `0x80B4_6444`.
+const STR_CENTER_FIREBAR: usize = 0x80B4_6444;
+/// Module data at `0x80B4_6478`.
+const STR_G3D_CENTER_FIREBAR_BRRES: usize = 0x80B4_6478;
+/// Module data at `0x80B4_6470`.
+const PTR_CENTER_FIREBAR: usize = 0x80B4_6470;
 
 
 // --- 129c.1 `0x80A56920` segment-table ring fill ----------------------------
@@ -39,42 +68,43 @@ use crate::game::enemies::*;
 /// cosine table identities were verified from `work/dol/main.elf`, and the
 /// `12.0`/`1/256`/`8.0` roles are read from the cited words.
 pub unsafe fn fn_80a56920(this: usize) {
-    let angle = read_i16(this + 0x2480).wrapping_add(read_i16(this + 0x2482));
-    platform::write_u16(this + 0x2480, angle as u16);
+    let fbar = DaEnFireBar::at(this);
+    let angle = fbar.spin_angle().wrapping_add(fbar.spin_step());
+    fbar.set_spin_angle((angle) as i16);
 
-    let count = platform::read_u16(this + 0x2484) as usize;
-    let base_radius = read_f32(crate::platform::rel(0x80B2_CEF8));
-    let unit = read_f32(crate::platform::rel(0x80B2_CEFC));
-    let y_offset = read_f32(crate::platform::rel(0x80B2_CEF0));
+    let count = fbar.segment_count() as usize;
+    let base_radius = read_f32(crate::platform::rel(RING_RADIUS));
+    let unit = read_f32(crate::platform::rel(PHASE_UNIT));
+    let y_offset = read_f32(crate::platform::rel(Y_LIFT));
     let mut radius = base_radius;
 
     for i in 0..count {
-        platform::write_u16(this + 0x5E8 + i * 0xA4, 0);
-        let phase = (read_i16(this + 0x2480) as u16) as f32 * unit;
+        platform::write_u16(this + DaEnFireBar::OFFSET_UNK_5E8 + i * 0xA4, 0);
+        let phase = (fbar.spin_angle() as u16) as f32 * unit;
         let cosine = w147_cos16(phase);
         let sine = w147_sin16(phase);
-        write_f32(this + 0x1EF0 + i * 0xC, radius * cosine);
-        write_f32(this + 0x1EF4 + i * 0xC, radius * sine);
+        write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC, radius * cosine);
+        write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + i * 0xC, radius * sine);
         platform::write_u32(
-            this + 0x56C + i * 0xA4,
-            platform::read_u32(this + 0x1EF0 + i * 0xC),
+            this + DaEnFireBar::OFFSET_SEG_X + i * 0xA4,
+            platform::read_u32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC),
         );
-        write_f32(this + 0x570 + i * 0xA4, y_offset + radius * sine);
+        write_f32(this + DaEnFireBar::OFFSET_SEG_Y + i * 0xA4, y_offset + radius * sine);
 
-        if platform::read_u16(this + 0x2486) == 1 {
+        if fbar.mirror() == 1 {
             let j = i + count;
-            platform::write_u16(this + 0x5E8 + j * 0xA4, 0);
-            let mirror_angle = (read_i16(this + 0x2480) as u16 ^ 0x8000) as i16;
+            platform::write_u16(this + DaEnFireBar::OFFSET_UNK_5E8 + j * 0xA4, 0);
+            let mirror_angle = (fbar.spin_angle() as u16 ^ 0x8000) as i16;
             let phase = (mirror_angle as u16) as f32 * unit;
             let cosine = w147_cos16(phase);
             let sine = w147_sin16(phase);
-            write_f32(this + 0x1EF0 + j * 0xC, radius * cosine);
-            write_f32(this + 0x1EF4 + j * 0xC, radius * sine);
+            write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC, radius * cosine);
+            write_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + j * 0xC, radius * sine);
             platform::write_u32(
-                this + 0x56C + j * 0xA4,
-                platform::read_u32(this + 0x1EF0 + j * 0xC),
+                this + DaEnFireBar::OFFSET_SEG_X + j * 0xA4,
+                platform::read_u32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC),
             );
-            write_f32(this + 0x570 + j * 0xA4, y_offset + radius * sine);
+            write_f32(this + DaEnFireBar::OFFSET_SEG_Y + j * 0xA4, y_offset + radius * sine);
         }
 
         radius += base_radius;
@@ -107,9 +137,9 @@ pub unsafe fn fn_80a56920(this: usize) {
 /// high - the guard, both calls and the mode test are literal.
 pub unsafe fn fn_80a570a0(object: usize, mode: i32) -> usize {
     if object != 0 {
-        call2(FN_8015F800, object as u32, 0);
+        call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, object as u32);
+            call1(DL, object as u32);
         }
     }
     object
@@ -236,58 +266,55 @@ pub unsafe fn fn_80a56db0() {}
 /// high - the three names, the two `0x138`-byte holder strides, the `0xC` table
 /// stride and the `8.0` bias are all literal.
 pub unsafe fn fn_80a56b10(this: usize) {
-    let this_x = read_f32(this + 0xAC);
-    let this_y = read_f32(this + 0xB0);
-    let this_z = read_f32(this + 0xB4);
-    let y_bias = read_f32(crate::platform::rel(0x80B2_CEF0));
+    let body = DBaseActor::at(this);
+    let fbar = DaEnFireBar::at(this);
+    let this_x = body.pos().x();
+    let this_y = body.pos().y();
+    let this_z = body.pos().z();
+    let y_bias = read_f32(crate::platform::rel(Y_LIFT));
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
+    let pos3 = FirebarVec3::at(base as usize);
     write_f32(base, this_x);
-    write_f32(base + 4, this_y + y_bias);
-    write_f32(base + 8, this_z);
+    pos3.set_y(this_y + y_bias);
+    pos3.set_z(this_z);
 
     let mut scale = crate::platform::GuestLocal::new( [0u32; 3]);
-    let first_scale = platform::read_u32(crate::platform::rel(0x80B2_CEE0));
+    let first_scale = platform::read_u32(crate::platform::rel(FIRST_SCALE_WORD));
     scale[0] = first_scale;
     scale[1] = first_scale;
     scale[2] = first_scale;
 
-    w148_emit(this + 0x20D0, crate::platform::rel(0x80B4_67C4), position.as_ptr(), scale.as_ptr());
-    w148_emit(this + 0x2208, crate::platform::rel(0x80B4_67B0), position.as_ptr(), scale.as_ptr());
-    w148_emit(this + 0x2340, crate::platform::rel(0x80B4_679C), position.as_ptr(), scale.as_ptr());
+    w148_emit(fbar.render_holder_a_addr() as usize, crate::platform::rel(EMIT_NAME_A), position.as_ptr(), scale.as_ptr());
+    w148_emit(fbar.render_holder_b_addr() as usize, crate::platform::rel(EMIT_NAME_B), position.as_ptr(), scale.as_ptr());
+    w148_emit(fbar.render_holder_c_addr() as usize, crate::platform::rel(EMIT_NAME_C), position.as_ptr(), scale.as_ptr());
 
-    let second_scale = platform::read_u32(crate::platform::rel(0x80B2_CEEC));
+    let second_scale = platform::read_u32(crate::platform::rel(SEGMENT_SCALE_WORD));
     scale[0] = second_scale;
     scale[1] = second_scale;
     scale[2] = second_scale;
 
-    let count = platform::read_u16(this + 0x2484) as usize;
-    let mirror = read_i16(this + 0x2486) == 1;
+    let count = fbar.segment_count() as usize;
+    let mirror = (fbar.mirror() as i16) == 1;
     for i in 0..count {
-        write_f32(base, this_x + read_f32(this + 0x1EF0 + i * 0xC));
-        write_f32(
-            base + 4,
-            this_y + (y_bias + read_f32(this + 0x1EF4 + i * 0xC)),
-        );
-        write_f32(base + 8, this_z);
+        write_f32(base, this_x + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC));
+        pos3.set_y(this_y + (y_bias + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + i * 0xC)));
+        pos3.set_z(this_z);
 
-        w148_emit(this + 0x20D0, crate::platform::rel(0x80B4_67C4), position.as_ptr(), scale.as_ptr());
-        w148_emit(this + 0x2208, crate::platform::rel(0x80B4_67B0), position.as_ptr(), scale.as_ptr());
-        w148_emit(this + 0x2340, crate::platform::rel(0x80B4_679C), position.as_ptr(), scale.as_ptr());
+        w148_emit(fbar.render_holder_a_addr() as usize, crate::platform::rel(EMIT_NAME_A), position.as_ptr(), scale.as_ptr());
+        w148_emit(fbar.render_holder_b_addr() as usize, crate::platform::rel(EMIT_NAME_B), position.as_ptr(), scale.as_ptr());
+        w148_emit(fbar.render_holder_c_addr() as usize, crate::platform::rel(EMIT_NAME_C), position.as_ptr(), scale.as_ptr());
 
         if mirror {
             let j = i + count;
-            write_f32(base, this_x + read_f32(this + 0x1EF0 + j * 0xC));
-            write_f32(
-                base + 4,
-                this_y + (y_bias + read_f32(this + 0x1EF4 + j * 0xC)),
-            );
-            write_f32(base + 8, this_z);
+            write_f32(base, this_x + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC));
+            pos3.set_y(this_y + (y_bias + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + j * 0xC)));
+            pos3.set_z(this_z);
 
-            w148_emit(this + 0x20D0, crate::platform::rel(0x80B4_67C4), position.as_ptr(), scale.as_ptr());
-            w148_emit(this + 0x2208, crate::platform::rel(0x80B4_67B0), position.as_ptr(), scale.as_ptr());
-            w148_emit(this + 0x2340, crate::platform::rel(0x80B4_679C), position.as_ptr(), scale.as_ptr());
+            w148_emit(fbar.render_holder_a_addr() as usize, crate::platform::rel(EMIT_NAME_A), position.as_ptr(), scale.as_ptr());
+            w148_emit(fbar.render_holder_b_addr() as usize, crate::platform::rel(EMIT_NAME_B), position.as_ptr(), scale.as_ptr());
+            w148_emit(fbar.render_holder_c_addr() as usize, crate::platform::rel(EMIT_NAME_C), position.as_ptr(), scale.as_ptr());
         }
     }
 }
@@ -315,12 +342,14 @@ pub unsafe fn fn_80a56b10(this: usize) {
 /// # Confidence
 /// high - both bit tests, the two magnitudes and the negation are literal.
 pub unsafe fn fn_80a56470(actor: usize) {
-    let flags = platform::read_u32(actor + 0x04);
+    let fbar = DaEnFireBar::at(actor);
+    let fbase = FBase::at(actor);
+    let flags = fbase.params();
     let mut value: i32 = if (flags >> 8) & 1 == 0 { 0xC0 } else { 0x100 };
     if (flags >> 0xC) & 1 == 1 {
         value = -value;
     }
-    platform::write_u16(actor + 0x2482, value as i16 as u16);
+    fbar.set_spin_step(value as i16);
 }
 
 /// Binds `g3d/center_firebar.brres` and the per-variant model.
@@ -348,9 +377,10 @@ pub unsafe fn fn_80a56470(actor: usize) {
 /// # Confidence
 /// high - the two names, the variant table and every store are literal.
 pub unsafe fn fn_80a564a0(actor: usize) {
+    let fbar = DaEnFireBar::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        fbar.model_sub_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -358,31 +388,31 @@ pub unsafe fn fn_80a564a0(actor: usize) {
     );
 
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(W127_STR_CENTER_FIREBAR) as u32,
-        crate::platform::rel(W127_STR_G3D_CENTER_FIREBAR_BRRES) as u32,
+        crate::platform::rel(STR_CENTER_FIREBAR) as u32,
+        crate::platform::rel(STR_G3D_CENTER_FIREBAR_BRRES) as u32,
     );
-    platform::write_u32(actor + 0x540, resource);
+    fbar.set_model(resource);
 
-    let variant = platform::read_i32(actor + 0x247C) as usize;
+    let variant = fbar.variant() as usize;
     let mut model = crate::platform::GuestLocal::new( [0u32; 1]);
     model[0] = call2(
-        FN_80239E30,
-        (actor + 0x540) as u32,
-        platform::read_u32(crate::platform::rel(W127_PTR_CENTER_FIREBAR) + variant * 4),
+        RES_FILE_GET_RES_MDL,
+        (actor + DaEnFireBar::OFFSET_MODEL) as u32,
+        platform::read_u32(crate::platform::rel(PTR_CENTER_FIREBAR) + variant * 4),
     );
     call6(
-        FN_8016A3A0,
-        (actor + 0x544) as u32,
+        SMDL_CREATE,
+        fbar.body_holder_addr(),
         model.as_ptr() as u32,
-        (actor + 0x524) as u32,
+        fbar.model_sub_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, fbar.body_holder_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, fbar.model_sub_addr());
 }
 
 /// Places the firebar model at `(+0xAC, +0xB0 + 8.0, +0xB4 - 32.0)`.
@@ -408,26 +438,28 @@ pub unsafe fn fn_80a564a0(actor: usize) {
 /// # Confidence
 /// high - every offset, the two constants and the three calls are literal.
 pub unsafe fn fn_80a56560(actor: usize) {
-    let z = read_f32(actor + 0xB4) - read_f32(crate::platform::rel(W127_DAT_80B2CF00));
-    let x = read_f32(actor + 0xAC);
-    let y = read_f32(crate::platform::rel(W127_DAT_80B2CEF0)) + read_f32(actor + 0xB0);
+    let body = DBaseActor::at(actor);
+    let fbar = DaEnFireBar::at(actor);
+    let z = body.pos().z() - read_f32(crate::platform::rel(MODEL_DROP));
+    let x = body.pos().x();
+    let y = read_f32(crate::platform::rel(Y_LIFT)) + body.pos().y();
 
     let mut position = crate::platform::GuestLocal::new( [x.to_bits(), y.to_bits(), z.to_bits()]);
-    call3(FN_80064AF0, position.as_mut_ptr() as u32, 0, 1);
+    call3(D_ACTOR_CHANGE_POS_ANGLE, position.as_mut_ptr() as u32, 0, 1);
     let x = f32::from_bits(position[0]);
     let y = f32::from_bits(position[1]);
     let z = f32::from_bits(position[2]);
 
     w127_call_f64x3_u32(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         x as f64,
         y as f64,
         z as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, fbar.body_holder_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, fbar.body_holder_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, fbar.body_holder_addr(), 0);
 }
 
 // --- 129b.2 `0x80A56620` multi-slot side classifier -------------------------
@@ -461,32 +493,33 @@ pub unsafe fn fn_80a56560(actor: usize) {
 /// `0x400`/low-byte encoding of the two cell tests is the recorded contract
 /// already used by `fn_80a87030` and `fn_80a1e100`.
 pub unsafe fn fn_80a56620(this: usize) {
-    let x = read_f32(this + 0xAC);
-    let y = read_f32(this + 0xB0);
-    let half_width = read_f32(crate::platform::rel(0x80B2_CEC0));
-    let layer = platform::read_u8(this + 0x38F) as u32;
-    let word = platform::read_u32(this + 4);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let fbar = DaEnFireBar::at(this);
+    let fbase = FBase::at(this);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let half_width = read_f32(crate::platform::rel(PROBE_HALF_WIDTH));
+    let layer = act.layer() as u32;
+    let word = fbase.params();
 
-    platform::write_u8(
-        this + 0x1E7,
-        w147_classify(x, y, half_width, layer, word),
-    );
+    act.cc().set_unk_9f(w147_classify(x, y, half_width, layer, word));
 
-    let count = platform::read_u16(this + 0x2484) as usize;
+    let count = fbar.segment_count() as usize;
     for i in 0..count {
-        let px = x + read_f32(this + 0x1EF0 + i * 0xC);
-        let py = y + read_f32(this + 0x1EF4 + i * 0xC);
+        let px = x + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + i * 0xC);
+        let py = y + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + i * 0xC);
         platform::write_u8(
-            this + 0x5EF + i * 0xA4,
+            this + DaEnFireBar::OFFSET_SEG_SIDE + i * 0xA4,
             w147_classify(px, py, half_width, layer, word),
         );
 
-        if platform::read_u16(this + 0x2486) == 1 {
+        if fbar.mirror() == 1 {
             let j = i + count;
-            let mx = x + read_f32(this + 0x1EF0 + j * 0xC);
-            let my = y + read_f32(this + 0x1EF4 + j * 0xC);
+            let mx = x + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_X + j * 0xC);
+            let my = y + read_f32(this + DaEnFireBar::OFFSET_SEG_OFFSET_Y + j * 0xC);
             platform::write_u8(
-                this + 0x5EF + j * 0xA4,
+                this + DaEnFireBar::OFFSET_SEG_SIDE + j * 0xA4,
                 w147_classify(mx, my, half_width, layer, word),
             );
         }
