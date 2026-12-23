@@ -11,10 +11,25 @@
       "name": "vtable"
     },
     {
+      "offset": 976,
+      "size": 4,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020 in daIceAshiba_c"
+    },
+    {
       "offset": 1004,
       "size": 4,
       "type": "u32",
-      "name": "unk_3ec"
+      "name": "res_file",
+      "note": "dRes_c::getRes result, passed to GetResMdl"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "m3d::smdl_c",
+      "name": "model",
+      "note": "smdl_c::create in createMdl (0x80042650)"
     }
   ]
 }
