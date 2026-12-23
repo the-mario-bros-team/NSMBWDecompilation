@@ -4532,8 +4532,8 @@ pub unsafe fn fn_8009d3b0(this: usize) {
 /// # Confidence
 /// high - both offsets, both slot words and both receivers are literal.
 pub unsafe fn fn_8009c7c0(this: usize) {
-    vcall1(this + 0xA08, 0x14, (this + 0xA08) as u32);
-    vcall1(this + 0xB1C, 0x14, (this + 0xB1C) as u32);
+    vcall1(this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_A, 0x14, (this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_A) as u32);
+    vcall1(this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_B, 0x14, (this + DEnBossKoopaJrBase::OFFSET_DAMAGE_SPIN_B) as u32);
 }
 
 /// `dEnBoss_c` slot 235 (`0x80312AFC`): the shared clown attack-start helper.

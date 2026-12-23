@@ -392,6 +392,7 @@
 //! configures `psq_l`/`psq_st`; paired-single = the PowerPC SIMD float
 //! instructions that Ghidra mis-renders as `ldexpf`. See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::VtableObject;
 use crate::game::layouts::{Nw4rEfCreationQueueElem30, Nw4rEfDrawDirectionalStrategyUnk0, Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0, Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk24, Nw4rEfDrawSmoothStripeStrategyAheadContextStripeUnk0Unk3c, Nw4rEfDrawSmoothStripeStrategyUnk0, Nw4rEfDrawStrategyImplElem30, Nw4rEfDrawStripeStrategyAheadContextStripeUnk0, Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk24, Nw4rEfDrawStripeStrategyAheadContextStripeUnk0Unk3c, Nw4rEfDrawStripeStrategyUnk0, Nw4rEfEffectUnk14, Nw4rEfEffectUnk18, Nw4rEfEffectUnk20, Nw4rEfEmitterUnk1c, Nw4rEfEmitterUnkB8, Nw4rEfEmitterUnkBc, Nw4rEfEmitterUnkBcUnk20, Nw4rEfEmitterUnkBcUnk8, Nw4rEfEmitterUnkBcUnk8Unk0, Nw4rEfEmitterUnkBcUnk9c, Nw4rEfEmitterUnkF0, Nw4rEfEmitterUnkF0Unk0, Nw4rEfParticleElem8, Nw4rEfParticleManagerUnk20, Nw4rEfParticleManagerUnk24, Nw4rEfParticleManagerUnk38, Nw4rEfParticleManagerUnk3c, Nw4rEfParticleUnkC8, Nw4rEfParticleUnkC8Unk20, Nw4rEfParticleUnkC8Unk20Unkbc, Nw4rEfParticleUnkC8Unk20UnkbcUnk20, Nw4rEfParticleUnkC8Unk24, Nw4rEfResAnimCurveUnk0, Nw4rLytGroupContainerUnk4, Nw4rLytLayoutUnk0, Nw4rLytPaneUnk0, Nw4rLytPaneUnk14, Nw4rLytPaneUnk20, Nw4rLytPaneUnk20Unk8, Nw4rLytPaneUnk28, Nw4rLytPaneUnk28Unk0, Nw4rLytPaneUnkB4, Nw4rLytPaneUnkC, Nw4rLytResBlockSetUnk4, Nw4rLytResBlockSetUnk8, Nw4rSndDetailVoiceElem10, Nw4rSndDetailVoiceElem10Unkc, Nw4rSndDetailVoiceElem10UnkcUnk0, Nw4rSndDetailVoiceElem18, Nw4rSndDetailWaveSoundUnk22c, Nw4rSndDetailWsdFileReaderUnk0, Nw4rSndDetailWsdPlayerUnk114};
 use crate::game::layouts::{AXPBADPCM, Nw4rEfActivityList, Nw4rEfAnimCurveHeader, Nw4rEfAnimCurveRandomTable, Nw4rEfCreationQueue, Nw4rEfDrawBillboardStrategy, Nw4rEfDrawDirectionalStrategy, Nw4rEfDrawFreeStrategy, Nw4rEfDrawInfo, Nw4rEfDrawLineStrategy, Nw4rEfDrawPointStrategy, Nw4rEfDrawSmoothStripeStrategy, Nw4rEfDrawSmoothStripeStrategyAheadContextStripe, Nw4rEfDrawSmoothStripeStrategyVertex, Nw4rEfDrawStrategyImpl, Nw4rEfDrawStrategyImplAheadContext, Nw4rEfDrawStripeStrategy, Nw4rEfDrawStripeStrategyAheadContextStripe, Nw4rEfEffect, Nw4rEfEffectProject, Nw4rEfEffectSystem, Nw4rEfEmitter, Nw4rEfEmitterDrawSetting, Nw4rEfEmitterInheritSetting, Nw4rEfEmitterResource, Nw4rEfHandleBase, Nw4rEfLinkedObject, Nw4rEfParticle, Nw4rEfParticleManager, Nw4rEfParticleParameter, Nw4rEfParticleParameterDesc, Nw4rEfPostFieldInfo, Nw4rEfPostFieldInfoAnimatableParams, Nw4rEfResAnimCurve, Nw4rEfResource, Nw4rEfTextureProject, Nw4rLytDrawInfo, Nw4rLytGroup, Nw4rLytGroupContainer, Nw4rLytLayout, Nw4rLytPane, Nw4rLytPicture, Nw4rLytResBlockSet, Nw4rLytResGroup, Nw4rLytResPane, Nw4rLytResPicture, Nw4rLytResTextBox, Nw4rLytResWindow, Nw4rLytTextBox, Nw4rLytWindow, Nw4rLytWindowFrameSize, Nw4rMathMTX34, Nw4rMathVEC2, Nw4rMathVEC3, Nw4rSndDetailTaskManager, Nw4rSndDetailTaskThread, Nw4rSndDetailUtilPanInfo, Nw4rSndDetailVoice, Nw4rSndDetailVoiceManager, Nw4rSndDetailWaveArchiveReader, Nw4rSndDetailWaveFileFileHeader, Nw4rSndDetailWaveFileReader, Nw4rSndDetailWaveInfo, Nw4rSndDetailWaveSound, Nw4rSndDetailWsdFileReader, Nw4rSndDetailWsdPlayer, Nw4rSndDetailWsdPlayerWsdCallback, Nw4rUtList, Nw4rUtRect, Nw4rUtTextWriterBaseWcharT};
 use crate::platform;
@@ -5988,7 +5989,7 @@ unsafe fn call_vtable1_ret(object: usize, slot: usize, a: u32) -> u32 {
 /// Same requirements as [`call_vtable0_ret`].
 #[inline]
 unsafe fn call_vtable2_ret(object: usize, slot: usize, a: u32, b: u32) -> u32 {
-    let vtable = Nw4rLytPane::at(object).unk_0() as usize;
+    let vtable = VtableObject::at(object).vtable() as usize;
     let function = platform::read_u32(vtable + slot) as usize;
     call3(function, object as u32, a, b)
 }
@@ -6000,7 +6001,7 @@ unsafe fn call_vtable2_ret(object: usize, slot: usize, a: u32, b: u32) -> u32 {
 /// Same requirements as [`call_vtable0_ret`].
 #[inline]
 unsafe fn call_vtable3_ret(object: usize, slot: usize, a: u32, b: u32, c: u32) -> u32 {
-    let vtable = Nw4rLytTextBox::at(object).unk_0() as usize;
+    let vtable = VtableObject::at(object).vtable() as usize;
     let function = platform::read_u32(vtable + slot) as usize;
     call4(function, object as u32, a, b, c)
 }
@@ -13525,8 +13526,8 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_layout_cpp_set_tag_processor_impl(object: usi
 /// `object` must have a readable vtable and a valid `+0x0C` slot; the chain
 /// must terminate.
 unsafe fn chain_has_scene_marker(object: usize) -> bool {
-    let vtable = Nw4rLytPane::at(object).unk_0() as usize;
-    let function = Nw4rLytPaneUnk0::at(vtable).unk_c() as usize;
+    let vtable = VtableObject::at(object).vtable() as usize;
+    let function = platform::read_u32(vtable + 0x0c) as usize;
     let mut link = call1(function, object as u32) as usize;
     while link != 0 {
         if link == SDA_8042ADD8 {

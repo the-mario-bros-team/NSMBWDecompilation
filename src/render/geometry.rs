@@ -95,6 +95,7 @@
 //! `SDA` = small-data area, the PowerPC `r13`-relative globals. `GX` = the Wii
 //! GPU. See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::VtableObject;
 use crate::game::layouts::{D2dMulti, D2dResAccMult, D2dResAccMultLoader, D3dRtexKinokoKuki, D3dRtexMagaDeco, D3dRtexQuad, D3dRtexQuadManyTwin, D3dTexQuadSnow, DProcShareProc};
 use crate::boot::entry::SDA1_BASE;
 use crate::platform;
@@ -468,7 +469,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 /// least `slot + 4` readable bytes.
 #[inline]
 unsafe fn vtable_entry(object: usize, slot: usize) -> usize {
-    platform::read_u32(D2dResAccMult::at(object).unk_0() as usize + slot) as usize
+    platform::read_u32(VtableObject::at(object).vtable() as usize + slot) as usize
 }
 
 /// Builds the two-word temporary that the original copies one point into.

@@ -6,6 +6,13 @@
   "fields": [
     {"offset":1896,"size":4,"type":"u32","name":"unk_768"},
     {"offset":1944,"size":4,"type":"u32","name":"unk_798"},
-    {"offset":2720,"size":4,"type":"u32","name":"unk_aa0"}
+    {"offset":2120,"size":4,"type":"i32","name":"unk_848"},
+    {"offset":2720,"size":4,"type":"u32","name":"unk_aa0"},
+    {"offset":2724,"size":4,"type":"f32","name":"unk_aa4"},
+    {"offset":2728,"size":4,"type":"f32","name":"unk_aa8"},
+    {"offset":2732,"size":4,"type":"f32","name":"unk_aac"},
+    {"offset":2736,"size":4,"type":"f32","name":"unk_ab0"},
+    {"offset":2740,"size":4,"type":"f32","name":"unk_ab4"},
+    {"offset":2744,"size":4,"type":"f32","name":"unk_ab8"}
   ]
 }
