@@ -1,0 +1,43 @@
+{
+  "name": "daEnDokanFPakkunUp_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "heap_allocator"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "model"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "anm_chr"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5ec"
+    }
+  ]
+}
