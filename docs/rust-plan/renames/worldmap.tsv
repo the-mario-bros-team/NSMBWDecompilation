@@ -404,3 +404,4 @@ address	new_name	evidence
 0x80786c00	da_wm_yogan_pillar_calc_model	builds the model matrix from position and angle and recalculates the model
 0x80786cf0	da_wm_yogan_pillar_create_model	creates the frame heap and loads the model resources
 0x8077d960	da_wm_sub_player_ctor	runs the base constructor and installs the vtable
+0x807be4c0	d_wcamera_ctor	runs the base constructor and installs the vtable
