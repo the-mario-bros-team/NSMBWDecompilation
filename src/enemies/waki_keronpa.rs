@@ -137,7 +137,8 @@ pub unsafe fn fn_807486e0(actor: usize) -> u32 {
     let mut index = 0u32;
     loop {
         let player = abi_call1!(0x8005_F900, index) as usize;
-        if player != 0 && platform::read_u8(player + 0x349) as i8 == character {
+        let player_act = DActor::at(player as usize);
+        if player != 0 && player_act.unk_349() as i8 == character {
             return player as u32;
         }
 

@@ -1808,16 +1808,17 @@ pub unsafe fn fn_80a740a0(actor: usize) {
     let act = DActor::at(actor);
     let mut slot = 0usize;
     while slot < 4 {
-        platform::write_u8(actor + slot + 0x694, 0);
+        platform::write_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS, 0);
 
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
+        let player_act = DActor::at(player as usize);
         if player != 0
-            && call1(D_BC_IS_FOOT, (player + 0x1EC) as u32) != 0
-            && platform::read_u8(player + 0x349) == act.unk_349()
+            && call1(D_BC_IS_FOOT, player_act.bc().addr) != 0
+            && player_act.unk_349() == act.unk_349()
         {
             call2(D_AC_PY_START_QUAKE_ACTION, player as u32, 0);
             bros.set_player_latch_timer(0x78);
-            platform::write_u8(actor + slot + 0x694, 1);
+            platform::write_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS, 1);
         }
 
         slot += 1;
@@ -1847,7 +1848,7 @@ pub unsafe fn fn_80a74140(actor: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
-        if player != 0 && platform::read_u8(actor + slot + 0x694) != 0 {
+        if player != 0 && platform::read_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS) != 0 {
             // inferred: the fetched player is the only candidate receiver.
             call1(D_AC_PY_END_QUAKE_ACTION, player);
         }

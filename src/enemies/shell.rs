@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnShell, ShellBounds, ShellNode, ShellOther, ShellParam2, ShellSource};
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnShell, DaPlBase, ShellBounds, ShellNode, ShellOther, ShellParam2, ShellSource};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{GAME_HEAP, D_ACTOR_CHANGE_POS_ANGLE, D_ACTOR_SET_SOFT_LIGHT_ENEMY, D_HEAP_ALLOCATOR_CREATE_FRM_HEAP, D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, D_AUDIO_CVT_SND_OBJCT_POS, D_RES_GET_RES, S_STATE_ID_DT, ANM_CHR_CREATE, MDL_CREATE, SCN_LEAF_SET_SCALE, SCN_LEAF_SET_LOCAL_MTX, SCN_LEAF_CALC, M_MTX_XROT_M, M_MTX_YROT_M, M_MTX_ZROT_M, RES_FILE_GET_RES_MDL, RES_FILE_GET_RES_ANM_CHR, D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN, D_BASE_ACTOR_GET_CENTER_POS, D_EN_POS_MOVE, ANM_TEX_PAT_CREATE, ANM_TEX_PAT_SET_ANM, ANM_TEX_PAT_SET_FRAME, PSMTX_CONCAT, PSMTX_TRANS, RES_FILE_GET_RES_ANM_TEX_PAT, DL, STRCMP, STRRCHR, D_BASE_ACTOR_CALC_SPEED_Y, D_BC_SET, DA_PY_MNG_GET_PLAYER, MDL_DT, LEVEL_EFFECT_CLEANUP, EFFECT_DT, FANM_DT, D_HEAP_ALLOCATOR_DT, D_EN_DT, F_BASE_DL};
 use crate::ui::hud::*;
@@ -182,7 +182,7 @@ pub unsafe fn da_en_shell_create_shell(
     );
     platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(shell.model_addr() as usize));
 
-    if platform::read_u16(this + 8).wrapping_sub(0x36) < 2 {
+    if platform::read_u16(this + crate::game::layouts::FBase::OFFSET_PROFILE_NAME).wrapping_sub(0x36) < 2 {
         let mut clip = GuestLocal::new([platform::call2(
             RES_FILE_GET_RES_ANM_CHR,
             p32(this + 0x544),
@@ -809,7 +809,7 @@ pub unsafe fn da_en_shell_cull_check(this: usize) -> u32 {
         platform::call2(
             FN_80064D10_E,
             p32(this),
-            platform::read_u8(this + 0x390) as u32,
+            platform::read_u8(this + DActor::OFFSET_UNK_390) as u32,
         );
         1
     } else {
@@ -1547,12 +1547,13 @@ pub unsafe fn da_en_shell_initialize_state_carry(this: usize) {
     act.set_owner_player((digit) as i8);
 
     let player = platform::call1(DA_PY_MNG_GET_PLAYER, digit as i8 as i32 as u32) as usize;
-    let layer = if platform::read_u8(player + 0x1035) == 1 {
+    let player_obj = DaPlBase::at(player as usize);
+    let layer = if player_obj.unk_1035() == 1 {
         0u8
     } else {
         1u8
     };
-    platform::write_u8(this + 0x391, layer);
+    platform::write_u8(this + DActor::OFFSET_UNK_391, layer);
     let contact = platform::read_u8(TABLE_8042BB18_A + layer as usize);
     act.cc().set_unk_9f(contact);
     act.bc().set_unk_e5(contact);
@@ -1562,7 +1563,7 @@ pub unsafe fn da_en_shell_initialize_state_carry(this: usize) {
     shell.set_unk_7a8(act.cc().unk_24());
     shell.set_unk_7ac(act.cc().unk_28());
 
-    let mode = platform::read_u32(player + 0x1090);
+    let mode = (player_obj.powerup() as u32);
     if mode != 3 && mode != 0 {
         act.cc().set_unk_1c(read_f32(F32_SDA2_7AD0_F));
         act.cc().set_unk_20(read_f32(F32_SDA2_7A14_A));

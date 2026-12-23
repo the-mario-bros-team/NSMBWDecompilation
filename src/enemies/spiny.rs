@@ -94,15 +94,15 @@ pub unsafe fn da_en_togezo_finalize_state_hold_jugem(this: usize) {
     // observed: a packed constant record - word, word, word, word, byte, byte,
     // word, word, half-word, word - with two bytes of padding.
     platform::write_u32(toge.collision_desc_addr() as usize, platform::read_u32(DATA_802EE810));
-    platform::write_u32(this + 0x5F4, platform::read_u32(DATA_802EE814));
-    platform::write_u32(this + 0x5F8, platform::read_u32(DATA_802EE818));
-    platform::write_u32(this + 0x5FC, platform::read_u32(DATA_802EE81C));
-    platform::write_u8(this + 0x600, platform::read_u8(DATA_802EE820));
-    platform::write_u8(this + 0x601, platform::read_u8(DATA_802EE821));
-    platform::write_u32(this + 0x604, platform::read_u32(DATA_802EE824));
-    platform::write_u32(this + 0x608, platform::read_u32(DATA_802EE828));
-    platform::write_u16(this + 0x60C, platform::read_u16(DATA_802EE82C));
-    platform::write_u32(this + 0x610, platform::read_u32(DATA_802EE830));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 4, platform::read_u32(DATA_802EE814));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 8, platform::read_u32(DATA_802EE818));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 12, platform::read_u32(DATA_802EE81C));
+    platform::write_u8(this + DaEnTogezo::OFFSET_COLLISION_DESC + 16, platform::read_u8(DATA_802EE820));
+    platform::write_u8(this + DaEnTogezo::OFFSET_COLLISION_DESC + 17, platform::read_u8(DATA_802EE821));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 20, platform::read_u32(DATA_802EE824));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 24, platform::read_u32(DATA_802EE828));
+    platform::write_u16(this + DaEnTogezo::OFFSET_COLLISION_DESC + 28, platform::read_u16(DATA_802EE82C));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 32, platform::read_u32(DATA_802EE830));
 
     call3(
         D_CC_SET,

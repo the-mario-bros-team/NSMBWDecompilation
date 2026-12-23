@@ -43,7 +43,7 @@ use crate::platform::rel;
 /// the rider object (inferred from the `+0x390` "gone" byte).
 pub unsafe fn da_spana_execute_state_wait(actor: usize) {
     let sp = DaSpana::at(actor);
-    if (platform::read_u32(actor + 4) >> 4) & 1 == 1 {
+    if (platform::read_u32(actor + crate::game::layouts::FBase::OFFSET_PARAMS) >> 4) & 1 == 1 {
         let rider = abi_call1!(0x8016_2D00, sp.unk_444()) as usize;
         let rider_act = DActor::at(rider as usize);
         if rider == 0 || rider_act.unk_390() {

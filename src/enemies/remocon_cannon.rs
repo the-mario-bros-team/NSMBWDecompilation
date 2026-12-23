@@ -387,9 +387,10 @@ pub unsafe fn da_en_remocon_cannon_set_body_color(this: usize) {
     let id = (cannon.slot_0() as u32) as i32;
     if id >= 0 {
         let player = call1(DA_PY_MNG_GET_PLAYER, id as u32) as usize;
+        let player_obj = DaPlBase::at(player as usize);
         let mut rate = ro_f32(F_0);
         if player != 0 {
-            let colour = platform::read_u32(player + 0x14D4);
+            let colour = player_obj.unk_14d4();
             rate = match colour {
                 0 => ro_f32(F_1),
                 1 => ro_f32(F_2),
@@ -438,7 +439,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a95c00(this: usize) {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
         if player != 0
             && call2(DA_PL_BASE_IS_STATUS, player, 0x7D) != 0
-            && platform::read_u8(this + slot + 0xB4C) != 0
+            && platform::read_u8(this + slot + DaEnRemoconCannon::OFFSET_SLOT_ARMED_0) != 0
             && platform::read_u32(rel(BURST_DAT_8082ED60)) != 0
         {
             call2(
@@ -557,13 +558,15 @@ pub unsafe fn fn_80af3060() -> u32 {
 /// high - both comparisons and the two constants (`6.0`, `2.0`, `14.0`) are
 /// literal; the latter two were verified in the REL image.
 pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
+    let player_body = DBaseActor::at(player);
+    let player_obj = DaPlBase::at(player);
     let body = DBaseActor::at(this);
     let mut margin = ro_f32(F_6);
-    if platform::read_i32(player + 0x1090) == 3 {
+    if player_obj.powerup() == 3 {
         margin = ro_f32(F_2);
     }
     let actor_x = body.pos().x();
-    let player_x = read_f32(player + 0xAC);
+    let player_x = player_body.pos().x();
     let tolerance = ro_f32(F_14);
     if margin + player_x <= tolerance + actor_x && actor_x - tolerance <= player_x - margin {
         1
@@ -705,8 +708,8 @@ pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     cannon.set_ammo(0 as i32);
     for i in 0..4usize {
-        if platform::read_i32(this + i * 4 + 0x778) == -1 {
-            platform::write_u32(this + i * 4 + 0x778, value);
+        if platform::read_i32(this + i * 4 + DaEnRemoconCannon::OFFSET_SLOT_0) == -1 {
+            platform::write_u32(this + i * 4 + DaEnRemoconCannon::OFFSET_SLOT_0, value);
             return 1;
         }
     }
@@ -955,10 +958,11 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
 /// medium - the guard chain is literal; the two role-specific calls are
 /// identified by their position in the chain.
 pub unsafe fn fn_80af3950(this: usize, player: usize) {
+    let player_act = DActor::at(player);
     let player_sup = DaPlBase::at(player);
     let cannon = DaEnRemoconCannon::at(this);
     let multi = DActorMultiState::at(this);
-    if platform::read_u8(player + 0x38C) != 1 {
+    if player_act.kind() != 1 {
         return;
     }
     let owner_fn = platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x28) as usize;
@@ -968,7 +972,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
     let matched = call2(owner_test, owner as u32, rel(BURST_STATE_FIRST));
     if matched != 0
         && cannon.latched() == 0
-        && call1(D_AC_PY_KEY_BUTTON_DOWN, (player + 0xEA4) as u32) != 0
+        && call1(D_AC_PY_KEY_BUTTON_DOWN, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         && fn_80af30c0(this, player) != 0
     {
         let mut position = GuestLocal::new([0u32; 3]);
@@ -1400,8 +1404,9 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_fire(this: usize) {
     );
 
     let player = call1(DA_PY_MNG_GET_PLAYER, (cannon.slot_0() as u32)) as usize;
+    let player_obj = DaPlBase::at(player as usize);
     if player != 0 {
-        let colour = platform::read_u32(player + 0x14D4);
+        let colour = player_obj.unk_14d4();
         let mut name = player as u32;
         match colour {
             0 => name = rel(BURST_NAME_DISCHARGE_R),
@@ -1619,19 +1624,21 @@ pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
+        let player_obj = DaPlBase::at(player as usize);
+        let player_body = DBaseActor::at(player as usize);
         if player != 0
             && call2(DA_PL_BASE_IS_STATUS, player as u32, 0x7D) == 0
-            && platform::read_u8(this + slot + 0xB4C) != 0
+            && platform::read_u8(this + slot + DaEnRemoconCannon::OFFSET_SLOT_ARMED_0) != 0
         {
-            position[0] = platform::read_u32(player + 0xAC);
-            position[1] = platform::read_u32(player + 0xB0);
+            position[0] = player_body.pos().x().to_bits();
+            position[1] = player_body.pos().y().to_bits();
             position[2] = ro_f32(F_5500_2).to_bits();
 
             let mut first = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
             let mut second = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
             // observed: `lwz r0,0x14D4(r31)` where `r31` is the player object
             // (`mr r31,r3` at `0x80AF2D5C`), so the colour mode is per player.
-            let mode = platform::read_i32(player + 0x14D4);
+            let mode = (player_obj.unk_14d4() as i32);
             if mode == 0 {
                 *first = 0xFFCC_DDFF;
                 *second = 0xFF29_70FF;
