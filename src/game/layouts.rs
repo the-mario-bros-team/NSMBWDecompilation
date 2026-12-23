@@ -10865,17 +10865,17 @@ impl DaJrClownForPlayer {
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
     pub const OFFSET_UNK_394: usize = 0x394;
     #[inline] pub fn unk_394_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_394 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub fn unk_540_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_540 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub fn res_file_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE as u32 }
     pub const OFFSET_UNK_544: usize = 0x544;
     #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub fn unk_584_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_584 as u32 }
+    pub const OFFSET_CHR_ANIM: usize = 0x584;
+    #[inline] pub fn chr_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANIM as u32 }
     pub const OFFSET_UNK_5E8: usize = 0x5e8;
     #[inline] pub unsafe fn unk_5e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E8) }
     #[inline] pub unsafe fn set_unk_5e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
-    pub const OFFSET_UNK_5EC: usize = 0x5ec;
-    #[inline] pub fn unk_5ec_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5EC as u32 }
+    pub const OFFSET_TEX_PAT_ANIM: usize = 0x5ec;
+    #[inline] pub fn tex_pat_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT_ANIM as u32 }
     pub const OFFSET_UNK_738: usize = 0x738;
     #[inline] pub unsafe fn unk_738(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_738) }
     #[inline] pub unsafe fn set_unk_738(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_738, v) }
@@ -10930,8 +10930,8 @@ impl DaJrClownForPlayer {
     pub const OFFSET_UNK_D74: usize = 0xd74;
     #[inline] pub unsafe fn unk_d74(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_D74) }
     #[inline] pub unsafe fn set_unk_d74(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_D74, v) }
-    pub const OFFSET_UNK_D78: usize = 0xd78;
-    #[inline] pub fn unk_d78_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_D78 as u32 }
+    pub const OFFSET_BG_COLLISION: usize = 0xd78;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
     pub const OFFSET_UNK_E5C: usize = 0xe5c;
     #[inline] pub unsafe fn unk_e5c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E5C) }
     #[inline] pub unsafe fn set_unk_e5c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E5C, v) }
@@ -10983,9 +10983,9 @@ impl DaJrClownForPlayer {
     pub const OFFSET_UNK_EA8: usize = 0xea8;
     #[inline] pub unsafe fn unk_ea8(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_EA8) }
     #[inline] pub unsafe fn set_unk_ea8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_EA8, v) }
-    pub const OFFSET_UNK_EAC: usize = 0xeac;
-    #[inline] pub unsafe fn unk_eac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EAC) }
-    #[inline] pub unsafe fn set_unk_eac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EAC, v) }
+    pub const OFFSET_EFFECT: usize = 0xeac;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_FC0: usize = 0xfc0;
     #[inline] pub unsafe fn unk_fc0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FC0) }
     #[inline] pub unsafe fn set_unk_fc0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FC0, v) }
@@ -22956,11 +22956,11 @@ mod tests {
     #[test]
     fn da_jr_clown_for_player_c_layout() {
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_394, 0x394);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaJrClownForPlayer::OFFSET_RES_FILE, 0x540);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaJrClownForPlayer::OFFSET_CHR_ANIM, 0x584);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_5E8, 0x5e8);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_5EC, 0x5ec);
+        assert_eq!(DaJrClownForPlayer::OFFSET_TEX_PAT_ANIM, 0x5ec);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_738, 0x738);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_740, 0x740);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_744, 0x744);
@@ -22979,7 +22979,7 @@ mod tests {
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_D6C, 0xd6c);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_D70, 0xd70);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_D74, 0xd74);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_D78, 0xd78);
+        assert_eq!(DaJrClownForPlayer::OFFSET_BG_COLLISION, 0xd78);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E5C, 0xe5c);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E60, 0xe60);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_E64, 0xe64);
@@ -22997,7 +22997,7 @@ mod tests {
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_EA0, 0xea0);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_EA4, 0xea4);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_EA8, 0xea8);
-        assert_eq!(DaJrClownForPlayer::OFFSET_UNK_EAC, 0xeac);
+        assert_eq!(DaJrClownForPlayer::OFFSET_EFFECT, 0xeac);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_FC0, 0xfc0);
         assert_eq!(DaJrClownForPlayer::OFFSET_UNK_FC4, 0xfc4);
     }
