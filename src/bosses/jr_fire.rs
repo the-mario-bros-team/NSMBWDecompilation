@@ -171,50 +171,50 @@ pub unsafe fn fn_806a60e0() -> usize {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_7D88));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0);
-        platform::write_u32(actor + 0x434, 0x8032_95D8);
-        platform::write_u32(actor + 0x438, 0);
-        platform::write_u32(actor + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x440);
-        platform::write_u32(actor + 0x434, 0x8032_9578);
-        platform::write_u32(actor + 0x45C, 0);
-        platform::write_u32(actor + 0x460, 0);
-        abi_call1!(0x802D_7AA0, actor + 0x488);
-        platform::write_u32(actor + 0x488, 0x8032_9958);
-        platform::write_u32(actor + 0x59C, 0);
-        platform::write_u32(actor + 0x5A0, 0);
-        platform::write_u8(actor + 0x5A4, 0);
-        platform::write_u8(actor + 0x5A5, 0);
-        platform::write_u32(actor + 0x5A8, 0);
-        platform::write_u32(actor + 0x5AC, 0);
-        abi_call1!(0x802D_7AA0, actor + 0x5B0);
-        platform::write_u32(actor + 0x5B0, 0x8032_9958);
-        platform::write_u32(actor + 0x6C4, 0);
-        platform::write_u32(actor + 0x6C8, 0);
-        platform::write_u8(actor + 0x6CC, 0);
-        platform::write_u8(actor + 0x6CD, 0);
-        platform::write_u32(actor + 0x6D0, 0);
-        platform::write_u32(actor + 0x6D4, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_2F58));
+        platform::write_u32(actor + DaJrFire::OFFSET_VPTR, crate::platform::rel(0x807F_7D88));
+        abi_call1!(0x8006_9020, actor + DaJrFire::OFFSET_UNK_3D0);
+        DaJrFire::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaJrFire::OFFSET_UNK_3F0);
+        DaJrFire::at(actor).set_unk_430(0);
+        platform::write_u32(actor + DaJrFire::OFFSET_UNK_434, 0x8032_95D8);
+        DaJrFire::at(actor).set_unk_438(0);
+        DaJrFire::at(actor).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, actor + DaJrFire::OFFSET_UNK_440);
+        platform::write_u32(actor + DaJrFire::OFFSET_UNK_434, 0x8032_9578);
+        DaJrFire::at(actor).set_unk_45c(0);
+        DaJrFire::at(actor).set_unk_460(0);
+        abi_call1!(0x802D_7AA0, actor + DaJrFire::OFFSET_UNK_488);
+        DaJrFire::at(actor).set_unk_488(0x8032_9958);
+        DaJrFire::at(actor).set_unk_59c(0);
+        DaJrFire::at(actor).set_unk_5a0(0);
+        DaJrFire::at(actor).set_unk_5a4(0);
+        DaJrFire::at(actor).set_unk_5a5(0);
+        DaJrFire::at(actor).set_unk_5a8(0);
+        DaJrFire::at(actor).set_unk_5ac(0);
+        abi_call1!(0x802D_7AA0, actor + DaJrFire::OFFSET_UNK_5B0);
+        DaJrFire::at(actor).set_unk_5b0(0x8032_9958);
+        DaJrFire::at(actor).set_unk_6c4(0);
+        DaJrFire::at(actor).set_unk_6c8(0);
+        DaJrFire::at(actor).set_unk_6cc(0);
+        DaJrFire::at(actor).set_unk_6cd(0);
+        DaJrFire::at(actor).set_unk_6d0(0);
+        DaJrFire::at(actor).set_unk_6d4(0);
+        platform::write_u32(actor + DaJrFire::OFFSET_VPTR, crate::platform::rel(0x807F_2F58));
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x6E0,
+            actor + DaJrFire::OFFSET_UNK_6E0,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
             2
         );
-        platform::write_u32(actor + 0x71C, 0);
-        platform::write_u32(actor + 0x720, 0);
-        platform::write_u32(actor + 0x718, crate::platform::rel(0x807F_30C8));
-        platform::write_u32(actor + 0x724, crate::platform::rel(0x807E_E144));
-        platform::write_u32(actor + 0x728, 0);
-        platform::write_u32(actor + 0x72C, 0);
-        platform::write_u32(actor + 0x730, 0);
+        DaJrFire::at(actor).set_unk_71c(0);
+        DaJrFire::at(actor).set_unk_720(0);
+        platform::write_u32(actor + DaJrFire::OFFSET_UNK_718, crate::platform::rel(0x807F_30C8));
+        platform::write_u32(actor + DaJrFire::OFFSET_UNK_724, crate::platform::rel(0x807E_E144));
+        DaJrFire::at(actor).set_unk_728(0);
+        DaJrFire::at(actor).set_unk_72c(0);
+        DaJrFire::at(actor).set_unk_730(0);
     }
     // observed: 0x802DCDC0 is the matching save/restore epilogue; omitted.
     actor
@@ -363,7 +363,7 @@ pub unsafe fn fn_806a6450(record: usize, event: usize) {
             crate::platform::rel(0x8082_BAC8u32)
         );
 
-        let owner_vtable = platform::read_u32(owner + 0x60) as usize;
+        let owner_vtable = platform::read_u32(owner + DActor::OFFSET_VPTR) as usize;
         let hit = platform::read_u32(owner_vtable + 0x150) as usize;
         abi_call1!(hit, owner);
         if matched != 0 {
