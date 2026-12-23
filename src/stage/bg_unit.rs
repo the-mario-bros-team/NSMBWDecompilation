@@ -1,10 +1,16 @@
-//! `dBgUnit_c`: 11 functions.
+//! `dBgUnit_c`: the tile grid of one layer of one course area.
+//!
+//! A grid is a table of 256x256 pixel blocks ([`DBgUnit`], `block_table`), each
+//! pointing at a buffer of 16x16 tile numbers. [`bg_unit_model_create`] builds
+//! one, [`bg_unit_model_tile_at`] finds a tile in it, and
+//! [`bg_unit_tile_layer_upload`] expands the area's object list into it.
 //!
 //! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::DBgUnit;
 use crate::game::stage::*;
 
 
@@ -36,8 +42,8 @@ use crate::game::stage::*;
 /// - `model_or_null`: existing model to refresh, or `0` to allocate one.
 /// - `allocator`: heap/allocator object; its vtable slot `+0x28` returns the
 ///   resource size for alignment `4`.
-/// - `stage`: stage slot 0..=3 stored at `+0xC20`.
-/// - `unit`: BG-unit slot 0..=3 stored at `+0xC1C`.
+/// - `area`: course area 0..=3 stored at `+0xC20`.
+/// - `layer`: layer 0..=2 stored at `+0xC1C`.
 ///
 /// # Returns
 /// The model pointer (the original returns `r3`), or `0` when allocation
@@ -59,19 +65,21 @@ use crate::game::stage::*;
 pub unsafe fn bg_unit_model_create(
     model_or_null: usize,
     allocator: usize,
-    stage: u32,
-    unit: u32,) -> usize {
+    area: u32,
+    layer: u32,
+) -> usize {
     let mut model = model_or_null;
     let mut resource = 0u32;
     if model == 0 {
         model = platform::call3(NEW, 0xc2c, allocator as u32, 4) as usize;
         if model != 0 {
+            let unit_model = DBgUnit::at(model);
             write_u32(model, BG_UNIT_MODEL_VTABLE as u32);
-            write_u32(model + 0xc1c, unit);
+            unit_model.set_layer(layer);
  // inferred: unit slot
-            write_u32(model + 0xc20, stage);
+            unit_model.set_area(area);
  // inferred: stage slot
-            write_u32(model + 0xc24, 0);
+            unit_model.set_heap(0);
  // inferred: bound heap/resource
         }
         // observed: the original still runs the allocator query when the
@@ -90,12 +98,12 @@ pub unsafe fn bg_unit_model_create(
     }
     bg_unit_model_bind_heap(model, resource);
     platform::call1(BG_UNIT_MODEL_REBUILD, model as u32);
-    let layer = crate::resource::course::bg_layer_data(
+    let objects = crate::resource::course::bg_layer_data(
         read_u32(G_BG_MANAGER) as usize,
-        stage,
-        unit,
+        area,
+        layer,
     );
-    platform::call2(BG_UNIT_MODEL_UPLOAD, model as u32, layer);
+    platform::call2(BG_UNIT_MODEL_UPLOAD, model as u32, objects);
     platform::call1(HEAP_RESTORE, model as u32);
     model
 }
@@ -136,10 +144,11 @@ pub unsafe fn bg_unit_model_create(
 /// # Confidence
 /// high - the two loops and their strides are explicit in the evidence.
 pub unsafe fn bg_unit_model_clear(model: usize) {
+    let table = model + DBgUnit::OFFSET_BLOCK_TABLE;
     // observed: 64 rows x 32 bytes at +0x408.
     for row in 0..0x40usize {
         for byte in 0..0x20usize {
-            write_u8(model + row * 0x20 + 0x408 + byte, 0);
+            write_u8(table + row * 0x20 + byte, 0);
         }
     }
     // observed: eight blocks of 0x80 bytes plus the first dword of the next
@@ -153,8 +162,8 @@ pub unsafe fn bg_unit_model_clear(model: usize) {
         cursor += 0x80;
         write_u32(cursor, 0);
     }
-    write_u32(model + 0x404, 0);
-    write_u16(model + 0xc08, 0);
+    DBgUnit::at(model).set_unk_404(0);
+    DBgUnit::at(model).set_buffer_count(0);
  // palette-block count
 }
 
@@ -196,8 +205,9 @@ pub unsafe fn bg_unit_model_clear(model: usize) {
 /// high - the allocation, fill and two stores are all observed. The palette
 /// value is static (all 256 entries get table index `10`).
 pub unsafe fn bg_unit_model_alloc_palette(model: usize, slot: i32) {
-    let count = read_u16(model + 0xc08) as usize;
-    write_u8(model + slot as usize + 0x408, count as u8);
+    let unit_model = DBgUnit::at(model);
+    let count = unit_model.buffer_count() as usize;
+    write_u8(model + DBgUnit::OFFSET_BLOCK_TABLE + slot as usize, count as u8);
     let block = platform::call1(NEW_ALIGN4, 0x200) as usize;
     for index in 0..0x100usize {
         // observed: the fill value comes from the static table at
@@ -205,8 +215,8 @@ pub unsafe fn bg_unit_model_alloc_palette(model: usize, slot: i32) {
         let value = platform::call1(PALETTE_ENTRY, 10) as u16;
         write_u16(block + index * 2, value);
     }
-    write_u32(model + count * 4 + 4, block as u32);
-    write_u16(model + 0xc08, count as u16 + 1);
+    write_u32(model + DBgUnit::OFFSET_BUFFERS + count * 4, block as u32);
+    unit_model.set_buffer_count(count as u16 + 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -243,14 +253,15 @@ pub unsafe fn bg_unit_model_alloc_palette(model: usize, slot: i32) {
 /// high - the branch and three calls are observed. The meaning "buffer/heap" is
 /// inferred from the swap with the root heap at `r13-0x4870`.
 pub unsafe fn bg_unit_model_bind_heap(model: usize, heap: u32) {
-    if read_u32(model + 0xc24) == 0 {
-        write_u32(model + 0xc24, heap);
+    let unit_model = DBgUnit::at(model);
+    if unit_model.heap() == 0 {
+        unit_model.set_heap(heap);
     } else {
         // observed: the call site passes a second word, 3.
-        platform::call2(HEAP_DESTROY, read_u32(model + 0xc24), 3);
+        platform::call2(HEAP_DESTROY, unit_model.heap(), 3);
     }
     platform::call0(HEAP_SAVE_ROOT);
-    platform::call1(HEAP_SWAP_ROOT, read_u32(model + 0xc24));
+    platform::call1(HEAP_SWAP_ROOT, unit_model.heap());
 }
 
 // ---------------------------------------------------------------------------
@@ -331,7 +342,7 @@ pub unsafe fn bg_unit_model_tile_index(model: usize, x: u32, y: u32) -> u8 {
     if index > 0x7ff {
         index = 0;
     }
-    read_u8(model + index as usize + 0x408)
+    read_u8(model + DBgUnit::OFFSET_BLOCK_TABLE + index as usize)
 }
 
 /// Locates one 2-byte tile cell inside a BG-unit model.
@@ -376,7 +387,7 @@ pub unsafe fn bg_unit_model_tile_at(
     if out_index != 0 {
         write_u32(out_index, index & 0xffff);
     }
-    let block = read_u32(model + (index & 0xffff) as usize * 4 + 4) as usize;
+    let block = read_u32(model + DBgUnit::OFFSET_BUFFERS + (index & 0xffff) as usize * 4) as usize;
     if block == 0 {
         0
     } else {
@@ -421,16 +432,17 @@ pub unsafe fn bg_unit_model_tile_at(
 /// Ghidra string labels.
 pub unsafe fn bg_unit_model_resolve_names(model: usize) {
     let manager = read_u32(G_BG_MANAGER) as usize;
-    let stage = read_u32(model + 0xc20);
-    write_u32(model + 0xc0c, 0xffff_ffff);
-    write_u32(model + 0xc10, 0xffff_ffff);
-    write_u32(model + 0xc14, 0xffff_ffff);
-    write_u32(model + 0xc18, 0xffff_ffff);
+    let unit_model = DBgUnit::at(model);
+    let stage = unit_model.area();
+    unit_model.set_tileset_index_0(0xffff_ffff);
+    unit_model.set_tileset_index_1(0xffff_ffff);
+    unit_model.set_tileset_index_2(0xffff_ffff);
+    unit_model.set_tileset_index_3(0xffff_ffff);
     let mut unit = 1u32;
     for table in [
-        (UNIT_NAMES_1, UNIT_NAMES_1_COUNT, 0xc10usize),
-        (UNIT_NAMES_2, UNIT_NAMES_2_COUNT, 0xc14usize),
-        (UNIT_NAMES_3, UNIT_NAMES_3_COUNT, 0xc18usize),
+        (UNIT_NAMES_1, UNIT_NAMES_1_COUNT, DBgUnit::OFFSET_TILESET_INDEX_1),
+        (UNIT_NAMES_2, UNIT_NAMES_2_COUNT, DBgUnit::OFFSET_TILESET_INDEX_2),
+        (UNIT_NAMES_3, UNIT_NAMES_3_COUNT, DBgUnit::OFFSET_TILESET_INDEX_3),
     ] {
         let name = unit_name(manager, stage, unit);
         let mut entry = 0u32;
@@ -486,7 +498,7 @@ pub unsafe fn bg_unit_model_resolve_names(model: usize) {
 /// callees.
 pub unsafe fn bg_unit_tile_layer_upload(model: usize, layer: usize) {
     let manager = read_u32(G_BG_MANAGER) as usize;
-    let stage = read_u32(model + 0xc20);
+    let stage = DBgUnit::at(model).area();
     // observed: the stack frame is 0xC48 bytes; the run builders read a
     // 0xC20-byte prefix of it, so a local buffer preserves every read.
     let mut desc = crate::platform::GuestLocal::new( [0u8;
@@ -561,7 +573,7 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
     bg_unit_model_resolve_names(model);
     bg_unit_model_clear(model);
     bg_unit_model_alloc_palette(model, 0);
-    let stage_index = read_u32(model + 0xC20) as usize;
+    let stage_index = DBgUnit::at(model).area() as usize;
     let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index * 0x3B0;
     if read_u32(stage + 0x2C) == 0 {
         stage = 0;
@@ -610,7 +622,7 @@ pub unsafe fn bg_unit_collision_scan(model: usize) {
         if 0x7FF < cell as i32 {
             let current =
                 is_current_stage_unit(2, 0x18, 1);
-            write_u8(model + 0xC28, (current == 0) as u8);
+            DBgUnit::at(model).set_unk_c28((current == 0) as u8);
             return;
         }
     }
