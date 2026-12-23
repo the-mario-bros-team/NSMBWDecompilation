@@ -1,0 +1,5 @@
+{
+  "name": "daFireBall_Player_c",
+  "base": "dActor_c",
+  "fields": []
+}
