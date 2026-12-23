@@ -19888,6 +19888,25 @@ impl DaEnReverse {
     #[inline] pub unsafe fn set_unk_570(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_570, v) }
 }
 
+/// `daEnRotPakkun_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnRotPakkun { pub addr: u32 }
+impl DaEnRotPakkun {
+    pub const SIZE: usize = 0x588;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_MODEL_BLOCK: usize = 0x524;
+    #[inline] pub fn model_block_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_BLOCK as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x544;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+}
+
 /// `daEnRotarionGhost_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaEnRotarionGhost { pub addr: u32 }
@@ -122620,6 +122639,14 @@ mod tests {
         assert_eq!(DaEnReverse::OFFSET_TEXTURE_HOLDER, 0x540);
         assert_eq!(DaEnReverse::OFFSET_UNK_55C, 0x55c);
         assert_eq!(DaEnReverse::OFFSET_UNK_570, 0x570);
+    }
+
+    #[test]
+    fn da_en_rot_pakkun_c_layout() {
+        assert_eq!(DaEnRotPakkun::SIZE, 0x588);
+        assert_eq!(DaEnRotPakkun::OFFSET_MODEL_BLOCK, 0x524);
+        assert_eq!(DaEnRotPakkun::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnRotPakkun::OFFSET_MODEL_HOLDER, 0x544);
     }
 
     #[test]
