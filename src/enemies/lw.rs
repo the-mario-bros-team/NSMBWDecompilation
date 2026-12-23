@@ -462,7 +462,7 @@ pub unsafe fn fn_806e3eb0(this: usize) {
 /// # Confidence
 /// high - `addi r12,r3,0x5E4`, the `bl 0x802DCBFC`, and the `li r3,1`
 /// override are literal.
-pub unsafe fn fn_806e3be0(this: usize) -> u32 {
+pub unsafe fn da_en_lw_draw(this: usize) -> u32 {
     interface_call(this, this as u32, 0x5E4);
     1
 }

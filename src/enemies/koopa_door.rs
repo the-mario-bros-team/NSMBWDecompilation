@@ -3,7 +3,7 @@
 //! Derived from `dEn_c` (constructor 0x80094E80); own fields start at 0x524.
 //! It owns a heap allocator, a model, an animation holder (0x584) and two owner
 //! sub-objects (0x5E0, 0x60C) that the execute function ticks.
-//! Start at `da_en_koopa_door_c_class_init` for construction and `fn_80aafe00` for the per-frame body.
+//! Start at `da_en_koopa_door_c_class_init` for construction and `da_en_koopa_door_execute` for the per-frame body.
 //! The small `fn_80ab0xxx` helpers set the animation blend and play the two door sound effects.
 
 #![allow(unused_imports)]
@@ -199,7 +199,7 @@ pub unsafe fn fn_80ab0310(actor: usize) -> u32 {
 /// # Confidence
 /// high - every release call and offset is literal. The export prints the
 /// non-null test twice; the second test is redundant and is not repeated.
-pub unsafe fn fn_80ab0360(actor: usize, free_flag: i32) -> usize {
+pub unsafe fn da_en_koopa_door_destruct(actor: usize, free_flag: i32) -> usize {
     let door = DaEnKoopaDoor::at(actor);
     if actor != 0 {
         call2(ANM_MAT_CLR_DT, door.owner_b_addr(), 0xFFFF_FFFF);
@@ -289,7 +289,7 @@ pub unsafe fn da_en_koopa_door_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the three slots, both calls and the constant return are literal.
-pub unsafe fn fn_80aafe00(object: usize) -> u32 {
+pub unsafe fn da_en_koopa_door_execute(object: usize) -> u32 {
     let door = DaEnKoopaDoor::at(object);
     call1(
         vmethod(object + 0x394, 0, 0x10),

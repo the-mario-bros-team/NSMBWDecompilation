@@ -4618,7 +4618,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4618	d_basesNP	0x806e3910	0x80850f90	src/objects/lifts/lift_water_wheel.rs	fn_806e3910				free		noName			
 4619	d_basesNP	0x806e3940	0x80850fc0	src/objects/lifts/lift_water_wheel.rs	fn_806e3940				free		noName			
 4620	d_basesNP	0x806e3970	0x80850ff0	src/enemies/lw.rs	da_en_lw_c_class_init	daEnLw_c_classInit	daEnLw_c_classInit()		free	daEnLw_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_lift_wheel.h#L10 | reviewedE1:34806
-4621	d_basesNP	0x806e3be0	0x80851260	src/enemies/lw.rs	fn_806e3be0				free		noName			
+4621	d_basesNP	0x806e3be0	0x80851260	src/enemies/lw.rs	da_en_lw_draw				free		noName			
 4622	d_basesNP	0x806e3c50	0x808512d0	src/enemies/lw.rs	fn_806e3c50				free		noName			
 4623	d_basesNP	0x806e3ce0	0x80851360	src/enemies/lw.rs	fn_806e3ce0				free		noName			
 4624	d_basesNP	0x806e3d80	0x80851400	src/enemies/lw.rs	fn_806e3d80				free		noName			
@@ -4842,9 +4842,9 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 4842	d_basesNP	0x806f4b10	0x80862190	src/enemies/mega_hammer.rs	da_mega_hammer_execute_state_wait	daMegaHammer_c::executeState_Wait	daMegaHammer_c::executeState_Wait()	daMegaHammer_c	class	executeState_Wait	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mega_hammer.h#L31 | reviewedE1:34929
 4843	d_basesNP	0x806f4be0	0x80862260	src/enemies/mega_hammer.rs	da_mega_hammer_initialize_state_move	daMegaHammer_c::initializeState_Move	daMegaHammer_c::initializeState_Move()	daMegaHammer_c	class	initializeState_Move	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mega_hammer.h#L37 | reviewedE1:34930
 4844	d_basesNP	0x806f4c80	0x80862300	src/enemies/mega_hammer.rs	da_mega_hammer_execute_state_move	daMegaHammer_c::executeState_Move	daMegaHammer_c::executeState_Move()	daMegaHammer_c	class	executeState_Move	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_mega_hammer.h#L38 | reviewedE1:34932
-4845	d_basesNP	0x806f50a0	0x80862720	src/enemies/mega_hammer.rs	fn_806f50a0				free		noName			
-4846	d_basesNP	0x806f51c0	0x80862840	src/enemies/mega_hammer.rs	fn_806f51c0				free		noName			
-4847	d_basesNP	0x806f51f0	0x80862870	src/enemies/mega_hammer.rs	fn_806f51f0				free		noName			
+4845	d_basesNP	0x806f50a0	0x80862720	src/enemies/mega_hammer.rs	s_f_state_virtual_id_da_mega_hammer_destruct				free		noName			
+4846	d_basesNP	0x806f51c0	0x80862840	src/enemies/mega_hammer.rs	s_f_state_id_da_mega_hammer_execute_state				free		noName			
+4847	d_basesNP	0x806f51f0	0x80862870	src/enemies/mega_hammer.rs	s_f_state_id_da_mega_hammer_finalize_state				free		noName			
 4848	d_basesNP	0x806f5220	0x808628a0	src/objects/middle_bg_for_castle_ludwig.rs	class_init_806f5220	daMiddleBGForCastleLudwig_c_classInit	daMiddleBGForCastleLudwig_c_classInit()		free	daMiddleBGForCastleLudwig_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_middle_bg_for_castle_ludwig.h#L10 | reviewedE1:34933
 4849	d_basesNP	0x806f5250	0x808628d0	src/objects/bottom_bg_for_castle_ludwig.rs	class_init_806f5250	daBottomBGForCastleLudwig_c_classInit	daBottomBGForCastleLudwig_c_classInit()		free	daBottomBGForCastleLudwig_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_actors/d_a_middle_bg_for_castle_ludwig.h#L41 | reviewedE1:34934
 4850	d_basesNP	0x806f52a0	0x80862920	src/objects/middle_bg_for_castle_ludwig.rs	return_data_80377a04_806f52a0				free		noName			
@@ -8564,7 +8564,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 8564	d_enemiesNP	0x80a1b980	0x809be640	src/enemies/muncher.rs	fn_80a1b980				free		noName			
 8565	d_enemiesNP	0x80a1bb30	0x809be7f0	src/enemies/muncher.rs	fn_80a1bb30				free		noName			
 8566	d_enemiesNP	0x80a1bbd0	0x809be890	src/enemies/muncher.rs	da_en_black_pakkun_execute_state_ice_wait	daEnBlackPakkun_c::executeState_IceWait	daEnBlackPakkun_c::executeState_IceWait()	daEnBlackPakkun_c	class	executeState_IceWait	singleSource	community-reference-explicit-state-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_black_pakkun.h#L31 | reviewedE1:37223
-8567	d_enemiesNP	0x80a1bd10	0x809be9d0	src/enemies/muncher.rs	fn_80a1bd10				free		noName			
+8567	d_enemiesNP	0x80a1bd10	0x809be9d0	src/enemies/muncher.rs	da_en_black_pakkun_destruct				free		noName			
 8568	d_enemiesNP	0x80a1bda0	0x809bea60	src/enemies/muncher.rs	register_black_pakkun_states				free		noName			
 8569	d_enemiesNP	0x80a1bf60	0x809bec20	src/enemies/muncher.rs	s_f_state_virtual_id_da_en_black_pakkun_destruct				free		noName			
 8570	d_enemiesNP	0x80a1c080	0x809bed40	src/enemies/muncher.rs	s_f_state_id_da_en_black_pakkun_execute_state				free		noName			
@@ -9908,7 +9908,7 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 9908	d_enemiesNP	0x80a90b40	0x80a33800	src/enemies/jimen_pakkun.rs	da_en_jimen_pakkun_c_class_init	daEnJimenPakkun_c_classInit	daEnJimenPakkun_c_classInit()		free	daEnJimenPakkun_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_jimen_pakkun.h#L10 | reviewedE1:38214
 9909	d_enemiesNP	0x80a90c20	0x80a338e0	src/enemies/jimen_pakkun.rs	fn_80a90c20				free		noName			
 9910	d_enemiesNP	0x80a91280	0x80a33f40	src/enemies/jimen_pakkun.rs	s_f_state_virtual_id_da_en_jimen_pakkun_destruct				free		noName			
-9911	d_enemiesNP	0x80a912e0	0x80a33fa0	src/enemies/jimen_pakkun.rs	fn_80a912e0				free		noName			
+9911	d_enemiesNP	0x80a912e0	0x80a33fa0	src/enemies/jimen_pakkun.rs	s_f_state_virtual_id_da_en_jimen_pakkun_destruct_80a912e0				free		noName			
 9912	d_enemiesNP	0x80a91340	0x80a34000	src/enemies/jimen_pakkun.rs	return_data_803534ac_80a91340				free		noName			
 9913	d_enemiesNP	0x80a91350	0x80a34010	src/enemies/jimen_pakkun.rs	return_data_8035346c_80a91350				free		noName			
 9914	d_enemiesNP	0x80a91440	0x80a34100	src/enemies/jimen_pakkun.rs	fn_80a91440				free		noName			
@@ -10266,13 +10266,13 @@ ledgerLine	module	address	runtimeAddress	rustFile	currentName	chosenName	chosenD
 10266	d_enemiesNP	0x80aafcb0	0x80a52970	src/enemies/banzai_bill.rs	s_f_state_id_da_en_king_killer_execute_state				free		noName			
 10267	d_enemiesNP	0x80aafce0	0x80a529a0	src/enemies/banzai_bill.rs	s_f_state_id_da_en_king_killer_finalize_state				free		noName			
 10268	d_enemiesNP	0x80aafd10	0x80a529d0	src/enemies/koopa_door.rs	da_en_koopa_door_c_class_init	daEnKoopaDoor_c_classInit	daEnKoopaDoor_c_classInit()		free	daEnKoopaDoor_c_classInit	singleSource	community-reference-explicit-ordinary-or-factory-comment	single:reviewedE1	https://github.com/mkwcat/nsmbw-project/blob/116f1ec480b7ad5d50945ec46d69a6d767cf3f55/source/wiimj2d/d_bases/d_enemies/d_a_en_koopadoor.h#L9 | reviewedE1:38446
-10269	d_enemiesNP	0x80aafe00	0x80a52ac0	src/enemies/koopa_door.rs	fn_80aafe00				free		noName			
+10269	d_enemiesNP	0x80aafe00	0x80a52ac0	src/enemies/koopa_door.rs	da_en_koopa_door_execute				free		noName			
 10270	d_enemiesNP	0x80ab0180	0x80a52e40	src/enemies/koopa_door.rs	fn_80ab0180				free		noName			
 10271	d_enemiesNP	0x80ab01c0	0x80a52e80	src/enemies/koopa_door.rs	fn_80ab01c0				free		noName			
 10272	d_enemiesNP	0x80ab0270	0x80a52f30	src/enemies/koopa_door.rs	fn_80ab0270				free		noName			
 10273	d_enemiesNP	0x80ab02c0	0x80a52f80	src/enemies/koopa_door.rs	fn_80ab02c0				free		noName			
 10274	d_enemiesNP	0x80ab0310	0x80a52fd0	src/enemies/koopa_door.rs	fn_80ab0310				free		noName			
-10275	d_enemiesNP	0x80ab0360	0x80a53020	src/enemies/koopa_door.rs	fn_80ab0360				free		noName			
+10275	d_enemiesNP	0x80ab0360	0x80a53020	src/enemies/koopa_door.rs	da_en_koopa_door_destruct				free		noName			
 10276	d_enemiesNP	0x80ab0570	0x80a53230	src/enemies/kopone.rs	da_en_kopone_create				free		noName			
 10277	d_enemiesNP	0x80ab0870	0x80a53530	src/enemies/kopone.rs	fn_80ab0870				free		noName			
 10278	d_enemiesNP	0x80ab0c00	0x80a538c0	src/enemies/kopone.rs	da_en_teresa_create_ice_actor				free		noName			

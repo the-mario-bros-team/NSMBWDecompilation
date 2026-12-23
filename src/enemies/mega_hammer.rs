@@ -5,7 +5,7 @@
 //! the base fields (matrix 0x7C, position 0xAC, angle 0x100, collision 0x148, facing 0x348) carry the state.
 //! States: the wait state (`da_mega_hammer_execute_state_wait`) and the move state (`da_mega_hammer_execute_state_move`),
 //! entered through `da_mega_hammer_initialize_state_move`. Start there.
-//! `fn_806f50a0`, `fn_806f51c0` and `fn_806f51f0` belong to the state object, not the actor.
+//! `s_f_state_virtual_id_da_mega_hammer_destruct`, `s_f_state_id_da_mega_hammer_execute_state` and `s_f_state_id_da_mega_hammer_finalize_state` belong to the state object, not the actor.
 
 #![allow(unused_imports)]
 
@@ -185,7 +185,7 @@ pub unsafe fn da_mega_hammer_execute_state_move(this: usize) {
 ///
 /// # Confidence
 /// high - the guards and both callees are literal.
-pub unsafe fn fn_806f50a0(this: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_mega_hammer_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -220,7 +220,7 @@ pub unsafe fn fn_806f50a0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` / `bl 0x802DCBFC` is the
 /// whole body.
-pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_mega_hammer_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -247,7 +247,7 @@ pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
 /// chain must be valid.
 ///
 /// # Confidence
-/// high - `addi r12,r5,0x24` is the only difference from [`fn_806f51c0`], whose
+/// high - `addi r12,r5,0x24` is the only difference from [`s_f_state_id_da_mega_hammer_execute_state`], whose
 /// `+0x18` setup is likewise literal; both bodies end in `bl 0x802DCBFC`.
 
 /// Forwards the pre-draw call to the state interface's slot at +0x24 with the object as receiver.
@@ -273,9 +273,9 @@ pub unsafe fn fn_806f51c0(interface: usize, object: u32) -> u32 {
 /// chain must be valid.
 ///
 /// # Confidence
-/// high - `addi r12,r5,0x24` is the only difference from [`fn_806f51c0`], whose
+/// high - `addi r12,r5,0x24` is the only difference from [`s_f_state_id_da_mega_hammer_execute_state`], whose
 /// `+0x18` setup is likewise literal; both bodies end in `bl 0x802DCBFC`.
-pub unsafe fn fn_806f51f0(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_mega_hammer_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

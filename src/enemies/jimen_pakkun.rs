@@ -157,7 +157,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_destruct(state: u32, mode:
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
-pub unsafe fn fn_80a912e0(state: u32, mode: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_destruct_80a912e0(state: u32, mode: i32) -> u32 {
     if state != 0 {
         call2(S_STATE_ID_DT, state, 0);
         if mode > 0 {

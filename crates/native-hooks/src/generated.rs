@@ -57723,7 +57723,7 @@ unsafe fn n_806e3be0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::lw::fn_806e3be0(gprs[3] as usize) as u32
+        nsmbw::enemies::lw::da_en_lw_draw(gprs[3] as usize) as u32
     })
 }
 
@@ -60535,7 +60535,7 @@ unsafe fn n_806f50a0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::mega_hammer::fn_806f50a0(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::mega_hammer::s_f_state_virtual_id_da_mega_hammer_destruct(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -60547,7 +60547,7 @@ unsafe fn n_806f51c0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::mega_hammer::fn_806f51c0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::enemies::mega_hammer::s_f_state_id_da_mega_hammer_execute_state(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -60559,7 +60559,7 @@ unsafe fn n_806f51f0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::mega_hammer::fn_806f51f0(gprs[3] as usize, gprs[4] as u32) as u32
+        nsmbw::enemies::mega_hammer::s_f_state_id_da_mega_hammer_finalize_state(gprs[3] as usize, gprs[4] as u32) as u32
     })
 }
 
@@ -107204,7 +107204,7 @@ unsafe fn n_80a1bd10(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::muncher::fn_80a1bd10(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::muncher::da_en_black_pakkun_destruct(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 
@@ -124220,7 +124220,7 @@ unsafe fn n_80a912e0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::jimen_pakkun::fn_80a912e0(gprs[3] as u32, gprs[4] as i32) as u32
+        nsmbw::enemies::jimen_pakkun::s_f_state_virtual_id_da_en_jimen_pakkun_destruct_80a912e0(gprs[3] as u32, gprs[4] as i32) as u32
     })
 }
 
@@ -128739,7 +128739,7 @@ unsafe fn n_80aafe00(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::koopa_door::fn_80aafe00(gprs[3] as usize) as u32
+        nsmbw::enemies::koopa_door::da_en_koopa_door_execute(gprs[3] as usize) as u32
     })
 }
 
@@ -128815,7 +128815,7 @@ unsafe fn n_80ab0360(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::koopa_door::fn_80ab0360(gprs[3] as usize, gprs[4] as i32) as u32
+        nsmbw::enemies::koopa_door::da_en_koopa_door_destruct(gprs[3] as usize, gprs[4] as i32) as u32
     })
 }
 

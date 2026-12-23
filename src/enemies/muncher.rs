@@ -410,7 +410,7 @@ pub unsafe fn fn_80a1bb30(actor: usize) {
 ///
 /// # Confidence
 /// high - the teardown chain is explicit, matching [`da_en_gake_noko_destruct`].
-pub unsafe fn fn_80a1bd10(actor: usize, free: i32) -> usize {
+pub unsafe fn da_en_black_pakkun_destruct(actor: usize, free: i32) -> usize {
     let pakkun = DaEnBlackPakkun::at(actor);
     if actor != 0 {
         call2(ANM_TEX_PAT_DT, pakkun.tex_pat_addr(), 0xFFFF_FFFF);

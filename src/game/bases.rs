@@ -1063,10 +1063,10 @@
 //! tween [`execute_state_play_806f92f0`], the restart [`initialize_state_show_result_806f93b0`] and the four-state driver
 //! [`execute_state_show_result_806f9410`]. Around it the pass takes six identical
 //! `0x8015F800`+`0x802B9280` state destructors ([`da_manta_mgr2_create_806f2cd0`],
-//! [`fn_806f50a0`], [`fn_806f5f00`], [`fn_806f7280`], [`fn_806f8d50`],
+//! [`s_f_state_virtual_id_da_mega_hammer_destruct`], [`fn_806f5f00`], [`fn_806f7280`], [`fn_806f8d50`],
 //! [`fn_806f8d90`]), two heap-allocating wrappers
 //! ([`class_init_806f7400`]/[`class_init_806fc9c0`]), six `0x802DCBFC` in-place forwarders
-//! ([`fn_806f51c0`]/[`fn_806f51f0`], [`fn_806f8a10`]/[`fn_806f8a40`],
+//! ([`s_f_state_id_da_mega_hammer_execute_state`]/[`s_f_state_id_da_mega_hammer_finalize_state`], [`fn_806f8a10`]/[`fn_806f8a40`],
 //! [`fn_806f9860`]/[`fn_806f9890`]) and five balloon/vehicle members: the two
 //! mirror toggles [`execute_state_show_rule_wait_806f68f0`]/[`execute_state_move_806f6990`], the frame-change gate
 //! [`rearm_movers_806f7940`], the position-to-mover writer [`sync_mover_position_806f7a40`], the
