@@ -42087,3 +42087,543 @@ pub unsafe fn fn_80259360(this: usize) {
     }
     call1(0x8024_d5e0, 4);
 }
+
+// ---------------------------------------------------------------------------
+// Functions the earlier passes left without a body (found by walking the listing).
+// ---------------------------------------------------------------------------
+/// External-interrupt handler for the memory interface: clears the status register, calls the handler installed for exception 15, then the unhandled-exception report.
+///
+/// # Original
+/// - `0x801B2620` (72 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// medium - the trailing argument registers pass through the handler call.
+pub unsafe fn fn_801b2620(_exception: u32, context: u32) {
+    const MI: usize = 0xCC00_0000;
+    const HANDLER_TABLE: usize = 0x8039_0000 - 0x1A70;
+    let cause = crate::platform::read_u16(MI + 0x401E) as u32;
+    let high = crate::platform::read_u16(MI + 0x4024) as u32;
+    let low = crate::platform::read_u16(MI + 0x4022) as u32;
+    let address = (low & 0xFC00_FFFF) | ((high << 16) & 0x03FF_0000);
+    crate::platform::write_u16(MI + 0x4020, 0);
+    let handler = crate::platform::read_u32(HANDLER_TABLE + 0x3C) as usize;
+    if handler != 0 {
+        crate::platform::call5(handler, 15, context, cause, address, high);
+    }
+    crate::platform::call5(0x801A_D8A0, 15, context, cause, address, high);
+}
+
+/// Clears the word at `r13-0x4F54` and returns 0.
+///
+/// # Original
+/// - `0x801B6BC0` (16 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801b6bc0() -> u32 {
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4F54), 0);
+    0
+}
+
+/// Calls the event hook at `0x801B6D60` with event 0.
+///
+/// # Original
+/// - `0x801B6D50` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801b6d50() {
+    crate::platform::call2(0x801B_6D60, 0, 0);
+}
+
+/// Hands back `value` through `out` when given and clears the word at `r13-0x4F1C`.
+///
+/// # Original
+/// - `0x801B7C10` (28 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_801b7c10(value: u32, out: usize) -> u32 {
+    if out != 0 {
+        crate::platform::write_u32(out, value);
+    }
+    crate::platform::write_u32(crate::runtime::os::sda(-0x4F1C), 0);
+    0
+}
+
+/// Runs the twenty-step loop of `0x801B6A40` calls with a 0x494-byte work area, then shuts that work down again.
+///
+/// # Original
+/// - `0x801B8160` (236 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// medium - the work area is a stack buffer in the original; its guest address differs here.
+pub unsafe fn fn_801b8160() -> u32 {
+    const WORK_SIZE: usize = 1172;
+    let mut work = crate::platform::GuestLocal::new([0u8; WORK_SIZE]);
+    let work_slot = crate::runtime::os::sda(-0x4F10);
+    let address = work.as_mut_ptr() as u32;
+    crate::platform::write_u32(work_slot, address);
+    crate::platform::call3(0x8000_46B4, address, 0, WORK_SIZE as u32);
+    let handle = crate::platform::call1(0x8019_F0B0, 0x801B_7E60);
+    let current = crate::platform::read_u32(work_slot) as usize;
+    crate::platform::write_u32(current + 0x490, handle);
+    for step in 0..0x14u32 {
+        let level = (step / 5 + 1).min(7);
+        crate::platform::call0(0x801B_CCF0);
+        crate::platform::call3(0x801B_6A40, 1, level, level);
+    }
+    crate::platform::call1(0x8019_F0B0, 0);
+    crate::platform::call1(0x801B_DE50, 1);
+    crate::platform::call0(0x801B_DCB0);
+    let token = crate::runtime::os::disable_interrupts();
+    if crate::platform::read_u32(crate::runtime::os::sda(-0x4F0C)) != 0 {
+        crate::platform::call0(0x801B_8020);
+    }
+    crate::runtime::os::restore_interrupts(token);
+    crate::platform::call0(0x801B_3B00);
+    0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x802447B0` (80 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802447b0(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8558 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80244910` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80244910(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8570 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F8558 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80245DB0` (80 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80245db0(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F85C0 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80245F10` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80245f10(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F85D8 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F85C0 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80247560` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80247560(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8640 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F8628 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80249420` (80 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80249420(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F8690 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Tells whether the type word at `type_info` is one of this class or its bases.
+///
+/// # Original
+/// - `0x80249580` (104 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80249580(_this: usize, type_info: usize) -> bool {
+    if crate::platform::read_u32(type_info) == 0x802F86A0 {
+        return true;
+    }
+    if crate::platform::read_u32(type_info) == 0x802F8690 {
+        return true;
+    }
+    let id = crate::platform::read_u32(type_info);
+    id == 0x802F8700 || id == 0x802F86F0
+}
+
+/// Returns entry `index` of the 16-byte table at `0x803DEE00`, or 0 past the count at `r13-0x49DC`.
+///
+/// # Original
+/// - `0x8024A3A0` (40 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_8024a3a0(index: u32) -> u32 {
+    if index < crate::platform::read_u32(crate::runtime::os::sda(-0x49DC)) {
+        0x803D_EE00u32.wrapping_add(index << 4)
+    } else {
+        0
+    }
+}
+
+/// Sets a matrix to identity unless the pointer is null.
+///
+/// # Original
+/// - `0x8024B010` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_8024b010(matrix: usize) {
+    if matrix != 0 {
+        crate::platform::call1(0x801C_04D0, matrix as u32);
+    }
+}
+
+/// Clears the word at `out`.
+///
+/// # Original
+/// - `0x8024B0D0` (12 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_8024b0d0(out: usize) {
+    crate::platform::write_u32(out, 0);
+}
+
+/// Orders two sort records by the halfword at `+4`, then descending by the float at `+0`.
+///
+/// # Original
+/// - `0x80252940` (60 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80252940(a: usize, b: usize) -> bool {
+    let key_b = crate::platform::read_u16(b + 4);
+    let key_a = crate::platform::read_u16(a + 4);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let value_a = crate::platform::read_f32(a);
+    let value_b = crate::platform::read_f32(b);
+    value_a > value_b
+}
+
+/// Orders two sort records by the halfword at `+4`, the float at `+0` and then the halfword at `+8`.
+///
+/// # Original
+/// - `0x80252980` (100 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80252980(a: usize, b: usize) -> bool {
+    let key_b = crate::platform::read_u16(b + 4);
+    let key_a = crate::platform::read_u16(a + 4);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let value_a = crate::platform::read_f32(a);
+    let value_b = crate::platform::read_f32(b);
+    if value_a < value_b {
+        return true;
+    }
+    if value_a != value_b {
+        return false;
+    }
+    let tie_a = crate::platform::read_u16(a + 8);
+    let tie_b = crate::platform::read_u16(b + 8);
+    tie_a < tie_b
+}
+
+/// Copies a three-float vector into the held object at `+0x74` and clears bit 3 of its flag word `+0x70`.
+///
+/// # Original
+/// - `0x80253950` (52 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80253950(holder: usize, vector: usize) {
+    let object = crate::platform::read_u32(holder) as usize;
+    if object == 0 {
+        return;
+    }
+    let value = crate::platform::read_f32(vector + 0x0);
+    crate::platform::write_f32(object + 0x74, value);
+    let value = crate::platform::read_f32(vector + 0x4);
+    crate::platform::write_f32(object + 0x78, value);
+    let value = crate::platform::read_f32(vector + 0x8);
+    crate::platform::write_f32(object + 0x7C, value);
+    let flags = crate::platform::read_u32(object + 0x70);
+    crate::platform::write_u32(object + 0x70, flags & !8);
+}
+
+/// Updates one of three parameter groups of the held object from a tagged record, marking the group valid in the flag word `+0x70`; does nothing when the values are already current.
+///
+/// # Original
+/// - `0x802539C0` (540 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802539c0(holder: usize, params: usize) {
+    const FLAGS: usize = 0x70;
+    const UPDATE_BITS: u32 = 7;
+    const STALE: u32 = 8;
+    let object = crate::platform::read_u32(holder) as usize;
+    if object == 0 {
+        return;
+    }
+    // does the float at `source` differ from the one stored at `field`?
+    let differs = |source: usize, field: usize| {
+        let new = crate::platform::read_f32(params + source);
+        let old = crate::platform::read_f32(object + field);
+        new != old
+    };
+    let load = |source: usize| crate::platform::read_f32(params + source);
+    let store = |field: usize, value: f32| crate::platform::write_f32(object + field, value);
+    match crate::platform::read_u32(params) {
+        0 => {
+            if crate::platform::read_u32(object + FLAGS) & 1 != 0
+                && !(differs(4, 0x80) || differs(8, 0x84) || differs(0xC, 0x88))
+                && !(differs(0x10, 0x8C) || differs(0x14, 0x90) || differs(0x18, 0x94))
+            {
+                return;
+            }
+            let flags = crate::platform::read_u32(object + FLAGS);
+            let a = load(4);
+            let b = load(8);
+            let flags = (flags & !UPDATE_BITS) | 1;
+            crate::platform::write_u32(object + FLAGS, flags);
+            let c = load(0xC);
+            store(0x80, a);
+            let d = load(0x10);
+            store(0x84, b);
+            let e = load(0x14);
+            store(0x88, c);
+            let g = load(0x18);
+            store(0x8C, d);
+            store(0x90, e);
+            store(0x94, g);
+            crate::platform::write_u32(object + FLAGS, flags & !STALE);
+        }
+        1 => {
+            if crate::platform::read_u32(object + FLAGS) & 2 != 0
+                && !(differs(0x1C, 0x98) || differs(0x20, 0x9C) || differs(0x24, 0xA0))
+            {
+                return;
+            }
+            let flags = crate::platform::read_u32(object + FLAGS);
+            let a = load(0x1C);
+            let b = load(0x20);
+            let flags = (flags & !UPDATE_BITS) | 2;
+            crate::platform::write_u32(object + FLAGS, flags);
+            let c = load(0x24);
+            store(0x98, a);
+            store(0x9C, b);
+            store(0xA0, c);
+            crate::platform::write_u32(object + FLAGS, flags & !STALE);
+        }
+        2 => {
+            if crate::platform::read_u32(object + FLAGS) & 4 != 0
+                && !(differs(0x10, 0x8C) || differs(0x14, 0x90) || differs(0x18, 0x94))
+                && !differs(0x28, 0xA4)
+            {
+                return;
+            }
+            let flags = crate::platform::read_u32(object + FLAGS);
+            let a = load(0x10);
+            let b = load(0x14);
+            let flags = (flags & !UPDATE_BITS) | 4;
+            crate::platform::write_u32(object + FLAGS, flags);
+            let c = load(0x18);
+            store(0x8C, a);
+            let d = load(0x28);
+            store(0x90, b);
+            store(0x94, c);
+            store(0xA4, d);
+            crate::platform::write_u32(object + FLAGS, flags & !STALE);
+        }
+        _ => {}
+    }
+}
+
+/// Sets or clears bit `0x100` of the held object's flag word.
+///
+/// # Original
+/// - `0x80253E20` (52 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80253e20(holder: usize, enable: u32) {
+    let object = crate::platform::read_u32(holder) as usize;
+    if object == 0 {
+        return;
+    }
+    let flags = crate::platform::read_u32(object + 0x70);
+    let flags = if enable == 1 { flags | 0x100 } else { flags & !0x100 };
+    crate::platform::write_u32(object + 0x70, flags);
+}
+
+/// Empty function.
+///
+/// # Original
+/// - `0x802577C0` (4 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802577c0() {
+}
+
+/// Orders two records by byte `+0xD0`, then descending by the float at `+0x98`.
+///
+/// # Original
+/// - `0x802596E0` (64 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_802596e0(a: usize, b: usize) -> bool {
+    let key_a = crate::platform::read_u8(a + 0xD0);
+    let key_b = crate::platform::read_u8(b + 0xD0);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let depth_a = crate::platform::read_f32(a + 0x98);
+    let depth_b = crate::platform::read_f32(b + 0x98);
+    depth_a > depth_b
+}
+
+/// Orders two records by byte `+0xD1`, then by the float at `+0x98`.
+///
+/// # Original
+/// - `0x80259720` (64 bytes).
+///
+/// # Safety
+/// The pointers and globals the body names must be valid guest memory.
+///
+/// # Confidence
+/// high - transcribed from the listing.
+pub unsafe fn fn_80259720(a: usize, b: usize) -> bool {
+    let key_a = crate::platform::read_u8(a + 0xD1);
+    let key_b = crate::platform::read_u8(b + 0xD1);
+    if key_a != key_b {
+        return key_a < key_b;
+    }
+    let depth_a = crate::platform::read_f32(a + 0x98);
+    let depth_b = crate::platform::read_f32(b + 0x98);
+    depth_a < depth_b
+}
