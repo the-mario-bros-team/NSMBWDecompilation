@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, WmBossBaseUnk420};
 use super::engine::*;
 
 /// `"?fff?"`
@@ -369,15 +369,16 @@ pub unsafe fn fn_807885d0(actor: usize) {
         return;
     }
     let model = boss_base.unk_420() as usize;
+    let boss_member = WmBossBaseUnk420::at(model);
     let mut point = crate::platform::GuestLocal::new( [
         body.pos().x().to_bits(),
         body.pos().y().to_bits(),
         body.pos().z().to_bits(),
     ]);
-    let amount = platform::read_f32(model + 0x18) as i32;
+    let amount = boss_member.unk_18() as i32;
     call_f32x3_u32x4(
         crate::platform::rel(0x8078_8B50),
-        platform::read_f32(model + 0x1C),
+        boss_member.unk_1c(),
         platform::read_f32(crate::platform::rel(0x807C_FA50)),
         platform::read_f32(crate::platform::rel(0x807C_FA50)),
         actor as u32,
@@ -807,13 +808,14 @@ pub unsafe fn fn_807886e0(this: usize, command: i32, run_first: i32) {
     if command == 0x2A {
         if abi_call1!(crate::platform::rel(0x8078_9A60), this) != 0 && abi_call1!(crate::platform::rel(0x8078_8CB0), this) != 0 {
             let record = boss_base.unk_420() as usize;
+    let boss_member = WmBossBaseUnk420::at(record);
             abi_call5!(
                 S_LIB_ADD_CALC_ANGLE,
                 (this + 0x102) as u32,
                 0u32,
-                platform::read_u16(record + 0x20) as i16 as i32 as u32,
-                platform::read_u16(record + 0x22) as i16 as i32 as u32,
-                platform::read_u16(record + 0x24) as i16 as i32 as u32
+                boss_member.unk_20() as i16 as i32 as u32,
+                boss_member.unk_22() as i16 as i32 as u32,
+                boss_member.unk_24() as i16 as i32 as u32
             );
             // observed: the angle mirror is written before the zero test.
             let angle = body.angle().y() as u16;
@@ -1062,7 +1064,8 @@ pub unsafe fn fn_80787bd0(this: usize) -> u32 {
 
     let kind = fbase.params() & 0xFF;
     let param = boss_base.unk_420() as usize;
-    let one = platform::read_f32(param + 4);
+    let boss_member = WmBossBaseUnk420::at(param);
+    let one = boss_member.unk_4();
     body.scale().set_x(one);
     body.scale().set_y(one);
     body.scale().set_z(one);
@@ -1522,15 +1525,16 @@ pub unsafe fn fn_80789790(this: usize) {
             let mut feedback = crate::platform::GuestLocal::new( [point[0], point[1], point[2]]);
             let mut target = crate::platform::GuestLocal::new( [point[0], point[1], point[2]]);
             let model = boss_base.unk_420() as usize;
+    let boss_member = WmBossBaseUnk420::at(model);
             call_f32x3_u32x4(
                 crate::platform::rel(0x8078_8B50),
-                platform::read_f32(model + 0x14),
+                boss_member.unk_14(),
                 platform::read_f32(crate::platform::rel(0x807C_FA68)), // observed: 0.5
                 platform::read_f32(crate::platform::rel(0x807C_FA50)), // observed: 1.0
                 this as u32,
                 target.as_mut_ptr() as u32,
                 // observed: `fctiwz` of the float at model+0x10.
-                (platform::read_f32(model + 0x10) as i32) as u32,
+                (boss_member.unk_10() as i32) as u32,
                 0,
             );
             fn_80789990(this, 0, feedback.as_mut_ptr() as usize, 0);

@@ -14,7 +14,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCourseSelectManager, DCsSeqMng, DInfo, DWCamera, DWmDemoActor, DaWmPlayer, SceneA18C};
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DCsSeqMng, DInfo, DWCamera, DWmDemoActor, DaWmPlayer, SceneA18C, WmPlayerUnk1d0, WmPlayerUnk29c};
 use crate::world_map::engine::*;
 
 /// `"character_SV"`
@@ -646,7 +646,8 @@ pub unsafe fn fn_80795c40(this: usize) {
     let player_view = DaWmPlayer::at(this);
     let body = DBaseActor::at(this);
     let player = player_view.unk_1d0() as usize;
-    let character = platform::read_u8(player + 0x152) as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(player);
+    let character = member_1d0.unk_152() as usize;
     let record = 0x8031_D3C0 + character * 0xC;
     // observed 0x80795C58..0x80795C7C: r3 is still `this`
     // (`dWmDemoActor_c::CalcShadow(float, float, float, float)`).
@@ -1108,13 +1109,14 @@ pub unsafe fn fn_807986b0(this: usize) {
     let mut y = platform::read_f32(spawned + 0xB0) + platform::read_f32(crate::platform::rel(0x807D_01A4));
     let z = platform::read_u32(spawned + 0xB4);
     let player = player_view.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(player);
     call_f64_u32x4(
         D_WM_SE_MANAGER_PLAY_PLY_SOUND,
         platform::read_f32(crate::platform::rel(0x807D_0160)) as f64,
         platform::read_u32(0x8042_A27C),
         7,
-        platform::read_u8(player + 0x151) as u32,
-        platform::read_u8(player + 0x152) as u32,
+        member_1d0.unk_151() as u32,
+        member_1d0.unk_152() as u32,
     );
     y -= platform::read_f32(0x8042_D0BC);
     player_view.set_unk_1fc(f32::from_bits(x));
@@ -1181,13 +1183,14 @@ pub unsafe fn fn_807987e0(actor: usize) {
     }
 
     let player = player_view.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(player);
     call_f64_u32x4(
         D_WM_SE_MANAGER_PLAY_PLY_SOUND,
         platform::read_f32(crate::platform::rel(0x807D_0160)) as f64,
         platform::read_u32(0x8042_A27C),
         7,
-        platform::read_u8(player + 0x151) as u32,
-        platform::read_u8(player + 0x152) as u32,
+        member_1d0.unk_151() as u32,
+        member_1d0.unk_152() as u32,
     );
 
     let scene = platform::read_u32(0x8042_A18C) as usize;
@@ -1446,12 +1449,13 @@ pub unsafe fn fn_8079e4e0(this: usize) {
     if abi_call1!(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, this) != 0 {
         abi_call3!(crate::platform::rel(0x8079_9960), this, 0xD, 0xFFFF_FFFF);
         let player = player_view.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(player);
         abi_call4!(
             crate::platform::rel(0x8079_EE70),
             player_view.unk_22c(),
             body.pos().addr,
-            platform::read_u8(player + 0x151) as u32,
-            platform::read_u8(player + 0x152) as u32
+            member_1d0.unk_151() as u32,
+            member_1d0.unk_152() as u32
         );
         actor_method0(this, 0x68);
     }
@@ -1585,7 +1589,8 @@ pub unsafe fn fn_8079edd0(this: usize, effect: u32) {
 pub unsafe fn da_wm_player_vt_0x78(this: usize, flag: u32) {
     let player = DaWmPlayer::at(this);
     let layout = player.unk_29c() as usize;
-    player.set_unk_308(((platform::read_u32(layout + 0x78) >> 4) & 1) as u8);
+    let member_29c = WmPlayerUnk29c::at(layout);
+    player.set_unk_308(((member_29c.unk_78() >> 4) & 1) as u8);
     abi_call3!(crate::platform::rel(0x80C5_6270), layout, 0x10, 0);
     abi_call2!(0x800F_DD40, this, flag);
 }
@@ -3079,7 +3084,8 @@ pub unsafe fn fn_80797d30(this: usize) {
     // observed: arm C - the selection probe accepts the current record id.
     if abi_call2!(crate::platform::rel(0x8079_A7D0), this, player.unk_22c()) != 0 {
         let controller = player.unk_29c() as usize;
-        if platform::read_u32(controller + 0x70) & 0x40 != 0 {
+    let member_29c = WmPlayerUnk29c::at(controller);
+        if member_29c.unk_70() & 0x40 != 0 {
             body.prev_pos().set_x(body.pos().x());
             body.prev_pos().set_y(body.pos().y());
             body.prev_pos().set_z(body.pos().z());
@@ -3231,8 +3237,9 @@ pub unsafe fn fn_8079a930(this: usize, course: u32, mask: u32) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let ability = player.unk_29c() as usize;
+    let member_29c = WmPlayerUnk29c::at(ability);
     let bit = abi_call2!(crate::platform::rel(0x80C5_6B20), ability, mask);
-    let self_bit = (platform::read_u32(ability + 0x70) & bit) != 0;
+    let self_bit = (member_29c.unk_70() & bit) != 0;
     let node = player.unk_22c() as i32;
     let route = scene + world_scene.unk_338c() as usize * 0x16518 + 0x3394;
 
@@ -3475,8 +3482,9 @@ pub unsafe fn da_wm_player_vt_0x60(this: usize, arg: u32, flag: u32) {
 pub unsafe fn fn_80796a10(this: usize) {
     let player = DaWmPlayer::at(this);
     let ability = player.unk_29c() as usize;
+    let member_29c = WmPlayerUnk29c::at(ability);
     player.set_unk_18c(0);
-    if ability != 0 && platform::read_u32(ability + 0x74) == 0 {
+    if ability != 0 && member_29c.unk_74() == 0 {
         player.set_unk_290(4);
     }
     if (player.unk_259() & 0x10) != 0 {
@@ -4381,12 +4389,13 @@ pub unsafe fn fn_8079e680(this: usize) {
         return;
     }
     let config = player.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(config);
     abi_call4!(
         crate::platform::rel(0x8079_EE70),
         player.unk_22c(),
         body.pos().addr,
-        platform::read_u8(config + 0x151),
-        platform::read_u8(config + 0x152)
+        member_1d0.unk_151(),
+        member_1d0.unk_152()
     );
     let countdown = player.unk_2c0() as u32;
     if countdown == 0 {
@@ -4821,8 +4830,9 @@ pub unsafe fn fn_8079ac60(this: usize, course: u32, mask: u32) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let ability = player.unk_29c() as usize;
+    let member_29c = WmPlayerUnk29c::at(ability);
     let bit = abi_call2!(crate::platform::rel(0x80C5_6B20), ability, mask);
-    let self_bit = (platform::read_u32(ability + 0x70) & bit) != 0;
+    let self_bit = (member_29c.unk_70() & bit) != 0;
     let node = player.unk_22c() as i32;
     let route = scene + world_scene.unk_338c() as usize * 0x16518 + 0x3394;
 
@@ -4899,6 +4909,7 @@ pub unsafe fn fn_80795aa0(this: usize) {
     let scene = platform::read_u32(0x8042_A1AC) as usize;
     let seq_mng = DCsSeqMng::at(scene);
     let owner = player.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(owner);
 
     if call0_ret(crate::platform::rel(0x8079_B110)) != 0 {
         // observed: the entries are { offset 0, index -1, handler }, so only the
@@ -4921,7 +4932,7 @@ pub unsafe fn fn_80795aa0(this: usize) {
     if !submit {
         submit = call_f32x2_u32x2(
             0x8010_0CA0,
-            platform::read_f32(owner + 0x58),
+            member_1d0.unk_58(),
             call_f32_1(BANM_GET_FRAME, (owner + 0x28) as u32),
             player.unk_2e0(),
             player.unk_250() as u32,
@@ -4937,8 +4948,8 @@ pub unsafe fn fn_80795aa0(this: usize) {
                 player.unk_2e0(),
                 (player.unk_250() as u32)
             ),
-            platform::read_u8(owner + 0x151) as u32,
-            platform::read_u8(owner + 0x152) as u32,
+            member_1d0.unk_151() as u32,
+            member_1d0.unk_152() as u32,
         );
     }
 
@@ -4950,8 +4961,8 @@ pub unsafe fn fn_80795aa0(this: usize) {
                 platform::read_u32(0x8042_A27C),
                 0x0Bu32,
                 0u32,
-                platform::read_u8(owner + 0x151) as u32,
-                platform::read_u8(owner + 0x152) as u32
+                member_1d0.unk_151() as u32,
+                member_1d0.unk_152() as u32
             );
             player.set_unk_1c8(handle as i32);
         }
@@ -4961,7 +4972,7 @@ pub unsafe fn fn_80795aa0(this: usize) {
 
     // observed: `frsp` follows the call, so the value is rounded to `f32`
     // before the three stores; the local copies are the `stfs` to `0x8/0xC/0x10(r1)`.
-    let scale = call_f32_1(0x8010_0A00, platform::read_u8(owner + 0x152) as u32);
+    let scale = call_f32_1(0x8010_0A00, member_1d0.unk_152() as u32);
     player.set_unk_2e4(scale);
     player.set_unk_2e8(scale);
     player.set_unk_2ec(scale);
@@ -5145,12 +5156,13 @@ pub unsafe fn fn_8079e030(this: usize, position: usize, listener: usize) {
     abi_call3!(crate::platform::rel(0x8079_9960), this, 4, 0xFFFF_FFFF);
 
     let config = player.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(config);
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
         platform::read_u32(0x8042_A27C),
         8,
-        platform::read_u8(config + 0x151) as u32,
-        platform::read_u8(config + 0x152) as u32
+        member_1d0.unk_151() as u32,
+        member_1d0.unk_152() as u32
     );
 
     let mode = player.unk_27c();
@@ -5395,7 +5407,8 @@ pub unsafe fn fn_8079b3f0(this: usize) {
 
     if player.unk_1ac() < 0 {
         let view = player.unk_1d0() as usize;
-        let character = platform::read_u8(view + 0x151) as u32;
+    let member_1d0 = WmPlayerUnk1d0::at(view);
+        let character = member_1d0.unk_151() as u32;
         let origin = vmethod0(view, 0x28);
         let player_scale = abi_call1!(0x8010_0A50, character);
         let variant = abi_call1!(0x8010_0970, animation);
@@ -6747,7 +6760,8 @@ pub unsafe fn da_wm_player_undef_80904810(this: usize) {
 
     let scene = platform::read_u32(0x8042_A18C);
     let record = player.unk_29c() as usize;
-    platform::write_u8(record + 0x6C, 0);
+    let member_29c = WmPlayerUnk29c::at(record);
+    member_29c.set_unk_6c(0);
 
     let key = match mode {
         0 => Some(3u32),
@@ -6907,11 +6921,12 @@ pub unsafe fn fn_8079e1e0(this: usize) -> u32 {
         }
     } else {
         let config = player.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(config);
         crate::platform::in_frame(crate::platform::rel(0x8079_EE70u32), || fn_8079ee70(
             player.unk_22c(),
             body.pos().addr,
-            platform::read_u8(config + 0x151) as u32,
-            platform::read_u8(config + 0x152) as u32,
+            member_1d0.unk_151() as u32,
+            member_1d0.unk_152() as u32,
         ));
         let state = if call0_ret(0x800F_C040) == 0 {
             3u32
@@ -7077,6 +7092,7 @@ pub unsafe fn fn_8079ef20(this: usize) {
     }
 
     let camera = player.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(camera);
     // observed: `0x80105060` is reached with `f1` and four integer registers;
     // the translated twin `fn_807986b0` models the same helper as `f64` in f1.
     call_f64_u32x4(
@@ -7084,15 +7100,15 @@ pub unsafe fn fn_8079ef20(this: usize) {
         platform::read_f32(crate::platform::rel(0x807D_0160)) as f64,
         platform::read_u32(0x8042_A27C),
         5,
-        platform::read_u8(camera + 0x151) as u32,
-        platform::read_u8(camera + 0x152) as u32,
+        member_1d0.unk_151() as u32,
+        member_1d0.unk_152() as u32,
     );
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
         platform::read_u32(0x8042_A27C),
         1,
-        platform::read_u8(camera + 0x151) as u32,
-        platform::read_u8(camera + 0x152) as u32
+        member_1d0.unk_151() as u32,
+        member_1d0.unk_152() as u32
     );
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_SOUND,
@@ -7194,9 +7210,10 @@ pub unsafe fn fn_8079f390(this: usize) -> u32 {
         let _record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, scene + index * 0x16518 + 0x3394, id);
 
         let source = player.unk_29c() as usize;
-        platform::write_f32(crate::platform::rel(0x80C7_1158), platform::read_f32(source + 0x24));
-        platform::write_f32(crate::platform::rel(0x80C7_115C), platform::read_f32(source + 0x28));
-        platform::write_f32(crate::platform::rel(0x80C7_1160), platform::read_f32(source + 0x2C));
+    let member_29c = WmPlayerUnk29c::at(source);
+        platform::write_f32(crate::platform::rel(0x80C7_1158), member_29c.unk_24());
+        platform::write_f32(crate::platform::rel(0x80C7_115C), member_29c.unk_28());
+        platform::write_f32(crate::platform::rel(0x80C7_1160), member_29c.unk_2c());
 
         abi_call4!(crate::platform::rel(0x8079_F790), this, record_id, selection, 0xFF)
     } else {
@@ -7309,12 +7326,13 @@ pub unsafe fn fn_8079bc10(kind: u32) {
     abi_call2!(0x800F_6410, root, 0x8037_7DEC);
     abi_call3!(crate::platform::rel(0x8079_9960), root, index, 0xFFFF_FFFFu32);
     let interface = wm_player.unk_1d0() as usize;
+    let member_1d0 = WmPlayerUnk1d0::at(interface);
     abi_call4!(
         D_WM_SE_MANAGER_PLAY_PLY_VOICE,
         platform::read_u32(0x8042_A27C),
         0xC,
-        platform::read_u8(interface + 0x151) as u32,
-        platform::read_u8(interface + 0x152) as u32
+        member_1d0.unk_151() as u32,
+        member_1d0.unk_152() as u32
     );
     while node != 0 {
         if platform::read_u8(node + 0x124) != 0 {
@@ -7456,9 +7474,10 @@ pub unsafe fn fn_8079f500(this: usize) {
     info.set_unk_58(selection & 0xFF);
 
     let anchor = player.unk_29c() as usize;
-    platform::write_f32(crate::platform::rel(0x80C7_1158), platform::read_f32(anchor + 0x24));
-    platform::write_f32(crate::platform::rel(0x80C7_115C), platform::read_f32(anchor + 0x28));
-    platform::write_f32(crate::platform::rel(0x80C7_1160), platform::read_f32(anchor + 0x2C));
+    let member_29c = WmPlayerUnk29c::at(anchor);
+    platform::write_f32(crate::platform::rel(0x80C7_1158), member_29c.unk_24());
+    platform::write_f32(crate::platform::rel(0x80C7_115C), member_29c.unk_28());
+    platform::write_f32(crate::platform::rel(0x80C7_1160), member_29c.unk_2c());
     crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || da_wm_player_start_game(this, world, selection & 0xFF, 0xFF));
 }
 
