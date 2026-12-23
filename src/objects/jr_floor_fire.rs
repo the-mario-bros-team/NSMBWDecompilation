@@ -8,6 +8,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaJrFloorFire};
 
 /// Allocates `0x790` bytes and constructs an unnamed actor with two
 /// transform blocks.
@@ -43,22 +44,22 @@ pub unsafe fn fn_806a8590() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80094E80.
         abi_call1!(0x8009_4E80, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_3288));
-        abi_call1!(0x802D_7AA0, actor + 0x524);
-        platform::write_u32(actor + 0x638, 0);
-        platform::write_u32(actor + 0x63C, 0);
-        platform::write_u8(actor + 0x640, 0);
-        platform::write_u8(actor + 0x641, 0);
-        platform::write_u32(actor + 0x644, 0);
-        platform::write_u32(actor + 0x648, 0);
-        platform::write_u32(actor + 0x524, 0x8031_0ED8);
-        abi_call1!(0x802D_7AA0, actor + 0x64C);
-        platform::write_u32(actor + 0x760, 0);
-        platform::write_u32(actor + 0x764, 0);
-        platform::write_u8(actor + 0x768, 0);
-        platform::write_u8(actor + 0x769, 0);
-        platform::write_u32(actor + 0x76C, 0);
-        platform::write_u32(actor + 0x770, 0);
-        platform::write_u32(actor + 0x64C, 0x8031_0ED8);
+        abi_call1!(0x802D_7AA0, actor + DaJrFloorFire::OFFSET_UNK_524);
+        DaJrFloorFire::at(actor).set_unk_638(0);
+        DaJrFloorFire::at(actor).set_unk_63c(0);
+        DaJrFloorFire::at(actor).set_unk_640(0);
+        DaJrFloorFire::at(actor).set_unk_641(0);
+        DaJrFloorFire::at(actor).set_unk_644(0);
+        DaJrFloorFire::at(actor).set_unk_648(0);
+        DaJrFloorFire::at(actor).set_unk_524(0x8031_0ED8);
+        abi_call1!(0x802D_7AA0, actor + DaJrFloorFire::OFFSET_UNK_64C);
+        DaJrFloorFire::at(actor).set_unk_760(0);
+        DaJrFloorFire::at(actor).set_unk_764(0);
+        DaJrFloorFire::at(actor).set_unk_768(0);
+        DaJrFloorFire::at(actor).set_unk_769(0);
+        DaJrFloorFire::at(actor).set_unk_76c(0);
+        DaJrFloorFire::at(actor).set_unk_770(0);
+        DaJrFloorFire::at(actor).set_unk_64c(0x8031_0ED8);
     }
     // observed: 0x802DCDC0 is the matching save/restore epilogue; omitted.
     actor
@@ -177,20 +178,20 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
     point[1] = (DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x807C_A4A4))).to_bits();
     point[2] = DBaseActor::at(actor).pos().z().to_bits();
 
-    let model = platform::read_u32(actor + 0x524) as usize;
+    let model = DaJrFloorFire::at(actor).unk_524() as usize;
     abi_call6!(
         platform::read_u32(model + 0xA0) as usize,
-        actor + 0x524,
+        actor + DaJrFloorFire::OFFSET_UNK_524,
         crate::platform::rel(0x807F_3260u32), // "Wm_jr_fireplace"
         0,
         point.as_mut_ptr() as u32,
         0,
         actor + DBaseActor::OFFSET_SCALE
     );
-    let other = platform::read_u32(actor + 0x64C) as usize;
+    let other = DaJrFloorFire::at(actor).unk_64c() as usize;
     abi_call6!(
         platform::read_u32(other + 0xA0) as usize,
-        actor + 0x64C,
+        actor + DaJrFloorFire::OFFSET_UNK_64C,
         crate::platform::rel(0x807F_3270u32), // "Wm_jr_fireplace_ind"
         0,
         point.as_mut_ptr() as u32,
@@ -198,17 +199,17 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
         actor + DBaseActor::OFFSET_SCALE
     );
 
-    if platform::read_i32(actor + 0x778) != 0 {
-        platform::write_i32(actor + 0x778, platform::read_i32(actor + 0x778) - 1);
+    if DaJrFloorFire::at(actor).unk_778() != 0 {
+        platform::write_i32(actor + DaJrFloorFire::OFFSET_UNK_778, DaJrFloorFire::at(actor).unk_778() - 1);
     }
-    if platform::read_i32(actor + 0x778) == 0 {
+    if DaJrFloorFire::at(actor).unk_778() == 0 {
         abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
     }
 
-    let remaining = platform::read_i32(actor + 0x774) - 1;
-    platform::write_i32(actor + 0x774, remaining);
+    let remaining = DaJrFloorFire::at(actor).unk_774() - 1;
+    DaJrFloorFire::at(actor).set_unk_774(remaining);
     if remaining < 0 {
-        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + 0x524);
+        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + DaJrFloorFire::OFFSET_UNK_524);
         abi_call1!(0x8016_2510, actor);
     }
 }
