@@ -1,0 +1,25 @@
+{
+  "name": "dEnBoss_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    { "offset": 96, "size": 4, "type": "vptr", "name": "vtable", "note": "0x80311F88; stored at 0x800983EC" },
+    { "offset": 1316, "size": 4, "type": "object", "name": "unk_524", "note": "sub-object built by 0x80069020 (0x800983F0) and driven by 0x8016A960/0x8016A9B0 (0x80098730, 0x80098760)" },
+    { "offset": 1344, "size": 4, "type": "i32", "name": "hit_timer", "note": "set from vtable slot +0x2EC after a hit (0x80098E20), counted down by preExecute while positive (0x80098858..0x80098868)" },
+    { "offset": 1348, "size": 4, "type": "object", "name": "unk_544", "note": "sub-object with its own vtable (0x80098484), queried by 0x80275560 in postExecute" },
+    { "offset": 1432, "size": 4, "type": "u32", "name": "record_count", "note": "6 from the constructor (0x80098478); postExecute's loop bound (0x80098A90)" },
+    { "offset": 1436, "size": 4, "type": "u32", "name": "unk_59c" },
+    { "offset": 1440, "size": 4, "type": "u32", "name": "unk_5a0" },
+    { "offset": 1448, "size": 4, "type": "f32", "name": "unk_5a8" },
+    { "offset": 1452, "size": 4, "type": "i32", "name": "unk_5ac", "note": "compared signed with 0 in postExecute (0x80098A30)" },
+    { "offset": 1456, "size": 4, "type": "f32", "name": "unk_5b0", "note": "stored with stfs at 0x8009844C" },
+    { "offset": 1460, "size": 4, "type": "f32", "name": "unk_5b4" },
+    { "offset": 1464, "size": 48, "type": "record[6]", "name": "records", "note": "six 8-byte elements built by the array constructor 0x802DC9A0 (0x80098454); each first word points to a record" },
+    { "offset": 1512, "size": 4, "type": "f32", "name": "unk_5e8", "note": "x of the point 0x8006A4B0 makes from the position (stfs at 0x80098938)" },
+    { "offset": 1516, "size": 4, "type": "f32", "name": "unk_5ec", "note": "y of that point (stfs at 0x80098940)" },
+    { "offset": 1520, "size": 2, "type": "u16", "name": "unk_5f0" },
+    { "offset": 1524, "size": 4, "type": "u32", "name": "unk_5f4", "note": "blocks 0x80098AD0 while non-zero; cleared by preExecute when bit 2 of the input word is up (0x800988BC)" },
+    { "offset": 1528, "size": 4, "type": "u32", "name": "hit_points", "note": "pointer to a record whose +4 is the remaining hit points (0x80098DE4..0x80098DF0) and whose slot +0x20 returns the damage" }
+  ]
+}
