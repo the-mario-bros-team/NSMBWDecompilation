@@ -81,6 +81,7 @@
 //! pool `work/phase15/deferred/d05.tsv` between `0x8014A410` and `0x80169A30`
 //! (`work/phase15/lane-P94.md`).
 
+use crate::game::layouts::{Obj80159630Base, Obj80160ae0, Obj80160ae0Target, Obj80163b00, Obj80163b00BoundsPtr, Obj80163b00CameraPtr, Obj8016f050Arg4, Obj80170a00, Obj80170a90, Obj80170b40, Obj8017fab0ResSetPtr};
 use crate::game::layouts::{DWarningManager, DaYoshi, Obj80123a10, Obj8014a410, Obj8014adb0, Obj8014fcc0Owner, Obj80152130, Obj80154470, Obj80158e10, Obj80159630, Obj80159630First, Obj80159630Second, Obj80159630Source, Obj80159d50, Obj80159dc0, Obj80159de0, Obj80159e00, Obj8015a610Object, Obj8015a810, Obj8015b150, Obj8015b1c0, Obj8015b1e0, Obj8015b200, Obj8015bc90, Obj8015bc90Object, Obj8015cd90, Obj8015cd90State, Obj8015d160Sub, Obj8015d730Sub, Obj8015dad0Source, Obj8015dc40, Obj8015dcb0, Obj8015dcd0, Obj8015dcf0, Obj80163390, Obj801639a0, Obj80165780, Obj80165780Target, Obj80168de0, Obj80169a30, Obj80169a30Slot, Obj8016a540, Obj8016ac40, Obj8016ac80, Obj8016b960, Obj8016be80, Obj8016be80Member, Obj8016c070, Obj8016c110, Obj8016d820, Obj8016d820Source, Obj8016d9a0, Obj8016f050, Obj8016f840, Obj8016f870, Obj80170d30, Obj80170d80, Obj80170e60, Obj80170f40, Obj80171420, Obj80173d90, Obj8017d110, Obj8017d110Arg6, Obj8017d740, Obj8017d7d0, Obj8017d7d0Record, Obj8017d7d0Source, Obj8017d920Entry, Obj8017dae0, Obj8017dae0Anim, Obj8017dae0Block, Obj8017dae0Pane, Obj8017dae0Res, Obj8017dae0Target, Obj8017e420Arg4, Obj8017f560, Obj8017fab0, Obj8017fab0Buf, Obj8017fab0Mem, Obj8017fab0Pane, Obj8017fab0Sec, Obj8017fdc0, Obj8017fdc0Entry, Obj8017ff10, Obj801848f0, Obj801848f0Info};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
 use crate::runtime::cpp::{ptmf_scall, Descriptor};
@@ -4318,6 +4319,7 @@ pub unsafe fn set_frustum_from_fovy_8016de00(this: u32, arg4: u32, f1: f32, f2: 
 /// high - the length test, both polarities of the `0x4000` branch, every
 /// load offset and the three `0x801611C0` calls are literal.
 pub unsafe fn compute_rotation_angles_8016f050(this: u32, arg4: u32) {
+    let arg4_view = Obj8016f050Arg4::at(arg4 as usize);
     let base = this as usize;
     let base_view = Obj8016f050::at(base);
     let threshold = read_f32(0x8042_DD28);
@@ -4334,17 +4336,17 @@ pub unsafe fn compute_rotation_angles_8016f050(this: u32, arg4: u32) {
         atan2(y, x)
     };
     let first = angle(-base_view.unk_18(), f2);
-    write_u16(arg4 as usize, first as u16);
+    arg4_view.set_unk_0(first as u16);
     let signed = first as u16 as i16 as i32;
     if signed == 0x4000 || signed == -0x4000 {
-        write_u16(arg4 as usize + 4, 0);
+        arg4_view.set_unk_4(0);
         let value = angle(-base_view.unk_20(), base_view.unk_0());
-        write_u16(arg4 as usize + 2, value as u16);
+        arg4_view.set_unk_2(value as u16);
     } else {
         let value = angle(base_view.unk_8(), base_view.unk_28());
-        write_u16(arg4 as usize + 2, value as u16);
+        arg4_view.set_unk_2(value as u16);
         let other = angle(base_view.unk_10(), base_view.unk_14());
-        write_u16(arg4 as usize + 4, other as u16);
+        arg4_view.set_unk_4(other as u16);
     }
 }
 
@@ -4745,16 +4747,17 @@ pub unsafe fn draw_rect_cell_80170410(this: u32, row: u32, column: u32, height: 
 /// literal; `0x801C14C0` reads as a length.
 pub unsafe fn set_vector_length_80170a00(this: u32) -> u32 {
     let base = this as usize;
+    let base_view = Obj80170a00::at(base);
     let length = crate::platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(this);
     let magnitude = length.abs();
     if magnitude > read_f32(0x8042_DD54) {
         let scale = read_f32(0x8042_DD58) / length;
-        let x = read_f32(base);
-        let y = read_f32(base + 4);
-        let z = read_f32(base + 8);
-        write_f32(base, x * scale);
-        write_f32(base + 4, y * scale);
-        write_f32(base + 8, z * scale);
+        let x = base_view.unk_0();
+        let y = base_view.unk_4();
+        let z = base_view.unk_8();
+        base_view.set_unk_0(x * scale);
+        base_view.set_unk_4(y * scale);
+        base_view.set_unk_8(z * scale);
         1
     } else {
         0
@@ -4793,19 +4796,20 @@ pub unsafe fn set_vector_length_80170a00(this: u32) -> u32 {
 /// read from the encoding, not from a symbol.
 pub unsafe fn rotate_vector_yz_80170a90(this: u32, angle: u32) {
     let base = this as usize;
+    let base_view = Obj80170a90::at(base);
     let scale = read_f32(0x8042_DD50);
     let raw = read_u16(angle as usize) as i16 as f32;
     let first = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(raw * scale);
     let raw_again = read_u16(angle as usize) as i16 as f32;
     let second = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(raw_again * scale);
-    let x = read_f32(base + 4);
-    let z = read_f32(base + 8);
+    let x = base_view.unk_4();
+    let z = base_view.unk_8();
     let a = first * x;
     let b = second * z;
     let c = second * x;
     let d = first * z;
-    write_f32(base + 4, a - b);
-    write_f32(base + 8, c + d);
+    base_view.set_unk_4(a - b);
+    base_view.set_unk_8(c + d);
 }
 
 // ---------------------------------------------------------------------------
@@ -4838,19 +4842,20 @@ pub unsafe fn rotate_vector_yz_80170a90(this: u32, angle: u32) {
 /// and the sine/cosine roles are read from the encoding.
 pub unsafe fn rotate_vector_xz_80170b40(this: u32, angle: u32) {
     let base = this as usize;
+    let base_view = Obj80170b40::at(base);
     let scale = read_f32(0x8042_DD50);
     let raw = read_u16(angle as usize) as i16 as f32;
     let first = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(raw * scale);
     let raw_again = read_u16(angle as usize) as i16 as f32;
     let second = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(raw_again * scale);
-    let z = read_f32(base + 8);
-    let x = read_f32(base);
+    let z = base_view.unk_8();
+    let x = base_view.unk_0();
     let a = first * z;
     let b = second * z;
     let c = -second * x;
     let d = first * x;
-    write_f32(base + 8, c + a);
-    write_f32(base, d + b);
+    base_view.set_unk_8(c + a);
+    base_view.set_unk_0(d + b);
 }
 
 // ---------------------------------------------------------------------------
@@ -6251,27 +6256,22 @@ pub unsafe fn spawn_effects_at_marker_panes_80159630(this: u32) {
             let source_view = Obj80159630Source::at(source as usize);
             let block = GuestLocal::at_frame(0x08, [0u32; 16]);
             let base = block.as_mut_ptr();
-            write_u32(base as usize + 0x18, source_view.unk_84());
-            write_u32(base as usize + 0x1C, source_view.unk_88());
-            write_u32(base as usize + 0x20, source_view.unk_8c());
-            write_u32(base as usize + 0x24, source_view.unk_90());
-            write_u32(base as usize + 0x28, source_view.unk_94());
-            write_u32(base as usize + 0x2C, source_view.unk_98());
-            write_u32(base as usize + 0x30, source_view.unk_9c());
-            write_u32(base as usize + 0x34, source_view.unk_a0());
-            write_u32(base as usize + 0x38, source_view.unk_a4());
-            write_u32(base as usize + 0x3C, source_view.unk_a8());
-            write_u32(base as usize + 0x40, source_view.unk_ac());
-            write_u32(base as usize + 0x44, source_view.unk_b0());
-            write_f32(
-                base as usize + 0x08,
-                read_f32((base as usize + 0x24) as usize),
-            );
-            write_f32(
-                base as usize + 0x0C,
-                read_f32((base as usize + 0x34) as usize),
-            );
-            write_f32(base as usize + 0x10, constant);
+            let base_view = Obj80159630Base::at(base as usize);
+            base_view.set_unk_18(source_view.unk_84());
+            base_view.set_unk_1c(source_view.unk_88());
+            base_view.set_unk_20(source_view.unk_8c());
+            base_view.set_unk_24(f32::from_bits(source_view.unk_90() as u32));
+            base_view.set_unk_28(source_view.unk_94());
+            base_view.set_unk_2c(source_view.unk_98());
+            base_view.set_unk_30(source_view.unk_9c());
+            base_view.set_unk_34(f32::from_bits(source_view.unk_a0() as u32));
+            base_view.set_unk_38(source_view.unk_a4());
+            base_view.set_unk_3c(source_view.unk_a8());
+            base_view.set_unk_40(source_view.unk_ac());
+            base_view.set_unk_44(source_view.unk_b0());
+            base_view.set_unk_8(base_view.unk_24());
+            base_view.set_unk_c(base_view.unk_34());
+            base_view.set_unk_10(constant);
             let request = base as u32;
             platform::call2(0x800B_37E0, request, 0);
             platform::call5(0x8016_C890, 0x8032_76B4, 0, request, 0, 0);
@@ -6386,83 +6386,85 @@ pub unsafe fn move_toward_target_80160ae0(
     max_step: f32,
     min_step: f32,
 ) -> f32 {
+    let target_view = Obj80160ae0Target::at(target as usize);
     let dst_x = read_f32(dst as usize);
-    let tgt_x = read_f32(target as usize);
+    let tgt_x = target_view.unk_0();
     let differs = if dst_x != tgt_x {
         true
-    } else if read_f32(dst as usize + 0x04) != read_f32(target as usize + 0x04) {
+    } else if read_f32(dst as usize + 0x04) != target_view.unk_4() {
         true
     } else {
-        read_f32(dst as usize + 0x08) != read_f32(target as usize + 0x08)
+        read_f32(dst as usize + 0x08) != target_view.unk_8()
     };
 
     if differs {
         let dz = platform::fsubs(
             read_f32(dst as usize + 0x08) as f64,
-            read_f32(target as usize + 0x08) as f64,
+            target_view.unk_8() as f64,
         );
         let dy = platform::fsubs(
             read_f32(dst as usize + 0x04) as f64,
-            read_f32(target as usize + 0x04) as f64,
+            target_view.unk_4() as f64,
         );
         let dx = platform::fsubs(
             read_f32(dst as usize) as f64,
-            read_f32(target as usize) as f64,
+            target_view.unk_0() as f64,
         );
         let diff_vec = GuestLocal::at_frame(0x14, [dx, dy, dz]);
         let diff_ptr = diff_vec.as_mut_ptr() as u32;
+        let diff_ptr_view = Obj80160ae0::at(diff_ptr as usize);
         let len = platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(diff_ptr);
 
         if len < min_step {
-            write_f32(dst as usize, read_f32(target as usize));
-            write_f32(dst as usize + 0x04, read_f32(target as usize + 0x04));
-            write_f32(dst as usize + 0x08, read_f32(target as usize + 0x08));
+            write_f32(dst as usize, target_view.unk_0());
+            write_f32(dst as usize + 0x04, target_view.unk_4());
+            write_f32(dst as usize + 0x08, target_view.unk_8());
         } else {
             let scaled_len = platform::fmuls(len as f64, ratio as f64);
-            let mut vx = platform::fmuls(read_f32(diff_ptr as usize) as f64, ratio as f64);
-            let mut vy = platform::fmuls(read_f32(diff_ptr as usize + 0x04) as f64, ratio as f64);
-            let mut vz = platform::fmuls(read_f32(diff_ptr as usize + 0x08) as f64, ratio as f64);
-            write_f32(diff_ptr as usize, vx);
-            write_f32(diff_ptr as usize + 0x04, vy);
-            write_f32(diff_ptr as usize + 0x08, vz);
+            let mut vx = platform::fmuls(diff_ptr_view.unk_0() as f64, ratio as f64);
+            let mut vy = platform::fmuls(diff_ptr_view.unk_4() as f64, ratio as f64);
+            let mut vz = platform::fmuls(diff_ptr_view.unk_8() as f64, ratio as f64);
+            diff_ptr_view.set_unk_0(vx);
+            diff_ptr_view.set_unk_4(vy);
+            diff_ptr_view.set_unk_8(vz);
 
             let abs_scaled = f32::from_bits(scaled_len.to_bits() & 0x7FFF_FFFF);
             let eps = read_f32(crate::boot::entry::SDA2_BASE - 0x5480);
             if abs_scaled < eps {
-                write_f32(dst as usize, read_f32(target as usize));
-                write_f32(dst as usize + 0x04, read_f32(target as usize + 0x04));
-                write_f32(dst as usize + 0x08, read_f32(target as usize + 0x08));
+                write_f32(dst as usize, target_view.unk_0());
+                write_f32(dst as usize + 0x04, target_view.unk_4());
+                write_f32(dst as usize + 0x08, target_view.unk_8());
             } else {
                 if scaled_len > max_step {
                     let s = max_step / scaled_len;
                     vx = platform::fmuls(vx as f64, s as f64);
                     vy = platform::fmuls(vy as f64, s as f64);
                     vz = platform::fmuls(vz as f64, s as f64);
-                    write_f32(diff_ptr as usize, vx);
-                    write_f32(diff_ptr as usize + 0x04, vy);
-                    write_f32(diff_ptr as usize + 0x08, vz);
+                    diff_ptr_view.set_unk_0(vx);
+                    diff_ptr_view.set_unk_4(vy);
+                    diff_ptr_view.set_unk_8(vz);
                 } else if scaled_len < min_step {
                     let s = min_step / scaled_len;
                     vx = platform::fmuls(vx as f64, s as f64);
                     vy = platform::fmuls(vy as f64, s as f64);
                     vz = platform::fmuls(vz as f64, s as f64);
-                    write_f32(diff_ptr as usize, vx);
-                    write_f32(diff_ptr as usize + 0x04, vy);
-                    write_f32(diff_ptr as usize + 0x08, vz);
+                    diff_ptr_view.set_unk_0(vx);
+                    diff_ptr_view.set_unk_4(vy);
+                    diff_ptr_view.set_unk_8(vz);
                 }
                 let nx = platform::fsubs(
                     read_f32(dst as usize) as f64,
-                    read_f32(diff_ptr as usize) as f64,
+                    diff_ptr_view.unk_0() as f64,
                 );
                 write_f32(dst as usize, nx);
                 let ny = platform::fsubs(
                     read_f32(dst as usize + 0x04) as f64,
-                    read_f32(diff_ptr as usize + 0x04) as f64,
+                    diff_ptr_view.unk_4() as f64,
                 );
                 write_f32(dst as usize + 0x04, ny);
                 let nz = platform::fsubs(
                     read_f32(dst as usize + 0x08) as f64,
-                    read_f32(diff_ptr as usize + 0x08) as f64,
+                    diff_ptr_view.unk_8() as f64,
                 );
                 write_f32(dst as usize + 0x08, nz);
             }
@@ -6471,15 +6473,15 @@ pub unsafe fn move_toward_target_80160ae0(
 
     let rx = platform::fsubs(
         read_f32(dst as usize) as f64,
-        read_f32(target as usize) as f64,
+        target_view.unk_0() as f64,
     );
     let ry = platform::fsubs(
         read_f32(dst as usize + 0x04) as f64,
-        read_f32(target as usize + 0x04) as f64,
+        target_view.unk_4() as f64,
     );
     let rz = platform::fsubs(
         read_f32(dst as usize + 0x08) as f64,
-        read_f32(target as usize + 0x08) as f64,
+        target_view.unk_8() as f64,
     );
     let sq_x = platform::fmuls(rx as f64, rx as f64);
     let sq_y = platform::fmuls(ry as f64, ry as f64);
@@ -6522,12 +6524,14 @@ pub unsafe fn move_toward_target_80160ae0(
 pub unsafe fn draw_with_ortho_camera_80163b00(this: u32) {
     let bounds = GuestLocal::at_frame(0x18, [0u32; 4]);
     let bounds_ptr = bounds.as_mut_ptr() as u32;
+    let bounds_ptr_view = Obj80163b00BoundsPtr::at(bounds_ptr as usize);
     platform::call2(0x802A_D520, bounds_ptr, this.wrapping_add(0x10));
 
     let near = read_f32(crate::boot::entry::SDA2_BASE - 0x5450);
     let far = read_f32(crate::boot::entry::SDA2_BASE - 0x5434);
     let camera = GuestLocal::at_frame(0x28, [0u32; 34]);
     let camera_ptr = camera.as_mut_ptr() as u32;
+    let camera_ptr_view = Obj80163b00CameraPtr::at(camera_ptr as usize);
     platform::call1(0x802D_0CC0, camera_ptr);
 
     let width_u16 = read_u16(0x8035_04E0) as u64;
@@ -6536,26 +6540,27 @@ pub unsafe fn draw_with_ortho_camera_80163b00(this: u32) {
     let is_wide = aspect_flag.wrapping_sub(1).leading_zeros() >> 5;
 
     let bias_addr = crate::boot::entry::SDA2_BASE - 0x5440;
+    let bias_addr_view = Obj80163b00::at(bias_addr);
     let bias = f64::from_bits(
-        ((read_u32(bias_addr) as u64) << 32) | (read_u32(bias_addr + 4) as u64),
+        ((bias_addr_view.unk_0() as u64) << 32) | (bias_addr_view.unk_4() as u64),
     );
     let h_f = platform::fsubs(f64::from_bits(0x4330_0000_0000_0000 | height_u16), bias);
     let w_f = platform::fsubs(f64::from_bits(0x4330_0000_0000_0000 | width_u16), bias);
 
     let left = if is_wide != 0 {
-        platform::fmuls(h_f as f64, read_f32(bounds_ptr as usize) as f64) / w_f
+        platform::fmuls(h_f as f64, bounds_ptr_view.unk_0() as f64) / w_f
     } else {
-        read_f32(bounds_ptr as usize)
+        bounds_ptr_view.unk_0()
     };
     let right = if is_wide != 0 {
-        platform::fmuls(h_f as f64, read_f32(bounds_ptr as usize + 0x08) as f64) / w_f
+        platform::fmuls(h_f as f64, bounds_ptr_view.unk_8() as f64) / w_f
     } else {
-        read_f32(bounds_ptr as usize + 0x08)
+        bounds_ptr_view.unk_8()
     };
 
-    write_u32(camera_ptr as usize, 0);
-    let top = read_f32(bounds_ptr as usize + 0x04);
-    let bottom = read_f32(bounds_ptr as usize + 0x0C);
+    camera_ptr_view.set_unk_0(0);
+    let top = bounds_ptr_view.unk_4();
+    let bottom = bounds_ptr_view.unk_c();
     platform::guest_fn!(0x802C_6AE0, fn(u32, f32, f32, f32, f32, f32, f32))(
         camera_ptr, top, bottom, left, right, near, far,
     );
@@ -6563,9 +6568,9 @@ pub unsafe fn draw_with_ortho_camera_80163b00(this: u32) {
     if is_wide != 0 {
         let sx = w_f / h_f;
         let one = read_f32(crate::boot::entry::SDA2_BASE - 0x544C);
-        write_f32(camera_ptr as usize + 0x28, sx);
-        write_f32(camera_ptr as usize + 0x2C, one);
-        write_f32(camera_ptr as usize + 0x30, one);
+        camera_ptr_view.set_unk_28(sx);
+        camera_ptr_view.set_unk_2c(one);
+        camera_ptr_view.set_unk_30(one);
     }
 
     platform::call1(0x802D_0F40, camera_ptr);
@@ -6914,6 +6919,7 @@ pub unsafe fn parse_layout_sections_8017fab0(this: u32, buf: u32, res_acc: u32) 
 
     let res_set = GuestLocal::at_frame(0x08, [0u32, 0u32, 0u32, res_acc]);
     let res_set_ptr = res_set.as_mut_ptr() as u32;
+    let res_set_ptr_view = Obj8017fab0ResSetPtr::at(res_set_ptr as usize);
 
     let mut parent_pane = 0u32;
     let mut last_pane = 0u32;
@@ -6938,15 +6944,15 @@ pub unsafe fn parse_layout_sections_8017fab0(this: u32, buf: u32, res_acc: u32) 
             }
             0x7478_6C31 => {
                 // 'txl1'
-                write_u32(res_set_ptr as usize, sec);
+                res_set_ptr_view.set_unk_0(sec);
             }
             0x666E_6C31 => {
                 // 'fnl1'
-                write_u32(res_set_ptr as usize + 0x04, sec);
+                res_set_ptr_view.set_unk_4(sec);
             }
             0x6D61_7431 => {
                 // 'mat1'
-                write_u32(res_set_ptr as usize + 0x08, sec);
+                res_set_ptr_view.set_unk_8(sec);
             }
             0x626E_6431 | 0x7061_6E31 | 0x7069_6331 | 0x7478_7431 | 0x776E_6431 => {
                 // 'bnd1', 'pan1', 'pic1', 'txt1', 'wnd1'

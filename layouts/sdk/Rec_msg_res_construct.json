@@ -1,0 +1,14 @@
+{
+  "name": "Rec_msg_res_construct",
+  "base": null,
+  "size": 32,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    }
+  ]
+}

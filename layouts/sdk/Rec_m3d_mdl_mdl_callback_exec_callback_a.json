@@ -1,0 +1,14 @@
+{
+  "name": "Rec_m3d_mdl_mdl_callback_exec_callback_a",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6"
+    }
+  ]
+}

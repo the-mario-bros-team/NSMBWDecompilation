@@ -1,0 +1,32 @@
+{
+  "name": "Obj_8015f730",
+  "base": null,
+  "size": 116,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    }
+  ]
+}

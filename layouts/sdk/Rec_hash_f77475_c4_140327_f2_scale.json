@@ -1,0 +1,20 @@
+{
+  "name": "Rec_hash_f77475_c4_140327_f2_scale",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    }
+  ]
+}

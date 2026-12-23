@@ -1,0 +1,20 @@
+{
+  "name": "Obj_80213a3c_record",
+  "base": null,
+  "size": 14,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    }
+  ]
+}

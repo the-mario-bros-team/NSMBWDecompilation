@@ -139,6 +139,7 @@
 //! The wave-20 trio is also `translated` with `high` confidence; see the
 //! per-function notes for the two inferred details.
 
+use crate::game::layouts::{RecDPadEndPadBr};
 use crate::game::layouts::{DDvdErr, DSpline, DisplayMgr, MPad, SplineVertex};
 use crate::engine::dsys;
 use crate::platform;
@@ -769,7 +770,8 @@ pub unsafe fn d_pad_end_pad_br() {
     let holder = platform::read_u32(G_RENDERER_5220) as usize;
     let holder_view = MPad::at(holder);
     let target = holder_view.unk_10() as usize;
-    let entry = platform::read_u32(target + 0x0C) as usize;
+    let target_view = RecDPadEndPadBr::at(target);
+    let entry = target_view.unk_c() as usize;
     // observed 0x8016F410: `r3` keeps the holder; `+0x10` holds the vtable.
     let _ = platform::call1(entry, holder as u32);
 }

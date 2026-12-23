@@ -779,6 +779,7 @@
 //! remain below the size floor and are listed as next targets in
 //! `docs/COVERAGE_WAVE4_REGISTRY.md`. `// partial:` none.
 
+use crate::game::layouts::{Obj801645f0, RecDynamicModuleControlDoUnlink, RecM3dMdlMdlCallbackExecCallbackA, RecMPadBeginPad, RecMountProbePathVariants, RecW110ReadF64, RecWriteColour};
 use crate::game::layouts::{ScnMdlObj, AnmClassAArray, AnmClassBArray, AnmClassCArray, AnmGroupEntry, AnmMatClrElem, AnmNamedEntry, AnmRenderer, AnmSlotPair, AnmTexPatElem, AnmTexSrtElem, CtxAuxEntry, CtxSlotObj, DeferredReader, DescState, DisplayInfo, DynamicModuleOwner, EffectRecord, HeapDesc, LzView, M3dAnmChr, M3dElement, M3dLiveContext, MPad, MatTableEntry, ModuleReader, MountArchive, MountArchiveInfo, MountStream, MountStreamNode, NestedLayoutLink, Obj80163c70Callback, Obj801642c0Found, Obj801642c0Match, Obj801642c0Record, Obj80164f00, PlayerMgr, PrintContext, ResHolder, SbObject, SoundGroupDesc};
 use crate::game::layouts::{AnmLinkNode, DRes, DResInfo, DResMng, EGGCoreController, EggThread, FrustumPlane, M3dMdlCallbackNode, MAABB, MDvdCallback, MDvdCommand, MDvdMountMemArchive, MDvdParam, MDvdToMainRam, MDvdUncompressInfo, MEfEffectCB, MPrintText, MSphere, Nw4rG3dChrAnmResult, Nw4rG3dScnObj, OSThread, UtListRecord, Vec3};
 use crate::game::layouts::{DynamicModuleControl, DynamicModuleControlBase, FArcLoad, M2dAnmGroupBase, M2dAnmResV2, M2dFrameCtrl, M2dLayout, M2dResAccIf, M2dSimple, MColorFader, MEfLevelOneEffect, MFaderBase, MFrustum, Mtx34, MPrintMyPrintBaseChar, MPrintMyPrintBaseWcharT};
@@ -3429,6 +3430,7 @@ pub unsafe fn check_mount_entry_exists_8016b410(path: usize) -> u32 {
 pub unsafe fn mount_probe_path_variants(path: usize, tag_out: usize) -> i32 {
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x100]);
     let base = buffer.as_mut_ptr() as usize;
+    let base_view = RecMountProbePathVariants::at(base);
     platform::call3(STRNCPY, base as u32, path as u32, 0x100);
 
     let mut entry = -1i32;
@@ -3436,7 +3438,7 @@ pub unsafe fn mount_probe_path_variants(path: usize, tag_out: usize) -> i32 {
 
     // observed: `local_19` is the last byte of the 256-byte buffer; a non-NUL
     // there means the source did not fit and the lookup is skipped.
-    if platform::read_u8(base + 0xFF) == 0 {
+    if base_view.unk_ff() == 0 {
         let length = platform::call1(STRLEN, base as u32) as usize;
         let mut cursor = base + length;
 
@@ -15331,9 +15333,10 @@ const W93_F32_RECORD_THRESHOLD: usize = SDA2_BASE - 0x5374;
 pub unsafe fn dynamic_module_control_do_unlink(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     let owner = dynamic_module_control.unk_14() as usize;
+    let owner_view = RecDynamicModuleControlDoUnlink::at(owner);
     // observed: `lwz r4,0x14(r3)` / `lwz r12,0x38(r4)`: the `+0x14` word is
     // the table itself; r3 stays `this` and r4 holds that word.
-    let detach = platform::read_u32(owner + 0x38) as usize;
+    let detach = owner_view.unk_38() as usize;
     platform::call2(detach, this as u32, owner as u32);
     platform::in_frame(0x8016_09D0, || db_map_file_unregister(this + 0x34));
     if platform::call1(W93_FN_801B2190, owner as u32) == 0 {
@@ -19104,15 +19107,16 @@ pub unsafe fn m3d_create_801645f0(
         let mut word = crate::platform::GuestLocal::new([0u32; 1]);
         platform::call1(W103_FN_802C78F0, mode.as_mut_ptr() as u32);
         let mode_base = mode.as_ptr() as usize;
-        pair_a[0] = platform::read_u16(mode_base + 0x14);
-        pair_a[1] = platform::read_u16(mode_base + 0x16);
-        pair_b[0] = platform::read_u16(mode_base + 0x02);
-        pair_b[1] = platform::read_u16(mode_base + 0x02);
+        let mode_base_view = Obj801645f0::at(mode_base);
+        pair_a[0] = mode_base_view.unk_14();
+        pair_a[1] = mode_base_view.unk_16();
+        pair_b[0] = mode_base_view.unk_2();
+        pair_b[1] = mode_base_view.unk_2();
         word[0] = platform::read_u32(colour);
         platform::call4(
             W103_FN_802D2610,
-            platform::read_u16(mode_base) as u32,
-            platform::read_u16(mode_base + 2) as u32,
+            mode_base_view.unk_0() as u32,
+            mode_base_view.unk_2() as u32,
             word.as_ptr() as u32,
             pixel_fmt,
         );
@@ -19344,9 +19348,10 @@ pub unsafe fn m3d_anm_chr_set_anm_after(param_1: u32, owner: usize, source: usiz
 /// the two matrix helpers' roles are `// inferred:` from their shapes, and the
 /// `f29..f31` saves at the head are the prologue's own spill, not arguments.
 pub unsafe fn m3d_mdl_mdl_callback_exec_callback_a(state: usize, source: usize, param_3: usize, param_4: usize) {
+    let param_4_view = RecM3dMdlMdlCallbackExecCallbackA::at(param_4);
     let state_view = M3dMdlCallback::at(state);
     let source_view = Nw4rG3dChrAnmResult::at(source);
-    let index = platform::read_u16(param_4 + 6) as usize;
+    let index = param_4_view.unk_6() as usize;
     let entries = state_view.nodes() as usize;
     let entry = entries + index * 0x4C;
     let entry_view = M3dMdlCallbackNode::at(entry);
@@ -20523,41 +20528,42 @@ pub unsafe fn m_pad_begin_pad() {
         platform::write_u32(W110_PLAYER_TABLE + index * 4, player as u32);
         let drawn = W110_G_DRAW_FLAGS_5214 + index;
         let slot = W110_PLAYER_MOTION + index * 0x18;
+        let slot_view = RecMPadBeginPad::at(slot);
         if player_view.unk_b1c() & 1 == 0 {
             if platform::read_u8(drawn) != 0 {
                 platform::call1(W110_FN_802BC6E0, (player + 0x18) as u32);
                 platform::call1(W110_FN_802BC800, player as u32);
                 // observed: the six stores are in this order in the listing.
-                platform::write_f32(slot, zero);
-                platform::write_f32(slot + 4, zero);
-                platform::write_f32(slot + 0x10, zero);
-                platform::write_f32(slot + 0x14, zero);
-                platform::write_f32(slot + 8, zero);
-                platform::write_f32(slot + 0xC, zero);
+                slot_view.set_unk_0(zero);
+                slot_view.set_unk_4(zero);
+                slot_view.set_unk_10(zero);
+                slot_view.set_unk_14(zero);
+                slot_view.set_unk_8(zero);
+                slot_view.set_unk_c(zero);
                 m_pad_clear_wpad_info(index);
                 platform::write_u8(drawn, 0);
             }
         } else {
             let new_y = player_view.unk_70();
-            let old_y = platform::read_f32(slot + 4);
+            let old_y = slot_view.unk_4();
             let new_x = player_view.unk_6c();
-            let old_x = platform::read_f32(slot);
+            let old_x = slot_view.unk_0();
             let delta_y = new_y - old_y;
             let was_drawn = platform::read_u8(drawn);
-            platform::write_f32(slot, new_x);
+            slot_view.set_unk_0(new_x);
             let delta_x = new_x - old_x;
-            platform::write_f32(slot + 4, new_y);
-            let old_dx = platform::read_f32(slot + 8);
-            let old_dy = platform::read_f32(slot + 0xC);
+            slot_view.set_unk_4(new_y);
+            let old_dx = slot_view.unk_8();
+            let old_dy = slot_view.unk_c();
             let delta_dx = delta_x - old_dx;
             let delta_dy = delta_y - old_dy;
             // observed: the original also copies new_x/new_y into its
             // outgoing-argument area; nothing reads them back, so they are not
             // modelled here.
-            platform::write_f32(slot + 0x10, delta_dx);
-            platform::write_f32(slot + 0x14, delta_dy);
-            platform::write_f32(slot + 8, delta_x);
-            platform::write_f32(slot + 0xC, delta_y);
+            slot_view.set_unk_10(delta_dx);
+            slot_view.set_unk_14(delta_dy);
+            slot_view.set_unk_8(delta_x);
+            slot_view.set_unk_c(delta_y);
             if was_drawn == 0 {
                 platform::write_u8(drawn, 1);
             }
@@ -20715,10 +20721,11 @@ pub unsafe fn m_print_my_print_base_flush(page: usize) {
 /// # Safety
 /// `ctx` must be writable for `0x1C` bytes.
 unsafe fn write_colour(ctx: usize, colour: u32) {
-    platform::write_u8(ctx + 0x18, (colour >> 24) as u8);
-    platform::write_u8(ctx + 0x19, (colour >> 16) as u8);
-    platform::write_u8(ctx + 0x1A, (colour >> 8) as u8);
-    platform::write_u8(ctx + 0x1B, colour as u8);
+    let ctx_view = RecWriteColour::at(ctx);
+    ctx_view.set_unk_18((colour >> 24) as u8);
+    ctx_view.set_unk_19((colour >> 16) as u8);
+    ctx_view.set_unk_1a((colour >> 8) as u8);
+    ctx_view.set_unk_1b(colour as u8);
 }
 
 /// Reads one big-endian `f64` word pair, as `lfd` would.
@@ -20726,8 +20733,9 @@ unsafe fn write_colour(ctx: usize, colour: u32) {
 /// # Safety
 /// `addr` must be readable for eight bytes.
 unsafe fn w110_read_f64(addr: usize) -> f64 {
-    let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let addr_view = RecW110ReadF64::at(addr);
+    let high = addr_view.unk_0() as u64;
+    let low = addr_view.unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 

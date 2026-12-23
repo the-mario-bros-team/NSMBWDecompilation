@@ -263,6 +263,7 @@
 //! are `translated`. Confidence is `high` for control flow and `medium` for
 //! the inferred subsystem roles.
 
+use crate::game::layouts::{Obj800eaa00, Obj800eaac0, Obj800f9a60, Obj800fc040, Obj800fc2d0, RecDTenCoinMngTencoinCheck, RecDTenCoinMngTencoinEntry, RecDWanKusariPieceCalcMdl, RecDWaterDrawRepeatCalc, RecDWaterEntryMngCircleCheck, RecDWaterEntryMngGetPosDistancetoAngle, RecDWaterEntryMngSquareCheck, RecDWaterManagerQueryPosition, RecDWaterManagerQueryPositionParam3, RecDWaterWaveWaveDecoExecute, RecDWaterWaveWaveDecoExecuteSlot, RecDWmConnectDPntSetInfo, RecDWmDemoActorGetBgPosY, RecDWmDemoActorInitJumpParam, RecDWmDemoActorInitJumpParamTo, RecDWmLibGetCourseNoFromPointName, RecDWmLibGetEndPointNameFromRouteName, RecDWmLibGetNormalizedScreenPos, RecDWmLibGetNormalizedScreenPosParam3, RecDWmLibGetNormalizedScreenPosParam4, RecDWmLibGetPointDir, RecDWmLibGetPointDirParam2, RecDWmLibGetPointTypeFromPointName, RecDWmLibGetSpecialWorldMessageId, RecDWmLibGetStartPointNameFromRouteName, RecDWmLibMakeRouteName, RecDWmLibMakeRouteNameByMaterialName, RecDWmMapExAnimInfoIsBind, RecDWmMapModelCreateExMaskAnim, RecDWmMaterialInitialize, RecDYoshiMdlSetTongueBendCalc, RecDYoshiMdlSetTongueBendCalcPreviousPtr, RecDYoshiMdlSetTongueBendCalcSamplePtr, RecDYoshiMdlSetTongueBgCheck, RecDYoshiMdlUpdateTongueMtx, RecDYoshiMdlUpdateTongueMtxPreviousPtr, RecHash18E0B1A43F87A4F2, RecHash18E0B1A43F87A4F2Scale, RecHash21012Ac566958982, RecHash21012Ac566958982Previous, RecHashDcf0A2A4C4293603, RecHashDcf0A2A4C4293603Previous, RecHashEbe1161596E70De8, RecHashEbe1161596E70De8Param2, RecHashF77475C4140327F2, RecHashF77475C4140327F2Scale, RecProjectAxis, RecProjectAxisB, RecReadF64, RecTagProcessorPictureFontCalcRect, RecTagProcessorSetScissorCursorX};
 use crate::game::layouts::{DBase, DBaseActor, DCsSeqMng, DSaveMng, DScene, DSys, DSysChild, DWmMaterialBank, DaPlBase, DaWmPlayer, DispWidget, DisplayInfo, ListWidget, ListWidgetNode, M3dSmdl, MDvdToMainRam, Nw4rG3dResAnmTexSrt, Nw4rG3dResMat, Nw4rLytAnimTransformBasic, Obj800bd6e0, Obj800e24b0, Obj800e3a60, Obj800e3ba0, Obj800e47a0, Obj800e7ba0, Obj800ebab0, Obj800edeb0, Obj800eeae0, Obj800efe60, Obj800eff30, Obj800f24b0, Obj800f7760, Obj800f77a0, Obj800f79c0, Obj800f8630, Obj800f8c30Entry, Obj800f99f0, Obj800f9be0, Obj800fa250, Obj800fda50, Obj800fdcf0, Obj800ff180, Obj800ffc40, RootHeap, SaveImageRecord, TextFrame, WmConnectRecord, WmMapTrack, WmMapTrackAnim, WmNameEntry, WmPingPongRecord, WmSceneState, WmSession, YoshiResRecord};
 use crate::game::layouts::{ConnectCell, CsvTableEntry, DActor, DCsvRoute, DInfo, DWaterWave, DWmEnPathPoint, DYoshiMdl, MaskAnimEntry, NotifyNode, Nw4rG3dResNode, Nw4rUtCharWriter, PlayerPosInfo, RibbonBounds, SStateID, ScreenInfo, StageEntity, TableEntry802F1350, TagProcessorEntry, TagStreamState, TenCoinNode, DInfoSlot, TextSurface, W273Descriptor, WanKusariNode, WanKusariState, WaterEntry, WmPathActor};
 use crate::game::layouts::DEn;
@@ -669,8 +670,9 @@ unsafe fn read_f32(addr: usize) -> f32 {
 /// # Safety
 /// `addr..addr+8` must be readable.
 unsafe fn read_f64(addr: usize) -> f64 {
-    let hi = platform::read_u32(addr) as u64;
-    let lo = platform::read_u32(addr + 4) as u64;
+    let addr_view = RecReadF64::at(addr);
+    let hi = addr_view.unk_0() as u64;
+    let lo = addr_view.unk_4() as u64;
     f64::from_bits((hi << 32) | lo)
 }
 
@@ -3893,6 +3895,7 @@ pub unsafe fn d_ten_coin_mng_all_do_delete() {
 /// medium - the sequence is literal, but the export places the field stores
 /// after the allocation guard.
 pub unsafe fn d_ten_coin_mng_tencoin_entry(_context: u32, vector: usize, param_3: u32, param_4: i32) {
+    let vector_view = RecDTenCoinMngTencoinEntry::at(vector);
     let node = platform::call1(FN_802B9210, 0x20) as usize;
     let node_view = TenCoinNode::at(node);
     if node != 0 {
@@ -3904,9 +3907,9 @@ pub unsafe fn d_ten_coin_mng_tencoin_entry(_context: u32, vector: usize, param_3
         platform::call2(FN_80160FE0, G_NOTIFY_LIST as u32, node as u32);
     }
     // observed: the four vector stores sit outside the guard in the export.
-    node_view.set_pos_x(f32::from_bits(platform::read_u32(vector) as u32));
-    node_view.set_pos_y(f32::from_bits((platform::read_u32(vector + 4)) as u32));
-    node_view.set_pos_z(platform::read_u32(vector + 8));
+    node_view.set_pos_x(f32::from_bits(vector_view.x() as u32));
+    node_view.set_pos_y(f32::from_bits((vector_view.y()) as u32));
+    node_view.set_pos_z(vector_view.z());
     node_view.set_key(param_3);
     if param_4 == 1 {
         node_view.set_timer(200);
@@ -4249,10 +4252,11 @@ pub unsafe fn s_f_state_id_destroy_800ea540(param_1: u32, param_2: i32) -> u32 {
 /// # Confidence
 /// high - both bounds tests and the `-1` failure value are literal.
 pub unsafe fn d_water_entry_mng_square_check(base: usize, point: usize, index: i32) -> i32 {
+    let point_view = RecDWaterEntryMngSquareCheck::at(point);
     let record = base + (index as usize) * 0x1C;
     let record_view = WaterEntry::at(record);
-    let x = read_f32(point);
-    let y = read_f32(point + 4);
+    let x = point_view.x();
+    let y = point_view.y();
     let left = record_view.left();
 
     if !(left <= x && x <= left + record_view.size_x()) {
@@ -4288,8 +4292,9 @@ pub unsafe fn d_water_entry_mng_square_check(base: usize, point: usize, index: i
 /// medium - the call and the `s16` truncation are literal; the callee's role
 /// as an `atan2` helper is inferred from its other call sites.
 pub unsafe fn d_water_entry_mng_get_pos_distanceto_angle(_context: u32, point: usize) -> i32 {
-    let x = read_f32(point) as f64;
-    let y = read_f32(point + 4) as f64;
+    let point_view = RecDWaterEntryMngGetPosDistancetoAngle::at(point);
+    let x = point_view.x() as f64;
+    let y = point_view.y() as f64;
     call_f64x2_ret(FN_801611C0, x, y) as u16 as i16 as i32
 }
 
@@ -5169,6 +5174,7 @@ pub unsafe fn tag_processor_set_scissor(param_1: u32, param_2: usize) {
 /// release calls are literal and agree with [`d_ten_coin_mng_all_do_delete`]; only the
 /// "insert" tail call is printed with no arguments, so it stays a `call0`.
 pub unsafe fn d_ten_coin_mng_tencoin_check(param_1: u32, param_2: usize, param_3: i32, param_4: u32) -> i32 {
+    let param_2_view = RecDTenCoinMngTencoinCheck::at(param_2);
     let _ = param_1; // observed: the export never reads the first argument.
     let mut result = 0i32;
     let mut found = 0usize;
@@ -5181,8 +5187,8 @@ pub unsafe fn d_ten_coin_mng_tencoin_check(param_1: u32, param_2: usize, param_3
         found = NotifyNode::at(node).payload() as usize;
         node = NotifyNode::at(node).next() as usize;
         if param_3 == (TenCoinNode::at(found).key() as i32)
-            && read_f32(param_2) == TenCoinNode::at(found).pos_x()
-            && read_f32(param_2 + 4) == TenCoinNode::at(found).pos_y()
+            && param_2_view.unk_0() == TenCoinNode::at(found).pos_x()
+            && param_2_view.unk_4() == TenCoinNode::at(found).pos_y()
         {
             break;
         }
@@ -5638,12 +5644,13 @@ pub unsafe fn d_wan_kusari_piece_calc_mdl(param_1: usize) {
     // observed: the matrix builder is fed the *post-normalisation* position,
     // so the vector is re-read after the call above.
     let base = position.as_ptr() as usize;
+    let base_view = RecDWanKusariPieceCalcMdl::at(base);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]); // 0x34-byte stack matrix
     call_f64x3_ptr(
         FN_801C0BD0,
-        read_f32(base) as f64,
-        read_f32(base + 4) as f64,
-        read_f32(base + 8) as f64,
+        base_view.unk_0() as f64,
+        base_view.unk_4() as f64,
+        base_view.unk_8() as f64,
         matrix.as_mut_ptr() as u32,
     );
 
@@ -5783,6 +5790,7 @@ pub unsafe fn d_wan_kusari_piece_set_collapse_speed(param_1: usize, param_2: i32
 /// high - the two corner blocks are the same arithmetic and both guards are
 /// literal.
 pub unsafe fn d_water_draw_repeat_calc(param_1: f64, param_2: f64, param_3: usize, param_4: usize) {
+    let param_4_view = RecDWaterDrawRepeatCalc::at(param_4);
     let param_3_view = DWaterDraw::at(param_3);
     let scale = read_f32(F_SPRITE_SCALE_6298) as f64;
     let offset = read_f32(F_SPRITE_OFFSET_6290) as f64;
@@ -5792,9 +5800,9 @@ pub unsafe fn d_water_draw_repeat_calc(param_1: f64, param_2: f64, param_3: usiz
     param_3_view.set_unk_114((param_2 * scale) as f32);
     param_3_view.set_unk_118(f32::from_bits(zero_word as u32));
 
-    let y = read_f32(param_4 + 4);
-    let x = read_f32(param_4);
-    param_3_view.set_unk_10c(read_f32(param_4 + 8));
+    let y = param_4_view.unk_4();
+    let x = param_4_view.unk_0();
+    param_3_view.set_unk_10c(param_4_view.unk_8());
     param_3_view.set_unk_104(x + (offset * param_1) as f32);
     param_3_view.set_unk_108(y - (offset * param_2) as f32);
 
@@ -5811,9 +5819,9 @@ pub unsafe fn d_water_draw_repeat_calc(param_1: f64, param_2: f64, param_3: usiz
     param_3_view.set_unk_130(zero_word);
     param_3_view.set_unk_12c((lifted * scale) as f32);
 
-    let y2 = read_f32(param_4 + 4);
-    let x2 = read_f32(param_4);
-    param_3_view.set_unk_124(read_f32(param_4 + 8) - extra);
+    let y2 = param_4_view.unk_4();
+    let x2 = param_4_view.unk_0();
+    param_3_view.set_unk_124(param_4_view.unk_8() - extra);
     param_3_view.set_unk_11c(x2 + (offset * param_1) as f32);
     param_3_view.set_unk_120((lift as f64 + y2 as f64) as f32 - (offset * lifted) as f32);
 }
@@ -5877,10 +5885,11 @@ pub unsafe fn set_water_draw_params_800eaa00(
     offset_a: f32,
     offset_b: f32,
 ) {
+    let corner_view = Obj800eaa00::at(corner);
     let d_water_draw = DWaterDraw::at(this);
-    d_water_draw.set_unk_f8(platform::read_f32(corner));
-    d_water_draw.set_unk_fc(platform::read_f32(corner + 4));
-    d_water_draw.set_unk_100(platform::read_f32(corner + 8));
+    d_water_draw.set_unk_f8(corner_view.unk_0());
+    d_water_draw.set_unk_fc(corner_view.unk_4());
+    d_water_draw.set_unk_100(corner_view.unk_8());
     d_water_draw.set_unk_140(first);
     d_water_draw.set_unk_141(second);
     d_water_draw.set_unk_138(offset_a);
@@ -7621,11 +7630,12 @@ pub unsafe fn d_water_entry_mng_circle_check(
 ) -> i32 {
     let base = param_1 as usize;
     let position = param_2 as usize;
+    let position_view = RecDWaterEntryMngCircleCheck::at(position);
 
     let record = base + (param_3 as usize) * 0x1C;
     let record_view = WaterEntry::at(record);
-    let mut dx = crate::platform::GuestLocal::new(read_f32(position) - record_view.left());
-    let dy = read_f32(position + 4) - record_view.top();
+    let mut dx = crate::platform::GuestLocal::new(position_view.x() - record_view.left());
+    let dy = position_view.y() - record_view.top();
     let radius_x = record_view.size_x();
     let radius_y = record_view.size_y();
     let kind = record_view.kind();
@@ -7760,8 +7770,10 @@ pub unsafe fn d_water_manager_query_position(
     param_5: usize,
     param_6: u32,
 ) -> i32 {
+    let param_3_view = RecDWaterManagerQueryPositionParam3::at(param_3);
     let base = param_1 as usize;
     let context = param_2 as usize;
+    let context_view = RecDWaterManagerQueryPosition::at(context);
 
     let mut index = 0i32;
     let mut offset = 0usize;
@@ -7776,8 +7788,8 @@ pub unsafe fn d_water_manager_query_position(
                 let result = d_water_entry_mng_square_check(base, context, index);
                 if (result as u8) != 0xFF {
                     if param_3 != 0 {
-                        platform::write_u32(param_3, entry_view.left().to_bits());
-                        platform::write_u32(param_3 + 4, entry_view.top().to_bits());
+                        param_3_view.set_unk_0(entry_view.left().to_bits());
+                        param_3_view.set_unk_4(entry_view.top().to_bits());
                     }
                     if param_4 != 0 {
                         platform::write_f32(param_4, entry_view.top());
@@ -7802,11 +7814,11 @@ pub unsafe fn d_water_manager_query_position(
                 ));
                 if (result as u8) != 0xFF {
                     if param_3 != 0 {
-                        platform::write_u32(param_3, point[0]);
-                        platform::write_u32(param_3 + 4, point[1]);
+                        param_3_view.set_unk_0(point[0]);
+                        param_3_view.set_unk_4(point[1]);
                     }
                     if param_4 != 0 {
-                        let floor = read_f32(context + 4);
+                        let floor = context_view.unk_4();
                         let value = f32::from_bits(*altitude);
                         platform::write_f32(param_4, if floor <= value { value } else { floor });
                     }
@@ -9157,10 +9169,10 @@ pub unsafe fn hash_dcf0_a2_a4_c4293603(
 
     if mode == 1 {
         let factor = read_f32(F_QUAD_SCALE);
-        platform::write_f32(out, factor * (read_f32(next_start) + read_f32(previous)));
+        platform::write_f32(out, factor * (RecHashDcf0A2A4C4293603::at(next_start).unk_0() + RecHashDcf0A2A4C4293603Previous::at(previous).unk_0()));
         platform::write_f32(
             out + 4,
-            factor * (read_f32(next_start + 4) + read_f32(previous + 4)),
+            factor * (RecHashDcf0A2A4C4293603::at(next_start).unk_4() + RecHashDcf0A2A4C4293603Previous::at(previous).unk_4()),
         );
         out += 12;
     } else if mode == 0 {
@@ -9246,10 +9258,10 @@ pub unsafe fn hash_21012_ac5_66958982(
 
     if mode == 1 {
         let factor = read_f32(F_QUAD_SCALE);
-        platform::write_f32(out, factor * (read_f32(next_start) + read_f32(previous)));
+        platform::write_f32(out, factor * (RecHash21012Ac566958982::at(next_start).unk_0() + RecHash21012Ac566958982Previous::at(previous).unk_0()));
         platform::write_f32(
             out + 4,
-            factor * (read_f32(next_start + 4) + read_f32(previous + 4)),
+            factor * (RecHash21012Ac566958982::at(next_start).unk_4() + RecHash21012Ac566958982Previous::at(previous).unk_4()),
         );
         out += 8;
     } else if mode == 0 {
@@ -9333,8 +9345,8 @@ pub unsafe fn hash_f77475_c4_140327_f2(
         let weight_b = call_f64_arg_ret(FN_800E2D90, at);
         let weight_c = hash_dd58431_c_a5_a63_b0_e(at);
         let x = hash_96009_e75_2524_ecdd(
-            read_f32(scale) as f64,
-            read_f32(origin) as f64,
+            RecHashF77475C4140327F2Scale::at(scale).unk_0() as f64,
+            RecHashF77475C4140327F2::at(origin).unk_0() as f64,
             read_f32(src) as f64,
             weight_a,
             weight_b,
@@ -9342,8 +9354,8 @@ pub unsafe fn hash_f77475_c4_140327_f2(
         );
         platform::write_f32(out, x as f32);
         let y = hash_96009_e75_2524_ecdd(
-            read_f32(scale + 4) as f64,
-            read_f32(origin + 4) as f64,
+            RecHashF77475C4140327F2Scale::at(scale).unk_4() as f64,
+            RecHashF77475C4140327F2::at(origin).unk_4() as f64,
             read_f32(src + 4) as f64,
             weight_a,
             weight_b,
@@ -9405,8 +9417,8 @@ pub unsafe fn hash_18_e0_b1_a4_3_f87_a4_f2(
         let weight_b = call_f64_arg_ret(FN_800E2D90, at);
         let weight_c = hash_dd58431_c_a5_a63_b0_e(at);
         let x = hash_96009_e75_2524_ecdd(
-            read_f32(scale) as f64,
-            read_f32(origin) as f64,
+            RecHash18E0B1A43F87A4F2Scale::at(scale).unk_0() as f64,
+            RecHash18E0B1A43F87A4F2::at(origin).unk_0() as f64,
             read_f32(src) as f64,
             weight_a,
             weight_b,
@@ -9414,8 +9426,8 @@ pub unsafe fn hash_18_e0_b1_a4_3_f87_a4_f2(
         );
         platform::write_f32(out, x as f32);
         let y = hash_96009_e75_2524_ecdd(
-            read_f32(scale + 4) as f64,
-            read_f32(origin + 4) as f64,
+            RecHash18E0B1A43F87A4F2Scale::at(scale).unk_4() as f64,
+            RecHash18E0B1A43F87A4F2::at(origin).unk_4() as f64,
             read_f32(src + 4) as f64,
             weight_a,
             weight_b,
@@ -9651,6 +9663,7 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
     let object = param_2_view.target() as usize;
     let object_view = Nw4rUtCharWriter::at(object);
     let table = param_2_view.cursor() as usize;
+    let table_view = RecTagProcessorSetScissorCursorX::at(table);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 0x19]);
     for (slot, word) in record.iter_mut().enumerate() {
@@ -9658,10 +9671,10 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
     }
 
     let gain = read_f32(object + 9 * 4) as f64;
-    let mut mode = platform::read_u16(table + 2) as u32;
+    let mut mode = table_view.unk_2() as u32;
     let mut cursor = 1usize;
     if mode == 2 {
-        mode = platform::read_u16(table + 4) as u32;
+        mode = table_view.unk_4() as u32;
         cursor = ((mode as i32) >> 8) as usize + 2;
     }
     let mut offset = (cursor << 1) as usize;
@@ -9723,6 +9736,7 @@ pub unsafe fn tag_processor_set_scissor_cursor_x(param_1: u32, param_2: usize) {
 /// printed without argument lists, and the step accumulation silently falls back
 /// to the zero constant when the mode byte is set.
 pub unsafe fn tag_processor_picture_font_calc_rect(param_1: u32, param_2: usize, param_3: usize) {
+    let param_2_view = RecTagProcessorPictureFontCalcRect::at(param_2);
     let param_3_view = TagStreamState::at(param_3);
     let _ = param_1;
     let manager = platform::call1(FN_800B1310, 1) as usize;
@@ -9761,10 +9775,10 @@ pub unsafe fn tag_processor_picture_font_calc_rect(param_1: u32, param_2: usize,
     }
     let current = (object_view.unk_2c() + value) as f32;
     object_view.set_unk_2c(current);
-    let minimum = read_f32(param_2);
-    let maximum = read_f32(param_2 + 8);
-    platform::write_f32(param_2, if current < minimum { current } else { minimum });
-    platform::write_f32(param_2 + 8, if maximum < current { current } else { maximum });
+    let minimum = param_2_view.unk_0();
+    let maximum = param_2_view.unk_8();
+    param_2_view.set_unk_0(if current < minimum { current } else { minimum });
+    param_2_view.set_unk_8(if maximum < current { current } else { maximum });
 
     param_3_view.set_cursor(param_3_view.cursor() + 4);
     platform::call2(FN_802307E0, record.as_mut_ptr() as u32, 0xFFFF_FFFF);
@@ -9836,9 +9850,9 @@ pub unsafe fn d_wm_map_model_create_ex_mask_anim(param_1: u32, param_2: u32) {
             let live = (base_view.unk_b68() as u32);
             base_view.set_unk_b68(((live + 1) as i32));
         } else if length == 9
-            && platform::read_u8(name) == b'R'
-            && (platform::read_u8(name + 1) == b'W' || platform::read_u8(name + 1) == b'F')
-            && (platform::read_u8(name + 5) == b'W' || platform::read_u8(name + 5) == b'F')
+            && RecDWmMapModelCreateExMaskAnim::at(name).unk_0() == b'R'
+            && (RecDWmMapModelCreateExMaskAnim::at(name).unk_1() == b'W' || RecDWmMapModelCreateExMaskAnim::at(name).unk_1() == b'F')
+            && (RecDWmMapModelCreateExMaskAnim::at(name).unk_5() == b'W' || RecDWmMapModelCreateExMaskAnim::at(name).unk_5() == b'F')
         {
             let mut cursor = crate::platform::GuestLocal::new( [entry as u32; 1]);
             let children = platform::call1(FN_800DFD20, cursor.as_mut_ptr() as u32) as i32;
@@ -9924,9 +9938,9 @@ pub unsafe fn d_wm_map_model_create_ex_mask_anim(param_1: u32, param_2: u32) {
                     );
                     written += 4;
                 }
-            } else if platform::read_u8(name) == b'R'
-                && (platform::read_u8(name + 1) == b'W' || platform::read_u8(name + 1) == b'F')
-                && (platform::read_u8(name + 5) == b'W' || platform::read_u8(name + 5) == b'F')
+            } else if RecDWmMapModelCreateExMaskAnim::at(name).unk_0() == b'R'
+                && (RecDWmMapModelCreateExMaskAnim::at(name).unk_1() == b'W' || RecDWmMapModelCreateExMaskAnim::at(name).unk_1() == b'F')
+                && (RecDWmMapModelCreateExMaskAnim::at(name).unk_5() == b'W' || RecDWmMapModelCreateExMaskAnim::at(name).unk_5() == b'F')
                 && platform::call2(FN_800F0E20, base as u32, name as u32) == 0
             {
                 let mut holder = crate::platform::GuestLocal::new( [entry as u32; 1]);
@@ -11411,7 +11425,9 @@ pub unsafe fn d_water_wave_wave_deco_execute(param_1: u32) {
             let state_addr = manager + 0xD1A4 + i;
             let tick_addr = manager + 0xD1B8 + i;
             let slot = manager + 0xD064 + i * 0xC;
+            let slot_view = RecDWaterWaveWaveDecoExecuteSlot::at(slot);
             let next = manager + 0x88 + i * 0xC;
+            let next_view = RecDWaterWaveWaveDecoExecute::at(next);
             let phase = ((i as u32)
                 .wrapping_add(platform::read_u32(G_RIBBON_COUNTER_5480)))
                 % 5;
@@ -11421,19 +11437,19 @@ pub unsafe fn d_water_wave_wave_deco_execute(param_1: u32) {
                 let noise = call_f32_arg_ret(FN_800B2F10, read_f32(F_EMIT_ONE_6258)) as f64;
                 let base_x = ((head as f64 + spacing as f64) as f32) as f64;
                 let x = (base_x + (span_d - two_d) * noise) as f32;
-                platform::write_f32(slot, x);
-                platform::write_f32(slot + 4, read_f32(F_EMIT_START_Y_6230));
-                platform::write_f32(slot + 8, read_f32(F_EMIT_ZERO_6264));
+                slot_view.set_unk_0(x);
+                slot_view.set_unk_4(read_f32(F_EMIT_START_Y_6230));
+                slot_view.set_unk_8(read_f32(F_EMIT_ZERO_6264));
                 platform::write_u8(state_addr, 1);
             } else if state == 1 {
-                let mut x = read_f32(slot);
-                let mut y = read_f32(slot + 4);
-                let z = read_f32(slot + 8);
+                let mut x = slot_view.unk_0();
+                let mut y = slot_view.unk_4();
+                let z = slot_view.unk_8();
 
                 // observed: the next control point's second float, minus 5;
                 // the guard is the export's `if (iVar25 != 0)`.
                 if next != 0 {
-                    y = ((read_f32(next + 4) as f64)
+                    y = ((next_view.unk_4() as f64)
                         - read_f32(F_EMIT_SIDE_622C) as f64) as f32;
                 }
 
@@ -11447,9 +11463,9 @@ pub unsafe fn d_water_wave_wave_deco_execute(param_1: u32) {
                     x = x + (width - two_spacing);
                 }
 
-                platform::write_f32(slot, x);
-                platform::write_f32(slot + 4, y);
-                platform::write_f32(slot + 8, z);
+                slot_view.set_unk_0(x);
+                slot_view.set_unk_4(y);
+                slot_view.set_unk_8(z);
 
                 if phase == 0 {
                     let tick = platform::read_u8(tick_addr).wrapping_add(1);
@@ -11460,9 +11476,9 @@ pub unsafe fn d_water_wave_wave_deco_execute(param_1: u32) {
                         let noise = call_f32_arg_ret(FN_800B2F10, read_f32(F_EMIT_ONE_6258));
                         let nx = (head + spacing)
                             + (spacing * length - two_spacing) * noise;
-                        platform::write_f32(slot, nx);
-                        platform::write_f32(slot + 4, read_f32(F_EMIT_MIN_Y_6224));
-                        platform::write_f32(slot + 8, read_f32(F_EMIT_ZERO_6264));
+                        slot_view.set_unk_0(nx);
+                        slot_view.set_unk_4(read_f32(F_EMIT_MIN_Y_6224));
+                        slot_view.set_unk_8(read_f32(F_EMIT_ZERO_6264));
                         platform::write_u8(tick_addr, 0);
                     }
                 }
@@ -15242,7 +15258,7 @@ pub unsafe fn d_wm_map_ex_anim_info_is_bind(param_1: u32, param_2: u32) -> u32 {
     let mut count = d_wm_map_ex_anim_info.unk_4c() as u32;
     let mut cursor = param_1;
     while count != 0 {
-        if param_2 == platform::read_u32(cursor as usize + 0x10) {
+        if param_2 == RecDWmMapExAnimInfoIsBind::at(cursor as usize).unk_10() {
             return 1;
         }
         cursor += 4;
@@ -15487,11 +15503,12 @@ pub unsafe fn d_wm_actor_destroy(param_1: u32, param_2: i32) -> u32 {
 /// # Confidence
 /// high - the copy and all four stores are literal.
 pub unsafe fn d_wm_connect_d_pnt_set_info(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
+    let param_3_view = RecDWmConnectDPntSetInfo::at(param_3 as usize);
     let d_pnt = DPnt::at(param_1 as usize);
     platform::call3(FN_802E19F8_F, param_1 + 4, param_2, 5);
-    d_pnt.set_unk_c(read_f32(param_3 as usize));
-    d_pnt.set_unk_10(read_f32(param_3 as usize + 4));
-    d_pnt.set_unk_14(read_f32(param_3 as usize + 8));
+    d_pnt.set_unk_c(param_3_view.unk_0());
+    d_pnt.set_unk_10(param_3_view.unk_4());
+    d_pnt.set_unk_14(param_3_view.unk_8());
     d_pnt.set_unk_4c(param_4);
 }
 
@@ -18427,6 +18444,7 @@ pub unsafe fn d_wm_demo_actor_proc_jump_base(this: u32) -> u32 {
 /// high - both interpolation arms were decoded instruction by instruction, and
 /// the arm selection is a chain of unsigned `cmpli`s.
 pub unsafe fn d_wm_demo_actor_get_bg_pos_y(this: u32, a: u32, b: u32, mode: u32) -> f32 {
+    let b_view = RecDWmDemoActorGetBgPosY::at(b as usize);
     let fallback = read_f32(F_PROJ_EPS_60CC_C);
 
     if mode.wrapping_sub(2) < 2 {
@@ -18437,7 +18455,7 @@ pub unsafe fn d_wm_demo_actor_get_bg_pos_y(this: u32, a: u32, b: u32, mode: u32)
     }
     if mode <= 1 {
         // observed: `lfs r1,0x4(r5)` at `0x800F6C30`.
-        return read_f32(b as usize + 4);
+        return b_view.unk_4();
     }
     fallback
 }
@@ -18456,18 +18474,20 @@ unsafe fn project_axis(
     axis: usize,
     fallback: f32,
 ) -> f32 {
+    let a_view = RecProjectAxis::at(a as usize);
+    let b_view = RecProjectAxisB::at(b as usize);
     let axis_a = read_f32(a as usize + axis * 4);
     let axis_b = read_f32(b as usize + axis * 4);
     let near = read_f32(this as usize + field);
 
-    let mut delta = read_f32(b as usize + 4) - read_f32(a as usize + 4);
+    let mut delta = b_view.unk_4() - a_view.unk_4();
     if delta.abs() < read_f32(F_PROJ_ZERO_60C0_C) {
         // observed: `fcmpo` + `bc 4,0` keeps `delta`, the fall-through moves
         // the entry constant into `f6`.
         delta = fallback;
     }
     let ratio = (near - axis_a).abs() / (axis_a - axis_b).abs();
-    read_f32(a as usize + 4) + delta * ratio
+    a_view.unk_4() + delta * ratio
 }
 
 // ---------------------------------------------------------------------------
@@ -20686,20 +20706,22 @@ pub unsafe fn d_wm_demo_actor_init_jump_param(
     let object = param_3 as usize;
     let object_view = DWmDemoActor::at(object);
     let from = param_4 as usize;
+    let from_view = RecDWmDemoActorInitJumpParam::at(from);
     let to = param_5 as usize;
+    let to_view = RecDWmDemoActorInitJumpParamTo::at(to);
     // observed 0x800F613C: `xoris r6,r6,0x8000` - a signed int-to-float.
     let span = param_6 as i32 as f32;
 
-    let mut dx = read_f32(to);
-    dx -= read_f32(from);
-    let mut dy = read_f32(to + 4);
-    dy -= read_f32(from + 4);
-    let mut dz = read_f32(to + 8);
-    dz -= read_f32(from + 8);
+    let mut dx = to_view.x();
+    dx -= from_view.x();
+    let mut dy = to_view.y();
+    dy -= from_view.y();
+    let mut dz = to_view.z();
+    dz -= from_view.z();
     // observed 0x800F61D8: `fdivs` divides the double result directly.
     let distance = call_f64_arg_ret(FN_802BE470_F, (dx * dx + dz * dz) as f64);
 
-    let turn = if read_f32(from + 4) == read_f32(to + 4) {
+    let turn = if from_view.y() == to_view.y() {
         -(2.0 * param_1) / span
     } else {
         (-2.0 * (param_1 * span - dy)) / (span * span)
@@ -22480,8 +22502,9 @@ const FN_80162D50_C: usize = 0x8016_2D50;
 /// # Confidence
 /// high - three instructions of real work, all transcribed.
 pub unsafe fn d_wm_lib_get_start_point_name_from_route_name(param_1: u32, param_2: u32) {
+    let param_2_view = RecDWmLibGetStartPointNameFromRouteName::at(param_2 as usize);
     platform::call3(FN_802E19F8_C, param_2, param_1.wrapping_add(1), 4);
-    platform::write_u8(param_2 as usize + 4, 0);
+    param_2_view.set_unk_4(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -22516,8 +22539,9 @@ pub unsafe fn d_wm_lib_get_start_point_name_from_route_name(param_1: u32, param_
 /// # Confidence
 /// high - the export and the disassembly agree instruction for instruction.
 pub unsafe fn d_wm_lib_get_end_point_name_from_route_name(param_1: u32, param_2: u32) {
+    let param_2_view = RecDWmLibGetEndPointNameFromRouteName::at(param_2 as usize);
     platform::call3(FN_802E19F8_C, param_2, param_1.wrapping_add(5), 4);
-    platform::write_u8(param_2 as usize + 4, 0);
+    param_2_view.set_unk_4(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -22555,10 +22579,11 @@ pub unsafe fn d_wm_lib_get_end_point_name_from_route_name(param_1: u32, param_2:
 /// # Confidence
 /// high.
 pub unsafe fn d_wm_lib_make_route_name(param_1: u32, param_2: u32, param_3: u32) {
-    platform::write_u8(param_1 as usize, 0x52); // 'R'
+    let rec_d_wm_lib_make_route_name = RecDWmLibMakeRouteName::at(param_1 as usize);
+    rec_d_wm_lib_make_route_name.set_unk_0(0x52); // 'R'
     platform::call3(FN_802E19F8_C, param_1.wrapping_add(1), param_2, 4);
     platform::call3(FN_802E19F8_C, param_1.wrapping_add(5), param_3, 4);
-    platform::write_u8(param_1 as usize + 9, 0);
+    rec_d_wm_lib_make_route_name.set_unk_9(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -22753,11 +22778,12 @@ pub unsafe fn d_wm_lib_make_point_name_from_course_no(param_1: i32, param_2: i32
 /// the head of the function already made (`0x800F955C`); the body repeats it.
 pub unsafe fn d_wm_lib_get_course_no_from_point_name(param_1: u32) -> i32 {
     let code = param_1 as usize;
+    let code_view = RecDWmLibGetCourseNoFromPointName::at(code);
     let mut result: i32 = -1;
-    if platform::read_u8(code) == 0x57 {
+    if code_view.unk_0() == 0x57 {
         // 'W'
         let length = platform::call1(FN_802E2108_A, param_1.wrapping_add(3)) as i32;
-        let selector = (platform::read_u8(code + 2) as i8 as i32) - 0x30;
+        let selector = (code_view.unk_2() as i8 as i32) - 0x30;
         match selector as u32 {
             0..=9 => {
                 // observed 0x800F958C: the digit arm calls `strlen(code + 3)` again.
@@ -23074,7 +23100,8 @@ pub unsafe fn d_wm_lib_get_course_type_from_course_no(param_1: i32) -> i32 {
 /// high.
 pub unsafe fn d_wm_lib_get_point_type_from_point_name(param_1: u32) -> u32 {
     let code = param_1 as usize;
-    let first = platform::read_u8(code) as i8;
+    let code_view = RecDWmLibGetPointTypeFromPointName::at(code);
+    let first = code_view.unk_0() as i8;
     if first == 0x46 {
         // 'F'
         return 0;
@@ -23083,15 +23110,15 @@ pub unsafe fn d_wm_lib_get_point_type_from_point_name(param_1: u32) -> u32 {
         // 'K'
         return 1;
     }
-    if first == 0x57 && platform::read_u8(code + 2) as i8 == 0x53 {
+    if first == 0x57 && code_view.unk_2() as i8 == 0x53 {
         // "WS"
         return 2;
     }
     // `0x800F99B4`: the same `code[0]` byte is re-loaded for the last test.
-    let again = platform::read_u8(code) as i8;
+    let again = code_view.unk_0() as i8;
     if again == 0x57 {
         // 'W'
-        let third = platform::read_u8(code + 2) as i8;
+        let third = code_view.unk_2() as i8;
         if third != 0x58 && third != 0x4B && third != 0x57 {
             // not 'X', 'K' or 'W'
             return 3;
@@ -23313,7 +23340,8 @@ const FN_80253ED0_D: usize = 0x8025_3ED0;
 /// high - the class table, the three-id walk and both defaults were decoded from
 /// the raw words; the ids are literal.
 pub unsafe fn d_wm_lib_search_map_obj_from_name_800f9a60(param_1: u32) -> u32 {
-    let class = platform::read_u8(param_1 as usize + 2);
+    let obj800f9a60 = Obj800f9a60::at(param_1 as usize);
+    let class = obj800f9a60.unk_2();
     let mut ids = [
         platform::read_u16(DISPLAY_IDS_D),
         platform::read_u16(DISPLAY_IDS_D + 2),
@@ -23547,6 +23575,9 @@ pub unsafe fn d_wm_lib_project_screen_pos(param_1: u32, param_2: u32) -> u32 {
 /// high - every arithmetic step, the band ends `-1.0`/`1.0`, the `0.5` scale and
 /// the `2^52` idiom were read from the image.
 pub unsafe fn d_wm_lib_get_normalized_screen_pos(param_1: u32, param_2: u32, param_3: u32, param_4: u32) {
+    let param_2_view = RecDWmLibGetNormalizedScreenPos::at(param_2 as usize);
+    let param_3_view = RecDWmLibGetNormalizedScreenPosParam3::at(param_3 as usize);
+    let param_4_view = RecDWmLibGetNormalizedScreenPosParam4::at(param_4 as usize);
     let band_min = read_f32(F_BAND_MIN_D);
     let band_span = read_f32(F_BAND_MAX_D) - band_min;
     let scale = read_f32(F_HALF_D);
@@ -23561,13 +23592,13 @@ pub unsafe fn d_wm_lib_get_normalized_screen_pos(param_1: u32, param_2: u32, par
     let half_width = scale * (f64::from_bits(0x4330_0000_0000_0000 | width as u64) - bias) as f32;
     let half_height = scale * (f64::from_bits(0x4330_0000_0000_0000 | height as u64) - bias) as f32;
 
-    let x = (read_f32(param_2 as usize) - half_width) / half_width;
-    let y = (read_f32(param_2 as usize + 4) - half_height) / half_height;
+    let x = (param_2_view.unk_0() - half_width) / half_width;
+    let y = (param_2_view.unk_4() - half_height) / half_height;
 
-    let left = read_f32(param_3 as usize);
-    let top = read_f32(param_3 as usize + 4);
-    let right = read_f32(param_4 as usize);
-    let bottom = read_f32(param_4 as usize + 4);
+    let left = param_3_view.unk_0();
+    let top = param_3_view.unk_4();
+    let right = param_4_view.unk_0();
+    let bottom = param_4_view.unk_4();
 
     platform::write_f32(
         param_1 as usize,
@@ -23651,6 +23682,8 @@ pub unsafe fn d_wm_lib_get_normalized_project_screen_pos(param_1: u32, param_2: 
 /// # Confidence
 /// high - the two scales `0.25`/`0.75` and all four writes are literal.
 pub unsafe fn hash_ebe11615_96_e70_de8(param_1: u32, param_2: u32) {
+    let rec_hash_ebe1161596_e70_de8 = RecHashEbe1161596E70De8::at(param_1 as usize);
+    let param_2_view = RecHashEbe1161596E70De8Param2::at(param_2 as usize);
     let bias = read_f64(D_2P52_D);
     let quarter = read_f32(F_QUARTER_D);
     let three_quarters = read_f32(F_THREE_QUARTER_D);
@@ -23664,10 +23697,10 @@ pub unsafe fn hash_ebe11615_96_e70_de8(param_1: u32, param_2: u32) {
     let width_f = (f64::from_bits(0x4330_0000_0000_0000 | width as u64) - bias) as f32;
     let height_f = (f64::from_bits(0x4330_0000_0000_0000 | height as u64) - bias) as f32;
 
-    platform::write_f32(param_1 as usize, quarter * width_f);
-    platform::write_f32(param_2 as usize, three_quarters * width_f);
-    platform::write_f32(param_1 as usize + 4, quarter * height_f);
-    platform::write_f32(param_2 as usize + 4, three_quarters * height_f);
+    rec_hash_ebe1161596_e70_de8.set_unk_0(quarter * width_f);
+    param_2_view.set_unk_0(three_quarters * width_f);
+    rec_hash_ebe1161596_e70_de8.set_unk_4(quarter * height_f);
+    param_2_view.set_unk_4(three_quarters * height_f);
 }
 
 // ---------------------------------------------------------------------------
@@ -25710,8 +25743,9 @@ pub unsafe fn d_wm_lib_is_start_point_kinoko_house_red() -> u32 {
 /// # Confidence
 /// high - the offsets, the count and the terminator are literal.
 pub unsafe fn d_wm_lib_make_route_name_by_material_name(param_1: u32, param_2: u32) {
+    let param_2_view = RecDWmLibMakeRouteNameByMaterialName::at(param_2 as usize);
     platform::call3(FN_802E19F8_C, param_2, param_1.wrapping_add(2), 9);
-    platform::write_u8(param_2 as usize + 9, 0);
+    param_2_view.set_unk_9(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -26565,10 +26599,11 @@ pub unsafe fn d_wm_lib_is_koopa_ship_anchor() -> u32 {
 pub unsafe fn classify_start_point_800fc040() -> u32 {
     let scene = platform::read_u32(G_SCENE_54F4_D);
     let entry = platform::in_frame(0x8010_02F0, || crate::engine::globals::da_wm_map_get_start_point_name(scene));
+    let entry_view = Obj800fc040::at(entry as usize);
     if entry == 0 {
         return 1;
     }
-    match platform::read_u8(entry as usize + 3) {
+    match entry_view.unk_3() {
         b'0' => 1,
         b'1' => 0,
         _ => 2,
@@ -26737,12 +26772,14 @@ pub unsafe fn d_wm_lib_set_enemy_revival_count(param_1: u32, param_2: u32, param
 /// high - every branch of the compare tree is literal and the two constants
 /// are read from `.data`.
 pub unsafe fn d_wm_lib_get_point_dir(param_1: u32, param_2: u32) -> u32 {
+    let rec_d_wm_lib_get_point_dir = RecDWmLibGetPointDir::at(param_1 as usize);
+    let param_2_view = RecDWmLibGetPointDirParam2::at(param_2 as usize);
     let big = read_f32(F_SECTOR_BIG_B218);
     let sign = read_f32(F_SECTOR_SIGN_B218);
 
-    let dx = read_f32(param_1 as usize) - read_f32(param_2 as usize);
-    let dz = read_f32(param_1 as usize + 8) - read_f32(param_2 as usize + 8);
-    let dy = read_f32(param_1 as usize + 4) - read_f32(param_2 as usize + 4);
+    let dx = rec_d_wm_lib_get_point_dir.unk_0() - param_2_view.unk_0();
+    let dz = rec_d_wm_lib_get_point_dir.unk_8() - param_2_view.unk_8();
+    let dy = rec_d_wm_lib_get_point_dir.unk_4() - param_2_view.unk_4();
 
     if big <= dx.abs() || big <= dz.abs() {
         if dx.abs() <= dz.abs() {
@@ -28056,8 +28093,9 @@ pub unsafe fn d_wm_lib_get_special_world_message_id(param_1: u32) -> i32 {
         .wrapping_add(row.wrapping_mul(RECORD_STRIDE_D))
         .wrapping_add(RECORD_TABLE_BASE_D as u32);
     let record = platform::call2(FN_800F56B0_F, table, param_1);
+    let record_view = RecDWmLibGetSpecialWorldMessageId::at(record as usize);
 
-    (platform::read_u8(record as usize + 3) as i8 as i32) - 0x2C
+    (record_view.unk_3() as i8 as i32) - 0x2C
 }
 
 // ---------------------------------------------------------------------------
@@ -28393,12 +28431,13 @@ pub unsafe fn d_wm_material_initialize(param_1: u32, param_2: u32) {
         } else {
             entry.wrapping_add(offset as usize)
         };
+        let text_view = RecDWmMaterialInitialize::at(text);
 
         let length = platform::call1(FN_802DC69C, text as u32);
         if length.wrapping_sub(0xC) < 2
-            && platform::read_u8(text) == b'm'
-            && platform::read_u8(text + 1) == b't'
-            && platform::read_u8(text + 2) == b'R'
+            && text_view.unk_0() == b'm'
+            && text_view.unk_1() == b't'
+            && text_view.unk_2() == b'R'
         {
             let destination = param_1
                 .wrapping_add(bank_view.match_count().wrapping_mul(0xE))
@@ -29790,8 +29829,9 @@ pub unsafe fn d_yoshi_mdl_set_tongue_bend_calc(param_1: u32) {
     // Sampled position at r1+0x18; only the second float is consumed.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 8]);
     let sample_ptr = sample.as_mut_ptr() as u32;
+    let sample_ptr_view = RecDYoshiMdlSetTongueBendCalcSamplePtr::at(sample_ptr as usize);
     platform::call3(FN_800D5790_F, param_1, sample_ptr, 0);
-    let sample_value = read_f32(sample_ptr as usize + 4);
+    let sample_value = sample_ptr_view.unk_4();
 
     if object_view.unk_2a0() == 0 {
         object_view.set_unk_2a0(1);
@@ -29819,7 +29859,9 @@ pub unsafe fn d_yoshi_mdl_set_tongue_bend_calc(param_1: u32) {
     // Previous position at r1+0x28, current at r1+0x34.
     let mut points = crate::platform::GuestLocal::new( [0u32; 8]);
     let previous_ptr = points.as_mut_ptr() as u32;
+    let previous_ptr_view = RecDYoshiMdlSetTongueBendCalcPreviousPtr::at(previous_ptr as usize);
     let current_ptr = points.as_mut_ptr().add(3) as u32;
+    let current_ptr_view = RecDYoshiMdlSetTongueBendCalc::at(current_ptr as usize);
 
     // Pass 1: arc length and the cubic travel offset.
     let mut arc_length = zero;
@@ -29831,9 +29873,9 @@ pub unsafe fn d_yoshi_mdl_set_tongue_bend_calc(param_1: u32) {
         platform::call2(FN_8016F130, current, current_ptr);
 
         let mut delta = crate::platform::GuestLocal::new( [
-            read_f32(current_ptr as usize) - read_f32(previous_ptr as usize),
-            read_f32(current_ptr as usize + 4) - read_f32(previous_ptr as usize + 4),
-            read_f32(current_ptr as usize + 8) - read_f32(previous_ptr as usize + 8),
+            current_ptr_view.unk_0() - previous_ptr_view.unk_0(),
+            current_ptr_view.unk_4() - previous_ptr_view.unk_4(),
+            current_ptr_view.unk_8() - previous_ptr_view.unk_8(),
         ]);
         arc_length += call_ptr_f32_ret(FN_801C14C0, delta.as_mut_ptr() as u32);
 
@@ -29952,7 +29994,9 @@ pub unsafe fn d_yoshi_mdl_update_tongue_mtx(param_1: u32) {
 
     let mut points = crate::platform::GuestLocal::new( [0u32; 8]);
     let previous_ptr = points.as_mut_ptr() as u32;
+    let previous_ptr_view = RecDYoshiMdlUpdateTongueMtxPreviousPtr::at(previous_ptr as usize);
     let current_ptr = points.as_mut_ptr().add(3) as u32;
+    let current_ptr_view = RecDYoshiMdlUpdateTongueMtx::at(current_ptr as usize);
 
     let mut index = 1i32;
     while index < 7 {
@@ -29962,17 +30006,17 @@ pub unsafe fn d_yoshi_mdl_update_tongue_mtx(param_1: u32) {
         platform::call2(FN_8016F130, current, current_ptr);
 
         let threshold = object_view.unk_298();
-        let distance = (sample_value - read_f32(current_ptr as usize)).abs();
+        let distance = (sample_value - current_ptr_view.unk_0()).abs();
 
         if distance > threshold {
-            let mut reach = threshold - (sample_value - read_f32(previous_ptr as usize)).abs();
+            let mut reach = threshold - (sample_value - previous_ptr_view.unk_0()).abs();
             if reach < zero {
                 reach = zero;
             }
 
-            let dx = read_f32(current_ptr as usize) - read_f32(previous_ptr as usize);
-            let dy = read_f32(current_ptr as usize + 4) - read_f32(previous_ptr as usize + 4);
-            let dz = read_f32(current_ptr as usize + 8) - read_f32(previous_ptr as usize + 8);
+            let dx = current_ptr_view.unk_0() - previous_ptr_view.unk_0();
+            let dy = current_ptr_view.unk_4() - previous_ptr_view.unk_4();
+            let dz = current_ptr_view.unk_8() - previous_ptr_view.unk_8();
 
             let mut ratio = zero;
             if dx.abs() > smallest_extent {
@@ -30057,6 +30101,7 @@ pub unsafe fn d_yoshi_mdl_set_tongue_bg_check(param_1: u32) -> u32 {
 
         let mut points = crate::platform::GuestLocal::new( [0u32; 8]);
         let previous_ptr = points.as_mut_ptr() as u32;
+        let previous_ptr_view = RecDYoshiMdlSetTongueBgCheck::at(previous_ptr as usize);
         let current_ptr = points.as_mut_ptr().add(3) as u32;
 
         // Hit record at r1+0x08; the snapped position is built at r1+0x0C.
@@ -30071,7 +30116,7 @@ pub unsafe fn d_yoshi_mdl_set_tongue_bg_check(param_1: u32) -> u32 {
             let current = d_yoshi_mdl_get_tongue_joint_mtx_buf(param_1, index);
             platform::call2(FN_8016F130, current, current_ptr);
 
-            let near = (sample_value - read_f32(previous_ptr as usize)).abs();
+            let near = (sample_value - previous_ptr_view.unk_0()).abs();
             if near < object_view.unk_298() {
                 let hit = platform::call6(
                     FN_80075FD0_F,
@@ -30100,11 +30145,11 @@ pub unsafe fn d_yoshi_mdl_set_tongue_bg_check(param_1: u32) -> u32 {
                         if actor != 0 && actor_view.unk_38c() == 2 {
                             platform::write_f32(
                                 nearest_ptr as usize + 4,
-                                read_f32(previous_ptr as usize + 4),
+                                previous_ptr_view.unk_4(),
                             );
                             platform::write_f32(
                                 nearest_ptr as usize + 8,
-                                read_f32(previous_ptr as usize + 8),
+                                previous_ptr_view.unk_8(),
                             );
                             platform::call2(FN_80152880_F, actor, nearest_ptr + 4);
                         }
@@ -30270,6 +30315,7 @@ pub unsafe fn d_yoshi_mdl_set_tongue_cc_check(param_1: f64, param_2: u32) {
 /// verified); medium for the sector-code role, which is inferred from
 /// [`d_wm_lib_get_point_dir`]'s range.
 pub unsafe fn store_axis_vector_800fc2d0(param_1: u32, param_2: u32) {
+    let obj800fc2d0 = Obj800fc2d0::at(param_1 as usize);
     // observed: `lfs f0,0xffff9fa4(r2)` = 0x8042D024 and one of the two unit
     // constants is loaded in every arm before the three stores.
     let zero = read_f32(F_SECTOR_SIGN_B218);
@@ -30287,9 +30333,9 @@ pub unsafe fn store_axis_vector_800fc2d0(param_1: u32, param_2: u32) {
         _ => (zero, plus),
     };
 
-    platform::write_f32(param_1 as usize, x);
-    platform::write_f32(param_1 as usize + 4, zero);
-    platform::write_f32(param_1 as usize + 8, z);
+    obj800fc2d0.set_unk_0(x);
+    obj800fc2d0.set_unk_4(zero);
+    obj800fc2d0.set_unk_8(z);
 }
 
 // ---------------------------------------------------------------------------
@@ -35919,10 +35965,11 @@ pub unsafe fn random_in_range_800e77c0(this: usize, other: usize) -> u32 {
 /// floats are forwarded without being read, so the body is only a shaping
 /// wrapper and its exact role is `// inferred:` from [`update_water_draw_800eaa70`].
 pub unsafe fn set_corner_and_repeat_800eaac0(this: usize, corner: usize, f1: f64, f2: f64) {
+    let corner_view = Obj800eaac0::at(corner);
     let d_water_draw = DWaterDraw::at(this);
-    d_water_draw.set_unk_f8(read_f32(corner));
-    d_water_draw.set_unk_fc(read_f32(corner + 4));
-    d_water_draw.set_unk_100(read_f32(corner + 8));
+    d_water_draw.set_unk_f8(corner_view.unk_0());
+    d_water_draw.set_unk_fc(corner_view.unk_4());
+    d_water_draw.set_unk_100(corner_view.unk_8());
     d_water_draw_repeat_calc(f1, f2, this, corner);
     platform::in_frame(0x800E_B290, || d_water_draw_model_repeatset(this));
     platform::in_frame(0x800E_B410, || d_water_draw_model_anmplay(this));

@@ -40,6 +40,7 @@
 //! `FUN_800046b4(*ppuVar1,0)`; the instruction stream shows the third argument
 //! in `r5` (`lwz r5,4(r29)`), i.e. the pair's size.
 
+use crate::game::layouts::{Obj800e2a50, Obj8016c190, RecD230StoreVec3, RecInitTables};
 use crate::game::layouts::{Obj80094950, Obj80094950Last, Obj8024da70, Obj8024da70Block, Obj8024da70Entry, ObjW229InstallStateDescriptor, ObjW229bBuildStateState};
 use crate::boot::entry::{SDA1_BASE, SDA2_BASE};
 use crate::boot::{cache, mem};
@@ -101,12 +102,12 @@ pub unsafe fn init_tables() {
     let mut triple = RELOCATION_TRIPLETS;
     loop {
         // observed: `lwz r30,8(r29); cmpwi r30,0; beq` at 0x80004270..0x80004278.
-        let size = platform::read_u32(triple + TRIPLET_SIZE_OFFSET);
+        let size = RecInitTables::at(triple).unk_8();
         if size == 0 {
             break;
         }
-        let src = platform::read_u32(triple);
-        let dst = platform::read_u32(triple + 4);
+        let src = RecInitTables::at(triple).unk_0();
+        let dst = RecInitTables::at(triple).unk_4();
         // observed: `cmplw r31,r4; beq` at 0x80004288..0x8000428C - a block that
         // is already in place is not copied and not flushed.
         if dst != src {
@@ -3154,9 +3155,10 @@ unsafe fn d230_store_vec3(base: usize, offsets: &[usize], value: [u32; 3]) {
     let mut index = 0usize;
     while index < offsets.len() {
         let field = base + offsets[index];
-        platform::write_u32(field, value[0]);
-        platform::write_u32(field + 4, value[1]);
-        platform::write_u32(field + 8, value[2]);
+        let field_view = RecD230StoreVec3::at(field);
+        field_view.set_unk_0(value[0]);
+        field_view.set_unk_4(value[1]);
+        field_view.set_unk_8(value[2]);
         index += 1;
     }
 }
@@ -4627,12 +4629,13 @@ pub unsafe fn construct_and_register_object_800d7050() {
 /// halfword was read from `work/dol/main.elf`.
 pub unsafe fn convert_u16_to_floats_800e2a50() {
     let source = TABLE_803504E0_C231;
-    platform::write_f32(SDA_5628_C231, platform::read_u16(source + 0x0C) as f32);
-    platform::write_f32(SDA_5628_C231 + 4, platform::read_u16(source + 0x0E) as f32);
-    platform::write_f32(SDA_5628_C231 + 8, platform::read_u16(source) as f32);
+    let source_view = Obj800e2a50::at(source);
+    platform::write_f32(SDA_5628_C231, source_view.unk_c() as f32);
+    platform::write_f32(SDA_5628_C231 + 4, source_view.unk_e() as f32);
+    platform::write_f32(SDA_5628_C231 + 8, source_view.unk_0() as f32);
     platform::write_f32(
         SDA_5628_C231 + 0x0C,
-        platform::read_u16(source + 0x02) as f32,
+        source_view.unk_2() as f32,
     );
 }
 
@@ -7965,9 +7968,9 @@ const ROWS_8016C190_B235: [B235_Handler; 5] = [
 pub unsafe fn fill_handler_table_8016c190() {
     let mut base = HANDLERS_80377AE4_B235;
     for row in ROWS_8016C190_B235.iter() {
-        platform::write_u32(base, row.code);
-        platform::write_u8(base + 4, row.kind);
-        platform::write_u32(base + 8, row.slot as u32);
+        Obj8016c190::at(base).set_unk_0(row.code);
+        Obj8016c190::at(base).set_unk_4(row.kind);
+        Obj8016c190::at(base).set_unk_8(row.slot as u32);
         base += 0x0C;
     }
     crate::resource::registry::mount_queue_init(QUEUE_80377B20_B235);

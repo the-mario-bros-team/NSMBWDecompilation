@@ -62,6 +62,7 @@
 //! `# Original (untabled)` block, their `fn_<address>` names and no ledger row
 //! or generated adapter.
 
+use crate::game::layouts::{Obj80014bf0Extent, Obj8001fe60Source, Obj80020d60, Obj80021010, Obj80035bb0, RecWarningNunchukExecuteStateExitWait, RecWarningOtherExecuteStateExitWait, RecWarningYoKoExecuteStateExitWait};
 use crate::game::layouts::{D3dProc, DAcPy, DActor, DaEnBlockMain, DaEnDoor, DaEnShell, EGGCapTexture, LytTextBox, Obj80014a30, Obj80014ad0, Obj80014bf0, Obj80015860, Obj80015ad0, Obj80016760, Obj800168b0, Obj80016920, Obj80016940, Obj80016960, Obj800179e0, Obj80017ce0, Obj800180f0, Obj80018180, Obj800181f0, Obj80019120, Obj800191201D8, Obj8001b600, Obj8001bb10, Obj8001be80, Obj8001be80Target, Obj8001d770Parent, Obj8001ddb0, Obj8001ddb0This, Obj8001f3e0Parent, Obj8001fe60, Obj800205b0, Obj80020ff0, Obj800211b0, Obj800211b0This, Obj80022600, Obj80023980Parent, Obj80025d20, Obj800268d0Parent, Obj80027010Parent, Obj80027470, Obj8002a860Parent, Obj8002c890Parent, Obj8002e5c0, Obj8002ec70Parent, Obj80030f00Parent, Obj80032f00Parent, Obj80034120, Obj80034700, Obj800353f0Parent, Obj80036650Parent, Obj8003c710Parent, Obj8003d8f0Parent, Obj8003ed70};
 use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_f32, call0, call1, call2, call3, call4, call5, call6, call7};
 
@@ -2958,8 +2959,9 @@ pub unsafe fn record_block_hit_from_actor_80020d60(this: u32, actor: u32) {
         let index = byte as i8 as i32;
         if index != -1 {
             let dest = this.wrapping_add(index as u32);
-            platform::write_u8(dest as usize + 0x668, byte);
-            platform::write_u8(dest as usize + 0x685, 1);
+            let dest_view = Obj80020d60::at(dest as usize);
+            dest_view.set_unk_668(byte);
+            dest_view.set_unk_685(1);
         }
         let first = platform::call2(0x8005_6CF0, actor, 28);
         let second = if first == 0 {
@@ -3025,8 +3027,9 @@ pub unsafe fn route_block_hit_callback_80021010(this: u32, actor: u32, arg: u32)
         let index = byte as i8 as i32;
         if index != -1 {
             let dest = this.wrapping_add(index as u32);
-            platform::write_u8(dest as usize + 0x681, arg.wrapping_add(1) as u8);
-            platform::write_u8(dest as usize + 0x670, byte);
+            let dest_view = Obj80021010::at(dest as usize);
+            dest_view.set_unk_681(arg.wrapping_add(1) as u8);
+            dest_view.set_unk_670(byte);
         }
     } else if platform::call3(0x8002_0F40, this, actor, arg) == 0 {
         platform::call3(0x8002_1100, this, actor, arg);
@@ -3513,11 +3516,12 @@ pub unsafe fn try_enter_door_on_player_contact_8002b260(this: usize, other: u32)
 /// medium - the two calls and the `0x400`/`>= 2` gates are literal; the terrain
 /// query meanings are inferred.
 pub unsafe fn probe_terrain_kind_80035bb0(this: usize, offset: u32) -> i32 {
+    let offset_view = Obj80035bb0::at(offset as usize);
     let d_actor = DActor::at(this);
     let local = crate::platform::GuestLocal::new([0.0f32; 2]);
     platform::call2(0x8006_CED0, local.as_mut_ptr() as u32, this as u32);
-    let x = local[0] + platform::read_f32(offset as usize);
-    let y = local[1] + platform::read_f32(offset as usize + 4);
+    let x = local[0] + offset_view.unk_0();
+    let y = local[1] + offset_view.unk_4();
     let terrain = d_actor.layer() as u32;
     let flags = crate::platform::guest_fn!(0x8007_0BA0, fn(u32, f32, f32) -> u32)(
         terrain, x, y,
@@ -6100,8 +6104,9 @@ pub unsafe fn noop_80019df4() {}
 pub unsafe fn draw_extent_quad_80014bf0(this: u32) {
     let obj80014bf0 = Obj80014bf0::at(this as usize);
     let extent = obj80014bf0.unk_8() as usize;
-    let h4 = u32::from(platform::read_u16(extent + 4));
-    let h6 = u32::from(platform::read_u16(extent + 6));
+    let extent_view = Obj80014bf0Extent::at(extent);
+    let h4 = u32::from(extent_view.unk_4());
+    let h6 = u32::from(extent_view.unk_6());
     let left = (h4 << 1) & 0xFFFE;
     let right = (h6 << 1) & 0xFFFE;
 
@@ -7170,7 +7175,8 @@ pub unsafe fn warning_nunchuk_execute_state_exit_wait(this: usize) -> u32 {
     obj80019120.set_unk_1e7(0);
     let object = this + 0x19C;
     let holder = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(holder + 0x18) as usize;
+    let holder_view = RecWarningNunchukExecuteStateExitWait::at(holder);
+    let method = holder_view.unk_18() as usize;
     crate::platform::call2(method, object as u32, 0x8035_23B8)
 }
 
@@ -7402,7 +7408,8 @@ pub unsafe fn warning_other_execute_state_exit_wait(this: usize) -> u32 {
     obj80019120.set_unk_1e7(0);
     let object = this + 0x19C;
     let holder = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(holder + 0x18) as usize;
+    let holder_view = RecWarningOtherExecuteStateExitWait::at(holder);
+    let method = holder_view.unk_18() as usize;
     crate::platform::call2(method, object as u32, 0x8035_24B8)
 }
 
@@ -7616,7 +7623,8 @@ pub unsafe fn warning_yo_ko_execute_state_exit_wait(this: usize) -> u32 {
     obj80019120.set_unk_1e7(0);
     let object = this + 0x19C;
     let holder = crate::platform::read_u32(object) as usize;
-    let method = crate::platform::read_u32(holder + 0x18) as usize;
+    let holder_view = RecWarningYoKoExecuteStateExitWait::at(holder);
+    let method = holder_view.unk_18() as usize;
     crate::platform::call2(method, object as u32, 0x8035_25B8)
 }
 
@@ -8897,13 +8905,14 @@ pub unsafe fn return_0_8001fe50() -> u32 {
 /// # Confidence
 /// high - five instructions, every operand literal.
 pub unsafe fn forward_to_vslot220_with_source_8001fe60(this: usize, _arg4: u32, source: usize) -> u32 {
+    let source_view = Obj8001fe60Source::at(source);
     let obj8001fe60 = Obj8001fe60::at(this);
     let vt = obj8001fe60.unk_60() as usize;
     let f = crate::platform::read_u32(vt + 0x220) as usize;
     crate::platform::call3(
         f,
         this as u32,
-        crate::platform::read_u32(source + 4),
+        source_view.unk_4(),
         source as u32,
     )
 }

@@ -1,0 +1,14 @@
+{
+  "name": "Rec_d_wm_lib_get_special_world_message_id",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3"
+    }
+  ]
+}

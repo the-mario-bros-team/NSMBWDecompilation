@@ -63,6 +63,7 @@
 //! `docs/COVERAGE_r80100_80140.md`, `docs/COVERAGE_WAVE7_ENGINE.md` and
 //! `docs/COVERAGE_WAVE7_ENGINE2.md`.
 
+use crate::game::layouts::{RecHash2Bad7B7E4Ccc349D};
 use crate::game::layouts::{CourseNameEntry, CutDataRow, CutSlotRecord, DCsSeqMng, DDvdErr, DInfo, DInfoSlot, DScStage, DaWmMap, DaWmPlayer, DisplayInfo, Obj801005c0Elem, Obj801005c0First, Obj80100f90, SaveImageRecord, WmMapRow};
 use crate::platform;
 
@@ -2336,9 +2337,10 @@ pub unsafe fn hash_2_bad7_b7_e_4_ccc349_d(caller_arg: u32, n: i32) {
     }
 
     let table = (TABLE_8031D39C as isize + (n as isize) * 8) as usize;
-    let value = platform::read_f32(table + 0x26C);
-    let half = platform::read_u16(table + 0x270) as i16 as i32;
-    let byte = platform::read_u8(table + 0x272);
+    let table_view = RecHash2Bad7B7E4Ccc349D::at(table);
+    let value = table_view.unk_26c();
+    let half = table_view.unk_270() as i16 as i32;
+    let byte = table_view.unk_272();
 
     let mut i: u32 = 0;
     let mut array_offset: u32 = 0;

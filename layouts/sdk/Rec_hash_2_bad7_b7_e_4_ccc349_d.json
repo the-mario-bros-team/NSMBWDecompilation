@@ -1,0 +1,26 @@
+{
+  "name": "Rec_hash_2_bad7_b7_e_4_ccc349_d",
+  "base": null,
+  "size": 627,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 620,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_26c"
+    },
+    {
+      "offset": 624,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_270"
+    },
+    {
+      "offset": 626,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_272"
+    }
+  ]
+}
