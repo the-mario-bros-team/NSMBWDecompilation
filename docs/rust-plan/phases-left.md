@@ -75,8 +75,12 @@ tests at `0x80125CC0`/`0x80126310`; colour-byte stride at `0x80008A70`; swapped
 arguments at `0x80068850`; swapped lane arms at `0x80074AF0`; the empty-slot
 skip at `0x80198FC0`; the cubic keyframe blend order (`0x8028A6F0`).
 
-Open, cause not found: `0x80144280`, `0x802626F0`, `0x80292C90`, `0x802C3D80`,
-`0x800D9420` (sign of a zero), `0x807BC720` (no body located). `0x80198FC0`'s
-counter difference may not be explained by the skip fix.
+A 12-course re-run of the failures on `f8930d18` shows none of those addresses
+again. `0x800D9420` is fixed since (`bb144eff`): GQR3 is u16, and seven bodies
+read the halfword as signed. Not yet checked in the game.
+
+Open, cause not found: `0x80144280`, `0x802626F0`, `0x80292C90`, `0x802C3D80`
+(map bit of the stage 0 TEV order; the body's direct calls match the listing),
+`0x807BC720` (no body located), `0x80198FC0` (a counter off by one).
 
 Known checker artifacts: `0x801EEC10`, `0x801AC4D0`.
