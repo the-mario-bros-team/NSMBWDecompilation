@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaNextGotoBlockGate, DaNextGotoBlockPlayer};
 
 
 /// Destroys and optionally frees a `0x8016A740`-based object.
@@ -85,7 +86,7 @@ pub unsafe fn fn_80701530(object: usize, free: i32) -> usize {
 /// live `r3` handle although its export prints no parameters.
 pub unsafe fn fn_80701390(player: usize) {
     let gate = ptr_at(0x8042_9C94);
-    if platform::read_u32(gate + 0x58) != 0 {
+    if DaNextGotoBlockGate::at(gate as usize).unk_58() != 0 {
         return;
     }
 
@@ -93,7 +94,7 @@ pub unsafe fn fn_80701390(player: usize) {
     let mut active = platform::read_u16(player + DActor::OFFSET_UNK_354) == 0;
     if !active {
         let input = ptr_at(0x8042_A078);
-        let pressed = (platform::read_u32(input + 4) & platform::read_u32(player + 0x35C))
+        let pressed = (platform::read_u32(input + 4) & DaNextGotoBlockPlayer::at(player).unk_35c())
             | (platform::read_u32(input) & platform::read_u32(player + DActor::OFFSET_UNK_358));
         active = pressed != 0;
     }
@@ -106,16 +107,16 @@ pub unsafe fn fn_80701390(player: usize) {
             continue;
         }
 
-        if platform::read_u8(player + 0x413) == 0 {
+        if DaNextGotoBlockPlayer::at(player).unk_413() == 0 {
             if platform::read_u32(player + slot * 4 + 0x3E0) != 0 {
                 let handle = abi_call1!(0x8005_FB90, slot as u32) as usize;
                 if handle != 0 {
                     abi_call4!(
                         0x8005_2EF0,
                         handle as u32,
-                        platform::read_u8(player + 0x412) as u32,
+                        DaNextGotoBlockPlayer::at(player).unk_412() as u32,
                         10,
-                        platform::read_u32(player + 0x3F0)
+                        DaNextGotoBlockPlayer::at(player).unk_3f0()
                     );
                 }
             }
@@ -125,8 +126,8 @@ pub unsafe fn fn_80701390(player: usize) {
             }
             let handle = abi_call1!(0x8005_F900, slot as u32) as usize;
             if handle != 0 && abi_call1!(0x8005_1E70, handle as u32) != 0 {
-                if platform::read_i32(gate + 0x80) < 0 {
-                    platform::write_u32(gate + 0x80, slot as u32);
+                if DaNextGotoBlockGate::at(gate as usize).unk_80() < 0 {
+                    DaNextGotoBlockGate::at(gate as usize).set_unk_80((slot as u32) as i32);
                     abi_call4!(0x8010_2260, 3, 0, 2, 5);
                 }
                 // observed: `0x807CC528` is 64.0, subtracted from the slot height.
@@ -137,7 +138,7 @@ pub unsafe fn fn_80701390(player: usize) {
                     height.as_mut_ptr() as u32,
                     crate::platform::rel(0x8080_3F04u32)
                 );
-                platform::write_u32(gate + 0x5C, 1);
+                DaNextGotoBlockGate::at(gate as usize).set_unk_5c(1);
                 platform::write_u8(player + slot + 0x40E, 0);
             }
         }
