@@ -1,0 +1,122 @@
+{
+  "name": "ArcUnk802d01b0Source",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 96,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_60"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_74"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7c"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_80"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_88"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_94"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_98"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c"
+    }
+  ]
+}

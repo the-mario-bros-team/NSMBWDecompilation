@@ -1,0 +1,20 @@
+{
+  "name": "ArcUnk802c8d10Block",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12"
+    }
+  ]
+}

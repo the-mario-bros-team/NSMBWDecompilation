@@ -1,0 +1,32 @@
+{
+  "name": "nw4rSndDvdSoundArchiveReader",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_118"
+    },
+    {
+      "offset": 284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_11c"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_120"
+    },
+    {
+      "offset": 292,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_124"
+    }
+  ]
+}

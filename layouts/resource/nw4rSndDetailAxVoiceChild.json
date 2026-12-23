@@ -1,0 +1,38 @@
+{
+  "name": "nw4rSndDetailAxVoiceChild",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 58,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3a"
+    },
+    {
+      "offset": 162,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a2"
+    },
+    {
+      "offset": 164,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a4"
+    },
+    {
+      "offset": 226,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e2"
+    },
+    {
+      "offset": 254,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_fe"
+    }
+  ]
+}

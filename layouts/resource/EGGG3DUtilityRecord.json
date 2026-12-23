@@ -1,0 +1,26 @@
+{
+  "name": "EGGG3DUtilityRecord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_18"
+    },
+    {
+      "offset": 26,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1a"
+    }
+  ]
+}
