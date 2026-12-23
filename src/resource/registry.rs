@@ -18799,9 +18799,6 @@ pub unsafe fn fn_80162110() {}
 pub unsafe fn fn_80162a70(id: u32, arg_b: u32, arg_c: u32, flag: u32) -> u32 {
     let index = ((id & 0xFFFF) as usize) * 4;
     let table = platform::read_u32(G_SB_BANK_TABLE) as usize;
-    if table == 0 {
-        return 0;
-    }
     let entry = platform::read_u32(table + index) as usize;
     if entry == 0 {
         return 0;
@@ -18810,7 +18807,9 @@ pub unsafe fn fn_80162a70(id: u32, arg_b: u32, arg_c: u32, flag: u32) -> u32 {
     // observed 0x80162AA8: `lwz r12,0(r3)`, `bctrl`: the entry's first word is the
     // create function itself (one load, not a vtable).
     let create = platform::read_u32(entry) as usize;
-    let result = platform::call1(create, entry as u32);
+    // 0x80162AA8..0x80162AB0: `setTmpCtData` leaves r4..r6 as they came in, so
+    // the `bctrl` carries them.
+    let result = platform::call4(create, entry as u32, arg_b, arg_c, flag);
     fn_80162a50(0, 0, 0, 0);
     if result != 0 {
         platform::in_frame(0x8016_2930, || fn_80162930(result as usize));
