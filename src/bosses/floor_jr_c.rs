@@ -858,7 +858,7 @@ pub unsafe fn fn_806843b0(this: usize, other: usize, lane: i32) -> bool {
         offset,
     );
 
-    let other_height = platform::read_f32(other + 0xAC);
+    let other_height = DBaseActor::at(other).pos().x();
     let target = offset + other_height;
     let mut height = DBaseActor::at(this).pos().x();
     if lane == 0 {
