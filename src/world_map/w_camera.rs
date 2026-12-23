@@ -10,6 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::Obj80429F50;
 use crate::game::layouts::RecApplyStickToAimPairCrateRel0x80834470;
 use crate::game::layouts::RecGrowAimWindowFromPointPoint;
@@ -277,8 +278,8 @@ pub unsafe fn create_world_map_camera_807be750(screen: usize) -> u32 {
         let mut holder = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, (i + 5) as u32)]);
         // observed: `0x807D0AC0` is 0.5f, so the half-extent is half the table
         // value; element 0 is 300.0 and element 1 is 170.0.
-        let half = platform::read_f32(crate::platform::rel(0x807D_0AC0)) * platform::read_f32(camera_a + 0xA8 + i * 0x20);
-        let ratio = platform::read_f32(camera_a + 0xAC + i * 0x20);
+        let half = platform::read_f32(crate::platform::rel(0x807D_0AC0)) * WmFloatCell::at(camera_a + 0xA8 + i * 0x20).value();
+        let ratio = WmFloatCell::at(camera_a + 0xAC + i * 0x20).value();
         call_f32x6_u32(
             CAMERA_SET_ORTHO,
             half,
@@ -294,9 +295,9 @@ pub unsafe fn create_world_map_camera_807be750(screen: usize) -> u32 {
         // observed: words +0x1C/+0x20/+0x24 of this 44-byte record are never
         // written by this body; mode 2 reads only +0x10..+0x18 and +0x28.
         let mut record = crate::platform::GuestLocal::new( [0u32; 11]);
-        record[4] = platform::read_u32(camera_a + 0xBC + i * 0x20);
-        record[5] = platform::read_u32(camera_a + 0xC0 + i * 0x20);
-        record[6] = platform::read_u32(camera_a + 0xC4 + i * 0x20);
+        record[4] = WmWordCell::at(camera_a + 0xBC + i * 0x20).value();
+        record[5] = WmWordCell::at(camera_a + 0xC0 + i * 0x20).value();
+        record[6] = WmWordCell::at(camera_a + 0xC4 + i * 0x20).value();
         record[0] = 2;
         record[10] = platform::read_u32(crate::platform::rel(0x807D_0A6C));
         abi_call2!(

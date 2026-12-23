@@ -11,6 +11,11 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmKoopaShipSetupFound;
+use crate::game::layouts::RecResolveShipRouteEntryController;
+use crate::game::layouts::RecRunBoardingStateTableEntry;
+use crate::game::layouts::RecRunBoardingStateTableSpawned;
+use crate::game::layouts::RecRunShipTakeoffStateMachineRider;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::Rec80770970Probe;
 use crate::game::layouts::{ActorProf272, ActorProf280, DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase, Obj808327E0, Obj808327EC, Rec8076e660Found, Rec8076eaa0Manager, Rec8076ef80First, Rec8076ef80Object, Rec8076ef80Second, Rec8076ff80Record, Rec807706b0Owner, Rec80770aa0Actor, Rec80770c50Owner, RecDaWmKoopaShipSetupActor, WmKoopaShipUnk1e0, WmKoopaShipUnk4b4};
@@ -311,7 +316,7 @@ pub unsafe fn run_ship_takeoff_state_machine_807702a0(actor: usize) -> u32 {
             let rider = abi_call1!(crate::platform::rel(0x8076_E660), 3) as usize;
             if rider != 0 {
                 platform::write_u32(crate::platform::rel(0x8083_27EC), (rider + 0xAC) as u32);
-                platform::write_u8(rider + 0x124, 1);
+                RecRunShipTakeoffStateMachineRider::at(rider).set_unk_124(1);
                 platform::write_u16(crate::platform::rel(0x8083_27E8), platform::read_u16(crate::platform::rel(0x8083_27E8)) & 0xFFFE);
             }
         }
@@ -732,7 +737,7 @@ pub unsafe fn da_wm_koopa_ship_setup() {
     for kind in kinds {
         let found = abi_call1!(crate::platform::rel(0x8076_E660), kind) as usize;
         if found != 0 {
-            platform::write_u8(found + 0x124, 1);
+            RecDaWmKoopaShipSetupFound::at(found).set_unk_124(1);
             abi_call1!(crate::platform::rel(0x8077_0BE0), found);
             return;
         }
@@ -1389,7 +1394,7 @@ pub unsafe fn seed_ship_route_fields_8076fe70(this: usize) {
 pub unsafe fn resolve_ship_route_entry_8076ff10(position: u32) {
     let controller = platform::read_u32(crate::platform::rel(0x8083_27E0));
     let world = platform::read_u32(0x8042_A18C);
-    let count = platform::read_u32(controller as usize + 8).wrapping_sub(1);
+    let count = RecResolveShipRouteEntryController::at(controller as usize).unk_8().wrapping_sub(1);
     let route = abi_call3!(
         0x8010_04B0,
         world,
@@ -1893,8 +1898,8 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
                 let entry = crate::platform::rel(0x8083_2880) + platform::read_u8(0x8042_A24D) as usize * 12;
                 (
                     platform::read_f32(entry),
-                    platform::read_f32(entry + 4),
-                    platform::read_f32(entry + 8),
+                    RecRunBoardingStateTableEntry::at(entry).unk_4(),
+                    RecRunBoardingStateTableEntry::at(entry).unk_8(),
                 )
             };
             koopa_ship.set_unk_384(ship_obj.unk_ac() + offset_x);
@@ -2140,7 +2145,7 @@ pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i
                     abi_call1!(crate::platform::rel(0x8076_E660), 1)
                 } as usize;
                 if spawned != 0 {
-                    platform::write_u8(spawned + 0x124, 1);
+                    RecRunBoardingStateTableSpawned::at(spawned).set_unk_124(1);
                     platform::write_u32(crate::platform::rel(0x8083_27EC), (spawned + 0xAC) as u32);
                     platform::write_u16(crate::platform::rel(0x8083_27E8), platform::read_u16(crate::platform::rel(0x8083_27E8)) & 0xFFFE);
                 }

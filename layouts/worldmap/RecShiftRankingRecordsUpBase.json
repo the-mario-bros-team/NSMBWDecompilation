@@ -2,6 +2,30 @@
   "name": "RecShiftRankingRecordsUpBase",
   "fields": [
     {
+      "offset": 1088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_440"
+    },
+    {
+      "offset": 1092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_444"
+    },
+    {
+      "offset": 1096,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_448"
+    },
+    {
+      "offset": 1100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44c"
+    },
+    {
       "offset": 1104,
       "size": 4,
       "type": "u32",

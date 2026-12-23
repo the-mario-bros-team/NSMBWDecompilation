@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecAdvanceGrowthScaleRow;
+use crate::game::layouts::RecApplyPlacementOffsetBase;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmPakkunHead, FBase};
 use super::engine::*;
@@ -491,8 +493,8 @@ pub unsafe fn apply_placement_offset_80794630(this: usize) {
     );
     let base = crate::platform::rel(0x8081_B4F0) + index * 0x1C;
     body.pos().set_x(body.pos().x() + platform::read_f32(base));
-    body.pos().set_y(body.pos().y() + platform::read_f32(base + 4));
-    body.pos().set_z(body.pos().z() + platform::read_f32(base + 8));
+    body.pos().set_y(body.pos().y() + RecApplyPlacementOffsetBase::at(base).unk_4());
+    body.pos().set_z(body.pos().z() + RecApplyPlacementOffsetBase::at(base).unk_8());
 }
 
 /// Arms the placement timer when the course currently holds a matching record.
@@ -707,11 +709,11 @@ pub unsafe fn advance_growth_scale_80794980(this: usize) {
             }
         }
         2 => {
-            let scale = platform::read_f32(row + 0x10);
+            let scale = RecAdvanceGrowthScaleRow::at(row).unk_10();
             call_f32_u32(BANM_SET_RATE, scale, (this + 0x22C) as u32);
             call_f32_u32(BANM_SET_RATE, scale, (this + 0x29C) as u32);
-            let start = platform::read_u16(row + 0x18) as i16 as i32;
-            let end = platform::read_u16(row + 0x1A) as i16 as i32;
+            let start = RecAdvanceGrowthScaleRow::at(row).unk_18() as i16 as i32;
+            let end = RecAdvanceGrowthScaleRow::at(row).unk_1a() as i16 as i32;
             pakkun_head.set_unk_330(end - start);
             // 0x80105240(base, tag, transform, action); `base` is the effect
             // manager cell 0x8042A27C, whose *contents* is the first argument.
@@ -730,11 +732,11 @@ pub unsafe fn advance_growth_scale_80794980(this: usize) {
             } else {
                 let left = pakkun_head.unk_330() - 1;
                 pakkun_head.set_unk_330(left);
-                let fade = platform::read_u16(row + 0x1C) as i16 as i32;
+                let fade = RecAdvanceGrowthScaleRow::at(row).unk_1c() as i16 as i32;
                 if left <= fade {
                     // t runs 0 -> 1 as the countdown falls from `fade` to 0.
                     let t = (fade - left) as f32 / fade as f32;
-                    let scale = platform::read_f32(row + 0x10);
+                    let scale = RecAdvanceGrowthScaleRow::at(row).unk_10();
                     call_f32_u32(BANM_SET_RATE, (1.0 - t) * scale, (this + 0x22C) as u32);
                     let target = get_synced_animation_rate_80794bf0(this);
                     call_f32_u32(

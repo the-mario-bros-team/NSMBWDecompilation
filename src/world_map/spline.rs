@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::RecDWmSplineGetLengthToVector;
 use crate::game::layouts::RecDWmSplineCalcCurrentPointBase;
 use crate::game::layouts::RecDWmSplineCreateDummyPointBase;
 use crate::game::layouts::RecWmTransformRecordCopyBase;
@@ -67,8 +68,8 @@ pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
         loop {
             let vector = vectors + vector_offset;
             let matched = read_f32(vector) == read_f32(param_2)
-                && read_f32(vector + 4) == RecDWmSplineGetLengthToParam2::at(param_2).unk_4()
-                && read_f32(vector + 8) == RecDWmSplineGetLengthToParam2::at(param_2).unk_8();
+                && RecDWmSplineGetLengthToVector::at(vector).unk_4() == RecDWmSplineGetLengthToParam2::at(param_2).unk_4()
+                && RecDWmSplineGetLengthToVector::at(vector).unk_8() == RecDWmSplineGetLengthToParam2::at(param_2).unk_8();
             if matched {
                 break;
             }
@@ -371,8 +372,8 @@ pub unsafe fn d_wm_spline_create_dummy_point(record: usize) {
     // observed: the first three floats are rebuilt from the 3rd, 6th and 9th
     // neighbours before the cursor is read.
     write_f32(base, RecDWmSplineCreateDummyPointBase::at(base).unk_c() + RecDWmSplineCreateDummyPointBase::at(base).unk_18() - RecDWmSplineCreateDummyPointBase::at(base).unk_24());
-    RecDWmSplineCreateDummyPointBase::at(base).set_unk_4(read_f32(base + 0x10) + read_f32(base + 0x1C) - read_f32(base + 0x28));
-    RecDWmSplineCreateDummyPointBase::at(base).set_unk_8(read_f32(base + 0x14) + read_f32(base + 0x20) - read_f32(base + 0x2C));
+    RecDWmSplineCreateDummyPointBase::at(base).set_unk_4(RecDWmSplineCreateDummyPointBase::at(base).unk_10() + RecDWmSplineCreateDummyPointBase::at(base).unk_1c() - RecDWmSplineCreateDummyPointBase::at(base).unk_28());
+    RecDWmSplineCreateDummyPointBase::at(base).set_unk_8(RecDWmSplineCreateDummyPointBase::at(base).unk_14() + RecDWmSplineCreateDummyPointBase::at(base).unk_20() - RecDWmSplineCreateDummyPointBase::at(base).unk_2c());
     let cursor = RecDWmSplineCreateDummyPointRecord::at(record).unk_8();
     let current = (base as isize + cursor as isize * 0xC) as usize;
     let prev = (base as isize + (cursor - 1) as isize * 0xC) as usize;

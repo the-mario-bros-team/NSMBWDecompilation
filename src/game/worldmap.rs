@@ -989,6 +989,13 @@
 //! callee identity is inferred are `medium` (fourteen of the thirty).
 pub(crate) use crate::engine::globals::SDA_BASE;
 use crate::game::layouts::WmIntCell;
+use crate::game::layouts::RecDAcPySetEatSpitOutDescriptor;
+use crate::game::layouts::RecDAcPySetHipAttackOnEnemyVector;
+use crate::game::layouts::RecDaIceBallCreateRecord;
+use crate::game::layouts::RecDaYoshiSetWalkActionAnmRecord;
+use crate::game::layouts::RecHashA8370Fb07Fb6C71FVector;
+use crate::game::layouts::RecHashAf02617AB8086D1EVector;
+use crate::game::layouts::RecPoseHatenaBalloonModelBase;
 use crate::game::layouts::RecA288Vcall600Object;
 use crate::game::layouts::RecA288Vcall602Object;
 use crate::game::layouts::RecB244ElementSlotF32Element;
@@ -5084,8 +5091,8 @@ pub unsafe fn hash_a8370_fb0_7_fb6_c71_f(actor: usize, vector: usize, value: u32
     if accepted != 0 {
         RecHashA8370Fb07Fb6C71FActor::at(actor).set_unk_1540(value);
         RecHashA8370Fb07Fb6C71FActor::at(actor).set_unk_3fc(platform::read_u32(vector));
-        RecHashA8370Fb07Fb6C71FActor::at(actor).set_unk_400(platform::read_u32(vector + 4));
-        RecHashA8370Fb07Fb6C71FActor::at(actor).set_unk_404(platform::read_u32(vector + 8));
+        RecHashA8370Fb07Fb6C71FActor::at(actor).set_unk_400(RecHashA8370Fb07Fb6C71FVector::at(vector).unk_4());
+        RecHashA8370Fb07Fb6C71FActor::at(actor).set_unk_404(RecHashA8370Fb07Fb6C71FVector::at(vector).unk_8());
         platform::call3(FUN_8004E290, actor as u32, DATA_80376830 as u32, 0);
         let _ = vcall60_2(actor, 0x294, DATA_8035421C as u32, 0);
     }
@@ -11708,7 +11715,7 @@ pub unsafe fn hash_af02617_a_b8086_d1_e(object: usize, mode: u32, use_second: u3
                         }
                         let vector = WM_VECTOR_TABLE + id as usize * 12;
                         let second = if use_second != 0 {
-                            read_f32(vector + 4)
+                            RecHashAf02617AB8086D1EVector::at(vector).unk_4()
                         } else {
                             read_f32(R2_5928_ZERO)
                         };
@@ -16005,7 +16012,7 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
     near[1] = body.pos().y();
     near[2] = body.pos().z();
     let descriptor = vcall60_1(this, 0xF0, near.as_mut_ptr() as u32) as usize;
-    let drop = c233_result_float(platform::read_u32(descriptor + 0x0C))
+    let drop = c233_result_float(RecDAcPySetEatSpitOutDescriptor::at(descriptor).unk_c())
         / read_f32(R2_58E8_4096);
     // observed 0x8013AF68: the scale is the `0x8042B840` pose table entry.
     let drop = scale * drop.abs();
@@ -16031,7 +16038,7 @@ pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
 
     // virtual `+0xEC`: the same `+0xC` offset, without the height factor.
     let descriptor = vcall60_0(this, 0xEC) as usize;
-    let step = c233_result_float(platform::read_u32(descriptor + 0x0C))
+    let step = c233_result_float(RecDAcPySetEatSpitOutDescriptor::at(descriptor).unk_c())
         / read_f32(R2_58E8_4096);
 
     let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -27201,7 +27208,7 @@ pub unsafe fn da_yoshi_set_walk_action_anm(this: usize, mode: u32) {
     let record = crate::platform::in_frame(0x8005_7650, || crate::game::player::da_pl_base_get_speed_data(this)) as usize;
     if magnitude > read_f32(record) {
         let record = crate::platform::in_frame(0x8005_7650, || crate::game::player::da_pl_base_get_speed_data(this)) as usize;
-        state = if magnitude < read_f32(record + 8) { 3 } else { 4 };
+        state = if magnitude < RecDaYoshiSetWalkActionAnmRecord::at(record).unk_8() { 3 } else { 4 };
         blend = read_f32(B244_R2_5658_HALF);
         scaled = read_f32(B244_R2_5614_1_5) * magnitude;
     }
@@ -27224,7 +27231,7 @@ pub unsafe fn da_yoshi_set_walk_action_anm(this: usize, mode: u32) {
 
     if flags & 0x0080_0000 != 0 {
         let record = crate::platform::in_frame(0x8005_7650, || crate::game::player::da_pl_base_get_speed_data(this)) as usize;
-        if magnitude < read_f32(record + 4) {
+        if magnitude < RecDaYoshiSetWalkActionAnmRecord::at(record).unk_4() {
             let ramped = read_f32(B244_R2_560C_EIGHT) * blend;
             let limit = read_f32(B244_R2_5610_FOUR);
             blend = if ramped < limit { ramped } else { limit };
@@ -32490,8 +32497,8 @@ pub unsafe fn d_ac_py_set_hip_attack_on_enemy(this: usize, vector: usize) -> u32
     {
         crate::game::player::da_pl_base_on_status(this, 0x22);
         sub.set_unk_14b0(read_f32(vector));
-        sub.set_unk_14b4(read_f32(vector + 4));
-        DaPlBase::at(this).set_unk_14b8(read_f32(vector + 8));
+        sub.set_unk_14b4(RecDAcPySetHipAttackOnEnemyVector::at(vector).unk_4());
+        DaPlBase::at(this).set_unk_14b8(RecDAcPySetHipAttackOnEnemyVector::at(vector).unk_8());
         return 1;
     }
     let record = vcall0(this + 0x1464, 0x28) as usize;
@@ -32500,8 +32507,8 @@ pub unsafe fn d_ac_py_set_hip_attack_on_enemy(this: usize, vector: usize) -> u32
     {
         crate::game::player::da_pl_base_on_status(this, 0x22);
         sub.set_unk_14b0(read_f32(vector));
-        sub.set_unk_14b4(read_f32(vector + 4));
-        DaPlBase::at(this).set_unk_14b8(read_f32(vector + 8));
+        sub.set_unk_14b4(RecDAcPySetHipAttackOnEnemyVector::at(vector).unk_4());
+        DaPlBase::at(this).set_unk_14b8(RecDAcPySetHipAttackOnEnemyVector::at(vector).unk_8());
         return 1;
     }
     0
@@ -36362,9 +36369,9 @@ pub unsafe fn pose_hatena_balloon_model_801108d0(this: usize) -> u32 {
         record.as_mut_ptr() as u32,
     );
     let base = record.as_ptr() as usize;
-    en_hatena_balloon.burst_position().set_x(read_f32(base + 0x0C));
-    en_hatena_balloon.burst_position().set_y(read_f32(base + 0x1C));
-    en_hatena_balloon.burst_position().set_z(read_f32(base + 0x2C));
+    en_hatena_balloon.burst_position().set_x(RecPoseHatenaBalloonModelBase::at(base).unk_c());
+    en_hatena_balloon.burst_position().set_y(RecPoseHatenaBalloonModelBase::at(base).unk_1c());
+    en_hatena_balloon.burst_position().set_z(RecPoseHatenaBalloonModelBase::at(base).unk_2c());
     vcall0(this + 0x544, 0x14);
     let mut second = [0f32; 3];
     second[0] = pivot[0];
@@ -39693,7 +39700,7 @@ pub unsafe fn da_ice_ball_create(this: usize) -> u32 {
     let table = platform::read_u32(W286_SDA_COURSE_TABLE) as usize;
     let index = WmByteCell::at(info + RecDaIceBallCreateInfo::OFFSET_UNK_0 + W286_COURSE_INDEX).value() as usize;
     let record = table + index * W286_COURSE_STRIDE;
-    let course = if platform::read_u32(record + 0x2C) != 0 {
+    let course = if RecDaIceBallCreateRecord::at(record).unk_2c() != 0 {
         record
     } else {
         0

@@ -10,6 +10,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::RecBuildPositionFromOffsetsA;
+use crate::game::layouts::RecBuildPositionFromOffsetsB;
+use crate::game::layouts::RecBuildPositionFromOffsetsC;
 use crate::game::layouts::RecBuildPositionFromOffsetsSource;
 use crate::game::layouts::RecMoveActorAlongXFrom;
 use crate::game::layouts::RecMoveActorAlongXTo;
@@ -202,7 +205,7 @@ pub unsafe fn build_position_from_offsets_80c536f0(
     platform::write_u32(out, RecBuildPositionFromOffsetsSource::at(source).unk_24());
     platform::write_u32(out + 4, RecBuildPositionFromOffsetsSource::at(source).unk_28());
     platform::write_u32(out + 8, RecBuildPositionFromOffsetsSource::at(source).unk_2c());
-    platform::write_u32(out + 8, platform::read_u32(a + 8));
+    platform::write_u32(out + 8, RecBuildPositionFromOffsetsA::at(a).unk_8());
 
     if blend == 0 {
         let mut local = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -210,13 +213,13 @@ pub unsafe fn build_position_from_offsets_80c536f0(
         platform::write_f32(out, local[0]);
         platform::write_f32(out + 4, local[1]);
         platform::write_f32(out + 8, local[2]);
-        platform::write_u32(out + 8, platform::read_u32(a + 8));
+        platform::write_u32(out + 8, RecBuildPositionFromOffsetsA::at(a).unk_8());
     }
 
     platform::write_f32(
         out + 8,
         platform::read_f32(out + 8)
-            + (platform::read_f32(c + 8) - platform::read_f32(b + 8)),
+            + (RecBuildPositionFromOffsetsC::at(c).unk_8() - RecBuildPositionFromOffsetsB::at(b).unk_8()),
     );
 }
 
