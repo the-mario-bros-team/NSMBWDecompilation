@@ -276,12 +276,12 @@ pub unsafe fn fn_80c15c20() -> usize {
     let this = platform::call1(0x8016_28C0, 0xFD0) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_AC34));
-        platform::write_u32(this + 0xE74, crate::platform::rel(0x80C5_E988));
-        platform::write_u32(this + 0xE78, this as u32);
-        platform::call1(0x802D_7AA0, (this + 0xE7C) as u32);
-        platform::write_u32(this + 0xE7C, crate::platform::rel(0x80C5_A938));
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C5_E360));
+        platform::write_u32(this + DaEnBossCastleWendy::OFFSET_VPTR, crate::platform::rel(0x80C6_AC34));
+        DaEnBossCastleWendy::at(this).set_unk_e74(crate::platform::rel(0x80C5_E988));
+        DaEnBossCastleWendy::at(this).set_unk_e78(this as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleWendy::OFFSET_UNK_E7C) as u32);
+        platform::write_u32(this + DaEnBossCastleWendy::OFFSET_UNK_E7C, crate::platform::rel(0x80C5_A938));
+        platform::write_u32(this + DaEnBossCastleWendy::OFFSET_VPTR, crate::platform::rel(0x80C5_E360));
     }
     this
 }
