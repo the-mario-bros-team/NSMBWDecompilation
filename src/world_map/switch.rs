@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmSwitch, SceneA18C, WmAnmChr};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmSwitch, WmAnmChr};
 
 /// `"cobHatenaSwitch"`
 const STR_COBHATENASWITCH: usize = 0x8081_8650;
@@ -149,12 +149,14 @@ pub unsafe fn fn_80782970(this: usize, id: i32, flag: i32) {
     }
     if flag != 0 && id == 0x5E && switch.unk_214() != 0 {
         let manager = platform::read_u32(0x8042_A18C) as usize;
-        let slot = manager + platform::read_i32(manager + 0x338C) as usize * 0xBF8 + 0x1A0;
+        let manager_obj = SceneA18C::at(manager);
+        let slot = manager + manager_obj.unk_338c() as usize * 0xBF8 + 0x1A0;
         abi_call3!(D_WM_MAP_MODEL_PLAY_SWITCH_ANIM, slot, fn_807ba850() as u32, 0);
     }
     if id == 0x5E {
         let manager = platform::read_u32(0x8042_A18C) as usize;
-        let slot = manager + platform::read_i32(manager + 0x338C) as usize * 0xBF8 + 0x1A0;
+        let manager_obj2 = SceneA18C::at(manager);
+        let slot = manager + manager_obj2.unk_338c() as usize * 0xBF8 + 0x1A0;
         if abi_call1!(D_WM_MAP_MODEL_IS_SWITCH_ANIM_STOP, slot) != 0 {
             let vtable = platform::read_u32(this + DaWmSwitch::OFFSET_VPTR) as usize;
             let method = platform::read_u32(vtable + 0x68) as usize;

@@ -14,7 +14,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
-use crate::game::layouts::{DInfo, DScWMap, DScene};
+use crate::game::layouts::{DInfo, DScWMap, DScene, RetM3dGetLightMgr};
 use crate::world_map::engine::*;
 
 /// `"W%X/pointW%X.csv"`
@@ -484,7 +484,8 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
     // observed: the export reloads the scene pointer here instead of reusing
     // `r31`; the reload is kept.
     let scene_now = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(scene_now + 0x5C, 0);
+    let scene_now_obj = DInfo::at(scene_now);
+    scene_now_obj.set_unk_5c(0);
     platform::write_u8(scene + 0x3B3, 0);
 
     if platform::read_u8(0x8042_A24E) != platform::read_u8(0x8042_9046) {
@@ -657,9 +658,10 @@ pub unsafe fn fn_807ba860(this: usize) {
 pub unsafe fn fn_807ba510(_unused: u32, index: u32) {
     let archive = platform::read_u32(G_RES_MNG) as usize;
     let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
+    let world_obj = RetM3dGetLightMgr::at(world);
     let light = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), crate::platform::rel(STR_LIGHT_LAYOUT3D_BLIGHT));
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_obj.unk_14() as usize;
     let lightmap = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), crate::platform::rel(STR_LIGHT_LAYOUT3D_BLMAP));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, index) as usize;
@@ -947,6 +949,7 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
     }
 
     let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
+    let world_obj = RetM3dGetLightMgr::at(world);
     let light = abi_call3!(
         D_RES_GET_RES,
         archive + 4,
@@ -954,7 +957,7 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
         blight.as_ptr() as u32
     );
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_obj.unk_14() as usize;
     let lightmap = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), blmap.as_ptr() as u32);
     vmethod1(map, 0x08, lightmap);
 }

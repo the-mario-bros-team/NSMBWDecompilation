@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmPlayer, DaWmStart, FBase};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmPlayer, DaWmStart, FBase, SceneA18C, WmStartUnk1e4, WmStartUnk1e8};
 use super::engine::*;
 
 /// `"cobStart"`
@@ -296,7 +296,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
             if start.unk_1e8() != 0 && start.unk_1ec() != 0 {
                 body.set_draw_enabled(false);
                 let child = start.unk_1e8() as usize;
-                platform::write_u8(child + 0x124, 1);
+                let child_obj = WmStartUnk1e8::at(child);
+                child_obj.set_unk_124(1);
                 abi_call5!(
                     D_WM_EFFECT_MANAGER_PLAY_EFFECT,
                     platform::read_u32(0x8042_A26C),
@@ -306,7 +307,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
                     0u32
                 );
                 let third = start.unk_1e4() as usize;
-                platform::write_u8(third + 0x124, 1);
+    let third_obj = WmStartUnk1e4::at(third);
+                third_obj.set_unk_124(1);
                 start.set_unk_1fc(0);
             }
         } else if command == 0x3C {
@@ -316,7 +318,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
             {
                 body.set_draw_enabled(true);
                 let child = start.unk_1e8() as usize;
-                platform::write_u8(child + 0x124, 0);
+                let child_obj2 = WmStartUnk1e8::at(child);
+                child_obj2.set_unk_124(0);
                 start.set_unk_1fc(0);
             }
         } else if command == 0x62 {
@@ -355,7 +358,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
         } else if start.unk_1fc() < 1 {
             // observed: area record at 0x8042A18C + n*0xBF8 + 0x1A0, flag 1.
             let area = platform::read_u32(0x8042_A18C) as usize;
-            let n = platform::read_i32(area + 0x338C);
+            let area_obj = SceneA18C::at(area);
+            let n = area_obj.unk_338c();
             let target = (area as i32)
                 .wrapping_add(n.wrapping_mul(0xBF8))
                 .wrapping_add(0x1A0);
@@ -373,7 +377,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
         } else if start.unk_1fc() < 1 {
             // observed: the same record with flag 0.
             let area = platform::read_u32(0x8042_A18C) as usize;
-            let n = platform::read_i32(area + 0x338C);
+            let area_obj2 = SceneA18C::at(area);
+            let n = area_obj2.unk_338c();
             let target = (area as i32)
                 .wrapping_add(n.wrapping_mul(0xBF8))
                 .wrapping_add(0x1A0);

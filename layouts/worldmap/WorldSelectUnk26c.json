@@ -1,0 +1,41 @@
+{
+  "name": "WorldSelectUnk26c",
+  "fields": [
+    {
+      "offset": 520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_208"
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_220"
+    },
+    {
+      "offset": 548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_224"
+    },
+    {
+      "offset": 553,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_229"
+    },
+    {
+      "offset": 560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_230"
+    },
+    {
+      "offset": 564,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_234"
+    }
+  ]
+}

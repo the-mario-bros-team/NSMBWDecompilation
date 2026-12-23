@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
-use crate::game::layouts::{DWmSeManager};
+use crate::game::layouts::{DWmSeManager, RetFun802b9210};
 
 
 /// Runs the teardown/free call for `base` when both it and the count are
@@ -200,60 +200,63 @@ pub unsafe fn wm_effect_pool_init(base: usize) {
     let mut slot_ptr = base + 0x10;
     while (i as i32) < 4 {
         let obj = platform::call1(FUN_802B9210, 0xB8) as usize;
+        let obj_obj = RetFun802b9210::at(obj);
         if obj != 0 {
             platform::call3(FUN_80197300, obj as u32, 0, manager_word);
             platform::write_u32(obj, 0x8030_8A40);
-            platform::write_u32(obj + 0x64, scale_x);
-            platform::write_u32(obj + 0x68, 0);
-            platform::write_u32(obj + 0x6C, scale_x);
-            platform::write_u32(obj + 0x70, scale_w);
+            obj_obj.set_unk_64(scale_x);
+            obj_obj.set_unk_68(0);
+            obj_obj.set_unk_6c(scale_x);
+            obj_obj.set_unk_70(scale_w);
             platform::call5(FUN_802DC9A0, (obj + 0x74) as u32, FUN_80046470 as u32, FUN_80046490 as u32, 8, 6);
             platform::call3(FUN_80275570, obj as u32, 0, 4);
-            platform::write_u32(obj + 0x54, 6);
-            platform::write_u32(obj + 0x58, 1);
-            platform::write_u32(obj + 0xAC, 5);
-            platform::write_u32(obj + 0xB0, 6);
-            platform::write_u8(obj + 0xB4, 0);
+            obj_obj.set_unk_54(6);
+            obj_obj.set_unk_58(1);
+            obj_obj.set_unk_ac(5);
+            obj_obj.set_unk_b0(6);
+            obj_obj.set_unk_b4(0);
             platform::write_u32(obj, 0x8032_1B70);
         }
         platform::write_u32(slot_ptr, obj as u32);
         let index = wm_effect_slot_index(base, i as u32);
-        platform::write_u32(obj + 0xAC, index);
+        obj_obj.set_unk_ac(index);
         i += 1;
         slot_ptr += 4;
     }
     let shared = platform::call1(FUN_802B9210, 0xB8) as usize;
+    let shared_obj = RetFun802b9210::at(shared);
     if shared != 0 {
         platform::call3(FUN_80197300, shared as u32, 0, manager_word);
         platform::write_u32(shared, 0x8030_8A40);
-        platform::write_u32(shared + 0x64, scale_x);
-        platform::write_u32(shared + 0x68, 0);
-        platform::write_u32(shared + 0x6C, scale_x);
-        platform::write_u32(shared + 0x70, scale_w);
+        shared_obj.set_unk_64(scale_x);
+        shared_obj.set_unk_68(0);
+        shared_obj.set_unk_6c(scale_x);
+        shared_obj.set_unk_70(scale_w);
         platform::call5(FUN_802DC9A0, (shared + 0x74) as u32, FUN_80046470 as u32, FUN_80046490 as u32, 8, 6);
         platform::call3(FUN_80275570, shared as u32, 0, 4);
-        platform::write_u32(shared + 0x54, 6);
-        platform::write_u32(shared + 0x58, 1);
-        platform::write_u32(shared + 0xAC, 5);
-        platform::write_u32(shared + 0xB0, 6);
-        platform::write_u8(shared + 0xB4, 0);
+        shared_obj.set_unk_54(6);
+        shared_obj.set_unk_58(1);
+        shared_obj.set_unk_ac(5);
+        shared_obj.set_unk_b0(6);
+        shared_obj.set_unk_b4(0);
         platform::write_u32(shared, 0x8032_1B70);
     }
     sounds.set_unk_20(shared as u32);
     let shared_index = wm_effect_slot_index(base, 0);
-    platform::write_u32(shared + 0xAC, shared_index);
+    shared_obj.set_unk_ac(shared_index);
     let aux = platform::call1(FUN_802B9210, 0xAC) as usize;
+    let aux_obj = RetFun802b9210::at(aux);
     if aux != 0 {
         platform::call3(FUN_80197300, aux as u32, 0, manager_word);
         platform::write_u32(aux, 0x8030_8A40);
-        platform::write_u32(aux + 0x64, scale_x);
-        platform::write_u32(aux + 0x68, 0);
-        platform::write_u32(aux + 0x6C, scale_x);
-        platform::write_u32(aux + 0x70, scale_w);
+        aux_obj.set_unk_64(scale_x);
+        aux_obj.set_unk_68(0);
+        aux_obj.set_unk_6c(scale_x);
+        aux_obj.set_unk_70(scale_w);
         platform::call5(FUN_802DC9A0, (aux + 0x74) as u32, FUN_80046470 as u32, FUN_80046490 as u32, 8, 6);
         platform::call3(FUN_80275570, aux as u32, 0, 4);
-        platform::write_u32(aux + 0x54, 6);
-        platform::write_u32(aux + 0x58, 1);
+        aux_obj.set_unk_54(6);
+        aux_obj.set_unk_58(1);
         platform::write_u32(aux, 0x8032_E038);
     }
     sounds.set_unk_4(aux as u32);
@@ -261,13 +264,14 @@ pub unsafe fn wm_effect_pool_init(base: usize) {
     let mut dst = base + 0x08;
     while k < 2 {
         let obj = platform::call1(FUN_802B9210, 0x17C) as usize;
+        let obj_obj2 = RetFun802b9210::at(obj);
         if obj != 0 {
             platform::call3(FUN_80197300, obj as u32, 1, manager_word);
             platform::write_u32(obj, 0x8030_F154);
             platform::call5(FUN_802DC9A0, (obj + 0x64) as u32, FUN_800699D0 as u32, FUN_80069A00 as u32, 0x14, 0x0E);
             platform::call3(FUN_80275570, obj as u32, 0, 0x0C);
-            platform::write_u32(obj + 0x54, 0x0E);
-            platform::write_u32(obj + 0x58, 1);
+            obj_obj2.set_unk_54(0x0E);
+            obj_obj2.set_unk_58(1);
             platform::write_u32(
                 obj,
                 if k == 0 { 0x8032_E000 } else { 0x8032_E078 },

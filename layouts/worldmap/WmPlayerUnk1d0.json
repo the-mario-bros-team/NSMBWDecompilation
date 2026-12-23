@@ -18,6 +18,12 @@
       "size": 1,
       "type": "u8",
       "name": "unk_152"
+    },
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_154"
     }
   ]
 }

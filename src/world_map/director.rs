@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector};
+use crate::game::layouts::{DBaseActor, DCourseSelectManager, DInfo, DWmDemoActor, DaWmDirector, Obj80429C30, RetDsChrLibGetChildNode, WmDirectorUnk1c0, WmDirectorUnk1c4};
 use super::engine::*;
 
 /// `"cobKinoko1up"`
@@ -185,13 +185,15 @@ pub unsafe fn fn_8078e6d0(this: usize) {
             } else {
                 abi_call2!(0x8019_CA00, platform::read_u32(0x8042_A4A8), 5);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-                platform::write_u8(player + 0x541, 1);
+                let player_obj = DCourseSelectManager::at(player);
+                player_obj.set_unk_541(1);
                 fn_8078e680(this);
                 director.set_unk_1b0(1);
             }
         } else {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-            if platform::read_u8(player + 0x541) == 0 {
+            let player_obj2 = DCourseSelectManager::at(player);
+            if player_obj2.unk_541() == 0 {
                 abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
                 fn_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
@@ -270,13 +272,15 @@ pub unsafe fn fn_8078e7e0(this: usize) {
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             } else {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-                platform::write_u8(player + 0x542, 1);
+                let player_obj = DCourseSelectManager::at(player);
+                player_obj.set_unk_542(1);
                 fn_8078e680(this);
                 director.set_unk_1b0(1);
             }
         } else {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-            if platform::read_u8(player + 0x542) == 0 {
+            let player_obj2 = DCourseSelectManager::at(player);
+            if player_obj2.unk_542() == 0 {
                 fn_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
@@ -635,8 +639,9 @@ pub unsafe fn fn_8078eee0() -> u32 {
                 (handle.as_mut_ptr() as *mut u32) as u32,
                 i as u32,
             ) as usize;
+            let item_obj = RetDsChrLibGetChildNode::at(item);
             if item != 0 {
-                let displacement = platform::read_i32(item + 8);
+                let displacement = item_obj.unk_8();
                 let entry = if displacement == 0 {
                     0
                 } else {
@@ -811,16 +816,18 @@ pub unsafe fn fn_8078e9a0(this: usize) {
         }
     } else if phase == 4 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-        platform::write_u8(player + 0x547, 1);
+        let player_obj = DCourseSelectManager::at(player);
+        player_obj.set_unk_547(1);
         if director.unk_1cc() == 0 {
-            platform::write_u32(player + 0x55C, 0xE);
+            player_obj.set_unk_55c(0xE);
         } else {
-            platform::write_u32(player + 0x55C, 0x15);
+            player_obj.set_unk_55c(0x15);
         }
         director.set_unk_1c8(5);
     } else if phase == 5 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-        if platform::read_u8(player + 0x547) == 0 {
+        let player_obj2 = DCourseSelectManager::at(player);
+        if player_obj2.unk_547() == 0 {
             fn_8078e690(this);
             crate::platform::in_frame(crate::platform::rel(0x8079_BCE0u32), || fn_8079bce0());
             director.set_unk_1c8(6);
@@ -945,8 +952,10 @@ pub unsafe fn fn_8078dac0(this: usize) -> u32 {
         // observed: the two handle words are dereferenced before the copy; the
         // word moved is the second of each 8-byte handle.
         let source = director.unk_1c0() as usize;
+        let source_obj = WmDirectorUnk1c0::at(source);
         let target = director.unk_1c4() as usize;
-        platform::write_u32(target + 8, platform::read_u32(source + 8));
+        let target_obj = WmDirectorUnk1c4::at(target);
+        target_obj.set_unk_8(source_obj.unk_8());
         vmethod0(target, 0x14);
     }
 
@@ -996,14 +1005,16 @@ pub unsafe fn fn_8078f0e0(this: usize) -> u32 {
         director.set_unk_1b4(count - 1);
     } else if director.unk_1b0() == 0 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-        platform::write_u8(player + 0x547, 1);
-        platform::write_u32(player + 0x55C, 0x11);
+        let player_obj = DCourseSelectManager::at(player);
+        player_obj.set_unk_547(1);
+        player_obj.set_unk_55c(0x11);
         fn_8078e680(this);
         director.set_unk_1b0(1);
     } else {
         // observed: the global is reloaded here, not reused from the branch above.
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-        if platform::read_u8(player + 0x547) == 0 {
+        let player_obj2 = DCourseSelectManager::at(player);
+        if player_obj2.unk_547() == 0 {
             fn_8078e690(this);
             finished = 1;
         }
@@ -1148,15 +1159,17 @@ pub unsafe fn fn_8078ed10(this: usize) -> u32 {
     if director.unk_1b0() == 0 {
         let code = if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || fn_8078eee0()) == 0 { 0x12 } else { 0x1C };
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-        platform::write_u8(player + 0x547, 1);
-        platform::write_u32(player + 0x55C, code);
+        let player_obj = DCourseSelectManager::at(player);
+        player_obj.set_unk_547(1);
+        player_obj.set_unk_55c(code);
         fn_8078e680(this);
         director.set_unk_1b0(1);
         return 0;
     }
 
     let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-    if platform::read_u8(player + 0x547) == 0 {
+    let player_obj2 = DCourseSelectManager::at(player);
+    if player_obj2.unk_547() == 0 {
         fn_8078e690(this);
         return 1;
     }
@@ -1270,15 +1283,17 @@ pub unsafe fn fn_8078f350(this: usize) {
 
     if director.unk_1b0() == 0 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-        platform::write_u8(player + 0x547, 1);
-        platform::write_u32(player + 0x55C, 0x1B);
+        let player_obj = DCourseSelectManager::at(player);
+        player_obj.set_unk_547(1);
+        player_obj.set_unk_55c(0x1B);
         fn_8078e680(this);
         director.set_unk_1b0(1);
         return;
     }
 
     let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-    if platform::read_u8(player + 0x547) == 0 {
+    let player_obj2 = DCourseSelectManager::at(player);
+    if player_obj2.unk_547() == 0 {
         fn_8078e690(this);
         actor_method0(this, 0x68);
     }
@@ -1365,9 +1380,10 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                     platform::read_u32(0x8042_A1A0)
                 );
                 let transition = platform::read_u32(0x8042_9C30) as usize;
-                platform::write_f32(transition + 0x1B4, published[0]);
-                platform::write_f32(transition + 0x1B8, published[1]);
-                platform::write_u8(transition + 0x1C2, 1);
+                let transition_obj = Obj80429C30::at(transition);
+                transition_obj.set_unk_1b4(published[0]);
+                transition_obj.set_unk_1b8(published[1]);
+                transition_obj.set_unk_1c2(1);
             }
             0x09 | 0x75 => {
                 platform::write_u8(0x8042_873C, 0);
@@ -1398,7 +1414,8 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             }
             0x53 => {
                 let course = platform::read_u32(0x8042_9F7C) as usize;
-                let kind = platform::read_i32(course + 0x54);
+                let course_obj = DInfo::at(course);
+                let kind = (course_obj.unk_54() as i32);
                 if kind == 0x15 || kind == 0x17 || kind == 0x25 {
                     if crate::platform::in_frame(crate::platform::rel(0x8078_EB40u32), || fn_8078eb40()) == 0 {
                         abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
@@ -1445,15 +1462,16 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                             crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || d_sc_w_map_set_prev_collection_coin_num());
                         } else {
                             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                            let player_obj = DCourseSelectManager::at(player);
                             if index == 8 {
-                                platform::write_u8(player + 0x547, 1);
-                                platform::write_u32(player + 0x55C, 0x0E);
+                                player_obj.set_unk_547(1);
+                                player_obj.set_unk_55c(0x0E);
                             } else if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, 7) == 0 {
-                                platform::write_u8(player + 0x547, 1);
-                                platform::write_u32(player + 0x55C, 7);
+                                player_obj.set_unk_547(1);
+                                player_obj.set_unk_55c(7);
                             } else {
-                                platform::write_u8(player + 0x547, 1);
-                                platform::write_u32(player + 0x55C, 8);
+                                player_obj.set_unk_547(1);
+                                player_obj.set_unk_55c(8);
                             }
                             abi_call4!(
                                 D_WM_SE_MANAGER_PLAY_SOUND,
@@ -1473,51 +1491,57 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 abi_call1!(D_FADER_SET_FADER, value);
                 abi_call1!(D_FADER_START_FADE_IN, 0x3C);
                 let transition = platform::read_u32(0x8042_9C30) as usize;
+                let transition_obj2 = Obj80429C30::at(transition);
                 let zero = platform::read_f32(crate::platform::rel(0x807C_FD78)); // 0.0
-                platform::write_f32(transition + 0x1B4, zero);
-                platform::write_f32(transition + 0x1B8, zero);
-                platform::write_u8(transition + 0x1C2, 1);
+                transition_obj2.set_unk_1b4(zero);
+                transition_obj2.set_unk_1b8(zero);
+                transition_obj2.set_unk_1c2(1);
             }
             0x7C => {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                let player_obj2 = DCourseSelectManager::at(player);
                 fn_8078e680(this);
-                platform::write_u8(player + 0x53E, 1);
-                if platform::read_u8(player + 0x546) != 0
-                    || platform::read_u8(platform::read_u32(player + 0x534) as usize + 0x255) != 0
+                player_obj2.set_unk_53e(1);
+                if player_obj2.unk_546() != 0
+                    || platform::read_u8(player_obj2.unk_534() as usize + 0x255) != 0
                 {
-                    platform::write_u8(player + 0x545, 1);
+                    player_obj2.set_unk_545(1);
                 }
             }
             0x80 => {
                 platform::write_u8(crate::platform::rel(0x8081_A554), 0);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                let player_obj3 = DCourseSelectManager::at(player);
                 platform::write_u8(player + 0x50A, 1);
             }
             0x81 => {
                 platform::write_u8(crate::platform::rel(0x8081_A554), 1);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                let player_obj4 = DCourseSelectManager::at(player);
                 platform::write_u8(player + 0x50A, 0);
                 fn_807c39d0(player);
             }
             0x84 => {
                 platform::write_u16(0x8042_A19E, 1);
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                let player_obj5 = DCourseSelectManager::at(player);
                 fn_8078e680(this);
-                platform::write_u8(player + 0x548, 1);
-                if platform::read_u8(player + 0x546) != 0
-                    || platform::read_u8(platform::read_u32(player + 0x534) as usize + 0x255) != 0
+                player_obj5.set_unk_548(1);
+                if player_obj5.unk_546() != 0
+                    || platform::read_u8(player_obj5.unk_534() as usize + 0x255) != 0
                 {
-                    platform::write_u8(player + 0x545, 1);
+                    player_obj5.set_unk_545(1);
                 }
             }
             0x85 => {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                let player_obj6 = DCourseSelectManager::at(player);
                 fn_8078e680(this);
-                platform::write_u8(player + 0x53F, 1);
-                if platform::read_u8(player + 0x546) != 0
-                    || platform::read_u8(platform::read_u32(player + 0x534) as usize + 0x255) != 0
+                player_obj6.set_unk_53f(1);
+                if player_obj6.unk_546() != 0
+                    || platform::read_u8(player_obj6.unk_534() as usize + 0x255) != 0
                 {
-                    platform::write_u8(player + 0x545, 1);
+                    player_obj6.set_unk_545(1);
                 }
             }
             0x86 => {
@@ -1552,6 +1576,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             }
             0xA1 => {
                 let course = platform::read_u32(0x8042_9F7C) as usize;
+                let course_obj2 = DInfo::at(course);
                 let index = platform::read_u8(0x8042_A24D) as usize;
                 platform::write_u32(course + index * 4 + 0x70, 0xFFFF_FFFF);
             }
@@ -1571,6 +1596,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                     abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                 } else {
                     let course = platform::read_u32(0x8042_9F7C) as usize;
+                    let course_obj3 = DInfo::at(course);
                     if platform::read_u8(course + 0x380) == 0 {
                         director.set_unk_1b8((1) as i32);
                     } else {
@@ -1627,7 +1653,8 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             } else {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-                if platform::read_u8(player + 0x547) == 0 {
+                let player_obj7 = DCourseSelectManager::at(player);
+                if player_obj7.unk_547() == 0 {
                     fn_8078e690(this);
                     abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                 }
@@ -1640,14 +1667,16 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
         }
         0x7C => {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-            if platform::read_u8(player + 0x53E) == 0 {
+            let player_obj8 = DCourseSelectManager::at(player);
+            if player_obj8.unk_53e() == 0 {
                 fn_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x84 => {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-            if platform::read_u8(player + 0x548) == 0 {
+            let player_obj9 = DCourseSelectManager::at(player);
+            if player_obj9.unk_548() == 0 {
                 platform::write_u16(0x8042_A19E, 0);
                 fn_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
@@ -1655,7 +1684,8 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
         }
         0x85 => {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-            if platform::read_u8(player + 0x53F) == 0 {
+            let player_obj10 = DCourseSelectManager::at(player);
+            if player_obj10.unk_53f() == 0 {
                 fn_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }

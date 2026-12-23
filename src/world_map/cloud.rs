@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DaWmCloud, RetResMdlGetResNode8023b2a0};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmCloud};
 
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_4ED0;
@@ -393,18 +393,16 @@ pub unsafe fn fn_807603d0(lift: usize) {
 
         let mut part = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, cloud.model_addr())]);
         let clip_object = abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, part.as_mut_ptr() as u32, clip_id as u32) as usize;
+        let clip_object_obj = RetResMdlGetResNode8023b2a0::at(clip_object);
         let overlap =
             abi_call2!(D_WM_VIEW_CLIP_CHECK_CLIP_SPHERE, (collision + 0x4F8) as u32, (lift + 0x248) as u32) != 0;
         if clip_object != 0 {
-            let flags = platform::read_u32(clip_object + 0x14);
-            platform::write_u32(
-                clip_object + 0x14,
-                if overlap {
+            let flags = clip_object_obj.unk_14();
+            clip_object_obj.set_unk_14(if overlap {
                     flags | 0x100
                 } else {
                     flags & !0x100
-                },
-            );
+                });
         }
     }
 }

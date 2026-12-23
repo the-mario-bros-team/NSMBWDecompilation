@@ -1,0 +1,11 @@
+{
+  "name": "Obj8042A040",
+  "fields": [
+    {
+      "offset": 38,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_26"
+    }
+  ]
+}

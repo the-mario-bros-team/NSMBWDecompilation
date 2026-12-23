@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu};
 use super::engine::*;
-use crate::game::layouts::{DCourseSelectMenu};
 
 /// `"corseSelectMenu/corseSelectMenu.arc"`
 const STR_CORSESELECTMENU_CORSESELECTMENU_ARC: usize = 0x807D_3F14;
@@ -397,8 +397,9 @@ pub unsafe fn d_course_select_menu_execute_state_init_wait(actor: usize) {
     abi_call3!(LYT_BASE_ANIME_START_SETUP, menu.layout().addr(), 0, 0);
     menu.set_unk_272(0);
     let window = menu.unk_244() as usize;
-    let visible = platform::read_u8(window + 0xBB);
-    platform::write_u8(window + 0xBB, visible & 0xFE | 1);
+    let window_obj = CourseSelectMenuUnk244::at(window);
+    let visible = window_obj.unk_bb();
+    window_obj.set_unk_bb(visible & 0xFE | 1);
     vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_3710));
 }
 
@@ -708,7 +709,8 @@ pub unsafe fn d_course_select_menu_execute_state_clouse_anime_end_wait(actor: us
     if abi_call2!(LYT_BASE_IS_ANIME, menu.layout().addr(), 0xFFFF_FFFF) == 0 {
         menu.set_unk_271(0);
         let window = menu.unk_244() as usize;
-        platform::write_u8(window + 0xBB, platform::read_u8(window + 0xBB) & 0xFE);
+    let window_obj = CourseSelectMenuUnk244::at(window);
+        window_obj.set_unk_bb(window_obj.unk_bb() & 0xFE);
         // observed: slot +0x18 of the `+0x208` interface takes the state object.
         vmethod1(actor + 0x208, 0x18, crate::platform::rel(0x8082_36D0));
     }

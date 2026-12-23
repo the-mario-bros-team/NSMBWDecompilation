@@ -18,22 +18,25 @@ are still `unk_<offset>`.
 
 ## Next
 
-1. `src/world_map/`: about 2,300 accesses still go through a non-global
-   pointer. Largest: `player.rs`, `sub_player.rs`, `multi_course_select.rs`,
-   `se_manager.rs`, `world_select.rs`, `map.rs`. They are function parameters,
-   results of guest calls, vtables, stack buffers and unbound inline reads.
+1. `src/world_map/`: about 1,070 accesses are `pointer + constant` and about
+   730 more have a computed or bare address. Vtable loads, data tables, stack
+   and caller buffers, vectors and computed array addresses stay raw. Still
+   typeable by hand: function parameters that are objects, and pointers in
+   functions that reassign the local (skipped so no view can go stale).
 2. `src/game/worldmap.rs`: about 900 accesses through the function's own
    object are left, about 760 of them in `dAcPy_c` / `daPlBase_c` functions
    (player session). Most of the rest are unnamed functions whose class still
    has to be proven from callers. Reads through other pointers there are not
    started.
+3. Unnamed functions: rows were added only where a vtable slot or the body
+   proves the name. The rest stay `fn_<address>`.
 
-Pointers typed without a proven class use neutral names: `SceneA18C` (the
-object at `0x8042A18C`) and `<Owner>Unk<offset>` for an object held in a member.
-
-Also raw on purpose in `worldmap.rs`: eight `daYoshi_c` accesses whose width or
-type differs from the field in that class's layout (`+0x100..0x104` read as
-`i16`, `+0xEBD`, `+0x1034`, `+0x1134`).
+Pointers typed without a proven class use neutral names: `SceneA18C`,
+`Obj<address>` (object at a global), `<Owner>Unk<offset>` (held in a member),
+`ActorProf<n>` (profile search result) and `Ret<callee>` (call result). Fields
+whose width differs from an existing layout stay raw (for example `dInfo_c`
+bytes and the eight `daYoshi_c` accesses at `+0x100..0x104`, `+0xEBD`,
+`+0x1034`, `+0x1134`).
 
 ## Raw accesses still in `src/world_map/`
 

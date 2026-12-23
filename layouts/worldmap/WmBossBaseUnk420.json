@@ -48,6 +48,18 @@
       "size": 2,
       "type": "u16",
       "name": "unk_24"
+    },
+    {
+      "offset": 38,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_26"
+    },
+    {
+      "offset": 40,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_28"
     }
   ]
 }
