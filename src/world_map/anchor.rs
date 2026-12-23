@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmAnchor, SceneA18C};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmAnchor};
 
 /// `"cobAnchor"`
 const STR_COBANCHOR: usize = 0x8081_4300;
@@ -276,6 +276,7 @@ pub unsafe fn da_wm_anchor_calc_model(actor: usize) {
 pub unsafe fn fn_8075ab00(actor: usize) {
     let body = DBaseActor::at(actor);
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     // observed 0x8075AB28: `lwz r4,0x42A8(0x8081)` - 0x808142A8 holds the pointer to the "cobKoopaShip" C string.
     let found = abi_call3!(0x8010_0530, scene as u32, platform::read_u32(crate::platform::rel(0x8081_42A8usize)), 0);
 
@@ -297,7 +298,7 @@ pub unsafe fn fn_8075ab00(actor: usize) {
 
     // unknown: 0x800F17B0 updates the scene range object at
     // scene + scene[+0x338C] * 0xBF8 + 0x1A0.
-    let index = platform::read_i32(scene + 0x338C) as isize;
+    let index = world_scene.unk_338c() as isize;
     let range = (scene as isize + index * 0xBF8 + 0x1A0) as usize;
     abi_call2!(D_WM_MAP_MODEL_SET_ANCHOR_SHADOW, range as u32, 1);
 

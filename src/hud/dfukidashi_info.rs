@@ -8,6 +8,10 @@
 use crate::game::stage::*;
 use crate::game::layouts::{DfukidashiInfo};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{DfukidashiPane};
+use crate::game::layouts::{DfukidashiOverride};
+use crate::game::layouts::{DfukidashiBalloon};
+use crate::game::layouts::{DfukidashiSubject};
 
 
 // ---------------------------------------------------------------------------
@@ -450,38 +454,41 @@ pub unsafe fn dfukidashi_info_set_pos_offset(this: usize, row: i32, column: i32)
 pub unsafe fn dfukidashi_info_position_set(this: usize) {
     let info = DfukidashiInfo::at(this);
     let subject = platform::call1(0x8005_F900, info.unk_21c()) as usize;
+    let subject_view = DfukidashiSubject::at(subject);
     if subject == 0 {
         return;
     }
     // observed: `subject` (0x8005F900's result) is still in r3 for 0x8012DBE0.
     let other = platform::call1(0x8012_DBE0, subject as u32) as usize;
+    let subject_view_2 = DfukidashiSubject::at(other);
     let mut position = crate::platform::GuestLocal::new( [0.0_f32;
  3]);
     if other == 0 {
         dfukidashi_info_set_pos_offset(
             this,
-            read_u32(subject + 0x14d4) as i32,
-            read_u32(subject + 0x1090) as i32,
+            subject_view.unk_14d4() as i32,
+            subject_view.unk_1090() as i32,
         );
         let override_pos = info.unk_1d8() as usize;
+        let override_view = DfukidashiOverride::at(override_pos);
         if override_pos == 0 {
-            position[2] = read_f32(subject + 0xb4);
-            position[1] = read_f32(subject + 0xb0);
-            position[0] = read_f32(subject + 0xac);
+            position[2] = subject_view.unk_b4();
+            position[1] = subject_view.unk_b0();
+            position[0] = subject_view.unk_ac();
         } else {
-            position[2] = read_f32(override_pos + 8);
-            position[1] = read_f32(override_pos + 4);
+            position[2] = override_view.unk_8();
+            position[1] = override_view.unk_4();
             position[0] = read_f32(override_pos);
         }
     } else {
         dfukidashi_info_set_pos_offset(
             this,
-            read_u32(other + 0x14d4) as i32,
-            read_u32(other + 0x1090) as i32,
+            subject_view_2.unk_14d4() as i32,
+            subject_view_2.unk_1090() as i32,
         );
-        position[2] = read_f32(other + 0xb4);
-        position[1] = read_f32(other + 0xb0);
-        position[0] = read_f32(other + 0xac);
+        position[2] = subject_view_2.unk_b4();
+        position[1] = subject_view_2.unk_b0();
+        position[0] = subject_view_2.unk_ac();
     }
     position[0] += info.unk_1dc();
     position[1] += info.unk_1e0();
@@ -532,6 +539,7 @@ pub unsafe fn dfukidashi_info_position_set(this: usize) {
 /// no operands and the `+0x18..+0x1E` halfwords are inferred channel order.
 pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
     let balloon = param_1;
+    let balloon_view = DfukidashiBalloon::at(balloon);
     if read_u8(W45_G_COLOR_FLAG_0) == 0 {
         write_u32(W45_COLOR_TABLE_0, 0xFAE6_E6FF);
         write_u32(W45_COLOR_TABLE_0 + 4, 0xF0FF_F0FF);
@@ -546,8 +554,8 @@ pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
         write_u32(W45_COLOR_TABLE_1 + 0xc, 0xFFDC_50FF);
         write_u8(W45_G_COLOR_FLAG_1, 1);
     }
-    let mut row = read_u32(W45_COLOR_INDEX + (read_i32(balloon + 0x21c) as usize) * 4) as i32;
-    if read_i32(balloon + 0x220) == 8 && read_u8(W45_G_COLOR_SUPPRESS) == 0 {
+    let mut row = read_u32(W45_COLOR_INDEX + (balloon_view.unk_21c() as usize) * 4) as i32;
+    if balloon_view.unk_220() == 8 && read_u8(W45_G_COLOR_SUPPRESS) == 0 {
         row = 0;
     }
     let offset = row.wrapping_mul(4) as usize;
@@ -576,15 +584,16 @@ pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
         write_u8(W45_G_COLOR_FLAG_2, 1);
     }
     // observed: a virtual call on the `+0x20C` holder, which stays in r3.
-    let holder = read_u32(balloon + 0x20c) as usize;
+    let holder = balloon_view.unk_20c() as usize;
     let vtable = read_u32(holder) as usize;
     let getter = read_u32(vtable + 0x68) as usize;
     let pane = platform::call1(getter, holder as u32) as usize;
+    let pane_view = DfukidashiPane::at(pane);
     let colour = W45_COLOR_TABLE_2 + offset;
-    write_u16(pane + 0x18, read_u8(colour) as u16);
-    write_u16(pane + 0x1a, read_u8(colour + 1) as u16);
-    write_u16(pane + 0x1c, read_u8(colour + 2) as u16);
-    write_u16(pane + 0x1e, read_u8(colour + 3) as u16);
+    pane_view.set_unk_18(read_u8(colour) as u16);
+    pane_view.set_unk_1a(read_u8(colour + 1) as u16);
+    pane_view.set_unk_1c(read_u8(colour + 2) as u16);
+    pane_view.set_unk_1e(read_u8(colour + 3) as u16);
 }
 
 // ---------------------------------------------------------------------------

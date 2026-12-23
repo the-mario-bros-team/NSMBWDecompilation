@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{AgOwnerChainNode, CooliganEffect, CooliganEvent, CooliganEventLog, CooliganListNode, CooliganViewArea, DActor, DBaseActor, DEn, DaEnSlipPenguin2, DaEnSlipPenguinOther, FBase};
+use crate::game::layouts::{AgContactRecord, AgOwnerChainNode, CooliganEffect, CooliganEvent, CooliganEventLog, CooliganListNode, CooliganViewArea, DActor, DBaseActor, DEn, DaEnSlipPenguin2, DaEnSlipPenguinOther, FBase};
 
 /// State IDs, from the module's static initialiser (name string and record).
 const STATE_ID_WAIT: usize = 0x80B7_8200;
@@ -899,7 +899,7 @@ pub unsafe fn fn_80b03780(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the export is byte-for-byte the same sequence as the sibling.
-pub unsafe fn fn_80b037e0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_slip_penguin2_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -980,7 +980,7 @@ pub unsafe fn fn_80b03850() -> u32 {
 /// # Confidence
 /// high - the probe, the link dereference and the recursion are literal; the
 /// `+0xC` slot's role is the same one established for [`fn_80b1c4f0`].
-pub unsafe fn fn_80b03940(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_slip_penguin2_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1022,7 +1022,7 @@ pub unsafe fn fn_80b03940(node: usize) -> usize {
 /// medium - the two `strrchr` calls and the `strcmp` are literal, but the
 /// `+0x20` name accessor is named from the sibling predicates rather than from
 /// a symbol.
-pub unsafe fn fn_80b03a20(this: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_slip_penguin2_is_same_name(this: usize, other: usize) -> bool {
     let mut rhs = other;
     let found = call2(STRRCHR, other as u32, 0x3A) as usize;
     if found != 0 {
@@ -1057,11 +1057,11 @@ pub unsafe fn fn_80b03a20(this: usize, other: usize) -> bool {
 /// # Confidence
 /// low - the argument order is literal, but the callee's role is unnamed and
 /// the second argument is duplicated by the compiler.
-pub unsafe fn fn_80b03ae0(first: usize, second: usize) {
+pub unsafe fn s_f_state_id_da_en_slip_penguin2_execute_state(first: usize, second: usize) {
     crate::game::bases::interface_call_thunk::<u32>(first as usize, second as u32, 0x18);
 }
 
-/// Second copy of [`fn_80b03ae0`].
+/// Second copy of [`s_f_state_id_da_en_slip_penguin2_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b03b10` at `0x80B03B10` (48 bytes)
@@ -1073,14 +1073,14 @@ pub unsafe fn fn_80b03ae0(first: usize, second: usize) {
 /// - `second`: object passed as both the first and the second argument.
 ///
 /// # Side effects
-/// Identical to [`fn_80b03ae0`].
+/// Identical to [`s_f_state_id_da_en_slip_penguin2_execute_state`].
 ///
 /// # Safety
 /// Both arguments must be acceptable to `0x802DCBFC`.
 ///
 /// # Confidence
 /// low - same reason as the sibling: the callee has no established name.
-pub unsafe fn fn_80b03b10(first: usize, second: usize) {
+pub unsafe fn s_f_state_id_da_en_slip_penguin2_finalize_state(first: usize, second: usize) {
     crate::game::bases::interface_call_thunk::<u32>(first as usize, second as u32, 0x24);
 }
 
@@ -2557,6 +2557,7 @@ pub unsafe fn emit_sweat_effect(actor: usize) {
 /// high - the instruction stream resolves the two prologue-lost pointers:
 /// `r3` is the penguin and `r4` is the other participant.
 pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
+    let contact_record = AgContactRecord::at(record);
     let other_fbase = FBase::at(other);
     let penguin = DaEnSlipPenguin2::at(actor);
     let act = DActor::at(actor);
@@ -2590,8 +2591,8 @@ pub unsafe fn fn_80b017a0(actor: usize, other: usize, record: usize) {
         }
     } else if in_third {
         // observed: the third state inspects the colliding actor first.
-        let target = platform::read_u32(record + 4) as usize;
-        if platform::read_u16(target + 8) == 0xC6 {
+        let target = contact_record.owner() as usize;
+        if crate::game::layouts::FBase::at(target).profile_name() == 0xC6 {
             let target_first =
                 is_same_state(state_id(target), crate::platform::rel(STATE_ID_DAMAGE) as u32);
             let target_second = if target_first {

@@ -7,6 +7,9 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DNext};
+use crate::game::layouts::{NextStage};
+use crate::game::layouts::{NextCourseEntry};
+use crate::game::layouts::{NextPosition};
 
 
 /// Copies a section-3 entry into a caller record and refreshes its slot id.
@@ -33,17 +36,20 @@ use crate::game::layouts::{DNext};
 /// # Confidence
 /// high - every load/store and both remaps are explicit.
 pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
+    let out_view = NextPosition::at(out);
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index as usize * 0x3b0;
-    if read_u32(stage + 0x2c) == 0 {
+    let stage_view = NextStage::at(stage);
+    if stage_view.unk_2c() == 0 {
         stage = 0;
     }
     let entry = crate::resource::course::section3_entry_by_id(stage, id);
+    let entry_view = NextCourseEntry::at(entry);
     write_u32(out, read_u32(entry));
-    write_u32(out + 4, read_u32(entry + 4));
-    write_u32(out + 8, read_u32(entry + 8));
-    write_u32(out + 0xc, read_u32(entry + 0xc));
-    write_u32(out + 0x10, read_u32(entry + 0x10));
+    out_view.set_unk_4(entry_view.unk_4());
+    out_view.set_unk_8(read_u32(entry + 8));
+    out_view.set_unk_c(entry_view.unk_c());
+    out_view.set_unk_10(read_u32(entry + 0x10));
     let mut slot = read_u8(out + 9).wrapping_sub(1);
     if slot == 0xff {
         slot = stage_index as u8;
@@ -51,7 +57,8 @@ pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
     write_u8(out + 9, slot);
     if read_u8(out + 10) == 0xff {
         let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index as usize * 0x3b0;
-        if read_u32(stage + 0x2c) == 0 {
+        let stage_view_2 = NextStage::at(stage);
+        if stage_view_2.unk_2c() == 0 {
             stage = 0;
         }
         let holder = read_u32(stage + 0xc) as usize;
@@ -98,7 +105,8 @@ pub unsafe fn stage_object_tile_lookup(
     out: usize,) -> u32 {
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index as usize * 0x3b0;
-    if read_u32(stage + 0x2c) == 0 {
+    let stage_view = NextStage::at(stage);
+    if stage_view.unk_2c() == 0 {
         stage = 0;
     }
     let count = read_u32(stage + 0x90) as i32;
@@ -108,8 +116,8 @@ pub unsafe fn stage_object_tile_lookup(
     let extent_c = read_f32(STAGE_EXTENT_C);
     if count > 0 {
         for _ in 0..count {
-            if read_u16(entry + 0x10) & 0x80 == 0 {
-                let class = read_u8(entry + 0xb) as u32;
+            if NextCourseEntry::at(entry).unk_10() & 0x80 == 0 {
+                let class = NextCourseEntry::at(entry).unk_b() as u32;
                 // observed: the chained assignments
                 // `(3 < class-0x10) && (h=A, 1 < class-5) && (h=C, class!=0xE)
                 //  && (w=B, class!=0xF && (w=A, h=A, class!=0x16))`
@@ -133,7 +141,7 @@ pub unsafe fn stage_object_tile_lookup(
                     }
                 }
                 let cell_x = read_u16(entry) as f32;
-                let cell_y = read_u16(entry + 2) as f32;
+                let cell_y = NextCourseEntry::at(entry).unk_2() as f32;
                 let px = x as f32;
                 let py = -y as f32;
                 if cell_x <= px
@@ -141,7 +149,7 @@ pub unsafe fn stage_object_tile_lookup(
                     && cell_y <= py
                     && py < cell_y + height
                 {
-                    write_u32(out, read_u8(entry + 8) as i8 as i32 as u32);
+                    write_u32(out, NextCourseEntry::at(entry).unk_8() as i8 as i32 as u32);
                     return 1;
                 }
             }

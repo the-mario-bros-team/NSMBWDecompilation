@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{CliffChikuwaChild, DActor, DaEnCliffChikuwa};
+use crate::game::layouts::{AgListNode, CliffChikuwaChild, DActor, DaEnCliffChikuwa};
 
 /// Module data at `0x80B2_C268`.
 const DATA_80B2C268: usize = 0x80B2_C268;
@@ -402,7 +402,7 @@ pub unsafe fn fn_80a395a0(this: usize) -> u32 {
     let mut result = 0;
     let mut node = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5c0() as usize;
     while node != 0 {
-        let child = platform::read_u32(node + 4) as usize;
+        let child = AgListNode::at(node as usize).occupant() as usize;
         let child_obj = CliffChikuwaChild::at(child as usize);
         let child_act = DActor::at(child as usize);
         if child != 0 {
@@ -415,7 +415,7 @@ pub unsafe fn fn_80a395a0(this: usize) -> u32 {
                 result = 1;
             }
         }
-        node = platform::read_u32(node + 0x0C) as usize;
+        node = AgListNode::at(node as usize).next() as usize;
     }
     result
 }
@@ -448,7 +448,7 @@ pub unsafe fn fn_80a395a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a39c60(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn s_f_state_id_da_en_cliff_chikuwa_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -477,13 +477,13 @@ pub unsafe fn fn_80a39c60(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a39d80(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_cliff_chikuwa_execute_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of [`fn_80a39d80`].
+/// Second copy of [`s_f_state_id_da_en_cliff_chikuwa_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a39db0` at `0x80A39DB0` (48 bytes)
@@ -502,7 +502,7 @@ pub unsafe fn fn_80a39d80(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a39db0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_cliff_chikuwa_finalize_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

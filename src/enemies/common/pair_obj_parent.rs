@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - both masks, all three branches and the state words are literal.
-pub unsafe fn fn_80adb940(this: usize) {
+pub unsafe fn da_en_pair_obj_parent_execute_state_vanish(this: usize) {
     let mask_high = platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4);
     let mask_low = platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize);
     if platform::read_u32(this + 0x35C) & mask_high == 0
@@ -89,7 +89,7 @@ pub unsafe fn fn_80adb940(this: usize) {
 ///
 /// # Confidence
 /// high - both masks and the early-out condition are literal.
-pub unsafe fn fn_80adbb30(this: usize) {
+pub unsafe fn da_en_pair_obj_parent_execute_state_move_normal(this: usize) {
     let carried = (platform::read_u32(this + 4) >> 0x15) & 1 != 0;
     let touched = platform::read_u32(this + 0x35C) & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4) != 0
         || platform::read_u32(this + 0x358) & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize) != 0;
@@ -129,7 +129,7 @@ pub unsafe fn fn_80adbb30(this: usize) {
 /// # Confidence
 /// high - the size, the five holder words, the controller address and the
 /// `+0x52C` self-pointer are all literal.
-pub unsafe fn fn_80adb650() -> usize {
+pub unsafe fn da_en_pair_obj_parent_c_class_init() -> usize {
     let actor = call1(W95_FN_801628C0, 0x5A8) as usize;
     if actor != 0 {
         call1(W95_FN_80094E80, actor as u32);

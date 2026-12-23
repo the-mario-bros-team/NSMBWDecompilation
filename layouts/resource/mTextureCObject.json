@@ -1,0 +1,20 @@
+{
+  "name": "mTextureCObject",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6"
+    }
+  ]
+}

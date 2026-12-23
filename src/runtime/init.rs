@@ -223,7 +223,7 @@ unsafe fn sdk_panic(file: u32, line: u32, message: u32) {
 ///
 /// # Confidence
 /// high for the stores; low for any naming beyond "hand-off record".
-pub unsafe fn fn_801bb930() {
+pub unsafe fn db_init() {
     write_u32(sda(-0x4ec8), 0x8000_0040);
     write_u32(0x8000_0048, 0x001b_b9b0);
     write_u32(sda(-0x4ec4), 1);
@@ -276,7 +276,7 @@ pub unsafe fn fn_801bb930() {
 /// # Confidence
 /// high for the branch shape, the length and the destination handling; low for
 /// the name and for the record's semantics.
-pub unsafe fn fn_801ae0a0(dest: u32) {
+pub unsafe fn os_get_exec_params(dest: u32) {
     let record = read_u32(SLOT_BOOT_RECORD as usize);
     // observed: cmplw/blt - only a pointer-shaped value takes the copy path.
     if record >= BOOT_RECORD_MIN_PTR {
@@ -354,8 +354,8 @@ pub unsafe fn os_init() {
     // observed: 36-byte helper that copies the 0x1C-byte boot/loader record
     // from 0x800030f0 into 0x8038e520 when the slot looks like a pointer
     // (> 0x7fffffff), otherwise zeroes just the first word. inferred: snapshot
-    // of the boot/version record (see `fn_801ae0a0`).
-    fn_801ae0a0(0x8038_e520);
+    // of the boot/version record (see `os_get_exec_params`).
+    os_get_exec_params(0x8038_e520);
 
     // observed: six `mtspr` leaves clear MMCR0/MMCR1/PMC1..PMC4.
     os::clear_performance_monitor();

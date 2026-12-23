@@ -1,0 +1,224 @@
+{
+  "name": "BtePort",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_open_flag",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_lcid",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_line_status",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_packet_size",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_window",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 32,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_frame_count",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 36,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_index_table",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 37,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_idle_flag",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_port_queued",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_window_count",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 60,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_flow_stop",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 61,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_flow_pause",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_port_buffered",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 95,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_signals",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 104,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_event_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_port_dlc",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 114,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_peer_mode",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_port_status_mask",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_port_event_cb",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_port_close_cb",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "u32",
+      "name": "rf_port_data_cb",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 152,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_credits",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 154,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_tx_credit",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 156,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_credit_max_rx",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 158,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_credit_max_tx",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 160,
+      "size": 2,
+      "type": "u16",
+      "name": "rf_port_credit_max_tx2",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

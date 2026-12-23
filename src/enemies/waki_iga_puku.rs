@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the three steps are literal; the resolver's "still alive" result
 /// is inferred from the null check.
-pub unsafe fn fn_80b194b0(this: usize) {
+pub unsafe fn da_en_waki_iga_puku_initialize_state_wait(this: usize) {
     let projectile = call1(FN_80162D00, platform::read_u32(this + 0x524)) as usize;
     if projectile != 0 {
         platform::write_u32(projectile + 0x5EC, 1);
@@ -62,7 +62,7 @@ pub unsafe fn fn_80b194b0(this: usize) {
 /// # Confidence
 /// medium - the state descriptors are literal; which name each descriptor
 /// carries is inferred from the slot role.
-pub unsafe fn fn_80b19510(this: usize) {
+pub unsafe fn da_en_waki_iga_puku_execute_state_wait(this: usize) {
     if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) != 0 {
         if platform::read_u32(this + 0x524) == 0 {
             switch_state(this, crate::platform::rel(DAT_80B79078));
@@ -97,7 +97,7 @@ pub unsafe fn fn_80b19510(this: usize) {
 /// # Confidence
 /// medium - the countdown and the reload formula are literal; the role of the
 /// `0x80429D40 + 0x24` gate and the despawn path is inferred.
-pub unsafe fn fn_80b195b0(this: usize) {
+pub unsafe fn da_en_waki_iga_puku_execute_state_waki(this: usize) {
     if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) != 0
         && platform::read_u32(platform::read_u32(DAT_80429D40) as usize + 0x24) == 0
     {
@@ -142,8 +142,8 @@ pub unsafe fn fn_80b195b0(this: usize) {
 ///
 /// # Confidence
 /// medium - the branches are literal; the state roles are inferred from the
-/// same descriptors used by [`fn_80b19510`].
-pub unsafe fn fn_80b196a0(this: usize) {
+/// same descriptors used by [`da_en_waki_iga_puku_execute_state_wait`].
+pub unsafe fn da_en_waki_iga_puku_execute_state_watch(this: usize) {
     if platform::in_frame(crate::platform::rel(0x80B1_9250u32), || fn_80b19250(this, 0)) == 0 {
         let delay = ((platform::read_u32(this + 4) >> 8) & 0xFF) as u16;
         platform::write_u16(this + 0x528, delay.wrapping_add(1).wrapping_mul(0x1E));

@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8015a610_object",
+  "base": null,
+  "size": 188,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 187,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_bb"
+    }
+  ]
+}

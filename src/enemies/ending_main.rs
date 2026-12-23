@@ -9,7 +9,7 @@ use crate::game::bases::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{DBase, DaEndingMain, EndingMainScene, EndingMainSpawned};
+use crate::game::layouts::{AgContactRecord, DBase, DaEndingMain, EndingMainCursor, EndingMainScene, EndingMainSpawned};
 
 /// Ticks the `daYoshiEgg_c` exit timer and dispatches when it reaches zero.
 ///
@@ -375,7 +375,8 @@ pub unsafe fn fn_807a57f0(this: usize) -> u32 {
         return this as u32;
     }
     let record = platform::read_u32(0x8042_9F50) as usize;
-    let info = platform::read_u32(record + 4);
+    let info_record = AgContactRecord::at(record as usize);
+    let info = info_record.owner();
     let flags = platform::read_u32(info as usize + 0x1C);
     if flags & 0x10 == 0 {
         return info;
@@ -445,7 +446,7 @@ pub unsafe fn fn_807a58e0(this: usize) {
         - platform::read_f32(crate::platform::rel(0x807D_0554));
     position[2] = platform::read_f32(crate::platform::rel(0x807D_0558));
 
-    let count = platform::read_u32(cursor + 4) as i32;
+    let count = EndingMainCursor::at(cursor as usize).unk_4() as i32;
     crate::game::layouts::DaEndingMain::at(this as usize).set_unk_3e8((cursor + 8) as u32);
 
     let mut index = 0i32;
@@ -508,7 +509,7 @@ pub unsafe fn fn_807a58e0(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807a6300(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_ending_main_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -561,6 +562,6 @@ pub unsafe fn fn_807a6300(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_807a6330(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_ending_main_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

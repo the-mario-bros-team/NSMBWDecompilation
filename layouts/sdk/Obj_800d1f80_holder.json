@@ -1,0 +1,26 @@
+{
+  "name": "Obj_800d1f80_holder",
+  "base": null,
+  "size": 4244,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "f32",
+      "name": "reach"
+    },
+    {
+      "offset": 908,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38c"
+    },
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1090"
+    }
+  ]
+}

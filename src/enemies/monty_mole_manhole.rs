@@ -1,7 +1,7 @@
 //! daEnManholeChoropu_c: the manhole choropoo enemy. It rises out of a manhole, turns toward the nearest player and throws a spanner in five throw variants, then sinks back.
 //! Its states are Hide, AppearLittle, Search, AppearFull, Attack and Disappear. Death, eat and ice states are registered with the death vtable in register_manhole_choropu_states.
-//! fn_80abd750 is the factory, fn_80abd950 loads choropoo.brres and binds the walk clip, and da_en_manhole_choropu_do_delete is the delete hook.
-//! The state step functions are da_en_manhole_choropu_initialize_state_hide to da_en_manhole_choropu_execute_state_disappear (init and exec pairs); the per-frame hook is fn_80abf650.
+//! da_en_manhole_choropu_c_class_init is the factory, fn_80abd950 loads choropoo.brres and binds the walk clip, and da_en_manhole_choropu_do_delete is the delete hook.
+//! The state step functions are da_en_manhole_choropu_initialize_state_hide to da_en_manhole_choropu_execute_state_disappear (init and exec pairs); the per-frame hook is da_en_manhole_choropu_execute_state_eat_in.
 //! The child object (spawned_id or child_id) is positioned by fn_80abe130, fn_80abe450, fn_80abe4a0 and fn_80abe630.
 //! Start reading at da_en_manhole_choropu_execute_state_appear_little (AppearLittle exec, throw_1 step), which shows the common throw pattern.
 
@@ -825,7 +825,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_disappear(actor: usize) {
 /// # Confidence
 /// medium - the guard and the call are literal; `0x800A81E0` has no
 /// established name.
-pub unsafe fn fn_80abf650(actor: usize) {
+pub unsafe fn da_en_manhole_choropu_execute_state_eat_in(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     call1(W120_FN_800A81E0, actor as u32);
@@ -1283,7 +1283,7 @@ pub unsafe fn da_en_manhole_choropu_pre_draw(param_1: u32, param_2: u32) {
 /// # Confidence
 /// medium - the sizes and stores are literal; the roles of `0x80069020`,
 /// `0x80169CD0` and `0x80168D10` are inferred from the binder that follows.
-pub unsafe fn fn_80abd750() -> usize {
+pub unsafe fn da_en_manhole_choropu_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x710) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);

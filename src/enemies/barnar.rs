@@ -652,7 +652,7 @@ pub unsafe fn fn_80a07ba0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned pointer are literal.
-pub unsafe fn fn_80a08120(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_barnar_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -664,7 +664,7 @@ pub unsafe fn fn_80a08120(this: usize, mode: i32) -> usize {
 
 /// Five-link `+0x30` chain walker of the `lift_taru` family.
 ///
-/// Same shape as [`fn_80a05ac0`]: each link's vtable slot `+0x0C` is called
+/// Same shape as [`s_f_state_virtual_id_da_en_buku_super_id`]: each link's vtable slot `+0x0C` is called
 /// with the link as receiver; a non-zero answer returns the *current* object,
 /// and after five zero answers the walk recurses on the last link's `+0x30`.
 ///
@@ -688,7 +688,7 @@ pub unsafe fn fn_80a08120(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the unrolled window, the predicate slot and the recursion are
 /// literal.
-pub unsafe fn fn_80a08260(mut object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_barnar_super_id(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
         let child = AgOwnerChainNode::at(object).owner() as usize;
@@ -699,12 +699,12 @@ pub unsafe fn fn_80a08260(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80A0_8260u32), || fn_80a08260(object))
+    platform::in_frame(crate::platform::rel(0x80A0_8260u32), || s_f_state_virtual_id_da_en_barnar_super_id(object))
 }
 
 /// `:`-suffix name predicate of the `lift_taru` family.
 ///
-/// Identical to [`da_en_buku_post_delete`] and [`fn_80a0d230`]: locate the last colon in
+/// Identical to [`s_f_state_id_da_en_buku_is_same_name`] and [`da_en_basa_post_delete`]: locate the last colon in
 /// the supplied name, fetch the object's own name through virtual slot `+0x20`,
 /// locate its last colon, and compare the two suffixes with `0x802E1AB4`.
 ///
@@ -729,7 +729,7 @@ pub unsafe fn fn_80a08260(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal, but the two string helpers are identified by
 /// their call shape rather than by name.
-pub unsafe fn fn_80a08340(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_barnar_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -765,7 +765,7 @@ pub unsafe fn fn_80a08340(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80a08400(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_barnar_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -788,8 +788,8 @@ pub unsafe fn fn_80a08400(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80a08400`]; only the address differs.
-pub unsafe fn fn_80a08430(first: u32, second: u32) {
+/// low - identical to [`s_f_state_id_da_en_barnar_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_barnar_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

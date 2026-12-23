@@ -308,7 +308,7 @@ pub unsafe fn fn_80a5b700(actor: usize) {
 
 /// Registration callback used by the `daEnFixationIcicle_c` state table.
 ///
-/// Identical to [`fn_80a7cf70`] and [`fn_80a7cfd0`]: the state is cleared
+/// Identical to [`fn_80a7cf70`] and [`s_f_state_virtual_id_da_en_ibaramushi_destruct`]: the state is cleared
 /// through `0x8015F800`, and a positive mode runs the extra dispose helper.
 ///
 /// # Original
@@ -362,7 +362,7 @@ pub unsafe fn fn_80a5ba10(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a5bb30(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_fixation_icicle_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -388,7 +388,7 @@ pub unsafe fn fn_80a5bb30(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a5bb60(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_fixation_icicle_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

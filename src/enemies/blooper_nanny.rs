@@ -521,7 +521,7 @@ pub unsafe fn fn_80a06190(slots: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both calls are explicit.
-pub unsafe fn da_en_baramaki_gesso_create(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_baramaki_gesso_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -616,7 +616,7 @@ pub unsafe fn fn_80a06480(this: usize) {
 /// medium - the five unrolled tests and the tail recursion are literal; the
 /// receiver is confirmed to be the `+0x30` object, but the slot-3 role is
 /// inferred.
-pub unsafe fn fn_80a07080(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_baramaki_gesso_super_id(this: usize) -> usize {
     let mut node = this;
     loop {
         let owner = AgOwnerChainNode::at(node as usize).owner() as usize;
@@ -653,7 +653,7 @@ pub unsafe fn fn_80a07080(this: usize) -> usize {
 /// # Confidence
 /// medium - every search, offset and comparison is literal; the string helpers'
 /// exact names are inferred from the `':'` operand and the `== 0` result test.
-pub unsafe fn da_en_baramaki_gesso_post_delete(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_baramaki_gesso_is_same_name(this: usize, name: usize) -> bool {
     let mut suffix = name;
     let found = call2(STRRCHR, name as u32, 0x3A);
     if found != 0 {
@@ -754,7 +754,7 @@ pub unsafe fn fn_80a06800(this: usize) {
     gesso.set_unk_1160(0);
 }
 
-/// Third `0x802DCBFC` forwarder, byte-identical to [`fn_80a03270`].
+/// Third `0x802DCBFC` forwarder, byte-identical to [`s_f_state_id_da_en_akoya_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a07220` at `0x80A07220` (48 bytes)
@@ -772,13 +772,13 @@ pub unsafe fn fn_80a06800(this: usize) {
 /// Both words must be valid for the target helper.
 ///
 /// # Confidence
-/// medium - the instruction sequence is identical to [`fn_80a03270`].
-pub unsafe fn da_en_baramaki_gesso_draw(first: u32, second: u32) {
+/// medium - the instruction sequence is identical to [`s_f_state_id_da_en_akoya_execute_state`].
+pub unsafe fn s_f_state_id_da_en_baramaki_gesso_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Fourth `0x802DCBFC` forwarder, byte-identical to [`fn_80a03270`].
+/// Fourth `0x802DCBFC` forwarder, byte-identical to [`s_f_state_id_da_en_akoya_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a07250` at `0x80A07250` (48 bytes)
@@ -796,8 +796,8 @@ pub unsafe fn da_en_baramaki_gesso_draw(first: u32, second: u32) {
 /// Both words must be valid for the target helper.
 ///
 /// # Confidence
-/// medium - the instruction sequence is identical to [`fn_80a03270`].
-pub unsafe fn da_en_baramaki_gesso_pre_draw(first: u32, second: u32) {
+/// medium - the instruction sequence is identical to [`s_f_state_id_da_en_akoya_execute_state`].
+pub unsafe fn s_f_state_id_da_en_baramaki_gesso_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

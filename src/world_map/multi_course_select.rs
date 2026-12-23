@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DInfo, DMultiCourseSelect, Obj80429F50, Obj80429F50Unk4, Obj8042A040};
 use super::engine::*;
-use crate::game::layouts::{DMultiCourseSelect};
 
 /// `"Layout/MultiCourseSelectContents/MultiCourseSelectContents.arc"`
 const STR_LAYOUT_MULTICOURSESELECTCONTENTS_MULTICOURSESELECTCONTENTS_ARC: usize = 0x807D_BDD8;
@@ -557,9 +557,11 @@ pub unsafe fn d_multi_course_select_initialize_state_change_anime_end_wait(scree
 pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
+    let pad_obj = Obj80429F50::at(pad);
     let page = select.unk_500();
-    let pad0 = platform::read_u32(pad + 4) as usize;
-    select.set_unk_508((platform::read_u32(pad0 + 0x1C) & 0xF) as i32);
+    let pad0 = pad_obj.unk_4() as usize;
+    let pad0_obj = Obj80429F50Unk4::at(pad0);
+    select.set_unk_508((pad0_obj.unk_1c() & 0xF) as i32);
 
     let cursor = select.unk_4f4();
     let player = platform::read_u32(0x8042_A464) as usize;
@@ -643,12 +645,14 @@ pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
 pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
+    let pad_obj = Obj80429F50::at(pad);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
     let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
     if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
-        let pad0 = platform::read_u32(pad + 4) as usize;
-        if (platform::read_u32(pad0 + 0x14) & 0xF) == (select.unk_508() as u32) {
+        let pad0 = pad_obj.unk_4() as usize;
+    let pad0_obj = Obj80429F50Unk4::at(pad0);
+        if (pad0_obj.unk_14() & 0xF) == (select.unk_508() as u32) {
             if select.unk_4fc() == 0 {
                 let page = select.unk_500();
                 let cursor = select.unk_4f4();
@@ -658,7 +662,7 @@ pub unsafe fn d_multi_course_select_execute_state_succession_key_wait(screen: us
                     crate::platform::rel(0x8062_BE20),
                     screen,
                     cursor as u32,
-                    platform::read_u32(pad0 + 0x14) & 0xF
+                    pad0_obj.unk_14() & 0xF
                 ) as i32;
                 if moved == cursor {
                     vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_60C8)); // StateID_keyWait
@@ -852,8 +856,10 @@ pub unsafe fn d_multi_course_select_finalize_state_world_select_before_button_re
 pub unsafe fn d_multi_course_select_execute_state_world_select(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
-    let pad0 = platform::read_u32(pad + 4) as usize;
-    select.set_unk_508((platform::read_u32(pad0 + 0x1C) & 0xF) as i32);
+    let pad_obj = Obj80429F50::at(pad);
+    let pad0 = pad_obj.unk_4() as usize;
+    let pad0_obj = Obj80429F50Unk4::at(pad0);
+    select.set_unk_508((pad0_obj.unk_1c() & 0xF) as i32);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
     let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
@@ -903,12 +909,14 @@ pub unsafe fn d_multi_course_select_execute_state_world_select(screen: usize) {
 pub unsafe fn d_multi_course_select_execute_state_succession_world_select(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let pad = platform::read_u32(0x8042_9F50) as usize;
+    let pad_obj = Obj80429F50::at(pad);
     let paused = abi_call1!(D_GAME_COM_CHK_CANCEL_BUTTON, 0);
     let player = platform::read_u32(0x8042_A464) as usize;
     let per_player = platform::read_u32(pad + player * 4 + 4) as usize;
     if paused == 0 && (platform::read_u32(per_player + 0x1C) & 0x10) == 0 {
-        let pad0 = platform::read_u32(pad + 4) as usize;
-        let sample = platform::read_u32(pad0 + 0x14) & 0xF;
+        let pad0 = pad_obj.unk_4() as usize;
+    let pad0_obj = Obj80429F50Unk4::at(pad0);
+        let sample = pad0_obj.unk_14() & 0xF;
         if sample == (select.unk_508() as u32) {
             if sample == 1 {
                 select.set_unk_4f4(0);
@@ -1529,7 +1537,9 @@ pub unsafe fn fn_8062b460(this: usize, free: i32) -> usize {
 pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
     let select = DMultiCourseSelect::at(this);
     let master = platform::read_u32(0x8042_A040) as usize;
+    let master_obj = Obj8042A040::at(master);
     let course = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(course);
 
     // Step 1: the `+0x70` event/slot sub-object.
     abi_call1!(LYT_BASE_ALL_ANIME_END_SETUP, select.layout().addr());
@@ -1545,7 +1555,7 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
         platform::read_u32(0x8035_4E68),
         platform::read_u32(0x8035_4E6C),
     ];
-    let mode = platform::read_u8(master + 0x26) as i8 as i32 as u32;
+    let mode = master_obj.unk_26() as i8 as i32 as u32;
     let save = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, master, mode);
     platform::call1(D_MJ2D_GAME_INITIALIZE, save);
     abi_call2!(D_SAVE_MNG_INIT_LOAD_GAME, master, mode);
@@ -1563,8 +1573,8 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
     }
 
     // Step 4: selection seed from the course object (`+0x3E4` / `+0x3E8`).
-    select.set_unk_500(platform::read_i32(course + 0x3E4));
-    select.set_unk_4f4(platform::read_i32(course + 0x3E8));
+    select.set_unk_500(info.unk_3e4());
+    select.set_unk_4f4(info.unk_3e8());
 
     // Step 5: 9 x 38 grid scan, row 8..0 and column 37..0.
     let flags = platform::read_u32(0x8042_9F80);
@@ -1966,14 +1976,15 @@ pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
 pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
     let select = DMultiCourseSelect::at(this);
     let context = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(context);
     let sound = call0_ret(0x800C_DC60);
-    platform::write_u32(context + 0x3DC, select.unk_404());
-    platform::write_u32(context + 0x3E0, (this + 0xA0) as u32);
+    info.set_text_frame(select.unk_404());
+    info.set_text_surface((this + 0xA0) as u32);
     let selector = u32::from(player != 1);
     if player == 1 {
-        platform::write_u32(context + 0x3C8, 1);
+        info.set_entry_index(1);
     } else {
-        platform::write_u32(context + 0x3C8, 2);
+        info.set_entry_index(2);
     }
     let mode = select.unk_500() as u32;
     let renderer = platform::read_u32(this + selector as usize * 4 + 0x40C);
@@ -2493,8 +2504,9 @@ pub unsafe fn d_multi_course_select_set_content_course_no(this: usize, start: i3
 pub unsafe fn d_multi_course_select_initialize_state_next_scene_wait(this: usize) {
     let select = DMultiCourseSelect::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(save + 0x3E4, select.unk_500() as u32);
-    platform::write_u32(save + 0x3E8, select.unk_4f4() as u32);
+    let info = DInfo::at(save);
+    info.set_unk_3e4((select.unk_500() as u32) as i32);
+    info.set_unk_3e8((select.unk_4f4() as u32) as i32);
 
     if select.unk_500() == 10 {
         let mut page = crate::platform::GuestLocal::<u8>::new( 0u8);

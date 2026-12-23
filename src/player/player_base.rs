@@ -2313,7 +2313,7 @@ pub unsafe fn da_pl_base_set_jump_add_speed_f(player: usize, value: f32) {
 ///
 /// Requires the movement-state query `0x8005E6F0` to return non-zero, an
 /// absolute speed above `1.3`, at least one of `+0x10E4`/`+0x10E8` to be
-/// non-zero, and [`fn_800579c0`] to accept.
+/// non-zero, and [`hash_6_ee3_e681_5_ce4_ae53`] to accept.
 ///
 /// # Original
 /// - Ghidra: `FUN_800578D0` at `0x800578D0` (164 bytes)
@@ -2327,14 +2327,14 @@ pub unsafe fn da_pl_base_set_jump_add_speed_f(player: usize, value: f32) {
 /// `1` when the slip should start, `0` otherwise.
 ///
 /// # Side effects
-/// Calls the movement query and [`fn_800579c0`] (which may start an effect).
+/// Calls the movement query and [`hash_6_ee3_e681_5_ce4_ae53`] (which may start an effect).
 ///
 /// # Safety
 /// `player + 0xEA4` must be a live movement-state object.
 ///
 /// # Confidence
 /// medium - the threshold and field tests are explicit; the slip semantics are
-/// inferred from the call to [`fn_800579c0`].
+/// inferred from the call to [`hash_6_ee3_e681_5_ce4_ae53`].
 pub unsafe fn da_pl_base_set_delay_help_jump(player: usize) -> u32 {
     let movement = platform::call1(0x8005_E6F0, (player + ACTOR_MOVE_STATE) as u32);
     if movement == 0
@@ -2346,7 +2346,7 @@ pub unsafe fn da_pl_base_set_delay_help_jump(player: usize) -> u32 {
     let eligible = DaPlBase::at(player as usize).unk_10e4() != 0
         || DaPlBase::at(player as usize).unk_10e8() != 0;
     // 0x80057948: its jump block sits in 0x800579C0's own frame below ours.
-    if eligible && platform::in_frame(0x8005_79C0, || fn_800579c0(player, 1, 1)) != 0 {
+    if eligible && platform::in_frame(0x8005_79C0, || hash_6_ee3_e681_5_ce4_ae53(player, 1, 1)) != 0 {
         return 1;
     }
     0
@@ -2359,7 +2359,7 @@ pub unsafe fn da_pl_base_set_delay_help_jump(player: usize) -> u32 {
 /// Reports whether the actor may enter the slip path.
 ///
 /// Requires flag bit `0x00000001`, a clear `0x00000100` bit in `+0x10D8`, and
-/// [`fn_800579c0`] to accept.
+/// [`hash_6_ee3_e681_5_ce4_ae53`] to accept.
 ///
 /// # Original
 /// - Ghidra: `FUN_80057AD0` at `0x80057AD0` (84 bytes)
@@ -2373,7 +2373,7 @@ pub unsafe fn da_pl_base_set_delay_help_jump(player: usize) -> u32 {
 /// `1` when the slip path is available, `0` otherwise.
 ///
 /// # Side effects
-/// May start the slip path through [`fn_800579c0`].
+/// May start the slip path through [`hash_6_ee3_e681_5_ce4_ae53`].
 ///
 /// # Safety
 /// `player + 0xDE8 -> +0x04` must be readable.
@@ -2385,7 +2385,7 @@ pub unsafe fn da_pl_base_check_jump_trigger(player: usize) -> u32 {
     if (DaPlBase::at(player as usize).flags_10d4() & 1) == 0
         || (DaPlBase::at(player as usize).flags_10d8() & 0x100) != 0
         // 0x80057AFC: its jump block sits in 0x800579C0's own frame below ours.
-        || platform::in_frame(0x8005_79C0, || fn_800579c0(player, 1, 1)) == 0
+        || platform::in_frame(0x8005_79C0, || hash_6_ee3_e681_5_ce4_ae53(player, 1, 1)) == 0
     {
         0
     } else {
@@ -3015,7 +3015,7 @@ pub unsafe fn da_pl_base_move_speed_set(player: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x11C`; calls [`da_pl_base_get_power_change_type`], [`fn_8004bf80`], the model getter
+/// Writes `+0x11C`; calls [`da_pl_base_get_power_change_type`], [`hash_40536_d1_e_9_e6_f1_c48`], the model getter
 /// and the event-flag test.
 ///
 /// # Safety
@@ -3033,7 +3033,7 @@ pub unsafe fn da_pl_base_normal_power_set(player: usize) {
 
     let state = da_pl_base_get_power_change_type(player, 0);
     let mut pose = crate::platform::GuestLocal::new( [0.0f32; 9]);
-    fn_8004bf80(player, pose.as_mut_ptr() as usize);
+    hash_40536_d1_e_9_e6_f1_c48(player, pose.as_mut_ptr() as usize);
 
     let has_entry = platform::call2(
         0x8005_E7A0,
@@ -3230,7 +3230,7 @@ pub unsafe fn da_pl_base_air_power_set(player: usize) {
 /// # Side effects
 /// Writes `+0x14C0`, `+0x10C`, `+0x14BC`, event flag `0x43`; calls
 /// `0x80162D50`, `0x80056CF0`, `0x80056C70`, `0x80056CB0` and
-/// [`fn_8004c700`].
+/// [`hash_7_cc1596_c_3_a264_c7_d`].
 ///
 /// # Safety
 /// The state object returned by `0x80162D50` must be live when non-zero.
@@ -3253,7 +3253,7 @@ pub unsafe fn da_pl_base_calc_wind_speed(player: usize) {
         return;
     }
 
-    let curve = fn_8004c700(DaTagWind::at(object).unk_394());
+    let curve = hash_7_cc1596_c_3_a264_c7_d(DaTagWind::at(object).unk_394());
     let delta = SPEED_HALF * curve;
     let mut limit = ANIM_RATE_BOOST * curve.abs();
     let mut value = crate::game::layouts::DaPlBase::at(player as usize).unk_14c0();
@@ -3469,7 +3469,7 @@ pub unsafe fn da_pl_base_set_foot_sound(player: usize) {
 /// `1` when the selected predicate holds, `0` otherwise.
 ///
 /// # Side effects
-/// Calls `crate::runtime::cpp::fn_8004de30`, the event-flag test and one class
+/// Calls `crate::runtime::cpp::da_pl_base_is_demo_mode`, the event-flag test and one class
 /// slot depending on the mode.
 ///
 /// # Safety
@@ -3480,7 +3480,7 @@ pub unsafe fn da_pl_base_set_foot_sound(player: usize) {
 /// instruction stream.
 pub unsafe fn da_pl_base_is_demo_type(player: usize, mode: u32) -> u32 {
     if mode == 1 {
-        if crate::runtime::cpp::fn_8004de30(player) != 0
+        if crate::runtime::cpp::da_pl_base_is_demo_mode(player) != 0
             && platform::call2(0x8005_6CF0, player as u32, 4) != 0
         {
             return 1;
@@ -3494,7 +3494,7 @@ pub unsafe fn da_pl_base_is_demo_type(player: usize, mode: u32) -> u32 {
 
     if mode == 3 {
         if platform::call2(0x8005_6CF0, player as u32, 0x76) != 0
-            || crate::runtime::cpp::fn_8004de30(player) != 0
+            || crate::runtime::cpp::da_pl_base_is_demo_mode(player) != 0
         {
             return 1;
         }
@@ -5383,7 +5383,7 @@ pub unsafe fn da_pl_base_execute_demo_state(player: usize) -> u32 {
         }
     }
 
-    if crate::runtime::cpp::fn_8004de30(player) == 0 {
+    if crate::runtime::cpp::da_pl_base_is_demo_mode(player) == 0 {
         return 0;
     }
 
@@ -9324,7 +9324,7 @@ pub unsafe fn da_pl_base_is_sound_off(player: usize, mode: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the predicate call, receiver and slot offset are literal.
-pub unsafe fn fn_80057e70(player: usize, param_2: u32, mode: u32) {
+pub unsafe fn da_pl_base_start_sound_player_80057e70(player: usize, param_2: u32, mode: u32) {
     if da_pl_base_is_sound_off(player, mode) == 0 {
         let _ = call_interface_slot2(player + INTERFACE_0DEC, 0x24, param_2, 0);
     }
@@ -10400,15 +10400,15 @@ pub unsafe fn s_f_state_virtual_id_da_pl_base_super_id(this: usize) -> usize {
 /// test are literal and match [`state_id_is_same_name_80041ae0`].
 pub unsafe fn s_f_state_id_da_pl_base_is_same_name(this: usize, path: usize) -> bool {
     let mut other = path;
-    let colon = crate::engine::main_loop::fn_802e1c40(other, 0x3A);
+    let colon = crate::engine::main_loop::strrchr(other, 0x3A);
     if colon != 0 {
         other = colon + 1;
     }
     let vtable = platform::read_u32(this) as usize;
     let method = platform::read_u32(vtable + 0x20) as usize;
     let name = platform::call1(method, this as u32) as usize;
-    let name_colon = crate::engine::main_loop::fn_802e1c40(name, 0x3A);
-    crate::engine::main_loop::fn_802e1ab4(name_colon + 1, other) == 0
+    let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);
+    crate::engine::main_loop::strcmp_802e1ab4(name_colon + 1, other) == 0
 }
 
 // ---------------------------------------------------------------------------
@@ -14006,7 +14006,7 @@ pub unsafe fn da_pl_base_slip_action_move(player: usize, flag: u32) {
 ///
 /// # Confidence
 /// high - all six instructions are literal; [`interface_call_desc`] now
-/// supplies the `r12` descriptor and [`crate::runtime::cpp::fn_802dcbfc`]
+/// supplies the `r12` descriptor and [`crate::runtime::cpp::ptmf_scall`]
 /// takes `(this, pmf)`.
 pub unsafe fn da_pl_base_set_create_action(object: u32, selector: u32) {
     interface_call_desc(Descriptor::new(0x8030_8300 + selector as usize * 12), object);
@@ -14639,7 +14639,7 @@ pub unsafe fn da_pl_base_calc_head_attention_angle(player: usize) {
                     if selector != 0 {
                         turn = 0x2000;
                     }
-                    let magnitude = crate::runtime::cpp::fn_802de514(delta as u32);
+                    let magnitude = crate::runtime::cpp::abs(delta as u32);
                     if turn < magnitude {
                         if delta < 1 {
                             wanted = facing.wrapping_sub(turn as i16);
@@ -14657,7 +14657,7 @@ pub unsafe fn da_pl_base_calc_head_attention_angle(player: usize) {
                     found = true;
                     heading = wanted;
                     tilt = stepped;
-                } else if crate::runtime::cpp::fn_802de514(delta as u32) < 0x4000 {
+                } else if crate::runtime::cpp::abs(delta as u32) < 0x4000 {
                     found = true;
                     DPyMdlBase::at(body).set_unk_204(1);
                     tilt = stepped;
@@ -14675,7 +14675,7 @@ pub unsafe fn da_pl_base_calc_head_attention_angle(player: usize) {
             DPyMdlBase::at(body).set_unk_200(roll as u16);
             if !found
                 && roll == 0
-                && crate::runtime::cpp::fn_802de514(pitch.wrapping_sub(facing) as i32 as u32) < 0x100
+                && crate::runtime::cpp::abs(pitch.wrapping_sub(facing) as i32 as u32) < 0x100
             {
                 DPyMdlBase::at(body).set_unk_204(0);
             }

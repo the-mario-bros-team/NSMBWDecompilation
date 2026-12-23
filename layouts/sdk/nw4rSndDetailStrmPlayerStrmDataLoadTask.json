@@ -1,0 +1,11 @@
+{
+  "name": "nw4rSndDetailStrmPlayerStrmDataLoadTask",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":16,"size":4,"type":"u32","name":"unk_10"},
+    {"offset":44,"size":null,"type":"object","name":"unk_2c"}
+  ]
+}

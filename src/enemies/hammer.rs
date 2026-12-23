@@ -37,7 +37,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the arithmetic and both branches are literal; the export prints the
 /// `+0x28` dispatch without its receiver, inferred to be the interface block.
-pub unsafe fn fn_8068fa60(actor: usize) {
+pub unsafe fn da_hammer_execute_state_wait(actor: usize) {
     if platform::read_i32(actor + 0x41C) < 1 {
         let zero = platform::read_u32(crate::platform::rel(0x807C_9CDC));
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(zero));
@@ -94,7 +94,7 @@ pub unsafe fn fn_8068fa60(actor: usize) {
 /// # Confidence
 /// high - every store and the indexed table read are literal; the constants
 /// were read from the image.
-pub unsafe fn fn_8068fb80(actor: usize) {
+pub unsafe fn da_hammer_initialize_state_move(actor: usize) {
     let player = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_9CE0) + player * 4));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9CE8))));
@@ -141,7 +141,7 @@ pub unsafe fn fn_8068fb80(actor: usize) {
 /// # Confidence
 /// medium - the angles, the effect id and the point builder are literal; the
 /// export prints `0x8006CDE0` without arguments, inferred to receive the actor.
-pub unsafe fn fn_8068fc40(actor: usize) {
+pub unsafe fn da_hammer_execute_state_move(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x(((crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16).wrapping_add(0xA00)) as i16);
     platform::write_u16(actor + 0x428, platform::read_u16(actor + 0x428).wrapping_add(0x800));
 

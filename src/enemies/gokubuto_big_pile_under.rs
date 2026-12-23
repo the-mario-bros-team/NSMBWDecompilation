@@ -505,7 +505,7 @@ pub unsafe fn fn_80a69a00(actor: usize) {
 /// Disposes the second `daikonbouBig` state record.
 ///
 /// The second-variant registration callback; the body is identical to
-/// [`fn_80a69010`] but is installed on the second class table.
+/// [`s_f_state_id_da_en_glpole_destruct`] but is installed on the second class table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6a290` at `0x80A6A290` (88 bytes)
@@ -527,7 +527,7 @@ pub unsafe fn fn_80a69a00(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is identical to the first-variant callback.
-pub unsafe fn fn_80a6a290(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_under_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -606,7 +606,7 @@ pub unsafe fn fn_80a6a360() -> u32 {
 /// # Confidence
 /// medium - the calls are explicit but the receiver is inferred from the
 /// register setup; the chain role is unnamed.
-pub unsafe fn fn_80a6a450(actor: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gokubuto_big_pile_under_super_id(actor: usize) -> usize {
     let mut node = actor;
     loop {
         let child = AgOwnerChainNode::at(node as usize).owner() as usize;
@@ -644,7 +644,7 @@ pub unsafe fn fn_80a6a450(actor: usize) -> usize {
 /// # Confidence
 /// medium - the comparison flow is explicit; the vtable slot and receiver are
 /// inferred from the call shape.
-pub unsafe fn fn_80a6a530(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_under_is_same_name(object: usize, name: usize) -> bool {
     let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     let suffix = if colon != 0 { colon + 1 } else { name };
     let vtable = platform::read_u32(object) as usize;
@@ -675,7 +675,7 @@ pub unsafe fn fn_80a6a530(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard, the clear and the release are literal.
-pub unsafe fn fn_80a6a2f0(object: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gokubuto_big_pile_under_destruct(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -706,7 +706,7 @@ pub unsafe fn fn_80a6a2f0(object: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6a5f0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_under_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -732,7 +732,7 @@ pub unsafe fn fn_80a6a5f0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6a620(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_under_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

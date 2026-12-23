@@ -1,0 +1,13 @@
+{
+  "name": "TogeHit_c",
+  "size": 8,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "owner_ptr",
+      "note": "pointer to the colliding object; fn_80b102a0 reads its u16 type id at +0x8 (sub-object not named, see notes c)"
+    }
+  ]
+}

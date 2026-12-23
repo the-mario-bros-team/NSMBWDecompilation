@@ -1,0 +1,172 @@
+{
+  "name": "daEnTogeMet_c",
+  "base": "dEn_c",
+  "size": 2040,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::__ct on +0x524 (fn_80b0fd70), createFrmHeap and adjustFrmHeap on it (fn_80b0ff50); size up to the 0x540 word"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "dRes_c::getRes result stored at +0x540 (fn_80b0ff50); used as the ResFile for GetResMdl and GetResAnmChr (fn_80b0ff50)"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "u32",
+      "name": "model",
+      "note": "m3d::mdl_c::__ct and create on +0x544 (fn_80b0fd70, fn_80b0ff50); setSoftLight on it (fn_80b0ff50); its slot +0x14 is called in fn_80b10110"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anm",
+      "note": "m3d::fanm_c::__ct on +0x584 (fn_80b0fd70); anmChr create and setAnm on +0x584 (fn_80b0ff50, fn_80b11bf0)"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "shell",
+      "note": "m3d::smdl_c::__ct and create on +0x5BC (fn_80b0fd70, fn_80b0ff50); its slot +0x14 is called in fn_80b10120; size is the gap to +0x5C8"
+    },
+    {
+      "offset": 1480,
+      "size": 1,
+      "type": "u8",
+      "name": "row",
+      "note": "index of the word table at 0x80B32040 (fn_80b110f0) and of the 0x20-byte corner rows (fn_80b10d50)"
+    },
+    {
+      "offset": 1481,
+      "size": 1,
+      "type": "u8",
+      "name": "side",
+      "note": "index of the eight-byte step tables 0x80B78AB8 and 0x80B78CB0 (fn_80b10ce0, fn_80b10b20, fn_80b10d50, fn_80b10940); toggled by fn_80b110f0 and set in fn_80b11a70 and fn_80b10940"
+    },
+    {
+      "offset": 1482,
+      "size": 1,
+      "type": "u8",
+      "name": "lane",
+      "note": "selects the trail word from 0x80B31FF8 or 0x80B32070 (fn_80b10f80, fn_80b11cf0, fn_80b110f0); zero picks fn_80b11360 in fn_80b11300; cleared in fn_80b0fd70"
+    },
+    {
+      "offset": 1483,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5cb"
+    },
+    {
+      "offset": 1484,
+      "size": 2,
+      "type": "i16",
+      "name": "sidestep_angle",
+      "note": "lha/sth; changed by the i16 at 0x8042C2DC (main.dol data, value not verified) toward the side in fn_80b12470"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "f32",
+      "name": "box_centre_x",
+      "note": "pos.x plus the box centre offset (0.5 times max plus min); written in fn_80b11780 and read in fn_80b11a70 for the hit position"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "f32",
+      "name": "box_bottom_y",
+      "note": "pos.y plus the box minimum; written in fn_80b11780 and read in fn_80b11a70 (plus half the height)"
+    },
+    {
+      "offset": 1496,
+      "size": 4,
+      "type": "u32",
+      "name": "saved_pos_z_bits",
+      "note": "the bits of pos.z, stored by fn_80b11780; never read in this file"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "f32",
+      "name": "box_width",
+      "note": "max x minus min x of the rotated corners; written in fn_80b11780"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "f32",
+      "name": "box_height",
+      "note": "max y minus min y of the rotated corners; written in fn_80b11780 and read in fn_80b11a70"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "trail",
+      "note": "126-word table from 0x5EC to 0x7E4; shifted by one pair in fn_80b11360 (push) and back in fn_80b11480 (pop); lane heads are read through it in fn_80b10f80, fn_80b110f0 and fn_80b11cf0"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f0"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4"
+    },
+    {
+      "offset": 1772,
+      "size": 4,
+      "type": "f32",
+      "name": "saved_x",
+      "note": "pos.x kept at the start of the frame and restored into pos.x in fn_80b11cf0 (inside TrailWord_c)"
+    },
+    {
+      "offset": 1776,
+      "size": 4,
+      "type": "f32",
+      "name": "saved_y",
+      "note": "pos.y kept at the start of the frame and restored into pos.y in fn_80b11cf0 (inside TrailWord_c)"
+    },
+    {
+      "offset": 2020,
+      "size": 4,
+      "type": "f32",
+      "name": "trail_far_x",
+      "note": "word 0x7E4 is the head of lane index 1 (lane word 63 shifted by 3); written in fn_80b11480 (inside TrailWord_c)"
+    },
+    {
+      "offset": 2024,
+      "size": 4,
+      "type": "f32",
+      "name": "trail_far_y",
+      "note": "word 0x7E8, the y half of the lane 1 head; written in fn_80b11480 (inside TrailWord_c)"
+    },
+    {
+      "offset": 2028,
+      "size": 4,
+      "type": "f32",
+      "name": "trail_speed",
+      "note": "read as the speed magnitude in fn_80b11cf0 (threshold 0.525) and fn_80b11f80 (threshold 0.25)"
+    }
+  ]
+}

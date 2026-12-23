@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - allocation size, vtable and all four stores are literal.
-pub unsafe fn fn_80af6310() -> usize {
+pub unsafe fn da_en_rot_pakkun_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x588) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

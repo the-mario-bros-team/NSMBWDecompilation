@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DMiniGameCannon};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{MiniGamePane};
 
 
 /// Constructs a `dMessageWindow_c` screen object in place.
@@ -141,16 +142,17 @@ pub unsafe fn mini_game_cannon_set_player_pane_positions(this: usize) {
                 let panel =
                     platform::read_u32(this + pane_index as usize * 4 + 0x248) as usize;
                 let holder = platform::read_u32(this + id * 4 + 0x280) as usize;
+                let holder_view = MiniGamePane::at(holder);
                 source += 1;
-                platform::write_f32(holder + 0x2C, LytPane::at(panel as usize).glb_mtx_03());
-                platform::write_f32(holder + 0x30, LytPane::at(panel as usize).glb_mtx_13());
-                platform::write_f32(holder + 0x34, platform::read_f32(crate::platform::rel(0x807C_6D90)));
+                holder_view.set_unk_2c(LytPane::at(panel as usize).glb_mtx_03());
+                holder_view.set_unk_30(LytPane::at(panel as usize).glb_mtx_13());
+                holder_view.set_unk_34(platform::read_f32(crate::platform::rel(0x807C_6D90)));
                 platform::write_u8(
                     platform::read_u32(this + id * 4 + 0x2A4) as usize + 0xB8,
                     platform::read_u8(panel + 0xB9),
                 );
-                platform::write_f32(holder + 0x44, LytPane::at(panel as usize).glb_mtx_00());
-                platform::write_f32(holder + 0x48, LytPane::at(panel as usize).glb_mtx_11());
+                holder_view.set_unk_44(LytPane::at(panel as usize).glb_mtx_00());
+                holder_view.set_unk_48(LytPane::at(panel as usize).glb_mtx_11());
                 platform::write_u8(
                     platform::read_u32(this + id * 4 + 0x290) as usize + 0xB8,
                     platform::read_u8(panel + 0xB9),

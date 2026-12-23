@@ -17,8 +17,8 @@
 //!
 //! | address | size | name here | role |
 //! |---|---|---|---|
-//! | `0x802E9300` | 148 B | [`fn_802e9300`] | debug boot, external interrupts **off**, hardware id from the caller |
-//! | `0x802E9398` | 144 B | [`fn_802e9398`] | debug boot, external interrupts **on**, hardware id fixed to 2 |
+//! | `0x802E9300` | 148 B | [`init_metro_trk`] | debug boot, external interrupts **off**, hardware id from the caller |
+//! | `0x802E9398` | 144 B | [`init_metro_trk_bba`] | debug boot, external interrupts **on**, hardware id fixed to 2 |
 //!
 //! Both save the whole CPU state, ask `0x802E96E4` to select the target
 //! hardware, then tail-call the debugger main loop `0x802E8E54`.
@@ -26,15 +26,15 @@
 //! ## Wave 36 - MetroTRK core (`0x802E8E54..0x802E9EAC`)
 //!
 //! Wave 36 adds 28 more bodies from the same MetroTRK cluster, immediately
-//! around the boot entries above: the debugger main wrapper [`fn_802e8e54`]
-//! and dispatch loop [`fn_802e8e90`], the address-map / init-flag helpers
-//! ([`fn_802e9430`], [`fn_802e95cc`]), the handler-table trampolines
-//! ([`fn_802e9820`], [`fn_802e9874`], [`fn_802e98a0`], [`fn_802e98b4`],
-//! [`fn_802e98f0`], [`fn_802e992c`], [`fn_802e9940`]), the print / copy
-//! helpers ([`fn_802e9954`], [`fn_802e996c`]), and the two-slot event queue
-//! ([`fn_802e9a50`], [`fn_802e9a74`], [`fn_802e9b00`], [`fn_802e9bcc`],
-//! [`fn_802e9bec`], [`fn_802e9c98`], [`fn_802e9cbc`], [`fn_802e9e08`],
-//! [`fn_802e9e34`], [`fn_802e9e74`], [`fn_802e9e7c`], [`fn_802e9e84`]).
+//! around the boot entries above: the debugger main wrapper [`trk_main`]
+//! and dispatch loop [`trk_nub_main_loop`], the address-map / init-flag helpers
+//! ([`trktarget_translate`], [`trkinitialize_target`]), the handler-table trampolines
+//! ([`trk_initialize_int_driven_uart`], [`enable_exi2_interrupts`], [`trkpoll_uart`], [`trkread_uartn`],
+//! [`trk_write_uartn`], [`reserve_exi2_port`], [`unreserve_exi2_port`]), the print / copy
+//! helpers ([`trk_board_display`], [`initialize_program_end_trap`]), and the two-slot event queue
+//! ([`trkinitialize_event_queue`], [`trkget_next_event`], [`trkpost_event`], [`trkconstruct_event`],
+//! [`trk_initialize_nub`], [`trk_terminate_nub`], [`trk_nub_welcome`], [`trkget_input`],
+//! [`trkprocess_input`], [`trkinitialize_serial_handler`], [`trkterminate_serial_handler`], [`trk_strlen`]).
 //! Together with the two boot entries the module covered 30 bodies at that
 //! point in `0x802E8E54..0x802E9EAC` plus the two boot entries at `0x802E9300`
 //! / `0x802E9398` inside that span.
@@ -107,8 +107,8 @@
 //! breakpoint-reset thunk `0x802E942C` and the two eight-byte flush
 //! forwarders `0x802EC0E4` / `0x802EC0EC`. Three Wave 82 call-by-address
 //! sites now call the translated bodies directly: [`trk_boot`] calls
-//! [`fn_802e96e4`], [`fn_802eb1fc`] calls [`fn_802e9498`], and
-//! [`fn_802ed2f4`] calls the four request senders. After Wave 91 the module
+//! [`init_metro_trkcomm_table`], [`trkdo_override`] calls [`trk_copy_vectors`], and
+//! [`trktarget_support_request`] calls the four request senders. After Wave 91 the module
 //! holds 139 bodies.
 //!
 //! ## Wave 95 - MSL math kernels and the last TRK transfers
@@ -129,7 +129,7 @@
 //! status trigger, the `0x802ECE28` `0x90` reply builder, the GPR / SPR block
 //! transfers `0x802EC4C4` / `0x802EC6F8`, and the two instruction-patch
 //! builders `0x802ED520` / `0x802ED5FC`. Two four-byte tails,
-//! [`fn_802e8618`] and [`fn_802e8868`], forward to the now-translated
+//! [`log10`] and [`sqrt_802e8868`], forward to the now-translated
 //! `0x802E5490` and `0x802E8620`. After Wave 95 the module holds 164 bodies.
 //!
 //! ## Wave 99 - the sine / cosine / tangent wrappers and the last TRK transfers
@@ -140,7 +140,7 @@
 //! `scalbn` body `0x802E4660` that `pow` uses, the `rem_pio2` range reduction
 //! `0x802E5DB8` they all share, the two-branch `atan` `0x802E496C` and the
 //! `atan2` quadrant reconstruction `0x802E4C04`. Four four-byte tails
-//! ([`fn_802e8608`], [`fn_802e860c`], [`fn_802e8610`], [`fn_802e8614`]) forward
+//! ([`acos`], [`asin`], [`atan2`], [`fmod`]) forward
 //! into that group. The `fmod` kernel `0x802E4E5C` completes the arithmetic set.
 //! Note that the two kernels Wave 95 labelled inverse-tangent tails
 //! (`0x802E613C` / `0x802E7904`) are the MSL `__kernel_cos` / `__kernel_sin`
@@ -151,7 +151,7 @@
 //! `0x802ED6EC` and the two eight-byte-per-index transfers `0x802EC5BC` /
 //! `0x802EC85C`. The format end gains the two variadic `sprintf` entries
 //! `0x802E16E8` / `0x802E17DC`, and `0x802EA6BC` clears the two exception
-//! flags. [`fn_802e861c`] stays untranslated because its target `0x802E55A4`
+//! flags. [`pow`] stays untranslated because its target `0x802E55A4`
 //! (`pow`) calls the `sqrt` thunk with an argument list Ghidra dropped.
 //!
 //! ## Wave 105 - the wide-format parser, driver and `%a` converter
@@ -191,13 +191,13 @@
 //!
 //! Wave 111 adds one body, the 5816-byte `0x802E624C` that the earlier waves
 //! could only reach through `platform::call6`: the MSL `__kernel_rem_pio2`
-//! range reduction that [`fn_802e5db8`] uses above `2^20 * pi/2`. The
+//! range reduction that [`ieee754_rem_pio2`] uses above `2^20 * pi/2`. The
 //! 8-way-unrolled convolution loops of the export are landed as the loops
 //! Ghidra itself reconstructed, the 24-bit `2/pi` chunks come from
 //! `ipio2 = 0x802FE030`, the term count from the shipped `init_jk` table at
 //! `0x802FE1B8` (`{2, 3, 4, 6}` - not the fdlibm `{3, 4, 4, 6}`), the `pi/2`
 //! chunks from `0x802FE1C8`, and the eight `.sdata2` scratch constants from
-//! `0x8042FA78..0x8042FAB0`. [`fn_802e5db8`] now calls the body directly
+//! `0x8042FA78..0x8042FAB0`. [`ieee754_rem_pio2`] now calls the body directly
 //! instead of by address. After Wave 111 the module holds 201 bodies and the
 //! bucket's remaining two members are the exception prologue / epilogue at the
 //! top of the range.
@@ -206,8 +206,8 @@
 //! ## Wave 113 - the two exception frames close the bucket
 //!
 //! Wave 113 adds the bucket's last two addresses, both `partial`:
-//! `0x802EC9CC` (744-byte exception prologue, [`fn_802ec9cc`]) and
-//! `0x802ECCB4` (280-byte exception epilogue, [`fn_802eccb4`]). They save and
+//! `0x802EC9CC` (744-byte exception prologue, [`trk_interrupt_handler`]) and
+//! `0x802ECCB4` (280-byte exception epilogue, [`trkswap_and_go`]). They save and
 //! restore every GPR plus `LR` / `CTR` / `XER` / `CR` / `MSR` / `DAR` /
 //! `DSISR`, so their bodies carry the ordinary C part - the `MSR & !0x8002`
 //! mask, the exception-number and dispatch-flag stores, the nested-exception
@@ -215,7 +215,7 @@
 //! bodies - and list each register-only step at its address. The shared tail
 //! `0x802ECBFC`, a third entry point inside the prologue's extent, is
 //! [`exception_dispatch_tail`]. The context trampoline `0x802E9624` now calls
-//! the prologue directly instead of `call8_u32`, and [`fn_802ea4c4`] calls the
+//! the prologue directly instead of `call8_u32`, and [`trktarget_continue`] calls the
 //! epilogue directly; the `0x0FE00000` compare in the tail is the
 //! `twi 31,r0,0` encoding of [`fn_802e890c`]. After Wave 113 the module holds
 //! 204 bodies over all 203 addresses of the bucket (`fn_802e890c` has a target
@@ -254,7 +254,7 @@
 //! print `mtlr` / `mtspr` as global writes, and print each `rfi` teardown as a
 //! `returnFromInterrupt(msr, srr0)` pseudo-call. Wave 113 decoded the
 //! instruction words from `work/dol/main.elf` and landed the ordinary C part as
-//! [`fn_802ec9cc`] / [`fn_802eccb4`] (`partial`); the register save / restore
+//! [`trk_interrupt_handler`] / [`trkswap_and_go`] (`partial`); the register save / restore
 //! and the three exception returns are documented at the addresses they occupy
 //! rather than executed. `docs/COVERAGE_WAVE113_MAIN_LOOP.md` holds the full
 //! decoded listing and the save maps.
@@ -263,13 +263,13 @@
 //!
 //! * [`crate::platform`] - indirect calls by absolute address.
 //! * The MetroTRK bodies in this file: the boot entries, the debugger main
-//!   loop ([`fn_802e8e54`]) and the hardware selection ([`fn_802e96e4`]).
-//! * The MetroTRK SPR dump [`fn_802ea4f8`], which fills the SPR block at
+//!   loop ([`trk_main`]) and the hardware selection ([`init_metro_trkcomm_table`]).
+//! * The MetroTRK SPR dump [`trksave_extended1_block`], which fills the SPR block at
 //!   `0x804273E8`; Wave 106 translated it, so the boot path can call it.
 //!
 //! ## Start here
 //!
-//! Read [`fn_802e9300`], then [`fn_802e9398`] and the shared [`trk_boot`].
+//! Read [`init_metro_trk`], then [`init_metro_trk_bba`] and the shared [`trk_boot`].
 //!
 //! ## Glossary (first use)
 //!
@@ -324,7 +324,7 @@ pub const TRK_STACK_TOP: usize = 0x8044_1C40;
 /// `0x802E96E4` - selects the debugger's target hardware and installs the
 /// message-handler table at `0x804256D0..0x804256F4`.
 ///
-/// Wave 91 translated the body as [`fn_802e96e4`]; [`trk_boot`] calls it
+/// Wave 91 translated the body as [`init_metro_trkcomm_table`]; [`trk_boot`] calls it
 /// directly now.
 ///
 /// # Original
@@ -339,7 +339,7 @@ pub const TRK_STACK_TOP: usize = 0x8044_1C40;
 /// - Evidence: `work/ghidra/main-gb/export/802ea4f8_FUN_802ea4f8.c`
 /// - `// unknown:` `r3` holds the post-`mtmsr` MSR value at the call site, but
 ///   the Ghidra body never reads its argument.
-/// Wave 106 translated the body as [`fn_802ea4f8`], so [`trk_boot`] calls it
+/// Wave 106 translated the body as [`trksave_extended1_block`], so [`trk_boot`] calls it
 /// directly; the constant is kept for reference.
 const TRK_DUMP_SPRS: usize = 0x802E_A4F8;
 
@@ -406,21 +406,21 @@ pub mod context_offset {
 // are from `docs/GLOSSARY.md` (`0x800041C0`).
 
 /// `0x8042B020` - `r13 - 0x4660`, TRK init-result word written by
-/// [`fn_802e8e54`] (and re-written by the teardown call `0x802E9C98`).
+/// [`trk_main`] (and re-written by the teardown call `0x802E9C98`).
 ///
 /// # Original
 /// - Ghidra: `*(int *)((unaff_r13) + -0x4660)` in `802e8e54_FUN_802e8e54.c`
 const G_TRK_INIT_RESULT: usize = 0x8042_B020;
 
 /// `0x8042B028` - `r13 - 0x4658`, TRK address-base word read by
-/// [`fn_802e9430`] and re-seeded to `0xE0000000` by [`fn_802e95cc`].
+/// [`trktarget_translate`] and re-seeded to `0xE0000000` by [`trkinitialize_target`].
 ///
 /// # Original
 /// - Ghidra: `*(uint *)((unaff_r13) + -0x4658)` in `802e9430_FUN_802e9430.c`
 const G_TRK_ADDR_BASE: usize = 0x8042_B028;
 
 /// `0x8042B030` - `r13 - 18000` (`0x4650`). Byte flag that gates the
-/// indirect call in [`fn_802e9874`].
+/// indirect call in [`enable_exi2_interrupts`].
 ///
 /// # Original
 /// - Ghidra: `*(char *)((unaff_r13) + -18000)` in `802e9874_FUN_802e9874.c`
@@ -428,7 +428,7 @@ const G_TRK_ADDR_BASE: usize = 0x8042_B028;
 const G_TRK_GUARD_BYTE: usize = 0x8042_B030;
 
 /// `0x8042B040` - `r13 - 0x4640`, TRK context pointer slot shared by
-/// [`fn_802e9bec`] (as argument to `0x802E9820`) and [`fn_802e8e90`]
+/// [`trk_initialize_nub`] (as argument to `0x802E9820`) and [`trk_nub_main_loop`]
 /// (double-dereferenced to poll a byte).
 ///
 /// # Original
@@ -437,7 +437,7 @@ const G_TRK_GUARD_BYTE: usize = 0x8042_B030;
 const G_TRK_CONTEXT_PTR: usize = 0x8042_B040;
 
 /// `0x8042FBC0` - `r2 - 0x34C0`, four-byte source word copied by
-/// [`fn_802e996c`].
+/// [`initialize_program_end_trap`].
 ///
 /// # Original
 /// - Ghidra: `(unaff_r2) + -0x34c0` in `802e996c_FUN_802e996c.c`
@@ -445,13 +445,13 @@ const G_TRK_CONTEXT_PTR: usize = 0x8042_B040;
 ///   `0x80433080 - 0x34C0 = 0x8042FBC0`
 const G_R2_SRC_34C0: usize = 0x8042_FBC0;
 
-/// `0x80427230` - byte-set word written `1` by [`fn_802e95cc`].
+/// `0x80427230` - byte-set word written `1` by [`trkinitialize_target`].
 ///
 /// # Original
 /// - Ghidra: `DAT_80427230` in `802e95cc_FUN_802e95cc.c`
 const G_80427230: usize = 0x8042_7230;
 
-/// `0x80427224` - word overwritten by [`fn_802e95cc`] with the (indeterminate)
+/// `0x80427224` - word overwritten by [`trkinitialize_target`] with the (indeterminate)
 /// return register of `0x802EC1A0`.
 ///
 /// # Original
@@ -479,7 +479,7 @@ const G_80427234: usize = 0x8042_7234;
 /// - Ghidra: `DAT_8042b058` in `802ec9cc_FUN_802ec9cc.c`
 const G_8042B058: usize = 0x8042_B058;
 
-/// `0x80427478` flag word read by [`fn_802e9430`] (`(flag & 3) != 0`
+/// `0x80427478` flag word read by [`trktarget_translate`] (`(flag & 3) != 0`
 /// selects the pass-through branch).
 ///
 /// # Original
@@ -502,8 +502,8 @@ const HANDLER_SLOT_804256E8: usize = 0x8042_56E8;
 const HANDLER_SLOT_804256F0: usize = 0x8042_56F0;
 const HANDLER_SLOT_804256F4: usize = 0x8042_56F4;
 
-/// Event-queue state, all four globals shared by [`fn_802e9a50`],
-/// [`fn_802e9a74`], [`fn_802e9b00`] and [`fn_802e9e34`].
+/// Event-queue state, all four globals shared by [`trkinitialize_event_queue`],
+/// [`trkget_next_event`], [`trkpost_event`] and [`trkprocess_input`].
 ///
 /// # Original
 /// - Ghidra: `DAT_804256f8` (count), `DAT_804256fc` (head),
@@ -554,7 +554,7 @@ const FN_802E8F7C: usize = 0x802E_8F7C;
 const FN_802E9624: usize = 0x802E_9624;
 const FN_802EC1A0: usize = 0x802E_C1A0;
 /// `0x802EC9CC` - the exception prologue. Wave 113 translated its C-level part
-/// as [`fn_802ec9cc`], so the eight-argument forward in [`fn_802e9624`] calls
+/// as [`trk_interrupt_handler`], so the eight-argument forward in [`trkload_context`] calls
 /// it directly; kept for reference.
 ///
 /// # Original
@@ -586,7 +586,7 @@ unsafe fn call0_ret(addr: usize) -> u32 {
 ///
 /// `crate::platform` stops at [`platform::call7`]; the eight-word ABI shape is
 /// kept here for reference even though Wave 113 closed the only call site (the
-/// `0x802EC9CC` forward in [`fn_802e9624`]) with a direct call.
+/// `0x802EC9CC` forward in [`trkload_context`]) with a direct call.
 ///
 /// # Safety
 /// `addr` must point at a PowerPC function taking eight words in `r3`..`r9`
@@ -650,14 +650,14 @@ unsafe fn call8_u32(
 /// register save/restore, the `MSR`/`SRR1` writes and the `lmw` resume live in
 /// [`trk_boot`] as documented machine state that cannot be expressed in Rust, so
 /// the body is the call sequence with those steps elided.
-pub unsafe fn fn_802e9300(hardware_id: u32) {
+pub unsafe fn init_metro_trk(hardware_id: u32) {
     // canonical: trk_boot holds the shared 0x802E9300/0x802E9398 body.
     trk_boot(hardware_id, /* keep_interrupts_enabled = */ false);
 }
 
 /// Debug-boot entry, external interrupts **on**, hardware id fixed to GDEV (2).
 ///
-/// In plain English: same as [`fn_802e9300`], but the machine is left with
+/// In plain English: same as [`init_metro_trk`], but the machine is left with
 /// interrupts enabled and the devkit is assumed to be the GDEV revision.
 ///
 /// The DOL entry reaches this only when `0x80004040()` returns 1, i.e. when
@@ -674,10 +674,10 @@ pub unsafe fn fn_802e9300(hardware_id: u32) {
 /// None. The hardware id is the constant 2.
 ///
 /// # Returns
-/// Never, in practice - same shape as [`fn_802e9300`].
+/// Never, in practice - same shape as [`init_metro_trk`].
 ///
 /// # Side effects
-/// Same as [`fn_802e9300`], except that `MSR.EE` is left enabled.
+/// Same as [`init_metro_trk`], except that `MSR.EE` is left enabled.
 ///
 /// # Safety
 /// Destroys the caller's machine state; only valid as a boot path.
@@ -685,14 +685,14 @@ pub unsafe fn fn_802e9300(hardware_id: u32) {
 /// # Confidence
 /// high - the body is `0x802E9300` with two instructions changed (`mtmsr` keeps
 /// `MSR.EE`, hardware id fixed to 2). Marked `partial` for the same documented
-/// machine-state gap as [`fn_802e9300`]: the register save/restore, `MSR`/`SRR1`
+/// machine-state gap as [`init_metro_trk`]: the register save/restore, `MSR`/`SRR1`
 /// writes and `lmw` resume in [`trk_boot`] are listed, not executed.
-pub unsafe fn fn_802e9398() {
+pub unsafe fn init_metro_trk_bba() {
     // canonical: trk_boot holds the shared 0x802E9300/0x802E9398 body.
     trk_boot(HW_ID_GDEV, /* keep_interrupts_enabled = */ true);
 }
 
-/// Shared body of [`fn_802e9300`] and [`fn_802e9398`].
+/// Shared body of [`init_metro_trk`] and [`init_metro_trk_bba`].
 ///
 /// Only two things differ between the originals, and both are passed in:
 /// `keep_interrupts_enabled` selects `mtmsr (MSR | 0x8000)` (`0x802E93D4`)
@@ -714,7 +714,7 @@ pub unsafe fn fn_802e9398() {
 /// Nothing; the normal path does not come back.
 ///
 /// # Side effects
-/// See [`fn_802e9300`]. The translated part calls `0x802EA4F8` (SPR dump),
+/// See [`init_metro_trk`]. The translated part calls `0x802EA4F8` (SPR dump),
 /// `0x802E96E4` (hardware selection) and, on success, `0x802E8E54` (debugger).
 ///
 /// # Safety
@@ -747,14 +747,14 @@ unsafe fn trk_boot(hardware_id: u32, keep_interrupts_enabled: bool) {
     // without inline assembly.
 
     // observed 0x802E934C / 0x802E93E0: `bl 0x802EA4F8` - dump the SPRs.
-    fn_802ea4f8();
+    trksave_extended1_block();
 
     // partial: 0x802E9358..0x802E936C restores r0..r31 with `lmw`, zeroes
     // L2CR and spr1013 (L2 cache off, data breakpoint off) and sets
     // r1 = 0x80441C40. Missing: the register/SP replacement.
 
     // observed 0x802E9370 / 0x802E9404: r3 = hardware id, then `bl 0x802E96E4`.
-    let rc = platform::in_frame(0x802E_96E4, || fn_802e96e4(hardware_id));
+    let rc = platform::in_frame(0x802E_96E4, || init_metro_trkcomm_table(hardware_id));
 
     // observed 0x802E9378..0x802E937C (0x802E940C..0x802E9410):
     //   cmpi cr0,r3,1 / bne -> debugger loop.
@@ -804,7 +804,7 @@ unsafe fn trk_boot(hardware_id: u32, keep_interrupts_enabled: bool) {
 ///
 /// # Confidence
 /// high - the store / test / two-call sequence is literal in the export.
-pub unsafe fn fn_802e8e54() {
+pub unsafe fn trk_main() {
     let rc = call0_ret(FN_802E9BEC);
     platform::write_i32(G_TRK_INIT_RESULT, rc as i32);
     if rc == 0 {
@@ -847,7 +847,7 @@ pub unsafe fn fn_802e8e54() {
 /// `0x802E91E0` with no explicit argument (the register still holds the
 /// buffer result on PowerPC). Both are modelled as written; the role of the
 /// `**(char**)` context poll is `// inferred:` from the double dereference.
-pub unsafe fn fn_802e8e90() {
+pub unsafe fn trk_nub_main_loop() {
     let mut done = false;
     let mut idled = false;
     // observed 0x802E9AA0..0x802E9AB4: the dequeue copies 12 bytes into
@@ -919,7 +919,7 @@ pub unsafe fn fn_802e8e90() {
 /// # Confidence
 /// medium - the range cascade is literal; the window base is `r13 - 0x4658`
 /// resolved via `docs/GLOSSARY.md` and the flag's role is `// inferred:`.
-pub unsafe fn fn_802e9430(addr: u32) -> u32 {
+pub unsafe fn trktarget_translate(addr: u32) -> u32 {
     let base = platform::read_u32(G_TRK_ADDR_BASE);
     if base <= addr
         && addr < base.wrapping_add(0x4000)
@@ -956,7 +956,7 @@ pub unsafe fn fn_802e9430(addr: u32) -> u32 {
 ///
 /// # Side effects
 /// * writes `1` to [`G_80427230`];
-/// * writes the `MSR` image read by [`fn_802ec1a0`] to [`G_80427224`];
+/// * writes the `MSR` image read by [`trk_get_msr`] to [`G_80427224`];
 /// * writes `0xE0000000` to [`G_TRK_ADDR_BASE`].
 ///
 /// # Safety
@@ -966,9 +966,9 @@ pub unsafe fn fn_802e9430(addr: u32) -> u32 {
 /// high - the three stores and the `bl 0x802EC1A0` at `0x802E95EC` are literal;
 /// Wave 106 translated the callee, so the stored value is the machine-state
 /// register rather than an unknown return register.
-pub unsafe fn fn_802e95cc() -> u32 {
+pub unsafe fn trkinitialize_target() -> u32 {
     platform::write_u32(G_80427230, 1);
-    let reg = fn_802ec1a0();
+    let reg = trk_get_msr();
     platform::write_u32(G_80427224, reg);
     platform::write_u32(G_TRK_ADDR_BASE, 0xe000_0000);
     0
@@ -996,11 +996,11 @@ pub unsafe fn fn_802e95cc() -> u32 {
 ///
 /// # Confidence
 /// high - the three-zero-arg statement call is literal.
-pub unsafe fn fn_802e9614() {
+pub unsafe fn trkreset() {
     let _ = platform::call3(FN_801B3CC0, 0, 0, 0);
 }
 
-/// Forward an object's saved arguments to [`fn_802ec9cc`], or reload them from
+/// Forward an object's saved arguments to [`trk_interrupt_handler`], or reload them from
 /// the object when the flag bit is set.
 ///
 /// In plain English: "read the halfword flags at `object + 0x1A2`; if bit 1
@@ -1016,7 +1016,7 @@ pub unsafe fn fn_802e9614() {
 ///
 /// # Arguments
 /// * `object` - pointer to the TRK connection object (`param_1`).
-/// * `arg_a` - forwarded as the first argument to [`fn_802ec9cc`].
+/// * `arg_a` - forwarded as the first argument to [`trk_interrupt_handler`].
 /// * `_arg_b`, `_arg_c` - `param_3` / `param_4`; `// unknown:` the export
 ///   never forwards them (only the snapshot values `v1` / `v2` are passed).
 /// * `arg_d..arg_g` - `param_5..param_8`; forwarded unless the flag branch
@@ -1027,7 +1027,7 @@ pub unsafe fn fn_802e9614() {
 ///
 /// # Side effects
 /// * clears `flags & ~2` at `object + 0x1A2` when the flag was set;
-/// * calls [`fn_802ec9cc`] with eight arguments.
+/// * calls [`trk_interrupt_handler`] with eight arguments.
 ///
 /// # Safety
 /// `object` and `object + 0x1A2` must be readable/writable for `0x2C` bytes.
@@ -1035,7 +1035,7 @@ pub unsafe fn fn_802e9614() {
 /// # Confidence
 /// medium - the flag test, snapshot offsets and eight-argument forward are
 /// literal; the object's field roles are `// inferred:` from the offsets.
-pub unsafe fn fn_802e9624(
+pub unsafe fn trkload_context(
     object: usize,
     arg_a: u32,
     _arg_b: u32,
@@ -1057,7 +1057,7 @@ pub unsafe fn fn_802e9624(
         arg_f = platform::read_u32(object + 0x24);
         arg_g = platform::read_u32(object + 0x28);
     }
-    let _ = fn_802ec9cc(
+    let _ = trk_interrupt_handler(
         arg_a,
         platform::read_u32(object + 0x19C),
         v1,
@@ -1070,7 +1070,7 @@ pub unsafe fn fn_802e9624(
 }
 
 /// Connection callback: service `0x801B4BB0()`, then forward to
-/// [`fn_802e9624`] with `0x500`.
+/// [`trkload_context`] with `0x500`.
 ///
 /// In plain English: "run the low-level service once, then run the
 /// saved-argument forward on the second argument."
@@ -1081,7 +1081,7 @@ pub unsafe fn fn_802e9624(
 ///
 /// # Arguments
 /// * `_unused` - `param_1`; ignored by the body.
-/// * `connection` - `param_2`, forwarded as the object to [`fn_802e9624`].
+/// * `connection` - `param_2`, forwarded as the object to [`trkload_context`].
 ///
 /// # Returns
 /// Nothing.
@@ -1090,13 +1090,13 @@ pub unsafe fn fn_802e9624(
 /// Calls `0x801B4BB0()` then `0x802E9624(connection, 0x500)`.
 ///
 /// # Safety
-/// `connection` must be a valid TRK object for [`fn_802e9624`].
+/// `connection` must be a valid TRK object for [`trkload_context`].
 ///
 /// # Confidence
 /// medium - the two calls are literal; only `r3`/`r4` are set for the
 /// eight-argument callee (the remaining registers carry over on PowerPC, as
 /// modelled by [`platform::call2`]), and `param_1`'s role is `// unknown:`.
-pub unsafe fn fn_802e96ac(_unused: u32, connection: usize) {
+pub unsafe fn trkexicall_back(_unused: u32, connection: usize) {
     platform::call0(FN_801B4BB0);
     let _ = platform::call2(FN_802E9624, connection as u32, 0x500);
 }
@@ -1105,7 +1105,7 @@ pub unsafe fn fn_802e96ac(_unused: u32, connection: usize) {
 /// at `0x804256D0` / `0x804256E8` and return 0.
 ///
 /// In plain English: "call the first installed handler with this context
-/// and the address of [`fn_802e96ac`], then call the second installed
+/// and the address of [`trkexicall_back`], then call the second installed
 /// handler with no arguments."
 ///
 /// # Original
@@ -1126,9 +1126,9 @@ pub unsafe fn fn_802e96ac(_unused: u32, connection: usize) {
 /// The slots must hold valid function pointers (installed by `0x802E96E4`).
 ///
 /// # Confidence
-/// medium - the indirect sequence and the `fn_802e96ac` address passed as
+/// medium - the indirect sequence and the `trkexicall_back` address passed as
 /// the second argument are literal; the handler roles are `// inferred:`.
-pub unsafe fn fn_802e9820(_unused0: u32, _unused1: u32, context: usize) -> u32 {
+pub unsafe fn trk_initialize_int_driven_uart(_unused0: u32, _unused1: u32, context: usize) -> u32 {
     let first = platform::read_u32(HANDLER_SLOT_804256D0) as usize;
     let _ = platform::call2(first, context as u32, 0x802E_96AC);
     let second = platform::read_u32(HANDLER_SLOT_804256E8) as usize;
@@ -1161,7 +1161,7 @@ pub unsafe fn fn_802e9820(_unused0: u32, _unused1: u32, context: usize) -> u32 {
 /// # Confidence
 /// medium - the two guards and the indirect call are literal; Ghidra warns
 /// "Could not recover jumptable" here, and the guard's role is `// inferred:`.
-pub unsafe fn fn_802e9874() {
+pub unsafe fn enable_exi2_interrupts() {
     if platform::read_u8(G_TRK_GUARD_BYTE) != 0 {
         return;
     }
@@ -1196,7 +1196,7 @@ pub unsafe fn fn_802e9874() {
 /// # Confidence
 /// medium - the single indirect call is literal; the callee identity is
 /// `// inferred:` (Ghidra warns "Could not recover jumptable").
-pub unsafe fn fn_802e98a0() -> u32 {
+pub unsafe fn trkpoll_uart() -> u32 {
     let handler = platform::read_u32(HANDLER_SLOT_804256DC) as usize;
     // observed 0x802E98A0..B0: r3 = the handler table base before `bcctr`.
     platform::call1(handler, HANDLER_SLOT_804256D0 as u32)
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_802e98a0() -> u32 {
 /// # Confidence
 /// medium - the `(int)(-v | v) >> 31` sequence is reproduced literally
 /// (it is `0`/`-1`); the callee identity is `// inferred:`.
-pub unsafe fn fn_802e98b4() -> i32 {
+pub unsafe fn trkread_uartn() -> i32 {
     let handler = platform::read_u32(HANDLER_SLOT_804256E0) as usize;
     let v = call0_ret(handler) as i32;
     // observed: `(int)(-uVar1 | uVar1) >> 0x1f` in the export.
@@ -1237,7 +1237,7 @@ pub unsafe fn fn_802e98b4() -> i32 {
 /// Signed poll through `0x804256E4`: return `0` when the handler returns
 /// zero, `-1` otherwise.
 ///
-/// In plain English: same as [`fn_802e98b4`], through the next slot.
+/// In plain English: same as [`trkread_uartn`], through the next slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_802e98f0` at `0x802e98f0` (60 bytes)
@@ -1258,7 +1258,7 @@ pub unsafe fn fn_802e98b4() -> i32 {
 /// # Confidence
 /// medium - the `(int)(-v | v) >> 31` sequence is reproduced literally;
 /// the callee identity is `// inferred:`.
-pub unsafe fn fn_802e98f0() -> i32 {
+pub unsafe fn trk_write_uartn() -> i32 {
     let handler = platform::read_u32(HANDLER_SLOT_804256E4) as usize;
     let v = call0_ret(handler) as i32;
     // observed: `(int)(-uVar1 | uVar1) >> 0x1f` in the export.
@@ -1288,7 +1288,7 @@ pub unsafe fn fn_802e98f0() -> i32 {
 /// # Confidence
 /// medium - the single indirect call is literal; the callee identity is
 /// `// inferred:` (Ghidra warns "Could not recover jumptable").
-pub unsafe fn fn_802e992c() {
+pub unsafe fn reserve_exi2_port() {
     let handler = platform::read_u32(HANDLER_SLOT_804256F4) as usize;
     // observed 0x802E992C..3C: r3 = the handler table base before `bcctr`.
     platform::call1(handler, HANDLER_SLOT_804256D0 as u32);
@@ -1317,7 +1317,7 @@ pub unsafe fn fn_802e992c() {
 /// # Confidence
 /// medium - the single indirect call is literal; the callee identity is
 /// `// inferred:` (Ghidra warns "Could not recover jumptable").
-pub unsafe fn fn_802e9940() {
+pub unsafe fn unreserve_exi2_port() {
     let handler = platform::read_u32(HANDLER_SLOT_804256F0) as usize;
     // observed 0x802E9940..4C: r3 = the handler table base before `bcctr`.
     platform::call1(handler, HANDLER_SLOT_804256D0 as u32);
@@ -1334,7 +1334,7 @@ pub unsafe fn fn_802e9940() {
 ///
 /// # Arguments
 /// * `value` - `param_1`; the second print argument (a string pointer when
-///   called from [`fn_802e9cbc`]).
+///   called from [`trk_nub_welcome`]).
 ///
 /// # Returns
 /// Nothing.
@@ -1349,7 +1349,7 @@ pub unsafe fn fn_802e9940() {
 /// # Confidence
 /// high - the `FUN_8015f730(&DAT_803514d5, param_1)` sequence is literal;
 /// `// inferred:` the helper is printf-style.
-pub unsafe fn fn_802e9954(value: u32) {
+pub unsafe fn trk_board_display(value: u32) {
     let _ = platform::call2(FN_8015F730, FMT_803514D5 as u32, value);
 }
 
@@ -1380,7 +1380,7 @@ pub unsafe fn fn_802e9954(value: u32) {
 /// medium - the copy length, destination and two service calls are literal;
 /// the `r2` base comes from `docs/GLOSSARY.md` and the service roles are
 /// `// inferred:`.
-pub unsafe fn fn_802e996c() {
+pub unsafe fn initialize_program_end_trap() {
     let _ = platform::call3(FN_802E8F7C, 0x801A_9BA4, G_R2_SRC_34C0 as u32, 4);
     let _ = platform::call2(FN_801AC560, 0x801A_9BA4, 4);
     let _ = platform::call2(FN_801AC470, 0x801A_9BA4, 4);
@@ -1409,7 +1409,7 @@ pub unsafe fn fn_802e996c() {
 ///
 /// # Confidence
 /// high - the three stores (`0`, `0`, `0x100`) are literal.
-pub unsafe fn fn_802e9a50() -> u32 {
+pub unsafe fn trkinitialize_event_queue() -> u32 {
     platform::write_u32(EVENT_COUNT, 0);
     platform::write_u32(EVENT_HEAD, 0);
     platform::write_u32(EVENT_SEQ, 0x100);
@@ -1442,7 +1442,7 @@ pub unsafe fn fn_802e9a50() -> u32 {
 /// # Confidence
 /// high - the guard, the 12-byte copy, the head/count update order and the
 /// `2 -> 0` wrap are literal.
-pub unsafe fn fn_802e9a74(dst: usize) -> u32 {
+pub unsafe fn trkget_next_event(dst: usize) -> u32 {
     if platform::read_i32(EVENT_COUNT) > 0 {
         let head = platform::read_u32(EVENT_HEAD);
         let slot = (EVENT_SLOTS as u32).wrapping_add(head.wrapping_mul(0xC));
@@ -1493,7 +1493,7 @@ pub unsafe fn fn_802e9a74(dst: usize) -> u32 {
 /// `((head + count) >> 31 ...)` slot expression is `0` in this domain
 /// (counts are `0..2`), so the slot is `(head + count) & 1`, reproduced
 /// literally below.
-pub unsafe fn fn_802e9b00(event: usize) -> u32 {
+pub unsafe fn trkpost_event(event: usize) -> u32 {
     if platform::read_i32(EVENT_COUNT) == 2 {
         let _ = platform::call1(FN_8015F730, STR_QUEUE_FULL_803514E0 as u32);
         0x100
@@ -1543,7 +1543,7 @@ pub unsafe fn fn_802e9b00(event: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three stores are literal.
-pub unsafe fn fn_802e9bcc(dst: usize, value: u32) {
+pub unsafe fn trkconstruct_event(dst: usize, value: u32) {
     platform::write_u32(dst, value);
     platform::write_u32(dst + 4, 0);
     platform::write_u32(dst + 8, 0xffff_ffff);
@@ -1579,7 +1579,7 @@ pub unsafe fn fn_802e9bcc(dst: usize, value: u32) {
 /// high - the unconditionally-called middle step and the error-propagation
 /// tail are literal; the context address is `r13 - 0x4640` resolved via
 /// `docs/GLOSSARY.md`.
-pub unsafe fn fn_802e9bec() -> u32 {
+pub unsafe fn trk_initialize_nub() -> u32 {
     let mut rc = call0_ret(FN_802E9CC8);
     if rc == 0 {
         rc = call0_ret(FN_802E9A50);
@@ -1627,13 +1627,13 @@ pub unsafe fn fn_802e9bec() -> u32 {
 ///
 /// # Confidence
 /// high - the single call and the constant return are literal.
-pub unsafe fn fn_802e9c98() -> u32 {
+pub unsafe fn trk_terminate_nub() -> u32 {
     platform::call0(FN_802E9E7C);
     0
 }
 
 /// Print the debugger banner "MetroTRK for Revolution v0.4" via
-/// [`fn_802e9954`].
+/// [`trk_board_display`].
 ///
 /// In plain English: "print the banner string."
 ///
@@ -1655,7 +1655,7 @@ pub unsafe fn fn_802e9c98() -> u32 {
 ///
 /// # Confidence
 /// high - the single string call is literal.
-pub unsafe fn fn_802e9cbc() {
+pub unsafe fn trk_nub_welcome() {
     let _ = platform::call1(FN_802E9954, STR_BANNER_80351500 as u32);
 }
 
@@ -1683,7 +1683,7 @@ pub unsafe fn fn_802e9cbc() {
 ///
 /// # Confidence
 /// high - the `!= -1` guard and the forward are literal.
-pub unsafe fn fn_802e9e08() {
+pub unsafe fn trkget_input() {
     let id = call0_ret(FN_802E9D3C);
     if (id as i32) != -1 {
         let _ = platform::call1(FN_802E9E34, id);
@@ -1716,7 +1716,7 @@ pub unsafe fn fn_802e9e08() {
 /// high - the fill / overwrite / enqueue order is literal. The host
 /// `task` array stands in for the export's `auStack_18` / `local_10` pair,
 /// matching how `engine::display` passes stack buffers by truncated pointer.
-pub unsafe fn fn_802e9e34(id: u32) {
+pub unsafe fn trkprocess_input(id: u32) {
     // observed: `undefined1 auStack_18[8]` + `undefined4 local_10` (12 bytes total).
     let mut task = crate::platform::GuestLocal::new( [0_u32; 3]);
     let _ = platform::call2(FN_802E9BCC, task.as_mut_ptr() as u32, 2);
@@ -1747,7 +1747,7 @@ pub unsafe fn fn_802e9e34(id: u32) {
 ///
 /// # Confidence
 /// high - the body is a single `return 0`.
-pub unsafe fn fn_802e9e74() -> u32 {
+pub unsafe fn trkinitialize_serial_handler() -> u32 {
     0
 }
 
@@ -1773,7 +1773,7 @@ pub unsafe fn fn_802e9e74() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single `return 0`.
-pub unsafe fn fn_802e9e7c() -> u32 {
+pub unsafe fn trkterminate_serial_handler() -> u32 {
     0
 }
 
@@ -1800,7 +1800,7 @@ pub unsafe fn fn_802e9e7c() -> u32 {
 ///
 /// # Confidence
 /// high - the pre-increment loop is a literal `strlen`.
-pub unsafe fn fn_802e9e84(ptr: usize) -> i32 {
+pub unsafe fn trk_strlen(ptr: usize) -> i32 {
     // observed: `pcVar2 = param_1 - 1; iVar1 = -1; do { pcVar2++; iVar1++; }`
     let mut cur = ptr.wrapping_sub(1);
     let mut len: i32 = -1;
@@ -1831,17 +1831,17 @@ const G_DEBUG_PORT_READY: usize = 0x8042_B018;
 /// into every outbound packet at `+0x12`.
 const G_TX_SEQUENCE: usize = 0x8042_B048;
 
-/// `0x8042B054` - `r13 - 0x462c`. Word returned by [`fn_802eb090`].
+/// `0x8042B054` - `r13 - 0x462c`. Word returned by [`get_trkconnected`].
 ///
 /// `// unknown:` the export only shows the load; callers compare it against 0.
 const G_8042B054: usize = 0x8042_B054;
 
 /// `0x8042B060` - `r13 - 0x4620`. One-byte flag with a getter / setter pair
-/// at [`fn_802ed9c4`] / [`fn_802ed9cc`].
+/// at [`set_use_serial_io`] / [`get_use_serial_io`].
 const G_8042B060: usize = 0x8042_B060;
 
 /// `0x804256B0` - the UART ring-buffer control block (24 bytes plus the
-/// interrupt-mask word), initialised by [`fn_802e8be8`].
+/// interrupt-mask word), initialised by [`circle_buffer_initialize`].
 const TRK_RING_STRUCT: usize = 0x8042_56B0;
 
 /// `0x804251B0` - storage behind [`TRK_RING_STRUCT`], 0x500 bytes.
@@ -1860,16 +1860,16 @@ const TRK_BUFFER_STRIDE: usize = 0x223 * 4;
 /// Payload capacity of one message-buffer slot (`0x880`).
 const TRK_BUFFER_DATA_MAX: u32 = 0x880;
 
-/// `0x80427238` - word set by [`fn_802ed91c`]; `0x802ECCB4` tests it as a
+/// `0x80427238` - word set by [`trktarget_set_input_pending_ptr`]; `0x802ECCB4` tests it as a
 /// pointer before building the interrupt-time task.
 const G_80427238: usize = 0x8042_7238;
 
-/// `0x804272C0` - word returned by [`fn_802ed2e4`] (the watchdog /
+/// `0x804272C0` - word returned by [`trktarget_get_pc`] (the watchdog /
 /// exception-handler selector written by the interrupt path).
 const G_804272C0: usize = 0x8042_72C0;
 
 /// `0x80350E68` - pointer to the current `OSFont`-style table. `+0x10` is the
-/// 256-entry character-translation table used by [`fn_802e886c`].
+/// 256-entry character-translation table used by [`stricmp`].
 const PTR_CHAR_TABLE_80350E68: usize = 0x8035_0E68;
 
 /// Format strings named in the message-buffer exports.
@@ -1914,7 +1914,7 @@ const FN_802E98F0: usize = 0x802E_98F0;
 /// # Confidence
 /// medium - the loop and comparisons are literal; the table's exact contents
 /// are not in the export, so only its indexing is certain.
-pub unsafe fn fn_802e886c(lhs: usize, rhs: usize) -> i32 {
+pub unsafe fn stricmp(lhs: usize, rhs: usize) -> i32 {
     // observed: both bytes are `char` (signed) in the export, and only values
     // with `(uint)(int)c < 0x100` are translated, i.e. the ASCII range.
     // observed 0x802E8874 `lwz r6,0x38(r5)` then 0x802E88A0 `lwz r5,0x10(r6)` and
@@ -1972,9 +1972,9 @@ pub unsafe fn fn_802e886c(lhs: usize, rhs: usize) -> i32 {
 /// medium - the constructor call and the `0x500` capacity are literal, but the
 /// decompiler recovered no arguments for `0x80228358` even though its own body
 /// takes two.
-pub unsafe fn fn_802e892c() -> u32 {
+pub unsafe fn gdev_cc_initialize() -> u32 {
     platform::call0(FN_80228358);
-    let _ = fn_802e8be8(TRK_RING_STRUCT, TRK_RING_DATA as u32, TRK_RING_CAPACITY);
+    let _ = circle_buffer_initialize(TRK_RING_STRUCT, TRK_RING_DATA as u32, TRK_RING_CAPACITY);
     0
 }
 
@@ -2006,7 +2006,7 @@ pub unsafe fn fn_802e892c() -> u32 {
 /// # Confidence
 /// medium - the loop shape is literal; `0x802284AC` is called with `param_2`
 /// although its own body only accepts the count it is given.
-pub unsafe fn fn_802e899c(dst: usize, len: u32) -> i32 {
+pub unsafe fn gdev_cc_read(dst: usize, len: u32) -> i32 {
     if platform::read_u32(G_DEBUG_PORT_READY) == 0 {
         return -0x2711;
     }
@@ -2014,7 +2014,7 @@ pub unsafe fn fn_802e899c(dst: usize, len: u32) -> i32 {
     let mut scratch = crate::platform::GuestLocal::new( [0_u8; 1284]);
     let mut code: i32 = 0;
     loop {
-        let queued = fn_802e8be0(TRK_RING_STRUCT);
+        let queued = cbget_bytes_available_for_read(TRK_RING_STRUCT);
         if queued >= len {
             break;
         }
@@ -2023,12 +2023,12 @@ pub unsafe fn fn_802e899c(dst: usize, len: u32) -> i32 {
         if got != 0 {
             code = platform::call2(FN_802284AC, scratch.as_mut_ptr() as u32, len) as i32;
             if code == 0 {
-                let _ = platform::in_frame(0x802E_8C0C, || fn_802e8c0c(TRK_RING_STRUCT, scratch.as_ptr() as usize, got));
+                let _ = platform::in_frame(0x802E_8C0C, || circle_buffer_write_bytes(TRK_RING_STRUCT, scratch.as_ptr() as usize, got));
             }
         }
     }
     if code == 0 {
-        let _ = platform::in_frame(0x802E_8D14, || fn_802e8d14(TRK_RING_STRUCT, dst as u32, len));
+        let _ = platform::in_frame(0x802E_8D14, || circle_buffer_read_bytes(TRK_RING_STRUCT, dst as u32, len));
     }
     code
 }
@@ -2058,7 +2058,7 @@ pub unsafe fn fn_802e899c(dst: usize, len: u32) -> i32 {
 /// # Confidence
 /// medium - the loop is literal, but the export types `0x8022852C` as `void`
 /// while the loop tests its `r3`, so the return value is inferred.
-pub unsafe fn fn_802e8a50(src: usize, len: u32) -> u32 {
+pub unsafe fn gdev_cc_write(src: usize, len: u32) -> u32 {
     if platform::read_u32(G_DEBUG_PORT_READY) == 0 {
         return 0xFFFF_D8EF;
     }
@@ -2098,7 +2098,7 @@ pub unsafe fn fn_802e8a50(src: usize, len: u32) -> u32 {
 ///
 /// # Confidence
 /// high - a single call plus `return 0`.
-pub unsafe fn fn_802e8ac4() -> u32 {
+pub unsafe fn gdev_cc_pre_continue() -> u32 {
     platform::call0(FN_80228640);
     0
 }
@@ -2129,7 +2129,7 @@ pub unsafe fn fn_802e8ac4() -> u32 {
 ///
 /// # Confidence
 /// high - the three-way branch is literal.
-pub unsafe fn fn_802e8b0c() -> i32 {
+pub unsafe fn gdev_cc_peek() -> i32 {
     // observed: `undefined1 auStack_508[1284]` in the export.
     let mut scratch = crate::platform::GuestLocal::new( [0_u8; 1284]);
     let mut count = call0_ret(FN_80228408) as i32;
@@ -2138,7 +2138,7 @@ pub unsafe fn fn_802e8b0c() -> i32 {
     }
     let rc = platform::call2(FN_802284AC, scratch.as_mut_ptr() as u32, count as u32) as i32;
     if rc == 0 {
-        let _ = platform::in_frame(0x802E_8C0C, || fn_802e8c0c(TRK_RING_STRUCT, scratch.as_ptr() as usize, count as u32));
+        let _ = platform::in_frame(0x802E_8C0C, || circle_buffer_write_bytes(TRK_RING_STRUCT, scratch.as_ptr() as usize, count as u32));
     } else {
         count = -0x2719;
     }
@@ -2167,7 +2167,7 @@ pub unsafe fn fn_802e8b0c() -> i32 {
 ///
 /// # Confidence
 /// high - a single call plus `return 0`.
-pub unsafe fn fn_802e8b80() -> u32 {
+pub unsafe fn gdev_cc_initinterrupts() -> u32 {
     platform::call0(FN_802283B4);
     0
 }
@@ -2192,12 +2192,12 @@ pub unsafe fn fn_802e8b80() -> u32 {
 ///
 /// # Safety
 /// `lock_word` must be a writable aligned word; callers must pair it with
-/// [`fn_802e8bd8`].
+/// [`mwexit_critical_section`].
 ///
 /// # Confidence
 /// medium - the store is literal; the callee is identified as the
 /// OSDisableInterrupts-shaped primitive from its `MSR` body, not a symbol.
-pub unsafe fn fn_802e8ba8(lock_word: usize) {
+pub unsafe fn mwenter_critical_section(lock_word: usize) {
     let state = call0_ret(FN_801B1140);
     platform::write_u32(lock_word, state);
 }
@@ -2205,7 +2205,7 @@ pub unsafe fn fn_802e8ba8(lock_word: usize) {
 /// Leaves the ring buffer's critical section.
 ///
 /// In plain English: "restore the interrupt state saved by the matching
-/// [`fn_802e8ba8`]."
+/// [`mwenter_critical_section`]."
 ///
 /// # Original
 /// - Ghidra: `FUN_802e8bd8` at `0x802e8bd8` (8 bytes)
@@ -2221,11 +2221,11 @@ pub unsafe fn fn_802e8ba8(lock_word: usize) {
 /// Calls `0x801B1180` (interrupt restore).
 ///
 /// # Safety
-/// Must follow a matching [`fn_802e8ba8`] on the same word.
+/// Must follow a matching [`mwenter_critical_section`] on the same word.
 ///
 /// # Confidence
-/// medium - see [`fn_802e8ba8`]; the load / call sequence is literal.
-pub unsafe fn fn_802e8bd8(lock_word: usize) {
+/// medium - see [`mwenter_critical_section`]; the load / call sequence is literal.
+pub unsafe fn mwexit_critical_section(lock_word: usize) {
     let _ = platform::call1(FN_801B1180, platform::read_u32(lock_word));
 }
 
@@ -2251,7 +2251,7 @@ pub unsafe fn fn_802e8bd8(lock_word: usize) {
 ///
 /// # Confidence
 /// high - one load.
-pub unsafe fn fn_802e8be0(ring: usize) -> u32 {
+pub unsafe fn cbget_bytes_available_for_read(ring: usize) -> u32 {
     platform::read_u32(ring + 0x10)
 }
 
@@ -2281,7 +2281,7 @@ pub unsafe fn fn_802e8be0(ring: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the six stores and the returned pointer are literal.
-pub unsafe fn fn_802e8be8(ring: usize, base: u32, capacity: u32) -> usize {
+pub unsafe fn circle_buffer_initialize(ring: usize, base: u32, capacity: u32) -> usize {
     // observed: `param_1[2] = param_2; param_1[3] = param_3; *param_1 = param_2;`
     // `param_1[1] = param_2; param_1[4] = 0; param_1[5] = param_3;`
     platform::write_u32(ring + 0x08, base);
@@ -2311,7 +2311,7 @@ pub unsafe fn fn_802e8be8(ring: usize, base: u32, capacity: u32) -> usize {
 /// 0 on success, `-1` when the free counter at `+0x14` is smaller than `len`.
 ///
 /// # Side effects
-/// * masks interrupts through [`fn_802e8ba8`] / [`fn_802e8bd8`];
+/// * masks interrupts through [`mwenter_critical_section`] / [`mwexit_critical_section`];
 /// * copies with `memcpy` (`0x80004364`);
 /// * updates the write cursor `+0x04`, free `+0x14` and used `+0x10`.
 ///
@@ -2320,11 +2320,11 @@ pub unsafe fn fn_802e8be8(ring: usize, base: u32, capacity: u32) -> usize {
 ///
 /// # Confidence
 /// high - every load, store and branch is literal in the export.
-pub unsafe fn fn_802e8c0c(ring: usize, src: usize, len: u32) -> u32 {
+pub unsafe fn circle_buffer_write_bytes(ring: usize, src: usize, len: u32) -> u32 {
     if platform::read_u32(ring + 0x14) < len {
         return 0xFFFF_FFFF;
     }
-    platform::in_frame(0x802E_8BA8, || fn_802e8ba8(ring + 0x18));
+    platform::in_frame(0x802E_8BA8, || mwenter_critical_section(ring + 0x18));
     let write_ptr = platform::read_u32(ring + 0x04);
     let base = platform::read_u32(ring + 0x08);
     let capacity = platform::read_u32(ring + 0x0C);
@@ -2349,7 +2349,7 @@ pub unsafe fn fn_802e8c0c(ring: usize, src: usize, len: u32) -> u32 {
     }
     platform::write_u32(ring + 0x14, platform::read_u32(ring + 0x14).wrapping_sub(len));
     platform::write_u32(ring + 0x10, platform::read_u32(ring + 0x10).wrapping_add(len));
-    fn_802e8bd8(ring + 0x18);
+    mwexit_critical_section(ring + 0x18);
     0
 }
 
@@ -2371,7 +2371,7 @@ pub unsafe fn fn_802e8c0c(ring: usize, src: usize, len: u32) -> u32 {
 /// 0 on success, `-1` when the used counter at `+0x10` is smaller than `len`.
 ///
 /// # Side effects
-/// * masks interrupts through [`fn_802e8ba8`] / [`fn_802e8bd8`];
+/// * masks interrupts through [`mwenter_critical_section`] / [`mwexit_critical_section`];
 /// * copies with `memcpy` (`0x80004364`);
 /// * updates the read cursor `+0x00`, free `+0x14` and used `+0x10`.
 ///
@@ -2380,11 +2380,11 @@ pub unsafe fn fn_802e8c0c(ring: usize, src: usize, len: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every load, store and branch is literal in the export.
-pub unsafe fn fn_802e8d14(ring: usize, dst: u32, len: u32) -> u32 {
+pub unsafe fn circle_buffer_read_bytes(ring: usize, dst: u32, len: u32) -> u32 {
     if platform::read_u32(ring + 0x10) < len {
         return 0xFFFF_FFFF;
     }
-    platform::in_frame(0x802E_8BA8, || fn_802e8ba8(ring + 0x18));
+    platform::in_frame(0x802E_8BA8, || mwenter_critical_section(ring + 0x18));
     let read_ptr = platform::read_u32(ring + 0x00);
     let base = platform::read_u32(ring + 0x08);
     let capacity = platform::read_u32(ring + 0x0C);
@@ -2407,7 +2407,7 @@ pub unsafe fn fn_802e8d14(ring: usize, dst: u32, len: u32) -> u32 {
     }
     platform::write_u32(ring + 0x14, platform::read_u32(ring + 0x14).wrapping_add(len));
     platform::write_u32(ring + 0x10, platform::read_u32(ring + 0x10).wrapping_sub(len));
-    fn_802e8bd8(ring + 0x18);
+    mwexit_critical_section(ring + 0x18);
     0
 }
 
@@ -2437,7 +2437,7 @@ pub unsafe fn fn_802e8d14(ring: usize, dst: u32, len: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the stamp, increment and error print are literal.
-pub unsafe fn fn_802ea820(buf: usize) -> u32 {
+pub unsafe fn trk_message_send(buf: usize) -> u32 {
     let mut seq = platform::read_u16(G_TX_SEQUENCE) as i16;
     if seq == 0 {
         seq = 1;
@@ -2479,7 +2479,7 @@ pub unsafe fn fn_802ea820(buf: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three stores; the three addresses are exactly `base + n*0x88C`.
-pub unsafe fn fn_802ea884() -> u32 {
+pub unsafe fn trk_initialize_message_buffers() -> u32 {
     platform::write_u32(TRK_BUFFER_POOL, 0);
     platform::write_u32(TRK_BUFFER_POOL + TRK_BUFFER_STRIDE, 0);
     platform::write_u32(TRK_BUFFER_POOL + 2 * TRK_BUFFER_STRIDE, 0);
@@ -2503,7 +2503,7 @@ pub unsafe fn fn_802ea884() -> u32 {
 /// 0 on success, `0x300` when no slot is free.
 ///
 /// # Side effects
-/// * resets the chosen slot via [`fn_802ea98c`];
+/// * resets the chosen slot via [`trkreset_buffer`];
 /// * stores `1` in its state word;
 /// * prints `"MetroTRK : ERROR : No buffer available"` on failure.
 ///
@@ -2512,15 +2512,15 @@ pub unsafe fn fn_802ea884() -> u32 {
 ///
 /// # Confidence
 /// high - the three-iteration scan and both out-stores are literal.
-pub unsafe fn fn_802ea8a4(index_out: usize, addr_out: usize) -> u32 {
+pub unsafe fn trk_get_free_buffer(index_out: usize, addr_out: usize) -> u32 {
     let mut status: u32 = 0x300;
     platform::write_u32(addr_out, 0);
     for index in 0..3_u32 {
-        let slot = fn_802ea940(index);
+        let slot = trkget_buffer(index);
         if platform::read_u32(slot) == 0 {
             // observed: the caller passes `keep_data = 1`, so the payload
             // bytes are left as they are and only the two length words clear.
-            fn_802ea98c(slot, 1);
+            trkreset_buffer(slot, 1);
             platform::write_u32(slot, 1);
             status = 0;
             platform::write_u32(addr_out, slot as u32);
@@ -2557,7 +2557,7 @@ pub unsafe fn fn_802ea8a4(index_out: usize, addr_out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one compare, one multiply-add.
-pub unsafe fn fn_802ea940(index: u32) -> usize {
+pub unsafe fn trkget_buffer(index: u32) -> usize {
     if index < 3 {
         TRK_BUFFER_POOL + index as usize * TRK_BUFFER_STRIDE
     } else {
@@ -2588,7 +2588,7 @@ pub unsafe fn fn_802ea940(index: u32) -> usize {
 ///
 /// # Confidence
 /// high - both guards and the store are literal.
-pub unsafe fn fn_802ea964(index: u32) {
+pub unsafe fn trk_release_buffer(index: u32) {
     if index == 0xFFFF_FFFF {
         return;
     }
@@ -2623,7 +2623,7 @@ pub unsafe fn fn_802ea964(index: u32) {
 ///
 /// # Confidence
 /// high - the two stores and the conditional wipe are literal.
-pub unsafe fn fn_802ea98c(buf: usize, keep_data: u32) {
+pub unsafe fn trkreset_buffer(buf: usize, keep_data: u32) {
     platform::write_u32(buf + 0x04, 0);
     platform::write_u32(buf + 0x08, 0);
     if keep_data != 0 {
@@ -2656,7 +2656,7 @@ pub unsafe fn fn_802ea98c(buf: usize, keep_data: u32) {
 ///
 /// # Confidence
 /// high - the bound and the two stores are literal.
-pub unsafe fn fn_802ea9b4(buf: usize, len: u32) -> u32 {
+pub unsafe fn trk_set_buffer_position(buf: usize, len: u32) -> u32 {
     if len < TRK_BUFFER_DATA_MAX + 1 {
         platform::write_u32(buf + 0x08, len);
         if platform::read_u32(buf + 0x04) < len {
@@ -2695,7 +2695,7 @@ pub unsafe fn fn_802ea9b4(buf: usize, len: u32) -> u32 {
 /// # Confidence
 /// high - the clamp, the single-byte special case and the two stores are
 /// literal.
-pub unsafe fn fn_802ea9e4(buf: usize, src: usize, len: u32) -> u32 {
+pub unsafe fn trk_append_buffer(buf: usize, src: usize, len: u32) -> u32 {
     let mut status: u32 = 0;
     let mut count = len;
     if count == 0 {
@@ -2742,7 +2742,7 @@ pub unsafe fn fn_802ea9e4(buf: usize, src: usize, len: u32) -> u32 {
 /// # Confidence
 /// medium - the load is literal; the word's role is inferred from
 /// `0x802EC0F4`, which treats non-zero as "exception handler installed".
-pub unsafe fn fn_802eb090() -> u32 {
+pub unsafe fn get_trkconnected() -> u32 {
     platform::read_u32(G_8042B054)
 }
 
@@ -2768,7 +2768,7 @@ pub unsafe fn fn_802eb090() -> u32 {
 ///
 /// # Confidence
 /// high - one load.
-pub unsafe fn fn_802ed2e4() -> u32 {
+pub unsafe fn trktarget_get_pc() -> u32 {
     platform::read_u32(G_804272C0)
 }
 
@@ -2794,8 +2794,8 @@ pub unsafe fn fn_802ed2e4() -> u32 {
 /// None.
 ///
 /// # Confidence
-/// high - one load; the same word is written by [`fn_802e95cc`].
-pub unsafe fn fn_802ed4e8() -> u32 {
+/// high - one load; the same word is written by [`trkinitialize_target`].
+pub unsafe fn trktarget_stopped() -> u32 {
     platform::read_u32(G_80427230)
 }
 
@@ -2821,7 +2821,7 @@ pub unsafe fn fn_802ed4e8() -> u32 {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_802ed4f8(value: u32) {
+pub unsafe fn trktarget_set_stopped(value: u32) {
     platform::write_u32(G_80427230, value);
 }
 
@@ -2847,7 +2847,7 @@ pub unsafe fn fn_802ed4f8(value: u32) {
 ///
 /// # Confidence
 /// high - one store plus `return 0`.
-pub unsafe fn fn_802ed508() -> u32 {
+pub unsafe fn trktarget_stop() -> u32 {
     platform::write_u32(G_80427230, 1);
     0
 }
@@ -2874,7 +2874,7 @@ pub unsafe fn fn_802ed508() -> u32 {
 ///
 /// # Confidence
 /// high - one store; the pointer use is visible in `0x802ECCB4`.
-pub unsafe fn fn_802ed91c(value: u32) {
+pub unsafe fn trktarget_set_input_pending_ptr(value: u32) {
     platform::write_u32(G_80427238, value);
 }
 
@@ -2901,7 +2901,7 @@ pub unsafe fn fn_802ed91c(value: u32) {
 ///
 /// # Confidence
 /// high - one `ori`.
-pub unsafe fn fn_802ed92c(value: u32) -> u32 {
+pub unsafe fn convert_address(value: u32) -> u32 {
     value | 0x8000_0000
 }
 
@@ -2928,13 +2928,13 @@ pub unsafe fn fn_802ed92c(value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - one byte store.
-pub unsafe fn fn_802ed9c4(value: u8) {
+pub unsafe fn set_use_serial_io(value: u8) {
     platform::write_u8(G_8042B060, value);
 }
 
 /// Reads the one-byte flag at `r13 - 0x4620`.
 ///
-/// In plain English: "return the byte flag written by [`fn_802ed9c4`]."
+/// In plain English: "return the byte flag written by [`set_use_serial_io`]."
 ///
 /// # Original
 /// - Ghidra: `FUN_802ed9cc` at `0x802ed9cc` (8 bytes)
@@ -2954,7 +2954,7 @@ pub unsafe fn fn_802ed9c4(value: u8) {
 ///
 /// # Confidence
 /// high - one byte load.
-pub unsafe fn fn_802ed9cc() -> u8 {
+pub unsafe fn get_use_serial_io() -> u8 {
     platform::read_u8(G_8042B060)
 }
 
@@ -2991,11 +2991,11 @@ const G_TRK_NOTIFY_SEQ: usize = 0x8042_B050;
 const FN_802E3998: usize = 0x802E_3998;
 
 /// `0x802E4324` - the wide-character append callback passed to
-/// [`FN_802E3998`] by [`fn_802e4390`].
+/// [`FN_802E3998`] by [`vswprintf`].
 const FN_802E4324: usize = 0x802E_4324;
 
 /// `0x802E9498` - flushes the loaded code segments to memory; translated in
-/// Wave 91 as [`fn_802e9498`], which [`fn_802eb1fc`] now calls directly.
+/// Wave 91 as [`trk_copy_vectors`], which [`trkdo_override`] now calls directly.
 
 /// Copy at most `len` bytes and NUL-pad the rest (MSL `strncpy`).
 ///
@@ -3023,7 +3023,7 @@ const FN_802E4324: usize = 0x802E_4324;
 ///
 /// # Confidence
 /// high - the copy-then-zero split is literal in the export.
-pub unsafe fn fn_802e19f8(dst: usize, src: usize, len: u32) {
+pub unsafe fn strncpy_802e19f8(dst: usize, src: usize, len: u32) {
     let mut i = 0_u32;
     while i < len {
         let c = platform::read_u8(src.wrapping_add(i as usize));
@@ -3063,7 +3063,7 @@ pub unsafe fn fn_802e19f8(dst: usize, src: usize, len: u32) {
 ///
 /// # Confidence
 /// high - the end scan and the copy loop are literal.
-pub unsafe fn fn_802e1a3c(dst: usize, src: usize) {
+pub unsafe fn strcat(dst: usize, src: usize) {
     let mut end = dst;
     while platform::read_u8(end) != 0 {
         end = end.wrapping_add(1);
@@ -3106,7 +3106,7 @@ pub unsafe fn fn_802e1a3c(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - the end scan, bounded copy and final terminator are literal.
-pub unsafe fn fn_802e1a68(dst: usize, src: usize, len: u32) {
+pub unsafe fn strncat(dst: usize, src: usize, len: u32) {
     let mut end = dst;
     while platform::read_u8(end) != 0 {
         end = end.wrapping_add(1);
@@ -3153,7 +3153,7 @@ pub unsafe fn fn_802e1a68(dst: usize, src: usize, len: u32) {
 /// # Confidence
 /// high - every comparison and the two exit conditions are literal; only the
 /// word-at-a-time unrolling is collapsed.
-pub unsafe fn fn_802e1ab4(lhs: usize, rhs: usize) -> i32 {
+pub unsafe fn strcmp_802e1ab4(lhs: usize, rhs: usize) -> i32 {
     let mut i = 0_usize;
     loop {
         let a = platform::read_u8(lhs.wrapping_add(i)) as i32;
@@ -3193,7 +3193,7 @@ pub unsafe fn fn_802e1ab4(lhs: usize, rhs: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the counter, comparison and both exits are literal.
-pub unsafe fn fn_802e1bd0(lhs: usize, rhs: usize, len: u32) -> i32 {
+pub unsafe fn strncmp(lhs: usize, rhs: usize, len: u32) -> i32 {
     let mut i = 0_u32;
     while i < len {
         let a = platform::read_u8(lhs.wrapping_add(i as usize)) as i32;
@@ -3232,7 +3232,7 @@ pub unsafe fn fn_802e1bd0(lhs: usize, rhs: usize, len: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the scan order and the `c == 0` rule are literal.
-pub unsafe fn fn_802e1c10(s: usize, c: u8) -> usize {
+pub unsafe fn strchr(s: usize, c: u8) -> usize {
     let mut p = s;
     loop {
         let ch = platform::read_u8(p);
@@ -3271,7 +3271,7 @@ pub unsafe fn fn_802e1c10(s: usize, c: u8) -> usize {
 ///
 /// # Confidence
 /// high - the `last` accumulator and the final `c == 0` test are literal.
-pub unsafe fn fn_802e1c40(s: usize, c: u8) -> usize {
+pub unsafe fn strrchr(s: usize, c: u8) -> usize {
     let mut p = s;
     let mut last = 0_usize;
     loop {
@@ -3317,7 +3317,7 @@ pub unsafe fn fn_802e1c40(s: usize, c: u8) -> usize {
 ///
 /// # Confidence
 /// high - the null / empty guards, outer scan and inner compare are literal.
-pub unsafe fn fn_802e1c88(haystack: usize, needle: usize) -> usize {
+pub unsafe fn strstr(haystack: usize, needle: usize) -> usize {
     if needle == 0 {
         return haystack;
     }
@@ -3376,7 +3376,7 @@ pub unsafe fn fn_802e1c88(haystack: usize, needle: usize) -> usize {
 ///
 /// # Confidence
 /// high - the clamp, the memcpy and the cursor update are literal.
-pub unsafe fn fn_802e14f4(buf: usize, src: usize, count: u32) -> u32 {
+pub unsafe fn string_write(buf: usize, src: usize, count: u32) -> u32 {
     let used = platform::read_u32(buf + 0x08);
     let limit = platform::read_u32(buf + 0x04);
     let mut n = limit.wrapping_sub(used);
@@ -3418,12 +3418,12 @@ pub unsafe fn fn_802e14f4(buf: usize, src: usize, count: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the single tail call and the left shift are literal.
-pub unsafe fn fn_802e21cc(dst: usize, src: usize, count: u32) {
+pub unsafe fn wmemcpy(dst: usize, src: usize, count: u32) {
     platform::call3(FN_80004364, dst as u32, src as u32, count.wrapping_shl(1));
 }
 
 /// Append wide characters to a bounded wide buffer (the callback used by
-/// [`fn_802e4390`]).
+/// [`vswprintf`]).
 ///
 /// In plain English: "copy as many wide characters as fit at the write cursor
 /// and advance it."
@@ -3442,14 +3442,14 @@ pub unsafe fn fn_802e21cc(dst: usize, src: usize, count: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_802e21cc`] for the copy and adds the copied count to `+0x08`.
+/// Calls [`wmemcpy`] for the copy and adds the copied count to `+0x08`.
 ///
 /// # Safety
 /// `base + cursor * 2` must have room for the copied characters.
 ///
 /// # Confidence
 /// high - the unsigned clamp and the cursor update are literal.
-pub unsafe fn fn_802e4324(buf: usize, src: usize, count: u32) {
+pub unsafe fn w_string_write(buf: usize, src: usize, count: u32) {
     let used = platform::read_u32(buf + 0x08);
     let limit = platform::read_u32(buf + 0x04);
     let mut n = limit.wrapping_sub(used);
@@ -3457,7 +3457,7 @@ pub unsafe fn fn_802e4324(buf: usize, src: usize, count: u32) {
         n = count;
     }
     let dst = (platform::read_u32(buf) as usize).wrapping_add((used as usize) * 2);
-    fn_802e21cc(dst, src, n);
+    wmemcpy(dst, src, n);
     platform::write_u32(
         buf + 0x08,
         platform::read_u32(buf + 0x08).wrapping_add(n),
@@ -3484,7 +3484,7 @@ pub unsafe fn fn_802e4324(buf: usize, src: usize, count: u32) {
 ///
 /// # Side effects
 /// Writes a terminating 0 wide character at `dst + ret` (or at the last slot
-/// on truncation), and appends through [`fn_802e4324`].
+/// on truncation), and appends through [`w_string_write`].
 ///
 /// # Safety
 /// `dst..dst+count` must be writable and `count > 0`; the forwarded arguments
@@ -3493,7 +3493,7 @@ pub unsafe fn fn_802e4324(buf: usize, src: usize, count: u32) {
 /// # Confidence
 /// high - the three-word state, the driver call and both terminator branches
 /// are literal. The `count == 0` underflow is preserved as in the original.
-pub unsafe fn fn_802e4390(dst: usize, count: u32, arg_a: u32, arg_b: u32) -> i32 {
+pub unsafe fn vswprintf(dst: usize, count: u32, arg_a: u32, arg_b: u32) -> i32 {
     let mut state = crate::platform::GuestLocal::new( [0_u32; 3]);
     state[0] = dst as u32;
     state[1] = count;
@@ -3542,7 +3542,7 @@ pub unsafe fn fn_802e4390(dst: usize, count: u32, arg_a: u32, arg_b: u32) -> i32
 ///
 /// # Confidence
 /// high - one increment and one compare in the loop.
-pub unsafe fn fn_802e441c(s: usize) -> i32 {
+pub unsafe fn wcslen(s: usize) -> i32 {
     let mut len = 0_usize;
     while platform::read_u16(s.wrapping_add(len * 2)) != 0 {
         len += 1;
@@ -3573,7 +3573,7 @@ pub unsafe fn fn_802e441c(s: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the copy-until-zero loop is literal.
-pub unsafe fn fn_802e4438(dst: usize, src: usize) {
+pub unsafe fn wcscpy(dst: usize, src: usize) {
     let mut i = 0_usize;
     loop {
         let c = platform::read_u16(src.wrapping_add(i * 2));
@@ -3610,7 +3610,7 @@ pub unsafe fn fn_802e4438(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - the copy / pad split is literal.
-pub unsafe fn fn_802e4454(dst: usize, src: usize, len: u32) {
+pub unsafe fn wcsncpy(dst: usize, src: usize, len: u32) {
     let mut i = 0_u32;
     while i < len {
         let c = platform::read_u16(src.wrapping_add(i as usize * 2));
@@ -3650,7 +3650,7 @@ pub unsafe fn fn_802e4454(dst: usize, src: usize, len: u32) {
 ///
 /// # Confidence
 /// high - the compare and both exits are literal; characters are unsigned.
-pub unsafe fn fn_802e4498(lhs: usize, rhs: usize) -> i32 {
+pub unsafe fn wcscmp(lhs: usize, rhs: usize) -> i32 {
     let mut i = 0_usize;
     loop {
         let a = platform::read_u16(lhs.wrapping_add(i * 2)) as i32;
@@ -3688,7 +3688,7 @@ pub unsafe fn fn_802e4498(lhs: usize, rhs: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the scan order and the `c == 0` rule are literal.
-pub unsafe fn fn_802e44cc(s: usize, c: u16) -> usize {
+pub unsafe fn wcschr(s: usize, c: u16) -> usize {
     let mut p = s;
     loop {
         let ch = platform::read_u16(p);
@@ -3719,16 +3719,16 @@ pub unsafe fn fn_802e44cc(s: usize, c: u16) -> usize {
 ///
 /// # Side effects
 /// Clears the in-use word of the slot named at `event + 0x08`, via
-/// [`fn_802ea964`].
+/// [`trk_release_buffer`].
 ///
 /// # Safety
 /// `event + 0x08` must be readable and hold a valid slot index or -1.
 ///
 /// # Confidence
-/// high - one load and one tail call; [`fn_802e8e90`] already passes its
+/// high - one load and one tail call; [`trk_nub_main_loop`] already passes its
 /// event scratch here.
-pub unsafe fn fn_802e9be4(event: usize) {
-    fn_802ea964(platform::read_u32(event + 0x08));
+pub unsafe fn trkdestruct_event(event: usize) {
+    trk_release_buffer(platform::read_u32(event + 0x08));
 }
 
 /// Read bytes out of a message-buffer payload.
@@ -3760,7 +3760,7 @@ pub unsafe fn fn_802e9be4(event: usize) {
 /// # Confidence
 /// high - the zero-count exit, the unsigned clamp and the cursor update are
 /// literal.
-pub unsafe fn fn_802eaa88(buf: usize, dst: usize, count: u32) -> u32 {
+pub unsafe fn trk_read_buffer(buf: usize, dst: usize, count: u32) -> u32 {
     if count == 0 {
         return 0;
     }
@@ -3810,7 +3810,7 @@ pub unsafe fn fn_802eaa88(buf: usize, dst: usize, count: u32) -> u32 {
 /// # Confidence
 /// high - both byte-order branches, the one-byte special case and the two
 /// stores are literal.
-pub unsafe fn fn_802eab18(buf: usize, value: u32) -> u32 {
+pub unsafe fn trkappend_buffer1_ui32(buf: usize, value: u32) -> u32 {
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let bytes = crate::platform::GuestLocal::new( if big_endian {
         value.to_be_bytes()
@@ -3862,7 +3862,7 @@ pub unsafe fn fn_802eab18(buf: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the per-byte bound test and the two counters are literal.
-pub unsafe fn fn_802eacdc(buf: usize, src: usize, count: u32) -> i32 {
+pub unsafe fn trkappend_buffer_ui8(buf: usize, src: usize, count: u32) -> i32 {
     let mut status = 0_i32;
     let mut i = 0_u32;
     while i < count {
@@ -3915,7 +3915,7 @@ pub unsafe fn fn_802eacdc(buf: usize, src: usize, count: u32) -> i32 {
 /// # Confidence
 /// high - the per-word byte-order branch, clamp and counter update are
 /// literal.
-pub unsafe fn fn_802ead40(buf: usize, words: usize, count: u32) -> i32 {
+pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32 {
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
@@ -3973,7 +3973,7 @@ pub unsafe fn fn_802ead40(buf: usize, words: usize, count: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the temp-buffer choice and the exact reverse order are literal.
-pub unsafe fn fn_802eae30(buf: usize, dst: usize) -> i32 {
+pub unsafe fn trkread_buffer1_ui64(buf: usize, dst: usize) -> i32 {
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut tmp = crate::platform::GuestLocal::new( [0_u8; 8]);
     let target = if big_endian {
@@ -4030,7 +4030,7 @@ pub unsafe fn fn_802eae30(buf: usize, dst: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the one-byte copy and the empty/full test are literal.
-pub unsafe fn fn_802eaf10(buf: usize, dst: usize, count: u32) -> i32 {
+pub unsafe fn trkread_buffer_ui8(buf: usize, dst: usize, count: u32) -> i32 {
     let mut status = 0_i32;
     let mut i = 0_u32;
     while i < count {
@@ -4082,7 +4082,7 @@ pub unsafe fn fn_802eaf10(buf: usize, dst: usize, count: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the temp-buffer choice, clamp and reverse order are literal.
-pub unsafe fn fn_802eafa8(buf: usize, dst: usize, count: u32) -> i32 {
+pub unsafe fn trkread_buffer_ui32(buf: usize, dst: usize, count: u32) -> i32 {
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
@@ -4137,7 +4137,7 @@ pub unsafe fn fn_802eafa8(buf: usize, dst: usize, count: u32) -> i32 {
 /// # Side effects
 /// * writes 1 to [`G_8042B054`];
 /// * bumps [`G_TRK_NOTIFY_SEQ`] by 2 and stamps `old + 1` at header `+0x0C`;
-/// * sends 0x40 bytes through the handler trampoline [`fn_802e98f0`].
+/// * sends 0x40 bytes through the handler trampoline [`trk_write_uartn`].
 ///
 /// # Safety
 /// The handler slot behind `0x802E98F0` must be installed.
@@ -4145,7 +4145,7 @@ pub unsafe fn fn_802eafa8(buf: usize, dst: usize, count: u32) -> i32 {
 /// # Confidence
 /// medium - the header fields and sequence arithmetic are literal; the
 /// `0x80` command name is `// inferred:` from the MetroTRK notification set.
-pub unsafe fn fn_802eb098() -> u32 {
+pub unsafe fn trk_do_connect() -> u32 {
     platform::write_u32(G_8042B054, 1);
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
@@ -4183,9 +4183,9 @@ pub unsafe fn fn_802eb098() -> u32 {
 ///
 /// # Side effects
 /// * writes 0 to [`G_8042B054`];
-/// * sends 0x40 bytes through [`fn_802e98f0`];
-/// * fills a 12-byte event with [`fn_802e9bcc`] and queues it with
-///   [`fn_802e9b00`].
+/// * sends 0x40 bytes through [`trk_write_uartn`];
+/// * fills a 12-byte event with [`trkconstruct_event`] and queues it with
+///   [`trkpost_event`].
 ///
 /// # Safety
 /// The handler slot behind `0x802E98F0` must be installed.
@@ -4193,7 +4193,7 @@ pub unsafe fn fn_802eb098() -> u32 {
 /// # Confidence
 /// medium - the flag store, header and event calls are literal; the command
 /// name is `// inferred:`.
-pub unsafe fn fn_802eb108() -> u32 {
+pub unsafe fn trkdo_disconnect() -> u32 {
     platform::write_u32(G_8042B054, 0);
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
@@ -4211,8 +4211,8 @@ pub unsafe fn fn_802eb108() -> u32 {
     );
     let _ = platform::call2(FN_802E98F0, base as u32, 0x40);
     let mut event = crate::platform::GuestLocal::new( [0_u32; 4]);
-    fn_802e9bcc(event.as_mut_ptr() as usize, 1);
-    let _ = platform::in_frame(0x802E_9B00, || fn_802e9b00(event.as_ptr() as usize));
+    trkconstruct_event(event.as_mut_ptr() as usize, 1);
+    let _ = platform::in_frame(0x802E_9B00, || trkpost_event(event.as_ptr() as usize));
     0
 }
 
@@ -4233,7 +4233,7 @@ pub unsafe fn fn_802eb108() -> u32 {
 ///
 /// # Side effects
 /// * bumps [`G_TRK_NOTIFY_SEQ`] by 2 and sends 0x40 bytes;
-/// * calls [`fn_802e9614`].
+/// * calls [`trkreset`].
 ///
 /// # Safety
 /// The handler slot behind `0x802E98F0` must be installed.
@@ -4241,7 +4241,7 @@ pub unsafe fn fn_802eb108() -> u32 {
 /// # Confidence
 /// medium - the identical header code and the tail call are literal; the
 /// command name is `// inferred:`.
-pub unsafe fn fn_802eb190() -> u32 {
+pub unsafe fn trkdo_reset() -> u32 {
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
     platform::call3(FN_802E90B8, base as u32, 0, 0x40);
@@ -4257,7 +4257,7 @@ pub unsafe fn fn_802eb190() -> u32 {
         platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(2),
     );
     let _ = platform::call2(FN_802E98F0, base as u32, 0x40);
-    fn_802e9614();
+    trkreset();
     0
 }
 
@@ -4278,7 +4278,7 @@ pub unsafe fn fn_802eb190() -> u32 {
 ///
 /// # Side effects
 /// * bumps [`G_TRK_NOTIFY_SEQ`] by 2 and sends 0x40 bytes;
-/// * calls [`fn_802e9498`], which writes back and invalidates the loaded
+/// * calls [`trk_copy_vectors`], which writes back and invalidates the loaded
 ///   code segments.
 ///
 /// # Safety
@@ -4288,7 +4288,7 @@ pub unsafe fn fn_802eb190() -> u32 {
 /// # Confidence
 /// medium - the header code and the flush call are literal; the command name
 /// is `// inferred:`.
-pub unsafe fn fn_802eb1fc() -> u32 {
+pub unsafe fn trkdo_override() -> u32 {
     let mut header = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = header.as_mut_ptr() as usize;
     platform::call3(FN_802E90B8, base as u32, 0, 0x40);
@@ -4304,7 +4304,7 @@ pub unsafe fn fn_802eb1fc() -> u32 {
         platform::read_u32(G_TRK_NOTIFY_SEQ).wrapping_add(2),
     );
     let _ = platform::call2(FN_802E98F0, base as u32, 0x40);
-    platform::in_frame(0x802E_9498, || fn_802e9498());
+    platform::in_frame(0x802E_9498, || trk_copy_vectors());
     0
 }
 
@@ -4335,24 +4335,24 @@ const G_ERRNO: usize = 0x8042_AFE8;
 const FN_802E1CF4: usize = 0x802E_1CF4;
 
 /// `0x802E18B0` - the fetch callback handed to [`FN_802E1CF4`] by
-/// [`fn_802e2108`]: reads one `char` from the cursor word.
+/// [`atoi_802e2108`]: reads one `char` from the cursor word.
 ///
 /// # Original
 /// - Ghidra: `&LAB_802e18b0` in `802e2108_FUN_802e2108.c`
 const FN_802E18B0: usize = 0x802E_18B0;
 
-/// `0x8022863C` - callee of [`fn_802e8ae8`]; `// unknown:` the export does not
+/// `0x8022863C` - callee of [`gdev_cc_post_stop`]; `// unknown:` the export does not
 /// show the body (it is outside this bucket).
 const FN_8022863C: usize = 0x8022_863C;
 
 /// `0x802E9940` / `0x802E992C` - the two handler-table trampolines re-armed by
-/// the interrupt teardown [`fn_802ea4c4`].
+/// the interrupt teardown [`trktarget_continue`].
 const FN_802E9940: usize = 0x802E_9940;
 const FN_802E992C: usize = 0x802E_992C;
 
 /// `0x802E8E1C` - `dcbst` / `dcbf` / `sync` / `icbi` cache-range flush.
 ///
-/// Wave 106 translated the body as [`fn_802e8e1c`], so the callers below use it
+/// Wave 106 translated the body as [`trk_flush_cache`], so the callers below use it
 /// directly; the constant is kept for reference.
 ///
 /// # Original
@@ -4361,7 +4361,7 @@ const FN_802E992C: usize = 0x802E_992C;
 const FN_802E8E1C: usize = 0x802E_8E1C;
 
 /// `0x802E9EA0` - the chunked request/reply transfer loop used by the D0/D1
-/// block requests. Wave 91 translated it as [`fn_802e9ea0`], so the D0/D1
+/// block requests. Wave 91 translated it as [`trk_supp_access_file`], so the D0/D1
 /// branch below calls it directly.
 ///
 /// # Original
@@ -4369,8 +4369,8 @@ const FN_802E8E1C: usize = 0x802E_8E1C;
 /// - Evidence: `work/ghidra/main-gb/export/802e9ea0_FUN_802e9ea0.c`
 
 /// D2 / D3 / D4 request senders. Wave 68 skipped their bodies; Wave 91
-/// translated all three as [`fn_802ea1bc`], [`fn_802ea2d4`] and
-/// [`fn_802ea3b8`], which the ladder below calls directly.
+/// translated all three as [`handle_open_file_support_request`], [`handle_close_file_support_request`] and
+/// [`handle_position_file_support_request`], which the ladder below calls directly.
 
 /// `0x802EC374` - copies a byte block between the host buffer and a target
 /// address (direction selected by its last argument). Used by the read/write
@@ -4390,8 +4390,8 @@ const FN_802EC85C: usize = 0x802E_C85C;
 const G_80351620: usize = 0x8035_1620;
 const G_80351628: usize = 0x8035_1628;
 
-/// Watchpoint / breakpoint state words used by [`fn_802ed0c4`],
-/// [`fn_802ed1e8`], [`fn_802ed270`] and [`fn_802ed2f4`].
+/// Watchpoint / breakpoint state words used by [`trktarget_check_step`],
+/// [`trktarget_single_step`], [`trktarget_step_out_of_range`] and [`trktarget_support_request`].
 ///
 /// * `0x804270D8` - "single-step / watch armed" flag;
 /// * `0x804270DC` - comparison kind (0 = count down, 1 = address range,
@@ -4410,7 +4410,7 @@ const G_804270E8: usize = 0x8042_70E8;
 const G_80427438: usize = 0x8042_7438;
 const G_80427538: usize = 0x8042_7538;
 
-/// The exception-frame words read by [`fn_802ed2f4`]: `0x80427250` request
+/// The exception-frame words read by [`trktarget_support_request`]: `0x80427250` request
 /// code, `0x80427254` buffer pointer, `0x80427258` byte count, `0x8042724C`
 /// reply status, `0x804272C0` saved PC.
 const G_8042724C: usize = 0x8042_724C;
@@ -4419,11 +4419,11 @@ const G_80427254: usize = 0x8042_7254;
 const G_80427258: usize = 0x8042_7258;
 
 /// `0x80427188` - the data word handed to a patched function by
-/// [`fn_802ed8b4`]; it sits in the saved-GPR block at [`TRK_GPR_CONTEXT`].
+/// [`trkppcaccess_special_reg`]; it sits in the saved-GPR block at [`TRK_GPR_CONTEXT`].
 const G_80427188: usize = 0x8042_7188;
 
 /// `0x800000DC` / `0x800000E4` - the OS thread-queue head and the current
-/// thread pointer, walked by [`fn_802ed934`].
+/// thread pointer, walked by [`get_thread_info`].
 ///
 /// `// inferred:` the 0x2FC stride and the `0x80000000` tag are not in the
 /// export; the walk itself is.
@@ -4432,7 +4432,7 @@ const G_800000E4: usize = 0x8000_00E4;
 
 /// `0x802FE308` / `0x802FE30C` - the cached address window, and
 /// `0x802FE310` / `0x802FE314` the per-mode "window present" flags, tested by
-/// [`fn_802ec1b0`].
+/// [`trkvalid_memory32`].
 ///
 /// # Original
 /// - Ghidra: `DAT_802fe308` .. `DAT_802fe314` in `802ec1b0_FUN_802ec1b0.c`
@@ -4442,7 +4442,7 @@ const G_CACHE_FLAG_READ: usize = 0x802F_E310;
 const G_CACHE_FLAG_WRITE: usize = 0x802F_E314;
 
 /// The three format strings printed by the serial-option handler
-/// [`fn_802ebf48`].
+/// [`trkdo_set_option`].
 ///
 /// # Original
 /// - Ghidra: `s_MetroTRK_Option___SerialIO___803515f0`,
@@ -4476,7 +4476,7 @@ const STR_ENABLE_8035160F: usize = 0x8035_160F;
 /// # Confidence
 /// high - the export's aligned word-at-a-time fast path writes exactly the
 /// same bytes as this loop (same collapse as `strcmp` in Wave 68).
-pub unsafe fn fn_802e1938(dst: usize, src: usize) {
+pub unsafe fn strcpy(dst: usize, src: usize) {
     let mut i = 0_usize;
     loop {
         let c = platform::read_u8(src.wrapping_add(i));
@@ -4515,7 +4515,7 @@ pub unsafe fn fn_802e1938(dst: usize, src: usize) {
 /// medium - the clamp, the sign test and the `ERANGE` store are literal; the
 /// two status words mean "sign" and "stopped on NUL", which is inferred from
 /// the arithmetic (`// inferred:`).
-pub unsafe fn fn_802e2108(s: usize) -> u32 {
+pub unsafe fn atoi_802e2108(s: usize) -> u32 {
     // observed 0x802E2134 `stw r3,0x18(r1)` + 0x802E2144 `stw r0,0x1c(r1)` with
     // `r6 = r1+0x18`: the callback 0x802E18B0 reads and writes the `+4` word.
     let mut cursor = crate::platform::GuestLocal::new( [s as u32, 0u32]);
@@ -4572,7 +4572,7 @@ pub unsafe fn fn_802e2108(s: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the count guard, the compare and the 2-byte stride are literal.
-pub unsafe fn fn_802e21d4(s: usize, ch: u32, count: u32) -> usize {
+pub unsafe fn wmemchr(s: usize, ch: u32, count: u32) -> usize {
     let mut cur = s;
     let mut left = count;
     loop {
@@ -4611,7 +4611,7 @@ pub unsafe fn fn_802e21d4(s: usize, ch: u32, count: u32) -> usize {
 /// # Confidence
 /// medium - the call and the zero return are literal; the callee's role is
 /// unknown.
-pub unsafe fn fn_802e8ae8() -> u32 {
+pub unsafe fn gdev_cc_post_stop() -> u32 {
     platform::call0(FN_8022863C);
     0
 }
@@ -4642,7 +4642,7 @@ pub unsafe fn fn_802e8ae8() -> u32 {
 /// high - the export's two-bytes-per-pass read-modify-write sequence touches
 /// the same bytes in the same order as this loop; only the word-sized accesses
 /// are collapsed.
-pub unsafe fn fn_802e8f7c(dst: usize, src: usize, len: u32) {
+pub unsafe fn trk_memcpy(dst: usize, src: usize, len: u32) {
     let mut i = 0_u32;
     while i < len {
         let byte = platform::read_u8(src.wrapping_add(i as usize));
@@ -4677,7 +4677,7 @@ pub unsafe fn fn_802e8f7c(dst: usize, src: usize, len: u32) {
 /// # Confidence
 /// high - `param_2 & 0xff` is masked in the export and every store writes it;
 /// the four-at-a-time unrolled path writes the same bytes.
-pub unsafe fn fn_802e90b8(dst: usize, value: u32, len: u32) {
+pub unsafe fn trk_memset(dst: usize, value: u32, len: u32) {
     let byte = (value & 0xFF) as u8;
     let mut i = 0_u32;
     while i < len {
@@ -4703,28 +4703,28 @@ pub unsafe fn fn_802e90b8(dst: usize, value: u32, len: u32) {
 /// The handler's status word, or `0x500` for an unknown command.
 ///
 /// # Side effects
-/// Resets the buffer cursor through [`fn_802ea9b4`] and runs one handler.
+/// Resets the buffer cursor through [`trk_set_buffer_position`] and runs one handler.
 ///
 /// # Safety
 /// `buf` must be a valid message buffer whose command byte is readable.
 ///
 /// # Confidence
 /// high - every case value and target is literal in the export.
-pub unsafe fn fn_802e91e0(buf: usize) -> u32 {
-    fn_802ea9b4(buf, 0);
+pub unsafe fn trk_dispatch_message(buf: usize) -> u32 {
+    trk_set_buffer_position(buf, 0);
     match platform::read_u8(buf + 0x10) {
-        1 => platform::in_frame(0x802E_B098, || fn_802eb098()),
-        2 => platform::in_frame(0x802E_B108, || fn_802eb108()),
-        3 => platform::in_frame(0x802E_B190, || fn_802eb190()),
-        7 => platform::in_frame(0x802E_B1FC, || fn_802eb1fc()),
-        0x10 => fn_802eb268(buf),
-        0x11 => fn_802eb49c(buf),
-        0x12 => platform::in_frame(0x802E_B6AC, || fn_802eb6ac(buf)),
-        0x13 => platform::in_frame(0x802E_B8A8, || fn_802eb8a8(buf)),
-        0x17 => platform::in_frame(0x802E_BF48, || fn_802ebf48(buf)),
-        0x18 => platform::in_frame(0x802E_BB48, || fn_802ebb48(buf)),
-        0x19 => platform::in_frame(0x802E_BC0C, || fn_802ebc0c(buf)),
-        0x1A => platform::in_frame(0x802E_BE90, || fn_802ebe90(buf)),
+        1 => platform::in_frame(0x802E_B098, || trk_do_connect()),
+        2 => platform::in_frame(0x802E_B108, || trkdo_disconnect()),
+        3 => platform::in_frame(0x802E_B190, || trkdo_reset()),
+        7 => platform::in_frame(0x802E_B1FC, || trkdo_override()),
+        0x10 => trkdo_read_memory(buf),
+        0x11 => trkdo_write_memory(buf),
+        0x12 => platform::in_frame(0x802E_B6AC, || trkdo_read_registers(buf)),
+        0x13 => platform::in_frame(0x802E_B8A8, || trkdo_write_registers(buf)),
+        0x17 => platform::in_frame(0x802E_BF48, || trkdo_set_option(buf)),
+        0x18 => platform::in_frame(0x802E_BB48, || trkdo_continue(buf)),
+        0x19 => platform::in_frame(0x802E_BC0C, || trkdo_step(buf)),
+        0x1A => platform::in_frame(0x802E_BE90, || trkdo_stop(buf)),
         _ => 0x500,
     }
 }
@@ -4758,7 +4758,7 @@ pub unsafe fn fn_802e91e0(buf: usize) -> u32 {
 /// # Confidence
 /// high - the two-word local layout and both byte orders are literal; the
 /// unused `r4` is visible as unreferenced in the export.
-pub unsafe fn fn_802eabe8(buf: usize, _reg: u32, hi: u32, lo: u32) -> u32 {
+pub unsafe fn trkappend_buffer1_ui64(buf: usize, _reg: u32, hi: u32, lo: u32) -> u32 {
     let value = ((hi as u64) << 32) | lo as u64;
     let bytes = crate::platform::GuestLocal::new( if platform::read_u32(G_TRK_BIG_ENDIAN) == 0 {
         value.to_le_bytes()
@@ -4777,7 +4777,7 @@ pub unsafe fn fn_802eabe8(buf: usize, _reg: u32, hi: u32, lo: u32) -> u32 {
     if n == 1 {
         platform::write_u8(dst, bytes[0]);
     } else {
-        fn_802e8f7c(dst, bytes.as_ptr() as usize, n);
+        trk_memcpy(dst, bytes.as_ptr() as usize, n);
     }
     let new_used = platform::read_u32(buf + 0x08).wrapping_add(n);
     platform::write_u32(buf + 0x08, new_used);
@@ -4801,18 +4801,18 @@ pub unsafe fn fn_802eabe8(buf: usize, _reg: u32, hi: u32, lo: u32) -> u32 {
 /// Always 0.
 ///
 /// # Side effects
-/// Clears [`G_80427230`] through [`fn_802ed4f8`], runs the two trampolines
-/// `0x802E9940` / `0x802E992C` and the exception epilogue [`fn_802eccb4`].
+/// Clears [`G_80427230`] through [`trktarget_set_stopped`], runs the two trampolines
+/// `0x802E9940` / `0x802E992C` and the exception epilogue [`trkswap_and_go`].
 ///
 /// # Safety
 /// The handler slots must be initialised.
 ///
 /// # Confidence
 /// high - the four calls and the zero return are literal.
-pub unsafe fn fn_802ea4c4() -> u32 {
-    fn_802ed4f8(0);
+pub unsafe fn trktarget_continue() -> u32 {
+    trktarget_set_stopped(0);
     platform::call0(FN_802E9940);
-    let _ = fn_802eccb4();
+    let _ = trkswap_and_go();
     platform::call0(FN_802E992C);
     0
 }
@@ -4842,7 +4842,7 @@ pub unsafe fn fn_802ea4c4() -> u32 {
 ///
 /// # Confidence
 /// high - the wrap test, the two window bounds and the flag pair are literal.
-pub unsafe fn fn_802ec1b0(start: u32, len: u32, which: u32) -> i32 {
+pub unsafe fn trkvalid_memory32(start: u32, len: u32, which: u32) -> i32 {
     let end = start.wrapping_add(len).wrapping_sub(1);
     if end < start {
         return 0x700;
@@ -4859,11 +4859,11 @@ pub unsafe fn fn_802ec1b0(start: u32, len: u32, which: u32) -> i32 {
     let mut result = 0;
     let low = platform::read_u32(G_CACHE_LO);
     if start < low {
-        result = platform::in_frame(0x802E_C1B0, || fn_802ec1b0(start, low - start, which));
+        result = platform::in_frame(0x802E_C1B0, || trkvalid_memory32(start, low - start, which));
     }
     let high = platform::read_u32(G_CACHE_HI);
     if result == 0 && high < end {
-        result = platform::in_frame(0x802E_C1B0, || fn_802ec1b0(high, end.wrapping_sub(high), which));
+        result = platform::in_frame(0x802E_C1B0, || trkvalid_memory32(high, end.wrapping_sub(high), which));
     }
     result
 }
@@ -4885,7 +4885,7 @@ pub unsafe fn fn_802ec1b0(start: u32, len: u32, which: u32) -> i32 {
 ///
 /// # Side effects
 /// Copies four bytes out of the target at `0x80351620`, prints a 0x40-byte
-/// header and appends it through [`fn_802eacdc`].
+/// header and appends it through [`trkappend_buffer_ui8`].
 ///
 /// # Safety
 /// `buf` must be a valid slot and the block-transfer helper must be able to
@@ -4895,10 +4895,10 @@ pub unsafe fn fn_802ec1b0(start: u32, len: u32, which: u32) -> i32 {
 /// medium - the header fields and the copy are literal; the roles of
 /// `0x80351620` (PC) and `0x80351628` (status) are `// inferred:` from the
 /// exception-frame layout.
-pub unsafe fn fn_802ed028(buf: usize) {
+pub unsafe fn trktarget_add_exception_info(buf: usize) {
     let mut msg = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let base = msg.as_mut_ptr() as usize;
-    fn_802e90b8(base, 0, 0x40);
+    trk_memset(base, 0, 0x40);
     platform::write_u32(base, 0x40);
     platform::write_u8(base + 0x04, 0x91);
     let pc = platform::read_u32(G_80351620);
@@ -4915,7 +4915,7 @@ pub unsafe fn fn_802ed028(buf: usize) {
     );
     platform::write_u32(base + 0x10, platform::read_u16(G_80351628) as u32);
     platform::write_u32(base + 0x0C, *value);
-    fn_802eacdc(buf, base, 0x40);
+    trkappend_buffer_ui8(buf, base, 0x40);
 }
 
 /// Re-evaluate the data-breakpoint condition after an exception.
@@ -4936,7 +4936,7 @@ pub unsafe fn fn_802ed028(buf: usize) {
 ///
 /// # Side effects
 /// * writes [`G_804270D8`], [`G_80427438`], [`G_804270E0`];
-/// * calls [`fn_802ed4f8`] on the re-arm path.
+/// * calls [`trktarget_set_stopped`] on the re-arm path.
 ///
 /// # Safety
 /// Only global reads and writes; the exception frame must be initialised.
@@ -4944,7 +4944,7 @@ pub unsafe fn fn_802ed028(buf: usize) {
 /// # Confidence
 /// high - every mask (`0xFFFFFBFF` / `0x8000`, `0xFFFF7BFF` / `0x400`) and
 /// both comparison branches are literal.
-pub unsafe fn fn_802ed0c4() -> i32 {
+pub unsafe fn trktarget_check_step() -> i32 {
     if platform::read_u32(G_804270D8) != 0 {
         let mut disarm = true;
         if (platform::read_u32(G_80427538) & 0xFFFF) == 0xD00 {
@@ -4979,7 +4979,7 @@ pub unsafe fn fn_802ed0c4() -> i32 {
                     platform::read_u32(G_804270E0).wrapping_sub(1),
                 );
             }
-            fn_802ed4f8(0);
+            trktarget_set_stopped(0);
         }
     }
     platform::read_u32(G_804270D8) as i32
@@ -5003,7 +5003,7 @@ pub unsafe fn fn_802ed0c4() -> i32 {
 ///
 /// # Side effects
 /// Writes [`G_804270DC`] (0), [`G_80427438`], [`G_804270D8`] and
-/// [`G_804270E0`], then calls [`fn_802ed4f8`].
+/// [`G_804270E0`], then calls [`trktarget_set_stopped`].
 ///
 /// # Safety
 /// None beyond the global writes.
@@ -5011,7 +5011,7 @@ pub unsafe fn fn_802ed0c4() -> i32 {
 /// # Confidence
 /// high - the two mask constants, the `param_1 - 1` store and the `0x703`
 /// rejection are literal.
-pub unsafe fn fn_802ed1e8(param_1: u32, param_2: u32) -> u32 {
+pub unsafe fn trktarget_single_step(param_1: u32, param_2: u32) -> u32 {
     if param_2 != 0 {
         return 0x703;
     }
@@ -5022,7 +5022,7 @@ pub unsafe fn fn_802ed1e8(param_1: u32, param_2: u32) -> u32 {
     );
     platform::write_u32(G_804270D8, 1);
     platform::write_u32(G_804270E0, param_1.wrapping_sub(1));
-    fn_802ed4f8(0);
+    trktarget_set_stopped(0);
     0
 }
 
@@ -5045,15 +5045,15 @@ pub unsafe fn fn_802ed1e8(param_1: u32, param_2: u32) -> u32 {
 ///
 /// # Side effects
 /// Writes [`G_804270DC`] (1), [`G_80427438`], [`G_804270D8`],
-/// [`G_804270E4`], [`G_804270E8`], then calls [`fn_802ed4f8`].
+/// [`G_804270E4`], [`G_804270E8`], then calls [`trktarget_set_stopped`].
 ///
 /// # Safety
 /// None beyond the global writes.
 ///
 /// # Confidence
-/// high - the range words, the same two masks as [`fn_802ed1e8`] and the
+/// high - the range words, the same two masks as [`trktarget_single_step`] and the
 /// `0x703` rejection are literal.
-pub unsafe fn fn_802ed270(low: u32, high: u32, mode: i32) -> u32 {
+pub unsafe fn trktarget_step_out_of_range(low: u32, high: u32, mode: i32) -> u32 {
     if mode != 0 {
         return 0x703;
     }
@@ -5065,7 +5065,7 @@ pub unsafe fn fn_802ed270(low: u32, high: u32, mode: i32) -> u32 {
     platform::write_u32(G_804270D8, 1);
     platform::write_u32(G_804270E4, low);
     platform::write_u32(G_804270E8, high);
-    fn_802ed4f8(0);
+    trktarget_set_stopped(0);
     0
 }
 
@@ -5097,9 +5097,9 @@ pub unsafe fn fn_802ed270(low: u32, high: u32, mode: i32) -> u32 {
 /// # Confidence
 /// high - the opcode constant, the flush length and the indirect call with
 /// `&DAT_80427188` are literal.
-pub unsafe fn fn_802ed8b4(param_1: u32, code: usize, _mode: u32) -> u32 {
+pub unsafe fn trkppcaccess_special_reg(param_1: u32, code: usize, _mode: u32) -> u32 {
     platform::write_u32(code + 0x24, 0x4E80_0020);
-    fn_802e8e1c(code as u32, 0x28);
+    trk_flush_cache(code as u32, 0x28);
     platform::call2(code, param_1, G_80427188 as u32);
     0
 }
@@ -5131,7 +5131,7 @@ pub unsafe fn fn_802ed8b4(param_1: u32, code: usize, _mode: u32) -> u32 {
 /// medium - the queue walk, the `0x2FC` stride and the three early exits are
 /// literal; the `0x80000000` tag and the pointer roles are `// inferred:`
 /// from the OS thread-queue layout.
-pub unsafe fn fn_802ed934(out_count: usize, out_index: usize) {
+pub unsafe fn get_thread_info(out_count: usize, out_index: usize) {
     platform::write_u32(out_count, 1);
     platform::write_u32(out_index, 0);
     let mut cur = platform::read_u32(G_800000DC);
@@ -5174,7 +5174,7 @@ pub unsafe fn fn_802ed934(out_count: usize, out_index: usize) {
 /// * updates [`G_8042724C`] with the new request status;
 /// * advances the saved PC [`G_804272C0`] by 4 for every handled request;
 /// * may flush a cache range through `0x802E8E1C`;
-/// * may queue a local event through [`fn_802e9bcc`] / [`fn_802e9b00`].
+/// * may queue a local event through [`trkconstruct_event`] / [`trkpost_event`].
 ///
 /// # Safety
 /// The exception frame (`0x80427240..0x804272D0`) must be populated and the
@@ -5184,13 +5184,13 @@ pub unsafe fn fn_802ed934(out_count: usize, out_index: usize) {
 /// medium - the dispatch ladder, the status handshake and the PC advance are
 /// literal; the four request senders were translated in Wave 91 and are now
 /// called directly.
-pub unsafe fn fn_802ed2f4() -> i32 {
+pub unsafe fn trktarget_support_request() -> i32 {
     let ptr = platform::read_u32(G_80427254) as usize;
     let request = platform::read_u32(G_8042724C);
     let mut status = crate::platform::GuestLocal::<i32>::new( 0);
     let mut result: i32;
     if request.wrapping_sub(0xD0) < 2 {
-        result = platform::in_frame(0x802E_9EA0, || fn_802e9ea0(
+        result = platform::in_frame(0x802E_9EA0, || trk_supp_access_file(
             platform::read_u32(G_80427250),
             platform::read_u32(G_80427258),
             platform::read_u32(G_80427254) as usize,
@@ -5203,13 +5203,13 @@ pub unsafe fn fn_802ed2f4() -> i32 {
         }
         platform::write_u32(G_8042724C, *status as u32);
         if request == 0xD1 {
-            fn_802e8e1c(
+            trk_flush_cache(
                 platform::read_u32(G_80427258),
                 platform::read_u32(ptr) as i32,
             );
         }
     } else if request == 0xD2 {
-        result = platform::in_frame(0x802E_A1BC, || fn_802ea1bc(
+        result = platform::in_frame(0x802E_A1BC, || handle_open_file_support_request(
             platform::read_u32(G_80427250),
             platform::read_u32(G_80427254) & 0xFF,
             platform::read_u32(G_80427258) as usize,
@@ -5220,7 +5220,7 @@ pub unsafe fn fn_802ed2f4() -> i32 {
         }
         platform::write_u32(G_8042724C, *status as u32);
     } else if request == 0xD3 {
-        result = platform::in_frame(0x802E_A2D4, || fn_802ea2d4(
+        result = platform::in_frame(0x802E_A2D4, || handle_close_file_support_request(
             platform::read_u32(G_80427250),
             (status.as_mut_ptr() as *mut i32) as usize,
         ));
@@ -5230,7 +5230,7 @@ pub unsafe fn fn_802ed2f4() -> i32 {
         platform::write_u32(G_8042724C, *status as u32);
     } else if request == 0xD4 {
         let mut word = crate::platform::GuestLocal::new( platform::read_u32(ptr));
-        result = platform::in_frame(0x802E_A3B8, || fn_802ea3b8(
+        result = platform::in_frame(0x802E_A3B8, || handle_position_file_support_request(
             platform::read_u32(G_80427250),
             (word.as_mut_ptr() as *mut u32) as usize,
             (platform::read_u32(G_80427258) & 0xFF) as u8,
@@ -5243,8 +5243,8 @@ pub unsafe fn fn_802ed2f4() -> i32 {
         platform::write_u32(ptr, *word);
     } else {
         let mut event = crate::platform::GuestLocal::new( [0_u32; 1]);
-        fn_802e9bcc(event.as_mut_ptr() as usize, 4);
-        platform::in_frame(0x802E_9B00, || fn_802e9b00(event.as_mut_ptr() as usize));
+        trkconstruct_event(event.as_mut_ptr() as usize, 4);
+        platform::in_frame(0x802E_9B00, || trkpost_event(event.as_mut_ptr() as usize));
         return 0;
     }
     platform::write_u32(
@@ -5269,7 +5269,7 @@ pub unsafe fn fn_802ed2f4() -> i32 {
 ///   `+0x18` length, `+0x1C` target address).
 ///
 /// # Returns
-/// 0 after sending the reply, or the transport status from [`fn_802ea820`].
+/// 0 after sending the reply, or the transport status from [`trk_message_send`].
 ///
 /// # Side effects
 /// Reads target memory through `0x802EC374`, appends the header and payload to
@@ -5283,7 +5283,7 @@ pub unsafe fn fn_802ed2f4() -> i32 {
 /// medium - the flag tests, the header fields and the error ladder are literal;
 /// the exact meaning of flag bits 1 / 3 / 6 is `// inferred:` from the
 /// neighbouring handlers.
-pub unsafe fn fn_802eb268(buf: usize) -> u32 {
+pub unsafe fn trkdo_read_memory(buf: usize) -> u32 {
     let flags = platform::read_u8(buf + 0x14);
     let addr = platform::read_u32(buf + 0x1C);
     let mut count = crate::platform::GuestLocal::new( platform::read_u16(buf + 0x18) as u32);
@@ -5291,7 +5291,7 @@ pub unsafe fn fn_802eb268(buf: usize) -> u32 {
     if (flags & 2) != 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5309,27 +5309,27 @@ pub unsafe fn fn_802eb268(buf: usize) -> u32 {
         ((flags & 8) == 0) as u32,
         1,
     ) as i32;
-    fn_802ea98c(buf, 0);
+    trkreset_buffer(buf, 0);
     if result == 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, count.wrapping_add(0x40));
         platform::write_u8(h + 0x04, 0x80);
         platform::write_u8(h + 0x08, 0);
         platform::write_u32(h + 0x0C, seq);
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
-        let _ = platform::in_frame(0x802E_A9E4, || fn_802ea9e4(buf, h, 0x40));
+        let _ = platform::in_frame(0x802E_A9E4, || trk_append_buffer(buf, h, 0x40));
         let src = if (flags & 0x40) == 0 {
             data.as_ptr() as usize
         } else {
             (data.as_ptr() as usize).wrapping_add((addr as usize) & 0x1F)
         };
-        result = platform::in_frame(0x802E_A9E4, || fn_802ea9e4(buf, src, *count)) as i32;
+        result = platform::in_frame(0x802E_A9E4, || trk_append_buffer(buf, src, *count)) as i32;
     }
     if result == 0 {
-        return platform::in_frame(0x802E_A820, || fn_802ea820(buf));
+        return platform::in_frame(0x802E_A820, || trk_message_send(buf));
     }
     let code = match result {
         0x700 => 0x13_u8,
@@ -5341,7 +5341,7 @@ pub unsafe fn fn_802eb268(buf: usize) -> u32 {
     };
     let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let h = hdr.as_mut_ptr() as usize;
-    fn_802e90b8(h, 0, 0x40);
+    trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
     platform::write_u32(h, 0x40);
     platform::write_u8(h + 0x04, 0x80);
@@ -5365,7 +5365,7 @@ pub unsafe fn fn_802eb268(buf: usize) -> u32 {
 /// * `buf` - `param_1`; message buffer holding the request.
 ///
 /// # Returns
-/// 0 after sending the reply, or the transport status from [`fn_802ea820`].
+/// 0 after sending the reply, or the transport status from [`trk_message_send`].
 ///
 /// # Side effects
 /// Writes target memory through `0x802EC374` and appends the reply header to
@@ -5378,7 +5378,7 @@ pub unsafe fn fn_802eb268(buf: usize) -> u32 {
 /// # Confidence
 /// medium - the cursor move to `0x40`, the payload read, the copy and the
 /// acknowledgement are literal; the flag bit roles are `// inferred:`.
-pub unsafe fn fn_802eb49c(buf: usize) -> u32 {
+pub unsafe fn trkdo_write_memory(buf: usize) -> u32 {
     let flags = platform::read_u8(buf + 0x14);
     let addr = platform::read_u32(buf + 0x1C);
     let mut count = crate::platform::GuestLocal::new( platform::read_u16(buf + 0x18) as u32);
@@ -5386,7 +5386,7 @@ pub unsafe fn fn_802eb49c(buf: usize) -> u32 {
     if (flags & 2) != 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5396,8 +5396,8 @@ pub unsafe fn fn_802eb49c(buf: usize) -> u32 {
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
     }
-    fn_802ea9b4(buf, 0x40);
-    let _ = platform::in_frame(0x802E_AA88, || fn_802eaa88(buf, data.as_mut_ptr() as usize, *count));
+    trk_set_buffer_position(buf, 0x40);
+    let _ = platform::in_frame(0x802E_AA88, || trk_read_buffer(buf, data.as_mut_ptr() as usize, *count));
     let mut result = platform::call5(
         FN_802EC374,
         data.as_ptr() as u32,
@@ -5406,21 +5406,21 @@ pub unsafe fn fn_802eb49c(buf: usize) -> u32 {
         ((flags & 8) == 0) as u32,
         0,
     ) as i32;
-    fn_802ea98c(buf, 0);
+    trkreset_buffer(buf, 0);
     if result == 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
         platform::write_u8(h + 0x08, 0);
         platform::write_u32(h + 0x0C, seq);
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
-        result = platform::in_frame(0x802E_A9E4, || fn_802ea9e4(buf, h, 0x40)) as i32;
+        result = platform::in_frame(0x802E_A9E4, || trk_append_buffer(buf, h, 0x40)) as i32;
     }
     if result == 0 {
-        return platform::in_frame(0x802E_A820, || fn_802ea820(buf));
+        return platform::in_frame(0x802E_A820, || trk_message_send(buf));
     }
     let code = match result {
         0x700 => 0x13_u8,
@@ -5432,7 +5432,7 @@ pub unsafe fn fn_802eb49c(buf: usize) -> u32 {
     };
     let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let h = hdr.as_mut_ptr() as usize;
-    fn_802e90b8(h, 0, 0x40);
+    trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
     platform::write_u32(h, 0x40);
     platform::write_u8(h + 0x04, 0x80);
@@ -5456,7 +5456,7 @@ pub unsafe fn fn_802eb49c(buf: usize) -> u32 {
 /// * `buf` - `param_1`; message buffer holding the request.
 ///
 /// # Returns
-/// 0 after sending the reply, or the transport status from [`fn_802ea820`].
+/// 0 after sending the reply, or the transport status from [`trk_message_send`].
 ///
 /// # Side effects
 /// Appends the 0x468-byte reply (0x40 header + 0x400 register image),
@@ -5469,11 +5469,11 @@ pub unsafe fn fn_802eb49c(buf: usize) -> u32 {
 /// medium - the four block calls, their register counts (0x24 / 0x21 / 0x60 /
 /// 0x1F) and the error ladder are literal; the export does not show a fill for
 /// this header, so the buffer is zeroed here (`// observed:`).
-pub unsafe fn fn_802eb6ac(buf: usize) -> u32 {
+pub unsafe fn trkdo_read_registers(buf: usize) -> u32 {
     if platform::read_u16(buf + 0x1C) < platform::read_u16(buf + 0x18) {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5491,8 +5491,8 @@ pub unsafe fn fn_802eb6ac(buf: usize) -> u32 {
     platform::write_u8(h + 0x08, 0);
     platform::write_u32(h + 0x0C, seq);
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
-    fn_802ea98c(buf, 0);
-    fn_802eacdc(buf, h, 0x40);
+    trkreset_buffer(buf, 0);
+    trkappend_buffer_ui8(buf, h, 0x40);
     let mut scratch = crate::platform::GuestLocal::new( [0_u32; 2]);
     let sp = scratch.as_mut_ptr() as u32;
     let mut result = platform::call5(FN_802EC4C4, 0, 0x24, buf as u32, sp, 1) as i32;
@@ -5506,7 +5506,7 @@ pub unsafe fn fn_802eb6ac(buf: usize) -> u32 {
         result = platform::call5(FN_802EC85C, 0, 0x1F, buf as u32, sp, 1) as i32;
     }
     if result == 0 {
-        return platform::in_frame(0x802E_A820, || fn_802ea820(buf));
+        return platform::in_frame(0x802E_A820, || trk_message_send(buf));
     }
     let code = match result {
         0x703 => 0x12_u8,
@@ -5519,7 +5519,7 @@ pub unsafe fn fn_802eb6ac(buf: usize) -> u32 {
     };
     let mut err = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let e = err.as_mut_ptr() as usize;
-    fn_802e90b8(e, 0, 0x40);
+    trk_memset(e, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
     platform::write_u32(e, 0x40);
     platform::write_u8(e + 0x04, 0x80);
@@ -5543,7 +5543,7 @@ pub unsafe fn fn_802eb6ac(buf: usize) -> u32 {
 /// * `buf` - `param_1`; message buffer holding the request.
 ///
 /// # Returns
-/// 0 after sending the reply, or the transport status from [`fn_802ea820`].
+/// 0 after sending the reply, or the transport status from [`trk_message_send`].
 ///
 /// # Side effects
 /// Writes the target register image and appends one reply header.
@@ -5555,15 +5555,15 @@ pub unsafe fn fn_802eb6ac(buf: usize) -> u32 {
 /// medium - the set selection (0..3 -> GPR/FPR/SPR/MSR-CR), the short-range
 /// error (`0x14`) and the status ladder are literal; the block identities are
 /// `// inferred:` from the register counts.
-pub unsafe fn fn_802eb8a8(buf: usize) -> u32 {
+pub unsafe fn trkdo_write_registers(buf: usize) -> u32 {
     let set = platform::read_u8(buf + 0x14);
     let first = platform::read_u16(buf + 0x18);
     let last = platform::read_u16(buf + 0x1C);
-    fn_802ea9b4(buf, 0);
+    trk_set_buffer_position(buf, 0);
     if last < first {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5573,7 +5573,7 @@ pub unsafe fn fn_802eb8a8(buf: usize) -> u32 {
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
     }
-    fn_802ea9b4(buf, 0x40);
+    trk_set_buffer_position(buf, 0x40);
     let mut scratch = crate::platform::GuestLocal::new( [0_u32; 2]);
     let sp = scratch.as_mut_ptr() as u32;
     let mut result = match set {
@@ -5583,21 +5583,21 @@ pub unsafe fn fn_802eb8a8(buf: usize) -> u32 {
         3 => platform::call5(FN_802EC85C, first as u32, last as u32, buf as u32, sp, 0) as i32,
         _ => 0x703,
     };
-    fn_802ea98c(buf, 0);
+    trkreset_buffer(buf, 0);
     if result == 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
         platform::write_u8(h + 0x08, 0);
         platform::write_u32(h + 0x0C, seq);
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(1));
-        result = platform::in_frame(0x802E_A9E4, || fn_802ea9e4(buf, h, 0x40)) as i32;
+        result = platform::in_frame(0x802E_A9E4, || trk_append_buffer(buf, h, 0x40)) as i32;
     }
     if result == 0 {
-        return platform::in_frame(0x802E_A820, || fn_802ea820(buf));
+        return platform::in_frame(0x802E_A820, || trk_message_send(buf));
     }
     let code = if result == 0x702 {
         0x15_u8
@@ -5626,7 +5626,7 @@ pub unsafe fn fn_802eb8a8(buf: usize) -> u32 {
     };
     let mut err = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let e = err.as_mut_ptr() as usize;
-    fn_802e90b8(e, 0, 0x40);
+    trk_memset(e, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
     platform::write_u32(e, 0x40);
     platform::write_u8(e + 0x04, 0x80);
@@ -5650,7 +5650,7 @@ pub unsafe fn fn_802eb8a8(buf: usize) -> u32 {
 /// * `_buf` - the caller's `r3`; the export's body never reads it.
 ///
 /// # Returns
-/// 0, or the value from [`fn_802ea4c4`] on the resume path.
+/// 0, or the value from [`trktarget_continue`] on the resume path.
 ///
 /// # Side effects
 /// Sends one `0x80` header and, when resuming, re-arms the handlers.
@@ -5659,13 +5659,13 @@ pub unsafe fn fn_802eb8a8(buf: usize) -> u32 {
 /// The handler slot behind `0x802E98F0` must be installed.
 ///
 /// # Confidence
-/// high - both headers, the sequence arithmetic and the [`fn_802ed4e8`] gate
+/// high - both headers, the sequence arithmetic and the [`trktarget_stopped`] gate
 /// are literal.
-pub unsafe fn fn_802ebb48(_buf: usize) -> u32 {
-    if fn_802ed4e8() == 0 {
+pub unsafe fn trkdo_continue(_buf: usize) -> u32 {
+    if trktarget_stopped() == 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5677,7 +5677,7 @@ pub unsafe fn fn_802ebb48(_buf: usize) -> u32 {
     } else {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5685,7 +5685,7 @@ pub unsafe fn fn_802ebb48(_buf: usize) -> u32 {
         platform::write_u32(h + 0x0C, seq.wrapping_add(1));
         platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
-        platform::in_frame(0x802E_A4C4, || fn_802ea4c4())
+        platform::in_frame(0x802E_A4C4, || trktarget_continue())
     }
 }
 
@@ -5703,8 +5703,8 @@ pub unsafe fn fn_802ebb48(_buf: usize) -> u32 {
 ///   `+0x18` address byte, `+0x1C` low word, `+0x20` high word).
 ///
 /// # Returns
-/// 0 after the reply, or the arming result from [`fn_802ed1e8`] /
-/// [`fn_802ed270`].
+/// 0 after the reply, or the arming result from [`trktarget_single_step`] /
+/// [`trktarget_step_out_of_range`].
 ///
 /// # Side effects
 /// Sends one `0x80` header and writes the watchpoint globals.
@@ -5716,8 +5716,8 @@ pub unsafe fn fn_802ebb48(_buf: usize) -> u32 {
 /// medium - the set tests, the PC range check and the two arming calls are
 /// literal; the `0x10`/`0x11` set values are `// inferred:` from the
 /// `leading_zeros` trick the compiler used to turn them into 0 / 1.
-pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
-    fn_802ea9b4(buf, 0);
+pub unsafe fn trkdo_step(buf: usize) -> u32 {
+    trk_set_buffer_position(buf, 0);
     let set = platform::read_u8(buf + 0x14);
     let low = platform::read_u32(buf + 0x1C);
     let high = platform::read_u32(buf + 0x20);
@@ -5726,7 +5726,7 @@ pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
         if set != 1 && set != 0x11 {
             let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
             let h = hdr.as_mut_ptr() as usize;
-            fn_802e90b8(h, 0, 0x40);
+            trk_memset(h, 0, 0x40);
             let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
             platform::write_u32(h, 0x40);
             platform::write_u8(h + 0x04, 0x80);
@@ -5736,11 +5736,11 @@ pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
             let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
             return 0;
         }
-        let pc = fn_802ed2e4();
+        let pc = trktarget_get_pc();
         if pc < low || high < pc {
             let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
             let h = hdr.as_mut_ptr() as usize;
-            fn_802e90b8(h, 0, 0x40);
+            trk_memset(h, 0, 0x40);
             let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
             platform::write_u32(h, 0x40);
             platform::write_u8(h + 0x04, 0x80);
@@ -5753,7 +5753,7 @@ pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
     } else if address == 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5763,10 +5763,10 @@ pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
         let _ = platform::call2(FN_802E98F0, h as u32, 0x40);
         return 0;
     }
-    if fn_802ed4e8() == 0 {
+    if trktarget_stopped() == 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
         platform::write_u32(h, 0x40);
         platform::write_u8(h + 0x04, 0x80);
@@ -5778,7 +5778,7 @@ pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
     }
     let mut ack = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let a = ack.as_mut_ptr() as usize;
-    fn_802e90b8(a, 0, 0x40);
+    trk_memset(a, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
     platform::write_u32(a, 0x40);
     platform::write_u8(a + 0x04, 0x80);
@@ -5787,9 +5787,9 @@ pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
     platform::write_u32(G_TRK_NOTIFY_SEQ, seq.wrapping_add(2));
     let _ = platform::call2(FN_802E98F0, a as u32, 0x40);
     if set == 0 || set == 0x10 {
-        platform::in_frame(0x802E_D1E8, || fn_802ed1e8(address, set.wrapping_sub(0x10).leading_zeros() >> 5))
+        platform::in_frame(0x802E_D1E8, || trktarget_single_step(address, set.wrapping_sub(0x10).leading_zeros() >> 5))
     } else {
-        platform::in_frame(0x802E_D270, || fn_802ed270(
+        platform::in_frame(0x802E_D270, || trktarget_step_out_of_range(
             low,
             high,
             (set.wrapping_sub(0x11).leading_zeros() >> 5) as i32,
@@ -5820,8 +5820,8 @@ pub unsafe fn fn_802ebc0c(buf: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four-way code mapping and the header fields are literal.
-pub unsafe fn fn_802ebe90(_buf: usize) -> u32 {
-    let code = match fn_802ed508() {
+pub unsafe fn trkdo_stop(_buf: usize) -> u32 {
+    let code = match trktarget_stop() {
         0 => 0_u8,
         0x704 => 0x21,
         0x705 => 0x22,
@@ -5830,7 +5830,7 @@ pub unsafe fn fn_802ebe90(_buf: usize) -> u32 {
     };
     let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let h = hdr.as_mut_ptr() as usize;
-    fn_802e90b8(h, 0, 0x40);
+    trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
     platform::write_u32(h, 0x40);
     platform::write_u8(h + 0x04, 0x80);
@@ -5858,7 +5858,7 @@ pub unsafe fn fn_802ebe90(_buf: usize) -> u32 {
 ///
 /// # Side effects
 /// * prints one or two lines through `0x8015F730`;
-/// * stores the new value through [`fn_802ed9c4`];
+/// * stores the new value through [`set_use_serial_io`];
 /// * sends one `0x80` header and bumps [`G_TRK_NOTIFY_SEQ`] by two.
 ///
 /// # Safety
@@ -5867,7 +5867,7 @@ pub unsafe fn fn_802ebe90(_buf: usize) -> u32 {
 /// # Confidence
 /// high - the option test, the three literal strings, the setter call and the
 /// header are all literal.
-pub unsafe fn fn_802ebf48(buf: usize) -> u32 {
+pub unsafe fn trkdo_set_option(buf: usize) -> u32 {
     let value = platform::read_u8(buf + 0x18);
     if platform::read_u8(buf + 0x14) == 1 {
         platform::call1(FN_8015F730, STR_OPTION_803515F0 as u32);
@@ -5876,11 +5876,11 @@ pub unsafe fn fn_802ebf48(buf: usize) -> u32 {
         } else {
             platform::call1(FN_8015F730, STR_ENABLE_8035160F as u32);
         }
-        fn_802ed9c4(value);
+        set_use_serial_io(value);
     }
     let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
     let h = hdr.as_mut_ptr() as usize;
-    fn_802e90b8(h, 0, 0x40);
+    trk_memset(h, 0, 0x40);
     let seq = platform::read_u32(G_TRK_NOTIFY_SEQ);
     platform::write_u32(h, 0x40);
     platform::write_u8(h + 0x04, 0x80);
@@ -5898,14 +5898,14 @@ pub unsafe fn fn_802ebf48(buf: usize) -> u32 {
 // `0x802E032C..0x802E1CF4` is the statically linked MSL number parser and
 // formatter; `0x802E278C..0x802E4660` are its stream-state helpers;
 // `0x802E942C..0x802EA3B8` is the MetroTRK request/reply layer that the Wave 82
-// state machine [`fn_802ed2f4`] drives. The `FN_*` constants below name the
+// state machine [`trktarget_support_request`] drives. The `FN_*` constants below name the
 // callees this pass did **not** translate; they are still called by absolute
 // address.
 
 /// `0x80350E68` - pointer to the MSL ctype descriptor.
 ///
 /// The descriptor holds two table pointers: `+0x08` the 16-bit class map and
-/// `+0x0C` the lowercase -> uppercase map. Both are read by [`fn_802e1cf4`].
+/// `+0x0C` the lowercase -> uppercase map. Both are read by [`strtoul`].
 ///
 /// # Original
 /// - Ghidra: `PTR_DAT_80350e68` in `802e1cf4_FUN_802e1cf4.c`
@@ -5992,7 +5992,7 @@ unsafe fn ctype_upper(c: u32) -> u32 {
 /// medium - every store and the carry arithmetic are literal; the meaning
 /// "round the decimal mantissa" is `// inferred:` from the exponent/count
 /// layout.
-pub unsafe fn fn_802e032c(buf: usize, digit: i32) {
+pub unsafe fn round_decimal(buf: usize, digit: i32) {
     if digit >= 0 {
         let digits = platform::read_u8(buf + 4) as i32;
         if digits <= digit {
@@ -6080,7 +6080,7 @@ pub unsafe fn fn_802e032c(buf: usize, digit: i32) {
 /// medium - the call and the `written != len` test are literal; that the
 /// returned word is the cookie (rather than the byte count) is `// inferred:`
 /// from the callback shape.
-pub unsafe fn fn_802e149c(stream: u32, src: u32, len: i32) -> u32 {
+pub unsafe fn file_write(stream: u32, src: u32, len: i32) -> u32 {
     let written = platform::call4(FN_802DE614, src, 1, len as u32, stream) as i32;
     if written == len {
         stream
@@ -6107,7 +6107,7 @@ pub unsafe fn fn_802e149c(stream: u32, src: u32, len: i32) -> u32 {
 ///
 /// # Side effects
 /// Writes to `stdout` and clears its wide-orientation flag through
-/// [`fn_802e44f8`].
+/// [`fwide`].
 ///
 /// # Safety
 /// `fmt` and `args` must describe a valid format call.
@@ -6115,8 +6115,8 @@ pub unsafe fn fn_802e149c(stream: u32, src: u32, len: i32) -> u32 {
 /// # Confidence
 /// medium - the orientation test, the callback and the driver call are literal;
 /// the stream identity is `// inferred:` from the `&DAT_80350A68` argument.
-pub unsafe fn fn_802e1560(fmt: u32, args: u32) -> u32 {
-    if fn_802e44f8(G_STDOUT_80350A68, -1) < 0 {
+pub unsafe fn vprintf(fmt: u32, args: u32) -> u32 {
+    if fwide(G_STDOUT_80350A68, -1) < 0 {
         platform::call5(
             FN_802E0BF0,
             0x802E_149Cusize as u32,
@@ -6157,7 +6157,7 @@ pub unsafe fn fn_802e1560(fmt: u32, args: u32) -> u32 {
 /// # Confidence
 /// high - the three-word descriptor, the driver call and both terminator
 /// branches are literal.
-pub unsafe fn fn_802e15dc(buf: usize, size: u32, fmt: u32, args: u32) -> u32 {
+pub unsafe fn vsnprintf(buf: usize, size: u32, fmt: u32, args: u32) -> u32 {
     // observed: the export builds {buf, size, 0} on the stack and passes its
     // address as the append context.
     let mut desc = crate::platform::GuestLocal::new( [0_u32; 3]);
@@ -6209,7 +6209,7 @@ pub unsafe fn fn_802e15dc(buf: usize, size: u32, fmt: u32, args: u32) -> u32 {
 /// medium - the descriptor stores and both terminator branches are literal; the
 /// `-1` length and the `buf-2` store are the published MSL `sprintf` shape
 /// (`// inferred:`).
-pub unsafe fn fn_802e1664(buf: usize, fmt: u32, args: u32) {
+pub unsafe fn vsprintf(buf: usize, fmt: u32, args: u32) {
     let mut desc = crate::platform::GuestLocal::new( [0_u32; 3]);
     desc[0] = buf as u32;
     desc[1] = 0xFFFF_FFFF;
@@ -6267,7 +6267,7 @@ pub unsafe fn fn_802e1664(buf: usize, fmt: u32, args: u32) {
 /// literal; the state numbers `0x20` / `0x40` mean "had digits" / "no digits",
 /// which is `// inferred:` from the `& 0x34` test, and the export's
 /// `fetch(ctx, 0, 0)` calls drop nothing else.
-pub unsafe fn fn_802e1cf4(
+pub unsafe fn strtoul(
     mut base: u32,
     limit: i32,
     fetch: usize,
@@ -6393,7 +6393,7 @@ pub unsafe fn fn_802e1cf4(
 }
 
 /// `0x801A9EE0` - reads the CPU's HID-style flag word tested by
-/// [`fn_802e4570`].
+/// [`write_console`].
 ///
 /// # Original
 /// - Ghidra: `FUN_801a9ee0` at `0x801a9ee0`
@@ -6426,7 +6426,7 @@ const FN_802EC07C: usize = 0x802E_C07C;
 const G_8042AFF0: usize = 0x8042_AFF0;
 
 /// `0x8042B000` - `r13 - 0x4680`: the optional flush callback invoked by
-/// [`fn_802e4648`].
+/// [`msl_runtime_constraint_violation_s`].
 ///
 /// # Original
 /// - Ghidra: `*(code **)(unaff_r13 + -0x4680)` in `802e4648_FUN_802e4648.c`
@@ -6465,7 +6465,7 @@ const G_8042B000: usize = 0x8042_B000;
 /// medium - the digit loop, the prefixes and the padding are literal; the
 /// record offsets are `// inferred:` from the three formatter bodies that
 /// share them.
-pub unsafe fn fn_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
+pub unsafe fn long2str_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
     let sp = spec as usize;
     let mut cursor = end.wrapping_sub(2);
     platform::write_u16(cursor as usize, 0);
@@ -6570,7 +6570,7 @@ pub unsafe fn fn_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
     }
 }
 
-/// The same conversion as [`fn_802e278c`], for 64-bit values.
+/// The same conversion as [`long2str_802e278c`], for 64-bit values.
 ///
 /// In plain English: "write the 64-bit number's digits backwards from
 /// `end-2`, then prepend sign, prefix and zero padding exactly like the 32-bit
@@ -6584,7 +6584,7 @@ pub unsafe fn fn_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
 /// * `hi` - `param_1`; high word of the value (and its sign).
 /// * `lo` - `param_2`; low word of the value.
 /// * `end` - `param_3`; one past the last wide character of the field.
-/// * `spec` - `param_4`; the MSL format record, see [`fn_802e278c`].
+/// * `spec` - `param_4`; the MSL format record, see [`long2str_802e278c`].
 ///
 /// # Returns
 /// The address of the first character, or 0 on field overflow.
@@ -6601,7 +6601,7 @@ pub unsafe fn fn_802e278c(mut value: u32, end: u32, spec: u32) -> u32 {
 /// dispatches the division to the MSL 64-bit helpers `0x802DCFFC` (quotient)
 /// and `0x802DCDD8` (remainder) and `src/platform.rs` can only forward a
 /// 32-bit result, so the same quotient and remainder are computed inline.
-pub unsafe fn fn_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u32 {
+pub unsafe fn longlong2str_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u32 {
     let sp = spec as usize;
     let mut value = ((hi as u64) << 32) | lo as u64;
     let mut cursor = end.wrapping_sub(2);
@@ -6698,9 +6698,9 @@ pub unsafe fn fn_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u32 {
     }
 }
 
-/// Second copy of the decimal rounding helper at [`fn_802e032c`].
+/// Second copy of the decimal rounding helper at [`round_decimal`].
 ///
-/// In plain English: identical to [`fn_802e032c`]; the compiler emitted the
+/// In plain English: identical to [`round_decimal`]; the compiler emitted the
 /// same 296-byte body twice, once for the `printf` and once for the `scanf`
 /// side of the MSL formatter.
 ///
@@ -6719,15 +6719,15 @@ pub unsafe fn fn_802e29d0(hi: u32, lo: u32, end: u32, spec: u32) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Same stores as [`fn_802e032c`].
+/// Same stores as [`round_decimal`].
 ///
 /// # Safety
-/// Same as [`fn_802e032c`].
+/// Same as [`round_decimal`].
 ///
 /// # Confidence
 /// high - the body is the same instruction sequence as `0x802E032C`.
-pub unsafe fn fn_802e30e0(buf: usize, digit: i32) {
-    fn_802e032c(buf, digit);
+pub unsafe fn round_decimal_802e30e0(buf: usize, digit: i32) {
+    round_decimal(buf, digit);
 }
 
 /// Read or set the orientation of an MSL stream.
@@ -6758,7 +6758,7 @@ pub unsafe fn fn_802e30e0(buf: usize, digit: i32) {
 /// high - the two-bit orientation field, the three masks and every return are
 /// literal; the "orientation" reading is `// inferred:` from the MSL stream
 /// layout.
-pub unsafe fn fn_802e44f8(stream: usize, mode: i32) -> i32 {
+pub unsafe fn fwide(stream: usize, mode: i32) -> i32 {
     if stream == 0 {
         return 0;
     }
@@ -6816,7 +6816,7 @@ pub unsafe fn fn_802e44f8(stream: usize, mode: i32) -> i32 {
 /// # Confidence
 /// medium - the flag tests, the reservation and the two failure returns are
 /// literal; the callee roles are `// inferred:` from their arguments.
-pub unsafe fn fn_802e4570(param_1: u32, param_2: u32, param_3: usize, param_4: u32) -> u32 {
+pub unsafe fn write_console(param_1: u32, param_2: u32, param_3: usize, param_4: u32) -> u32 {
     let flags = call0_ret(FN_801A9EE0);
     if (flags & 0x2000_0000) == 0 {
         let mut rc: i32 = 0;
@@ -6864,7 +6864,7 @@ pub unsafe fn fn_802e4570(param_1: u32, param_2: u32, param_3: usize, param_4: u
 /// # Confidence
 /// medium - the null test and the indirect call are literal; the callback's
 /// arguments are not visible in the export.
-pub unsafe fn fn_802e4648() {
+pub unsafe fn msl_runtime_constraint_violation_s() {
     let callback = platform::read_u32(G_8042B000);
     if callback == 0 {
         return;
@@ -6875,7 +6875,7 @@ pub unsafe fn fn_802e4648() {
 }
 
 /// `0x8042B028` - `r13 - 0x4658`: the base of the region covered by the third
-/// data BAT, tested by [`fn_802e9498`].
+/// data BAT, tested by [`trk_copy_vectors`].
 ///
 /// # Original
 /// - Ghidra: `*(uint *)(unaff_r13 + -0x4658)` in `802e9498_FUN_802e9498.c`
@@ -6888,14 +6888,14 @@ const G_8042B028: usize = 0x8042_B028;
 const G_80427478: usize = 0x8042_7478;
 
 /// `0x8042B030` - `r13 - 0x4650`: the one-byte "hardware selected" flag cleared
-/// by [`fn_802e96e4`].
+/// by [`init_metro_trkcomm_table`].
 ///
 /// # Original
 /// - Ghidra: `*(undefined1 *)(unaff_r13 + -18000)` in `802e96e4_FUN_802e96e4.c`
 const G_8042B030: usize = 0x8042_B030;
 
 /// `0x803513B8` - the fifteen physical addresses of the code segments that
-/// [`fn_802e9498`] writes back to memory.
+/// [`trk_copy_vectors`] writes back to memory.
 ///
 /// # Original
 /// - Ghidra: `&DAT_803513b8` in `802e9498_FUN_802e9498.c`
@@ -6909,13 +6909,13 @@ const G_SEGMENT_TABLE_803513B8: usize = 0x8035_13B8;
 const G_IMAGE_SEGMENTS_800046E4: usize = 0x8000_46E4;
 
 /// `0x804256D0..0x804256F4` - the MetroTRK handler table installed by
-/// [`fn_802e96e4`].
+/// [`init_metro_trkcomm_table`].
 ///
 /// # Original
 /// - Ghidra: `DAT_804256d0 .. DAT_804256f4` in `802e96e4_FUN_802e96e4.c`
 const G_TRK_HANDLER_TABLE: usize = 0x8042_56D0;
 
-/// Interior entry points stored into the handler table by [`fn_802e96e4`].
+/// Interior entry points stored into the handler table by [`init_metro_trkcomm_table`].
 ///
 /// # Original
 /// - Ghidra: `&LAB_802e8968`, `&LAB_802e8970`, `&LAB_802e8994` in
@@ -6924,7 +6924,7 @@ const LAB_802E8968: usize = 0x802E_8968;
 const LAB_802E8970: usize = 0x802E_8970;
 const LAB_802E8994: usize = 0x802E_8994;
 
-/// The six status lines printed by [`fn_802e96e4`].
+/// The six status lines printed by [`init_metro_trkcomm_table`].
 ///
 /// # Original
 /// - Ghidra: `s_Devkit_set_to____ld_803513f8`,
@@ -6957,16 +6957,16 @@ const STR_GDEV_DEFAULT_803514AD: usize = 0x8035_14AD;
 /// Nothing.
 ///
 /// # Side effects
-/// Whatever [`fn_802e9874`] does (it clears the breakpoint hook word).
+/// Whatever [`enable_exi2_interrupts`] does (it clears the breakpoint hook word).
 ///
 /// # Safety
 /// Only valid in the debugger context.
 ///
 /// # Confidence
 /// high - the only instruction is a branch to `0x802E9874`, which is already
-/// translated as [`fn_802e9874`].
-pub unsafe fn fn_802e942c() {
-    fn_802e9874();
+/// translated as [`enable_exi2_interrupts`].
+pub unsafe fn enable_metro_trkinterrupts() {
+    enable_exi2_interrupts();
 }
 
 /// Write the three code segments back to physical memory and invalidate their
@@ -6999,7 +6999,7 @@ pub unsafe fn fn_802e942c() {
 /// medium - the mask walk, the address translation and the two calls are
 /// literal; the low-memory mask alias (`0x44` vs `0x80000044`) is kept exactly
 /// as the export prints it, marked `// unknown:`.
-pub unsafe fn fn_802e9498() {
+pub unsafe fn trk_copy_vectors() {
     let window = platform::read_u32(G_8042B028);
     let dbat3u = platform::read_u32(G_80427478);
     let in_window =
@@ -7025,12 +7025,12 @@ pub unsafe fn fn_802e9498() {
                     physical = (cached & 0x3FFF_FFFF) | 0x9000_0000;
                 }
             }
-            fn_802e8f7c(
+            trk_memcpy(
                 physical as usize,
                 G_IMAGE_SEGMENTS_800046E4.wrapping_add(cached as usize),
                 0x100,
             );
-            fn_802e8e1c(physical, 0x100);
+            trk_flush_cache(physical, 0x100);
         }
         index += 1;
         entry += 4;
@@ -7063,7 +7063,7 @@ pub unsafe fn fn_802e9498() {
 ///
 /// # Confidence
 /// high - every string, table slot and return value is literal.
-pub unsafe fn fn_802e96e4(hardware_id: u32) -> u32 {
+pub unsafe fn init_metro_trkcomm_table(hardware_id: u32) -> u32 {
     let _ = platform::call2(FN_8015F730, STR_DEVKIT_803513F8 as u32, hardware_id);
     let _ = platform::call2(FN_8015F730, STR_REPLY64_8035140D as u32, 0x40);
     platform::write_u8(G_8042B030, 0);
@@ -7113,7 +7113,7 @@ pub unsafe fn fn_802e96e4(hardware_id: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the whole function is one `blr`.
-pub unsafe fn fn_802e981c() {}
+pub unsafe fn trkuartinterrupt_handler() {}
 
 /// Send the `0x90` reply (or the plain status reply) for the current request
 /// and release both message buffers.
@@ -7135,7 +7135,7 @@ pub unsafe fn fn_802e981c() {}
 ///
 /// # Side effects
 /// Allocates and releases one of the three TRK message buffers and sends a
-/// reply through [`fn_802e98f0`]'s transport.
+/// reply through [`trk_write_uartn`]'s transport.
 ///
 /// # Safety
 /// Only valid while a request is in flight.
@@ -7143,10 +7143,10 @@ pub unsafe fn fn_802e981c() {}
 /// # Confidence
 /// high - the two-way branch, the two send calls and the two releases are
 /// literal.
-pub unsafe fn fn_802e99c0(command: u32) -> u32 {
+pub unsafe fn trkdo_notify_stopped(command: u32) -> u32 {
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
     let mut buffer = crate::platform::GuestLocal::<u32>::new( 0);
-    let mut rc = platform::in_frame(0x802E_A8A4, || fn_802ea8a4(
+    let mut rc = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
         (index.as_mut_ptr() as *mut u32) as usize,
         (buffer.as_mut_ptr() as *mut u32) as usize,
     ));
@@ -7154,14 +7154,14 @@ pub unsafe fn fn_802e99c0(command: u32) -> u32 {
         if command == 0x90 {
             platform::call1(FN_802ECE28, *buffer);
         } else {
-            platform::in_frame(0x802E_D028, || fn_802ed028(*buffer as usize));
+            platform::in_frame(0x802E_D028, || trktarget_add_exception_info(*buffer as usize));
         }
         let mut reply = crate::platform::GuestLocal::<u32>::new( 0);
-        rc = platform::in_frame(0x802E_A094, || fn_802ea094(*buffer as usize, (reply.as_mut_ptr() as *mut u32) as usize)) as u32;
+        rc = platform::in_frame(0x802E_A094, || trk_request_send(*buffer as usize, (reply.as_mut_ptr() as *mut u32) as usize)) as u32;
         if rc == 0 {
-            fn_802ea964(*reply);
+            trk_release_buffer(*reply);
         }
-        fn_802ea964(*index);
+        trk_release_buffer(*index);
     }
     rc
 }
@@ -7193,7 +7193,7 @@ pub unsafe fn fn_802e99c0(command: u32) -> u32 {
 /// medium - the header/payload split and the two releases are literal; the
 /// transport read `0x802E98B4` drops its two arguments in the export, so the
 /// table slot is called here with the buffer and length.
-pub unsafe fn fn_802e9d3c() -> u32 {
+pub unsafe fn trktest_for_packet() -> u32 {
     let mut index = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFF);
     // observed: the export calls `FUN_802e98a0` and tests its result, but that
     // wrapper renders as `void`; the value comes from the installed handler.
@@ -7204,16 +7204,16 @@ pub unsafe fn fn_802e9d3c() -> u32 {
         return *index;
     }
     let mut buffer = crate::platform::GuestLocal::<u32>::new( 0);
-    let channel = platform::in_frame(0x802E_A8A4, || fn_802ea8a4(
+    let channel = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
         (index.as_mut_ptr() as *mut u32) as usize,
         (buffer.as_mut_ptr() as *mut u32) as usize,
     ));
-    let _ = fn_802ea9b4(*buffer as usize, 0);
+    let _ = trk_set_buffer_position(*buffer as usize, 0);
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x40]);
     let handler = platform::read_u32(HANDLER_SLOT_804256E0) as usize;
     let mut rc = platform::call2(handler, header.as_mut_ptr() as u32, 0x40) as i32;
     if rc == 0 {
-        rc = fn_802eacdc(*buffer as usize, header.as_mut_ptr() as usize, 0x40);
+        rc = trkappend_buffer_ui8(*buffer as usize, header.as_mut_ptr() as usize, 0x40);
         if rc == 0 && header[0] > 0x40 {
             let mut payload = crate::platform::GuestLocal::new( [0_u8; 2188]);
             let handler = platform::read_u32(HANDLER_SLOT_804256E0) as usize;
@@ -7225,26 +7225,26 @@ pub unsafe fn fn_802e9d3c() -> u32 {
                 header[0].wrapping_sub(0x40),
             ) as i32;
             if rc == 0 {
-                let _ = fn_802eacdc(
+                let _ = trkappend_buffer_ui8(
                     *buffer as usize,
                     payload.as_mut_ptr() as usize,
                     header[0],
                 );
             } else {
-                fn_802ea964(*index);
+                trk_release_buffer(*index);
                 *index = 0xFFFF_FFFF;
             }
         }
     } else {
         // observed: the export releases `uVar2`, the allocation result.
-        fn_802ea964(channel);
+        trk_release_buffer(channel);
         *index = 0xFFFF_FFFF;
     }
     *index
 }
 
-/// `0x802EC0F4` - the cache-flush trampoline that both [`fn_802ec0e4`] and
-/// [`fn_802ec0ec`] forward to.
+/// `0x802EC0F4` - the cache-flush trampoline that both [`read_file`] and
+/// [`write_file`] forward to.
 ///
 /// # Original
 /// - Ghidra: `FUN_802ec0f4` at `0x802ec0f4` (172 bytes)
@@ -7253,14 +7253,14 @@ const FN_802EC0F4: usize = 0x802E_C0F4;
 
 /// `0x802ECE28` - the `0x90` status reply builder (512 bytes). It fills the
 /// 0x4E8-byte status message from the saved GPR/SPR frame; Wave 91 did not
-/// translate it, so [`fn_802e99c0`] calls it by address.
+/// translate it, so [`trkdo_notify_stopped`] calls it by address.
 ///
 /// # Original
 /// - Ghidra: `FUN_802ece28` at `0x802ece28` (512 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802ece28_FUN_802ece28.c`
 const FN_802ECE28: usize = 0x802E_CE28;
 
-/// The two error lines printed by [`fn_802ea094`].
+/// The two error lines printed by [`trk_request_send`].
 ///
 /// # Original
 /// - Ghidra: `s_MetroTRK___bad_reply_size__ld_80351520`,
@@ -7293,7 +7293,7 @@ const STR_FAILED_REQUEST_8035153F: usize = 0x8035_153F;
 ///
 /// # Side effects
 /// * allocates and releases one message buffer per chunk;
-/// * sends `0x40`-byte headers plus the payload through [`fn_802eacdc`];
+/// * sends `0x40`-byte headers plus the payload through [`trkappend_buffer_ui8`];
 /// * rewrites `*len_out` and `*result_out`.
 ///
 /// # Safety
@@ -7304,7 +7304,7 @@ const STR_FAILED_REQUEST_8035153F: usize = 0x8035_153F;
 /// literal; the export reads the reply through an uninitialised register on
 /// the failure path (`unaff_r22`), which is guarded here and marked
 /// `// unknown:`.
-pub unsafe fn fn_802e9ea0(
+pub unsafe fn trk_supp_access_file(
     request: u32,
     data: u32,
     len_out: usize,
@@ -7326,7 +7326,7 @@ pub unsafe fn fn_802e9ea0(
     {
         let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
         let h = header.as_mut_ptr() as usize;
-        fn_802e90b8(h, 0, 0x40);
+        trk_memset(h, 0, 0x40);
         let mut chunk = 0x800;
         let remaining = platform::read_u32(len_out).wrapping_sub(offset);
         if remaining < 0x801 {
@@ -7338,13 +7338,13 @@ pub unsafe fn fn_802e9ea0(
         platform::write_u32(h + 0x08, request);
         let mut index = crate::platform::GuestLocal::<u32>::new( 0);
         let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
-        let _ = platform::in_frame(0x802E_A8A4, || fn_802ea8a4(
+        let _ = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
             (index.as_mut_ptr() as *mut u32) as usize,
             (channel.as_mut_ptr() as *mut u32) as usize,
         ));
-        rc = fn_802eacdc(*channel as usize, h, 0x40);
+        rc = trkappend_buffer_ui8(*channel as usize, h, 0x40);
         if write == 0 && rc == 0 {
-            rc = fn_802eacdc(
+            rc = trkappend_buffer_ui8(
                 *channel as usize,
                 data.wrapping_add(offset) as usize,
                 chunk,
@@ -7352,19 +7352,19 @@ pub unsafe fn fn_802e9ea0(
         }
         if rc == 0 {
             if poll == 0 {
-                rc = platform::in_frame(0x802E_A820, || fn_802ea820(*channel as usize)) as i32;
+                rc = platform::in_frame(0x802E_A820, || trk_message_send(*channel as usize)) as i32;
             } else {
                 let mut reply = crate::platform::GuestLocal::new( [0_u32; 2]);
-                rc = platform::in_frame(0x802E_A094, || fn_802ea094(*channel as usize, reply.as_mut_ptr() as usize));
+                rc = platform::in_frame(0x802E_A094, || trk_request_send(*channel as usize, reply.as_mut_ptr() as usize));
                 // unknown: on failure the export reads an uninitialised
                 // register for the reply buffer; no observable behaviour.
                 if rc == 0 {
-                    let reply_buf = fn_802ea940(reply[0]);
+                    let reply_buf = trkget_buffer(reply[0]);
                     let acked = platform::read_u32(reply_buf + 0x1C);
                     let ack_len = platform::read_u16(reply_buf + 0x20) as u32;
                     if write != 0 && ack_len <= chunk {
-                        let _ = fn_802ea9b4(reply_buf, 0x40);
-                        rc = platform::in_frame(0x802E_AF10, || fn_802eaf10(reply_buf, data.wrapping_add(offset) as usize, ack_len));
+                        let _ = trk_set_buffer_position(reply_buf, 0x40);
+                        rc = platform::in_frame(0x802E_AF10, || trkread_buffer_ui8(reply_buf, data.wrapping_add(offset) as usize, ack_len));
                         if rc == 0x302 {
                             rc = 0;
                         }
@@ -7374,11 +7374,11 @@ pub unsafe fn fn_802e9ea0(
                         chunk = ack_len;
                     }
                     platform::write_u32(result_out, acked & 0xFF);
-                    fn_802ea964(reply[0]);
+                    trk_release_buffer(reply[0]);
                 }
             }
         }
-        fn_802ea964(*index);
+        trk_release_buffer(*index);
         offset = offset.wrapping_add(chunk);
     }
     platform::write_u32(len_out, offset);
@@ -7403,8 +7403,8 @@ pub unsafe fn fn_802e9ea0(
 /// 0 on success, `0x800` when the request failed.
 ///
 /// # Side effects
-/// * sends the buffer through [`fn_802ea820`];
-/// * consumes replies with [`fn_802e9d3c`] and releases rejected ones;
+/// * sends the buffer through [`trk_message_send`];
+/// * consumes replies with [`trktest_for_packet`] and releases rejected ones;
 /// * prints `"MetroTRK : bad reply size"` / `"failed in RequestSend"`.
 ///
 /// # Safety
@@ -7414,26 +7414,26 @@ pub unsafe fn fn_802e9ea0(
 /// medium - the poll loop, the four header checks and both prints are literal;
 /// the export drops the index argument of `0x802EA940` on the retry path, so
 /// the value just stored in `reply_index_out` is used here.
-pub unsafe fn fn_802ea094(port: usize, reply_index_out: usize) -> i32 {
-    let mut rc = platform::in_frame(0x802E_A820, || fn_802ea820(port)) as i32;
+pub unsafe fn trk_request_send(port: usize, reply_index_out: usize) -> i32 {
+    let mut rc = platform::in_frame(0x802E_A820, || trk_message_send(port)) as i32;
     if rc == 0 {
         let mut buf: usize;
         loop {
             let mut id: i32;
             loop {
-                id = platform::in_frame(0x802E_9D3C, || fn_802e9d3c()) as i32;
+                id = platform::in_frame(0x802E_9D3C, || trktest_for_packet()) as i32;
                 platform::write_u32(reply_index_out, id as u32);
                 if id != -1 {
                     break;
                 }
             }
             // observed: `FUN_802ea940()` without the index argument.
-            buf = fn_802ea940(platform::read_u32(reply_index_out));
-            let _ = fn_802ea9b4(buf, 0);
+            buf = trkget_buffer(platform::read_u32(reply_index_out));
+            let _ = trk_set_buffer_position(buf, 0);
             if platform::read_u8(buf + 0x10) > 0x7F {
                 break;
             }
-            platform::in_frame(0x802E_9E34, || fn_802e9e34(id as u32));
+            platform::in_frame(0x802E_9E34, || trkprocess_input(id as u32));
             platform::write_u32(reply_index_out, 0xFFFF_FFFF);
         }
         if platform::read_u32(reply_index_out) != 0xFFFF_FFFF {
@@ -7444,7 +7444,7 @@ pub unsafe fn fn_802ea094(port: usize, reply_index_out: usize) -> i32 {
                 bad = true;
             }
             if bad {
-                fn_802ea964(platform::read_u32(reply_index_out));
+                trk_release_buffer(platform::read_u32(reply_index_out));
                 platform::write_u32(reply_index_out, 0xFFFF_FFFF);
             }
         }
@@ -7485,39 +7485,39 @@ pub unsafe fn fn_802ea094(port: usize, reply_index_out: usize) -> i32 {
 /// medium - the header bytes, the length computation and both reply reads are
 /// literal; the register/string roles are `// inferred:` from the `D2` handler
 /// Wave 82 documented.
-pub unsafe fn fn_802ea1bc(request: u32, reg: u32, out: usize, status_out: usize) -> i32 {
+pub unsafe fn handle_open_file_support_request(request: u32, reg: u32, out: usize, status_out: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let h = header.as_mut_ptr() as usize;
-    fn_802e90b8(h, 0, 0x40);
+    trk_memset(h, 0, 0x40);
     platform::write_u32(out, 0);
     platform::write_u8(h + 0x04, 0xD2);
-    platform::write_u32(h, fn_802e9e84(request as usize) as u32 + 0x41);
+    platform::write_u32(h, trk_strlen(request as usize) as u32 + 0x41);
     platform::write_u8(h + 0x08, reg as u8);
-    platform::write_u16(h + 0x0C, (fn_802e9e84(request as usize) as u32 + 1) as u16);
+    platform::write_u16(h + 0x0C, (trk_strlen(request as usize) as u32 + 1) as u16);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
     let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
-    let _ = platform::in_frame(0x802E_A8A4, || fn_802ea8a4(
+    let _ = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
         (index.as_mut_ptr() as *mut u32) as usize,
         (channel.as_mut_ptr() as *mut u32) as usize,
     ));
-    let mut rc = fn_802eacdc(*channel as usize, h, 0x40);
+    let mut rc = trkappend_buffer_ui8(*channel as usize, h, 0x40);
     if rc == 0 {
-        let count = fn_802e9e84(request as usize) as u32 + 1;
-        rc = fn_802eacdc(*channel as usize, request as usize, count);
+        let count = trk_strlen(request as usize) as u32 + 1;
+        rc = trkappend_buffer_ui8(*channel as usize, request as usize, count);
     }
     if rc == 0 {
         platform::write_u32(status_out, 0);
         let mut reply = crate::platform::GuestLocal::new( [0_u32; 2]);
-        rc = platform::in_frame(0x802E_A094, || fn_802ea094(*channel as usize, reply.as_mut_ptr() as usize));
+        rc = platform::in_frame(0x802E_A094, || trk_request_send(*channel as usize, reply.as_mut_ptr() as usize));
         let mut reply_buf: usize = reg as usize;
         if rc == 0 {
-            reply_buf = fn_802ea940(reply[0]);
+            reply_buf = trkget_buffer(reply[0]);
         }
         platform::write_u32(status_out, platform::read_u32(reply_buf + 0x1C));
         platform::write_u32(out, platform::read_u32(reply_buf + 0x14));
-        fn_802ea964(reply[0]);
+        trk_release_buffer(reply[0]);
     }
-    fn_802ea964(*index);
+    trk_release_buffer(*index);
     rc
 }
 
@@ -7546,33 +7546,33 @@ pub unsafe fn fn_802ea1bc(request: u32, reg: u32, out: usize, status_out: usize)
 /// # Confidence
 /// medium - the `0xD3` command, the `0x40` length and the reply read are
 /// literal; the register/value roles are `// inferred:`.
-pub unsafe fn fn_802ea2d4(value: u32, status_out: usize) -> i32 {
+pub unsafe fn handle_close_file_support_request(value: u32, status_out: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let h = header.as_mut_ptr() as usize;
-    fn_802e90b8(h, 0, 0x40);
+    trk_memset(h, 0, 0x40);
     platform::write_u8(h + 0x04, 0xD3);
     platform::write_u32(h, 0x40);
     platform::write_u32(h + 0x08, value);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
     let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
-    let mut rc = platform::in_frame(0x802E_A8A4, || fn_802ea8a4(
+    let mut rc = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
         (index.as_mut_ptr() as *mut u32) as usize,
         (channel.as_mut_ptr() as *mut u32) as usize,
     )) as i32;
     if rc == 0 {
-        rc = fn_802eacdc(*channel as usize, h, 0x40);
+        rc = trkappend_buffer_ui8(*channel as usize, h, 0x40);
     }
     if rc == 0 {
         platform::write_u32(status_out, 0);
         let mut reply = crate::platform::GuestLocal::new( [0_u32; 2]);
-        rc = platform::in_frame(0x802E_A094, || fn_802ea094(*channel as usize, reply.as_mut_ptr() as usize));
+        rc = platform::in_frame(0x802E_A094, || trk_request_send(*channel as usize, reply.as_mut_ptr() as usize));
         if rc == 0 {
-            let reply_buf = fn_802ea940(reply[0]);
+            let reply_buf = trkget_buffer(reply[0]);
             platform::write_u32(status_out, platform::read_u32(reply_buf + 0x1C));
         }
-        fn_802ea964(reply[0]);
+        trk_release_buffer(reply[0]);
     }
-    fn_802ea964(*index);
+    trk_release_buffer(*index);
     rc
 }
 
@@ -7604,10 +7604,10 @@ pub unsafe fn fn_802ea2d4(value: u32, status_out: usize) -> i32 {
 /// # Confidence
 /// medium - the `0xD4` command, the two reply reads and the failure stores are
 /// literal; the address/word roles are `// inferred:` from the request body.
-pub unsafe fn fn_802ea3b8(address: u32, word: usize, count: u8, status_out: usize) -> i32 {
+pub unsafe fn handle_position_file_support_request(address: u32, word: usize, count: u8, status_out: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let h = header.as_mut_ptr() as usize;
-    fn_802e90b8(h, 0, 0x40);
+    trk_memset(h, 0, 0x40);
     platform::write_u8(h + 0x04, 0xD4);
     platform::write_u32(h, 0x40);
     platform::write_u32(h + 0x0C, platform::read_u32(word));
@@ -7615,28 +7615,28 @@ pub unsafe fn fn_802ea3b8(address: u32, word: usize, count: u8, status_out: usiz
     platform::write_u8(h + 0x10, count);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
     let mut channel = crate::platform::GuestLocal::<u32>::new( 0);
-    let mut rc = platform::in_frame(0x802E_A8A4, || fn_802ea8a4(
+    let mut rc = platform::in_frame(0x802E_A8A4, || trk_get_free_buffer(
         (index.as_mut_ptr() as *mut u32) as usize,
         (channel.as_mut_ptr() as *mut u32) as usize,
     )) as i32;
     if rc == 0 {
-        rc = fn_802eacdc(*channel as usize, h, 0x40);
+        rc = trkappend_buffer_ui8(*channel as usize, h, 0x40);
     }
     if rc == 0 {
         platform::write_u32(status_out, 0);
         platform::write_u32(word, 0xFFFF_FFFF);
         let mut reply = crate::platform::GuestLocal::new( [0_u32; 2]);
-        rc = platform::in_frame(0x802E_A094, || fn_802ea094(*channel as usize, reply.as_mut_ptr() as usize));
+        rc = platform::in_frame(0x802E_A094, || trk_request_send(*channel as usize, reply.as_mut_ptr() as usize));
         if rc == 0 {
-            let reply_buf = fn_802ea940(reply[0]);
+            let reply_buf = trkget_buffer(reply[0]);
             if reply_buf != 0 {
                 platform::write_u32(status_out, platform::read_u32(reply_buf + 0x1C));
                 platform::write_u32(word, platform::read_u32(reply_buf + 0x24));
             }
         }
-        fn_802ea964(reply[0]);
+        trk_release_buffer(reply[0]);
     }
-    fn_802ea964(*index);
+    trk_release_buffer(*index);
     rc
 }
 
@@ -7663,15 +7663,15 @@ pub unsafe fn fn_802ea3b8(address: u32, word: usize, count: u8, status_out: usiz
 ///
 /// # Confidence
 /// medium - the export shows only the forward; that the arguments pass through
-/// is `// inferred:` from the caller `fn_802ec014`, which supplies four.
-pub unsafe fn fn_802ec0e4(a: u32, b: u32, c: u32, d: u32) {
+/// is `// inferred:` from the caller `read_console`, which supplies four.
+pub unsafe fn read_file(a: u32, b: u32, c: u32, d: u32) {
     // observed: `li r7,0xD1` before the branch; 0x802EC0F4 reads r7.
     platform::call5(FN_802EC0F4, a, b, c, d, 0xD1);
 }
 
 /// Flush the cache range prepared by the caller (second entry point).
 ///
-/// In plain English: identical to [`fn_802ec0e4`]; the compiler emitted the
+/// In plain English: identical to [`read_file`]; the compiler emitted the
 /// same 8-byte forward twice.
 ///
 /// # Original
@@ -7685,14 +7685,14 @@ pub unsafe fn fn_802ec0e4(a: u32, b: u32, c: u32, d: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_802ec0e4`].
+/// Same as [`read_file`].
 ///
 /// # Safety
-/// Same as [`fn_802ec0e4`].
+/// Same as [`read_file`].
 ///
 /// # Confidence
 /// medium - the body is the same eight-byte forward as `0x802EC0E4`.
-pub unsafe fn fn_802ec0ec(a: u32, b: u32, c: u32, d: u32) {
+pub unsafe fn write_file(a: u32, b: u32, c: u32, d: u32) {
     // observed: `li r7,0xD0` before the branch; 0x802EC0F4 reads r7.
     platform::call5(FN_802EC0F4, a, b, c, d, 0xD0);
 }
@@ -7770,7 +7770,7 @@ unsafe fn write_f64(addr: usize, value: f64) {
 ///
 /// # Confidence
 /// high - the two masks and the `CONCAT44` are literal.
-pub unsafe fn fn_802e7f90(magnitude: f64, sign_of: f64) -> f64 {
+pub unsafe fn copysign(magnitude: f64, sign_of: f64) -> f64 {
     let m = magnitude.to_bits();
     let s = sign_of.to_bits();
     f64::from_bits((m & 0x7FFF_FFFF_FFFF_FFFF) | (s & 0x8000_0000_0000_0000))
@@ -7801,8 +7801,8 @@ pub unsafe fn fn_802e7f90(magnitude: f64, sign_of: f64) -> f64 {
 /// medium - the bit masks and the two boundary constants at `r2-0x3528` /
 /// `r2-0x3530` are literal; the `ceil` role is `// inferred:` from the
 /// positive-add / negative-truncate split, which is the exact twin of the
-/// `floor` body at [`fn_802e8084`].
-pub unsafe fn fn_802e7e44(x: f64) -> f64 {
+/// `floor` body at [`floor`].
+pub unsafe fn ceil(x: f64) -> f64 {
     let mut bits = x.to_bits();
     let mut hi = (bits >> 32) as u32;
     let mut lo = bits as u32;
@@ -7888,9 +7888,9 @@ pub unsafe fn fn_802e7e44(x: f64) -> f64 {
 /// None.
 ///
 /// # Confidence
-/// medium - the body is the exact twin of [`fn_802e7e44`] with the sign tests
+/// medium - the body is the exact twin of [`ceil`] with the sign tests
 /// swapped; every mask and constant is literal.
-pub unsafe fn fn_802e8084(x: f64) -> f64 {
+pub unsafe fn floor(x: f64) -> f64 {
     let mut bits = x.to_bits();
     let mut hi = (bits >> 32) as u32;
     let mut lo = bits as u32;
@@ -7984,7 +7984,7 @@ pub unsafe fn fn_802e8084(x: f64) -> f64 {
 /// medium - the two masks, the `-0x36` subnormal bias and the `0x3fe` exponent
 /// rebase are literal; the `frexp` role is `// inferred:` from the classic
 /// `[0.5,1)` normalization sequence.
-pub unsafe fn fn_802e81d4(x: f64, out_exp: usize) -> f64 {
+pub unsafe fn frexp(x: f64, out_exp: usize) -> f64 {
     platform::write_u32(out_exp, 0);
     let mut value = x;
     let mut bits = value.to_bits();
@@ -8013,7 +8013,7 @@ pub unsafe fn fn_802e81d4(x: f64, out_exp: usize) -> f64 {
 }
 
 /// `0x802DF42C` - the MSL floating-point environment query called by
-/// [`fn_802e825c`]. It is outside this bucket and not translated here.
+/// [`ldexp`]. It is outside this bucket and not translated here.
 ///
 /// # Original
 /// - Ghidra: `FUN_802df42c` at `0x802df42c`
@@ -8048,7 +8048,7 @@ const FN_802DF42C: usize = 0x802D_F42C;
 /// medium - every constant load, exponent rebase and overflow branch is
 /// literal; the `ldexp` role and the [`FN_802DF42C`] guard are `// inferred:`
 /// from the call shape and the `-50000` / `0xc351` clamping constants.
-pub unsafe fn fn_802e825c(x: f64, exp: i32) -> f64 {
+pub unsafe fn ldexp(x: f64, exp: i32) -> f64 {
     let mut result = x;
     // observed 0x802E826C..0x802E827C: `x` stays in f1 for the classifier.
     if (crate::platform::guest_fn!(FN_802DF42C, fn(f64) -> u32)(result) as i32) < 3 {
@@ -8087,10 +8087,10 @@ pub unsafe fn fn_802e825c(x: f64, exp: i32) -> f64 {
             if target < 1 {
                 if target < -0x35 {
                     if exp < 0xC351 {
-                        result = fn_802e7f90(read_f64(sda2(-0x34F0)), scaled);
+                        result = copysign(read_f64(sda2(-0x34F0)), scaled);
                         result = read_f64(sda2(-0x34F0)) * result;
                     } else {
-                        result = fn_802e7f90(read_f64(sda2(-0x34E8)), scaled);
+                        result = copysign(read_f64(sda2(-0x34E8)), scaled);
                         result = read_f64(sda2(-0x34E8)) * result;
                     }
                 } else {
@@ -8105,7 +8105,7 @@ pub unsafe fn fn_802e825c(x: f64, exp: i32) -> f64 {
                 result = f64::from_bits(((rebuilt as u64) << 32) | low);
             }
         } else {
-            result = fn_802e7f90(read_f64(sda2(-0x34E8)), scaled);
+            result = copysign(read_f64(sda2(-0x34E8)), scaled);
             result = read_f64(sda2(-0x34E8)) * result;
         }
     }
@@ -8137,7 +8137,7 @@ pub unsafe fn fn_802e825c(x: f64, exp: i32) -> f64 {
 /// # Confidence
 /// high - the exponent cuts, the register-level masks and the two-word store of
 /// the integral part are literal.
-pub unsafe fn fn_802e83c8(x: f64, out_int: usize) -> f64 {
+pub unsafe fn modf(x: f64, out_int: usize) -> f64 {
     let bits = x.to_bits();
     let hi = (bits >> 32) as u32;
     let lo = bits as u32;
@@ -8202,7 +8202,7 @@ pub unsafe fn fn_802e83c8(x: f64, out_int: usize) -> f64 {
 /// medium - the series, the `0x3fd33333` / `0x3fe90001` cuts and the two
 /// compensation forms are literal; the inverse-tangent role is `// inferred:`
 /// from the `pi/2` constant and the odd polynomial.
-pub unsafe fn fn_802e613c(x: f64, y: f64) -> f64 {
+pub unsafe fn kernel_cos(x: f64, y: f64) -> f64 {
     let abs = ((x.to_bits() >> 32) as u32) & 0x7FFF_FFFF;
     if abs < 0x3E40_0000 && (x as i32) == 0 {
         return read_f64(sda2(-0x3650));
@@ -8262,7 +8262,7 @@ pub unsafe fn fn_802e613c(x: f64, y: f64) -> f64 {
 /// medium - the threshold, the five coefficients and both branches are
 /// literal; the `atan` role is `// inferred:` from the `x + x^3 * P(x^2)`
 /// shape.
-pub unsafe fn fn_802e7904(x: f64, y: f64, mode: u32) -> f64 {
+pub unsafe fn kernel_sin(x: f64, y: f64, mode: u32) -> f64 {
     let mut value = x;
     let abs = ((x.to_bits() >> 32) as u32) & 0x7FFF_FFFF;
     if abs > 0x3E3F_FFFF || (x as i32) != 0 {
@@ -8324,7 +8324,7 @@ unsafe fn signed_to_f64_bits(value: i32) -> f64 {
 /// medium - all ten coefficient loads, the two `0x43300000` rebuilds and the
 /// `0x6147a` / `0x6b851` symmetric range test are literal; the `log1p` role is
 /// `// inferred:` from the `atanh` series and the `ln 2` add-back.
-pub unsafe fn fn_802e51dc(x: f64) -> f64 {
+pub unsafe fn ieee754_log(x: f64) -> f64 {
     let mut shift = 0_i32;
     let mut value = x;
     let mut bits = value.to_bits();
@@ -8424,7 +8424,7 @@ pub unsafe fn fn_802e51dc(x: f64) -> f64 {
 /// Computes the natural logarithm of `x` (MSL `log`).
 ///
 /// In plain English: "split `x = m * 2^k` with `m` in `[1,2)`, ask
-/// [`fn_802e51dc`] for `log(m)`, and add `k * ln 2`."
+/// [`ieee754_log`] for `log(m)`, and add `k * ln 2`."
 ///
 /// # Original
 /// - Ghidra: `FUN_802e5490` at `0x802e5490` (276 bytes)
@@ -8446,7 +8446,7 @@ pub unsafe fn fn_802e51dc(x: f64) -> f64 {
 /// medium - the subnormal pre-scale, the exponent split and the three
 /// `ln 2`-weighted terms are literal; the `log` role is `// inferred:` from the
 /// `[1,2)` normalization and the call to the `log1p` kernel.
-pub unsafe fn fn_802e5490(x: f64) -> f64 {
+pub unsafe fn ieee754_log10(x: f64) -> f64 {
     let mut shift = 0_i32;
     let mut value = x;
     let mut bits = value.to_bits();
@@ -8477,7 +8477,7 @@ pub unsafe fn fn_802e5490(x: f64) -> f64 {
             | (((round + 0x3FF) as u32).wrapping_mul(0x0010_0000));
         let mantissa = f64::from_bits(((rebuilt as u64) << 32) | (bits & 0xFFFF_FFFF));
         let k = signed_to_f64_bits(exponent - round) - read_f64(sda2(-0x37C0));
-        let log_m = fn_802e51dc(mantissa);
+        let log_m = ieee754_log(mantissa);
         read_f64(sda2(-0x37D8)) * k
             + read_f64(sda2(-0x37D0)) * log_m
             + read_f64(sda2(-0x37C8)) * k
@@ -8516,7 +8516,7 @@ pub unsafe fn fn_802e5490(x: f64) -> f64 {
 /// and bottom is omitted: it only models the paired-single quantized-load
 /// conversion and does not change the result. The `atan2` role is
 /// `// inferred:` from the constants (`pi/4`, `pi/2`).
-pub unsafe fn fn_802e79c4(y: f64, x: f64, quadrant: u32) -> f64 {
+pub unsafe fn kernel_tan(y: f64, x: f64, quadrant: u32) -> f64 {
     let mut num = y;
     let mut den = x;
     let hi = (num.to_bits() >> 32) as u32;
@@ -8622,7 +8622,7 @@ pub unsafe fn fn_802e79c4(y: f64, x: f64, quadrant: u32) -> f64 {
 /// medium - the four octant cuts, the ten coefficient loads, the `0x802FE270`
 /// offset table and the `+/-pi` tail are literal; the inverse-tangent role is
 /// `// inferred:` from the `atan`-style `r - r*P(r^2)` form.
-pub unsafe fn fn_802e7c14(x: f64) -> f64 {
+pub unsafe fn atan(x: f64) -> f64 {
     let bits = x.to_bits();
     let hi = (bits >> 32) as u32;
     let lo = bits as u32;
@@ -8710,7 +8710,7 @@ pub unsafe fn fn_802e7c14(x: f64) -> f64 {
     }
 }
 
-/// `0x80429BB8` - the MSL `NaN` constant returned by [`fn_802e8620`] for a
+/// `0x80429BB8` - the MSL `NaN` constant returned by [`ieee754_sqrt`] for a
 /// negative input.
 ///
 /// # Original
@@ -8743,7 +8743,7 @@ const D_8042_9BB8: usize = 0x8042_9BB8;
 /// medium - the normalization loops, the two restoring passes and the final
 /// exponent assembly are literal; the `sqrt` role is `// inferred:` from the
 /// digit-by-digit remainder recurrence.
-pub unsafe fn fn_802e8620(x: f64) -> f64 {
+pub unsafe fn ieee754_sqrt(x: f64) -> f64 {
     let bits = x.to_bits();
     let mut hi = (bits >> 32) as u32;
     let mut lo = bits as u32;
@@ -8863,7 +8863,7 @@ pub unsafe fn fn_802e8620(x: f64) -> f64 {
 // Wave 95 - remaining TRK cache / register-transfer entry points.
 // ---------------------------------------------------------------------------
 
-/// `0x802E890C` - the TRK trap gate reached by [`fn_802ec0f4`].
+/// `0x802E890C` - the TRK trap gate reached by [`access_file`].
 ///
 /// Wave 106 translated the eight bytes as [`fn_802e890c`] (`twi 31,r0,0`), so
 /// the caller uses the body directly; the constant is kept for reference.
@@ -8874,7 +8874,7 @@ pub unsafe fn fn_802e8620(x: f64) -> f64 {
 const FN_802E890C: usize = 0x802E_890C;
 
 /// `0x804270C8` / `0x804270C9` - the two "SPR range overlapped a save slot"
-/// flags set by [`fn_802ec6f8`].
+/// flags set by [`trktarget_access_extended1`].
 const G_804270C8: usize = 0x8042_70C8;
 const G_804270C9: usize = 0x8042_70C9;
 
@@ -8901,15 +8901,15 @@ const G_8035162C: usize = 0x8035_162C;
 /// The flush result, or `1` when the transport is busy.
 ///
 /// # Side effects
-/// Same as [`fn_802ec0f4`].
+/// Same as [`access_file`].
 ///
 /// # Safety
-/// Same as [`fn_802ec0f4`].
+/// Same as [`access_file`].
 ///
 /// # Confidence
 /// high - the `0x802ED9CC` guard and the four forwarded arguments are literal.
-pub unsafe fn fn_802ec014(_param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
-    if fn_802ed9cc() == 0 {
+pub unsafe fn read_console(_param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
+    if get_use_serial_io() == 0 {
         1
     } else {
         // observed: `bl 0x802EC0E4`, which adds `r7 = 0xD1`.
@@ -8919,7 +8919,7 @@ pub unsafe fn fn_802ec014(_param_1: u32, param_2: u32, param_3: u32, param_4: u3
 
 /// Flush the cache range through the second entry point.
 ///
-/// In plain English: the exact twin of [`fn_802ec014`]; the first forwarded
+/// In plain English: the exact twin of [`read_console`]; the first forwarded
 /// word is `1` instead of `0`.
 ///
 /// # Original
@@ -8934,15 +8934,15 @@ pub unsafe fn fn_802ec014(_param_1: u32, param_2: u32, param_3: u32, param_4: u3
 /// The flush result, or `1` when the transport is busy.
 ///
 /// # Side effects
-/// Same as [`fn_802ec0f4`].
+/// Same as [`access_file`].
 ///
 /// # Safety
-/// Same as [`fn_802ec0f4`].
+/// Same as [`access_file`].
 ///
 /// # Confidence
 /// high - byte-for-byte the same shape as `0x802EC014`, with the literal `1`.
-pub unsafe fn fn_802ec07c(_param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
-    if fn_802ed9cc() == 0 {
+pub unsafe fn trk_write_console(_param_1: u32, param_2: u32, param_3: u32, param_4: u32) -> u32 {
+    if get_use_serial_io() == 0 {
         1
     } else {
         // observed: `bl 0x802EC0EC`, which adds `r7 = 0xD0`.
@@ -8980,14 +8980,14 @@ pub unsafe fn fn_802ec07c(_param_1: u32, param_2: u32, param_3: u32, param_4: u3
 /// medium - the handler test, the local word copy-back and the three-way result
 /// mapping are literal; the stub's role is `// inferred:` from the TRK
 /// exception-handler convention.
-pub unsafe fn fn_802ec0f4(
+pub unsafe fn access_file(
     param_1: u32,
     param_2: u32,
     param_3: usize,
     param_4: u32,
     param_5: u32,
 ) -> u32 {
-    if fn_802eb090() == 0 {
+    if get_trkconnected() == 0 {
         return 1;
     }
     let mut word = crate::platform::GuestLocal::new( platform::read_u32(param_3));
@@ -9021,10 +9021,10 @@ pub unsafe fn fn_802ec0f4(
 /// * `request` - `param_1`; pointer to the request word.
 ///
 /// # Returns
-/// The result of [`fn_802e99c0`], or 0 when the request is not handled.
+/// The result of [`trkdo_notify_stopped`], or 0 when the request is not handled.
 ///
 /// # Side effects
-/// May call [`fn_802ed4f8`] and send a reply.
+/// May call [`trktarget_set_stopped`] and send a reply.
 ///
 /// # Safety
 /// `request` must be a readable word pointer.
@@ -9032,11 +9032,11 @@ pub unsafe fn fn_802ec0f4(
 /// # Confidence
 /// high - the `(type - 3) < 2` test, the breakpoint check and the `0x90`
 /// command are literal.
-pub unsafe fn fn_802ecdcc(request: usize) -> u32 {
+pub unsafe fn trktarget_interrupt(request: usize) -> u32 {
     let mut result = 0;
-    if platform::read_u32(request).wrapping_sub(3) < 2 && platform::in_frame(0x802E_D0C4, || fn_802ed0c4()) == 0 {
-        fn_802ed4f8(1);
-        result = platform::in_frame(0x802E_99C0, || fn_802e99c0(0x90));
+    if platform::read_u32(request).wrapping_sub(3) < 2 && platform::in_frame(0x802E_D0C4, || trktarget_check_step()) == 0 {
+        trktarget_set_stopped(1);
+        result = platform::in_frame(0x802E_99C0, || trkdo_notify_stopped(0x90));
     }
     result
 }
@@ -9059,7 +9059,7 @@ pub unsafe fn fn_802ecdcc(request: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the header buffer, reads the saved GPR / SPR context, and sends via
-/// [`fn_802eacdc`], [`fn_802eab18`] and [`fn_802ea9e4`].
+/// [`trkappend_buffer_ui8`], [`trkappend_buffer1_ui32`] and [`trk_append_buffer`].
 ///
 /// # Safety
 /// The saved context words must be readable; `channel` must be an open TRK
@@ -9069,20 +9069,20 @@ pub unsafe fn fn_802ecdcc(request: usize) -> u32 {
 /// medium - every offset, the `0x20`-word GPR loop, the five status words and
 /// the 0x400-byte code copy are literal; the reply-field roles are
 /// `// inferred:` from the `0x90` status protocol.
-pub unsafe fn fn_802ece28(channel: usize) -> i32 {
+pub unsafe fn trktarget_add_stop_info(channel: usize) -> i32 {
     let mut header = crate::platform::GuestLocal::new( [0_u32; 0x10]);
     let base = header.as_mut_ptr() as usize;
-    fn_802e90b8(base, 0, 0x40);
+    trk_memset(base, 0, 0x40);
     platform::write_u32(base, 0x4E8);
     platform::write_u8(base + 0x04, 0x90);
     platform::write_u32(base + 0x08, platform::read_u32(G_804272C0));
 
     let mut count = crate::platform::GuestLocal::<u32>::new( 0_u32);
     let mut index = crate::platform::GuestLocal::<u32>::new( 0_u32);
-    fn_802ed934((count.as_mut_ptr() as *mut u32) as usize, (index.as_mut_ptr() as *mut u32) as usize);
+    get_thread_info((count.as_mut_ptr() as *mut u32) as usize, (index.as_mut_ptr() as *mut u32) as usize);
     platform::write_u32(base + 0x14, *count);
 
-    let status = fn_802ed92c(0xE4);
+    let status = convert_address(0xE4);
     platform::write_u32(base + 0x18, platform::read_u32(status as usize));
 
     let mut saved_word = crate::platform::GuestLocal::<u32>::new( 0_u32);
@@ -9098,25 +9098,25 @@ pub unsafe fn fn_802ece28(channel: usize) -> i32 {
     platform::write_u32(base + 0x10, platform::read_u32(G_80427538) & 0xFFFF);
     platform::write_u32(base + 0x0C, *saved_word);
 
-    let mut result = fn_802eacdc(channel, base, 0x40) as u32;
+    let mut result = trkappend_buffer_ui8(channel, base, 0x40) as u32;
 
     if result == 0 {
         let mut gpr = TRK_GPR_CONTEXT;
         for _ in 0..0x20 {
-            let _ = platform::in_frame(0x802E_AB18, || fn_802eab18(channel, platform::read_u32(gpr)));
+            let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(gpr)));
             gpr += 4;
         }
-        let _ = platform::in_frame(0x802E_AB18, || fn_802eab18(channel, platform::read_u32(G_804272C0)));
-        let _ = platform::in_frame(0x802E_AB18, || fn_802eab18(channel, platform::read_u32(G_804272C0 + 4)));
-        let _ = platform::in_frame(0x802E_AB18, || fn_802eab18(channel, platform::read_u32(G_804272C0 + 8)));
-        let _ = platform::in_frame(0x802E_AB18, || fn_802eab18(channel, platform::read_u32(G_804272C0 + 0xC)));
-        result = platform::in_frame(0x802E_AB18, || fn_802eab18(channel, platform::read_u32(G_804272C0 + 0x10)));
+        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0)));
+        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 4)));
+        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 8)));
+        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 0xC)));
+        result = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 0x10)));
     }
 
     if result == 0 {
         for offset in [0xD4_u32, 0xD8, 0xDC, 0xE0, 0xE4] {
-            let slot = fn_802ed92c(offset);
-            result = platform::in_frame(0x802E_AB18, || fn_802eab18(channel, platform::read_u32(slot as usize)));
+            let slot = convert_address(offset);
+            result = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(slot as usize)));
         }
     }
 
@@ -9133,7 +9133,7 @@ pub unsafe fn fn_802ece28(channel: usize) -> i32 {
             0,
             1,
         );
-        platform::in_frame(0x802E_A9E4, || fn_802ea9e4(channel, payload.as_mut_ptr() as usize, 0x400));
+        platform::in_frame(0x802E_A9E4, || trk_append_buffer(channel, payload.as_mut_ptr() as usize, 0x400));
     }
 
     result as i32
@@ -9161,7 +9161,7 @@ pub unsafe fn fn_802ece28(channel: usize) -> i32 {
 ///
 /// # Side effects
 /// Saves and restores `0x80351620..0x8035162C`; may write `out_len`; copies
-/// words through [`fn_802eafa8`] / [`fn_802ead40`].
+/// words through [`trkread_buffer_ui32`] / [`trkappend_buffer_ui32`].
 ///
 /// # Safety
 /// `buffer` must hold `count` words and `out_len` must be writable.
@@ -9170,7 +9170,7 @@ pub unsafe fn fn_802ece28(channel: usize) -> i32 {
 /// medium - the range test, the byte-count formula, the save/restore and the
 /// `0x702` sticky flag are literal; the register-set roles are `// inferred:`
 /// from the `0x80427240` base.
-pub unsafe fn fn_802ec4c4(
+pub unsafe fn trktarget_access_default(
     first: i32,
     last: u32,
     buffer: u32,
@@ -9193,9 +9193,9 @@ pub unsafe fn fn_802ec4c4(
         // register index is shifted in 32 bits, so truncate before widening.
         let address = TRK_GPR_CONTEXT.wrapping_add((first as u32 as usize).wrapping_mul(4));
         result = if direction == 0 {
-            platform::in_frame(0x802E_AFA8, || fn_802eafa8(buffer as usize, address, count as u32)) as u32
+            platform::in_frame(0x802E_AFA8, || trkread_buffer_ui32(buffer as usize, address, count as u32)) as u32
         } else {
-            platform::in_frame(0x802E_AD40, || fn_802ead40(buffer as usize, address, count as u32)) as u32
+            platform::in_frame(0x802E_AD40, || trkappend_buffer_ui32(buffer as usize, address, count as u32)) as u32
         };
         if (platform::read_u32(G_8035162C) >> 16) & 0xFF != 0 {
             platform::write_u32(out_len, 0);
@@ -9245,7 +9245,7 @@ pub unsafe fn fn_802ec4c4(
 /// medium - the range tests, the two byte-address bounds and the save/restore
 /// are literal; the SPR base is the documented [`TRK_SPR_CONTEXT`], and the
 /// overlap flags are `// inferred:` to protect the live exception frame.
-pub unsafe fn fn_802ec6f8(
+pub unsafe fn trktarget_access_extended1(
     first: u32,
     last: u32,
     buffer: u32,
@@ -9279,9 +9279,9 @@ pub unsafe fn fn_802ec6f8(
                 if address < 0x8042_74B9 && 0x8042_74B7 < end {
                     platform::write_u8(G_804270C9, 1);
                 }
-                result = platform::in_frame(0x802E_AFA8, || fn_802eafa8(buffer as usize, address, count)) as u32;
+                result = platform::in_frame(0x802E_AFA8, || trkread_buffer_ui32(buffer as usize, address, count)) as u32;
             } else {
-                result = platform::in_frame(0x802E_AD40, || fn_802ead40(buffer as usize, address, count)) as u32;
+                result = platform::in_frame(0x802E_AD40, || trkappend_buffer_ui32(buffer as usize, address, count)) as u32;
             }
         }
         if (platform::read_u32(G_8035162C) >> 16) & 0xFF != 0 {
@@ -9318,7 +9318,7 @@ pub unsafe fn fn_802ec6f8(
 /// Nothing.
 ///
 /// # Side effects
-/// Writes and executes the patched block through [`fn_802ed8b4`].
+/// Writes and executes the patched block through [`trkppcaccess_special_reg`].
 ///
 /// # Safety
 /// The patched block needs executable memory, which `0x802ED8B4` supplies.
@@ -9327,7 +9327,7 @@ pub unsafe fn fn_802ec6f8(
 /// medium - the two opcode words and the eight copied constants are literal;
 /// the `mfspr` / `mtspr` roles are `// inferred:` from the `0x3a6` / `0x2a6`
 /// extended opcodes.
-pub unsafe fn fn_802ed520(param_1: u32, spr: u32, mode: i32) {
+pub unsafe fn trkppcaccess_spr(param_1: u32, spr: u32, mode: i32) {
     let mut code = crate::platform::GuestLocal::new( [0_u32; 10]);
     for (index, slot) in code.iter_mut().enumerate().skip(2) {
         *slot = platform::read_u32(0x802F_E320 + (index - 2) * 4);
@@ -9345,7 +9345,7 @@ pub unsafe fn fn_802ed520(param_1: u32, spr: u32, mode: i32) {
             | ((spr & 0x1F) << 16)
             | 0x2A6;
     }
-    platform::in_frame(0x802E_D8B4, || fn_802ed8b4(param_1, code.as_mut_ptr() as usize, 0));
+    platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(param_1, code.as_mut_ptr() as usize, 0));
 }
 
 /// Builds the nine-word `mtspr` / `mfspr` patch used by the register
@@ -9368,15 +9368,15 @@ pub unsafe fn fn_802ed520(param_1: u32, spr: u32, mode: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes and executes the patched block through [`fn_802ed8b4`].
+/// Writes and executes the patched block through [`trkppcaccess_special_reg`].
 ///
 /// # Safety
-/// Same as [`fn_802ed520`].
+/// Same as [`trkppcaccess_spr`].
 ///
 /// # Confidence
 /// medium - the shifted field, the two opcode constants and the eight copied
 /// words are literal; the instruction roles are `// inferred:`.
-pub unsafe fn fn_802ed5fc(param_1: u32, spr: i32, mode: i32) -> u32 {
+pub unsafe fn trkppcaccess_paired_single_register(param_1: u32, spr: i32, mode: i32) -> u32 {
     let mut code = crate::platform::GuestLocal::new( [0_u32; 10]);
     code[0] = ((spr as u32) << 21) | 0xE003_0000;
     for (index, slot) in code.iter_mut().enumerate().skip(1) {
@@ -9385,7 +9385,7 @@ pub unsafe fn fn_802ed5fc(param_1: u32, spr: i32, mode: i32) -> u32 {
     if mode != 0 {
         code[0] = ((spr as u32) << 21) | 0xF003_0000;
     }
-    platform::in_frame(0x802E_D8B4, || fn_802ed8b4(param_1, code.as_mut_ptr() as usize, mode as u32))
+    platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(param_1, code.as_mut_ptr() as usize, mode as u32))
 }
 
 /// Tail branch to the MSL `log` body at `0x802E5490`.
@@ -9404,7 +9404,7 @@ pub unsafe fn fn_802ed5fc(param_1: u32, spr: i32, mode: i32) -> u32 {
 /// `log(x)`.
 ///
 /// # Side effects
-/// Same as [`fn_802e5490`].
+/// Same as [`ieee754_log10`].
 ///
 /// # Safety
 /// None.
@@ -9412,8 +9412,8 @@ pub unsafe fn fn_802ed5fc(param_1: u32, spr: i32, mode: i32) -> u32 {
 /// # Confidence
 /// high - the export is the target body verbatim and the call site is a
 /// four-byte branch.
-pub unsafe fn fn_802e8618(x: f64) -> f64 {
-    fn_802e5490(x)
+pub unsafe fn log10(x: f64) -> f64 {
+    ieee754_log10(x)
 }
 
 /// Tail branch to the software square root at `0x802E8620`.
@@ -9429,7 +9429,7 @@ pub unsafe fn fn_802e8618(x: f64) -> f64 {
 /// `sqrt(x)`.
 ///
 /// # Side effects
-/// Same as [`fn_802e8620`].
+/// Same as [`ieee754_sqrt`].
 ///
 /// # Safety
 /// None.
@@ -9437,8 +9437,8 @@ pub unsafe fn fn_802e8618(x: f64) -> f64 {
 /// # Confidence
 /// high - the export is the target body verbatim and the call site is a
 /// four-byte branch.
-pub unsafe fn fn_802e8868(x: f64) -> f64 {
-    fn_802e8620(x)
+pub unsafe fn sqrt_802e8868(x: f64) -> f64 {
+    ieee754_sqrt(x)
 }
 
 /// Computes arccosine with the MSL range-splitting polynomial (MSL `acos`).
@@ -9469,7 +9469,7 @@ pub unsafe fn fn_802e8868(x: f64) -> f64 {
 /// it only models the paired-single quantized-load conversion and does not
 /// change the result. The `acos` role is `// inferred:` from the `[-1,1]`
 /// domain test, the `pi/2` tiny-input result and the `sqrt`-based reduction.
-pub unsafe fn fn_802e46a0(x: f64) -> f64 {
+pub unsafe fn ieee754_acos(x: f64) -> f64 {
     let bits = x.to_bits();
     let hi = (bits >> 32) as u32;
     let abs = hi & 0x7FFF_FFFF;
@@ -9515,12 +9515,12 @@ pub unsafe fn fn_802e46a0(x: f64) -> f64 {
                             + t * (read_f64(sda2(-0x3970))
                                 + read_f64(sda2(-0x3968)) * t)));
             let p1 = t * (read_f64(sda2(-0x39B8)) + t * p2);
-            let root = fn_802e8620(t);
+            let root = ieee754_sqrt(t);
             read_f64(sda2(-0x39C8))
                 - read_f64(sda2(-0x3950)) * (root + ((p1 / den) * root - read_f64(sda2(-0x3960))))
         } else {
             let t = read_f64(sda2(-0x3958)) * (read_f64(sda2(-0x3988)) - x);
-            let root = fn_802e8620(t);
+            let root = ieee754_sqrt(t);
             let hi_root = f64::from_bits(root.to_bits() & 0xFFFF_FFFF_0000_0000);
             let numerator = t
                 * (read_f64(sda2(-0x39B8))
@@ -9564,7 +9564,7 @@ pub unsafe fn fn_802e46a0(x: f64) -> f64 {
 // reduction and three TRK block-transfer helpers.
 // ---------------------------------------------------------------------------
 
-/// `0x802E624C` - the Payne-Hanek reduction tail that [`fn_802e5db8`] calls for
+/// `0x802E624C` - the Payne-Hanek reduction tail that [`ieee754_rem_pio2`] calls for
 /// arguments too large for the three-coefficient reduction.
 ///
 /// `// inferred:` the six register arguments are `(double *x, double *y, int e0,
@@ -9576,9 +9576,9 @@ pub unsafe fn fn_802e46a0(x: f64) -> f64 {
 /// - Evidence: `work/ghidra/main-gb/export/802e624c_FUN_802e624c.c`
 pub const FN_802E624C: usize = 0x802E_624C;
 
-/// `0x802EC1A8` - the `mtmsr` leaf that pairs with [`fn_802ec1a0`].
+/// `0x802EC1A8` - the `mtmsr` leaf that pairs with [`trk_get_msr`].
 ///
-/// Wave 106 translated the body as [`fn_802ec1a8`]; the constant is kept for
+/// Wave 106 translated the body as [`trk_set_msr`]; the constant is kept for
 /// reference.
 ///
 /// # Original
@@ -9586,9 +9586,9 @@ pub const FN_802E624C: usize = 0x802E_624C;
 /// - Evidence: `work/ghidra/main-gb/export/802ec1a8_FUN_802ec1a8.c`
 pub const FN_802EC1A8: usize = 0x802E_C1A8;
 
-/// `0x802ED6A4` - the `mffs`-to-memory leaf used by [`fn_802ed6ec`].
+/// `0x802ED6A4` - the `mffs`-to-memory leaf used by [`trkppcaccess_fpregister`].
 ///
-/// Wave 106 translated the body as [`fn_802ed6a4`]; the constant is kept for
+/// Wave 106 translated the body as [`read_fpscr`]; the constant is kept for
 /// reference.
 ///
 /// # Original
@@ -9596,9 +9596,9 @@ pub const FN_802EC1A8: usize = 0x802E_C1A8;
 /// - Evidence: `work/ghidra/main-gb/export/802ed6a4_FUN_802ed6a4.c`
 pub const FN_802ED6A4: usize = 0x802E_D6A4;
 
-/// `0x802ED6C8` - the FPSCR image installer used by [`fn_802ed6ec`].
+/// `0x802ED6C8` - the FPSCR image installer used by [`trkppcaccess_fpregister`].
 ///
-/// Wave 106 translated the body as [`fn_802ed6c8`]; the constant is kept for
+/// Wave 106 translated the body as [`write_fpscr`]; the constant is kept for
 /// reference.
 ///
 /// # Original
@@ -9621,8 +9621,8 @@ pub const FN_802ED6C8: usize = 0x802E_D6C8;
 /// * `n` - `param_1`; the binary exponent to add.
 ///
 /// # Returns
-/// `x * 2^n`, with the subnormal / overflow handling of [`fn_802e81d4`] and
-/// [`fn_802e825c`].
+/// `x * 2^n`, with the subnormal / overflow handling of [`frexp`] and
+/// [`ldexp`].
 ///
 /// # Side effects
 /// None outside the two-word stack slot that receives the `frexp` exponent.
@@ -9634,10 +9634,10 @@ pub const FN_802ED6C8: usize = 0x802E_D6C8;
 /// high - the `frexp` call, the exponent add on the stack slot and the `ldexp`
 /// call are literal; only the dropped double parameter is `// inferred:` from
 /// the register it must occupy.
-pub unsafe fn fn_802e4660(x: f64, n: i32) -> f64 {
+pub unsafe fn scalbn(x: f64, n: i32) -> f64 {
     let mut exponent = crate::platform::GuestLocal::<i32>::new( 0);
-    let fraction = fn_802e81d4(x, (exponent.as_mut_ptr() as *mut i32) as usize);
-    platform::in_frame(0x802E_825C, || fn_802e825c(fraction, exponent.wrapping_add(n)))
+    let fraction = frexp(x, (exponent.as_mut_ptr() as *mut i32) as usize);
+    platform::in_frame(0x802E_825C, || ldexp(fraction, exponent.wrapping_add(n)))
 }
 
 /// Reduces a double to `[-pi/4, pi/4]` and reports the quadrant (MSL
@@ -9673,11 +9673,11 @@ pub unsafe fn fn_802e4660(x: f64, n: i32) -> f64 {
 /// # Confidence
 /// medium - the four range cuts, every coefficient load, the `npio2_hw` table
 /// compare at `0x802FE138` and the sign fixups are literal; the huge-argument
-/// branch builds the three-word `tx` array and calls [`fn_802e624c`] with the
+/// branch builds the three-word `tx` array and calls [`kernel_rem_pio2`] with the
 /// `while (tx[nx-1] == 0) nx--` scan that the export renders as a malformed
 /// pointer walk, so that scan is `// inferred:` from the classic
 /// `__kernel_rem_pio2` shape.
-pub unsafe fn fn_802e5db8(x: f64, _pio2: f64, out: usize) -> i32 {
+pub unsafe fn ieee754_rem_pio2(x: f64, _pio2: f64, out: usize) -> i32 {
     let bits = x.to_bits();
     let hi = (bits >> 32) as u32;
     let abs = hi & 0x7FFF_FFFF;
@@ -9780,7 +9780,7 @@ pub unsafe fn fn_802e5db8(x: f64, _pio2: f64, out: usize) -> i32 {
         }
         // observed: `bl 0x802e624c` with `r3 = tx`, `r4 = ty`, `r5 = e0`,
         // `r6 = nx`, `r7 = 2` (64-bit) and `r8 = 0x802fe030`.
-        let mut quadrant = platform::in_frame(0x802E_624C, || fn_802e624c(
+        let mut quadrant = platform::in_frame(0x802E_624C, || kernel_rem_pio2(
             tx.as_mut_ptr() as usize,
             out,
             e0,
@@ -9827,21 +9827,21 @@ pub unsafe fn fn_802e5db8(x: f64, _pio2: f64, out: usize) -> i32 {
 /// medium - the `0x3FE921FC` / `0x7FF00000` cuts and the four quadrant cases
 /// are literal; the small-argument call is rendered with no arguments, so the
 /// `(x, 0.0)` argument pair is `// inferred:` from the `__kernel_cos` contract
-/// of [`fn_802e613c`].
-pub unsafe fn fn_802e7fbc(x: f64) -> f64 {
+/// of [`kernel_cos`].
+pub unsafe fn cos(x: f64) -> f64 {
     let abs = ((x.to_bits() >> 32) as u32) & 0x7FFF_FFFF;
     if abs < 0x3FE9_21FC {
-        return fn_802e613c(x, 0.0);
+        return kernel_cos(x, 0.0);
     }
     if abs < 0x7FF0_0000 {
         let mut reduced = crate::platform::GuestLocal::new( [0.0_f64; 2]);
         let quadrant =
-            platform::in_frame(0x802E_5DB8, || fn_802e5db8(x, read_f64(sda2(-0x3520)), reduced.as_mut_ptr() as usize)) & 3;
+            platform::in_frame(0x802E_5DB8, || ieee754_rem_pio2(x, read_f64(sda2(-0x3520)), reduced.as_mut_ptr() as usize)) & 3;
         return match quadrant {
-            0 => fn_802e613c(reduced[0], reduced[1]),
-            1 => -fn_802e7904(reduced[0], reduced[1], 1),
-            2 => -fn_802e613c(reduced[0], reduced[1]),
-            _ => fn_802e7904(reduced[0], reduced[1], 1),
+            0 => kernel_cos(reduced[0], reduced[1]),
+            1 => -kernel_sin(reduced[0], reduced[1], 1),
+            2 => -kernel_cos(reduced[0], reduced[1]),
+            _ => kernel_sin(reduced[0], reduced[1], 1),
         };
     }
     x - x
@@ -9871,21 +9871,21 @@ pub unsafe fn fn_802e7fbc(x: f64) -> f64 {
 /// # Confidence
 /// medium - the cuts and the four quadrant cases are literal; the
 /// small-argument call keeps only the integer argument, so `(x, 0.0, 0)` is
-/// `// inferred:` from the `__kernel_sin` contract of [`fn_802e7904`].
-pub unsafe fn fn_802e84c4(x: f64) -> f64 {
+/// `// inferred:` from the `__kernel_sin` contract of [`kernel_sin`].
+pub unsafe fn sin(x: f64) -> f64 {
     let abs = ((x.to_bits() >> 32) as u32) & 0x7FFF_FFFF;
     if abs < 0x3FE9_21FC {
-        return fn_802e7904(x, 0.0, 0);
+        return kernel_sin(x, 0.0, 0);
     }
     if abs < 0x7FF0_0000 {
         let mut reduced = crate::platform::GuestLocal::new( [0.0_f64; 2]);
         let quadrant =
-            platform::in_frame(0x802E_5DB8, || fn_802e5db8(x, read_f64(sda2(-0x34D8)), reduced.as_mut_ptr() as usize)) & 3;
+            platform::in_frame(0x802E_5DB8, || ieee754_rem_pio2(x, read_f64(sda2(-0x34D8)), reduced.as_mut_ptr() as usize)) & 3;
         return match quadrant {
-            0 => fn_802e7904(reduced[0], reduced[1], 1),
-            1 => fn_802e613c(reduced[0], reduced[1]),
-            2 => -fn_802e7904(reduced[0], reduced[1], 1),
-            _ => -fn_802e613c(reduced[0], reduced[1]),
+            0 => kernel_sin(reduced[0], reduced[1], 1),
+            1 => kernel_cos(reduced[0], reduced[1]),
+            2 => -kernel_sin(reduced[0], reduced[1], 1),
+            _ => -kernel_cos(reduced[0], reduced[1]),
         };
     }
     x - x
@@ -9915,18 +9915,18 @@ pub unsafe fn fn_802e84c4(x: f64) -> f64 {
 /// # Confidence
 /// medium - the cuts, the `(quadrant & 1) * -2 + 1` sign expression and the
 /// kernel call are literal; the argument pair of the small-argument call is
-/// `// inferred:` from the `__kernel_tan` contract of [`fn_802e79c4`].
-pub unsafe fn fn_802e8590(x: f64) -> f64 {
+/// `// inferred:` from the `__kernel_tan` contract of [`kernel_tan`].
+pub unsafe fn tan(x: f64) -> f64 {
     let abs = ((x.to_bits() >> 32) as u32) & 0x7FFF_FFFF;
     if abs < 0x3FE9_21FC {
-        return fn_802e79c4(x, 0.0, 1);
+        return kernel_tan(x, 0.0, 1);
     }
     if abs < 0x7FF0_0000 {
         let mut reduced = crate::platform::GuestLocal::new( [0.0_f64; 2]);
         let quadrant =
-            platform::in_frame(0x802E_5DB8, || fn_802e5db8(x, read_f64(sda2(-0x34D0)), reduced.as_mut_ptr() as usize)) & 3;
+            platform::in_frame(0x802E_5DB8, || ieee754_rem_pio2(x, read_f64(sda2(-0x34D0)), reduced.as_mut_ptr() as usize)) & 3;
         let odd = ((quadrant & 1).wrapping_mul(-2).wrapping_add(1)) as u32;
-        return fn_802e79c4(reduced[0], reduced[1], odd);
+        return kernel_tan(reduced[0], reduced[1], odd);
     }
     x - x
 }
@@ -9940,13 +9940,13 @@ pub unsafe fn fn_802e8590(x: f64) -> f64 {
 /// - Evidence: `work/ghidra/main-gb/export/802e8608_thunk_FUN_802e46a0.c`
 ///
 /// # Arguments
-/// * `x` - `param_1`; forwarded unchanged to [`fn_802e46a0`].
+/// * `x` - `param_1`; forwarded unchanged to [`ieee754_acos`].
 ///
 /// # Returns
 /// `acos(x)`.
 ///
 /// # Side effects
-/// Same as [`fn_802e46a0`].
+/// Same as [`ieee754_acos`].
 ///
 /// # Safety
 /// None.
@@ -9954,8 +9954,8 @@ pub unsafe fn fn_802e8590(x: f64) -> f64 {
 /// # Confidence
 /// high - the export is the target body verbatim and the entry is a four-byte
 /// branch.
-pub unsafe fn fn_802e8608(x: f64) -> f64 {
-    fn_802e46a0(x)
+pub unsafe fn acos(x: f64) -> f64 {
+    ieee754_acos(x)
 }
 
 /// Copies a byte range between two addresses with read-modify-write word
@@ -9981,7 +9981,7 @@ pub unsafe fn fn_802e8608(x: f64) -> f64 {
 ///
 /// # Side effects
 /// Writes the destination bytes through read-modify-write word stores, and
-/// installs / restores the MSR through [`fn_802ec1a0`] / [`fn_802ec1a8`]. The
+/// installs / restores the MSR through [`trk_get_msr`] / [`trk_set_msr`]. The
 /// two `sync` instructions are documented but not emitted, because the body
 /// models only the observable word stores.
 ///
@@ -9993,16 +9993,16 @@ pub unsafe fn fn_802e8608(x: f64) -> f64 {
 /// medium - the mask arithmetic, the two MSR installs and the final restore are
 /// literal; the MSR roles are `// inferred:` from the one call site that passes
 /// `msr` and `msr | MSR.EE`.
-pub unsafe fn fn_802ec2a8(dst: u32, src: u32, len: i32, store_msr: u32, load_msr: u32) {
-    let saved_msr = fn_802ec1a0();
+pub unsafe fn trk_ppc_memcpy(dst: u32, src: u32, len: i32, store_msr: u32, load_msr: u32) {
+    let saved_msr = trk_get_msr();
     let mut d = dst;
     let mut s = src;
     let mut remaining = len;
     while remaining != 0 {
-        fn_802ec1a8(load_msr);
+        trk_set_msr(load_msr);
         let word = platform::read_u32((s & !3) as usize);
         // observed: `sync` between the load and the store.
-        fn_802ec1a8(store_msr);
+        trk_set_msr(store_msr);
         let target = (d & !3) as usize;
         let dst_shift = 8 * (3 - (d & 3));
         let src_shift = 8 * (3 - (s & 3));
@@ -10015,14 +10015,14 @@ pub unsafe fn fn_802ec2a8(dst: u32, src: u32, len: i32, store_msr: u32, load_msr
         s = s.wrapping_add(1);
         d = d.wrapping_add(1);
     }
-    fn_802ec1a8(saved_msr);
+    trk_set_msr(saved_msr);
 }
 
 /// Moves a block between a host buffer and a mapped target address (TRK block
 /// transfer).
 ///
 /// In plain English: "map the source address, refuse the transfer when the
-/// cache-window test fails, copy with [`fn_802ec2a8`], then flush both windows."
+/// cache-window test fails, copy with [`trk_ppc_memcpy`], then flush both windows."
 ///
 /// # Original
 /// - Ghidra: `FUN_802ec374` at `0x802ec374` (336 bytes)
@@ -10042,7 +10042,7 @@ pub unsafe fn fn_802ec2a8(dst: u32, src: u32, len: i32, store_msr: u32, load_msr
 ///
 /// # Side effects
 /// Saves and restores `0x80351620..0x8035162C`, may zero `*len`, copies through
-/// [`fn_802ec2a8`] and flushes through `0x802E8E1C`.
+/// [`trk_ppc_memcpy`] and flushes through `0x802E8E1C`.
 ///
 /// # Safety
 /// `len` must be a writable word; the two buffers must cover `*len` bytes.
@@ -10052,7 +10052,7 @@ pub unsafe fn fn_802ec2a8(dst: u32, src: u32, len: i32, store_msr: u32, load_msr
 /// `countLeadingZeros(size) >> 5` selector and the `0x702` flag are literal;
 /// the reverse-direction call drops its fifth argument in the export, so
 /// `load_msr = store_msr = msr` is `// inferred:` from the forward call.
-pub unsafe fn fn_802ec374(
+pub unsafe fn trktarget_access_memory(
     target: u32,
     source: u32,
     len: usize,
@@ -10067,26 +10067,26 @@ pub unsafe fn fn_802ec374(
     // G_8035162C+1 is cleared, not the whole word.
     platform::write_u8(G_8035162C + 1, 0);
 
-    let mapped = fn_802e9430(source);
+    let mapped = trktarget_translate(source);
     let which = (size as u32).leading_zeros() >> 5;
-    let mut result = platform::in_frame(0x802E_C1B0, || fn_802ec1b0(mapped, platform::read_u32(len), which));
+    let mut result = platform::in_frame(0x802E_C1B0, || trkvalid_memory32(mapped, platform::read_u32(len), which));
     if result == 0 {
-        let msr = fn_802ec1a0();
+        let msr = trk_get_msr();
         if size == 0 {
-            platform::in_frame(0x802E_C2A8, || fn_802ec2a8(
+            platform::in_frame(0x802E_C2A8, || trk_ppc_memcpy(
                 mapped,
                 target,
                 platform::read_u32(len) as i32,
                 msr | (platform::read_u32(G_80427438) & 0x10),
                 msr,
             ));
-            fn_802e8e1c(mapped, platform::read_u32(len) as i32);
+            trk_flush_cache(mapped, platform::read_u32(len) as i32);
             if source != mapped {
-                fn_802e8e1c(source, platform::read_u32(len) as i32);
+                trk_flush_cache(source, platform::read_u32(len) as i32);
             }
         } else {
             // observed: the export passes only four arguments here.
-            platform::in_frame(0x802E_C2A8, || fn_802ec2a8(
+            platform::in_frame(0x802E_C2A8, || trk_ppc_memcpy(
                 target,
                 mapped,
                 platform::read_u32(len) as i32,
@@ -10110,7 +10110,7 @@ pub unsafe fn fn_802ec374(
 }
 
 /// Builds the `mfspr` / `mtspr` patch block for one special-purpose register
-/// and runs it with [`fn_802ed8b4`].
+/// and runs it with [`trkppcaccess_special_reg`].
 ///
 /// In plain English: "fill a ten-word code block with the table template for
 /// SPR `spr`, patch in the read or write form, then branch into it."
@@ -10126,11 +10126,11 @@ pub unsafe fn fn_802ec374(
 /// * `write` - `param_3`; 0 builds the read form, non-zero the write form.
 ///
 /// # Returns
-/// The value [`fn_802ed8b4`] returns (always 0).
+/// The value [`trkppcaccess_special_reg`] returns (always 0).
 ///
 /// # Side effects
 /// Writes the stack code block, calls it, and for `spr == 0x20` executes
-/// [`fn_802ed6c8`] (install the FPSCR from `buf`) or [`fn_802ed6a4`]
+/// [`write_fpscr`] (install the FPSCR from `buf`) or [`read_fpscr`]
 /// (store the FPSCR into `buf`).
 ///
 /// # Safety
@@ -10144,7 +10144,7 @@ pub unsafe fn fn_802ec374(
 /// ends in a self-assignment that Ghidra could not resolve and that is left as
 /// a comment. The two FPSCR callees now receive `buf`, their `r3` argument in
 /// the original.
-pub unsafe fn fn_802ed6ec(buf: usize, spr: u32, write: i32) -> u32 {
+pub unsafe fn trkppcaccess_fpregister(buf: usize, spr: u32, write: i32) -> u32 {
     // Template the `mtspr` forms need; indices 0 / 1 are overwritten below.
     let mut words = crate::platform::GuestLocal::new( [0_u32; 10]);
     let mut i = 0;
@@ -10160,14 +10160,14 @@ pub unsafe fn fn_802ed6ec(buf: usize, spr: u32, write: i32) -> u32 {
             } else {
                 0xC803_0000
             };
-        return platform::in_frame(0x802E_D8B4, || fn_802ed8b4(buf as u32, words.as_mut_ptr() as usize, write as u32));
+        return platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(buf as u32, words.as_mut_ptr() as usize, write as u32));
     }
 
     if spr == 0x20 {
         if write == 0 {
-            fn_802ed6c8(buf);
+            write_fpscr(buf);
         } else {
-            fn_802ed6a4(buf);
+            read_fpscr(buf);
         }
         platform::write_u32(buf, 0);
         // observed: `param_1[1] = param_1[1]` in the export, a self-assignment
@@ -10191,7 +10191,7 @@ pub unsafe fn fn_802ed6ec(buf: usize, spr: u32, write: i32) -> u32 {
             words[0] = 0x7C9E_FAA6;
             words[1] = 0x9083_0000;
         }
-        let result = platform::in_frame(0x802E_D8B4, || fn_802ed8b4(buf as u32, words.as_mut_ptr() as usize, write as u32));
+        let result = platform::in_frame(0x802E_D8B4, || trkppcaccess_special_reg(buf as u32, words.as_mut_ptr() as usize, write as u32));
         if write != 0 {
             platform::write_u32(buf + 4, platform::read_u32(buf));
             platform::write_u32(buf, 0);
@@ -10243,7 +10243,7 @@ fn exponent_of(abs_hi: u32) -> i32 {
 /// reduction forms are literal; the decompiler's `GQR0` probes are omitted
 /// paired-single artifacts, and the `x*x` that the tiny-input path needs is
 /// `// inferred:` because Ghidra removed the unreachable block that set it.
-pub unsafe fn fn_802e496c(x: f64) -> f64 {
+pub unsafe fn ieee754_asin(x: f64) -> f64 {
     let hi = (x.to_bits() >> 32) as u32;
     let abs = hi & 0x7FFF_FFFF;
     let mut result;
@@ -10291,7 +10291,7 @@ pub unsafe fn fn_802e496c(x: f64) -> f64 {
                             + t * (read_f64(sda2(-0x38E8))
                                 + read_f64(sda2(-0x38E0)) * t)));
             let numerator = t * (read_f64(sda2(-0x3928)) + t * p3);
-            let root = fn_802e8620(t);
+            let root = ieee754_sqrt(t);
             let root_hi = f64::from_bits(root.to_bits() & 0xFFFF_FFFF_0000_0000);
             if abs < 0x3FEF_3333 {
                 let scale = read_f64(sda2(-0x38D0));
@@ -10319,7 +10319,7 @@ pub unsafe fn fn_802e496c(x: f64) -> f64 {
     result
 }
 
-/// Computes `atan2(y, x)` by reducing to [`fn_802e7c14`] and fixing the
+/// Computes `atan2(y, x)` by reducing to [`atan`] and fixing the
 /// quadrant.
 ///
 /// In plain English: "return the angle of the point `(x, y)` from the signs and
@@ -10348,7 +10348,7 @@ pub unsafe fn fn_802e496c(x: f64) -> f64 {
 /// `pi` compensations are literal; the `atan` call is rendered without
 /// arguments in the `x == 1.0` branch, so its `y` argument is `// inferred:`
 /// from the `|y/x|` call on the general path.
-pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
+pub unsafe fn ieee754_atan2(y: f64, x: f64) -> f64 {
     let y_bits = y.to_bits();
     let x_bits = x.to_bits();
     let y_hi = (y_bits >> 32) as u32;
@@ -10363,7 +10363,7 @@ pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
     if (abs_x | x_lsb) < 0x7FF0_0001 && (abs_y | y_lsb) < 0x7FF0_0001 {
         let quadrant = (y_hi >> 31) | ((x_hi >> 30) & 2);
         if x_hi == 0x3FF0_0000 && x_lo == 0 {
-            return fn_802e7c14(y);
+            return atan(y);
         }
         if abs_y == 0 && y_lo == 0 {
             return match quadrant {
@@ -10415,7 +10415,7 @@ pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
                 if (x_hi as i32) < 0 && difference < -0x3C {
                     read_f64(sda2(-0x3880))
                 } else {
-                    fn_802e7c14((y / x).abs())
+                    atan((y / x).abs())
                 }
             } else {
                 read_f64(sda2(-0x38A8))
@@ -10448,13 +10448,13 @@ pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
 /// - Evidence: `work/ghidra/main-gb/export/802e860c_thunk_FUN_802e496c.c`
 ///
 /// # Arguments
-/// * `x` - `param_1`; forwarded unchanged to [`fn_802e496c`].
+/// * `x` - `param_1`; forwarded unchanged to [`ieee754_asin`].
 ///
 /// # Returns
 /// `atan(x)`.
 ///
 /// # Side effects
-/// Same as [`fn_802e496c`].
+/// Same as [`ieee754_asin`].
 ///
 /// # Safety
 /// None.
@@ -10462,8 +10462,8 @@ pub unsafe fn fn_802e4c04(y: f64, x: f64) -> f64 {
 /// # Confidence
 /// high - the export is the target body verbatim and the entry is a four-byte
 /// branch.
-pub unsafe fn fn_802e860c(x: f64) -> f64 {
-    fn_802e496c(x)
+pub unsafe fn asin(x: f64) -> f64 {
+    ieee754_asin(x)
 }
 
 /// Four-byte branch to the `atan2` body.
@@ -10482,7 +10482,7 @@ pub unsafe fn fn_802e860c(x: f64) -> f64 {
 /// `atan2(y, x)`.
 ///
 /// # Side effects
-/// Same as [`fn_802e4c04`].
+/// Same as [`ieee754_atan2`].
 ///
 /// # Safety
 /// None.
@@ -10490,8 +10490,8 @@ pub unsafe fn fn_802e860c(x: f64) -> f64 {
 /// # Confidence
 /// high - the export is the target body verbatim and the entry is a four-byte
 /// branch.
-pub unsafe fn fn_802e8610(y: f64, x: f64) -> f64 {
-    fn_802e4c04(y, x)
+pub unsafe fn atan2(y: f64, x: f64) -> f64 {
+    ieee754_atan2(y, x)
 }
 
 /// Four-byte branch to the `fmod` body.
@@ -10503,14 +10503,14 @@ pub unsafe fn fn_802e8610(y: f64, x: f64) -> f64 {
 /// - Evidence: `work/ghidra/main-gb/export/802e8614_thunk_FUN_802e4e5c.c`
 ///
 /// # Arguments
-/// * `x` - `param_1`; the dividend, forwarded to [`fn_802e4e5c`].
+/// * `x` - `param_1`; the dividend, forwarded to [`ieee754_fmod`].
 /// * `y` - `param_2`; the divisor.
 ///
 /// # Returns
 /// `fmod(x, y)`.
 ///
 /// # Side effects
-/// Same as [`fn_802e4e5c`].
+/// Same as [`ieee754_fmod`].
 ///
 /// # Safety
 /// None.
@@ -10518,8 +10518,8 @@ pub unsafe fn fn_802e8610(y: f64, x: f64) -> f64 {
 /// # Confidence
 /// high - the export is the target body verbatim and the entry is a four-byte
 /// branch.
-pub unsafe fn fn_802e8614(x: f64, y: f64) -> f64 {
-    fn_802e4e5c(x, y)
+pub unsafe fn fmod(x: f64, y: f64) -> f64 {
+    ieee754_fmod(x, y)
 }
 
 /// Computes the floating-point remainder `x - n*y` for integral `n` (MSL
@@ -10553,7 +10553,7 @@ pub unsafe fn fn_802e8614(x: f64, y: f64) -> f64 {
 /// `GQR0` probe is an omitted paired-single artifact. The shifts go through
 /// [`srw`] so that the large counts behave like the PowerPC `srw` opcode the
 /// original emits.
-pub unsafe fn fn_802e4e5c(x: f64, y: f64) -> f64 {
+pub unsafe fn ieee754_fmod(x: f64, y: f64) -> f64 {
     let x_bits = x.to_bits();
     let y_bits = y.to_bits();
     let x_hi = (x_bits >> 32) as u32;
@@ -10741,7 +10741,7 @@ pub unsafe fn fn_802e4e5c(x: f64, y: f64) -> f64 {
 ///
 /// `srw` uses `count & 63` and produces 0 for every count of 32 or more, which
 /// differs from Rust's `>>` (masked to 31). The normalisation tests in
-/// [`fn_802e4e5c`] rely on that behaviour for large exponent differences.
+/// [`ieee754_fmod`] rely on that behaviour for large exponent differences.
 ///
 /// # Original
 /// Host-side helper; models the `srw` instruction emitted by
@@ -10795,7 +10795,7 @@ fn srw(value: u32, count: i32) -> u32 {
 /// index 0), the `r1+152` overflow pointer, the formatter call and the two
 /// termination branches are literal; the `$cr1` guard only skips a save no
 /// format on this path reads.
-pub unsafe fn fn_802e16e8(
+pub unsafe fn snprintf(
     buf: usize,
     size: u32,
     format: u32,
@@ -10888,7 +10888,7 @@ pub unsafe fn fn_802e16e8(
 /// high - the `-1` capacity word, the `0x02000000` `va_list` word, the
 /// `r1+168` overflow pointer and the two termination branches are literal; the
 /// `buf - 2` store on the error path is copied from the export verbatim.
-pub unsafe fn fn_802e17dc(
+pub unsafe fn sprintf(
     buf: usize,
     format: u32,
     gpr: [u32; 6],
@@ -10974,7 +10974,7 @@ pub const FN_802E14F4: usize = 0x802E_14F4;
 /// SRR1, PVR, 528-543, SDR1/DAR/DSISR/SPRG0-3, 1010 and EAR). None of that is
 /// guest memory and the port models no SPRs, so the two stores are the whole
 /// expressible body.
-pub unsafe fn fn_802ea6bc() {
+pub unsafe fn trkrestore_extended1_block() {
     platform::write_u8(G_804270C8, 0);
     platform::write_u8(G_804270C9, 0);
 }
@@ -11002,8 +11002,8 @@ pub unsafe fn fn_802ea6bc() {
 ///
 /// # Side effects
 /// Saves and restores `0x80351620..0x8035162C`, sets MSR bit `0x2000` through
-/// [`fn_802ec1a8`] for the duration, executes the patched block through
-/// [`fn_802ed6ec`] and appends to the payload through [`fn_802eabe8`].
+/// [`trk_set_msr`] for the duration, executes the patched block through
+/// [`trkppcaccess_fpregister`] and appends to the payload through [`trkappend_buffer1_ui64`].
 ///
 /// # Safety
 /// `out_len` must be writable and `buffer` must accept the appended groups.
@@ -11011,8 +11011,8 @@ pub unsafe fn fn_802ea6bc() {
 /// # Confidence
 /// medium - the range test, the `+8` byte accounting, the MSR bit, the
 /// save / restore bracket and the `0x702` flag are literal; the dropped fourth
-/// argument of [`fn_802eabe8`] is unused by that body, so 0 is passed.
-pub unsafe fn fn_802ec5bc(
+/// argument of [`trkappend_buffer1_ui64`] is unused by that body, so 0 is passed.
+pub unsafe fn trktarget_access_fp(
     first: u32,
     last: u32,
     buffer: u32,
@@ -11029,19 +11029,19 @@ pub unsafe fn fn_802ec5bc(
         // G_8035162C+1 is cleared, not the whole word.
         platform::write_u8(G_8035162C + 1, 0);
 
-        let msr = fn_802ec1a0();
-        fn_802ec1a8(msr | 0x2000);
+        let msr = trk_get_msr();
+        trk_set_msr(msr | 0x2000);
         platform::write_u32(out_len, 0);
         result = 0;
         let mut index = first;
         while index <= last && result == 0 {
             let mut payload = crate::platform::GuestLocal::new( [0_u32; 2]);
             if direction == 0 {
-                platform::in_frame(0x802E_AE30, || fn_802eae30(buffer as usize, payload.as_mut_ptr() as usize));
-                result = platform::in_frame(0x802E_D6EC, || fn_802ed6ec(payload.as_mut_ptr() as usize, index, 0));
+                platform::in_frame(0x802E_AE30, || trkread_buffer1_ui64(buffer as usize, payload.as_mut_ptr() as usize));
+                result = platform::in_frame(0x802E_D6EC, || trkppcaccess_fpregister(payload.as_mut_ptr() as usize, index, 0));
             } else {
-                platform::in_frame(0x802E_D6EC, || fn_802ed6ec(payload.as_mut_ptr() as usize, index, direction));
-                result = platform::in_frame(0x802E_ABE8, || fn_802eabe8(buffer as usize, 0, payload[0], payload[1]));
+                platform::in_frame(0x802E_D6EC, || trkppcaccess_fpregister(payload.as_mut_ptr() as usize, index, direction));
+                result = platform::in_frame(0x802E_ABE8, || trkappend_buffer1_ui64(buffer as usize, 0, payload[0], payload[1]));
             }
             index = index.wrapping_add(1);
             platform::write_u32(out_len, platform::read_u32(out_len).wrapping_add(8));
@@ -11084,9 +11084,9 @@ pub unsafe fn fn_802ec5bc(
 /// 0 on success, `0x701` for a bad range, `0x702` when the context flag is set.
 ///
 /// # Side effects
-/// Executes three [`fn_802ed520`] blocks (`spr` `0x398` write, `0x398` read,
+/// Executes three [`trkppcaccess_spr`] blocks (`spr` `0x398` write, `0x398` read,
 /// `0x390` write), saves and restores `0x80351620..0x8035162C`, and appends to
-/// the payload through [`fn_802eabe8`].
+/// the payload through [`trkappend_buffer1_ui64`].
 ///
 /// # Safety
 /// `out_len` must be writable and `buffer` must accept the appended groups.
@@ -11095,8 +11095,8 @@ pub unsafe fn fn_802ec5bc(
 /// medium - the range test, the three patch blocks, the `+8` accounting and the
 /// save / restore bracket are literal; the first block's `| 0xA0000000` is
 /// overwritten by the second builder (the export shows it anyway) and the
-/// payload words are read back from the stack slot [`fn_802ed5fc`] fills.
-pub unsafe fn fn_802ec85c(
+/// payload words are read back from the stack slot [`trkppcaccess_paired_single_register`] fills.
+pub unsafe fn trktarget_access_extended2(
     first: u32,
     last: u32,
     buffer: u32,
@@ -11114,11 +11114,11 @@ pub unsafe fn fn_802ec85c(
         platform::write_u8(G_8035162C + 1, 0);
 
         let mut patch = crate::platform::GuestLocal::new( [0_u32; 10]);
-        platform::in_frame(0x802E_D520, || fn_802ed520(patch.as_mut_ptr() as u32, 0x398, 1));
+        platform::in_frame(0x802E_D520, || trkppcaccess_spr(patch.as_mut_ptr() as u32, 0x398, 1));
         patch[0] |= 0xA000_0000;
-        platform::in_frame(0x802E_D520, || fn_802ed520(patch.as_mut_ptr() as u32, 0x398, 0));
+        platform::in_frame(0x802E_D520, || trkppcaccess_spr(patch.as_mut_ptr() as u32, 0x398, 0));
         patch[0] = 0;
-        platform::in_frame(0x802E_D520, || fn_802ed520(patch.as_mut_ptr() as u32, 0x390, 0));
+        platform::in_frame(0x802E_D520, || trkppcaccess_spr(patch.as_mut_ptr() as u32, 0x390, 0));
 
         platform::write_u32(out_len, 0);
         result = 0;
@@ -11126,13 +11126,13 @@ pub unsafe fn fn_802ec85c(
         while index <= last && result == 0 {
             let mut payload = crate::platform::GuestLocal::new( [0_u32; 2]);
             if direction == 0 {
-                platform::in_frame(0x802E_AE30, || fn_802eae30(buffer as usize, payload.as_mut_ptr() as usize));
+                platform::in_frame(0x802E_AE30, || trkread_buffer1_ui64(buffer as usize, payload.as_mut_ptr() as usize));
                 // observed: the export assigns the void call's result; the
                 // builder returns nothing, so the loop keeps `result == 0`.
-                platform::in_frame(0x802E_D5FC, || fn_802ed5fc(payload.as_mut_ptr() as u32, index as i32, 0));
+                platform::in_frame(0x802E_D5FC, || trkppcaccess_paired_single_register(payload.as_mut_ptr() as u32, index as i32, 0));
             } else {
-                platform::in_frame(0x802E_D5FC, || fn_802ed5fc(payload.as_mut_ptr() as u32, index as i32, direction));
-                result = platform::in_frame(0x802E_ABE8, || fn_802eabe8(buffer as usize, 0, payload[0], payload[1]));
+                platform::in_frame(0x802E_D5FC, || trkppcaccess_paired_single_register(payload.as_mut_ptr() as u32, index as i32, direction));
+                result = platform::in_frame(0x802E_ABE8, || trkappend_buffer1_ui64(buffer as usize, 0, payload[0], payload[1]));
             }
             index = index.wrapping_add(1);
             platform::write_u32(out_len, platform::read_u32(out_len).wrapping_add(8));
@@ -11216,7 +11216,7 @@ fn high_word(value: f64) -> f64 {
 /// underflow repair). The `ldexpf` / `GQR0` probes at the top and bottom are
 /// paired-single artifacts of the decompiler and are omitted, as on the
 /// Wave 95 / 99 kernels.
-pub unsafe fn fn_802e55a4(x: f64, y: f64) -> f64 {
+pub unsafe fn ieee754_pow(x: f64, y: f64) -> f64 {
     let x_bits = x.to_bits();
     let y_bits = y.to_bits();
     let x_hi = (x_bits >> 32) as u32;
@@ -11293,7 +11293,7 @@ pub unsafe fn fn_802e55a4(x: f64, y: f64) -> f64 {
         }
         if y_hi == 0x3FE0_0000 && !x_negative {
             // y == 0.5 with a non-negative base.
-            return fn_802e8620(x);
+            return ieee754_sqrt(x);
         }
     }
 
@@ -11525,7 +11525,7 @@ pub unsafe fn fn_802e55a4(x: f64, y: f64) -> f64 {
     let exp_hi = (exp_value.to_bits() >> 32) as u32;
     let biased = exp_hi.wrapping_add((shift_count as u32).wrapping_mul(0x0010_0000));
     let scaled = if ((biased as i32) >> 20) < 1 {
-        platform::in_frame(0x802E_4660, || fn_802e4660(exp_value, shift_count))
+        platform::in_frame(0x802E_4660, || scalbn(exp_value, shift_count))
     } else {
         f64::from_bits(((biased as u64) << 32) | (exp_value.to_bits() & 0xFFFF_FFFF))
     };
@@ -11533,20 +11533,20 @@ pub unsafe fn fn_802e55a4(x: f64, y: f64) -> f64 {
     sign_scale * scaled
 }
 
-/// Four-byte tail of [`fn_802e55a4`] (`b 0x802E55A4`).
+/// Four-byte tail of [`ieee754_pow`] (`b 0x802E55A4`).
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_802e55a4` at `0x802e861c` (4 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802e861c_thunk_FUN_802e55a4.c`
 ///
 /// # Arguments
-/// * `x`, `y` - forwarded unchanged to [`fn_802e55a4`].
+/// * `x`, `y` - forwarded unchanged to [`ieee754_pow`].
 ///
 /// # Returns
 /// `x` raised to `y`.
 ///
 /// # Side effects
-/// Same as [`fn_802e55a4`].
+/// Same as [`ieee754_pow`].
 ///
 /// # Safety
 /// None.
@@ -11554,8 +11554,8 @@ pub unsafe fn fn_802e55a4(x: f64, y: f64) -> f64 {
 /// # Confidence
 /// high - `functions.tsv` gives the entry point four bytes and the export is
 /// the shared `pow` body, i.e. a single `b 0x802E55A4`.
-pub unsafe fn fn_802e861c(x: f64, y: f64) -> f64 {
-    fn_802e55a4(x, y)
+pub unsafe fn pow(x: f64, y: f64) -> f64 {
+    ieee754_pow(x, y)
 }
 
 /// Formats one `double` into a narrow-character buffer (MSL `__cvt`).
@@ -11583,7 +11583,7 @@ pub unsafe fn fn_802e861c(x: f64, y: f64) -> f64 {
 /// `G`.
 ///
 /// # Side effects
-/// Writes the digit tail of `out` through [`fn_802e032c`], writes the finished
+/// Writes the digit tail of `out` through [`round_decimal`], writes the finished
 /// text backwards into `buf_end`, and may rewrite `spec+5` (`g` -> `e`) and
 /// `spec+0xC` (the effective precision).
 ///
@@ -11599,7 +11599,7 @@ pub unsafe fn fn_802e861c(x: f64, y: f64) -> f64 {
 /// (`precision` and `precision + 1`), recovered from the `cmpw` operands at
 /// `0x802e0794` / `0x802e0850`. The eight-byte unrolled fills are written as
 /// byte loops; they store the same bytes.
-pub unsafe fn fn_802e0454(value: f64, buf_end: u32, spec: usize) -> u32 {
+pub unsafe fn float2str(value: f64, buf_end: u32, spec: usize) -> u32 {
     let decimal_point = platform::read_u8(platform::read_u32(0x8035_0C80) as usize);
     let precision = platform::read_i32(spec + 0xC);
     if precision > 0x1FD {
@@ -11641,14 +11641,14 @@ pub unsafe fn fn_802e0454(value: f64, buf_end: u32, spec: usize) -> u32 {
         let upper = (ctype_flags(platform::read_u8(spec + 5) as u32) & 0x200) != 0;
         if value < read_f64(sda2(-0x39E0)) {
             let dst = buf_end.wrapping_sub(5);
-            fn_802e1938(
+            strcpy(
                 dst as usize,
                 if upper { 0x802F_D9C0 } else { 0x802F_D9C5 },
             );
             return dst;
         }
         let dst = buf_end.wrapping_sub(4);
-        fn_802e1938(
+        strcpy(
             dst as usize,
             if upper { 0x802F_D9CA } else { 0x802F_D9CE },
         );
@@ -11657,14 +11657,14 @@ pub unsafe fn fn_802e0454(value: f64, buf_end: u32, spec: usize) -> u32 {
         let upper = (ctype_flags(platform::read_u8(spec + 5) as u32) & 0x200) != 0;
         if out[0] == 0 {
             let dst = buf_end.wrapping_sub(4);
-            fn_802e1938(
+            strcpy(
                 dst as usize,
                 if upper { 0x802F_D9DC } else { 0x802F_D9E0 },
             );
             return dst;
         }
         let dst = buf_end.wrapping_sub(5);
-        fn_802e1938(
+        strcpy(
             dst as usize,
             if upper { 0x802F_D9D2 } else { 0x802F_D9D7 },
         );
@@ -11683,7 +11683,7 @@ pub unsafe fn fn_802e0454(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     if conv == b'g' || conv == b'G' {
         if precision < out[4] as i32 {
-            fn_802e032c(out.as_mut_ptr() as usize, precision);
+            round_decimal(out.as_mut_ptr() as usize, precision);
         }
         exponent = i16::from_be_bytes([out[2], out[3]]) as i32;
         if exponent < -4 || precision <= exponent {
@@ -11717,7 +11717,7 @@ pub unsafe fn fn_802e0454(value: f64, buf_end: u32, spec: usize) -> u32 {
     if exponent_form {
         // `LAB_802e0848`: `d.dddde+XX`.
         if precision + 1 < out[4] as i32 {
-            fn_802e032c(out.as_mut_ptr() as usize, precision + 1);
+            round_decimal(out.as_mut_ptr() as usize, precision + 1);
         }
         let mut exp = i16::from_be_bytes([out[2], out[3]]) as i32;
         let mut exp_sign = b'+';
@@ -11787,7 +11787,7 @@ pub unsafe fn fn_802e0454(value: f64, buf_end: u32, spec: usize) -> u32 {
             fraction = 0;
         }
         if precision < fraction {
-            fn_802e032c(
+            round_decimal(
                 out.as_mut_ptr() as usize,
                 out[4] as i32 - (fraction - precision),
             );
@@ -11882,7 +11882,7 @@ unsafe fn wide_ctype_flags(c: u32) -> u16 {
 
 /// Formats one `double` for the wide-character `printf` driver (MSL `__cvt`).
 ///
-/// In plain English: the same decimal layout as [`fn_802e0454`], but the text
+/// In plain English: the same decimal layout as [`float2str`], but the text
 /// is first built backwards in a narrow scratch buffer and then widened into
 /// the caller's `u16` buffer with the MSL `mbstowcs` helper `0x802DEDFC`.
 ///
@@ -11900,22 +11900,22 @@ unsafe fn wide_ctype_flags(c: u32) -> u16 {
 ///
 /// # Returns
 /// The first wide character of the finished string, or `0` on the same
-/// conditions as [`fn_802e0454`].
+/// conditions as [`float2str`].
 ///
 /// # Side effects
-/// Rewrites the digit block through [`fn_802e30e0`], writes the narrow
+/// Rewrites the digit block through [`round_decimal_802e30e0`], writes the narrow
 /// scratch buffer and the widened result, and may rewrite `spec+6` / `spec+0xC`.
 ///
 /// # Safety
 /// `buf_end` must have room for the field; `spec` must be the wide spec block.
 ///
 /// # Confidence
-/// medium - the body is the wide twin of [`fn_802e0454`] and every branch,
+/// medium - the body is the wide twin of [`float2str`] and every branch,
 /// copy and rounding position matches it; `// inferred:` the `0x1FD` length
 /// guards are written as `precision + bytes_written`, the form the narrow
 /// twin uses and the one the `subf` / `add` pair at `0x802E3658` implements.
 /// The eight-byte unrolled fills are byte loops here.
-pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
+pub unsafe fn float2str_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
     let decimal_point = platform::read_u8(platform::read_u32(0x8035_0C80) as usize);
     let precision = platform::read_i32(spec + 0xC);
     if precision > 0x1FD {
@@ -11954,14 +11954,14 @@ pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
         let upper = (wide_ctype_flags(conv_wide as u32) & 0x200) != 0;
         if value < read_f64(sda2(-0x39D8)) {
             let dst = buf_end.wrapping_sub(10);
-            fn_802e4438(
+            wcscpy(
                 dst as usize,
                 if upper { 0x8035_12FC } else { 0x8035_1306 },
             );
             return dst;
         }
         let dst = buf_end.wrapping_sub(8);
-        fn_802e4438(
+        wcscpy(
             dst as usize,
             if upper { 0x8035_1310 } else { 0x8035_1318 },
         );
@@ -11970,14 +11970,14 @@ pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
         let upper = (wide_ctype_flags(conv_wide as u32) & 0x200) != 0;
         if out[0] == 0 {
             let dst = buf_end.wrapping_sub(8);
-            fn_802e4438(
+            wcscpy(
                 dst as usize,
                 if upper { 0x8035_1334 } else { 0x8035_133C },
             );
             return dst;
         }
         let dst = buf_end.wrapping_sub(10);
-        fn_802e4438(
+        wcscpy(
             dst as usize,
             if upper { 0x8035_1320 } else { 0x8035_132A },
         );
@@ -12000,7 +12000,7 @@ pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     if conv == b'g' || conv == b'G' {
         if precision < out[4] as i32 {
-            fn_802e30e0(out.as_mut_ptr() as usize, precision);
+            round_decimal_802e30e0(out.as_mut_ptr() as usize, precision);
         }
         exponent = i16::from_be_bytes([out[2], out[3]]) as i32;
         if exponent < -4 || precision <= exponent {
@@ -12032,7 +12032,7 @@ pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
 
     if exponent_form {
         if precision + 1 < out[4] as i32 {
-            fn_802e30e0(out.as_mut_ptr() as usize, precision + 1);
+            round_decimal_802e30e0(out.as_mut_ptr() as usize, precision + 1);
         }
         let mut exp = i16::from_be_bytes([out[2], out[3]]) as i32;
         let mut exp_sign = b'+';
@@ -12104,7 +12104,7 @@ pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
             fraction = 0;
         }
         if precision < fraction {
-            fn_802e30e0(
+            round_decimal_802e30e0(
                 out.as_mut_ptr() as usize,
                 out[4] as i32 - (fraction - precision),
             );
@@ -12185,7 +12185,7 @@ pub unsafe fn fn_802e3208(value: f64, buf_end: u32, spec: usize) -> u32 {
 /// `dst = buf_end - 2 * strlen(p) - 2; mbstowcs(dst, p, strlen(p))`.
 ///
 /// # Original
-/// Host-side glue for [`fn_802e3208`]; `0x802DEDFC` is the MSL `mbstowcs`.
+/// Host-side glue for [`float2str_802e3208`]; `0x802DEDFC` is the MSL `mbstowcs`.
 ///
 /// # Returns
 /// `dst`, the first wide character of the converted field.
@@ -12230,7 +12230,7 @@ const EMPTY_WIDE_8042_9BB0: usize = 0x8042_9BB0;
 /// Emits the rest of a malformed format string (the export's `caseD_26`).
 ///
 /// # Original
-/// Host-side helper for [`fn_802e0bf0`] / [`fn_802e3998`]; models the
+/// Host-side helper for [`pformatter`] / [`wpformatter`]; models the
 /// `strlen` + one callback call the two drivers jump to when a conversion
 /// fails. The address `0x802DC69C` is the MSL `strlen`.
 ///
@@ -12294,7 +12294,7 @@ unsafe fn emit_rest_of_format(
 /// form, +4 type code, +5 conversion character, +8 width, +12 precision. The
 /// conversions are called by absolute address because they are outside this
 /// bucket.
-pub unsafe fn fn_802e0bf0(
+pub unsafe fn pformatter(
     callback: u32,
     stream: u32,
     fmt: usize,
@@ -12312,7 +12312,7 @@ pub unsafe fn fn_802e0bf0(
         if platform::read_u8(cursor) == 0 {
             return count;
         }
-        let percent = fn_802e1c10(cursor, 0x25);
+        let percent = strchr(cursor, 0x25);
         if percent == 0 {
             let len = platform::call1(FN_802DC69C, cursor as u32) as i32;
             if len == 0 {
@@ -12447,7 +12447,7 @@ pub unsafe fn fn_802e0bf0(
                 let out = platform::read_u32(slot) as usize;
                 if bounded != 0 {
                     // observed: the export calls `FUN_802e4648(0, 0, -1)`.
-                    fn_802e4648();
+                    msl_runtime_constraint_violation_s();
                     return -1;
                 }
                 match type_code {
@@ -12468,7 +12468,7 @@ pub unsafe fn fn_802e0bf0(
                 if type_code == 5 {
                     let mut wide = argument;
                     if bounded != 0 && wide == 0 {
-                        fn_802e4648();
+                        msl_runtime_constraint_violation_s();
                         return -1;
                     }
                     if wide == 0 {
@@ -12487,7 +12487,7 @@ pub unsafe fn fn_802e0bf0(
                     text = base;
                 } else {
                     if bounded != 0 && argument == 0 {
-                        fn_802e4648();
+                        msl_runtime_constraint_violation_s();
                         return -1;
                     }
                     text = if argument == 0 {
@@ -12599,7 +12599,7 @@ pub unsafe fn fn_802e0bf0(
 /// `%o` / `%u` / `%x` / `%X` at `0x802E0F04` / `0x802E0F10`).
 ///
 /// # Original
-/// Host-side helper for [`fn_802e0bf0`] / [`fn_802e3998`]; models the
+/// Host-side helper for [`pformatter`] / [`wpformatter`]; models the
 /// `FUN_802dc6b8` calls and the type-code masks in both drivers.
 ///
 /// # Safety
@@ -12628,7 +12628,7 @@ unsafe fn fetch_integer(ap: u32, type_code: u8, signed: bool) -> (u32, u32) {
 /// Converts one integer argument into the narrow digit buffer.
 ///
 /// # Original
-/// Host-side helper for [`fn_802e0bf0`]; models the two call shapes
+/// Host-side helper for [`pformatter`]; models the two call shapes
 /// `FUN_802dfcb4(hi, lo, end, spec)` (type codes 4 / 6) and
 /// `FUN_802dfa74(value, end, spec)` (everything else). The signedness is the
 /// conversion character, which the spec block already carries, so both
@@ -12658,7 +12658,7 @@ unsafe fn convert_integer(
 
 /// Calls a PowerPC function taking a `double` in `f1` and two integers.
 ///
-/// The MSL conversion routines (`FUN_802dff64`, [`fn_802e0454`]) take the
+/// The MSL conversion routines (`FUN_802dff64`, [`float2str`]) take the
 /// value in `f1` and the buffer / spec pointers in `r3` / `r4`; this crate
 /// has no such helper in [`crate::platform`], so the narrow wrapper lives here.
 ///
@@ -12678,10 +12678,10 @@ unsafe fn call_f64_2(addr: usize, x: f64, a: u32, b: u32) -> u32 {
 // ---------------------------------------------------------------------------
 //
 // The wide `printf` family is the twin of the narrow one that Wave 104 landed
-// just above: `fn_802e3998` is the driver (the twin of [`fn_802e0bf0`]),
-// `fn_802e21fc` is its format-spec parser (the twin of `0x802DF4B8`) and
-// `fn_802e2c8c` is the `%a` / `%A` converter (the twin of the `%e` / `%f` /
-// `%g` converter [`fn_802e0454`]). The three now form a closed set inside this
+// just above: `wpformatter` is the driver (the twin of [`pformatter`]),
+// `parse_format_802e21fc` is its format-spec parser (the twin of `0x802DF4B8`) and
+// `double2hex_802e2c8c` is the `%a` / `%A` converter (the twin of the `%e` / `%f` /
+// `%g` converter [`float2str`]). The three now form a closed set inside this
 // file: the driver calls all three directly instead of by absolute address.
 
 /// Formats one `double` as a wide `%a` / `%A` hexadecimal float (MSL `__cvt_hex`).
@@ -12699,7 +12699,7 @@ unsafe fn call_f64_2(addr: usize, x: f64, a: u32, b: u32) -> u32 {
 /// * `value` - `param_1`; the number, in `f1`.
 /// * `buf_end` - `param_2`; one past the caller's wide buffer. The field is
 ///   built backwards from `buf_end - 2` and the first unit is returned.
-/// * `spec` - `param_3`; the wide spec block from [`fn_802e21fc`]:
+/// * `spec` - `param_3`; the wide spec block from [`parse_format_802e21fc`]:
 ///   `+0` pad mode, `+1` sign mode (0 none, 1 `+`, 2 space), `+2` precision
 ///   given, `+3` alternate form, `+6` conversion character (16 bits),
 ///   `+0xC` precision (word).
@@ -12711,7 +12711,7 @@ unsafe fn call_f64_2(addr: usize, x: f64, a: u32, b: u32) -> u32 {
 /// # Side effects
 /// Writes one eight-byte `double` request and a 48-byte digit record through
 /// `FUN_802DE370`, writes the field backwards into `buf_end`, and calls
-/// [`fn_802e278c`] to render the binary exponent in decimal.
+/// [`long2str_802e278c`] to render the binary exponent in decimal.
 ///
 /// # Safety
 /// `buf_end` must have room for `precision + 8` wide units and `spec` must be
@@ -12725,7 +12725,7 @@ unsafe fn call_f64_2(addr: usize, x: f64, a: u32, b: u32) -> u32 {
 /// from the image rather than guessed. The decompiler's `GQR0` probe and the
 /// byte-identical second spec copy at `local_68` (nothing reads it) are
 /// documented as omitted paired-single / dead-store artifacts.
-pub unsafe fn fn_802e2c8c(value: f64, buf_end: u32, spec: u32) -> u32 {
+pub unsafe fn double2hex_802e2c8c(value: f64, buf_end: u32, spec: u32) -> u32 {
     let sp = spec as usize;
     // `PTR_DAT_80350c80` -> the locale decimal-point character.
     let decimal_point =
@@ -12785,7 +12785,7 @@ pub unsafe fn fn_802e2c8c(value: f64, buf_end: u32, spec: u32) -> u32 {
         } else {
             (buf_end.wrapping_sub(8), unsigned_src)
         };
-        fn_802e4438(dst as usize, src);
+        wcscpy(dst as usize, src);
         return dst;
     }
 
@@ -12805,7 +12805,7 @@ pub unsafe fn fn_802e2c8c(value: f64, buf_end: u32, spec: u32) -> u32 {
     } else {
         0
     };
-    let mut cursor = fn_802e278c(unbiased, buf_end, exponent_spec.as_mut_ptr() as u32);
+    let mut cursor = long2str_802e278c(unbiased, buf_end, exponent_spec.as_mut_ptr() as u32);
 
     // `p` / `P` goes just before the first exponent digit.
     cursor = cursor.wrapping_sub(2);
@@ -12925,7 +12925,7 @@ pub unsafe fn fn_802e2c8c(value: f64, buf_end: u32, spec: u32) -> u32 {
 /// reads an uninitialised stack word that every surrounding test treats as
 /// "no modifier") and the `#` flag keeps its byte when a precision is given
 /// (the export's `CONCAT11(1, (byte)local_28)` re-stores the same byte).
-pub unsafe fn fn_802e21fc(fmt: u32, ap: u32, spec: u32) -> u32 {
+pub unsafe fn parse_format_802e21fc(fmt: u32, ap: u32, spec: u32) -> u32 {
     let sp = spec as usize;
     let mut out = [0_u8; 16];
     out[0] = 1; // `local_28 = 0x01000000`: default (non-zero) pad mode
@@ -13159,7 +13159,7 @@ pub unsafe fn fn_802e21fc(fmt: u32, ap: u32, spec: u32) -> u32 {
 /// Copies the 16-byte spec record built on the stack to its destination.
 ///
 /// # Original
-/// Host-side helper for [`fn_802e21fc`]; models the four `*param_3 = ...`
+/// Host-side helper for [`parse_format_802e21fc`]; models the four `*param_3 = ...`
 /// stores that close every path of the export.
 ///
 /// # Safety
@@ -13174,7 +13174,7 @@ unsafe fn copy_spec(out: &[u8; 16], sp: usize) {
 /// Renders one wide `%s` field that could not be read back to the format text.
 ///
 /// # Original
-/// Host-side helper for [`fn_802e3998`]; models the export's
+/// Host-side helper for [`wpformatter`]; models the export's
 /// `caseD_26` handler, which measures the rest of the format with
 /// `FUN_802e441c` (the wide `strlen`) and emits it.
 ///
@@ -13184,7 +13184,7 @@ unsafe fn copy_spec(out: &[u8; 16], sp: usize) {
 /// # Safety
 /// `from` must point at a NUL-terminated wide string.
 unsafe fn emit_rest_of_format_wide(callback: u32, stream: u32, from: u32, count: i32) -> i32 {
-    let len = fn_802e441c(from as usize);
+    let len = wcslen(from as usize);
     if len == 0 {
         return count + len;
     }
@@ -13197,7 +13197,7 @@ unsafe fn emit_rest_of_format_wide(callback: u32, stream: u32, from: u32, count:
 /// Fetches one integer argument for the wide driver.
 ///
 /// # Original
-/// Host-side helper for [`fn_802e3998`]; the `ll` / `j` type codes (4 / 6)
+/// Host-side helper for [`wpformatter`]; the `ll` / `j` type codes (4 / 6)
 /// read two words, everything else one, and only the `short` code (2) is
 /// truncated - zero-extended for the unsigned conversions, sign-extended for
 /// `%d` / `%i`.
@@ -13228,7 +13228,7 @@ unsafe fn fetch_wide_integer(ap: u32, type_code: u8, signed: bool) -> (u32, u32)
 /// The wide-character `printf` engine (MSL `__wprintf` core).
 ///
 /// In plain English: "walk the wide format string, copy the literal runs to
-/// the output callback, parse each `%` field with [`fn_802e21fc`], fetch the
+/// the output callback, parse each `%` field with [`parse_format_802e21fc`], fetch the
 /// argument out of the `va_list`, convert it with the matching wide MSL
 /// routine, then emit it with the width / padding rules."
 ///
@@ -13259,15 +13259,15 @@ unsafe fn fetch_wide_integer(ap: u32, type_code: u8, signed: bool) -> (u32, u32)
 /// shape, `fmt` readable, `ap` a valid argument cursor.
 ///
 /// # Confidence
-/// medium - the body is the wide twin of [`fn_802e0bf0`] and every case, the
+/// medium - the body is the wide twin of [`pformatter`] and every case, the
 /// padding loop and the `%n` store match it instruction for instruction. The
-/// conversions now call the bodies in this file ([`fn_802e2c8c`],
-/// [`fn_802e3208`], [`fn_802e278c`], [`fn_802e29d0`]) instead of absolute
+/// conversions now call the bodies in this file ([`double2hex_802e2c8c`],
+/// [`float2str_802e3208`], [`long2str_802e278c`], [`longlong2str_802e29d0`]) instead of absolute
 /// addresses. `// inferred:` the narrow `%s` branch reads its first byte from
 /// the string pointer (the export names a stale register there) and the two
 /// `mbstowcs` / `mbtowc` helpers stay call-by-address targets because they sit
 /// outside this bucket.
-pub unsafe fn fn_802e3998(
+pub unsafe fn wpformatter(
     callback: u32,
     stream: u32,
     fmt: usize,
@@ -13287,9 +13287,9 @@ pub unsafe fn fn_802e3998(
         if platform::read_u16(cursor as usize) == 0 {
             return count;
         }
-        let percent = fn_802e44cc(cursor, 0x25);
+        let percent = wcschr(cursor, 0x25);
         if percent == 0 {
-            let len = fn_802e441c(cursor);
+            let len = wcslen(cursor);
             if len == 0 {
                 return count + len;
             }
@@ -13307,7 +13307,7 @@ pub unsafe fn fn_802e3998(
             return -1;
         }
 
-        cursor = platform::in_frame(0x802E_21FC, || fn_802e21fc(percent as u32, ap, spec.as_mut_ptr() as u32)) as usize;
+        cursor = platform::in_frame(0x802E_21FC, || parse_format_802e21fc(percent as u32, ap, spec.as_mut_ptr() as u32)) as usize;
 
         let flags = spec[0];
         let precision_given = spec[2];
@@ -13333,7 +13333,7 @@ pub unsafe fn fn_802e3998(
                 let mut copy = crate::platform::GuestLocal::new( [0_u8; 16]);
                 copy_spec(&spec, copy.as_mut_ptr() as usize);
                 let produced =
-                    platform::in_frame(0x802E_2C8C, || fn_802e2c8c(value, scratch_end as u32, copy.as_mut_ptr() as u32)) as usize;
+                    platform::in_frame(0x802E_2C8C, || double2hex_802e2c8c(value, scratch_end as u32, copy.as_mut_ptr() as u32)) as usize;
                 if produced == 0 {
                     return emit_rest_of_format_wide(callback, stream, percent as u32, count);
                 }
@@ -13347,7 +13347,7 @@ pub unsafe fn fn_802e3998(
                 let mut copy = crate::platform::GuestLocal::new( [0_u8; 16]);
                 copy_spec(&spec, copy.as_mut_ptr() as usize);
                 let produced =
-                    platform::in_frame(0x802E_3208, || fn_802e3208(value, scratch_end as u32, copy.as_mut_ptr() as usize)) as usize;
+                    platform::in_frame(0x802E_3208, || float2str_802e3208(value, scratch_end as u32, copy.as_mut_ptr() as usize)) as usize;
                 if produced == 0 {
                     return emit_rest_of_format_wide(callback, stream, percent as u32, count);
                 }
@@ -13360,14 +13360,14 @@ pub unsafe fn fn_802e3998(
                 let mut copy = crate::platform::GuestLocal::new( [0_u8; 16]);
                 copy_spec(&spec, copy.as_mut_ptr() as usize);
                 let produced = if type_code == 4 || type_code == 6 {
-                    platform::in_frame(0x802E_29D0, || fn_802e29d0(
+                    platform::in_frame(0x802E_29D0, || longlong2str_802e29d0(
                         value.0,
                         value.1,
                         scratch_end as u32,
                         copy.as_mut_ptr() as u32,
                     ))
                 } else {
-                    fn_802e278c(value.0, scratch_end as u32, copy.as_mut_ptr() as u32)
+                    long2str_802e278c(value.0, scratch_end as u32, copy.as_mut_ptr() as u32)
                 } as usize;
                 if produced == 0 {
                     return emit_rest_of_format_wide(callback, stream, percent as u32, count);
@@ -13381,14 +13381,14 @@ pub unsafe fn fn_802e3998(
                 let mut copy = crate::platform::GuestLocal::new( [0_u8; 16]);
                 copy_spec(&spec, copy.as_mut_ptr() as usize);
                 let produced = if type_code == 4 || type_code == 6 {
-                    platform::in_frame(0x802E_29D0, || fn_802e29d0(
+                    platform::in_frame(0x802E_29D0, || longlong2str_802e29d0(
                         value.0,
                         value.1,
                         scratch_end as u32,
                         copy.as_mut_ptr() as u32,
                     ))
                 } else {
-                    fn_802e278c(value.0, scratch_end as u32, copy.as_mut_ptr() as u32)
+                    long2str_802e278c(value.0, scratch_end as u32, copy.as_mut_ptr() as u32)
                 } as usize;
                 if produced == 0 {
                     return emit_rest_of_format_wide(callback, stream, percent as u32, count);
@@ -13420,7 +13420,7 @@ pub unsafe fn fn_802e3998(
                 // 'n': store the character count so far.
                 if bounded != 0 {
                     // observed: the export calls `FUN_802e4648(0, 0, -1)`.
-                    fn_802e4648();
+                    msl_runtime_constraint_violation_s();
                     return -1;
                 }
                 let slot = platform::call2(FN_802DC6B8, ap, 1) as usize;
@@ -13442,7 +13442,7 @@ pub unsafe fn fn_802e3998(
                 let argument = platform::read_u32(slot) as usize;
                 if type_code == 5 {
                     if bounded != 0 && argument == 0 {
-                        fn_802e4648();
+                        msl_runtime_constraint_violation_s();
                         return -1;
                     }
                     let wide = if argument == 0 {
@@ -13452,10 +13452,10 @@ pub unsafe fn fn_802e3998(
                     };
                     if alternative == 0 {
                         if precision_given == 0 {
-                            len = fn_802e441c(wide);
+                            len = wcslen(wide);
                         } else {
                             let end =
-                                fn_802e21d4(wide, 0, precision as u32) as usize;
+                                wmemchr(wide, 0, precision as u32) as usize;
                             len = if end != 0 {
                                 ((end - wide) / 2) as i32
                             } else {
@@ -13474,7 +13474,7 @@ pub unsafe fn fn_802e3998(
                     }
                 } else {
                     if bounded != 0 && argument == 0 {
-                        fn_802e4648();
+                        msl_runtime_constraint_violation_s();
                         return -1;
                     }
                     let narrow = if argument == 0 {
@@ -13627,7 +13627,7 @@ pub unsafe fn fn_802e3998(
 /// high - every instruction in the 116-byte extent is accounted for; the
 /// removed-block warnings only covered the two constant branches, which are
 /// resolved above.
-pub unsafe fn fn_802e9cc8() -> u32 {
+pub unsafe fn trk_initialize_endian() -> u32 {
     // The dead r1+8 scratch word (0x12/0x56/0x86/0x78) is never read back.
     platform::write_u32(sda13(-0x4648), 1);
     1
@@ -13903,7 +13903,7 @@ unsafe fn fpscr_image_from(_src: usize) {}
 ///
 /// # Arguments
 /// - `arg1`..`arg4`: `r3`..`r6`. The trap reads none of them; the exception
-///   handler reads the saved context, and the only caller [`fn_802ec0f4`]
+///   handler reads the saved context, and the only caller [`access_file`]
 ///   passes a mode word, two words and a buffer address this way.
 ///
 /// # Returns
@@ -13918,7 +13918,7 @@ unsafe fn fpscr_image_from(_src: usize) {}
 ///
 /// # Confidence
 /// medium - the instruction words and the argument / result convention are
-/// literal in the export and in [`fn_802ec0f4`]; that the handler writes the
+/// literal in the export and in [`access_file`]; that the handler writes the
 /// result back into the interrupted `r3` is `// inferred:` from that calling
 /// convention, because the handler `0x802EC9CC` is only partly translated (its
 /// register teardown is not).
@@ -13978,7 +13978,7 @@ pub unsafe fn fn_802e890c(_arg1: u32, _arg2: u32, _arg3: u32, _arg4: u32) -> u8 
 /// high - the mask `0xFFFFFFF1`, the `subf` / `add` adjustment, the four
 /// instructions, the 8-byte step and the signed `bge` bound are literal in the
 /// export; the instruction words at `0x802E8E2C..0x802E8E4C` agree.
-pub unsafe fn fn_802e8e1c(addr: u32, size: i32) {
+pub unsafe fn trk_flush_cache(addr: u32, size: i32) {
     // observed: `lis r5,0xFFFF / ori r5,r5,0xFFF1 / and r5,r5,r3`.
     const START_MASK: u32 = 0xFFFF_FFF1;
     // observed: `addic r5,r5,8` / `addic. r4,r4,-8`.
@@ -14029,7 +14029,7 @@ pub unsafe fn fn_802e8e1c(addr: u32, size: i32) {
 /// `in_sprNNN` sources are numbered from the hex in their Ghidra names. The
 /// `unaff_GQR*` sources are GQR0..7, which the export leaves unattributed but
 /// the instruction stream at `0x802EA684..0x802EA6B4` reads as SPRs 912..919.
-pub unsafe fn fn_802ea4f8() {
+pub unsafe fn trksave_extended1_block() {
     // observed: `lis r2,0x8042 / ori r2,r2,0x7240`; each `stmw` stores a
     // consecutive register run, so the order below is the address order.
     platform::write_u32(0x804273E8, read_sr::<0>()); // sr0
@@ -14155,7 +14155,7 @@ pub unsafe fn fn_802ea4f8() {
 /// # Confidence
 /// high - the export is empty because Ghidra drops the privileged read, but the
 /// two instruction words decode unambiguously (`XO` 83, `rD` 3).
-pub unsafe fn fn_802ec1a0() -> u32 {
+pub unsafe fn trk_get_msr() -> u32 {
     read_msr()
 }
 
@@ -14183,7 +14183,7 @@ pub unsafe fn fn_802ec1a0() -> u32 {
 ///
 /// # Confidence
 /// high - the two words decode as `mtmsr r3` (`XO` 146) and `blr`.
-pub unsafe fn fn_802ec1a8(msr: u32) {
+pub unsafe fn trk_set_msr(msr: u32) {
     write_msr(msr)
 }
 
@@ -14214,7 +14214,7 @@ pub unsafe fn fn_802ec1a8(msr: u32) {
 /// # Confidence
 /// high - the nine words are literal; the decompiler's `ldexpf(GQR0)` probes
 /// are paired-single artifacts of the `psq_st` / `psq_l` save, not calls.
-pub unsafe fn fn_802ed6a4(out: usize) {
+pub unsafe fn read_fpscr(out: usize) {
     fpscr_image_to(out);
 }
 
@@ -14247,7 +14247,7 @@ pub unsafe fn fn_802ed6a4(out: usize) {
 /// only the GQR probes, so the body is recovered from the raw words; `0xFDFEFD8E`
 /// decodes as `mtfsf 255,f31` (XO 711), which fixes both the source and the
 /// field mask.
-pub unsafe fn fn_802ed6c8(src: usize) {
+pub unsafe fn write_fpscr(src: usize) {
     fpscr_image_from(src);
 }
 
@@ -14314,7 +14314,7 @@ pub unsafe fn fn_802ed6c8(src: usize) {
 /// second argument) and the `(double)(int32_t)w` conversions, which the export
 /// spells as the `CONCAT44(0x43300000, w ^ 0x80000000) - (2^52 + 2^31)` magic
 /// word pair; the subtrahend was read from the image at `0x8042FAB0`.
-pub unsafe fn fn_802e624c(
+pub unsafe fn kernel_rem_pio2(
     x: usize,
     y: usize,
     e0: i32,
@@ -14408,8 +14408,8 @@ pub unsafe fn fn_802e624c(
         }
 
         // observed: `z = scalbn(z,q0); z -= 8.0*floor(z*0.125); n = (int)z;`
-        z = platform::in_frame(0x802E_4660, || fn_802e4660(z, q0));
-        let mut fw = fn_802e8084(eighth * z);
+        z = platform::in_frame(0x802E_4660, || scalbn(z, q0));
+        let mut fw = floor(eighth * z);
         z -= eight * fw;
         n = z as i32 as u32;
         z -= word_to_f64(n, two52p31);
@@ -14451,7 +14451,7 @@ pub unsafe fn fn_802e624c(
             if ih == 2 {
                 z = one - z;
                 if carry {
-                    z -= platform::in_frame(0x802E_4660, || fn_802e4660(one, q0));
+                    z -= platform::in_frame(0x802E_4660, || scalbn(one, q0));
                 }
             }
         }
@@ -14501,7 +14501,7 @@ pub unsafe fn fn_802e624c(
             q0 -= 24;
         }
     } else {
-        z = platform::in_frame(0x802E_4660, || fn_802e4660(z, -q0));
+        z = platform::in_frame(0x802E_4660, || scalbn(z, -q0));
         if z >= two24 {
             let fw = (twon24 * z) as i32 as u32;
             iq[jz as usize] = (z - two24 * word_to_f64(fw, two52p31)) as i32 as u32;
@@ -14514,7 +14514,7 @@ pub unsafe fn fn_802e624c(
     }
 
     // observed: `fw = scalbn(one,q0); q[i] = fw*(double)iq[i]; fw *= twon24;`
-    let mut fw = platform::in_frame(0x802E_4660, || fn_802e4660(one, q0));
+    let mut fw = platform::in_frame(0x802E_4660, || scalbn(one, q0));
     let mut i = jz;
     while i >= 0 {
         q[i as usize] = fw * word_to_f64(iq[i as usize], two52p31);
@@ -14612,7 +14612,7 @@ pub unsafe fn fn_802e624c(
 // codes and the calls into the translated TRK bodies. Every register-only step
 // is listed at the address it occupies, and both rows are `partial`.
 
-/// Shared dispatch tail of [`fn_802ec9cc`] and [`fn_802eccb4`].
+/// Shared dispatch tail of [`trk_interrupt_handler`] and [`trkswap_and_go`].
 ///
 /// In plain English: "if a debugger request is already in flight, clear the
 /// in-flight flag and hand the saved context back; otherwise classify the
@@ -14620,7 +14620,7 @@ pub unsafe fn fn_802e624c(
 /// and queue a 3 / 4 / 5 event."
 ///
 /// This is the block at `0x802ECBFC`. It sits inside the 744-byte extent of
-/// [`fn_802ec9cc`] but is a third entry point of that routine: the prologue
+/// [`trk_interrupt_handler`] but is a third entry point of that routine: the prologue
 /// branches to it at `0x802ECB5C` and the epilogue at `0x802ECDC8`, which is
 /// why both Ghidra exports contain the same event block.
 ///
@@ -14634,14 +14634,14 @@ pub unsafe fn fn_802e624c(
 ///
 /// # Returns
 /// `0x80427198` when the dispatch flag was set, otherwise the queue status from
-/// [`fn_802e9b00`] (`0` queued, `0x100` when the queue was full).
+/// [`trkpost_event`] (`0` queued, `0x100` when the queue was full).
 ///
 /// # Side effects
 /// * clears the dispatch byte `0x80427234`;
 /// * for `0x700` / `0xD00` exceptions, reads four bytes at the saved PC through
-///   [`fn_802ec374`];
-/// * writes a three-word event through [`fn_802e9bcc`] and queues it through
-///   [`fn_802e9b00`].
+///   [`trktarget_access_memory`];
+/// * writes a three-word event through [`trkconstruct_event`] and queues it through
+///   [`trkpost_event`].
 ///
 /// # Safety
 /// `0x804272C0` must hold the saved PC and the TRK event queue must be mapped.
@@ -14666,10 +14666,10 @@ unsafe fn exception_dispatch_tail() -> u32 {
     if exception == 0x700 || exception == 0xD00 {
         // observed 0x802ECC48..0x802ECC6C: read the instruction word at the
         // saved PC into a four-byte stack slot. The call is
-        // `fn_802ec374(&word, [0x804272C0], &len, 0, 1)`.
+        // `trktarget_access_memory(&word, [0x804272C0], &len, 0, 1)`.
         let mut word = crate::platform::GuestLocal::<u32>::new( 0);
         let mut len = crate::platform::GuestLocal::<u32>::new( 4);
-        fn_802ec374(
+        trktarget_access_memory(
             (word.as_mut_ptr() as *mut u32) as usize as u32,
             platform::read_u32(G_804272C0),
             (len.as_mut_ptr() as *mut u32) as usize,
@@ -14688,8 +14688,8 @@ unsafe fn exception_dispatch_tail() -> u32 {
     // `li r3,0x10(r1)`, `bl 0x802E9B00`; the second return is the r3 the
     // epilogue hands back.
     let mut event = crate::platform::GuestLocal::new( [0_u32; 3]);
-    fn_802e9bcc(event.as_mut_ptr() as usize, code);
-    fn_802e9b00(event.as_mut_ptr() as usize)
+    trkconstruct_event(event.as_mut_ptr() as usize, code);
+    trkpost_event(event.as_mut_ptr() as usize)
 }
 
 /// MetroTRK exception prologue: mask interrupts, record the exception and send
@@ -14708,7 +14708,7 @@ unsafe fn exception_dispatch_tail() -> u32 {
 /// # Original
 /// - Ghidra: `FUN_802ec9cc` at `0x802ec9cc` (744 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802ec9cc_FUN_802ec9cc.c`
-/// - Caller: `0x802E9624` (translated as [`fn_802e9624`]) via `0x802E96AC`,
+/// - Caller: `0x802E9624` (translated as [`trkload_context`]) via `0x802E96AC`,
 ///   which is the external-interrupt path and always passes `0x500`.
 /// - Instructions: `0x802EC9CC..0x802ECB5C`, `0x802ECB60..0x802ECBF8`,
 ///   `0x802ECBFC..0x802ECCA4`
@@ -14723,7 +14723,7 @@ unsafe fn exception_dispatch_tail() -> u32 {
 ///   `0x80427254..0x80427268`, part of the untranslated save.
 ///
 /// # Returns
-/// The shared tail's value (`0x80427198` or the [`fn_802e9b00`] queue status).
+/// The shared tail's value (`0x80427198` or the [`trkpost_event`] queue status).
 /// The `rfi` paths do not return to this caller; they report 0 here and the
 /// machine-state teardown is documented in place.
 ///
@@ -14733,8 +14733,8 @@ unsafe fn exception_dispatch_tail() -> u32 {
 /// * sets the dispatch byte `0x80427234` and the in-exception byte
 ///   `0x8035162C`, and sets byte `0x8035162D` on the nested return;
 /// * stores the current `SRR0` at `0x80351620` and may advance it by four;
-/// * calls `0x802E981C` (empty), [`fn_802ea4f8`] (SPR dump),
-///   [`fn_802ec374`] and [`exception_dispatch_tail`].
+/// * calls `0x802E981C` (empty), [`trksave_extended1_block`] (SPR dump),
+///   [`trktarget_access_memory`] and [`exception_dispatch_tail`].
 ///
 /// # Safety
 /// Called only from the TRK exception vector: the frame at `0x80427240` must be
@@ -14748,10 +14748,10 @@ unsafe fn exception_dispatch_tail() -> u32 {
 /// `0x802ECB0C..0x802ECB5C`) and all three `rfi` teardowns are machine state
 /// with no Rust representation, so the exits return instead of executing them.
 /// `// inferred:` `resume_pc` is the frame word at `object + 0x19C` forwarded by
-/// [`fn_802e9624`]. The body reads live `SRR0` at `0x802ECB6C` where the
+/// [`trkload_context`]. The body reads live `SRR0` at `0x802ECB6C` where the
 /// original reads back the `r2` its entry stash put there, because that stash
 /// is part of the untranslated register half.
-pub unsafe fn fn_802ec9cc(
+pub unsafe fn trk_interrupt_handler(
     exception: u32,
     resume_pc: u32,
     _r5: u32,
@@ -14770,7 +14770,7 @@ pub unsafe fn fn_802ec9cc(
     // observed 0x802EC9E0..0x802EC9FC: `lwz r2,0x8C(0x80427198)` loads the MSR
     // image at 0x80427224, `ori 0x8002` then `xori 0x8002` clears EE and RI,
     // and `sync; mtmsr r2; sync` installs it.
-    fn_802ec1a8(platform::read_u32(G_80427224) & !0x8002);
+    trk_set_msr(platform::read_u32(G_80427224) & !0x8002);
 
     // observed 0x802ECA00..0x802ECA08: `sth r3,0(r2)` with r2 = 0x8042B058.
     platform::write_u16(G_8042B058, exception as u16);
@@ -14778,7 +14778,7 @@ pub unsafe fn fn_802ec9cc(
     if exception == 0x500 {
         // partial: 0x802ECA14..0x802ECA34 saves LR at 0x8042766C, calls the
         // empty 0x802E981C and restores LR.
-        fn_802e981c();
+        trkuartinterrupt_handler();
 
         // observed 0x802ECA38..0x802ECA60: the first byte of the handler the
         // pointer at 0x80427238 names, and the in-exception byte at
@@ -14840,7 +14840,7 @@ pub unsafe fn fn_802ec9cc(
     platform::write_u16(G_80427538 + 2, exception as u16);
 
     // observed 0x802ECAF8: `bl 0x802EA4F8` dumps the SPRs.
-    fn_802ea4f8();
+    trksave_extended1_block();
 
     // observed 0x802ECAFC..0x802ECB08: `li r3,1; stb r3,12(0x80351620)`.
     platform::write_u8(G_8035162C, 1);
@@ -14863,7 +14863,7 @@ pub unsafe fn fn_802ec9cc(
 /// # Original
 /// - Ghidra: `FUN_802eccb4` at `0x802eccb4` (280 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/802eccb4_FUN_802eccb4.c`
-/// - Caller: `0x802EA4C4` (translated as [`fn_802ea4c4`]) re-arms the handlers
+/// - Caller: `0x802EA4C4` (translated as [`trktarget_continue`]) re-arms the handlers
 ///   through this routine.
 ///
 /// # Arguments
@@ -14871,16 +14871,16 @@ pub unsafe fn fn_802ec9cc(
 /// save; Ghidra lists them only because the caller leaves them live.
 ///
 /// # Returns
-/// The shared tail's value (`0x80427198` or the [`fn_802e9b00`] queue status)
+/// The shared tail's value (`0x80427198` or the [`trkpost_event`] queue status)
 /// when the handler path is taken, otherwise 0. The `rfi` path does not return
 /// to this caller.
 ///
 /// # Side effects
 /// * fills `0x80427198..0x8042722C` with r0..r31, LR, CTR, XER, MSR, DAR and
 ///   DSISR;
-/// * installs `MSR & !0x8002` through [`fn_802ec1a8`];
+/// * installs `MSR & !0x8002` through [`trk_set_msr`];
 /// * sets the dispatch byte `0x80427234`, or clears the in-exception byte
-///   `0x8035162C` and calls [`fn_802ea6bc`];
+///   `0x8035162C` and calls [`trkrestore_extended1_block`];
 /// * may queue an event through [`exception_dispatch_tail`].
 ///
 /// # Safety
@@ -14892,14 +14892,14 @@ pub unsafe fn fn_802ec9cc(
 /// tail branch are literal; `// partial:` the `stmw` / `lmw` register runs and
 /// both `rfi` teardowns are machine state and are documented in place instead
 /// of executed.
-pub unsafe fn fn_802eccb4() -> u32 {
+pub unsafe fn trkswap_and_go() -> u32 {
     // partial: 0x802ECCB4..0x802ECD00 saves r0..r31 with `stmw r0,0`, MSR at
     // +0x8C, LR at +0x80, CTR at +0x84, XER at +0x88, DAR at +0x90 and DSISR
     // at +0x94 into 0x80427198.
 
     // observed 0x802ECCF0..0x802ECD00: `li r1,0x8002; nor r1,r1,r1` builds
     // ~0x8002, `mfmsr r3; and r3,r3,r1; mtmsr r3` clears EE and RI.
-    fn_802ec1a8(fn_802ec1a0() & !0x8002);
+    trk_set_msr(trk_get_msr() & !0x8002);
 
     // observed 0x802ECD04..0x802ECD18: test the first byte of the handler the
     // pointer at 0x80427238 names.
@@ -14917,7 +14917,7 @@ pub unsafe fn fn_802eccb4() -> u32 {
         // observed 0x802ECD30..0x802ECD40: clear the in-exception byte and the
         // two exception flags.
         platform::write_u8(G_8035162C, 0);
-        fn_802ea6bc();
+        trkrestore_extended1_block();
         // partial: 0x802ECD44..0x802ECD74 restores r27..r31 and SRR0 / LR /
         // CR / CTR / XER from 0x80427240, then r3..r31, r0, r1 and r2, and
         // leaves through `rfi`.

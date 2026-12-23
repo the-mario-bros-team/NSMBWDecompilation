@@ -112,7 +112,7 @@ pub unsafe fn fn_80a2fa30() -> usize {
 /// # Confidence
 /// high - every string, offset, argument and the `off != 0` self-relative arm
 /// are literal in the export.
-pub unsafe fn da_en_bubble_ctrl_create(this: usize) -> u32 {
+pub unsafe fn fn_80a2fd40(this: usize) -> u32 {
     let bubble = DaEnBubbleCtrl::at(this);
     call1(DA_PY_MNG_GET_PLAYER, 0);
 
@@ -205,8 +205,8 @@ pub unsafe fn da_en_bubble_ctrl_create(this: usize) -> u32 {
 /// # Confidence
 /// medium - the slot load and the constant return are literal. Ghidra prints
 /// the indirect call without arguments, so the holder address is supplied as
-/// the receiver here, as its sibling [`da_en_cloud_do_delete`] does for slot `+0x10`.
-pub unsafe fn da_en_bubble_ctrl_draw(this: usize) -> u32 {
+/// the receiver here, as its sibling [`fn_80a3ca30`] does for slot `+0x10`.
+pub unsafe fn fn_80a30cb0(this: usize) -> u32 {
     let bubble = DaEnBubbleCtrl::at(this);
     let vtable = platform::read_u32(bubble.holder_addr() as usize) as usize;
     let slot = platform::read_u32(vtable + 0x14) as usize;
@@ -235,9 +235,9 @@ pub unsafe fn da_en_bubble_ctrl_draw(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the compare, the slot and the argument are literal; the global
-/// `0x8016A5D0` is used identically by [`da_en_cloud_do_delete`], which names it a scene
+/// `0x8016A5D0` is used identically by [`fn_80a3ca30`], which names it a scene
 /// handle.
-pub unsafe fn da_en_bubble_ctrl_do_delete(this: usize) -> u32 {
+pub unsafe fn fn_80a30ce0(this: usize) -> u32 {
     let bubble = DaEnBubbleCtrl::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
     if bubble.scene_handle() != owner {

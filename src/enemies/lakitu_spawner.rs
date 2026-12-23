@@ -27,7 +27,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the signed `i != 4` loop guard, the two guards and both arms are
 /// literal; the three in-REL callees are already translated.
-pub unsafe fn fn_80b19fa0(this: usize) {
+pub unsafe fn da_en_waki_jugem_execute_state_waki_move(this: usize) {
     let class = call1(W135_FN_80162D00, platform::read_u32(this + 0x524));
 
     let mut found = false;
@@ -68,7 +68,7 @@ pub unsafe fn fn_80b19fa0(this: usize) {
 ///
 /// # Confidence
 /// high - the size and the single store are literal.
-pub unsafe fn fn_80b19ba0() -> usize {
+pub unsafe fn da_en_waki_jugem_c_class_init() -> usize {
     let object = call1(EN81_FN_801628C0, 0x530) as usize;
     if object != 0 {
         call1(EN81_FN_80094E80, object as u32);

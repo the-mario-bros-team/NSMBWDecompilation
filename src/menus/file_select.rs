@@ -10,6 +10,7 @@ use crate::game::layouts::{DFileSelect, FBase};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{DateFile};
 use crate::game::layouts::{FileSelectWindow};
+use crate::game::layouts::{MainGame};
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -1879,7 +1880,8 @@ pub unsafe fn file_select_execute_state_confirmation_button_select(screen: usize
         } else {
             if choice == 2 {
                 let game = abi_call1!(0x8010_9340, 0) as usize;
-                platform::write_u32(game + 0x1D8, platform::read_u32(game + 0x1D8) | 0x20);
+                let game_view = MainGame::at(game);
+                game_view.set_unk_1d8(game_view.unk_1d8() | 0x20);
                 let system = abi_call1!(0x8010_7F10, 0) as usize;
                 abi_call2!(0x8010_8160, system, 1);
                 platform::write_u8(platform::read_u32(0x8042_A2D8) as usize + 0xB90, 1);
@@ -2470,7 +2472,8 @@ pub unsafe fn file_select_execute_state_copy_or_delete_end_disp_wait(screen: usi
     let window_view = FileSelectWindow::at(window);
     if window_view.unk_222() == 0 && timer < 0 {
         let game = abi_call1!(0x8010_9340, 0) as usize;
-        platform::write_u32(game + 0x1D8, platform::read_u32(game + 0x1D8) & 0xFFFF_FFDF);
+        let game_view = MainGame::at(game);
+        game_view.set_unk_1d8(game_view.unk_1d8() & 0xFFFF_FFDF);
         let system = abi_call1!(0x8010_7F10, 0) as usize;
         abi_call2!(0x8010_8160, system, 0);
         platform::write_u8(platform::read_u32(0x8042_A2D8) as usize + 0xB90, 0);

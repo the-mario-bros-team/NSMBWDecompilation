@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase, Ret80100530, WmBoardUnk1ac, WmBoardUnk1b8, WmBoardUnk1ec};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmBoard, FBase};
 
 /// `"cobBoard"`
 const STR_COBBOARD: usize = 0x8081_4650;
@@ -396,11 +396,12 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     let board = DaWmBoard::at(this);
     let body = DBaseActor::at(this);
     let node = board.unk_1ec() as usize;
+    let node_obj = WmBoardUnk1ec::at(node);
     abi_call1!(
         platform::read_u32(platform::read_u32(node) as usize + 0xC) as usize,
         node
     );
-    if platform::read_u8(node + 0xC) != 0 {
+    if node_obj.unk_c() != 0 {
         // observed: each call's f1 result is the next call's f1 (frame count,
         // then the scaled frame the holder is set to).
         let count = crate::platform::guest_fn!(0x8016_7B80usize, fn(u32, u32) -> f32)((this + 0x1B8) as u32, 0);
@@ -409,6 +410,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     }
 
     let players = platform::read_u32(0x8042_A1AC) as usize;
+    let seq_mng = DCsSeqMng::at(players);
     if abi_call1!(crate::platform::rel(0x807A_7F80), players) == 0 {
         // observed: `r12 = 0x807C_EC20 + *(this + 0x1E8) * 12`, `r3 = this`.
         // Each record is `{self_adjust, index, table}`; the shipped dispatcher
@@ -436,7 +438,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
             dispatch,
             this,
             current,
-            platform::read_u8(players + 0x164) as u32
+            seq_mng.unk_164() as u32
         );
     }
 
@@ -447,8 +449,9 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
         platform::read_u32(crate::platform::rel(0x8081_45E8)),
         0
     ) as usize;
+    let found_obj = Ret80100530::at(found);
     if found != 0 {
-        let offset = platform::read_i32(found + 8);
+        let offset = found_obj.unk_8();
         let position = if offset == 0 {
             0
         } else {
@@ -458,9 +461,11 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
     }
 
     let surface = board.unk_1ac() as usize;
-    abi_call1!(platform::read_u32(surface + 0x1C) as usize, this + 0x1AC);
+    let surface_obj = WmBoardUnk1ac::at(surface);
+    abi_call1!(surface_obj.unk_1c() as usize, this + 0x1AC);
     let effect = board.unk_1b8() as usize;
-    abi_call1!(platform::read_u32(effect + 0x14) as usize, this + 0x1B8);
+    let effect_obj = WmBoardUnk1b8::at(effect);
+    abi_call1!(effect_obj.unk_14() as usize, this + 0x1B8);
 
     crate::platform::in_frame(crate::platform::rel(0x8075_C930u32), || da_wm_board_calc_model(this));
     1
@@ -494,7 +499,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
 /// high - the vtable word, the `+0x1EC` indirect call and every offset are
 /// literal. The nested `if (param_1 != 0)` around the last three calls is a
 /// duplicated null test of the already-checked `this`, so it is not repeated.
-pub unsafe fn fn_8075c3b0(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_board_dtor(this: usize, free: i32) -> usize {
     let board = DaWmBoard::at(this);
     let demo = DWmDemoActor::at(this);
     if this != 0 {

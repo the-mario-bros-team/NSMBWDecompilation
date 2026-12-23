@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DContinue};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{ContinueCard};
 
 
 /// Constructs the screen whose interface context is `0x808232C0` in place.
@@ -960,17 +961,19 @@ pub unsafe fn continue_set_card_position(this: usize) {
         }
         let source_slot = context + lane as usize * 4 + 0x24C;
         let source = platform::read_u32(source_slot) as usize;
+        let card_view = ContinueCard::at(source);
         let table_index = platform::read_u32(crate::platform::rel(0x807C_68C0) + index as usize * 4) as usize;
         let target_slot = context + table_index * 4 + 0x24C;
         let target = platform::read_u32(target_slot) as usize;
         successes += 1;
-        LytPane::at(target as usize).translate().set_x(f32::from_bits(platform::read_u32(source + 0x90)));
-        LytPane::at(target as usize).translate().set_y(f32::from_bits(platform::read_u32(source + 0xA0)));
+        LytPane::at(target as usize).translate().set_x(f32::from_bits(card_view.unk_90()));
+        LytPane::at(target as usize).translate().set_y(f32::from_bits(card_view.unk_a0()));
         LytPane::at(target as usize).translate().set_z(0.0);
         let source = platform::read_u32(source_slot) as usize;
+        let card_view_2 = ContinueCard::at(source);
         let target = platform::read_u32(target_slot) as usize;
-        LytPane::at(target as usize).scale().set_x(f32::from_bits(platform::read_u32(source + 0x44)));
-        LytPane::at(target as usize).scale().set_y(f32::from_bits(platform::read_u32(source + 0x48)));
+        LytPane::at(target as usize).scale().set_x(f32::from_bits(card_view_2.unk_44()));
+        LytPane::at(target as usize).scale().set_y(f32::from_bits(card_view_2.unk_48()));
     }
 }
 

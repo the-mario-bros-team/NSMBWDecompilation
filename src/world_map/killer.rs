@@ -825,10 +825,11 @@ pub unsafe fn fn_80768470(this: usize) {
     }
 
     let camera = platform::read_u32(0x8042_A1A0) as usize;
+    let demo = DWmDemoActor::at(camera);
     let mut offset = crate::platform::GuestLocal::new( [
-        platform::read_f32(camera + 0xAC),
-        platform::read_f32(camera + 0xB0),
-        platform::read_f32(camera + 0xB4),
+        demo.unk_ac(),
+        demo.unk_b0(),
+        demo.unk_b4(),
     ]);
 
     while actor != 0 {

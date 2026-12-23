@@ -224,7 +224,7 @@ pub unsafe fn fn_80ab0360(actor: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the allocation size, both vtables and every offset are literal.
-pub unsafe fn fn_80aafd10() -> usize {
+pub unsafe fn da_en_koopa_door_c_class_init() -> usize {
     let object = call1(W125_FN_801628C0, 0x638) as usize;
     if object != 0 {
         call1(W125_FN_80094E80, object as u32);

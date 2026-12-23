@@ -469,7 +469,7 @@
 //!
 //! Wave 93 starts at [`d_player_mdl_set_personal_ride_anm`] for the instance -> animation-name
 //! switch, at [`d_quake_start_quake`] / [`d_quake_shock_motor`] for the two per-player pad
-//! effect selectors and at [`fn_800d7c80`] / [`fn_800de510`] for the two
+//! effect selectors and at [`sinit_d_pos_go_and_come_exe_frm_cpp`] / [`sinit_d_replay_play_cpp`] for the two
 //! four-state descriptor tables.
 //!
 //! Wave 95 starts at [`da_yoshi_set_eat_tongue_off_call`] for the three `+0x1544` re-entry wrappers,
@@ -582,9 +582,9 @@
 //! [`ds_chr_lib_count_child_num`]. Twenty-two are `medium`: [`d_obj_block_mng_all_do_delete`],
 //! [`d_player_mdl_calc`], [`d_player_mdl_set_personal_anm`], [`d_player_mdl_change_light_texture`], [`d_player_mdl_callback_timing_a`],
 //! [`d_py_mdl_base_construct`], [`d_py_mdl_base_copy_link_anm`], [`d_player_orchestra_update`], [`d_pos_go_and_come_exe_frm_set_move_data`],
-//! [`fn_800d7c80`], [`d_quake_start_quake`], [`d_quake_shock_motor`], [`d_quake_shock_camera`],
+//! [`sinit_d_pos_go_and_come_exe_frm_cpp`], [`d_quake_start_quake`], [`d_quake_shock_motor`], [`d_quake_shock_camera`],
 //! [`d_quake_execute`], [`d_replay_play_construct`], [`s_f_state_fct_destroy_800ddab0`], [`d_replay_play_execute_state_play`],
-//! [`fn_800de510`], [`ds_chr_lib_bind_anim_to_node`], [`ds_chr_lib_bind_anim_to_node_list`], [`ds_chr_lib_get_child_node_id`] and
+//! [`sinit_d_replay_play_cpp`], [`ds_chr_lib_bind_anim_to_node`], [`ds_chr_lib_bind_anim_to_node_list`], [`ds_chr_lib_get_child_node_id`] and
 //! [`ds_chr_lib_set_node_visible`] because a virtual receiver, a 64-bit debug-context word or a
 //! callee operand is dropped by the export, an SDA2 float's value is not
 //! recovered, or the `0x14`-byte effect-record stride is inferred from the
@@ -12797,7 +12797,7 @@ pub unsafe fn d_rail_check_arrive(state: usize) -> bool {
 ///
 /// # Confidence
 /// high - the whole body is a single return instruction.
-pub unsafe fn fn_800dc800() {}
+pub unsafe fn egg_t_buffer_egg_e_core_dev_type_err_range_over() {}
 
 /// Runs the embedded interface's vtable slot `+0x10`.
 ///
@@ -13274,7 +13274,7 @@ pub unsafe fn dfukidashi_manager_show_action(container: usize, slot: u32, action
 ///
 /// # Confidence
 /// high - the scan bound, the three compared fields and both stores are literal.
-pub unsafe fn fn_801571b0(records: usize, player: i32, mode: i32, value: u32) {
+pub unsafe fn hash_5_b3_ac3_e9_5_ac3401_c(records: usize, player: i32, mode: i32, value: u32) {
     let player = if mode == 8 { 1 } else { player };
 
     let mut record = records;
@@ -13296,7 +13296,7 @@ pub unsafe fn fn_801571b0(records: usize, player: i32, mode: i32, value: u32) {
 
 /// Stores a value in the record matching a player and mode, unrolled.
 ///
-/// In plain English: the same select-then-store as [`fn_801571b0`], but the
+/// In plain English: the same select-then-store as [`hash_5_b3_ac3_e9_5_ac3401_c`], but the
 /// four records are tested with a straight chain of comparisons at
 /// `+0x381/+0x368/+0x364`, `+0x5BD/+0x5A4/+0x5A0`, `+0x7F9/+0x7E0/+0x7DC` and
 /// `+0xA35/+0xA1C/+0xA18`. The first match stores `value` at
@@ -14504,7 +14504,7 @@ const W93_FN_800D69B0: usize = 0x800D_69B0;
 /// `0x8015F7C0(state, name)`: fills a descriptor's name and vtable slot.
 const W93_FN_8015F7C0: usize = 0x8015_F7C0;
 
-/// `0x800D7FC0(owner, free)`: handler registered by [`fn_800d7c80`].
+/// `0x800D7FC0(owner, free)`: handler registered by [`sinit_d_pos_go_and_come_exe_frm_cpp`].
 const W93_FN_800D7FC0: usize = 0x800D_7FC0;
 
 /// `r13 - 0x53E8`: replay/save slot queried by [`d_replay_play_execute`].
@@ -15190,7 +15190,7 @@ const W93_TABLE_MARKER_SPEED: usize = 0x802F_2C48;
 const W93_VTABLE_80318BD8: usize = 0x8031_8BD8;
 /// `0x803194F4`: vtable installed in every `dReplayPlay_c` state.
 const W93_VTABLE_803194F4: usize = 0x8031_94F4;
-/// `0x800DE850`: handler registered by [`fn_800de510`].
+/// `0x800DE850`: handler registered by [`sinit_d_replay_play_cpp`].
 const W93_FN_800DE850: usize = 0x800D_E850;
 
 /// Calls the guest function at `addr` with the argument registers `call_u64_ret` names.
@@ -15641,7 +15641,7 @@ pub unsafe fn d_pos_go_and_come_exe_frm_proc_chk_accel(
 /// medium - the four blocks, their names, the nine copied words and the
 /// registration call are literal; the roles of the nine handler words are
 /// `// inferred:` from the shared `+0x0C..+0x2C` layout.
-pub unsafe fn fn_800d7c80() {
+pub unsafe fn sinit_d_pos_go_and_come_exe_frm_cpp() {
     w93_register_state(
         0x8037_1720,
         0x8031_8B40, // s_dPosGoAndComeExeFrm_c__StateID_A
@@ -16448,7 +16448,7 @@ pub unsafe fn d_replay_play_execute_state_play(object: usize) {
 /// medium - the four blocks, their names, the nine copied words and the
 /// registration call are literal; the roles of the nine handler words are
 /// `// inferred:` from the shared `+0x0C..+0x2C` layout.
-pub unsafe fn fn_800de510() {
+pub unsafe fn sinit_d_replay_play_cpp() {
     w93_register_state(
         0x8037_19B0,
         0x8031_9478, // s_dReplayPlay_c__StateID_StartWait
@@ -18289,7 +18289,7 @@ pub unsafe fn s_lib_add_calc(
 // into `+0x154/+0x158/+0x15C/+0x160/+0x164`, exactly like the `0x800D6940`
 // family wave 93 documented. `0x800DD2B0` is the sixth registration bank of the
 // band and uses the same `0x8015F7C0` + `0x802DC780` shape as
-// [`fn_800d7c80`] and [`fn_800de510`].
+// [`sinit_d_pos_go_and_come_exe_frm_cpp`] and [`sinit_d_replay_play_cpp`].
 // ---------------------------------------------------------------------------
 
 /// `0x800D3CB0(actor)`: returns the animation node the selectors drive.
@@ -19658,7 +19658,7 @@ pub unsafe fn d_random_calc_machine_random() -> u32 {
 /// # Confidence
 /// high - the guard, the ramp and both stores are literal; `0x80101AA0`'s
 /// missing receiver is the only dropped operand.
-pub unsafe fn fn_800dab40(
+pub unsafe fn hash_c112661_e_15_e1_e660(
     this: usize,
     point: *mut f32,
     angle_out: *mut u16,
@@ -19716,7 +19716,7 @@ pub unsafe fn fn_800dab40(
 /// medium - the bounds, the arc test, the circle solve and both stores are
 /// literal; the first `0x802BE470` result is discarded by the export and the
 /// paired-single `ldexpf` stubs at head and tail are no-ops.
-pub unsafe fn fn_800dac40(
+pub unsafe fn hash_da4_be5_b1_3_d810_a0_f(
     this: usize,
     point: *mut f32,
     angle_out: *mut i16,
@@ -19782,7 +19782,7 @@ pub unsafe fn fn_800dac40(
 /// high - all six blocks, their source bases, their names, the two vtables and
 /// the two destructors are literal; [`w99_descriptor_fields`] documents the one
 /// non-obvious detail, the permuted copy order.
-pub unsafe fn fn_800dd2b0() {
+pub unsafe fn sinit_d_remocon_mng_cpp() {
     w93_register_state(
         0x8037_1830,
         0x8031_9120, // s_dRemoconMng_c__dConnect_c__State
@@ -20037,7 +20037,7 @@ pub unsafe fn s_f_state_mgr_destroy_800ddb50(object: usize, free: i32) -> usize 
 
 /// Releases a `dReplayPlay_c` state object and optionally frees it.
 ///
-/// In plain English: the handler registered by [`fn_800de510`] for all four
+/// In plain English: the handler registered by [`sinit_d_replay_play_cpp`] for all four
 /// replay states; it runs `0x8015F800` and optionally `0x802B9280`.
 ///
 /// # Original
@@ -20059,7 +20059,7 @@ pub unsafe fn s_f_state_mgr_destroy_800ddb50(object: usize, free: i32) -> usize 
 ///
 /// # Confidence
 /// high - identical body to [`s_f_state_id_destroy_800dd7d0`]; this is the address
-/// [`fn_800de510`] registers.
+/// [`sinit_d_replay_play_cpp`] registers.
 pub unsafe fn s_f_state_id_destroy_800de850(object: usize, free: i32) -> usize {
     if object != 0 {
         let _ = platform::call2(FN_8015F800, object as u32, 0);
@@ -20240,7 +20240,7 @@ const W100_VTABLE_80328058: u32 = 0x8032_8058;
 const W100_FN_8008F870: usize = 0x8008_F870;
 
 /// `0x8008F810`: release callback for the three actor lists registered by
-/// [`fn_8015ddd0`].
+/// [`sinit_d_s_boot_cpp`].
 const W100_FN_8008F810: usize = 0x8008_F810;
 
 /// `0x8015F600`: copies a word table into an SDA block `(dst, table, count)`.
@@ -20354,10 +20354,10 @@ const W100_SDA_5890: usize = SDA_BASE - 0x5890;
 const W100_SDA_54B8: usize = SDA_BASE - 0x54B8;
 
 /// `r13 - 0x5348` -> `0x8042A338`: pause-window state-callback slot cleared
-/// while [`fn_8015b320`] runs.
+/// while [`sinit_d_pausewindow_cpp`] runs.
 const W100_SDA_5348: usize = SDA_BASE - 0x5348;
 
-/// `r2 - 0x54A0`: first word copied to `0x803279D0` by [`fn_8015b320`].
+/// `r2 - 0x54A0`: first word copied to `0x803279D0` by [`sinit_d_pausewindow_cpp`].
 const W100_SDA2_54A0: usize = SDA2_BASE - 0x54A0;
 
 /// `r2 - 0x549C`: second word copied to `0x803279D4`.
@@ -20381,13 +20381,13 @@ const W100_SDA2_558C: usize = SDA2_BASE - 0x558C;
 /// `r2 - 0x5588`: third pad-record word used by the second mask call.
 const W100_SDA2_5588: usize = SDA2_BASE - 0x5588;
 
-/// `0x803279D0`: first global filled by [`fn_8015b320`]; role unknown.
+/// `0x803279D0`: first global filled by [`sinit_d_pausewindow_cpp`]; role unknown.
 const W100_G_803279D0: usize = 0x8032_79D0;
 
-/// `0x803279D4`: second global filled by [`fn_8015b320`]; role unknown.
+/// `0x803279D4`: second global filled by [`sinit_d_pausewindow_cpp`]; role unknown.
 const W100_G_803279D4: usize = 0x8032_79D4;
 
-/// `0x803279D8`: third global filled by [`fn_8015b320`]; role unknown.
+/// `0x803279D8`: third global filled by [`sinit_d_pausewindow_cpp`]; role unknown.
 const W100_G_803279D8: usize = 0x8032_79D8;
 
 /// `0x803279C4`: global filled from `r2 - 0x6114`; role unknown.
@@ -20757,7 +20757,7 @@ pub unsafe fn s_f_state_mgr_destroy_801578f0(object: usize, free: i32) -> usize 
 ///
 /// In plain English: the `daYoshi_c` riding-state release callback. It is the
 /// same body as [`s_f_state_id_destroy_80154300`] and is stored in eleven state descriptors by
-/// [`fn_80153400`].
+/// [`sinit_d_a_yoshi_cpp`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80154360` at `0x80154360` (92 bytes)
@@ -20792,7 +20792,7 @@ pub unsafe fn s_f_state_virtual_id_destroy(object: usize, free: i32) -> usize {
 /// Releases a boot-scene state object and optionally frees it.
 ///
 /// In plain English: the release callback stored in every `dScBoot_c` state
-/// descriptor by [`fn_8015ddd0`]. Same body as [`s_f_state_id_destroy_80154300`].
+/// descriptor by [`sinit_d_s_boot_cpp`]. Same body as [`s_f_state_id_destroy_80154300`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8015f040` at `0x8015F040` (88 bytes)
@@ -20826,7 +20826,7 @@ pub unsafe fn s_f_state_id_destroy_8015f040(object: usize, free: i32) -> usize {
 
 /// Returns the `Cloud` state table pointer `0x803545DC`.
 ///
-/// In plain English: a constant getter. [`fn_80153400`] stores the result in
+/// In plain English: a constant getter. [`sinit_d_a_yoshi_cpp`] stores the result in
 /// the tenth word of the `daYoshi_c::StateID_Cloud` descriptor.
 ///
 /// # Original
@@ -21322,7 +21322,7 @@ pub unsafe fn s_f_state_id_initialize_state_8015dda0(first: u32, second: u32) {
 /// the handler, vtable, support and source of each block are read directly from
 /// the export. The `+0x30` word exists only for the eleven middle blocks, as
 /// observed.
-pub unsafe fn fn_80153400() {
+pub unsafe fn sinit_d_a_yoshi_cpp() {
     // AloneWait: outer state, nine handler words, no table pointer.
     w100_install_yoshi_state(
         0x8037_6AC8,
@@ -21544,7 +21544,7 @@ pub unsafe fn fn_80153400() {
 /// high - all six blocks, their sources, names, links and the shared vtable and
 /// callback are literal; the four SDA2 words are copied by address, so no value
 /// is guessed.
-pub unsafe fn fn_8015b320() {
+pub unsafe fn sinit_d_pausewindow_cpp() {
     write_global_word(W100_G_803279D0, read_global_word(W100_SDA2_54A0));
     write_global_word(W100_G_803279D4, read_global_word(W100_SDA2_549C));
     write_global_word(W100_G_803279D8, read_global_word(W100_SDA2_5498));
@@ -21621,7 +21621,7 @@ pub unsafe fn fn_8015b320() {
 /// # Confidence
 /// high - all twenty-four blocks share one shape and every address is literal;
 /// the SDA blocks are passed by address, so no value is guessed.
-pub unsafe fn fn_8015ddd0() {
+pub unsafe fn sinit_d_s_boot_cpp() {
     let _ = platform::call3(
         W100_FN_8008F870,
         0x8037_7300,
@@ -22704,7 +22704,7 @@ pub unsafe fn s_lib_chase_8015f470(target: f64, step: f64, value: *mut f32) -> u
 /// # Confidence
 /// high - four-byte body; the folded target body and its constant
 /// `0x80429408` are already documented in `src/game/task.rs`.
-pub unsafe fn fn_8015f7b0(a: u32, b: u32) {
+pub unsafe fn osv_report(a: u32, b: u32) {
     crate::game::task::invoke_task_callback(a, b);
 }
 
@@ -23057,8 +23057,8 @@ pub unsafe fn d_pc_hit_check_rope(manager: usize, state: usize, selector: i32) -
 /// paired-single quantised load; it is modelled as a signed 16-bit angle,
 /// matching the `psq_l`/GQR3 path in the export (the `CONCAT` branches are
 /// decompiler artifacts). The identity of `0x80237BD0`/`0x80237C40` as the
-/// sine/cosine pair is shared with [`fn_800dac40`].
-pub unsafe fn fn_800d2460(this: usize, target: usize) {
+/// sine/cosine pair is shared with [`hash_da4_be5_b1_3_d810_a0_f`].
+pub unsafe fn hash_31429_d8_d_36_a212_c5(this: usize, target: usize) {
     // `sth` then `psq_l ..,1,3`: the halfword is widened unsigned.
     let angle = read_half(this, 0x4C) as f32 * read_const_f32(W108_F32_6684);
     let sine = w108_call_f64(W108_FN_80237BD0, angle as f64) as f32;
@@ -23487,7 +23487,7 @@ pub unsafe fn d_py_mdl_base_set_slope_body_anm(this: usize, blend_duration: f32)
 /// `r13 - 0x5664`. A node joins the test when its `+0x4A` team equals `team`,
 /// its `+0x45` mask overlaps `mask`, and its `+0x47` mode equals `mode` (or
 /// `mode` is `-1`). Nodes with a shape byte below `4` go through
-/// [`fn_800dab40`]; shape `4` goes through [`fn_800dac40`]. The deepest hit
+/// [`hash_c112661_e_15_e1_e660`]; shape `4` goes through [`hash_da4_be5_b1_3_d810_a0_f`]. The deepest hit
 /// replaces the current height and angle. When anything hit, the height is
 /// written through `out` and the angle through `angle_out`.
 ///
@@ -24490,7 +24490,7 @@ pub unsafe fn d_bg_gm_any_player_ypos_check(upper: f64, lower: f64) -> u32 {
 /// branches and the two stores are literal. The export reads the flag word as a
 /// float (`pfVar6[0x10]`) but only tests its bits. The `0x802DCD68` save helper
 /// prints the incoming `r3:r4`, so `owner`/`region` are taken as parameters.
-pub unsafe fn fn_80156930(
+pub unsafe fn hash_97318809_8_bb5_c911(
     owner: u32,
     region: usize,
     high_out: *mut f32,
@@ -24552,7 +24552,7 @@ pub unsafe fn fn_80156930(
 
 /// Scans the four players inside a y band and reports the x extent.
 ///
-/// In plain English: the y-band sibling of [`fn_80156930`]. Count the players
+/// In plain English: the y-band sibling of [`hash_97318809_8_bb5_c911`]. Count the players
 /// whose `+0x1530` height lies between the region's `+0x1C` and `+0x18` words
 /// and track their lowest and highest `+0x152C` x values from the same two
 /// sentinels. The region's `+0x40` flags use the same three bits, but both the
@@ -24585,7 +24585,7 @@ pub unsafe fn fn_80156930(
 /// branches are literal; the export reads the flag word as a halfword at
 /// `+0x40`, whose `0x1000`/`0x2000`/`0x4000` bits are the top three bits of the
 /// word used here.
-pub unsafe fn fn_80156ab0(
+pub unsafe fn hash_a570_eda5_f7_ef8_dbd(
     owner: u32,
     region: usize,
     low_out: *mut f32,
@@ -24663,7 +24663,7 @@ pub unsafe fn fn_80156ab0(
 /// The complemented CRC-32 of the buffer.
 ///
 /// # Side effects
-/// Exactly those of [`crate::runtime::os::fn_801b8620`]; none of its own.
+/// Exactly those of [`crate::runtime::os::os_calc_crc32`]; none of its own.
 ///
 /// # Safety
 /// `data` must be readable for `len` bytes.
@@ -24672,7 +24672,7 @@ pub unsafe fn fn_80156ab0(
 /// high - `functions.tsv` gives the body four bytes and the folded target is
 /// already translated in `runtime::os`.
 pub unsafe fn s_crc_calc_crc32(data: usize, len: u32) -> u32 {
-    crate::runtime::os::fn_801b8620(data, len)
+    crate::runtime::os::os_calc_crc32(data, len)
 }
 
 // ---------------------------------------------------------------------------
@@ -24889,7 +24889,7 @@ pub unsafe fn d_player_mdl_set_body_anm(
     let name_table = read_word(object, 0x778) as usize;
     let model_name = read_global_word(name_table + view * 4 + 0x08);
     // observed: the lookup result is never stored by the export.
-    let _ = platform::in_frame(0x8023_9E30, || crate::resource::bres::fn_80239e30(object + 0x20C, model_name));
+    let _ = platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(object + 0x20C, model_name));
 
     // observed: `local_58[0] = *param_5`; the word is passed by address.
     let record_word = crate::platform::GuestLocal::new( read_word(source, 0));
@@ -24967,7 +24967,7 @@ const W114_FN_80169F80: usize = 0x8016_9F80;
 // The `0x80150000` bucket entered this pass with one open address, the last of
 // the bucket's 209 functions: `FUN_8015f730`, the `printf`-shaped front end every
 // `OSReport` call site reaches. It is the caller of the already translated
-// [`fn_8015f7b0`] (`0x8015F7B0`, a four-byte branch to the callback trampoline
+// [`osv_report`] (`0x8015F7B0`, a four-byte branch to the callback trampoline
 // `0x8015F6E0` in `game::task`), so the report finally has both halves of its
 // chain in this crate.
 //
@@ -25011,7 +25011,7 @@ const W114_FN_80169F80: usize = 0x8016_9F80;
 ///
 /// # Side effects
 /// Fills the `+0x08..+0x74` slice of its own 0x80-byte frame and calls the global
-/// report callback through [`fn_8015f7b0`]; the observable effect is whatever
+/// report callback through [`osv_report`]; the observable effect is whatever
 /// that callback does with the format and the list (normally a debug-console
 /// print).
 ///
@@ -25027,12 +25027,12 @@ const W114_FN_80169F80: usize = 0x8016_9F80;
 /// words behind the export. Two readings are recovered rather than printed:
 /// `// inferred:` byte 0 of the tag is the GPR index (the format argument
 /// consumed `r3`) and byte 1 the FPR index, matching the `0x03000000` tag
-/// documented for [`crate::engine::main_loop::fn_802e16e8`]; and the eight
+/// documented for [`crate::engine::main_loop::snprintf`]; and the eight
 /// `undefined8` parameters are the `f1..f8` saves, which the `stfd` sequence and
 /// the `CR1[EQ]` guard make certain but the C export does not spell out. Storing
 /// `fpr` unconditionally is equivalent to the guard, because the guard only
 /// skips stores of floats that were never passed.
-pub unsafe fn fn_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stack_args: u32) {
+pub unsafe fn os_report_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stack_args: u32) {
     // observed: `stwu r1,-0x80(r1)`; the frame is 0x80 bytes and 8-byte aligned
     // so the saved doubles can be reloaded with `lfd`.
     let mut frame = crate::platform::GuestLocal::new( [0_u64; 16]);
@@ -25062,7 +25062,7 @@ pub unsafe fn fn_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stack_args:
 
     // observed: `bl 0x8015F7B0` from `0x8015F79C` with `r3` untouched and
     // `r4 = r1 + 0x68`; `0x8015F7B0` is the thunk to the callback trampoline.
-    fn_8015f7b0(format, (base + 0x68) as u32);
+    osv_report(format, (base + 0x68) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -25077,7 +25077,7 @@ pub unsafe fn fn_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stack_args:
 /// consumed `r3`, so the first variadic integer starts at `r4`) and byte 1 the
 /// FPR index (no named float argument, so the first variadic float starts at
 /// `f1`). This is the same byte-pair convention as the `0x03000000` tag in
-/// [`crate::engine::main_loop::fn_802e16e8`].
+/// [`crate::engine::main_loop::snprintf`].
 const W115_VA_TAG_GPR1: u32 = 0x0100_0000;
 
 /// Writes one `f64` as two big-endian words.
@@ -25462,7 +25462,7 @@ pub unsafe fn fn_800d4060(this: usize, kind: u32, out: u32, variant: u32) -> u32
         return 0;
     }
     if read_word(this, 0x770) == 3 && kind == 5 && read_word(this, 0x168) == 0 {
-        crate::engine::main_loop::fn_802e19f8(out as usize, D267_STR_P_JUMP as usize, 0x20);
+        crate::engine::main_loop::strncpy_802e19f8(out as usize, D267_STR_P_JUMP as usize, 0x20);
     }
     1
 }
@@ -25868,7 +25868,7 @@ pub unsafe fn fn_800d4240(
     let view = read_word(this, 0x770) as usize;
     let records = read_word(this, 0x778) as usize;
     let model_name = read_global_word(records + view * 4 + 0x08);
-    let _ = platform::in_frame(0x8023_9E30, || crate::resource::bres::fn_80239e30(this + 0x20C, model_name));
+    let _ = platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + 0x20C, model_name));
 
     let record_word = crate::platform::GuestLocal::new( read_word(source, 0));
     let element = this + 0x28;
@@ -25956,7 +25956,7 @@ pub unsafe fn fn_800d4520(this: usize) {
     let view = read_word(this, 0x770) as usize;
     let records = read_word(this, 0x778) as usize;
     let model_name = read_global_word(records + view * 4 + 0x08);
-    let handle = platform::in_frame(0x8023_9E30, || crate::resource::bres::fn_80239e30(this + 0x20C, model_name));
+    let handle = platform::in_frame(0x8023_9E30, || crate::resource::bres::nw4r_g3d_res_file_get_res_mdl(this + 0x20C, model_name));
 
     let first = read_word(this, 0x2C) as usize;
     let second = read_word(this, 0x64) as usize;
@@ -27501,7 +27501,7 @@ pub unsafe fn fn_80157f90(this: usize) -> u32 {
 pub unsafe fn fn_801580a0(this: usize) -> u32 {
     if read_byte(this, 0x452) != 0 {
         if read_byte(this, 0x44B) != 0 {
-            crate::render::geometry::fn_80006ea0((this + 0x70) as u32);
+            crate::render::geometry::d2d_multi_c_entry((this + 0x70) as u32);
         }
     }
     1
@@ -27587,7 +27587,7 @@ pub unsafe fn fn_80157960(this: usize, destroy: i32) -> usize {
         if this + 0x208 != 0 {
             write_word(this, 0x208, VTABLE_80329958);
             let _ = platform::call1(C293_FN_8016D4B0, (this + 0x208) as u32);
-            let _ = platform::in_frame(0x802D_7B20, || crate::runtime::cpp::fn_802d7b20(this + 0x208, 0));
+            let _ = platform::in_frame(0x802D_7B20, || crate::runtime::cpp::egg_effect_destruct(this + 0x208, 0));
         }
 
         let _ = platform::in_frame(0x800C_89A0, || crate::game::stage::lyt_base_destroy(this + 0x70, -1));

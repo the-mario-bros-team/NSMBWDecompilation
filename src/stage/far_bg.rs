@@ -2165,7 +2165,7 @@ pub unsafe fn da_far_bg_effect_execute(this: usize) {
                         let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
                         // observed: both branches ask `0x80168230` for the clip
                         // position with the per-clip halfword at `+0x5F4`.
-                        fn_80119230(
+                        hash_352_f1_be9_16_e42_fa3(
                             this as u32,
                             head as u32,
                             platform::read_u16(this + DaFarBG::OFFSET_UNK_5F4 + clip as usize * 2) as u32,

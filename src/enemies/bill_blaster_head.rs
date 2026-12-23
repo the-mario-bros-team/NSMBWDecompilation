@@ -752,9 +752,9 @@ pub unsafe fn fn_80aa26c0(actor: usize) {
 /// `node` must be a live state node when non-null.
 ///
 /// # Confidence
-/// high - the same three-part body as [`fn_80aa1bf0`], called by the family's
+/// high - the same three-part body as [`s_f_state_id_da_en_kanon_destruct`], called by the family's
 /// own state table.
-pub unsafe fn fn_80aa3190(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_kanon_head_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -779,12 +779,12 @@ pub unsafe fn fn_80aa3190(node: usize, count: i32) -> usize {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_kanon_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kanon_execute_state`].
 ///
 /// # Confidence
 /// medium - the three-argument call is literal; the `r12` receiver shuffle is
 /// outside the printed body.
-pub unsafe fn fn_80aa32b0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_kanon_head_execute_state(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -804,11 +804,11 @@ pub unsafe fn fn_80aa32b0(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_kanon_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kanon_execute_state`].
 ///
 /// # Confidence
-/// medium - identical to [`fn_80aa32b0`]; the call is literal.
-pub unsafe fn fn_80aa32e0(param_1: u32, param_2: u32) {
+/// medium - identical to [`s_f_state_id_da_en_kanon_head_execute_state`]; the call is literal.
+pub unsafe fn s_f_state_id_da_en_kanon_head_finalize_state(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

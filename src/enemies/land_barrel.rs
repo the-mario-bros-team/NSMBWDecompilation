@@ -903,7 +903,7 @@ pub unsafe fn da_en_land_barrel_create_80ab6a50(state: usize, mode: i32) -> usiz
 /// Calls `0x802DCBFC(state, state, object)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80ab50e0`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kuribo_execute_state`].
 ///
 /// # Confidence
 /// medium - visible call exact, and `interface_call` models the hidden `r12` descriptor.
@@ -928,7 +928,7 @@ pub unsafe fn da_en_land_barrel_draw(object: u32, state: u32) {
 /// Calls `0x802DCBFC(state, state, object)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80ab50e0`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kuribo_execute_state`].
 ///
 /// # Confidence
 /// medium - byte-for-byte identical to [`da_en_land_barrel_draw`].

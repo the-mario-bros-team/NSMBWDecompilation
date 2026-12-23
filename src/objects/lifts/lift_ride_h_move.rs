@@ -193,7 +193,7 @@ pub unsafe fn execute_state_fall_806d4d30(this: usize) {
 //   * NW4R model holders at `+0x3F4` and `+0x498`.
 // The per-frame dispatcher [`fn_806d6d50`] walks the arrays; the record helpers
 // below are shared with the sibling score/lift-number displays in this module
-// (compare `fn_806f0140`'s `0x5C`-stride motion array).
+// (compare `da_manta_create_806f0140`'s `0x5C`-stride motion array).
 
 /// Releases one number-panel actor and optionally frees its storage.
 ///

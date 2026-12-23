@@ -424,7 +424,7 @@ pub unsafe fn da_mask_calc_dark_mask(object: usize) {
 /// `0x800CD2C0` query and `0x80057CD0` gate both succeed; otherwise `0`.
 ///
 /// # Side effects
-/// Opens the `0x80077980` dispenser, runs up to three [`fn_80125d90`] probes
+/// Opens the `0x80077980` dispenser, runs up to three [`hash_b3515_d0_f_72_c66_ccf`] probes
 /// through `0x80125FF0`/`0x801260E0`, and queries the resolved player.
 ///
 /// # Safety
@@ -448,7 +448,7 @@ pub unsafe fn da_mask_is_calc_cave_mask_size(object: usize) -> u32 {
     if count != 0 {
         let mut probe = crate::platform::GuestLocal::new( [0f32; 4]);
         for index in 0..3u32 {
-            crate::platform::in_frame(0x8012_5D90, || fn_80125d90(object, index, probe.as_mut_ptr() as usize));
+            crate::platform::in_frame(0x8012_5D90, || hash_b3515_d0_f_72_c66_ccf(object, index, probe.as_mut_ptr() as usize));
             if index < 2 {
                 if crate::platform::in_frame(0x8012_5FF0, || da_mask_check_wall_sub(
                     object,

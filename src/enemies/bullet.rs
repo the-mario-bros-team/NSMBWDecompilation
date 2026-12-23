@@ -434,7 +434,7 @@ pub unsafe fn da_bullet_set_eat_tongue(this: usize) {
     // observed: r3 = this at the `bctrl`.
     platform::call1(reset, p32(this));
     let notify = vtable_method(this, 0x394, 0x18);
-    platform::call2(notify, p32(this + 0x394), DAT_80352774);
+    platform::call2(notify, p32(this + crate::enemies::common_ag::STATE_MGR), DAT_80352774);
 }
 
 /// Second release body, byte-identical to [`s_f_state_virtual_id_da_boss_demo_destruct`].

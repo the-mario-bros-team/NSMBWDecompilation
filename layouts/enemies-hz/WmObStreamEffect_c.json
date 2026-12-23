@@ -1,0 +1,13 @@
+{
+  "name": "WmObStreamEffect_c",
+  "size": 276,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "fn_80b25130 reads the vtable pointer (lwzu r12,0x53c at 80b25194) and calls its slot 0xA0 (lwz at 80b25198); the constructor writes it (stw at 80b24bdc)"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "hbmTextState",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_40"
+    },
+    {
+      "offset": 66,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_42"
+    },
+    {
+      "offset": 67,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_43"
+    }
+  ]
+}

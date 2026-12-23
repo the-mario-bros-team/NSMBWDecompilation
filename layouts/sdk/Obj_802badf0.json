@@ -1,0 +1,32 @@
+{
+  "name": "Obj_802badf0",
+  "base": null,
+  "size": 36,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "period"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "last_time"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "timestamp"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk802ca8e0To",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    }
+  ]
+}

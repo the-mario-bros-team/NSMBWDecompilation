@@ -1,0 +1,26 @@
+{
+  "name": "Obj_801038f0_record",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6"
+    }
+  ]
+}

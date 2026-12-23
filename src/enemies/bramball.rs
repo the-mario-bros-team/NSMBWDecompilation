@@ -155,7 +155,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_wait(actor: usize) {
     let clip_name = platform::read_u32(crate::platform::rel(PTR_WAIT_A_LMRM_80B2DF78) + (side * 5 + variant) * 4);
     let mut clip_slot = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x540) as u32,
+        (actor + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32,
         clip_name,
     )]);
     call4(
@@ -311,7 +311,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
     let clip = platform::read_u32(entry);
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((entry + 4) as u32);
 
-    let anim = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, clip);
+    let anim = call2(RES_FILE_GET_RES_ANM_CHR, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32, clip);
     let mut attach = crate::platform::GuestLocal::new( [anim]);
     call4(
         ANM_CHR_SET_ANM,
@@ -352,7 +352,7 @@ pub unsafe fn da_en_ibaramushi_initialize_state_walk(this: usize) {
     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << index));
     call1(
         D_CC_RELEASE,
-        (this + 0xD1C + index as usize * 0xA4) as u32,
+        (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + index as usize * 0xA4) as u32,
     );
     call1(crate::platform::rel(W131_FN_80A7A030), this as u32);
     call1(crate::platform::rel(W131_FN_80A7A170), this as u32);
@@ -525,7 +525,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
             // observed: the `(side, pair)` collision-box bit and its `0xA4` box.
             let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair as usize);
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
-            call1(D_CC_RELEASE, (this + 0xD1C + bit as usize * 0xA4) as u32);
+            call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
         } else {
             mode = 2;
             crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_steps(2);
@@ -636,7 +636,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         let name = platform::read_u32(record);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((record + 4) as u32);
                         let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR,
-                            (this + 0x540) as u32,
+                            (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32,
                             name,
                         ));
                         call4(
@@ -671,7 +671,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                         platform::in_frame(crate::platform::rel(0x80A7_A360u32), || fn_80a7a360(read_f32(crate::platform::rel(F32_80B2DE40)) as f64, this));
                         let bit = platform::read_u8(crate::platform::rel(BOX_INDEX_TABLE) + side * 2 + pair);
                         crate::game::layouts::DaEnIbaramushi::at(this as usize).set_unk_ea8(crate::game::layouts::DaEnIbaramushi::at(this as usize).unk_ea8() & !(1u8 << bit));
-                        call1(D_CC_RELEASE, (this + 0xD1C + bit as usize * 0xA4) as u32);
+                        call1(D_CC_RELEASE, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_BOX_LIST + bit as usize * 0xA4) as u32);
                         platform::in_frame(crate::platform::rel(0x80A7_A030u32), || fn_80a7a030(this));
                         platform::in_frame(crate::platform::rel(0x80A7_A170u32), || fn_80a7a170(this));
                     }
@@ -680,7 +680,7 @@ pub unsafe fn da_en_ibaramushi_execute_state_walk(this: usize) {
                     let name_cursor = crate::game::layouts::DaEnIbaramushi::at(this as usize).clip_name_cursor() as usize;
                     crate::game::layouts::DaEnIbaramushi::at(this as usize).set_clip_name_cursor((name_cursor + 4) as u32);
                     let name = platform::read_u32(name_cursor);
-                    let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, name));
+                    let mut clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + crate::game::layouts::DaEnIbaramushi::OFFSET_MODEL) as u32, name));
                     call4(
                         ANM_CHR_SET_ANM,
                         ibara.walk_clip_addr(),
@@ -1841,7 +1841,7 @@ pub unsafe fn fn_80a7cf70(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the flow is explicit and identical to [`fn_80a7cf70`].
-pub unsafe fn fn_80a7cfd0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_ibaramushi_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1877,7 +1877,7 @@ pub unsafe fn fn_80a7cfd0(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// medium - the five-step unrolling is explicit; the recursion terminates at
 /// a parent/owner query whose name is outside this lane.
-pub unsafe fn fn_80a7d130(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_ibaramushi_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1893,12 +1893,12 @@ pub unsafe fn fn_80a7d130(node: usize) -> usize {
     if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
         return current;
     }
-    platform::in_frame(crate::platform::rel(0x80A7_D130u32), || fn_80a7d130(AgOwnerChainNode::at(current as usize).owner() as usize))
+    platform::in_frame(crate::platform::rel(0x80A7_D130u32), || s_f_state_virtual_id_da_en_ibaramushi_super_id(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.
 ///
-/// The body is the same predicate as [`da_en_fire_snake_post_delete`]: `strrchr` on both names
+/// The body is the same predicate as [`s_f_state_id_da_en_fire_snake_is_same_name`]: `strrchr` on both names
 /// followed by `strcmp` on the suffixes.
 ///
 /// # Original
@@ -1923,7 +1923,7 @@ pub unsafe fn fn_80a7d130(node: usize) -> usize {
 /// # Confidence
 /// medium - the flow is explicit; the state-name role is inferred from the
 /// adjacent `daEnIcicle_c` block.
-pub unsafe fn fn_80a7d210(object: usize, state_name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_ibaramushi_is_same_name(object: usize, state_name: usize) -> bool {
     let mut suffix = state_name as u32;
     let colon = call2(STRRCHR, state_name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -2324,14 +2324,14 @@ pub unsafe fn fn_80a7d040() -> u32 {
 ///
 /// # Confidence
 /// high - the three-argument forward is literal.
-pub unsafe fn fn_80a7d2d0(state: u32, object: u32) {
-    // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
+pub unsafe fn s_f_state_id_da_en_ibaramushi_execute_state(state: u32, object: u32) {
+    // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Second state-destructor forwarder of the `daEnIcicle_c` block.
 ///
-/// Byte-identical to [`fn_80a7d2d0`]; the state table registers two distinct
+/// Byte-identical to [`s_f_state_id_da_en_ibaramushi_execute_state`]; the state table registers two distinct
 /// callback addresses that share this body.
 ///
 /// # Original
@@ -2350,9 +2350,9 @@ pub unsafe fn fn_80a7d2d0(state: u32, object: u32) {
 /// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
-/// high - identical flow to [`fn_80a7d2d0`].
-pub unsafe fn fn_80a7d300(state: u32, object: u32) {
-    // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
+/// high - identical flow to [`s_f_state_id_da_en_ibaramushi_execute_state`].
+pub unsafe fn s_f_state_id_da_en_ibaramushi_finalize_state(state: u32, object: u32) {
+    // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
 
@@ -2381,7 +2381,7 @@ pub unsafe fn fn_80a7d300(state: u32, object: u32) {
 /// # Confidence
 /// high - the copy direction is proven by the reversed `(src, dst)` pair at the
 /// start and end of every branch.
-pub unsafe fn da_en_ibaramushi_post_create(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
+pub unsafe fn fn_80a7c7d0(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
     let fbase = FBase::at(this);
     let mut mtx = crate::platform::GuestLocal::new( [0u32; 12]);
     let mut tmp = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -2825,7 +2825,7 @@ pub unsafe fn fn_80a7ab90(this: usize) -> u32 {
 pub unsafe fn da_en_ibaramushi_normal_vs_yoshi_hit_check(this: usize, slot: usize, collision: usize) {
     let act = DActor::at(this);
     let contact_record = AgContactRecord::at(collision);
-    let other = contact_record.unk_4();
+    let other = contact_record.owner();
 
     if act.cc().addr as usize != slot {
         call3(D_EN_NORMAL_VS_YOSHI_HIT_CHECK, this as u32, slot as u32, collision as u32);

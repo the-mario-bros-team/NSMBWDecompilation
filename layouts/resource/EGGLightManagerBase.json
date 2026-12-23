@@ -1,0 +1,26 @@
+{
+  "name": "EGGLightManagerBase",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 54,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_36"
+    },
+    {
+      "offset": 62,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3e"
+    },
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_40"
+    }
+  ]
+}

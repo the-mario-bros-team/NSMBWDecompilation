@@ -1,0 +1,63 @@
+{
+  "name": "BteGapConn",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "conn_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "conn_flags",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "conn_handle",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "conn_cid",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "conn_token",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "conn_result",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "conn_queue",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "conn_callback",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

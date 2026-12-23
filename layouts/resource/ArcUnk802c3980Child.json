@@ -1,0 +1,62 @@
+{
+  "name": "ArcUnk802c3980Child",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38"
+    },
+    {
+      "offset": 57,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_39"
+    },
+    {
+      "offset": 58,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3a"
+    },
+    {
+      "offset": 59,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3b"
+    },
+    {
+      "offset": 60,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c"
+    }
+  ]
+}

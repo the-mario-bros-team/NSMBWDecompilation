@@ -1,0 +1,20 @@
+{
+  "name": "Obj_8017fab0_buf",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "section_offset"
+    },
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "section_count"
+    }
+  ]
+}

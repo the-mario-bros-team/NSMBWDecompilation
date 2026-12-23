@@ -208,7 +208,7 @@ pub unsafe fn fn_8074b470(object: usize, name: usize) -> bool {
 /// medium - the allocation size, the constructor call (entered with the new
 /// pointer still in `r3`) and the vtable store are literal; the callee roles
 /// are `// inferred:` from their exports.
-pub unsafe fn fn_8074a330() -> usize {
+pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A8u32) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

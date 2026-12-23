@@ -8,6 +8,8 @@
 use crate::ui::hud::*;
 use crate::game::layouts::{DWarningBattery};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{WarningBatteryShared};
+use crate::game::layouts::{WarningBatteryBase};
 
 
 // ===========================================================================
@@ -700,7 +702,8 @@ pub unsafe fn warning_battery_do_delete(this: usize) -> u32 {
 /// `r13 - 0x5658` is read by address and its name is unknown.
 pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
     let base = param_1;
-    if platform::read_u8(base + 0x285) != 0 {
+    let base_view = WarningBatteryBase::at(base);
+    if base_view.unk_285() != 0 {
         let mut aborted = false;
         let mut index = 0u32;
         let mut slot = base;
@@ -730,7 +733,7 @@ pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
         }
 
         if !aborted {
-            let pane = platform::read_u32(base + 0x1DC) as usize;
+            let pane = base_view.unk_1dc() as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
             let notify = vtable_method(base, 0x1A0, 0x18);
             platform::call2(notify, p32(base + 0x1A0), p32(DAT_80351F38));
@@ -773,6 +776,7 @@ pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
 /// used by address and their contents are observed, not interpreted.
 pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) {
     let base = param_1;
+    let base_view = WarningBatteryBase::at(base);
     let finished = platform::call2(FN_800C9610, p32(base + 8), 0xFFFF_FFFF);
 
     if finished == 0 {
@@ -833,14 +837,15 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
         // The shared pane receives the position of the bar selected by the
         // number of present players; the two self-copies are preserved because
         // they are explicit reads and writes in the original.
-        let shared = platform::read_u32(base + 0x200) as usize;
+        let shared = base_view.unk_200() as usize;
+        let shared_view = WarningBatteryShared::at(shared);
         let pane_index =
             platform::read_i32(TABLE_BATTERY_PRESENT_PANE + present * 4) as usize;
         let source =
             platform::read_u32(base + pane_index * 4 + 0x1E0) as usize;
-        platform::write_u32(shared + 0x2C, platform::read_u32(source + 0x2C));
-        platform::write_u32(shared + 0x30, platform::read_u32(shared + 0x30));
-        platform::write_u32(shared + 0x34, platform::read_u32(shared + 0x34));
+        shared_view.set_unk_2c(platform::read_u32(source + 0x2C));
+        shared_view.set_unk_30(shared_view.unk_30());
+        shared_view.set_unk_34(shared_view.unk_34());
 
         let notify = vtable_method(base, 0x1A0, 0x18);
         platform::call2(notify, p32(base + 0x1A0), p32(DAT_80351F78));

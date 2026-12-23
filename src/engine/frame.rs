@@ -11,7 +11,7 @@
 //!
 //! Wave 20 adds three frame-support bodies from the same engine band: the
 //! `0x800D08A0` renderer thunk [`d_pad_end_pad_br`], the static heap registration
-//! [`fn_800c9a10`], and the vertex-buffer builder [`d_spline_construct`]. They are the
+//! [`sinit_d_lytbase_cpp`], and the vertex-buffer builder [`d_spline_construct`]. They are the
 //! pieces the frame and the scene draw code reach that were still untranslated
 //! in `0x800C0000..0x80100000`.
 //!
@@ -92,7 +92,7 @@
 //! | Address | Rust function | Role | Confidence |
 //! |---|---|---|---|
 //! | `0x800D08A0` | [`d_pad_end_pad_br`] | renderer vtable slot `+0x0C` (frame step 27) | high |
-//! | `0x800C9A10` | [`fn_800c9a10`] | construct and register the static heap object | high |
+//! | `0x800C9A10` | [`sinit_d_lytbase_cpp`] | construct and register the static heap object | high |
 //! | `0x800E2AD0` | [`d_spline_construct`] | build two 0x0C-stride vertex arrays | high |
 //!
 //! All three are `translated`; the only inferred parts are the `r3`
@@ -799,7 +799,7 @@ pub unsafe fn d_pad_end_pad_br() {
 /// # Confidence
 /// high - the constructor, destructor and link addresses are literal. The two
 /// callee bodies live in [`crate::engine::dsys`] and are called by address.
-pub unsafe fn fn_800c9a10() {
+pub unsafe fn sinit_d_lytbase_cpp() {
     let _ = platform::call1(FN_800E5400, W_STATIC_HEAP_OBJECT as u32);
     let _ = platform::call3(
         FN_802DC780,

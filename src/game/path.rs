@@ -10,11 +10,11 @@
 //!   [`d3d_set_node_visibility`].
 //! * **Rail / follower state** (`0x8000DE70..0x8000E840`). A follower object
 //!   reserves `+0x30..+0xC36`: an anchor point, up to 255 12-byte polyline
-//!   points, a speed and an encoded point count. [`fn_8000df60`] builds the
+//!   points, a speed and an encoded point count. [`hash_98_e6_b2_b6_36644_dac`] builds the
 //!   polyline, [`d3d_rtex_line_create`] and [`d3d_rtex_move_pipe_create`] initialise followers, and
 //!   [`d3d_rtex_move_pipe_acm_l_len_total`] sums a rail length.
 //! * **Record writers** (`0x8000D0A0`, `0x8000EFC0`, `0x8000F0F0`).
-//!   [`fn_8000efc0`] clears a 0x20-byte route record; [`d3d_set_res_tev_color_all`] is the
+//!   [`hash_450_d9645_d859_bd6_d`] clears a 0x20-byte route record; [`d3d_set_res_tev_color_all`] is the
 //!   single-value twin of the node writer [`d3d_reset_tev_color_all`]; [`d3d_rtex_quad_many_twin_set_ofs`]
 //!   stores a three-word vector at a fixed record stride.
 //! * **Wave-11 band additions** (`0x8000D7E0..0x800126A0`). The follower
@@ -48,7 +48,7 @@
 //! model flags, `0x802C7C70`/`0x802C7B70` scene sub-objects, `0x800C9490`
 //! cursor show/hide, `0x800C9A60` cursor animation).
 //!
-//! **Start here.** [`fn_8000df60`] - the polyline builder shows the full
+//! **Start here.** [`hash_98_e6_b2_b6_36644_dac`] - the polyline builder shows the full
 //! follower layout in one function. For the wave-11 additions, start at
 //! [`d_course_select_guide_ctor`], which builds every cursor slot that the later state
 //! writers address by constant offset.
@@ -487,7 +487,7 @@ pub(crate) unsafe fn vslot_call2(obj: u32, slot: usize, arg: u32) -> u32 {
 /// high - the assembly loop (`0x8000DF74..0x8000E024`) was checked
 /// statement by statement; Ghidra's `undefined8` return from `0x802DCD6C` was
 /// a prologue-save artefact, not a real call.
-pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
+pub unsafe fn hash_98_e6_b2_b6_36644_dac(this: usize, first: usize, end: usize) {
     let first_view = PathVertex::at(first);
     let line = RtexLine::at(this);
     // observed 0x8000DF78: `sth r0,0xC34(r3)` - clear the encoded count.
@@ -576,7 +576,7 @@ pub unsafe fn fn_8000df60(this: usize, first: usize, end: usize) {
 /// # Confidence
 /// high - the body is a straight-line sequence of stores; only the four seed
 /// field roles are unknown.
-pub unsafe fn fn_8000efc0(record: usize, b0: u8, b1: u8, h2: u16, h4: u16) {
+pub unsafe fn hash_450_d9645_d859_bd6_d(record: usize, b0: u8, b1: u8, h2: u16, h4: u16) {
     let rec = Unk8000EFC0::at(record);
     rec.set_unk_00(b0);
     rec.set_unk_01(b1);

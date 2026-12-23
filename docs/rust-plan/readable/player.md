@@ -68,14 +68,22 @@ known class that could not be named; they are:
 
 ## `src/resource/archive.rs` (added to this system)
 
-Done: each function's own object goes through a view (about 500 functions);
-classes come from the phase-1 name table, views in `layouts/resource/`. An
-`ArcUnk<addr>` view covers a run of neighbouring unnamed functions and
-`ArcUnk<Name>` a single one with no address; neither asserts that they share a
-class. `Symbol:` lines and rename rows (in `../renames/player.tsv`) added for
-every function the table names.
+Done: object fields go through views. Classes come from the phase-1 name table,
+views are in `layouts/resource/`. A function's own object uses its class view;
+another pointer in that function uses `<Class><Variable>` (for example
+`Nw4rLytMaterialRecord`), and a field used directly as a base uses
+`<Class><Unk..>`. These names say where the pointer was seen, not what class it
+is. `ArcUnk<addr>` / `ArcUnk<Name>` stand for functions the table does not name.
+`Symbol:` lines and rename rows (in `../renames/player.tsv`) added for every
+function the table names.
 
-Left: about 4500 `read_*` / `write_*` calls. Most are other pointers than the
-function's own object (`record`, `node`, `source`, `entry`, `base`, ...), which
-need their classes worked out per function; the rest are GX FIFO writes,
-small-data constants, out-buffers, vtables and computed array slots.
+Still raw, and meant to stay: GX FIFO writes, small-data and table constants,
+stack blocks and `in_frame` scratch, out-buffers and copy destinations, vtable
+reads and calls, computed array slots, and partial reads of a wider field.
+
+About 290 functions keep `fn_<addr>`: the name table has no symbol for them,
+and they are not thunks to a named function (thunks were named from the
+instructions in the ELF).
+
+Next: real class names for the placeholder views, names for `unk_` fields, and
+names for the unnamed functions once their callers or vtables are identified.

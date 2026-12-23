@@ -1,0 +1,26 @@
+{
+  "name": "WarningBatteryBase",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1dc"
+    },
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_200"
+    },
+    {
+      "offset": 645,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_285"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "Obj_800b0800Owner",
+  "base": null,
+  "size": 4312,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ec"
+    },
+    {
+      "offset": 4308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d4"
+    }
+  ]
+}

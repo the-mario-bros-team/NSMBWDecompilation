@@ -1,0 +1,5 @@
+0x8000ae50	d3d_rtex_quad_c_set_ofs	symbol map (phase1-name-table): d3d::rtexQuad_c::setOfs( const mVec3_c* )
+0x8000d0d0	d3d_rtex_quad_many_twin_c_set_ofs	symbol map (phase1-name-table): d3d::rtexQuadManyTwin_c::setOfs( const mVec3_c*, int )
+0x8000d870	hash_e36_b84_d3_98_a5_a669	symbol map (phase1-name-table): hash_E36B84D3_98A5A669
+0x8000d8a0	hash_17_ec0855_847_d51_af	symbol map (phase1-name-table): hash_17EC0855_847D51AF
+0x8000f900	hash_7_d477662_32835_d98	symbol map (phase1-name-table): hash_7D477662_32835D98

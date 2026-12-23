@@ -1,0 +1,56 @@
+{
+  "name": "EGGAudioSystem",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20",
+      "evidence": "accessed as f32 in cpp.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_24",
+      "evidence": "accessed as i32 in cpp.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_28",
+      "evidence": "accessed as i32 in cpp.rs"
+    }
+  ]
+}

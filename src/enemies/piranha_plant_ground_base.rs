@@ -60,7 +60,7 @@ use crate::ui::hud::*;
 /// high - every call, offset, name string and constant is literal; the
 /// adapter/holder roles come from the identical big-shell body in
 /// `crate::game::bases`.
-pub unsafe fn fn_8002f0e0(actor: usize) {
+pub unsafe fn da_en_jimen_pakkun_base_create_mdl(actor: usize) {
     call5(
         FN_800690C0_F,
         (actor + 0x524) as u32,
@@ -157,7 +157,7 @@ pub unsafe fn fn_8002f0e0(actor: usize) {
 /// 5. `0x801C0BD0(0.0f, -16.0f, 0.0f)` and its concatenation shift it back;
 /// 6. `0x8016A170(+0x544, +0x7C)`, `0x8016A150(+0x544, +0x464)` and
 ///    `0x8016A1A0(+0x544, 0)` push the transform to the part object, then
-///    [`fn_8002f730`] samples the two nodes.
+///    [`da_en_jimen_pakkun_base_calc_jnt`] samples the two nodes.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002f3f0` at `0x8002F3F0` (336 bytes)
@@ -175,7 +175,7 @@ pub unsafe fn fn_8002f0e0(actor: usize) {
 /// # Side effects
 /// Writes the 0x30-byte matrix at `+0x7C`, three halfword angles are
 /// rewritten in place by `0x80064AF0`, and the `+0x544` part object is
-/// updated twice by [`fn_8002f730`].
+/// updated twice by [`da_en_jimen_pakkun_base_calc_jnt`].
 ///
 /// # Safety
 /// `actor` must be live; `+0x7C` must address 0x30 writable bytes and
@@ -185,7 +185,7 @@ pub unsafe fn fn_8002f0e0(actor: usize) {
 /// high - every constant, rotation slot and copy is literal; the
 /// Z/Y/X attribution of `0x8016EEF0`/`0x8016EDD0`/`0x8016ECB0` follows the
 /// already-translated call site in `crate::engine::display`.
-pub unsafe fn fn_8002f3f0(actor: usize) {
+pub unsafe fn da_en_jimen_pakkun_base_calc_mdl(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y() - read_f32(F32_SDA2_7C18_F),
@@ -264,7 +264,7 @@ pub unsafe fn fn_8002f3f0(actor: usize) {
     );
     platform::call2(FN_8016A1A0_F, (actor + 0x544) as u32, 0);
 
-    platform::in_frame(0x8002_F730u32, || fn_8002f730(actor));
+    platform::in_frame(0x8002_F730u32, || da_en_jimen_pakkun_base_calc_jnt(actor));
 }
 
 /// Derives the actor's hit-box window at `+0x6A8..+0x6B4` from the current
@@ -298,7 +298,7 @@ pub unsafe fn fn_8002f3f0(actor: usize) {
 /// # Confidence
 /// high - the fsubs/fadds order, the `fabs`+`frsp` clamp and the
 /// `-28.0`/`+28.0` select are all read directly from the instruction words.
-pub unsafe fn fn_8002f540(actor: usize) {
+pub unsafe fn da_en_jimen_pakkun_base_calc_cc_info(actor: usize) {
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_1c(read_f32(actor + 0x730) - crate::game::layouts::DBaseActor::at(actor as usize).pos().x());
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_20(read_f32(actor + 0x734) - crate::game::layouts::DBaseActor::at(actor as usize).pos().y());
 
@@ -364,7 +364,7 @@ pub unsafe fn fn_8002f540(actor: usize) {
 /// # Confidence
 /// high - the five offsets and their order are literal; the node indices and
 /// the 0x30-byte matrix block are the ones the export shows.
-pub unsafe fn fn_8002f730(actor: usize) {
+pub unsafe fn da_en_jimen_pakkun_base_calc_jnt(actor: usize) {
     // The original's stack slots: the matrix at `r1 + 0xF8`, the offsets at
     // `0xC8`, `0x98`, `0x68`, `0x38` and `0x08`.
     let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0xF8, [0u8; 0x30]);
@@ -511,7 +511,7 @@ pub unsafe fn fn_8002f730(actor: usize) {
 /// medium - guard and forwarding are literal, but both callees are
 /// unprototyped, so the meaning of the three words stays `unknown:`; the
 /// body is byte-identical to `0x80688860` in `crate::game::bases`.
-pub unsafe fn fn_8002f910(a: u32, b: u32, c: u32) {
+pub unsafe fn da_en_jimen_pakkun_base_normal_vs_yoshi_hit_check(a: u32, b: u32, c: u32) {
     if crate::platform::call4(FN_800964A0_F, a, b, c, 1) == 0 {
         platform::call3(FN_80095C80_F, a, b, c);
     }
@@ -552,7 +552,7 @@ pub unsafe fn fn_8002f910(a: u32, b: u32, c: u32) {
 /// medium - the guard, the `0x10`, the two virtual slots and the `0x161` sound
 /// are literal; the `+0x504` array's element type and the class byte's
 /// meaning are inferred from their use.
-pub unsafe fn fn_8002f970(actor: usize, _unused: u32, contact: usize) -> u32 {
+pub unsafe fn da_en_jimen_pakkun_base_hit_callback_yoshi_hip_attk(actor: usize, _unused: u32, contact: usize) -> u32 {
     let other = platform::read_u32(contact + 4) as usize;
 
     let name = platform::call1(
@@ -643,7 +643,7 @@ pub unsafe fn fn_8002f970(actor: usize, _unused: u32, contact: usize) -> u32 {
 /// the effect manager identities are the ones already documented in
 /// `crate::game::enemies` for the identical REL body `0x80AE6D70`, while the
 /// two manager roles themselves stay inferred.
-pub unsafe fn fn_8002fa50(actor: usize, _unused: u32, contact: usize) -> u32 {
+pub unsafe fn da_en_jimen_pakkun_base_hit_callback_fire(actor: usize, _unused: u32, contact: usize) -> u32 {
     if platform::read_u32(actor + 0x760) != 0 {
         return 1;
     }
@@ -749,7 +749,7 @@ pub unsafe fn fn_8002fa50(actor: usize, _unused: u32, contact: usize) -> u32 {
 /// high - three calls and the `f64` receiver are literal; the call shape is
 /// the one already documented for the identical REL body `0x80A8F330`'s
 /// callees in `crate::game::enemies`.
-pub unsafe fn fn_80030140(blend: f64, actor: usize, clip: u32, loop_flag: u32) {
+pub unsafe fn da_en_jimen_pakkun_base_set_anm(blend: f64, actor: usize, clip: u32, loop_flag: u32) {
     let handle = crate::platform::GuestLocal::new( platform::call2(FN_8023A0B0_F, (actor + 0x540) as u32, clip));
     platform::call4(
         FN_801651F0_F,
@@ -803,8 +803,8 @@ pub unsafe fn fn_80030140(blend: f64, actor: usize, clip: u32, loop_flag: u32) {
 /// table pair were read out of the ELF image.
 ///
 /// Ghidra: 800301b0 800301b0_FUN_800301b0.c
-pub unsafe fn fn_800301b0(this: usize) {
-    platform::in_frame(0x8003_0140u32, || fn_80030140(read_f32(F32_SDA2_7C14_F) as f64, this, S_FREEZE_A as u32, 1));
+pub unsafe fn da_en_jimen_pakkun_base_set_ice_anm(this: usize) {
+    platform::in_frame(0x8003_0140u32, || da_en_jimen_pakkun_base_set_anm(read_f32(F32_SDA2_7C14_F) as f64, this, S_FREEZE_A as u32, 1));
     call_f32_u32(FN_801680E0, read_f32(F32_SDA2_7C14_F), p32(this + 0x584));
 
     let limit = ((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16) < 0;
@@ -861,13 +861,13 @@ pub unsafe fn fn_800301b0(this: usize) {
 /// but `r3` is reloaded with `lfs r3,0x18(r1)` (the block's `+0x00` word) before
 /// the `stw`, so the result is discarded and `+0x428` receives `0`. That
 /// matches lane E's sibling block `0x802EE538`, whose `+0x14` word
-/// (`0xFFFFFFFF`) `fn_8002de80` stores into the same field, so `+0x428` is a
+/// (`0xFFFFFFFF`) `da_en_dpakkun_base_set_death_info_vanish` stores into the same field, so `+0x428` is a
 /// signed index that this class initialises to `0` and that
-/// [`fn_80030440`]/[`fn_80030680`] guard with `>= 0`. The block, SDA2 and
+/// [`da_en_jimen_pakkun_base_initialize_state_die_other`]/[`da_en_jimen_pakkun_base_initialize_state_die_ice_break`] guard with `>= 0`. The block, SDA2 and
 /// table bytes were read out of `sys/main.dol`.
 ///
 /// Ghidra: 80030310 80030310_FUN_80030310.c
-pub unsafe fn fn_80030310(this: usize, mode: u32) {
+pub unsafe fn da_en_jimen_pakkun_base_set_death_info_quake(this: usize, mode: u32) {
     let mut point = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().y(),
@@ -946,8 +946,8 @@ pub unsafe fn fn_80030310(this: usize, mode: u32) {
 /// are literal; the SDA2 floats are `0.0`/`24.0` in the image.
 ///
 /// Ghidra: 80030440 80030440_FUN_80030440.c
-pub unsafe fn fn_80030440(this: usize) {
-    platform::in_frame(0x8003_0140u32, || fn_80030140(read_f32(F32_SDA2_7C18_F) as f64, this, S_DEAD_A as u32, 1));
+pub unsafe fn da_en_jimen_pakkun_base_initialize_state_die_other(this: usize) {
+    platform::in_frame(0x8003_0140u32, || da_en_jimen_pakkun_base_set_anm(read_f32(F32_SDA2_7C18_F) as f64, this, S_DEAD_A as u32, 1));
 
     let slot_98 = vtable_method(this, 0x60, 0x98);
     platform::call1(slot_98, p32(this));
@@ -1015,7 +1015,7 @@ pub unsafe fn fn_80030440(this: usize) {
 /// are literal; the frame reserves the same 20-byte record the export prints.
 ///
 /// Ghidra: 80030540 80030540_FUN_80030540.c
-pub unsafe fn fn_80030540(this: usize) {
+pub unsafe fn da_en_jimen_pakkun_base_down_se(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
     platform::call2(FN_8006A4B0_F, p32(record.as_mut_ptr() as usize), (this + 0xAC) as u32);
     platform::call4(
@@ -1074,8 +1074,8 @@ pub unsafe fn fn_80030540(this: usize) {
 /// `+0x41C`, which is what is reconstructed.
 ///
 /// Ghidra: 80030680 80030680_FUN_80030680.c
-pub unsafe fn fn_80030680(this: usize) {
-    platform::in_frame(0x8003_0140u32, || fn_80030140(
+pub unsafe fn da_en_jimen_pakkun_base_initialize_state_die_ice_break(this: usize) {
+    platform::in_frame(0x8003_0140u32, || da_en_jimen_pakkun_base_set_anm(
         read_f32(F32_SDA2_7C14_F) as f64,
         this,
         S_DEAD_ICE_A as u32,
@@ -1129,7 +1129,7 @@ pub unsafe fn fn_80030680(this: usize) {
 }
 
 /// Runs the two per-frame helpers: the matrix/angle rebuild
-/// [`fn_8002f3f0`] and the hit-box window [`fn_8002f540`].
+/// [`da_en_jimen_pakkun_base_calc_mdl`] and the hit-box window [`da_en_jimen_pakkun_base_calc_cc_info`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80030910` at `0x80030910` (52 bytes)
@@ -1144,7 +1144,7 @@ pub unsafe fn fn_80030680(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Exactly the side effects of [`fn_8002f3f0`] and [`fn_8002f540`].
+/// Exactly the side effects of [`da_en_jimen_pakkun_base_calc_mdl`] and [`da_en_jimen_pakkun_base_calc_cc_info`].
 ///
 /// # Safety
 /// `this` must be a live actor record of the family those two helpers expect.
@@ -1154,9 +1154,9 @@ pub unsafe fn fn_80030680(this: usize) {
 /// whole body, and both callees are already translated in this file.
 ///
 /// Ghidra: 80030910 80030910_FUN_80030910.c
-pub unsafe fn fn_80030910(this: usize) {
-    platform::in_frame(0x8002_F3F0u32, || fn_8002f3f0(this));
-    fn_8002f540(this);
+pub unsafe fn da_en_jimen_pakkun_base_final_update(this: usize) {
+    platform::in_frame(0x8002_F3F0u32, || da_en_jimen_pakkun_base_calc_mdl(this));
+    da_en_jimen_pakkun_base_calc_cc_info(this);
 }
 
 /// Releases a record: the embedded destructor `0x8015F800(this, 0)` runs for a
@@ -1189,7 +1189,7 @@ pub unsafe fn fn_80030910(this: usize) {
 /// body, and the same shape is already documented for [`s_f_state_fct_dt_80015e80`].
 ///
 /// Ghidra: 80030e90 80030e90_FUN_80030e90.c
-pub unsafe fn fn_80030e90(this: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_base_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         platform::call2(FN_8015F800, p32(this), 0);
         if free > 0 {
@@ -1238,7 +1238,7 @@ pub unsafe fn fn_80030e90(this: usize, free: i32) -> usize {
 /// parent of the child being tested so the failure return is exact.
 ///
 /// Ghidra: 80030fe0 80030fe0_FUN_80030fe0.c
-pub unsafe fn fn_80030fe0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_jimen_pakkun_base_super_id(this: usize) -> usize {
     let mut node = this;
     let mut level = 0u32;
     loop {
@@ -1250,7 +1250,7 @@ pub unsafe fn fn_80030fe0(this: usize) -> usize {
         if level == 4 {
             // observed: the fifth successful test recurses on the child it
             // just accepted rather than advancing the parent again.
-            return platform::in_frame(0x8003_0FE0u32, || fn_80030fe0(child));
+            return platform::in_frame(0x8003_0FE0u32, || s_f_state_virtual_id_da_en_jimen_pakkun_base_super_id(child));
         }
         node = child;
         level += 1;
@@ -1269,7 +1269,7 @@ pub unsafe fn fn_80030fe0(this: usize) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/800310c0_FUN_800310c0.c`
 /// - observed: the only `blr` is at `0x80031144`, so the real extent is `0x88`
 ///   (136 bytes) and matches `functions.tsv`. The body is a byte-for-byte
-///   duplicate of [`fn_8002ee30`] at `0x8002EE30`.
+///   duplicate of [`s_f_state_id_da_en_dpakkun_base_is_same_name`] at `0x8002EE30`.
 ///
 /// # Arguments
 /// - `this`: object whose virtual slot `+0x20` returns the name string.
@@ -1297,7 +1297,7 @@ pub unsafe fn fn_80030fe0(this: usize) -> usize {
 /// both behaviours rather than guarding them.
 ///
 /// Ghidra: 800310c0 800310c0_FUN_800310c0.c
-pub unsafe fn fn_800310c0(this: usize, key: u32) -> bool {
+pub unsafe fn s_f_state_id_da_en_jimen_pakkun_base_is_same_name(this: usize, key: u32) -> bool {
     let hit = platform::call2(FN_802E1C40, key, 0x3A);
     let key_tail = if hit != 0 { hit.wrapping_add(1) } else { key };
 
@@ -1344,11 +1344,11 @@ pub unsafe fn fn_800310c0(this: usize, key: u32) -> bool {
 /// # Confidence
 /// high - five literal instructions; the `r12` selector is the one documented
 /// at `0x802DCBFC` (`lwz r0,0(r12)` / `lwz r11,4(r12)` / `lwz r12,8(r12)`).
-pub unsafe fn fn_80031180(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_en_jimen_pakkun_base_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
-/// Twin of [`fn_80031180`] with the interface descriptor at `a + 0x24`.
+/// Twin of [`s_f_state_id_da_en_jimen_pakkun_base_execute_state`] with the interface descriptor at `a + 0x24`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800311b0` at `0x8003_11B0` (48 bytes)
@@ -1369,7 +1369,7 @@ pub unsafe fn fn_80031180(a: u32, b: u32) {
 /// `a + 0x24` must address a live three-word descriptor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80031180`] modulo the `r12` immediate.
-pub unsafe fn fn_800311b0(a: u32, b: u32) {
+/// high - byte-identical to [`s_f_state_id_da_en_jimen_pakkun_base_execute_state`] modulo the `r12` immediate.
+pub unsafe fn s_f_state_id_da_en_jimen_pakkun_base_finalize_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x24);
 }

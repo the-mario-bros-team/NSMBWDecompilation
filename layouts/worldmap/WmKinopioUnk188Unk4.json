@@ -1,0 +1,11 @@
+{
+  "name": "WmKinopioUnk188Unk4",
+  "fields": [
+    {
+      "offset": 338,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_152"
+    }
+  ]
+}

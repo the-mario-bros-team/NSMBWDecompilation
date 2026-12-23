@@ -1,0 +1,11 @@
+{
+  "name": "nw4rSndDetailTaskThread",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":792,"size":4,"type":"u32","name":"unk_318"},
+    {"offset":796,"size":1,"type":"u8","name":"unk_31c"},
+    {"offset":797,"size":1,"type":"u8","name":"unk_31d"}
+  ]
+}

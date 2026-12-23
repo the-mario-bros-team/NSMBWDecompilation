@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{ActorProf284, DBaseActor, DaWmKoopaJr, DaWmPlayer};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmKoopaJr};
 
 /// `"koopaJr_all_root"`
 const STR_KOOPAJR_ALL_ROOT: usize = 0x8081_6AB0;
@@ -119,6 +119,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     // observed: the entry loads; the r3 receiver survives the f31 spill.
     let player = platform::read_u32(0x8042_A1A0) as usize;
+    let wm_player = DaWmPlayer::at(player);
     let world = platform::read_u32(0x8042_A27C) as usize;
     let manager = platform::read_u32(0x8042_A26C) as usize;
     let state = koopa_jr.unk_340();
@@ -133,7 +134,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 0x8010_0200,
                 target.as_mut_ptr() as u32,
                 platform::read_u32(0x8042_A18C),
-                platform::read_u32(player + 0x22C)
+                wm_player.unk_22c()
             );
             koopa_jr.set_unk_344(target[0]);
             koopa_jr.set_unk_348(target[1]);
@@ -347,8 +348,9 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
                 abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
                 abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                 let t = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
+                let t_obj = ActorProf284::at(t);
                 let probe = crate::platform::GuestLocal::new( [
-                    platform::read_f32(t + 0xAC),
+                    t_obj.unk_ac(),
                     koopa_jr.unk_348(),
                     koopa_jr.unk_34c(),
                 ]);
@@ -400,14 +402,15 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
             abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
             let t = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
+            let t_obj2 = ActorProf284::at(t);
             let probe = crate::platform::GuestLocal::new( [
-                platform::read_f32(t + 0xAC),
+                t_obj2.unk_ac(),
                 koopa_jr.unk_348(),
                 koopa_jr.unk_34c(),
             ]);
             abi_call4!(D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE, this, this + 0x344, probe.as_ptr() as u32, 5);
-            if platform::read_f32(t + 0xAC) < body.pos().x() {
-                body.pos().set_x(platform::read_f32(t + 0xAC));
+            if t_obj2.unk_ac() < body.pos().x() {
+                body.pos().set_x(t_obj2.unk_ac());
                 body.set_forward_speed(0.0);
                 koopa_jr.set_unk_340(0xC);
                 if koopa_jr.unk_35c() >= 0 {
@@ -427,11 +430,12 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
             abi_call3!(0x800F_64C0, this, step as i32 as i16 as u32, 1);
             if abi_call1!(FANM_IS_STOP, this + 0x258) != 0 {
                 let t = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
+                let t_obj3 = ActorProf284::at(t);
                 crate::platform::guest_fn!(crate::platform::rel(0x8076_E490usize), fn(f32, f32, f32, u32, u32) -> u32)(5.0, 1.0, 0.0, this as u32, 3);
                 let target = crate::platform::GuestLocal::new( [
-                    platform::read_f32(t + 0xAC),
-                    platform::read_f32(t + 0xB0),
-                    platform::read_f32(t + 0xB4),
+                    t_obj3.unk_ac(),
+                    t_obj3.unk_b0(),
+                    t_obj3.unk_b4(),
                 ]);
                 let tilt = crate::platform::GuestLocal::new( [-1.0f32, 0.0, 0.0]);
                 call_f32x3_u32x5(

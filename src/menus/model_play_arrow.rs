@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayArrow};
+use crate::game::layouts::{ModelPlayArrowGroups};
 
 
 /// Constructs a `dModeSelect_c` screen in place.
@@ -465,12 +466,14 @@ pub unsafe fn fn_806245f0(this: usize) -> f32 {
     if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 2) == 0 {
         if abi_call2!(0x800C_9610, this + DModelPlayArrow::OFFSET_LAYOUT, 3) != 0 {
             let model = model_play_arrow.layout().groups() as usize;
-            let node = platform::read_u32(model + 0x78) as usize;
+            let groups_view = ModelPlayArrowGroups::at(model);
+            let node = groups_view.unk_78() as usize;
             frame = platform::read_f32(node + 8);
         }
     } else {
         let model = model_play_arrow.layout().groups() as usize;
-        let node = platform::read_u32(model + 0x50) as usize;
+        let groups_view_2 = ModelPlayArrowGroups::at(model);
+        let node = groups_view_2.unk_50() as usize;
         frame = platform::read_f32(node + 8);
     }
     frame
@@ -516,7 +519,8 @@ pub unsafe fn model_play_arrow_finalize_state_on_stage_anime_end_wait(this: usiz
         // unknown: 0x800C9380 stops an NW4R layout animation by index.
         abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
         let model = model_play_arrow.layout().groups() as usize;
-        let binding = platform::read_u32(model + 0x50);
+        let groups_view = ModelPlayArrowGroups::at(model);
+        let binding = groups_view.unk_50();
         // unknown: 0x801637D0 writes the frame time into a model animation.
         call_f32_u32(0x8016_37D0, frame, binding);
         // unknown: 0x801644D0 releases/touches the binding slot itself.
@@ -525,7 +529,8 @@ pub unsafe fn model_play_arrow_finalize_state_on_stage_anime_end_wait(this: usiz
     if model_play_arrow.unk_259() != 0 {
         abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 3);
         let model = model_play_arrow.layout().groups() as usize;
-        let binding = platform::read_u32(model + 0x78);
+        let groups_view_2 = ModelPlayArrowGroups::at(model);
+        let binding = groups_view_2.unk_78();
         call_f32_u32(0x8016_37D0, frame, binding);
         abi_call1!(0x8016_44D0, model + 0x78);
     }
@@ -568,13 +573,15 @@ pub unsafe fn model_play_arrow_finalize_state_hit_anime_end_wait(this: usize) {
     if (model_play_arrow.unk_25c() as i32) == 2 {
         abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 2);
         let model = model_play_arrow.layout().groups() as usize;
-        let binding = platform::read_u32(model + 0x50);
+        let groups_view = ModelPlayArrowGroups::at(model);
+        let binding = groups_view.unk_50();
         call_f32_u32(0x8016_37D0, frame, binding);
         abi_call1!(0x8016_44D0, model + 0x50);
     } else {
         abi_call2!(0x800C_9380, this + DModelPlayArrow::OFFSET_LAYOUT, 3);
         let model = model_play_arrow.layout().groups() as usize;
-        let binding = platform::read_u32(model + 0x78);
+        let groups_view_2 = ModelPlayArrowGroups::at(model);
+        let binding = groups_view_2.unk_78();
         call_f32_u32(0x8016_37D0, frame, binding);
         abi_call1!(0x8016_44D0, model + 0x78);
     }

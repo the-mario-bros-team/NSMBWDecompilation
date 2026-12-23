@@ -256,7 +256,7 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
 ///
 /// # Confidence
 /// high - the single call and the three stores are literal.
-pub unsafe fn fn_80ad1490(this: usize) {
+pub unsafe fn da_en_noko_finalize_state_wakeup(this: usize) {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     call2_f64(

@@ -41,7 +41,7 @@ use crate::game::bases::*;
 /// of `0x80162D00` (handle resolve) and `0x80162510` (retire) are `// inferred:`
 /// from the rest of this file, and the C's `-1 < (int)(-u | u)` test is written
 /// as `value == 0`.
-pub unsafe fn fn_806f4b10(actor: usize) {
+pub unsafe fn da_mega_hammer_execute_state_wait(actor: usize) {
     let handle = platform::read_u32(actor + 0x410);
     if handle != 0 {
         let target = abi_call1!(0x8016_2D00, handle) as usize;
@@ -93,7 +93,7 @@ pub unsafe fn fn_806f4b10(actor: usize) {
 /// high - the `lbz`/`rlwinm` table index, the `lfsx` load from `0x807CC1A0` and
 /// the four `lfs` constants (`0.0` at `0x807CC160`, `3.5`, `-6.0`, `-0.125`)
 /// are all read from the raw words.
-pub unsafe fn fn_806f4be0(this: usize) {
+pub unsafe fn da_mega_hammer_initialize_state_move(this: usize) {
     let variant = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(platform::read_f32(crate::platform::rel(0x807C_C1A0) + variant * 4));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_C1A8)));
@@ -140,7 +140,7 @@ pub unsafe fn fn_806f4be0(this: usize) {
 /// # Confidence
 /// high - the `lhax`/`add`/`sth` angle update, the `addic.` countdown, the
 /// `0x200` mask, the `493` cue and the five call arguments are literal.
-pub unsafe fn fn_806f4c80(this: usize) {
+pub unsafe fn da_mega_hammer_execute_state_move(this: usize) {
     let step = platform::read_u16(crate::platform::rel(0x807C_C1B4) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 2)
         as i16;
     let angle = ((crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16) as i16).wrapping_add(step);

@@ -21,7 +21,7 @@ use crate::game::layouts::{DActor, DBaseActor, DEn};
 /// The storage is the incoming `r3`; the constructor installs two interface
 /// sub-objects at `+0x394` and `+0x3D4` with their descriptor tables, runs
 /// `0x8015FC90` over both, builds the marker record at `+0x484` through
-/// [`fn_800b8440`], allocates the 4-byte holder at `+0x51C`, and seeds the
+/// [`d_ice_mng_construct`], allocates the 4-byte holder at `+0x51C`, and seeds the
 /// position/scale defaults from `sdata2`.
 ///
 /// # Original
@@ -105,7 +105,7 @@ pub unsafe fn d_en_ctor(param_1: usize) {
     DEn::at(this as usize).set_boyo_unk_0c(f32::from_bits(scale));
     DEn::at(this as usize).set_boyo_unk_14(0);
     DEn::at(this as usize).set_ice_mng_owner(this as u32);
-    fn_800b8440(this + 0x484, this as u32);
+    d_ice_mng_construct(this + 0x484, this as u32);
     DEn::at(this as usize).set_timer_0(0);
     DEn::at(this as usize).set_timer_1(0);
     DEn::at(this).set_unk_510(1);
@@ -185,7 +185,7 @@ pub unsafe fn d_en_dtor(this: usize, size: i32) -> usize {
             let vtable = read_u32(holder) as usize;
             platform::call2(read_u32(vtable + 8) as usize, holder as u32, 1);
         }
-        fn_800b84e0(this + 0x484, -1);
+        d_ice_mng_destruct(this + 0x484, -1);
         platform::call2(0x8006_7270, this as u32, 0);
         if size > 0 {
             platform::call1(0x8016_2920, this as u32);
@@ -2727,7 +2727,7 @@ pub unsafe fn d_en_set_death_sound_slip(this: usize, other: usize) {
 /// - observed: `if ((param_1 != 0) && (FUN_8015f800(param_1,0), 0 < param_2))`
 ///   then `FUN_802b9280(param_1);` and `return param_1;`.
 /// - prose: the instruction stream (`cmpi cr0,3,r3,0` twice, `bc 4,1`) is
-///   byte-identical to [`fn_8009f2b0`], which is the same body.
+///   byte-identical to [`s_f_state_virtual_id_d_enemy_carry_destruct`], which is the same body.
 ///
 /// # Arguments
 /// - `this`: node to release, or `0`.

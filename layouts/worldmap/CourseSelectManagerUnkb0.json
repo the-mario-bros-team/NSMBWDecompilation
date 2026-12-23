@@ -1,0 +1,17 @@
+{
+  "name": "CourseSelectManagerUnkb0",
+  "fields": [
+    {
+      "offset": 1662,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_67e"
+    },
+    {
+      "offset": 1664,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_680"
+    }
+  ]
+}

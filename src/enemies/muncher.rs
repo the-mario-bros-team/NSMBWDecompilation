@@ -37,7 +37,7 @@ use crate::game::enemies::*;
 /// medium - every operand is literal; the export assigns the classification on
 /// every node (so only the last node's word survives), and that shape is kept
 /// rather than "fixed".
-pub unsafe fn fn_80a1bbd0(actor: usize) {
+pub unsafe fn da_en_black_pakkun_execute_state_ice_wait(actor: usize) {
     let mut classification = 0u32;
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(FN_801625B0, actor as u32) as usize;
@@ -146,7 +146,7 @@ pub unsafe fn register_black_pakkun_states() {
 /// # Confidence
 /// high - the size, vtable and every holder offset are literal; the holder
 /// roles are inherited from [`da_en_birikyu_c_class_init`] and [`fn_80a1b980`].
-pub unsafe fn fn_80a1b560() -> usize {
+pub unsafe fn da_en_black_pakkun_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x600) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
@@ -485,7 +485,7 @@ pub unsafe fn fn_80a1bf60(descriptor: usize, mode: i32) -> u32 {
 /// # Confidence
 /// low - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
 pub unsafe fn fn_80a1c080(state: u32, object: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a1ad40.
+    // observed: same modelled r12 this-adjust convention as s_f_state_id_da_en_birikyu_execute_state.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 

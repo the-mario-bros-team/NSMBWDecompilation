@@ -1,0 +1,27 @@
+{
+  "name": "KazanSpawnEntry_c",
+  "size": 12,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "x_factor",
+      "note": "fn_806b04e0 loads it (lfs at 806b04f8) and multiplies it by the stage origin's scale word before adding the origin's x (fmuls at 806b0520, fadds at 806b0534)"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "delay",
+      "note": "fn_806b0c90 loads the next entry's word at +4 as the new wait delay (lwz at 806b0d84); fn_806b0ad0 does the same through its own address"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "table_index",
+      "note": "fn_806b04e0 reads it (lwz at 806b0500) and uses it to index the eight-byte pair table at 0x807CA668"
+    }
+  ]
+}

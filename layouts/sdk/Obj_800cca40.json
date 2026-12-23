@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800cca40",
+  "base": null,
+  "size": 24,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "mask"
+    }
+  ]
+}

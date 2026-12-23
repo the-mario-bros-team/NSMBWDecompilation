@@ -1,0 +1,38 @@
+{
+  "name": "Obj_80272a90",
+  "base": null,
+  "size": 36,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "child"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "callback"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "context"
+    }
+  ]
+}

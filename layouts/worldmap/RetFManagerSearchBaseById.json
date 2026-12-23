@@ -1,0 +1,29 @@
+{
+  "name": "RetFManagerSearchBaseById",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10c"
+    }
+  ]
+}

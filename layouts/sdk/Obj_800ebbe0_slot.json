@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800ebbe0_slot",
+  "base": null,
+  "size": 56641,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 55628,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d94c"
+    },
+    {
+      "offset": 56432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc70"
+    },
+    {
+      "offset": 56436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc74"
+    },
+    {
+      "offset": 56640,
+      "size": 1,
+      "type": "u8",
+      "name": "row_type"
+    }
+  ]
+}

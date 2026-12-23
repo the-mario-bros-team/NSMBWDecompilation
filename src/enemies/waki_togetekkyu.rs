@@ -50,7 +50,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - allocation, vtable and timer store are explicit; the spawner role is
 /// `// inferred:` from its methods at `0x8074E2F0..0x8074E520`.
-pub unsafe fn fn_8074e120() -> usize {
+pub unsafe fn da_waki_togetekkyu_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3A0) as usize;
     if object != 0 {
         // observed: Ghidra prints `func_0x80064110()` without a `this`
@@ -71,7 +71,7 @@ pub unsafe fn fn_8074e120() -> usize {
 /// `// synthetic base: 0x80600000` (analysis address, not a runtime address).
 ///
 /// # Arguments
-/// * `actor` - object from [`fn_8074e120`]; flags word `+0x04`, timer `+0x394`.
+/// * `actor` - object from [`da_waki_togetekkyu_c_class_init`]; flags word `+0x04`, timer `+0x394`.
 ///
 /// # Returns
 /// Nothing.

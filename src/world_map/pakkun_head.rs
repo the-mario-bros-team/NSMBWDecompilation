@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmPakkunHead, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPakkunHead, FBase};
 
 /// `"cobTsuta"`
 const STR_COBTSUTA: usize = 0x8081_B5A0;
@@ -108,7 +108,7 @@ pub unsafe fn da_wm_pakkun_head_ctor(object: usize) -> usize {
 /// # Confidence
 /// high - every receiver, slot, constant and guard is literal; the nested
 /// `this != 0` test inside the body is a redundant inline test and is kept.
-pub unsafe fn fn_80793e90(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_pakkun_head_dtor(this: usize, free: i32) -> usize {
     let pakkun_head = DaWmPakkunHead::at(this);
     let demo = DWmDemoActor::at(this);
     if this != 0 {
@@ -515,9 +515,10 @@ pub unsafe fn fn_807948a0(actor: usize) {
         platform::read_u32(crate::platform::rel(0x8081_B4D4) + variant * 4)
     );
     let board = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(board);
     let per_player = platform::read_u8(crate::platform::rel(0x807D_0038) + variant) != 0;
     pakkun_head.set_unk_344((0) as i32);
-    let key = platform::read_u32(board + 0x44);
+    let key = info.unk_44();
     let player = platform::read_u8(0x8042_A24D) as u32;
     let hit = if per_player {
         abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, key) != 0
@@ -824,18 +825,19 @@ pub unsafe fn fn_807946d0(this: usize) {
     let mut ramp = platform::read_f32(crate::platform::rel(0x807D_0058));
     let mut growth = ramp;
     let board = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(board);
     let player = platform::read_u8(0x8042_A24D) as u32;
     let kind = platform::read_u8(crate::platform::rel(0x807D_0038) + variant);
     if kind == 1 {
         if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
-            && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
+            && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, info.unk_44()) == 0
         {
             ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
             growth = fn_80794bf0(this);
         }
     } else if kind == 0
         && abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, player, name) != 0
-        && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
+        && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, info.unk_44()) == 0
     {
         ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
         growth = fn_80794bf0(this);

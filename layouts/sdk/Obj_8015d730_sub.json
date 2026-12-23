@@ -1,0 +1,32 @@
+{
+  "name": "Obj_8015d730_sub",
+  "base": null,
+  "size": 664,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 652,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28c"
+    },
+    {
+      "offset": 661,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_295"
+    },
+    {
+      "offset": 662,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_296"
+    },
+    {
+      "offset": 663,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_297"
+    }
+  ]
+}

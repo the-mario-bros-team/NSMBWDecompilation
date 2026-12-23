@@ -1,0 +1,11 @@
+{
+  "name": "ActorProf296",
+  "fields": [
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b4"
+    }
+  ]
+}

@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Ret802B9210};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmBubble, FBase};
 
 /// `"bubble"`
 const STR_BUBBLE: usize = 0x8081_49F4;
@@ -219,16 +219,17 @@ pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_EC48))));
     let record = abi_call1!(0x802B_9210, 0x40) as usize;
+    let record_obj = Ret802B9210::at(record);
     if record != 0 {
         platform::write_u32(record, crate::platform::rel(0x8081_4A34));
         platform::write_u32(record + 0xC, platform::read_u32(crate::platform::rel(0x807C_EC4C)));
-        platform::write_u32(record + 0x20, 0);
-        platform::write_u8(record + 0x28, 0);
+        record_obj.set_unk_20(0);
+        record_obj.set_unk_28(0);
     }
     bubble.set_unk_3b4(record as u32);
     // observed: the C publishes the interface word unconditionally, even when
     // the allocation above returned null.
-    platform::write_u32(record + 0x3C, crate::platform::rel(0x8081_47C4));
+    record_obj.set_unk_3c(crate::platform::rel(0x8081_47C4));
     abi_call2!(MDL_SET_CALLBACK, actor + 0x1AC, actor + 0x188);
     // unknown: 0x8075D5C0 is the draw body of the bubble ring; its export is a
     // quantised-load artefact, so it is called by address only.
@@ -279,15 +280,16 @@ pub unsafe fn fn_8075cff0(actor: usize) {
         let flags = platform::read_u32(crate::platform::rel(0x8083_2610)) | (variant << 16);
         fbase.set_params(flags);
         let player = platform::read_u32(0x8042_A1A0) as usize;
-        let x = platform::read_f32(player + 0xAC);
-        let y = platform::read_f32(player + 0xB0);
+        let demo = DWmDemoActor::at(player);
+        let x = demo.unk_ac();
+        let y = demo.unk_b0();
         body.pos().set_x(x);
         body.pos().set_y(y);
-        body.pos().set_z(f32::from_bits(platform::read_u32(player + 0xB4)));
+        body.pos().set_z(demo.unk_b4());
         body.pos().set_y(y + platform::read_f32(crate::platform::rel(0x807C_EC48)));
         if flags >> 16 == 1 {
             let side = platform::read_f32(crate::platform::rel(0x807C_EC50));
-            if (platform::read_u16(player + 0x102) as i16) < 1 {
+            if (demo.unk_102() as i16) < 1 {
                 body.pos().set_x(x - side);
             } else {
                 body.pos().set_x(x + side);
@@ -860,8 +862,10 @@ pub unsafe fn fn_8075e010(actor: usize) {
     let mut inside = false;
     if crate::platform::in_frame(crate::platform::rel(0x8075_E170u32), || fn_8075e170(actor, crate::platform::rel(0x8083_2618))) != 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
-        if platform::read_u8(player + 0x18C) != 0
-            && platform::read_f32(crate::platform::rel(0x807C_EC50)) + platform::read_f32(player + 0xB0)
+        let player_obj = DaWmPlayer::at(player);
+        let player_demo = DWmDemoActor::at(player);
+        if player_obj.unk_18c() != 0
+            && platform::read_f32(crate::platform::rel(0x807C_EC50)) + player_demo.unk_b0()
                 < body.pos().y()
         {
             inside = true;
@@ -873,11 +877,13 @@ pub unsafe fn fn_8075e010(actor: usize) {
     }
     if call0_ret(0x8010_1090) == 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
+        let player_obj2 = DaWmPlayer::at(player);
+        let player_demo2 = DWmDemoActor::at(player);
         let scale = platform::read_f32(crate::platform::rel(0x807C_ECA4));
         let mut point = crate::platform::GuestLocal::new( [0f32; 3]);
-        point[0] = (body.pos().x() + platform::read_f32(player + 0xAC)) * scale;
-        point[1] = (body.pos().y() + platform::read_f32(player + 0xB0)) * scale;
-        point[2] = (body.pos().z() + platform::read_f32(player + 0xB4)) * scale;
+        point[0] = (body.pos().x() + player_demo2.unk_ac()) * scale;
+        point[1] = (body.pos().y() + player_demo2.unk_b0()) * scale;
+        point[2] = (body.pos().z() + player_demo2.unk_b4()) * scale;
         abi_call5!(
             D_WM_EFFECT_MANAGER_PLAY_EFFECT,
             platform::read_u32(0x8042_A26C),

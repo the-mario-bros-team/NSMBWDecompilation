@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AnkouFog, DActor, DBaseActor, DaEnChochinAnkoh, FBase};
+use crate::game::layouts::{AgContactRecord, AnkouFog, DActor, DBaseActor, DaEnChochinAnkoh, FBase};
 
 /// Float 0.0.
 const ZERO: usize = 0x80B2_BF50;
@@ -827,6 +827,7 @@ pub unsafe fn fn_80a33ab0(rate: f64, this: usize, clip_name: usize) {
 /// passes `(this + 0x5BC, this + 0x524)` and the body uses exactly those two
 /// receivers.
 pub unsafe fn fn_80a34240(sub: usize, model_block: usize) {
+    let sub_record = AgContactRecord::at(sub);
     let fog_obj = AnkouFog::at(sub);
     // observed: 0x802DCD74 is the compiler prologue-save fragment; its two
     // printed results are the two arguments above.
@@ -900,7 +901,7 @@ pub unsafe fn fn_80a34240(sub: usize, model_block: usize) {
         0,
     );
 
-    let holder_vtable = platform::read_u32(sub + 4) as usize;
+    let holder_vtable = sub_record.owner() as usize;
     call2(
         platform::read_u32(holder_vtable + 0x18) as usize,
         (sub + 4) as u32,
@@ -1016,7 +1017,7 @@ pub unsafe fn fn_80a348c0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn fn_80a349e0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_chochin_ankoh_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -1039,8 +1040,8 @@ pub unsafe fn fn_80a349e0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a32eb0`].
-pub unsafe fn fn_80a34a10(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_chikuwa_execute_state`].
+pub unsafe fn s_f_state_id_da_en_chochin_ankoh_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

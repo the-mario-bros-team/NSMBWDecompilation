@@ -1,0 +1,20 @@
+{
+  "name": "Obj_800c73a0",
+  "base": null,
+  "size": 12,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "argument"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "object"
+    }
+  ]
+}

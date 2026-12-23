@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase, Ret800F9BE0};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmCourse, FBase};
 
 /// `"cobCourse"`
 const STR_COBCOURSE: usize = 0x8081_5090;
@@ -98,13 +98,14 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
     let body = DBaseActor::at(door);
     let fbase = FBase::at(door);
     let players = platform::read_u32(0x8042_A1AC) as usize;
+    let seq_mng = DCsSeqMng::at(players);
     let current = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, players as u32);
     let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x60);
     abi_call3!(
         dispatch,
         door as u32,
         current,
-        platform::read_u8(players + 0x164) as u32
+        seq_mng.unk_164() as u32
     );
 
     fn_80760ff0(door);
@@ -729,10 +730,11 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
 pub unsafe fn fn_80761480() -> usize {
     for index in 0..0xC0u32 {
         let actor = abi_call2!(0x800F_9BE0, 0x27E, index) as usize;
+        let actor_obj = Ret800F9BE0::at(actor);
         if actor == 0 {
             continue;
         }
-        if (platform::read_u32(actor + 4) & 0xFF) == 0x28 {
+        if (actor_obj.unk_4() & 0xFF) == 0x28 {
             continue;
         }
         let mode = abi_call1!(0x800F_D7E0, actor as u32);
@@ -911,12 +913,13 @@ pub unsafe fn fn_80761510(this: usize) {
         // observed: 0x800F9BE0(type, index) walks the shared actor registry;
         // the body is [`crate::engine::dsys::fn_800f9be0`].
         let object = abi_call2!(0x800F_9BE0, 638, index) as usize;
-        if object != 0 && (platform::read_u32(object + 4) & 0xFF) != 40 {
+        let object_obj = Ret800F9BE0::at(object);
+        if object != 0 && (object_obj.unk_4() & 0xFF) != 40 {
             // unknown: 0x800FD7E0(object) is the "is bursting" predicate.
             if abi_call1!(0x800F_D7E0, object) == 1 {
                 found = true;
             } else if platform::read_u8(0x8042_A24D) == 7
-                && (platform::read_u32(object + 4) & 0xFF) == 23
+                && (object_obj.unk_4() & 0xFF) == 23
                 // observed: the shipped `bl` leaves `r3` at the previous
                 // call's result; 0x80791CE0 takes no argument and ignores it.
                 && call0_ret(crate::platform::rel(0x8079_1CE0)) != 0
@@ -1087,9 +1090,10 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
                 if world == 7 {
                     door_spawn_800f2a00(0x284, this, 3, 0x20);
                     let save = platform::read_u32(0x8042_9F7C) as usize;
+                    let info = DInfo::at(save);
                     if (fbase.params() & 0xFF) == 0x25
-                        && platform::read_u32(save + 0x54) == 0x25
-                        && platform::read_u32(save + 0x60).wrapping_sub(2) < 4
+                        && info.unk_54() == 0x25
+                        && info.unk_60().wrapping_sub(2) < 4
                     {
                         cue_801016b0(0x30);
                     }

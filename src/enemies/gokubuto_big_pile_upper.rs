@@ -576,7 +576,7 @@ pub unsafe fn da_en_gokubuto_big_pile_upper_destruct(actor: usize, mode: i32) ->
     actor
 }
 
-/// Second record-clear teardown; byte-identical to [`fn_80a6a2f0`].
+/// Second record-clear teardown; byte-identical to [`s_f_state_virtual_id_da_en_gokubuto_big_pile_under_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6b6a0` at `0x80A6B6A0` (88 bytes)
@@ -598,7 +598,7 @@ pub unsafe fn da_en_gokubuto_big_pile_upper_destruct(actor: usize, mode: i32) ->
 ///
 /// # Confidence
 /// high - the guard, the clear and the release are literal.
-pub unsafe fn fn_80a6b6a0(object: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_upper_destruct(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -608,7 +608,7 @@ pub unsafe fn fn_80a6b6a0(object: usize, mode: i32) -> usize {
     object
 }
 
-/// Third record-clear teardown; byte-identical to [`fn_80a6b6a0`].
+/// Third record-clear teardown; byte-identical to [`s_f_state_id_da_en_gokubuto_big_pile_upper_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6b700` at `0x80A6B700` (92 bytes)
@@ -630,7 +630,7 @@ pub unsafe fn fn_80a6b6a0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the clear and the release are literal.
-pub unsafe fn fn_80a6b700(object: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_destruct(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -682,7 +682,7 @@ pub unsafe fn fn_80a6b770() -> u32 {
 ///
 /// Five unrolled steps invoke the `+0x0C` slot of `owner = *(object + 0x30)`;
 /// when all five report zero the function re-enters on the fifth owner. Same
-/// shape as [`fn_80a66780`].
+/// shape as [`s_f_state_virtual_id_da_en_gesso_child_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6b860` at `0x80A6B860` (224 bytes)
@@ -704,7 +704,7 @@ pub unsafe fn fn_80a6b770() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the slot argument is
 /// inferred from the live `r3`.
-pub unsafe fn fn_80a6b860(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -716,7 +716,7 @@ pub unsafe fn fn_80a6b860(object: usize) -> usize {
         }
         step += 1;
         if step == 5 {
-            return platform::in_frame(crate::platform::rel(0x80A6_B860u32), || fn_80a6b860(owner));
+            return platform::in_frame(crate::platform::rel(0x80A6_B860u32), || s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_super_id(owner));
         }
         current = owner;
     }
@@ -727,7 +727,7 @@ pub unsafe fn fn_80a6b860(object: usize) -> usize {
 ///
 /// Both strings are trimmed at their first `:`, the object name comes from its
 /// `+0x20` slot, and the suffixes are compared with `0x802E1AB4`. Same shape as
-/// [`fn_80a66860`].
+/// [`s_f_state_id_da_en_gesso_child_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6b940` at `0x80A6B940` (136 bytes)
@@ -749,7 +749,7 @@ pub unsafe fn fn_80a6b860(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two trims, the slot and the compare are literal.
-pub unsafe fn fn_80a6b940(object: usize, name: usize) -> u32 {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_upper_is_same_name(object: usize, name: usize) -> u32 {
     let mut candidate = name;
     let found = call2(STRRCHR, name as u32, 0x3A) as usize;
     if found != 0 {
@@ -784,7 +784,7 @@ pub unsafe fn fn_80a6b940(object: usize, name: usize) -> u32 {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6ba00(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_upper_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -810,7 +810,7 @@ pub unsafe fn fn_80a6ba00(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6ba30(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_upper_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -23,7 +23,7 @@ const VTABLE_80B44DEC: u32 = 0x80B4_4DEC;
 
 /// Deleting destructor of the third `0x80A50000`-bucket state skeleton.
 ///
-/// Byte-identical to [`fn_80a50430`].
+/// Byte-identical to [`s_f_state_virtual_id_da_en_dokan_pakkun_down_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a52630` at `0x80A52630` (92 bytes)
@@ -42,7 +42,7 @@ const VTABLE_80B44DEC: u32 = 0x80B4_4DEC;
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a52630(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_up_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -73,7 +73,7 @@ pub unsafe fn fn_80a52690() -> u32 {
 
 /// Walks the `+0x30` owner chain of the third skeleton.
 ///
-/// Same five unrolled steps plus recursion as [`fn_80a50580`].
+/// Same five unrolled steps plus recursion as [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a52780` at `0x80A52780` (224 bytes)
@@ -94,7 +94,7 @@ pub unsafe fn fn_80a52690() -> u32 {
 ///
 /// # Confidence
 /// medium - the shape is literal; the slot argument is inferred from `r3`.
-pub unsafe fn fn_80a52780(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_up_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -107,12 +107,12 @@ pub unsafe fn fn_80a52780(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A5_2780u32), || fn_80a52780(current))
+    platform::in_frame(crate::platform::rel(0x80A5_2780u32), || s_f_state_virtual_id_da_en_dokan_pakkun_up_super_id(current))
 }
 
 /// Compares the third skeleton object's `:`-suffixed name with a candidate.
 ///
-/// Same body as [`fn_80a50660`].
+/// Same body as [`s_f_state_id_da_en_dokan_pakkun_down_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a52860` at `0x80A52860` (136 bytes)
@@ -131,7 +131,7 @@ pub unsafe fn fn_80a52780(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the shape is literal; the callee roles are inferred.
-pub unsafe fn fn_80a52860(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_dokan_pakkun_up_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -145,7 +145,7 @@ pub unsafe fn fn_80a52860(object: usize, name: usize) -> bool {
     call2(STRCMP, colon.wrapping_add(1), suffix as u32) == 0
 }
 
-/// First forwarder of the third skeleton, identical to [`fn_80a50720`].
+/// First forwarder of the third skeleton, identical to [`s_f_state_id_da_en_dokan_pakkun_down_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a52920` at `0x80A52920` (48 bytes)
@@ -161,12 +161,12 @@ pub unsafe fn fn_80a52860(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// low - only the argument reshuffle is certain.
-pub unsafe fn fn_80a52920(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_dokan_pakkun_up_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of the third skeleton, identical to [`fn_80a52920`].
+/// Second forwarder of the third skeleton, identical to [`s_f_state_id_da_en_dokan_pakkun_up_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a52950` at `0x80A52950` (48 bytes)
@@ -181,8 +181,8 @@ pub unsafe fn fn_80a52920(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a52920`].
-pub unsafe fn fn_80a52950(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_dokan_pakkun_up_execute_state`].
+pub unsafe fn s_f_state_id_da_en_dokan_pakkun_up_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

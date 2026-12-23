@@ -1,0 +1,14 @@
+{
+  "name": "Obj_80101990_record",
+  "base": null,
+  "size": 10,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    }
+  ]
+}

@@ -97,7 +97,7 @@ pub unsafe fn fn_80a3ce70(from: usize, to: usize, out: usize) {
     platform::in_frame(crate::platform::rel(0x80A3_CDD0u32), || fn_80a3cdd0(diff.as_ptr() as usize, out));
 }
 
-/// Byte-identical copy of [`da_en_cloud_do_delete`].
+/// Byte-identical copy of [`fn_80a3ca30`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a3db90` at `0x80A3DB90` (80 bytes)
@@ -117,7 +117,7 @@ pub unsafe fn fn_80a3ce70(from: usize, to: usize, out: usize) {
 /// `+0x544` must hold an object whose vtable slot `+0x10` is callable.
 ///
 /// # Confidence
-/// medium - the instruction sequence is identical to [`da_en_cloud_do_delete`].
+/// medium - the instruction sequence is identical to [`fn_80a3ca30`].
 pub unsafe fn fn_80a3db90(this: usize) -> u32 {
     let light = DaEnCloudLight::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);

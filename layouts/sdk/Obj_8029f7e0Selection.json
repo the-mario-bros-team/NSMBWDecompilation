@@ -1,0 +1,56 @@
+{
+  "name": "Obj_8029f7e0Selection",
+  "base": null,
+  "size": 179,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "flags"
+    },
+    {
+      "offset": 169,
+      "size": 1,
+      "type": "u8",
+      "name": "pivot_x"
+    },
+    {
+      "offset": 170,
+      "size": 1,
+      "type": "u8",
+      "name": "pivot_y"
+    },
+    {
+      "offset": 173,
+      "size": 1,
+      "type": "u8",
+      "name": "selector"
+    },
+    {
+      "offset": 175,
+      "size": 1,
+      "type": "u8",
+      "name": "rot_axis"
+    },
+    {
+      "offset": 176,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 177,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b1"
+    },
+    {
+      "offset": 178,
+      "size": 1,
+      "type": "u8",
+      "name": "mode"
+    }
+  ]
+}

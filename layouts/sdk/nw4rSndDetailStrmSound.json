@@ -1,0 +1,22 @@
+{
+  "name": "nw4rSndDetailStrmSound",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":16,"size":4,"type":"u32","name":"unk_10"},
+    {"offset":112,"size":4,"type":"i32","name":"unk_70"},
+    {"offset":116,"size":4,"type":"i32","name":"unk_74"},
+    {"offset":200,"size":null,"type":"object","name":"unk_c8"},
+    {"offset":272,"size":null,"type":"object","name":"unk_110"},
+    {"offset":3624,"size":4,"type":"u32","name":"unk_e28"},
+    {"offset":3628,"size":4,"type":"u32","name":"unk_e2c"},
+    {"offset":3632,"size":4,"type":"u32","name":"unk_e30"},
+    {"offset":3636,"size":4,"type":"u32","name":"unk_e34"},
+    {"offset":3640,"size":4,"type":"u32","name":"unk_e38"},
+    {"offset":3644,"size":4,"type":"u32","name":"unk_e3c"},
+    {"offset":3648,"size":null,"type":"object","name":"unk_e40"},
+    {"offset":3760,"size":null,"type":"object","name":"unk_eb0"}
+  ]
+}

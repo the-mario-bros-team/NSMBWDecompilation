@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - three stores/calls are explicit; the class name is unknown.
-pub unsafe fn fn_80a8ba50() -> usize {
+pub unsafe fn da_en_iwao_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x528) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

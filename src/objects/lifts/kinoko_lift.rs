@@ -734,7 +734,7 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
 /// `this` must be null or a live object accepted by `0x8015_F800`.
 ///
 /// # Confidence
-/// high - byte-for-byte the same word sequence as [`fn_806b1380`]; the `bl`
+/// high - byte-for-byte the same word sequence as [`da_kazan_mgr_create`]; the `bl`
 /// displacements resolve to `0x8015_F800` and `0x802B_9280`.
 pub unsafe fn fn_806b46f0(this: usize, free: i32) -> usize {
     if this != 0 {

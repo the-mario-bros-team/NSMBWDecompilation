@@ -1,0 +1,14 @@
+{
+  "name": "NMSndObjectBase",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":24,"size":4,"type":"u32","name":"unk_18"},
+    {"offset":84,"size":4,"type":"u32","name":"unk_54"},
+    {"offset":88,"size":4,"type":"u32","name":"unk_58"},
+    {"offset":92,"size":4,"type":"u32","name":"unk_5c"},
+    {"offset":96,"size":4,"type":"u32","name":"unk_60"}
+  ]
+}

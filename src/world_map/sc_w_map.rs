@@ -14,8 +14,8 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
+use crate::game::layouts::{DInfo, DScWMap, DScene, RetM3dGetLightMgr};
 use crate::world_map::engine::*;
-use crate::game::layouts::{DScWMap, DScene};
 
 /// `"W%X/pointW%X.csv"`
 const STR_WN_POINTWN_CSV: usize = 0x8082_0B90;
@@ -462,28 +462,30 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
     abi_call1!(D_FADER_SET_FADER, (request >> 8) & 0xF);
 
     let scene = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(scene);
     if platform::read_u8(0x8042_A24D) != platform::read_u8(0x8042_9045) {
         if platform::read_u8(0x8042_9045) != 0xFF {
-            platform::write_u32(scene + 0x40, 0);
-            platform::write_u32(scene + 0x44, 0);
+            info.set_unk_40(0);
+            info.set_unk_44(0);
         }
         platform::call0(0x800F_CDB0);
-        if platform::read_i32(scene + 0x48) >= 0 {
-            platform::write_u32(scene + 0x48, 0);
+        if (info.unk_48() as i32) >= 0 {
+            info.set_unk_48(0);
         }
-        platform::write_u32(scene + 0x60, 0);
-        platform::write_u32(scene + 0x50, 0xFF);
-        platform::write_u32(scene + 0x54, 0xFF);
+        info.set_unk_60(0);
+        info.set_unk_50(0xFF);
+        info.set_unk_54(0xFF);
         platform::write_u32(crate::platform::rel(0x8083_2EB0), 0);
-        platform::write_u8(scene + 0x6C, 0);
+        info.set_unk_6c(0);
         crate::platform::in_frame(crate::platform::rel(0x807B_AF10u32), || d_sc_w_map_set_prev_collection_coin_num());
-        platform::write_u8(scene + 0x6D, 0);
+        info.set_unk_6d(0);
     }
 
     // observed: the export reloads the scene pointer here instead of reusing
     // `r31`; the reload is kept.
     let scene_now = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(scene_now + 0x5C, 0);
+    let scene_now_obj = DInfo::at(scene_now);
+    scene_now_obj.set_unk_5c(0);
     platform::write_u8(scene + 0x3B3, 0);
 
     if platform::read_u8(0x8042_A24E) != platform::read_u8(0x8042_9046) {
@@ -495,7 +497,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
         abi_call1!(D_CONNECT_ON_RUMBLE_ENABLE, platform::read_u32(table + slot * 4 + 4));
     }
 
-    platform::write_u8(scene + 0xAFC, 0);
+    info.set_unk_afc(0);
     platform::write_u8(0x8042_A259, call0_ret(0x800F_BDE0) as u8);
     crate::platform::in_frame(crate::platform::rel(0x807B_A5D0u32), || fn_807ba5d0(this));
     abi_call1!(D_SYS_SET_FRAME_RATE, 1);
@@ -656,9 +658,10 @@ pub unsafe fn fn_807ba860(this: usize) {
 pub unsafe fn fn_807ba510(_unused: u32, index: u32) {
     let archive = platform::read_u32(G_RES_MNG) as usize;
     let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
+    let world_obj = RetM3dGetLightMgr::at(world);
     let light = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), crate::platform::rel(STR_LIGHT_LAYOUT3D_BLIGHT));
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_obj.unk_14() as usize;
     let lightmap = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), crate::platform::rel(STR_LIGHT_LAYOUT3D_BLMAP));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, index) as usize;
@@ -946,6 +949,7 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
     }
 
     let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
+    let world_obj = RetM3dGetLightMgr::at(world);
     let light = abi_call3!(
         D_RES_GET_RES,
         archive + 4,
@@ -953,7 +957,7 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
         blight.as_ptr() as u32
     );
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_obj.unk_14() as usize;
     let lightmap = abi_call3!(D_RES_GET_RES, archive + 4, crate::platform::rel(STR_ENV_WORLD), blmap.as_ptr() as u32);
     vmethod1(map, 0x08, lightmap);
 }
@@ -1283,7 +1287,7 @@ pub unsafe fn fn_807baf50() {
 /// high - every call, argument and guard is literal; the only inferred part is
 /// the role of the two global objects, taken from the sibling bodies that use
 /// the same `0x8016xxxx` sequence.
-pub unsafe fn fn_807b90f0() {
+pub unsafe fn world_map_draw_func() {
     let layer = call0_ret(0x8016_4B40);
     abi_call2!(
         0x8016_9220,
@@ -1304,6 +1308,7 @@ pub unsafe fn fn_807b90f0() {
     abi_call2!(EFFECT_MANAGER_DRAW, 0, 2);
 
     let screen = platform::read_u32(0x8042_9F7C) as usize;
+    let info = DInfo::at(screen);
     if platform::read_u8(screen + 0x394) != 0 {
         platform::call0(0x801C_4EA0);
         platform::call0(0x8016_4E70);
@@ -1331,7 +1336,7 @@ pub unsafe fn fn_807b90f0() {
         platform::call0(0x8016_4E30);
         platform::call0(0x8016_4E40);
         abi_call1!(M3D_DRAW_DONE, 1);
-        if platform::read_u8(screen + 0xAFC) != 0 {
+        if info.unk_afc() != 0 {
             for i in 0..4u32 {
                 abi_call2!(EFFECT_MANAGER_DRAW, 0, i + 0xB);
             }

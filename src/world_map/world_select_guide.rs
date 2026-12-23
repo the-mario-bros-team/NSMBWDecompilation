@@ -12,8 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DWorldSelectGuide, WorldSelectGuideUnk210};
 use super::engine::*;
-use crate::game::layouts::{DWorldSelectGuide};
 
 /// `"worldSelectMapGuide/worldSelectMapGuide.arc"`
 const STR_WORLDSELECTMAPGUIDE_WORLDSELECTMAPGUIDE_ARC: usize = 0x8082_1440;
@@ -93,8 +93,9 @@ pub unsafe fn fn_807be160(this: usize) {
     guide.set_unk_22a(0);
 
     let first = guide.unk_210() as usize;
+    let first_obj = WorldSelectGuideUnk210::at(first);
     let remaining = guide.unk_22c().wrapping_sub(1);
-    platform::write_u8(first + 0xBB, platform::read_u8(first + 0xBB) & 0xFE);
+    first_obj.set_unk_bb(first_obj.unk_bb() & 0xFE);
 
     for offset in [0x214usize, 0x218, 0x21C] {
         let child = platform::read_u32(this + offset) as usize;

@@ -21,7 +21,7 @@ use crate::game::worldmap::*;
 /// - Evidence: `work/ghidra/main-gb/export/80114ed0_FUN_80114ed0.c`
 ///
 /// # Arguments
-/// * `object` - ice map object built by [`fn_80114ac0`].
+/// * `object` - ice map object built by [`da_enemy_ice_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -35,7 +35,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// high - every store and call is literal; the `f64` widening of `0x801C0BD0`
 /// follows the EABI, matching the existing `call_f64_f64_f64_u32` helper.
-pub unsafe fn fn_80114ed0(object: usize) {
+pub unsafe fn da_enemy_ice_calc_mdl(object: usize) {
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     position[0] = read_f32(object + 0xAC);
     position[1] = read_f32(object + 0xB0);
@@ -93,7 +93,7 @@ pub unsafe fn fn_80114ed0(object: usize) {
 ///
 /// # Confidence
 /// high - the three reads, three adds and three stores are literal.
-pub unsafe fn fn_80114fc0(object: usize) {
+pub unsafe fn da_enemy_ice_update_pos(object: usize) {
     // observed 0x80114FD4: `bl 0x80162590` with r3 = object; the three stores go to
     // the object (`0x80114FF8/0x80115000/0x80115004` are `r31`-relative), using the
     // target's previous values.
@@ -125,7 +125,7 @@ pub unsafe fn fn_80114fc0(object: usize) {
 ///
 /// # Confidence
 /// high - the export body is empty.
-pub unsafe fn fn_801151f0() {}
+pub unsafe fn da_enemy_ice_freeze_effect() {}
 /// Empty virtual hook.
 ///
 /// # Original
@@ -146,7 +146,7 @@ pub unsafe fn fn_801151f0() {}
 ///
 /// # Confidence
 /// high - the export body is empty.
-pub unsafe fn fn_80115200() {}
+pub unsafe fn da_enemy_ice_revival_effect() {}
 /// Empty virtual hook.
 ///
 /// # Original
@@ -167,7 +167,7 @@ pub unsafe fn fn_80115200() {}
 ///
 /// # Confidence
 /// high - the export body is empty.
-pub unsafe fn fn_80115210() {}
+pub unsafe fn da_enemy_ice_melt_effect() {}
 /// Empty virtual hook.
 ///
 /// # Original
@@ -188,7 +188,7 @@ pub unsafe fn fn_80115210() {}
 ///
 /// # Confidence
 /// high - the export body is empty.
-pub unsafe fn fn_80115220() {}
+pub unsafe fn da_enemy_ice_break_effect() {}
 /// Per-frame wrapper: hook, virtual refresh, position add, layout update.
 ///
 /// # Original
@@ -210,11 +210,11 @@ pub unsafe fn fn_80115220() {}
 ///
 /// # Confidence
 /// high - the four calls and the slot offset are literal.
-pub unsafe fn fn_80115250(object: usize) {
+pub unsafe fn da_enemy_ice_execute_state_freeze(object: usize) {
     platform::call0(FUN_801151F0);
     let sub = object + 0x434;
     vcall1(sub, 0x14, sub as u32);
-    platform::in_frame(0x8011_4FC0u32, || fn_80114fc0(object));
+    platform::in_frame(0x8011_4FC0u32, || da_enemy_ice_update_pos(object));
     platform::call1(FUN_8007FDA0, (object + 0x460) as u32);
 }
 
@@ -238,7 +238,7 @@ pub unsafe fn fn_80115250(object: usize) {
 ///
 /// # Confidence
 /// high - the two calls are literal.
-pub unsafe fn fn_801152a0(object: usize) {
+pub unsafe fn da_enemy_ice_initialize_state_revival(object: usize) {
     platform::call0(FUN_80115200);
     platform::call1(FUN_8007F950, (object + 0x460) as u32);
 }
@@ -265,7 +265,7 @@ pub unsafe fn fn_801152a0(object: usize) {
 /// # Confidence
 /// medium - the call order is literal but the two ratio helpers are only
 /// recorded by address.
-pub unsafe fn fn_80115300(object: usize) {
+pub unsafe fn da_enemy_ice_initialize_state_melt(object: usize) {
     platform::call0(FUN_80115210);
     platform::call1(0x8011_5030, object as u32);
     platform::call1(0x8011_50A0, object as u32);
@@ -294,7 +294,7 @@ pub unsafe fn fn_80115300(object: usize) {
 ///
 /// # Confidence
 /// high - the three subtractions and both guards are literal.
-pub unsafe fn fn_80115360(object: usize) {
+pub unsafe fn da_enemy_ice_execute_state_melt(object: usize) {
     // observed 0x80115374: `bl 0x8006CD40` with r3 = object (`0x8006CD40` reads and
     // writes `+0xE8`/`+0xF4`/`+0x11C` through it).
     platform::call1(FUN_8006CD40, object as u32);
@@ -327,7 +327,7 @@ pub unsafe fn fn_80115360(object: usize) {
 ///
 /// # Confidence
 /// high - the two calls are literal.
-pub unsafe fn fn_801153e0(object: usize) {
+pub unsafe fn da_enemy_ice_initialize_state_break(object: usize) {
     platform::call0(FUN_80115220);
     platform::call1(FUN_8007F950, (object + 0x460) as u32);
 }
@@ -358,7 +358,7 @@ pub unsafe fn fn_801153e0(object: usize) {
 /// # Confidence
 /// medium - all calls and the flag store are literal, but Ghidra prints
 /// `0x80114C40()` with no argument even though the object is still in `r3`.
-pub unsafe fn fn_80114ba0(object: usize) -> u32 {
+pub unsafe fn da_enemy_ice_create(object: usize) -> u32 {
     // observed 0x80114BB4: `bl 0x80114C40` with r3 still the incoming object.
     platform::call1(W89_FUN_80114C40, object as u32);
     platform::call3(W89_FUN_80167B60, (object + 0x434) as u32, 0, 0);
@@ -402,7 +402,7 @@ pub unsafe fn fn_80114ba0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the bias pair, the zero guard and the three divisions are literal.
-pub unsafe fn fn_80115030(object: usize) {
+pub unsafe fn da_enemy_ice_calc_melt_scale_rate(object: usize) {
     let counter_ptr = platform::read_u32(object + 0x580) as usize;
     let counter = platform::read_u32(counter_ptr);
     let mut divisor = (unsigned_to_double(counter) - read_f64(W89_R2_5C40_BIAS)) as f32;
@@ -416,7 +416,7 @@ pub unsafe fn fn_80115030(object: usize) {
 
 /// Recomputes the depth extent and the vertical origin.
 ///
-/// Same counter and zero guard as [`fn_80115030`]; the new `+0xEC` value is
+/// Same counter and zero guard as [`da_enemy_ice_calc_melt_scale_rate`]; the new `+0xEC` value is
 /// `0.5 * +0x548 / counter`, while `+0xE8` and `+0xF0` are zeroed.
 ///
 /// # Original
@@ -437,7 +437,7 @@ pub unsafe fn fn_80115030(object: usize) {
 ///
 /// # Confidence
 /// high - the three stores and the bias pair are literal.
-pub unsafe fn fn_801150a0(object: usize) {
+pub unsafe fn da_enemy_ice_calc_melt_speed(object: usize) {
     let counter_ptr = platform::read_u32(object + 0x580) as usize;
     let counter = platform::read_u32(counter_ptr);
     let mut divisor = (unsigned_to_double(counter) - read_f64(W89_R2_5C40_BIAS)) as f32;
@@ -471,7 +471,7 @@ pub unsafe fn fn_801150a0(object: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80115910(object: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_id_da_enemy_ice_destruct(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::call2(FUN_8015F800, object as u32, 0);
         if free > 0 {
@@ -502,11 +502,11 @@ pub unsafe fn fn_80115910(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is a single tail call.
-pub unsafe fn fn_80115a30(a: u32, b: u32) {
+pub unsafe fn s_f_state_id_da_enemy_ice_execute_state(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x18, b, a);
 }
 
-/// Second entry point identical to [`fn_80115a30`].
+/// Second entry point identical to [`s_f_state_id_da_enemy_ice_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80115A60` at `0x80115A60` (48 bytes)
@@ -526,8 +526,8 @@ pub unsafe fn fn_80115a30(a: u32, b: u32) {
 /// `0x802DCBFC` must accept these three words.
 ///
 /// # Confidence
-/// high - byte-identical body to [`fn_80115a30`].
-pub unsafe fn fn_80115a60(a: u32, b: u32) {
+/// high - byte-identical body to [`s_f_state_id_da_enemy_ice_execute_state`].
+pub unsafe fn s_f_state_id_da_enemy_ice_finalize_state(a: u32, b: u32) {
     interface_call3::<u32>(a as usize, b, 0x24, b, a);
 }
 /// Binds the ice archive and its three model records into an object.
@@ -559,7 +559,7 @@ pub unsafe fn fn_80115a60(a: u32, b: u32) {
 /// medium - every call and store is literal; the record sizes (`0x20`) and the
 /// stack-record roles are taken from the export, the two `ice_A1` tables are
 /// named from the file names in `main.elf`.
-pub unsafe fn fn_80114c40(object: usize) {
+pub unsafe fn da_enemy_ice_create_mdl(object: usize) {
     let index = platform::read_u32(object + 4) as usize & 0xF;
     platform::call5(
         W94_FUN_800690C0,
@@ -648,7 +648,7 @@ pub unsafe fn fn_80114c40(object: usize) {
 /// medium - the arithmetic and stores are literal; the `0x80168180` output is
 /// modelled as a 0x20-byte scratch record because the export names two words
 /// (`local_2C`, `local_1C`) of it separately.
-pub unsafe fn fn_80115100(object: usize) {
+pub unsafe fn da_enemy_ice_calc_effect_pos(object: usize) {
     let index = platform::read_u32(object + 4) as usize & 0xF;
     let mut key = crate::platform::GuestLocal::new( [0u32; 4]);
     key[0] = platform::call1(W94_FUN_80168400, (object + 0x3F0) as u32);

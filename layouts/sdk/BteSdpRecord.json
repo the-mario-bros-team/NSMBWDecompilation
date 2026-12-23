@@ -1,0 +1,21 @@
+{
+  "name": "BteSdpRecord",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "record_attr_count",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

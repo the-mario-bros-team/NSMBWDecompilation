@@ -1,0 +1,12 @@
+{
+  "name": "MdlNode_c",
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "index",
+      "note": "lwz in fn_80adc500 after GetResNode; passed as the node index to getNodeWorldMtx (0x80168180)"
+    }
+  ]
+}

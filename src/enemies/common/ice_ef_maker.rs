@@ -17,7 +17,7 @@ use crate::game::stage::*;
 /// The record's first word becomes `0`, the second stores `index`. When
 /// `template` is null the function falls back to row `index` of the
 /// `0x80358AA0` table (`0x20` bytes per row); the chosen row is copied by
-/// [`fn_800b81c0`].
+/// [`d_ice_ef_maker_set_ef_scale`].
 ///
 /// # Original
 /// - Ghidra: `FUN_800b80e0` at `0x800B80E0` (44 bytes)
@@ -35,7 +35,7 @@ use crate::game::stage::*;
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0`/`+4` and the eight triples written by [`fn_800b81c0`].
+/// Writes `+0`/`+4` and the eight triples written by [`d_ice_ef_maker_set_ef_scale`].
 ///
 /// # Safety
 /// `this` must be writable through `+0x824`, and `template` (when non-null)
@@ -45,7 +45,7 @@ use crate::game::stage::*;
 /// medium - the two stores, the fallback arithmetic and the copy call are
 /// literal; the row stride `0x20` is inferred from the eight dwords read by
 /// the copy helper.
-pub unsafe fn fn_800b80e0(this: usize, index: i32, template: usize) {
+pub unsafe fn d_ice_ef_maker_init(this: usize, index: i32, template: usize) {
     write_u32(this, 0);
     write_u32(this + 4, index as u32);
     let source = if template == 0 {
@@ -87,7 +87,7 @@ pub unsafe fn fn_800b80e0(this: usize, index: i32, template: usize) {
 ///
 /// # Confidence
 /// high - every offset and store is literal.
-pub unsafe fn fn_800b81c0(this: usize, source: usize) {
+pub unsafe fn d_ice_ef_maker_set_ef_scale(this: usize, source: usize) {
     let values = [
         read_u32(source),
         read_u32(source + 4),
@@ -147,7 +147,7 @@ pub unsafe fn fn_800b81c0(this: usize, source: usize) {
 /// # Confidence
 /// medium - the loop, masks and vtable slot are literal; the scratch word
 /// purpose is inferred.
-pub unsafe fn fn_800b8110(param_1: u32) {
+pub unsafe fn d_ice_ef_maker_execute(param_1: u32) {
     let flags = param_1 as usize;
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x18]);
@@ -204,7 +204,7 @@ pub unsafe fn fn_800b8110(param_1: u32) {
 /// # Confidence
 /// medium - the index arithmetic, the call and the bit set are literal; the
 /// virtual-slot role is inferred from the paired release loop.
-pub unsafe fn fn_800b8250(this: usize, index: i32) {
+pub unsafe fn d_ice_ef_maker_create_effect(this: usize, index: i32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x18]);
     let base = block.as_mut_ptr() as usize;
@@ -249,7 +249,7 @@ pub unsafe fn fn_800b8250(this: usize, index: i32) {
 /// # Confidence
 /// medium - offsets, flag bit and call shape are literal; `0x800B2EE0` is a
 /// one-argument forwarder and the flag meanings are unknown.
-pub unsafe fn fn_800b82d0(this: usize) {
+pub unsafe fn d_ice_ef_maker_hahen_effect(this: usize) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x18]);
     let base = block.as_mut_ptr() as usize;
@@ -293,4 +293,4 @@ pub unsafe fn fn_800b82d0(this: usize) {
 ///
 /// # Confidence
 /// high - the export is an empty body, so the reconstruction is the same.
-pub unsafe fn fn_800b81b0() {}
+pub unsafe fn d_ice_ef_maker_fin() {}

@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8015d160_sub",
+  "base": null,
+  "size": 528,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20c"
+    }
+  ]
+}

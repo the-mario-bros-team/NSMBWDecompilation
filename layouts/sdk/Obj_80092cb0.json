@@ -1,0 +1,14 @@
+{
+  "name": "Obj_80092cb0",
+  "base": null,
+  "size": 2813,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2812,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_afc"
+    }
+  ]
+}

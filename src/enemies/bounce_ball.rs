@@ -290,7 +290,7 @@ pub unsafe fn fn_80a2cea0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression and the release guard are literal.
-pub unsafe fn da_en_bounce_ball_create(object: usize, mode: i32) -> usize {
+pub unsafe fn fn_80a2cf80(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -323,7 +323,7 @@ pub unsafe fn fn_80a2cfe0() -> u32 {
 ///
 /// Five unrolled steps invoke the `+0x0C` slot of `owner = *(object + 0x30)`;
 /// when all five report zero the function re-enters on the fifth owner, the
-/// same shape as [`fn_80a2afd0`].
+/// same shape as [`s_f_state_virtual_id_da_en_bomhei_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2d0d0` at `0x80A2D0D0` (224 bytes)
@@ -345,7 +345,7 @@ pub unsafe fn fn_80a2cfe0() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the slot argument is
 /// inferred from the live `r3`.
-pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_bounce_ball_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -358,7 +358,7 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
         step += 1;
         if step == 5 {
             // observed: the export re-enters on the fifth owner itself.
-            return platform::in_frame(crate::platform::rel(0x80A2_D0D0u32), || fn_80a2d0d0(owner));
+            return platform::in_frame(crate::platform::rel(0x80A2_D0D0u32), || s_f_state_virtual_id_da_en_bounce_ball_super_id(owner));
         }
         current = owner;
     }
@@ -369,7 +369,7 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
 ///
 /// Both strings are trimmed at their first `:`, the object name comes from its
 /// `+0x20` slot, and the suffixes are compared with `0x802E1AB4`. Same shape as
-/// [`da_en_bomhei_post_delete`] and [`da_en_bubble_post_delete`].
+/// [`s_f_state_id_da_en_bomhei_is_same_name`] and [`da_en_bubble_post_delete`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2d1b0` at `0x80A2D1B0` (136 bytes)
@@ -391,7 +391,7 @@ pub unsafe fn fn_80a2d0d0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two trims, the slot and the compare are literal.
-pub unsafe fn da_en_bounce_ball_post_delete(object: usize, name: usize) -> u32 {
+pub unsafe fn s_f_state_id_da_en_bounce_ball_is_same_name(object: usize, name: usize) -> u32 {
     let mut candidate = name;
     let found = call2(STRRCHR, name as u32, 0x3A) as usize;
     if found != 0 {
@@ -428,13 +428,13 @@ pub unsafe fn da_en_bounce_ball_post_delete(object: usize, name: usize) -> u32 {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_bounce_ball_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_bounce_ball_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second state destroying-destructor trampoline; byte-identical to
-/// [`da_en_bounce_ball_draw`].
+/// [`s_f_state_id_da_en_bounce_ball_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2d2a0` at `0x80A2D2A0` (48 bytes)
@@ -456,7 +456,7 @@ pub unsafe fn da_en_bounce_ball_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_bounce_ball_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_bounce_ball_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -773,7 +773,7 @@ pub unsafe fn fn_80ab4fc0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the visible call is exact, the hidden operand is not.
-pub unsafe fn fn_80ab50e0(object: u32, state: u32) {
+pub unsafe fn s_f_state_id_da_en_kuribo_execute_state(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
@@ -793,11 +793,11 @@ pub unsafe fn fn_80ab50e0(object: u32, state: u32) {
 /// Calls `0x802DCBFC(state, state, object)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80ab50e0`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kuribo_execute_state`].
 ///
 /// # Confidence
-/// medium - byte-for-byte identical to [`fn_80ab50e0`].
-pub unsafe fn fn_80ab5110(object: u32, state: u32) {
+/// medium - byte-for-byte identical to [`s_f_state_id_da_en_kuribo_execute_state`].
+pub unsafe fn s_f_state_id_da_en_kuribo_finalize_state(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }

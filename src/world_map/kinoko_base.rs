@@ -101,7 +101,7 @@ pub unsafe fn da_wm_kinoko_base_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the seven teardown calls and the optional free are literal.
-pub unsafe fn fn_8076b4a0(actor: usize, free: i32) -> usize {
+pub unsafe fn da_wm_kinoko_base_dtor(actor: usize, free: i32) -> usize {
     let kinoko_base = DaWmKinokoBase::at(actor);
     let demo = DWmDemoActor::at(actor);
     if actor != 0 {

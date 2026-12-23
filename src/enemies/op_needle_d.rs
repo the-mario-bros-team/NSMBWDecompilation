@@ -10,7 +10,7 @@ use crate::game::enemies::*;
 
 /// Allocating constructor of the `0x4CE0`-byte variant of the container.
 ///
-/// Identical to [`fn_80ad6380`] up to the `+0x6F8` container; the differences
+/// Identical to [`da_en_op_needle_l_c_class_init`] up to the `+0x6F8` container; the differences
 /// are the allocation size and the final vtable `0x80B5C9E4`. Only the first
 /// `0xA4`-byte node at `+0x4C30` is initialised.
 ///
@@ -30,7 +30,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, the shared header and the final vtable are literal.
-pub unsafe fn fn_80ad6880() -> usize {
+pub unsafe fn da_en_op_needle_d_c_class_init() -> usize {
     let actor = call1(EN80_FN_801628C0, 0x4CE0) as usize;
     if actor != 0 {
         call1(EN80_FN_80094E80, actor as u32);

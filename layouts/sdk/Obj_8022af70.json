@@ -1,0 +1,32 @@
+{
+  "name": "Obj_8022af70",
+  "base": null,
+  "size": 363,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 362,
+      "size": 1,
+      "type": "u8",
+      "name": "busy"
+    }
+  ]
+}

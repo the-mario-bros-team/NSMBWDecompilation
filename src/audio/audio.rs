@@ -39,13 +39,13 @@ use crate::game::player::*;
 ///
 /// # Confidence
 /// high - one store, resolved against the module's documented `r13` base.
-pub unsafe fn fn_80069510() {
+pub unsafe fn d_audio_off_forbid_remote_se() {
     platform::write_u8(W213A_LATCH_80429D68_A, 0);
 }
 
 /// Reads the ownership latch byte at `0x80429D68`.
 ///
-/// [`fn_80069530`] is the only reader in this lane; it treats a clear byte as
+/// [`d_audio_get_remote_player`] is the only reader in this lane; it treats a clear byte as
 /// "the slot table is valid".
 ///
 /// # Original
@@ -68,7 +68,7 @@ pub unsafe fn fn_80069510() {
 ///
 /// # Confidence
 /// high - one load.
-pub unsafe fn fn_80069520() -> u8 {
+pub unsafe fn d_audio_is_forbid_remote_se() -> u8 {
     platform::read_u8(W213A_LATCH_80429D68_A)
 }
 
@@ -109,8 +109,8 @@ pub unsafe fn fn_80069520() -> u8 {
 ///
 /// # Confidence
 /// high - the guard, the scale factor and the table base are literal.
-pub unsafe fn fn_80069530(slot: usize) -> u32 {
-    if fn_80069520() == 0 {
+pub unsafe fn d_audio_get_remote_player(slot: usize) -> u32 {
+    if d_audio_is_forbid_remote_se() == 0 {
         platform::read_u32(W213A_TABLE_802EF3A8_A + slot * 4)
     } else {
         0
@@ -152,7 +152,7 @@ pub unsafe fn fn_80069530(slot: usize) -> u32 {
 /// # Confidence
 /// high - one load and one tail branch; only the object's role is named after
 /// this module's existing `W74_SOUND_8042A4A8` note.
-pub unsafe fn fn_80069580() -> u32 {
+pub unsafe fn d_audio_enter_sys_err() -> u32 {
     let object = platform::read_u32(W74_SOUND_8042A4A8);
     platform::call1(W213A_SOUND_8019CE70_A, object)
 }
@@ -179,7 +179,7 @@ pub unsafe fn fn_80069580() -> u32 {
 ///
 /// # Confidence
 /// high - one load and one tail branch.
-pub unsafe fn fn_80069590() -> u32 {
+pub unsafe fn d_audio_exit_sys_err() -> u32 {
     let object = platform::read_u32(W74_SOUND_8042A4A8);
     platform::call1(W213A_SOUND_8019CEF0_A, object)
 }
@@ -206,7 +206,7 @@ pub unsafe fn fn_80069590() -> u32 {
 ///
 /// # Confidence
 /// high - one load and one tail branch.
-pub unsafe fn fn_800695f0() -> u32 {
+pub unsafe fn d_audio_enter_sys_warn() -> u32 {
     let object = platform::read_u32(W74_SOUND_8042A4A8);
     platform::call1(W213A_SOUND_8019CFB0_A, object)
 }
@@ -233,7 +233,7 @@ pub unsafe fn fn_800695f0() -> u32 {
 ///
 /// # Confidence
 /// high - one load and one tail branch.
-pub unsafe fn fn_80069600() -> u32 {
+pub unsafe fn d_audio_exit_sys_warn() -> u32 {
     let object = platform::read_u32(W74_SOUND_8042A4A8);
     platform::call1(W213A_SOUND_8019D040_A, object)
 }
@@ -301,7 +301,7 @@ pub unsafe fn fn_80069600() -> u32 {
 /// high - every compare, constant and table scale is literal; the two hanging
 /// arms are reproduced rather than "fixed" because `0x80069718` really does
 /// branch to itself.
-pub unsafe fn fn_80069610(kind: i32, variant: u32) -> u32 {
+pub unsafe fn d_audio_cvt_snd_scene(kind: i32, variant: u32) -> u32 {
     // observed 0x800696D4: kinds 5 and 7 share one block that returns 3 when
     // the shared mode word is 2 or 3 (unsigned `mode - 2 < 2`) and 0x11
     // otherwise.
@@ -429,7 +429,7 @@ pub unsafe fn fn_80069610(kind: i32, variant: u32) -> u32 {
 /// literal; the *roles* of the record (a `0xD01000`-flagged sound/effect
 /// record) and of the two hook targets are inferred, because no other body in
 /// this lane reads them.
-pub unsafe fn fn_80069720(params: u32) {
+pub unsafe fn d_audio_init(params: u32) {
     let object = platform::call5(
         W213A_FN_8016E630_A,
         W213A_RECORD_FLAGS_0D01000_A,
@@ -523,7 +523,7 @@ pub unsafe fn fn_80069720(params: u32) {
 /// high - every immediate, field offset and call argument is literal. The
 /// only judgement is reading `0x802DC9A0`'s four/five arguments as the
 /// already-documented timer registration used by wave 92.
-pub unsafe fn fn_80069820() {
+pub unsafe fn d_audio_create_snd_objct_cmn() {
     // Record 1: 0x17C bytes, final vtable 0x8030F120, slot 0x80429D5C.
     let first = platform::call1(ALLOC_802B9210_F, 0x17C) as usize;
     if first != 0 {
@@ -624,7 +624,7 @@ pub unsafe fn fn_80069820() {
 ///
 /// # Confidence
 /// high - the three blocks are literal and identical apart from the slot.
-pub unsafe fn fn_80069c50() {
+pub unsafe fn d_audio_delete_snd_objct_cmn() {
     let first = platform::read_u32(SOUND_HANDLE_80429D5C_E) as usize;
     if first != 0 {
         call_interface_slot(first, 0x08, 1);
@@ -680,7 +680,7 @@ pub unsafe fn fn_80069c50() {
 /// # Confidence
 /// high - the argument list, the timer pair and the unconditional-in-null-case
 /// free test are literal; the dead branches are noted in prose.
-pub unsafe fn fn_80069cf0(object: usize, flag: i32) -> usize {
+pub unsafe fn d_audio_snd_objct_cmn_emy_c_dtor(object: usize, flag: i32) -> usize {
     if object != 0 {
         // observed 0x80069D30: `bl 0x802DCA98` (__destroy_arr), not the constructor.
         platform::call4(
@@ -722,7 +722,7 @@ pub unsafe fn fn_80069cf0(object: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - five literal stores, nothing else.
-pub unsafe fn fn_8006a110() {
+pub unsafe fn d_audio_clear_bgm_info() {
     platform::write_u16(W213B_CFG_U16_8042792E, 0x78);
     platform::write_u8(W213B_CFG_BYTE_80429D69, 0);
     platform::write_u8(W213B_CFG_BYTE_80429D6A, 0);
@@ -764,7 +764,7 @@ pub unsafe fn fn_8006a110() {
 /// # Confidence
 /// high - the shift/mask triple matches the printed `(short)(w >> 16)`,
 /// `(char)(w >> 8)` and `(char)w` exactly.
-pub unsafe fn fn_8006a130() {
+pub unsafe fn d_audio_update_bgm_info() {
     let value = platform::call1(
         W213B_FN_80196690,
         platform::read_u32(W18_UI_8042A488),
@@ -823,7 +823,7 @@ pub unsafe fn fn_8006a130() {
 ///
 /// # Confidence
 /// high - a single zero-extending byte load.
-pub unsafe fn fn_8006a1c0() -> u8 {
+pub unsafe fn d_audio_get_bgm_beat_trg() -> u8 {
     platform::read_u8(W213B_CFG_BYTE_80429D69)
 }
 
@@ -842,7 +842,7 @@ pub unsafe fn fn_8006a1c0() -> u8 {
 ///
 /// # Confidence
 /// high - a single zero-extending byte load.
-pub unsafe fn fn_8006a1f0() -> u8 {
+pub unsafe fn d_audio_get_bgm_accent_sign() -> u8 {
     platform::read_u8(W213B_CFG_BYTE_80429D6A)
 }
 
@@ -878,7 +878,7 @@ pub unsafe fn fn_8006a1f0() -> u8 {
 ///
 /// # Confidence
 /// high - the `lbz`, the `and` and the `rlwinm` boolean idiom are literal.
-pub unsafe fn fn_8006a200(mask: u32) -> bool {
+pub unsafe fn d_audio_is_bgm_accent_sign(mask: u32) -> bool {
     // observed 0x8006A200: `lbz r0,0xffffa6ea(r13)` = the `0x80429D6A` flag
     // byte; 0x8006A204: `and r3,r0,r3`; 0x8006A210: `rlwinm r3,r0,1,31,31`.
     (platform::read_u8(W213C_MUSIC_FLAG_80429D6A_C) as u32 & mask) != 0
@@ -910,7 +910,7 @@ pub unsafe fn fn_8006a200(mask: u32) -> bool {
 ///
 /// # Confidence
 /// high - one `lhz` plus `blr`.
-pub unsafe fn fn_8006a230() -> u16 {
+pub unsafe fn d_audio_get_bgm_tempo() -> u16 {
     platform::read_u16(W213C_MUSIC_ID_8042792E_C)
 }
 
@@ -936,7 +936,7 @@ pub unsafe fn fn_8006a230() -> u16 {
 ///
 /// # Confidence
 /// high - one `stw` plus `blr`.
-pub unsafe fn fn_8006a240(value: u32) {
+pub unsafe fn d_audio_set_main_bgm_no(value: u32) {
     platform::write_u32(W213C_MUSIC_AUX_80427930_C, value)
 }
 
@@ -962,7 +962,7 @@ pub unsafe fn fn_8006a240(value: u32) {
 ///
 /// # Confidence
 /// high - one `lwz` plus `blr`.
-pub unsafe fn fn_8006a250() -> u32 {
+pub unsafe fn d_audio_get_main_bgm_no() -> u32 {
     platform::read_u32(W213C_MUSIC_AUX_80427930_C)
 }
 
@@ -989,7 +989,7 @@ pub unsafe fn fn_8006a250() -> u32 {
 /// # Confidence
 /// high - one `stw` plus `blr`. `// inferred:` the role ("third state word") is
 /// only an accessor-pair convention; no exported body documents a meaning.
-pub unsafe fn fn_8006a260(value: u32) {
+pub unsafe fn d_audio_set_bgm_mode(value: u32) {
     platform::write_u32(W213C_MUSIC_WORD_80429D6C_C, value)
 }
 
@@ -1015,8 +1015,8 @@ pub unsafe fn fn_8006a260(value: u32) {
 ///
 /// # Confidence
 /// high - one `lwz` plus `blr`; the only caller,
-/// [`fn_8006a320`], tests it against zero.
-pub unsafe fn fn_8006a270() -> u32 {
+/// [`d_audio_execute`], tests it against zero.
+pub unsafe fn d_audio_get_bgm_mode() -> u32 {
     platform::read_u32(W213C_MUSIC_WORD_80429D6C_C)
 }
 
@@ -1049,7 +1049,7 @@ pub unsafe fn fn_8006a270() -> u32 {
 /// # Confidence
 /// high - `li r3,0`, the `bl 0x8006A6A0`, `li r0,1` and `stb r0,0xffffa6fc(r13)`
 ///   are literal.
-pub unsafe fn fn_8006a280() {
+pub unsafe fn d_audio_boot() {
     // observed 0x8006A288: `li r3,0`; 0x8006A290: `bl 0x8006A6A0`;
     // 0x8006A294/0x8006A298: `li r0,1` + `stb r0,0xffffa6fc(r13)`.
     platform::call1(W213C_SET_MODE_8006A6A0_C, 0);
@@ -1098,7 +1098,7 @@ pub unsafe fn fn_8006a280() {
 /// `0x80315B98 == 3` reject are literal. `// observed:` `0x8006A110` is the reset
 /// body (it writes `120` and three zero bytes), which is why the filter runs
 /// before every latch.
-pub unsafe fn fn_8006a2b0(request: u32) {
+pub unsafe fn d_audio_request_start_scene(request: u32) {
     platform::call0(W213C_RESET_8006A110_C);
     // observed 0x8006A2C8: `addi r0,r31,-8` + `cmpli cr0,0,r0,3` + `bc 4,1`;
     // 0x8006A2D4: `addi r0,r31,-3` + `cmpli cr0,0,r0,1` + `bc 4,1`.
@@ -1163,7 +1163,7 @@ pub unsafe fn fn_8006a2b0(request: u32) {
 /// `bcctr` chain are literal. `// inferred:` the vtable slot is described only
 /// as "the `+0x0C` method of the `0x8042A488` table" - the table is already
 /// documented in this file as the UI/event dispatcher.
-pub unsafe fn fn_8006a320() {
+pub unsafe fn d_audio_execute() {
     // observed 0x8006A32C: `lbz r0,0xffffa6fc(r13)` + `cmpi 0` + `beq` to the
     // epilogue.
     if platform::read_u8(W213C_CONTROLLER_ON_80429D7C_C) == 0 {
@@ -1175,7 +1175,7 @@ pub unsafe fn fn_8006a320() {
             W213C_SOUND_TEARDOWN_8019B560_C,
             platform::read_u32(W74_SOUND_8042A4A8),
         );
-        if platform::read_u16(W213C_MUSIC_COMMITTED_80427934_C) == 5 && fn_8006a270() == 0 {
+        if platform::read_u16(W213C_MUSIC_COMMITTED_80427934_C) == 5 && d_audio_get_bgm_mode() == 0 {
             platform::call2(
                 W210_SOUND_SET_8019BC50_A,
                 platform::read_u32(W74_SOUND_8042A4A8),
@@ -1258,7 +1258,7 @@ pub unsafe fn fn_8006a320() {
 /// `f30` in `f1`, and `0x800B30E0` is
 /// `scene[0x3C] - scene[0x44] * 0.5f`, which pins the "centre" reading of the
 /// two subtractions.
-pub unsafe fn fn_8006a3f0(out: usize, point: usize) {
+pub unsafe fn d_audio_cvt_snd_objct_pos(out: usize, point: usize) {
     // observed 0x8006A424: `lwz r31,0xffffa780(r13)` = the `0x80429E00` scene;
     // 0x8006A428/0x8006A438: `lfs` of `scene+0x40` (width) and `scene+0x44`.
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
@@ -1326,7 +1326,7 @@ pub unsafe fn fn_8006a3f0(out: usize, point: usize) {
 /// medium - the instruction stream is literal, but the meanings of the four
 /// SDA floats and of the `0x80082240`/`0x800B30E0` queries are inferred from
 /// their use here (`// unknown:` values).
-pub unsafe fn fn_8006a4b0(dst: usize, src: usize) {
+pub unsafe fn d_audio_cvt_snd_objct_pos_8006a4b0(dst: usize, src: usize) {
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
     let x = read_f32(src);
     let sx = read_f32(scene + 0x40);
@@ -1369,7 +1369,7 @@ pub unsafe fn fn_8006a4b0(dst: usize, src: usize) {
 /// # Confidence
 /// medium - every store and argument register is literal; what `0x800F9EA0`
 /// does with the two vectors is outside this lane.
-pub unsafe fn fn_8006a5e0(a: u32, b: u32) {
+pub unsafe fn d_audio_cvt_snd_objct_pos_cs(a: u32, b: u32) {
     let p = read_f32(F32_8042BC10_D);
     let q = read_f32(F32_8042BBF8_D);
     let first = crate::platform::GuestLocal::new( [p, q]);
@@ -1390,9 +1390,9 @@ pub unsafe fn fn_8006a5e0(a: u32, b: u32) {
 /// Publishes a new player state, except for the sentinel `0x2EE`.
 ///
 /// When the state changes it first asks `0x80069610` for an id and, if that id
-/// is non-zero, forwards it to [`fn_8006a6a0`]. A move from state `5` to state
+/// is non-zero, forwards it to [`d_audio_fun_8006a6a0`]. A move from state `5` to state
 /// `5` is a re-trigger: it reads the pair produced by `0x8006A250` /
-/// `0x8006A270` and calls [`fn_8006a730`] with the second argument reduced to
+/// `0x8006A270` and calls [`d_audio_prepare_game_bgm`] with the second argument reduced to
 /// "`0x8006A270` returned non-zero".
 ///
 /// # Original
@@ -1406,8 +1406,8 @@ pub unsafe fn fn_8006a5e0(a: u32, b: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// - [`fn_8006a6a0`] when `0x80069610` returns non-zero,
-/// - [`fn_8006a730`] on the `5 -> 5` edge,
+/// - [`d_audio_fun_8006a6a0`] when `0x80069610` returns non-zero,
+/// - [`d_audio_prepare_game_bgm`] on the `5 -> 5` edge,
 /// - writes the halfword at [`DAT_80427934_D`].
 ///
 /// # Safety
@@ -1416,7 +1416,7 @@ pub unsafe fn fn_8006a5e0(a: u32, b: u32) {
 /// # Confidence
 /// medium - the branch and the `(b != 0)` reduction are literal; `0x2EE` and
 /// state `5` are unnamed magic states.
-pub unsafe fn fn_8006a620(state: u32, mode: u32) {
+pub unsafe fn d_audio_set_next_scene(state: u32, mode: u32) {
     if state == 0x2EE {
         return;
     }
@@ -1424,13 +1424,13 @@ pub unsafe fn fn_8006a620(state: u32, mode: u32) {
     // observed: `r3` (the scene) and `r4` pass straight through to 0x80069610.
     let id = crate::platform::call2(FN_80069610_D, state, mode);
     if id != 0 {
-        crate::platform::in_frame(0x8006_A6A0, || fn_8006a6a0(id));
+        crate::platform::in_frame(0x8006_A6A0, || d_audio_fun_8006a6a0(id));
     }
 
     if platform::read_u16(DAT_80427934_D) == 5 && state == 5 {
         let a = call0_u32(FN_8006A250_D);
         let b = call0_u32(FN_8006A270_D);
-        fn_8006a730(a, (b != 0) as u32);
+        d_audio_prepare_game_bgm(a, (b != 0) as u32);
     }
 
     platform::write_u16(DAT_80427934_D, state as u16);
@@ -1461,7 +1461,7 @@ pub unsafe fn fn_8006a620(state: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - two explicit operations, no hidden branch.
-pub unsafe fn fn_8006a6a0(id: u32) {
+pub unsafe fn d_audio_fun_8006a6a0(id: u32) {
     let sound = platform::read_u32(W74_SOUND_8042A4A8);
     platform::call2(FN_8019B660_D, sound, id);
     platform::write_u32(DAT_80427938_D, id);
@@ -1495,7 +1495,7 @@ pub unsafe fn fn_8006a6a0(id: u32) {
 /// medium - the call and stores are literal, but both the descriptor's content
 /// and the handle's type are unknown; the caller's `1` is explicit in the
 /// instruction stream.
-pub unsafe fn fn_8006a6f0() -> u32 {
+pub unsafe fn d_audio_load_scene_snd() -> u32 {
     let handle = platform::call2(FN_8016B950_D, DAT_8006A6E0_D as u32, DAT_80427938_D as u32);
     platform::write_u32(DAT_80429D80_D, handle);
     1
@@ -1525,7 +1525,7 @@ pub unsafe fn fn_8006a6f0() -> u32 {
 ///
 /// # Confidence
 /// high - the four register moves and the tail branch are the whole body.
-pub unsafe fn fn_8006a730(a: u32, b: u32) {
+pub unsafe fn d_audio_prepare_game_bgm(a: u32, b: u32) {
     let sound = platform::read_u32(W74_SOUND_8042A4A8);
     platform::call3(FN_8019B880_D, sound, a, b);
 }
@@ -1558,7 +1558,7 @@ pub unsafe fn fn_8006a730(a: u32, b: u32) {
 /// high - the two tests and the returned `0`/`1` are literal. Note that
 /// `0x8019B9F0` is a constant `li r3,1; blr`, so the second test always
 /// succeeds today; the call is still reproduced.
-pub unsafe fn fn_8006a760() -> u32 {
+pub unsafe fn d_audio_is_loaded_scene_snd() -> u32 {
     let handle = platform::read_u32(DAT_80429D80_D) as usize;
     if handle != 0 && platform::read_u8(handle + 0x08) != 0 {
         platform::call1(FN_8016B7E0_D, handle as u32);
@@ -1601,7 +1601,7 @@ pub unsafe fn fn_8006a760() -> u32 {
 ///
 /// # Confidence
 /// high - `1 << index`, masked to a byte, ORed into the global.
-pub unsafe fn fn_8006a7d0(index: u32) {
+pub unsafe fn d_audio_pause_move(index: u32) {
     let mask = platform::read_u8(DAT_80429D84_D);
     let shift = index & 0x3F;
     let bit = if shift < 32 { (1u32 << shift) as u8 } else { 0 };
@@ -1619,7 +1619,7 @@ pub unsafe fn fn_8006a7d0(index: u32) {
 /// - Evidence: `work/ghidra/main-gb/export/8006a7f0_FUN_8006a7f0.c`
 ///
 /// # Arguments
-/// - `index`: bit number, same `slw` low-six-bit shift as [`fn_8006a7d0`].
+/// - `index`: bit number, same `slw` low-six-bit shift as [`d_audio_pause_move`].
 ///
 /// # Returns
 /// Nothing.
@@ -1632,7 +1632,7 @@ pub unsafe fn fn_8006a7d0(index: u32) {
 ///
 /// # Confidence
 /// high - the `nor`/`and` pair is exactly `mask & !(1 << index)`.
-pub unsafe fn fn_8006a7f0(index: u32) {
+pub unsafe fn d_audio_pause_off_move(index: u32) {
     let mask = platform::read_u8(DAT_80429D84_D);
     let shift = index & 0x3F;
     let bit = if shift < 32 { (1u32 << shift) as u8 } else { 0 };
@@ -1677,7 +1677,7 @@ pub unsafe fn fn_8006a7f0(index: u32) {
 /// # Confidence
 /// medium - every branch is literal, but the flag semantics (request bit
 /// layout and what `0x8006A9A0` checks) are inferred from this body.
-pub unsafe fn fn_8006a830(mut flags: u32) {
+pub unsafe fn d_audio_set_pause(mut flags: u32) {
     if platform::read_u8(DAT_80429D86_D) == 0 {
         if platform::read_u8(DAT_80429D85_D) != 0 {
             platform::call1(FN_8019C670_D, platform::read_u32(W74_SOUND_8042A4A8));
@@ -1753,7 +1753,7 @@ pub unsafe fn fn_8006a830(mut flags: u32) {
 ///
 /// # Returns
 /// `1` when the sound object reports no pending work, `0` otherwise; see
-/// [`crate::audio::ax::fn_8019d420`], which returns `1` for
+/// [`crate::audio::ax::snd_scene_mgr_is_prepare_pause_snd`], which returns `1` for
 /// `(*(u8 *)(sound + 0x30) & 0xFE) == 0` and otherwise inverts the
 /// `0x801963B0(r13 - 0x51F8)` probe.
 ///
@@ -1767,6 +1767,6 @@ pub unsafe fn fn_8006a830(mut flags: u32) {
 /// # Confidence
 /// high - both words are literal and the entry's extent is exactly 8 bytes,
 /// so the missing `blr` is the expected tail-call shape.
-pub unsafe fn fn_8006a9a0() -> u32 {
-    crate::audio::ax::fn_8019d420(platform::read_u32(W74_SOUND_8042A4A8))
+pub unsafe fn d_audio_is_prepare_pause_snd() -> u32 {
+    crate::audio::ax::snd_scene_mgr_is_prepare_pause_snd(platform::read_u32(W74_SOUND_8042A4A8))
 }

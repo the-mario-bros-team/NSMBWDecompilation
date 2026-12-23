@@ -1,0 +1,14 @@
+{
+  "name": "ArcUnk80275630Pool",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 49176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c018"
+    }
+  ]
+}

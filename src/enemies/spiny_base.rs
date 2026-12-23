@@ -1,4 +1,8 @@
-//! `daEnTogezoBase_c`: 21 functions.
+//! daEnTogezoBase_c: the shared base of the togezo (Spiny) enemies in src/enemies/spiny_base.rs, built on dEn_c.
+//! It loads the walk and paipo models, a part model and a second node, and keeps contact sensors for floor and walls.
+//! States: walk (da_en_togezo_base_initialize_state_walk enters, da_en_togezo_base_execute_state_walk updates, da_en_togezo_base_initialize_state_turn turns around), idle or fall (da_en_togezo_base_execute_state_turn), spin (da_en_togezo_base_execute_state_change_pipo), spin-out (da_en_togezo_base_execute_state_change_togezo).
+//! Start at da_en_togezo_base_create_model (asset setup) and da_en_togezo_base_execute_state_pipo (the walking update, which runs the shared physics).
+//! Turn logic lives in da_en_togezo_base_pipo_rolling and da_en_togezo_base_pipo_wall_bound; the quicksand and landing effects are da_en_togezo_base_ryusa_effect and da_en_togezo_base_landon_effect.
 //!
 //! Moved from `src/game/player.rs`, `src/ui/hud.rs` (docs/LAYOUT.md); constants
 //! and helpers they share are still there, `use`d below.
@@ -10,13 +14,17 @@ pub use from_player::*;
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
     use crate::game::player::*;
+    use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnTogezoBase};
+    use crate::platform::GuestLocal;
+    use crate::enemies::common_ag::*;
 
 
 // ---------------------------------------------------------------------------
 // 0x800408F0 - pointer-to-member forwarder
 // ---------------------------------------------------------------------------
 
-/// Pointer-to-member forwarder: calls `0x802DCBFC` with `second` duplicated.
+/// Forwards a member-function call on the second argument, passing the first argument on. It is a
+/// plain thunk with no game behaviour of its own.
 ///
 /// # Original
 /// - Ghidra: `FUN_800408F0` at `0x800408F0` (48 bytes)
@@ -42,7 +50,7 @@ mod from_player {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `first` and forwards `second` as the receiver.
-pub unsafe fn fn_800408f0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_togezo_base_finalize_state(first: u32, second: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -53,23 +61,18 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnTogezoBase};
+    use crate::platform::GuestLocal;
+    use crate::enemies::common_ag::*;
 
 
 // ---------------------------------------------------------------------------
 // Scene build
 // ---------------------------------------------------------------------------
 
-/// Builds the `togezo` scene after construction.
-///
-/// Sequence, in original order:
-/// 1. [`fn_8003dcd0`] (archive/model setup);
-/// 2. [`fn_800381b0`] with the literal operands `"togezo"`, `"g3d/togezo.brres"`
-///    (`0x80306388`), `"togezo_shell"` (`0x8030639C`), `0` and the `0.0f` at
-///    `r2 - 0x79C0`;
-/// 3. the `u16` at `+0x102` receives `TABLE_SDA2_79C4[+0x348]` (`lhax`);
-/// 4. the field block `+0x318..+0x324`, `+0xD0..+0xFC`, `+0x120`, `+0x518`
-///    (`8`) and `+0x894` (`2`) is written;
-/// 5. virtual slot `+0x300` of `+0x60` runs with `this` in `r3`.
+/// Sets up the spiny after construction: builds the togezo scene, sets the visible size, center,
+/// speed target and scale, sets the 0x200 flag, picks the start angle from the facing, and runs the
+/// class's init hook.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003dbd0` at `0x8003DBD0` (228 bytes)
@@ -100,10 +103,14 @@ mod from_hud {
 /// (`r4 = r13-0x7DB0`, `r5 = 0x80306388`, `r6 = 0x8030639C`, `r7 = 0`, `f1` =
 /// `0.0f`), the `lhax` from `r2-0x79C4 + idx*2`, all eighteen stores and the
 /// `bcctr` through `+0x300` are explicit.
-pub unsafe fn fn_8003dbd0(this: usize) -> u32 {
-    platform::in_frame(0x8003_DCD0u32, || fn_8003dcd0(this));
+pub unsafe fn da_en_togezo_base_create(this: usize) -> u32 {
+    let tog = DaEnTogezoBase::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    platform::in_frame(0x8003_DCD0u32, || da_en_togezo_base_create_model(this));
 
-    platform::in_frame(0x8003_81B0u32, || fn_800381b0(
+    platform::in_frame(0x8003_81B0u32, || da_en_shell_create_shell(
         this,
         p32(S_TOGEZO_ARCHIVE_C),
         p32(S_G3D_TOGEZO_BRRES_C),
@@ -112,53 +119,38 @@ pub unsafe fn fn_8003dbd0(this: usize) -> u32 {
         read_f32(F32_SDA2_79C0_C),
     ));
 
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(read_f32(F32_SDA2_79C0_C));
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(read_f32(F32_SDA2_79BC_C));
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_x(read_f32(F32_SDA2_79B8_C));
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_y(read_f32(F32_SDA2_79B8_C));
+    act.visible_offset().set_x(read_f32(F32_SDA2_79C0_C));
+    act.visible_offset().set_y(read_f32(F32_SDA2_79BC_C));
+    act.visible_size().set_x(read_f32(F32_SDA2_79B8_C));
+    act.visible_size().set_y(read_f32(F32_SDA2_79B8_C));
 
-    let flags = crate::game::layouts::DBaseActor::at(this as usize).flags_120() | 0x200;
-    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(flags);
+    let flags = body.flags_120() | 0x200;
+    body.set_flags_120(flags);
 
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_x(read_f32(F32_SDA2_79C0_C));
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_y(read_f32(F32_SDA2_79B4_C));
-    crate::game::layouts::DBaseActor::at(this as usize).center_offset().set_z(read_f32(F32_SDA2_79C0_C));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(F32_SDA2_79C0_C));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(F32_SDA2_79B0_C));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(read_f32(F32_SDA2_79C0_C));
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(read_f32(F32_SDA2_79AC_C));
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(read_f32(F32_SDA2_79AC_C));
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(read_f32(F32_SDA2_79AC_C));
+    body.center_offset().set_x(read_f32(F32_SDA2_79C0_C));
+    body.center_offset().set_y(read_f32(F32_SDA2_79B4_C));
+    body.center_offset().set_z(read_f32(F32_SDA2_79C0_C));
+    body.speed_target().set_x(read_f32(F32_SDA2_79C0_C));
+    body.speed_target().set_y(read_f32(F32_SDA2_79B0_C));
+    body.speed_target().set_z(read_f32(F32_SDA2_79C0_C));
+    body.scale().set_x(read_f32(F32_SDA2_79AC_C));
+    body.scale().set_y(read_f32(F32_SDA2_79AC_C));
+    body.scale().set_z(read_f32(F32_SDA2_79AC_C));
 
     // observed: `lhax` - the halfword is sign-extended into r5, but only its
     // low 16 bits are stored, so the `u16` read is bit-identical.
-    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_SDA2_79C4_C + index * 2)) as i16);
+    let index = act.facing() as usize;
+    body.angle().set_y((platform::read_u16(TABLE_SDA2_79C4_C + index * 2)) as i16);
 
-    platform::write_u32(this + 0x518, 8);
-    platform::write_u16(this + 0x894, 2);
+    en.set_unk_518(8);
+    tog.set_unk_894(2);
 
     platform::call1(vtable_method(this, 0x60, 0x300), p32(this));
     1
 }
 
-/// Loads the two `togezo` BRRES archives and binds four model/animation
-/// records.
-///
-/// Sequence, in original order:
-/// 1. `0x800690C0(+0x7DC, -1, *(0x80377C48), 0, 0x20)` clears the name buffer;
-/// 2. `0x800DF180(*(r13 - 0x5648) + 4, "togezo", "g3d/togezo.brres")` stores the
-///    archive handle at `+0x7F8`;
-/// 3. `0x80239E30(+0x7F8, "walk")` resolves the model,
-///    `0x80169D90(+0x7FC, &model, +0x7DC, 0x20, 1, 0)` binds it and
-///    `0x80064BD0(+0x7FC)` applies it;
-/// 4. `0x8023A0B0(+0x7F8, "paipo")` resolves the clip and
-///    `0x801650D0(+0x83C, &model, &clip, +0x7DC, 0)` binds it;
-/// 5. `0x800DF180(*(r13 - 0x5648) + 4, "paipo", "g3d/paipo.brres")` stores the
-///    second archive handle at `+0x874`;
-/// 6. `0x80239E30(+0x874, "paipo")`, `0x8016A3A0(+0x878, &model, +0x7DC,
-///    0x20, 1, 0)` and `0x80064BD0(+0x878)`;
-/// 7. `0x800690E0(+0x7DC)` detaches the buffer.
+/// Loads the two togezo archives and binds the walk model to the part model and the paipo model to
+/// the second node, using the heap for the work area.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003dcd0` at `0x8003DCD0` (292 bytes)
@@ -191,92 +183,83 @@ pub unsafe fn fn_8003dbd0(this: usize) -> u32 {
 /// `+0x874`, `+2168` = `+0x878`, the `0x20`/`1`/`0` immediates and the three
 /// string addresses) are literal; the record roles are `// inferred:` from the
 /// `0x80037D20..0x800381B0` band in wave 207.
-pub unsafe fn fn_8003dcd0(this: usize) {
+pub unsafe fn da_en_togezo_base_create_model(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
     platform::call5(
-        FN_800690C0,
-        p32(this + 0x7DC),
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        p32(tog.heap_addr() as usize),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48 as usize),
+        platform::read_u32(GAME_HEAP as usize),
         0,
         0x20,
     );
 
     let first_archive = platform::call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(SDA_BASE - 0x5648).wrapping_add(4),
         p32(S_TOGEZO_ARCHIVE_C),
         p32(S_G3D_TOGEZO_BRRES_C),
     );
-    platform::write_u32(this + 0x7F8, first_archive);
+    platform::write_u32(tog.res_file_addr() as usize, first_archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x7F8), p32(S_TOGEZO_MODEL_WALK_C)));
+    let mut model = GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(tog.res_file_addr() as usize), p32(S_TOGEZO_ARCHIVE_C)));
     platform::call6(
-        FN_80169D90,
-        p32(this + 0x7FC),
+        MDL_CREATE,
+        p32(tog.part_model_addr() as usize),
         p32(model.as_mut_ptr() as usize),
-        p32(this + 0x7DC),
+        p32(tog.heap_addr() as usize),
         0x20,
         1,
         0,
     );
-    platform::call1(FN_80064BD0, p32(this + 0x7FC));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(tog.part_model_addr() as usize));
 
-    let mut clip = crate::platform::GuestLocal::new(platform::call2(
-        FN_8023A0B0,
-        p32(this + 0x7F8),
-        p32(S_TOGEZO_ARCHIVE_PAIPO_C),
+    let mut clip = GuestLocal::new(platform::call2(
+        RES_FILE_GET_RES_ANM_CHR,
+        p32(tog.res_file_addr() as usize),
+        p32(S_TOGEZO_MODEL_WALK_C),
     ));
     platform::call5(
-        FN_801650D0,
-        p32(this + 0x83C),
+        ANM_CHR_CREATE,
+        p32(tog.clip_anm_addr() as usize),
         p32(model.as_mut_ptr() as usize),
         p32(clip.as_mut_ptr() as usize),
-        p32(this + 0x7DC),
+        p32(tog.heap_addr() as usize),
         0,
     );
 
     let second_archive = platform::call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(SDA_BASE - 0x5648).wrapping_add(4),
         p32(S_TOGEZO_ARCHIVE_PAIPO_C),
         p32(S_G3D_PAIPO_BRRES_C),
     );
-    platform::write_u32(this + 0x874, second_archive);
+    platform::write_u32(tog.res_file_paipo_addr() as usize, second_archive);
 
-    let mut second_model = crate::platform::GuestLocal::new(platform::call2(
-        FN_80239E30,
-        p32(this + 0x874),
+    let mut second_model = GuestLocal::new(platform::call2(
+        RES_FILE_GET_RES_MDL,
+        p32(tog.res_file_paipo_addr() as usize),
         p32(S_TOGEZO_ARCHIVE_PAIPO_C),
     ));
     platform::call6(
         FN_8016A3A0_C,
-        p32(this + 0x878),
+        p32(tog.leaf_addr() as usize),
         p32(second_model.as_mut_ptr() as usize),
-        p32(this + 0x7DC),
+        p32(tog.heap_addr() as usize),
         0x20,
         1,
         0,
     );
-    platform::call1(FN_80064BD0, p32(this + 0x878));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(tog.leaf_addr() as usize));
 
-    platform::call1(FN_800690E0, p32(this + 0x7DC));
+    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(tog.heap_addr() as usize));
 }
 
 // ===========================================================================
 // Pose builders
 // ===========================================================================
 
-/// Copies the scene position and angle triple into the `+0x878` sprite pose.
-///
-/// Sequence (observed):
-/// 1. read `position = (+0xAC, +0xB0, +0xB4)` and `angles = (+0x100, +0x102,
-///    +0x104)`;
-/// 2. `0x80064AF0(position, angles, 1)` normalises the angle triple in place;
-/// 3. `0x801C0BD0(x, y, z, this + 0x7C)` writes the base matrix;
-/// 4. the normalised angles are written back through the three single-angle
-///    helpers, in the order `+0x102` (Y), `+0x100` (Z), `+0x104` (X);
-/// 5. the pose is bound to the `+0x878` node together with the
-///    `+0x464..+0x46C` source vector, and `0x8016A1A0(node, 0)` closes it.
+/// Updates the second node's transform from the actor's position, angles and boyo scale.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003dfd0` at `0x8003DFD0` (244 bytes)
@@ -299,75 +282,68 @@ pub unsafe fn fn_8003dcd0(this: usize) {
 /// part is the role of the three single-angle helpers, taken from their own
 /// exports (`0x8016EDD0`/`0x8016ECB0`/`0x8016EEF0` each multiply a rotation
 /// matrix from one angle).
-pub unsafe fn fn_8003dfd0(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+pub unsafe fn da_en_togezo_base_calc_paipo_mdl(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let en = DEn::at(this);
+    let body = DBaseActor::at(this);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
+    let mut angles = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     let position_ptr = position.as_mut_ptr() as usize;
     let angles_ptr = angles.as_mut_ptr() as usize;
 
-    platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
+    platform::call3(D_ACTOR_CHANGE_POS_ANGLE, p32(position_ptr), p32(angles_ptr), 1);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
     // observed: `+0x102` first, then `+0x100`, then `+0x104`.
-    let mut second = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut second = GuestLocal::new([angles[1]]);
     platform::call2(
-        FN_8016EDD0,
-        p32(this + 0x7C),
+        M_MTX_YROT_M,
+        p32(body.matrix_addr() as usize),
         p32(second.as_mut_ptr() as usize),
     );
-    let mut first = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut first = GuestLocal::new([angles[0]]);
     platform::call2(
-        FN_8016ECB0,
-        p32(this + 0x7C),
+        M_MTX_XROT_M,
+        p32(body.matrix_addr() as usize),
         p32(first.as_mut_ptr() as usize),
     );
-    let mut third = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut third = GuestLocal::new([angles[2]]);
     platform::call2(
-        FN_8016EEF0,
-        p32(this + 0x7C),
+        M_MTX_ZROT_M,
+        p32(body.matrix_addr() as usize),
         p32(third.as_mut_ptr() as usize),
     );
 
-    platform::call2(FN_8016A170, p32(this + 0x878), p32(this + 0x7C));
-    let source = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DEn::at(this as usize).boyo_scale().x(),
-        crate::game::layouts::DEn::at(this as usize).boyo_scale().y(),
-        crate::game::layouts::DEn::at(this as usize).boyo_scale().z(),
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(tog.leaf_addr() as usize), p32(body.matrix_addr() as usize));
+    let source = GuestLocal::new([
+        en.boyo_scale().x(),
+        en.boyo_scale().y(),
+        en.boyo_scale().z(),
     ]);
     platform::call2(
-        FN_8016A150,
-        p32(this + 0x878),
+        SCN_LEAF_SET_SCALE,
+        p32(tog.leaf_addr() as usize),
         p32(source.as_ptr() as usize),
     );
-    platform::call2(FN_8016A1A0, p32(this + 0x878), 0);
+    platform::call2(SCN_LEAF_CALC, p32(tog.leaf_addr() as usize), 0);
 }
 
-/// Builds the `+0x7FC` sprite pose and post-multiplies two `+/-6` translations.
-///
-/// This is the larger sibling of [`fn_8003dfd0`]; on top of the base matrix
-/// and the angle writes it emits two translation matrices with
-/// `0x801C0BD0` and concatenates each into the pose with
-/// `0x801C0540(pose, scratch, pose)`:
-///
-/// - `(0.0, 6.0, 0.0)` between the Y and Z angle writes,
-/// - `(0.0, -6.0, 0.0)` after the Z angle write.
-///
-/// The angle order here is `+0x102`, `+0x104`, then `+0x100`, and the pose is
-/// bound to `+0x7FC` instead of `+0x878`.
+/// Updates the part model's transform from the actor's position and angles, with the lift and sink
+/// offsets applied before the X rotation, and sets its scale.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e0d0` at `0x8003E0D0` (316 bytes)
@@ -392,103 +368,101 @@ pub unsafe fn fn_8003dfd0(this: usize) {
 /// high - the two constants, the two concatenations and the angle order are
 /// literal; `0x801C0BD0` is documented by its own export as a 12-word matrix
 /// writer.
-pub unsafe fn fn_8003e0d0(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
+pub unsafe fn da_en_togezo_base_calc_togezo_mdl(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let en = DEn::at(this);
+    let body = DBaseActor::at(this);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16),
-        (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16),
+    let mut angles = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     let position_ptr = position.as_mut_ptr() as usize;
     let angles_ptr = angles.as_mut_ptr() as usize;
 
-    platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
+    platform::call3(D_ACTOR_CHANGE_POS_ANGLE, p32(position_ptr), p32(angles_ptr), 1);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
-    let mut second = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut second = GuestLocal::new([angles[1]]);
     platform::call2(
-        FN_8016EDD0,
-        p32(this + 0x7C),
+        M_MTX_YROT_M,
+        p32(body.matrix_addr() as usize),
         p32(second.as_mut_ptr() as usize),
     );
-    let mut third = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut third = GuestLocal::new([angles[2]]);
     platform::call2(
-        FN_8016EEF0,
-        p32(this + 0x7C),
+        M_MTX_ZROT_M,
+        p32(body.matrix_addr() as usize),
         p32(third.as_mut_ptr() as usize),
     );
 
-    let mut lift = crate::platform::GuestLocal::new( [0.0f32; 12]);
+    let mut lift = GuestLocal::new([0.0f32; 12]);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         read_f32(F32_SDA2_79C0_D),
         read_f32(F32_SDA2_79B4_D),
         read_f32(F32_SDA2_79C0_D),
         p32(lift.as_mut_ptr() as usize),
     );
     platform::call3(
-        FN_801C0540,
-        p32(this + 0x7C),
+        PSMTX_CONCAT,
+        p32(body.matrix_addr() as usize),
         p32(lift.as_ptr() as usize),
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
-    let mut first = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut first = GuestLocal::new([angles[0]]);
     platform::call2(
-        FN_8016ECB0,
-        p32(this + 0x7C),
+        M_MTX_XROT_M,
+        p32(body.matrix_addr() as usize),
         p32(first.as_mut_ptr() as usize),
     );
 
-    let mut sink = crate::platform::GuestLocal::new( [0.0f32; 12]);
+    let mut sink = GuestLocal::new([0.0f32; 12]);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         read_f32(F32_SDA2_79C0_D),
         read_f32(F32_SDA2_79A8_D),
         read_f32(F32_SDA2_79C0_D),
         p32(sink.as_mut_ptr() as usize),
     );
     platform::call3(
-        FN_801C0540,
-        p32(this + 0x7C),
+        PSMTX_CONCAT,
+        p32(body.matrix_addr() as usize),
         p32(sink.as_ptr() as usize),
-        p32(this + 0x7C),
+        p32(body.matrix_addr() as usize),
     );
 
-    platform::call2(FN_8016A170, p32(this + 0x7FC), p32(this + 0x7C));
-    let source = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DEn::at(this as usize).boyo_scale().x(),
-        crate::game::layouts::DEn::at(this as usize).boyo_scale().y(),
-        crate::game::layouts::DEn::at(this as usize).boyo_scale().z(),
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(tog.part_model_addr() as usize), p32(body.matrix_addr() as usize));
+    let source = GuestLocal::new([
+        en.boyo_scale().x(),
+        en.boyo_scale().y(),
+        en.boyo_scale().z(),
     ]);
     platform::call2(
-        FN_8016A150,
-        p32(this + 0x7FC),
+        SCN_LEAF_SET_SCALE,
+        p32(tog.part_model_addr() as usize),
         p32(source.as_ptr() as usize),
     );
-    platform::call2(FN_8016A1A0, p32(this + 0x7FC), 0);
+    platform::call2(SCN_LEAF_CALC, p32(tog.part_model_addr() as usize), 0);
 }
 
 // ===========================================================================
 // Tail forwards
 // ===========================================================================
 
-/// Tail-forwards `this + 0x7FC` to virtual slot `+0x14`.
-///
-/// The original is four instructions: `lwzu r12,0x7FC(r3)` (which also updates
-/// `r3` to `this + 0x7FC`), `lwz r12,0x14(r12)`, `mtspr ctr,r12`,
-/// `bcctr`. It therefore *returns* whatever the slot returns; the export types
-/// it `void` only because Ghidra treats the indirect jump as a call.
+/// Returns the result of the part model's state check (vtable slot +0x14).
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e210` at `0x8003E210` (16 bytes)
@@ -511,14 +485,14 @@ pub unsafe fn fn_8003e0d0(this: usize) {
 /// medium - the four instructions and the receiver update are literal, and the
 /// `u32` return is required by the `bcctr`; the meaning of slot `+0x14` and the
 /// choice to keep the forwarded result are inferred.
-pub unsafe fn fn_8003e210(this: usize) -> u32 {
-    let node = this + 0x7FC;
+pub unsafe fn da_en_togezo_base_draw_togezo(this: usize) -> u32 {
+    let tog = DaEnTogezoBase::at(this);
+    let node = tog.part_model_addr() as usize;
     let method = vtable_method(node, 0, 0x14);
     platform::call1(method, p32(node))
 }
 
-/// Tail-forwards `this + 0x878` to virtual slot `+0x14`; the twin of
-/// [`fn_8003e210`] for the other sprite node.
+/// Returns the result of the second node's state check (vtable slot +0x14).
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e220` at `0x8003E220` (16 bytes)
@@ -538,10 +512,11 @@ pub unsafe fn fn_8003e210(this: usize) -> u32 {
 /// function taking the node pointer.
 ///
 /// # Confidence
-/// medium - byte-for-byte the same shape as [`fn_8003e210`] with the other
+/// medium - byte-for-byte the same shape as [`da_en_togezo_base_draw_togezo`] with the other
 /// offset; the same slot-role and tail-return inference applies.
-pub unsafe fn fn_8003e220(this: usize) -> u32 {
-    let node = this + 0x878;
+pub unsafe fn da_en_togezo_base_draw_paipo(this: usize) -> u32 {
+    let tog = DaEnTogezoBase::at(this);
+    let node = tog.leaf_addr() as usize;
     let method = vtable_method(node, 0, 0x14);
     platform::call1(method, p32(node))
 }
@@ -550,15 +525,8 @@ pub unsafe fn fn_8003e220(this: usize) -> u32 {
 // Terrain probes and effect spawns
 // ===========================================================================
 
-/// Reports whether the terrain under the actor is sinking sand.
-///
-/// `0x80070CB0(+0x1EC)` first gates the probe: while the collision/terrain
-/// record reports none of mask `0x1FE000`, the answer is `0`. Otherwise the
-/// body resolves the offset position with `0x8006CED0` and performs the same
-/// two cell lookups as the quicksand body at `0x800275F0`:
-/// `0x80070BA0(x, y, +0x38F)` and `0x80070BF0(x, y, +0x38F)`. The answer is
-/// `1` only when the first word has bit 15 set **and** bits 16..23 of the
-/// second word are `3`.
+/// Reports whether the spiny is standing on a floor of the kind that counts as a platform for it:
+/// the probe under its center must report the flag bit and the kind value 3 on its layer.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e350` at `0x8003E350` (144 bytes)
@@ -582,30 +550,26 @@ pub unsafe fn fn_8003e220(this: usize) -> u32 {
 /// high - the gate, the two lookups and both bit tests are literal; the
 /// "sinking sand" wording comes from the caller's effect names, not from this
 /// body.
-pub unsafe fn fn_8003e350(this: usize) -> bool {
-    if platform::call1(FN_80070CB0_D, p32(this + 0x1EC)) == 0 {
+pub unsafe fn da_en_togezo_base_check_ryusa(this: usize) -> bool {
+    let act = DActor::at(this);
+    if platform::call1(FN_80070CB0_D, p32(act.bc().addr as usize)) == 0 {
         return false;
     }
 
-    let mut probe = crate::platform::GuestLocal::new( [0.0f32; 2]);
+    let mut probe = GuestLocal::new([0.0f32; 2]);
     platform::call2(
-        FN_8006CED0,
+        D_BASE_ACTOR_GET_CENTER_POS,
         p32(probe.as_mut_ptr() as usize),
         p32(this),
     );
-    let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
-    let flag_word = call_2f_1u(FN_80070BA0, probe[0], probe[1], selector);
-    let cell_word = call_2f_1u(FN_80070BF0, probe[0], probe[1], selector);
+    let selector = act.layer() as u32;
+    let flag_word = call_2f_1u(D_BC_GET_UNIT_TYPE, probe[0], probe[1], selector);
+    let cell_word = call_2f_1u(D_BC_GET_UNIT_KIND, probe[0], probe[1], selector);
 
     (flag_word & 0x8000) != 0 && ((cell_word >> 16) & 0xFF) == 3
 }
 
-/// Spawns the `"Wm_en_quicksand"` effect at the offset position.
-///
-/// `0x8006CED0(+0xD0..+0xD8 offset, this)` produces the `(x, y)` pair, the
-/// third component is the `SDA2 - 0x79A4` (`5500.0f`) plane, and the resulting
-/// vector is offered to virtual slot `+0xA0` of the `+0x89C` dispatcher as
-/// `(dispatcher, "Wm_en_quicksand", 0, vector, 0, 0)`.
+/// Spawns the quicksand effect at the actor's center through the effect object's create slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e3e0` at `0x8003E3E0` (120 bytes)
@@ -630,18 +594,19 @@ pub unsafe fn fn_8003e350(this: usize) -> bool {
 /// literal; `// inferred:` the dispatch role is taken from the string and from
 /// the identical `0x8016C890` spawns in this band, and the meaning of the
 /// three zero operands is unknown.
-pub unsafe fn fn_8003e3e0(this: usize) {
+pub unsafe fn da_en_togezo_base_ryusa_effect(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
     // observed: 0x8006CED0 stores three floats (`stfs 0x8/0x4/0x0`), so the slot is
     // 12 bytes.
-    let mut offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
+    let mut offset = GuestLocal::new([0.0f32; 3]);
     platform::call2(
-        FN_8006CED0,
+        D_BASE_ACTOR_GET_CENTER_POS,
         p32(offset.as_mut_ptr() as usize),
         p32(this),
     );
-    let point = crate::platform::GuestLocal::new( [offset[0], offset[1], read_f32(F32_SDA2_79A4_D)]);
+    let point = GuestLocal::new([offset[0], offset[1], read_f32(F32_SDA2_79A4_D)]);
 
-    let object = this + 0x89C;
+    let object = tog.effect_addr() as usize;
     let method = vtable_method(object, 0, 0xA0);
     platform::call6(
         method,
@@ -654,21 +619,8 @@ pub unsafe fn fn_8003e3e0(this: usize) {
     );
 }
 
-/// Lazily fills the three `12`-byte spawn records and emits one of them.
-///
-/// Initialisation (once, behind the `r13 - 0x5A10` byte):
-/// `0x80353ED8[0x00..0x14] = 1.15f` (six words, records 0 and 1) and
-/// `0x80353ED8[0x18..0x20] = 1.0f` (record 2).
-///
-/// Per call, with `i = +0x77C`:
-/// - `record[0] = 0.0f`;
-/// - `record[1..3] = (+0xAC, +0xB0 - 0x802EE834[i], +0xB4)`;
-/// - `record[4..6] = 0x80353ED8[i]` (three floats);
-/// - `record[7..14] = 0.0f`.
-///
-/// `0x800B8700(+0x484, record, 1)` consumes the 60-byte record, its answer is
-/// returned, and `0x802DCA98(record, 0x80024C20, 0x3C, 1)` then runs the
-/// element destructor once over it.
+/// Fills the shared wave tables once, then computes the wave record for the current wave index from
+/// the position and hands it to a helper object of the actor, returning that helper's result.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e6e0` at `0x8003E6E0` (356 bytes)
@@ -692,8 +644,10 @@ pub unsafe fn fn_8003e3e0(this: usize) {
 /// high - the lazy guard, the nine store values, the index scaling, all fifteen
 /// record words and both calls are literal. `0x80024C20` is the same
 /// "destroy if count > 0" element callback already translated as
-/// [`fn_80024c20`].
-pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
+/// [`d_ice_info_destruct`].
+pub unsafe fn da_en_togezo_base_create_ice_actor(this: usize) -> u32 {
+    let tog = DaEnTogezoBase::at(this);
+    let body = DBaseActor::at(this);
     if platform::read_u8(G_SDA_5A10_D) == 0 {
         let outer = read_f32(F32_SDA2_79A0_D);
         let inner = read_f32(F32_SDA2_79AC_D);
@@ -706,14 +660,14 @@ pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
         platform::write_u8(G_SDA_5A10_D, 1);
     }
 
-    let index = platform::read_u32(this + 0x77C) as usize;
+    let index = tog.wave_index() as usize;
     let stored = DAT_80353ED8_D + index * 12;
 
-    let mut record = crate::platform::GuestLocal::new( [0.0f32; 15]);
+    let mut record = GuestLocal::new([0.0f32; 15]);
     record[0] = 0.0;
-    record[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    record[2] = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(DAT_802EE834_D + index * 4);
-    record[3] = crate::game::layouts::DBaseActor::at(this as usize).pos().z();
+    record[1] = body.pos().x();
+    record[2] = body.pos().y() - read_f32(DAT_802EE834_D + index * 4);
+    record[3] = body.pos().z();
     record[4] = read_f32(stored);
     record[5] = read_f32(stored + 4);
     record[6] = read_f32(stored + 8);
@@ -725,7 +679,7 @@ pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
         1,
     );
     call4(
-        FN_802DCA98,
+        DESTROY_ARR,
         p32(record.as_ptr() as usize),
         p32(FN_80024C20_D),
         0x3C,
@@ -738,13 +692,8 @@ pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
 // Per-frame angle, facing and landing smoke
 // ===========================================================================
 
-/// Advances the `+0x88C` accumulator and adds the previous step to `+0x100`.
-///
-/// The step is `trunc(4096.0 * |0.5 * +0xE8|)`, clamped above at `0x400`.
-/// `old = (i16)+0x88C` and `limit = |old|` (`0x802DE514`). While
-/// `step < limit` the accumulator grows by `0x20` and the **old** value is the
-/// step actually added; otherwise the accumulator is cleared and `step`
-/// itself is added. The chosen value is added to the `+0x100` angle word.
+/// Advances the body's turn angle: the speed sets a step (capped at 0x400), the turn accumulator
+/// grows by 0x20 until it reaches the step, and the step is added to the angle.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e850` at `0x8003E850` (172 bytes)
@@ -767,36 +716,34 @@ pub unsafe fn fn_8003e6e0(this: usize) -> u32 {
 /// high - the two constants, the clamp, the signed compare and the two paths
 /// are literal. `// inferred:` the `f32 -> i32` host cast is Rust's
 /// truncation, matching `fctiwz` for the in-range values this actor produces.
-pub unsafe fn fn_8003e850(this: usize) {
+pub unsafe fn da_en_togezo_base_pipo_rolling(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let body = DBaseActor::at(this);
     let scaled = read_f32(F32_SDA2_7998_D)
-        * (read_f32(F32_SDA2_799C_D) * crate::game::layouts::DBaseActor::at(this as usize).speed().x()).abs();
-    let mut step = scaled as i32;
+        * (read_f32(F32_SDA2_799C_D) * body.speed().x()).abs();
+    // `fctiwz` gives i32::MIN for NaN.
+    let mut step = if scaled.is_nan() { i32::MIN } else { scaled as i32 };
     if step > 0x400 {
         step = 0x400;
     }
 
-    let old = platform::read_u16(this + 0x88C) as i16;
-    let limit = platform::call1(FN_802DE514, old as i32 as u32) as i32;
+    let old = tog.turn_accum();
+    let limit = platform::call1(ABS, old as i32 as u32) as i32;
 
     let added = if step < limit {
-        platform::write_u16(this + 0x88C, old.wrapping_add(0x20) as u16);
+        tog.set_turn_accum((old.wrapping_add(0x20)) as i16);
         old as i32
     } else {
-        platform::write_u16(this + 0x88C, 0);
+        tog.set_turn_accum(0);
         step
     };
 
-    let angle = crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle.wrapping_add(added as i16 as u16)) as i16);
+    let angle = body.angle().x() as u16;
+    body.angle().set_x((angle.wrapping_add(added as i16 as u16)) as i16);
 }
 
-/// Flips the facing toggle, selects the matching angle and negates two scales.
-///
-/// `toggle = +0x348 ^ 1` is stored back; `+0x102` receives
-/// `TABLE_SDA2_ANGLE_PAIR_D[toggle]` (`+12000` for `0`, `-12000` for `1`); and
-/// both `+0xF4` and `+0xE8` are sign-flipped in place. The driver at
-/// `0x8003EDD0` calls this when a direction bit changes, which is where the
-/// "facing flip" reading comes from.
+/// Turns the spiny around: flips facing, sets the body angle from the table for the new facing, and
+/// negates the target and current X speed.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003e900` at `0x8003E900` (56 bytes)
@@ -818,25 +765,20 @@ pub unsafe fn fn_8003e850(this: usize) {
 /// # Confidence
 /// high - the `xori`, the half-word table load, the store order and both
 /// `fneg`s are literal.
-pub unsafe fn fn_8003e900(this: usize) {
-    let toggle = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
+pub unsafe fn da_en_togezo_base_pipo_wall_bound(this: usize) {
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let toggle = act.facing() ^ 1;
     let angle = platform::read_u16(TABLE_SDA2_ANGLE_PAIR_D + toggle as usize * 2);
 
-    crate::game::layouts::DActor::at(this as usize).set_facing(toggle);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((angle) as i16);
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed_target().x());
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
+    act.set_facing(toggle);
+    body.angle().set_y(angle as i16);
+    body.speed_target().set_x(-body.speed_target().x());
+    body.speed().set_x(-body.speed().x());
 }
 
-/// Probes the landing cell and spawns the sink or normal landing smoke.
-///
-/// `offset` is added to `+0xB0`; the probe point is `(+0xAC, y + offset -
-/// 8.0f, 5500.0f)`. The first two components (with the same `-8.0f`) are
-/// offered to `0x80070BA0` and `0x80070BF0` with the selector byte `+0x38F`.
-/// The sinking-smoke name is chosen when the `+0x1EC` record's animation id
-/// (`0x80070720`, low 16 bits) is `0xC`, or when the first lookup has bit 15
-/// set and bits 16..23 of the second are `3`; otherwise the normal
-/// `"Wm_en_landsmoke_s"` is used. `0x8016C890(name, 0, point, 0, 0)` spawns it.
+/// Spawns a landing puff at the actor's feet, using the sinking variant on a sinking floor or on
+/// floor kind 0xC.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003eb50` at `0x8003EB50` (232 bytes)
@@ -861,17 +803,18 @@ pub unsafe fn fn_8003e900(this: usize) {
 /// high - both names, the `0xC` / bit-15 / type-3 condition, the `-8.0f`
 /// adjustment and the five spawn operands are literal. `0x80024DE0` is the
 /// same effect pair without the probe, already translated as [`da_en_bros_base_landon_effect`].
-pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + offset;
-    let point = crate::platform::GuestLocal::new( [x, y, read_f32(F32_SDA2_79A4_D)]);
+pub unsafe fn da_en_togezo_base_landon_effect(offset: f32, this: usize) {
+    let pos = DBaseActor::at(this).pos();
+    let x = pos.x();
+    let y = pos.y() + offset;
+    let point = GuestLocal::new([x, y, read_f32(F32_SDA2_79A4_D)]);
 
     let probe_y = y - read_f32(F32_SDA2_79BC_D);
     let selector = crate::game::layouts::DActor::at(this as usize).layer() as u32;
-    let flag_word = call_2f_1u(FN_80070BA0, x, probe_y, selector);
-    let cell_word = call_2f_1u(FN_80070BF0, x, probe_y, selector);
+    let flag_word = call_2f_1u(D_BC_GET_UNIT_TYPE, x, probe_y, selector);
+    let cell_word = call_2f_1u(D_BC_GET_UNIT_KIND, x, probe_y, selector);
 
-    let kind = platform::call1(FN_80070720, p32(this + 0x1EC)) & 0xFFFF;
+    let kind = platform::call1(D_BC_GET_FOOT_ATTR, p32(this + 0x1EC)) & 0xFFFF;
     let sinking =
         kind == 0xC || ((flag_word & 0x8000) != 0 && ((cell_word >> 16) & 0xFF) == 3);
     let name = if sinking {
@@ -881,7 +824,7 @@ pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
     };
 
     platform::call5(
-        FN_8016C890,
+        M_EF_CREATE_EFFECT,
         p32(name),
         0,
         p32(point.as_ptr() as usize),
@@ -890,8 +833,9 @@ pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
     );
 }
 
-/// Base-class frame: base update chain, contact-flag release, lift reset, the
-/// side-mask speed flip, the airborne timer and the one-shot sound/idle reset.
+/// Per-frame update for the walking spiny: runs the common physics, handles the contact flags,
+/// turns around at walls and ledges, plays the one-shot sound on the first landing, and sets the
+/// air timer to 12 while the spiny is not on the ground.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003edd0` at `0x8003EDD0` (568 bytes)
@@ -922,54 +866,58 @@ pub unsafe fn fn_8003eb50(offset: f32, this: usize) {
 /// meaning of the `+0x274` bits, of `+0x898` and of the two descriptors is not
 /// identified, and the `+0x102` store is reproduced from the `lhzx` on the
 /// `{12000, -12000}` table.
-pub unsafe fn fn_8003edd0(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_pipo(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     // observed 0x8003EDE8/0x8003F5F4: `bl 0x8006CD90` with r3 = this (it clamps
     // `+0xE8`/`+0xF4`/`+0x11C` through that pointer).
     platform::call1(FN_8006CD90_E, p32(this));
     platform::call1(FN_8006CE70_E, p32(this));
-    platform::call1(FN_800955F0, p32(this));
+    platform::call1(D_EN_POS_MOVE, p32(this));
     platform::call1(FN_8003E850_E, p32(this));
     platform::call1(FN_80096F60_E, p32(this));
     platform::call2(
-        FN_8006EF40,
-        p32(this + 0x1EC),
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        D_BC_CHECK_HEAD,
+        p32(act.bc().addr as usize),
+        act.bc().unk_88(),
     );
     platform::call1(FN_80097050_E, p32(this));
 
-    if platform::read_u32(this + 0x614) & 0x8000_0000 != 0 {
-        if crate::game::layouts::DActor::at(this as usize).bc().unk_88() == 0 {
+    if tog.contact_a_flags() & 0x8000_0000 != 0 {
+        if act.bc().unk_88() == 0 {
             for slot in [0x614usize, 0x620, 0x630] {
                 let value = platform::read_u32(this + slot) & 0x7FFF_FFFF;
                 platform::write_u32(this + slot, value);
             }
             platform::call5(
-                FN_8006D090,
-                p32(this + 0x1EC),
+                D_BC_SET,
+                p32(act.bc().addr as usize),
                 p32(this),
                 p32(this + 0x620),
                 p32(this + 0x614),
                 p32(this + 0x630),
             );
         } else {
-            crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(0);
+            act.bc().set_unk_88(0);
         }
     }
 
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x3C00_0000 != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_79C0_E));
+    if act.bc().unk_88() & 0x3C00_0000 != 0 {
+        body.speed().set_y(read_f32(F32_SDA2_79C0_E));
     }
 
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << crate::game::layouts::DActor::at(this as usize).facing()) != 0 {
+    if act.bc().unk_88() & (0x15u32 << act.facing()) != 0 {
         platform::call1(FN_8003E900_E, p32(this));
-        if platform::call1(FN_80070CB0_B, p32(this + 0x1EC)) == 0 {
-            crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).speed().x() * read_f32(F32_SDA2_7978_E));
+        if platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize)) == 0 {
+            act.set_facing(act.facing() ^ 1);
+            body.speed().set_x(body.speed().x() * read_f32(F32_SDA2_7978_E));
         }
     }
 
-    if platform::call1(FN_80070CB0_B, p32(this + 0x1EC)) == 0 {
-        crate::game::layouts::DEn::at(this as usize).set_timer_0(0x000C);
+    if platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize)) == 0 {
+        en.set_timer_0(0x000C);
     } else {
         let _ = call_3f_1u(
             FN_800957B0_E,
@@ -978,20 +926,20 @@ pub unsafe fn fn_8003edd0(this: usize) {
             read_f32(F32_SDA2_799C_E),
             p32(this),
         );
-        if crate::game::layouts::DBaseActor::at(this as usize).speed().y() > read_f32(F32_SDA2_796C_E) {
+        if body.speed().y() > read_f32(F32_SDA2_796C_E) {
             let _ = call_f32_u32(FN_8003EB50_E, read_f32(F32_SDA2_7968_E), p32(this));
-            if platform::call1(FN_80070720, p32(this + 0x1EC)) & 0xFFFF == 3 {
-                crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_79C0_E));
+            if platform::call1(D_BC_GET_FOOT_ATTR, p32(act.bc().addr as usize)) & 0xFFFF == 3 {
+                body.speed().set_y(read_f32(F32_SDA2_79C0_E));
             }
         }
-        if platform::read_u32(this + 0x898) == 0 {
-            platform::write_u32(this + 0x898, 1);
+        if tog.sound_latch() == 0 {
+            tog.set_sound_latch(1);
 
-            let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+            let mut record = GuestLocal::new([0u32; 2]);
             platform::call2(
-                FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 p32(record.as_mut_ptr() as usize),
-                p32(this + 0xAC),
+                p32(body.pos().addr as usize),
             );
             platform::call4(
                 FN_80197F00_D,
@@ -1001,17 +949,14 @@ pub unsafe fn fn_8003edd0(this: usize) {
                 0,
             );
 
-            let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
-            platform::write_u8(
-                this + 0x88A,
-                platform::call2(FN_80096240_E, p32(this), p32(this + 0xAC)) as u8,
-            );
-        } else if crate::game::layouts::DBaseActor::at(this as usize).speed().y() == read_f32(F32_SDA2_79C0_E)
-            && crate::game::layouts::DEn::at(this as usize).timer_0() == 0
+            let index = act.facing() as usize;
+            body.angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
+            tog.set_side_latch(platform::call2(FN_80096240_E, p32(this), p32(body.pos().addr as usize)) as u8);
+        } else if body.speed().y() == read_f32(F32_SDA2_79C0_E)
+            && en.timer_0() == 0
         {
-            let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-            crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
+            let index = act.facing() as usize;
+            body.angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -1021,9 +966,8 @@ pub unsafe fn fn_8003edd0(this: usize) {
     }
 }
 
-/// Arms the walking state: three owner-chain descriptor tests gate the
-/// `"walk"` clip bind, then the movement fields are initialised from the two
-/// side tables.
+/// Enters the walk state: checks the owner, loads the walk clip when all checks pass, sets the wave
+/// index, gravity, body angle and X speed from the table, and clears the sound latch.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003f010` at `0x8003F010` (344 bytes)
@@ -1055,15 +999,19 @@ pub unsafe fn fn_8003edd0(this: usize) {
 /// descriptors and the meaning of `+0x894 = 2` are not identified, and the
 /// `0x801651F0`/`0x80169F80` argument order is taken from the `r3`/`r4` loads
 /// (the export prints it in the same order).
-pub unsafe fn fn_8003f010(this: usize) {
-    let owner = platform::call1(vtable_method(this, 0x394, 0x2C), p32(this + 0x394)) as usize;
+pub unsafe fn da_en_togezo_base_initialize_state_walk(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let multi = DActorMultiState::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let owner = platform::call1(vtable_method(this, 0x394, 0x2C), p32(multi.state_mgr_addr() as usize)) as usize;
     if platform::call2(
         vtable_method(owner, 0, 0x18),
         p32(owner),
         p32(DAT_80353DA8_E),
     ) != 0
     {
-        let owner = platform::call1(vtable_method(this, 0x394, 0x2C), p32(this + 0x394)) as usize;
+        let owner = platform::call1(vtable_method(this, 0x394, 0x2C), p32(multi.state_mgr_addr() as usize)) as usize;
         if platform::call2(
             vtable_method(owner, 0, 0x18),
             p32(owner),
@@ -1071,53 +1019,53 @@ pub unsafe fn fn_8003f010(this: usize) {
         ) != 0
         {
             let owner =
-                platform::call1(vtable_method(this, 0x394, 0x2C), p32(this + 0x394)) as usize;
+                platform::call1(vtable_method(this, 0x394, 0x2C), p32(multi.state_mgr_addr() as usize)) as usize;
             if platform::call2(
                 vtable_method(owner, 0, 0x18),
                 p32(owner),
                 p32(DAT_80353AE4_E),
             ) != 0
             {
-                let mut clip = crate::platform::GuestLocal::new(platform::call2(
-                    FN_8023A0B0,
-                    p32(this + 0x7F8),
+                let mut clip = GuestLocal::new(platform::call2(
+                    RES_FILE_GET_RES_ANM_CHR,
+                    p32(tog.res_file_addr() as usize),
                     p32(S_WALK_7DA8_E),
                 ));
                 platform::call4(
                     FN_801651F0_A,
-                    p32(this + 0x83C),
-                    p32(this + 0x7FC),
+                    p32(tog.clip_anm_addr() as usize),
+                    p32(tog.part_model_addr() as usize),
                     p32(clip.as_mut_ptr() as usize),
                     0,
                 );
                 w205f_call_f64_u32x2(
-                    FN_80169F80,
+                    MDL_SET_ANM,
                     read_f32(F32_SDA2_7964_E) as f64,
-                    p32(this + 0x7FC),
-                    p32(this + 0x83C),
+                    p32(tog.part_model_addr() as usize),
+                    p32(tog.clip_anm_addr() as usize),
                 );
                 let _ = call_f64_u32(
-                    FN_801680E0,
+                    BANM_SET_RATE,
                     read_f32(F32_SDA2_79AC_E) as f64,
-                    p32(this + 0x83C),
+                    p32(tog.clip_anm_addr() as usize),
                 );
             }
         }
     }
 
-    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    platform::write_u32(this + 0x77C, 1);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(F32_SDA2_797C_E));
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(F32_SDA2_79C0_E));
-    crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(F32_SDA2_79B0_E));
-    platform::write_u32(this + 0x898, 0);
-    platform::write_u16(this + 0x894, 2);
+    let index = act.facing() as usize;
+    tog.set_wave_index(1);
+    body.set_gravity(read_f32(F32_SDA2_797C_E));
+    body.angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
+    body.speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
+    body.speed().set_z(read_f32(F32_SDA2_79C0_E));
+    body.speed_target().set_y(read_f32(F32_SDA2_79B0_E));
+    tog.set_sound_latch(0);
+    tog.set_unk_894(2);
 }
 
-/// Landing frame: the `+0x45D`-gated attribute reset, the `+0x44C` scroll
-/// accumulator, the airborne re-arm and the final side-mask notify.
+/// Per-frame update for the walk state: animates the part model, runs physics and contact, and when
+/// grounded it either turns the spiny around or leaves the walk state.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003f180` at `0x8003F180` (476 bytes)
@@ -1146,49 +1094,54 @@ pub unsafe fn fn_8003f010(this: usize) {
 /// medium - the branch structure was re-read from the disassembly because the
 /// export reorders the two arms; every offset and constant is literal. The
 /// descriptors and the `+0x898` flag semantics are not identified.
-pub unsafe fn fn_8003f180(this: usize) {
-    platform::call1(vtable_method(this, 0x7FC, 0x1C), p32(this + 0x7FC));
+pub unsafe fn da_en_togezo_base_execute_state_walk(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let en = DEn::at(this);
+    let multi = DActorMultiState::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    platform::call1(vtable_method(this, 0x7FC, 0x1C), p32(tog.part_model_addr() as usize));
 
-    if platform::read_u8(this + 0x45D) == 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(F32_SDA2_797C_E));
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(F32_SDA2_79C0_E));
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(F32_SDA2_79B0_E));
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(read_f32(F32_SDA2_79C0_E));
+    if !en.in_water() {
+        body.set_gravity(read_f32(F32_SDA2_797C_E));
+        body.speed_target().set_x(read_f32(F32_SDA2_79C0_E));
+        body.speed_target().set_y(read_f32(F32_SDA2_79B0_E));
+        body.speed_target().set_z(read_f32(F32_SDA2_79C0_E));
     }
 
-    platform::call1(FN_8006CDE0, p32(this));
-    platform::call1(FN_800955F0, p32(this));
-    let was_airborne = platform::call1(FN_80070CB0_B, p32(this + 0x1EC));
+    platform::call1(D_BASE_ACTOR_CALC_SPEED_Y, p32(this));
+    platform::call1(D_EN_POS_MOVE, p32(this));
+    let was_airborne = platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize));
     platform::call1(FN_80096F60_E, p32(this));
     platform::call2(
-        FN_8006EF40,
-        p32(this + 0x1EC),
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        D_BC_CHECK_HEAD,
+        p32(act.bc().addr as usize),
+        act.bc().unk_88(),
     );
     platform::call1(FN_80097050_E, p32(this));
 
-    if platform::call1(FN_80070CB0_B, p32(this + 0x1EC)) == 0 {
+    if platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize)) == 0 {
         if was_airborne != 0
-            && platform::read_u8(this + 0x45D) == 0
-            && crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= read_f32(F32_SDA2_79C0_E)
+            && !en.in_water()
+            && body.speed().y() <= read_f32(F32_SDA2_79C0_E)
         {
-            crate::game::layouts::DEn::at(this as usize).unk_44c().set_x(crate::game::layouts::DEn::at(this as usize).unk_44c().x() + crate::game::layouts::DActor::at(this as usize).unk_310().x());
+            en.unk_44c().set_x(en.unk_44c().x() + act.unk_310().x());
         }
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_79C0_E));
+        body.speed().set_y(read_f32(F32_SDA2_79C0_E));
 
         let owner =
-            platform::call1(vtable_method(this, 0x394, 0x2C), p32(this + 0x394)) as usize;
+            platform::call1(vtable_method(this, 0x394, 0x2C), p32(multi.state_mgr_addr() as usize)) as usize;
         if platform::call2(
             vtable_method(owner, 0, 0x14),
             p32(owner),
             p32(DAT_80353D68_E),
         ) != 0
         {
-            if platform::read_u32(this + 0x898) == 0 {
+            if tog.sound_latch() == 0 {
                 let _ = call_f32_u32(FN_8003EB50_E, read_f32(F32_SDA2_79C0_E), p32(this));
             }
-            if crate::game::layouts::DActor::at(this as usize).facing() != platform::read_u8(this + 0x88A) {
+            if act.facing() != tog.side_latch() {
                 platform::call2(
                     vtable_method(this, 0x60, 0xD4),
                     p32(this),
@@ -1196,17 +1149,17 @@ pub unsafe fn fn_8003f180(this: usize) {
                 );
                 return;
             }
-            let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
+            let index = act.facing() as usize;
+            body.speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
         }
 
         if platform::call1(FN_8006A200_E, 1) != 0 {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_7960_E));
+            body.speed().set_y(read_f32(F32_SDA2_7960_E));
         }
-        platform::write_u32(this + 0x898, 1);
+        tog.set_sound_latch(1);
     }
 
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << crate::game::layouts::DActor::at(this as usize).facing()) != 0 {
+    if act.bc().unk_88() & (0x15u32 << act.facing()) != 0 {
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),
@@ -1215,8 +1168,8 @@ pub unsafe fn fn_8003f180(this: usize) {
     }
 }
 
-/// Stop-and-turn: rebind `"walk"` when the owner answers the `0x80353E24`
-/// descriptor, then zero both speeds and flip the side byte.
+/// Turn-around step: when the owner check passes, loads the walk clip and sets its rate, then
+/// zeroes X and Z speed and flips facing.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003f360` at `0x8003F360` (180 bytes)
@@ -1243,42 +1196,46 @@ pub unsafe fn fn_8003f180(this: usize) {
 /// # Confidence
 /// medium - every offset, call and constant is literal; only the meaning of
 /// `0x80353E24` and the `+0xE8`/`+0xF0` speed pair is inferred.
-pub unsafe fn fn_8003f360(this: usize) {
-    let owner = platform::call1(vtable_method(this, 0x394, 0x2C), p32(this + 0x394)) as usize;
+pub unsafe fn da_en_togezo_base_initialize_state_turn(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let multi = DActorMultiState::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let owner = platform::call1(vtable_method(this, 0x394, 0x2C), p32(multi.state_mgr_addr() as usize)) as usize;
     if platform::call2(
         vtable_method(owner, 0, 0x14),
         p32(owner),
         p32(DAT_80353E24_E),
     ) != 0
     {
-        let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x7F8), p32(S_WALK_7DA8_E)));
+        let mut clip = GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(tog.res_file_addr() as usize), p32(S_WALK_7DA8_E)));
         platform::call4(
             FN_801651F0_A,
-            p32(this + 0x83C),
-            p32(this + 0x7FC),
+            p32(tog.clip_anm_addr() as usize),
+            p32(tog.part_model_addr() as usize),
             p32(clip.as_mut_ptr() as usize),
             0,
         );
         w205f_call_f64_u32x2(
-            FN_80169F80,
+            MDL_SET_ANM,
             read_f32(F32_SDA2_7964_E) as f64,
-            p32(this + 0x7FC),
-            p32(this + 0x83C),
+            p32(tog.part_model_addr() as usize),
+            p32(tog.clip_anm_addr() as usize),
         );
         let _ = call_f64_u32(
-            FN_801680E0,
+            BANM_SET_RATE,
             read_f32(F32_SDA2_79AC_E) as f64,
-            p32(this + 0x83C),
+            p32(tog.clip_anm_addr() as usize),
         );
     }
 
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(F32_SDA2_79C0_E));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(F32_SDA2_79C0_E));
-    crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
+    body.speed().set_x(read_f32(F32_SDA2_79C0_E));
+    body.speed().set_z(read_f32(F32_SDA2_79C0_E));
+    act.set_facing(act.facing() ^ 1);
 }
 
-/// Airborne frame: the `+0x45D`-gated attribute reset, the `1.85`/`0.0` replay
-/// rate choice and the `+0x2E4` completion notify.
+/// Per-frame update for the idle or falling state: animates the part model, runs physics, sets the
+/// vertical speed from the floor, and leaves the state when the state check passes.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003f430` at `0x8003F430` (252 bytes)
@@ -1303,31 +1260,35 @@ pub unsafe fn fn_8003f360(this: usize) {
 /// # Confidence
 /// medium - the `0x6A200` gate is inverted once by the export's arm order and
 /// was re-read (`!= 0` selects `1.85`); everything else is literal.
-pub unsafe fn fn_8003f430(this: usize) {
-    platform::call1(vtable_method(this, 0x7FC, 0x1C), p32(this + 0x7FC));
+pub unsafe fn da_en_togezo_base_execute_state_turn(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    platform::call1(vtable_method(this, 0x7FC, 0x1C), p32(tog.part_model_addr() as usize));
 
-    if platform::read_u8(this + 0x45D) == 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(F32_SDA2_797C_E));
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(F32_SDA2_79C0_E));
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(F32_SDA2_79B0_E));
-        crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(read_f32(F32_SDA2_79C0_E));
+    if !en.in_water() {
+        body.set_gravity(read_f32(F32_SDA2_797C_E));
+        body.speed_target().set_x(read_f32(F32_SDA2_79C0_E));
+        body.speed_target().set_y(read_f32(F32_SDA2_79B0_E));
+        body.speed_target().set_z(read_f32(F32_SDA2_79C0_E));
     }
 
-    platform::call1(FN_8006CDE0, p32(this));
-    platform::call1(FN_800955F0, p32(this));
+    platform::call1(D_BASE_ACTOR_CALC_SPEED_Y, p32(this));
+    platform::call1(D_EN_POS_MOVE, p32(this));
     platform::call1(FN_80096F60_E, p32(this));
     platform::call2(
-        FN_8006EF40,
-        p32(this + 0x1EC),
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        D_BC_CHECK_HEAD,
+        p32(act.bc().addr as usize),
+        act.bc().unk_88(),
     );
     platform::call1(FN_80097050_E, p32(this));
 
-    if platform::call1(FN_80070CB0_B, p32(this + 0x1EC)) != 0 {
+    if platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize)) != 0 {
         if platform::call1(FN_8006A200_E, 1) != 0 {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_7960_E));
+            body.speed().set_y(read_f32(F32_SDA2_7960_E));
         } else {
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_79C0_E));
+            body.speed().set_y(read_f32(F32_SDA2_79C0_E));
         }
     }
 
@@ -1340,8 +1301,8 @@ pub unsafe fn fn_8003f430(this: usize) {
     }
 }
 
-/// Spin-down frame: advance through `0x800957B0`, subtract `0x800` from both
-/// the spin counter and the angle, and notify `0x80353CE8` at zero.
+/// Per-frame update for the spin state: runs physics, lowers the spin counter and body angle by
+/// 0x800 each frame, and changes state when the spin ends.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003f5e0` at `0x8003F5E0` (204 bytes)
@@ -1367,17 +1328,20 @@ pub unsafe fn fn_8003f430(this: usize) {
 /// # Confidence
 /// high - the whole body is literal arithmetic and direct calls; only the
 /// `+0x884`/`+0x100` pairing (counter and angle) is named by inference.
-pub unsafe fn fn_8003f5e0(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_change_pipo(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     // observed 0x8003EDE8/0x8003F5F4: `bl 0x8006CD90` with r3 = this (it clamps
     // `+0xE8`/`+0xF4`/`+0x11C` through that pointer).
     platform::call1(FN_8006CD90_E, p32(this));
     platform::call1(FN_8006CE70_E, p32(this));
-    platform::call1(FN_800955F0, p32(this));
+    platform::call1(D_EN_POS_MOVE, p32(this));
     platform::call1(FN_80096F60_E, p32(this));
     platform::call2(
-        FN_8006EF40,
-        p32(this + 0x1EC),
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        D_BC_CHECK_HEAD,
+        p32(act.bc().addr as usize),
+        act.bc().unk_88(),
     );
     platform::call1(FN_80097050_E, p32(this));
 
@@ -1389,17 +1353,17 @@ pub unsafe fn fn_8003f5e0(this: usize) {
         p32(this),
     );
 
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x3C00_0000 != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_79C0_E));
+    if act.bc().unk_88() & 0x3C00_0000 != 0 {
+        body.speed().set_y(read_f32(F32_SDA2_79C0_E));
     }
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x3F != 0 {
+    if act.bc().unk_88() & 0x3F != 0 {
         platform::call1(FN_8003E900_E, p32(this));
     }
 
-    let spin = platform::read_u32(this + 0x884).wrapping_sub(0x800);
-    platform::write_u32(this + 0x884, spin);
-    let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16).wrapping_sub(0x800);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle) as i16);
+    let spin = tog.spin().wrapping_sub(0x800);
+    tog.set_spin(spin);
+    let angle = (body.angle().x() as u16).wrapping_sub(0x800);
+    body.angle().set_x(angle as i16);
 
     if spin == 0 {
         platform::call2(
@@ -1410,9 +1374,8 @@ pub unsafe fn fn_8003f5e0(this: usize) {
     }
 }
 
-/// Static factory for the spin state: fetches the actor record, resets its
-/// movement fields, posts sound `0x1BB` and installs the six-word contact
-/// descriptor around it.
+/// Initialises the spiny for the spin launch: resets the angle, speed and spin counter, plays sound
+/// 0x1BB, sets the three contact sensors and two more floats.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003f6b0` at `0x8003F6B0` (252 bytes)
@@ -1441,7 +1404,7 @@ pub unsafe fn fn_8003f5e0(this: usize) {
 /// medium - all eleven descriptor words are literal (the `0xFFFFC000` one is
 /// the signed `-0x4000` the export prints); the field meanings are only named
 /// by position.
-pub unsafe fn fn_8003f6b0(param_1: usize) {
+pub unsafe fn da_en_togezo_base_initialize_state_change_togezo(param_1: usize) {
     let obj = param_1;
 
     platform::write_u8(obj + 0x7C4, 0);
@@ -1452,9 +1415,9 @@ pub unsafe fn fn_8003f6b0(param_1: usize) {
     write_f32(obj + 0x118, read_f32(F32_SDA2_79B0_E));
     platform::write_u32(obj + 0x77C, 1);
 
-    let mut record = crate::platform::GuestLocal::new([0u32; 2]);
+    let mut record = GuestLocal::new([0u32; 2]);
     platform::call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         p32(record.as_mut_ptr() as usize),
         p32(obj + 0xAC),
     );
@@ -1479,7 +1442,7 @@ pub unsafe fn fn_8003f6b0(param_1: usize) {
     platform::write_u32(obj + 0x63C, 0x0000_8000);
 
     platform::call5(
-        FN_8006D090,
+        D_BC_SET,
         p32(obj + 0x1EC),
         p32(obj),
         p32(obj + 0x620),
@@ -1491,9 +1454,8 @@ pub unsafe fn fn_8003f6b0(param_1: usize) {
     write_f32(obj + 0x16C, read_f32(F32_SDA2_79BC_E));
 }
 
-/// Spin-up frame: advance through `0x800957B0`, add `0xC00` to both the spin
-/// counter and the angle, and notify `0x80353CA8` once the counter passes
-/// `0x8000`.
+/// Per-frame update for the spin-out state: runs physics and raises the body angle by 0xC00 each
+/// frame, changing state once the spin counter passes 0x8000.
 ///
 /// # Original
 /// - Ghidra: `FUN_8003f7d0` at `0x8003F7D0` (224 bytes)
@@ -1520,14 +1482,17 @@ pub unsafe fn fn_8003f6b0(param_1: usize) {
 /// # Confidence
 /// high - every instruction is a literal load/store, compare or direct call;
 /// only the counter/angle naming is inferred.
-pub unsafe fn fn_8003f7d0(this: usize) {
+pub unsafe fn da_en_togezo_base_execute_state_change_togezo(this: usize) {
+    let tog = DaEnTogezoBase::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     platform::call1(FN_8006CE70_E, p32(this));
-    platform::call1(FN_800955F0, p32(this));
+    platform::call1(D_EN_POS_MOVE, p32(this));
     platform::call1(FN_80096F60_E, p32(this));
     platform::call2(
-        FN_8006EF40,
-        p32(this + 0x1EC),
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        D_BC_CHECK_HEAD,
+        p32(act.bc().addr as usize),
+        act.bc().unk_88(),
     );
     platform::call1(FN_80097050_E, p32(this));
 
@@ -1539,20 +1504,20 @@ pub unsafe fn fn_8003f7d0(this: usize) {
         p32(this),
     );
 
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x3C00_0000 != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_79C0_E));
+    if act.bc().unk_88() & 0x3C00_0000 != 0 {
+        body.speed().set_y(read_f32(F32_SDA2_79C0_E));
     }
-    if platform::call1(FN_80070CB0_B, p32(this + 0x1EC)) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(F32_SDA2_79C0_E));
+    if platform::call1(FN_80070CB0_B, p32(act.bc().addr as usize)) != 0 {
+        body.speed().set_y(read_f32(F32_SDA2_79C0_E));
     }
-    if crate::game::layouts::DActor::at(this as usize).bc().unk_88() & 0x3F != 0 {
+    if act.bc().unk_88() & 0x3F != 0 {
         platform::call1(FN_8003E900_E, p32(this));
     }
 
-    let spin = platform::read_u32(this + 0x884).wrapping_sub(0xC00);
-    platform::write_u32(this + 0x884, spin);
-    let angle = (crate::game::layouts::DBaseActor::at(this as usize).angle().x() as u16).wrapping_add(0xC00);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle) as i16);
+    let spin = tog.spin().wrapping_sub(0xC00);
+    tog.set_spin(spin);
+    let angle = (body.angle().x() as u16).wrapping_add(0xC00);
+    body.angle().set_x(angle as i16);
 
     if spin > 0x8000 {
         platform::call2(

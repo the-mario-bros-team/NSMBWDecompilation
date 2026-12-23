@@ -215,7 +215,7 @@ pub unsafe fn fn_800168b0(this: usize, object: u32) -> u32 {
 // row; each carries `# Original (untabled)` and stays here until a subsystem
 // owner promotes it. See `work/phase15/lane-P2.md`.
 
-use crate::runtime::cpp::{fn_802dcbfc, Descriptor};
+use crate::runtime::cpp::{ptmf_scall, Descriptor};
 
 // ---------------------------------------------------------------------------
 // 0x8002C790 - deleting destructor over 0x8015F800 / 0x802B9280
@@ -537,7 +537,7 @@ pub unsafe fn fn_80037d80(this: usize, path: usize) -> bool {
 /// the meaning of the two arguments comes from the existing `0x800408C0`
 /// sibling in [`crate::runtime::cpp`].
 pub unsafe fn fn_8002cae0(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -566,7 +566,7 @@ pub unsafe fn fn_8002cae0(object: usize, receiver: usize) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
 pub unsafe fn fn_80031150(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -595,7 +595,7 @@ pub unsafe fn fn_80031150(object: usize, receiver: usize) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
 pub unsafe fn fn_80033150(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -624,7 +624,7 @@ pub unsafe fn fn_80033150(object: usize, receiver: usize) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
 pub unsafe fn fn_80035640(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -653,7 +653,7 @@ pub unsafe fn fn_80035640(object: usize, receiver: usize) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
 pub unsafe fn fn_800368a0(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -665,13 +665,13 @@ pub unsafe fn fn_800368a0(object: usize, receiver: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80040890`.
 /// - Address: `0x80040890`, extent `48` bytes, ending at the `bclr 20,0` at
-///   `0x800408BC`; the `+0x18` sibling [`crate::runtime::cpp::fn_800408c0`]
+///   `0x800408BC`; the `+0x18` sibling [`crate::runtime::cpp::s_f_state_id_execute_state_08c0`]
 ///   follows immediately.
 /// - Table: slot `8` of `0x80306998` (word at `0x803069B8`), an 11-slot
 ///   function table.
 /// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,12`,
 ///   `bl 0x802DCBFC`, nop, epilogue; identical to [`fn_8002cae0`]. The
-///   `+0x18` sibling is [`crate::runtime::cpp::fn_800408c0`].
+///   `+0x18` sibling is [`crate::runtime::cpp::s_f_state_id_execute_state_08c0`].
 ///
 /// # Arguments
 /// * `object` - object whose `+0x0C` descriptor selects the member (r3).
@@ -684,7 +684,7 @@ pub unsafe fn fn_800368a0(object: usize, receiver: usize) -> u32 {
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
 pub unsafe fn fn_80040890(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ===========================================================================
@@ -1141,7 +1141,7 @@ pub unsafe fn fn_80023980(this: usize) -> u32 {
 /// high - the descriptor offset, argument swap and tail return are literal and
 /// match [`fn_8002cae0`].
 pub unsafe fn fn_8001d9c0(object: usize, receiver: usize) -> u32 {
-    fn_802dcbfc(receiver, Descriptor::new(object + 0x0C))
+    ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -5439,7 +5439,7 @@ pub unsafe fn fn_8002a860(this: usize) -> u32 {
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
 pub unsafe fn fn_80023bd0(interface: usize, object: usize) -> u32 {
-    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+    ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
 /// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
@@ -5466,7 +5466,7 @@ pub unsafe fn fn_80023bd0(interface: usize, object: usize) -> u32 {
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
 pub unsafe fn fn_8002aab0(interface: usize, object: usize) -> u32 {
-    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+    ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
 /// Forwards to the pointer-to-member at `interface + 0x0C`, passing `object`.
@@ -5493,7 +5493,7 @@ pub unsafe fn fn_8002aab0(interface: usize, object: usize) -> u32 {
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
 pub unsafe fn fn_8002eec0(interface: usize, object: usize) -> u32 {
-    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+    ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
 // ---------------------------------------------------------------------------
@@ -5526,7 +5526,7 @@ pub unsafe fn fn_8002eec0(interface: usize, object: usize) -> u32 {
 /// high - the register shuffle, offset and dispatcher address are literal; the
 /// same thunk appears at `0x800408C0` with offset `0x18`.
 pub unsafe fn fn_8001aee0(interface: usize, object: usize) -> u32 {
-    fn_802dcbfc(object, Descriptor::new(interface + 0x24))
+    ptmf_scall(object, Descriptor::new(interface + 0x24))
 }
 
 /// Dispatches the member selected by the `+0x0C` pointer-to-member descriptor.
@@ -5554,7 +5554,7 @@ pub unsafe fn fn_8001aee0(interface: usize, object: usize) -> u32 {
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
 pub unsafe fn fn_80026b20(interface: usize, object: usize) -> u32 {
-    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+    ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
 /// Adds a signed controller angle to the first component of a joint rotation.
@@ -5822,7 +5822,7 @@ pub unsafe fn fn_8003c710(this: usize) -> u32 {
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
 pub unsafe fn fn_8003c960(interface: usize, object: usize) -> u32 {
-    fn_802dcbfc(object, Descriptor::new(interface + 0x0C))
+    ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
 /// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and

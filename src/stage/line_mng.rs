@@ -930,7 +930,7 @@ pub unsafe fn d_line_mng_line_rhlr_cross_chk(obj: usize, center: usize, a: usize
 
 /// Applies the subtract-variant angle blend at `+100`.
 ///
-/// When `flag` is zero, writes `base - fn_800c3b50(stored)`; otherwise
+/// When `flag` is zero, writes `base - hash_3079926_b_82942_b90(stored)`; otherwise
 /// writes `base + line_angle_normalise_plus_c000(stored)`.
 ///
 /// # Original
@@ -962,7 +962,7 @@ pub unsafe fn d_line_mng_calc_rotate_to_circle_rev(obj: usize, base: i16, flag: 
     let line_mng = DLineMng::at(obj);
     let stored = line_mng.unk_64();
     if flag == 0 {
-        let delta = fn_800c3b50(stored as u32);
+        let delta = hash_3079926_b_82942_b90(stored as u32);
         line_mng.set_unk_64(((base as i32) - delta) as u16);
     } else {
         let delta = line_angle_normalise_plus_c000(stored);
@@ -977,7 +977,7 @@ pub unsafe fn d_line_mng_calc_rotate_to_circle_rev(obj: usize, base: i16, flag: 
 /// Applies the add-variant angle blend at `+100`.
 ///
 /// The mirror image of [`d_line_mng_calc_rotate_to_circle_rev`]: when `flag` is zero, writes
-/// `base + fn_800c3b50(stored)`; otherwise writes `base - line_angle_normalise_plus_c000`.
+/// `base + hash_3079926_b_82942_b90(stored)`; otherwise writes `base - line_angle_normalise_plus_c000`.
 ///
 /// # Original
 /// - Ghidra: `FUN_800c3c30` at `0x800C3C30` (108 bytes)
@@ -1007,7 +1007,7 @@ pub unsafe fn d_line_mng_calc_rotate_to_circle_prev(obj: usize, base: i16, flag:
     let line_mng = DLineMng::at(obj);
     let stored = line_mng.unk_64();
     if flag == 0 {
-        let delta = fn_800c3b50(stored as u32);
+        let delta = hash_3079926_b_82942_b90(stored as u32);
         line_mng.set_unk_64(((base as i32) + delta) as u16);
     } else {
         let delta = line_angle_normalise_plus_c000(stored);

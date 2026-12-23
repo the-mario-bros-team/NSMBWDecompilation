@@ -565,12 +565,12 @@ pub unsafe fn fn_80abce80(descriptor: usize, mode: i32) -> u32 {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80abcfa0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_line_birikyu_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second, byte-identical copy of [`fn_80abcfa0`].
+/// Second, byte-identical copy of [`s_f_state_id_da_en_line_birikyu_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80abcfd0` at `0x80ABCFD0` (48 bytes)
@@ -588,9 +588,9 @@ pub unsafe fn fn_80abcfa0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80abcfa0`]; the hidden `r12` operand is not
+/// low - identical to [`s_f_state_id_da_en_line_birikyu_execute_state`]; the hidden `r12` operand is not
 /// modelled.
-pub unsafe fn fn_80abcfd0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_line_birikyu_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

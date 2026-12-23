@@ -64,7 +64,7 @@ pub unsafe fn da_en_dokan_pakkun_right_c_class_init() -> usize {
 
 /// Deleting destructor of the third `0x6E8`-byte descriptor skeleton.
 ///
-/// Byte-identical to [`fn_80a50430`]: `0x8015F800(state, 0)` clears the object
+/// Byte-identical to [`s_f_state_virtual_id_da_en_dokan_pakkun_down_destruct`]: `0x8015F800(state, 0)` clears the object
 /// and a positive `mode` also releases the storage through `0x802B9280`. Only
 /// the class vtable of the object it destroys differs.
 ///
@@ -88,7 +88,7 @@ pub unsafe fn da_en_dokan_pakkun_right_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the mode test are literal.
-pub unsafe fn fn_80a51a30(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_right_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -124,7 +124,7 @@ pub unsafe fn fn_80a51a90() -> u32 {
 ///
 /// Five unrolled steps, each invoking the `+0xC` slot of the owner found at
 /// `object + 0x30`, then a recursive call on the sixth owner. Same algorithm as
-/// [`fn_80a50580`].
+/// [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a51b80` at `0x80A51B80` (224 bytes)
@@ -146,7 +146,7 @@ pub unsafe fn fn_80a51a90() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the `+0xC` slot's
 /// argument is inferred from the live `r3`.
-pub unsafe fn fn_80a51b80(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dokan_pakkun_right_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -160,12 +160,12 @@ pub unsafe fn fn_80a51b80(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A5_1B80u32), || fn_80a51b80(current))
+    platform::in_frame(crate::platform::rel(0x80A5_1B80u32), || s_f_state_virtual_id_da_en_dokan_pakkun_right_super_id(current))
 }
 
 /// Compares the skeleton object's `:`-suffixed name with a candidate name.
 ///
-/// Same trim-then-compare shape as [`fn_80a50660`]: `0x802E1C40` searches for
+/// Same trim-then-compare shape as [`s_f_state_id_da_en_dokan_pakkun_down_is_same_name`]: `0x802E1C40` searches for
 /// `0x3A` (`:`) in each string and the two suffixes are compared with
 /// `0x802E1AB4`.
 ///
@@ -189,7 +189,7 @@ pub unsafe fn fn_80a51b80(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the shape is literal; the two `main.dol` callees are named by role.
-pub unsafe fn fn_80a51c60(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_dokan_pakkun_right_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -223,12 +223,12 @@ pub unsafe fn fn_80a51c60(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn fn_80a51d20(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_dokan_pakkun_right_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of the third skeleton, identical to [`fn_80a51d20`].
+/// Second forwarder of the third skeleton, identical to [`s_f_state_id_da_en_dokan_pakkun_right_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a51d50` at `0x80A51D50` (48 bytes)
@@ -246,8 +246,8 @@ pub unsafe fn fn_80a51d20(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a51d20`]; only the address differs.
-pub unsafe fn fn_80a51d50(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_dokan_pakkun_right_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_dokan_pakkun_right_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

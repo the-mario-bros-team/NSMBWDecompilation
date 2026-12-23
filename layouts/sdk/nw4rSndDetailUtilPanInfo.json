@@ -1,0 +1,11 @@
+{
+  "name": "nw4rSndDetailUtilPanInfo",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"i32","name":"unk_0"},
+    {"offset":4,"size":1,"type":"u8","name":"unk_4"},
+    {"offset":5,"size":1,"type":"u8","name":"unk_5"}
+  ]
+}

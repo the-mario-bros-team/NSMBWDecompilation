@@ -36,7 +36,7 @@ use crate::game::bases::*;
 /// medium - the guard, the decrement and both helpers are literal; the callee
 /// `0x80747B30` is left untranslated (its export is a mangled paired-single
 /// block), so only its consumed `r3` result is modelled here.
-pub unsafe fn fn_80747c30(actor: usize) {
+pub unsafe fn da_waki_fire_execute_state_waki(actor: usize) {
     if platform::read_i32(actor + 0x3D4) > 0 && platform::in_frame(crate::platform::rel(0x8074_79E0u32), || fn_807479e0(actor)) == 0 {
         fn_80747ae0(actor);
         return;
@@ -78,7 +78,7 @@ pub unsafe fn fn_80747c30(actor: usize) {
 /// high - the size, the vtable store and the allocation call are literal;
 /// `0x80066FC0` is printed without a receiver, so `platform::call0` keeps the
 /// same shape as [`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`]'s base call.
-pub unsafe fn fn_80747830() -> usize {
+pub unsafe fn da_waki_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F0) as usize;
     if object != 0 {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
@@ -290,7 +290,7 @@ pub unsafe fn fn_80747af0(actor: usize) {
     );
 }
 
-/// Second destructor twin of [`fn_807476b0`].
+/// Second destructor twin of [`da_waki_ankoh_create`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80747e20` at `0x80747E20` (88 bytes)

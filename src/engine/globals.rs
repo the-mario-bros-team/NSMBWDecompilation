@@ -55,7 +55,7 @@
 //! `0x800041C0` contains `addis r13,0,0x8042` / `ori r13,r13,0xF680` (bytes at
 //! ELF offset 0x444), so `r13 = 0x8042F680`. [`SDA_BASE`] is shared with the
 //! staged WorldMap/float helpers in `r80100_80140`. The second small-data base
-//! is `r2 = 0x80433080` ([`SDA2_BASE`]); the float state in [`fn_80100830`] is
+//! is `r2 = 0x80433080` ([`SDA2_BASE`]); the float state in [`sinit_d_a_wm_map_static_cpp`] is
 //! addressed relative to it.
 //!
 //! **Status.** All forty-seven functions are `translated`. Roles marked
@@ -275,15 +275,15 @@ const SDA_5433_BYTE: usize = SDA_BASE - 0x5433;
 const SDA_54E0_LIST: usize = SDA_BASE - 0x54E0;
 
 /// `r13 - 0x54F8` (absolute `0x8042A188`): word copied from the `r2` constant
-/// pool by [`fn_80100830`].
+/// pool by [`sinit_d_a_wm_map_static_cpp`].
 const SDA_54F8_WORD: usize = SDA_BASE - 0x54F8;
 
 /// `r13 - 0x54F0` (absolute `0x8042A190`): one-shot byte that guards the
-/// `0x8031C9B0` float reset in [`fn_80100830`].
+/// `0x8031C9B0` float reset in [`sinit_d_a_wm_map_static_cpp`].
 const SDA_54F0_BYTE: usize = SDA_BASE - 0x54F0;
 
 /// `r13 - 0x5658` (absolute `0x8042A028`): four object pointers at `+4`,
-/// `+8`, `+0xC`, `+0x10`, consumed by [`fn_80100f90`].
+/// `+8`, `+0xC`, `+0x10`, consumed by [`hash_2_bad7_b7_e_4_ccc349_d`].
 const SDA_5658_ARRAY: usize = SDA_BASE - 0x5658;
 
 /// `r13 - 0x5200` (absolute `0x8042A480`): pointer to an object whose first
@@ -327,11 +327,11 @@ const STATE_8031C8B0: usize = 0x8031_C8B0;
 /// receive one float when [`SDA_54F0_BYTE`] is still zero.
 const STATE_8031C9B0: usize = 0x8031_C9B0;
 
-/// `0x80373D30`: data argument of the `0x802DC780` push in [`fn_80100830`].
+/// `0x80373D30`: data argument of the `0x802DC780` push in [`sinit_d_a_wm_map_static_cpp`].
 const DATA_80373D30: usize = 0x8037_3D30;
 
 /// `0x8031D39C`: base of the eight-byte parameter table selected by the
-/// second argument of [`fn_80100f90`]. Each row holds an `/f` at `+0x26C`, a
+/// second argument of [`hash_2_bad7_b7_e_4_ccc349_d`]. Each row holds an `/f` at `+0x26C`, a
 /// signed halfword at `+0x270` and a byte at `+0x272`.
 const TABLE_8031D39C: usize = 0x8031_D39C;
 
@@ -422,7 +422,7 @@ unsafe fn call0_ret(addr: usize) -> u32 {
 /// Calls `addr` with one single-precision float and three integer arguments.
 ///
 /// The PowerPC EABI places `value` in `f1` and `a`/`b`/`c` in `r3`/`r4`/`r5`.
-/// This helper is used only by [`fn_80100f90`] for `0x802BC9A0`, whose Ghidra
+/// This helper is used only by [`hash_2_bad7_b7_e_4_ccc349_d`] for `0x802BC9A0`, whose Ghidra
 /// body drops the float and the last two integers.
 ///
 /// # Safety
@@ -1133,7 +1133,7 @@ pub unsafe fn fn_80101630(param_1: u32) -> u32 {
 /// # Confidence
 /// high - the four `stw` instructions are explicit; the callers' argument
 /// mapping is documented at [`fn_801016b0`].
-pub unsafe fn fn_80101690(dst: u32, a: u32, b: u32, c: u32, d: u32) {
+pub unsafe fn hash_9_b3838_c4_6_cfeab03(dst: u32, a: u32, b: u32, c: u32, d: u32) {
     platform::write_u32(dst as usize, a);
     platform::write_u32(dst as usize + 4, d);
     platform::write_u32(dst as usize + 8, b);
@@ -1141,7 +1141,7 @@ pub unsafe fn fn_80101690(dst: u32, a: u32, b: u32, c: u32, d: u32) {
 }
 
 /// Scans four `0x10`-byte records for a negative word at `+0x168` and fills the
-/// first match through [`fn_80101690`].
+/// first match through [`hash_9_b3838_c4_6_cfeab03`].
 ///
 /// The original only writes `r3` for the call, so `r4`..`r7` are inherited
 /// from this function's caller and become the four stored words. The one known
@@ -1154,7 +1154,7 @@ pub unsafe fn fn_80101690(dst: u32, a: u32, b: u32, c: u32, d: u32) {
 ///
 /// # Arguments
 /// - `param_1`: owner of the four-record array at `+0x168`.
-/// - `arg_2`..`arg_5`: forwarded to [`fn_80101690`] (`r4`..`r7` in the
+/// - `arg_2`..`arg_5`: forwarded to [`hash_9_b3838_c4_6_cfeab03`] (`r4`..`r7` in the
 ///   original). The known caller uses `0x29`, its own `param_1`, `0`, `0x80`.
 ///
 /// # Returns
@@ -1186,7 +1186,7 @@ pub unsafe fn fn_801016b0(
             let dst = param_1
                 .wrapping_add(index.wrapping_mul(0x10))
                 .wrapping_add(0x168);
-            fn_80101690(dst, arg_2, arg_3, arg_4, arg_5);
+            hash_9_b3838_c4_6_cfeab03(dst, arg_2, arg_3, arg_4, arg_5);
             return 1;
         }
         record = record.wrapping_add(0x10);
@@ -1886,7 +1886,7 @@ pub unsafe fn da_wm_map_get_start_point_name(scene: u32) -> u32 {
     0
 }
 
-/// Returns the first nonzero result of [`fn_801005c0`] over the scene entries.
+/// Returns the first nonzero result of [`hash_5_c65_ba4_a_5035_daa7`] over the scene entries.
 ///
 /// The count is the signed word at `scene + 0x3390`; each candidate index is
 /// passed straight through.
@@ -1912,12 +1912,12 @@ pub unsafe fn da_wm_map_get_start_point_name(scene: u32) -> u32 {
 ///
 /// # Confidence
 /// high - direct transcription.
-pub unsafe fn fn_80100530(scene: u32, a: u32, b: u32) -> u32 {
+pub unsafe fn hash_6954_b07_d_895_e50_a6(scene: u32, a: u32, b: u32) -> u32 {
     let scene_view = DaWmMap::at(scene as usize);
     let count = scene_view.unk_3390();
     let mut i: i32 = 0;
     while i < count {
-        let found = platform::in_frame(0x8010_05C0, || fn_801005c0(scene, a, i, b));
+        let found = platform::in_frame(0x8010_05C0, || hash_5_c65_ba4_a_5035_daa7(scene, a, i, b));
         if found != 0 {
             return found;
         }
@@ -1962,7 +1962,7 @@ pub unsafe fn fn_80100530(scene: u32, a: u32, b: u32) -> u32 {
 /// medium - the decompiler drops the `0x802DCD70`/`0x802DCDBC` save/restore
 /// calls and the `&handle` argument; both were recovered from the instruction
 /// stream.
-pub unsafe fn fn_801005c0(scene: u32, a: u32, index: i32, context: u32) -> u32 {
+pub unsafe fn hash_5_c65_ba4_a_5035_daa7(scene: u32, a: u32, index: i32, context: u32) -> u32 {
     let record = (scene as isize + (index as isize) * 0xBF8 + 0x1A8) as u32;
     let mut handle = crate::platform::GuestLocal::new( platform::call1(FUN_80168400, record));
     let length = platform::call1(FUN_802DC69C, a);
@@ -2152,7 +2152,7 @@ pub unsafe fn da_wm_map_get_node_count(scene: u32, mode: i32) -> i32 {
 ///
 /// # Confidence
 /// high - all live stores and the guard match the instruction stream.
-pub unsafe fn fn_80100830() {
+pub unsafe fn sinit_d_a_wm_map_static_cpp() {
     platform::write_u32(
         STATE_8031C8B0 + 0x0C,
         platform::read_u32(SDA2_BASE - 0x6114),
@@ -2272,7 +2272,7 @@ pub unsafe fn da_wm_player_get_sub_player_num() -> i32 {
 ///
 /// # Confidence
 /// high - exact comparison chain.
-pub unsafe fn fn_80100f70(mode: i32) -> u32 {
+pub unsafe fn hash_e3_dbccd4_812_b952_a(mode: i32) -> u32 {
     if mode == 7 || mode == 8 {
         1
     } else {
@@ -2315,7 +2315,7 @@ pub unsafe fn fn_80100f70(mode: i32) -> u32 {
 /// # Confidence
 /// medium - the argument count and the `f32` ABI were recovered from the
 /// instruction stream; the callee's meaning is unknown.
-pub unsafe fn fn_80100f90(caller_arg: u32, n: i32) {
+pub unsafe fn hash_2_bad7_b7_e_4_ccc349_d(caller_arg: u32, n: i32) {
     let _ = caller_arg;
     let course = platform::read_u32(SDA_5704_OBJECT);
 
@@ -2361,7 +2361,7 @@ pub unsafe fn fn_80100f90(caller_arg: u32, n: i32) {
     }
 }
 
-/// Wrapper that runs [`fn_80100f90`] with table row `3`.
+/// Wrapper that runs [`hash_2_bad7_b7_e_4_ccc349_d`] with table row `3`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80101070` at `0x80101070` (8 bytes)
@@ -2374,18 +2374,18 @@ pub unsafe fn fn_80100f90(caller_arg: u32, n: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80100f90`].
+/// Same as [`hash_2_bad7_b7_e_4_ccc349_d`].
 ///
 /// # Safety
-/// Same as [`fn_80100f90`].
+/// Same as [`hash_2_bad7_b7_e_4_ccc349_d`].
 ///
 /// # Confidence
 /// high - one `li r4,3` followed by a tail branch.
 pub unsafe fn da_wm_player_start_last_bridge_motor(caller_arg: u32) {
-    fn_80100f90(caller_arg, 3);
+    hash_2_bad7_b7_e_4_ccc349_d(caller_arg, 3);
 }
 
-/// Wrapper that runs [`fn_80100f90`] with table row `2`.
+/// Wrapper that runs [`hash_2_bad7_b7_e_4_ccc349_d`] with table row `2`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80101080` at `0x80101080` (8 bytes)
@@ -2398,15 +2398,15 @@ pub unsafe fn da_wm_player_start_last_bridge_motor(caller_arg: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80100f90`].
+/// Same as [`hash_2_bad7_b7_e_4_ccc349_d`].
 ///
 /// # Safety
-/// Same as [`fn_80100f90`].
+/// Same as [`hash_2_bad7_b7_e_4_ccc349_d`].
 ///
 /// # Confidence
 /// high - one `li r4,2` followed by a tail branch.
 pub unsafe fn da_wm_player_start_bridge_motor(caller_arg: u32) {
-    fn_80100f90(caller_arg, 2);
+    hash_2_bad7_b7_e_4_ccc349_d(caller_arg, 2);
 }
 
 /// Returns the low bit of the mask selected by the `0x80354E60` index.
@@ -3010,7 +3010,7 @@ pub unsafe fn fn_80101ea0() {
 // The two append bodies are the exact writers of the counters and arrays that
 // [`fn_80101ce0`] and [`fn_80101dc0`] drain; the third list's append body at
 // `0x80101E20` stays untabled. `0x80100430` is the neighbour of
-// [`da_wm_map_get_start_point_name`]/[`fn_80100530`]/[`fn_801005c0`] on the same `0x338C` course
+// [`da_wm_map_get_start_point_name`]/[`hash_6954_b07_d_895_e50_a6`]/[`hash_5_c65_ba4_a_5035_daa7`] on the same `0x338C` course
 // row.
 
 /// `0x800F0F30` - binds/keys the name at a `+0x1A0` record. Its guest return
@@ -3075,7 +3075,7 @@ const W291_FN_800DFCE0: usize = 0x800D_FCE0;
 /// medium - the stride, the two offsets, the loop guard and the counter are
 /// literal; the two callees are the same functions `engine::dsys` and
 /// `engine::display` already model, and the chain's semantic name is inferred
-/// from the row use in [`fn_801005c0`].
+/// from the row use in [`hash_5_c65_ba4_a_5035_daa7`].
 pub unsafe fn fn_80100430(scene: u32, arg: u32) -> u32 {
     let scene_view = DaWmMap::at(scene as usize);
     let row = scene_view.cur_index();
@@ -3146,7 +3146,7 @@ pub unsafe fn fn_80101c60(name: u32) -> u32 {
     let size = length.wrapping_add(1);
     let copy = crate::resource::archive::nwa_802b9250(size);
     platform::write_u32(E282_NAMES_80373D88 + index as usize * 4, copy);
-    crate::engine::main_loop::fn_802e1938(copy as usize, name as usize);
+    crate::engine::main_loop::strcpy(copy as usize, name as usize);
     let count = platform::read_u32(E282_COUNT_8042A20C);
     platform::write_u32(E282_COUNT_8042A20C, count.wrapping_add(1));
     count
@@ -3201,7 +3201,7 @@ pub unsafe fn fn_80101d40(name: u32) -> u32 {
     let size = length.wrapping_add(1);
     let copy = crate::resource::archive::nwa_802b9250(size);
     platform::write_u32(E282_NAMES_80373DC8 + index as usize * 4, copy);
-    crate::engine::main_loop::fn_802e1938(copy as usize, name as usize);
+    crate::engine::main_loop::strcpy(copy as usize, name as usize);
     let count = platform::read_u32(E282_COUNT_8042A210);
     platform::write_u32(E282_COUNT_8042A210, count.wrapping_add(1));
     count
@@ -3277,7 +3277,7 @@ pub unsafe fn fn_80101e20(name: u32) -> u32 {
     let size = length.wrapping_add(1);
     let copy = crate::resource::archive::nwa_802b9250(size);
     platform::write_u32(E282_NAMES_803740E8 + index as usize * 4, copy);
-    crate::engine::main_loop::fn_802e1938(copy as usize, name as usize);
+    crate::engine::main_loop::strcpy(copy as usize, name as usize);
     let count = platform::read_u32(E282_COUNT_8042A214);
     platform::write_u32(E282_COUNT_8042A214, count.wrapping_add(1));
     count
@@ -3299,7 +3299,7 @@ pub unsafe fn fn_80101e20(name: u32) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x801004B0`.
 /// - Extent: `0x801004B0..0x80100528` (120 bytes, 30 words), ending at the
 ///   `blr` at `0x80100524`; the next body starts immediately at
-///   `0x80100530` (`fn_80100530`).
+///   `0x80100530` (`hash_6954_b07_d_895_e50_a6`).
 /// - Reach: no `b` and no data word; `d_basesNP` calls it from `0x8076A968`,
 ///   `0x8076FDE8` and `0x8076FF4C`.
 /// - Table: none.

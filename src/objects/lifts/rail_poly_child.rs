@@ -526,7 +526,7 @@ pub unsafe fn class_init_80aeba00() -> usize {
 }
 
 /// Third state destroying-destructor trampoline; byte-identical to
-/// [`fn_80aeb9a0`].
+/// [`s_f_state_id_da_en_puku_puku_parent_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aecce0` at `0x80AECCE0` (48 bytes)
@@ -553,7 +553,7 @@ pub unsafe fn fn_80aecce0(param_1: u32, param_2: u32) {
 }
 
 /// Fourth state destroying-destructor trampoline; byte-identical to
-/// [`fn_80aeb9a0`].
+/// [`s_f_state_id_da_en_puku_puku_parent_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aecd10` at `0x80AECD10` (48 bytes)

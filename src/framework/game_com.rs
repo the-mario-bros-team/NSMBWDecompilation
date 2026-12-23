@@ -1870,7 +1870,7 @@ pub unsafe fn d_game_com_set_world_clear_flag() {
 /// Tail-branch thunk for the settings item-1 byte reader `0x801DD1D0`.
 ///
 /// The four-byte body is a single unconditional branch to `0x801DD1D0`
-/// (`runtime::dvd::fn_801dd1d0`); as with the other thunks in this tree the
+/// (`runtime::dvd::sc_get_aspect_ratio`); as with the other thunks in this tree the
 /// call form below is the same observable behaviour. The rest of this file
 /// reaches the same routine through `call0_ret(0x801D_D1D0)`, so the body uses
 /// that existing helper.
@@ -1891,7 +1891,7 @@ pub unsafe fn d_game_com_set_world_clear_flag() {
 ///
 /// # Side effects
 /// The `0x801DC8B0` DVD settings read and its lock/unlock pair, as in
-/// `runtime::dvd::fn_801dd1d0`; no stores outside that routine.
+/// `runtime::dvd::sc_get_aspect_ratio`; no stores outside that routine.
 ///
 /// # Safety
 /// The DVD settings reader `0x801DC8B0` must be callable, which it is whenever

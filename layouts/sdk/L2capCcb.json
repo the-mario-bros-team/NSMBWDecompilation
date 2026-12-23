@@ -1,0 +1,56 @@
+{
+  "name": "L2capCcb",
+  "base": null,
+  "size": 56,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "state"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "local_cid"
+    },
+    {
+      "offset": 22,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_16"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "callbacks"
+    },
+    {
+      "offset": 52,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_34"
+    },
+    {
+      "offset": 54,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_36"
+    },
+    {
+      "offset": 55,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_37"
+    }
+  ]
+}

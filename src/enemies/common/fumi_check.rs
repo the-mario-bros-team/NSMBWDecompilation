@@ -61,7 +61,7 @@ use crate::game::stage::*;
 /// scratch word and of the two rows is not visible in this body, and the
 /// scratch block is only zero-initialised here as a convenience (the callee
 /// fills it on the path that returns it).
-pub unsafe fn fn_800a2870(context: usize, actor: usize, mode: u32) -> u32 {
+pub unsafe fn d_en_fumi_check_operate(context: usize, actor: usize, mode: u32) -> u32 {
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 10]);
     let object = read_u32(context + 8) as usize;
     let handled = platform::call4(
@@ -98,7 +98,7 @@ pub unsafe fn fn_800a2870(context: usize, actor: usize, mode: u32) -> u32 {
         row = 1;
     }
 
-    let speed = fn_800b07b0(read_f32(first + 0xec) as f64, actor) as f32;
+    let speed = fumi_cc_info_get_fumi_rev(read_f32(first + 0xec) as f64, actor) as f32;
     // observed 0x800A2964/0x800A2968: `fcmpo` against 0.0 then `bc 4,0` returns 0
     // when the speed is NOT below zero.
     if speed >= read_f32(W223_F_6D58_E) {

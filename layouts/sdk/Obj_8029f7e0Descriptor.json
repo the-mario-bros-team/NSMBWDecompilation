@@ -1,0 +1,68 @@
+{
+  "name": "Obj_8029f7e0Descriptor",
+  "base": null,
+  "size": 108,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "material"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "second_root"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "first_root"
+    },
+    {
+      "offset": 66,
+      "size": 2,
+      "type": "u16",
+      "name": "stride"
+    },
+    {
+      "offset": 80,
+      "size": 2,
+      "type": "u16",
+      "name": "count"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y"
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "f32",
+      "name": "rot_offset_x"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "rot_offset_y"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "f32",
+      "name": "rot_offset_z"
+    }
+  ]
+}

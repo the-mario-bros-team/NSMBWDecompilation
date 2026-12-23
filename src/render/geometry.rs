@@ -5,51 +5,51 @@
 //!
 //! * **Geometry primitives** - [`store_four_lane_vertices`] writes one index of
 //!   four parallel `Vec3` arrays; [`copy_12_floats`] moves twelve floats into a
-//!   model slot; [`fn_8000b320`] publishes a single 2-float point; and
+//!   model slot; [`d3d_rtex_maga_deco_c_set_tex_obj`] publishes a single 2-float point; and
 //!   [`vec2_sub`], [`vec2_differs_from`], [`vec2_length`] are the 2D helpers
 //!   that [`crate::game::path`] reuses to drop duplicate polyline points.
-//! * **Scene sub-object attachment** - [`fn_8000aa70`], [`fn_8000aec0`] and
-//!   [`fn_8000b370`] validate an owner through `0x80164FD0`, push one or two
+//! * **Scene sub-object attachment** - [`d3d_rtex_quad_c_create`], [`d3d_rtex_maga_deco_c_create`] and
+//!   [`d3d_rtex_quad_many_twin_c_create`] validate an owner through `0x80164FD0`, push one or two
 //!   2-float points into the sub-objects at `+0x08`/`+0x28`, then select a
 //!   state (selector `6` for "detached", `7` for "attached").
-//! * **Screen-space rectangle** - [`fn_80007520`] opens a `1000x1000` GX draw
+//! * **Screen-space rectangle** - [`d3d_create`] opens a `1000x1000` GX draw
 //!   surface and writes the six rect floats of the resulting object.
-//! * **Named-material registration** - [`fn_80007610`] registers the twenty
+//! * **Named-material registration** - [`d3d_create_light_mgr`] registers the twenty
 //!   small-data entries at `0x80427688` in a render resource and sets its
 //!   `+0x30` scale word.
 //! * **Object construction / destruction** - the `0x80006870..0x80006F70`
-//!   cluster ([`fn_80006870`], [`fn_800068b0`], [`fn_800069a0`],
-//!   [`fn_80006a20`], [`fn_80006aa0`], [`fn_80006af0`], [`fn_80006b60`],
-//!   [`fn_80006bf0`], [`fn_80006c50`], [`fn_80006cd0`], [`fn_80006df0`],
-//!   [`fn_80006e30`], [`fn_80006f70`], [`fn_80006fa0`]). All install a vtable
+//!   cluster ([`d2d_set_alpha`], [`d2d_res_acc_mult_c_ctor`], [`d2d_res_acc_mult_c_dtor`],
+//!   [`d2d_res_acc_mult_c_get_resource`], [`d2d_res_acc_mult_loader_c_ctor`], [`d2d_res_acc_mult_loader_c_dtor`], [`d2d_res_acc_mult_loader_c_request_ex`],
+//!   [`d2d_res_acc_mult_loader_c_remove`], [`d2d_res_acc_mult_loader_c_create`], [`d2d_multi_c_ctor`], [`m_vec2_c_dtor`],
+//!   [`d2d_multi_c_dtor`], [`d2d_multi_c_calc_before`], [`d2d_multi_c_calc_after`]). All install a vtable
 //!   and free through `0x802B9280`; the class identities are not recoverable
 //!   because the images carry no RTTI names for them.
-//! * **Global collection lookups** - [`fn_80007300`], [`fn_80007320`],
-//!   [`fn_800073d0`], [`fn_80007470`] walk the linked list returned by a
+//! * **Global collection lookups** - [`d2d_multi_c_find_pane_by_name`], [`d2d_multi_c_find_text_box_by_name`],
+//!   [`d2d_multi_c_find_picture_by_name`], [`d2d_multi_c_find_window_by_name`] walk the linked list returned by a
 //!   virtual slot and compare each node against one small-data anchor.
 //! * **Band-completion leaves** - the seven sub-16-byte entries the first pass
-//!   skipped: [`fn_80006790`] (empty), [`fn_800067a0`] (frame-callback
-//!   drain), [`fn_80006a40`] (inline-member pointer), [`fn_80006be0`]
-//!   (resource-create wrapper), [`fn_80006ea0`] (sorted-list insert),
-//!   [`fn_80007220`] (child getter) and [`fn_80007510`] (actor-init thunk).
+//!   skipped: [`d2d_init`] (empty), [`d2d_draw`] (frame-callback
+//!   drain), [`d2d_res_acc_mult_c_creater`] (inline-member pointer), [`d2d_res_acc_mult_loader_c_request`]
+//!   (resource-create wrapper), [`d2d_multi_c_entry`] (sorted-list insert),
+//!   [`d2d_multi_c_get_root_pane`] (child getter) and [`d3d_proc_c_create`] (actor-init thunk).
 //!   Three are 4-byte tail branches; their bodies are one forwarder each.
-//! * **View transform and rail polyline** - [`fn_8000d740`] builds the
-//!   (`// inferred:`) sine/cosine view words at `+0xD0C..+0xD28`; [`fn_8000d820`]
-//!   forwards to it and then to the rail builder. [`fn_8000f950`] tessellates a
+//! * **View transform and rail polyline** - [`d3d_rtex_kinoko_kuki_c_set_b_point`] builds the
+//!   (`// inferred:`) sine/cosine view words at `+0xD0C..+0xD28`; [`d3d_rtex_kinoko_kuki_c_acm_line`]
+//!   forwards to it and then to the rail builder. [`hash_44_f47_ace_25_cfe4_f9`] tessellates a
 //!   two-point curve, accumulates segment lengths and emits `{x, y, u16}`
-//!   records; [`fn_8000fba0`] is its wrapper into
-//!   [`crate::game::path::fn_8000df60`].
-//!   [`fn_8000e910`] fills one quad's matrix from the `u16` fields of the
-//!   global render object, [`fn_8000edf0`] drives it with two lazy-initialised
-//!   2-float constants, and [`fn_8000edd0`] / [`fn_8000f2e0`] are 20-byte
+//!   records; [`hash_76_fe292_e_e239_a199`] is its wrapper into
+//!   [`crate::game::path::hash_98_e6_b2_b6_36644_dac`].
+//!   [`d3d_draw_screen_setup`] fills one quad's matrix from the `u16` fields of the
+//!   global render object, [`d3d_draw_screen`] drives it with two lazy-initialised
+//!   2-float constants, and [`d3d_draw_screen_end`] / [`d_proc_share_proc_c_draw_opa`] are 20-byte
 //!   virtual-slot forwarders (`+0x38`/`+0x0C` and `+0x24`/`+0x18`).
 //! * **GX ribbon and particle emitters** - the four entries the earlier passes
 //!   deferred because their Ghidra exports dropped the middle of the FIFO
 //!   loops. Wave 110 decoded them from the raw words instead:
-//!   [`fn_80007de0`] draws 200 rotated billboard quads from the record array at
-//!   `+0x780`, [`fn_8000c5c0`] draws a four-corner ribbon strip from the arrays
-//!   at `+0x48`/`+0x33D8`/`+0x6768`/`+0x9AF8`, [`fn_8000ca50`] draws the
-//!   six-vertex variant of that strip, and [`fn_8000e060`] draws one long
+//!   [`d3d_tex_quad_snow_c_draw_tex_quad`] draws 200 rotated billboard quads from the record array at
+//!   `+0x780`, [`d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi`] draws a four-corner ribbon strip from the arrays
+//!   at `+0x48`/`+0x33D8`/`+0x6768`/`+0x9AF8`, [`d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison`] draws the
+//!   six-vertex variant of that strip, and [`d3d_rtex_move_pipe_c_draw_tex_move_pipe`] draws one long
 //!   triangle strip made of the same four arrays plus a rounded end cap.
 //!
 //! **Original addresses.** `0x80006790`, `0x800067A0`, `0x80006870`,
@@ -75,13 +75,13 @@
 //!
 //! **Dependencies.** `crate::platform` for big-endian loads/stores and indirect
 //! calls, `crate::boot::entry::SDA1_BASE` for the `r13` small-data base,
-//! [`crate::render::gx::fn_8000ebf0`] for the quad corner emitter and
-//! [`crate::game::path::fn_8000df60`] for the follower polyline consumer.
+//! [`crate::render::gx::d3d_draw_quad`] for the quad corner emitter and
+//! [`crate::game::path::hash_98_e6_b2_b6_36644_dac`] for the follower polyline consumer.
 //! All cross-lane callees are called by absolute address and documented at
 //! their constants below; nothing is invented.
 //!
 //! **Start here.** [`store_four_lane_vertices`] for the vertex layout, then
-//! [`fn_8000b370`] for the scene attachment, then [`vec2_sub`] for the math.
+//! [`d3d_rtex_quad_many_twin_c_create`] for the scene attachment, then [`vec2_sub`] for the math.
 //!
 //! **Out-of-band kernels.** The Wave 228 lane F block at the end of the file
 //! (`0x80254BE0`..`0x80256F84`) translates 38 of the 42 pointers in the six
@@ -95,6 +95,7 @@
 //! `SDA` = small-data area, the PowerPC `r13`-relative globals. `GX` = the Wii
 //! GPU. See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::{D2dMulti, D2dResAccMult, D2dResAccMultLoader, D3dRtexKinokoKuki, D3dRtexMagaDeco, D3dRtexQuad, D3dRtexQuadManyTwin, D3dTexQuadSnow, DProcShareProc};
 use crate::boot::entry::SDA1_BASE;
 use crate::platform;
 use crate::platform::call6;
@@ -467,7 +468,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 /// least `slot + 4` readable bytes.
 #[inline]
 unsafe fn vtable_entry(object: usize, slot: usize) -> usize {
-    platform::read_u32(platform::read_u32(object) as usize + slot) as usize
+    platform::read_u32(D2dResAccMult::at(object).unk_0() as usize + slot) as usize
 }
 
 /// Builds the two-word temporary that the original copies one point into.
@@ -684,7 +685,7 @@ pub unsafe fn store_four_lane_vertices(object: usize, src: usize, index: u32) {
 pub unsafe fn copy_12_floats(dst: usize, src: usize) {
     let mut i = 0;
     while i < 12 {
-        write_f32(dst + 0x28 + i * 4, read_f32(src + i * 4));
+        write_f32(dst + D3dRtexQuad::OFFSET_UNK_28 + i * 4, read_f32(src + i * 4));
         i += 1;
     }
 }
@@ -722,7 +723,7 @@ pub unsafe fn copy_12_floats(dst: usize, src: usize) {
 /// This belongs to the vertex-grid cluster because it publishes one 2-float
 /// point into the same sub-object layout that `copy_12_floats` fills; it has no
 /// path/rail behaviour of its own.
-pub unsafe fn fn_8000b320(object: usize, index: u32, point: usize) {
+pub unsafe fn d3d_rtex_maga_deco_c_set_tex_obj(object: usize, index: u32, point: usize) {
     let mut value = crate::platform::GuestLocal::new( [0u32; 2]);
     value[0] = platform::read_u32(point);
     call6(
@@ -756,9 +757,9 @@ pub unsafe fn fn_8000b320(object: usize, index: u32, point: usize) {
 /// Validates an owner, attaches one 2-float point at `owner + 0x08` and selects
 /// the owner's state.
 ///
-/// `fn_8000aec0` at `0x8000AEC0` is the byte-identical twin of this function
+/// `d3d_rtex_maga_deco_c_create` at `0x8000AEC0` is the byte-identical twin of this function
 /// (same 220 bytes, same constants; only the call displacements differ), so it
-/// is translated separately in [`fn_8000aec0`] rather than shared.
+/// is translated separately in [`d3d_rtex_maga_deco_c_create`] rather than shared.
 ///
 /// # Original
 /// - Ghidra: `FUN_8000AA70` at `0x8000AA70` (220 bytes)
@@ -785,7 +786,7 @@ pub unsafe fn fn_8000b320(object: usize, index: u32, point: usize) {
 /// # Confidence
 /// high - the control flow, the flags `(0,0,1,1)` and the `6`/`7` selectors are
 /// all read directly from the instruction stream (`0x8000AAA4..0x8000AB28`).
-pub unsafe fn fn_8000aa70(owner: u32, point: usize, state: i32, state_value: u32, key: u32) -> u32 {
+pub unsafe fn d3d_rtex_quad_c_create(owner: u32, point: usize, state: i32, state_value: u32, key: u32) -> u32 {
     if platform::call3(FN_80164FD0, owner, key, 0) == 0 {
         return 0;
     }
@@ -793,7 +794,7 @@ pub unsafe fn fn_8000aa70(owner: u32, point: usize, state: i32, state_value: u32
     let mut value = crate::platform::GuestLocal::new( point_temp(point));
     call6(
         FN_802C7C70,
-        owner + 8,
+        owner + (D3dRtexQuad::OFFSET_UNK_8) as u32,
         value.as_mut_ptr() as u32,
         0,
         0,
@@ -812,7 +813,7 @@ pub unsafe fn fn_8000aa70(owner: u32, point: usize, state: i32, state_value: u32
     1
 }
 
-/// Twin of [`fn_8000aa70`] at `0x8000AEC0`.
+/// Twin of [`d3d_rtex_quad_c_create`] at `0x8000AEC0`.
 ///
 /// The bytes are identical apart from the intra-function branch displacements,
 /// so this is a second entry point with the same behaviour: validate, attach one
@@ -823,13 +824,13 @@ pub unsafe fn fn_8000aa70(owner: u32, point: usize, state: i32, state_value: u32
 /// - Evidence: `work/ghidra/main-gb/export/8000aec0_FUN_8000aec0.c`
 ///
 /// # Arguments
-/// Same as [`fn_8000aa70`].
+/// Same as [`d3d_rtex_quad_c_create`].
 ///
 /// # Returns
 /// `1` on success, `0` when `0x80164FD0` rejects the owner.
 ///
 /// # Side effects
-/// Same as [`fn_8000aa70`].
+/// Same as [`d3d_rtex_quad_c_create`].
 ///
 /// # Safety
 /// `owner` must be a valid scene object; `point` readable for 4 bytes.
@@ -837,7 +838,7 @@ pub unsafe fn fn_8000aa70(owner: u32, point: usize, state: i32, state_value: u32
 /// # Confidence
 /// high - instruction-for-instruction identical to `0x8000AA70`
 /// (`0x8000AEF4..0x8000AF78`).
-pub unsafe fn fn_8000aec0(owner: u32, point: usize, state: i32, state_value: u32, key: u32) -> u32 {
+pub unsafe fn d3d_rtex_maga_deco_c_create(owner: u32, point: usize, state: i32, state_value: u32, key: u32) -> u32 {
     if platform::call3(FN_80164FD0, owner, key, 0) == 0 {
         return 0;
     }
@@ -845,7 +846,7 @@ pub unsafe fn fn_8000aec0(owner: u32, point: usize, state: i32, state_value: u32
     let mut value = crate::platform::GuestLocal::new( point_temp(point));
     call6(
         FN_802C7C70,
-        owner + 8,
+        owner + (D3dRtexMagaDeco::OFFSET_UNK_8) as u32,
         value.as_mut_ptr() as u32,
         0,
         0,
@@ -866,7 +867,7 @@ pub unsafe fn fn_8000aec0(owner: u32, point: usize, state: i32, state_value: u32
 
 /// Validates an owner, attaches two 2-float points and records a mode word.
 ///
-/// This is the richer sibling of [`fn_8000aa70`]: it writes both the `+0x08`
+/// This is the richer sibling of [`d3d_rtex_quad_c_create`]: it writes both the `+0x08`
 /// and the `+0x28` sub-objects and stores a mode/counter pair at
 /// `+0xCE90..+0xCE9A` (a `0x44C` constant, the mode, and two zero halfwords).
 ///
@@ -911,7 +912,7 @@ pub unsafe fn fn_8000aec0(owner: u32, point: usize, state: i32, state_value: u32
 /// they came from it. `0x802DCD70` is a Metrowerks save-register helper, not a
 /// call: the two "halves" are really `owner` (`r26`) and `mode` (`r27`). See
 /// "Ghidra artefact" in `docs/COVERAGE_r80005_80014.md`.
-pub unsafe fn fn_8000b370(
+pub unsafe fn d3d_rtex_quad_many_twin_c_create(
     owner: u32,
     mode: i32,
     point_a: usize,
@@ -1042,7 +1043,7 @@ pub unsafe fn fn_8000b370(
 /// medium - the argument shapes and float constants are exact
 /// (`0x80007544..0x800075B8`), but what `0x801645F0`'s nine arguments mean and
 /// whether the rect is a scissor, viewport or texture quad is not resolved.
-pub unsafe fn fn_80007520(arg: u32) -> u32 {
+pub unsafe fn d3d_create(arg: u32) -> u32 {
     // observed 0x80007538: r5 points at a stack word initialised to zero; the
     // callee may replace it with an output value.
     let mut open_word = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -1138,7 +1139,7 @@ pub unsafe fn fn_80007520(arg: u32) -> u32 {
 /// # Ghidra artefact
 /// Ghidra prints `in_r8` for the sixth argument because it only tracked `r3`;
 /// the raw `or r29,r8,r8` at `0x80007628` shows the real parameter register.
-pub unsafe fn fn_80007610(
+pub unsafe fn d3d_create_light_mgr(
     p1: u32,
     p2: u32,
     p3: u32,
@@ -1217,7 +1218,7 @@ pub unsafe fn fn_80007610(
 /// # Confidence
 /// high - the call shape `(r3, 0x80006850, 0, &byte)` is visible at
 /// `0x80006880..0x80006890`, and the handler's body was read at `0x80006850`.
-pub unsafe fn fn_80006870(this: u32, value: u8) {
+pub unsafe fn d2d_set_alpha(this: u32, value: u8) {
     // observed 0x80006884: `stb r4,8(r1)`; the remaining 7 bytes of the
     // 8-byte slot are whatever the frame held (0 here).
     let message = crate::platform::GuestLocal::new([value, 0, 0, 0, 0, 0, 0, 0]);
@@ -1254,12 +1255,12 @@ pub unsafe fn fn_80006870(this: u32, value: u8) {
 /// # Confidence
 /// high - `stw`/`addi` sequence `0x800068D8..0x80006908`; the virtual dispatch
 /// is `lwz r12,0(r30); lwz r12,12(r12); bcctr`.
-pub unsafe fn fn_800068b0(this: usize) -> usize {
-    platform::write_u32(this + 4, 0);
-    platform::write_u32(this + 8, 0);
-    platform::write_u32(this, 0x802F_E400);
-    platform::call1(FN_802B6620, (this + 0x0C) as u32);
-    platform::write_u32(this + 0x0C, 0x802F_E410);
+pub unsafe fn d2d_res_acc_mult_c_ctor(this: usize) -> usize {
+    D2dResAccMult::at(this).set_unk_4(0);
+    D2dResAccMult::at(this).set_unk_8(0);
+    D2dResAccMult::at(this).set_unk_0(0x802F_E400);
+    platform::call1(FN_802B6620, (this + D2dResAccMult::OFFSET_UNK_C) as u32);
+    D2dResAccMult::at(this).set_unk_c(0x802F_E410);
 
     let slot = vtable_entry(this, 0x0C);
     platform::call1(slot, this as u32);
@@ -1294,15 +1295,15 @@ pub unsafe fn fn_800068b0(this: usize) -> usize {
 /// # Confidence
 /// high - every branch was decoded (`beq`/`bne` at `0x800069C4`,
 /// `0x800069CC`, `0x800069D0`, `0x800069D8`, `0x800069F4`).
-pub unsafe fn fn_800069a0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn d2d_res_acc_mult_c_dtor(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        if this + 0x0C != 0 {
+        if this + D2dResAccMult::OFFSET_UNK_C != 0 {
             // observed 0x800069C8/0x800069D0: two identical `beq` tests on the
             // same `addic. r3,r31,0x0C` result; this one is on `+0x30`.
-            if this + 0x30 != 0 {
-                platform::call2(FN_80229030, (this + 0x30) as u32, 0);
+            if this + D2dResAccMult::OFFSET_UNK_30 != 0 {
+                platform::call2(FN_80229030, (this + D2dResAccMult::OFFSET_UNK_30) as u32, 0);
             }
-            platform::call2(FN_802B63B0, (this + 0x0C) as u32, 0);
+            platform::call2(FN_802B63B0, (this + D2dResAccMult::OFFSET_UNK_C) as u32, 0);
         }
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -1338,8 +1339,8 @@ pub unsafe fn fn_800069a0(this: usize, free_flag: i32) -> usize {
 /// high - `lwzu r12,12(r3)` / `lwz r12,12(r12)` / `bcctr` at
 /// `0x80006A20..0x80006A30`; Ghidra's "could not recover jumptable" warning is
 /// the tail call, not missing code.
-pub unsafe fn fn_80006a20(this: usize, a: u32, b: u32) -> u32 {
-    let member = this + 0x0C;
+pub unsafe fn d2d_res_acc_mult_c_get_resource(this: usize, a: u32, b: u32) -> u32 {
+    let member = this + D2dResAccMult::OFFSET_UNK_C;
     let slot = vtable_entry(member, 0x0C);
     platform::call4(slot, member as u32, a, b, 0)
 }
@@ -1358,7 +1359,7 @@ pub unsafe fn fn_80006a20(this: usize, a: u32, b: u32) -> u32 {
 /// `this`.
 ///
 /// # Side effects
-/// One call to [`fn_800068b0`] on the same object, two stores, one
+/// One call to [`d2d_res_acc_mult_c_ctor`] on the same object, two stores, one
 /// `0x8008F140` call. Ghidra prints `FUN_800068b0()` without arguments because
 /// it models the call as taking none; `r3` is still `this` at `0x80006AB4`.
 ///
@@ -1368,11 +1369,11 @@ pub unsafe fn fn_80006a20(this: usize, a: u32, b: u32) -> u32 {
 /// # Confidence
 /// high - `or r31,r3,r3` before the call proves the receiver, and the field
 /// offsets are `0`/`0xBC`/`0xC0` in the instruction stream.
-pub unsafe fn fn_80006aa0(this: usize) -> usize {
-    platform::in_frame(0x8000_68B0, || fn_800068b0(this));
-    platform::write_u32(this, 0x802F_E3F0);
-    platform::write_u32(this + 0xBC, 0);
-    platform::call1(FN_8008F140, (this + 0xC0) as u32);
+pub unsafe fn d2d_res_acc_mult_loader_c_ctor(this: usize) -> usize {
+    platform::in_frame(0x8000_68B0, || d2d_res_acc_mult_c_ctor(this));
+    D2dResAccMultLoader::at(this).set_unk_0(0x802F_E3F0);
+    D2dResAccMultLoader::at(this).set_unk_bc(0);
+    platform::call1(FN_8008F140, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32);
     this
 }
 
@@ -1390,7 +1391,7 @@ pub unsafe fn fn_80006aa0(this: usize) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// `0x8008F170(this + 0xC0, -1)`, the base destructor [`fn_800069a0`] with a
+/// `0x8008F170(this + 0xC0, -1)`, the base destructor [`d2d_res_acc_mult_c_dtor`] with a
 /// zero free flag, then an optional free.
 ///
 /// # Safety
@@ -1399,10 +1400,10 @@ pub unsafe fn fn_80006aa0(this: usize) -> usize {
 /// # Confidence
 /// high - `addi r4,r0,-1` / `bl 0x8008f170`, the `bl 0x800069a0` with `r4 = 0`
 /// and the `bgt` on `param_2` are all explicit.
-pub unsafe fn fn_80006af0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn d2d_res_acc_mult_loader_c_dtor(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8008F170, (this + 0xC0) as u32, 0xFFFF_FFFF);
-        platform::in_frame(0x8000_69A0, || fn_800069a0(this, 0));
+        platform::call2(FN_8008F170, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32, 0xFFFF_FFFF);
+        platform::in_frame(0x8000_69A0, || d2d_res_acc_mult_c_dtor(this, 0));
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
         }
@@ -1438,8 +1439,8 @@ pub unsafe fn fn_80006af0(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - `lwz r6,-23232(r13)` + `lwz r6,20(r6)` gives the allocator slot, and
 /// `clrlwi r5,r5,24` pins the byte argument.
-pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
-    if platform::read_u32(this + 0xBC) != 0 {
+pub unsafe fn d2d_res_acc_mult_loader_c_request_ex(this: usize, param_2: u32, param_3: u8) -> u32 {
+    if D2dResAccMultLoader::at(this).unk_bc() != 0 {
         return 1;
     }
 
@@ -1449,12 +1450,12 @@ pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
 
     let handle = platform::call4(
         FN_8008F1B0,
-        (this + 0xC0) as u32,
+        (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32,
         param_2,
         param_3 as u32,
         allocator,
     );
-    platform::write_u32(this + 0xBC, handle);
+    D2dResAccMultLoader::at(this).set_unk_bc(handle);
 
     if handle == 0 {
         return 0;
@@ -1470,7 +1471,7 @@ pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
 ///
 /// The release goes through virtual slot `+0x10` of the object at
 /// `r13-0x5AC0` (`0x80429BC0`), i.e. the same global that owns the allocator
-/// used by [`fn_80006b60`].
+/// used by [`d2d_res_acc_mult_loader_c_request_ex`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80006BF0` at `0x80006BF0` (96 bytes)
@@ -1496,17 +1497,17 @@ pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
 /// # Ghidra artefact
 /// Ghidra prints `FUN_80163690()` with no argument; `r3` still holds `this`, and
 /// `0x80163690`'s own export declares `(int param_1)`.
-pub unsafe fn fn_80006bf0(this: usize) -> u32 {
-    if platform::read_u32(this + 0xBC) != 0 {
+pub unsafe fn d2d_res_acc_mult_loader_c_remove(this: usize) -> u32 {
+    if D2dResAccMultLoader::at(this).unk_bc() != 0 {
         platform::call1(FN_80163690, this as u32);
 
         let owner = platform::read_u32(sda1(0x5AC0)) as usize;
         let slot = vtable_entry(owner + 0x10, 0x10);
-        platform::call2(slot, owner as u32, platform::read_u32(this + 0xBC));
+        platform::call2(slot, owner as u32, D2dResAccMultLoader::at(this).unk_bc());
 
-        platform::write_u32(this + 0xBC, 0);
+        D2dResAccMultLoader::at(this).set_unk_bc(0);
     }
-    platform::call1(FN_8008F2B0, (this + 0xC0) as u32)
+    platform::call1(FN_8008F2B0, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32)
 }
 
 /// Global factory for the object at `r13-0x5AC0`.
@@ -1536,7 +1537,7 @@ pub unsafe fn fn_80006bf0(this: usize) -> u32 {
 /// # Confidence
 /// high - the register swap is `or r0,r3,r3` / `or r3,r4,r4` /
 /// `or r4,r0,r0` at `0x80006C64..0x80006C74`.
-pub unsafe fn fn_80006c50(param_1: u32, param_2: u32) -> u32 {
+pub unsafe fn d2d_res_acc_mult_loader_c_create(param_1: u32, param_2: u32) -> u32 {
     let handle = platform::call5(
         FN_8016E500,
         param_2,
@@ -1593,33 +1594,33 @@ pub unsafe fn fn_80006c50(param_1: u32, param_2: u32) -> u32 {
 /// `lfs f0,-32768(r2)` loads at `0x80006D1C`, `0x80006D48` and `0x80006D4C`
 /// are the three constants above. The two `stfs` to `8(r1)`/`12(r1)` at
 /// `0x80006D54`/`0x80006D58` only fill dead stack slots and are omitted.
-pub unsafe fn fn_80006cd0(this: usize) -> usize {
-    platform::write_u8(this + 0x0C, 0x80);
-    platform::write_u32(this + 8, 0x802F_E3D8);
-    platform::call1(FN_802ACB40, (this + 0x10) as u32);
-    platform::write_u32(this + 0x10, 0x8032_94D8);
-    platform::call1(FN_802B4D30, (this + 0x30) as u32);
+pub unsafe fn d2d_multi_c_ctor(this: usize) -> usize {
+    D2dMulti::at(this).set_unk_c(0x80);
+    D2dMulti::at(this).set_unk_8(0x802F_E3D8);
+    platform::call1(FN_802ACB40, (this + D2dMulti::OFFSET_UNK_10) as u32);
+    D2dMulti::at(this).set_unk_10(0x8032_94D8);
+    platform::call1(FN_802B4D30, (this + D2dMulti::OFFSET_UNK_30) as u32);
 
     let zero = read_f32(F32_ZERO_8042B080);
-    platform::write_u32(this + 0x84, 0);
-    write_f32(this + 0x88, zero);
-    write_f32(this + 0x8C, zero);
-    platform::write_u32(this + 0xA4, 0);
+    D2dMulti::at(this).set_unk_84(0);
+    D2dMulti::at(this).set_unk_88(zero);
+    D2dMulti::at(this).set_unk_8c(zero);
+    D2dMulti::at(this).set_unk_a4(0);
 
     if call0_u32(FN_801DD1D0) as u8 == 1 {
-        write_f32(this + 0x74, read_f32(F32_RATIO_8042B084));
-        write_f32(this + 0x78, read_f32(F32_ONE_8042B088));
-        let flags = platform::read_u8(this + 0x80);
-        platform::write_u8(this + 0x80, flags | 0x20);
+        D2dMulti::at(this).set_unk_74(read_f32(F32_RATIO_8042B084));
+        D2dMulti::at(this).set_unk_78(read_f32(F32_ONE_8042B088));
+        let flags = D2dMulti::at(this).unk_80();
+        D2dMulti::at(this).set_unk_80(flags | 0x20);
     }
 
-    platform::write_u8(this + 0xA0, 0);
+    D2dMulti::at(this).set_unk_a0(0);
     this
 }
 
 /// Bare deleting destructor: frees `this` when `free_flag > 0`, then returns it.
 ///
-/// `fn_800075d0` at `0x800075D0` is the byte-identical twin of this function.
+/// `nw4r_ut_color_dtor` at `0x800075D0` is the byte-identical twin of this function.
 ///
 /// # Original
 /// - Ghidra: `FUN_80006DF0` at `0x80006DF0` (64 bytes)
@@ -1640,7 +1641,7 @@ pub unsafe fn fn_80006cd0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the body is two `cmpi` + `bl 0x802b9280`.
-pub unsafe fn fn_80006df0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn m_vec2_c_dtor(this: usize, free_flag: i32) -> usize {
     if this != 0 && free_flag > 0 {
         platform::call1(FN_802B9280, this as u32);
     }
@@ -1670,11 +1671,11 @@ pub unsafe fn fn_80006df0(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - `addi r3,r3,48` (the `+0x30` member) and `addic. r3,r30,16` (the
 /// non-null test on `+0x10`) are explicit at `0x80006E58`/`0x80006E60`.
-pub unsafe fn fn_80006e30(this: usize, free_flag: i32) -> usize {
+pub unsafe fn d2d_multi_c_dtor(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_802B4DB0, (this + 0x30) as u32, 0xFFFF_FFFF);
-        if this + 0x10 != 0 {
-            platform::call2(FN_802ACB80, (this + 0x10) as u32, 0);
+        platform::call2(FN_802B4DB0, (this + D2dMulti::OFFSET_UNK_30) as u32, 0xFFFF_FFFF);
+        if this + D2dMulti::OFFSET_UNK_10 != 0 {
+            platform::call2(FN_802ACB80, (this + D2dMulti::OFFSET_UNK_10) as u32, 0);
         }
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -1705,9 +1706,9 @@ pub unsafe fn fn_80006e30(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - `lwz r0,164(r3)` + `clrlwi r0,r0,31.` + `lwzu r12,16(r3)` +
 /// `lwz r12,56(r12)` at `0x80006F70..0x80006F90`.
-pub unsafe fn fn_80006f70(this: usize) -> u32 {
-    let flag = platform::read_u32(this + 0xA4) & 1;
-    let member = this + 0x10;
+pub unsafe fn d2d_multi_c_calc_before(this: usize) -> u32 {
+    let flag = D2dMulti::at(this).unk_a4() & 1;
+    let member = this + D2dMulti::OFFSET_UNK_10;
     let slot = vtable_entry(member, 0x38);
     platform::call2(slot, member as u32, flag)
 }
@@ -1739,18 +1740,18 @@ pub unsafe fn fn_80006f70(this: usize) -> u32 {
 /// # Confidence
 /// high - the four `lfs`/`stfs` pairs at `0x80006FC0..0x80006FE4` and the
 /// `lwz r12,48(r12)` dispatch at `0x80006FE8` are explicit.
-pub unsafe fn fn_80006fa0(this: usize) {
+pub unsafe fn d2d_multi_c_calc_after(this: usize) {
     let mut values = crate::platform::GuestLocal::new( [0u32; 4]);
-    platform::call2(FN_802AD520, values.as_mut_ptr() as u32, (this + 0x10) as u32);
+    platform::call2(FN_802AD520, values.as_mut_ptr() as u32, (this + D2dMulti::OFFSET_UNK_10) as u32);
 
-    write_f32(this + 0x64, f32::from_bits(values[0]));
-    write_f32(this + 0x68, f32::from_bits(values[1]));
-    write_f32(this + 0x6C, f32::from_bits(values[2]));
-    write_f32(this + 0x70, f32::from_bits(values[3]));
+    D2dMulti::at(this).set_unk_64(f32::from_bits(values[0]));
+    D2dMulti::at(this).set_unk_68(f32::from_bits(values[1]));
+    D2dMulti::at(this).set_unk_6c(f32::from_bits(values[2]));
+    D2dMulti::at(this).set_unk_70(f32::from_bits(values[3]));
 
-    let member = this + 0x10;
+    let member = this + D2dMulti::OFFSET_UNK_10;
     let slot = vtable_entry(member, 0x30);
-    platform::call2(slot, member as u32, (this + 0x30) as u32);
+    platform::call2(slot, member as u32, (this + D2dMulti::OFFSET_UNK_30) as u32);
 }
 
 /// Attaches a candidate child object and notifies the two member objects.
@@ -1760,7 +1761,7 @@ pub unsafe fn fn_80006fa0(this: usize) {
 /// returns `1`. Otherwise the candidate is `param_3`, falling back to the
 /// pointer at `+0x84`; a null candidate is rejected with `0`.
 ///
-/// The candidate is activated through [`fn_80006a20`] (`param_2` is forwarded
+/// The candidate is activated through [`d2d_res_acc_mult_c_get_resource`] (`param_2` is forwarded
 /// as its third argument), then the member at `+0x10` receives the activation
 /// result through virtual slot `+0x0C` together with `candidate + 0x0C`. If
 /// that slot returns non-zero, the member at `+8` is notified through virtual
@@ -1772,7 +1773,7 @@ pub unsafe fn fn_80006fa0(this: usize) {
 ///
 /// # Arguments
 /// * `this` - owner object; reads `+0x20`, `+0x84`, `+0x10` and `+8`.
-/// * `param_2` - forwarded to [`fn_80006a20`] in `r5` (role `// unknown:`).
+/// * `param_2` - forwarded to [`d2d_res_acc_mult_c_get_resource`] in `r5` (role `// unknown:`).
 /// * `param_3` - preferred candidate child; `0` selects `*(this + 0x84)`.
 ///
 /// # Returns
@@ -1780,28 +1781,28 @@ pub unsafe fn fn_80006fa0(this: usize) {
 /// `+0x10` virtual slot; `0` when the candidate is null or activation fails.
 ///
 /// # Side effects
-/// One [`fn_80006a20`] call, one virtual `+0x0C` call, and on success one
+/// One [`d2d_res_acc_mult_c_get_resource`] call, one virtual `+0x0C` call, and on success one
 /// virtual `+0x10` call. No direct memory writes.
 ///
 /// # Safety
 /// `this` must be a valid object; `param_3` (or `+0x84`) must point at an
-/// object acceptable to [`fn_80006a20`], and both members must have the
+/// object acceptable to [`d2d_res_acc_mult_c_get_resource`], and both members must have the
 /// vtables described above.
 ///
 /// # Confidence
 /// high - the branch tree and all three call sites were decoded from the raw
 /// words at `0x80007230..0x800072F0`, and they match the Ghidra C exactly.
-pub unsafe fn fn_80007230(this: usize, param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn d2d_multi_c_build(this: usize, param_2: u32, param_3: u32) -> u32 {
     // observed 0x8000724C: `lwz r0,32(r3)` + `cmpwi r0,0`; a non-null child
     // at +0x20 means "already attached".
-    if platform::read_u32(this + 0x20) != 0 {
+    if D2dMulti::at(this).unk_20() != 0 {
         return 1;
     }
 
     // observed 0x80007260..0x80007278: use r5, else the fallback at +0x84.
     let mut candidate = param_3;
     if candidate == 0 {
-        candidate = platform::read_u32(this + 0x84);
+        candidate = D2dMulti::at(this).unk_84();
     }
     if candidate == 0 {
         return 0;
@@ -1809,7 +1810,7 @@ pub unsafe fn fn_80007230(this: usize, param_2: u32, param_3: u32) -> u32 {
 
     // observed 0x8000727C..0x80007294: `mr r5,r4; mr r3,r31; li r4,0;
     // bl 0x80006A20`, then `cmpwi r3,0` / `mr r4,r3`.
-    let mut result = fn_80006a20(candidate as usize, 0, param_2);
+    let mut result = d2d_res_acc_mult_c_get_resource(candidate as usize, 0, param_2);
     if result == 0 {
         return 0;
     }
@@ -1817,14 +1818,14 @@ pub unsafe fn fn_80007230(this: usize, param_2: u32, param_3: u32) -> u32 {
     // observed 0x800072A0..0x800072B4: `lwz r12,16(r30)` (the +0x10 member's
     // vtable), slot +0x0C, r3 = this+0x10, r4 = activation result,
     // r5 = candidate+0x0C.
-    let member = this + 0x10;
+    let member = this + D2dMulti::OFFSET_UNK_10;
     let slot = vtable_entry(member, 0x0C);
     result = platform::call3(slot, member as u32, result, candidate + 0x0C);
 
     if result != 0 {
         // observed 0x800072C4..0x800072D4: `lwz r12,8(r30)`, slot +0x10,
         // r3 = this.
-        let owner = this + 8;
+        let owner = this + D2dMulti::OFFSET_UNK_8;
         let notify = vtable_entry(owner, 0x10);
         platform::call1(notify, this as u32);
     }
@@ -1870,8 +1871,8 @@ pub unsafe fn fn_80007230(this: usize, param_2: u32, param_3: u32) -> u32 {
 ///
 /// # Confidence
 /// high - `lwz r3,32(r3)` / `addi r5,r0,1` / `lwz r12,60(r12)` / `bcctr`.
-pub unsafe fn fn_80007300(this: usize, arg: u32) -> u32 {
-    let child = platform::read_u32(this + 0x20) as usize;
+pub unsafe fn d2d_multi_c_find_pane_by_name(this: usize, arg: u32) -> u32 {
+    let child = D2dMulti::at(this).unk_20() as usize;
     let slot = vtable_entry(child, 0x3C);
     platform::call3(slot, child as u32, arg, 1)
 }
@@ -1884,14 +1885,14 @@ pub unsafe fn fn_80007300(this: usize, arg: u32) -> u32 {
 /// - Evidence: `work/ghidra/main-gb/export/80007320_FUN_80007320.c`
 ///
 /// # Arguments
-/// * `this` - owner passed to [`fn_80007300`].
-/// * `arg` - forwarded to [`fn_80007300`] in `r4`; role `// unknown:`.
+/// * `this` - owner passed to [`d2d_multi_c_find_pane_by_name`].
+/// * `arg` - forwarded to [`d2d_multi_c_find_pane_by_name`] in `r4`; role `// unknown:`.
 ///
 /// # Returns
 /// The collection object, or `0` when the lookup or the search fails.
 ///
 /// # Side effects
-/// One [`fn_80007300`] call, one virtual `+0x0C` call and a linked-list walk.
+/// One [`d2d_multi_c_find_pane_by_name`] call, one virtual `+0x0C` call and a linked-list walk.
 ///
 /// # Safety
 /// The collection object's `+0x0C` slot must return a valid node chain.
@@ -1903,8 +1904,8 @@ pub unsafe fn fn_80007300(this: usize, arg: u32) -> u32 {
 /// # Ghidra artefact
 /// Ghidra prints two arguments for `FUN_80007300()`; the original forwards its
 /// own `r3` and `r4` unchanged, which is why the second argument is kept here.
-pub unsafe fn fn_80007320(this: usize, arg: u32) -> usize {
-    let object = fn_80007300(this, arg);
+pub unsafe fn d2d_multi_c_find_text_box_by_name(this: usize, arg: u32) -> usize {
+    let object = d2d_multi_c_find_pane_by_name(this, arg);
     if object == 0 {
         return 0;
     }
@@ -1923,7 +1924,7 @@ pub unsafe fn fn_80007320(this: usize, arg: u32) -> usize {
     0
 }
 
-/// Same search as [`fn_80007320`], against the anchor at `r13-0x48B0`
+/// Same search as [`d2d_multi_c_find_text_box_by_name`], against the anchor at `r13-0x48B0`
 /// (`0x8042ADD0`).
 ///
 /// # Original
@@ -1931,23 +1932,23 @@ pub unsafe fn fn_80007320(this: usize, arg: u32) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/800073d0_FUN_800073d0.c`
 ///
 /// # Arguments
-/// * `this` - owner passed to [`fn_80007300`].
-/// * `arg` - forwarded to [`fn_80007300`] in `r4`.
+/// * `this` - owner passed to [`d2d_multi_c_find_pane_by_name`].
+/// * `arg` - forwarded to [`d2d_multi_c_find_pane_by_name`] in `r4`.
 ///
 /// # Returns
 /// The collection object, or `0`.
 ///
 /// # Side effects
-/// Identical to [`fn_80007320`].
+/// Identical to [`d2d_multi_c_find_text_box_by_name`].
 ///
 /// # Safety
-/// Same as [`fn_80007320`].
+/// Same as [`d2d_multi_c_find_text_box_by_name`].
 ///
 /// # Confidence
 /// high - `addi r31,r13,-18608` at `0x800073F4` pins the anchor; the rest is
 /// instruction-for-instruction the same as `0x80007320`.
-pub unsafe fn fn_800073d0(this: usize, arg: u32) -> usize {
-    let object = fn_80007300(this, arg);
+pub unsafe fn d2d_multi_c_find_picture_by_name(this: usize, arg: u32) -> usize {
+    let object = d2d_multi_c_find_pane_by_name(this, arg);
     if object == 0 {
         return 0;
     }
@@ -1965,7 +1966,7 @@ pub unsafe fn fn_800073d0(this: usize, arg: u32) -> usize {
     0
 }
 
-/// Same search as [`fn_80007320`], against the anchor at `r13-0x48A0`
+/// Same search as [`d2d_multi_c_find_text_box_by_name`], against the anchor at `r13-0x48A0`
 /// (`0x8042ADE0`).
 ///
 /// # Original
@@ -1973,23 +1974,23 @@ pub unsafe fn fn_800073d0(this: usize, arg: u32) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/80007470_FUN_80007470.c`
 ///
 /// # Arguments
-/// * `this` - owner passed to [`fn_80007300`].
-/// * `arg` - forwarded to [`fn_80007300`] in `r4`.
+/// * `this` - owner passed to [`d2d_multi_c_find_pane_by_name`].
+/// * `arg` - forwarded to [`d2d_multi_c_find_pane_by_name`] in `r4`.
 ///
 /// # Returns
 /// The collection object, or `0`.
 ///
 /// # Side effects
-/// Identical to [`fn_80007320`].
+/// Identical to [`d2d_multi_c_find_text_box_by_name`].
 ///
 /// # Safety
-/// Same as [`fn_80007320`].
+/// Same as [`d2d_multi_c_find_text_box_by_name`].
 ///
 /// # Confidence
 /// high - `addi r31,r13,-18592` at `0x80007494` pins the anchor; the rest is
 /// instruction-for-instruction the same as `0x80007320`.
-pub unsafe fn fn_80007470(this: usize, arg: u32) -> usize {
-    let object = fn_80007300(this, arg);
+pub unsafe fn d2d_multi_c_find_window_by_name(this: usize, arg: u32) -> usize {
+    let object = d2d_multi_c_find_pane_by_name(this, arg);
     if object == 0 {
         return 0;
     }
@@ -2009,7 +2010,7 @@ pub unsafe fn fn_80007470(this: usize, arg: u32) -> usize {
 
 /// Bare deleting destructor: frees `this` when `free_flag > 0`, then returns it.
 ///
-/// Byte-identical twin of [`fn_80006df0`] at a second entry point.
+/// Byte-identical twin of [`m_vec2_c_dtor`] at a second entry point.
 ///
 /// # Original
 /// - Ghidra: `FUN_800075D0` at `0x800075D0` (64 bytes)
@@ -2031,7 +2032,7 @@ pub unsafe fn fn_80007470(this: usize, arg: u32) -> usize {
 /// # Confidence
 /// high - identical instruction words to `0x80006DF0` apart from the
 /// displacement of the single `bl 0x802b9280`.
-pub unsafe fn fn_800075d0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn nw4r_ut_color_dtor(this: usize, free_flag: i32) -> usize {
     if this != 0 && free_flag > 0 {
         platform::call1(FN_802B9280, this as u32);
     }
@@ -2070,7 +2071,7 @@ pub unsafe fn fn_800075d0(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - `0x4E800020` is the only word in the body.
-pub unsafe fn fn_80006790() {}
+pub unsafe fn d2d_init() {}
 
 /// Tail branch to [`FN_80163280`]: drains the frame-callback list.
 ///
@@ -2101,7 +2102,7 @@ pub unsafe fn fn_80006790() {}
 /// # Confidence
 /// high - the raw word at `0x800067A0` is `0x4815CAE0`, which decodes to
 /// `b 0x80163280`.
-pub unsafe fn fn_800067a0() {
+pub unsafe fn d2d_draw() {
     // observed 0x800067A0: `b 0x80163280` (tail branch, LK = 0).
     platform::call0(FN_80163280);
 }
@@ -2129,12 +2130,12 @@ pub unsafe fn fn_800067a0() {
 ///
 /// # Confidence
 /// high - `addi r0,r3,12` / `stw r0,4(r3)` / `blr` are the whole body.
-pub unsafe fn fn_80006a40(this: usize) {
+pub unsafe fn d2d_res_acc_mult_c_creater(this: usize) {
     // observed 0x80006A40: `addi r0,r3,0x0C` + `stw r0,4(r3)`.
-    platform::write_u32(this + 4, (this + 0x0C) as u32);
+    D2dResAccMult::at(this).set_unk_4((this + D2dResAccMult::OFFSET_UNK_C) as u32);
 }
 
-/// Tail branch to [`fn_80006b60`] with the third argument forced to `0`.
+/// Tail branch to [`d2d_res_acc_mult_loader_c_request_ex`] with the third argument forced to `0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80006BE0` at `0x80006BE0` (8 bytes)
@@ -2142,23 +2143,23 @@ pub unsafe fn fn_80006a40(this: usize) {
 ///
 /// # Arguments
 /// * `this` - owner object, forwarded in `r3`.
-/// * `param_2` - second argument of [`fn_80006b60`], forwarded in `r4`.
+/// * `param_2` - second argument of [`d2d_res_acc_mult_loader_c_request_ex`], forwarded in `r4`.
 ///
 /// # Returns
 /// The target's result: `1` when a handle exists afterwards, `0` on failure.
 ///
 /// # Side effects
-/// Same as [`fn_80006b60`]: may allocate and writes `+0xBC`.
+/// Same as [`d2d_res_acc_mult_loader_c_request_ex`]: may allocate and writes `+0xBC`.
 ///
 /// # Safety
-/// Same as [`fn_80006b60`]: `this` must be a valid object of its class.
+/// Same as [`d2d_res_acc_mult_loader_c_request_ex`]: `this` must be a valid object of its class.
 ///
 /// # Confidence
 /// high - `li r5,0` + `b 0x80006B60`; Ghidra prints a `void` result because
 /// it models the thunk from the caller side, but `r3` is the target's result.
-pub unsafe fn fn_80006be0(this: usize, param_2: u32) -> u32 {
+pub unsafe fn d2d_res_acc_mult_loader_c_request(this: usize, param_2: u32) -> u32 {
     // observed 0x80006BE0: `li r5,0` + `b 0x80006B60`.
-    fn_80006b60(this, param_2, 0)
+    d2d_res_acc_mult_loader_c_request_ex(this, param_2, 0)
 }
 
 /// Tail branch to [`FN_80163850`]: inserts a node into the sorted list at
@@ -2185,15 +2186,15 @@ pub unsafe fn fn_80006be0(this: usize, param_2: u32) -> u32 {
 /// # Confidence
 /// high - the raw word at `0x80006EA0` is `0x4815C9B0`, which decodes to
 /// `b 0x80163850`.
-pub unsafe fn fn_80006ea0(node: u32) {
+pub unsafe fn d2d_multi_c_entry(node: u32) {
     // observed 0x80006EA0: `b 0x80163850` (tail branch, LK = 0).
     platform::call1(FN_80163850, node);
 }
 
 /// Returns the child pointer stored at `this + 0x20`.
 ///
-/// This is the getter paired with [`fn_80007230`] (which tests the same word)
-/// and [`fn_80007300`] (which dispatches through it).
+/// This is the getter paired with [`d2d_multi_c_build`] (which tests the same word)
+/// and [`d2d_multi_c_find_pane_by_name`] (which dispatches through it).
 ///
 /// # Original
 /// - Ghidra: `FUN_80007220` at `0x80007220` (8 bytes)
@@ -2213,9 +2214,9 @@ pub unsafe fn fn_80006ea0(node: u32) {
 ///
 /// # Confidence
 /// high - `lwz r3,32(r3)` / `blr` are the whole body.
-pub unsafe fn fn_80007220(this: usize) -> u32 {
+pub unsafe fn d2d_multi_c_get_root_pane(this: usize) -> u32 {
     // observed 0x80007220: `lwz r3,0x20(r3)`.
-    platform::read_u32(this + 0x20)
+    D2dMulti::at(this).unk_20()
 }
 
 /// Tail branch to the actor/scene base initialiser [`FN_80164FD0`].
@@ -2246,7 +2247,7 @@ pub unsafe fn fn_80007220(this: usize) -> u32 {
 /// # Confidence
 /// high - the raw word at `0x80007510` is `0x4815DAC0`, which decodes to
 /// `b 0x80164fd0`.
-pub unsafe fn fn_80007510(a: u32, b: u32, c: u32) -> u32 {
+pub unsafe fn d3d_proc_c_create(a: u32, b: u32, c: u32) -> u32 {
     // observed 0x80007510: `b 0x80164FD0` (tail branch, LK = 0).
     platform::call3(FN_80164FD0, a, b, c)
 }
@@ -2371,7 +2372,7 @@ const F32_128_B148: usize = 0x8042_B148;
 const SDA_RENDER_OBJECT: usize = 0x47B0;
 
 /// Lazy-init flag/word pairs: `0x5AB8` guards the `0x80351690` fill block of
-/// [`fn_8000e910`], `0x5AA8` the `r13-0x5AA0` pair of [`fn_8000edf0`].
+/// [`d3d_draw_screen_setup`], `0x5AA8` the `r13-0x5AA0` pair of [`d3d_draw_screen`].
 const SDA_FILL_FLAG: usize = 0x5AB8;
 const SDA_EDF0_FIRST_FLAG: usize = 0x5AA8;
 const SDA_E910_PAIR_FLAG: usize = 0x5AB7;
@@ -2380,7 +2381,7 @@ const SDA_EDF0_PAIR_FLAG: usize = 0x5A98;
 const SDA_EDF0_PAIR: usize = 0x5A90;
 const SDA_EDF0_FIRST: usize = 0x5AA0;
 
-/// Global scratch block filled with `1.0` by [`fn_8000e910`] (`0x80351690`).
+/// Global scratch block filled with `1.0` by [`d3d_draw_screen_setup`] (`0x80351690`).
 const GLOBAL_FILL_BLOCK: usize = 0x8035_1690;
 
 /// Calls `addr(value: f32) -> f32` (single-precision in `f1`).
@@ -2479,7 +2480,7 @@ unsafe fn tail_call_via_member(object: usize, table_offset: usize, slot: usize, 
 ///
 /// # Confidence
 /// high - the 20-byte body is five instructions and each operand is literal.
-pub unsafe fn fn_8000edd0() {
+pub unsafe fn d3d_draw_screen_end() {
     let global = platform::read_u32(sda1(SDA_RENDER_OBJECT));
     tail_call_via_member(global as usize, 0x38, 0x0C, global);
 }
@@ -2505,8 +2506,8 @@ pub unsafe fn fn_8000edd0() {
 ///
 /// # Confidence
 /// high - five instructions, no branch ambiguity.
-pub unsafe fn fn_8000f2e0(this: usize) {
-    let member = platform::read_u32(this + 0x24);
+pub unsafe fn d_proc_share_proc_c_draw_opa(this: usize) {
+    let member = DProcShareProc::at(this).unk_24();
     platform::call1(vtable_entry(member as usize, 0x18), member);
 }
 
@@ -2542,7 +2543,7 @@ pub unsafe fn fn_8000f2e0(this: usize) {
 /// `// inferred:` to be sine/cosine from the shared angle and the matrix-like
 /// output layout, and the `psq_l` conversion is modelled as an unsigned 16-bit
 /// read (Ghidra types the argument `short` because it sees the `sth`).
-pub unsafe fn fn_8000d740(scale: f32, this: usize, angle: u16) {
+pub unsafe fn d3d_rtex_kinoko_kuki_c_set_b_point(scale: f32, this: usize, angle: u16) {
     // observed 0x8000D75C..0x8000D76C: `addi r31,r4,0x4000`, `sth r31,0xA(r1)`,
     // then `psq_l f1,0(r4),0,0`; the GQR converts the stored u16 to f32.
     let phase = ((angle.wrapping_add(0x4000)) as f32) * read_f32(F32_PHASE_SCALE);
@@ -2550,19 +2551,19 @@ pub unsafe fn fn_8000d740(scale: f32, this: usize, angle: u16) {
     let first = call_f32(FN_80237C40, phase);
     let second = call_f32(FN_80237BD0, phase);
 
-    write_f32(this + 0xD0C, scale * first);
-    write_f32(this + 0xD1C, read_f32(F32_ZERO_B0E4));
-    write_f32(this + 0xD10, scale * second);
+    D3dRtexKinokoKuki::at(this).set_unk_d0c(scale * first);
+    D3dRtexKinokoKuki::at(this).set_unk_d1c(read_f32(F32_ZERO_B0E4));
+    D3dRtexKinokoKuki::at(this).set_unk_d10(scale * second);
     // observed 0x8000D7A8: `fneg f2,f31`, f31 being `scale`.
-    write_f32(this + 0xD20, -scale);
-    write_f32(this + 0xD24, scale);
-    write_f32(this + 0xD28, scale);
+    D3dRtexKinokoKuki::at(this).set_unk_d20(-scale);
+    D3dRtexKinokoKuki::at(this).set_unk_d24(scale);
+    D3dRtexKinokoKuki::at(this).set_unk_d28(scale);
 }
 
 /// Rebuilds the view words and then drives the rail polyline builder with them.
 ///
 /// The raw function forwards its own `f1` and `r4` unchanged to
-/// [`fn_8000d740`], then calls [`fn_8000fba0`] with
+/// [`d3d_rtex_kinoko_kuki_c_set_b_point`], then calls [`hash_76_fe292_e_e239_a199`] with
 /// `(this, this+0xD0C, this+0xD24, this+0xD24, this+0xCA0, 0.0)`.
 ///
 /// # Original
@@ -2571,14 +2572,14 @@ pub unsafe fn fn_8000d740(scale: f32, this: usize, angle: u16) {
 ///
 /// # Arguments
 /// * `this` - `r3`, the object whose `+0xD0C` view block is rebuilt.
-/// * `angle` - `r4`, forwarded to [`fn_8000d740`].
-/// * `scale` - `f1`, forwarded to [`fn_8000d740`].
+/// * `angle` - `r4`, forwarded to [`d3d_rtex_kinoko_kuki_c_set_b_point`].
+/// * `scale` - `f1`, forwarded to [`d3d_rtex_kinoko_kuki_c_set_b_point`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// All of [`fn_8000d740`] plus the polyline work of [`fn_8000fba0`].
+/// All of [`d3d_rtex_kinoko_kuki_c_set_b_point`] plus the polyline work of [`hash_76_fe292_e_e239_a199`].
 ///
 /// # Safety
 /// `this` must be valid through `+0xD2C` and its polyline arrays.
@@ -2587,14 +2588,14 @@ pub unsafe fn fn_8000d740(scale: f32, this: usize, angle: u16) {
 /// high - the argument registers are literal at `0x8000D838..0x8000D850`;
 /// Ghidra drops `f1`/`r4` from its prototype because the callee has no
 /// recovered signature, not because they are unused.
-pub unsafe fn fn_8000d820(this: usize, angle: u16, scale: f32) {
-    platform::in_frame(0x8000_D740, || fn_8000d740(scale, this, angle));
-    platform::in_frame(0x8000_FBA0, || fn_8000fba0(
+pub unsafe fn d3d_rtex_kinoko_kuki_c_acm_line(this: usize, angle: u16, scale: f32) {
+    platform::in_frame(0x8000_D740, || d3d_rtex_kinoko_kuki_c_set_b_point(scale, this, angle));
+    platform::in_frame(0x8000_FBA0, || hash_76_fe292_e_e239_a199(
         this,
-        this + 0xD0C,
-        this + 0xD24,
-        this + 0xD24,
-        this + 0xCA0,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_D0C,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_D24,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_D24,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_CA0,
         read_f32(F32_ZERO_B0E4),
     ));
 }
@@ -2635,7 +2636,7 @@ pub unsafe fn fn_8000d820(this: usize, angle: u16, scale: f32) {
 /// `0x801C0C60`/`0x801C0C10`/`0x802D0E50` belong to other lanes and their roles
 /// are `// inferred:` from the argument shapes. The `2^52` integer-conversion
 /// idiom is reproduced as a `u16` cast.
-pub unsafe fn fn_8000e910(
+pub unsafe fn d3d_draw_screen_setup(
     translate: f32,
     flag: u32,
     uv_flag: u32,
@@ -2776,10 +2777,10 @@ pub unsafe fn fn_8000e910(
 /// - Evidence: `work/ghidra/main-gb/export/8000edf0_FUN_8000edf0.c`
 ///
 /// # Arguments
-/// * `a` - `r3`, first argument of [`fn_8000e910`] and
-///   [`crate::render::gx::fn_8000ebf0`].
+/// * `a` - `r3`, first argument of [`d3d_draw_screen_setup`] and
+///   [`crate::render::gx::d3d_draw_quad`].
 /// * `b` - `r4`, second argument of both.
-/// * `translate` - `f1`, forwarded unchanged to [`fn_8000e910`].
+/// * `translate` - `f1`, forwarded unchanged to [`d3d_draw_screen_setup`].
 ///
 /// # Returns
 /// Nothing.
@@ -2793,7 +2794,7 @@ pub unsafe fn fn_8000e910(
 /// # Confidence
 /// high - the two lazy-init blocks and the three calls are literal; `f1` is
 /// never written before the call, which is why Ghidra prints no float argument.
-pub unsafe fn fn_8000edf0(a: usize, b: usize, translate: f32) {
+pub unsafe fn d3d_draw_screen(a: usize, b: usize, translate: f32) {
     // observed 0x8000EE0C..0x8000EE50: the `r13-0x5AA0` pair takes
     // `r2-0x7F64` (0x8042B11C), the `r13-0x5A90` pair `r2-0x7F68`
     // (0x8042B118).
@@ -2818,15 +2819,15 @@ pub unsafe fn fn_8000edf0(a: usize, b: usize, translate: f32) {
     pair_b[0] = platform::read_u32(sda1(SDA_EDF0_PAIR));
     pair_b[1] = platform::read_u32(sda1(SDA_EDF0_PAIR) + 4);
 
-    platform::in_frame(0x8000_E910, || fn_8000e910(
+    platform::in_frame(0x8000_E910, || d3d_draw_screen_setup(
         translate,
         a as u32,
         b as u32,
         pair_a.as_mut_ptr() as usize,
         pair_b.as_mut_ptr() as usize,
     ));
-    platform::in_frame(0x8000_EBF0, || crate::render::gx::fn_8000ebf0(a as u32, b as u32));
-    fn_8000edd0();
+    platform::in_frame(0x8000_EBF0, || crate::render::gx::d3d_draw_quad(a as u32, b as u32));
+    d3d_draw_screen_end();
 }
 
 /// Tessellates a two-point curve, accumulates its segment lengths and emits
@@ -2844,7 +2845,7 @@ pub unsafe fn fn_8000edf0(a: usize, b: usize, translate: f32) {
 ///
 /// # Arguments
 /// * `scale` - `f1`, initial height phase (the "scale" forwarded by
-///   [`fn_8000fba0`]).
+///   [`hash_76_fe292_e_e239_a199`]).
 /// * `start` - `r3`, first curve point (the object base).
 /// * `begin` - `r4`, first 3-float control point.
 /// * `limit` - `r5`, end of the control points; the outer loop runs while
@@ -2868,7 +2869,7 @@ pub unsafe fn fn_8000edf0(a: usize, b: usize, translate: f32) {
 /// medium - the raw words determine the two loops and every store, but
 /// `0x800E2F10` (tessellator) and `0x802DCC4C` (saturating float-to-int) are
 /// other lanes' helpers, so their roles are `// inferred:` from the call shape.
-pub unsafe fn fn_8000f950(
+pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
     scale: f32,
     start: usize,
     begin: usize,
@@ -2900,7 +2901,7 @@ pub unsafe fn fn_8000f950(
             sample_step,
             cursor as u32,
             (cursor + 0x18) as u32,
-            (start + 0xC38) as u32,
+            (start + D3dRtexKinokoKuki::OFFSET_UNK_C38) as u32,
             1,
             8,
         ) as usize;
@@ -2910,9 +2911,9 @@ pub unsafe fn fn_8000f950(
 
         // observed 0xFA1C..0xFA44: the first pair is skipped (`b 0xFA3C`), so
         // the length array starts with the segment `[0]..[1]`.
-        let mut prev = start + 0xC38;
+        let mut prev = start + D3dRtexKinokoKuki::OFFSET_UNK_C38;
         let mut cur = prev + 8;
-        let mut lengths = start + 0xC80;
+        let mut lengths = start + D3dRtexKinokoKuki::OFFSET_UNK_C80;
         let mut total = 0.0f32;
         while cur < end {
             // `fadds f24,f24,f1` with the double result of the square root.
@@ -2927,7 +2928,7 @@ pub unsafe fn fn_8000f950(
         // by one record and then enter a do/while, so the last point is left
         // to the closing record at 0xFB18.
         let last = end.wrapping_sub(8);
-        let mut point = start + 0xC38;
+        let mut point = start + D3dRtexKinokoKuki::OFFSET_UNK_C38;
         if total >= flat_threshold {
             write_f32(dst, read_f32(point));
             write_f32(dst + 4, read_f32(point + 4));
@@ -2938,7 +2939,7 @@ pub unsafe fn fn_8000f950(
             dst += 12;
 
             point += 8;
-            let mut length_ptr = start + 0xC80;
+            let mut length_ptr = start + D3dRtexKinokoKuki::OFFSET_UNK_C80;
             loop {
                 write_f32(dst, read_f32(point));
                 write_f32(dst + 4, read_f32(point + 4));
@@ -2997,7 +2998,7 @@ pub unsafe fn fn_8000f950(
     dst
 }
 
-/// Wrapper: build the rail points with [`fn_8000f950`], then feed them to the
+/// Wrapper: build the rail points with [`hash_44_f47_ace_25_cfe4_f9`], then feed them to the
 /// follower polyline in [`crate::game::path`].
 ///
 /// Raw body: forward `r3..r7` and `f1` to `0x8000F950`, keep its `r3`, then
@@ -3009,23 +3010,23 @@ pub unsafe fn fn_8000f950(
 ///
 /// # Arguments
 /// * `a` - `r3`, the object base and first argument of `0x8000DF60`.
-/// * `b`, `c`, `d` - `r4..r6`, forwarded to [`fn_8000f950`].
+/// * `b`, `c`, `d` - `r4..r6`, forwarded to [`hash_44_f47_ace_25_cfe4_f9`].
 /// * `e` - `r7`, output buffer and second argument of `0x8000DF60`.
-/// * `scale` - `f1`, forwarded to [`fn_8000f950`].
+/// * `scale` - `f1`, forwarded to [`hash_44_f47_ace_25_cfe4_f9`].
 ///
 /// # Returns
 /// Nothing (the Ghidra prototype is `void`; the final `r3` is discarded).
 ///
 /// # Side effects
-/// Everything [`fn_8000f950`] does, plus the follower rebuild.
+/// Everything [`hash_44_f47_ace_25_cfe4_f9`] does, plus the follower rebuild.
 ///
 /// # Safety
-/// Same as [`fn_8000f950`], plus `e` must be a valid follower record.
+/// Same as [`hash_44_f47_ace_25_cfe4_f9`], plus `e` must be a valid follower record.
 ///
 /// # Confidence
 /// high - the body is two `mr`s and two `bl`s; the `r3` bridge between them is
 /// literal at `0x8000FBC0`.
-pub unsafe fn fn_8000fba0(
+pub unsafe fn hash_76_fe292_e_e239_a199(
     a: usize,
     b: usize,
     c: usize,
@@ -3033,8 +3034,8 @@ pub unsafe fn fn_8000fba0(
     e: usize,
     scale: f32,
 ) {
-    let end = platform::in_frame(0x8000_F950, || fn_8000f950(scale, a, b, c, d, e));
-    platform::in_frame(0x8000_DF60, || crate::game::path::fn_8000df60(a, e, end));
+    let end = platform::in_frame(0x8000_F950, || hash_44_f47_ace_25_cfe4_f9(scale, a, b, c, d, e));
+    platform::in_frame(0x8000_DF60, || crate::game::path::hash_98_e6_b2_b6_36644_dac(a, e, end));
 }
 
 // ===========================================================================
@@ -3388,14 +3389,14 @@ unsafe fn write_xyz_color_uv16_vertex(
 /// # Confidence
 /// medium - every branch, store and call operand is literal in the raw words;
 /// the `0x80237BD0`/`0x80237C40` pair and the `psq_l` phase conversion are
-/// modelled as in [`fn_8000d740`], and every `0x801Cxxxx` callee belongs to the
+/// modelled as in [`d3d_rtex_kinoko_kuki_c_set_b_point`], and every `0x801Cxxxx` callee belongs to the
 /// GX band, so its exact API name is `// inferred:`.
-pub unsafe fn fn_80007de0(this: usize) {
+pub unsafe fn d3d_tex_quad_snow_c_draw_tex_quad(this: usize) {
     let zero = read_f32(F32_ZERO_B0A0);
     let phase_scale = read_f32(F32_PHASE_SCALE_B0BC);
 
     // observed 0x80007E50..0x80007FC4: fixed two-stage GX preamble.
-    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
+    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_8) as u32, 0);
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
     platform::call2(FN_801C37C0, 0x0D, 1);
@@ -3435,9 +3436,9 @@ pub unsafe fn fn_80007de0(this: usize) {
     platform::call1(FN_801C8F90, 1);
 
     // observed 0x8000800C..0x80008030: the object's two packed colours.
-    let color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x70));
+    let color0 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_70());
     platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
-    let color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x74));
+    let color1 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_74());
     platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
 
     // observed 0x80008034..0x80008090: view matrix -> scratch, normalise it,
@@ -3460,17 +3461,17 @@ pub unsafe fn fn_80007de0(this: usize) {
     platform::call2(FN_801C9940, model_ptr as u32, 0);
     platform::call1(FN_801C9A60, 0);
 
-    let mode = platform::read_u8(this + 0x1272);
-    let mut record = this + 0x780;
+    let mode = D3dTexQuadSnow::at(this).unk_1272();
+    let mut record = this + D3dTexQuadSnow::OFFSET_UNK_780;
     for index in 0..200u32 {
         // observed 0x800080DC..0x8000811C: the 2^52 conversion idiom yields
         // `index & 7`; `r17` is the record pointer.
         let step = (index & 7) as f32;
         let mut radius = read_f32(record + 8)
-            * (read_f32(this + 0x68) + read_f32(F32_TENTH_B0B0) * step);
+            * (D3dTexQuadSnow::at(this).unk_68() + read_f32(F32_TENTH_B0B0) * step);
 
-        let mut color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x70));
-        let mut color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x74));
+        let mut color0 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_70());
+        let mut color1 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_74());
 
         if mode == 0 {
             if index <= 10 {
@@ -3482,26 +3483,26 @@ pub unsafe fn fn_80007de0(this: usize) {
                 platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
             } else if index == 11 {
                 // observed 0x80008164..0x80008198: record 11 switches to +0x28.
-                platform::call2(FN_801C74C0, (this + 0x28) as u32, 0);
+                platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_28) as u32, 0);
                 platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
                 platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
             } else if index >= 190 {
                 // observed 0x8000819C..0x800081B4: the last ten records grow 4x.
                 radius *= read_f32(F32_FOUR_B0B8);
-                platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
+                platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_48) as u32, 0);
             }
         } else {
             // observed 0x800081B8..0x80008210: `index % 3` selects the array:
             // 0 -> +0x08, 1 -> +0x28, 2 -> +0x48.
             match index % 3 {
                 0 => {
-                    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
+                    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_8) as u32, 0);
                 }
                 1 => {
-                    platform::call2(FN_801C74C0, (this + 0x28) as u32, 0);
+                    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_28) as u32, 0);
                 }
                 _ => {
-                    platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
+                    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_48) as u32, 0);
                 }
             }
         }
@@ -3519,7 +3520,7 @@ pub unsafe fn fn_80007de0(this: usize) {
 
         if index <= 10 {
             // observed 0x8000823C..0x8000831C: four phases, sine first.
-            let angle = platform::read_u16(this + 0x1270);
+            let angle = D3dTexQuadSnow::at(this).unk_1270();
             let quarter = angle.wrapping_add(0x4000);
             let half = angle.wrapping_add(0x8000);
             let three_quarters = angle.wrapping_add(0xC000);
@@ -3582,12 +3583,12 @@ pub unsafe fn fn_80007de0(this: usize) {
 /// vertex and the count; the `psq_l` phase conversion is modelled as an
 /// unsigned 16-bit read and every `0x801Cxxxx` callee is another lane's GX
 /// helper, so the callee identity is `// inferred:`.
-pub unsafe fn fn_8000c5c0(this: usize) {
+pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi(this: usize) {
     let zero = read_f32(F32_ZERO_B0A0);
 
     // observed 0x8000C5D8..0x8000C818: two-stage GX preamble.
-    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
-    platform::call2(FN_801C74C0, (this + 0x28) as u32, 1);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_8) as u32, 0);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_28) as u32, 1);
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
     platform::call2(FN_801C37C0, 0x0D, 1);
@@ -3635,9 +3636,9 @@ pub unsafe fn fn_8000c5c0(this: usize) {
     platform::call1(FN_801C8F90, 1);
 
     // observed 0x8000C864..0x8000C890: colours at +0xCE88/+0xCE8C.
-    let color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE88));
+    let color0 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce88());
     platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
-    let color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE8C));
+    let color1 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce8c());
     platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
 
     // observed 0x8000C894..0x8000C8E4: view matrix and model-matrix concat.
@@ -3658,18 +3659,18 @@ pub unsafe fn fn_8000c5c0(this: usize) {
     platform::call2(FN_801C9940, model_ptr as u32, 0);
     platform::call1(FN_801C9A60, 0);
 
-    let count = platform::read_i32(this + 0xCE90);
+    let count = D3dRtexQuadManyTwin::at(this).unk_ce90();
     if count <= 0 {
         platform::call1(FN_801C9D60, 0);
         return;
     }
 
-    let angle = platform::read_u16(this + 0xCE98);
+    let angle = D3dRtexQuadManyTwin::at(this).unk_ce98();
     let lift = read_f32(F32_32_B0D8);
-    let mut corner0 = this + 0x48;
-    let mut corner1 = this + 0x33D8;
-    let mut corner2 = this + 0x6768;
-    let mut corner3 = this + 0x9AF8;
+    let mut corner0 = this + D3dRtexQuadManyTwin::OFFSET_UNK_48;
+    let mut corner1 = this + D3dRtexQuadManyTwin::OFFSET_UNK_33D8;
+    let mut corner2 = this + D3dRtexQuadManyTwin::OFFSET_UNK_6768;
+    let mut corner3 = this + D3dRtexQuadManyTwin::OFFSET_UNK_9AF8;
 
     for index in 0..count as u32 {
         // observed 0x8000C91C..0x8000C93C: the signed `index % 16` idiom
@@ -3738,7 +3739,7 @@ pub unsafe fn fn_8000c5c0(this: usize) {
 
 /// Draws the six-vertex ribbon strip of one effect object.
 ///
-/// This is the taller sibling of [`fn_8000c5c0`]. The same four `Vec3` arrays
+/// This is the taller sibling of [`d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_magma_hi`]. The same four `Vec3` arrays
 /// (`+0x48`, `+0x33D8`, `+0x9AF8`, `+0x6768`) and the same count at `+0xCE90`
 /// drive it, but each index emits one `GXBegin(0x98, 0, 6)` triangle strip of
 /// six vertices: the near pair at texture-0 `v = 0`, the middle pair at
@@ -3772,12 +3773,12 @@ pub unsafe fn fn_8000c5c0(this: usize) {
 /// medium - the raw words fix the loop, all six vertices and every colour and
 /// texture store; the callees are other lanes' GX helpers and the `psq_l`
 /// phase conversion is modelled as an unsigned 16-bit read.
-pub unsafe fn fn_8000ca50(this: usize) {
+pub unsafe fn d3d_rtex_quad_many_twin_c_draw_tex_quad_many_twin_poison(this: usize) {
     let zero = read_f32(F32_ZERO_B0A0);
 
     // observed 0x8000CA68..0x8000CCE8: three-stage GX preamble.
-    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
-    platform::call2(FN_801C74C0, (this + 0x28) as u32, 1);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_8) as u32, 0);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_28) as u32, 1);
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
     platform::call2(FN_801C37C0, 0x0B, 1);
@@ -3828,9 +3829,9 @@ pub unsafe fn fn_8000ca50(this: usize) {
     platform::call1(FN_801C8F90, 1);
 
     // observed 0x8000CD38..0x8000CD64: colours at +0xCE88/+0xCE8C.
-    let color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE88));
+    let color0 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce88());
     platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
-    let color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE8C));
+    let color1 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce8c());
     platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
 
     // observed 0x8000CD68..0x8000CDB8: view matrix and model-matrix concat.
@@ -3851,18 +3852,18 @@ pub unsafe fn fn_8000ca50(this: usize) {
     platform::call2(FN_801C9940, model_ptr as u32, 0);
     platform::call1(FN_801C9A60, 0);
 
-    let count = platform::read_i32(this + 0xCE90);
+    let count = D3dRtexQuadManyTwin::at(this).unk_ce90();
     if count <= 0 {
         platform::call1(FN_801C9D60, 0);
         return;
     }
 
-    let angle = platform::read_u16(this + 0xCE98);
+    let angle = D3dRtexQuadManyTwin::at(this).unk_ce98();
     let lift = read_f32(F32_EIGHT_B0D4);
-    let mut near0 = this + 0x48;
-    let mut near1 = this + 0x33D8;
-    let mut far = this + 0x9AF8;
-    let mut middle = this + 0x6768;
+    let mut near0 = this + D3dRtexQuadManyTwin::OFFSET_UNK_48;
+    let mut near1 = this + D3dRtexQuadManyTwin::OFFSET_UNK_33D8;
+    let mut far = this + D3dRtexQuadManyTwin::OFFSET_UNK_9AF8;
+    let mut middle = this + D3dRtexQuadManyTwin::OFFSET_UNK_6768;
 
     for index in 0..count as u32 {
         // observed 0x8000CE00..0x8000CE24: `index % 6` via the `0x2AAAAAAB`
@@ -4007,7 +4008,7 @@ pub unsafe fn fn_8000ca50(this: usize) {
 /// arithmetic; [`crate::game::path::d3d_rtex_move_pipe_acm_l_len_total`] is this repository's
 /// rail-length helper, and the `0x801Cxxxx` callees plus the `psq_l` phase
 /// conversion are modelled as `// inferred:`.
-pub unsafe fn fn_8000e060(this: usize) {
+pub unsafe fn d3d_rtex_move_pipe_c_draw_tex_move_pipe(this: usize) {
     let count = platform::read_u8(this + 0x38);
     if count < 2 {
         return;
@@ -4193,12 +4194,12 @@ pub unsafe fn fn_8000e060(this: usize) {
 //
 // | table | slots | dispatch site |
 // |---|---|---|
-// | `0x802F8EF0` | 7 | [`crate::runtime::os::fn_802556b0`], `direct != 0` |
-// | `0x802F8F0C` | 7 | [`crate::runtime::os::fn_802556b0`], `direct == 0` |
-// | `0x802F8F28` | 7 | [`crate::runtime::os::fn_802562b0`], `direct != 0` |
-// | `0x802F8F44` | 7 | [`crate::runtime::os::fn_802562b0`], `direct == 0` |
-// | `0x802F8F60` | 7 | [`crate::runtime::os::fn_80256f90`], `direct != 0` |
-// | `0x802F8F7C` | 7 | [`crate::runtime::os::fn_80256f90`], `direct == 0` |
+// | `0x802F8EF0` | 7 | [`crate::runtime::os::nw4r_g3d_detail_dcc_calc_tex_mtx_maya`], `direct != 0` |
+// | `0x802F8F0C` | 7 | [`crate::runtime::os::nw4r_g3d_detail_dcc_calc_tex_mtx_maya`], `direct == 0` |
+// | `0x802F8F28` | 7 | [`crate::runtime::os::nw4r_g3d_detail_dcc_calc_tex_mtx_xsi`], `direct != 0` |
+// | `0x802F8F44` | 7 | [`crate::runtime::os::nw4r_g3d_detail_dcc_calc_tex_mtx_xsi`], `direct == 0` |
+// | `0x802F8F60` | 7 | [`crate::runtime::os::nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax`], `direct != 0` |
+// | `0x802F8F7C` | 7 | [`crate::runtime::os::nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax`], `direct == 0` |
 //
 // Each wrapper indexes its pair with the gather-format selector
 // `(format >> 1) & 7` of the draw packet; selector `7` means "no kernel" and
@@ -4284,7 +4285,7 @@ const F32_NEG_HALF_C_228: usize = 0x8042_E770; // -0.5
 /// - Extent: `0x80254BE0..0x80254C18` (56 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 6 of the seven-entry kernel table at `0x802F8EF0`
-///   (table A0), reached from `fn_802556b0` with a non-zero `direct`
+///   (table A0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4331,7 +4332,7 @@ pub unsafe fn fn_80254be0(dst: usize, src: usize) {
 /// - Extent: `0x80254C20..0x80254CB4` (148 bytes); the
 ///   closing `bclr 20,0` is the last word, then 12 padding bytes.
 /// - Table: slot 5 of the seven-entry kernel table at `0x802F8EF0`
-///   (table A0), reached from `fn_802556b0` with a non-zero `direct`
+///   (table A0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4382,7 +4383,7 @@ pub unsafe fn fn_80254c20(dst: usize, src: usize) {
 /// - Extent: `0x80254CC0..0x80254CF8` (56 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 3 of the seven-entry kernel table at `0x802F8EF0`
-///   (table A0), reached from `fn_802556b0` with a non-zero `direct`
+///   (table A0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4428,7 +4429,7 @@ pub unsafe fn fn_80254cc0(dst: usize, src: usize) {
 /// - Extent: `0x80254D00..0x80254DBC` (188 bytes); the
 ///   closing `bclr 20,0` is the last word, then 4 padding bytes.
 /// - Table: slot 4 of the seven-entry kernel table at `0x802F8EF0`
-///   (table A0), reached from `fn_802556b0` with a non-zero `direct`
+///   (table A0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4484,7 +4485,7 @@ pub unsafe fn fn_80254d00(dst: usize, src: usize) {
 /// - Extent: `0x80254DC0..0x80254E70` (176 bytes); the
 ///   closing `bclr 20,0` is the last word.
 /// - Table: slot 1 of the seven-entry kernel table at `0x802F8EF0`
-///   (table A0), reached from `fn_802556b0` with a non-zero `direct`
+///   (table A0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4537,7 +4538,7 @@ pub unsafe fn fn_80254dc0(dst: usize, src: usize) {
 /// - Extent: `0x80254E70..0x80254EC0` (80 bytes); the
 ///   closing `bclr 20,0` is the last word, then 224 padding bytes.
 /// - Table: slot 2 of the seven-entry kernel table at `0x802F8EF0`
-///   (table A0), reached from `fn_802556b0` with a non-zero `direct`
+///   (table A0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4585,7 +4586,7 @@ pub unsafe fn fn_80254e70(dst: usize, src: usize) {
 /// - Extent: `0x80254FA0..0x80255018` (120 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 6 of the seven-entry kernel table at `0x802F8F0C`
-///   (table A1), reached from `fn_802556b0` with `direct == 0`. The wrapper
+///   (table A1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4640,7 +4641,7 @@ pub unsafe fn fn_80254fa0(dst: usize, src: usize) {
 /// - Extent: `0x80255020..0x80255150` (304 bytes); the
 ///   closing `bclr 20,0` is the last word.
 /// - Table: slot 5 of the seven-entry kernel table at `0x802F8F0C`
-///   (table A1), reached from `fn_802556b0` with `direct == 0`. The wrapper
+///   (table A1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4699,7 +4700,7 @@ pub unsafe fn fn_80255020(dst: usize, src: usize) {
 /// - Extent: `0x80255150..0x80255178` (40 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 3 of the seven-entry kernel table at `0x802F8F0C`
-///   (table A1), reached from `fn_802556b0` with `direct == 0`. The wrapper
+///   (table A1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4741,7 +4742,7 @@ pub unsafe fn fn_80255150(dst: usize, src: usize) {
 /// - Extent: `0x80255180..0x80255314` (404 bytes); the
 ///   closing `bclr 20,0` is the last word, then 12 padding bytes.
 /// - Table: slot 4 of the seven-entry kernel table at `0x802F8F0C`
-///   (table A1), reached from `fn_802556b0` with `direct == 0`. The wrapper
+///   (table A1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4808,7 +4809,7 @@ pub unsafe fn fn_80255180(dst: usize, src: usize) {
 /// - Extent: `0x80255320..0x80255470` (336 bytes); the
 ///   closing `bclr 20,0` is the last word.
 /// - Table: slot 1 of the seven-entry kernel table at `0x802F8F0C`
-///   (table A1), reached from `fn_802556b0` with `direct == 0`. The wrapper
+///   (table A1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4870,7 +4871,7 @@ pub unsafe fn fn_80255320(dst: usize, src: usize) {
 /// - Extent: `0x80255470..0x802554F8` (136 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 2 of the seven-entry kernel table at `0x802F8F0C`
-///   (table A1), reached from `fn_802556b0` with `direct == 0`. The wrapper
+///   (table A1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4927,7 +4928,7 @@ pub unsafe fn fn_80255470(dst: usize, src: usize) {
 /// - Extent: `0x80255500..0x802556A8` (424 bytes); the
 ///   closing `bclr 20,0` is the last word, then 584 padding bytes.
 /// - Table: slot 0 of the seven-entry kernel table at `0x802F8F0C`
-///   (table A1), reached from `fn_802556b0` with `direct == 0`. The wrapper
+///   (table A1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_maya` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -4994,7 +4995,7 @@ pub unsafe fn fn_80255500(dst: usize, src: usize) {
 /// - Extent: `0x802558F0..0x80255928` (56 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 6 of the seven-entry kernel table at `0x802F8F28`
-///   (table B0), reached from `fn_802562b0` with a non-zero `direct`
+///   (table B0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5040,7 +5041,7 @@ pub unsafe fn fn_802558f0(dst: usize, src: usize) {
 /// - Extent: `0x80255930..0x802559B8` (136 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 5 of the seven-entry kernel table at `0x802F8F28`
-///   (table B0), reached from `fn_802562b0` with a non-zero `direct`
+///   (table B0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5088,7 +5089,7 @@ pub unsafe fn fn_80255930(dst: usize, src: usize) {
 /// - Extent: `0x802559C0..0x802559F8` (56 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 3 of the seven-entry kernel table at `0x802F8F28`
-///   (table B0), reached from `fn_802562b0` with a non-zero `direct`
+///   (table B0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5135,7 +5136,7 @@ pub unsafe fn fn_802559c0(dst: usize, src: usize) {
 /// - Extent: `0x80255A00..0x80255AA0` (160 bytes); the
 ///   closing `bclr 20,0` is the last word, then 208 padding bytes.
 /// - Table: slot 4 of the seven-entry kernel table at `0x802F8F28`
-///   (table B0), reached from `fn_802562b0` with a non-zero `direct`
+///   (table B0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5187,7 +5188,7 @@ pub unsafe fn fn_80255a00(dst: usize, src: usize) {
 /// - Extent: `0x80255B70..0x80255BC0` (80 bytes); the
 ///   closing `bclr 20,0` is the last word, then 208 padding bytes.
 /// - Table: slot 2 of the seven-entry kernel table at `0x802F8F28`
-///   (table B0), reached from `fn_802562b0` with a non-zero `direct`
+///   (table B0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5235,7 +5236,7 @@ pub unsafe fn fn_80255b70(dst: usize, src: usize) {
 /// - Extent: `0x80255C90..0x80255D08` (120 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 6 of the seven-entry kernel table at `0x802F8F44`
-///   (table B1), reached from `fn_802562b0` with `direct == 0`. The wrapper
+///   (table B1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5290,7 +5291,7 @@ pub unsafe fn fn_80255c90(dst: usize, src: usize) {
 /// - Extent: `0x80255D10..0x80255E20` (272 bytes); the
 ///   closing `bclr 20,0` is the last word.
 /// - Table: slot 5 of the seven-entry kernel table at `0x802F8F44`
-///   (table B1), reached from `fn_802562b0` with `direct == 0`. The wrapper
+///   (table B1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5345,7 +5346,7 @@ pub unsafe fn fn_80255d10(dst: usize, src: usize) {
 /// - Extent: `0x80255E20..0x80255E44` (36 bytes); the
 ///   closing `bclr 20,0` is the last word, then 12 padding bytes.
 /// - Table: slot 3 of the seven-entry kernel table at `0x802F8F44`
-///   (table B1), reached from `fn_802562b0` with `direct == 0`. The wrapper
+///   (table B1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5387,7 +5388,7 @@ pub unsafe fn fn_80255e20(dst: usize, src: usize) {
 /// - Extent: `0x80255E50..0x80255F8C` (316 bytes); the
 ///   closing `bclr 20,0` is the last word, then 4 padding bytes.
 /// - Table: slot 4 of the seven-entry kernel table at `0x802F8F44`
-///   (table B1), reached from `fn_802562b0` with `direct == 0`. The wrapper
+///   (table B1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5450,7 +5451,7 @@ pub unsafe fn fn_80255e50(dst: usize, src: usize) {
 /// - Extent: `0x80255F90..0x802560BC` (300 bytes); the
 ///   closing `bclr 20,0` is the last word, then 4 padding bytes.
 /// - Table: slot 1 of the seven-entry kernel table at `0x802F8F44`
-///   (table B1), reached from `fn_802562b0` with `direct == 0`. The wrapper
+///   (table B1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5509,7 +5510,7 @@ pub unsafe fn fn_80255f90(dst: usize, src: usize) {
 /// - Extent: `0x802560C0..0x80256148` (136 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 2 of the seven-entry kernel table at `0x802F8F44`
-///   (table B1), reached from `fn_802562b0` with `direct == 0`. The wrapper
+///   (table B1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5566,7 +5567,7 @@ pub unsafe fn fn_802560c0(dst: usize, src: usize) {
 /// - Extent: `0x80256150..0x802562AC` (348 bytes); the
 ///   closing `bclr 20,0` is the last word, then 612 padding bytes.
 /// - Table: slot 0 of the seven-entry kernel table at `0x802F8F44`
-///   (table B1), reached from `fn_802562b0` with `direct == 0`. The wrapper
+///   (table B1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_xsi` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5633,7 +5634,7 @@ pub unsafe fn fn_80256150(dst: usize, src: usize) {
 /// - Extent: `0x80256510..0x80256558` (72 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 6 of the seven-entry kernel table at `0x802F8F60`
-///   (table C0), reached from `fn_80256f90` with a non-zero `direct`
+///   (table C0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5680,7 +5681,7 @@ pub unsafe fn fn_80256510(dst: usize, src: usize) {
 /// - Extent: `0x80256560..0x8025660C` (172 bytes); the
 ///   closing `bclr 20,0` is the last word, then 4 padding bytes.
 /// - Table: slot 5 of the seven-entry kernel table at `0x802F8F60`
-///   (table C0), reached from `fn_80256f90` with a non-zero `direct`
+///   (table C0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5728,7 +5729,7 @@ pub unsafe fn fn_80256560(dst: usize, src: usize) {
 /// - Extent: `0x80256610..0x80256648` (56 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 3 of the seven-entry kernel table at `0x802F8F60`
-///   (table C0), reached from `fn_80256f90` with a non-zero `direct`
+///   (table C0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5774,7 +5775,7 @@ pub unsafe fn fn_80256610(dst: usize, src: usize) {
 /// - Extent: `0x80256650..0x80256704` (180 bytes); the
 ///   closing `bclr 20,0` is the last word, then 12 padding bytes.
 /// - Table: slot 4 of the seven-entry kernel table at `0x802F8F60`
-///   (table C0), reached from `fn_80256f90` with a non-zero `direct`
+///   (table C0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5830,7 +5831,7 @@ pub unsafe fn fn_80256650(dst: usize, src: usize) {
 /// - Extent: `0x80256710..0x802567DC` (204 bytes); the
 ///   closing `bclr 20,0` is the last word, then 4 padding bytes.
 /// - Table: slot 1 of the seven-entry kernel table at `0x802F8F60`
-///   (table C0), reached from `fn_80256f90` with a non-zero `direct`
+///   (table C0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5882,7 +5883,7 @@ pub unsafe fn fn_80256710(dst: usize, src: usize) {
 /// - Extent: `0x802567E0..0x80256838` (88 bytes); the
 ///   closing `bclr 20,0` is the last word, then 8 padding bytes.
 /// - Table: slot 2 of the seven-entry kernel table at `0x802F8F60`
-///   (table C0), reached from `fn_80256f90` with a non-zero `direct`
+///   (table C0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5931,7 +5932,7 @@ pub unsafe fn fn_802567e0(dst: usize, src: usize) {
 /// - Extent: `0x80256840..0x8025690C` (204 bytes); the
 ///   closing `bclr 20,0` is the last word, then 4 padding bytes.
 /// - Table: slot 0 of the seven-entry kernel table at `0x802F8F60`
-///   (table C0), reached from `fn_80256f90` with a non-zero `direct`
+///   (table C0), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with a non-zero `direct`
 ///   argument. The wrapper indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -5989,7 +5990,7 @@ pub unsafe fn fn_80256840(dst: usize, src: usize) {
 /// - Extent: `0x80256910..0x80256990` (128 bytes); the
 ///   closing `bclr 20,0` is the last word, then 304 padding bytes.
 /// - Table: slot 6 of the seven-entry kernel table at `0x802F8F7C`
-///   (table C1), reached from `fn_80256f90` with `direct == 0`. The wrapper
+///   (table C1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -6042,7 +6043,7 @@ pub unsafe fn fn_80256910(dst: usize, src: usize) {
 /// - Extent: `0x80256AC0..0x80256AE4` (36 bytes); the
 ///   closing `bclr 20,0` is the last word, then 12 padding bytes.
 /// - Table: slot 3 of the seven-entry kernel table at `0x802F8F7C`
-///   (table C1), reached from `fn_80256f90` with `direct == 0`. The wrapper
+///   (table C1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -6083,7 +6084,7 @@ pub unsafe fn fn_80256ac0(dst: usize, src: usize) {
 /// - Extent: `0x80256AF0..0x80256C34` (324 bytes); the
 ///   closing `bclr 20,0` is the last word, then 12 padding bytes.
 /// - Table: slot 4 of the seven-entry kernel table at `0x802F8F7C`
-///   (table C1), reached from `fn_80256f90` with `direct == 0`. The wrapper
+///   (table C1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -6149,7 +6150,7 @@ pub unsafe fn fn_80256af0(dst: usize, src: usize) {
 /// - Extent: `0x80256C40..0x80256D80` (320 bytes); the
 ///   closing `bclr 20,0` is the last word.
 /// - Table: slot 1 of the seven-entry kernel table at `0x802F8F7C`
-///   (table C1), reached from `fn_80256f90` with `direct == 0`. The wrapper
+///   (table C1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -6211,7 +6212,7 @@ pub unsafe fn fn_80256c40(dst: usize, src: usize) {
 /// - Extent: `0x80256D80..0x80256E14` (148 bytes); the
 ///   closing `bclr 20,0` is the last word, then 12 padding bytes.
 /// - Table: slot 2 of the seven-entry kernel table at `0x802F8F7C`
-///   (table C1), reached from `fn_80256f90` with `direct == 0`. The wrapper
+///   (table C1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments
@@ -6268,7 +6269,7 @@ pub unsafe fn fn_80256d80(dst: usize, src: usize) {
 /// - Extent: `0x80256E20..0x80256F84` (356 bytes); the
 ///   closing `bclr 20,0` is the last word.
 /// - Table: slot 0 of the seven-entry kernel table at `0x802F8F7C`
-///   (table C1), reached from `fn_80256f90` with `direct == 0`. The wrapper
+///   (table C1), reached from `nw4r_g3d_detail_dcc_calc_tex_mtx_3dsmax` with `direct == 0`. The wrapper
 ///   indexes the table with `(format >> 1) & 7`.
 ///
 /// # Arguments

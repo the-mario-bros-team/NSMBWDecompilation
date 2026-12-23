@@ -1926,7 +1926,7 @@ pub unsafe fn fn_80a2ae10(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - same literal sequence as [`fn_80a2ae10`].
-pub unsafe fn da_en_bomhei_create(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_bomhei_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -2007,7 +2007,7 @@ pub unsafe fn fn_80a2aee0() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the slot argument is
 /// inferred from the live `r3`.
-pub unsafe fn fn_80a2afd0(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_bomhei_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -2020,7 +2020,7 @@ pub unsafe fn fn_80a2afd0(object: usize) -> usize {
         step += 1;
         if step == 5 {
             // observed: the export re-enters on the fifth owner itself.
-            return platform::in_frame(crate::platform::rel(0x80A2_AFD0u32), || fn_80a2afd0(owner));
+            return platform::in_frame(crate::platform::rel(0x80A2_AFD0u32), || s_f_state_virtual_id_da_en_bomhei_super_id(owner));
         }
         current = owner;
     }
@@ -2052,7 +2052,7 @@ pub unsafe fn fn_80a2afd0(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the shape is literal; the two `main.dol` callee roles are inferred.
-pub unsafe fn da_en_bomhei_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_bomhei_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -2085,12 +2085,12 @@ pub unsafe fn da_en_bomhei_post_delete(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// low - only the argument reshuffle is certain.
-pub unsafe fn da_en_bomhei_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_bomhei_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of the same skeleton, identical to [`da_en_bomhei_draw`].
+/// Second forwarder of the same skeleton, identical to [`s_f_state_id_da_en_bomhei_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2b1a0` at `0x80A2B1A0` (48 bytes)
@@ -2105,8 +2105,8 @@ pub unsafe fn da_en_bomhei_draw(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`da_en_bomhei_draw`].
-pub unsafe fn da_en_bomhei_pre_draw(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_bomhei_execute_state`].
+pub unsafe fn s_f_state_id_da_en_bomhei_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -2626,7 +2626,7 @@ pub unsafe fn fn_80a277a0(owner: usize, token: u32, record: usize) -> u32 {
         }
         slot = call2(
             D_EN_COMBO_GET_COMBO_SCORE,
-            (owner + 0x510) as u32,
+            (owner + crate::game::layouts::DaEnBomheiOwner::OFFSET_UNK_510) as u32,
             partner_obj.unk_134(),
         );
     } else {

@@ -1,0 +1,154 @@
+{
+  "name": "SdkIosIpcCompletion",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 70,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_46",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 71,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_47",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 72,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_48",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 73,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_49",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 256,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_100",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 260,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_104",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 264,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_108",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_110",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_118",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_11c",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_120",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

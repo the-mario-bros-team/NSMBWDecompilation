@@ -70,11 +70,11 @@ pub unsafe fn fn_80a31800(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a31920(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_cannon_bullet_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80a31920`].
+/// Second copy of the deleting-destructor forwarder [`s_f_state_id_da_en_cannon_bullet_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a31950` at `0x80A31950` (48 bytes)
@@ -93,9 +93,9 @@ pub unsafe fn fn_80a31920(param_1: u32, param_2: u32) {
 /// model it.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80a31920`]; the hidden operand is not
+/// medium - byte-identical to [`s_f_state_id_da_en_cannon_bullet_execute_state`]; the hidden operand is not
 /// modelled.
-pub unsafe fn fn_80a31950(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_cannon_bullet_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 

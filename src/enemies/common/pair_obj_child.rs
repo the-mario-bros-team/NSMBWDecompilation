@@ -36,7 +36,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, the vtable and every call are literal.
-pub unsafe fn fn_80adab80(this: usize) -> usize {
+pub unsafe fn da_en_pair_obj_child_da_en_pair_obj_child_c(this: usize) -> usize {
     call1(W95_FN_80094E80, this as u32);
     platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(W95_VT_80B5E240));
     call1(W95_FN_8007F7A0, (this + 0x548) as u32);
@@ -82,7 +82,7 @@ pub unsafe fn fn_80adab80(this: usize) -> usize {
 /// # Confidence
 /// medium - every store and call is literal; the two virtual slots' argument
 /// lists are lost in the export, and `0x80ADA6E0` cannot be decompiled.
-pub unsafe fn fn_80adac20(this: usize) {
+pub unsafe fn da_en_pair_obj_child_execute_state_searchparent(this: usize) {
     let record = platform::in_frame(crate::platform::rel(0x80AD_A570u32), || fn_80ada570(this));
     if record == 0 {
         return;
@@ -149,7 +149,7 @@ pub unsafe fn fn_80adac20(this: usize) {
 /// medium - the three descriptor words were dumped from the image; the
 /// `+0x284` slot's argument list is inferred from the two printed doubles and
 /// the actor.
-pub unsafe fn fn_80adad80(this: usize) {
+pub unsafe fn da_en_pair_obj_child_initialize_state_move(this: usize) {
     platform::in_frame(crate::platform::rel(0x80AD_A640u32), || fn_80ada640(this));
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -193,7 +193,7 @@ pub unsafe fn fn_80adad80(this: usize) {
 /// # Confidence
 /// medium - all offsets and both comparisons are literal; the receiver of the
 /// partner's `+0x28` slot is `// inferred:` as the embedded object at `+0x394`.
-pub unsafe fn fn_80adae60(this: usize) {
+pub unsafe fn da_en_pair_obj_child_execute_state_move(this: usize) {
     let partner = call1(W95_FN_80162D00, platform::read_u32(this + 0x524)) as usize;
     if crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_4b99() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_528() + read_f32(partner + 0x524));
@@ -252,7 +252,7 @@ pub unsafe fn fn_80adae60(this: usize) {
 ///
 /// # Confidence
 /// high - the three words, the refresh call and the slot are literal.
-pub unsafe fn fn_80adaf50(this: usize) {
+pub unsafe fn da_en_pair_obj_child_initialize_state_vanish(this: usize) {
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_640(0xFFFF_FFFF);
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_63c(0);
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_644(crate::platform::rel(W95_DESC_80ADA9E0));
@@ -261,7 +261,7 @@ pub unsafe fn fn_80adaf50(this: usize) {
     call1(platform::read_u32(vtable + 0x28C) as usize, this as u32);
 }
 
-/// Mirror of [`fn_80adae60`] with the two state words exchanged.
+/// Mirror of [`da_en_pair_obj_child_execute_state_move`] with the two state words exchanged.
 ///
 /// The partner lookup, the position add, the `+0x544` copy and the holder test
 /// are identical; the difference is that this body switches to `0x80B76A90`
@@ -284,8 +284,8 @@ pub unsafe fn fn_80adaf50(this: usize) {
 ///
 /// # Confidence
 /// medium - the negated test is literal; the holder receiver is `// inferred:`
-/// exactly as in [`fn_80adae60`].
-pub unsafe fn fn_80adafc0(this: usize) {
+/// exactly as in [`da_en_pair_obj_child_execute_state_move`].
+pub unsafe fn da_en_pair_obj_child_execute_state_vanish(this: usize) {
     let partner = call1(W95_FN_80162D00, platform::read_u32(this + 0x524)) as usize;
     if crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_4b99() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_528() + read_f32(partner + 0x524));
@@ -357,7 +357,7 @@ pub unsafe fn alloc_oneway_gate_actor() -> usize {
 ///
 /// `0x80162D50(0x1C0, previous)` walks the record chain; the actor's `+0x4B98`
 /// byte is compared with the top byte of the record's `+4` word and the walk
-/// stops on the first match. The spawn initialiser [`fn_80adac20`] uses the
+/// stops on the first match. The spawn initialiser [`da_en_pair_obj_child_execute_state_searchparent`] uses the
 /// answer to copy the record's `+0`/`+0x528`/`+0x5A1` fields into the actor.
 ///
 /// # Original

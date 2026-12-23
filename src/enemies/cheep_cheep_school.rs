@@ -213,7 +213,7 @@ pub unsafe fn fn_80aeab90(actor: usize, point: usize, index: u32) {
     ) as usize;
     if effect != 0 {
         let slot = puku.slot_count() as usize;
-        platform::write_u32(actor + slot * 4 + 0x3D0, platform::read_u32(effect));
+        platform::write_u32(actor + slot * 4 + crate::game::layouts::DaEnPukuPukuParent::OFFSET_CHILD_IDS, platform::read_u32(effect));
         puku.set_slot_count((slot + 1) as i32);
     }
 }
@@ -625,13 +625,13 @@ pub unsafe fn fn_80aeb880(actor: usize, free: u32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80aeb9a0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_puku_puku_parent_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second state destroying-destructor trampoline; byte-identical to
-/// [`fn_80aeb9a0`].
+/// [`s_f_state_id_da_en_puku_puku_parent_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeb9d0` at `0x80AEB9D0` (48 bytes)
@@ -652,7 +652,7 @@ pub unsafe fn fn_80aeb9a0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80aeb9d0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_puku_puku_parent_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

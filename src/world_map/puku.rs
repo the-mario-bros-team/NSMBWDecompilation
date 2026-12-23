@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPuku, FBase, RetDWmEnPathGetNextPointInfo};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPuku, FBase};
 
 /// `"fugu"`
 const STR_FUGU: usize = 0x8081_BF90;
@@ -161,7 +161,7 @@ pub unsafe fn fn_807a1170() {
 /// # Confidence
 /// high - the null guard, the four teardown calls and the free condition are
 /// literal.
-pub unsafe fn fn_8079fc50(this: usize, flags: i32) -> usize {
+pub unsafe fn da_wm_puku_dtor(this: usize, flags: i32) -> usize {
     let puku = DaWmPuku::at(this);
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x744, crate::platform::rel(0x8064_B270u32), 0x38, 1);
@@ -632,10 +632,11 @@ pub unsafe fn fn_807a0090(this: usize) {
     let mut node = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(D_WM_ENEMY_GET_NEXT_POINT_INFO, node.as_mut_ptr() as u32, this as u32);
     let element = abi_call2!(D_WM_EN_PATH_GET_NEXT_POINT_INFO, this + 0x184, 0) as usize;
+    let element_obj = RetDWmEnPathGetNextPointInfo::at(element);
     let mut element_offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let vtable = platform::read_u32(this + DaWmPuku::OFFSET_VPTR) as usize;
     let function = platform::read_u32(vtable + 0xAC) as usize;
-    let element_word = platform::read_u32(element + 4);
+    let element_word = element_obj.unk_4();
     platform::call3(
         function,
         element_offset.as_mut_ptr() as u32,

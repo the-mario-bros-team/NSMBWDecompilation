@@ -291,7 +291,7 @@ pub unsafe fn fn_80a3a0a0(from: usize, to: usize, out: usize) {
 /// # Confidence
 /// medium - the compare and the call are literal; the two engine roles are
 /// inferred from the compare against a scene handle.
-pub unsafe fn da_en_cloud_do_delete(this: usize) -> u32 {
+pub unsafe fn fn_80a3ca30(this: usize) -> u32 {
     let chikuwa = DaEnCloud::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
     if chikuwa.bound_owner() != owner {
@@ -329,7 +329,7 @@ pub unsafe fn da_en_cloud_do_delete(this: usize) -> u32 {
 /// # Confidence
 /// high - the six counts, the element sizes and the four teardown calls are
 /// literal.
-pub unsafe fn da_en_cloud_destruct(this: usize, flags: i32) -> usize {
+pub unsafe fn fn_80a3ca80(this: usize, flags: i32) -> usize {
     let chikuwa = DaEnCloud::at(this);
     if this != 0 {
         call4(
@@ -458,7 +458,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
         if found != 0 {
             player = found;
         }
-        let dst = (actor + 0x7AF0 + slot * 4) as u32;
+        let dst = (actor + crate::game::layouts::DaEnCloud::OFFSET_UNK_7AF0 + slot * 4) as u32;
         // observed: `cmpi` on `0x53` skips the slot entirely.
         if call2(DA_PL_BASE_IS_STATUS, player as u32, 0x53) != 0 {
             continue;
@@ -556,7 +556,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 seg + DaEnCloud::OFFSET_UNK_3C60,
                 read_f32(crate::platform::rel(F32_80B2C2BC)) + length * read_f32(crate::platform::rel(F32_80B2C2C0)),
             );
-            w157_copy_position(actor, vec + 0x4430);
+            w157_copy_position(actor, vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_4430);
             // observed: `lis r3,0x10000` / `bl 0x800B2EE0` - random halfword.
             let angle = call1(D_GAME_COM_RND_INT, 0x10000) as u16;
             platform::write_u16(half + DaEnCloud::OFFSET_UNK_7310, angle);
@@ -674,7 +674,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                     read_f32(crate::platform::rel(F32_80B2C37C)) as f64,
                     read_f32(crate::platform::rel(F32_80B2C350)) as f64,
                     read_f32(crate::platform::rel(F32_80B2C380)) as f64,
-                    (lane + 0x5B0) as u32,
+                    (lane + crate::game::layouts::DaEnCloud::OFFSET_UNK_5B0) as u32,
                 );
                 let shrunk = read_f32(lane + DaEnCloud::OFFSET_UNK_5B0);
                 write_f32(lane + DaEnCloud::OFFSET_UNK_5B0, shrunk);
@@ -729,7 +729,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
                 // observed: 0x801C1650 returns the squared distance in f1, and
                 // 0x802BE470 (a square root) takes it straight from f1.
                 let squared =
-                    call2_ret_f32(PSVEC_SQUARE_DISTANCE, probe.as_mut_ptr() as u32, (vec + 0x4430) as u32);
+                    call2_ret_f32(PSVEC_SQUARE_DISTANCE, probe.as_mut_ptr() as u32, (vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_4430) as u32);
                 let distance = w141_sqrtf(squared);
                 if distance < limit {
                     write_f32(vec + DaEnCloud::OFFSET_UNK_82DC, f32::from_bits(probe[0]));
@@ -742,7 +742,7 @@ pub unsafe fn fn_80a3a4a0(actor: usize) {
             if platform::read_u32(seg + DaEnCloud::OFFSET_UNK_2CC0) == 10 {
                 // observed: `bl 0x80A3A0A0(sp+88, +0x82DC, sp+76)`.
                 let mut offset = crate::platform::GuestLocal::new( [0u32; 3]);
-                platform::in_frame(crate::platform::rel(0x80A3_A0A0u32), || fn_80a3a0a0(vec + 0x4430, vec + 0x82DC, offset.as_mut_ptr() as usize));
+                platform::in_frame(crate::platform::rel(0x80A3_A0A0u32), || fn_80a3a0a0(vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_4430, vec + crate::game::layouts::DaEnCloud::OFFSET_UNK_82DC, offset.as_mut_ptr() as usize));
                 // observed: `fmuls f1,f31,f1` / `fsubs` against `+0x5BA0`.
                 let dx = read_f32(crate::platform::rel(F32_80B2C38C)) * f32::from_bits(offset[0]);
                 let dy = read_f32(crate::platform::rel(F32_80B2C38C)) * f32::from_bits(offset[1]);

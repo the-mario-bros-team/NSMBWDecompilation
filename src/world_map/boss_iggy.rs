@@ -57,17 +57,17 @@ pub unsafe fn fn_8078a3a0(this: usize, arg: u32) -> u32 {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Calls [`fn_80787ae0`]`(object, 0)` and conditionally `0x80162920(object)`.
+/// Calls [`da_wm_boss_base_dtor`]`(object, 0)` and conditionally `0x80162920(object)`.
 ///
 /// # Safety
-/// `object` must be null or a live broom instance; `fn_80787ae0` requires the
+/// `object` must be null or a live broom instance; `da_wm_boss_base_dtor` requires the
 /// same class layout.
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_8078a410(object: usize, free: i32) -> usize {
+pub unsafe fn da_wm_boss_iggy_dtor(object: usize, free: i32) -> usize {
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || da_wm_boss_base_dtor(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }

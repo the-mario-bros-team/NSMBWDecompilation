@@ -1,0 +1,20 @@
+{
+  "name": "dEn_c",
+  "base": null,
+  "size": 1184,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 912,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_390_u8"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_49c"
+    }
+  ]
+}

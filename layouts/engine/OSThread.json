@@ -1,9 +1,135 @@
 {
   "name": "OSThread",
   "base": null,
-  "size": 780,
+  "size": 792,
   "vptr": null,
   "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84"
+    },
+    {
+      "offset": 404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_194"
+    },
+    {
+      "offset": 412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_19c"
+    },
+    {
+      "offset": 418,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1a2"
+    },
+    {
+      "offset": 712,
+      "size": 2,
+      "type": "u16",
+      "name": "state"
+    },
+    {
+      "offset": 714,
+      "size": 2,
+      "type": "u16",
+      "name": "attr"
+    },
+    {
+      "offset": 716,
+      "size": 4,
+      "type": "i32",
+      "name": "suspend"
+    },
+    {
+      "offset": 720,
+      "size": 4,
+      "type": "i32",
+      "name": "priority"
+    },
+    {
+      "offset": 724,
+      "size": 4,
+      "type": "i32",
+      "name": "base_priority"
+    },
+    {
+      "offset": 728,
+      "size": 4,
+      "type": "u32",
+      "name": "retval"
+    },
+    {
+      "offset": 732,
+      "size": 4,
+      "type": "u32",
+      "name": "queue"
+    },
+    {
+      "offset": 736,
+      "size": 4,
+      "type": "u32",
+      "name": "link_next"
+    },
+    {
+      "offset": 740,
+      "size": 4,
+      "type": "u32",
+      "name": "link_prev"
+    },
+    {
+      "offset": 744,
+      "size": 4,
+      "type": "u32",
+      "name": "join_head"
+    },
+    {
+      "offset": 748,
+      "size": 4,
+      "type": "u32",
+      "name": "join_tail"
+    },
+    {
+      "offset": 752,
+      "size": 4,
+      "type": "u32",
+      "name": "wait_mutex"
+    },
+    {
+      "offset": 756,
+      "size": 4,
+      "type": "u32",
+      "name": "mutex_head"
+    },
+    {
+      "offset": 760,
+      "size": 4,
+      "type": "u32",
+      "name": "mutex_tail"
+    },
+    {
+      "offset": 764,
+      "size": 4,
+      "type": "u32",
+      "name": "active_next"
+    },
+    {
+      "offset": 768,
+      "size": 4,
+      "type": "u32",
+      "name": "active_prev"
+    },
     {
       "offset": 772,
       "size": 4,
@@ -15,6 +141,24 @@
       "size": 4,
       "type": "u32",
       "name": "stack_start"
+    },
+    {
+      "offset": 780,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30c"
+    },
+    {
+      "offset": 784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_310"
+    },
+    {
+      "offset": 788,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_314"
     }
   ]
 }

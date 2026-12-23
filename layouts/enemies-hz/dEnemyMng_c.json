@@ -1,0 +1,12 @@
+{
+  "name": "dEnemyMng_c",
+  "fields": [
+    {
+      "offset": 344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_158",
+      "note": "the count is read, passed to 0x800A7C60, and incremented in fn_80b10940; capped at 8 for the score call"
+    }
+  ]
+}

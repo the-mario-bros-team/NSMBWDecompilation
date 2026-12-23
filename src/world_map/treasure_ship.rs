@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{ActorProf296, DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmTreasureShip, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmTreasureShip, FBase};
 
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_8D98;
@@ -237,7 +237,8 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
             treasure_ship.set_unk_1ac(1);
             body.angle().set_y(0x4000);
             let target = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x296, 0) as usize;
-            treasure_ship.set_unk_1c4(platform::read_u32(target + 0x1B4));
+    let target_obj = ActorProf296::at(target);
+            treasure_ship.set_unk_1c4(target_obj.unk_1b4());
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
             // observed: the export shows only two arguments; the index that
             // every other caller passes is not recoverable here.
@@ -245,7 +246,7 @@ pub unsafe fn fn_80786000(actor: usize, event: i32, flag: i32) {
                 0x8010_0200,
                 (point.as_mut_ptr() as *mut f32) as u32,
                 platform::read_u32(0x8042_A18C),
-                platform::read_u32(target + 0x1B4)
+                target_obj.unk_1b4()
             );
             treasure_ship.set_unk_1b8(point[0].to_bits());
             treasure_ship.set_unk_1bc(point[1]);
@@ -512,6 +513,7 @@ pub unsafe fn fn_80786180(this: usize) {
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
     let scene = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(scene);
 
     match treasure_ship.unk_1b0() {
         5 => {
@@ -534,16 +536,16 @@ pub unsafe fn fn_80786180(this: usize) {
                 treasure_ship.set_unk_1c8(treasure_ship.unk_1c8() - 1);
             }
             if treasure_ship.unk_1c8() == 0 {
-                platform::write_i32(scene + 0x604, 7);
-                platform::write_u32(scene + 0x5F4, body.pos().addr);
-                platform::write_u32(scene + 0x5F0, 0);
-                platform::write_u8(scene + 0x624, 0);
-                platform::write_u32(scene + 0x608, 0);
+                wm_camera.set_unk_604(7);
+                wm_camera.set_unk_5f4((body.pos().addr) as i32);
+                wm_camera.set_unk_5f0((0) as i32);
+                wm_camera.set_unk_624(0);
+                wm_camera.set_unk_608((0) as i32);
                 treasure_ship.set_unk_1b0(7);
             }
         }
         7 => {
-            if platform::read_u32(scene + 0x5F4) == 0 {
+            if (wm_camera.unk_5f4() as u32) == 0 {
                 demo.set_unk_139(1);
             }
         }

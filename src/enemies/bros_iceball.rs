@@ -149,7 +149,7 @@ pub unsafe fn fn_80668300(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80668420(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_bros_iceball_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -202,7 +202,7 @@ pub unsafe fn fn_80668420(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80668450(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_bros_iceball_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -322,7 +322,7 @@ pub unsafe fn fn_80667de0(actor: usize) {
 /// from the surrounding material code.
 pub unsafe fn fn_80667e20(actor: usize) {
     actor_method0(actor, 0x98);
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_9208));
+    vmethod1(actor + crate::enemies::common_ag::STATE_MGR, 0x18, crate::platform::rel(0x8082_9208));
 }
 
 /// Tail-calls `0x80094560` with `this + 0xAC`.

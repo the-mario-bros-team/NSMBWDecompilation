@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the constant, the three-argument call and both stores are literal.
-pub unsafe fn fn_80ab6f30(actor: usize) {
+pub unsafe fn da_en_large_barnar_initialize_state_fire(actor: usize) {
     call3_f64(
         FN_80167B20,
         read_f32(crate::platform::rel(DAT_80B2FDE0)) as f64,
@@ -68,7 +68,7 @@ pub unsafe fn fn_80ab6f30(actor: usize) {
 /// high - all sizes, vtables, offsets and store values are literal. The
 /// export prints `0x80094E80()` without an argument; the receiver is the
 /// allocation in `r3`, as in every other constructor in this file.
-pub unsafe fn fn_80ab6bd0() -> usize {
+pub unsafe fn da_en_large_barnar_c_class_init() -> usize {
     let base = call1(FN_801628C0, 0x0BE8) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);

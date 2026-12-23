@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKuribo, FBase};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmKuribo, FBase};
 
 /// `"kuribo"`
 const STR_KURIBO: usize = 0x8081_B0DC;
@@ -672,10 +672,11 @@ pub unsafe fn fn_80792570(this: usize) -> u32 {
             0x8037_7DE0,
         );
         let player = platform::read_u32(0x8042_A1A0) as usize;
+        let player_demo = DWmDemoActor::at(player);
         let velocity = crate::platform::GuestLocal::new( [
-            platform::read_f32(player + 0xAC) - body.pos().x(),
-            platform::read_f32(player + 0xB0) - body.pos().y(),
-            platform::read_f32(player + 0xB4) - body.pos().z(),
+            player_demo.unk_ac() - body.pos().x(),
+            player_demo.unk_b0() - body.pos().y(),
+            player_demo.unk_b4() - body.pos().z(),
         ]);
         abi_call2!(0x800F_6410, this, velocity.as_ptr() as u32);
         kuribo.set_unk_6cc(3);
@@ -703,10 +704,11 @@ pub unsafe fn fn_80792570(this: usize) -> u32 {
         abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
         abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
         let player = platform::read_u32(0x8042_A1A0) as usize;
+        let player_demo2 = DWmDemoActor::at(player);
         let target = crate::platform::GuestLocal::new( [
-            platform::read_f32(player + 0xAC),
-            platform::read_f32(player + 0xB0),
-            platform::read_f32(player + 0xB4),
+            player_demo2.unk_ac(),
+            player_demo2.unk_b0(),
+            player_demo2.unk_b4(),
         ]);
         abi_call4!(
             D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE,

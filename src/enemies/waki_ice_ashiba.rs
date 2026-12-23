@@ -34,7 +34,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the size, the vtable store and the allocation call are literal.
-pub unsafe fn fn_80747fa0() -> usize {
+pub unsafe fn da_waki_ice_ashiba_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3A0) as usize;
     if object != 0 {
         // unknown: 0x80064110 is the class base constructor; Ghidra drops the

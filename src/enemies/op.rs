@@ -28,7 +28,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// medium - the stores are literal; the roles of the three source words are
 /// not established.
-pub unsafe fn fn_80ad5c40(this: usize) {
+pub unsafe fn da_en_op_initialize_state_vanish(this: usize) {
     crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d0(platform::read_u32(crate::platform::rel(EN65_DAT_80B5C238) as usize));
     crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d4(platform::read_u32(crate::platform::rel(EN65_DAT_80B5C23C) as usize));
     crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d8(platform::read_u32(crate::platform::rel(EN65_PTR_80B5C240) as usize));
@@ -69,7 +69,7 @@ pub unsafe fn fn_80ad5c40(this: usize) {
 /// # Confidence
 /// high - the mask read through the pointer, both `s8` side values and the
 /// nibble/bit tests are literal in the export.
-pub unsafe fn fn_80ad5cd0(this: usize) {
+pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let first = platform::read_u32(this + 0x358) & platform::read_u32(masks);
     let second = platform::read_u32(this + 0x35C) & platform::read_u32(masks + 4);
@@ -137,7 +137,7 @@ pub unsafe fn fn_80ad5cd0(this: usize) {
 /// # Confidence
 /// high - the size, all offsets, the vtable stores and the container call are
 /// literal.
-pub unsafe fn fn_80ad4f40() -> usize {
+pub unsafe fn da_en_op_c_class_init() -> usize {
     let base = call1(EN65_FN_801628C0, 0x4C30) as usize;
     if base != 0 {
         call1(EN65_FN_80094E80, base as u32);

@@ -1,0 +1,20 @@
+{
+  "name": "Obj_80274ea0Config",
+  "base": null,
+  "size": 31,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "flags"
+    },
+    {
+      "offset": 30,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1e"
+    }
+  ]
+}

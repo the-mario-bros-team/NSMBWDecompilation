@@ -32,7 +32,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, the vtable and all eleven stores are literal.
-pub unsafe fn fn_80b08730() -> usize {
+pub unsafe fn da_en_super_big_pile_left_c_class_init() -> usize {
     let object = call1(EN82_FN_801628C0, 0x6A8) as usize;
     if object != 0 {
         call1(EN82_FN_80094E80, object as u32);
@@ -358,7 +358,7 @@ pub unsafe fn fn_80b092c0() -> usize {
 
 /// Five-link `+0x30` chain walker of the `0x6A8` family.
 ///
-/// Same shape as [`fn_80a08260`]: each candidate calls its vtable slot `+0x0C`
+/// Same shape as [`s_f_state_virtual_id_da_en_barnar_super_id`]: each candidate calls its vtable slot `+0x0C`
 /// with itself; a non-zero answer returns the *previous* object, and after five
 /// zero answers the walk recurses on the last link's `+0x30`.
 ///

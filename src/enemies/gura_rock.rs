@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnGuraRock};
+use crate::game::layouts::{AgListNode, DActor, DBaseActor, DaEnGuraRock};
 
 /// Module data at `0x80B2_D904`.
 const F32_80B2D904: usize = 0x80B2_D904;
@@ -404,7 +404,7 @@ pub unsafe fn fn_80a6cab0(actor: usize) {
 /// # Confidence
 /// high - the installer names this address and the body matches the shared
 /// state-callback shape used across the module.
-pub unsafe fn fn_80a6d400(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_gura_rock_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -435,7 +435,7 @@ pub unsafe fn fn_80a6d400(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6d520(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gura_rock_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -461,7 +461,7 @@ pub unsafe fn fn_80a6d520(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6d550(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gura_rock_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -501,7 +501,7 @@ pub unsafe fn fn_80a6c9a0(actor: usize) -> i32 {
     let mut total = 0i32;
     let mut node = gura_rock.unk_41c() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = AgListNode::at(node as usize).occupant() as usize;
         let rider_body = DBaseActor::at(rider as usize);
         let rider_act = DActor::at(rider as usize);
         if rider_act.kind() == 1 {
@@ -514,7 +514,7 @@ pub unsafe fn fn_80a6c9a0(actor: usize) -> i32 {
                 total = total.wrapping_add((delta as i32) >> 0xD);
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = AgListNode::at(node as usize).next() as usize;
     }
     total
 }

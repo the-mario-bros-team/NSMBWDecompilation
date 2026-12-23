@@ -41,7 +41,7 @@ use crate::game::stage::*;
 ///
 /// # Confidence
 /// high - the seven source words, the two bytes and all ten stores are literal.
-pub unsafe fn fn_8009ec30(this: usize, other: usize) {
+pub unsafe fn d_enemy_carry_set_death_info_carry_bg_in(this: usize, other: usize) {
     let variant = crate::game::layouts::DActor::at(this as usize).facing();
     let vtable = read_u32(other + 0x60) as usize;
     let kind_ptr = platform::call1(read_u32(vtable + 0x6C) as usize, other as u32) as usize;
@@ -90,7 +90,7 @@ pub unsafe fn fn_8009ec30(this: usize, other: usize) {
 /// # Confidence
 /// medium - every statement is literal; the meaning of the `0x8042BB18` bytes
 /// is unknown.
-pub unsafe fn fn_8009ed10(this: usize) {
+pub unsafe fn d_enemy_carry_initialize_state_carry(this: usize) {
     let slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32;
     let player = platform::call1(0x8005_F900, slot) as usize;
     let mode = if read_u8(player + 0x1035) == 1 { 0 } else { 1 };
@@ -132,7 +132,7 @@ pub unsafe fn fn_8009ed10(this: usize) {
 /// # Confidence
 /// high - the null guard, the call and the free condition are literal; this is
 /// the same body as [`s_f_state_virtual_id_d_en_boss_destruct`].
-pub unsafe fn fn_8009f250(this: usize, size: i32) -> usize {
+pub unsafe fn s_f_state_id_d_enemy_carry_destruct(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if size > 0 {
@@ -146,7 +146,7 @@ pub unsafe fn fn_8009f250(this: usize, size: i32) -> usize {
 // 0x8009F2B0
 // ---------------------------------------------------------------------------
 
-/// Identical sibling of [`fn_8009f250`].
+/// Identical sibling of [`s_f_state_id_d_enemy_carry_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8009f2b0` at `0x8009F2B0` (92 bytes)
@@ -165,11 +165,11 @@ pub unsafe fn fn_8009f250(this: usize, size: i32) -> usize {
 /// One release and, for a positive size, one free.
 ///
 /// # Safety
-/// Same contract as [`fn_8009f250`].
+/// Same contract as [`s_f_state_id_d_enemy_carry_destruct`].
 ///
 /// # Confidence
 /// high - the export is byte-for-byte the same body.
-pub unsafe fn fn_8009f2b0(this: usize, size: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_enemy_carry_destruct(this: usize, size: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if size > 0 {
@@ -209,7 +209,7 @@ pub unsafe fn fn_8009f2b0(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are literal; this is
 /// the same body as [`s_f_state_virtual_id_d_en_boss_super_id`].
-pub unsafe fn fn_8009f3f0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_d_enemy_carry_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let parent = read_u32(node + 0x30) as usize;
@@ -219,7 +219,7 @@ pub unsafe fn fn_8009f3f0(this: usize) -> usize {
         }
         node = parent;
     }
-    platform::in_frame(0x8009_F3F0u32, || fn_8009f3f0(read_u32(node + 0x30) as usize))
+    platform::in_frame(0x8009_F3F0u32, || s_f_state_virtual_id_d_enemy_carry_super_id(read_u32(node + 0x30) as usize))
 }
 
 // ---------------------------------------------------------------------------
@@ -251,7 +251,7 @@ pub unsafe fn fn_8009f3f0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the same body as [`s_f_state_id_d_en_boss_is_same_name`] at a different address.
-pub unsafe fn fn_8009f4d0(this: usize, path: usize) -> bool {
+pub unsafe fn s_f_state_id_d_enemy_carry_is_same_name(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
     if colon != 0 {
@@ -289,7 +289,7 @@ pub unsafe fn fn_8009f4d0(this: usize, path: usize) -> bool {
 ///
 /// # Confidence
 /// high - the single call and its argument order are literal.
-pub unsafe fn fn_8009f590(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_enemy_carry_execute_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
@@ -297,7 +297,7 @@ pub unsafe fn fn_8009f590(first: u32, second: u32) {
 // 0x8009F5C0
 // ---------------------------------------------------------------------------
 
-/// Identical sibling of [`fn_8009f590`].
+/// Identical sibling of [`s_f_state_id_d_enemy_carry_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8009f5c0` at `0x8009F5C0` (48 bytes)
@@ -315,10 +315,10 @@ pub unsafe fn fn_8009f590(first: u32, second: u32) {
 /// Whatever `0x802DCBFC` does.
 ///
 /// # Safety
-/// Same contract as [`fn_8009f590`].
+/// Same contract as [`s_f_state_id_d_enemy_carry_execute_state`].
 ///
 /// # Confidence
 /// high - the export is byte-for-byte the same call.
-pub unsafe fn fn_8009f5c0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_d_enemy_carry_finalize_state(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

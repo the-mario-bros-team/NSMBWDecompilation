@@ -473,10 +473,10 @@ pub unsafe fn fn_80a67b40(actor: usize) {
 ///
 /// # Confidence
 /// high - every move, compare and store is literal.
-pub unsafe fn fn_80a67d50(actor: usize) -> i32 {
+pub unsafe fn da_en_glpole_fun_80_a0_a9_f0(actor: usize) -> i32 {
     for _pass in 0..4 {
         for slot in 0..3usize {
-            let left = actor + 0xA38 + slot * 0x10;
+            let left = actor + crate::game::layouts::DaEnGlpole::OFFSET_UNK_A38 + slot * 0x10;
             let right = left + 0x10;
             let left_state = platform::read_u8(left + FBase::OFFSET_UPDATE_REQUEST) as i8;
             let right_state = platform::read_u8(right + FBase::OFFSET_UPDATE_REQUEST) as i8;
@@ -504,7 +504,7 @@ pub unsafe fn fn_80a67d50(actor: usize) -> i32 {
 
     let mut index = 0;
     while index < 4 {
-        let slot = actor + 0xA38 + index * 0x10;
+        let slot = actor + crate::game::layouts::DaEnGlpole::OFFSET_UNK_A38 + index * 0x10;
         if read_f32(slot + FBase::OFFSET_PARAMS) != read_f32(crate::platform::rel(F32_80B2D5CC))
             && platform::read_u8(slot + FBase::OFFSET_CREATE_REQUEST) == 0
         {
@@ -558,7 +558,7 @@ pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
         point[1] = goal.height_offset()
             + (goal.spawn_base_y()
                 + read_f32(crate::platform::rel(TBL_80B2D618) + index * 4));
-        let slot = actor + 0xA38 + index * 0x10;
+        let slot = actor + crate::game::layouts::DaEnGlpole::OFFSET_UNK_A38 + index * 0x10;
         call2(
             W124_FN_800B35D0,
             point.as_mut_ptr() as u32,
@@ -576,7 +576,7 @@ pub unsafe fn da_en_glpole_set_player_base_pos(actor: usize) {
 /// this player but no slot yet, and `10` when [`fn_80a68460`] reports that the
 /// target is already attached, which suppresses the insert). A successful
 /// insert stores key/tag/owner/claim in the next slot, sorts the table with
-/// [`fn_80a67d50`], and spawns the per-bucket item (`0x80B2D640`) with its
+/// [`da_en_glpole_fun_80_a0_a9_f0`], and spawns the per-bucket item (`0x80B2D640`) with its
 /// magnitude (`0x80B2D660`).
 ///
 /// # Original
@@ -654,7 +654,7 @@ pub unsafe fn fn_80a67f40(actor: usize, target: usize, player: u32, bucket: u32)
         if slot == 0 {
             platform::write_u8(actor + slot * 0x10 + DaEnGlpole::OFFSET_UNK_A45, 1);
         } else {
-            platform::in_frame(crate::platform::rel(0x80A6_7D50u32), || fn_80a67d50(actor));
+            platform::in_frame(crate::platform::rel(0x80A6_7D50u32), || da_en_glpole_fun_80_a0_a9_f0(actor));
         }
         x -= read_f32(crate::platform::rel(F32_80B2D628));
         let y = goal.spawn_base_y() + read_f32(crate::platform::rel(TBL_80B2D618) + slot * 4);
@@ -1573,7 +1573,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are explicit in the export.
-pub unsafe fn fn_80a69010(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_glpole_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1604,7 +1604,7 @@ pub unsafe fn fn_80a69010(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a69130(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_glpole_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1630,7 +1630,7 @@ pub unsafe fn fn_80a69130(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a69160(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_glpole_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

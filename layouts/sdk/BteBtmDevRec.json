@@ -1,0 +1,112 @@
+{
+  "name": "BteBtmDevRec",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "dev_id",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "dev_handle",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 118,
+      "size": 1,
+      "type": "u8",
+      "name": "dev_flags",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 127,
+      "size": 1,
+      "type": "u8",
+      "name": "sec_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 128,
+      "size": 1,
+      "type": "u8",
+      "name": "dev_origin",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 129,
+      "size": 1,
+      "type": "u8",
+      "name": "dev_sec_flags",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 130,
+      "size": 1,
+      "type": "u8",
+      "name": "dev_pending",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 131,
+      "size": 1,
+      "type": "u8",
+      "name": "dev_key_type",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 132,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_84",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 133,
+      "size": 1,
+      "type": "u8",
+      "name": "dev_auth_mark",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

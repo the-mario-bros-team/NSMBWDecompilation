@@ -140,7 +140,7 @@ pub unsafe fn fn_80b29d70(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second record-dispose forwarder, byte-identical to [`fn_80b289a0`].
+/// Second record-dispose forwarder, byte-identical to [`da_en_wrturn_create_80b289a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b29c50` at `0x80B29C50` (88 bytes)
@@ -148,19 +148,19 @@ pub unsafe fn fn_80b29d70(first: u32, second: u32) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `record`, `mode`: as [`fn_80b289a0`].
+/// - `record`, `mode`: as [`da_en_wrturn_create_80b289a0`].
 ///
 /// # Returns
 /// `record`, unchanged.
 ///
 /// # Side effects
-/// As [`fn_80b289a0`].
+/// As [`da_en_wrturn_create_80b289a0`].
 ///
 /// # Safety
 /// `record`, when non-zero, must be a live state record.
 ///
 /// # Confidence
-/// high - identical to [`fn_80b289a0`].
+/// high - identical to [`da_en_wrturn_create_80b289a0`].
 pub unsafe fn fn_80b29c50(record: u32, mode: i32) -> u32 {
     if record != 0 {
         call2(W129_FN_8015F800, record, 0);

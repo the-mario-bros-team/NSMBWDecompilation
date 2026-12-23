@@ -1,0 +1,23 @@
+{
+  "name": "CourseSelectManagerUnkac",
+  "fields": [
+    {
+      "offset": 616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_268"
+    },
+    {
+      "offset": 625,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_271"
+    },
+    {
+      "offset": 627,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_273"
+    }
+  ]
+}

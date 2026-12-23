@@ -10,8 +10,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaWmTest2, RetFBaseNw};
 use super::engine::*;
-use crate::game::layouts::{DaWmTest2};
 
 
 /// Zeroes the `+0xAC`, `+0xB0` and `+0xB4` floats, then runs `0x807C5EA0`.
@@ -83,9 +83,10 @@ pub unsafe fn fn_807c5e60(this: usize) -> u32 {
 /// [`da_wm_grid_ctor`].
 pub unsafe fn da_wm_test2_ctor() -> usize {
     let object = abi_call1!(F_BASE_NW, 0x160) as usize;
+    let object_obj = RetFBaseNw::at(object);
     if object != 0 {
         abi_call1!(D_WM_ACTOR_CT, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8082_2858));
+        object_obj.set_unk_60(crate::platform::rel(0x8082_2858));
         abi_call1!(D_HEAP_ALLOCATOR_CT, object + 0x138);
         abi_call2!(D_PY_MDL_MNG_CT, object + 0x154, 0);
     }

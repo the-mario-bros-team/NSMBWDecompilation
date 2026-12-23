@@ -361,7 +361,7 @@ pub unsafe fn da_en_net_noko_lr_c_class_init() -> usize {
 /// Detaches one chain link and, for a positive count, re-arms it (second
 /// copy).
 ///
-/// Byte-for-byte the body of [`fn_80aca9a0`]; the two differ only in position,
+/// Byte-for-byte the body of [`da_en_mist_man_create_80aca9a0`]; the two differ only in position,
 /// so the same five-entry skeleton owns both.
 ///
 /// # Original
@@ -383,7 +383,7 @@ pub unsafe fn da_en_net_noko_lr_c_class_init() -> usize {
 /// `node` must be a live chain node when non-null.
 ///
 /// # Confidence
-/// high - identical to the literal body of [`fn_80aca9a0`].
+/// high - identical to the literal body of [`da_en_mist_man_create_80aca9a0`].
 pub unsafe fn fn_80ace3c0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
@@ -415,7 +415,7 @@ pub unsafe fn fn_80ace3c0(node: usize, count: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80ace4e0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_net_noko_lr_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -435,13 +435,13 @@ pub unsafe fn fn_80ace4e0(param_1: u32, param_2: u32) {
 /// Calls the indirect jump stub `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80acaac0`].
+/// Same modelled `r12` convention as [`da_en_mist_man_draw`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80ace510(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_net_noko_lr_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

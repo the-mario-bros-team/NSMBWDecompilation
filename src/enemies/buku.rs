@@ -531,7 +531,7 @@ pub unsafe fn register_buku_states() {
 /// # Confidence
 /// medium - the unrolled five-link shape and recursion are explicit, but the
 /// predicate's meaning and the chain's owner class are not.
-pub unsafe fn fn_80a05ac0(mut object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_buku_super_id(mut object: usize) -> usize {
     // observed: five inlined predicate checks, then one tail recursion.
     for _ in 0..5 {
         let child = AgOwnerChainNode::at(object).owner() as usize;
@@ -545,7 +545,7 @@ pub unsafe fn fn_80a05ac0(mut object: usize) -> usize {
     // observed 0x80A05B50..0x80A05B74: after four advances r31 = child4, the
     // fifth probe loads child5, and the recursion reloads `[r31+0x30]` = child5,
     // i.e. the probe target itself (the body advanced five times).
-    platform::in_frame(crate::platform::rel(0x80A0_5AC0u32), || fn_80a05ac0(object))
+    platform::in_frame(crate::platform::rel(0x80A0_5AC0u32), || s_f_state_virtual_id_da_en_buku_super_id(object))
 }
 
 /// Compares a suffix of one name against another name after a colon.
@@ -583,7 +583,7 @@ pub unsafe fn fn_80a05ac0(mut object: usize) -> usize {
 /// # Confidence
 /// medium - flow is explicit; the string helper identities are inferred from
 /// their use.
-pub unsafe fn da_en_buku_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_buku_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -603,7 +603,7 @@ pub unsafe fn da_en_buku_post_delete(object: usize, name: usize) -> bool {
 /// `AttackWait` records.
 ///
 /// All four records installed by [`register_buku_states`] at `0x80A05500`
-/// store this address; `DieFall` uses [`da_en_buku_create`] instead.
+/// store this address; `DieFall` uses [`s_f_state_virtual_id_da_en_buku_destruct`] instead.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a05910` at `0x80A05910` (88 bytes)
@@ -626,7 +626,7 @@ pub unsafe fn da_en_buku_post_delete(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - the installer at `0x80A05500` names this address and the body is
 /// the same guard/call shape as the other translated callbacks.
-pub unsafe fn fn_80a05910(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_buku_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -662,7 +662,7 @@ pub unsafe fn fn_80a05910(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the installer at `0x80A05500` names this address and the body is
 /// the same guard/call shape as the other translated callbacks.
-pub unsafe fn da_en_buku_create(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_buku_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -722,7 +722,7 @@ pub unsafe fn fn_80a059d0() -> u32 {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn da_en_buku_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_buku_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -745,8 +745,8 @@ pub unsafe fn da_en_buku_draw(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`da_en_buku_draw`]; only the address differs.
-pub unsafe fn da_en_buku_pre_draw(first: u32, second: u32) {
+/// low - identical to [`s_f_state_id_da_en_buku_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_buku_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

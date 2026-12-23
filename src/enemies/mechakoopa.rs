@@ -1,5 +1,5 @@
 //! `daEnMechaKoopa_c`: the Mecha Koopa, a walking mechanical enemy (`g3d/mecha_koopa.brres`) that also kicks, slides and recovers.
-//! States: Walk (da_en_mecha_koopa_execute_state_walk, entry da_en_mecha_koopa_initialize_state_walk), Turn (da_en_mecha_koopa_execute_state_turn), Sleep (da_en_mecha_koopa_execute_state_sleep), Slide (fn_80ac3650), Kick (da_en_mecha_koopa_execute_state_kick), Recover (da_en_mecha_koopa_execute_state_recover).
+//! States: Walk (da_en_mecha_koopa_execute_state_walk, entry da_en_mecha_koopa_initialize_state_walk), Turn (da_en_mecha_koopa_execute_state_turn), Sleep (da_en_mecha_koopa_execute_state_sleep), Slide (da_en_mecha_koopa_execute_state_slide), Kick (da_en_mecha_koopa_execute_state_kick), Recover (da_en_mecha_koopa_execute_state_recover).
 //! Walk turns when the contact mask fires or a partner is probed behind it; Recover returns to Walk when the body animation stops.
 //! Kick and Slide leave for Recover when attack_timer runs out, or for Sleep when the horizontal speed reaches zero.
 //! Sleep leaves for Recover when attack_timer runs out; Turn hands over to the state the owner names.
@@ -293,7 +293,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_sleep(this: usize) {
 /// # Confidence
 /// medium - the mask, the flip, the angle table and the speed negation are
 /// literal; the factor's gameplay meaning is inferred.
-pub unsafe fn fn_80ac3650(this: usize) {
+pub unsafe fn da_en_mecha_koopa_execute_state_slide(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -389,7 +389,7 @@ pub unsafe fn da_en_mecha_koopa_initialize_state_kick(this: usize) {
 /// `+0xE8` and `+0x38D`, and may switch to `0x80B75B20`/`0x80B75A20`.
 ///
 /// # Safety
-/// As [`fn_80ac3650`].
+/// As [`da_en_mecha_koopa_execute_state_slide`].
 ///
 /// # Confidence
 /// medium - the mask, the flip and the two transitions are literal; the `0xFF`

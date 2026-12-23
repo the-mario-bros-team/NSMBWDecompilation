@@ -32,7 +32,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - size, vtable and the null guard are explicit.
-pub unsafe fn fn_8074d1c0() -> usize {
+pub unsafe fn da_waki_search_mag_killer_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3D8) as usize;
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);

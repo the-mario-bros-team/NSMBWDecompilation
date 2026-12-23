@@ -1410,7 +1410,7 @@ pub unsafe fn fn_806b7690(this: usize) {
 /// `this` must be null or a live object accepted by `0x8015_F800`.
 ///
 /// # Confidence
-/// high - identical word sequence to [`fn_806b1380`]; a separate body because
+/// high - identical word sequence to [`da_kazan_mgr_create`]; a separate body because
 /// each class registers its own destructor.
 pub unsafe fn fn_806b8cf0(this: usize, free: i32) -> usize {
     if this != 0 {

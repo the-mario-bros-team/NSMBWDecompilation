@@ -1,0 +1,38 @@
+{
+  "name": "ModelPlayPane",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_13c"
+    },
+    {
+      "offset": 320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_140"
+    },
+    {
+      "offset": 324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_144"
+    },
+    {
+      "offset": 328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_148"
+    },
+    {
+      "offset": 332,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14c"
+    }
+  ]
+}

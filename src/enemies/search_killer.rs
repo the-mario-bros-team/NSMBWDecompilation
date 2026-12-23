@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - byte-identical to [`da_en_killer_c_class_init`].
-pub unsafe fn fn_80aa63e0() -> usize {
+pub unsafe fn da_en_search_killer_c_class_init() -> usize {
     let this = call1(FN_801628C0, 0xA20) as usize;
     if this != 0 {
         call1(FN_80094E80, this as u32);

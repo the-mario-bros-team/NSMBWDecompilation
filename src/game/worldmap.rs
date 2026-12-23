@@ -56,13 +56,13 @@
 //! | `0x80103500` | [`d_wm_effect_manager_get_empty_effect_slot`] | effect slots | find the first free slot |
 //! | `0x80103D90` | [`d_wm_route_manager_update_end_pos`] | effect slots | copy a three-word vector into `+0x1C` |
 //! | `0x80103ED0` | [`se_param_t_dtor`] | effect slots | teardown wrapper |
-//! | `0x801025D0` | [`fn_801025d0`] | transform math | initialise projection globals and a callback |
-//! | `0x80102E00` | [`fn_80102e00`] | transform math | rate conversion over a signed 16-bit input |
+//! | `0x801025D0` | [`sinit_d_s_stage_static_cpp`] | transform math | initialise projection globals and a callback |
+//! | `0x80102E00` | [`hash_62041090_f2_deebf6`] | transform math | rate conversion over a signed 16-bit input |
 //! | `0x80103840` | [`d_wm_rotater_calc_rotate_core`] | transform math | advance an angle-based motion state |
 //! | `0x80103E20` | [`d_wm_route_manager_reset_route`] | transform math | reset motion fields |
 //! | `0x80106C70` | [`d_wm_spline_get_length_to`] | transform math | scan vectors and accumulate weights |
 //! | `0x80106EE0` | [`text_writer_construct`] | transform math | construct a transform record |
-//! | `0x80106F80` | [`fn_80106f80`] | transform math | store a selector and refresh scale |
+//! | `0x80106F80` | [`hash_a7_c33_ff9_119556_cb`] | transform math | store a selector and refresh scale |
 //! | `0x80106FA0` | [`text_writer_set_font_size`] | transform math | store a 2-D position and refresh scale |
 //!
 //! Wave 3 second pass (`ledger/agents/wave3-worldmap.csv`):
@@ -701,7 +701,7 @@
 //! | `0x80110050` | [`state_id_is_same_name_80110050`] | name test | compare the object name after the last `:` |
 //! | `0x80110110` | [`state_id_execute_state_80110110`] | wrapper | `0x802DCBFC` value wrapper (first copy) |
 //! | `0x80110140` | [`state_id_finalize_state_80110140`] | wrapper | `0x802DCBFC` value wrapper (second, identical copy) |
-//! | `0x80110170` | [`fn_80110170`] | controller | construct the `0x8A0`-byte course-entry controller |
+//! | `0x80110170` | [`da_en_hatena_balloon_c_class_init`] | controller | construct the `0x8A0`-byte course-entry controller |
 //! | `0x801102D0` | [`create_801102d0`] | controller | apply the packed entry word and seed the `+0x7xx` state |
 //! | `0x801111B0` | [`hit_callback_fire`] | contact | snapshot the contact position when the gate is open |
 //! | `0x80111580` | [`hit_callback_hip_attk`] | contact | byte-identical twin of [`hit_callback_fire`] |
@@ -786,7 +786,7 @@
 //! | `0x80109EC0` | [`d_hbm_manage_icon_calc`] | fade | advance the piecewise fade curve |
 //! | `0x8010A010` | [`d_hbm_manage_icon_clear`] | fade | stop the timer and restore `0.0f` |
 //! | `0x8010A030` | [`d_hbm_manage_stop_motor`] | status | release the four entries |
-//! | `0x8010A090` | [`fn_8010a090`] | state | accept and record a stop request |
+//! | `0x8010A090` | [`hash_58221_c0_b_6_c1_b8_b4_f`] | state | accept and record a stop request |
 //! | `0x8010A0F0` | [`d_hbm_manage_forbid_calc`] | flags | rebuild the `+0x1D8` flag word |
 //! | `0x8010A2C0` | [`d_nitro_get_unit_color_c0`] | palette | fill palette A and return the selected word |
 //! | `0x8010A350` | [`d_nitro_get_unit_color_c1`] | palette | fill palette B and return the selected word |
@@ -801,9 +801,9 @@
 //!
 //! | address | Rust function | group | role |
 //! |---|---|---|---|
-//! | `0x80103410` | [`fn_80103410`] | thunk | forward seven arguments to [`wm_effect_slot_alloc`] |
-//! | `0x8010B890` | [`fn_8010b890`] | state table | build the eight `dGoalManager_c` state records |
-//! | `0x8010E830` | [`fn_8010e830`] | state table | build the eight `dWarningManager_c` state records |
+//! | `0x80103410` | [`hash_dbe8_bdaf_afc9_f436`] | thunk | forward seven arguments to [`wm_effect_slot_alloc`] |
+//! | `0x8010B890` | [`sinit_d_goal_manager_cpp`] | state table | build the eight `dGoalManager_c` state records |
+//! | `0x8010E830` | [`sinit_d_warning_manager_cpp`] | state table | build the eight `dWarningManager_c` state records |
 //!
 //! # WorldMap effect slot table (cluster D)
 //!
@@ -1127,13 +1127,13 @@ pub unsafe fn wm_set_controller_slot(wm: usize, slot: u32) -> u32 {
 /// `0x8000423C` = `addis r2,0,0x8043` / `ori r2,r2,0x3080`.
 pub(crate) const SDA2_BASE: usize = 0x8043_3080;
 /// `r13 - 0x54C0` (absolute `0x8042A1C0`): word written with the r2 constant
-/// 38 by [`fn_801025d0`].
+/// 38 by [`sinit_d_s_stage_static_cpp`].
 pub(crate) const SDA_54C0_WORD: usize = SDA_BASE - 0x54C0;
 /// `r13 - 0x53F0` (absolute `0x8042A290`): optional pointer consumed by
 /// [`text_writer_construct`]. Role unknown.
 pub(crate) const SDA_53F0_PTR: usize = SDA_BASE - 0x53F0;
 /// `r13 - 0x7D52` (absolute `0x8042792E`): 16-bit value read by the external
-/// getter `0x8006A230`, inlined in [`fn_80102e00`].
+/// getter `0x8006A230`, inlined in [`hash_62041090_f2_deebf6`].
 pub(crate) const SDA_7D52_U16: usize = SDA_BASE - 0x7D52;
 // ---------------------------------------------------------------------------
 // r2-relative floating constants
@@ -1184,16 +1184,16 @@ pub(crate) const INIT_WORD_80377DC8: usize = 0x8037_7DC8;
 pub(crate) const INIT_WORD_80377DCC: usize = 0x8037_7DCC;
 pub(crate) const INIT_WORD_80377DD0: usize = 0x8037_7DD0;
 /// `0x80321404`, `0x80321410`, `0x80321414`, `0x80321418`: four words
-/// initialised by [`fn_801025d0`] from r2 constants. Their consumers are not
+/// initialised by [`sinit_d_s_stage_static_cpp`] from r2 constants. Their consumers are not
 /// translated; `0x80321410..18` look like three floats (2160, -30, -478).
 pub(crate) const G_80321404: usize = 0x8032_1404;
 pub(crate) const G_80321410: usize = 0x8032_1410;
 pub(crate) const G_80321414: usize = 0x8032_1414;
 pub(crate) const G_80321418: usize = 0x8032_1418;
 /// `0x80102640`: code address passed as the second argument of
-/// `0x802DC780` by [`fn_801025d0`]. Role unknown.
+/// `0x802DC780` by [`sinit_d_s_stage_static_cpp`]. Role unknown.
 pub(crate) const CODE_80102640: usize = 0x8010_2640;
-/// `0x80373D70`: data address passed to `0x802DC780` by [`fn_801025d0`].
+/// `0x80373D70`: data address passed to `0x802DC780` by [`sinit_d_s_stage_static_cpp`].
 pub(crate) const DATA_80373D70: usize = 0x8037_3D70;
 /// `0x80321BD8`: vtable/type word stored at `object + 0x18` by
 /// [`text_writer_construct`]. Role unknown beyond the store.
@@ -1385,7 +1385,7 @@ pub unsafe fn fn_80103db0(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high for the stores and call order; medium for the projection role.
-pub unsafe fn fn_801025d0() {
+pub unsafe fn sinit_d_s_stage_static_cpp() {
     platform::write_u32(G_80321410, platform::read_u32(R2_5F3C_2160));
     platform::write_u32(G_80321414, platform::read_u32(R2_5F38_NEG30));
     platform::write_u32(G_80321418, platform::read_u32(R2_5F34_NEG478));
@@ -1437,7 +1437,7 @@ pub unsafe fn fn_801025d0() {
 ///
 /// # Confidence
 /// high - the double-bias conversion and both constants are now resolved.
-pub unsafe fn fn_80102e00(param_1: usize) -> f64 {
+pub unsafe fn hash_62041090_f2_deebf6(param_1: usize) -> f64 {
     // observed: 0x8006A230 is `lhz r3,-0x7D52(r13)`; inline that read so the
     // divisor is visible without an unresolved call.
     let divisor = platform::read_u16(SDA_7D52_U16) as f32;
@@ -1471,7 +1471,7 @@ pub unsafe fn fn_80102e00(param_1: usize) -> f64 {
 ///
 /// # Confidence
 /// high - one store and one resolved-constant call.
-pub unsafe fn fn_80106f80(param_1: usize, param_2: u32) {
+pub unsafe fn hash_a7_c33_ff9_119556_cb(param_1: usize, param_2: u32) {
     platform::write_u32(param_1 + 0x64, param_2);
     call_f64_f64_u32(
         FUN_8022D2F0,
@@ -3656,7 +3656,7 @@ pub(crate) const FUN_8012DC20: usize = 0x8012_DC20;
 // `docs/COVERAGE_WAVE51_WORLDMAP.md`.
 // ===========================================================================
 // --- data addresses used by this pass ---------------------------------------
-/// `0x80323890`: vtable word stored at `object + 0x60` by [`fn_80114ac0`].
+/// `0x80323890`: vtable word stored at `object + 0x60` by [`da_enemy_ice_c_class_init`].
 pub(crate) const VT_80323890: usize = 0x8032_3890;
 /// `0x803295D8`: first vtable word stored at `object + 0x434`.
 pub(crate) const VT_803295D8: usize = 0x8032_95D8;
@@ -3671,17 +3671,17 @@ pub(crate) const TBL_80375550: usize = 0x8037_5550;
 pub(crate) const DEF_VEC_80358BA8: usize = 0x8035_8BA8;
 /// `0x802F4CD8`: data word passed to `0x802DCBFC` by [`da_ice_enlarge_bgc`].
 pub(crate) const DATA_802F4CD8: usize = 0x802F_4CD8;
-/// `0x80353F0C`: address returned as a pointer by [`fn_8011b210`].
+/// `0x80353F0C`: address returned as a pointer by [`const_s_state_id_if_c_base_id_move_da_fire_ball_base_c`].
 pub(crate) const DATA_80353F0C: usize = 0x8035_3F0C;
 // --- callees introduced by this pass ---------------------------------------
 /// `0x80066FC0`: base-object initialiser. Ghidra prints it with no argument
 /// even though the new object is in `r3`. `// inferred:` default constructor.
 pub(crate) const FUN_80066FC0: usize = 0x8006_6FC0;
-/// `0x8007FDA0`: layout refresh called by [`fn_80115250`].
+/// `0x8007FDA0`: layout refresh called by [`da_enemy_ice_execute_state_freeze`].
 pub(crate) const FUN_8007FDA0: usize = 0x8007_FDA0;
 /// `0x8007F950`: layout reset called by the four `0x80152A0`-family wrappers.
 pub(crate) const FUN_8007F950: usize = 0x8007_F950;
-/// `0x8006CD40`: per-frame start call of [`fn_80115360`]; no arguments shown.
+/// `0x8006CD40`: per-frame start call of [`da_enemy_ice_execute_state_melt`]; no arguments shown.
 pub(crate) const FUN_8006CD40: usize = 0x8006_CD40;
 /// `0x800D9920`: collision-handle query, returns a signed halfword.
 pub(crate) const FUN_800D9920: usize = 0x800D_9920;
@@ -3702,14 +3702,14 @@ pub(crate) const FUN_800B2EE0: usize = 0x800B_2EE0;
 /// `0x8011EB00`: record submit used by [`da_ice_execute_state_freeze`].
 pub(crate) const FUN_8011EB00: usize = 0x8011_EB00;
 /// `0x801151F0`/`0x80115200`/`0x80115210`/`0x80115220`: the four empty virtual
-/// hooks. Their Rust bodies are [`fn_801151f0`] etc.; the wrappers keep the raw
+/// hooks. Their Rust bodies are [`da_enemy_ice_freeze_effect`] etc.; the wrappers keep the raw
 /// addresses so the original call sites stay visible.
 pub(crate) const FUN_801151F0: usize = 0x8011_51F0;
 pub(crate) const FUN_80115200: usize = 0x8011_5200;
 pub(crate) const FUN_80115210: usize = 0x8011_5210;
 pub(crate) const FUN_80115220: usize = 0x8011_5220;
 /// `0x80115100`: layout/position refresh called at the end of
-/// [`fn_80114ed0`]. Not translated here (its body reads `r2 - 0x5C38..`).
+/// [`da_enemy_ice_calc_mdl`]. Not translated here (its body reads `r2 - 0x5C38..`).
 pub(crate) const FUN_80115100: usize = 0x8011_5100;
 
 /// Constructs the `0x6B8`-byte ice map object.
@@ -3741,7 +3741,7 @@ pub(crate) const FUN_80115100: usize = 0x8011_5100;
 /// # Confidence
 /// medium - every store and call is literal, but `0x80066FC0` is printed with
 /// no argument even though the fresh object is in `r3`.
-pub unsafe fn fn_80114ac0() -> usize {
+pub unsafe fn da_enemy_ice_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0x6B8) as usize;
     if object == 0 {
         return 0;
@@ -3793,7 +3793,7 @@ pub unsafe fn fn_80114ac0() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `lis/ori` pair.
-pub unsafe fn fn_8011b210() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_move_da_fire_ball_base_c() -> usize {
     DATA_80353F0C
 }
 
@@ -3932,7 +3932,7 @@ pub unsafe fn fn_80108770(this: usize) {
 /// [`manage_is_fader_blank`] reports the child's virtual slot `+0x0C` answering `0`;
 /// only when that is true and the mode word `+0x28` is `2` does the body run.
 /// It calls the child's slot `+0x08` with `1`, clears the alternate field flag
-/// through [`crate::runtime::os::fn_801bde50`], runs the empty hook
+/// through [`crate::runtime::os::vi_set_black`], runs the empty hook
 /// [`manage_motor_cancel_off`] and finally re-initialises the controller with
 /// [`manage_reset`].
 ///
@@ -4151,7 +4151,7 @@ pub(crate) const W285_R2_5824_NINE: usize = SDA2_BASE - 0x5824;
 ///
 /// # Confidence
 /// high - the two constants, the compare polarity and the store are literal.
-pub unsafe fn fn_801357b0(actor: usize) {
+pub unsafe fn d_ac_py_kani_action_jump_hang_init(actor: usize) {
     platform::call2(FUN_80056C70, actor as u32, 0x37);
     let controller = platform::read_u32(actor + 0x2A64) as usize;
     call_f64_u32(
@@ -4400,11 +4400,11 @@ pub(crate) const G_80375AA8: usize = 0x8037_5AA8;
 /// `0x80375AB8`: four per-player counters tested against `2` and decremented
 /// when the `+0x3D0` timer expires.
 pub(crate) const G_80375AB8: usize = 0x8037_5AB8;
-/// `0x80324770`: vtable installed at `+0x60` by [`fn_801232b0`].
+/// `0x80324770`: vtable installed at `+0x60` by [`da_ice_ball_c_class_init`].
 pub(crate) const VTABLE_80324770: usize = 0x8032_4770;
-/// `0x80317860`: second vtable installed at `+0x40C` by [`fn_801232b0`].
+/// `0x80317860`: second vtable installed at `+0x40C` by [`da_ice_ball_c_class_init`].
 pub(crate) const VTABLE_80317860: usize = 0x8031_7860;
-/// `0x803249E0`: vtable installed at `+0x60` by [`fn_80124c00`].
+/// `0x803249E0`: vtable installed at `+0x60` by [`d_last_actor_c_class_init`].
 pub(crate) const VTABLE_803249E0: usize = 0x8032_49E0;
 /// `0x80375B18`: event record posted to the `+0x394` component when the
 /// `+0x274` mask `0x1FE000` is set.
@@ -4427,7 +4427,7 @@ pub(crate) const FUN_800B56E0: usize = 0x800B_56E0;
 pub(crate) const FUN_8006CD90: usize = 0x8006_CD90;
 /// `0x80094560`: posts `Wm_mr_iceball_b` and `Wm_mr_iceball_a` at a position.
 pub(crate) const FUN_80094560: usize = 0x8009_4560;
-/// `0x8006C420`: base actor constructor used by [`fn_80124c00`].
+/// `0x8006C420`: base actor constructor used by [`d_last_actor_c_class_init`].
 pub(crate) const FUN_8006C420: usize = 0x8006_C420;
 /// `0x800929F0`: submits a three-float tint record for an effect.
 pub(crate) const FUN_800929F0: usize = 0x8009_29F0;
@@ -4496,7 +4496,7 @@ pub(crate) unsafe fn post_contact_event(object: usize, event: u32) {
 /// medium - the stores and the `0x430` size are literal; `0x80066FC0` is printed
 /// without arguments by Ghidra, so it is called with the new actor in `r3` by
 /// the usual constructor convention.
-pub unsafe fn fn_801232b0() -> usize {
+pub unsafe fn da_ice_ball_c_class_init() -> usize {
     let actor = platform::call1(FUN_801628C0, 0x430) as usize;
     if actor != 0 {
         // inferred: Ghidra drops the r3 argument of this base constructor.
@@ -4531,7 +4531,7 @@ pub unsafe fn fn_801232b0() -> usize {
 ///
 /// # Confidence
 /// high - the size, the constructor call and the vtable store are literal.
-pub unsafe fn fn_80124c00() -> usize {
+pub unsafe fn d_last_actor_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0x70) as usize;
     if object != 0 {
         // observed: the fresh object is still in r3 (the constructor's `this`).
@@ -4730,7 +4730,7 @@ pub(crate) unsafe fn call_f64x4_u32_u32_u32(
 /// high - the entry is a four-byte unconditional branch to `0x80105530`; the
 /// export prints the target body, which is the sibling already reconstructed
 /// as [`wm_effect_pool_alloc_b`].
-pub unsafe fn fn_801051c0(base: usize, tag: u32, p3: u32, p4: u32, p5: u32) -> u32 {
+pub unsafe fn hash_e5_cf6_fd6_8_ec8_e22_a(base: usize, tag: u32, p3: u32, p4: u32, p5: u32) -> u32 {
     wm_effect_pool_alloc_b(base, tag, p3, p4, p5)
 }
 
@@ -4797,7 +4797,7 @@ pub(crate) const R2_5E18_HALF: usize = SDA2_BASE - 0x5E18;
 /// # Confidence
 /// medium - the allocation, length sum, clear and copy are literal; the
 /// `owner`/`slot` split and the string-table stride are inferred.
-pub unsafe fn fn_801079e0(owner: usize, slot: u32, column: u32) {
+pub unsafe fn hash_39103005_6_b6_bb680(owner: usize, slot: u32, column: u32) {
     let base = owner;
     let index = slot as usize;
     let source = platform::read_u32(base + index * 4 + 0xA8);
@@ -4940,7 +4940,7 @@ pub(crate) const DATA_80325120: usize = 0x8032_5120;
 /// [`d_ac_py_set_swim_action_penguin`].
 pub(crate) const DATA_80375E2C: usize = 0x8037_5E2C;
 /// `0x80376830` and `0x8035421C`: records passed to `0x8004E290` and slot
-/// `+0x294` by [`fn_8013f9e0`] / [`d_ac_py_is_dokan_cannon_in`].
+/// `+0x294` by [`hash_a8370_fb0_7_fb6_c71_f`] / [`d_ac_py_is_dokan_cannon_in`].
 pub(crate) const DATA_80376830: usize = 0x8037_6830;
 pub(crate) const DATA_8035421C: usize = 0x8035_421C;
 /// `0x80375F30` and `0x80354BAC`: records passed to slot `+0x294` and
@@ -5006,7 +5006,7 @@ pub(crate) const FUN_8015F480: usize = 0x8015_F480;
 /// # Confidence
 /// medium - the stores and records are literal; Ghidra prints slot `+0x128`
 /// without arguments, so the receiver is supplied from the call site.
-pub unsafe fn fn_8013f9e0(actor: usize, vector: usize, value: u32) -> bool {
+pub unsafe fn hash_a8370_fb0_7_fb6_c71_f(actor: usize, vector: usize, value: u32) -> bool {
     let accepted = vcall60_0(actor, 0x128);
     if accepted != 0 {
         platform::write_u32(actor + 0x1540, value);
@@ -5093,7 +5093,7 @@ pub(crate) const FUN_800955F0: usize = 0x8009_55F0;
 pub(crate) const FUN_80160D10: usize = 0x8016_0D10;
 /// `0x801126A0`: full contact scan (outside this pick; `_restgpr` misparse).
 pub(crate) const FUN_801126A0: usize = 0x8011_26A0;
-/// `0x80323368`: vtable installed at `+0x60` by [`fn_80110170`].
+/// `0x80323368`: vtable installed at `+0x60` by [`da_en_hatena_balloon_c_class_init`].
 pub(crate) const VT_80323368: usize = 0x8032_3368;
 /// `0x80303408`: shared data-table vtable written to `+0x5C4`, `+0x5FC`
 /// and `+0x6F8`. `// observed:` `&DAT_80303408` in the constructor.
@@ -5224,7 +5224,7 @@ pub(crate) unsafe fn call_f64_u32_u32(addr: usize, a: f64, b: u32, c: u32) -> u3
 /// arguments (the object arrives in `r3`) and `0x802DCD70`/`0x802DCDBC` are
 /// the compiler's `_savegpr`/empty-return helpers, so they are not modelled as
 /// calls.
-pub unsafe fn fn_80110170() -> usize {
+pub unsafe fn da_en_hatena_balloon_c_class_init() -> usize {
     // observed: 0x802DCD70 is the `_savegpr` prologue helper, not a call.
     let object = platform::call1(FUN_801628C0, 0x8A0) as usize;
     if object != 0 {
@@ -5397,7 +5397,7 @@ pub unsafe fn short_s_lib_calc_timer(counter: usize) -> i32 {
 /// - Extent: `0x8012E9A0..0x8012EA10` (112 bytes, 28 words), ending at the
 ///   `blr` at `0x8012EA0C` flush against the [`d_ac_py_set_throw_actor`] body.
 /// - Reach: two main-image `b` words, `0x8012F050` and `0x8012F0E0` (the two
-///   translated forwarders [`fn_8012f050`] / [`fn_8012f0e0`]); no data word.
+///   translated forwarders [`d_ac_py_finalize_state_throw`] / [`d_ac_py_finalize_state_propel_throw`]); no data word.
 /// - Observed: `9421FFF0 stwu r1,-0x10(r1)`; `mflr r0`; `stw r0,0x14(r1)`;
 ///   `stw r31,0x0C(r1)`; `mr r31,r3`; `4BFFFFDD bl 0x8012E990`;
 ///   `lwz r0,0x14A4(r31)`; `2C000000 cmpi cr0,r0,0`; `4082000C bc 4,2`;
@@ -5425,7 +5425,7 @@ pub unsafe fn short_s_lib_calc_timer(counter: usize) -> i32 {
 /// # Confidence
 /// high - the call targets, the guard polarity and the four bit numbers are
 /// literal.
-pub unsafe fn fn_8012e9a0(this: usize) {
+pub unsafe fn d_ac_py_finalize_throw_common(this: usize) {
     d_ac_py_finalize_throw_common_base(this);
     if platform::read_u32(this + 0x14A4) == 0 {
         d_ac_py_release_carry_actor(this);
@@ -5656,7 +5656,7 @@ pub(crate) unsafe fn update_state_bit(object: usize, offset: usize, mask: u32, o
 ///
 /// # Confidence
 /// high - the two state tests, the store and the single call are literal.
-pub unsafe fn fn_8010a090(object: usize, request: u32) -> u32 {
+pub unsafe fn hash_58221_c0_b_6_c1_b8_b4_f(object: usize, request: u32) -> u32 {
     let mut accepted = 0;
     if platform::read_i32(object + 0x1D0) == 2 && platform::read_i32(object + 0x1D4) == 0 {
         accepted = 1;
@@ -5880,7 +5880,7 @@ pub(crate) const W89_FUN_80081C40: usize = 0x8008_1C40;
 pub(crate) const W89_FUN_800B8250: usize = 0x800B_8250;
 /// `0x800DF180`: resource registration on `loader + 4`.
 pub(crate) const W89_FUN_800DF180: usize = 0x800D_F180;
-/// `0x80114C40`: background reset called at the start of [`fn_80114ba0`].
+/// `0x80114C40`: background reset called at the start of [`da_enemy_ice_create`].
 pub(crate) const W89_FUN_80114C40: usize = 0x8011_4C40;
 /// `0x80114ED0`: background placement refresh.
 pub(crate) const W89_FUN_80114ED0: usize = 0x8011_4ED0;
@@ -5914,7 +5914,7 @@ pub(crate) const W89_FUN_8011C750: usize = 0x8011_C750;
 pub(crate) const W89_FUN_8011C8B0: usize = 0x8011_C8B0;
 /// `0x80167B60`: placement record reset on `+0x434`.
 pub(crate) const W89_FUN_80167B60: usize = 0x8016_7B60;
-/// `0x80168230`: tail-call target of [`fn_80119230`].
+/// `0x80168230`: tail-call target of [`hash_352_f1_be9_16_e42_fa3`].
 pub(crate) const W89_FUN_80168230: usize = 0x8016_8230;
 /// `0x80169F80`: double-first placement update.
 pub(crate) const W89_FUN_80169F80: usize = 0x8016_9F80;
@@ -5948,7 +5948,7 @@ pub(crate) const W89_FUN_8016A9B0: usize = 0x8016_A9B0;
 ///
 /// # Confidence
 /// high - the body is a single tail call.
-pub unsafe fn fn_80119230(_unused: u32, a: u32, b: u32, c: u32) {
+pub unsafe fn hash_352_f1_be9_16_e42_fa3(_unused: u32, a: u32, b: u32, c: u32) {
     platform::call3(W89_FUN_80168230, a, b, c);
 }
 
@@ -6045,7 +6045,7 @@ pub(crate) const W90_FUN_80142030: usize = 0x8014_2030;
 /// # Confidence
 /// medium - the store is literal, but Ghidra could not recover the jump table
 /// and treats the indirect jump as a call.
-pub unsafe fn fn_80141580(object: usize, value: u32) {
+pub unsafe fn hash_41_af0_d15_b6263789(object: usize, value: u32) {
     platform::write_u32(object + 0x14E0, value);
     let vtable = platform::read_u32(object + 0x60) as usize;
     let slot = platform::read_u32(vtable + 0xE4) as usize;
@@ -6109,7 +6109,7 @@ pub(crate) const W90_FUN_801430E0: usize = 0x8014_30E0;
 /// # Confidence
 /// medium - the clamp ladder and register roles are literal, but the 16.16
 /// offsets at `0x802F4FE8` are inferred.
-pub unsafe fn fn_80142f20(
+pub unsafe fn hash_9_f038_c8_a_aeac8976(
     player: usize,
     bounds: usize,
     layout: usize,
@@ -6203,7 +6203,7 @@ pub unsafe fn fn_80142f20(
 /// medium - every call and store is literal, but `0x8013AAA0` and
 /// `0x80056BD0` are printed without arguments and the `0x47` bit role is
 /// inferred from the matching set/clear pair.
-pub unsafe fn fn_801432f0(object: usize, second: u32, layout: usize) {
+pub unsafe fn hash_638_bd13_c_c2136420(object: usize, second: u32, layout: usize) {
     // observed: r3 is `object` for 0x8013AAA0, and 0x80056BD0 gets its result.
     let found = platform::call1(W90_FUN_8013AAA0, object as u32);
     if found != 0
@@ -6223,12 +6223,12 @@ pub unsafe fn fn_801432f0(object: usize, second: u32, layout: usize) {
         if platform::call2(FUN_80056CF0, object as u32, 10) == 0
             || platform::call2(FUN_80056CF0, object as u32, 0x48) != 0
         {
-            fn_80142f20(object, second as usize, layout, 1);
+            hash_9_f038_c8_a_aeac8976(object, second as usize, layout, 1);
             if platform::call3(W90_FUN_801430E0, object as u32, second, layout as u32) != 0 {
                 platform::call2(FUN_80056C70, object as u32, 0x47);
             }
         } else {
-            fn_80142f20(object, second as usize, layout, 0);
+            hash_9_f038_c8_a_aeac8976(object, second as usize, layout, 0);
         }
     }
 }
@@ -6290,7 +6290,7 @@ pub(crate) const W90_FUN_80142660: usize = 0x8014_2660;
 /// # Confidence
 /// medium - the stores are literal, but `0x8012DCC0` is printed with no
 /// argument and the `0x9C0001` word's role is unknown.
-pub unsafe fn fn_80143410(object: usize, shared: usize, layout: usize) {
+pub unsafe fn hash_3_d248_ee6_6804765_a(object: usize, shared: usize, layout: usize) {
     // observed 0x80143434: `bl 0x8012DCC0` keeps `r3 = object` (`mr r29,r3`).
     if platform::call1(W90_FUN_8012DCC0, object as u32) == 0 {
         return;
@@ -6387,7 +6387,7 @@ pub(crate) const W91_DATA_802F4DA8: usize = 0x802F_4DA8;
 pub(crate) const W91_DATA_802F4DAC: usize = 0x802F_4DAC;
 pub(crate) const W91_DATA_802F4DE4: usize = 0x802F_4DE4;
 pub(crate) const W91_DATA_802F4DE8: usize = 0x802F_4DE8;
-/// `0x80375C2C`: event posted by [`fn_80128190`].
+/// `0x80375C2C`: event posted by [`hash_e2383350_326_d0003`].
 pub(crate) const W91_DATA_80375C2C: usize = 0x8037_5C2C;
 /// `0x803761F0` / `0x803761B0`: events posted by [`d_ac_py_check_wall_jump`].
 pub(crate) const W91_DATA_803761F0: usize = 0x8037_61F0;
@@ -6491,7 +6491,7 @@ pub(crate) unsafe fn w91_vcall_f64x3_u32_u32(
 /// # Confidence
 /// medium - the table values and the multiplier ladder are literal; the
 /// eight-float table is reconstructed from the export's four named locals.
-pub unsafe fn fn_80125d90(object: usize, index: u32, out: usize) {
+pub unsafe fn hash_b3515_d0_f_72_c66_ccf(object: usize, index: u32, out: usize) {
     let mask = DaMask::at(object);
     let player = da_mask_get_player_p(object) as usize;
     let mut kind = platform::call1(W91_FUN_80125F70, object as u32);
@@ -6550,7 +6550,7 @@ pub unsafe fn fn_80125d90(object: usize, index: u32, out: usize) {
 /// # Confidence
 /// medium - the three-part guard and the event call are literal; the product
 /// is inferred to be a facing/heading test.
-pub unsafe fn fn_80128190(object: usize, arg: u32) {
+pub unsafe fn hash_e2383350_326_d0003(object: usize, arg: u32) {
     let query = platform::call2(FUN_8005E7A0, (object + 0xEA4) as u32, 0);
     if query != 0
         && read_f32(object + 0x10C) * read_f32(object + 0x110) < 0.0
@@ -6733,7 +6733,7 @@ pub(crate) const W92_R2_5D38_1_1: usize = SDA2_BASE - 0x5D38;
 /// high - allocation size and constructor call are literal. The export prints
 /// `0x8010CA00()` without the pointer, which the allocator result supplies in
 /// `r3`; the argument is restored here.
-pub unsafe fn fn_8010c9d0() -> usize {
+pub unsafe fn d_small_score_manager_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0x4A18) as usize;
     if object != 0 {
         platform::call1(W92_FUN_8010CA00, object as u32);
@@ -6762,7 +6762,7 @@ pub unsafe fn fn_8010c9d0() -> usize {
 /// # Confidence
 /// high - allocation size and constructor call are literal; the dropped
 /// constructor argument is restored from the allocator result in `r3`.
-pub unsafe fn fn_8010d160() -> usize {
+pub unsafe fn d_warning_manager_c_class_init() -> usize {
     let object = platform::call1(FUN_801628C0, 0xB94) as usize;
     if object != 0 {
         platform::call1(W92_FUN_8010D1A0, object as u32);
@@ -7010,7 +7010,7 @@ pub(crate) unsafe fn call_u32_ptr_u32_f64(addr: usize, a: u32, values: *const u3
 ///
 /// # Confidence
 /// high - the input id, the constant and the call are literal.
-pub unsafe fn fn_80139460(this: usize) {
+pub unsafe fn hash_f2_d10153_c4_f7_ae41(this: usize) {
     platform::call2(FUN_80056CB0, this as u32, 3);
     call_f64_f64_u32(
         W93_FUN_801396C0,
@@ -7069,7 +7069,7 @@ pub(crate) const W94_SDA_56D0: usize = SDA_BASE - 0x56D0;
 /// `r13 - 0x636C` = `0x80429214`: 6-byte name passed to `0x802DF098`.
 pub(crate) const W94_SDA_636C: usize = SDA_BASE - 0x636C;
 /// `r13 - 0x6388` = `0x804292F8`: variant-string table passed to
-/// `0x800DF180` by [`fn_80114c40`].
+/// `0x800DF180` by [`da_enemy_ice_create_mdl`].
 pub(crate) const W94_SDA_6388_TABLE: usize = SDA_BASE - 0x6388;
 /// `r13 - 0x6328` = `0x80429358`: variant-string table passed to
 /// `0x800DF180` by [`da_ice_create_mdl`].
@@ -7081,11 +7081,11 @@ pub(crate) const W94_DATA_803756B8: usize = 0x8037_56B8;
 pub(crate) const W94_DATA_80375638: usize = 0x8037_5638;
 /// `0x802F8FF0`: filter record passed to vtable slot `+0x08` by [`da_far_bg_set_culling_info`].
 pub(crate) const W94_DATA_802F8FF0: usize = 0x802F_8FF0;
-/// `0x80323FD8`: vtable word stored at `object + 0x60` by [`fn_8011b500`].
+/// `0x80323FD8`: vtable word stored at `object + 0x60` by [`da_ice_c_class_init`].
 pub(crate) const W94_DATA_80323FD8: usize = 0x8032_3FD8;
 /// `0x80324130`, `0x80324120`, `0x80324110`, `0x80324100`, `0x803240F0`,
 /// `0x803240E0`, `0x803240D0`, `0x803240C0`: eight embedded sub-object vtables
-/// installed by [`fn_8011b500`].
+/// installed by [`da_ice_c_class_init`].
 pub(crate) const W94_DATA_80324130: usize = 0x8032_4130;
 pub(crate) const W94_DATA_80324120: usize = 0x8032_4120;
 pub(crate) const W94_DATA_80324110: usize = 0x8032_4110;
@@ -7102,14 +7102,14 @@ pub(crate) const W94_ICE_80323FA0: usize = 0x8032_3FA0;
 /// `+0x04` variant nibble in [`da_ice_create_mdl`].
 pub(crate) const W94_ICE_80323F70: usize = 0x8032_3F70;
 pub(crate) const W94_ICE_80323F88: usize = 0x8032_3F88;
-/// `0x80323858`: `"g3d_ice_brres"` archive name used by [`fn_80114c40`].
+/// `0x80323858`: `"g3d_ice_brres"` archive name used by [`da_enemy_ice_create_mdl`].
 pub(crate) const W94_ICE_80323858: usize = 0x8032_3858;
 /// `0x80323828`, `0x80323840`: two `"ice_A1"` pointer tables indexed by the
-/// `+0x04` variant nibble in [`fn_80114c40`].
+/// `+0x04` variant nibble in [`da_enemy_ice_create_mdl`].
 pub(crate) const W94_ICE_80323828: usize = 0x8032_3828;
 pub(crate) const W94_ICE_80323840: usize = 0x8032_3840;
 /// `0x80323878`: `"ice_inside"` pointer table indexed by the variant nibble in
-/// [`fn_80115100`].
+/// [`da_enemy_ice_calc_effect_pos`].
 pub(crate) const W94_ICE_80323878: usize = 0x8032_3878;
 /// `0x802F4C30`: float half of the per-index pair table read by
 /// [`da_fire_ball_player_set_saka_speed`]; `0x802F4C58` is the word half.
@@ -7197,7 +7197,7 @@ pub(crate) const W94_FUN_802DF098: usize = 0x802D_F098;
 /// # Confidence
 /// medium - every allocation, vtable and field store is literal; the sub-object
 /// roles are inferred from their vtable slots and the `+0xE48` table.
-pub unsafe fn fn_8011b500() -> usize {
+pub unsafe fn da_ice_c_class_init() -> usize {
     let object = platform::call1(W94_FUN_801628C0, 0xE70) as usize;
     if object == 0 {
         return 0;
@@ -7463,7 +7463,7 @@ pub(crate) unsafe fn wm_actor_vcall2(object: usize, slot: usize, a: u32, b: u32)
 /// # Confidence
 /// medium - every guard, store and call is literal; the two event records are
 /// named only by address and the slot arity is inferred from the export.
-pub unsafe fn fn_80146d00(param_1: f64, param_2: f64, param_3: usize) -> u32 {
+pub unsafe fn hash_97593259_a61_c276_f(param_1: f64, param_2: f64, param_3: usize) -> u32 {
     // observed 0x80146D24: `bl 0x8004DD00` runs with `r3 = param_3`
     // (`mr r31,r3` at `0x80146D20`, never reloaded).
     if platform::call1(FUN_8004DD00, param_3 as u32) == 0
@@ -7519,7 +7519,7 @@ pub unsafe fn fn_80146d00(param_1: f64, param_2: f64, param_3: usize) -> u32 {
 /// # Confidence
 /// medium - the guard chain is literal; the three `r13` roles are inferred
 /// from the field uses.
-pub unsafe fn fn_80147680() -> u32 {
+pub unsafe fn hash_9_b640_b6_c_7736_ff3_e() -> u32 {
     let flags = platform::read_u32(W93_SDA_5700_FLAGS);
     let player = platform::read_u32(SDA_54B8_OBJECT) as usize;
     if (flags & 0x10) == 0
@@ -7651,7 +7651,7 @@ pub(crate) const W96_FUN_8012F6D0: usize = 0x8012_F6D0;
 ///
 /// # Confidence
 /// high - the guard chain, the stream event and the state slot are literal.
-pub unsafe fn fn_8012e400(object: usize, source: usize, flag: u32) -> u32 {
+pub unsafe fn hash_2_ea784_c5_ab00278_f(object: usize, source: usize, flag: u32) -> u32 {
     if source == 0
         || vcall60_0(object, 0x3C8) != 0
         || platform::call1(FUN_8005E680, (object + 0xEA4) as u32) == 0
@@ -8282,7 +8282,7 @@ pub(crate) unsafe fn w98_apply_ride_vector(ride: usize, entry: usize, id: u32) {
 /// high - the store, both bit tests and the short-circuit (`bne` first, `beq`
 /// for the second) are literal; the bit meanings come from the two player
 /// helpers' own bodies.
-pub unsafe fn fn_80133e60(this: usize) {
+pub unsafe fn d_ac_py_hang_action_wait(this: usize) {
     write_f32(this + 0x10C, read_f32(R2_5928_ZERO));
     if crate::game::player::d_ac_py_key_button_right(this + 0xEA4) != 0
         || crate::game::player::d_ac_py_key_button_left(this + 0xEA4) != 0
@@ -8517,7 +8517,7 @@ pub(crate) unsafe fn w100_call_f64(addr: usize, a: f64) -> u32 {
 /// medium - both branches and the `ABS` comparison are literal; the second
 /// `0x80082240` call omits its scene argument in the export and is restored
 /// from the first call.
-pub unsafe fn fn_80111f00(this: usize) -> f64 {
+pub unsafe fn hash_9055_a381_3_a83830_c(this: usize) -> f64 {
     let body = DBaseActor::at(this);
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
     let camera = platform::read_u32(SDA_58B0_OBJECT) as usize;
@@ -8602,7 +8602,7 @@ pub(crate) unsafe fn w100_write_cell(entry: usize, x: f32, y: f32, z: f32, flag:
 /// medium - the loop bounds, pitches and flag values are literal; the
 /// integer-to-double `0x43300000` bias idiom is simplified to an integer cast,
 /// which is exact for these small indices.
-pub unsafe fn fn_80116d20(object: usize, columns: u32, rows: i32) {
+pub unsafe fn hash_5_cbb3_fc9_8028241_b(object: usize, columns: u32, rows: i32) {
     let far_bg = DaFarBG::at(object);
     let body = DBaseActor::at(object);
     let rows = rows - 1;
@@ -8641,7 +8641,7 @@ pub unsafe fn fn_80116d20(object: usize, columns: u32, rows: i32) {
 
 /// Rebuilds `rows` grid rows from the top down.
 ///
-/// Same cell layout as [`fn_80116d20`], but the rows run forward and the Y
+/// Same cell layout as [`hash_5_cbb3_fc9_8028241_b`], but the rows run forward and the Y
 /// starts at `256 - 0.5 * column scale` and subtracts the row pitch. The first
 /// row (index `0`) is flagged `0`, later rows `1`.
 ///
@@ -8666,7 +8666,7 @@ pub unsafe fn fn_80116d20(object: usize, columns: u32, rows: i32) {
 /// # Confidence
 /// medium - the loop bounds, pitches and flag values are literal; the bias
 /// idiom is simplified to an integer cast.
-pub unsafe fn fn_80116ef0(object: usize, columns: u32, rows: i32) {
+pub unsafe fn hash_db0_aad7_e_5_f3746_cc(object: usize, columns: u32, rows: i32) {
     let far_bg = DaFarBG::at(object);
     let body = DBaseActor::at(object);
     let column_scale32 = read_f32(W89_SDA_5380_HEIGHT) * body.scale().y();
@@ -8704,7 +8704,7 @@ pub unsafe fn fn_80116ef0(object: usize, columns: u32, rows: i32) {
 
 /// Rebuilds two grid rows from the top down.
 ///
-/// Two-row form of [`fn_80116ef0`], used when the controller only owns a pair
+/// Two-row form of [`hash_db0_aad7_e_5_f3746_cc`], used when the controller only owns a pair
 /// of visible rows.
 ///
 /// # Original
@@ -8727,7 +8727,7 @@ pub unsafe fn fn_80116ef0(object: usize, columns: u32, rows: i32) {
 /// # Confidence
 /// medium - the fixed two-row loop, pitches and flag values are literal; the
 /// bias idiom is simplified to an integer cast.
-pub unsafe fn fn_801170b0(object: usize, columns: u32) {
+pub unsafe fn hash_9_edd0219_8_b7_a5_f4_b(object: usize, columns: u32) {
     let far_bg = DaFarBG::at(object);
     let body = DBaseActor::at(object);
     let column_scale32 = read_f32(W89_SDA_5380_HEIGHT) * body.scale().y();
@@ -8764,7 +8764,7 @@ pub unsafe fn fn_801170b0(object: usize, columns: u32) {
 
 /// Rebuilds two grid rows from the bottom up.
 ///
-/// Two-row form of [`fn_80116d20`]: row `1` (the far row) is written first at
+/// Two-row form of [`hash_5_cbb3_fc9_8028241_b`]: row `1` (the far row) is written first at
 /// offset `0x420`, then row `0`. The row index drives the Y lift, the Z inset
 /// and the flag (`2` for the first written row, `1` for the second).
 ///
@@ -8788,7 +8788,7 @@ pub unsafe fn fn_801170b0(object: usize, columns: u32) {
 /// # Confidence
 /// medium - the reversed two-row loop and flag pair are literal; the bias idiom
 /// is simplified to an integer cast.
-pub unsafe fn fn_80117260(object: usize, columns: u32) {
+pub unsafe fn hash_ba5937_ae_9241871_c(object: usize, columns: u32) {
     let far_bg = DaFarBG::at(object);
     let body = DBaseActor::at(object);
     let column_scale32 = read_f32(W89_SDA_5380_HEIGHT) * body.scale().y();
@@ -8825,7 +8825,7 @@ pub unsafe fn fn_80117260(object: usize, columns: u32) {
 
 /// Rebuilds `rows` grid rows bottom-up with a shared flag value.
 ///
-/// Same as [`fn_80116d20`] except that every cell is flagged `1` and the Y
+/// Same as [`hash_5_cbb3_fc9_8028241_b`] except that every cell is flagged `1` and the Y
 /// pitch uses `rows - 2 - row` instead of the row index.
 ///
 /// # Original
@@ -8849,7 +8849,7 @@ pub unsafe fn fn_80117260(object: usize, columns: u32) {
 /// # Confidence
 /// medium - the loop bounds and the shifted Y pitch are literal; the bias idiom
 /// is simplified to an integer cast.
-pub unsafe fn fn_80117410(object: usize, columns: u32, rows: i32) {
+pub unsafe fn hash_f8_d161_c1_94_d80_c93(object: usize, columns: u32, rows: i32) {
     let far_bg = DaFarBG::at(object);
     let body = DBaseActor::at(object);
     let count = rows - 1;
@@ -8888,7 +8888,7 @@ pub unsafe fn fn_80117410(object: usize, columns: u32, rows: i32) {
 
 /// Rebuilds `rows` grid rows bottom-up with alternating flags.
 ///
-/// Same as [`fn_80117410`] but the Y pitch uses `rows - 2 - row` measured from
+/// Same as [`hash_f8_d161_c1_94_d80_c93`] but the Y pitch uses `rows - 2 - row` measured from
 /// the other end and each row alternates between flag `1` and `0`.
 ///
 /// # Original
@@ -8913,7 +8913,7 @@ pub unsafe fn fn_80117410(object: usize, columns: u32, rows: i32) {
 /// medium - the alternating flag expression reduces to `counter & 1`, which is
 /// exactly what the export computes for a non-negative counter; the rest is
 /// literal.
-pub unsafe fn fn_801175d0(object: usize, columns: u32, rows: i32) {
+pub unsafe fn hash_83_c2_b164_4830_fef6(object: usize, columns: u32, rows: i32) {
     let far_bg = DaFarBG::at(object);
     let body = DBaseActor::at(object);
     let count = rows - 1;
@@ -9003,7 +9003,7 @@ pub(crate) const W101_STR_80326624: usize = 0x8032_6624;
 /// `0x80354B2C`, `0x803545DC`, `0x8035459C`, `0x8035449C`, `0x8035445C`,
 /// `0x8035441C`, `0x803543DC`, `0x803542DC`, `0x8035439C`, `0x8035435C`,
 /// `0x8035431C`, `0x8035429C`, `0x8035425C`: the thirteen per-map data blocks
-/// returned by [`fn_8014a340`]..[`fn_8014a400`]. Eleven of them form a
+/// returned by [`const_s_state_id_if_c_base_id_demo_down_da_pl_base_c`]..[`const_s_state_id_if_c_base_id_walk_da_pl_base_c`]. Eleven of them form a
 /// contiguous `0x40`-byte-stride run at `0x8035425C..0x8035449C`.
 pub(crate) const W101_MAP_80354B2C: usize = 0x8035_4B2C;
 pub(crate) const W101_MAP_803545DC: usize = 0x8035_45DC;
@@ -9157,7 +9157,7 @@ pub(crate) unsafe fn w101_release_record_plain(record: usize) {
 /// # Confidence
 /// high - the size, the allocation and the conditional constructor call are
 /// literal.
-pub unsafe fn fn_80144280() -> u32 {
+pub unsafe fn d_ac_py_c_class_init() -> u32 {
     let object = platform::call1(FUN_801628C0, 0x2D08);
     if object != 0 {
         // observed: the allocation result is still in `r3`, which is the
@@ -9189,7 +9189,7 @@ pub unsafe fn fn_80144280() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_80354B2C`.
-pub unsafe fn fn_8014a340() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_demo_down_da_pl_base_c() -> usize {
     W101_MAP_80354B2C
 }
 
@@ -9213,7 +9213,7 @@ pub unsafe fn fn_8014a340() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_803545DC`.
-pub unsafe fn fn_8014a350() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_cloud_da_pl_base_c() -> usize {
     W101_MAP_803545DC
 }
 
@@ -9237,7 +9237,7 @@ pub unsafe fn fn_8014a350() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035459C`.
-pub unsafe fn fn_8014a360() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_kani_da_pl_base_c() -> usize {
     W101_MAP_8035459C
 }
 
@@ -9261,7 +9261,7 @@ pub unsafe fn fn_8014a360() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035449C`.
-pub unsafe fn fn_8014a370() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_swim_da_pl_base_c() -> usize {
     W101_MAP_8035449C
 }
 
@@ -9285,7 +9285,7 @@ pub unsafe fn fn_8014a370() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035445C`.
-pub unsafe fn fn_8014a380() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_hip_attack_da_pl_base_c() -> usize {
     W101_MAP_8035445C
 }
 
@@ -9309,7 +9309,7 @@ pub unsafe fn fn_8014a380() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035441C`.
-pub unsafe fn fn_8014a390() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_turn_da_pl_base_c() -> usize {
     W101_MAP_8035441C
 }
 
@@ -9333,7 +9333,7 @@ pub unsafe fn fn_8014a390() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_803543DC`.
-pub unsafe fn fn_8014a3a0() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_slip_da_pl_base_c() -> usize {
     W101_MAP_803543DC
 }
 
@@ -9357,7 +9357,7 @@ pub unsafe fn fn_8014a3a0() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_803542DC`.
-pub unsafe fn fn_8014a3b0() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_sit_jump_da_pl_base_c() -> usize {
     W101_MAP_803542DC
 }
 
@@ -9381,7 +9381,7 @@ pub unsafe fn fn_8014a3b0() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035439C`.
-pub unsafe fn fn_8014a3c0() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_crouch_da_pl_base_c() -> usize {
     W101_MAP_8035439C
 }
 
@@ -9405,7 +9405,7 @@ pub unsafe fn fn_8014a3c0() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035435C`.
-pub unsafe fn fn_8014a3d0() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_land_da_pl_base_c() -> usize {
     W101_MAP_8035435C
 }
 
@@ -9429,7 +9429,7 @@ pub unsafe fn fn_8014a3d0() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035431C`.
-pub unsafe fn fn_8014a3e0() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_fall_da_pl_base_c() -> usize {
     W101_MAP_8035431C
 }
 
@@ -9453,7 +9453,7 @@ pub unsafe fn fn_8014a3e0() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035429C`.
-pub unsafe fn fn_8014a3f0() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_jump_da_pl_base_c() -> usize {
     W101_MAP_8035429C
 }
 
@@ -9477,7 +9477,7 @@ pub unsafe fn fn_8014a3f0() -> usize {
 ///
 /// # Confidence
 /// high - the body is a single `return &DAT_8035425C`.
-pub unsafe fn fn_8014a400() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_walk_da_pl_base_c() -> usize {
     W101_MAP_8035425C
 }
 
@@ -9714,7 +9714,7 @@ pub(crate) const W102_DAT_802F5748: usize = 0x802F_5748;
 pub(crate) const W102_DAT_802F574C: usize = 0x802F_574C;
 pub(crate) const W102_DAT_802F5750: usize = 0x802F_5750;
 pub(crate) const W102_DAT_802F5754: usize = 0x802F_5754;
-/// `0x802F5774..0x802F578C`: the four constants of [`fn_8012f6d0`].
+/// `0x802F5774..0x802F578C`: the four constants of [`hash_1686_bc50_6293_f72_c`].
 pub(crate) const W102_DAT_802F5774: usize = 0x802F_5774;
 pub(crate) const W102_DAT_802F5784: usize = 0x802F_5784;
 pub(crate) const W102_DAT_802F5788: usize = 0x802F_5788;
@@ -9996,7 +9996,7 @@ pub(crate) unsafe fn w102_vcall60_stage(
 /// # Confidence
 /// medium - every branch and multiplier is literal; the `unaff_GQR0` block's
 /// `ldexpf` result is discarded.
-pub unsafe fn fn_8012f6d0(arg1: f64, arg2: f64, actor: u32, value: usize) {
+pub unsafe fn hash_1686_bc50_6293_f72_c(arg1: f64, arg2: f64, actor: u32, value: usize) {
     if platform::call2(FUN_80056CF0, actor, 0x3B) != 0 {
         let zero = read_f32(R2_5928_ZERO);
         let scaled = read_f32(value) * read_f32(W102_DAT_802F5784);
@@ -10459,7 +10459,7 @@ pub(crate) unsafe fn w103_call_u32x8(
 ///
 /// # Confidence
 /// high - the export is a single `return &DAT_80358104`.
-pub unsafe fn fn_8010fe80() -> usize {
+pub unsafe fn const_s_state_id_if_c_base_id_eat_out_d_en_c() -> usize {
     0x8035_8104
 }
 
@@ -10513,7 +10513,7 @@ pub unsafe fn unnamed_d_hbm_cpp_capture_capture_buffer(object: usize) {
 /// # Confidence
 /// medium - every call and literal is transcribed; the GX stage numbers are
 /// opaque but literal.
-pub unsafe fn fn_8010a3e0(mode: u32) {
+pub unsafe fn hash_2_f5_f4_d50_88_bc8_fb0(mode: u32) {
     platform::call0(W103_FUN_801C4070);
     platform::call2(W103_FUN_801C37C0, 9, 1);
     platform::call5(W103_FUN_801C40B0, 0, 9, 0, 2, 0);
@@ -11080,7 +11080,7 @@ pub(crate) unsafe fn w106_call_f64_u32_u32(addr: usize, a: f64, b: u32, c: u32) 
 /// medium - every formula, sentinel and class value is literal; the export also
 /// prints an empty `for` loop that only re-adds the row step, which has no
 /// observable effect and is not reproduced.
-pub unsafe fn fn_801177b0(object: usize, columns: i32, row: i32) {
+pub unsafe fn hash_7_dfba83_e_b0_f5976_c(object: usize, columns: i32, row: i32) {
     let far_bg = DaFarBG::at(object);
     let body = DBaseActor::at(object);
     let row_step = (read_f32(W89_SDA_5380_HEIGHT) * body.scale().y()) as f64;
@@ -11252,7 +11252,7 @@ pub(crate) const W107_FUN_80139420: usize = 0x8013_9420;
 /// # Confidence
 /// medium - the five flag tests, the short-circuit and the forwarded register
 /// set are literal; the slot's own parameter names are unknown.
-pub unsafe fn fn_801468d0(
+pub unsafe fn d_ac_py_vf3_fc(
     actor: usize,
     a: u32,
     b: u32,
@@ -11366,7 +11366,7 @@ pub(crate) unsafe fn w107_vcall_f64x3_ptr_u32(
 /// # Confidence
 /// medium - the two probes and every bound are literal; the export's two
 /// `psq_l` locals (incoming `f30`/`f31`) are dead and are not reproduced.
-pub unsafe fn fn_801430e0(owner: usize, record: usize, patch: usize) -> u32 {
+pub unsafe fn hash_b9_b1_d401_2_ebfdcfd(owner: usize, record: usize, patch: usize) -> u32 {
     // observed 0x8014311C: `bl 0x8012DBE0` keeps `r3 = owner` (`mr r27,r3`).
     let partner = platform::call1(FUN_8012DBE0, owner as u32) as usize;
     if partner == 0 {
@@ -11615,7 +11615,7 @@ pub(crate) const W108_DAT_803713AC: usize = 0x8037_13AC;
 /// medium - the flag ladder, the three pose ids and every vector/id pair are
 /// literal. The two arguments recovered by inference are the `mode` forwarded
 /// to `0x80145E90` and the receiver of that call.
-pub unsafe fn fn_80127600(object: usize, mode: u32, use_second: u32) {
+pub unsafe fn hash_af02617_a_b8086_d1_e(object: usize, mode: u32, use_second: u32) {
     platform::write_u32(object + 0x14A4, 0);
     wm_set_sound_by_mode(object, mode);
     if !flag_test(object, 0x10) {
@@ -11758,7 +11758,7 @@ pub unsafe fn fn_80127600(object: usize, mode: u32, use_second: u32) {
 /// # Confidence
 /// medium - the branch target is literal; the parameter list is inherited from
 /// the target body, which wave 3 reconstructed from `r3`/`r4` and the stores.
-pub unsafe fn fn_80103410(
+pub unsafe fn hash_dbe8_bdaf_afc9_f436(
     base: usize,
     tag: u32,
     p3: u32,
@@ -11918,7 +11918,7 @@ pub(crate) unsafe fn w110_fill_state_record(
 /// medium - the record geometry, constructor, vtable, copy rotation and
 /// registration call are literal. The roles of the four goal-manager globals
 /// and of the individual handler words are inferred only from their use here.
-pub unsafe fn fn_8010b890() {
+pub unsafe fn sinit_d_goal_manager_cpp() {
     platform::write_u32(W110_G_803222D8, platform::read_u32(W110_R2_5D88));
     platform::write_u32(W110_G_803222DC, platform::read_u32(W110_R2_5D84));
     platform::write_u32(W110_G_803222E0, platform::read_u32(W110_R2_5D80));
@@ -12000,7 +12000,7 @@ pub unsafe fn fn_8010b890() {
 /// medium - every copy and call is literal; the warning state names are
 /// truncated to `dWarningManager_c::StateID_Warni...` in the export, so the
 /// per-state roles beyond the first are not named.
-pub unsafe fn fn_8010e830() {
+pub unsafe fn sinit_d_warning_manager_cpp() {
     if platform::read_u8(W110_SDA_539C_BYTE) == 0 {
         platform::write_u32(W110_G_80322880, platform::read_u32(W110_R2_6398));
         platform::write_u32(W110_G_80322884, platform::read_u32(W110_R2_6394));
@@ -12345,7 +12345,7 @@ pub(crate) unsafe fn w116_vcall60_f32_f32(object: usize, slot: usize, a: f32, b:
 /// layout and the five message ids is inferred from the neighbouring
 /// `0x80138510`/`0x8014CDD0` action-entry bodies. The export's `unaff_GQR0`
 /// block is dead paired-single scaffolding and is not reproduced.
-pub unsafe fn fn_801469d0(
+pub unsafe fn hash_038_ec158_938_f9420(
     this: usize,
     arg4: u32,
     mode: i32,
@@ -12537,10 +12537,10 @@ pub(crate) const E230_SDA_547C_HUD_MODE: usize = SDA_BASE - 0x547C;
 pub(crate) const E230_SDA_51F8_SOUND: usize = SDA_BASE - 0x51F8;
 
 /// `r2 - 0x56D0` = `0x8042D9B0`: `6.0f`, the upper limit of the move-axis
-/// smoothing in [`fn_801450a0`].
+/// smoothing in [`d_ac_py_post_execute`].
 pub(crate) const E230_R2_56D0_SIX: usize = SDA2_BASE - 0x56D0;
 /// `r2 - 0x5904` = `0x8042D77C`: `3.0f`, the per-frame step of the two move
-/// axes in [`fn_801450a0`].
+/// axes in [`d_ac_py_post_execute`].
 pub(crate) const E230_R2_5904_THREE: usize = SDA2_BASE - 0x5904;
 
 /// `0x80354E60`: per-player byte-to-slot index used by the enter body.
@@ -12602,7 +12602,7 @@ pub(crate) const E230_TBL_80354E80: usize = 0x8035_4E80;
 /// # Confidence
 /// high - every load, store, slot offset and table index is a literal
 /// transcription of the 194-instruction body.
-pub unsafe fn fn_80144d60(this: usize) -> u32 {
+pub unsafe fn d_ac_py_create(this: usize) -> u32 {
     let item = platform::read_u32(this + 0x1090);
 
     // observed 0x80144D68..88: r4 = `+0x38D` byte, r5 = low byte of `+0x1090`,
@@ -12715,7 +12715,7 @@ pub unsafe fn fn_80144d60(this: usize) -> u32 {
 
 /// Re-arms the item pickup and resets the contact record.
 ///
-/// When [`fn_80147680`] accepts the current player but the class predicate
+/// When [`hash_9_b640_b6_c_7736_ff3_e`] accepts the current player but the class predicate
 /// (`+0xE0`) is zero, the slot byte `+0x38D` is handed to `0x800B37B0(slot, 1)`
 /// (the pickup notification). The body then always runs the per-player copy
 /// [`d_ac_py_set_scene_change_info`] and the interface notification `0x80047190`.
@@ -12739,12 +12739,12 @@ pub unsafe fn fn_80144d60(this: usize) -> u32 {
 ///
 /// # Safety
 /// `this` must be live, `+0x60` must hold the map vtable and the globals used
-/// by [`fn_80147680`] must be initialised.
+/// by [`hash_9_b640_b6_c_7736_ff3_e`] must be initialised.
 ///
 /// # Confidence
 /// high - the guard chain, the two calls and the constant `1` are literal.
-pub unsafe fn fn_80144aa0(this: usize) -> u32 {
-    if fn_80147680() != 0 && vcall60_0(this, 0xE0) == 0 {
+pub unsafe fn d_ac_py_do_delete(this: usize) -> u32 {
+    if hash_9_b640_b6_c_7736_ff3_e() != 0 && vcall60_0(this, 0xE0) == 0 {
         let slot = (platform::read_u8(this + 0x38D) as i8) as u32;
         let _ = platform::call2(E230_FN_800B37B0, slot, 1);
     }
@@ -12804,7 +12804,7 @@ pub unsafe fn fn_80144aa0(this: usize) -> u32 {
 /// # Confidence
 /// high - every offset, the two loops, the flag masks (`1`, `8`, `2` of the
 /// inverted status word) and all call arguments are literal.
-pub unsafe fn fn_80046bb0(this: usize) -> u32 {
+pub unsafe fn da_pl_base_execute(this: usize) -> u32 {
     let _ = platform::call1(E230_FN_80053120, this as u32);
     if platform::call2(E230_FN_80056CF0, this as u32, 111) != 0 {
         let _ = platform::call2(E230_FN_8005E3B0, (this + 0xEA4) as u32, 0);
@@ -12976,7 +12976,7 @@ pub unsafe fn fn_80046bb0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mode guard, both smoothing paths and every constant are literal.
-pub unsafe fn fn_801450a0(this: usize, mode: u32) {
+pub unsafe fn d_ac_py_post_execute(this: usize, mode: u32) {
     if mode != 2 {
         let _ = platform::call2(E230_FN_80046FC0, this as u32, mode);
         return;
@@ -13073,7 +13073,7 @@ pub unsafe fn fn_801450a0(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the flag test and both branches are literal.
-pub unsafe fn fn_80145a60(this: usize) -> u32 {
+pub unsafe fn d_ac_py_draw(this: usize) -> u32 {
     if platform::call2(E230_FN_80056CF0, this as u32, 0xBC) != 0 {
         let _ = platform::call2(E230_FN_80056CB0, this as u32, 0xBC);
     } else {
@@ -13188,7 +13188,7 @@ pub(crate) const D231_NAME_8030_9F50: usize = 0x8030_9F50;
 ///
 /// # Confidence
 /// high - the flag test, the two stores and the tail call are literal.
-pub unsafe fn fn_800471f0(this: usize) -> u32 {
+pub unsafe fn da_pl_base_pre_draw(this: usize) -> u32 {
     // observed: `li r4,0xBB` then the sign-folded flag test.
     let armed = if platform::call2(E230_FN_80056CF0, this as u32, 0xBB) != 0 {
         0
@@ -13865,7 +13865,7 @@ pub unsafe fn fn_80065620(out: usize, src: usize) {
 ///
 /// In plain English: "is this map object idle and allowed to take a new state?"
 /// The caller-side use of the same flags in the movement code makes the
-/// predicate the entry test for the state install of [`fn_8012f270`].
+/// predicate the entry test for the state install of [`d_ac_py_set_spin_lift_up_actor`].
 ///
 /// # Original (untabled)
 /// - Address: `0x8012F1A0`, 204 B (`bclr` at `0x8012F268`; the one padding word
@@ -13892,7 +13892,7 @@ pub unsafe fn fn_80065620(out: usize, src: usize) {
 /// # Confidence
 /// high - all eight gates and both return constants are literal; "idle and
 /// allowed" is `// inferred:` from the call graph.
-pub unsafe fn fn_8012f1a0(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_spin_lift_up_enable(this: usize) -> u32 {
     if platform::call2(FUN_80056CF0, this as u32, 0x7A) != 0 {
         return 0;
     }
@@ -13962,7 +13962,7 @@ pub unsafe fn fn_8012f1a0(this: usize) -> u32 {
 /// high - the early-out, the install, both chained virtual calls, the event
 /// post and the five-argument effect call are literal; the "state word" and
 /// "announce" roles are `// inferred:`.
-pub unsafe fn fn_8012f270(this: usize, record: usize) {
+pub unsafe fn d_ac_py_set_spin_lift_up_actor(this: usize, record: usize) {
     if platform::read_u32(this + 0x1008) != 0 {
         return;
     }
@@ -14057,7 +14057,7 @@ pub unsafe fn fn_8001d1e0() {
 /// high - the three immediates (`+0x60`, `+0x294`, `+0x80376530`) and the tail
 /// branch are literal; the "BSS record" reading is `// observed:` from the
 /// segment layout.
-pub unsafe fn fn_8013ac50(this: usize) -> u32 {
+pub unsafe fn d_ac_py_set_eat_tongue(this: usize) -> u32 {
     vcall60_2(this, 0x294, C232_REC_80376530 as u32, 0)
 }
 
@@ -14067,7 +14067,7 @@ pub unsafe fn fn_8013ac50(this: usize) -> u32 {
 
 /// Tail-calls virtual slot `+0x294` with the record at `0x80375CAC`.
 ///
-/// Identical in shape to [`fn_8013ac50`], only the static record differs. The
+/// Identical in shape to [`d_ac_py_set_eat_tongue`], only the static record differs. The
 /// record is the same one the swim updates ([`wm_swim_update`],
 /// [`wm_swim_drift_update`]) request through slot `+0x294`, which is why this
 /// slot is read as the "enter the swimming state" entry.
@@ -14095,7 +14095,7 @@ pub unsafe fn fn_8013ac50(this: usize) -> u32 {
 /// high - the call shape is the same as slot 30 and the record constant is
 /// literal; the swimming role is `// inferred:` from the existing swim users of
 /// the same record.
-pub unsafe fn fn_8013ac70(this: usize) -> u32 {
+pub unsafe fn d_ac_py_set_eat_tongue_off(this: usize) -> u32 {
     vcall60_2(this, 0x294, G_80375CAC as u32, 0)
 }
 
@@ -14142,7 +14142,7 @@ pub unsafe fn fn_8013ac70(this: usize) -> u32 {
 /// high - the early-out, both bit ids, both chained virtual calls and the
 /// argument registers are literal; the "transfer" reading is `// inferred:`
 /// from the `+0x3E0` call shape.
-pub unsafe fn fn_8013ac90(this: usize, other: usize) {
+pub unsafe fn d_ac_py_set_eat_mouth(this: usize, other: usize) {
     // observed: `lwz r12,0x1464(r3)` / slot `+0x28` / `addi r3,r3,0x1464`.
     let name = vcall1(this + 0x1464, 0x28, (this + 0x1464) as u32) as usize;
     if vcall1(name, 0x10, C232_REC_80376530 as u32) == 0 {
@@ -15659,10 +15659,10 @@ pub unsafe fn fn_801531d0(this: usize) -> usize {
 // Two conventions from the earlier world-map blocks carry over:
 //
 // * `+0x60` is the object's vtable pointer; slot `+0x294` is the state/event
-//   post used by [`fn_8013ac50`] and [`fn_8013ac90`].
+//   post used by [`d_ac_py_set_eat_tongue`] and [`d_ac_py_set_eat_mouth`].
 // * `+0x1464` is the embedded name component. Virtual `+0x28` on it returns the
 //   record whose slot `+0x10` compares an event/state id, exactly as in
-//   [`fn_8012f270`] and [`fn_8013ac90`].
+//   [`d_ac_py_set_spin_lift_up_actor`] and [`d_ac_py_set_eat_mouth`].
 //
 // Field roles used below, all read from the surrounding translations:
 // `+0xAC`/`+0xB0`/`+0xB4` is the position vector, `+0x38F` the layer byte,
@@ -15789,7 +15789,7 @@ pub(crate) unsafe fn c233_result_float(word: u32) -> f32 {
 /// Synchronises a synced map object's position with an attach/source object.
 ///
 /// The body first checks the `+0x1464` name component against the state record
-/// `0x80376530` (the same gate as [`fn_8013ac90`]); when the record is gone the
+/// `0x80376530` (the same gate as [`d_ac_py_set_eat_mouth`]); when the record is gone the
 /// slot returns `1` without touching anything. Otherwise it:
 ///
 /// 1. copies the grab frame with `0x800541E0(this, other, 10)`;
@@ -15843,7 +15843,7 @@ pub(crate) unsafe fn c233_result_float(word: u32) -> f32 {
 /// selections are literal; the "ride/attach sync" role is `// inferred:` from
 /// [`d_ac_py_set_player_eat_pos`], which writes the same `+0x2774`/`+0x2778` pair, and from the
 /// state record shared with the wave-232 slots.
-pub unsafe fn fn_8013ad30(this: usize, other: usize) -> u32 {
+pub unsafe fn d_ac_py_set_eat_spit_out(this: usize, other: usize) -> u32 {
     // observed: vtable slot `+0x28` on the embedded `+0x1464` component, then
     // slot `+0x10` on the returned record with the `0x80376530` state id.
     let name = vcall1(this + 0x1464, 0x28, (this + 0x1464) as u32) as usize;
@@ -16026,7 +16026,7 @@ pub unsafe fn fn_8013ad30(this: usize, other: usize) -> u32 {
 /// high - every immediate, both bit tests, the branch directions and the
 /// arithmetic are literal; the `+0x2774`/`+0x2778` roles are `// observed:`
 /// from the matching stores in [`d_ac_py_set_player_eat_pos`].
-pub unsafe fn fn_8013b180(this: usize, other: usize) {
+pub unsafe fn d_ac_py_eat_move(this: usize, other: usize) {
     if other == 0 {
         return;
     }
@@ -16221,7 +16221,7 @@ pub unsafe fn fn_8001d1d0() {
 /// medium - every call, branch direction, flag id and offset is literal; the
 /// split of the pipeline into steps and the "linked target" reading are
 /// `// inferred:` from the called helpers' own documentation.
-pub unsafe fn fn_801438a0(this: usize) {
+pub unsafe fn d_ac_py_execute_main(this: usize) {
     platform::call1(C233_FUN_800D1640, (this + 0x14FC) as u32);
     platform::call1(C233_FUN_801465D0, this as u32);
     platform::call1(C233_FUN_80147560, this as u32);
@@ -16332,7 +16332,7 @@ pub unsafe fn fn_801438a0(this: usize) {
 ///
 /// # Confidence
 /// high - every bit id, call and branch direction is literal.
-pub unsafe fn fn_80145440(this: usize) {
+pub unsafe fn d_ac_py_execute_last_player(this: usize) {
     if platform::call2(C233_FUN_80056CF0, this as u32, 1) == 0 {
         return;
     }
@@ -16397,7 +16397,7 @@ pub unsafe fn fn_80145440(this: usize) {
 /// # Confidence
 /// medium - every call, offset and branch direction is literal; the "pose
 /// commit" grouping is `// inferred:` from the transform helper signatures.
-pub unsafe fn fn_80145520(this: usize) {
+pub unsafe fn d_ac_py_execute_last_all(this: usize) {
     if platform::call2(C233_FUN_80056CF0, this as u32, 1) == 0 {
         return;
     }
@@ -16479,7 +16479,7 @@ pub unsafe fn fn_80145520(this: usize) {
 ///
 /// # Confidence
 /// high - the three-instruction boolean sequence is literal.
-pub unsafe fn fn_80038fd0(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_item_kinopio(this: usize) -> u32 {
     if platform::read_u32(this + 0x14D8) != 0 {
         1
     } else {
@@ -16686,7 +16686,7 @@ pub(crate) const E235_R2_58C0_0_7: usize = SDA2_BASE - 0x58C0;
 /// # Confidence
 /// high - the copy, the index selection and the byte load are literal; only the
 /// out-of-range result is documented instead of reproduced.
-pub unsafe fn fn_80146580(this: usize, mode: i32) -> u32 {
+pub unsafe fn d_ac_py_get_tall_type(this: usize, mode: i32) -> u32 {
     let index = if mode as i8 == -1 {
         platform::read_u32(this + 0x1090) as i8
     } else {
@@ -16733,7 +16733,7 @@ pub unsafe fn fn_80146580(this: usize, mode: i32) -> u32 {
 /// # Confidence
 /// high - the tail of the body is the literal add of `0x10` to the resolver
 /// result.
-pub unsafe fn fn_8012edf0(this: usize) -> usize {
+pub unsafe fn d_ac_py_get_head_bg_point_data(this: usize) -> usize {
     platform::call1(E235_FUN_80142580, this as u32) as usize + 0x10
 }
 
@@ -16743,7 +16743,7 @@ pub unsafe fn fn_8012edf0(this: usize) -> usize {
 
 /// Returns the `+0x20` word of the mode descriptor selected for the actor.
 ///
-/// Same shape as [`fn_8012edf0`], but adds `0x20` to the descriptor instead of
+/// Same shape as [`d_ac_py_get_head_bg_point_data`], but adds `0x20` to the descriptor instead of
 /// `0x10`, selecting its third row.
 ///
 /// # Original (untabled)
@@ -16765,7 +16765,7 @@ pub unsafe fn fn_8012edf0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - identical to slot 57 apart from the `0x20` addend.
-pub unsafe fn fn_8012edc0(this: usize) -> usize {
+pub unsafe fn d_ac_py_get_wall_bg_point_data(this: usize) -> usize {
     platform::call1(E235_FUN_80142580, this as u32) as usize + 0x20
 }
 
@@ -16796,7 +16796,7 @@ pub unsafe fn fn_8012edc0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the branch target is literal and the callee was decoded separately.
-pub unsafe fn fn_80147bc0(this: usize) -> usize {
+pub unsafe fn d_ac_py_get_foot_bg_point_data(this: usize) -> usize {
     platform::call1(E235_FUN_80142580, this as u32) as usize
 }
 
@@ -16833,7 +16833,7 @@ pub unsafe fn fn_80147bc0(this: usize) -> usize {
 /// # Confidence
 /// high - the table lookup, the `+0x1C` load and both floating-point steps are
 /// literal.
-pub unsafe fn fn_80142530(this: usize) -> f32 {
+pub unsafe fn d_ac_py_get_stand_head_bg_point_y(this: usize) -> f32 {
     let descriptor = platform::call3(
         E235_FUN_80142510,
         this as u32,
@@ -16891,7 +16891,7 @@ pub unsafe fn fn_80142530(this: usize) -> f32 {
 /// # Confidence
 /// medium - every mask, clamp and store is literal; the bit roles are inferred
 /// from the family of ride/ground handlers around this slot.
-pub unsafe fn fn_80143a90(this: usize) {
+pub unsafe fn d_ac_py_check_bg_cross_sub(this: usize) {
     let mut contact = platform::read_u32(this + 0x10D8);
 
     if platform::call2(
@@ -17017,7 +17017,7 @@ pub unsafe fn fn_80143a90(this: usize) {
 /// # Confidence
 /// medium - every branch, bit and store is literal; the ride-state reading and
 /// the `+0x10D4` bit names are `// inferred:` from the neighbouring slots.
-pub unsafe fn fn_80143c30(this: usize) {
+pub unsafe fn d_ac_py_post_bg_cross(this: usize) {
     if platform::call1(E235_FUN_80056BD0, this as u32) == 0 {
         platform::call2(E235_FUN_80056CB0, this as u32, 193);
     }
@@ -17168,7 +17168,7 @@ pub unsafe fn fn_80143c30(this: usize) {
 /// # Confidence
 /// high - the two-instruction address build and the `lfs +0x8` are literal, and
 /// the bytes at the site are `3F C0 00 00`.
-pub unsafe fn fn_80144100(_this: usize) -> f32 {
+pub unsafe fn d_ac_py_get_sand_sink_rate(_this: usize) -> f32 {
     read_f32(0x8032_5348)
 }
 
@@ -17203,7 +17203,7 @@ pub unsafe fn fn_80144100(_this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - two virtual dispatches with literal offsets and no other work.
-pub unsafe fn fn_80053f90(this: usize) -> u32 {
+pub unsafe fn da_pl_base_set_reduction_scale(this: usize) -> u32 {
     vcall60_0(this, 0x114);
     vcall60_0(this, 0x10C)
 }
@@ -17244,7 +17244,7 @@ pub unsafe fn fn_80053f90(this: usize) -> u32 {
 /// # Confidence
 /// high - every guard, store, slot id and the five-argument sound call are
 /// literal and match [`d_ac_py_set_fire_ball_damage`].
-pub unsafe fn fn_80053fe0(this: usize) {
+pub unsafe fn da_pl_base_init_stamp_reduction(this: usize) {
     if platform::call2(E235_FUN_80056CF0, this as u32, 10) == 0
         || platform::read_u32(this + 0x398) == 0
     {
@@ -17437,7 +17437,7 @@ pub unsafe fn fn_801515f0() -> f32 {
 ///
 /// # Confidence
 /// high - the whole body is a single return instruction.
-pub unsafe fn fn_800544e0() {}
+pub unsafe fn da_pl_base_check_bg_cross_sub() {}
 
 // ---------------------------------------------------------------------------
 // 0x801518D0 - table slot 62 (vtable +0x100): posture and reset pass
@@ -17843,7 +17843,7 @@ pub unsafe fn fn_80152de0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is `li r3,0` followed by `blr`.
-pub unsafe fn fn_800588d0() -> u32 {
+pub unsafe fn da_pl_base_set_demo_cannon_warp() -> u32 {
     0
 }
 
@@ -17903,7 +17903,7 @@ pub unsafe fn fn_800588d0() -> u32 {
 /// high - every status id, offset, comparison and branch direction is literal;
 /// the "recovery" reading is `// inferred:` from the paired counters and the
 /// `+0x1458`/`+0x145C` state words written by neighbouring slots.
-pub unsafe fn fn_8004e4d0(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_none(this: usize) {
     // `0x8004E4E4`: the manager's slot `+0x10` (vtable at `+0`); the block runs only
     // when it returns exactly 1 (`addi r0,r3,-1; cntlzw; rlwinm. 27,5,31`).
     let manager = platform::read_u32(F234_SDA_5240_MANAGER) as usize;
@@ -18127,7 +18127,7 @@ pub(crate) const D235_DESC_80354BEC: usize = 0x8035_4BEC;
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004e4c0() {}
+pub unsafe fn da_pl_base_finalize_state_demo_none() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004E700 - table slot 79 (vtable +0x144): empty leaf
@@ -18135,7 +18135,7 @@ pub unsafe fn fn_8004e4c0() {}
 
 /// Empty virtual leaf.
 ///
-/// Same single-`blr` body as [`fn_8004e4c0`], one slot later.
+/// Same single-`blr` body as [`da_pl_base_finalize_state_demo_none`], one slot later.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004E700`, 4 B (`bclr 20,0` at `0x8004E700`)
@@ -18157,7 +18157,7 @@ pub unsafe fn fn_8004e4c0() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004e700() {}
+pub unsafe fn da_pl_base_initialize_state_demo_start_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004E7A0 - table slot 81 (vtable +0x14C): empty leaf
@@ -18165,7 +18165,7 @@ pub unsafe fn fn_8004e700() {}
 
 /// Empty virtual leaf.
 ///
-/// Same single-`blr` body as [`fn_8004e4c0`], three slots later.
+/// Same single-`blr` body as [`da_pl_base_finalize_state_demo_none`], three slots later.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004E7A0`, 4 B (`bclr 20,0` at `0x8004E7A0`)
@@ -18187,7 +18187,7 @@ pub unsafe fn fn_8004e700() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004e7a0() {}
+pub unsafe fn da_pl_base_finalize_state_demo_start_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004E7B0 - table slot 82 (vtable +0x150): arm recovery pair from index
@@ -18223,7 +18223,7 @@ pub unsafe fn fn_8004e7a0() {}
 ///
 /// # Confidence
 /// high - the ownership query, both branches and the stores are literal.
-pub unsafe fn fn_8004e7b0(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_wait(this: usize) {
     let table = platform::read_u32(F234_SDA_59EC_INDEX) as usize;
     let index = platform::read_u8(this + 0x38D) as i8 as i32 as u32;
     let owned = platform::call2(D235_FN_8005D090, table as u32, index) != 0;
@@ -18280,7 +18280,7 @@ pub unsafe fn fn_8004e7b0(this: usize) {
 /// high - every state value, countdown constant, descriptor address and branch
 /// direction is literal; the "recovery" reading is `// inferred:` from the
 /// `+0x1458`/`+0x145C` pair shared with slots 77, 82 and 86/89.
-pub unsafe fn fn_8004e820(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_wait(this: usize) {
     // `0x8004E848`: `addi -1; cntlzw; rlwinm. 27,5,31` is `mode == 1`, and
     // `bc 12,2` leaves when that is false: only mode 1 runs the machine.
     let manager = platform::read_u32(F234_SDA_5240_MANAGER) as usize;
@@ -18334,7 +18334,7 @@ pub unsafe fn fn_8004e820(this: usize) {
 
 /// Empty virtual leaf.
 ///
-/// Same single-`blr` body as [`fn_8004e4c0`], immediately before slot 85.
+/// Same single-`blr` body as [`da_pl_base_finalize_state_demo_none`], immediately before slot 85.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004E810`, 4 B (`bclr 20,0` at `0x8004E810`)
@@ -18356,7 +18356,7 @@ pub unsafe fn fn_8004e820(this: usize) {
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004e810() {}
+pub unsafe fn da_pl_base_finalize_state_demo_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004F100 - table slot 85 (vtable +0x15C): forward to +0x8004EDE0, mode 0
@@ -18388,7 +18388,7 @@ pub unsafe fn fn_8004e810() {}
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f100(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_in_dokan_u(this: usize) {
     platform::call2(D235_FN_8004EDE0, this as u32, 0);
 }
 
@@ -18422,7 +18422,7 @@ pub unsafe fn fn_8004f100(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f120(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_in_dokan_u(this: usize) {
     platform::call2(D235_FN_8004EA80, this as u32, 0);
 }
 
@@ -18455,7 +18455,7 @@ pub unsafe fn fn_8004f120(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004f110(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_in_dokan_u(this: usize) {
     platform::call1(D235_FN_8004EA20, this as u32);
 }
 
@@ -18465,7 +18465,7 @@ pub unsafe fn fn_8004f110(this: usize) {
 
 /// Forwards to the shared pose/trail refresh with mode `1`.
 ///
-/// Identical to [`fn_8004f100`] except for the literal: `r4 = 1` selects the
+/// Identical to [`da_pl_base_initialize_state_demo_in_dokan_u`] except for the literal: `r4 = 1` selects the
 /// height-bias branch inside `0x8004EDE0`.
 ///
 /// # Original (untabled)
@@ -18488,7 +18488,7 @@ pub unsafe fn fn_8004f110(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f130(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_in_dokan_d(this: usize) {
     platform::call2(D235_FN_8004EDE0, this as u32, 1);
 }
 
@@ -18498,7 +18498,7 @@ pub unsafe fn fn_8004f130(this: usize) {
 
 /// Forwards to the shared recovery state machine with mode `1`.
 ///
-/// Identical to [`fn_8004f120`] except for the literal `r4 = 1`.
+/// Identical to [`da_pl_base_execute_state_demo_in_dokan_u`] except for the literal `r4 = 1`.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004F150`, 8 B (`b 0x8004EA80` at `0x8004F154`)
@@ -18521,7 +18521,7 @@ pub unsafe fn fn_8004f130(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f150(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_in_dokan_d(this: usize) {
     platform::call2(D235_FN_8004EA80, this as u32, 1);
 }
 
@@ -18531,7 +18531,7 @@ pub unsafe fn fn_8004f150(this: usize) {
 
 /// Forwards to the shared recovery-state clear.
 ///
-/// Same single tail branch as [`fn_8004f110`], one slot later.
+/// Same single tail branch as [`da_pl_base_finalize_state_demo_in_dokan_u`], one slot later.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004F140`, 4 B (`b 0x8004EA20` at `0x8004F140`)
@@ -18553,7 +18553,7 @@ pub unsafe fn fn_8004f150(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004f140(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_in_dokan_d(this: usize) {
     platform::call1(D235_FN_8004EA20, this as u32);
 }
 
@@ -18727,7 +18727,7 @@ pub(crate) unsafe fn e236_call_f32_u32_u32(addr: usize, object: usize, a: u32, b
 /// # Confidence
 /// high - the signed compare, the two conversion idioms, the factor load and
 /// the final divide are all literal.
-pub unsafe fn fn_80054070(this: usize, a: u32, b: u32) {
+pub unsafe fn da_pl_base_calc_jump_dai_reduction_scale(this: usize, a: u32, b: u32) {
     let larger = core::cmp::max(a as i32, b as i32);
     let numerator = signed_to_double(larger, E236_R2_77C8_BIAS) as f32;
     let denominator = signed_to_double(b as i32, E236_R2_77C8_BIAS) as f32;
@@ -18769,7 +18769,7 @@ pub unsafe fn fn_80054070(this: usize, a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - two literal stores are the whole body.
-pub unsafe fn fn_800540d0(this: usize) {
+pub unsafe fn da_pl_base_set_reduction_boyon(this: usize) {
     platform::write_u32(this + 0x394, 3);
     platform::write_u32(this + 0x398, 4);
 }
@@ -18807,7 +18807,7 @@ pub unsafe fn fn_800540d0(this: usize) {
 ///
 /// # Confidence
 /// high - the literal `r5` and the tail branch are the whole body.
-pub unsafe fn fn_80139200(this: usize, mode: u32) -> u32 {
+pub unsafe fn d_ac_py_set_balloon_in_disp_out(this: usize, mode: u32) -> u32 {
     platform::call3(E236_FUN_80139210, this as u32, mode, 0)
 }
 
@@ -18844,7 +18844,7 @@ pub unsafe fn fn_80139200(this: usize, mode: u32) -> u32 {
 /// # Confidence
 /// high - the byte load and the five-instruction test are literal, and the
 /// sign-extended range makes the bit idiom exactly a non-zero test.
-pub unsafe fn fn_8006c400(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_change(this: usize) -> u32 {
     let value = platform::read_u8(this + 0x153D) as i8 as i32;
     let bits = (value.wrapping_neg() as u32) | (value as u32);
     (bits << 1) >> 31
@@ -18889,7 +18889,7 @@ pub unsafe fn fn_8006c400(this: usize) -> u32 {
 /// # Confidence
 /// high - every guard direction, the `cntlzw` inversion and the status id are
 /// literal.
-pub unsafe fn fn_80140a30(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_enable_dokan_in_status(this: usize) -> u32 {
     if platform::call1(F234_FN_8004F260, this as u32) == 0 {
         return 0;
     }
@@ -18938,7 +18938,7 @@ pub unsafe fn fn_80140a30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both status ids, the branch directions and the tail call are literal.
-pub unsafe fn fn_8013fe00(this: usize) -> u32 {
+pub unsafe fn d_ac_py_set_hide_not_goal_player(this: usize) -> u32 {
     if platform::call2(FUN_80056CF0, this as u32, 4) != 0 {
         return 0;
     }
@@ -18989,7 +18989,7 @@ pub unsafe fn fn_8013fe00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the resolver, both argument replays and the null test are literal.
-pub unsafe fn fn_8013fce0(this: usize, a: u32, b: u32, scale: f32) {
+pub unsafe fn d_ac_py_set_demo_goal(this: usize, a: u32, b: u32, scale: f32) {
     let partner = d_ac_py_get_ride_yoshi(this) as usize;
     if partner != 0 {
         e236_vcall60_f32_u32_u32(partner, 0x130, a, b, scale);
@@ -19036,7 +19036,7 @@ pub unsafe fn fn_8013fce0(this: usize, a: u32, b: u32, scale: f32) {
 /// # Confidence
 /// high - the death guard, the descriptor, both biases and the three stores
 /// are literal.
-pub unsafe fn fn_801405e0(this: usize, owner: u32, low: u32, high: u32) -> u32 {
+pub unsafe fn d_ac_py_set_demo_cannon_warp(this: usize, owner: u32, low: u32, high: u32) -> u32 {
     if platform::call1(E236_FUN_8004DD00, this as u32) != 0 {
         return 0;
     }
@@ -19084,8 +19084,8 @@ pub unsafe fn fn_801405e0(this: usize, owner: u32, low: u32, high: u32) -> u32 {
 /// # Confidence
 /// high - the branch target is literal and the target body was decoded
 /// separately as an empty leaf.
-pub unsafe fn fn_801415a0(_this: usize) {
-    fn_8004e700();
+pub unsafe fn d_ac_py_initialize_state_demo_start_wait(_this: usize) {
+    da_pl_base_initialize_state_demo_start_wait();
 }
 
 // ---------------------------------------------------------------------------
@@ -19125,7 +19125,7 @@ pub unsafe fn fn_801415a0(_this: usize) {
 /// # Confidence
 /// high - the two bit tests, the OR, the descriptor and the final call are
 /// literal.
-pub unsafe fn fn_801415b0(this: usize) {
+pub unsafe fn d_ac_py_execute_state_demo_start_wait(this: usize) {
     if platform::read_u32(this + 0x10D4) & 0x8000 == 0 {
         platform::call2(A233_FN_800543E0, this as u32, 0);
         if platform::read_u32(this + 0x10D4) & 0x8000 != 0 {
@@ -19276,7 +19276,7 @@ pub(crate) const D236_FN_8004F860: usize = 0x8004_F860;
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f190(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_in_dokan_r(this: usize) {
     platform::call2(D236_FN_8004EFD0, this as u32, 3);
 }
 
@@ -19311,7 +19311,7 @@ pub unsafe fn fn_8004f190(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f1b0(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_in_dokan_r(this: usize) {
     platform::call2(D235_FN_8004EA80, this as u32, 3);
 }
 
@@ -19344,7 +19344,7 @@ pub unsafe fn fn_8004f1b0(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004f1a0(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_in_dokan_r(this: usize) {
     platform::call1(D235_FN_8004EA20, this as u32);
 }
 
@@ -19354,7 +19354,7 @@ pub unsafe fn fn_8004f1a0(this: usize) {
 
 /// Mode-`2` strike entry.
 ///
-/// Identical to [`fn_8004f190`] except for the literal: `r4 = 2` selects the
+/// Identical to [`da_pl_base_initialize_state_demo_in_dokan_r`] except for the literal: `r4 = 2` selects the
 /// other branch inside `0x8004EFD0`, which subtracts `8.0f` from `+0xAC` and
 /// stores `0` in the facing byte `+0x348`.
 ///
@@ -19379,7 +19379,7 @@ pub unsafe fn fn_8004f1a0(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f160(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_in_dokan_l(this: usize) {
     platform::call2(D236_FN_8004EFD0, this as u32, 2);
 }
 
@@ -19389,7 +19389,7 @@ pub unsafe fn fn_8004f160(this: usize) {
 
 /// Mode-`2` tick of the shared recovery machine.
 ///
-/// Identical to [`fn_8004f1b0`] except for the literal `r4 = 2`.
+/// Identical to [`da_pl_base_execute_state_demo_in_dokan_r`] except for the literal `r4 = 2`.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004F180`, 8 B (`b 0x8004EA80` at `0x8004F184`)
@@ -19412,7 +19412,7 @@ pub unsafe fn fn_8004f160(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004f180(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_in_dokan_l(this: usize) {
     platform::call2(D235_FN_8004EA80, this as u32, 2);
 }
 
@@ -19422,7 +19422,7 @@ pub unsafe fn fn_8004f180(this: usize) {
 
 /// Clears the recovery pair for the mode-`2` triple.
 ///
-/// Same single tail branch as [`fn_8004f1a0`], one slot later.
+/// Same single tail branch as [`da_pl_base_finalize_state_demo_in_dokan_r`], one slot later.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004F170`, 4 B (`b 0x8004EA20` at `0x8004F170`)
@@ -19444,7 +19444,7 @@ pub unsafe fn fn_8004f180(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004f170(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_in_dokan_l(this: usize) {
     platform::call1(D235_FN_8004EA20, this as u32);
 }
 
@@ -19479,7 +19479,7 @@ pub unsafe fn fn_8004f170(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004fe70(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_out_dokan_u(this: usize) {
     crate::game::player::da_pl_base_init_demo_out_dokan_ud(this, 0);
 }
 
@@ -19513,7 +19513,7 @@ pub unsafe fn fn_8004fe70(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004fe90(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_out_dokan_u(this: usize) {
     platform::call1(D236_FN_8004F860, this as u32);
 }
 
@@ -19547,7 +19547,7 @@ pub unsafe fn fn_8004fe90(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004fe80(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_out_dokan_u(this: usize) {
     crate::game::player::da_pl_base_end_demo_out_dokan(this);
 }
 
@@ -19557,7 +19557,7 @@ pub unsafe fn fn_8004fe80(this: usize) {
 
 /// Mode-`1` stance entry.
 ///
-/// Identical to [`fn_8004fe70`] except for the literal `r4 = 1`, which selects
+/// Identical to [`da_pl_base_initialize_state_demo_out_dokan_u`] except for the literal `r4 = 1`, which selects
 /// the other branch of the `+0x414` test inside `0x8004F740`.
 ///
 /// # Original (untabled)
@@ -19580,7 +19580,7 @@ pub unsafe fn fn_8004fe80(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004fea0(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_out_dokan_d(this: usize) {
     crate::game::player::da_pl_base_init_demo_out_dokan_ud(this, 1);
 }
 
@@ -19590,7 +19590,7 @@ pub unsafe fn fn_8004fea0(this: usize) {
 
 /// Ticks the mode-`1` strike/recovery machine.
 ///
-/// Same single tail branch as [`fn_8004fe90`]; the machine reads its mode from
+/// Same single tail branch as [`da_pl_base_execute_state_demo_out_dokan_u`]; the machine reads its mode from
 /// `+0x418`, which the mode-`1` entry stored.
 ///
 /// # Original (untabled)
@@ -19614,7 +19614,7 @@ pub unsafe fn fn_8004fea0(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004fec0(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_out_dokan_d(this: usize) {
     platform::call1(D236_FN_8004F860, this as u32);
 }
 
@@ -19624,7 +19624,7 @@ pub unsafe fn fn_8004fec0(this: usize) {
 
 /// Clears the mode-`1` status pair.
 ///
-/// Same single tail branch as [`fn_8004fe80`], one slot later.
+/// Same single tail branch as [`da_pl_base_finalize_state_demo_out_dokan_u`], one slot later.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004FEB0`, 4 B (`b 0x8004F700` at `0x8004FEB0`)
@@ -19647,7 +19647,7 @@ pub unsafe fn fn_8004fec0(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004feb0(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_out_dokan_d(this: usize) {
     crate::game::player::da_pl_base_end_demo_out_dokan(this);
 }
 
@@ -19780,7 +19780,7 @@ pub(crate) const B237_FN_8004FBB0: usize = 0x8004_FBB0;
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004ff00(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_out_dokan_r(this: usize) {
     platform::call2(B237_FN_8004FA70, this as u32, 3);
 }
 
@@ -19815,7 +19815,7 @@ pub unsafe fn fn_8004ff00(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004ff20(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_out_dokan_r(this: usize) {
     platform::call1(B237_FN_8004FBB0, this as u32);
 }
 
@@ -19849,7 +19849,7 @@ pub unsafe fn fn_8004ff20(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004ff10(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_out_dokan_r(this: usize) {
     crate::game::player::da_pl_base_end_demo_out_dokan(this);
 }
 
@@ -19859,7 +19859,7 @@ pub unsafe fn fn_8004ff10(this: usize) {
 
 /// Mode-`2` strike entry.
 ///
-/// Identical to [`fn_8004ff00`] except for the literal `r4 = 2`, which makes
+/// Identical to [`da_pl_base_initialize_state_demo_out_dokan_r`] except for the literal `r4 = 2`, which makes
 /// [`B237_FN_8004FA70`] subtract `8.0f` from the mirrored X instead of adding
 /// it.
 ///
@@ -19885,7 +19885,7 @@ pub unsafe fn fn_8004ff10(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_8004fed0(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_out_dokan_l(this: usize) {
     platform::call2(B237_FN_8004FA70, this as u32, 2);
 }
 
@@ -19895,7 +19895,7 @@ pub unsafe fn fn_8004fed0(this: usize) {
 
 /// Ticks the mode-`2` strike/recovery machine.
 ///
-/// Same single tail branch as [`fn_8004ff20`]; the machine reads the mode from
+/// Same single tail branch as [`da_pl_base_execute_state_demo_out_dokan_r`]; the machine reads the mode from
 /// `+0x418`, which slot 106 stored.
 ///
 /// # Original (untabled)
@@ -19919,7 +19919,7 @@ pub unsafe fn fn_8004fed0(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004fef0(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_out_dokan_l(this: usize) {
     platform::call1(B237_FN_8004FBB0, this as u32);
 }
 
@@ -19929,7 +19929,7 @@ pub unsafe fn fn_8004fef0(this: usize) {
 
 /// Clears the mode-`2` status pair.
 ///
-/// Same single tail branch as [`fn_8004ff10`], one slot earlier in the table.
+/// Same single tail branch as [`da_pl_base_finalize_state_demo_out_dokan_r`], one slot earlier in the table.
 ///
 /// # Original (untabled)
 /// - Address: `0x8004FEE0`, 4 B (`b 0x8004F700` at `0x8004FEE0`)
@@ -19952,7 +19952,7 @@ pub unsafe fn fn_8004fef0(this: usize) {
 ///
 /// # Confidence
 /// high - a single unconditional branch.
-pub unsafe fn fn_8004fee0(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_out_dokan_l(this: usize) {
     crate::game::player::da_pl_base_end_demo_out_dokan(this);
 }
 
@@ -19995,7 +19995,7 @@ pub unsafe fn fn_8004fee0(this: usize) {
 /// high - every store, the literal mode and both binder arguments are literal;
 /// the circle binding mirrors the already translated `0x80080290`/`0x800731E0`
 /// pair.
-pub unsafe fn fn_8004ff30(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_out_dokan_roll(this: usize) {
     crate::game::player::da_pl_base_init_demo_out_dokan_ud(this, 4);
     platform::write_u32(this + 0x414, 1);
     write_f32(this + 0x408, 0.0);
@@ -20063,7 +20063,7 @@ pub unsafe fn fn_8004ff30(this: usize) {
 /// three-float matrix call order is read from the body; the geometric meaning
 /// of the second translation (a vertical `+0x40C` offset combined with the
 /// target height) is `// inferred:` from the following decompose.
-pub unsafe fn fn_8004ffa0(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_out_dokan_roll(this: usize) {
     let circle = platform::read_u32(this + 0x41C) as usize;
     crate::game::stage::d_bc_set_ride_on_obj_bg(this + 0x1EC, circle, this + 0xAC);
     crate::game::stage::stage_circle_wrap(circle, this + 0x3FC);
@@ -20234,7 +20234,7 @@ pub unsafe fn fn_8004ffa0(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is a single return instruction.
-pub unsafe fn fn_8004ff90() {}
+pub unsafe fn da_pl_base_finalize_state_demo_out_dokan_roll() {}
 
 // ---------------------------------------------------------------------------
 // 0x800502A0 - table slot 112 (vtable +0x1C8): entry/exit bookkeeping
@@ -20278,7 +20278,7 @@ pub unsafe fn fn_8004ff90() {}
 ///
 /// # Confidence
 /// high - every mode test, status id, offset and float source is literal.
-pub unsafe fn fn_800502a0(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_in_water_tank(this: usize) {
     platform::call2(FUN_80056C70, this as u32, 0xBB);
 
     let mode = platform::read_u32(this + 0x1454);
@@ -20353,7 +20353,7 @@ pub unsafe fn fn_800502a0(this: usize) {
 /// high - the gates, the countdown constant and the status bit are literal;
 /// the sound ids are described as `// inferred:` from the shared
 /// `0x80057E70` call shape.
-pub unsafe fn fn_80050380(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_in_water_tank(this: usize) {
     match platform::read_u32(this + 0x1458) {
         0 => {
             let manager = platform::read_u32(F234_SDA_5240_MANAGER) as usize;
@@ -20403,7 +20403,7 @@ pub unsafe fn fn_80050380(this: usize) {
 
 /// Empty virtual hook.
 ///
-/// Same single-`bclr` body as [`fn_8004ff90`], three slots later.
+/// Same single-`bclr` body as [`da_pl_base_finalize_state_demo_out_dokan_roll`], three slots later.
 ///
 /// # Original (untabled)
 /// - Address: `0x80050370`, 4 B (`bclr 20,0` at `0x80050370`)
@@ -20425,7 +20425,7 @@ pub unsafe fn fn_80050380(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is a single return instruction.
-pub unsafe fn fn_80050370() {}
+pub unsafe fn da_pl_base_finalize_state_demo_in_water_tank() {}
 
 
 // ===========================================================================
@@ -20830,7 +20830,7 @@ pub(crate) unsafe fn c237_pose_scale(index: u32) -> f32 {
 ///
 /// # Confidence
 /// high - every state bound, literal, table index and call is literal.
-pub unsafe fn fn_80050540(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_out_water_tank(this: usize) {
     let one = read_f32(C237_R2_780C_ONE);
     match platform::read_u32(this + 0x1458) {
         0 => {
@@ -20846,7 +20846,7 @@ pub unsafe fn fn_80050540(this: usize) {
                 read_f32(C237_BSS_803713E8),
                 read_f32(C237_R2_7808_ZERO),
             );
-            crate::game::player::fn_80057e70(this, 196, 0);
+            crate::game::player::da_pl_base_start_sound_player_80057e70(this, 196, 0);
             platform::write_u32(this + 0x145C, 60);
             platform::write_u32(this + 0x1458, 1);
         }
@@ -20961,7 +20961,7 @@ pub unsafe fn fn_80050540(this: usize) {
 ///
 /// # Confidence
 /// high - the body is a single `bclr`.
-pub unsafe fn fn_80050530() {}
+pub unsafe fn da_pl_base_finalize_state_demo_out_water_tank() {}
 
 // ---------------------------------------------------------------------------
 // 0x80050870 - table slot 118 (vtable +0x1E0): aim at the current path node
@@ -21011,7 +21011,7 @@ pub unsafe fn fn_80050530() {}
 /// # Confidence
 /// high - the two lookups, the index arithmetic, the two direction stores and
 /// the halfword countdown are literal.
-pub unsafe fn fn_80050870(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_rail_dokan(this: usize) {
     crate::game::player::da_pl_base_on_status(this, 187);
     let base = c237_scene_table();
     let record = c237_find_record(base, platform::read_u32(this + 0x3F8) & 0xFF);
@@ -21051,7 +21051,7 @@ pub unsafe fn fn_80050870(this: usize) {
 /// (`+0xAC += +0x408`, `+0xB0 += +0x40C`) and returns.
 ///
 /// When the countdown goes negative it resolves the record and node exactly as
-/// [`fn_80050870`] does, reads the entry at
+/// [`da_pl_base_initialize_state_demo_rail_dokan`] does, reads the entry at
 /// `[base+0x3C] + ((node[+2] + index) << 4)`, and snaps `+0xAC`/`+0xB0` to the
 /// entry's signed `x` and negated signed `y`.
 ///
@@ -21064,7 +21064,7 @@ pub unsafe fn fn_80050870(this: usize) {
 /// When finished it hands control to `0x80050A00`, which applies the next
 /// record's interface; otherwise it re-aims at the entry for the new index and
 /// rewrites the `2.0f`-scaled step pair and the `0.5f * length` countdown, the
-/// same arithmetic as [`fn_80050870`].
+/// same arithmetic as [`da_pl_base_initialize_state_demo_rail_dokan`].
 ///
 /// # Original (untabled)
 /// - Address: `0x80050AF0`, 592 B (`bclr` at `0x80050D3C`; the next body
@@ -21092,7 +21092,7 @@ pub unsafe fn fn_80050870(this: usize) {
 /// # Confidence
 /// high - the countdown sign test, both index variants and the two direction
 /// stores are literal.
-pub unsafe fn fn_80050af0(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     let countdown = (read_i16(this + 0x42E) as i32).wrapping_sub(1);
     write_i16(this + 0x42E, countdown as i16);
     if countdown as i16 >= 0 {
@@ -21183,7 +21183,7 @@ pub unsafe fn fn_80050af0(this: usize) {
 ///
 /// # Confidence
 /// high - the literal and the tail branch are the whole body.
-pub unsafe fn fn_800509f0(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_rail_dokan(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 187);
 }
 
@@ -21228,10 +21228,10 @@ pub unsafe fn fn_800509f0(this: usize) {
 ///
 /// # Confidence
 /// high - all four mode comparisons, the record and the tail call are literal.
-pub unsafe fn fn_8013db00(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_demo_down(this: usize) {
     platform::call1(C237_FUN_8013D7E0, this as u32);
     platform::call1(C237_FUN_8013D400, this as u32);
-    crate::game::player::fn_80057e70(this, 315, 0);
+    crate::game::player::da_pl_base_start_sound_player_80057e70(this, 315, 0);
     match platform::read_u32(this + 0x1454) {
         0 | 3 => {
             platform::call1(C237_FUN_8013D8F0, this as u32);
@@ -21251,7 +21251,7 @@ pub unsafe fn fn_8013db00(this: usize) {
                 0,
                 0,
             );
-            crate::game::player::fn_80057e70(this, 326, 0);
+            crate::game::player::da_pl_base_start_sound_player_80057e70(this, 326, 0);
             let owner = platform::read_u32(C237_GLOBAL_80429DD0) as usize;
             crate::game::stage::d_bg_set_water_in_wave(
                 read_f32(this + 0xAC) as f64,
@@ -21306,7 +21306,7 @@ pub unsafe fn fn_8013db00(this: usize) {
 ///
 /// # Confidence
 /// high - a load of `r2-0x781C` (`0x8042B864`, `-4.0f`) and one store.
-pub unsafe fn fn_8013dc20(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_demo_down(this: usize) {
     write_f32(this + 0x118, read_f32(C237_R2_781C_NEG4));
 }
 
@@ -21356,7 +21356,7 @@ pub unsafe fn fn_8013dc20(this: usize) {
 /// # Confidence
 /// high - the three states, both signed height tests, the level-byte special
 /// case and the two countdown literals are literal.
-pub unsafe fn fn_8013dc30(this: usize) {
+pub unsafe fn d_ac_py_execute_state_demo_down(this: usize) {
     match platform::read_u32(this + 0x1458) {
         0 => {
             if platform::read_u32(this + 0x145C) == 0 {
@@ -21450,7 +21450,7 @@ pub unsafe fn fn_8013dc30(this: usize) {
 /// # Confidence
 /// high - the literal mode `7`, the two status ids and the virtual slot are
 /// literal.
-pub unsafe fn fn_80052fe0(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_next_goto_block(this: usize) {
     crate::game::player::d_ac_py_key_on_status(this + 0xEA4, 7);
     crate::game::player::da_pl_base_on_status(this, 118);
     crate::game::player::da_pl_base_on_status(this, 122);
@@ -21493,7 +21493,7 @@ pub unsafe fn fn_80052fe0(this: usize) {
 /// # Confidence
 /// high - both byte extracts, the `3`/`5` choice and the `+0x124` dispatch are
 /// literal.
-pub unsafe fn fn_80053090(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_next_goto_block(this: usize) {
     if platform::read_u32(this + 0x1458) != 0 {
         return;
     }
@@ -21683,7 +21683,7 @@ pub(crate) unsafe fn b238_toggle_anchor(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is a single return instruction.
-pub unsafe fn fn_80050e30() {}
+pub unsafe fn da_pl_base_initialize_state_demo_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x80050E50 - table slot 122 (vtable +0x1F0): empty leaf
@@ -21691,7 +21691,7 @@ pub unsafe fn fn_80050e30() {}
 
 /// Empty virtual hook.
 ///
-/// Same single-`bclr` body as [`fn_80050e30`], two slots later.
+/// Same single-`bclr` body as [`da_pl_base_initialize_state_demo_down`], two slots later.
 ///
 /// # Original (untabled)
 /// - Address: `0x80050E50`, 4 B (`bclr 20,0` at `0x80050E50`)
@@ -21713,7 +21713,7 @@ pub unsafe fn fn_80050e30() {}
 ///
 /// # Confidence
 /// high - the whole body is a single return instruction.
-pub unsafe fn fn_80050e50() {}
+pub unsafe fn da_pl_base_execute_state_demo_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x80050E40 - table slot 123 (vtable +0x1F4): empty leaf
@@ -21721,7 +21721,7 @@ pub unsafe fn fn_80050e50() {}
 
 /// Empty virtual hook.
 ///
-/// Same single-`bclr` body as [`fn_80050e30`], between slots 121 and 122 in
+/// Same single-`bclr` body as [`da_pl_base_initialize_state_demo_down`], between slots 121 and 122 in
 /// address order.
 ///
 /// # Original (untabled)
@@ -21744,7 +21744,7 @@ pub unsafe fn fn_80050e50() {}
 ///
 /// # Confidence
 /// high - the whole body is a single return instruction.
-pub unsafe fn fn_80050e40() {}
+pub unsafe fn da_pl_base_finalize_state_demo_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x80051400 - table slot 127 (vtable +0x204): tail virtual +0x288
@@ -21777,7 +21777,7 @@ pub unsafe fn fn_80050e40() {}
 ///
 /// # Confidence
 /// high - the four instructions are the whole body.
-pub unsafe fn fn_80051400(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_goal(this: usize) {
     let _ = vcall60_0(this, 0x288);
 }
 
@@ -21816,7 +21816,7 @@ pub unsafe fn fn_80051400(this: usize) {
 ///
 /// # Confidence
 /// high - the four-way compare chain and the tail reset are literal.
-pub unsafe fn fn_80051ab0(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_goal(this: usize) {
     match platform::read_u32(this + 0x1458) {
         0 => crate::game::player::da_pl_base_execute_demo_goal_pole(this),
         1 => crate::game::player::da_pl_base_execute_demo_goal_wait(this),
@@ -21860,7 +21860,7 @@ pub unsafe fn fn_80051ab0(this: usize) {
 ///
 /// # Confidence
 /// high - the literal branch displacement is the whole body.
-pub unsafe fn fn_80051410(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_goal(this: usize) {
     let _ = platform::call1(B238_FN_80051370, this as u32);
 }
 
@@ -21907,7 +21907,7 @@ pub unsafe fn fn_80051410(this: usize) {
 /// # Confidence
 /// high - the flag ids, the `0.9f`/`8.0f` constants and all three mode arms
 /// are literal.
-pub unsafe fn fn_80052730(this: usize) {
+pub unsafe fn da_pl_base_initialize_state_demo_control(this: usize) {
     if crate::game::player::da_pl_base_is_status(this, 95) != 0 {
         crate::game::player::da_pl_base_off_status(this, 95);
     }
@@ -22007,7 +22007,7 @@ pub unsafe fn fn_80052730(this: usize) {
 /// # Confidence
 /// high - every branch, table index, constant and flag id was followed from
 /// the image; the record block is runtime-populated `.bss`.
-pub unsafe fn fn_80052900(this: usize) {
+pub unsafe fn da_pl_base_execute_state_demo_control(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 116);
     if crate::game::player::da_pl_base_is_status(this, 115) != 0 {
         if platform::read_u32(this + 0x10D4) & 1 != 0 {
@@ -22203,7 +22203,7 @@ pub unsafe fn fn_80052900(this: usize) {
 ///
 /// # Confidence
 /// high - the flag ids and the `4` guard are literal.
-pub unsafe fn fn_80052880(this: usize) {
+pub unsafe fn da_pl_base_finalize_state_demo_control(this: usize) {
     crate::game::player::d_ac_py_key_off_status(this + 0xEA4, 7);
     crate::game::player::da_pl_base_off_status(this, 114);
     crate::game::player::da_pl_base_off_status(this, 116);
@@ -22244,7 +22244,7 @@ pub unsafe fn fn_80052880(this: usize) {
 ///
 /// # Confidence
 /// high - the literal descriptor and the zero mode are the whole body.
-pub unsafe fn fn_8004d820(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_under(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, 0x8035_486C, 0);
 }
 
@@ -22254,7 +22254,7 @@ pub unsafe fn fn_8004d820(this: usize) {
 
 /// Applies record `0x8035482C` with mode `0`.
 ///
-/// Same four-instruction shape as [`fn_8004d820`] with the record one table
+/// Same four-instruction shape as [`da_pl_base_initial_dokan_under`] with the record one table
 /// entry lower.
 ///
 /// # Original (untabled)
@@ -22278,7 +22278,7 @@ pub unsafe fn fn_8004d820(this: usize) {
 ///
 /// # Confidence
 /// high - the literal descriptor and the zero mode are the whole body.
-pub unsafe fn fn_8004d830(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_uper(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, 0x8035_482C, 0);
 }
 
@@ -22288,7 +22288,7 @@ pub unsafe fn fn_8004d830(this: usize) {
 
 /// Applies record `0x803548AC` with mode `0`.
 ///
-/// Same four-instruction shape as [`fn_8004d820`] with the third record of the
+/// Same four-instruction shape as [`da_pl_base_initial_dokan_under`] with the third record of the
 /// group.
 ///
 /// # Original (untabled)
@@ -22312,7 +22312,7 @@ pub unsafe fn fn_8004d830(this: usize) {
 ///
 /// # Confidence
 /// high - the literal descriptor and the zero mode are the whole body.
-pub unsafe fn fn_8004d840(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_right(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, 0x8035_48AC, 0);
 }
 
@@ -22413,7 +22413,7 @@ pub(crate) const C238_R2_77D8_NEG1: usize = SDA2_BASE - 0x77D8;
 ///
 /// # Confidence
 /// high - the record address and the mode word are literal.
-pub unsafe fn fn_8004d850(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_left(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_803548EC, 0);
 }
 
@@ -22445,7 +22445,7 @@ pub unsafe fn fn_8004d850(this: usize) {
 ///
 /// # Confidence
 /// high - the record address and the mode word are literal.
-pub unsafe fn fn_8004d860(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_under_m(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_8035486C, 2);
 }
 
@@ -22477,7 +22477,7 @@ pub unsafe fn fn_8004d860(this: usize) {
 ///
 /// # Confidence
 /// high - the record address and the mode word are literal.
-pub unsafe fn fn_8004d870(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_uper_m(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_8035482C, 2);
 }
 
@@ -22509,7 +22509,7 @@ pub unsafe fn fn_8004d870(this: usize) {
 ///
 /// # Confidence
 /// high - the record address and the mode word are literal.
-pub unsafe fn fn_8004d880(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_right_m(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_803548AC, 2);
 }
 
@@ -22543,7 +22543,7 @@ pub unsafe fn fn_8004d880(this: usize) {
 ///
 /// # Confidence
 /// high - the record address and the mode word are literal.
-pub unsafe fn fn_8004d890(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_left_m(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_803548EC, 2);
 }
 
@@ -22576,7 +22576,7 @@ pub unsafe fn fn_8004d890(this: usize) {
 /// # Confidence
 /// high - the record address (`0x8035` + `0x4A6C`) and the mode word are
 /// literal.
-pub unsafe fn fn_8004d8a0(this: usize) {
+pub unsafe fn da_pl_base_initial_dokan_depth(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_80354A6C, 0);
 }
 
@@ -22609,7 +22609,7 @@ pub unsafe fn fn_8004d8a0(this: usize) {
 /// # Confidence
 /// high - the record address (`0x8037` + `0x6670`) and the mode word are
 /// literal.
-pub unsafe fn fn_80140c90(this: usize) {
+pub unsafe fn d_ac_py_initial_door(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_80376670, 0);
 }
 
@@ -22649,7 +22649,7 @@ pub unsafe fn fn_80140c90(this: usize) {
 /// # Confidence
 /// high - both interface addresses, the `-1.0f` constant and the call order
 /// are literal.
-pub unsafe fn fn_8004d8f0(this: usize) {
+pub unsafe fn da_pl_base_initial_fall(this: usize) {
     let _ = vcall60_2(this, 0x294, C238_IFACE_8035431C as u32, 0);
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_8035476C, 0);
     platform::write_f32(this + 0xEC, read_f32(C238_R2_77D8_NEG1));
@@ -22685,7 +22685,7 @@ pub unsafe fn fn_8004d8f0(this: usize) {
 /// # Confidence
 /// high - the record address (`0x8037` + `0x66F0`) and the mode word are
 /// literal.
-pub unsafe fn fn_80140cc0(this: usize) {
+pub unsafe fn d_ac_py_initial_vine(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_803766F0, 0);
 }
 
@@ -22718,7 +22718,7 @@ pub unsafe fn fn_80140cc0(this: usize) {
 /// # Confidence
 /// high - the record address (`0x8037` + `0x66B0`) and the mode word are
 /// literal.
-pub unsafe fn fn_80140ca0(this: usize) {
+pub unsafe fn d_ac_py_initial_jump_right(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_803766B0, 0);
 }
 
@@ -22807,7 +22807,7 @@ pub(crate) const E239_IFACE_803547AC: usize = 0x8035_47AC;
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004d8b0() {}
+pub unsafe fn da_pl_base_initial_door() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004D8E0 - table slot 144 (vtable +0x240): empty leaf
@@ -22840,7 +22840,7 @@ pub unsafe fn fn_8004d8b0() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004d8e0() {}
+pub unsafe fn da_pl_base_initial_vine() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004D8C0 - table slot 145 (vtable +0x244): empty leaf
@@ -22873,7 +22873,7 @@ pub unsafe fn fn_8004d8e0() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004d8c0() {}
+pub unsafe fn da_pl_base_initial_jump_right() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004D8D0 - table slot 146 (vtable +0x248): empty leaf
@@ -22906,7 +22906,7 @@ pub unsafe fn fn_8004d8c0() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004d8d0() {}
+pub unsafe fn da_pl_base_initial_jump_left() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004D960 - table slot 147 (vtable +0x24C): post then apply
@@ -22944,7 +22944,7 @@ pub unsafe fn fn_8004d8d0() {}
 /// # Confidence
 /// high - the record addresses (`0x8035` + `0x445C`, `0x8035` + `0x47EC`) and
 /// the mode word are literal.
-pub unsafe fn fn_8004d960(this: usize) {
+pub unsafe fn da_pl_base_initial_hip_attack(this: usize) {
     let _ = vcall60_2(this, 0x294, 0x8035_445C as u32, 0);
     crate::game::player::da_pl_base_change_demo_state(this, E239_IFACE_803547EC, 0);
 }
@@ -22983,7 +22983,7 @@ pub unsafe fn fn_8004d960(this: usize) {
 /// # Confidence
 /// high - the flag id and the interface address are literal; the `+0x398`
 /// virtual takes no explicit argument in the body.
-pub unsafe fn fn_8004d9c0(this: usize) {
+pub unsafe fn da_pl_base_initial_slip(this: usize) {
     crate::game::player::da_pl_base_on_status(this, 0x3E);
     let _ = vcall60_0(this, 0x398);
     crate::game::player::da_pl_base_change_demo_state(this, E239_IFACE_803547EC, 1);
@@ -23020,7 +23020,7 @@ pub unsafe fn fn_8004d9c0(this: usize) {
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004da20() {}
+pub unsafe fn da_pl_base_initial_swim() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004DA70 - table slot 150 (vtable +0x258): empty leaf
@@ -23053,7 +23053,7 @@ pub unsafe fn fn_8004da20() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004da70() {}
+pub unsafe fn da_pl_base_initial_block_jump() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004DA80 - table slot 151 (vtable +0x25C): empty leaf
@@ -23086,7 +23086,7 @@ pub unsafe fn fn_8004da70() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_8004da80() {}
+pub unsafe fn da_pl_base_initial_block_jump_below() {}
 
 // ---------------------------------------------------------------------------
 // 0x8004DA30 - table slot 152 (vtable +0x260): virtual then hand-off
@@ -23121,7 +23121,7 @@ pub unsafe fn fn_8004da80() {}
 ///
 /// # Confidence
 /// high - the two call targets and their order are literal.
-pub unsafe fn fn_8004da30(this: usize) {
+pub unsafe fn da_pl_base_initial_toride_boss(this: usize) {
     let _ = vcall60_0(this, 0x26C);
     let _ = crate::game::player::da_pl_base_start_control_demo(this);
 }
@@ -23162,7 +23162,7 @@ pub unsafe fn fn_8004da30(this: usize) {
 /// # Confidence
 /// high - both record addresses, the `-1.0f` constant and the call order are
 /// literal.
-pub unsafe fn fn_8004da90(this: usize) {
+pub unsafe fn da_pl_base_initial_normal(this: usize) {
     let _ = vcall60_2(this, 0x294, 0x8035_425C as u32, 0);
     crate::game::player::da_pl_base_change_demo_state(this, E239_IFACE_803547AC, 0);
     platform::write_f32(this + 0xEC, read_f32(C238_R2_77D8_NEG1));
@@ -23353,7 +23353,7 @@ pub(crate) unsafe fn d240_call8(
 ///
 /// # Confidence
 /// high - the record address and the mode word are literal.
-pub unsafe fn fn_80140cb0(this: usize) {
+pub unsafe fn d_ac_py_initial_jump_left(this: usize) {
     crate::game::player::da_pl_base_change_demo_state(this, C238_IFACE_803766B0, 1);
 }
 
@@ -23390,7 +23390,7 @@ pub unsafe fn fn_80140cb0(this: usize) {
 ///
 /// # Confidence
 /// high - the two record addresses and the call order are literal.
-pub unsafe fn fn_80140d50(this: usize) {
+pub unsafe fn d_ac_py_initial_block_jump(this: usize) {
     crate::game::player::da_pl_base_play_other(this);
     let _ = vcall60_2(this, 0x294, D240_IFACE_803765B0 as u32, 0);
     crate::game::player::da_pl_base_change_demo_state(this, D240_IFACE_80354BEC, 0);
@@ -23430,7 +23430,7 @@ pub unsafe fn fn_80140d50(this: usize) {
 /// # Confidence
 /// high - the four flag ids, the branch direction and the record address are
 /// literal.
-pub unsafe fn fn_8013da60(this: usize) -> u32 {
+pub unsafe fn d_ac_py_set_time_over_demo(this: usize) -> u32 {
     for flag in [0x53u32, 0x6F, 4, 6] {
         if crate::game::player::da_pl_base_is_status(this, flag) != 0 {
             return 0;
@@ -23475,7 +23475,7 @@ pub unsafe fn fn_8013da60(this: usize) -> u32 {
 /// # Confidence
 /// high - the three gates and the argument register for the final release are
 /// literal.
-pub unsafe fn fn_80140c30(this: usize) {
+pub unsafe fn d_ac_py_init_demo_out_dokan(this: usize) {
     crate::game::player::da_pl_base_init_demo_out_dokan(this);
     if platform::call1(D240_FN_8012DBE0, this as u32) != 0 {
         d_ac_py_release_carry_actor(this);
@@ -23525,7 +23525,7 @@ pub unsafe fn fn_80140c30(this: usize) {
 ///
 /// # Confidence
 /// high - the state values, command ids, thresholds and call order are literal.
-pub unsafe fn fn_80140300(this: usize, arg: u32) -> u32 {
+pub unsafe fn d_ac_py_update_demo_kime_pose(this: usize, arg: u32) -> u32 {
     let state = platform::read_u32(this + 0x3F0);
     if state.wrapping_sub(2) <= 1 {
         let manager = platform::read_u32(this + 0x2A64) as usize;
@@ -23622,7 +23622,7 @@ pub unsafe fn fn_80140300(this: usize, arg: u32) -> u32 {
     }
 }
 
-/// Runs the shared state-`1` tail of [`fn_80140300`].
+/// Runs the shared state-`1` tail of [`d_ac_py_update_demo_kime_pose`].
 ///
 /// The two distance probes answer through `0x801690E0`; the first hit switches
 /// the ride to state `1` through `0x800CAA10`, the second to state `0`. When
@@ -23693,7 +23693,7 @@ pub(crate) unsafe fn d240_state1_tail(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the flag value, command id, arithmetic and store offsets are literal.
-pub unsafe fn fn_8013fe80(this: usize) {
+pub unsafe fn d_ac_py_init_demo_goal_base(this: usize) {
     platform::write_u8(this + 0x348, 0);
     d_ac_py_end_power_up_effect(this);
     let linked =
@@ -23765,7 +23765,7 @@ pub unsafe fn fn_8013fe80(this: usize) {
 /// # Confidence
 /// high - the state values, thresholds, command ids and call order are literal;
 /// the `tlbie` cache operation is modelled as a no-op.
-pub unsafe fn fn_8013ff70(this: usize) {
+pub unsafe fn d_ac_py_execute_demo_goal_run(this: usize) {
     let state = platform::read_u8(this + 0x3F4) as i8;
     if state.wrapping_sub(1) as u8 <= 1 {
         d240_pose_settle(this);
@@ -23902,7 +23902,7 @@ pub(crate) unsafe fn d240_pose_scan(this: usize) {
     }
 }
 
-/// Runs the shared pose settle tail of [`fn_8013ff70`].
+/// Runs the shared pose settle tail of [`d_ac_py_execute_demo_goal_run`].
 ///
 /// Returns immediately while `+0x145C` is non-zero. Otherwise it raises bit
 /// `0x20` of the `r13 - 0x59EC` global, optionally calls `0x8005B5C0`, zeroes
@@ -23988,7 +23988,7 @@ pub(crate) unsafe fn d240_pose_settle(this: usize) {
 ///
 /// # Confidence
 /// high - the bit mask, command ids, event ids and ordering are literal.
-pub unsafe fn fn_8012cba0(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_walk(this: usize) {
     let record = platform::read_u32(this + 0x14A0) as usize;
     crate::game::player::da_pl_base_calc_speed_on_ice_lift(this);
     platform::write_u32(this + 0x1560, 1);
@@ -24046,7 +24046,7 @@ pub unsafe fn fn_8012cba0(this: usize) {
 ///
 /// # Confidence
 /// high - the mask, event ids and call order are literal.
-pub unsafe fn fn_8012ce40(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_walk(this: usize) {
     crate::game::player::da_pl_base_finalize_state_walk(this);
     platform::write_u32(this + 0x155C, 0);
     for flag in [0x9Bu32, 0x9D, 0x9E, 0x9F, 0x92, 0xA0, 0xA2, 0x8F, 0xA3] {
@@ -24097,7 +24097,7 @@ pub unsafe fn fn_8012ce40(this: usize) {
 ///
 /// # Confidence
 /// high - every event id, store offset and call order is literal.
-pub unsafe fn fn_80127170(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_jump(this: usize) {
     crate::game::player::da_pl_base_initialize_state_jump(this);
     for flag in [0x9Bu32, 0x9C, 0x9D] {
         crate::game::player::da_pl_base_on_status(this, flag);
@@ -24701,7 +24701,7 @@ pub unsafe fn fn_8014b920(this: usize, param_2: u32, param_3: u32) {
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_800475b0() {}
+pub unsafe fn da_pl_base_initialize_state_none() {}
 
 // ---------------------------------------------------------------------------
 // 0x800475D0 - table slot 165 (vtable +0x29C): empty leaf
@@ -24733,7 +24733,7 @@ pub unsafe fn fn_800475b0() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_800475d0() {}
+pub unsafe fn da_pl_base_execute_state_none() {}
 
 // ---------------------------------------------------------------------------
 // 0x800475C0 - table slot 166 (vtable +0x2A0): empty leaf
@@ -24765,7 +24765,7 @@ pub unsafe fn fn_800475d0() {}
 ///
 /// # Confidence
 /// high - single `bclr`.
-pub unsafe fn fn_800475c0() {}
+pub unsafe fn da_pl_base_finalize_state_none() {}
 
 // ---------------------------------------------------------------------------
 // 0x8014C780 - table slot 168 (vtable +0x2A8): per-frame update + dispatch
@@ -28021,16 +28021,16 @@ pub unsafe fn fn_801526d0(this: usize) {
 //
 // - slots 248/260/261 are the same secondary-target forwarder as
 //   [`fn_80152360`]/[`fn_80152560`]; 248 keeps the answer, 260/261 discard it;
-// - slot 250 is the predicate ladder of [`fn_80146060`] with the secondary
+// - slot 250 is the predicate ladder of [`d_ac_py_is_no_damage`] with the secondary
 //   handle and the resolved target's `+0x1078` word added;
 // - slot 253 is a pure `bcctr` tail forward to slot 254, so it carries the same
 //   five argument registers through unchanged;
 // - slot 254 is the widest body of the run and the closest sibling of
-//   [`fn_801469d0`]: same `0x8004DD00`/flag-`4` gate, same `+0x40C` clear, same
+//   [`hash_038_ec158_938_f9420`]: same `0x8004DD00`/flag-`4` gate, same `+0x40C` clear, same
 //   `+0x10C` publish, same sixteen-byte `{type, float, variant, 1}` payload and
 //   the same `+0xEA4` re-arm from the two integer selectors;
 // - slot 258 is the constant-`0` leaf of the `+0x410` slot, i.e. the default
-//   answer that [`fn_801469d0`] tests;
+//   answer that [`hash_038_ec158_938_f9420`] tests;
 // - slot 263 is the only `f32` arithmetic body: the `2^52 + 2^31` unsigned
 //   conversion of the `+0x1036` byte times `32`, subtracted from `700.0` or
 //   `-2900.0`;
@@ -28051,7 +28051,7 @@ pub unsafe fn fn_801526d0(this: usize) {
 /// `0x803189B0`: first word of the sixteen-byte payload record built by slot
 /// 254. It is in the mapped data segment and is followed by the `0x800D5xxx`
 /// layout-pane method pointers, i.e. it is the record's type/vtable word, the
-/// role `0x803089B0` plays for the sibling payload of [`fn_801469d0`].
+/// role `0x803089B0` plays for the sibling payload of [`hash_038_ec158_938_f9420`].
 pub(crate) const B246_EVENT_TYPE_803189B0: usize = 0x8031_89B0;
 
 /// `r2 - 0x55B4` = `0x8042DACC`: `700.0f` (`0x442F0000`), the base that slot
@@ -28200,7 +28200,7 @@ pub unsafe fn fn_80152710(this: usize) -> u32 {
 /// # Confidence
 /// high - the gate order, both channel ids, the resolver and the `or.` test are
 /// literal; the "attached/busy" reading of the gates follows
-/// [`fn_80146060`].
+/// [`d_ac_py_is_no_damage`].
 pub unsafe fn fn_80151270(this: usize) -> u32 {
     let yoshi = DaYoshi::at(this);
     if yoshi.unk_1524() != 0
@@ -28374,7 +28374,7 @@ pub unsafe fn fn_80151030(
 ///
 /// # Confidence
 /// high - every gate, channel id, store, slot and the four-word payload are
-/// literal; the reading of `a`/`b`/`c` follows [`fn_801469d0`], the same
+/// literal; the reading of `a`/`b`/`c` follows [`hash_038_ec158_938_f9420`], the same
 /// sequence in the neighbouring table. The two `bcctr` sites keep `r4 = 0`
 /// and the payload pointer respectively.
 pub unsafe fn fn_80151040(
@@ -28510,7 +28510,7 @@ pub unsafe fn fn_8014e570(this: usize, values: usize) -> u32 {
 /// Constant-`0` virtual answer.
 ///
 /// The whole body is `li r3,0` plus `bclr`, the default of the `+0x410` slot
-/// that [`fn_801469d0`] probes before its own hand-off. Same leaf as
+/// that [`hash_038_ec158_938_f9420`] probes before its own hand-off. Same leaf as
 /// [`fn_80153190`]/[`da_pl_base_is_lift_up_except_mame`].
 ///
 /// # Original (untabled)
@@ -28878,7 +28878,7 @@ pub(crate) unsafe fn d241_element_metric(element: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the two stores, the input id and all thirteen flag ids are literal.
-pub unsafe fn fn_80127240(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_jump(this: usize) {
     crate::game::player::da_pl_base_finalize_state_jump(this);
     platform::write_u32(this + 0x2530, 0);
     platform::write_u8(this + 0x1568, 8);
@@ -28932,7 +28932,7 @@ pub unsafe fn fn_80127240(this: usize) {
 ///
 /// # Confidence
 /// high - the flag ids, the record addresses and the branch are literal.
-pub unsafe fn fn_80129ca0(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_sit_jump(this: usize) {
     for flag in [0x9Bu32, 0x9C, 0x9D, 0x9F, 0x9E, 0x8F, 0x0F, 0xA0, 0xA1] {
         crate::game::player::da_pl_base_on_status(this, flag);
     }
@@ -28998,7 +28998,7 @@ pub unsafe fn fn_80129ca0(this: usize) {
 /// # Confidence
 /// high - the scene guard, the two thresholds, the record words and the event
 /// address are literal; the `+0x10D8`/`+0x10E0` masks are `0x02000000`/`1`.
-pub unsafe fn fn_80129ea0(this: usize) {
+pub unsafe fn d_ac_py_execute_state_sit_jump(this: usize) {
     crate::game::player::da_pl_base_gravity_set(this);
     let _ = vcall60_0(this, 0x44C);
     crate::game::player::da_pl_base_move_speed_set(this);
@@ -29069,7 +29069,7 @@ pub unsafe fn fn_80129ea0(this: usize) {
 ///
 /// # Confidence
 /// high - the store offset and all nine flag ids are literal.
-pub unsafe fn fn_80127050(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_fall(this: usize) {
     crate::game::player::da_pl_base_finalize_state_fall(this);
     platform::write_u16(this + 0x100, 0);
     for flag in [0x9Bu32, 0x9C, 0x9D, 0x9E, 0x9F, 0x92, 0x8F, 0xC2, 0xA1] {
@@ -29122,7 +29122,7 @@ pub unsafe fn fn_80127050(this: usize) {
 /// # Confidence
 /// high - the guard order, the masks, the `10.0` comparison and both event
 /// arguments are literal.
-pub unsafe fn fn_80128370(this: usize) {
+pub unsafe fn d_ac_py_execute_state_land(this: usize) {
     crate::game::player::da_pl_base_gravity_set(this);
     let _ = vcall60_0(this, 0x44C);
     crate::game::player::da_pl_base_move_speed_set(this);
@@ -29144,14 +29144,14 @@ pub unsafe fn fn_80128370(this: usize) {
         {
             return;
         }
-        fn_80128190(this, 1);
+        hash_e2383350_326_d0003(this, 1);
         return;
     }
     write_f32(this + 0x10C, read_f32(R2_5928_ZERO));
     let probe = crate::game::player::d_ac_py_key_button_walk(this + 0xEA4, 0) != 0;
     let settled = probe && d241_element_metric(element) == read_f32(R2_5900_TEN);
     if settled || crate::resource::registry::m3d_fanm_is_stop(element) {
-        fn_80128190(this, 1);
+        hash_e2383350_326_d0003(this, 1);
     }
 }
 
@@ -29184,7 +29184,7 @@ pub unsafe fn fn_80128370(this: usize) {
 ///
 /// # Confidence
 /// high - all eight flag ids are literal.
-pub unsafe fn fn_801282e0(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_land(this: usize) {
     for flag in [0x9Bu32, 0x9D, 0x9E, 0x9F, 0x92, 0xA0, 0xA2, 0xA3] {
         crate::game::player::da_pl_base_off_status(this, flag);
     }
@@ -29232,7 +29232,7 @@ pub unsafe fn fn_801282e0(this: usize) {
 ///
 /// # Confidence
 /// high - the mode bit, the three case ids and every table offset are literal.
-pub unsafe fn fn_8012d620(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_crouch(this: usize) {
     let wrapping = (platform::read_u32(this + 0x10D4) & 0x4000) != 0;
     if wrapping {
         platform::write_u32(this + 0x14A4, 1);
@@ -29290,7 +29290,7 @@ pub unsafe fn fn_8012d620(this: usize) {
     let facing = platform::read_u8(this + 0x348) as u32;
     let angle = vcall60_1(this, 0x444, facing);
     platform::write_u16(this + 0x102, angle as u16);
-    crate::game::player::fn_80057e70(this, 0xC3, 1);
+    crate::game::player::da_pl_base_start_sound_player_80057e70(this, 0xC3, 1);
     for flag in [0xA8u32, 0x51, 0xA2, 0xA3] {
         crate::game::player::da_pl_base_on_status(this, flag);
     }
@@ -29341,7 +29341,7 @@ pub unsafe fn fn_8012d620(this: usize) {
 /// # Confidence
 /// high - the call order, the `21`/`120` kinds, the angle add and every table
 /// offset are literal.
-pub unsafe fn fn_8012da60(this: usize) {
+pub unsafe fn d_ac_py_execute_state_crouch(this: usize) {
     crate::game::player::da_pl_base_gravity_set(this);
     let _ = vcall60_0(this, 0x44C);
     if (platform::read_u32(this + 0x10D4) & 1) != 0 {
@@ -29359,7 +29359,7 @@ pub unsafe fn fn_8012da60(this: usize) {
     let step = read_i16(this + 0x17C0) as i32;
     let angle = read_i16(this + 0x102) as i32 + step;
     platform::write_u16(this + 0x102, angle as u16);
-    let _ = crate::runtime::cpp::fn_802dcbfc(
+    let _ = crate::runtime::cpp::ptmf_scall(
         this,
         crate::runtime::cpp::Descriptor::new(descriptor),
     );
@@ -29410,7 +29410,7 @@ pub unsafe fn fn_8012da60(this: usize) {
 ///
 /// # Confidence
 /// high - the eight flag ids and the store offset are literal.
-pub unsafe fn fn_8012d7c0(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_crouch(this: usize) {
     for flag in [0xA8u32, 0x9D, 0x9F, 0xAA, 0x51, 0x8F, 0xA2, 0xA3] {
         crate::game::player::da_pl_base_off_status(this, flag);
     }
@@ -29446,7 +29446,7 @@ pub unsafe fn fn_8012d7c0(this: usize) {
 ///
 /// # Confidence
 /// high - the four calls and their order are literal.
-pub unsafe fn fn_8012abf0(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_slip(this: usize) {
     crate::game::player::da_pl_base_initialize_state_slip(this);
     d_ac_py_release_carry_actor(this);
     crate::game::player::da_pl_base_on_status(this, 0x9F);
@@ -29541,7 +29541,7 @@ pub(crate) const D242_SCALE_TABLE_8042B840: usize = 0x8042_B840;
 ///
 /// # Confidence
 /// high - the body is a single unconditional tail branch.
-pub unsafe fn fn_8012ac80(this: usize) {
+pub unsafe fn d_ac_py_execute_state_slip(this: usize) {
     // The tail branch runs 0x800481C0 in its own frame right at our entry
     // `r1`. Its path 0x80057AD0 -> 0x800579C0 hands slot +0x294 the address
     // of a block at 0x800579C0's `r1+8`, which ends up at +0x14A0, so every
@@ -29578,7 +29578,7 @@ pub unsafe fn fn_8012ac80(this: usize) {
 ///
 /// # Confidence
 /// high - the call and flag id are literal.
-pub unsafe fn fn_8012ac40(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_slip(this: usize) {
     crate::game::player::da_pl_base_finalize_state_slip(this);
     crate::game::player::da_pl_base_off_status(this, 0x9F);
 }
@@ -29629,7 +29629,7 @@ pub unsafe fn fn_8012ac40(this: usize) {
 ///
 /// # Confidence
 /// high - both model ids, the four param offsets and the five slots are literal.
-pub unsafe fn fn_8012cf80(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_turn(this: usize) {
     crate::game::player::da_pl_base_on_status(this, 0x9F);
     crate::game::player::da_pl_base_on_status(this, 0xA2);
     platform::write_u32(this + 0x14A4, 0);
@@ -29719,7 +29719,7 @@ pub unsafe fn fn_8012cf80(this: usize) {
 /// high - the three modes, both model ids and all three scale paths are literal.
 /// medium - `0x8005E610` selects the `+0x08` component; the field's meaning is
 /// not documented in the neighbouring bodies.
-pub unsafe fn fn_8012d250(this: usize) {
+pub unsafe fn d_ac_py_execute_state_turn(this: usize) {
     d_ac_py_turn_power_set(this);
     if vcall60_0(this, 0x374) != 0 {
         return;
@@ -29835,7 +29835,7 @@ pub unsafe fn fn_8012d250(this: usize) {
 ///
 /// # Confidence
 /// high - the store offset and both flag ids are literal.
-pub unsafe fn fn_80126810(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_hip_attack(this: usize) {
     crate::game::player::da_pl_base_initialize_state_hip_attack(this);
     platform::write_u32(this + 0x1564, 0);
     crate::game::player::da_pl_base_off_status(this, 0xC1);
@@ -29871,7 +29871,7 @@ pub unsafe fn fn_80126810(this: usize) {
 ///
 /// # Confidence
 /// high - both masks are `0x4000` and the branch order is literal.
-pub unsafe fn fn_801268a0(this: usize) {
+pub unsafe fn d_ac_py_execute_state_hip_attack(this: usize) {
     if (platform::read_u32(this + 0x10D4) & 0x4000) != 0
         && (platform::read_u32(this + 0x10DC) & 0x4000) == 0
     {
@@ -29908,7 +29908,7 @@ pub unsafe fn fn_801268a0(this: usize) {
 ///
 /// # Confidence
 /// high - the call and flag id are literal.
-pub unsafe fn fn_80126860(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_hip_attack(this: usize) {
     crate::game::player::da_pl_base_finalize_state_hip_attack(this);
     crate::game::player::da_pl_base_off_status(this, 0x8F);
 }
@@ -29960,7 +29960,7 @@ pub unsafe fn fn_80126860(this: usize) {
 /// # Confidence
 /// high - the four thresholds, the probe vector, the stage split and the tail
 /// gate are literal.
-pub unsafe fn fn_801300e0(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_swim(this: usize) {
     for flag in [0x3Au32, 0xAA, 0xA8, 0x92] {
         crate::game::player::da_pl_base_on_status(this, flag);
     }
@@ -30070,7 +30070,7 @@ pub unsafe fn fn_801300e0(this: usize) {
 ///
 /// # Confidence
 /// high - the input ids, masks, event address and descriptor stride are literal.
-pub unsafe fn fn_80131de0(this: usize) {
+pub unsafe fn d_ac_py_execute_state_swim(this: usize) {
     if crate::game::player::da_pl_base_is_status(this, 0x60) != 0
         && (platform::read_u32(this + 0x10D4) & 1) != 0
     {
@@ -30102,7 +30102,7 @@ pub unsafe fn fn_80131de0(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 0x3B);
     let descriptor = D242_PMF_TABLE_80324E60
         + platform::read_u32(this + 0x14A4) as usize * 12;
-    let _ = crate::runtime::cpp::fn_802dcbfc(
+    let _ = crate::runtime::cpp::ptmf_scall(
         this,
         crate::runtime::cpp::Descriptor::new(descriptor),
     );
@@ -30154,7 +30154,7 @@ pub unsafe fn fn_80131de0(this: usize) {
 /// high - the store offsets, flag ids and probe arguments are literal.
 /// medium - the three staged floats are unused by the forwarded wrapper; their
 /// original purpose is not visible in this body.
-pub unsafe fn fn_80132230(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_swim(this: usize) {
     write_f32(this + 0x2A6C, read_f32(R2_5928_ZERO));
     write_f32(this + 0x2A70, read_f32(R2_5928_ZERO));
     platform::write_u8(this + 0x2060, 0);
@@ -30335,7 +30335,7 @@ pub(crate) unsafe fn d243_state_common(this: usize) {
 /// # Confidence
 /// high - the flag id, the `+0x10D8` bit and all six dispatch targets are
 /// literal.
-pub unsafe fn fn_80134ed0(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_kani(this: usize) {
     crate::game::player::da_pl_base_on_status(this, 0xA8);
     let ride_bit = (platform::read_u32(this + 0x10D8) & 2) != 0;
     write_f32(this + 0xEC, read_f32(R2_5928_ZERO));
@@ -30399,7 +30399,7 @@ pub unsafe fn fn_80134ed0(this: usize) {
 /// # Confidence
 /// high - the counters, flag ids, slot offsets and the `5.0` argument are
 /// literal.
-pub unsafe fn fn_80135d30(this: usize) {
+pub unsafe fn d_ac_py_execute_state_kani(this: usize) {
     if d_ac_py_check_enable_throw(this) != 0 {
         d_ac_py_release_carry_actor(this);
         return;
@@ -30427,7 +30427,7 @@ pub unsafe fn fn_80135d30(this: usize) {
     }
     let descriptor =
         D243_PMF_TABLE_80324F70 + platform::read_u32(this + 0x14A4) as usize * 12;
-    let _ = crate::runtime::cpp::fn_802dcbfc(
+    let _ = crate::runtime::cpp::ptmf_scall(
         this,
         crate::runtime::cpp::Descriptor::new(descriptor),
     );
@@ -30468,7 +30468,7 @@ pub unsafe fn fn_80135d30(this: usize) {
 /// # Confidence
 /// high - the five flag ids, the facing source and the animation store are
 /// literal.
-pub unsafe fn fn_80134fe0(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_kani(this: usize) {
     for flag in [0x9Bu32, 0x38, 0x37, 0x19, 0xA8] {
         crate::game::player::da_pl_base_off_status(this, flag);
     }
@@ -30505,7 +30505,7 @@ pub unsafe fn fn_80134fe0(this: usize) {
 ///
 /// # Confidence
 /// high - the two callees and the mode argument are literal.
-pub unsafe fn fn_80139c50(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_cloud(this: usize) {
     crate::game::player::da_pl_base_initialize_state_cloud(this);
     wm_set_mode_byte(this, 6);
 }
@@ -30555,7 +30555,7 @@ pub unsafe fn fn_80139c50(this: usize) {
 ///
 /// # Confidence
 /// high - every mode target, gate, threshold and state store is literal.
-pub unsafe fn fn_80139f30(this: usize) {
+pub unsafe fn d_ac_py_execute_state_cloud(this: usize) {
     if crate::game::player::da_pl_base_update_cloud_move(this) != 0 {
         return;
     }
@@ -30662,7 +30662,7 @@ pub unsafe fn fn_80139f30(this: usize) {
 ///
 /// # Confidence
 /// high - the two modes, the `+0x6F4` guard and both callees are literal.
-pub unsafe fn fn_80139c90(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_cloud(this: usize) {
     crate::game::player::da_pl_base_finalize_state_cloud(this);
     wm_set_mode_byte(this, 0);
     let mode = platform::read_u32(this + 0x14A4);
@@ -30702,7 +30702,7 @@ pub unsafe fn fn_80139c90(this: usize) {
 ///
 /// # Confidence
 /// high - the `lwz`, the `0x50` bound and the sign/borrow pair are literal.
-pub unsafe fn fn_8012bd70(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_wait_frame_count_max(this: usize) -> u32 {
     ((platform::read_u32(this + 0x155C) as i32) >= 0x50) as u32
 }
 
@@ -30744,7 +30744,7 @@ pub unsafe fn fn_8012bd70(this: usize) -> u32 {
 /// # Confidence
 /// high - the four early gates, three event addresses, facing comparison and
 /// `+0x390` slot are literal.
-pub unsafe fn fn_8012bd90(this: usize) -> u32 {
+pub unsafe fn d_ac_py_check_walk_next_action(this: usize) -> u32 {
     // Rust callees run in their own original frames (platform::in_frame):
     // 0x800579C0 (under 0x80057AD0/0x800578D0) leaves the address of a block
     // in its frame at +0x14A0, so the frames must match the original's.
@@ -30837,7 +30837,7 @@ pub unsafe fn fn_8012bd90(this: usize) -> u32 {
 /// (`0x96`/`0x97`/`0x87`/`0x88` for facings `0..3`) and `0x8042D810`
 /// (`0x87`/`0x88` followed by two non-id words); the latter table appears to be
 /// only meaningful for the two low facings, and the code is reproduced as-is.
-pub unsafe fn fn_8012c220(this: usize, arg: u32) {
+pub unsafe fn d_ac_py_set_wait_action_anm(this: usize, arg: u32) {
     if platform::read_u8(W102_SDA_5461) != 0
         && crate::game::player::da_pl_base_is_status(this, 0x75) != 0
     {
@@ -30985,7 +30985,7 @@ pub unsafe fn fn_8012c220(this: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - every threshold, multiplier, input bit and store is literal.
-pub unsafe fn fn_8012bf70(this: usize, arg: u32) {
+pub unsafe fn d_ac_py_set_walk_action_anm(this: usize, arg: u32) {
     // Every product is Broadway's `fmuls` (frA, frC), and every
     // `fcmpo; bc 4,0` keeps the candidate unless it is below (so NaN keeps it).
     let mode = platform::read_u32(this + 0x1090);
@@ -31199,7 +31199,7 @@ pub(crate) unsafe fn d244_vcall_u32_u32_f32x3(
 ///
 /// # Arguments
 /// - `this`: the WorldMap actor.
-/// - `arg`: forwarded unchanged to [`fn_8012c220`].
+/// - `arg`: forwarded unchanged to [`d_ac_py_set_wait_action_anm`].
 ///
 /// # Returns
 /// Nothing.
@@ -31212,11 +31212,11 @@ pub(crate) unsafe fn d244_vcall_u32_u32_f32x3(
 ///
 /// # Confidence
 /// high - the mode word, the delay and the halfword are literal.
-pub unsafe fn fn_8012c980(this: usize, arg: u32) {
+pub unsafe fn d_ac_py_walk_action_init_wait(this: usize, arg: u32) {
     platform::write_u32(this + 0x14A4, 0);
     platform::write_u32(this + 0x14A8, 0x96);
     platform::write_u16(this + 0x2A8C, 8);
-    fn_8012c220(this, arg);
+    d_ac_py_set_wait_action_anm(this, arg);
 }
 
 // ---------------------------------------------------------------------------
@@ -31258,7 +31258,7 @@ pub unsafe fn fn_8012c980(this: usize, arg: u32) {
 /// # Confidence
 /// high - both flags, both halfword offsets, the counter and the animation
 /// arguments are literal.
-pub unsafe fn fn_8012c9b0(this: usize) {
+pub unsafe fn d_ac_py_walk_action_wait(this: usize) {
     // Every step is a virtual call through the actor's vtable at `+0x60`, so the
     // player's own overrides run (direct calls to the base bodies differed).
     if vcall60_0(this, 0x370) == 0 {
@@ -31322,7 +31322,7 @@ pub unsafe fn fn_8012c9b0(this: usize) {
 ///
 /// # Confidence
 /// high - the mode value and the table offset are literal.
-pub unsafe fn fn_8012caf0(this: usize, arg: u32) -> u32 {
+pub unsafe fn d_ac_py_walk_action_init_move(this: usize, arg: u32) -> u32 {
     platform::write_u32(this + 0x14A4, 1);
     vcall60_1(this, 0x37C, arg)
 }
@@ -31361,7 +31361,7 @@ pub unsafe fn fn_8012caf0(this: usize, arg: u32) -> u32 {
 /// # Confidence
 /// high - the two counters, the `0x8000` bit and the `0x80145E40` call are
 /// literal.
-pub unsafe fn fn_8012cb10(this: usize) {
+pub unsafe fn d_ac_py_walk_action_move(this: usize) {
     platform::write_u32(this + 0x1558, 0);
     platform::write_u32(this + 0x155C, 0);
     crate::game::player::da_pl_base_turn_angle(this);
@@ -31407,7 +31407,7 @@ pub unsafe fn fn_8012cb10(this: usize) {
 /// # Confidence
 /// high - the facing load, the `+0x444` slot and the `+0x102` store are
 /// literal.
-pub unsafe fn fn_8012db90(this: usize) {
+pub unsafe fn d_ac_py_set_cancel_crouch(this: usize) {
     let facing = platform::read_u8(this + 0x348) as u32;
     let animation = vcall60_1(this, 0x444, facing);
     platform::write_u16(this + 0x102, animation as u16);
@@ -31450,7 +31450,7 @@ pub unsafe fn fn_8012db90(this: usize) {
 /// high - the mode test, both record addresses and both slot offsets are
 /// literal. medium - `0x80070900` is declared `void` but its `r3` is stored as
 /// the height halfword.
-pub unsafe fn fn_8012aa30(this: usize) {
+pub unsafe fn d_ac_py_set_slip_action(this: usize) {
     let height = d244_call_f64_u32(
         D244_FN_80070900,
         read_f32(this + 0x10C) as f64,
@@ -31505,7 +31505,7 @@ pub unsafe fn fn_8012aa30(this: usize) {
 /// # Confidence
 /// high - the input bit, the `0.1f` threshold and the argument forwarding are
 /// literal.
-pub unsafe fn fn_8012ab80(this: usize, arg: u32) {
+pub unsafe fn d_ac_py_slip_action_move(this: usize, arg: u32) {
     if (platform::read_u32(this + 0x10D4) & 1) != 0
         && read_f32(this + 0x10C).abs() > read_f32(D244_R2_5920_0_1)
     {
@@ -31545,9 +31545,9 @@ pub unsafe fn fn_8012ab80(this: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - both call targets and the action word are literal.
-pub unsafe fn fn_801267d0(this: usize) {
+pub unsafe fn d_ac_py_set_hip_attack_attack_start(this: usize) {
     crate::game::player::da_pl_base_set_hip_attack_attack_start(this);
-    crate::game::player::fn_80057e70(this, 0x104, 0);
+    crate::game::player::da_pl_base_start_sound_player_80057e70(this, 0x104, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -31577,7 +31577,7 @@ pub unsafe fn fn_801267d0(this: usize) {
 ///
 /// # Confidence
 /// high - the flag id, the offset and the comparison are literal.
-pub unsafe fn fn_8013b5b0(this: usize, record: usize) -> u32 {
+pub unsafe fn d_ac_py_is_ride_jr_crown_own(this: usize, record: usize) -> u32 {
     if crate::game::player::da_pl_base_is_status(this, 0x4F) != 0
         && platform::read_u32(this + 0x1008) == platform::read_u32(record)
     {
@@ -31622,7 +31622,7 @@ pub unsafe fn fn_8013b5b0(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the two flag ids, the 12-byte stride, the two float offsets and the
 /// zero third single are literal.
-pub unsafe fn fn_8013b710(this: usize, arg: u32) {
+pub unsafe fn d_ac_py_set_ride_jr_crown_anm(this: usize, arg: u32) {
     if crate::game::player::da_pl_base_is_status(this, 0x4F) == 0
         || crate::game::player::da_pl_base_is_status(this, 0x50) != 0
     {
@@ -31709,7 +31709,7 @@ pub unsafe fn fn_8013b710(this: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - the call target and the `0xC0` displacement are literal.
-pub unsafe fn fn_800e2550(this: usize) -> u32 {
+pub unsafe fn d_ac_py_get_head_top_pos_p(this: usize) -> u32 {
     platform::call1(FUN_80056E30, this as u32).wrapping_add(0xC0)
 }
 
@@ -31782,7 +31782,7 @@ pub unsafe fn fn_801267b0(this: usize) -> u32 {
 /// # Confidence
 /// high - the compensating test and both constants are literal; only the
 /// argument forwarding of `0x3C8` is undocumented, so it is omitted.
-pub unsafe fn fn_8012dd10(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_lift_up(this: usize) -> u32 {
     if vcall60_0(this, 0x3C8) != 0 && platform::read_u32(this + 0x27E0) == 0 {
         1
     } else {
@@ -31839,7 +31839,7 @@ pub unsafe fn fn_80022170(this: usize) -> u32 {
 /// leader through [`d_ac_py_get_ride_player`] and the current link through
 /// `0x8012DBE0`, passing each result to vtable `+0x3E0`.
 ///
-/// The vtable call sites confirm the two-argument shape: `fn_80144d60` calls
+/// The vtable call sites confirm the two-argument shape: `d_ac_py_create` calls
 /// `+0x3D8` with `(2, anim_id)`.
 ///
 /// # Original (untabled)
@@ -31868,7 +31868,7 @@ pub unsafe fn fn_80022170(this: usize) -> u32 {
 /// # Confidence
 /// high - every load, call and branch is literal; the two hand-off arguments
 /// are the exact `r3` results of the two helpers.
-pub unsafe fn fn_80145b50(this: usize, immediate: u32, anim_id: u32) {
+pub unsafe fn d_ac_py_set_star(this: usize, immediate: u32, anim_id: u32) {
     wm_start_anim(this, immediate, anim_id);
     if immediate != 0 {
         return;
@@ -31914,7 +31914,7 @@ pub unsafe fn fn_80145b50(this: usize, immediate: u32, anim_id: u32) {
 /// # Confidence
 /// high - the signed `cmpw`, both id loads and the mirrored tail calls are
 /// literal.
-pub unsafe fn fn_80145df0(this: usize, other: usize) {
+pub unsafe fn d_ac_py_set_virus_star(this: usize, other: usize) {
     if other == 0 {
         return;
     }
@@ -32034,7 +32034,7 @@ pub unsafe fn fn_8002d970(this: usize) -> u32 {
 /// # Confidence
 /// high - the gate, signed comparison and increment are literal; the role of
 /// the byte as an animation counter follows from the neighbouring slots.
-pub unsafe fn fn_800581e0(this: usize, limit: u32) -> u32 {
+pub unsafe fn da_pl_base_calc_star_count(this: usize, limit: u32) -> u32 {
     if vcall60_1(this, 0x3D4, limit) != 0 {
         let current = platform::read_u8(this + 0x1081) as i8;
         if (current as i32) < (limit as i32) {
@@ -32079,7 +32079,7 @@ pub unsafe fn fn_800581e0(this: usize, limit: u32) -> u32 {
 /// # Confidence
 /// high - the tests, flag ids and constants are literal; the "recovery" role
 /// is inferred from the `+0x1074`/`+0x1078` clears in the reset paths.
-pub unsafe fn fn_80146060(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_no_damage(this: usize) -> u32 {
     if (platform::read_u32(this + 0x1074) | platform::read_u32(this + 0x1078)) != 0
         || crate::game::player::da_pl_base_is_demo(this) != 0
         || crate::game::player::da_pl_base_is_demo_type(this, 4) != 0
@@ -32140,7 +32140,7 @@ pub unsafe fn fn_80146060(this: usize) -> u32 {
 // the effect band `FUN_800D8BB0` with its `SDA_5678_WORD` object.
 
 /// `0x80375F70`: the second name token tested through the `+0x1464` record by
-/// [`fn_80126510`]. BSS, installed at start-up.
+/// [`d_ac_py_set_hip_attack_on_enemy`]. BSS, installed at start-up.
 pub(crate) const D246_DATA_80375F70: usize = 0x8037_5F70;
 /// `0x80354690`: 13-word BSS table of action ids, built once by
 /// [`da_pl_base_set_land_se`] from the literals in its body.
@@ -32193,7 +32193,7 @@ pub(crate) const D246_R2_76E4_NEG1_9: usize = SDA2_BASE - 0x76E4;
 /// # Confidence
 /// high - both words, all three slot offsets and the `4`/`0`/`0` effect
 /// arguments are literal. The `extsb` in front of the player byte is reproduced.
-pub unsafe fn fn_801460f0(this: usize, a: u32, b: u32) -> u32 {
+pub unsafe fn d_ac_py_set_damage(this: usize, a: u32, b: u32) -> u32 {
     if platform::read_i32(this + PLAYER_INDEX) != platform::read_i32(this + 0x14E0) {
         return 0;
     }
@@ -32267,7 +32267,7 @@ pub unsafe fn fn_801460f0(this: usize, a: u32, b: u32) -> u32 {
 /// high - both name tokens, both flag ids, the flag set and the three stores are
 /// literal; the branch structure is preserved rather than merged because each
 /// arm repeats the record lookup.
-pub unsafe fn fn_80126510(this: usize, vector: usize) -> u32 {
+pub unsafe fn d_ac_py_set_hip_attack_on_enemy(this: usize, vector: usize) -> u32 {
     let record = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(record, 0x10, DATA_80375E2C as u32) != 0
         && crate::game::player::da_pl_base_is_status(this, 0x1C) != 0
@@ -32326,7 +32326,7 @@ pub unsafe fn fn_80126510(this: usize, vector: usize) -> u32 {
 /// # Confidence
 /// high - the `rlwinm` mask (`0x4000`), both float offsets and the `0x14` byte
 /// are literal.
-pub unsafe fn fn_80146e90(this: usize, first: f32, second: f32) -> u32 {
+pub unsafe fn d_ac_py_set_swim_speed(this: usize, first: f32, second: f32) -> u32 {
     if (platform::read_u32(this + 0x10D4) & 0x4000) == 0 {
         return 0;
     }
@@ -32406,7 +32406,7 @@ pub unsafe fn da_pl_base_set_land_se(this: usize) {
 ///
 /// # Confidence
 /// high - two instructions; the kind immediate is `1`.
-pub unsafe fn fn_80143580(this: usize) {
+pub unsafe fn d_ac_py_set1_up_kinoko_effect(this: usize) {
     d_ac_py_set_follow_effect(this, 1);
 }
 
@@ -32440,7 +32440,7 @@ pub unsafe fn fn_80143580(this: usize) {
 /// # Confidence
 /// high - the requested action `0x36`, the zero second argument and kind `2` are
 /// literal.
-pub unsafe fn fn_80143590(this: usize) {
+pub unsafe fn d_ac_py_set_flag_get_effect(this: usize) {
     let _ = vcall60_2(this, 0x434, 0x36, 0);
     d_ac_py_set_follow_effect(this, 2);
 }
@@ -32479,7 +32479,7 @@ pub unsafe fn fn_80143590(this: usize) {
 /// # Confidence
 /// high - the flag id, both gate bytes, the `<< 5` stride, both bases and the
 /// bias pair were read and are literal.
-pub unsafe fn fn_800576a0(this: usize) {
+pub unsafe fn da_pl_base_set_z_position_800576a0(this: usize) {
     if crate::game::player::da_pl_base_is_status(this, 0x99) != 0 {
         return;
     }
@@ -32501,7 +32501,7 @@ pub unsafe fn fn_800576a0(this: usize) {
 
 /// Sets flag `0x99` and writes `cap - (float)(+0x1036 << 5)` to `+0xB4`.
 ///
-/// The same widening as [`fn_800576a0`], but the base is the incoming single
+/// The same widening as [`da_pl_base_set_z_position_800576a0`], but the base is the incoming single
 /// instead of a constant, and the flag is set rather than tested.
 ///
 /// # Original (untabled)
@@ -32527,7 +32527,7 @@ pub unsafe fn fn_800576a0(this: usize) {
 ///
 /// # Confidence
 /// high - the flag set, the `<< 5` stride and the bias pair are literal.
-pub unsafe fn fn_80057760(this: usize, cap: f32) {
+pub unsafe fn da_pl_base_set_z_position_80057760(this: usize, cap: f32) {
     crate::game::player::da_pl_base_on_status(this, 0x99);
     let countdown = platform::read_u8(this + 0x1036) as u32;
     let scaled = unsigned_to_double(countdown << 5) - read_f64(D246_R2_77C8_BIAS);
@@ -32538,7 +32538,7 @@ pub unsafe fn fn_80057760(this: usize, cap: f32) {
 // 0x80057810 - table slot 268 (vtable +0x430): clear the `0x99` flag
 // ---------------------------------------------------------------------------
 
-/// Clears status flag `0x99`, the counterpart of [`fn_80057760`].
+/// Clears status flag `0x99`, the counterpart of [`da_pl_base_set_z_position_80057760`].
 ///
 /// # Original (untabled)
 /// - Address: `0x80057810`, 8 B (`b 0x80056CB0` at `0x80057814`)
@@ -32561,7 +32561,7 @@ pub unsafe fn fn_80057760(this: usize, cap: f32) {
 ///
 /// # Confidence
 /// high - the flag id and the tail target are literal.
-pub unsafe fn fn_80057810(this: usize) {
+pub unsafe fn da_pl_base_off_z_pos_set_none(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 0x99);
 }
 
@@ -32599,7 +32599,7 @@ pub unsafe fn fn_80057810(this: usize) {
 // conditional branches and intra-function `b` targets are followed, `bl`
 // callees are not, and the walk stops at `bclr`/`bcctr` with LK clear.
 //
-// The dispatcher at slot 276 is the slot 253 gate's counterpart: `fn_801460F0`
+// The dispatcher at slot 276 is the slot 253 gate's counterpart: `d_ac_py_set_damage`
 // is only allowed to post its shared effect when `vcall(actor, 0x450)` answers
 // non-zero, which is exactly this body's `1` return.
 //
@@ -32612,7 +32612,7 @@ pub unsafe fn fn_80057810(this: usize) {
 // and the ride/rider query `D240_FN_8012DBE0`.
 
 /// `0x803767B0` (`W116_MSG_BASE + 0xB90`): message sent by case 7 and by the
-/// "owner is player 0/3 and message is 8" arm of [`fn_801462a0`].
+/// "owner is player 0/3 and message is 8" arm of [`d_ac_py_set_damage2`].
 pub(crate) const D247_MSG_803767B0: usize = 0x8037_67B0;
 /// `0x8037662C` (`W116_MSG_BASE + 0xA0C`): message sent by cases 10, 11 and 18,
 /// and the fallback of the player 0/3 arm.
@@ -32627,7 +32627,7 @@ pub(crate) const D247_MSG_80376470: usize = 0x8037_6470;
 /// `0x4F` is clear.
 pub(crate) const D247_MSG_803763F0: usize = 0x8037_63F0;
 /// `0x80145AC0`: slot-`+0x80`-shaped "switch controller owner" helper. Not in
-/// `functions.tsv`'s translated set yet, so [`fn_801462a0`] calls it by address.
+/// `functions.tsv`'s translated set yet, so [`d_ac_py_set_damage2`] calls it by address.
 pub(crate) const D247_FN_80145AC0: usize = 0x8014_5AC0;
 
 // ---------------------------------------------------------------------------
@@ -32688,7 +32688,7 @@ pub(crate) const D247_FN_80145AC0: usize = 0x8014_5AC0;
 /// # Confidence
 /// high - both call targets, their order and the `+0x43C` slot offset are
 /// literal; only the unused `r5` of the `bcctrl` is left unmodelled.
-pub unsafe fn fn_801473f0(this: usize, value: u32) {
+pub unsafe fn d_ac_py_start_quake_shock(this: usize, value: u32) {
     crate::game::player::da_pl_base_start_quake_shock(this, value);
     let rider = platform::call1(D240_FN_8012DBE0, this as u32) as usize;
     if rider != 0 {
@@ -32703,10 +32703,10 @@ pub unsafe fn fn_801473f0(this: usize, value: u32) {
 /// Posts the per-owner sound through [`crate::game::player::da_pl_base_start_pattern_rumble`] and
 /// then forwards `value` to the rider's vtable slot `+0x440`.
 ///
-/// The sibling of [`fn_801473f0`] one word later in the table: the sound source
+/// The sibling of [`d_ac_py_start_quake_shock`] one word later in the table: the sound source
 /// is the `0x80377C88` object array instead of the `0x800D8BB0` effect call, and
 /// the forwarded slot is `+0x440`. [`da_pl_base_turn_angle`] uses the same `+0x440` word
-/// as its heading producer, and slot `+0x43C` of [`fn_801473f0`] is the pair
+/// as its heading producer, and slot `+0x43C` of [`d_ac_py_start_quake_shock`] is the pair
 /// partner.
 ///
 /// # Original (untabled)
@@ -32737,7 +32737,7 @@ pub unsafe fn fn_801473f0(this: usize, value: u32) {
 /// # Confidence
 /// high - the two call targets and the `+0x440` offset are literal; the record
 /// guards live in the reused [`crate::game::player::da_pl_base_start_pattern_rumble`] body.
-pub unsafe fn fn_80147450(this: usize, value: u32) {
+pub unsafe fn d_ac_py_start_pattern_rumble(this: usize, value: u32) {
     crate::game::player::da_pl_base_start_pattern_rumble(this, value);
     let rider = platform::call1(D240_FN_8012DBE0, this as u32) as usize;
     if rider != 0 {
@@ -32824,7 +32824,7 @@ pub unsafe fn fn_80147450(this: usize, value: u32) {
 /// and `0x100C` offsets are literal. The jump-table arms are read from
 /// `0x803253C0` in `main.elf`; the switch is written as a `match` over the
 /// message number rather than reproducing the computed branch.
-pub unsafe fn fn_801462a0(this: usize, target: usize, message: u32) -> u32 {
+pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u32 {
     if crate::game::player::da_pl_base_is_status(this, 4) != 0
         || crate::game::player::da_pl_base_is_status(this, 6) != 0
         || crate::game::player::da_pl_base_is_status(this, 0x53) != 0
@@ -32957,7 +32957,7 @@ pub unsafe fn fn_801462a0(this: usize, target: usize, message: u32) -> u32 {
 /// # Confidence
 /// high - the query address, the `+0x1090` offset and the compared value `3`
 /// are literal.
-pub unsafe fn fn_8012dd70(this: usize) -> u32 {
+pub unsafe fn d_ac_py_is_carry_mame_player(this: usize) -> u32 {
     let rider = platform::call1(D240_FN_8012DBE0, this as u32) as usize;
     if rider != 0 && platform::read_u32(rider + PLAYER_INDEX) == 3 {
         1
@@ -34190,7 +34190,7 @@ pub(crate) const A248_FN_8012E9A0: usize = 0x8012_E9A0;
 /// `0x8012E940`: shared target of the `0x8012F040`/`0x8012F0D0` forwarders.
 ///
 /// Not in `functions.tsv` and no table word of its own. Its body is now
-/// translated as [`fn_8012e940`]: it calls `0x8012E820(this)`, then **sets**
+/// translated as [`d_ac_py_initialize_throw_common`]: it calls `0x8012E820(this)`, then **sets**
 /// bits `0xAA` and `0x97` through `0x80056C70`. Its neighbour `0x8012E990` is
 /// instead a `b 0x80056CB0` forward with `r4 = 0x18`, which the four
 /// forwarders do not reach.
@@ -34279,7 +34279,7 @@ pub unsafe fn fn_801446a0(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - a single `b` whose displacement is literal.
-pub unsafe fn fn_8012f050(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_throw(this: usize) {
     platform::call1(A248_FN_8012E9A0, this as u32);
 }
 
@@ -34293,7 +34293,7 @@ pub unsafe fn fn_8012f050(this: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x8012F040`, 4 B (`b 0x8012E940`; the next known start
-///   `0x8012F050` is [`fn_8012f050`])
+///   `0x8012F050` is [`d_ac_py_finalize_state_throw`])
 /// - Table: handler value of the `{0xFFFFFFFF, 0x8012F040, 0}` record at
 ///   `0x80325C34` in the `0x80325878` block
 /// - Not in `functions.tsv`; no Ghidra export; no `bl` caller
@@ -34313,7 +34313,7 @@ pub unsafe fn fn_8012f050(this: usize) {
 ///
 /// # Confidence
 /// high - a single `b` whose displacement is literal.
-pub unsafe fn fn_8012f040(this: usize) {
+pub unsafe fn d_ac_py_initialize_state_throw(this: usize) {
     platform::call1(A248_FN_8012E940, this as u32);
 }
 
@@ -34324,7 +34324,7 @@ pub unsafe fn fn_8012f040(this: usize) {
 /// Second four-byte branch to [`A248_FN_8012E9A0`], forwarded unchanged.
 ///
 /// The single word `0x4BFFF8C0` is `b 0x8012E9A0`; the encoding differs from
-/// [`fn_8012f050`] only because the displacement is larger.
+/// [`d_ac_py_finalize_state_throw`] only because the displacement is larger.
 ///
 /// # Original (untabled)
 /// - Address: `0x8012F0E0`, 4 B (`b 0x8012E9A0`; the next known start
@@ -34340,15 +34340,15 @@ pub unsafe fn fn_8012f040(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Identical to [`fn_8012f050`].
+/// Identical to [`d_ac_py_finalize_state_throw`].
 ///
 /// # Safety
 /// `this` must be a live world-map actor with the `+0x14A4` state word.
 ///
 /// # Confidence
 /// high - a single `b` whose displacement is literal and resolves to the same
-/// target as [`fn_8012f050`].
-pub unsafe fn fn_8012f0e0(this: usize) {
+/// target as [`d_ac_py_finalize_state_throw`].
+pub unsafe fn d_ac_py_finalize_state_propel_throw(this: usize) {
     platform::call1(A248_FN_8012E9A0, this as u32);
 }
 
@@ -34359,11 +34359,11 @@ pub unsafe fn fn_8012f0e0(this: usize) {
 /// Second four-byte branch to [`A248_FN_8012E940`], forwarded unchanged.
 ///
 /// The single word `0x4BFFF870` is `b 0x8012E940`; same target as
-/// [`fn_8012f040`].
+/// [`d_ac_py_initialize_state_throw`].
 ///
 /// # Original (untabled)
 /// - Address: `0x8012F0D0`, 4 B (`b 0x8012E940`; the next known start
-///   `0x8012F0E0` is [`fn_8012f0e0`])
+///   `0x8012F0E0` is [`d_ac_py_finalize_state_propel_throw`])
 /// - Table: handler value of the `{0xFFFFFFFF, 0x8012F0D0, 0}` record at
 ///   `0x80325C58` in the `0x80325878` block
 /// - Not in `functions.tsv`; no Ghidra export; no `bl` caller
@@ -34375,15 +34375,15 @@ pub unsafe fn fn_8012f0e0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Identical to [`fn_8012f040`].
+/// Identical to [`d_ac_py_initialize_state_throw`].
 ///
 /// # Safety
 /// `this` must be a live world-map actor accepted by `0x8012E820`.
 ///
 /// # Confidence
 /// high - a single `b` whose displacement is literal and resolves to the same
-/// target as [`fn_8012f040`].
-pub unsafe fn fn_8012f0d0(this: usize) {
+/// target as [`d_ac_py_initialize_state_throw`].
+pub unsafe fn d_ac_py_initialize_state_propel_throw(this: usize) {
     platform::call1(A248_FN_8012E940, this as u32);
 }
 
@@ -34418,7 +34418,7 @@ pub unsafe fn fn_8012f0d0(this: usize) {
 ///
 /// # Confidence
 /// high - five literal instructions with no branches or constants to resolve.
-pub unsafe fn fn_8013ea30(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_demo_in_door(this: usize) {
     platform::write_u32(this + 0x1074, 0);
     platform::write_u32(this + 0x1078, 0);
     platform::write_u32(this + 0x154C, 0);
@@ -34452,7 +34452,7 @@ pub unsafe fn fn_8013ea30(this: usize) {
 ///
 /// # Confidence
 /// high - one `bclr`.
-pub unsafe fn fn_8013edf0(_this: usize) {}
+pub unsafe fn d_ac_py_finalize_state_demo_in_jump(_this: usize) {}
 
 // ---------------------------------------------------------------------------
 // 0x8013EFE0 - record word 0x80325F5C: empty stub
@@ -34481,7 +34481,7 @@ pub unsafe fn fn_8013edf0(_this: usize) {}
 ///
 /// # Confidence
 /// high - one `bclr`.
-pub unsafe fn fn_8013efe0(_this: usize) {}
+pub unsafe fn d_ac_py_finalize_state_demo_in_vine(_this: usize) {}
 
 // ---------------------------------------------------------------------------
 // 0x8013F4C0 - record word 0x80325F80: clear `+0x100C`
@@ -34490,7 +34490,7 @@ pub unsafe fn fn_8013efe0(_this: usize) {}
 /// Zeroes the single state word `+0x100C`.
 ///
 /// `li r0,0` / `stw r0,0x100C(r3)` / `bclr 20,0`. This is the one-store
-/// counterpart of [`fn_8013ea30`] and shares its `+0x100C` target.
+/// counterpart of [`d_ac_py_finalize_state_demo_in_door`] and shares its `+0x100C` target.
 ///
 /// # Original (untabled)
 /// - Address: `0x8013F4C0`, 12 B (`bclr 20,0` at `0x8013F4C8`; the next known
@@ -34513,7 +34513,7 @@ pub unsafe fn fn_8013efe0(_this: usize) {}
 ///
 /// # Confidence
 /// high - three literal instructions.
-pub unsafe fn fn_8013f4c0(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_demo_out_door(this: usize) {
     platform::write_u32(this + 0x100C, 0);
 }
 
@@ -34548,7 +34548,7 @@ pub unsafe fn fn_8013f4c0(this: usize) {
 /// # Confidence
 /// high - the branch and the bit id are literal, and the target is already
 /// owned by `game::player`.
-pub unsafe fn fn_8013df40(this: usize) {
+pub unsafe fn d_ac_py_finalize_state_demo_fall_down(this: usize) {
     crate::game::player::da_pl_base_off_status(this, 0xBB);
 }
 
@@ -34565,7 +34565,7 @@ pub unsafe fn fn_8013df40(this: usize) {
 //
 // ## Consumer (already translated)
 //
-// [`crate::engine::display::fn_80153400`] registers nineteen `daYoshi_c` state
+// [`crate::engine::display::sinit_d_a_yoshi_cpp`] registers nineteen `daYoshi_c` state
 // descriptors. For state `s` it loads the nine words at `0x80326D08 + 0x24*s`
 // (three 12-byte records), names the descriptor with the matching
 // `daYoshi_c::StateID_*` string, installs `&DAT_803271F0`/`&DAT_803271BC` as the
@@ -34643,7 +34643,7 @@ pub unsafe fn fn_8013df40(this: usize) {
 // - `laneB_compare.mjs` - the shared 33 parameter words in the `0x8032594C`
 //   `dAcPy_c` block.
 // - Consumer: `work/ghidra/main-gb/export/80153400_FUN_80153400.c` and
-//   [`crate::engine::display::fn_80153400`].
+//   [`crate::engine::display::sinit_d_a_yoshi_cpp`].
 
 // --- data introduced by this pass ------------------------------------------
 // (none: both bodies reuse [`crate::game::player::da_pl_base_off_status`])
@@ -34657,7 +34657,7 @@ pub unsafe fn fn_8013df40(this: usize) {
 /// First handler of `daYoshi_c::StateID_AloneWait` and the first word of the
 /// `0x80326D0C` run. `0x80056CB0` is
 /// [`crate::game::player::da_pl_base_off_status`], so the eight-byte forwarder becomes a
-/// direct call, exactly like the wave-248 lane A record handler [`fn_8013df40`].
+/// direct call, exactly like the wave-248 lane A record handler [`d_ac_py_finalize_state_demo_fall_down`].
 ///
 /// # Original (untabled)
 /// - Address: `0x8014BBE0`, 8 B (`b 0x80056CB0` at `0x8014BBE4`; the eight
@@ -34737,7 +34737,7 @@ pub unsafe fn fn_8014c400(this: usize) {
 //
 // | field | value |
 // |---|---|
-// | table base (consumer) | `0x80326D08` in [`crate::engine::display::fn_80153400`] |
+// | table base (consumer) | `0x80326D08` in [`crate::engine::display::sinit_d_a_yoshi_cpp`] |
 // | stride per state | `0x24` B = 3 records of 12 B |
 // | records | 57 (19 states x 3) |
 // | extent | `0x80326D08..0x80326FB4`, `0x2AC` B |
@@ -34746,7 +34746,7 @@ pub unsafe fn fn_8014c400(this: usize) {
 // | `key != 0xFFFFFFFF` | `value` is always `0x60`; no code pointer |
 //
 // A record's `value` word sits at `0x80326D08 + 0x24*state + 12*group + 8`.
-// The state order below is the registration order of `fn_80153400`, and the
+// The state order below is the registration order of `sinit_d_a_yoshi_cpp`, and the
 // nineteen `daYoshi_c::StateID_*` strings start at `0x80326FB4` in the same
 // order.
 //
@@ -34791,7 +34791,7 @@ pub unsafe fn fn_8014c400(this: usize) {
 //
 // Every one of the three has exactly **one** literal word in the image - its
 // template word - and **no** `bl`/`b` caller (`work/wave250/laneE_refs.mjs`),
-// so the array is reachable only through the `fn_80153400` template reads.
+// so the array is reachable only through the `sinit_d_a_yoshi_cpp` template reads.
 // The untabled `0x8014ED20` `bcctr` thunk that shares the padded run with the
 // two `EatNone` thunks is **not** a template word: its two literal words are
 // `0x80326C00` and `0x80326C30`, both inside the `0x80326BF0..0x80326C78`
@@ -34800,7 +34800,7 @@ pub unsafe fn fn_8014c400(this: usize) {
 // ## Evidence
 //
 // - Consumer: `work/ghidra/main-gb/export/80153400_FUN_80153400.c` and
-//   [`crate::engine::display::fn_80153400`].
+//   [`crate::engine::display::sinit_d_a_yoshi_cpp`].
 // - `work/wave250/laneE_dis.mjs` / `laneE_disasm.txt` - the 57 record words and
 //   recursive-descent disassembly of the three new bodies and the eleven
 //   getters.
@@ -35008,7 +35008,7 @@ pub unsafe fn fn_8014fee0(object: usize) {
 /// First handler of `dAcPy_c::StateID_DemoFireDown`. The two neighbours in the
 /// state's payload are `0x8013E170` (`fn_8013e170`, 528 B, tabled) and
 /// `0x8013E000` (`fn_8013e000`, 352 B, tabled), so this record is a deliberate
-/// no-op slot, exactly like [`fn_8013edf0`] and [`fn_8013efe0`].
+/// no-op slot, exactly like [`d_ac_py_finalize_state_demo_in_jump`] and [`d_ac_py_finalize_state_demo_in_vine`].
 ///
 /// # Original (untabled)
 /// - Address: `0x8013E160`, 4 B (`bclr 20,0` at `0x8013E160`; the next known
@@ -35032,7 +35032,7 @@ pub unsafe fn fn_8014fee0(object: usize) {
 ///
 /// # Confidence
 /// high - one `bclr`.
-pub unsafe fn fn_8013e160(_this: usize) {}
+pub unsafe fn d_ac_py_finalize_state_demo_fire_down(_this: usize) {}
 
 // ---------------------------------------------------------------------------
 // 0x801406E0 - handler word 0x80326034 (state 49 `DemoCannonWarp`, record 0)
@@ -35068,7 +35068,7 @@ pub unsafe fn fn_8013e160(_this: usize) {}
 ///
 /// # Confidence
 /// high - one `bclr`.
-pub unsafe fn fn_801406e0(_this: usize) {}
+pub unsafe fn d_ac_py_finalize_state_demo_cannon_warp(_this: usize) {}
 
 // ===========================================================================
 // `WM_PLAYER_VTABLE` grid `0x8032679C..0x80326C78` (wave 251, lane B, `_B251`)
@@ -35814,7 +35814,7 @@ pub unsafe fn fn_8011abc0() {
 // controller documented above (`0x80110050..0x80113FA0`). Its install pointer
 // is `0x80323368` - the two zero header words `0x80323368`/`0x8032336C` sit
 // immediately before slot 0, so slot `n` is at virtual offset `0x08 + 4*n`.
-// [`fn_80110170`] materialises the pointer at `0x8011019C..0x801101A8`
+// [`da_en_hatena_balloon_c_class_init`] materialises the pointer at `0x8011019C..0x801101A8`
 // (`lis r4,0x8032` / `addi r4,r4,13160` / `stw r4,96(r27)`) and stores it at
 // `+0x60`. The method array ends at `0x803235E4`; `0x803235E8` opens with
 // thirteen zero words, then a state table of 12-byte `{0xFFFFFFFF, handler, 0}`
@@ -35943,7 +35943,7 @@ pub(crate) unsafe fn c270_vcall_f32_f32_f32(
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller built by [`fn_80110170`].
+/// * `this` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// `1`.
@@ -36055,7 +36055,7 @@ pub unsafe fn fn_801105e0(this: usize) -> u32 {
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller built by [`fn_80110170`].
+/// * `this` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// `1`.
@@ -36198,7 +36198,7 @@ pub unsafe fn fn_801108d0(this: usize) -> u32 {
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
-/// * `this` - course-entry controller built by [`fn_80110170`].
+/// * `this` - course-entry controller built by [`da_en_hatena_balloon_c_class_init`].
 ///
 /// # Returns
 /// Nothing.
@@ -37342,7 +37342,7 @@ pub unsafe fn fn_80108af0(this: usize) {
 ///
 /// # Confidence
 /// high - the register shuffle, the call and the latch store are literal.
-pub unsafe fn fn_80137510(this: usize, event_value: u32) {
+pub unsafe fn d_ac_py_start_quake_action(this: usize, event_value: u32) {
     d_ac_py_set_quake_action_local(this, 0, event_value);
     platform::write_u32(this + 0x14AC, 1);
 }
@@ -37392,7 +37392,7 @@ pub unsafe fn fn_80137510(this: usize, event_value: u32) {
 // twice, `0x8011B8C8`, `0x8011B988`), the six ice texture names
 // `"ice_A1".."ice_C2"` at `0x80323F70..0x80323F9C`, and `"g3d/ice.brres"` at
 // `0x80323FA0`. The object is the same ice-map actor whose archive/model path
-// [`fn_80114c40`] binds through `W94_ICE_80323F88`.
+// [`da_enemy_ice_create_mdl`] binds through `W94_ICE_80323F88`.
 //
 // ## Install site
 //
@@ -38062,7 +38062,7 @@ pub unsafe fn fn_80103b00(this: usize, release: i32) -> usize {
 ///   `0x8012E934..0x8012E940` and the next body starts at `0x8012E990`
 ///   ([`d_ac_py_finalize_throw_common_base`]).
 /// - Reach: two static `b` words enter it, `0x8012F040` and `0x8012F0D0`
-///   (both translated as [`fn_8012f040`]/[`fn_8012f0d0`]); no data word names
+///   (both translated as [`d_ac_py_initialize_state_throw`]/[`d_ac_py_initialize_state_propel_throw`]); no data word names
 ///   it.
 /// - Observed: `stwu r1,-0x10(r1)`; `mflr r0`; `stw r0,0x14(r1)`;
 ///   `stw r31,0x0C(r1)`; `mr r31,r3`; `4BFFFECD bl 0x8012E820`;
@@ -38086,7 +38086,7 @@ pub unsafe fn fn_80103b00(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the refresh call, the two literal bits and their order are literal.
-pub unsafe fn fn_8012e940(this: usize) {
+pub unsafe fn d_ac_py_initialize_throw_common(this: usize) {
     d_ac_py_initialize_throw_common_base(this);
     platform::call2(FUN_80056C70, this as u32, 0xAA);
     platform::call2(FUN_80056C70, this as u32, 0x97);
@@ -38299,7 +38299,7 @@ pub unsafe fn fn_8011c020(object: usize) -> u32 {
 /// # Confidence
 /// high - the load, probe, branch and call are literal; the table word pins the
 /// body to animation state 0.
-pub unsafe fn fn_80136b60(this: usize) {
+pub unsafe fn d_ac_py_tarzan_rope_action_start(this: usize) {
     let controller = platform::read_u32(this + 0x2A64) as usize;
     if platform::call1(0x8016_9020, (controller + 0x28) as u32) != 0 {
         d_ac_py_set_tarzan_rope_action_wait(this);
@@ -38473,7 +38473,7 @@ pub(crate) const E281_G_POOL_5404: usize = SDA_BASE - 0x5404; // 0x8042A27C
 pub(crate) const E281_ADDR_54E2: usize = SDA_BASE - 0x54E2; // 0x8042A19E
 
 /// `0x801051C0`: four-byte jump thunk onto the effect-pool allocator
-/// `0x80105530`, already reconstructed as [`fn_801051c0`].
+/// `0x80105530`, already reconstructed as [`hash_e5_cf6_fd6_8_ec8_e22_a`].
 ///
 /// The Reconstructed Rust wrapper returns `()`, while the shipped allocator
 /// leaves the reserved entry index (or `-1`) in `r3`; the call is therefore
@@ -38641,7 +38641,7 @@ pub(crate) unsafe fn w286_vcall8_0(object: usize, slot: usize) -> u32 {
 ///
 /// The raw body ends with `0x8008F2B0(this + 0xC0)`, whose boolean result stays
 /// in `r3`; both slot-3 bodies test it as "the layout's resource slot is
-/// released". [`crate::render::geometry::fn_80006bf0`] is typed `-> ()`, so the
+/// released". [`crate::render::geometry::d2d_res_acc_mult_loader_c_remove`] is typed `-> ()`, so the
 /// raw address is called to keep the register.
 pub(crate) unsafe fn w286_release_layout(layout: usize) -> u32 {
     platform::call1(W286_FUN_80006BF0, layout as u32)
@@ -38859,7 +38859,7 @@ pub unsafe fn fn_8010c380(this: usize) -> u32 {
 ///
 /// The guard is record `i`'s `+0x304` byte; the insert is the four-byte tail
 /// branch `0x80006EA0 -> 0x80163850` documented in
-/// [`crate::render::geometry::fn_80006ea0`].
+/// [`crate::render::geometry::d2d_multi_c_entry`].
 ///
 /// # Original (untabled)
 /// - Address: `0x8010C420`, 108 B (`bclr 20,0` at `0x8010C488`; four zero
@@ -39224,7 +39224,7 @@ pub unsafe fn fn_8010f860() -> usize {
 //
 // `0x80324770`/`0x80324774` are both zero and `0x80324778..0x80324850` is a
 // fifty-four-word method array. The installed pointer is the header, so the
-// class dispatches through `[[this+0x60] + 8 + 4*slot]`. [`fn_801232b0`]
+// class dispatches through `[[this+0x60] + 8 + 4*slot]`. [`da_ice_ball_c_class_init`]
 // allocates the `0x430`-byte actor, runs the base constructor, and stores
 // `0x80324770` at `+0x60`; it also installs the second table `0x80317860` at
 // `+0x40C`. The block is the WorldMap ice projectile documented in this file
@@ -39234,7 +39234,7 @@ pub unsafe fn fn_8010f860() -> usize {
 //
 // * the header is materialised by `lis r4,0x8032` / `addi r4,r4,0x4770` at
 //   `0x801232D8`/`0x801232E0` and stored with `stw r4,0x60(r31)` at
-//   `0x801232E4` in [`fn_801232b0`];
+//   `0x801232E4` in [`da_ice_ball_c_class_init`];
 // * the preceding data literal is `"Wm_ob_iceattack"` at
 //   `0x80324750..0x80324760`; the same seven-name group starts at
 //   `0x803246E8` (`"Wm_ob_icepoison"`, `"Wm_ob_iceevaporate"`,
@@ -39245,13 +39245,13 @@ pub unsafe fn fn_8010f860() -> usize {
 //   `0x80375AB8`, exactly the fields the wave-66 block documents for this
 //   actor;
 // * slot 16 is a deleting destructor that tears down `+0x3F0` and the base
-//   actor, matching the `0x430`-byte allocation of [`fn_801232b0`].
+//   actor, matching the `0x430`-byte allocation of [`da_ice_ball_c_class_init`].
 //
 // ## Install sites
 //
 // | address | store | value |
 // |---|---|---|
-// | `0x801232E4` | `stw r4,0x60(r31)` | `0x80324770` (in [`fn_801232b0`]) |
+// | `0x801232E4` | `stw r4,0x60(r31)` | `0x80324770` (in [`da_ice_ball_c_class_init`]) |
 // | `0x801232F8` | `stw r3,0x40C(r31)` | `0x80317860` (second table) |
 //
 // The `lis`/`addi` pair is `0x801232D8`/`0x801232E0` (`0x8032` + `0x4770`).
@@ -39447,8 +39447,8 @@ pub unsafe fn fn_80123330(this: usize) -> u32 {
         da_ice_ball_set_delete_effect(this);
         let sound = platform::read_u32(SDA_5920_WORD);
         let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
-        crate::platform::in_frame(0x8006_A4B0, || crate::game::player::fn_8006a4b0(record.as_mut_ptr() as usize, this + 0xAC));
-        crate::platform::in_frame(0x8019_8C30, || crate::audio::ax::fn_80198c30(sound, 617, record.as_ptr() as u32, 0));
+        crate::platform::in_frame(0x8006_A4B0, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(record.as_mut_ptr() as usize, this + 0xAC));
+        crate::platform::in_frame(0x8019_8C30, || crate::audio::ax::snd_objct_cmn_map_start_sound(sound, 617, record.as_ptr() as u32, 0));
         crate::platform::in_frame(0x8016_2510, || crate::resource::registry::f_base_delete_request(this));
         return 0;
     }
@@ -39773,7 +39773,7 @@ pub unsafe fn fn_80123c60(this: usize, source: u32) {
 
 /// `0x802DCA98(base, element_dtor, element_size, count)`: placement-destroy an
 /// array (the counterpart of `0x802DC9A0`, translated as
-/// [`crate::runtime::cpp::fn_802dca98`]).
+/// [`crate::runtime::cpp::destroy_arr`]).
 pub(crate) const W287_FN_802DCA98: usize = 0x802D_CA98;
 
 /// `0x80103220(pool, index)`: submit one active effect slot. Its head is
@@ -41856,7 +41856,7 @@ pub(crate) unsafe fn a288_release_record(record: usize) -> u32 {
 pub unsafe fn fn_8010cb40(this: usize) -> u32 {
     let small_score_manager = DSmallScoreManager::at(this);
     let layout = this + 0x74;
-    if crate::render::geometry::fn_80006be0(layout, W288_ARC_POINT_GET as u32) == 0 {
+    if crate::render::geometry::d2d_res_acc_mult_loader_c_request(layout, W288_ARC_POINT_GET as u32) == 0 {
         return 0;
     }
     for index in 0..30usize {
@@ -41897,7 +41897,7 @@ pub unsafe fn fn_8010cb40(this: usize) -> u32 {
 /// Releases the controller layout, then every record layout, stopping at the
 /// first failure.
 ///
-/// [`crate::render::geometry::fn_80006bf0`] returns `()`, so
+/// [`crate::render::geometry::d2d_res_acc_mult_loader_c_remove`] returns `()`, so
 /// [`w286_release_layout`] is used to keep the `r3` the body tests; the same
 /// applies to each `0x8015F1F0`-style record release, which is the
 /// `0x800C9930(record + 4)` call behind [`a288_release_record`].
@@ -42224,9 +42224,9 @@ pub unsafe fn fn_8010fc10(this: usize, free_base: i32) -> usize {
 /// The byte returned by `owner`'s `+0x6C` virtual is sign-extended
 /// (`lbs`/`extsb`) and used three times: [`crate::game::player::da_py_mng_inc_coin`]
 /// (slot select), [`crate::game::player::da_py_mng_add_score`] (amount `100`) and
-/// [`crate::game::player::fn_80069530`] (the result becomes the fourth argument
+/// [`crate::game::player::d_audio_get_remote_player`] (the result becomes the fourth argument
 /// of the effect call). The actor's `+0xAC` world point is projected through
-/// [`crate::game::player::fn_8006a4b0`] and `0x80198C30` receives
+/// [`crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0`] and `0x80198C30` receives
 /// `(*(0x80429D60), 0x237, point, value)`. Finally the registry walk
 /// [`crate::resource::registry::f_base_delete_request`] runs and `1` is returned.
 ///
@@ -42265,12 +42265,12 @@ pub unsafe fn fn_8010fa80(this: usize, owner: usize) -> u32 {
 
     crate::platform::in_frame(0x8006_0250, || crate::game::player::da_py_mng_inc_coin(slot as u32));
     crate::platform::in_frame(0x8006_0690, || crate::game::player::da_py_mng_add_score(100, slot as u32));
-    let extra = crate::platform::in_frame(0x8006_9530, || crate::game::player::fn_80069530(slot as usize));
+    let extra = crate::platform::in_frame(0x8006_9530, || crate::game::player::d_audio_get_remote_player(slot as usize));
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     let point_addr = point.as_mut_ptr() as usize;
-    crate::platform::in_frame(0x8006_A4B0, || crate::game::player::fn_8006a4b0(point_addr, this + 0xAC));
-    crate::platform::in_frame(0x8019_8C30, || crate::audio::ax::fn_80198c30(
+    crate::platform::in_frame(0x8006_A4B0, || crate::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(point_addr, this + 0xAC));
+    crate::platform::in_frame(0x8019_8C30, || crate::audio::ax::snd_objct_cmn_map_start_sound(
         platform::read_u32(W288_SDA_5920),
         0x237,
         point_addr as u32,
@@ -42379,7 +42379,7 @@ pub unsafe fn fn_8010fb30() {}
 // ===========================================================================
 //
 // `0x8032269C` is the 12-slot vtable installed on every `dGoalManager_c` state
-// record by [`fn_8010b890`] (`0x8010B96C: addi r30,r30,0x269C`, stored at
+// record by [`sinit_d_goal_manager_cpp`] (`0x8010B96C: addi r30,r30,0x269C`, stored at
 // record `+0x00`). The header is `{0, 0}` at `0x8032269C`/`0x803226A0`, the
 // method array is `0x803226A4..0x803226D4` (12 words), and the next word is the
 // data constant `0x02CF02CF`, so the run has no terminator. Slot `n` sits at
@@ -42452,7 +42452,7 @@ pub unsafe fn fn_8010b800(first: u32, second: u32) {
 /// name through vtable slot 6 ([`crate::game::task::fn_8015f920`], the `+0x04`
 /// pointer), trim that after its last `':'`, and return whether the two suffixes
 /// compare equal. This is the same instruction sequence as
-/// [`crate::runtime::cpp::fn_80040800`].
+/// [`crate::runtime::cpp::s_f_state_id_is_same_name`].
 ///
 /// # Original (untabled)
 /// - Address: `0x8010BF90`, 136 B (`0x8010BF90..0x8010C018`; two zero words
@@ -42769,7 +42769,7 @@ pub unsafe fn fn_80103e40() -> usize {
 /// # Confidence
 /// high - the bit id, the guard polarity, the three float operands and both
 /// call targets are literal.
-pub unsafe fn fn_80135ca0(actor: usize) {
+pub unsafe fn d_ac_py_kani_action_hang_up(actor: usize) {
     platform::call2(FUN_80056C70, actor as u32, 0x37);
     let controller = platform::read_u32(actor + 0x2A64) as usize;
     if platform::call1(FUN_80169020, (controller + 0x28) as u32) != 0 {
@@ -42829,7 +42829,7 @@ pub unsafe fn fn_80135ca0(actor: usize) {
 /// # Confidence
 /// high - the two virtual hops, both data addresses, the `eq` polarity and the
 /// post argument are literal.
-pub unsafe fn fn_80137650(this: usize) {
+pub unsafe fn d_ac_py_end_quake_action(this: usize) {
     let record = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(record, 0x10, DATA_803763B0 as u32) != 0 {
         let _ = vcall60_2(this, 0x294, G_80375C2C as u32, 1);

@@ -1,0 +1,105 @@
+{
+  "name": "EGGArcPlayer",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_128",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_130",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 692,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b4",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2bc",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 1220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c4",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 1224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c8",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 1228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4cc",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 1232,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4d0",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 1236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4d4",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}

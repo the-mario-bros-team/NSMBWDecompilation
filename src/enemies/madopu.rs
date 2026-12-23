@@ -29,7 +29,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, the vtable and both calls are literal.
-pub unsafe fn fn_80abd000() -> usize {
+pub unsafe fn da_en_madopu_c_class_init() -> usize {
     let object = call1(FN_801628C0, 0x528) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);

@@ -1,0 +1,14 @@
+{
+  "name": "Obj_802a2940Arg4",
+  "base": null,
+  "size": 140,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "f32",
+      "name": "z_offset"
+    }
+  ]
+}

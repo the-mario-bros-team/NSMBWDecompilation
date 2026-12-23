@@ -1,0 +1,164 @@
+{
+  "name": "HbmMixChannel",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_30"
+    },
+    {
+      "offset": 50,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_32"
+    },
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_34"
+    },
+    {
+      "offset": 54,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_36"
+    },
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_38"
+    },
+    {
+      "offset": 58,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3a"
+    },
+    {
+      "offset": 60,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 62,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3e"
+    },
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_40"
+    },
+    {
+      "offset": 66,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_42"
+    },
+    {
+      "offset": 68,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_44"
+    },
+    {
+      "offset": 70,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_46"
+    },
+    {
+      "offset": 72,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_48"
+    },
+    {
+      "offset": 74,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4a"
+    },
+    {
+      "offset": 90,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5a"
+    },
+    {
+      "offset": 94,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5e"
+    }
+  ]
+}

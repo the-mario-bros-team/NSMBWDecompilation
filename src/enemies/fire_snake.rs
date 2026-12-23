@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase, FireSnakeFirst, FireSnakeSecond, FireSnakeSegment};
+use crate::game::layouts::{AgListNode, AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase, FireSnakeFirst, FireSnakeSecond, FireSnakeSegment};
 
 /// f32 0.0; zero speed, scale and flag words, and the zero used for 0x790 and 0x164
 const ZERO_F32: usize = 0x80B2_CF08;
@@ -1681,7 +1681,7 @@ pub unsafe fn register_fire_snake_states() {
 /// # Confidence
 /// medium - the flow and both string helpers are explicit; the state-name
 /// role is inferred from the FireSnake state table.
-pub unsafe fn da_en_fire_snake_post_delete(object: usize, state_name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_fire_snake_is_same_name(object: usize, state_name: usize) -> bool {
     let mut suffix = state_name as u32;
     let colon = call2(STRRCHR, state_name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1754,7 +1754,7 @@ pub unsafe fn fn_80a5ae30(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is identical to [`fn_80a5ae30`].
-pub unsafe fn da_en_fire_snake_create_80a5ae90(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_fire_snake_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1790,7 +1790,7 @@ pub unsafe fn da_en_fire_snake_create_80a5ae90(state: usize, mode: i32) -> usize
 /// # Confidence
 /// medium - the five-step unrolling is explicit; the predicate's owner is
 /// outside this lane.
-pub unsafe fn fn_80a5afe0(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_fire_snake_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1804,7 +1804,7 @@ pub unsafe fn fn_80a5afe0(node: usize) -> usize {
     if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
         return current;
     }
-    platform::in_frame(crate::platform::rel(0x80A5_AFE0u32), || fn_80a5afe0(AgOwnerChainNode::at(current as usize).owner() as usize))
+    platform::in_frame(crate::platform::rel(0x80A5_AFE0u32), || s_f_state_virtual_id_da_en_fire_snake_super_id(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Allocates and constructs the `0x14E0`-byte `daEnFireSnake_c` actor.
@@ -2237,10 +2237,11 @@ pub unsafe fn fn_80a57810(element: usize) {
         (resource.as_ptr() as *const u32) as u32,
         crate::platform::rel(STR_FIRE_SNAKE_BODY_MODEL) as u32,
     );
+    let list_node = AgListNode::at(node as usize);
     let model = if node == 0 {
         0
     } else {
-        platform::read_u32(node as usize + 0xC)
+        list_node.next()
     };
 
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 52]);
@@ -2741,10 +2742,11 @@ pub unsafe fn fn_80a580b0(actor: usize) {
         (resource.as_ptr() as *const u32) as u32,
         crate::platform::rel(STR_SKL_ROOT) as u32,
     );
+    let list_node = AgListNode::at(node as usize);
     let root = if node == 0 {
         0
     } else {
-        platform::read_u32(node as usize + 0xC)
+        list_node.next()
     };
 
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 52]);
@@ -2980,7 +2982,7 @@ pub unsafe fn fn_80a58410(actor: usize) {
     let act = DActor::at(actor);
     let mut pair = 0;
     while pair < 2 {
-        let element = actor + 0x7B8 + pair * 0x4C0;
+        let element = actor + crate::game::layouts::DaEnFireSnake::OFFSET_CHAIN + pair * 0x4C0;
         let segment = FireSnakeSegment::at(element as usize);
 
         let first = actor + (pair * 2 + 1) * 0x40;
@@ -3226,7 +3228,7 @@ pub unsafe fn fn_80a58870(actor: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_fire_snake_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_fire_snake_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -3252,7 +3254,7 @@ pub unsafe fn da_en_fire_snake_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_fire_snake_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_fire_snake_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -164,12 +164,12 @@ pub unsafe fn fn_80a570a0(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - only the argument reshuffle is certain.
-pub unsafe fn fn_80a571c0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_fire_bar_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, identical to [`fn_80a571c0`].
+/// Second argument-swapping forwarder, identical to [`s_f_state_id_da_en_fire_bar_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a571f0` at `0x80A571F0` (48 bytes)
@@ -187,8 +187,8 @@ pub unsafe fn fn_80a571c0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a571c0`]; only the address differs.
-pub unsafe fn fn_80a571f0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_fire_bar_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_fire_bar_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

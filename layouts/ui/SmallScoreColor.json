@@ -1,0 +1,32 @@
+{
+  "name": "SmallScoreColor",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_18"
+    },
+    {
+      "offset": 26,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1a"
+    },
+    {
+      "offset": 28,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 30,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e"
+    }
+  ]
+}

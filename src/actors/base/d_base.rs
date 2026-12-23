@@ -190,7 +190,7 @@ pub unsafe fn d_base_search_base_by_prof_name(key: u32, previous: u32) -> u32 {
 /// # Confidence
 /// high - three literal instructions around one call; the `rlwinm
 /// r0,r0,1,31,31` fold is the same word the module already reads as
-/// `(x.wrapping_neg() | x) >> 31` in `fn_802756b0`.
+/// `(x.wrapping_neg() | x) >> 31` in `nw4r_snd_sound_archive_is_available`.
 pub unsafe fn d_base_pre_create() -> u32 {
     let value = crate::resource::registry::f_base_pre_create();
     (value.wrapping_neg() | value) >> 31

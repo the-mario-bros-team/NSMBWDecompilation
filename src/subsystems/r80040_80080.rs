@@ -10,26 +10,26 @@
 //!
 //! | Address | Function | New home |
 //! |---|---|---|
-//! | `0x80040540` | `fn_80040540` | [`crate::runtime::cpp`] |
-//! | `0x800405A0` | `fn_800405a0` | [`crate::runtime::cpp`] |
-//! | `0x80040720` | `fn_80040720` | [`crate::runtime::cpp`] |
-//! | `0x80040800` | `fn_80040800` | [`crate::runtime::cpp`] |
-//! | `0x800408C0` | `fn_800408c0` | [`crate::runtime::cpp`] |
-//! | `0x800483F0` | `fn_800483f0` | [`crate::runtime::cpp`] (appended) |
+//! | `0x80040540` | `s_f_state_id_destruct` | [`crate::runtime::cpp`] |
+//! | `0x800405A0` | `s_f_state_virtual_id_destruct` | [`crate::runtime::cpp`] |
+//! | `0x80040720` | `s_f_state_virtual_id_super_id` | [`crate::runtime::cpp`] |
+//! | `0x80040800` | `s_f_state_id_is_same_name` | [`crate::runtime::cpp`] |
+//! | `0x800408C0` | `s_f_state_id_execute_state_08c0` | [`crate::runtime::cpp`] |
+//! | `0x800483F0` | `s_lib_calc_timer` | [`crate::runtime::cpp`] (appended) |
 //! | `0x80048C40` | `da_pl_base_set_vs_pl_hip_attack_effect` | [`crate::game::player`] |
 //! | `0x8004B160` | `da_pl_base_check_saka_reverse` | [`crate::game::player`] |
 //! | `0x8004B1A0` | `da_pl_base_is_saka` | [`crate::game::player`] |
 //! | `0x8004B1C0` | `da_pl_base_is_slip_saka` | [`crate::game::player`] |
 //! | `0x8004B520` | `da_pl_base_get_saka_stop_accele` | [`crate::game::player`] |
 //! | `0x8004BF00` | `da_pl_base_get_power_change_type` | [`crate::game::player`] |
-//! | `0x8004BF80` | `fn_8004bf80` | [`crate::game::player`] |
+//! | `0x8004BF80` | `hash_40536_d1_e_9_e6_f1_c48` | [`crate::game::player`] |
 //! | `0x8004CD20` | `da_pl_base_set_sand_funsui_land_effect` | [`crate::game::player`] |
-//! | `0x8004DE30` | `fn_8004de30` | [`crate::runtime::cpp`] (appended) |
-//! | `0x80041C00` | `fn_80041c00` | [`crate::game::actors::dokan`] |
-//! | `0x80041D40` | `fn_80041d40` | [`crate::game::actors::dokan`] |
-//! | `0x80042350` | `fn_80042350` | [`crate::game::actors::dokan`] |
-//! | `0x80042970` | `fn_80042970` | [`crate::game::actors::dokan`] |
-//! | `0x80042A70` | `fn_80042a70` | [`crate::game::actors::dokan`] |
+//! | `0x8004DE30` | `da_pl_base_is_demo_mode` | [`crate::runtime::cpp`] (appended) |
+//! | `0x80041C00` | `da_fly_dokan_create` | [`crate::game::actors::dokan`] |
+//! | `0x80041D40` | `da_fly_dokan_create_mdl` | [`crate::game::actors::dokan`] |
+//! | `0x80042350` | `da_fly_dokan_fly` | [`crate::game::actors::dokan`] |
+//! | `0x80042970` | `da_ice_ashiba_base_do_delete` | [`crate::game::actors::dokan`] |
+//! | `0x80042A70` | `da_kawanagare_obj_create` | [`crate::game::actors::dokan`] |
 //!
 //! # Why the file is empty
 //!

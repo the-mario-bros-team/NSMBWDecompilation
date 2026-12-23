@@ -17,7 +17,7 @@ use crate::ui::hud::*;
 /// - observed: the `blr` is at `0x8003C04C`, so the real extent is `0x3C`
 ///   (60 bytes) and `functions.tsv` counts four alignment bytes.
 /// - observed: byte-identical to `FUN_8015F800` at `0x8015F800` (already
-///   translated in this module as [`fn_80030e90`]'s callee), which the
+///   translated in this module as [`s_f_state_virtual_id_da_en_jimen_pakkun_base_destruct`]'s callee), which the
 ///   neighbouring release wrappers use; only the address differs.
 ///
 /// # Arguments
@@ -32,7 +32,7 @@ use crate::ui::hud::*;
 ///
 /// # Confidence
 /// high - both guards, the free call and the returned `r3` are literal.
-pub unsafe fn fn_8003c010(ptr: usize, size: i32) -> usize {
+pub unsafe fn non_unique_fumi_check_destruct(ptr: usize, size: i32) -> usize {
     if ptr != 0 && size > 0 {
         platform::call1(FN_802B9280, p32(ptr));
     }

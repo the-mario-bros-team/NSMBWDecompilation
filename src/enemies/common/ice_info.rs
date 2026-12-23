@@ -33,7 +33,7 @@ use crate::ui::hud::*;
 /// # Confidence
 /// high - both guards, the `r3`/`r4` operands and the preserved return are
 /// literal.
-pub unsafe fn fn_80024c20(this: usize, count: i32) -> usize {
+pub unsafe fn d_ice_info_destruct(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call2(FN_802B9280, p32(this), count as u32);
     }

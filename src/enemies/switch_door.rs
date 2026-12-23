@@ -10,7 +10,7 @@ use crate::game::enemies::*;
 
 /// Allocates the `0x5E0`-byte actor and installs class vtable `0x80B675AC`.
 ///
-/// Follows the same skeleton as [`fn_80b08730`] but with one `+0x584` holder
+/// Follows the same skeleton as [`da_en_super_big_pile_left_c_class_init`] but with one `+0x584` holder
 /// instead of the `+0x594`/`+0x5C4` pair. The class word is first written as
 /// `0x80303658`, then replaced by the final `0x80B675AC`.
 ///
@@ -31,7 +31,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the size, both vtable words and every store are literal.
-pub unsafe fn fn_80b0a410() -> usize {
+pub unsafe fn da_en_switch_door_c_class_init() -> usize {
     let object = call1(FN_801628C0, 0x5E0) as usize;
     if object != 0 {
         call1(FN_80094E80, object as u32);

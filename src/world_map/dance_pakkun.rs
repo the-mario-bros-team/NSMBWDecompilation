@@ -115,7 +115,7 @@ pub unsafe fn da_wm_dance_pakkun_ctor(plant: usize) -> usize {
 ///
 /// # Confidence
 /// high - the order of the seven releases and the final free are literal.
-pub unsafe fn fn_80761b40(plant: usize, free: i32) -> usize {
+pub unsafe fn da_wm_dance_pakkun_dtor(plant: usize, free: i32) -> usize {
     let demo = DWmDemoActor::at(plant);
     abi_call2!(ANM_TEX_SRT_DT, plant + 0x28C, 0xFFFF_FFFF);
     // observed: the export's `plant + 0x264 != 0` test is always true; the
@@ -421,7 +421,7 @@ pub unsafe fn da_wm_dance_pakkun_calc_model() {}
 /// Only the roles of `0x80168080`/`0x801680C0` (clip frame and clip progress)
 /// are inferred from their other call sites; `0x8042DCDC` is a main.dol float
 /// that cannot be read from the REL and is therefore loaded at run time.
-pub unsafe fn fn_80762010(this: usize, part: usize) {
+pub unsafe fn da_wm_dance_pakkun_calc_model_80762010(this: usize, part: usize) {
     let dance_pakkun = DaWmDancePakkun::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);

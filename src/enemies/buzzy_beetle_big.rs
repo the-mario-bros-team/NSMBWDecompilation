@@ -403,7 +403,7 @@ pub unsafe fn fn_80a14580(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a146a0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_big_met_execute_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
@@ -428,7 +428,7 @@ pub unsafe fn fn_80a146a0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a146d0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_big_met_finalize_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

@@ -251,7 +251,7 @@ pub unsafe fn fn_80a32d90(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn fn_80a32eb0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_chikuwa_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -274,8 +274,8 @@ pub unsafe fn fn_80a32eb0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a32eb0`].
-pub unsafe fn fn_80a32ee0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_chikuwa_execute_state`].
+pub unsafe fn s_f_state_id_da_en_chikuwa_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

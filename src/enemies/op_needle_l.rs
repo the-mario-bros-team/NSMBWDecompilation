@@ -37,7 +37,7 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, every offset, both vtable stores and the node address are
 /// literal in the export.
-pub unsafe fn fn_80ad6380() -> usize {
+pub unsafe fn da_en_op_needle_l_c_class_init() -> usize {
     let actor = call1(EN80_FN_801628C0, 0x4D40) as usize;
     if actor != 0 {
         call1(EN80_FN_80094E80, actor as u32);

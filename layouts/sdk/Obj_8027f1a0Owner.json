@@ -1,0 +1,20 @@
+{
+  "name": "Obj_8027f1a0Owner",
+  "base": null,
+  "size": 332,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 260,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_104"
+    },
+    {
+      "offset": 328,
+      "size": 4,
+      "type": "u32",
+      "name": "active_count"
+    }
+  ]
+}

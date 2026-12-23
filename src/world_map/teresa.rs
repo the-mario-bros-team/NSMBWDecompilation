@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, RetResMdlGetResNode8023b300, WmTeresaUnk430, WmTeresaUnk434};
 use super::engine::*;
 
 /// `"skl_root"`
@@ -211,8 +211,9 @@ pub unsafe fn fn_80783540(actor: usize) {
 pub unsafe fn fn_80783890(out: *mut f32, actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     let model = teresa.unk_430() as usize;
-    let x = platform::read_f32(model + 0xAC);
-    let z = platform::read_f32(model + 0xB4) - platform::read_f32(crate::platform::rel(0x8081_87C0));
+    let model_obj = WmTeresaUnk430::at(model);
+    let x = model_obj.unk_ac();
+    let z = model_obj.unk_b4() - platform::read_f32(crate::platform::rel(0x8081_87C0));
     let y = platform::read_f32(teresa.unk_430() as usize + 0xB0)
         + platform::read_f32(crate::platform::rel(0x8081_87BC));
     platform::write_f32(out as usize, x);
@@ -386,10 +387,11 @@ pub unsafe fn fn_80783400(actor: usize) {
 pub unsafe fn fn_807836f0(actor: usize, _unused: u32, node: usize, resource: usize) {
     let fbase = FBase::at(actor);
     let root = abi_call1!(RES_MDL_GET_RES_NODE_8023B300, resource) as usize;
-    let node_base = if platform::read_u32(root + 8) == 0 {
+    let root_obj = RetResMdlGetResNode8023b300::at(root);
+    let node_base = if root_obj.unk_8() == 0 {
         0
     } else {
-        root + platform::read_u32(root + 8) as usize
+        root + root_obj.unk_8() as usize
     };
     if abi_call2!(0x802E_1AB4, node_base, crate::platform::rel(STR_SKL_ROOT)) == 0 {
         let state = fbase.params() as usize;
@@ -515,16 +517,17 @@ pub unsafe fn fn_807839d0(actor: usize) {
         }
         6 => {
             let model = teresa.unk_430() as usize;
+    let model_obj = WmTeresaUnk430::at(model);
             let mut offset = crate::platform::GuestLocal::new( [
-                platform::read_f32(model + 0xAC),
-                platform::read_f32(model + 0xB0),
-                platform::read_f32(model + 0xB4),
+                model_obj.unk_ac(),
+                model_obj.unk_b0(),
+                model_obj.unk_b4(),
             ]);
             // f1 = model x - actor x, f2 = model z - actor z (0x80783B88..0x80783BD4).
             let atan2s = crate::platform::guest_fn!(0x8016_11C0, fn(f32, f32) -> u32);
             let angle = atan2s(
-                platform::read_f32(model + 0xAC) - body.pos().x(),
-                platform::read_f32(model + 0xB4) - body.pos().z(),
+                model_obj.unk_ac() - body.pos().x(),
+                model_obj.unk_b4() - body.pos().z(),
             ) as i16;
             teresa.set_unk_438(angle as i32 / platform::read_u16(crate::platform::rel(0x8081_87C4)) as i16 as i32);
             teresa.set_unk_43c(platform::read_u16(crate::platform::rel(0x8081_87C4)) as i16 as i32);
@@ -1082,8 +1085,9 @@ pub unsafe fn da_wm_teresa_calc_model(this: usize) {
             teresa.set_unk_440(0);
         }
         let source = teresa.unk_434() as usize;
+    let source_obj = WmTeresaUnk434::at(source);
         let x = body.pos().x();
-        let y = body.pos().y() + platform::read_f32(source + 0xC);
+        let y = body.pos().y() + source_obj.unk_c();
         let z = body.pos().z();
         let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
         let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
@@ -1140,7 +1144,7 @@ pub unsafe fn da_wm_teresa_calc_model(this: usize) {
 /// # Confidence
 /// high - the vtable constant, the slot offset, all four array descriptors and
 /// the free guard are literal.
-pub unsafe fn fn_80782c40(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_teresa_dtor(this: usize, free: i32) -> usize {
     let teresa = DaWmTeresa::at(this);
     let demo = DWmDemoActor::at(this);
     if this != 0 {

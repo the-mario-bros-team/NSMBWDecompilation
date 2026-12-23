@@ -1,0 +1,44 @@
+{
+  "name": "Obj_8011d720",
+  "base": null,
+  "size": 1468,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "f32",
+      "name": "scroll_x"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "f32",
+      "name": "scroll_y"
+    },
+    {
+      "offset": 1356,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_54c"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_550"
+    },
+    {
+      "offset": 1460,
+      "size": 4,
+      "type": "f32",
+      "name": "max_x"
+    },
+    {
+      "offset": 1464,
+      "size": 4,
+      "type": "f32",
+      "name": "max_y"
+    }
+  ]
+}

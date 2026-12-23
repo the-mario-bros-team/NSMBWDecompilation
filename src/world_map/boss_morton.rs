@@ -42,9 +42,9 @@ pub unsafe fn fn_8078bc10(this: usize, arg: u32) -> u32 {
     }
 }
 
-/// Releases a destroyed object of the same class as [`fn_8078b620`].
+/// Releases a destroyed object of the same class as [`da_wm_boss_larry_dtor`].
 ///
-/// Byte-identical to [`fn_8078b620`]; see that body for the shared semantics.
+/// Byte-identical to [`da_wm_boss_larry_dtor`]; see that body for the shared semantics.
 ///
 /// # Original
 /// - Ghidra: `FUN_8078bc80` at `0x8078BC80` (88 bytes)
@@ -59,16 +59,16 @@ pub unsafe fn fn_8078bc10(this: usize, arg: u32) -> u32 {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Calls [`fn_80787ae0`]`(object, 0)` and, when `free > 0`, `0x80162920`.
+/// Calls [`da_wm_boss_base_dtor`]`(object, 0)` and, when `free > 0`, `0x80162920`.
 ///
 /// # Safety
 /// `object` must be null or a live object of the matching class.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_8078b620`].
-pub unsafe fn fn_8078bc80(object: usize, free: i32) -> usize {
+/// high - the body is byte-identical to [`da_wm_boss_larry_dtor`].
+pub unsafe fn da_wm_boss_morton_dtor(object: usize, free: i32) -> usize {
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || da_wm_boss_base_dtor(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }

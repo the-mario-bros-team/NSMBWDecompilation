@@ -1,0 +1,14 @@
+{
+  "name": "Obj_lane_p67_refresh_one",
+  "base": null,
+  "size": 13,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c"
+    }
+  ]
+}

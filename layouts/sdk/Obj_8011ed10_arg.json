@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8011ed10_arg",
+  "base": null,
+  "size": 100,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    }
+  ]
+}

@@ -213,7 +213,7 @@ pub unsafe fn da_ice_enlarge_bgc(value: u32) {
 /// `0x80162590` must return a live object.
 ///
 /// # Confidence
-/// high - the operand order matches [`fn_80114fc0`] and the export exactly.
+/// high - the operand order matches [`da_enemy_ice_update_pos`] and the export exactly.
 pub unsafe fn da_ice_enemy_attach(object: usize) {
     let ice = DaIce::at(object);
     let target = call0_u32(FUN_80162590) as usize;
@@ -2906,7 +2906,7 @@ pub unsafe fn da_ice_create(object: usize) -> u32 {
 
 /// Binds the second ice archive/model/layout variant into an object.
 ///
-/// Same sequence as [`fn_80114c40`] but with the `0x80323F70`/`0x80323F88`
+/// Same sequence as [`da_enemy_ice_create_mdl`] but with the `0x80323F70`/`0x80323F88`
 /// `ice_A1` tables, a `0x24` record size and the `r13 - 0x6328` variant table.
 ///
 /// # Original

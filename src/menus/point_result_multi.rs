@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultMulti};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{PointResultMultiRecord};
 
 
 /// Constructs a `dPointResultDateFileFree_c` object in place.
@@ -1152,15 +1153,16 @@ pub unsafe fn point_result_multi_execute_state_ranking_window_on_stage_end_wait(
         for slot_offset in [0x7E0usize, 0x81C] {
             let record =
                 screen + platform::read_i32(table + offset + slot_offset) as usize * 4;
-            if platform::read_i32(record + 0x92C) == 0 {
-                let next = platform::read_f32(record + 0x940) - step;
-                platform::write_f32(record + 0x940, next);
+                let record_view = PointResultMultiRecord::at(record);
+            if record_view.unk_92c() == 0 {
+                let next = record_view.unk_940() - step;
+                record_view.set_unk_940(next);
                 if next < floor {
-                    platform::write_f32(record + 0x940, floor);
+                    record_view.set_unk_940(floor);
                     landed += 1;
                 }
             } else {
-                platform::write_i32(record + 0x92C, platform::read_i32(record + 0x92C) - 1);
+                record_view.set_unk_92c(record_view.unk_92c() - 1);
             }
         }
         offset += 0x78;
@@ -1561,7 +1563,8 @@ pub unsafe fn fn_8063ba50(screen: usize) {
     for slot in 0..4usize {
         let index = platform::read_i32(table + slot * 0x1C + 0x2E0);
         let record = platform::read_u32(table + index as usize * 4 + 0x24C) as usize;
-        if platform::read_u8(record + 0xBB) & 1 == 0 {
+        let record_view = PointResultMultiRecord::at(record);
+        if record_view.unk_bb() & 1 == 0 {
             continue;
         }
         let pane = platform::read_u32(
@@ -1570,10 +1573,10 @@ pub unsafe fn fn_8063ba50(screen: usize) {
         ordinal += 1;
         let x = platform::read_f32(pane + 0x90);
         let offset = platform::read_f32(screen + index as usize * 4 + 0x940);
-        platform::write_f32(record + 0x2C, x + offset);
+        record_view.set_unk_2c(x + offset);
         // observed: the word at pane+0xA0 is copied bit-for-bit (lwz/stw).
-        platform::write_u32(record + 0x30, platform::read_u32(pane + 0xA0));
-        platform::write_f32(record + 0x34, 0.0);
+        record_view.set_unk_30(f32::from_bits(platform::read_u32(pane + 0xA0)));
+        record_view.set_unk_34(0.0);
     }
     let source = point_result_multi.unk_274() as usize;
     platform::write_u8(
@@ -1630,7 +1633,8 @@ pub unsafe fn fn_8063b900(screen: usize) {
     for slot in 0..4usize {
         let index = platform::read_i32(table + slot * 0x3C + 0x7E0);
         let record = platform::read_u32(table + index as usize * 4 + 0x6EC) as usize;
-        if platform::read_u8(record + 0xBB) & 1 == 0 {
+        let record_view = PointResultMultiRecord::at(record);
+        if record_view.unk_bb() & 1 == 0 {
             continue;
         }
         let pane = platform::read_u32(
@@ -1639,11 +1643,11 @@ pub unsafe fn fn_8063b900(screen: usize) {
         ordinal += 1;
         let x = platform::read_f32(pane + 0x90);
         let offset = platform::read_f32(screen + index as usize * 4 + 0x940);
-        platform::write_f32(record + 0x2C, x + offset);
+        record_view.set_unk_2c(x + offset);
         // observed: `lwz`/`stw` stage the word at pane+0xA0 through the frame
         // and `lfs`/`stfs` store it as an `f32`, i.e. a bit-for-bit copy.
-        platform::write_f32(record + 0x30, platform::read_f32(pane + 0xA0));
-        platform::write_f32(record + 0x34, 0.0);
+        record_view.set_unk_30(platform::read_f32(pane + 0xA0));
+        record_view.set_unk_34(0.0);
     }
     let source = point_result_multi.unk_274() as usize;
     // observed: the tail re-loads `*(screen + 0x244)`; nothing writes it in

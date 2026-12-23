@@ -10,8 +10,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
-use crate::game::layouts::{DWCamera, DWmDemoActor, FBase};
 
 
 /// Constructs the object registered at `0x8042A284` (the player class).
@@ -158,7 +158,7 @@ pub unsafe fn d_wcamera_ctor(this: usize) -> usize {
 /// high - the only merge is the second `cmpwi r30,0`, which re-tests the same
 /// register already proven non-zero at `0x807BE6B8`, so it is folded; the
 /// destructor arguments `12`/`4` are the literal `li r5,12` / `li r6,4`.
-pub unsafe fn fn_807be6b0(this: usize, flag: i32) -> usize {
+pub unsafe fn d_w_camera_dtor(this: usize, flag: i32) -> usize {
     let demo = DWmDemoActor::at(this);
     if this == 0 {
         return this;
@@ -931,11 +931,12 @@ pub unsafe fn fn_807bf760(this: usize) {
     }
 
     let target = abi_call1!(F_MANAGER_SEARCH_BASE_BY_ID, camera.unk_5f0() as u32) as usize;
+    let target_obj = RetFManagerSearchBaseById::at(target);
     if target != 0 {
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_f32(target + 0xAC),
-            platform::read_f32(target + 0xB0),
-            platform::read_f32(target + 0xB4),
+            target_obj.unk_ac(),
+            target_obj.unk_b0(),
+            target_obj.unk_b4(),
         ]);
         let offset = (camera.unk_5f4() as u32) as usize;
         if offset != 0 {
@@ -1014,6 +1015,7 @@ pub unsafe fn fn_807bf860(this: usize) {
 
     if (camera.unk_5f4() as u32) != 0 {
         let anchor = camera.unk_71c() as usize;
+    let anchor_obj = WCameraUnk71c::at(anchor);
         let distance = if anchor == 0 {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
@@ -1027,8 +1029,8 @@ pub unsafe fn fn_807bf860(this: usize) {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
                 platform::read_f32(anchor),
-                platform::read_f32(anchor + 4),
-                platform::read_f32(anchor + 8),
+                anchor_obj.unk_4(),
+                anchor_obj.unk_8(),
                 (this + 0x4BC) as u32,
                 camera.unk_5f4() as u32,
             )
@@ -1295,8 +1297,9 @@ pub unsafe fn fn_807bfc20(this: usize) {
     }
 
     let target = abi_call1!(F_MANAGER_SEARCH_BASE_BY_ID, camera.unk_5f0() as u32) as usize;
+    let target_obj = RetFManagerSearchBaseById::at(target);
     if (camera.unk_5f4() as u32) != 0 {
-        let value = platform::read_f32(target + 0x10C);
+        let value = target_obj.unk_10c();
         let (rate, step) = if platform::read_f32(crate::platform::rel(0x807D_0B10)) < value.abs() {
             (value, platform::read_f32(crate::platform::rel(0x807D_0AF0)) * value) // (value, 0.1 * value)
         } else {
@@ -1371,6 +1374,7 @@ pub unsafe fn fn_807bfd00(this: usize) {
 
     if (camera.unk_5f4() as u32) != 0 {
         let target = camera.unk_71c() as usize;
+    let target_obj = WCameraUnk71c::at(target);
         let mut anchor = crate::platform::GuestLocal::new( [
             camera.unk_610(),
             camera.unk_614(),
@@ -1389,8 +1393,8 @@ pub unsafe fn fn_807bfd00(this: usize) {
             call_f32x3_u32x2_f64(
                 0x8016_0AE0,
                 platform::read_f32(target),
-                platform::read_f32(target + 4),
-                platform::read_f32(target + 8),
+                target_obj.unk_4(),
+                target_obj.unk_8(),
                 (this + 0x4BC) as u32,
                 anchor.as_mut_ptr() as u32,
             )
@@ -1535,7 +1539,9 @@ pub unsafe fn fn_807bfe20(this: usize) {
 pub unsafe fn fn_807bffa0(this: usize) -> u32 {
     let camera_view = DWCamera::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
+    let world_scene = SceneA18C::at(scene);
     let controller = platform::read_u32(0x8042_A1A0) as usize;
+    let wm_player = DaWmPlayer::at(controller);
     let plus = platform::read_f32(crate::platform::rel(0x807D_0B30)); // 99999.0
     let minus = platform::read_f32(crate::platform::rel(0x807D_0B34)); // -99999.0
     let zero = platform::read_f32(crate::platform::rel(0x807D_0A6C));
@@ -1555,7 +1561,7 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
     camera_view.set_unk_69c(zero);
 
     // observed: area record stride 0x16518, slot count at +0x33A0.
-    let area = scene + platform::read_i32(scene + 0x338C) as usize * 0x16518;
+    let area = scene + world_scene.unk_338c() as usize * 0x16518;
     let count = platform::read_i32(area + 0x33A0);
     for index in 0..count.max(0) as usize {
         if abi_call2!(crate::platform::rel(0x807C_0B20), this, index as u32) != 0 {
@@ -1572,14 +1578,15 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
 
     if abi_call1!(crate::platform::rel(0x807C_13A0), this) != 0 {
         // observed: the camera record uses the 0xBF8 stride, not 0x16518.
-        let camera = scene + platform::read_i32(scene + 0x338C) as usize * 0xBF8 + 0x1A0;
+        let camera = scene + world_scene.unk_338c() as usize * 0xBF8 + 0x1A0;
         let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
         let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x800F_1040, camera, origin.as_mut_ptr() as u32);
         abi_call2!(0x800F_1160, camera, probe.as_mut_ptr() as u32);
         abi_call2!(crate::platform::rel(0x807C_0330), this, probe.as_ptr() as u32);
-        let display = platform::read_u32(controller + 0x29C) as usize;
-        let kind = platform::read_u32(display + 8);
+        let display = wm_player.unk_29c() as usize;
+        let display_obj = WmPlayerUnk29c::at(display);
+        let kind = display_obj.unk_8();
         if kind == 2 || kind == 4 {
             // observed: raw `lfs 84(r1)` / `lfs 72(r1)` - the second component
             // of each probe vector.
@@ -1602,8 +1609,9 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
     camera_view.set_unk_684(camera_view.unk_66c().to_bits());
 
     // observed: display object - its vtable pointer lives at `display + 4`.
-    let display = platform::read_u32(controller + 0x29C) as usize;
-    let vtable = platform::read_u32(display + 4) as usize;
+    let display = wm_player.unk_29c() as usize;
+    let display_obj2 = WmPlayerUnk29c::at(display);
+    let vtable = display_obj2.unk_4() as usize;
     call_f32x2_u32x3(
         ptr_at(vtable + 0x28),
         150.0,
@@ -1787,16 +1795,17 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
         }
         2 => {
             let manager = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+            let manager_obj = DCourseSelectManager::at(manager);
             // observed: a byte-wise OR of `+0x511..+0x515`.
-            let busy = platform::read_u8(manager + 0x511)
-                | platform::read_u8(manager + 0x512)
-                | platform::read_u8(manager + 0x513)
-                | platform::read_u8(manager + 0x514)
-                | platform::read_u8(manager + 0x515);
+            let busy = manager_obj.guide().unk_449()
+                | manager_obj.guide().unk_44a()
+                | manager_obj.guide().unk_44b()
+                | manager_obj.guide().unk_44c()
+                | manager_obj.guide().unk_44d();
             if busy == 0 {
                 camera.set_unk_6a0(3);
             }
-            platform::write_u8(manager + 0x4FC, 0xF);
+            manager_obj.guide().set_unk_434(0xF);
             0
         }
         3 => {
@@ -1821,6 +1830,7 @@ pub unsafe fn fn_807c0400(this: usize) -> u32 {
                 }
                 camera.set_unk_73c(ratio);
                 let manager = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
+                let manager_obj2 = DCourseSelectManager::at(manager);
                 fn_807c3a10(manager);
                 fn_807c3a90(manager);
                 camera.set_unk_6a0(5);
@@ -2114,7 +2124,8 @@ pub unsafe fn fn_807c09b0(_unused: u32, id: u32) -> u32 {
     // observed: `r3` is overwritten by `lis r3,1` before use, so the first
     // argument never reaches `0x800F56B0`; `r4` is still the incoming `id`.
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    let index = platform::read_i32(scene + 0x338C) as usize;
+    let world_scene = SceneA18C::at(scene);
+    let index = world_scene.unk_338c() as usize;
     let course = scene + index * 0x16518 + 0x3394;
     let name = abi_call2!(D_CSV_DATA_GET_POINT_NAME, course, id);
 
@@ -2168,7 +2179,8 @@ pub unsafe fn fn_807c09b0(_unused: u32, id: u32) -> u32 {
 /// are proven from the callee's first six words.
 pub unsafe fn fn_807c0a80(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    let record = scene + platform::read_i32(scene + 0x338C) as usize * 0x16518;
+    let world_scene = SceneA18C::at(scene);
+    let record = scene + world_scene.unk_338c() as usize * 0x16518;
     let count = platform::read_i32(record + 0x33A0);
 
     let mut index = 0i32;
@@ -2213,7 +2225,8 @@ pub unsafe fn fn_807c0a80(this: usize) -> u32 {
 /// high - the call order, both masks and the unsigned window test are literal.
 pub unsafe fn fn_807c0b20(unused: u32, id: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
-    let index = platform::read_i32(scene + 0x338C) as usize;
+    let world_scene = SceneA18C::at(scene);
+    let index = world_scene.unk_338c() as usize;
     let course = scene + index * 0x16518 + 0x3394;
     let element = abi_call2!(D_CSV_DATA_GET_POINT_NAME, course, id);
 

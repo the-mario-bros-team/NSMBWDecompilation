@@ -16488,7 +16488,7 @@ macro_rules! two_words {
 two_words! {
     // `0x800669B0`: is the actor's position outside the scene rectangle?
     d_actor_outside_scene,
-        |a, b| nsmbw::game::player::fn_800669b0(a, b as usize);
+        |a, b| nsmbw::game::player::hash_b4519_b49_edf65_aac(a, b as usize);
     // `0x80065080`: the sprite position and rectangle cull test.
     d_actor_sprite_cull,
         |a, _b| nsmbw::game::player::d_actor_actor_draw_cull_check(a as usize);
@@ -16500,7 +16500,7 @@ two_words! {
         |a, b| { nsmbw::game::player::d_actor_eat_move(a as usize, b); 0 };
     // `0x8006A5E0`: passes a float pair and its swap.
     d_actor_float_pair,
-        |a, b| { nsmbw::game::player::fn_8006a5e0(a, b); 0 };
+        |a, b| { nsmbw::game::player::d_audio_cvt_snd_objct_pos_cs(a, b); 0 };
 }
 
 /// `dBaseActor_c::getBGCoin` (`0x8006D170`)'s callees, so a difference in
@@ -16520,7 +16520,7 @@ macro_rules! words_void {
 }
 
 words_void! {
-    coin_project, |g| nsmbw::game::player::fn_8006a4b0(g[3] as usize, g[4] as usize);
+    coin_project, |g| nsmbw::game::player::d_audio_cvt_snd_objct_pos_8006a4b0(g[3] as usize, g[4] as usize);
     coin_kira_remove, |g| nsmbw::game::stage::stage_effect_coinkira_remove(g[3]);
     bluecoin_kira_remove, |g| nsmbw::game::stage::stage_effect_bluecoinkira_remove(g[3]);
     actor_place_effect, |g| nsmbw::game::stage::stage_actor_place_effect(g[3], g[4] as usize);
@@ -16535,7 +16535,7 @@ unsafe fn coin_effect_word(
     _fprs: &[[f64; 2]; 32],
 ) -> u32 {
     let slot = gprs[3] as usize;
-    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::fn_80069530(slot))
+    nsmbw::platform::with_guest_runtime(runtime, || nsmbw::game::player::d_audio_get_remote_player(slot))
 }
 
 /// `0x800E2580`: `dScreen::GetScreenSize(void)` returns two `f32`s in `r3:r4`.

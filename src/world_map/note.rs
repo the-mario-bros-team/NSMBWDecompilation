@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmNote};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmNote};
 
 /// `"note"`
 const STR_NOTE: usize = 0x8081_73C0;
@@ -125,7 +125,9 @@ pub unsafe fn fn_80776440(this: usize, action: i32, flag: i32) {
     let body = DBaseActor::at(this);
     let world = platform::read_u32(0x8042_A18C);
     let player = platform::read_u32(0x8042_A1A0) as usize;
+    let demo_view = DWmDemoActor::at(player);
     let shared = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(shared);
 
     if action == -1 {
         return;
@@ -134,10 +136,10 @@ pub unsafe fn fn_80776440(this: usize, action: i32, flag: i32) {
     if flag != 0 {
         if action == 31 {
             note.set_unk_1ac(1);
-            body.pos().set_x(platform::read_f32(player + 0xAC));
+            body.pos().set_x(demo_view.unk_ac());
             // observed: 0x807CF480 is 50.0f.
-            body.pos().set_y(platform::read_f32(player + 0xB0) + 50.0);
-            body.pos().set_z(platform::read_f32(player + 0xB4));
+            body.pos().set_y(demo_view.unk_b0() + 50.0);
+            body.pos().set_z(demo_view.unk_b4());
             // observed: 0xC000 is -90 degrees.
             body.angle().set_y(-0x4000);
             // unknown: 0x80772BD0 looks up a scene node id.
@@ -151,11 +153,11 @@ pub unsafe fn fn_80776440(this: usize, action: i32, flag: i32) {
             note.set_unk_1c0(point[2]);
             note.set_unk_1c4(60);
         } else if action == 32 {
-            platform::write_u32(shared + 0x604, 1);
-            platform::write_u32(shared + 0x5F4, 0);
-            platform::write_u32(shared + 0x5F0, platform::read_u32(this));
-            platform::write_u8(shared + 0x624, 0);
-            platform::write_u32(shared + 0x608, 0);
+            wm_camera.set_unk_604((1) as i32);
+            wm_camera.set_unk_5f4((0) as i32);
+            wm_camera.set_unk_5f0((platform::read_u32(this)) as i32);
+            wm_camera.set_unk_624(0);
+            wm_camera.set_unk_608((0) as i32);
             note.set_unk_1b0(0);
         }
     }

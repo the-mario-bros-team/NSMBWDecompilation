@@ -39,7 +39,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the body and both loops are explicit; the class name is
 /// `// inferred:` from the adjacent state table.
-pub unsafe fn fn_806e3970() -> usize {
+pub unsafe fn da_en_lw_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x778) as usize;
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.

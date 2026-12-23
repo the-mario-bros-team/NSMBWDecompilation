@@ -1110,13 +1110,13 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
                 y,
                 this as u32,
             );
-            let record = this + 0x171C + index * 0xC;
+            let record = this + crate::game::layouts::DaEnKingKiller::OFFSET_UNK_171C + index * 0xC;
             platform::write_u32(record + FBase::OFFSET_PARAMS, w145_q12(king.ring_origin_x() + x));
             platform::write_u32(record + FBase::OFFSET_PROFILE_NAME, w145_q12(king.ring_origin_y() + y));
             platform::write_u32(record, 0x9180_4100);
             call5(
                 D_BC_SET,
-                (this + 0x90C + index * 0xF0) as u32,
+                (this + crate::game::layouts::DaEnKingKiller::OFFSET_UNK_90C + index * 0xF0) as u32,
                 this as u32,
                 0,
                 0,
@@ -1135,7 +1135,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
                 y,
                 this as u32,
             );
-            let record = this + 0x171C + index * 0xC;
+            let record = this + crate::game::layouts::DaEnKingKiller::OFFSET_UNK_171C + index * 0xC;
             platform::write_u32(
                 record + FBase::OFFSET_PARAMS,
                 w145_q12((king.ring_origin_x() + y) - read_f32(crate::platform::rel(F32_80B2F9A4))),
@@ -1144,7 +1144,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
             platform::write_u32(record, 0x9180_4100);
             call5(
                 D_BC_SET,
-                (this + 0x90C + index * 0xF0) as u32,
+                (this + crate::game::layouts::DaEnKingKiller::OFFSET_UNK_90C + index * 0xF0) as u32,
                 this as u32,
                 record as u32,
                 0,
@@ -1176,7 +1176,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
                 y,
                 this as u32,
             );
-            let record = this + 0x171C + index * 0xC;
+            let record = this + crate::game::layouts::DaEnKingKiller::OFFSET_UNK_171C + index * 0xC;
             platform::write_u32(
                 record + FBase::OFFSET_PARAMS,
                 w145_q12(read_f32(crate::platform::rel(F32_80B2F9A8)) + (king.ring_origin_x() + y)),
@@ -1185,7 +1185,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
             platform::write_u32(record, 0x9180_4100);
             call5(
                 D_BC_SET,
-                (this + 0x90C + index * 0xF0) as u32,
+                (this + crate::game::layouts::DaEnKingKiller::OFFSET_UNK_90C + index * 0xF0) as u32,
                 this as u32,
                 0,
                 record as u32,
@@ -1240,7 +1240,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80aafcb0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_king_killer_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -1265,7 +1265,7 @@ pub unsafe fn fn_80aafcb0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80aafce0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_king_killer_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 

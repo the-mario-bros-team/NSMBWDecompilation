@@ -1,0 +1,11 @@
+{
+  "name": "WmBoardUnk1ec",
+  "fields": [
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c"
+    }
+  ]
+}

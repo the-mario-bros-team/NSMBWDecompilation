@@ -1,0 +1,13 @@
+{
+  "name": "EffectInst_c",
+  "size": 39504,
+  "fields": [
+    {
+      "offset": 39500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9a4c",
+      "note": "the actor's first word (read from +0) is stored here after the effect spawn through dActor_c::construct (0x80064610) in fn_80ac8140 and fn_80ac95d0"
+    }
+  ]
+}

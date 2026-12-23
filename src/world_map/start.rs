@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmPlayer, DaWmStart, FBase, SceneA18C, WmStartUnk1e4, WmStartUnk1e8};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmStart, FBase};
 
 /// `"cobStart"`
 const STR_COBSTART: usize = 0x8081_80A8;
@@ -266,6 +266,7 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
         return;
     }
     let manager = platform::read_u32(0x8042_A284) as usize;
+    let wm_camera = DWCamera::at(manager);
 
     if run_first != 0 {
         if command == 0x60 {
@@ -275,26 +276,28 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
             } else {
                 // observed: the +0x29C virtual fills r1+0x08..+0x10.
                 let holder = platform::read_u32(0x8042_A1A0) as usize;
-                let secondary = platform::read_u32(holder + 0x29C) as usize;
+                let wm_player = DaWmPlayer::at(holder);
+                let secondary = wm_player.unk_29c() as usize;
                 let method = ptr_at(ptr_at(secondary + 4) + 0x30);
                 let mut vec = crate::platform::GuestLocal::new( [0.0f32; 3]);
                 abi_call2!(method, vec.as_mut_ptr(), secondary);
                 start.set_unk_1f0(vec[0]);
                 start.set_unk_1f4(vec[1]);
                 start.set_unk_1f8(vec[2]);
-                platform::write_i32(manager + 0x604, 2);
-                platform::write_u32(manager + 0x5F4, (this + 0x1F0) as u32);
-                platform::write_i32(manager + 0x5F0, 0);
-                platform::write_u8(manager + 0x624, 0);
-                platform::write_i32(manager + 0x608, 0);
-                platform::write_u32(manager + 0x71C, crate::platform::rel(0x807C_F5D8));
+                wm_camera.set_unk_604(2);
+                wm_camera.set_unk_5f4(((this + 0x1F0) as u32) as i32);
+                wm_camera.set_unk_5f0(0);
+                wm_camera.set_unk_624(0);
+                wm_camera.set_unk_608(0);
+                wm_camera.set_unk_71c(crate::platform::rel(0x807C_F5D8));
                 start.set_unk_1fc(0x1E);
             }
         } else if command == 0x61 {
             if start.unk_1e8() != 0 && start.unk_1ec() != 0 {
                 body.set_draw_enabled(false);
                 let child = start.unk_1e8() as usize;
-                platform::write_u8(child + 0x124, 1);
+                let child_obj = WmStartUnk1e8::at(child);
+                child_obj.set_unk_124(1);
                 abi_call5!(
                     D_WM_EFFECT_MANAGER_PLAY_EFFECT,
                     platform::read_u32(0x8042_A26C),
@@ -304,7 +307,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
                     0u32
                 );
                 let third = start.unk_1e4() as usize;
-                platform::write_u8(third + 0x124, 1);
+    let third_obj = WmStartUnk1e4::at(third);
+                third_obj.set_unk_124(1);
                 start.set_unk_1fc(0);
             }
         } else if command == 0x3C {
@@ -314,7 +318,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
             {
                 body.set_draw_enabled(true);
                 let child = start.unk_1e8() as usize;
-                platform::write_u8(child + 0x124, 0);
+                let child_obj2 = WmStartUnk1e8::at(child);
+                child_obj2.set_unk_124(0);
                 start.set_unk_1fc(0);
             }
         } else if command == 0x62 {
@@ -325,19 +330,19 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
                 // observed: the shipped bytes store a *stack* pointer into the
                 // manager; that is reproduced verbatim, not "fixed".
                 let mut scratch = crate::platform::GuestLocal::new( [0u8; 12]);
-                platform::write_i32(manager + 0x604, 7);
-                platform::write_u32(manager + 0x5F4, scratch.as_mut_ptr() as u32);
-                platform::write_i32(manager + 0x5F0, 0);
-                platform::write_u8(manager + 0x624, 0);
-                platform::write_i32(manager + 0x608, 0);
-                platform::write_u32(manager + 0x71C, crate::platform::rel(0x807C_F5D8));
+                wm_camera.set_unk_604(7);
+                wm_camera.set_unk_5f4((scratch.as_mut_ptr() as u32) as i32);
+                wm_camera.set_unk_5f0(0);
+                wm_camera.set_unk_624(0);
+                wm_camera.set_unk_608(0);
+                wm_camera.set_unk_71c(crate::platform::rel(0x807C_F5D8));
                 start.set_unk_1fc(0x1E);
             }
         }
     }
 
     if command == 0x60 {
-        if platform::read_u32(manager + 0x5F4) == 0 {
+        if (wm_camera.unk_5f4() as u32) == 0 {
             if start.unk_1fc() < 1 {
                 let vtable = ptr_at(this + DaWmStart::OFFSET_VPTR);
                 abi_call1!(ptr_at(vtable + 0x68), this);
@@ -353,7 +358,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
         } else if start.unk_1fc() < 1 {
             // observed: area record at 0x8042A18C + n*0xBF8 + 0x1A0, flag 1.
             let area = platform::read_u32(0x8042_A18C) as usize;
-            let n = platform::read_i32(area + 0x338C);
+            let area_obj = SceneA18C::at(area);
+            let n = area_obj.unk_338c();
             let target = (area as i32)
                 .wrapping_add(n.wrapping_mul(0xBF8))
                 .wrapping_add(0x1A0);
@@ -371,7 +377,8 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
         } else if start.unk_1fc() < 1 {
             // observed: the same record with flag 0.
             let area = platform::read_u32(0x8042_A18C) as usize;
-            let n = platform::read_i32(area + 0x338C);
+            let area_obj2 = SceneA18C::at(area);
+            let n = area_obj2.unk_338c();
             let target = (area as i32)
                 .wrapping_add(n.wrapping_mul(0xBF8))
                 .wrapping_add(0x1A0);
@@ -383,11 +390,11 @@ pub unsafe fn fn_8077ac30(this: usize, command: i32, run_first: i32) {
             start.set_unk_1fc(countdown);
         }
     } else if command == 0x62 {
-        if platform::read_u32(manager + 0x5F4) == 0 {
-            let same = platform::read_f32(manager + 0x4EC)
-                == platform::read_f32(manager + 0x4E0)
-                && platform::read_f32(manager + 0x4F0) == platform::read_f32(manager + 0x4E4)
-                && platform::read_f32(manager + 0x4F4) == platform::read_f32(manager + 0x4E8);
+        if (wm_camera.unk_5f4() as u32) == 0 {
+            let same = wm_camera.unk_4ec()
+                == wm_camera.unk_4e0()
+                && wm_camera.unk_4f0() == wm_camera.unk_4e4()
+                && wm_camera.unk_4f4() == wm_camera.unk_4e8();
             if same {
                 if start.unk_1fc() < 1 {
                     let vtable = ptr_at(this + DaWmStart::OFFSET_VPTR);
