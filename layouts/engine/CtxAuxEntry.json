@@ -1,0 +1,14 @@
+{
+  "name": "CtxAuxEntry",
+  "base": null,
+  "size": 5,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4"
+    }
+  ]
+}

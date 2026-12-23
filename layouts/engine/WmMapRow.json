@@ -1,0 +1,14 @@
+{
+  "name": "WmMapRow",
+  "base": null,
+  "size": 13220,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 13216,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_33a0"
+    }
+  ]
+}

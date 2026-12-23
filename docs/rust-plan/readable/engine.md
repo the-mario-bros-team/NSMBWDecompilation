@@ -32,8 +32,6 @@ State of this system's readability pass (rules: `../readable-guide.md`).
   (`nitro.rs`), static tables (`stage.rs` resources, colour tables), globals
   (`dynamic_module_callback.rs`), pointer arguments (`s_lib.rs`, the step
   functions in `task.rs`), and vtable pointer loads and stores.
-- `dInfo_c` fields its layout (`layouts/ui`) does not have yet: `+0x3D0`,
-  `+0x3D4`, `+0x3DA` (`lyt_text_box.rs`) and `+0x3E4`, `+0x3E8` (`game_com.rs`).
 - Objects with no identified class: `*(r13-0x5490)` `+0xB8` (`game_com.rs`);
   `*(r13-0x5340)` `+0xFC` and that child's `+0x209`, `*(r13-0x56C8)` `+0x74` and
   `+0x78` (`hbm.rs`).
@@ -42,13 +40,15 @@ State of this system's readability pass (rules: `../readable-guide.md`).
 
 ## Next
 
-- `src/resource/registry.rs` (about 250 functions still have raw accesses,
-  970 accesses) and `src/engine/dsys.rs` (300 functions, 1550). The `this`
-  pointer of named classes is done; what is left is mostly other pointers
-  (members, list nodes, records), pointer arguments and functions the name
-  table gives no class. Then `globals.rs`, `display.rs`, `frame.rs`.
-- `src/resource/course.rs` (`dCdFile_c`), `src/boot/`.
-- `main_loop.rs` and most of `archive.rs` are SDK and NW4R code (Phase 3).
+- Raw offsets left: about 275 in `src/engine/dsys.rs`, 140 in
+  `src/resource/registry.rs` and 250 in other game-side files of these folders
+  (`framework/`, `display.rs`, `globals.rs`), in functions the name table
+  gives a game class; more in unnamed functions of the same files. These are
+  pointer arguments, arrays walked by computed address, and pointers made
+  inside an expression.
+- `archive.rs`, `bres.rs`, `main_loop.rs` and `boot/init_tables.rs` are SDK,
+  NW4R or EGG code, or unnamed C functions among it (Phase 3).
+- Records named `Obj_<address>` are objects whose class is not yet proven.
 
 ## Open questions and notes for others
 

@@ -1,0 +1,32 @@
+{
+  "name": "dCsSeqMng_c",
+  "base": null,
+  "size": 428,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_158"
+    },
+    {
+      "offset": 356,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_164"
+    },
+    {
+      "offset": 357,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_165"
+    },
+    {
+      "offset": 424,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1a8"
+    }
+  ]
+}

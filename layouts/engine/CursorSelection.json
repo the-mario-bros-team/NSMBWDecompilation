@@ -1,0 +1,14 @@
+{
+  "name": "CursorSelection",
+  "base": null,
+  "size": 622,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 621,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_26d"
+    }
+  ]
+}

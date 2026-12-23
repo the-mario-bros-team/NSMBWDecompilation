@@ -1,0 +1,14 @@
+{
+  "name": "DisplayMgr",
+  "base": null,
+  "size": 468,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 464,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_1d0"
+    }
+  ]
+}

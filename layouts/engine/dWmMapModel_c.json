@@ -1,0 +1,20 @@
+{
+  "name": "dWmMapModel_c",
+  "base": null,
+  "size": 2004,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1992,
+      "size": 4,
+      "type": "u32",
+      "name": "color_count"
+    },
+    {
+      "offset": 2000,
+      "size": 4,
+      "type": "u32",
+      "name": "texsrt_count"
+    }
+  ]
+}
