@@ -7,9 +7,10 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnWaterPakkun};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
+use crate::game::layouts::{DActorMultiState, DEn, FBase};
 
 /// `dEn_c::fumistepSE( dActor_c* )`.
 const D_EN_FUMISTEP_SE: usize = 0x8009_6CA0;
@@ -79,7 +80,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_rise(actor: usize) {
 
     if pakkun.contact_latched() == 0 && target != 0 {
         if ro_f32(F_40) + (ro_f32(F_48) + body.pos().y())
-            <= read_f32(target + 0xB0)
+            <= DBaseActor::at(target).pos().y()
         {
             if call2_f64(FANM_CHECK_FRAME, 0.0, pakkun.body_anm().addr) != 0 {
                 call3_f64(
@@ -186,7 +187,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_fall(actor: usize) {
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, pakkun.target_id()) as usize;
 
     if pakkun.contact_latched() == 0 && target != 0 {
-        if read_f32(target + 0xB0)
+        if DBaseActor::at(target).pos().y()
             <= ro_f32(F_40) + (ro_f32(F_48) + body.pos().y())
         {
             if call2_f64(FANM_CHECK_FRAME, 0.0, pakkun.body_anm().addr) != 0 {

@@ -376,7 +376,7 @@ pub unsafe fn fn_80ac0840(slot: usize) {
     let partner = call1(F_MANAGER_SEARCH_BASE_BY_ID, RideRecord::at(slot).handle()) as usize;
 
     // observed: u16 wrap of `counter - 1 - compare` when the counter is lower.
-    let counter = platform::read_u16(first + 0x100);
+    let counter = (DBaseActor::at(first).angle().x() as u16);
     let compare = RideRecord::at(slot).phase_ref();
     let phase = if compare <= counter {
         counter.wrapping_sub(compare)
@@ -389,7 +389,7 @@ pub unsafe fn fn_80ac0840(slot: usize) {
         return;
     }
     let limit = ro_f32(F_0_5) * ro_f32(F_304);
-    if (DBaseActor::at(partner).pos().x() - read_f32(first + 0xAC)).abs() > limit {
+    if (DBaseActor::at(partner).pos().x() - DBaseActor::at(first).pos().x()).abs() > limit {
         let kind = DActor::at(partner).kind();
         if kind != 1 && kind != 2 {
             DBaseActor::at(partner).speed().set_y(ro_f32(F_0));
@@ -410,9 +410,9 @@ pub unsafe fn fn_80ac0840(slot: usize) {
     let kind = DActor::at(partner).kind();
     if kind == 1 || kind == 2 {
         // observed: f1 = first.y + height (the value the other arm stores).
-        crate::platform::guest_fn!(DA_PL_BASE_SET_RIDE_NAT, fn(u32, f32))(partner as u32, read_f32(first + 0xB0) + height);
+        crate::platform::guest_fn!(DA_PL_BASE_SET_RIDE_NAT, fn(u32, f32))(partner as u32, DBaseActor::at(first).pos().y() + height);
     } else {
-        DBaseActor::at(partner).pos().set_y(read_f32(first + 0xB0) + height);
+        DBaseActor::at(partner).pos().set_y(DBaseActor::at(first).pos().y() + height);
     }
 
     if phase > 0x4000 {
@@ -454,7 +454,7 @@ pub unsafe fn fn_80ac0750(this: usize, target: usize) {
     let holder = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(this + 4)) as usize;
     platform::write_u32(this, platform::read_u32(target));
 
-    let dy = read_f32(target + 0xB0) - read_f32(holder + 0xB0);
+    let dy = read_f32(target + 0xB0) - DBaseActor::at(holder).pos().y();
     let radius = ro_f32(F_32);
     let zero = ro_f32(F_0);
     let mut dx2 = radius * radius - dy * dy;
@@ -476,6 +476,6 @@ pub unsafe fn fn_80ac0750(this: usize, target: usize) {
     if launch > 0 {
         launch = 0;
     }
-    let heading = platform::read_u16(holder + 0x100) as i16 as i32;
+    let heading = DBaseActor::at(holder).angle().x() as i32;
     platform::write_u16(this + 8, launch.wrapping_add(heading) as u16);
 }

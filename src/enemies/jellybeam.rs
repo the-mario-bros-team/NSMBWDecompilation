@@ -698,9 +698,9 @@ pub unsafe fn fn_80a8dae0(actor: usize) -> u32 {
     let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
     if target == 0
         || ro_f32(F200)
-            <= (read_f32(target + 0xB0) - pos.y()).abs()
+            <= (DBaseActor::at(target).pos().y() - pos.y()).abs()
         || ro_f32(F200)
-            <= (read_f32(target + 0xAC) - pos.x()).abs()
+            <= (DBaseActor::at(target).pos().x() - pos.x()).abs()
     {
         0
     } else {
@@ -739,11 +739,11 @@ pub unsafe fn fn_80a8db70(actor: usize) -> u32 {
     if jelly.target_locked() {
         let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
         if target != 0
-            && read_f32(target + 0xB0)
+            && DBaseActor::at(target).pos().y()
                 < pos.y() - ro_f32(F25)
-            && (read_f32(target + 0xB0) - pos.y()).abs()
+            && (DBaseActor::at(target).pos().y() - pos.y()).abs()
                 < ro_f32(F170)
-            && (read_f32(target + 0xAC) - pos.x()).abs()
+            && (DBaseActor::at(target).pos().x() - pos.x()).abs()
                 < ro_f32(F48)
         {
             return 1;
@@ -763,14 +763,14 @@ pub unsafe fn fn_80a8db70(actor: usize) -> u32 {
 
         // observed: the export promotes the loop comparisons to `double`,
         // rounding the vertical difference through `float` on the way.
-        let below = (read_f32(candidate + 0xB0) as f64)
+        let below = (DBaseActor::at(candidate).pos().y() as f64)
             < (((pos.y() as f64) - (ro_f32(F25) as f64)) as f32)
                 as f64;
-        let near_y = ((((read_f32(candidate + 0xB0) as f64)
+        let near_y = ((((DBaseActor::at(candidate).pos().y() as f64)
             - (pos.y() as f64)) as f32)
             .abs() as f64)
             < (ro_f32(F170) as f64);
-        let near_x = ((read_f32(candidate + 0xAC) - pos.x()).abs() as f64)
+        let near_x = ((DBaseActor::at(candidate).pos().x() - pos.x()).abs() as f64)
             < (ro_f32(F48) as f64);
 
         if below && near_y && near_x {
@@ -814,9 +814,9 @@ pub unsafe fn fn_80a8dd20(out: usize, actor: usize) {
     if jelly.target_slot() >= 0 {
         let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
         if target != 0 {
-            platform::write_u32(out, platform::read_u32(target + 0xAC));
-            platform::write_u32(out + 4, platform::read_u32(target + 0xB0));
-            platform::write_u32(out + 8, platform::read_u32(target + 0xB4));
+            platform::write_u32(out, DBaseActor::at(target).pos().x().to_bits());
+            platform::write_u32(out + 4, DBaseActor::at(target).pos().y().to_bits());
+            platform::write_u32(out + 8, DBaseActor::at(target).pos().z().to_bits());
         }
     }
 }
