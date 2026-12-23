@@ -1093,17 +1093,29 @@ impl ShadowRuntime {
         }
     }
 
-    /// Copies live RAM into the shadow and restores the entry CPU.
+    /// Makes the shadow's RAM equal to the live RAM and restores the entry
+    /// CPU. Only the pages either side wrote since the last call are copied:
+    /// the rest are still equal.
     fn load(&mut self, cpu: &Cpu, live: &Mem) -> bool {
         self.mmio_accessed.set(false);
         self.mmio_hw.borrow_mut().take();
         self.mmio_snapshot.borrow_mut().take();
+        self.mem.track_writes();
         for (base, len) in RAM_REGIONS {
-            let (Some(src), Some(dst)) = (live.ram(base, len), self.mem.ram_mut(base, len)) else {
-                return false;
-            };
-            dst.copy_from_slice(src);
+            for at in (0..len).step_by(PAGE) {
+                let addr = base + at as u32;
+                if !live.is_dirty(addr) && !self.mem.is_dirty(addr) {
+                    continue;
+                }
+                let n = PAGE.min(len - at);
+                let (Some(src), Some(dst)) = (live.ram(addr, n), self.mem.ram_mut(addr, n)) else {
+                    return false;
+                };
+                dst.copy_from_slice(src);
+            }
         }
+        live.clear_dirty();
+        self.mem.clear_dirty();
         self.cpu = cpu.clone();
         true
     }
@@ -1332,6 +1344,9 @@ impl GuestRuntime for ShadowRuntime {
     }
 }
 
+/// The granularity of [`Mem::is_dirty`].
+const PAGE: usize = 1 << guest_mem::CODE_PAGE_SHIFT;
+
 const RAM_REGIONS: [(u32, usize); 3] = [
     (0x8000_0000, MEM1_SIZE),
     (0x9000_0000, MEM2_SIZE),
@@ -1344,6 +1359,8 @@ const RAM_REGIONS: [(u32, usize); 3] = [
 /// stack and the other an address near `entry_sp` is not a difference: game
 /// code that stores a pointer to its own stack slot gets the body's call
 /// stack on one side and the original's stack on the other.
+/// A page neither machine wrote since they were last made equal
+/// ([`ShadowRuntime::load`]) is skipped.
 fn first_ram_difference(a: &Mem, b: &Mem, ignore: &[(u32, u32)], entry_sp: Option<u32>) -> Option<u32> {
     let ignored = |addr: u32| ignore.iter().any(|&(lo, hi)| addr >= lo && addr < hi);
     let call_stack = |w: u32| (CALL_STACK_TOP.saturating_sub(0x10000)..=CALL_STACK_TOP + 0x10).contains(&w);
@@ -1367,9 +1384,11 @@ fn first_ram_difference(a: &Mem, b: &Mem, ignore: &[(u32, u32)], entry_sp: Optio
         while i < len {
             // Equal 4 KiB blocks are skipped with one slice compare: a byte
             // loop over 88 MB on every check made big gates take hours.
-            if i % 0x1000 == 0 {
-                let end = (i + 0x1000).min(len);
-                if x[i..end] == y[i..end] {
+            // Unwritten ones are not even compared.
+            if i % PAGE == 0 {
+                let end = (i + PAGE).min(len);
+                let page = base + i as u32;
+                if (!a.is_dirty(page) && !b.is_dirty(page)) || x[i..end] == y[i..end] {
                     i = end;
                     continue;
                 }
@@ -2718,6 +2737,9 @@ impl System {
     /// Lockstep mode: run the original, validate the body against it on the
     /// first `budget` switched calls, and keep the original's state.
     pub fn set_native_lockstep(&mut self, on: bool, budget: u32) {
+        if on {
+            self.mem.track_writes();
+        }
         self.native_lockstep = on;
         self.native_accounted = false;
         self.native_budget = if on { budget } else { 0 };
@@ -2727,6 +2749,9 @@ impl System {
     /// Accounted replacement: run the body on live state and take the exact
     /// CPU/cycles from the original run on the shadow, for `budget` calls.
     pub fn set_native_accounted(&mut self, on: bool, budget: u32) {
+        if on {
+            self.mem.track_writes();
+        }
         self.native_accounted = on;
         self.native_lockstep = false;
         self.native_budget = if on { budget } else { 0 };
