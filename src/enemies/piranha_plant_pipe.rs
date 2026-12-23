@@ -1,24 +1,20 @@
-//! `daEnDpakkun_c`: 7 functions.
-//!
-//! Moved from `src/ui/hud.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnDpakkun_c: the piranha plant in a pipe, unit src/enemies/piranha_plant_pipe.rs (segment d_enemiesNP; the code is in main.elf).
+//! Its destructor runs the dEn_c base teardown, so its base is dEn_c, and its fields follow the daEnDpakkunBase_c layout.
+//! It owns an animation record, a model, a collision object and a heap.
+//! The file holds the set-up of the attack animation, the destructor, the state record destructor, and the state-table helpers.
+//! Start with da_en_dpakkun_set_attack_anm and da_en_dpakkun_destruct; the four state helpers are shared plumbing.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaEnDpakkun};
+use crate::platform::GuestLocal;
+use crate::enemies::common_ag::{S_STATE_ID_DT, ANM_CHR_SET_ANM, BANM_SET_RATE, MDL_SET_ANM, RES_FILE_GET_RES_ANM_CHR, DL, STRCMP, STRRCHR, D_CC_DT, MDL_DT, FANM_DT, FANM_SET_FRAME, D_HEAP_ALLOCATOR_DT, D_EN_DT, F_BASE_DL};
 use crate::ui::hud::*;
 
 
-/// Binds `"dokan_attack"` into the `+0x544` model and hides the `+0x584` record.
-///
-/// Four steps, all literal:
-/// 1. `0x8023A0B0(this + 0x540, "dokan_attack")` looks the animation up in the
-///    archive and the result word is copied to a stack slot;
-/// 2. `0x801651F0(this + 0x584, this + 0x544, &word, 0)` binds it to the model;
-/// 3. `0x80169F80(scale, this + 0x544, this + 0x584)` applies the caller's
-///    scale to the model with the secondary record;
-/// 4. `0x801680E0(1.0, this + 0x584)` sets the record scale and
-///    `0x80168FE0(0.0, this + 0x584)` sets its alpha to zero, i.e. the actor
-///    becomes ready but invisible.
+/// Looks up the attack animation by name in the archive, binds it to the model with the secondary
+/// record, applies the scale to the model, sets the record scale to one and its frame to zero, so
+/// that the actor is ready but invisible.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002be60` at `0x8002BE60` (140 bytes)
@@ -47,43 +43,39 @@ use crate::ui::hud::*;
 /// GQR `ldexpf` noise is the usual float-save artefact: the two constants are
 /// plain `lfs` loads from `r2 - 0x7C98` (`1.0`) and `r2 - 0x7C94` (`0.0`).
 pub unsafe fn da_en_dpakkun_set_attack_anm(this: usize, scale: f32) {
+    let pipe = DaEnDpakkun::at(this);
     // 0x8023A0B0(this + 0x540, "dokan_attack"), result copied to a stack word.
-    let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(S_DOKAN_ATTACK_B)));
+    let mut animation = GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(pipe.pakkun_res_addr() as usize), p32(S_DOKAN_ATTACK_B)));
 
     // 0x801651F0(record, model, &animation, 0).
     platform::call4(
-        FN_801651F0,
-        p32(this + 0x584),
-        p32(this + 0x544),
+        ANM_CHR_SET_ANM,
+        p32(pipe.anim_addr() as usize),
+        p32(pipe.model_addr() as usize),
         p32(animation.as_mut_ptr() as usize),
         0,
     );
 
     // 0x80169F80(scale, model, record).
-    call_f32_2u(FN_80169F80, scale, p32(this + 0x544), p32(this + 0x584));
+    call_f32_2u(MDL_SET_ANM, scale, p32(pipe.model_addr() as usize), p32(pipe.anim_addr() as usize));
 
     // 0x801680E0(1.0, record): scale.
     call_f32_1u(
-        FN_801680E0,
+        BANM_SET_RATE,
         platform::read_f32(F32_SDA2_7C98_B),
-        p32(this + 0x584),
+        p32(pipe.anim_addr() as usize),
     );
 
     // 0x80168FE0(0.0, record): alpha.
     call_f32_1u(
-        FN_80168FE0,
+        FANM_SET_FRAME,
         platform::read_f32(F32_SDA2_7C94_B),
-        p32(this + 0x584),
+        p32(pipe.anim_addr() as usize),
     );
 }
 
-/// Actor destructor: tears down all five members and optionally frees `this`.
-///
-/// `+0x600` (animation player) with flag `-1`, then `+0x584` (model record)
-/// with flag `0`, then `+0x544` (animation record) and `+0x524` (layout
-/// buffer) with flag `-1`, then the shared base through `0x80095130(this, 0)`.
-/// A positive `flag` finally releases the object through `0x80162920`. This is
-/// the same sequence as [`da_en_dpakkun_base_destruct`], and the return value is `this`.
+/// Tears down the animation player, the record, the model and the heap in that order, then the
+/// shared base, and releases the object when the flag is positive. Returns the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002c370` at `0x8002C370` (148 bytes)
@@ -109,27 +101,25 @@ pub unsafe fn da_en_dpakkun_set_attack_anm(this: usize, scale: f32) {
 /// # Confidence
 /// high - the guard, the four flags and the call order are literal.
 pub unsafe fn da_en_dpakkun_destruct(this: usize, flag: i32) -> usize {
+    let pipe = DaEnDpakkun::at(this);
     if this != 0 {
-        platform::call2(FN_8008C260, p32(this + 0x600), 0xFFFF_FFFF);
+        platform::call2(D_CC_DT, p32(pipe.cc_addr() as usize), 0xFFFF_FFFF);
         // observed: the original tests the computed member address, so the
         // inner call is skipped only for the degenerate `this == -0x584`.
-        if this + 0x584 != 0 {
-            platform::call2(FN_80168D80, p32(this + 0x584), 0);
+        if pipe.anim_addr() as usize != 0 {
+            platform::call2(FANM_DT, p32(pipe.anim_addr() as usize), 0);
         }
-        platform::call2(FN_80169D20, p32(this + 0x544), 0xFFFF_FFFF);
-        platform::call2(FN_80069060, p32(this + 0x524), 0xFFFF_FFFF);
-        platform::call2(FN_80095130, p32(this), 0);
+        platform::call2(MDL_DT, p32(pipe.model_addr() as usize), 0xFFFF_FFFF);
+        platform::call2(D_HEAP_ALLOCATOR_DT, p32(pipe.heap_addr() as usize), 0xFFFF_FFFF);
+        platform::call2(D_EN_DT, p32(this), 0);
         if flag > 0 {
-            platform::call1(FN_80162920, p32(this));
+            platform::call1(F_BASE_DL, p32(this));
         }
     }
     this
 }
 
-/// Deleting-destructor wrapper, twin of [`s_f_state_id_da_en_door_destruct`].
-///
-/// `0x8015F800(this, 0)` destroys the record, then `0x802B9280(this)` frees it
-/// when `free > 0`; `this` is returned unchanged.
+/// Destroys the state record and frees it when the flag is positive. Returns the record.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002c7f0` at `0x8002C7F0` (92 bytes)
@@ -154,28 +144,17 @@ pub unsafe fn da_en_dpakkun_destruct(this: usize, flag: i32) -> usize {
 /// high - identical opcode stream to `0x8002BCC0` up to the extra dead branch.
 pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if free > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
 }
 
-/// Walks up the `+0x30` child chain and returns the node whose child's virtual
-/// `+0x0C` slot answers non-zero.
-///
-/// The original unrolls five probes:
-///
-/// ```text
-/// lwz r3,0x30(r31) ; lwz r12,0(r3) ; lwz r12,0xc(r12) ; bcctr
-/// cmpi cr0,3,r3,0   ; beq continue   ; b return_r31
-/// ```
-///
-/// and, when all five answer zero, advances one more link and `bl`-calls
-/// itself on it. The reconstruction keeps the same five probes and then makes
-/// the same recursive call, so the search depth is unbounded exactly as in the
-/// original.
+/// Walks the parent chain of the node, probing each link with a virtual call, and returns the first
+/// node whose next link answers non-zero. After five links with no answer it continues the same
+/// search from further along the chain.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002c970` at `0x8002C970` (224 bytes)
@@ -222,13 +201,8 @@ pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_super_id(node: usize) -> usize 
     platform::in_frame(0x8002_C970u32, || s_f_state_virtual_id_da_en_dpakkun_super_id(current))
 }
 
-/// Compares the tail of `name` after the first `':'` against this object's
-/// current name, taken from virtual slot `+0x20`.
-///
-/// The argument is advanced past its separator only when a separator exists;
-/// the object's name is *always* advanced by one, so a name without a `':'`
-/// is compared from its second character onward. The two tails are then
-/// compared through `0x802E1AB4` and equality is returned.
+/// Compares the part of the given name after the first colon with the part of the object's own name
+/// after its colon, returning whether they are equal.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002ca50` at `0x8002CA50` (136 bytes)
@@ -257,22 +231,17 @@ pub unsafe fn s_f_state_virtual_id_da_en_dpakkun_super_id(node: usize) -> usize 
 /// displacements (`fc.exe` reports exactly those three words differing).
 pub unsafe fn s_f_state_id_da_en_dpakkun_is_same_name(this: usize, name: usize) -> bool {
     let mut key = name;
-    let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
+    let hit = platform::call2(STRRCHR, key as u32, 0x3A);
     if hit != 0 {
         key = hit as usize + 1;
     }
     let current = platform::call1(vtable_method(this, 0, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, current, 0x3A);
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key as u32) == 0
+    let tail = platform::call2(STRRCHR, current, 0x3A);
+    platform::call2(STRCMP, tail.wrapping_add(1), key as u32) == 0
 }
 
-/// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the
-/// embedded interface at `a + 0x18` in `r12`.
-///
-/// The raw words are `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` /
-/// `bl 0x802dcbfc`: the first operand travels in `r5` *and* selects the
-/// interface descriptor `a + 0x18` in `r12`, while the second operand is
-/// passed twice (`r3` and `r4`).
+/// Dispatches the execute method of the interface stored in the object, passing the second argument
+/// as the receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002cb10` at `0x8002CB10` (48 bytes)
@@ -303,9 +272,8 @@ pub unsafe fn s_f_state_id_da_en_dpakkun_execute_state(a: u32, b: u32) {
     crate::game::bases::interface_call_thunk::<u32>(a as usize, b, 0x18);
 }
 
-/// Forwards `(b, b, a)` to `0x802DCBFC` with the interface at `a + 0x24`.
-///
-/// Twin of [`s_f_state_id_da_en_dpakkun_execute_state`]; the only difference is `addi r12,r5,0x24`.
+/// Dispatches the finalize method of the interface stored in the object, passing the second
+/// argument as the receiver.
 ///
 /// # Original
 /// - Ghidra: `FUN_8002cb40` at `0x8002CB40` (48 bytes)

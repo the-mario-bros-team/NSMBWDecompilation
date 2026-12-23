@@ -23069,6 +23069,27 @@ impl DaEnDpakkunBase {
     #[inline] pub unsafe fn set_rot_z(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_ROT_Z, v as u16) }
 }
 
+/// `daEnDpakkun_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnDpakkun { pub addr: u32 }
+impl DaEnDpakkun {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_HEAP: usize = 0x524;
+    #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
+    pub const OFFSET_PAKKUN_RES: usize = 0x540;
+    #[inline] pub fn pakkun_res_addr(&self) -> u32 { self.addr + Self::OFFSET_PAKKUN_RES as u32 }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_ANIM: usize = 0x584;
+    #[inline] pub fn anim_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM as u32 }
+    pub const OFFSET_CC: usize = 0x600;
+    #[inline] pub fn cc_addr(&self) -> u32 { self.addr + Self::OFFSET_CC as u32 }
+}
+
 /// `daEnGabon_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnGabon { pub addr: u32 }
@@ -125103,6 +125124,15 @@ mod tests {
         assert_eq!(DaEnDpakkunBase::OFFSET_PLAYER_INDEX, 0x6a8);
         assert_eq!(DaEnDpakkunBase::OFFSET_KILL_LATCH, 0x6ac);
         assert_eq!(DaEnDpakkunBase::OFFSET_ROT_Z, 0x6d4);
+    }
+
+    #[test]
+    fn da_en_dpakkun_c_layout() {
+        assert_eq!(DaEnDpakkun::OFFSET_HEAP, 0x524);
+        assert_eq!(DaEnDpakkun::OFFSET_PAKKUN_RES, 0x540);
+        assert_eq!(DaEnDpakkun::OFFSET_MODEL, 0x544);
+        assert_eq!(DaEnDpakkun::OFFSET_ANIM, 0x584);
+        assert_eq!(DaEnDpakkun::OFFSET_CC, 0x600);
     }
 
     #[test]
