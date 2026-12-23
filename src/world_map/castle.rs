@@ -319,7 +319,7 @@ pub unsafe fn fn_8075f570(actor: usize) {
 /// effect id.
 pub unsafe fn fn_8075f980(actor: usize) {
     let castle = DaWmCastle::at(actor);
-    let sub = FBase::at(actor);
+    let fbase = FBase::at(actor);
     if castle.unk_2b0() == 0 {
         castle.set_unk_2b0(1);
         crate::platform::in_frame(crate::platform::rel(0x8075_FB30u32), || fn_8075fb30(actor, actor + 0x2A4));
@@ -327,7 +327,7 @@ pub unsafe fn fn_8075f980(actor: usize) {
             0x800F_2A00,
             0x29D,
             actor,
-            sub.params(),
+            fbase.params(),
             actor + 0x2A4,
             0
         );

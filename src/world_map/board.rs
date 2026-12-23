@@ -183,8 +183,8 @@ pub unsafe fn fn_8075c930(actor: usize) {
 /// the role of `0x800FC470` is inferred from the argument shape.
 pub unsafe fn fn_8075c9e0(actor: usize) {
     let body = DBaseActor::at(actor);
-    let sub = FBase::at(actor);
-    if abi_call1!(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, sub.params() & 0xF) != 0 {
+    let fbase = FBase::at(actor);
+    if abi_call1!(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, fbase.params() & 0xF) != 0 {
         body.set_draw_enabled(false);
     }
     // observed: the C reloads `DAT_807cec34` for the first store; the same word

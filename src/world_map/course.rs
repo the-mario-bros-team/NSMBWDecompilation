@@ -96,7 +96,7 @@ pub unsafe fn fn_807605c0(door: usize) -> usize {
 pub unsafe fn fn_80760a80(door: usize) -> u32 {
     let course = DaWmCourse::at(door);
     let body = DBaseActor::at(door);
-    let sub = FBase::at(door);
+    let fbase = FBase::at(door);
     let players = platform::read_u32(0x8042_A1AC) as usize;
     let current = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, players as u32);
     let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x60);
@@ -108,7 +108,7 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
     );
 
     fn_80760ff0(door);
-    if platform::read_u32(0x8042_CF84) != sub.params() {
+    if platform::read_u32(0x8042_CF84) != fbase.params() {
         // unknown: 0x801006C0 pushes the object's position into the scene
         // collision manager at 0x8042A18C.
         abi_call3!(
@@ -186,7 +186,7 @@ pub unsafe fn fn_80760b50(door: usize) -> u32 {
 /// inferred from the branch structure.
 pub unsafe fn fn_80760b90(door: usize) {
     let course = DaWmCourse::at(door);
-    let sub = FBase::at(door);
+    let fbase = FBase::at(door);
     abi_call5!(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         door + 0x188,
@@ -257,10 +257,10 @@ pub unsafe fn fn_80760b90(door: usize) {
 
     // inferred: 0x800F9840 maps the character byte to the player class id; 4 is
     // the Yoshi/Luigi-class group used by the variant choices below.
-    let character_class = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, sub.params() & 0xFF);
+    let character_class = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, fbase.params() & 0xFF);
     course.set_unk_238(0xFF);
 
-    if platform::read_u32(crate::platform::rel(0x8083_267C)) == sub.params() {
+    if platform::read_u32(crate::platform::rel(0x8083_267C)) == fbase.params() {
         if abi_call1!(0x800F_D8A0, door) == 0 {
             crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDB4)),
@@ -308,7 +308,7 @@ pub unsafe fn fn_80760b90(door: usize) {
                 let same = abi_call2!(
                     D_WM_LIB_IS_COURSE_URA_OTASUKE_CLEAR_SIMPLE,
                     platform::read_u8(0x8042_A24D) as u32,
-                    sub.params() & 0xFF
+                    fbase.params() & 0xFF
                 );
                 if same != 0 {
                     crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
@@ -329,7 +329,7 @@ pub unsafe fn fn_80760b90(door: usize) {
                 let same = abi_call2!(
                     D_WM_LIB_IS_COURSE_URA_OTASUKE_CLEAR_SIMPLE,
                     platform::read_u8(0x8042_A24D) as u32,
-                    sub.params() & 0xFF
+                    fbase.params() & 0xFF
                 );
                 if same != 0 {
                     crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
@@ -361,7 +361,7 @@ pub unsafe fn fn_80760b90(door: usize) {
             0,
         ));
     }
-    if platform::read_u8(0x8042_A24D) == 0 && (sub.params() & 0xFF) == 0x28 {
+    if platform::read_u8(0x8042_A24D) == 0 && (fbase.params() & 0xFF) == 0x28 {
         crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD4)),
@@ -647,10 +647,10 @@ pub unsafe fn fn_80761260(rate: f32, start: f32, door: usize, slot: i32) {
 pub unsafe fn fn_80761310(door: usize) -> u32 {
     let course = DaWmCourse::at(door);
     let body = DBaseActor::at(door);
-    let sub = FBase::at(door);
+    let fbase = FBase::at(door);
     if abi_call1!(0x800F_D7E0, door) == 1
         || (platform::read_u8(0x8042_A24D) == 7
-            && (sub.params() & 0xFF) == 0x17
+            && (fbase.params() & 0xFF) == 0x17
             && call0_ret(crate::platform::rel(0x8079_1CE0)) != 0)
     {
         match (course.unk_244() as i32) {
@@ -771,10 +771,10 @@ pub unsafe fn fn_80761480() -> usize {
 /// medium - the guard and the call are literal; `0x800FC470` takes no visible
 /// argument and its predicate is inferred.
 pub unsafe fn fn_80761680(door: usize) {
-    let sub = FBase::at(door);
+    let fbase = FBase::at(door);
     // r3 = the low byte of +4 (0x80761698).
-    if (sub.params() & 0xFF) < 10
-        && platform::call1(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, sub.params() & 0xFF) == 0
+    if (fbase.params() & 0xFF) < 10
+        && platform::call1(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, fbase.params() & 0xFF) == 0
     {
         crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
@@ -807,8 +807,8 @@ pub unsafe fn fn_80761680(door: usize) {
 /// # Confidence
 /// high - both comparisons and both return values are literal.
 pub unsafe fn fn_80761930(door: usize) -> bool {
-    let sub = FBase::at(door);
-    if (sub.params() & 0xFF) != 3 {
+    let fbase = FBase::at(door);
+    if (fbase.params() & 0xFF) != 3 {
         return false;
     }
     platform::read_u8(0x8042_A24D) == 2
@@ -844,12 +844,12 @@ pub unsafe fn fn_80761930(door: usize) -> bool {
 /// from the unsigned widen ladder (`0x4330000080000000 - 2^52`), so it is
 /// written as an explicit computation rather than a cast.
 pub unsafe fn fn_807616e0(this: usize, mirrored: u32) {
-    let sub = FBase::at(this);
+    let fbase = FBase::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_EDD0)); // 0.0
     let one = platform::read_f32(crate::platform::rel(0x807C_EDD4)); // 1.0
     let rate = if mirrored != 0 { zero } else { one };
 
-    if sub.params() & 0xFF != 3 || platform::read_u8(0x8042_A24D) != 2 {
+    if fbase.params() & 0xFF != 3 || platform::read_u8(0x8042_A24D) != 2 {
         return;
     }
 
@@ -1034,7 +1034,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
     let course = DaWmCourse::at(this);
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
-    let sub = FBase::at(this);
+    let fbase = FBase::at(this);
     platform::call1(crate::platform::rel(0x8076_0B90), this as u32);
     abi_call1!(crate::platform::rel(0x8076_0F40), this);
     course.set_unk_250(0);
@@ -1045,7 +1045,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
     wm.set_unk_134(platform::read_f32(crate::platform::rel(0x807C_EDC0)));
 
     if call0_ret(0x800F_C370) == 0
-        && abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, sub.params() & 0xFF) == 8
+        && abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, fbase.params() & 0xFF) == 8
     {
         // observed: 0x8042A24D is the world byte; it is compared with 7.
         let world = platform::read_u8(0x8042_A24D);
@@ -1087,7 +1087,7 @@ pub unsafe fn fn_80760700(this: usize) -> u32 {
                 if world == 7 {
                     door_spawn_800f2a00(0x284, this, 3, 0x20);
                     let save = platform::read_u32(0x8042_9F7C) as usize;
-                    if (sub.params() & 0xFF) == 0x25
+                    if (fbase.params() & 0xFF) == 0x25
                         && platform::read_u32(save + 0x54) == 0x25
                         && platform::read_u32(save + 0x60).wrapping_sub(2) < 4
                     {
