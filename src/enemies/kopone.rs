@@ -929,10 +929,12 @@ pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
 /// # Arguments
 /// - `this`: the world-map enemy (`+0x100` heading, `+0x348` side byte).
 /// - `direction`: two `f32` words, `x` then `y`.
-/// - `rate`: step handed to the angle interpolator, `128` at the one call site.
+/// - `rate`: step handed to the angle interpolator, `128` at both call sites.
 ///
 /// # Returns
-/// Nothing.
+/// What `0x8015F4F0` returns: non-zero once the heading has arrived. The original leaves it in
+/// `r3` (`bl 0x8015f4f0` at `0x80AB1DC8`, then an epilogue that does not write `r3`) and both
+/// callers test it (`cmpi cr0,3,r3,0` at `0x80AB234C` and `0x80AB2748`).
 ///
 /// # Side effects
 /// Advances the halfword at `+0x100` through `0x8015F4F0`.
@@ -943,7 +945,7 @@ pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the aim call, the `0x4000` quarter-turn offset and the
 /// interpolator call are literal; `rate` is the caller's constant.
-pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) {
+pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) -> u32 {
     let dx = read_f32(direction) as f64;
     let dy = read_f32(direction + 4) as f64;
     let aim = if platform::read_u8(this + 0x348) == 0 {
@@ -953,13 +955,14 @@ pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) {
     };
     let mut heading = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100) as i16);
     let target = aim as i16 as i32;
-    call3(
+    let arrived = call3(
         FN_8015F4F0,
         ((heading.as_mut_ptr() as *mut i16)) as u32,
         target as u32,
         rate as u32,
     );
     platform::write_u16(this + 0x100, *heading as u16);
+    arrived
 }
 
 /// Tail-calls vtable slot `+0x1C` of the holder embedded at `+0x544`.
