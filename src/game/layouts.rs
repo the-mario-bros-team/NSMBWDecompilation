@@ -15050,6 +15050,32 @@ impl DaEnNoko {
     #[inline] pub fn model_callback_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_CALLBACK as u32 }
 }
 
+/// `daEnSanbo_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnSanbo { pub addr: u32 }
+impl DaEnSanbo {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_SLOT_COUNT: usize = 0x524;
+    #[inline] pub unsafe fn slot_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_SLOT_COUNT) }
+    #[inline] pub unsafe fn set_slot_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_SLOT_COUNT, v) }
+    pub const OFFSET_LIVE_MASK: usize = 0x528;
+    #[inline] pub unsafe fn live_mask(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LIVE_MASK) }
+    #[inline] pub unsafe fn set_live_mask(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LIVE_MASK, v) }
+    pub const OFFSET_DAMAGE_LATCH: usize = 0x534;
+    #[inline] pub unsafe fn damage_latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DAMAGE_LATCH) }
+    #[inline] pub unsafe fn set_damage_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DAMAGE_LATCH, v) }
+    pub const OFFSET_BC_PARAMS: usize = 0x58c;
+    #[inline] pub fn bc_params_addr(&self) -> u32 { self.addr + Self::OFFSET_BC_PARAMS as u32 }
+    pub const OFFSET_SMOKE_EMITTER: usize = 0x59c;
+    #[inline] pub fn smoke_emitter_addr(&self) -> u32 { self.addr + Self::OFFSET_SMOKE_EMITTER as u32 }
+    pub const OFFSET_SAND_EMITTER: usize = 0x6d4;
+    #[inline] pub fn sand_emitter_addr(&self) -> u32 { self.addr + Self::OFFSET_SAND_EMITTER as u32 }
+}
+
 /// `daEnSnakeBlock_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnSnakeBlock { pub addr: u32 }
@@ -24999,6 +25025,16 @@ mod tests {
         assert_eq!(DaEnNoko::OFFSET_CLIP_INDEX, 0x8d4);
         assert_eq!(DaEnNoko::OFFSET_EFFECT, 0x8d8);
         assert_eq!(DaEnNoko::OFFSET_MODEL_CALLBACK, 0xa10);
+    }
+
+    #[test]
+    fn da_en_sanbo_c_layout() {
+        assert_eq!(DaEnSanbo::OFFSET_SLOT_COUNT, 0x524);
+        assert_eq!(DaEnSanbo::OFFSET_LIVE_MASK, 0x528);
+        assert_eq!(DaEnSanbo::OFFSET_DAMAGE_LATCH, 0x534);
+        assert_eq!(DaEnSanbo::OFFSET_BC_PARAMS, 0x58c);
+        assert_eq!(DaEnSanbo::OFFSET_SMOKE_EMITTER, 0x59c);
+        assert_eq!(DaEnSanbo::OFFSET_SAND_EMITTER, 0x6d4);
     }
 
     #[test]

@@ -80,3 +80,14 @@
 0x80B068D0	daEnSnakeBlock_c::create	slot +0x8 of the vtable at 0x80B6691C
 0x80B069F0	daEnSnakeBlock_c::draw	slot +0x2C of the vtable at 0x80B6691C
 0x80B06A20	daEnSnakeBlock_c::preDraw	slot +0x30 of the vtable at 0x80B6691C
+0x80AFBBE0	daEnSanbo_c::initializeState_Move	state table record next to the StateID name
+0x80AFBD00	daEnSanbo_c::executeState_Move	state table record next to the StateID name
+0x80AFBEB0	daEnSanbo_c::executeState_Damage	state table record next to the StateID name
+0x80AFBFF0	daEnSanbo_c::initializeState_CriticalDie	state table record next to the StateID name
+0x80AFC110	daEnSanbo_c::executeState_CriticalDie	state table record next to the StateID name
+0x80AFC190	daEnSanbo_c::executeState_FreezeDie	state table record next to the StateID name
+0x80AF9EF0	daEnSanbo_c::create	slot +0x8 of the vtable at 0x80B64C78
+0x80AFB3D0	daEnSanbo_c::setDeathInfo_Quake	slot +0x144 of the vtable at 0x80B64CB8
+0x80AFC810	daEnSanbo_c::create	slot +0x8 of the vtable at 0x80B65084
+0x80AFC930	daEnSanbo_c::draw	slot +0x2C of the vtable at 0x80B65084
+0x80AFC960	daEnSanbo_c::preDraw	slot +0x30 of the vtable at 0x80B65084
