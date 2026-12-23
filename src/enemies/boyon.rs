@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+
+/// Vtable of daEnBoyon_c, stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B3_BD70;
 
 
 /// Allocates and constructs one `daEnBounceBall_c` actor (size `0x528`).
@@ -32,10 +36,10 @@ use crate::game::enemies::*;
 /// high - allocation size and vtable are explicit; the class label comes from
 /// the adjacent `daEnBounceBall_c` state table.
 pub unsafe fn alloc_bounce_ball_actor() -> usize {
-    let base = call1(FN_801628C0, 0x528) as usize;
+    let base = call1(F_BASE_NW, 0x528) as usize;
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_BD70));
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
     }
     base
 }
