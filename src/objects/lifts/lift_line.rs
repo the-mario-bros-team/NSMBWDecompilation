@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftLine};
 use crate::game::layouts::{DBg, DaLiftLineObject};
+use crate::game::layouts::{FBase};
 
 
 /// Resets the lift model and the attached sub-object.
@@ -523,7 +524,7 @@ pub unsafe fn fn_806cc6f0(this: usize) {
 /// re-derived), and the arc keys are `span * 0.5 - 8.0` and `8.0 - span * 0.5`
 /// with the second component `0.0`.
 pub unsafe fn fn_806cc530(this: usize) {
-    let selector = platform::read_u32(this + 4);
+    let selector = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 
     let position = crate::platform::GuestLocal::new( [
@@ -533,7 +534,7 @@ pub unsafe fn fn_806cc530(this: usize) {
     call_f32_u32x4(
         0x800C_10F0,
         platform::read_f32(crate::platform::rel(0x807C_B2F8) + index),
-        (this + 0x568) as u32,
+        (this + DaLiftLine::OFFSET_UNK_568) as u32,
         position.as_ptr() as u32,
         0,
         0,
@@ -545,8 +546,8 @@ pub unsafe fn fn_806cc530(this: usize) {
     let low = platform::read_f32(crate::platform::rel(0x807C_B2EC)); // 8.0
 
     let mut first = crate::platform::GuestLocal::new( [span * scale - low, middle]);
-    abi_call3!(0x800C_1560, this + 0x568, first.as_mut_ptr(), 1u32);
+    abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, first.as_mut_ptr(), 1u32);
     let mut second = crate::platform::GuestLocal::new( [low - span * scale, middle]);
-    abi_call3!(0x800C_1560, this + 0x568, second.as_mut_ptr(), 2u32);
-    abi_call1!(0x800C_1580, this + 0x568);
+    abi_call3!(0x800C_1560, this + DaLiftLine::OFFSET_UNK_568, second.as_mut_ptr(), 2u32);
+    abi_call1!(0x800C_1580, this + DaLiftLine::OFFSET_UNK_568);
 }
