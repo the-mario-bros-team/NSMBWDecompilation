@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScResult, DScene};
 
 
 /// Constructs a `dScResult_c` screen in place.
@@ -40,16 +41,18 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dScResult_c` table and vtable family.
 pub unsafe fn fn_807ae720(actor: usize) -> usize {
+    let result = DScResult::at(actor);
+    let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
     // its `this`; the new object is passed here, as with 0x8006C420 above.
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_E430));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_E4B0));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x8081_E4E0));
-    platform::write_u32(actor + 0x80, crate::platform::rel(0x8081_E4F8));
-    platform::write_u32(actor + 0x84, actor as u32);
-    platform::write_u32(actor + 0x88, 0);
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_E430));
+    result.set_unk_74(crate::platform::rel(0x8081_E4B0));
+    result.set_unk_78(crate::platform::rel(0x807D_1018));
+    result.set_unk_7c(crate::platform::rel(0x8081_E4E0));
+    result.set_unk_80(crate::platform::rel(0x8081_E4F8));
+    result.set_unk_84(actor as u32);
+    result.set_unk_88(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -58,7 +61,7 @@ pub unsafe fn fn_807ae720(actor: usize) -> usize {
         actor + 0x7C,
         crate::platform::rel(0x8083_39A0u32)
     );
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_E480));
+    result.set_unk_74(crate::platform::rel(0x8081_E480));
     // unknown: 0x8015F600 constructs a fixed callback table at +0xB0.
     abi_call3!(0x8015_F600, actor + 0xB0, crate::platform::rel(0x8081_E3A0u32), 7);
     // unknown: 0x802BF3D0 constructs the sub-object at +0xD4.
@@ -66,25 +69,25 @@ pub unsafe fn fn_807ae720(actor: usize) -> usize {
     let v0 = platform::read_u32(crate::platform::rel(0x807D_0794));
     let v1 = platform::read_u32(crate::platform::rel(0x807D_0798));
     let v2 = platform::read_u32(crate::platform::rel(0x807D_079C));
-    platform::write_u32(actor + 0x134, 0x8035_0078);
-    platform::write_u32(actor + 0x198, v0);
-    platform::write_u32(actor + 0x19C, v1);
-    platform::write_u32(actor + 0x1A0, v0);
-    platform::write_u32(actor + 0x1A4, v0);
-    platform::write_u32(actor + 0x1A8, v0);
-    platform::write_u32(actor + 0x1AC, v0);
-    platform::write_u32(actor + 0x1B0, v0);
-    platform::write_u32(actor + 0x1B4, v2);
-    platform::write_u32(actor + 0x1B8, v0);
+    result.set_unk_134(0x8035_0078);
+    result.set_unk_198(f32::from_bits(v0));
+    result.set_unk_19c(f32::from_bits(v1));
+    result.set_unk_1a0(f32::from_bits(v0));
+    result.set_unk_1a4(f32::from_bits(v0));
+    result.set_unk_1a8(f32::from_bits(v0));
+    result.set_unk_1ac(f32::from_bits(v0));
+    result.set_unk_1b0(f32::from_bits(v0));
+    result.set_unk_1b4(f32::from_bits(v2));
+    result.set_unk_1b8(f32::from_bits(v0));
     // unknown: 0x802BFF30 constructs the sub-object at +0x1BC.
     abi_call1!(0x802B_FF30, actor + 0x1BC);
     let v3 = platform::read_u32(crate::platform::rel(0x807D_07A4));
-    platform::write_u32(actor + 0x11C, platform::read_u32(crate::platform::rel(0x807D_07A0)));
-    platform::write_u32(actor + 0x120, v3);
-    platform::write_u32(actor + 0x70, (actor + 0xB0) as u32);
+    result.set_unk_11c(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_07A0))));
+    result.set_unk_120(f32::from_bits(v3));
+    scene_base.set_unk_70((actor + 0xB0) as u32);
     platform::write_u32(crate::platform::rel(0x8083_3990), actor as u32);
-    platform::write_u32(actor + 0xC0, 0);
-    platform::write_u32(actor + 0xC4, 0);
+    result.set_unk_c0(0);
+    result.set_unk_c4(0);
     actor
 }
 
@@ -260,6 +263,7 @@ pub unsafe fn fn_807ae8a0(this: usize, count: u32) -> usize {
 /// instead of `6000.0`; the `0.0` and `1.0` words are `0x807D0794` and
 /// `0x807D079C`.
 pub unsafe fn fn_807aeea0(this: usize) {
+    let result = DScResult::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]` at `r1+8`
     record[0] = abi_call1!(0x8016_4B20, 1);
 
@@ -284,20 +288,20 @@ pub unsafe fn fn_807aeea0(this: usize) {
     );
 
     let zero = platform::read_f32(crate::platform::rel(0x807D_0794));
-    platform::write_f32(this + 0x198, zero);
-    platform::write_f32(this + 0x19C, zero);
-    platform::write_f32(this + 0x1A0, platform::read_f32(crate::platform::rel(0x807D_07A8)));
-    platform::write_f32(this + 0x1A4, zero);
-    platform::write_f32(this + 0x1A8, zero);
-    platform::write_f32(this + 0x1AC, zero);
-    platform::write_f32(this + 0x1B0, zero);
-    platform::write_f32(this + 0x1B4, platform::read_f32(crate::platform::rel(0x807D_079C)));
-    platform::write_f32(this + 0x1B8, zero);
+    result.set_unk_198(zero);
+    result.set_unk_19c(zero);
+    result.set_unk_1a0(platform::read_f32(crate::platform::rel(0x807D_07A8)));
+    result.set_unk_1a4(zero);
+    result.set_unk_1a8(zero);
+    result.set_unk_1ac(zero);
+    result.set_unk_1b0(zero);
+    result.set_unk_1b4(platform::read_f32(crate::platform::rel(0x807D_079C)));
+    result.set_unk_1b8(zero);
 
     abi_call2!(0x802C_0150, this + 0x1BC, record.as_mut_ptr());
-    let vtable = platform::read_u32(this + 0xD4) as usize;
+    let vtable = result.unk_d4() as usize;
     abi_call2!(ptr_at(vtable + 0x28), this + 0xD4, record.as_mut_ptr());
-    let vtable = platform::read_u32(this + 0x134) as usize;
+    let vtable = result.unk_134() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x134);
     abi_call2!(0x802B_E880, this + 0x134, record.as_mut_ptr());
 }

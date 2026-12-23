@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScGameOver, DScene};
 
 
 /// Constructs a `dScGameOver_c` screen in place.
@@ -38,18 +39,20 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dScGameOver_c` table and vtable family.
 pub unsafe fn fn_807b3c70(actor: usize) -> usize {
+    let game_over = DScGameOver::at(actor);
+    let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
     // its `this`; the new object is passed here, as with 0x8006C420 above.
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_F350));
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_F350));
     // unknown: 0x8015F600 constructs a fixed callback table at +0x84.
     abi_call3!(0x8015_F600, actor + 0x84, crate::platform::rel(0x8081_F338u32), 6);
-    platform::write_u32(actor + 0x8C, crate::platform::rel(0x8081_F3D0));
-    platform::write_u32(actor + 0x90, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x94, crate::platform::rel(0x8081_F400));
-    platform::write_u32(actor + 0x98, crate::platform::rel(0x8081_F418));
-    platform::write_u32(actor + 0x9C, actor as u32);
-    platform::write_u32(actor + 0xA0, 0);
+    game_over.set_unk_8c(crate::platform::rel(0x8081_F3D0));
+    game_over.set_unk_90(crate::platform::rel(0x807D_1018));
+    game_over.set_unk_94(crate::platform::rel(0x8081_F400));
+    game_over.set_unk_98(crate::platform::rel(0x8081_F418));
+    game_over.set_unk_9c(actor as u32);
+    game_over.set_unk_a0(0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -58,8 +61,8 @@ pub unsafe fn fn_807b3c70(actor: usize) -> usize {
         actor + 0x94,
         crate::platform::rel(0x8083_3F28u32)
     );
-    platform::write_u32(actor + 0x8C, crate::platform::rel(0x8081_F3A0));
-    platform::write_u32(actor + 0x70, (actor + 0x84) as u32);
+    game_over.set_unk_8c(crate::platform::rel(0x8081_F3A0));
+    scene_base.set_unk_70((actor + 0x84) as u32);
     actor
 }
 

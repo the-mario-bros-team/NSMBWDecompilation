@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScCrsin, DScene, FBase};
 
 
 /// Constructs the object whose class vtable is `0x8081EEB8`.
@@ -33,16 +34,18 @@ use crate::game::bases::*;
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
 pub unsafe fn fn_807b1700(actor: usize) -> usize {
+    let crsin = DScCrsin::at(actor);
+    let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
     // its `this`; the new object is passed here.
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_EEB8));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_EF38));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x8081_EF68));
-    platform::write_u32(actor + 0x80, crate::platform::rel(0x8081_EF80));
-    platform::write_u32(actor + 0x84, actor as u32);
-    platform::write_u32(actor + 0x88, 0);
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_EEB8));
+    crsin.set_layout_vtable(crate::platform::rel(0x8081_EF38));
+    crsin.set_unk_78(crate::platform::rel(0x807D_1018));
+    crsin.set_unk_7c(crate::platform::rel(0x8081_EF68));
+    crsin.set_unk_80(crate::platform::rel(0x8081_EF80));
+    crsin.set_unk_84(actor as u32);
+    crsin.set_unk_88(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x8C,
@@ -50,7 +53,7 @@ pub unsafe fn fn_807b1700(actor: usize) -> usize {
         actor + 0x7C,
         crate::platform::rel(0x8083_3CA8u32)
     );
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_EF08));
+    crsin.set_layout_vtable(crate::platform::rel(0x8081_EF08));
     abi_call1!(0x800C_8950, actor + 0xB0);
     // unknown: 0x8015F600 constructs a fixed callback table at +0x3BC.
     abi_call3!(0x8015_F600, actor + 0x3BC, crate::platform::rel(0x8081_EE48u32), 3);
@@ -67,7 +70,7 @@ pub unsafe fn fn_807b1700(actor: usize) -> usize {
     platform::write_u32(0x8037_41A8, 0x0E);
     platform::write_u32(0x8037_41AC, 0x0E);
 
-    platform::write_u32(actor + 0x70, (actor + 0x3BC) as u32);
+    scene_base.set_unk_70((actor + 0x3BC) as u32);
     platform::write_u32(0x8042_A1B4, actor as u32);
     abi_call1!(0x8016_F640, 10);
     actor
@@ -239,11 +242,12 @@ pub unsafe fn fn_807b18e0(obj: usize, free: i32) -> usize {
 /// `0x80600510` (pause check) and `0x800E1BE0` (liveness query) are `// inferred:`
 /// from the `0x80600510` guard used by neighbouring bodies.
 pub unsafe fn fn_807b1af0(actor: usize) -> u32 {
+    let crsin = DScCrsin::at(actor);
     let paused = call0_ret(crate::platform::rel(0x8060_0510));
-    if paused == 0 && platform::read_u8(actor + 0x390) != 0 {
-        let countdown = platform::read_i32(actor + 0x3B4);
+    if paused == 0 && crsin.unk_390() != 0 {
+        let countdown = crsin.countdown();
         if countdown != 0 {
-            platform::write_i32(actor + 0x3B4, countdown - 1);
+            crsin.set_countdown(countdown - 1);
         }
         abi_call1!(0x800C_9560, actor + 0xB0);
         // observed: `(**(code **)(*(int *)(param_1 + 0xb8) + 0x10))(param_1 + 0xb0)`.
@@ -519,6 +523,7 @@ pub unsafe fn fn_807b22e0(actor: usize) {
 /// the meaning of the `0x3C4` bytes (player joined) is `// inferred:` from
 /// [`fn_807b2b10`] and [`fn_807b2050`] which test the same array.
 pub unsafe fn fn_807b29a0(actor: usize) {
+    let crsin = DScCrsin::at(actor);
     let mut path = crate::platform::GuestLocal::new( [0u32; 14]); // observed: the export reserves 0x38 bytes.
 
     if platform::read_u8(0x8031_5B97) & 1 != 0 {
@@ -560,7 +565,7 @@ pub unsafe fn fn_807b29a0(actor: usize) {
 
     if platform::read_u8(0x8031_5B97) & 1 == 0 {
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3EA8));
-    } else if platform::read_u8(actor + 0x3C4) == 0 {
+    } else if platform::read_u8(crsin.player_present_addr() as usize) == 0 {
         platform::write_u32(0x8031_5B98, 0);
         platform::write_u8(0x8042_A224, 0);
         vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3EA8));
@@ -778,7 +783,9 @@ pub unsafe fn fn_807b2d40(actor: usize) {
 /// # Confidence
 /// high - all four guards, the mask and the call arguments are literal.
 pub unsafe fn fn_807b2ed0(actor: usize) {
-    if platform::read_u8(actor + 0x391) != 0 {
+    let crsin = DScCrsin::at(actor);
+    let fbase = FBase::at(actor);
+    if crsin.unk_391() != 0 {
         return;
     }
     if call0_ret(crate::platform::rel(0x8060_0510)) != 0 {
@@ -788,7 +795,7 @@ pub unsafe fn fn_807b2ed0(actor: usize) {
     if platform::read_u8(global + 0xB8E) != 0 {
         return;
     }
-    if platform::read_i32(actor + 0x3B8) != 0 {
+    if (crsin.unk_3b8() as i32) != 0 {
         let player = platform::read_u32(0x8042_9F50) as usize
             + platform::read_u32(0x8042_A464) as usize * 4
             + 4;
@@ -797,7 +804,7 @@ pub unsafe fn fn_807b2ed0(actor: usize) {
             return;
         }
     }
-    abi_call2!(0x800E_37D0, 0, platform::read_u32(actor + 4));
+    abi_call2!(0x800E_37D0, 0, fbase.params());
 }
 
 /// Registers the `Object`/`Mario` layout entry and returns `1`.
@@ -869,7 +876,9 @@ pub unsafe fn fn_807b15d0() -> u32 {
 /// medium - every offset, nibble and call argument is literal; the meanings of
 /// the row nibble and the audio-bank byte are inferred from their consumers.
 pub unsafe fn fn_807b23b0(this: usize) {
-    let packed = platform::read_u32(this + 4);
+    let crsin = DScCrsin::at(this);
+    let fbase = FBase::at(this);
+    let packed = fbase.params();
     let mut table_index = (packed >> 8) & 0xF;
     let mut row = packed & 0xFF;
 
@@ -928,7 +937,7 @@ pub unsafe fn fn_807b23b0(this: usize) {
         }
     }
 
-    let vtable = platform::read_u32(this + 0x74) as usize;
+    let vtable = crsin.layout_vtable() as usize;
     abi_call2!(ptr_at(vtable + 0x18), this + 0x74, crate::platform::rel(0x8083_3DA8u32));
 }
 
@@ -962,6 +971,7 @@ pub unsafe fn fn_807b23b0(this: usize) {
 /// medium - every global, index and comparison is literal; the two mode branches
 /// are reproduced from the raw words, including the `+0x54` byte stores.
 pub unsafe fn fn_807b27a0(this: usize) {
+    let crsin = DScCrsin::at(this);
     if call0_ret(crate::platform::rel(0x807B_1EE0)) != 0 {
         if platform::read_i32(0x8031_5B98) == 2 {
             platform::write_u32(0x8035_4E70, 1);
@@ -1005,7 +1015,7 @@ pub unsafe fn fn_807b27a0(this: usize) {
                 platform::write_u32(0x8035_4E80 + index * 4, 0);
             }
         }
-        let vtable = platform::read_u32(this + 0x74) as usize;
+        let vtable = crsin.layout_vtable() as usize;
         abi_call2!(ptr_at(vtable + 0x18), this + 0x74, crate::platform::rel(0x8083_3E28u32));
     }
 }

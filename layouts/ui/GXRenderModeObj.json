@@ -1,0 +1,22 @@
+{
+  "name": "GXRenderModeObj",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "width",
+      "evidence": "dReset Configure 0x80107FC0 uses it as the width of the colour fader"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "height",
+      "evidence": "dReset Configure 0x80107FC0 uses it as the height of the colour fader"
+    }
+  ]
+}

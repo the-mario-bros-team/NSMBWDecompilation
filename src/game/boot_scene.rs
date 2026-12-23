@@ -533,8 +533,9 @@ pub unsafe fn fn_8015bb60() -> u32 {
 /// # Confidence
 /// high - the id, owner and store are explicit.
 pub unsafe fn fn_8015bc40(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     let handle = platform::call4(FN_80162B00, 0x26C, boot as u32, 0, 0);
-    write_word(boot, 0xF0, handle);
+    boot_view.set_unk_f0(handle);
     1
 }
 
@@ -559,9 +560,10 @@ pub unsafe fn fn_8015bc40(boot: usize) -> u32 {
 /// # Confidence
 /// high - one call, one conditional byte store.
 pub unsafe fn fn_8015bdd0(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     let ready = call0_r(FN_8006A760);
     if ready != 0 {
-        write_byte(boot, 0x102, 1);
+        boot_view.set_unk_102(1);
     }
     if ready != 0 { 1 } else { 0 }
 }
@@ -588,10 +590,11 @@ pub unsafe fn fn_8015bdd0(boot: usize) -> u32 {
 /// # Confidence
 /// high - both ids and both destination fields are explicit.
 pub unsafe fn fn_8015c010(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     let first = platform::call4(FN_80162B00, 0x2C0, boot as u32, 0, 0);
-    write_word(boot, 0xF4, first);
+    boot_view.set_unk_f4(first);
     let second = platform::call4(FN_80162B00, 0x2CF, boot as u32, 0, 0);
-    write_word(boot, 0xF8, second);
+    boot_view.set_unk_f8(second);
     1
 }
 
@@ -794,9 +797,10 @@ pub(crate) const W228_LIST_ENEMY_BOSS: usize = 0x8037_73B0;
 /// # Confidence
 /// high - the two offsets, the flag bytes and the branch polarity are literal.
 pub unsafe fn fn_8015c100(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     // observed: `lwz r4,0xf4(r3)` / `lwz r3,0xf8(r3)`, then the two byte tests.
-    let window = read_word(boot, 0xF4) as usize;
-    let save_object = read_word(boot, 0xF8) as usize;
+    let window = boot_view.unk_f4() as usize;
+    let save_object = boot_view.unk_f8() as usize;
 
     // +0x294: window-open flag (the same byte block the pause window exposes at
     // +0x294/+0x295); +0xD38: save-object ready flag.
@@ -930,10 +934,11 @@ pub unsafe fn fn_8015be20() -> u32 {
 /// high - the id `741` (`li r3,0x2E5`), the owner register and the store are
 /// explicit.
 pub unsafe fn fn_8015c090(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     // observed: `li r3,741` / `mr r4,r31` / `li r5,0` / `li r6,0` /
     // `bl 0x80162b00` / `stw r3,0xfc(r31)`.
     let handle = platform::call4(FN_80162B00, 0x2E5, boot as u32, 0, 0);
-    write_word(boot, 0xFC, handle);
+    boot_view.set_unk_fc(handle);
     1
 }
 
@@ -964,8 +969,9 @@ pub unsafe fn fn_8015c090(boot: usize) -> u32 {
 /// # Confidence
 /// high - the field chain and the boolean fold are literal.
 pub unsafe fn fn_8015c0e0(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     // observed: `lwz r3,0xfc(r3)`; `lbz r3,0x208(r3)`; `neg`/`or`/`rlwinm`.
-    let save_object = read_word(boot, 0xFC) as usize;
+    let save_object = boot_view.unk_fc() as usize;
     (read_byte(save_object, 0x208) != 0) as u32
 }
 
@@ -1489,6 +1495,7 @@ pub(crate) const W281_FN_80162920: usize = 0x8016_2920;
 /// are literal. `// inferred:` the mode commit is `0x801BE2F0(1)` because the
 /// callee replaces the SDA byte at `0x8042A860` with `1`.
 pub unsafe fn fn_8015c410(boot: usize) -> u32 {
+    let boot_view = DScBoot::at(boot);
     // 0x8015C41C..0x8015C430: the callee reads one word and copies its four
     // bytes in big-endian order, so the local word is 0x000000FF.
     let mut value: crate::platform::GuestLocal<u32> = crate::platform::GuestLocal::new(0xFF);
@@ -1512,8 +1519,8 @@ pub unsafe fn fn_8015c410(boot: usize) -> u32 {
 
     platform::call0(W281_FN_801025C0);
     platform::call0(W281_FN_800B2FB0);
-    write_byte(boot, 0x104, 0);
-    write_byte(boot, 0x105, 0);
+    boot_view.set_poll_result(0);
+    boot_view.set_unk_105(0);
     let _ = platform::call1(W281_FN_801BE2F0, 1);
     1
 }
@@ -1687,3 +1694,4 @@ pub unsafe fn fn_8015c370(boot: usize, free: i32) -> usize {
 mod moved {}
 #[allow(unused_imports)]
 pub use crate::scenes::sc_boot::*;
+use crate::game::layouts::{DScBoot};

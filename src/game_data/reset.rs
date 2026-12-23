@@ -1,11 +1,32 @@
-//! `dReset`: 40 functions.
+//! `dReset::Manage_c`: soft reset, the HOME button, disc errors and power off.
 //!
-//! Moved from `src/game/worldmap.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! One object, stepped every frame. It is in one mode at a time (the `MODE_*`
+//! constants); start here: [`fn_801084e0`] (`ModeProc`), which picks the mode.
+//!
+//! 40 functions, `0x80107F20`..`0x80108CF0` and the two error tests after it.
+//! Layout: `layouts/ui/dReset_Manage_c.json`.
 
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game_data::nand_thread::{ERROR_CORRUPT, ERROR_FATAL};
+use crate::game::layouts::{DHbmManage, DNandThread, DResetManage, GXRenderModeObj};
+
+/// `Mode_e`: the index into the two mode handler tables.
+const MODE_NORMAL: u32 = 0;
+const MODE_SOFT_RESET: u32 = 1;
+const MODE_HBM_WAIT: u32 = 2;
+const MODE_DISK_WAIT: u32 = 3;
+const MODE_FATAL_ERROR: u32 = 4;
+const MODE_SAFETY_WAIT: u32 = 5;
+/// `mode_pending` when no change was asked for.
+const NO_MODE: u32 = 6;
+/// Bytes per record of a mode handler table.
+const MODE_RECORD_SIZE: u32 = 12;
+/// `exec` value for which `ExecProcMain` does nothing.
+const EXEC_NONE: u32 = 5;
+/// Bytes allocated for the colour fader (`EGG::ColorFader`).
+const FADER_SIZE: u32 = 0x24;
 
 /// Initialises the state-controller fields and registers both callbacks.
 ///
@@ -32,23 +53,24 @@ use crate::game::worldmap::*;
 /// high - every store and both calls are literal. `0x80108BF0`'s own export
 /// declares no parameters, so the passed word is ignored by the callee.
 pub unsafe fn fn_80108070(this: usize) {
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x14, 5);
+    let manage = DResetManage::at(this);
+    manage.set_mode(MODE_NORMAL);
+    manage.set_mode_pending(MODE_NORMAL);
+    manage.set_exec(EXEC_NONE);
     platform::call0(FUN_80108BE0);
     platform::call1(FUN_80108BF0, this as u32);
-    platform::write_u8(this + 0x18, 0);
-    platform::write_u8(this + 0x19, 0);
-    platform::write_u8(this + 0x1A, 0);
-    platform::write_u8(this + 0x1B, 0);
-    platform::write_u8(this + 0x1C, 0);
-    platform::write_u32(this + 0x20, 0);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u8(this + 0x2D, 0);
-    platform::write_u8(this + 0x2E, 0);
-    platform::write_u8(this + 0x2F, 0);
-    platform::write_u8(this + 0x30, 0);
+    manage.set_ev_hbm_reset(0);
+    manage.set_ev_hbm_return_menu(0);
+    manage.set_reset_callback_flag(0);
+    manage.set_power_callback_flag(0);
+    manage.set_ev_interior_return(0);
+    manage.set_unk_20(0);
+    manage.set_unk_24(0);
+    manage.set_soft_reset_stage(0);
+    manage.set_unk_2d(0);
+    manage.set_soft_reset_requested(0);
+    manage.set_fade_out_requested(0);
+    manage.set_unk_30(0);
 }
 
 /// Runs the state poll and then slot `+0x18` of the child at `+0x04`.
@@ -73,8 +95,9 @@ pub unsafe fn fn_80108070(this: usize) {
 /// medium - Ghidra prints `0x801084E0()` and the virtual call with no receiver
 /// even though both act on `this`; the receiver is restored from the call site.
 pub unsafe fn fn_801080f0(this: usize) {
+    let manage = DResetManage::at(this);
     platform::call1(FUN_801084E0, this as u32);
-    let child = platform::read_u32(this + 0x04) as usize;
+    let child = manage.child() as usize;
     let _ = vcall0(child, 0x18);
 }
 
@@ -101,7 +124,8 @@ pub unsafe fn fn_801080f0(this: usize) {
 /// medium - the indirect call is literal, but Ghidra could not recover the
 /// jumptable and prints no receiver argument.
 pub unsafe fn fn_80108130(this: usize) {
-    let child = platform::read_u32(this + 0x04) as usize;
+    let manage = DResetManage::at(this);
+    let child = manage.child() as usize;
     let _ = vcall0(child, 0x1C);
 }
 
@@ -126,7 +150,8 @@ pub unsafe fn fn_80108130(this: usize) {
 /// # Confidence
 /// high - a single literal byte store.
 pub unsafe fn fn_80108150(this: usize) {
-    platform::write_u8(this + 0x3C, 1);
+    let manage = DResetManage::at(this);
+    manage.set_boot_complete(1);
 }
 
 /// Stores the `+0x3D` byte.
@@ -151,7 +176,8 @@ pub unsafe fn fn_80108150(this: usize) {
 /// # Confidence
 /// high - a single literal byte store.
 pub unsafe fn fn_80108160(this: usize, value: u8) {
-    platform::write_u8(this + 0x3D, value);
+    let manage = DResetManage::at(this);
+    manage.set_active_save_window(value);
 }
 
 /// Stores the `+0x2C` byte.
@@ -176,7 +202,8 @@ pub unsafe fn fn_80108160(this: usize, value: u8) {
 /// # Confidence
 /// high - a single literal byte store.
 pub unsafe fn fn_80108170(this: usize, value: u8) {
-    platform::write_u8(this + 0x2C, value);
+    let manage = DResetManage::at(this);
+    manage.set_soft_reset_permitted(value);
 }
 
 /// Tests whether the controller may leave its idle state.
@@ -204,10 +231,11 @@ pub unsafe fn fn_80108170(this: usize, value: u8) {
 /// medium - the three-way gate is literal; the roles of `+0x1D0` and the
 /// `r13 - 0x5640` object are inferred from their consumers.
 pub unsafe fn fn_80108180(this: usize) -> u32 {
+    let manage = DResetManage::at(this);
     let mut ready = false;
-    if platform::read_u8(this + 0x2F) == 0 {
+    if manage.fade_out_requested() == 0 {
         let state = call0_u32(FUN_80109340) as usize;
-        if platform::read_u32(state + 0x1D0) != 2 {
+        if DHbmManage::at(state).unk_1d0() != 2 {
             ready = true;
         }
     }
@@ -215,7 +243,7 @@ pub unsafe fn fn_80108180(this: usize) -> u32 {
     if ready {
         let arg = platform::read_u32(SDA_5640_OBJECT);
         if platform::call1(FUN_800E0430, arg) == 0 {
-            if platform::read_u8(this + 0x3D) == 0 {
+            if manage.active_save_window() == 0 {
                 result = 1;
             }
         }
@@ -226,7 +254,7 @@ pub unsafe fn fn_80108180(this: usize) -> u32 {
 /// Advances the controller from stage `1` to stage `2`.
 ///
 /// # Original
-/// - Ghidra: `FUN_80108230` at `0x80108230` (40 bytes)
+/// - Ghidra: `FUN_80108230` at `0x80108230` (44 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80108230_FUN_80108230.c`
 ///
 /// # Arguments
@@ -246,13 +274,14 @@ pub unsafe fn fn_80108180(this: usize) -> u32 {
 /// medium - the guards, store and call are literal; the `+0x08`/`+0x28` roles
 /// are inferred as mode and stage.
 pub unsafe fn fn_80108230(this: usize) {
-    if platform::read_u32(this + 0x08) != 1 {
+    let manage = DResetManage::at(this);
+    if manage.mode() != MODE_SOFT_RESET {
         return;
     }
-    if platform::read_u32(this + 0x28) != 1 {
+    if manage.soft_reset_stage() != 1 {
         return;
     }
-    platform::write_u32(this + 0x28, 2);
+    manage.set_soft_reset_stage(2);
     let manager = platform::read_u32(EFFECT_RENDER_MANAGER);
     platform::call1(FUN_80194DA0, manager);
 }
@@ -281,19 +310,20 @@ pub unsafe fn fn_80108230(this: usize) {
 /// medium - the sequence is literal; Ghidra drops the `this` argument on the
 /// `0x80108180` call, which is restored from the call site.
 pub unsafe fn fn_80108260(this: usize) {
-    if platform::read_u32(this + 0x08) != 1 {
+    let manage = DResetManage::at(this);
+    if manage.mode() != MODE_SOFT_RESET {
         return;
     }
-    if platform::read_u32(this + 0x28) != 0 {
+    if manage.soft_reset_stage() != 0 {
         return;
     }
     if crate::platform::in_frame(0x8010_8180, || fn_80108180(this)) == 0 {
         return;
     }
-    if platform::read_u8(this + 0x3C) != 0 {
+    if manage.boot_complete() != 0 {
         platform::call0(FUN_800E1DD0);
     }
-    platform::write_u32(this + 0x28, 1);
+    manage.set_soft_reset_stage(1);
 }
 
 /// Releases the `r13 - 0x53A8` object when stage `1` is finished.
@@ -319,18 +349,19 @@ pub unsafe fn fn_80108260(this: usize) {
 /// medium - the guard and store are literal; the global object's role is
 /// inferred from the release callee.
 pub unsafe fn fn_801082d0(this: usize) {
-    if platform::read_u32(this + 0x08) != 1 {
+    let manage = DResetManage::at(this);
+    if manage.mode() != MODE_SOFT_RESET {
         return;
     }
-    if platform::read_u8(this + 0x2D) == 0 {
+    if manage.unk_2d() == 0 {
         return;
     }
-    if platform::read_u32(this + 0x28) != 1 {
+    if manage.soft_reset_stage() != 1 {
         return;
     }
     let object = platform::read_u32(SDA_53A8_OBJECT);
     platform::call2(FUN_8010E490, object, 0);
-    platform::write_u8(this + 0x2D, 0);
+    manage.set_unk_2d(0);
 }
 
 /// Reports whether the child's virtual slot `+0x0C` returns zero.
@@ -356,7 +387,8 @@ pub unsafe fn fn_801082d0(this: usize) {
 /// medium - the virtual call is literal; Ghidra prints no receiver, and the
 /// boolean form is derived from the `countLeadingZeros` sequence.
 pub unsafe fn fn_80108330(this: usize) -> u32 {
-    let child = platform::read_u32(this + 0x04) as usize;
+    let manage = DResetManage::at(this);
+    let child = manage.child() as usize;
     if vcall0(child, 0x0C) == 0 {
         1
     } else {
@@ -385,7 +417,8 @@ pub unsafe fn fn_80108330(this: usize) -> u32 {
 /// # Confidence
 /// high - a single literal byte store.
 pub unsafe fn fn_80108380(this: usize) {
-    platform::write_u8(this + 0x19, 1);
+    let manage = DResetManage::at(this);
+    manage.set_ev_hbm_return_menu(1);
 }
 
 /// Sets the `+0x18` event byte.
@@ -409,7 +442,8 @@ pub unsafe fn fn_80108380(this: usize) {
 /// # Confidence
 /// high - a single literal byte store.
 pub unsafe fn fn_80108390(this: usize) {
-    platform::write_u8(this + 0x18, 1);
+    let manage = DResetManage::at(this);
+    manage.set_ev_hbm_reset(1);
 }
 
 /// Sets the `+0x20` counter to `2`.
@@ -433,7 +467,8 @@ pub unsafe fn fn_80108390(this: usize) {
 /// # Confidence
 /// high - a single literal word store.
 pub unsafe fn fn_801083a0(this: usize) {
-    platform::write_u32(this + 0x20, 2);
+    let manage = DResetManage::at(this);
+    manage.set_unk_20(2);
 }
 
 /// Sets the `+0x24` counter to `2`.
@@ -457,7 +492,8 @@ pub unsafe fn fn_801083a0(this: usize) {
 /// # Confidence
 /// high - a single literal word store.
 pub unsafe fn fn_801083b0(this: usize) {
-    platform::write_u32(this + 0x24, 2);
+    let manage = DResetManage::at(this);
+    manage.set_unk_24(2);
 }
 
 /// Sets the `+0x1C` event byte.
@@ -481,7 +517,8 @@ pub unsafe fn fn_801083b0(this: usize) {
 /// # Confidence
 /// high - a single literal byte store.
 pub unsafe fn fn_801083c0(this: usize) {
-    platform::write_u8(this + 0x1C, 1);
+    let manage = DResetManage::at(this);
+    manage.set_ev_interior_return(1);
 }
 
 /// Tears the controller down: display reset, optional callback, release.
@@ -508,8 +545,9 @@ pub unsafe fn fn_801083c0(this: usize) {
 /// medium - the three calls are literal, but the `+0x38` callback is printed
 /// with no arguments and `0x801AC6E0` is reached through a thunk.
 pub unsafe fn fn_801083d0(this: usize) {
+    let manage = DResetManage::at(this);
     platform::call0(FUN_80108C60);
-    let callback = platform::read_u32(this + 0x38) as usize;
+    let callback = manage.unk_38() as usize;
     if callback != 0 {
         platform::call0(callback);
     }
@@ -519,7 +557,7 @@ pub unsafe fn fn_801083d0(this: usize) {
 /// Dispatches the mode word at `+0x14` to its five handlers.
 ///
 /// # Original
-/// - Ghidra: `FUN_80108420` at `0x80108420` (68 bytes)
+/// - Ghidra: `FUN_80108420` at `0x80108420` (72 bytes)
 /// - Evidence: `work/ghidra/main-gb/export/80108420_FUN_80108420.c`
 ///
 /// # Arguments
@@ -540,7 +578,8 @@ pub unsafe fn fn_801083d0(this: usize) {
 /// medium - every branch is literal; the `+0x14` field is treated as a mode
 /// because it selects one of five fixed handlers.
 pub unsafe fn fn_80108420(this: usize) {
-    let mode = platform::read_u32(this + 0x14);
+    let manage = DResetManage::at(this);
+    let mode = manage.exec();
     match mode {
         0 => {
             platform::call1(FUN_801B3790, 0);
@@ -586,9 +625,10 @@ pub unsafe fn fn_80108420(this: usize) {
 /// medium - the branch and calls are literal; `0x80107860`'s own export
 /// declares no parameters, so its argument is ignored.
 pub unsafe fn fn_80108470(this: usize) {
+    let manage = DResetManage::at(this);
     let arg = platform::read_u32(SDA_53E8_OBJECT);
     if platform::call1(FUN_80107860, arg) == 0 {
-        if platform::read_u8(this + 0x2C) != 0 {
+        if manage.soft_reset_permitted() != 0 {
             crate::platform::in_frame(0x8010_86B0, || fn_801086b0(this));
         }
     } else {
@@ -639,7 +679,8 @@ pub unsafe fn fn_801084d0() {}
 /// # Confidence
 /// high - a single literal word store.
 pub unsafe fn fn_80108660(this: usize, value: u32) {
-    platform::write_u32(this + 0x0C, value);
+    let manage = DResetManage::at(this);
+    manage.set_mode_pending(value);
 }
 
 /// Stores the mode at `+0x14`, sets state `5` and refreshes the controller.
@@ -665,8 +706,9 @@ pub unsafe fn fn_80108660(this: usize, value: u32) {
 /// # Confidence
 /// high - the store and both calls are literal.
 pub unsafe fn fn_80108670(this: usize, mode: u32) {
-    platform::write_u32(this + 0x14, mode);
-    fn_80108660(this, 5);
+    let manage = DResetManage::at(this);
+    manage.set_exec(mode);
+    fn_80108660(this, MODE_SAFETY_WAIT);
     crate::platform::in_frame(0x8010_8D00, || fn_80108d00(this));
 }
 
@@ -692,8 +734,9 @@ pub unsafe fn fn_80108670(this: usize, mode: u32) {
 /// # Confidence
 /// high - the store and both calls are literal.
 pub unsafe fn fn_801086b0(this: usize) {
-    platform::write_u8(this + 0x2E, 1);
-    fn_80108660(this, 1);
+    let manage = DResetManage::at(this);
+    manage.set_soft_reset_requested(1);
+    fn_80108660(this, MODE_SOFT_RESET);
     crate::platform::in_frame(0x8010_8D00, || fn_80108d00(this));
 }
 
@@ -719,8 +762,9 @@ pub unsafe fn fn_801086b0(this: usize) {
 /// medium - the literal call passes two words to a callee whose own export is
 /// empty, so only the call site and the store are proven.
 pub unsafe fn fn_801086f0(this: usize) {
+    let manage = DResetManage::at(this);
     platform::call2(FUN_801084D0, this as u32, SDA_64A8_WORD as u32);
-    platform::write_u32(this + 0x14, 5);
+    manage.set_exec(EXEC_NONE);
 }
 
 /// Notifies the four entries of the `r13 - 0x5658` table.
@@ -797,7 +841,8 @@ pub unsafe fn fn_80108d60() {}
 /// # Confidence
 /// high - a single literal byte store.
 pub unsafe fn fn_80108d70(this: usize) {
-    platform::write_u8(this + 0x2F, 1);
+    let manage = DResetManage::at(this);
+    manage.set_fade_out_requested(1);
 }
 
 /// Reports whether the global state object is in state `1` or `5`.
@@ -825,12 +870,12 @@ pub unsafe fn fn_80108d70(this: usize) {
 /// medium - the two comparisons are literal; the field roles are inferred from
 /// the state values.
 pub unsafe fn fn_80108ea0() -> u32 {
-    let object = platform::read_u32(SDA_56C8_OBJECT) as usize;
-    if platform::read_u32(object + 0x74) != 0 {
+    let thread = DNandThread::at(platform::read_u32(SDA_56C8_OBJECT) as usize);
+    if thread.command() != 0 {
         return 0;
     }
-    let state = platform::read_u32(object + 0x78);
-    if state == 1 || state == 5 {
+    let state = thread.nand_error();
+    if state == ERROR_CORRUPT || state == ERROR_FATAL {
         1
     } else {
         0
@@ -845,7 +890,7 @@ pub unsafe fn fn_80108ea0() -> u32 {
 ///
 /// # Arguments
 /// * `this` - object to initialise.
-/// * `owner` - word stored at `+0x00`.
+/// * `heap` - the EGG heap the manager allocates from.
 ///
 /// # Returns
 /// `this`, so the allocator at `0x80107EC0` can store it in the global slot.
@@ -860,31 +905,32 @@ pub unsafe fn fn_80108ea0() -> u32 {
 ///
 /// # Confidence
 /// high - every store and the constructor call are literal.
-pub unsafe fn fn_80107f20(this: usize, owner: u32) -> usize {
-    platform::write_u32(this, owner);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 5);
-    platform::write_u8(this + 0x18, 0);
-    platform::write_u8(this + 0x19, 0);
-    platform::write_u8(this + 0x1A, 0);
-    platform::write_u8(this + 0x1B, 0);
-    platform::write_u8(this + 0x1C, 0);
-    platform::write_u32(this + 0x20, 0);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u8(this + 0x2C, 0);
-    platform::write_u8(this + 0x2D, 0);
-    platform::write_u8(this + 0x2E, 0);
-    platform::write_u8(this + 0x2F, 0);
-    platform::write_u8(this + 0x30, 0);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u8(this + 0x3C, 0);
-    platform::write_u8(this + 0x3D, 0);
-    platform::write_u8(this + 0x3E, 0);
+pub unsafe fn fn_80107f20(this: usize, heap: u32) -> usize {
+    let manage = DResetManage::at(this);
+    manage.set_heap(heap);
+    manage.set_child(0);
+    manage.set_mode(MODE_NORMAL);
+    manage.set_mode_pending(MODE_NORMAL);
+    manage.set_mode_prev(0);
+    manage.set_exec(EXEC_NONE);
+    manage.set_ev_hbm_reset(0);
+    manage.set_ev_hbm_return_menu(0);
+    manage.set_reset_callback_flag(0);
+    manage.set_power_callback_flag(0);
+    manage.set_ev_interior_return(0);
+    manage.set_unk_20(0);
+    manage.set_unk_24(0);
+    manage.set_soft_reset_stage(0);
+    manage.set_soft_reset_permitted(0);
+    manage.set_unk_2d(0);
+    manage.set_soft_reset_requested(0);
+    manage.set_fade_out_requested(0);
+    manage.set_unk_30(0);
+    manage.set_unk_34(0);
+    manage.set_unk_38(0);
+    manage.set_boot_complete(0);
+    manage.set_active_save_window(0);
+    manage.set_unk_3e(0);
     crate::platform::in_frame(0x8010_7FC0, || fn_80107fc0(this));
     this
 }
@@ -896,13 +942,13 @@ pub unsafe fn fn_80107f20(this: usize, owner: u32) -> usize {
 /// - Evidence: `work/ghidra/main-gb/export/80107fc0_FUN_80107fc0.c`
 ///
 /// # Arguments
-/// * `this` - controller; `+0x00` is the element count handed to the allocator.
+/// * `this` - the reset manager; `+0x00` is the heap to allocate from.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Allocates `0x24` bytes per element, creates the display child with the
+/// Allocates the `0x24`-byte fader from the heap, creates it with the
 /// canvas width/height from `(*r13 - 0x5200)`, stores its handle at `+0x04`,
 /// then registers [`fn_80108c00`] and [`fn_80108c30`].
 ///
@@ -914,16 +960,17 @@ pub unsafe fn fn_80107f20(this: usize, owner: u32) -> usize {
 /// constants are read at runtime and the `0x43300000` halves are the compiler's
 /// unsigned-to-double idiom, reproduced by [`zero_extended_to_double`].
 pub unsafe fn fn_80107fc0(this: usize) {
-    let count = platform::read_u32(this);
-    let buffer = platform::call3(FUN_802B9240, 0x24, count, 4) as usize;
+    let manage = DResetManage::at(this);
+    let buffer = platform::call3(FUN_802B9240, FADER_SIZE, manage.heap(), 4) as usize;
     let mut handle = 0u32;
     if buffer != 0 {
         let mut params = crate::platform::GuestLocal::new([0u32; 1]);
         params[0] = platform::read_u32(SDA_53D8_WORD);
         let canvas =
             platform::read_u32(platform::read_u32(SDA_5200_OBJECT) as usize) as usize;
-        let width = platform::read_u16(canvas + 4) as u32;
-        let height = platform::read_u16(canvas + 6) as u32;
+        let canvas = GXRenderModeObj::at(canvas);
+        let width = canvas.width() as u32;
+        let height = canvas.height() as u32;
         let margin = platform::read_f32(SDA2_5E10_FLOAT);
         let bias = read_f64(SDA2_5E08_DOUBLE);
         handle = call_f64x4_u32_u32_u32(
@@ -937,7 +984,7 @@ pub unsafe fn fn_80107fc0(this: usize) {
             1,
         );
     }
-    platform::write_u32(this + 0x04, handle);
+    manage.set_child(handle);
     fn_80108be0(this);
     fn_80108bf0(this);
 }
@@ -969,39 +1016,40 @@ pub unsafe fn fn_80107fc0(this: usize) {
 /// medium - all guards, stores and calls are literal; the state values `2..6`
 /// and the two data records are inferred roles.
 pub unsafe fn fn_801084e0(this: usize) {
+    let manage = DResetManage::at(this);
     let blocked = fn_80108ea0();
     let idle = fn_80108ef0();
     if blocked == 0 {
         if idle == 0 {
-            if platform::read_u32(this + 0x08) == 0 {
+            if manage.mode() == MODE_NORMAL {
                 let global = call0_u32(FUN_80109340) as usize;
-                if platform::read_u32(global + 0x1D0) == 2 {
-                    fn_80108660(this, 2);
+                if DHbmManage::at(global).unk_1d0() == 2 {
+                    fn_80108660(this, MODE_HBM_WAIT);
                 }
             }
         } else {
-            let current = platform::read_u32(this + 0x08);
-            let pending = platform::read_u32(this + 0x0C);
-            let already_handled = current == 3
-                || current == 5
-                || (current == 2 && pending == 1)
-                || pending == 5;
+            let current = manage.mode();
+            let pending = manage.mode_pending();
+            let already_handled = current == MODE_DISK_WAIT
+                || current == MODE_SAFETY_WAIT
+                || (current == MODE_HBM_WAIT && pending == MODE_SOFT_RESET)
+                || pending == MODE_SAFETY_WAIT;
             if !already_handled {
-                fn_80108660(this, 3);
+                fn_80108660(this, MODE_DISK_WAIT);
             }
         }
-    } else if platform::read_u32(this + 0x08) != 4 {
-        fn_80108660(this, 4);
+    } else if manage.mode() != MODE_FATAL_ERROR {
+        fn_80108660(this, MODE_FATAL_ERROR);
     }
-    if platform::read_u32(this + 0x0C) != 6 {
-        let pending = platform::read_u32(this + 0x0C);
-        platform::write_u32(this + 0x10, platform::read_u32(this + 0x08));
-        platform::write_u32(this + 0x08, pending);
-        platform::write_u32(this + 0x0C, 6);
+    if manage.mode_pending() != NO_MODE {
+        let pending = manage.mode_pending();
+        manage.set_mode_prev(manage.mode());
+        manage.set_mode(pending);
+        manage.set_mode_pending(NO_MODE);
         let _ = interface_call2::<u32>(
             DATA_802F4A38,
             this as u32,
-            pending.wrapping_mul(12),
+            pending.wrapping_mul(MODE_RECORD_SIZE),
             DATA_802F4A38 as u32,
         );
     }
@@ -1009,20 +1057,20 @@ pub unsafe fn fn_801084e0(this: usize) {
     let _ = interface_call2::<u32>(
         DATA_802F4A80,
         this as u32,
-        platform::read_u32(this + 0x08).wrapping_mul(12),
+        manage.mode().wrapping_mul(MODE_RECORD_SIZE),
         DATA_802F4A80 as u32,
     );
-    if platform::read_u8(this + 0x1A) != 0 {
+    if manage.reset_callback_flag() != 0 {
         fn_80108be0(this);
     }
-    if platform::read_u8(this + 0x1B) != 0 {
+    if manage.power_callback_flag() != 0 {
         fn_80108bf0(this);
     }
-    platform::write_u8(this + 0x18, 0);
-    platform::write_u8(this + 0x19, 0);
-    platform::write_u8(this + 0x1A, 0);
-    platform::write_u8(this + 0x1B, 0);
-    platform::write_u8(this + 0x1C, 0);
+    manage.set_ev_hbm_reset(0);
+    manage.set_ev_hbm_return_menu(0);
+    manage.set_reset_callback_flag(0);
+    manage.set_power_callback_flag(0);
+    manage.set_ev_interior_return(0);
 }
 
 /// Registers the event-A load callback.
@@ -1095,7 +1143,7 @@ pub unsafe fn fn_80108bf0(_this: usize) {
 /// high - the getter, byte store and constant `1` are literal.
 pub unsafe fn fn_80108c00() {
     let controller = call0_u32(FUN_80107F10) as usize;
-    platform::write_u8(controller + 0x1A, 1);
+    DResetManage::at(controller).set_reset_callback_flag(1);
 }
 
 /// Marks the event-B flag on the controller.
@@ -1120,7 +1168,7 @@ pub unsafe fn fn_80108c00() {
 /// high - the getter, byte store and constant `1` are literal.
 pub unsafe fn fn_80108c30() {
     let controller = call0_u32(FUN_80107F10) as usize;
-    platform::write_u8(controller + 0x1B, 1);
+    DResetManage::at(controller).set_power_callback_flag(1);
 }
 
 /// Runs the display/graphics initialisation chain.
@@ -1220,12 +1268,13 @@ pub unsafe fn fn_80108cf0() {
 /// medium - the guards, calls and stores are literal; the `0x1E` event code and
 /// the `+0x2F` role are inferred.
 pub unsafe fn fn_80108d80(this: usize) {
-    if platform::read_u8(this + 0x2F) == 0 {
+    let manage = DResetManage::at(this);
+    if manage.fade_out_requested() == 0 {
         return;
     }
     let mut veto = false;
     let mut forced = false;
-    if platform::read_u8(this + 0x30) != 0 {
+    if manage.unk_30() != 0 {
         forced = true;
     } else {
         let object = platform::read_u32(SDA_5640_OBJECT);
@@ -1233,22 +1282,22 @@ pub unsafe fn fn_80108d80(this: usize) {
             forced = true;
         }
     }
-    if !forced && platform::read_u8(this + 0x3D) == 0 {
+    if !forced && manage.active_save_window() == 0 {
         veto = true;
     }
     let mut second = false;
-    if platform::read_u8(this + 0x3E) != 0 && fn_80108ef0() != 0 {
+    if manage.unk_3e() != 0 && fn_80108ef0() != 0 {
         second = true;
     }
     if veto || second {
-        let child = platform::read_u32(this + 0x04) as usize;
+        let child = manage.child() as usize;
         platform::call2(FUN_802BB0E0, child as u32, 0x1E);
         let _ = vcall0(child, 0x14);
-        let hook = platform::read_u32(this + 0x34);
+        let hook = manage.unk_34();
         if hook != 0 {
             platform::call1(hook as usize, 0x1E);
         }
-        platform::write_u8(this + 0x2F, 0);
+        manage.set_fade_out_requested(0);
     }
 }
 
@@ -1274,8 +1323,9 @@ pub unsafe fn fn_80108d80(this: usize) {
 /// medium - the byte store is literal; the virtual receiver is restored from
 /// the call site because Ghidra prints it as an indirect jump.
 pub unsafe fn fn_80108e80(this: usize) {
-    platform::write_u8(this + 0x2F, 0);
-    let child = platform::read_u32(this + 0x04) as usize;
+    let manage = DResetManage::at(this);
+    manage.set_fade_out_requested(0);
+    let child = manage.child() as usize;
     let _ = vcall1(child, 0x08, 1);
 }
 
