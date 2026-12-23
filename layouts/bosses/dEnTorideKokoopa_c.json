@@ -1,0 +1,210 @@
+{
+  "name": "dEnTorideKokoopa_c",
+  "base": "dEnBoss_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable",
+      "note": "0x80314060; stored by the constructor 0x800A88A0"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "object",
+      "name": "res_file",
+      "note": "nw4r::g3d::ResFile the animations are looked up in (0x800ABC54)"
+    },
+    {
+      "offset": 1540,
+      "size": 64,
+      "type": "object",
+      "name": "model",
+      "note": "m3d model; mdl::setAnm 0x80169F80 and the root joint query 0x800AA770"
+    },
+    {
+      "offset": 1604,
+      "size": 40,
+      "type": "object",
+      "name": "anim",
+      "note": "m3d::anmChr_c (0x800ABC60, 0x800ABC88)"
+    },
+    {
+      "offset": 1644,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_66c",
+      "note": "upper bound of the frame isShootBlitz tests (0x800AB764)"
+    },
+    {
+      "offset": 1660,
+      "size": 40,
+      "type": "object",
+      "name": "mat_clr_anim",
+      "note": "m3d::anmMatClr_c, rewound by the damage sequences (callee anmMatClr_c::setFrame)"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a4",
+      "note": "pointer; its +0x3C word gates the mat_clr_anim rewind (0x800A9480)"
+    },
+    {
+      "offset": 1752,
+      "size": 4,
+      "type": "object",
+      "name": "shell_model",
+      "note": "m3d::bmdl_c queried by calcShellJntPos (0x800AA7CC)"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_754",
+      "note": "pointer to animation names: +8 BigJump, +0x10 LandOn (0x800ABC44)"
+    },
+    {
+      "offset": 1880,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_758",
+      "note": "pointer to the AttackBegin animation name (0x800AC324)"
+    },
+    {
+      "offset": 1884,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_75c",
+      "note": "pointer to the hit animation: +0 name, +4 flag (0x800ACF34)"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "look_player_no",
+      "note": "player looked at; passed to getPlayer (0x800AA414)"
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "u32",
+      "name": "base_id",
+      "note": "ID of a base deleted by the damage sequences (searchBaseByID, deleteRequest)"
+    },
+    {
+      "offset": 1908,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "blitz_pos",
+      "note": "where blitzMove last put the blitz (0x800AA6F0..0x800AA700)"
+    },
+    {
+      "offset": 1924,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "look_origin",
+      "note": "point calcLookAngle measures from (0x800AA420, 0x800AA42C)"
+    },
+    {
+      "offset": 1936,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_790"
+    },
+    {
+      "offset": 1938,
+      "size": 2,
+      "type": "s16",
+      "name": "look_angle",
+      "note": "set by calcLookAngle, clamped to 0..0x1800"
+    },
+    {
+      "offset": 1948,
+      "size": 164,
+      "type": "dCc_c",
+      "name": "collision",
+      "note": "dCc_c released by the damage sequences (0x800A95A0)"
+    },
+    {
+      "offset": 2112,
+      "size": 8,
+      "type": "f32[2]",
+      "name": "move_limit",
+      "note": "x bound per facing, relative to the screen centre (movelimitCheck)"
+    },
+    {
+      "offset": 2124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84c",
+      "note": "set to 60 by the fire and quake damage sequences"
+    },
+    {
+      "offset": 2752,
+      "size": 2,
+      "type": "s16",
+      "name": "shell_spin",
+      "note": "added to angle.y every ShellAtk frame (0x800ADB80)"
+    },
+    {
+      "offset": 2756,
+      "size": 4,
+      "type": "f32",
+      "name": "shell_turn_x",
+      "note": "x the sliding shell turns round at (0x800ADBF4)"
+    },
+    {
+      "offset": 2760,
+      "size": 4,
+      "type": "u32",
+      "name": "shell_turns_left",
+      "note": "counted down at each crossing; the attack ends at 0 (0x800ADC30)"
+    },
+    {
+      "offset": 2764,
+      "size": 4,
+      "type": "f32",
+      "name": "anim_rate",
+      "note": "play rate of the state animations (0x800ABC84)"
+    },
+    {
+      "offset": 2768,
+      "size": 4,
+      "type": "u32",
+      "name": "root_node",
+      "note": "model node queried by calcRootJntPos"
+    },
+    {
+      "offset": 2772,
+      "size": 4,
+      "type": "u32",
+      "name": "shell_node",
+      "note": "model node queried by calcShellJntPos"
+    },
+    {
+      "offset": 2776,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "root_joint_pos",
+      "note": "world position of root_node; z is then forced to 5500"
+    },
+    {
+      "offset": 2788,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "shell_joint_pos",
+      "note": "world position of shell_node; z is then forced to 5500"
+    },
+    {
+      "offset": 2800,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_names",
+      "note": "pointer to effect names: +4 jump, +0x20 and +0x24 landing"
+    }
+  ]
+}
