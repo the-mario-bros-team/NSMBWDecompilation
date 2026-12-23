@@ -313,10 +313,10 @@ pub unsafe fn shift_ranking_records_up_8062c690(screen: usize, index: i32) {
     }
     left &= 3;
     while left != 0 {
-        RecShiftRankingRecordsUpBase::at(base).set_unk_450(platform::read_u32(base + 0x440));
-        RecShiftRankingRecordsUpBase::at(base).set_unk_454(platform::read_u32(base + 0x444));
-        RecShiftRankingRecordsUpBase::at(base).set_unk_458(platform::read_u16(base + 0x448));
-        RecShiftRankingRecordsUpBase::at(base).set_unk_45c(platform::read_u32(base + 0x44C));
+        RecShiftRankingRecordsUpBase::at(base).set_unk_450(RecShiftRankingRecordsUpBase::at(base).unk_440());
+        RecShiftRankingRecordsUpBase::at(base).set_unk_454(RecShiftRankingRecordsUpBase::at(base).unk_444());
+        RecShiftRankingRecordsUpBase::at(base).set_unk_458(RecShiftRankingRecordsUpBase::at(base).unk_448());
+        RecShiftRankingRecordsUpBase::at(base).set_unk_45c(RecShiftRankingRecordsUpBase::at(base).unk_44c());
         base -= 0x10;
         left -= 1;
     }
@@ -2248,8 +2248,8 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
             let source = ptr_at(this + pane_index * 4 + 0x380);
             let target = ptr_at(this + pane_index * 4 + 0x380);
             RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(WmFloatCell::at(this + DMultiCourseSelect::OFFSET_UNK_4E0 + player * 4).value());
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(platform::read_f32(source + 0x30));
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(platform::read_f32(source + 0x34));
+            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(WmFloatCell::at(source + 0x30).value());
+            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(WmFloatCell::at(source + 0x34).value());
         }
     }
 }

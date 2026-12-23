@@ -10,6 +10,11 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecAddRotatedOffsetOut;
+use crate::game::layouts::RecDaWmSubPlayerCalcWalkSpeedFirst;
+use crate::game::layouts::RecExecuteSubPlayerFrameEntry;
+use crate::game::layouts::RecLoadNextTrailNodeLookup;
+use crate::game::layouts::RecSampleRotatedSpreadOut;
 use crate::game::layouts::RecAddRotatedOffsetVectorAsMutPtr;
 use crate::game::layouts::RecAddRotatedOffsetVectorAsPtr;
 use crate::game::layouts::RecDaWmSubPlayerGetDistanceToAheadPlayerPtrAt0x8042A1A0;
@@ -851,7 +856,7 @@ pub unsafe fn node_trail_pop_first(ring: usize) -> usize {
     if RecNodeTrailPopFirstRing::at(ring).unk_4() <= next {
         RecNodeTrailPopFirstRing::at(ring).set_unk_10(0);
     }
-    RecNodeTrailPopFirstRing::at(ring).set_unk_c(platform::read_i32(ring + 0xC) - 1);
+    RecNodeTrailPopFirstRing::at(ring).set_unk_c(RecNodeTrailPopFirstRing::at(ring).unk_c() - 1);
     RecNodeTrailPopFirstRing::at(ring).unk_8() as usize + head as usize * 8
 }
 
@@ -2426,7 +2431,7 @@ pub unsafe fn da_wm_sub_player_calc_walk_speed(this: usize) {
         && sub_player.unk_200() != 1
     {
         let first = abi_call1!(crate::platform::rel(0x8078_0B80), this);
-        let second = if platform::read_i32(first as usize + 0x188) == 0 {
+        let second = if RecDaWmSubPlayerCalcWalkSpeedFirst::at(first as usize).unk_188() == 0 {
             0
         } else {
             abi_call1!(crate::platform::rel(0x8078_0B80), first)
@@ -2647,14 +2652,8 @@ pub unsafe fn sample_rotated_spread_807816b0(
     let scale = (delta * index as f32) / (count - 1) as f32 + length;
 
     platform::write_f32(out as usize, vector[0] * scale + platform::read_f32(base as usize));
-    platform::write_f32(
-        out as usize + 4,
-        vector[1] * scale + RecSampleRotatedSpreadBase::at(base as usize).unk_4(),
-    );
-    platform::write_f32(
-        out as usize + 8,
-        vector[2] * scale + RecSampleRotatedSpreadBase::at(base as usize).unk_8(),
-    );
+    RecSampleRotatedSpreadOut::at(out as usize).set_unk_4(vector[1] * scale + RecSampleRotatedSpreadBase::at(base as usize).unk_4());
+    RecSampleRotatedSpreadOut::at(out as usize).set_unk_8(vector[2] * scale + RecSampleRotatedSpreadBase::at(base as usize).unk_8());
 }
 
 /// Proximity / pending test for the `0x8042A1A0` manager.
@@ -2785,8 +2784,8 @@ pub unsafe fn add_rotated_offset_80780bd0(out: *mut f32, this: usize, src: *cons
     let manager = platform::read_u32(0x8042_A18C);
     if abi_call2!(crate::platform::rel(0x8077_5800), manager, sub_player.unk_1f8()) != 0 {
         platform::write_f32(out as usize, platform::read_f32(src as usize));
-        platform::write_f32(out as usize + 4, platform::read_f32(src as usize + 4));
-        platform::write_f32(out as usize + 8, platform::read_f32(src as usize + 8));
+        RecAddRotatedOffsetOut::at(out as usize).set_unk_4(platform::read_f32(src as usize + 4));
+        RecAddRotatedOffsetOut::at(out as usize).set_unk_8(platform::read_f32(src as usize + 8));
         return;
     }
 
@@ -2823,14 +2822,8 @@ pub unsafe fn add_rotated_offset_80780bd0(out: *mut f32, this: usize, src: *cons
         out as usize,
         platform::read_f32(vector.as_ptr() as usize) + platform::read_f32(src as usize),
     );
-    platform::write_f32(
-        out as usize + 4,
-        RecAddRotatedOffsetVectorAsPtr::at(vector.as_ptr() as usize).unk_4() + platform::read_f32(src as usize + 4),
-    );
-    platform::write_f32(
-        out as usize + 8,
-        RecAddRotatedOffsetVectorAsPtr::at(vector.as_ptr() as usize).unk_8() + platform::read_f32(src as usize + 8),
-    );
+    RecAddRotatedOffsetOut::at(out as usize).set_unk_4(RecAddRotatedOffsetVectorAsPtr::at(vector.as_ptr() as usize).unk_4() + platform::read_f32(src as usize + 4));
+    RecAddRotatedOffsetOut::at(out as usize).set_unk_8(RecAddRotatedOffsetVectorAsPtr::at(vector.as_ptr() as usize).unk_8() + platform::read_f32(src as usize + 8));
 }
 
 /// Re-resolves one pane's level/scale record and inherits the facing angle.
@@ -2872,7 +2865,7 @@ pub unsafe fn load_next_trail_node_80780e20(this: usize) {
     let world_scene = SceneA18C::at(manager);
     let lookup = abi_call1!(crate::platform::rel(0x8078_2050), this + 0x214) as usize;
     sub_player.set_unk_1f8(platform::read_u32(lookup));
-    sub_player.set_unk_26c((platform::read_u32(lookup + 4)) as i32);
+    sub_player.set_unk_26c((RecLoadNextTrailNodeLookup::at(lookup).unk_4()) as i32);
 
     let index = (world_scene.unk_338c() as u32) as usize;
     let level = abi_call3!(
@@ -4101,7 +4094,7 @@ pub unsafe fn execute_sub_player_frame_8077dc80(this: usize) -> u32 {
         // `handler(this, state * 12)`, so the table is read directly.
         let state = sub_player.unk_1d0();
         let entry = crate::platform::rel(0x807C_F6C8) + state as usize * 12;
-        let handler = platform::read_u32(entry + 8) as usize;
+        let handler = RecExecuteSubPlayerFrameEntry::at(entry).unk_8() as usize;
         abi_call2!(handler, this, (state * 12) as u32);
     }
 

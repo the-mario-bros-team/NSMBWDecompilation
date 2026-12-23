@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmKoopaJrCreateModelMask;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{ActorProf284, DBaseActor, DaWmKoopaJr, DaWmPlayer};
 use super::engine::*;
@@ -689,8 +690,8 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
     // observed: the "mask" node's +0x14 word has bit 8 cleared.
     let mask = abi_call2!(RES_MDL_GET_RES_NODE, (model.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(STR_MASK));
     if mask != 0 {
-        let flags = platform::read_u32(mask as usize + 0x14);
-        platform::write_u32(mask as usize + 0x14, flags & 0xFFFF_FEFF);
+        let flags = RecDaWmKoopaJrCreateModelMask::at(mask as usize).unk_14();
+        RecDaWmKoopaJrCreateModelMask::at(mask as usize).set_unk_14(flags & 0xFFFF_FEFF);
     }
 
     // unknown: 0x800F2A40 releases the animation object.

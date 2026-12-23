@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecStartPukuJumpWithTailEffectRow;
 use crate::game::layouts::WmPukuUnk688;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPuku, FBase, RetDWmEnPathGetNextPointInfo};
 use super::engine::*;
@@ -411,13 +412,13 @@ pub unsafe fn start_puku_jump_with_tail_effect_807a0bd0(actor: usize, variant: i
     let scale = platform::read_f32(crate::platform::rel(0x8081_BE44));
     call_f32x3_u32x5(
         0x800F_69F0,
-        platform::read_f32(row + 4),
-        platform::read_f32(row + 0x0C) * scale,
-        platform::read_f32(row + 0x10) * scale,
+        RecStartPukuJumpWithTailEffectRow::at(row).unk_4(),
+        RecStartPukuJumpWithTailEffectRow::at(row).unk_c() * scale,
+        RecStartPukuJumpWithTailEffectRow::at(row).unk_10() * scale,
         actor as u32,
         origin.as_ptr() as u32,
         0,
-        platform::read_u16(row + 8) as i16 as i32 as u32,
+        RecStartPukuJumpWithTailEffectRow::at(row).unk_8() as i16 as i32 as u32,
         0x8037_7DE0,
     );
 

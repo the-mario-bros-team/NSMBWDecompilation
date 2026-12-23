@@ -1129,7 +1129,7 @@ address	name
 0x801972f0	call_snd_audio_mgr_dt_801972f0
 0x8019ac40	forward_8019ac40
 0x8019ad20	forward_8019ad20
-0x8019ae40	forward_publish_link_by_id_8019ae40
+0x8019ae40	forward_hold_sound_by_id_8019ae40
 0x8019af80	forward_8019af80
 0x8019c4d0	noop_8019c4d0
 0x8019c500	noop_8019c500

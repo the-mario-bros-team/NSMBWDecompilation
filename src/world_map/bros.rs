@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecReplayOffsetEffectBase;
 use crate::game::layouts::{DBaseActor, DaWmBros, FBase, SceneA18C};
 use super::engine::*;
 
@@ -265,11 +266,8 @@ pub unsafe fn replay_offset_effect_8078c990(this: usize) {
         base,
         body.pos().x() + platform::read_f32(crate::platform::rel(0x807C_FD10)),
     );
-    platform::write_f32(
-        base + 4,
-        body.pos().y() + platform::read_f32(crate::platform::rel(0x807C_FD3C)),
-    );
-    platform::write_u32(base + 8, body.pos().z().to_bits());
+    RecReplayOffsetEffectBase::at(base).set_unk_4(body.pos().y() + platform::read_f32(crate::platform::rel(0x807C_FD3C)));
+    RecReplayOffsetEffectBase::at(base).set_unk_8(body.pos().z().to_bits());
     // unknown: 0x800F85F0 spawns the effect at the offset vector.
     call_f32_u32x3(
         0x800F_85F0,

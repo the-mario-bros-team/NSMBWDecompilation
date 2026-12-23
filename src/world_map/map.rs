@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmMapCreateEnemyActorsCellPtr;
 use crate::game::layouts::RecDaWmMapCreateEnemyActorsFirstAsPtr;
 use crate::game::layouts::RecDaWmMapCreateMapActorsName;
 use crate::game::layouts::WmPlayerUnk29cUnk4;
@@ -961,7 +962,7 @@ pub unsafe fn da_wm_map_create_enemy_actors(this: usize) {
                 cell.as_mut_ptr()
             );
             let cell_ptr = cell.as_ptr() as usize;
-            let id = platform::read_i32(cell_ptr + 4);
+            let id = RecDaWmMapCreateEnemyActorsCellPtr::at(cell_ptr).unk_4();
             let total = abi_call2!(D_WM_LIB_GET_ENEMY_REVIVAL_COUNT, area as u32, slot as u32) as i32;
             let mut live = total;
             if total > 0 && call0_ret(0x800F_7400) != 0 {
@@ -1020,7 +1021,7 @@ pub unsafe fn da_wm_map_create_enemy_actors(this: usize) {
                 }
 
                 let mut fire = false;
-                if live > 0 && total == 4 && platform::read_u8(cell_ptr + 12) == 0 {
+                if live > 0 && total == 4 && RecDaWmMapCreateEnemyActorsCellPtr::at(cell_ptr).unk_c() == 0 {
                     fire = true;
                 }
                 if fire || live == 0 {

@@ -1,0 +1,11 @@
+{
+  "name": "RecDaWmSubPlayerCalcWalkSpeedFirst",
+  "fields": [
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_188"
+    }
+  ]
+}

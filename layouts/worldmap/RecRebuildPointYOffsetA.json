@@ -1,0 +1,11 @@
+{
+  "name": "RecRebuildPointYOffsetA",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    }
+  ]
+}

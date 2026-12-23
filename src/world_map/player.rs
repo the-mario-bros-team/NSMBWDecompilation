@@ -14,6 +14,12 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
+    use crate::game::layouts::RecFindNearbyTargetTarget;
+    use crate::game::layouts::RecFindNextSiblingIdFirst;
+    use crate::game::layouts::RecFindNextSiblingIdNode;
+    use crate::game::layouts::RecResolveNeighbourNodeEntry;
+    use crate::game::layouts::RecResolveNeighbourNodeRecord;
+    use crate::game::layouts::RecRunCourseEntryHandoverEntry;
     use crate::game::layouts::CourseSelectManagerUnk534;
     use crate::game::layouts::RecAdvanceAirStateTable;
     use crate::game::layouts::RecApplyValueFromSourceSource;
@@ -2078,16 +2084,16 @@ pub unsafe fn find_next_sibling_id_80799a50(_this: usize, record: i32, dropped: 
     // observed: 0x80772300 is declared `void` but the callers read the record
     // pointer left in r3 by its last query (0x800F3270).
     let first = abi_call3!(crate::platform::rel(0x8077_2300), scene, dropped, key) as usize;
-    if first == 0 || platform::read_i32(first + 0x4C) == record {
+    if first == 0 || RecFindNextSiblingIdFirst::at(first).unk_4c() == record {
         for slot in 0..6u32 {
             let node = abi_call3!(crate::platform::rel(0x8077_2300), scene, dropped, slot) as usize;
-            if node != 0 && platform::read_i32(node + 0x4C) != record {
-                return platform::read_i32(node + 0x4C);
+            if node != 0 && RecFindNextSiblingIdNode::at(node).unk_4c() != record {
+                return RecFindNextSiblingIdNode::at(node).unk_4c();
             }
         }
         -1
     } else {
-        platform::read_i32(first + 0x4C)
+        RecFindNextSiblingIdFirst::at(first).unk_4c()
     }
 }
 
@@ -5385,7 +5391,7 @@ pub unsafe fn run_course_entry_handover_8079f5f0(this: usize) -> u32 {
 
     // observed: the stride-0x24 entry index is `r27 == 0`, so this is entry 0.
     let entry = crate::platform::rel(0x8081_B738usize);
-    let model = abi_call2!(DA_WM_MAP_GET_INDEX, scene, platform::read_u32(entry + 0x14));
+    let model = abi_call2!(DA_WM_MAP_GET_INDEX, scene, RecRunCourseEntryHandoverEntry::at(entry).unk_14());
     let course = platform::read_u32(0x8042_9F7C) as usize;
     let course_obj2 = DInfo::at(course);
     course_obj2.set_unk_44(model);
@@ -5393,9 +5399,9 @@ pub unsafe fn run_course_entry_handover_8079f5f0(this: usize) -> u32 {
     let course_obj3 = DInfo::at(course);
     course_obj3.set_unk_48(model);
 
-    platform::write_f32(crate::platform::rel(0x80C7_1158), platform::read_f32(entry + 0x18));
-    platform::write_f32(crate::platform::rel(0x80C7_115C), platform::read_f32(entry + 0x1C));
-    platform::write_f32(crate::platform::rel(0x80C7_1160), platform::read_f32(entry + 0x20));
+    platform::write_f32(crate::platform::rel(0x80C7_1158), RecRunCourseEntryHandoverEntry::at(entry).unk_18());
+    platform::write_f32(crate::platform::rel(0x80C7_115C), RecRunCourseEntryHandoverEntry::at(entry).unk_1c());
+    platform::write_f32(crate::platform::rel(0x80C7_1160), RecRunCourseEntryHandoverEntry::at(entry).unk_20());
 
     let fall = platform::read_f32(crate::platform::rel(0x807D_0268)); // 1000.0
     let mut node = player.unk_184() as usize;
@@ -5408,9 +5414,9 @@ pub unsafe fn run_course_entry_handover_8079f5f0(this: usize) -> u32 {
 
     crate::platform::in_frame(crate::platform::rel(0x8079_F790u32), || da_wm_player_start_game(
         this,
-        platform::read_u32(entry + 8) & 0xFF,
-        platform::read_u32(entry + 0xC) & 0xFF,
-        (platform::read_u32(entry + 0x10) & 0xFF) as u8,
+        RecRunCourseEntryHandoverEntry::at(entry).unk_8() & 0xFF,
+        RecRunCourseEntryHandoverEntry::at(entry).unk_c() & 0xFF,
+        (RecRunCourseEntryHandoverEntry::at(entry).unk_10() & 0xFF) as u8,
     ))
 }
 
@@ -6414,9 +6420,9 @@ pub unsafe fn find_nearby_target_8079ba00(this: usize) -> usize {
     probe[2] = body.pos().z().to_bits();
 
     let mut other = crate::platform::GuestLocal::new( [0u32; 3]);
-    other[0] = platform::read_u32(target + 0xAC);
+    other[0] = RecFindNearbyTargetTarget::at(target).unk_ac();
     other[1] = zero;
-    other[2] = platform::read_u32(target + 0xB4);
+    other[2] = RecFindNearbyTargetTarget::at(target).unk_b4();
 
     // observed: 0x801C1650 returns the squared distance in f1, and
     // 0x802BE470 (a square root) takes it straight from f1.
@@ -6934,7 +6940,7 @@ pub unsafe fn resolve_neighbour_node_80799b00(this: usize, node: u32, kind: u32)
     }
 
     let record = abi_call3!(crate::platform::rel(0x8077_2300), scene, node, kind) as usize;
-    let mut id = platform::read_u32(record + 0x4C);
+    let mut id = RecResolveNeighbourNodeRecord::at(record).unk_4c();
 
     if crate::platform::in_frame(crate::platform::rel(0x8077_5150u32), || get_point_field_50_80775150(scene, id)) != 0 && crate::platform::in_frame(crate::platform::rel(0x8079_A4B0u32), || test_record_low_flag_bits_8079a4b0(this, id)) == 0 {
         let mut previous = node;
@@ -6943,7 +6949,7 @@ pub unsafe fn resolve_neighbour_node_80799b00(this: usize, node: u32, kind: u32)
             loop {
                 let entry = abi_call3!(crate::platform::rel(0x8077_2300), scene, id, index) as usize;
                 if entry != 0 {
-                    let candidate = platform::read_u32(entry + 0x4C);
+                    let candidate = RecResolveNeighbourNodeEntry::at(entry).unk_4c();
                     if previous != candidate {
                         previous = id;
                         id = candidate;

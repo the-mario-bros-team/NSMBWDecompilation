@@ -12,6 +12,10 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmBubbleCalcModelBase;
+use crate::game::layouts::RecRebuildBubblePositionBase;
+use crate::game::layouts::RecStartBubbleJumpLegRecord;
+use crate::game::layouts::RecStartBubbleReleaseJumpBase;
 use crate::game::layouts::RecDaWmBubbleCalcModelData;
 use crate::game::layouts::RecTestActorInBoxBoxPtr;
 use crate::game::layouts::WmBubbleUnk3b4;
@@ -552,7 +556,7 @@ pub unsafe fn start_bubble_release_jump_8075da30(actor: usize) {
         // observed: the middle component is the shared constant, not the actor's
         // own Y.
         position[1] = platform::read_f32(crate::platform::rel(0x807C_EC4C));
-        position[2] = body.pos().z() - platform::read_f32(base + 8);
+        position[2] = body.pos().z() - RecStartBubbleReleaseJumpBase::at(base).unk_8();
         let scale = platform::read_f32(crate::platform::rel(0x8081_479C));
         call_f32x3_u32x5(
             0x800F_69F0,
@@ -608,17 +612,17 @@ pub unsafe fn start_bubble_jump_leg_8075dc40(actor: usize) {
     let record = crate::platform::rel(0x8081_47E0) + (fbase.params() & 0xFF) as usize * 0x2C;
     let scale = platform::read_f32(crate::platform::rel(0x8081_479C));
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    position[0] = body.pos().x() - platform::read_f32(record + 0x14);
-    position[1] = body.pos().y() - platform::read_f32(record + 0x18);
-    position[2] = body.pos().z() - platform::read_f32(record + 0x1C);
+    position[0] = body.pos().x() - RecStartBubbleJumpLegRecord::at(record).unk_14();
+    position[1] = body.pos().y() - RecStartBubbleJumpLegRecord::at(record).unk_18();
+    position[2] = body.pos().z() - RecStartBubbleJumpLegRecord::at(record).unk_1c();
     // observed 0x8075DCC8: `lfs f1,0x4(r3)` with r3 = 0x80814798 is the 2.5
     // constant used to scale [r8+0x54]/[r8+0x58]; 0x8075DCF0 then reloads f1
     // from [r8+0x4C] (18.0) as the third spawn float.
-    let first = platform::read_f32(record + 0x04);
-    let horizontal = platform::read_f32(record + 0x10) * scale;
-    let vertical = platform::read_f32(record + 0x0C) * scale;
+    let first = RecStartBubbleJumpLegRecord::at(record).unk_4();
+    let horizontal = RecStartBubbleJumpLegRecord::at(record).unk_10() * scale;
+    let vertical = RecStartBubbleJumpLegRecord::at(record).unk_c() * scale;
     let low_count = platform::read_u16(record) as i16 as u32;
-    let high_count = platform::read_u16(record + 8) as i16 as u32;
+    let high_count = RecStartBubbleJumpLegRecord::at(record).unk_8() as i16 as u32;
     if body.pos().z() <= position[2] {
         // observed 0x8075DCD0/DCE8: this arm multiplies [r8+0x54] into f2 and
         // [r8+0x58] into f3, i.e. `vertical` then `horizontal` (r8 =
@@ -826,14 +830,14 @@ pub unsafe fn rebuild_bubble_position_8075df70(actor: usize) {
     body.scale().set_z(f32::from_bits(scale));
     let base = crate::platform::rel(0x8081_47F4) + (fbase.params() & 0xFF) as usize * 0x2C;
     body.pos().set_x(bubble.unk_3a0()
-            + platform::read_f32(base + 0x0C)
+            + RecRebuildBubblePositionBase::at(base).unk_c()
             + platform::read_f32(base));
     body.pos().set_y(bubble.unk_3a4()
-            + platform::read_f32(base + 0x10)
-            + platform::read_f32(base + 4));
+            + RecRebuildBubblePositionBase::at(base).unk_10()
+            + RecRebuildBubblePositionBase::at(base).unk_4());
     body.pos().set_z(bubble.unk_3a8()
-            + platform::read_f32(base + 0x14)
-            + platform::read_f32(base + 8));
+            + RecRebuildBubblePositionBase::at(base).unk_14()
+            + RecRebuildBubblePositionBase::at(base).unk_8());
 }
 
 /// Detects the player entering the bubble's box and fires the pickup.
@@ -1144,9 +1148,9 @@ pub unsafe fn da_wm_bubble_calc_model(this: usize) {
     abi_call3!(BMDL_GET_NODE_WORLD_MTX, this + 0x1AC, 0u32, readback.as_mut_ptr());
     let base = readback.as_ptr() as usize;
     let translation = [
-        platform::read_f32(base + 0x0C),
-        platform::read_f32(base + 0x1C),
-        platform::read_f32(base + 0x2C),
+        RecDaWmBubbleCalcModelBase::at(base).unk_c(),
+        RecDaWmBubbleCalcModelBase::at(base).unk_1c(),
+        RecDaWmBubbleCalcModelBase::at(base).unk_2c(),
     ];
 
     // Group 2: +0x1EC, bound to 1.2x the offset triple (the stack copy at

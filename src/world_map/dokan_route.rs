@@ -12,6 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecAdvanceAppearWaitFadeRecord;
+use crate::game::layouts::RecDispatchStateInterfaceDescriptor;
+use crate::game::layouts::RecPlaceSpawnedActorFromRecordRecord;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::Rec80762890Target;
 use crate::game::layouts::Rec80762890Slots;
@@ -176,8 +179,8 @@ pub unsafe fn dispatch_state_interface_80762890(actor: usize) -> u32 {
     let state = dokan_route.unk_254();
     let descriptor = crate::platform::rel(0x807C_EE4Cusize).wrapping_add(state.wrapping_mul(12) as usize);
     let self_adjust = platform::read_u32(descriptor);
-    let index = platform::read_i32(descriptor + 4);
-    let table = platform::read_u32(descriptor + 8);
+    let index = RecDispatchStateInterfaceDescriptor::at(descriptor).unk_4();
+    let table = RecDispatchStateInterfaceDescriptor::at(descriptor).unk_8();
     let target = (actor as u32).wrapping_add(self_adjust);
     let function = if index < 0 {
         table as usize
@@ -281,13 +284,13 @@ pub unsafe fn place_spawned_actor_from_record_80762ce0(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_EE5C)); // 0.0
     let index = (fbase.params() & 0xFF) as usize;
     let record = crate::platform::rel(0x8081_5494) + index * 24;
-    body.pos().set_z(dokan_route.unk_268() + platform::read_f32(record + 0xC));
-    body.pos().set_x(dokan_route.unk_260() + platform::read_f32(record + 4));
-    body.pos().set_y(dokan_route.unk_264() + platform::read_f32(record + 8));
+    body.pos().set_z(dokan_route.unk_268() + RecPlaceSpawnedActorFromRecordRecord::at(record).unk_c());
+    body.pos().set_x(dokan_route.unk_260() + RecPlaceSpawnedActorFromRecordRecord::at(record).unk_4());
+    body.pos().set_y(dokan_route.unk_264() + RecPlaceSpawnedActorFromRecordRecord::at(record).unk_8());
 
     // observed: the record's halfword lies 2 bytes past a 24-byte entry, so the
     // read overlaps the next record's `+2` field; reproduced literally.
-    let facing = platform::read_u16(record + 0x1A) as i16;
+    let facing = RecPlaceSpawnedActorFromRecordRecord::at(record).unk_1a() as i16;
     // unknown: the middle lane of the pair at 0x80377DF0 is loaded and stored
     // but never read by 0x801611C0, which takes only x and z.
     let mut x = platform::read_f32(0x8037_7DEC);
@@ -608,11 +611,11 @@ pub unsafe fn advance_appear_wait_fade_807630c0(this: usize) {
                 body.pos().addr,
                 1
             );
-            let amplitude = platform::read_f32(record + 0x10);
+            let amplitude = RecAdvanceAppearWaitFadeRecord::at(record).unk_10();
             call_f32_u32(BANM_SET_RATE, amplitude, (this + 0x1EC) as u32);
 
-            let low = platform::read_u16(record + 0x14) as i16 as i32;
-            let high = platform::read_u16(record + 0x16) as i16 as i32;
+            let low = RecAdvanceAppearWaitFadeRecord::at(record).unk_14() as i16 as i32;
+            let high = RecAdvanceAppearWaitFadeRecord::at(record).unk_16() as i16 as i32;
             dokan_route.set_unk_258((high - low) as u32);
             dokan_route.set_unk_25c(3);
         }
@@ -623,13 +626,13 @@ pub unsafe fn advance_appear_wait_fade_807630c0(this: usize) {
             } else {
                 let next = timer - 1;
                 dokan_route.set_unk_258(next as u32);
-                let fade = platform::read_u16(record + 0x18) as i16 as i32;
+                let fade = RecAdvanceAppearWaitFadeRecord::at(record).unk_18() as i16 as i32;
                 if next <= fade {
                     // observed 0x807631F4: `lfs f1,-0x119C(r4)` with r4 = 0x807D0000
                     // is 0x807CEE64 = 1.0, and 0x80763228 `fdivs` is single precision.
                     let ratio = (fade - next) as f32 / fade as f32;
                     let one = platform::read_f32(crate::platform::rel(0x807C_EE64)); // 1.0
-                    let amplitude = platform::read_f32(record + 0x10);
+                    let amplitude = RecAdvanceAppearWaitFadeRecord::at(record).unk_10();
                     call_f32_u32(
                         BANM_SET_RATE,
                         (one - ratio) * amplitude,
