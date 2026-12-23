@@ -13521,6 +13521,27 @@ impl AgOwnerChainNode {
     #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
 }
 
+/// `ampAttacker_c`
+#[derive(Clone, Copy)]
+pub struct AmpAttacker { pub addr: u32 }
+impl AmpAttacker {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `ampInterface_c`
+#[derive(Clone, Copy)]
+pub struct AmpInterface { pub addr: u32 }
+impl AmpInterface {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_3F4: usize = 0x3f4;
+    #[inline] pub unsafe fn unk_3f4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3F4) }
+    #[inline] pub unsafe fn set_unk_3f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F4, v) }
+}
+
 /// `ampLineRecord_c`
 #[derive(Clone, Copy)]
 pub struct AmpLineRecord { pub addr: u32 }
@@ -52630,6 +52651,15 @@ mod tests {
     #[test]
     fn ag_owner_chain_node_c_layout() {
         assert_eq!(AgOwnerChainNode::OFFSET_OWNER, 0x30);
+    }
+
+    #[test]
+    fn amp_attacker_c_layout() {
+    }
+
+    #[test]
+    fn amp_interface_c_layout() {
+        assert_eq!(AmpInterface::OFFSET_UNK_3F4, 0x3f4);
     }
 
     #[test]

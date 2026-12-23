@@ -13,7 +13,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnBirikyu};
+use crate::game::layouts::{AgOwnerChainNode, AmpInterface, DActor, DActorMultiState, DBaseActor, DaEnBirikyu};
 
 /// "bilikyu": the resource and model name.
 const MODEL_NAME: usize = 0x80B3_78F8;
@@ -288,7 +288,7 @@ pub unsafe fn fn_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
@@ -320,7 +320,7 @@ pub unsafe fn fn_80a1aa50(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
@@ -380,7 +380,7 @@ pub unsafe fn fn_80a1aab0() -> u32 {
 pub unsafe fn fn_80a1aba0(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -417,7 +417,7 @@ pub unsafe fn fn_80a1aba0(node: usize) -> usize {
 /// `strrchr`/`strcmp` pair, exactly as recorded for [`fn_80a11440`].
 pub unsafe fn fn_80a1ac80(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
-    let colon = call2(FN_802E1C40, other as u32, 0x3A);
+    let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
         tail = colon + 1;
     }
@@ -425,8 +425,8 @@ pub unsafe fn fn_80a1ac80(name_object: usize, other: usize) -> bool {
     let vtable = platform::read_u32(name_object) as usize;
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own_name = call1(get_name, name_object as u32);
-    let own_colon = call2(FN_802E1C40, own_name, 0x3A);
-    call2(FN_802E1AB4, own_colon + 1, tail) == 0
+    let own_colon = call2(STRRCHR, own_name, 0x3A);
+    call2(STRCMP, own_colon + 1, tail) == 0
 }
 
 /// First deleting-destructor forwarder of the `0x630`-byte actor block.
@@ -701,7 +701,7 @@ pub unsafe fn fn_80a19df0(this: usize) {
     let y = f32::from_bits(position[1]);
     let z = f32::from_bits(position[2]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         x as f64,
         y as f64,
         z as f64,
@@ -832,9 +832,10 @@ pub unsafe fn fn_80a1a150(this: usize, _value: u32, record: usize) {
     let state = state_id(this);
     if is_same_state(state, crate::platform::rel(STATE_WAIT) as u32) {
         let attacker = platform::read_u32(record + 4) as usize;
-        let interface = platform::read_u32(attacker + 0x60) as usize;
+        let interface = platform::read_u32(attacker + VPTR) as usize;
+        let interface_obj = AmpInterface::at(interface as usize);
         let hit = call3(
-            platform::read_u32(interface + 0x3F4) as usize,
+            interface_obj.unk_3f4() as usize,
             attacker as u32,
             this as u32,
             9,
