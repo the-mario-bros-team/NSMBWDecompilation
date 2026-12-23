@@ -6,6 +6,35 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DaEnWanPile};
+
+/// Module data at `0x80B3_274C`.
+const F32_80B3274C: usize = 0x80B3_274C;
+/// Module data at `0x80B7_94B8`.
+const DESC_80B794B8: usize = 0x80B7_94B8;
+/// Module data at `0x80B3_2728`.
+const F32_80B32728: usize = 0x80B3_2728;
+/// Module data at `0x80B3_272C`.
+const F32_80B3272C: usize = 0x80B3_272C;
+/// Module data at `0x80B3_2730`.
+const F32_80B32730: usize = 0x80B3_2730;
+/// Module data at `0x80B7_94F8`.
+const DESC_80B794F8: usize = 0x80B7_94F8;
+/// Module data at `0x80B6_BC58`.
+const VTABLE_80B6BC58: usize = 0x80B6_BC58;
+/// Module data at `0x8037_7C48`.
+const DATA_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const DATA_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B6_BC30`.
+const STR_WANWAN: usize = 0x80B6_BC30;
+/// Module data at `0x80B6_BC1C`.
+const MODEL_WANWAN: usize = 0x80B6_BC1C;
+/// Module data at `0x80B6_BC38`.
+const JOINT_WANWAN_KUI: usize = 0x80B6_BC38;
+/// Module data at `0x80B6_BC44`.
+const JOINT_WANWAN_CHAIN: usize = 0x80B6_BC44;
 
 
 /// Steps the actor down a per-countdown height ramp.
@@ -40,17 +69,18 @@ use crate::game::enemies::*;
 /// medium - the ramp arithmetic and both branches are literal; the role of
 /// `0x8006CD40` is `// unknown:`.
 pub unsafe fn fn_80b20550(actor: usize) {
-    call1(FN_8006CD40, actor as u32);
-    let countdown = (3 - platform::read_i32(actor + 0x568)) as f32;
-    let target = read_f32(actor + 0x560) - read_f32(crate::platform::rel(W79_F32_80B3274C)) * countdown;
+    let wan_pile = DaEnWanPile::at(actor);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
+    let countdown = (3 - (wan_pile.unk_568() as i32)) as f32;
+    let target = wan_pile.unk_560() - read_f32(crate::platform::rel(F32_80B3274C)) * countdown;
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= target {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(target);
-        if platform::read_i32(actor + 0x568) < 1 {
+        if (wan_pile.unk_568() as i32) < 1 {
             platform::in_frame(crate::platform::rel(0x80B2_0450u32), || fn_80b20450(actor));
             platform::in_frame(crate::platform::rel(0x80B2_04A0u32), || fn_80b204a0(actor));
-            call2(FN_80064D10, actor as u32, 1);
+            call2(D_ACTOR_DELETE_ACTOR, actor as u32, 1);
         } else {
-            switch_state(actor, crate::platform::rel(W79_DESC_80B794B8));
+            switch_state(actor, crate::platform::rel(DESC_80B794B8));
         }
     }
 }
@@ -85,39 +115,41 @@ pub unsafe fn fn_80b20550(actor: usize) {
 /// medium - every call and both position formulas are literal; the roles of
 /// `0x80064AF0` and `0x8016A150` are `// inferred:` from their argument shape.
 pub unsafe fn fn_80b201e0(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let wan_pile = DaEnWanPile::at(actor);
     // First holder (+0x544): actor position with a +16.0 y bias.
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = read_f32(actor + 0xAC).to_bits();
-    position[1] = (read_f32(crate::platform::rel(W79_F32_80B3274C)) + read_f32(actor + 0xB0)).to_bits();
-    position[2] = read_f32(actor + 0xB4).to_bits();
-    call3(FN_80064AF0, position.as_mut_ptr() as u32, 0, 1);
+    position[0] = body.pos().x().to_bits();
+    position[1] = (read_f32(crate::platform::rel(F32_80B3274C)) + body.pos().y()).to_bits();
+    position[2] = body.pos().z().to_bits();
+    call3(D_ACTOR_CHANGE_POS_ANGLE, position.as_mut_ptr() as u32, 0, 1);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x544) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, wan_pile.unk_544_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, wan_pile.unk_544_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, wan_pile.unk_544_addr(), 0);
 
     // Second holder (+0x550): the offset block at +0x55C..+0x564.
     let mut offset = crate::platform::GuestLocal::new( [0u32; 3]);
-    offset[0] = (read_f32(actor + 0x55C) + read_f32(crate::platform::rel(W79_F32_80B32728))).to_bits();
-    offset[1] = (read_f32(actor + 0x560) + read_f32(crate::platform::rel(W79_F32_80B3272C))).to_bits();
-    offset[2] = (read_f32(actor + 0x564) + read_f32(crate::platform::rel(W79_F32_80B32730))).to_bits();
-    call3(FN_80064AF0, offset.as_mut_ptr() as u32, 0, 1);
+    offset[0] = (wan_pile.unk_55c() + read_f32(crate::platform::rel(F32_80B32728))).to_bits();
+    offset[1] = (wan_pile.unk_560() + read_f32(crate::platform::rel(F32_80B3272C))).to_bits();
+    offset[2] = (wan_pile.unk_564() + read_f32(crate::platform::rel(F32_80B32730))).to_bits();
+    call3(D_ACTOR_CHANGE_POS_ANGLE, offset.as_mut_ptr() as u32, 0, 1);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(offset[0]) as f64,
         f32::from_bits(offset[1]) as f64,
         f32::from_bits(offset[2]) as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
-    call2(FN_8016A170, (actor + 0x550) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x550) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x550) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, wan_pile.unk_550_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, wan_pile.unk_550_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, wan_pile.unk_550_addr(), 0);
 }
 
 /// Retracts the holder when a neighbouring object enters one of two modes.
@@ -149,25 +181,26 @@ pub unsafe fn fn_80b201e0(actor: usize) {
 /// role of `0x80056BD0` is `// unknown:` and the descriptor is only known by
 /// its address.
 pub unsafe fn fn_80b20300(actor: usize, other: usize) {
+    let wan_pile = DaEnWanPile::at(actor);
     let mode = platform::read_u8(other + 0x38C);
     // observed 0x80B2031C/0x80B203B4: the `0x80056CF0` probe only runs in the
     // mode-1 and mode-2 arms; every other mode leaves through 0x80B20434.
     let retract = if mode == 1 {
-        call2(FN_80056CF0, other as u32, 0x1C) != 0 && call1(FN_80056BD0, other as u32) == 0
+        call2(DA_PL_BASE_IS_STATUS, other as u32, 0x1C) != 0 && call1(DA_PL_BASE_IS_MAME_ACTION, other as u32) == 0
     } else if mode == 2 {
-        call2(FN_80056CF0, other as u32, 0x1C) != 0
+        call2(DA_PL_BASE_IS_STATUS, other as u32, 0x1C) != 0
     } else {
         false
     };
 
     if retract {
-        let embedded = actor + 0x394;
+        let embedded = actor + STATE_MGR;
         let getter = platform::read_u32(platform::read_u32(embedded) as usize + 0x28) as usize;
         let target = call1(getter, embedded as u32) as usize;
         let test = platform::read_u32(platform::read_u32(target) as usize + 0x14) as usize;
-        if call2(test, target as u32, crate::platform::rel(W79_DESC_80B794B8) as u32) != 0 {
-            platform::write_i32(actor + 0x568, platform::read_i32(actor + 0x568) - 1);
-            switch_state(actor, crate::platform::rel(W79_DESC_80B794F8));
+        if call2(test, target as u32, crate::platform::rel(DESC_80B794B8) as u32) != 0 {
+            wan_pile.set_unk_568(((wan_pile.unk_568() as i32) - 1) as u32);
+            switch_state(actor, crate::platform::rel(DESC_80B794F8));
         }
     }
 }
@@ -195,12 +228,13 @@ pub unsafe fn fn_80b20300(actor: usize, other: usize) {
 /// # Confidence
 /// high - the guard, the probe, the call and the store are literal.
 pub unsafe fn fn_80b20450(actor: usize) {
-    if platform::read_u32(actor + 0x650) == 0 {
-        let found = call1(FN_80162D00, platform::read_u32(actor + 0x654));
+    let wan_pile = DaEnWanPile::at(actor);
+    if wan_pile.unk_650() == 0 {
+        let found = call1(F_MANAGER_SEARCH_BASE_BY_ID, wan_pile.unk_654());
         if found != 0 {
             // r3 = the object 0x80162D00 returned
             call1(crate::platform::rel(FN_80B1D9B0), found);
-            platform::write_u32(actor + 0x650, 1);
+            wan_pile.set_unk_650(1);
         }
     }
 }
@@ -229,13 +263,14 @@ pub unsafe fn fn_80b20450(actor: usize) {
 /// medium - the copy and the call are literal; the manager's role is
 /// `// inferred:` from the shared `0x80429D60` handle.
 pub unsafe fn fn_80b204a0(actor: usize) {
+    let wan_pile = DaEnWanPile::at(actor);
     let position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0x55C),
-        platform::read_u32(actor + 0x560),
-        platform::read_u32(actor + 0x564),
+        wan_pile.unk_55c().to_bits(),
+        wan_pile.unk_560().to_bits(),
+        wan_pile.unk_564().to_bits(),
     ]);
     call4(
-        FN_80092AD0,
+        D_EFF_ACTOR_MNG_CREATE_WAN_CHAIN_EFF,
         // observed 0x80B204CC: `lis r7,0x8043` + `lwz r3,-0x6118(r7)` =
         // 0x80429EE8, not the 0x80429D60 word used by the sound calls.
         platform::read_u32(DAT_80429EE8),
@@ -272,13 +307,13 @@ pub unsafe fn fn_80b204a0(actor: usize) {
 /// literal.
 pub unsafe fn fn_80b20610(actor: usize, mode: i32) -> usize {
     if actor != 0 {
-        call2(FN_8007F810, (actor + 0x56C) as u32, 0xFFFF_FFFF);
-        call2(FN_8016A340, (actor + 0x550) as u32, 0xFFFF_FFFF);
-        call2(FN_8016A340, (actor + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (actor + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, actor as u32, 0);
+        call2(D_BG_CTR_DT, (actor + 0x56C) as u32, 0xFFFF_FFFF);
+        call2(SMDL_DT, (actor + 0x550) as u32, 0xFFFF_FFFF);
+        call2(SMDL_DT, (actor + 0x544) as u32, 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, (actor + 0x524) as u32, 0xFFFF_FFFF);
+        call2(D_EN_DT, actor as u32, 0);
         if mode > 0 {
-            call1(FN_80162920, actor as u32);
+            call1(F_BASE_DL, actor as u32);
         }
     }
     actor
@@ -309,9 +344,9 @@ pub unsafe fn fn_80b20610(actor: usize, mode: i32) -> usize {
 /// high - the guard, both calls and the mode test are literal.
 pub unsafe fn fn_80b20860(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -392,18 +427,19 @@ pub unsafe fn fn_80b209b0(first: u32, second: u32) {
 /// high - the size, the vtable and every store are literal; the `wanwan`
 /// identity comes from the sibling binder's `g3d/wanwan.brres` string.
 pub unsafe fn fn_80b1fd30() -> usize {
-    let actor = call1(W96_FN_801628C0, 0x660) as usize;
+    let actor = call1(F_BASE_NW, 0x660) as usize;
+    let wan_pile = DaEnWanPile::at(actor as usize);
     if actor != 0 {
-        call1(W96_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W96_VT_80B6BC58) as u32);
-        call1(W96_FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(W96_FN_8016A2F0, (actor + 0x544) as u32);
-        call1(W96_FN_8016A2F0, (actor + 0x550) as u32);
-        platform::write_u32(actor + 0x568, 3);
-        call1(W96_FN_8007F7A0, (actor + 0x56C) as u32);
-        platform::write_u32(actor + 0x650, 0);
-        platform::write_u32(actor + 0x654, 0);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_80B6BC58) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, wan_pile.unk_524_addr());
+        wan_pile.set_unk_540(0);
+        call1(SMDL_CT, wan_pile.unk_544_addr());
+        call1(SMDL_CT, wan_pile.unk_550_addr());
+        wan_pile.set_unk_568(3);
+        call1(D_BG_CTR_CT, wan_pile.unk_56c_addr());
+        wan_pile.set_unk_650(0);
+        wan_pile.set_unk_654(0);
     }
     actor
 }
@@ -437,54 +473,55 @@ pub unsafe fn fn_80b1fd30() -> usize {
 /// high - both node names, the model file, the two bind calls and the release
 /// are literal.
 pub unsafe fn fn_80b1ff30(this: usize) {
+    let wan_pile = DaEnWanPile::at(this);
     call5(
-        W96_FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        wan_pile.unk_524_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W96_DATA_80377C48),
+        platform::read_u32(DATA_80377C48),
         0,
         0x20,
     );
     let model = call3(
-        W96_FN_800DF180,
-        platform::read_u32(W96_DATA_8042A038).wrapping_add(4),
-        crate::platform::rel(W96_STR_WANWAN) as u32,
-        crate::platform::rel(W96_MODEL_WANWAN) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(DATA_8042A038).wrapping_add(4),
+        crate::platform::rel(STR_WANWAN) as u32,
+        crate::platform::rel(MODEL_WANWAN) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    wan_pile.set_unk_540(model);
     // observed: both lookups are `bl 0x80239E30` (the model lookup), not
     // 0x8023A0B0.
     let joint = crate::platform::GuestLocal::new( [call2(
-        0x8023_9E30,
-        (this + 0x540) as u32,
-        crate::platform::rel(W96_JOINT_WANWAN_KUI) as u32,
+        RES_FILE_GET_RES_MDL,
+        (this + DaEnWanPile::OFFSET_UNK_540) as u32,
+        crate::platform::rel(JOINT_WANWAN_KUI) as u32,
     )]);
     call6(
-        W96_FN_8016A3A0,
-        (this + 0x544) as u32,
+        SMDL_CREATE,
+        wan_pile.unk_544_addr(),
         joint.as_ptr() as u32,
-        (this + 0x524) as u32,
+        wan_pile.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(W96_FN_80064BD0, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, wan_pile.unk_544_addr());
     let ring = crate::platform::GuestLocal::new( [call2(
-        0x8023_9E30,
-        (this + 0x540) as u32,
-        crate::platform::rel(W96_JOINT_WANWAN_CHAIN) as u32,
+        RES_FILE_GET_RES_MDL,
+        (this + DaEnWanPile::OFFSET_UNK_540) as u32,
+        crate::platform::rel(JOINT_WANWAN_CHAIN) as u32,
     )]);
     call6(
-        W96_FN_8016A3A0,
-        (this + 0x550) as u32,
+        SMDL_CREATE,
+        wan_pile.unk_550_addr(),
         ring.as_ptr() as u32,
-        (this + 0x524) as u32,
+        wan_pile.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(W96_FN_80064BD0, (this + 0x550) as u32);
-    call1(W96_FN_800690E0, (this + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, wan_pile.unk_550_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, wan_pile.unk_524_addr());
 }
 
 // --- 132b.13 `0x80B20010` proximity effect `0xBD` at the bucket edge --------
@@ -515,11 +552,12 @@ pub unsafe fn fn_80b1ff30(this: usize) {
 /// returned by `0x80096240` selects among entries of `0x80B32760` whose count
 /// the export does not bound.
 pub unsafe fn fn_80b20010(this: usize) {
-    let index = call2(FN_80096240, this as u32, (this + 0xAC) as u32) as i32;
+    let body = DBaseActor::at(this);
+    let index = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as i32;
     let mut record = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
-    record[0] = read_f32(this + 0xAC)
+    record[0] = body.pos().x()
         + read_f32(crate::platform::rel(0x80B3_2760usize).wrapping_add((index as isize * 4) as usize));
-    record[1] = (read_f32(this + 0xB0) as f64 + read_f32(crate::platform::rel(0x80B3_2768)) as f64) as f32;
+    record[1] = (body.pos().y() as f64 + read_f32(crate::platform::rel(0x80B3_2768)) as f64) as f32;
     record[2] = read_f32(crate::platform::rel(0x80B3_2738));
-    call5(FN_80064610, 0xBD, 0, record.as_ptr() as u32, 0, 0);
+    call5(D_ACTOR_CONSTRUCT, 0xBD, 0, record.as_ptr() as u32, 0, 0);
 }

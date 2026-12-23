@@ -18475,6 +18475,46 @@ impl DaEnTeresa {
     #[inline] pub unsafe fn set_retired_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RETIRED_LATCH, v) }
 }
 
+/// `daEnWanPile_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnWanPile { pub addr: u32 }
+impl DaEnWanPile {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
+    pub const OFFSET_UNK_550: usize = 0x550;
+    #[inline] pub fn unk_550_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_550 as u32 }
+    pub const OFFSET_UNK_55C: usize = 0x55c;
+    #[inline] pub unsafe fn unk_55c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_55C) }
+    #[inline] pub unsafe fn set_unk_55c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_55C, v) }
+    pub const OFFSET_UNK_560: usize = 0x560;
+    #[inline] pub unsafe fn unk_560(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_560) }
+    #[inline] pub unsafe fn set_unk_560(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_560, v) }
+    pub const OFFSET_UNK_564: usize = 0x564;
+    #[inline] pub unsafe fn unk_564(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_564) }
+    #[inline] pub unsafe fn set_unk_564(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_564, v) }
+    pub const OFFSET_UNK_568: usize = 0x568;
+    #[inline] pub unsafe fn unk_568(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_568) }
+    #[inline] pub unsafe fn set_unk_568(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_568, v) }
+    pub const OFFSET_UNK_56C: usize = 0x56c;
+    #[inline] pub fn unk_56c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_56C as u32 }
+    pub const OFFSET_UNK_650: usize = 0x650;
+    #[inline] pub unsafe fn unk_650(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_650) }
+    #[inline] pub unsafe fn set_unk_650(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_650, v) }
+    pub const OFFSET_UNK_654: usize = 0x654;
+    #[inline] pub unsafe fn unk_654(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_654) }
+    #[inline] pub unsafe fn set_unk_654(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_654, v) }
+}
+
 /// `daEnWanWan_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnWanWan { pub addr: u32 }
@@ -53494,6 +53534,21 @@ mod tests {
         assert_eq!(DaEnTeresa::OFFSET_SUBSTATE, 0x9e2);
         assert_eq!(DaEnTeresa::OFFSET_TABLE_INDEX, 0x9e6);
         assert_eq!(DaEnTeresa::OFFSET_RETIRED_LATCH, 0x9e7);
+    }
+
+    #[test]
+    fn da_en_wan_pile_c_layout() {
+        assert_eq!(DaEnWanPile::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_550, 0x550);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_55C, 0x55c);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_560, 0x560);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_564, 0x564);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_568, 0x568);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_56C, 0x56c);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_650, 0x650);
+        assert_eq!(DaEnWanPile::OFFSET_UNK_654, 0x654);
     }
 
     #[test]
