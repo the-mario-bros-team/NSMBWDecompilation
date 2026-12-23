@@ -21276,6 +21276,47 @@ impl DaEnWaterPaipo {
     #[inline] pub unsafe fn set_unk_550(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_550, v) }
 }
 
+/// `daEnYajirushi_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnYajirushi { pub addr: u32 }
+impl DaEnYajirushi {
+    pub const SIZE: usize = 0x550;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_7C: usize = 0x7c;
+    #[inline] pub fn unk_7c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_7C as u32 }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+    pub const OFFSET_UNK_B4: usize = 0xb4;
+    #[inline] pub unsafe fn unk_b4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_B4) }
+    #[inline] pub unsafe fn set_unk_b4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_B4, v) }
+    pub const OFFSET_UNK_DC: usize = 0xdc;
+    #[inline] pub fn unk_dc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_DC as u32 }
+    pub const OFFSET_UNK_100: usize = 0x100;
+    #[inline] pub unsafe fn unk_100(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_100) }
+    #[inline] pub unsafe fn set_unk_100(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_100, v) }
+    pub const OFFSET_UNK_102: usize = 0x102;
+    #[inline] pub unsafe fn unk_102(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_102) }
+    #[inline] pub unsafe fn set_unk_102(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_102, v) }
+    pub const OFFSET_UNK_104: usize = 0x104;
+    #[inline] pub unsafe fn unk_104(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_104) }
+    #[inline] pub unsafe fn set_unk_104(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_104, v) }
+    pub const OFFSET_ARCHIVE_CHUNK: usize = 0x524;
+    #[inline] pub fn archive_chunk_addr(&self) -> u32 { self.addr + Self::OFFSET_ARCHIVE_CHUNK as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_NODE_HOLDER: usize = 0x544;
+    #[inline] pub fn node_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_NODE_HOLDER as u32 }
+}
+
 /// `daEndingMain_c` : `dActorState_c`
 #[derive(Clone, Copy)]
 pub struct DaEndingMain { pub addr: u32 }
@@ -124111,6 +124152,22 @@ mod tests {
         assert_eq!(DaEnWaterPaipo::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnWaterPaipo::OFFSET_UNK_544, 0x544);
         assert_eq!(DaEnWaterPaipo::OFFSET_UNK_550, 0x550);
+    }
+
+    #[test]
+    fn da_en_yajirushi_c_layout() {
+        assert_eq!(DaEnYajirushi::SIZE, 0x550);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_7C, 0x7c);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_B0, 0xb0);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_B4, 0xb4);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_DC, 0xdc);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_100, 0x100);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_102, 0x102);
+        assert_eq!(DaEnYajirushi::OFFSET_UNK_104, 0x104);
+        assert_eq!(DaEnYajirushi::OFFSET_ARCHIVE_CHUNK, 0x524);
+        assert_eq!(DaEnYajirushi::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnYajirushi::OFFSET_NODE_HOLDER, 0x544);
     }
 
     #[test]
