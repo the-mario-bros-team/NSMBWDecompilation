@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaBigHanaMgr};
+use crate::game::layouts::{DActorState, FBase};
 use crate::game::bases::*;
 
 
@@ -33,7 +35,7 @@ use crate::game::bases::*;
 /// from the callee's body.
 pub unsafe fn fn_80651910(actor: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x8065_17C0u32), || fn_806517c0(actor)) != 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_86A0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_86A0));
     }
 }
 
@@ -221,12 +223,12 @@ pub unsafe fn fn_80651390() -> usize {
     // the object's +0x394 interface vtable and +0x3AC helper.
     abi_call1!(0x8006_6FC0, object);
 
-    platform::write_u32(object + 0x60, crate::platform::rel(0x807E_5328));
+    platform::write_u32(object + DaBigHanaMgr::OFFSET_VPTR, crate::platform::rel(0x807E_5328));
 
     // observed: 0x807C8758 is a float constant; store its raw bits without
     // changing the value.
-    platform::write_u32(object + 0x3D4, platform::read_u32(crate::platform::rel(0x807C_8758)));
-    platform::write_u32(object + 0x3D8, 0);
+    platform::write_u32(object + DaBigHanaMgr::OFFSET_UNK_3D4, platform::read_u32(crate::platform::rel(0x807C_8758)));
+    DaBigHanaMgr::at(object as usize).set_unk_3d8(0);
 
     object
 }
@@ -266,8 +268,8 @@ pub unsafe fn fn_806513f0(actor: usize) -> bool {
         <= platform::read_f32(scene + 0x38) - platform::read_f32(camera + 0x8FEA8);
 
     if expired {
-        crate::game::layouts::DaBigHanaMgr::at(actor as usize).set_unk_3d0(platform::read_u32(actor + 4) & 0xF);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_8620));
+        crate::game::layouts::DaBigHanaMgr::at(actor as usize).set_unk_3d0(FBase::at(actor).params() & 0xF);
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_8620));
     } else {
         // observed: the C shows `func_0x80162510();`; the teardown body needs
         // an object argument, so the actor is passed explicitly.
@@ -300,7 +302,7 @@ pub unsafe fn fn_806513f0(actor: usize) -> bool {
 /// # Confidence
 /// high - the call and the constant return are explicit.
 pub unsafe fn fn_80651470(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     1
 }
 
@@ -525,7 +527,7 @@ pub unsafe fn fn_80651830(actor: usize, descriptor: usize) {
     let converted =
         f64::from_bits(0x4330_0000_0000_0000 | raw as u64) - read_f64(crate::platform::rel(0x807C_8770));
 
-    platform::write_f32(actor + 0x3D4, platform::read_f32(crate::platform::rel(0x807C_8768)) * converted as f32);
+    DaBigHanaMgr::at(actor).set_unk_3d4(platform::read_f32(crate::platform::rel(0x807C_8768)) * converted as f32);
 }
 
 /// Destroys one registered object and optionally frees it.

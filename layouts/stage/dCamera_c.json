@@ -1,0 +1,420 @@
+{
+  "name": "dCamera_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70",
+      "evidence": "address taken in camera.rs (sub-object)"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_78",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7c",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_98",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_9c",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_a0",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 164,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a4",
+      "evidence": "accessed as u16 in camera.rs"
+    },
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a8",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 248,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f8",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_15c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_160",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_164",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_168",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_16c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_170",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 372,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_174",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_178",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 380,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_17c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_180",
+      "evidence": "address taken in camera.rs (sub-object)"
+    },
+    {
+      "offset": 456,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c8",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1cc",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1e0",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_244",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 592,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_250",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 596,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_254",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_258",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_25c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 608,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_260",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 612,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_264",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_268",
+      "evidence": "address taken in camera.rs (sub-object)"
+    },
+    {
+      "offset": 688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b0",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 692,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b4",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c8",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_32c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 816,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_330",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 820,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_334",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 824,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_338",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 828,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_33c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 832,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_340",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 836,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_344",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 840,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_348",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 844,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_350",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_354",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_358",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c",
+      "evidence": "accessed as u32 in camera.rs"
+    },
+    {
+      "offset": 864,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_360",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 868,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_364",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 872,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_368",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 876,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_36c",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_370",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 884,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_374",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 888,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_378",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 892,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_37c",
+      "evidence": "accessed as f32 in camera.rs"
+    },
+    {
+      "offset": 896,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_380",
+      "evidence": "accessed as f32 in camera.rs"
+    }
+  ]
+}

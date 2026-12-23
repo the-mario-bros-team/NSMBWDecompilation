@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAttention};
 use crate::game::player::*;
 
 
@@ -123,13 +124,14 @@ pub unsafe fn fn_80069110(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - six instructions, all literal.
 pub unsafe fn fn_80069240(this: usize, value: u32) {
-    let count = platform::read_u32(this + 4);
+    let attention = DAttention::at(this);
+    let count = attention.unk_4();
     if count >= 10 {
         return;
     }
     platform::write_u32(this + (count as usize) * 4 + 8, value);
-    let current = platform::read_u32(this + 4);
-    platform::write_u32(this + 4, current.wrapping_add(1));
+    let current = attention.unk_4();
+    attention.set_unk_4(current.wrapping_add(1));
 }
 
 // ---------------------------------------------------------------------------
@@ -198,10 +200,10 @@ pub unsafe fn fn_80069270(this: usize, origin: usize, _near: f32) -> usize {
 
     let mut index = 0u32;
     while index < 10 {
-        let id = platform::read_u32(this + 0x30 + (index as usize) * 4);
+        let id = platform::read_u32(this + DAttention::OFFSET_UNK_30 + (index as usize) * 4);
         let actor = platform::call1(FN_80162D00_F, id) as usize;
-        if actor != 0 && (platform::read_u32(actor + 0x120) & 8) != 0 {
-            let slot = platform::read_u32(actor + 0x380) as usize;
+        if actor != 0 && (DAttention::at(actor as usize).unk_120() & 8) != 0 {
+            let slot = DAttention::at(actor as usize).unk_380() as usize;
             let bias = platform::read_f32(OFFSET_TABLE_802EF398_F + slot * 4);
 
             let mut first = crate::platform::GuestLocal::new( [0f32; 2]);

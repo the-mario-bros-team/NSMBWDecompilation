@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DMultiMng};
 use crate::game::stage::*;
 
 
@@ -94,26 +95,27 @@ pub unsafe fn fn_800ce820(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - every offset and store is literal.
 pub unsafe fn fn_800ce860(this: usize) {
-    write_u32(this + 0x18, 0);
-    write_u32(this + 0x28, 0);
-    write_u32(this + 0x48, 0);
-    write_u32(this + 0x38, 0);
-    write_u8(this + 0x58, 0);
-    write_u32(this + 0x1c, 0);
-    write_u32(this + 0x2c, 0);
-    write_u32(this + 0x4c, 0);
-    write_u32(this + 0x3c, 0);
-    write_u8(this + 0x59, 0);
-    write_u32(this + 0x20, 0);
-    write_u32(this + 0x30, 0);
-    write_u32(this + 0x50, 0);
-    write_u32(this + 0x40, 0);
-    write_u8(this + 0x5a, 0);
-    write_u32(this + 0x24, 0);
-    write_u32(this + 0x34, 0);
-    write_u32(this + 0x54, 0);
-    write_u32(this + 0x44, 0);
-    write_u8(this + 0x5b, 0);
+    let multi_mng = DMultiMng::at(this);
+    multi_mng.set_unk_18(0);
+    multi_mng.set_unk_28(0);
+    multi_mng.set_unk_48(0);
+    multi_mng.set_unk_38(0);
+    multi_mng.set_unk_58(0);
+    multi_mng.set_unk_1c(0);
+    multi_mng.set_unk_2c(0);
+    multi_mng.set_unk_4c(0);
+    multi_mng.set_unk_3c(0);
+    multi_mng.set_unk_59(0);
+    multi_mng.set_unk_20(0);
+    multi_mng.set_unk_30(0);
+    multi_mng.set_unk_50(0);
+    multi_mng.set_unk_40(0);
+    multi_mng.set_unk_5a(0);
+    multi_mng.set_unk_24(0);
+    multi_mng.set_unk_34(0);
+    multi_mng.set_unk_54(0);
+    multi_mng.set_unk_44(0);
+    multi_mng.set_unk_5b(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -354,10 +356,10 @@ pub unsafe fn fn_800cea70(this: usize, player: u32, points: i32) {
     }
     let mut position = crate::platform::GuestLocal::new( [0u32;
  3]);
-    position[0] = read_u32(actor + 0xac);
-    let y = read_f32(actor + 0xb0) + read_f32(actor + 0x1030);
+    position[0] = DMultiMng::at(actor as usize).unk_ac();
+    let y = DMultiMng::at(actor as usize).unk_b0() + DMultiMng::at(actor as usize).unk_1030();
     position[1] = y.to_bits();
-    position[2] = read_u32(actor + 0xb4);
+    position[2] = DMultiMng::at(actor as usize).unk_b4();
     platform::call4(
         W48_FUKIDASHI_SPAWN,
         position.as_ptr() as u32,
@@ -394,10 +396,11 @@ pub unsafe fn fn_800cea70(this: usize, player: u32, points: i32) {
 /// high - the three slot globals, the three masks and the byte offsets are
 /// literal; the low-byte cast is reproduced by truncating the `u32` load.
 pub unsafe fn fn_800ceb80(this: usize) {
-    write_u8(this + 0x58, 0);
-    write_u8(this + 0x59, 0);
-    write_u8(this + 0x5a, 0);
-    write_u8(this + 0x5b, 0);
+    let multi_mng = DMultiMng::at(this);
+    multi_mng.set_unk_58(0);
+    multi_mng.set_unk_59(0);
+    multi_mng.set_unk_5a(0);
+    multi_mng.set_unk_5b(0);
     let slot0 = read_u32(W48_PLAYER_SLOT_0) as usize;
     if slot0 != 4 {
         let offset = this + slot0 + 0x58;

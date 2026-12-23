@@ -1,0 +1,266 @@
+{
+  "name": "daWaterXinfinitMove_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_470",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_474",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_478",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_47c",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 1176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_498",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_49c",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a0",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a4",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1192,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4a8",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 1220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c4",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1300,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_514",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 1328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_530",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 1356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54c",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_550",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_554",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 1436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_59c",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 54236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d3dc",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 54240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d3e0",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 54256,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d3f0",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 54648,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d578",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 55008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d6e0",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 55088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d730",
+      "evidence": "address taken in water_xinfinit_move.rs (sub-object)"
+    },
+    {
+      "offset": 55316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d814",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 55320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d818",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107664,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a490",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107668,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a494",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107672,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a498",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107684,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4a4",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107688,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4a8",
+      "evidence": "accessed as f32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107692,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4ac",
+      "evidence": "accessed as f32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107696,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4b0",
+      "evidence": "accessed as f32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 107704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4b8",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    }
+  ]
+}

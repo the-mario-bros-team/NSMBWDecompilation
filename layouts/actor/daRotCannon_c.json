@@ -11,6 +11,55 @@
       "name": "vtable"
     },
     {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "accessed as u32 in rot_cannon.rs"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4",
+      "evidence": "accessed as u32 in rot_cannon.rs"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d8",
+      "evidence": "address taken in rot_cannon.rs (sub-object)"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4",
+      "evidence": "accessed as u32 in rot_cannon.rs"
+    },
+    {
+      "offset": 1016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f8",
+      "evidence": "address taken in rot_cannon.rs (sub-object)"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_438",
+      "evidence": "address taken in rot_cannon.rs (sub-object)"
+    },
+    {
+      "offset": 1308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_51c",
+      "evidence": "address taken in rot_cannon.rs (sub-object)"
+    },
+    {
       "offset": 2220,
       "size": 4,
       "type": "f32",

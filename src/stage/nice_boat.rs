@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaNiceBoat, FBase};
 use crate::game::bases::*;
 
 
@@ -421,15 +422,16 @@ pub unsafe fn fn_80704710(owner: usize) {
 /// high - straight-line arithmetic with one sin call; only the phase slot and
 /// the two float cells differ from [`fn_806d65a0`].
 pub unsafe fn fn_807040c0(this: usize) {
-    let phase = platform::read_u16(this + 0xE02).wrapping_add(0x200);
-    platform::write_u16(this + 0xE02, phase);
+    let nice_boat = DaNiceBoat::at(this);
+    let phase = nice_boat.unk_e02().wrapping_add(0x200);
+    nice_boat.set_unk_e02(phase);
 
     let sine = f32_of_f32(
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_C5E8)),
     );
     platform::write_u16(
-        this + 0x104,
+        this + DBaseActor::OFFSET_ANGLE + 4,
         (sine * platform::read_f32(crate::platform::rel(0x807C_C590))) as i32 as u16,
     );
 }
@@ -458,16 +460,15 @@ pub unsafe fn fn_807040c0(this: usize) {
 /// # Confidence
 /// high - straight-line arithmetic with one sin call.
 pub unsafe fn fn_80704050(this: usize) {
-    let phase = platform::read_u16(this + 0xE00).wrapping_sub(0x100);
-    platform::write_u16(this + 0xE00, phase);
+    let nice_boat = DaNiceBoat::at(this);
+    let phase = nice_boat.unk_e00().wrapping_sub(0x100);
+    nice_boat.set_unk_e00(phase);
 
     let sine = f32_of_f32(
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_C5E8)),
     );
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(this + 0xDFC) + platform::read_f32(crate::platform::rel(0x807C_C58C)) * sine,
+    DBaseActor::at(this).pos().set_y(nice_boat.unk_dfc() + platform::read_f32(crate::platform::rel(0x807C_C58C)) * sine,
     );
 }
 
@@ -508,7 +509,7 @@ pub unsafe fn fn_80704050(this: usize) {
 pub unsafe fn fn_80703dc0(this: usize) -> u32 {
     // 1. Age the four per-kind claim timers at +0xE0A..+0xE0D.
     for k in 0..4usize {
-        let p = this + 0xE0A + k;
+        let p = this + DaNiceBoat::OFFSET_UNK_E0A + k;
         let b = platform::read_u8(p);
         if b != 0 {
             platform::write_u8(p, b.wrapping_sub(1));
@@ -523,8 +524,8 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
     // 3. Constants: band width 42.0 (0x807CC5E4), first threshold -105.0
     // (0x807CC5E0), so the four thresholds are -63, -21, 21 and 63.
     let band_width = 42.0f32;
-    let mut slot = this + 0xB84;
-    let end = this + 0xDAC;
+    let mut slot = this + DaNiceBoat::OFFSET_UNK_B84;
+    let end = this + DaNiceBoat::OFFSET_UNK_DAC;
     let mut mask = 0u32;
 
     // 4. The six player-switch records, each a list head at +0x10.
@@ -533,7 +534,7 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
         while node != 0 {
             let actor = platform::read_u32(node + 4) as usize;
             let mut best = 0usize;
-            let state = platform::read_u8(actor + 0x38C);
+            let state = DActor::at(actor as usize).kind();
             if state == 1 {
                 let kind = actor_kind_byte(actor);
                 if (kind as u32) < 4 {
@@ -557,7 +558,7 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
             }
 
             if best != 0 {
-                let d = platform::read_f32(best + 0xAC) - platform::read_f32(this + 0xAC);
+                let d = platform::read_f32(best + 0xAC) - DBaseActor::at(this).pos().x();
                 let mut band = 0usize;
                 let mut threshold = -105.0f32;
                 loop {
@@ -578,11 +579,11 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
                 if state == 1 {
                     let kind = actor_kind_byte(best);
                     if (kind as u32) < 4
-                        && platform::read_u8(this + 0xE0A + kind as usize) == 0
+                        && platform::read_u8(this + DaNiceBoat::OFFSET_UNK_E0A + kind as usize) == 0
                         && abi_call2!(0x8005_6CF0, best, 0x1C) != 0
                     {
                         abi_call2!(crate::platform::rel(0x8070_2EA0), this, band as u32);
-                        platform::write_u8(this + 0xE0A + kind as usize, 4);
+                        platform::write_u8(this + DaNiceBoat::OFFSET_UNK_E0A + kind as usize, 4);
                     }
                 }
             }
@@ -593,14 +594,14 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
     }
 
     // 5. Copy the histogram into the five light objects at +0x744 + i*0x90.
-    let mut light = this + 0x744;
+    let mut light = this + DaNiceBoat::OFFSET_UNK_744;
     for i in 0..5usize {
         platform::write_u8(light + 0x3A, hist[i]);
         light += 0x90;
     }
 
     // 6. Publish the mask and count its four low bits.
-    platform::write_u8(this + 0xE11, mask as u8);
+    DaNiceBoat::at(this).set_unk_e11(mask as u8);
     let mut count = 0u32;
     let mut m = mask;
     for _ in 0..4 {
@@ -649,67 +650,70 @@ pub unsafe fn fn_80703dc0(this: usize) -> u32 {
 /// the actor as the `boat_light_wood` light and the tilt/emitter roles come from
 /// the neighbouring `0x8070` bodies.
 pub unsafe fn fn_807041b0(actor: usize) -> u32 {
+    let nice_boat = DaNiceBoat::at(actor);
+    let base_actor = DBaseActor::at(actor);
+    let actor_view = DActor::at(actor);
     // observed: 1000.0f is `0x807CC5EC`, 0.0f `0x807CC530`, 1.0f `0x807CC550`,
     // -84.0f `0x807CC5F0`, 80.0f `0x807CC5F4`, 1024.0f `0x807CC5F8`.
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
 
-    platform::write_f32(actor + 0xB4, 1000.0);
-    platform::write_f32(actor + 0xE8, 0.0);
-    platform::write_f32(actor + 0xEC, 0.0);
-    platform::write_f32(actor + 0xF0, 0.0);
-    platform::write_f32(actor + 0xDC, 1.0);
-    platform::write_f32(actor + 0xE0, 1.0);
-    platform::write_f32(actor + 0xE4, 1.0);
-    platform::write_f32(actor + 0x320, -84.0);
-    platform::write_f32(actor + 0x324, 80.0);
-    platform::write_f32(actor + 0x318, 1024.0);
-    platform::write_f32(actor + 0x31C, 1024.0);
+    base_actor.pos().set_z(1000.0);
+    base_actor.speed().set_x(0.0);
+    base_actor.speed().set_y(0.0);
+    base_actor.speed().set_z(0.0);
+    base_actor.scale().set_x(1.0);
+    base_actor.scale().set_y(1.0);
+    base_actor.scale().set_z(1.0);
+    actor_view.visible_offset().set_x(-84.0);
+    actor_view.visible_offset().set_y(80.0);
+    actor_view.visible_size().set_x(1024.0);
+    actor_view.visible_size().set_y(1024.0);
 
     // unknown: 0x80043CA0 invalidates the byte range `+0x442..+0x449`.
     abi_call1!(0x8004_3CA0, actor);
     crate::platform::in_frame(crate::platform::rel(0x8070_2750u32), || fn_80702750(actor));
-    vmethod2(actor + 0x558, 0x08, (actor + 0x53C) as u32, 2);
+    vmethod2(actor + DaNiceBoat::OFFSET_UNK_558, 0x08, (actor + DaNiceBoat::OFFSET_UNK_53C) as u32, 2);
 
     if flags & 1 != 0 {
-        platform::write_u32(actor + 0xDF0, platform::read_u32(actor + 0xAC));
-        platform::write_u32(actor + 0xDF4, platform::read_u32(actor + 0xB0));
-        platform::write_u32(actor + 0xDF8, platform::read_u32(actor + 0xB4));
+        nice_boat.set_unk_df0(platform::read_u32(actor + DBaseActor::OFFSET_POS));
+        nice_boat.set_unk_df4(platform::read_u32(actor + DBaseActor::OFFSET_POS + 4));
+        nice_boat.set_unk_df8(platform::read_u32(actor + DBaseActor::OFFSET_POS + 8));
         // observed: `rlwinm r4,r31,12,28,31` = `(flags >> 20) & 0xF`;
         // `rlwinm r8,r31,8,24,31` = `(flags >> 24) & 0xFF`;
         // `rlwinm r9,r31,16,31,31` = `(flags >> 16) & 1`.
         call_u32x7(
             0x800D_9130,
-            (actor + 0xDBC) as u32,
+            (actor + DaNiceBoat::OFFSET_UNK_DBC) as u32,
             (flags >> 20) & 0xF,
-            (actor + 0xDF0) as u32,
-            (actor + 0xE8) as u32,
-            (actor + 0x10C) as u32,
+            (actor + DaNiceBoat::OFFSET_UNK_DF0) as u32,
+            (actor + DBaseActor::OFFSET_SPEED) as u32,
+            (actor + DBaseActor::OFFSET_FORWARD_SPEED) as u32,
             (flags >> 24) & 0xFF,
             (flags >> 16) & 1,
         );
-        platform::write_u32(actor + 0xAC, platform::read_u32(actor + 0xDF0));
-        platform::write_u32(actor + 0xB0, platform::read_u32(actor + 0xDF4));
-        platform::write_u32(actor + 0xB4, platform::read_u32(actor + 0xDF8));
+        platform::write_u32(actor + DBaseActor::OFFSET_POS, nice_boat.unk_df0());
+        platform::write_u32(actor + DBaseActor::OFFSET_POS + 4, nice_boat.unk_df4());
+        platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, nice_boat.unk_df8());
     }
 
-    fn_80701cd0(actor + 0xA14);
-    platform::write_u32(actor + 0xDFC, platform::read_u32(actor + 0xB0));
+    fn_80701cd0(actor + DaNiceBoat::OFFSET_UNK_A14);
+    platform::write_u32(actor + DaNiceBoat::OFFSET_UNK_DFC, platform::read_u32(actor + DBaseActor::OFFSET_POS + 4));
     // unknown: 0x800B2EE0 advances the r13 scale record and returns the draw;
     // the return value is live even though its own body declares `()`.
-    platform::write_u16(actor + 0xE00, abi_call1!(0x800B_2EE0, 0x10000) as u16);
-    platform::write_u16(actor + 0xE02, abi_call1!(0x800B_2EE0, 0x10000) as u16);
+    nice_boat.set_unk_e00(abi_call1!(0x800B_2EE0, 0x10000) as u16);
+    nice_boat.set_unk_e02(abi_call1!(0x800B_2EE0, 0x10000) as u16);
 
     crate::platform::in_frame(crate::platform::rel(0x8070_2AA0u32), || fn_80702aa0(actor));
     crate::platform::in_frame(crate::platform::rel(0x8070_2DF0u32), || fn_80702df0(actor));
     // observed: `rlwinm r4,r31,20,30,31` = `(flags >> 12) & 3`.
     crate::platform::in_frame(crate::platform::rel(0x8070_3750u32), || fn_80703750(actor, (flags >> 12) & 3));
     crate::platform::in_frame(crate::platform::rel(0x8070_3C50u32), || fn_80703c50(actor));
-    abi_call2!(0x8016_A000, actor + 0x478, actor + 0xDB4);
+    abi_call2!(0x8016_A000, actor + DaNiceBoat::OFFSET_UNK_478, actor + DaNiceBoat::OFFSET_UNK_DB4);
 
     if flags & 1 == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_F1E0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_F1E0));
     } else {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_F260));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_F260));
     }
 
     crate::platform::in_frame(crate::platform::rel(0x8070_2970u32), || fn_80702970(actor));
@@ -767,35 +771,36 @@ pub unsafe fn fn_807041b0(actor: usize) -> u32 {
 /// `count == 1` path; the C's `uVar1 >> 5 == 0` is the same test. Every store,
 /// table index and pad call is literal.
 pub unsafe fn fn_80703a40(this: usize) {
+    let nice_boat = DaNiceBoat::at(this);
     let player = crate::platform::in_frame(crate::platform::rel(0x8070_3840u32), || fn_80703840(this));
     let count = call0_ret(0x8005_FFB0) as i32;
 
     if count != 1 {
         if (player as u32) < 4 {
-            platform::write_u8(this + 0xE0F, 0x10);
+            nice_boat.set_unk_e0f(0x10);
         }
         let mut selected = crate::platform::GuestLocal::<i32>::new( 0i32);
         crate::platform::in_frame(crate::platform::rel(0x8070_3940u32), || fn_80703940(this, (selected.as_mut_ptr() as *mut i32) as usize, player as u32));
-        if platform::read_u8(this + 0xE08) != 0 {
-            platform::write_u8(this + 0x430, *selected as u8);
+        if nice_boat.unk_e08() != 0 {
+            nice_boat.set_unk_430(*selected as u8);
         }
-        let timer = platform::read_u8(this + 0xE0F);
+        let timer = nice_boat.unk_e0f();
         if timer != 0 {
-            platform::write_u8(this + 0xE0F, timer - 1);
+            nice_boat.set_unk_e0f(timer - 1);
         }
     } else if (player as u32) < 4 {
-        platform::write_u8(this + 0x430, player as u8);
+        nice_boat.set_unk_430(player as u8);
     }
 
-    let mode = platform::read_u8(this + 0x430) as i8 as i32;
+    let mode = nice_boat.unk_430() as i8 as i32;
     if (mode as u32) < 4 {
         let table = platform::read_u32(0x8042_9F50) as usize;
         let pad = platform::read_u32(table + mode as usize * 4 + 4);
         // unknown: 0x800B5C50 is a halfword query on the pad record.
         let value = abi_call1!(0x800B_5C50, pad) as i32 as i16;
-        abi_call3!(0x8015_F4F0, this + 0xE04, value as i32 as u32, 0x800);
+        abi_call3!(0x8015_F4F0, this + DaNiceBoat::OFFSET_UNK_E04, value as i32 as u32, 0x800);
     } else {
-        abi_call5!(0x8015_F200, this + 0xE04, 0, 8, 0x800, 8);
+        abi_call5!(0x8015_F200, this + DaNiceBoat::OFFSET_UNK_E04, 0, 8, 0x800, 8);
     }
 }
 
@@ -827,22 +832,24 @@ pub unsafe fn fn_80703a40(this: usize) {
 /// high - the `rlwinm` bit-3 test, the eight-entry table bounds and the `0x2AA`
 /// cue are literal; the table bytes are `[5,7,0x0D,0x16,0x1A,0x20,0x25,0x2A]`.
 pub unsafe fn fn_80704790(this: usize) {
+    let nice_boat = DaNiceBoat::at(this);
+    let base_actor = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8070_3DC0u32), || fn_80703dc0(this));
-    let index = abi_call1!(0x800D_9560, this + 0xDBC) as i32;
+    let index = abi_call1!(0x800D_9560, this + DaNiceBoat::OFFSET_UNK_DBC) as i32;
 
-    platform::write_f32(this + 0xAC, platform::read_f32(this + 0xDF0));
-    platform::write_f32(this + 0xB0, platform::read_f32(this + 0xDF4));
-    platform::write_f32(this + 0xB4, platform::read_f32(this + 0xDF8));
-    platform::write_f32(this + 0xDFC, platform::read_f32(this + 0xDF4));
+    base_actor.pos().set_x(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF0));
+    base_actor.pos().set_y(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF4));
+    base_actor.pos().set_z(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF8));
+    nice_boat.set_unk_dfc(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF4));
 
     if index != 0 {
         let mut byte = crate::platform::rel(0x807C_C600usize);
         let end = crate::platform::rel(0x807C_C608usize);
         while byte < end {
-            if platform::read_u16(this + 0xDDA) == platform::read_u8(byte) as u16 {
+            if nice_boat.unk_dda() == platform::read_u8(byte) as u16 {
                 let sound = platform::read_u32(0x8042_9D60);
                 let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-                abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + 0xAC);
+                abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, this + DBaseActor::OFFSET_POS);
                 abi_call4!(
                     0x8019_8C30,
                     sound,
@@ -856,7 +863,7 @@ pub unsafe fn fn_80704790(this: usize) {
         }
     }
 
-    if platform::read_u16(this + 0xDE2) & 8 == 0 {
+    if nice_boat.unk_de2() & 8 == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8070_2A30u32), || fn_80702a30(this));
     }
 }
@@ -891,7 +898,7 @@ pub unsafe fn fn_80704790(this: usize) {
 pub unsafe fn fn_80701f80(actor: usize) {
     abi_call6!(
         0x8016_A7F0,
-        actor + 0x54,
+        actor + DaNiceBoat::OFFSET_UNK_54,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -906,45 +913,45 @@ pub unsafe fn fn_80701f80(actor: usize) {
         crate::platform::rel(0x8080_40A0u32),
         crate::platform::rel(0x8080_4084u32)
     );
-    platform::write_u32(actor + 0x70, resource);
+    DBaseActor::at(actor).set_actor_link_prev(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x70, crate::platform::rel(0x8080_40B0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DBaseActor::OFFSET_ACTOR_LINK_PREV, crate::platform::rel(0x8080_40B0u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x54,
+        actor + DaNiceBoat::OFFSET_UNK_54,
         0x324,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x74);
-    abi_call3!(0x8016_A2A0, actor + 0x74, 0x7F, 0x86);
+    abi_call1!(0x8006_4BF0, actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT);
+    abi_call3!(0x8016_A2A0, actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x7F, 0x86);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x70, crate::platform::rel(0x8080_40B0u32));
+    let clip = abi_call2!(0x8023_A270, actor + DBaseActor::OFFSET_ACTOR_LINK_PREV, crate::platform::rel(0x8080_40B0u32));
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0xB4,
+        actor + DBaseActor::OFFSET_POS + 8,
         clip_model.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + 0x54,
+        actor + DaNiceBoat::OFFSET_UNK_54,
         0,
         1
     );
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_7800,
-        actor + 0xB4,
-        actor + 0x74,
+        actor + DBaseActor::OFFSET_POS + 8,
+        actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         clip_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + 0x74, 0x18, (actor + 0xB4) as u32);
-    abi_call1!(0x8016_A8E0, actor + 0x54);
+    vmethod1(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x18, (actor + DBaseActor::OFFSET_POS + 8) as u32);
+    abi_call1!(0x8016_A8E0, actor + DaNiceBoat::OFFSET_UNK_54);
 }
 
 /// Constructs the unnamed `0xE18`-byte boat-light actor whose BRRES loader is
@@ -976,43 +983,43 @@ pub unsafe fn fn_80701820() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, 0x8030_73C0);
-        abi_call1!(0x800D_B130, actor + 0x3D0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_4114));
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, 0x8030_73C0);
+        abi_call1!(0x800D_B130, actor + DaNiceBoat::OFFSET_UNK_3D0);
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8080_4114));
 
-        abi_call1!(0x8006_9020, actor + 0x458);
-        platform::write_u32(actor + 0x474, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x478);
-        platform::write_u32(actor + 0x4B8, 0x8032_95D8);
-        platform::write_u32(actor + 0x4BC, 0);
-        platform::write_u32(actor + 0x4C0, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x4C4);
-        platform::write_u32(actor + 0x4B8, 0x8032_9548);
-        platform::write_u32(actor + 0x4E0, 0);
+        abi_call1!(0x8006_9020, actor + DaNiceBoat::OFFSET_UNK_458);
+        DaNiceBoat::at(actor as usize).set_unk_474(0);
+        abi_call1!(0x8016_9CD0, actor + DaNiceBoat::OFFSET_UNK_478);
+        DaNiceBoat::at(actor as usize).set_unk_4b8(0x8032_95D8);
+        DaNiceBoat::at(actor as usize).set_unk_4bc(0);
+        DaNiceBoat::at(actor as usize).set_unk_4c0(0);
+        abi_call1!(0x8016_A5E0, actor + DaNiceBoat::OFFSET_UNK_4C4);
+        DaNiceBoat::at(actor as usize).set_unk_4b8(0x8032_9548);
+        DaNiceBoat::at(actor as usize).set_unk_4e0(0);
 
-        platform::write_u32(actor + 0x4E4, 0x8032_95D8);
-        platform::write_u32(actor + 0x4E8, 0);
-        platform::write_u32(actor + 0x4EC, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x4F0);
-        platform::write_u32(actor + 0x4E4, 0x8032_9578);
-        platform::write_u32(actor + 0x50C, 0);
+        DaNiceBoat::at(actor as usize).set_unk_4e4(0x8032_95D8);
+        DaNiceBoat::at(actor as usize).set_unk_4e8(0);
+        DaNiceBoat::at(actor as usize).set_unk_4ec(0);
+        abi_call1!(0x8016_A5E0, actor + DaNiceBoat::OFFSET_UNK_4F0);
+        DaNiceBoat::at(actor as usize).set_unk_4e4(0x8032_9578);
+        DaNiceBoat::at(actor as usize).set_unk_50c(0);
 
-        platform::write_u32(actor + 0x510, 0x8032_95D8);
-        platform::write_u32(actor + 0x514, 0);
-        platform::write_u32(actor + 0x518, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x51C);
-        platform::write_u32(actor + 0x510, 0x8032_9518);
-        platform::write_u32(actor + 0x538, 0);
+        DaNiceBoat::at(actor as usize).set_unk_510(0x8032_95D8);
+        DaNiceBoat::at(actor as usize).set_unk_514(0);
+        DaNiceBoat::at(actor as usize).set_unk_518(0);
+        abi_call1!(0x8016_A5E0, actor + DaNiceBoat::OFFSET_UNK_51C);
+        DaNiceBoat::at(actor as usize).set_unk_510(0x8032_9518);
+        DaNiceBoat::at(actor as usize).set_unk_538(0);
 
-        abi_call1!(0x8016_A740, actor + 0x53C);
-        platform::write_u32(actor + 0x558, 0x8031_7860);
-        platform::write_u32(actor + 0x568, platform::read_u32(crate::platform::rel(0x807C_C530)));
-        platform::write_u32(actor + 0x56C, 0);
-        platform::write_u32(actor + 0x570, 0);
+        abi_call1!(0x8016_A740, actor + DaNiceBoat::OFFSET_UNK_53C);
+        DaNiceBoat::at(actor as usize).set_unk_558(0x8031_7860);
+        DaNiceBoat::at(actor as usize).set_unk_568(platform::read_u32(crate::platform::rel(0x807C_C530)));
+        DaNiceBoat::at(actor as usize).set_unk_56c(0);
+        DaNiceBoat::at(actor as usize).set_unk_570(0);
 
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x574,
+            actor + DaNiceBoat::OFFSET_UNK_574,
             crate::platform::rel(0x8070_1A00u32),
             crate::platform::rel(0x8070_1A90u32),
             0xE8,
@@ -1020,34 +1027,34 @@ pub unsafe fn fn_80701820() -> usize {
         );
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x744,
+            actor + DaNiceBoat::OFFSET_UNK_744,
             crate::platform::rel(0x8070_1B10u32),
             crate::platform::rel(0x8070_1B70u32),
             0x90,
             5
         );
 
-        abi_call1!(0x802D_7AA0, actor + 0xA5C);
-        platform::write_u32(actor + 0xA5C, 0x8032_9958);
-        platform::write_u32(actor + 0xB70, 0);
-        platform::write_u32(actor + 0xB74, 0);
-        platform::write_u8(actor + 0xB78, 0);
-        platform::write_u8(actor + 0xB79, 0);
-        platform::write_u32(actor + 0xB7C, 0);
-        platform::write_u32(actor + 0xB80, 0);
+        abi_call1!(0x802D_7AA0, actor + DaNiceBoat::OFFSET_UNK_A5C);
+        DaNiceBoat::at(actor as usize).set_unk_a5c(0x8032_9958);
+        DaNiceBoat::at(actor as usize).set_unk_b70(0);
+        DaNiceBoat::at(actor as usize).set_unk_b74(0);
+        DaNiceBoat::at(actor as usize).set_unk_b78(0);
+        DaNiceBoat::at(actor as usize).set_unk_b79(0);
+        DaNiceBoat::at(actor as usize).set_unk_b7c(0);
+        DaNiceBoat::at(actor as usize).set_unk_b80(0);
         abi_call5!(
             0x802D_C9A0,
-            actor + 0xB84,
+            actor + DaNiceBoat::OFFSET_UNK_B84,
             0x800D_B450,
             crate::platform::rel(0x8069_48F0u32),
             0x5C,
             6
         );
-        platform::write_u32(actor + 0xDB4, crate::platform::rel(0x8080_41F8));
-        platform::write_u32(actor + 0xDB8, actor as u32);
-        platform::write_u32(actor + 0xDBC, 0x8031_8D78);
-        platform::write_u32(actor + 0xDC0, 0);
-        platform::write_u8(actor + 0xDEC, 0);
+        DaNiceBoat::at(actor as usize).set_unk_db4(crate::platform::rel(0x8080_41F8));
+        DaNiceBoat::at(actor as usize).set_unk_db8(actor as u32);
+        DaNiceBoat::at(actor as usize).set_unk_dbc(0x8031_8D78);
+        DaNiceBoat::at(actor as usize).set_unk_dc0(0);
+        DaNiceBoat::at(actor as usize).set_unk_dec(0);
     }
     actor
 }
@@ -1079,7 +1086,7 @@ pub unsafe fn fn_80701820() -> usize {
 pub unsafe fn fn_80702750(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x458,
+        actor + DaNiceBoat::OFFSET_UNK_458,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -1093,102 +1100,102 @@ pub unsafe fn fn_80702750(actor: usize) {
         crate::platform::rel(0x8080_40D8u32),
         crate::platform::rel(0x8080_40BCu32)
     );
-    platform::write_u32(actor + 0x474, resource);
+    DaNiceBoat::at(actor).set_unk_474(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x474, crate::platform::rel(0x8080_40D8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaNiceBoat::OFFSET_UNK_474, crate::platform::rel(0x8080_40D8u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x478,
+        actor + DaNiceBoat::OFFSET_UNK_478,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x458,
+        actor + DaNiceBoat::OFFSET_UNK_458,
         0x32F,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x478);
+    abi_call1!(0x8006_4BF0, actor + DaNiceBoat::OFFSET_UNK_478);
 
-    let number = abi_call2!(0x8023_A200, actor + 0x474, crate::platform::rel(0x8080_40D8u32));
+    let number = abi_call2!(0x8023_A200, actor + DaNiceBoat::OFFSET_UNK_474, crate::platform::rel(0x8080_40D8u32));
     let mut number_model = crate::platform::GuestLocal::new( [model]);
     let mut number_source = crate::platform::GuestLocal::new( [number]);
     abi_call6!(
         0x8016_6830,
-        actor + 0x4B8,
+        actor + DaNiceBoat::OFFSET_UNK_4B8,
         number_model.as_mut_ptr() as u32,
         number_source.as_mut_ptr() as u32,
-        actor + 0x458,
+        actor + DaNiceBoat::OFFSET_UNK_458,
         0,
         1
     );
     let mut number_slot = crate::platform::GuestLocal::new( [number]);
     abi_call5!(
         0x8016_6BD0,
-        actor + 0x4B8,
-        actor + 0x478,
+        actor + DaNiceBoat::OFFSET_UNK_4B8,
+        actor + DaNiceBoat::OFFSET_UNK_478,
         number_slot.as_mut_ptr() as u32,
         0,
         1
     );
-    vmethod1(actor + 0x478, 0x18, (actor + 0x4B8) as u32);
+    vmethod1(actor + DaNiceBoat::OFFSET_UNK_478, 0x18, (actor + DaNiceBoat::OFFSET_UNK_4B8) as u32);
 
-    let fog = abi_call2!(0x8023_A270, actor + 0x474, crate::platform::rel(0x8080_40E8u32));
+    let fog = abi_call2!(0x8023_A270, actor + DaNiceBoat::OFFSET_UNK_474, crate::platform::rel(0x8080_40E8u32));
     let mut fog_model = crate::platform::GuestLocal::new( [model]);
     let mut fog_source = crate::platform::GuestLocal::new( [fog]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x4E4,
+        actor + DaNiceBoat::OFFSET_UNK_4E4,
         fog_model.as_mut_ptr() as u32,
         fog_source.as_mut_ptr() as u32,
-        actor + 0x458,
+        actor + DaNiceBoat::OFFSET_UNK_458,
         0,
         1
     );
     let mut fog_slot = crate::platform::GuestLocal::new( [fog]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x4E4,
-        actor + 0x478,
+        actor + DaNiceBoat::OFFSET_UNK_4E4,
+        actor + DaNiceBoat::OFFSET_UNK_478,
         fog_slot.as_mut_ptr() as u32,
         0,
         1
     );
-    vmethod1(actor + 0x478, 0x18, (actor + 0x4E4) as u32);
+    vmethod1(actor + DaNiceBoat::OFFSET_UNK_478, 0x18, (actor + DaNiceBoat::OFFSET_UNK_4E4) as u32);
     call_f32_u32x2(
         0x8016_7B20,
         platform::read_f32(crate::platform::rel(0x807C_C530)),
-        (actor + 0x4E4) as u32,
+        (actor + DaNiceBoat::OFFSET_UNK_4E4) as u32,
         0,
     );
 
-    let fog_animation = abi_call2!(0x8023_A190, actor + 0x474, crate::platform::rel(0x8080_40E8u32));
+    let fog_animation = abi_call2!(0x8023_A190, actor + DaNiceBoat::OFFSET_UNK_474, crate::platform::rel(0x8080_40E8u32));
     let mut animation_model = crate::platform::GuestLocal::new( [model]);
     let mut animation_source = crate::platform::GuestLocal::new( [fog_animation]);
     abi_call6!(
         0x8016_5C30,
-        actor + 0x510,
+        actor + DaNiceBoat::OFFSET_UNK_510,
         animation_model.as_mut_ptr() as u32,
         animation_source.as_mut_ptr() as u32,
-        actor + 0x458,
+        actor + DaNiceBoat::OFFSET_UNK_458,
         0,
         1
     );
     let mut animation_slot = crate::platform::GuestLocal::new( [fog_animation]);
     abi_call5!(
         0x8016_5FD0,
-        actor + 0x510,
-        actor + 0x478,
+        actor + DaNiceBoat::OFFSET_UNK_510,
+        actor + DaNiceBoat::OFFSET_UNK_478,
         animation_slot.as_mut_ptr() as u32,
         0,
         1
     );
-    vmethod1(actor + 0x478, 0x18, (actor + 0x510) as u32);
+    vmethod1(actor + DaNiceBoat::OFFSET_UNK_478, 0x18, (actor + DaNiceBoat::OFFSET_UNK_510) as u32);
     call_f32_u32x2(
         0x8016_62F0,
         platform::read_f32(crate::platform::rel(0x807C_C530)),
-        (actor + 0x510) as u32,
+        (actor + DaNiceBoat::OFFSET_UNK_510) as u32,
         0,
     );
-    abi_call1!(0x8006_90E0, actor + 0x458);
+    abi_call1!(0x8006_90E0, actor + DaNiceBoat::OFFSET_UNK_458);
 }
 
 /// Constructs one `0xE8`-byte element of the boat-light `+0x574` array.
@@ -1219,16 +1226,16 @@ pub unsafe fn fn_80701a00(object: usize) -> usize {
     // observed: Ghidra prints no argument for this 0x8016A740 call, but the
     // same inline constructor is used on object + 0x54 below.
     abi_call1!(0x8016_A740, object);
-    abi_call1!(0x800C_CD90, object + 0x1C);
-    abi_call1!(0x8016_A740, object + 0x54);
-    platform::write_u32(object + 0x70, 0);
-    abi_call1!(0x8016_9CD0, object + 0x74);
-    platform::write_u32(object + 0xB8, 0);
-    platform::write_u32(object + 0xB4, 0x8032_95D8);
-    platform::write_u32(object + 0xBC, 0);
-    abi_call1!(0x8016_A5E0, object + 0xC0);
-    platform::write_u32(object + 0xDC, 0);
-    platform::write_u32(object + 0xB4, 0x8032_9578);
+    abi_call1!(0x800C_CD90, object + DaNiceBoat::OFFSET_UNK_1C);
+    abi_call1!(0x8016_A740, object + DaNiceBoat::OFFSET_UNK_54);
+    DBaseActor::at(object).set_actor_link_prev(0);
+    abi_call1!(0x8016_9CD0, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT);
+    platform::write_u32(object + DBaseActor::OFFSET_PREV_POS, 0);
+    platform::write_u32(object + DBaseActor::OFFSET_POS + 8, 0x8032_95D8);
+    platform::write_u32(object + DBaseActor::OFFSET_PREV_POS + 4, 0);
+    abi_call1!(0x8016_A5E0, object + DBaseActor::OFFSET_PREV_POS + 8);
+    platform::write_u32(object + DBaseActor::OFFSET_SCALE, 0);
+    platform::write_u32(object + DBaseActor::OFFSET_POS + 8, 0x8032_9578);
     object
 }
 
@@ -1257,9 +1264,9 @@ pub unsafe fn fn_80701a00(object: usize) -> usize {
 /// high - the guard and the four member destructors are literal.
 pub unsafe fn fn_80701a90(object: usize, free: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8016_76A0, object + 0xB4, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, object + 0x74, 0xFFFF_FFFF);
-        abi_call2!(0x8016_A780, object + 0x54, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, object + DBaseActor::OFFSET_POS + 8, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0xFFFF_FFFF);
+        abi_call2!(0x8016_A780, object + DaNiceBoat::OFFSET_UNK_54, 0xFFFF_FFFF);
         abi_call2!(0x8016_A780, object, 0xFFFF_FFFF);
         if free > 0 {
             abi_call1!(0x802B_9280, object);
@@ -1291,12 +1298,13 @@ pub unsafe fn fn_80701a90(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every store is literal.
 pub unsafe fn fn_80701b10(object: usize) -> usize {
-    abi_call1!(0x8016_A740, object + 0x58);
+    let nice_boat = DaNiceBoat::at(object);
+    abi_call1!(0x8016_A740, object + DaNiceBoat::OFFSET_UNK_58);
     let default = platform::read_u32(crate::platform::rel(0x807C_C530));
-    platform::write_u32(object + 0x74, 0x8031_7860);
-    platform::write_u32(object + 0x84, default);
-    platform::write_u32(object + 0x88, 0);
-    platform::write_u32(object + 0x8C, 0);
+    DBaseActor::at(object).set_actor_link_next(0x8031_7860);
+    nice_boat.set_unk_84(default);
+    nice_boat.set_unk_88(0);
+    nice_boat.set_unk_8c(0);
     object
 }
 
@@ -1324,7 +1332,7 @@ pub unsafe fn fn_80701b10(object: usize) -> usize {
 /// high - the guard and both calls are literal.
 pub unsafe fn fn_80701b70(object: usize, free: i32) -> usize {
     if object != 0 {
-        abi_call2!(0x8016_A780, object + 0x58, 0xFFFF_FFFF);
+        abi_call2!(0x8016_A780, object + DaNiceBoat::OFFSET_UNK_58, 0xFFFF_FFFF);
         if free > 0 {
             abi_call1!(0x802B_9280, object);
         }
@@ -1359,7 +1367,7 @@ pub unsafe fn fn_80701c10(object: usize) {
     // r3 = object (0x80701C24).
     platform::call1(0x8008_8DD0, object as u32);
     // observed 0x80701C34: `li r5,2` before the slot-`+0x08` call.
-    vmethod2(object + 0x74, 0x08, (object + 0x58) as u32, 2);
+    vmethod2(object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x08, (object + DaNiceBoat::OFFSET_UNK_58) as u32, 2);
 }
 
 /// Initialises the palette block to its four default colour words.
@@ -1633,7 +1641,7 @@ pub unsafe fn fn_80701ef0(palette: usize, position: usize) {
 /// high - the interface call and the tail call are literal.
 pub unsafe fn fn_807020c0(object: usize) {
     // observed 0x807020C8: `li r5,7` before the slot-`+0x08` call.
-    vmethod2(object + 0x1C, 0x08, object as u32, 7);
+    vmethod2(object + DaNiceBoat::OFFSET_UNK_1C, 0x08, object as u32, 7);
     crate::platform::in_frame(crate::platform::rel(0x8070_1F80u32), || fn_80701f80(object));
 }
 
@@ -1667,28 +1675,29 @@ pub unsafe fn fn_807020c0(object: usize) {
 /// the NW4R entry points (`0x8016EEF0`, `0x8016A170`, `0x8016A150`,
 /// `0x801685E0`) are identified only by their argument shape.
 pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
+    let nice_boat = DaNiceBoat::at(object);
     let zero = platform::read_f32(crate::platform::rel(0x807C_C530));
     let full = platform::read_f32(crate::platform::rel(0x807C_C550));
-    let height = platform::read_f32(object + 0xE0);
+    let height = DBaseActor::at(object).scale().y();
     let x = platform::read_f32(position);
     let y = platform::read_f32(position + 0x04);
     let z = platform::read_f32(position + 0x08);
 
-    platform::write_f32(object + 0x20, x);
-    platform::write_f32(object + 0x24, y);
-    platform::write_f32(object + 0x28, z);
-    platform::write_f32(object + 0x2C, height);
-    platform::write_f32(object + 0x30, zero);
-    platform::write_f32(object + 0x34, zero);
-    platform::write_u16(object + 0x38, 0);
-    platform::write_u16(object + 0x3A, heading as u16);
-    platform::write_f32(object + 0x3C, full);
-    platform::write_f32(object + 0x40, full);
+    nice_boat.set_unk_20(x);
+    nice_boat.set_unk_24(y);
+    nice_boat.set_unk_28(z);
+    nice_boat.set_unk_2c(height);
+    nice_boat.set_unk_30(zero);
+    nice_boat.set_unk_34(zero);
+    nice_boat.set_unk_38(0);
+    nice_boat.set_unk_3a(heading as u16);
+    nice_boat.set_unk_3c(full);
+    nice_boat.set_unk_40(full);
 
     // observed: both virtual calls print no argument; the interface object is
     // the same `+0x1C`/`+0xB4` `this` used by fn_807022d0.
-    vmethod0(object + 0x1C, 0x0C);
-    vmethod0(object + 0xB4, 0x14);
+    vmethod0(object + DaNiceBoat::OFFSET_UNK_1C, 0x0C);
+    vmethod0(object + DBaseActor::OFFSET_POS + 8, 0x14);
 
     if platform::read_u8(crate::platform::rel(0x8082_F1C0)) == 0 {
         let grey = platform::read_u32(crate::platform::rel(0x807C_C56C));
@@ -1748,16 +1757,16 @@ pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
         matrix.as_mut_ptr() as u32
     );
 
-    abi_call2!(0x8016_A170, object + 0x74, matrix.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A150, object + 0x74, crate::platform::rel(0x8082_F1C4u32));
+    abi_call2!(0x8016_A170, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, matrix.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A150, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, crate::platform::rel(0x8082_F1C4u32));
 
     let mut colour = crate::platform::GuestLocal::new( [0u32; 1]);
-    abi_call4!(0x8000_D500, colour.as_mut_ptr() as u32, object + 0x74, 0, 2);
+    abi_call4!(0x8000_D500, colour.as_mut_ptr() as u32, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0, 2);
     // observed 0x80702290: `stb r0,0x13(r1)`, the word's last (low) byte.
-    colour[0] = (colour[0] & 0xFFFF_FF00) | platform::read_u8(object + 0xE4) as u32;
+    colour[0] = (colour[0] & 0xFFFF_FF00) | platform::read_u8(object + DBaseActor::OFFSET_SCALE + 8) as u32;
     abi_call5!(
         0x8016_85E0,
-        object + 0x74,
+        object + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
         0,
         2,
         colour.as_mut_ptr() as u32,
@@ -1787,8 +1796,8 @@ pub unsafe fn fn_80702110(object: usize, position: usize, heading: i16) {
 /// # Confidence
 /// high - both indirect calls are literal.
 pub unsafe fn fn_807022d0(object: usize) {
-    vmethod0(object + 0x1C, 0x10);
-    vmethod0(object + 0x74, 0x14);
+    vmethod0(object + DaNiceBoat::OFFSET_UNK_1C, 0x10);
+    vmethod0(object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x14);
 }
 
 /// Sets both indices of a three-byte light colour record.
@@ -2962,24 +2971,24 @@ pub unsafe fn fn_80703840(owner: usize) -> i32 {
 pub unsafe fn fn_80704860(object: usize, free: i32) -> usize {
     if object != 0 {
         // observed: 0x802DCA98(array, destructor, stride, count).
-        abi_call4!(0x802D_CA98, object + 0xB84, crate::platform::rel(0x8069_48F0u32), 0x5C, 6);
+        abi_call4!(0x802D_CA98, object + DaNiceBoat::OFFSET_UNK_B84, crate::platform::rel(0x8069_48F0u32), 0x5C, 6);
 
-        let member = object + 0xA5C;
+        let member = object + DaNiceBoat::OFFSET_UNK_A5C;
         platform::write_u32(member, 0x8032_9958);
         abi_call1!(0x8016_D4B0, member);
         abi_call2!(0x802D_7B20, member, 0);
 
-        abi_call4!(0x802D_CA98, object + 0x744, crate::platform::rel(0x8070_1B70u32), 0x90, 5);
-        abi_call4!(0x802D_CA98, object + 0x574, crate::platform::rel(0x8070_1A90u32), 0xE8, 2);
+        abi_call4!(0x802D_CA98, object + DaNiceBoat::OFFSET_UNK_744, crate::platform::rel(0x8070_1B70u32), 0x90, 5);
+        abi_call4!(0x802D_CA98, object + DaNiceBoat::OFFSET_UNK_574, crate::platform::rel(0x8070_1A90u32), 0xE8, 2);
 
-        abi_call2!(0x8016_A780, object + 0x53C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_5E70, object + 0x510, 0xFFFF_FFFF);
-        abi_call2!(0x8016_76A0, object + 0x4E4, 0xFFFF_FFFF);
-        abi_call2!(0x8016_6A70, object + 0x4B8, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, object + 0x478, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, object + 0x458, 0xFFFF_FFFF);
+        abi_call2!(0x8016_A780, object + DaNiceBoat::OFFSET_UNK_53C, 0xFFFF_FFFF);
+        abi_call2!(0x8016_5E70, object + DaNiceBoat::OFFSET_UNK_510, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, object + DaNiceBoat::OFFSET_UNK_4E4, 0xFFFF_FFFF);
+        abi_call2!(0x8016_6A70, object + DaNiceBoat::OFFSET_UNK_4B8, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, object + DaNiceBoat::OFFSET_UNK_478, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, object + DaNiceBoat::OFFSET_UNK_458, 0xFFFF_FFFF);
 
-        abi_call2!(0x800D_AE00, object + 0x3D0, 0);
+        abi_call2!(0x800D_AE00, object + DaNiceBoat::OFFSET_UNK_3D0, 0);
         abi_call2!(0x8006_71B0, object, 0);
 
         if free > 0 {
@@ -3057,8 +3066,8 @@ pub unsafe fn fn_80702aa0(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_C5A8)), // 0.125
         platform::read_f32(crate::platform::rel(0x807C_C5AC)), // 0.125
     ];
-    let mut entry = this + 0x744;
-    while entry < this + 0xA14 {
+    let mut entry = this + DaNiceBoat::OFFSET_UNK_744;
+    while entry < this + DaNiceBoat::OFFSET_UNK_A14 {
         platform::write_f32(entry + 0x3C, values[0]);
         platform::write_f32(entry + 0x40, values[1]);
         platform::write_f32(entry + 0x44, values[2]);
@@ -3112,8 +3121,8 @@ pub unsafe fn fn_80702bc0(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_C5A8)), // 0.125
         platform::read_f32(crate::platform::rel(0x807C_C5AC)), // 0.125
     ];
-    let mut entry = this + 0x744;
-    while entry < this + 0xA14 {
+    let mut entry = this + DaNiceBoat::OFFSET_UNK_744;
+    while entry < this + DaNiceBoat::OFFSET_UNK_A14 {
         platform::write_f32(entry + 0x3C, values[0]);
         platform::write_f32(entry + 0x40, values[1]);
         platform::write_f32(entry + 0x44, values[2]);
@@ -3165,7 +3174,7 @@ pub unsafe fn fn_80702bc0(this: usize) {
 /// and the three calls are literal, and the export matches.
 pub unsafe fn fn_80702ce0(this: usize) {
     let height = platform::read_f32(crate::platform::rel(0x807C_C5B0)); // observed: 100.0
-    let mut light = this + 0x744;
+    let mut light = this + DaNiceBoat::OFFSET_UNK_744;
     let mut id = crate::platform::rel(0x807C_C57C);
 
     while id < crate::platform::rel(0x807C_C581) {
@@ -3174,7 +3183,7 @@ pub unsafe fn fn_80702ce0(this: usize) {
         // unknown: 0x80168180(this+0x478, id, &record) fills a layout record.
         abi_call3!(
             0x8016_8180,
-            this + 0x478,
+            this + DaNiceBoat::OFFSET_UNK_478,
             platform::read_u8(id),
             record.as_mut_ptr() as u32
         );
@@ -3225,13 +3234,13 @@ pub unsafe fn fn_80703940(this: usize, out: usize, mask: u32) -> u32 {
         abi_call2!(0x8004_3F10, this, mask & 0xFF);
     }
 
-    let mut slot = this + 0xB84;
-    let end = this + 0xDAC;
+    let mut slot = this + DaNiceBoat::OFFSET_UNK_B84;
+    let end = this + DaNiceBoat::OFFSET_UNK_DAC;
     while slot < end {
         let mut node = platform::read_u32(slot + 0x10) as usize;
         while node != 0 {
             let actor = platform::read_u32(node + 4) as usize;
-            let state = platform::read_u8(actor + 0x38C);
+            let state = DActor::at(actor as usize).kind();
             if (state == 1 || state == 2)
                 && abi_call2!(0x8005_6CF0, actor, 0x45) == 0
             {

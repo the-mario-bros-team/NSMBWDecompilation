@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaRotCannon};
+use crate::game::layouts::{DActorState, FBase};
 use crate::game::bases::*;
 
 
@@ -45,7 +47,7 @@ pub unsafe fn fn_8072ebc0(this: usize) {
             // observed: 0x8072E520 is not translated in this pass.
             abi_call1!(crate::platform::rel(0x8072_E520), this);
         }
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0A18));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0A18));
     }
 }
 
@@ -82,7 +84,7 @@ pub unsafe fn fn_8072ec80(this: usize) {
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(step as u16);
         if 0x25FF < step as u16 {
             crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(0x2600);
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0A58));
+            vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0A58));
         }
         fn_8072eb20(this);
     }
@@ -116,7 +118,7 @@ pub unsafe fn fn_8072ed30(this: usize) {
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(step as u16);
     if (step as u16) < 0x2001 {
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_942(0x2000);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_09D8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_09D8));
     }
     fn_8072eb20(this);
 }
@@ -156,18 +158,18 @@ pub unsafe fn fn_8072dc00() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_CBF0));
-        platform::write_u32(actor + 0x3D0, crate::platform::rel(0x8080_CCD0));
-        platform::write_u32(actor + 0x3D4, actor as u32);
-        abi_call1!(0x8006_9020, actor + 0x3D8);
-        platform::write_u32(actor + 0x3F4, 0);
+        platform::write_u32(actor + DaRotCannon::OFFSET_VPTR, crate::platform::rel(0x8080_CBF0));
+        DaRotCannon::at(actor as usize).set_unk_3d0(crate::platform::rel(0x8080_CCD0));
+        DaRotCannon::at(actor as usize).set_unk_3d4(actor as u32);
+        abi_call1!(0x8006_9020, actor + DaRotCannon::OFFSET_UNK_3D8);
+        DaRotCannon::at(actor as usize).set_unk_3f4(0);
         // unknown: 0x80169CD0 initialises an embedded motion sub-object.
-        abi_call1!(0x8016_9CD0, actor + 0x3F8);
+        abi_call1!(0x8016_9CD0, actor + DaRotCannon::OFFSET_UNK_3F8);
         // unknown: 0x8007F7A0/0x8007F810 are the element constructor and
         // destructor passed to the array builder 0x802DC9A0.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x438,
+            actor + DaRotCannon::OFFSET_UNK_438,
             0x8007_F7A0,
             0x8007_F810,
             0xE4,
@@ -177,7 +179,7 @@ pub unsafe fn fn_8072dc00() -> usize {
         // destructor passed to the array builder 0x802DC9A0.
         abi_call5!(
             0x802D_C9A0,
-            actor + 0x8E0,
+            actor + DaRotCannon::OFFSET_UNK_8E0,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0xC,
@@ -213,7 +215,7 @@ pub unsafe fn fn_8072dc00() -> usize {
 pub unsafe fn fn_8072e460(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D8,
+        actor + DaRotCannon::OFFSET_UNK_3D8,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -227,22 +229,22 @@ pub unsafe fn fn_8072e460(actor: usize) {
         crate::platform::rel(0x8080_CBD4u32),
         crate::platform::rel(0x8080_CBBCu32)
     );
-    platform::write_u32(actor + 0x3F4, resource);
+    DaRotCannon::at(actor).set_unk_3f4(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3F4, crate::platform::rel(0x8080_CBD4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaRotCannon::OFFSET_UNK_3F4, crate::platform::rel(0x8080_CBD4u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F8,
+        actor + DaRotCannon::OFFSET_UNK_3F8,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D8,
+        actor + DaRotCannon::OFFSET_UNK_3D8,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F8);
-    abi_call2!(0x8016_A000, actor + 0x3F8, actor + 0x3D0);
-    abi_call1!(0x8006_90E0, actor + 0x3D8);
+    abi_call1!(0x8006_4BF0, actor + DaRotCannon::OFFSET_UNK_3F8);
+    abi_call2!(0x8016_A000, actor + DaRotCannon::OFFSET_UNK_3F8, actor + DaRotCannon::OFFSET_UNK_3D0);
+    abi_call1!(0x8006_90E0, actor + DaRotCannon::OFFSET_UNK_3D8);
 }
 
 // ---------------------------------------------------------------------------
@@ -408,7 +410,7 @@ pub unsafe fn fn_8072eb20(this: usize) {
 /// medium - every table index, store and call is literal; `0x8007FB10` has no
 /// recovered prototype.
 pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
     let one = platform::read_f32(crate::platform::rel(0x807C_D5B0));
 
     // 0x807CD590 holds the eight yaw steps 0x0000, 0x2000..0xE000.
@@ -417,7 +419,7 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
     crate::game::layouts::DActor::at(actor as usize).set_facing(((flags >> 8) & 1) as u8);
 
     for slot in 0..10 {
-        platform::write_f32(actor + 0x8AC + slot * 4, one);
+        platform::write_f32(actor + DaRotCannon::OFFSET_UNK_8AC + slot * 4, one);
     }
 
     // 0x807CD5A0 = { 0x8000, 0x0000 } and 0x807CD5A8 = { 8.0f, -24.0f }.
@@ -440,14 +442,14 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
 
     abi_call6!(
         0x8007_FB10,
-        actor + 0x438,
+        actor + DaRotCannon::OFFSET_UNK_438,
         actor,
         block.as_mut_ptr().add(3) as u32,
         1,
         crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         block.as_mut_ptr() as u32
     );
-    abi_call1!(0x8007_F900, actor + 0x438);
+    abi_call1!(0x8007_F900, actor + DaRotCannon::OFFSET_UNK_438);
 
     // The four remaining records use the -10/20/10/4 offset vector.
     block[3] = (-10.0f32).to_bits();
@@ -455,8 +457,8 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
     block[5] = 10.0f32.to_bits();
     block[6] = 4.0f32.to_bits();
 
-    let mut record = actor + 0x51C;
-    let mut yaw_slot = actor + 0x93A;
+    let mut record = actor + DaRotCannon::OFFSET_UNK_51C;
+    let mut yaw_slot = actor + DaRotCannon::OFFSET_UNK_93A;
     let mut step: i16 = 0;
     let mut index = 1;
     while index < 5 {
@@ -482,7 +484,7 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
         step = step.wrapping_add(0x4000);
     }
 
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_09D8));
+    vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_09D8));
     1
 }
 
@@ -508,7 +510,7 @@ pub unsafe fn fn_8072dd00(actor: usize) -> u32 {
 /// # Confidence
 /// high - the loop bound and stride are literal.
 pub unsafe fn fn_8072df90(this: usize) -> u32 {
-    let mut record = this + 0x438;
+    let mut record = this + DaRotCannon::OFFSET_UNK_438;
     let mut index = 0;
     while index < 5 {
         abi_call1!(0x8007_F950, record);
@@ -568,28 +570,28 @@ pub unsafe fn fn_8072dfe0(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut pitch = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, this + 0x7C, pitch.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, pitch.as_mut_ptr() as u32);
     let mut yaw = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, yaw.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, yaw.as_mut_ptr() as u32);
     let mut roll = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, roll.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, roll.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, this + 0x3F8, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F8, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x3F8, 0);
+    abi_call2!(0x8016_A170, this + DaRotCannon::OFFSET_UNK_3F8, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + DaRotCannon::OFFSET_UNK_3F8, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaRotCannon::OFFSET_UNK_3F8, 0);
 
     // A 3x4 matrix keeps its translation at word offsets 3, 7 and 11.
     let mut bone = crate::platform::GuestLocal::new( [0u32; 12]);
-    abi_call3!(0x8016_8180, this + 0x3F8, 1, bone.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, this + DaRotCannon::OFFSET_UNK_3F8, 1, bone.as_mut_ptr() as u32);
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8d4(f32::from_bits(bone[3]));
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8d8(f32::from_bits(bone[7]));
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8dc(bone[11]);
 
-    abi_call3!(0x8016_8180, this + 0x3F8, 5, bone.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, this + DaRotCannon::OFFSET_UNK_3F8, 5, bone.as_mut_ptr() as u32);
     let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, 0.0, 8.0, 0.0, offset.as_mut_ptr() as u32);
     abi_call3!(
@@ -602,7 +604,7 @@ pub unsafe fn fn_8072dfe0(this: usize) {
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8e4(bone[7]);
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8e8(bone[11]);
 
-    abi_call3!(0x8016_8180, this + 0x3F8, 4, bone.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, this + DaRotCannon::OFFSET_UNK_3F8, 4, bone.as_mut_ptr() as u32);
     let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, 0.0, -8.0, 0.0, offset.as_mut_ptr() as u32);
     abi_call3!(
@@ -615,7 +617,7 @@ pub unsafe fn fn_8072dfe0(this: usize) {
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8f0(bone[7]);
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8f4(bone[11]);
 
-    abi_call3!(0x8016_8180, this + 0x3F8, 2, bone.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, this + DaRotCannon::OFFSET_UNK_3F8, 2, bone.as_mut_ptr() as u32);
     let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, -8.0, 0.0, 0.0, offset.as_mut_ptr() as u32);
     abi_call3!(
@@ -628,7 +630,7 @@ pub unsafe fn fn_8072dfe0(this: usize) {
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8fc(bone[7]);
     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_900(bone[11]);
 
-    abi_call3!(0x8016_8180, this + 0x3F8, 3, bone.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, this + DaRotCannon::OFFSET_UNK_3F8, 3, bone.as_mut_ptr() as u32);
     let mut offset = crate::platform::GuestLocal::new( [0u32; 12]);
     call_f32x3_u32(0x801C_0BD0, 8.0, 0.0, 0.0, offset.as_mut_ptr() as u32);
     abi_call3!(
@@ -727,7 +729,7 @@ pub unsafe fn fn_8072e860(this: usize) {
                     platform::read_f32(crate::platform::rel(0x807C_D61C)),
                     platform::read_f32(crate::platform::rel(0x807C_D620)),
                     this,
-                    this + 0x914,
+                    this + DaRotCannon::OFFSET_UNK_914,
                 ) != 0
                 {
                     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_950(1);
@@ -741,7 +743,7 @@ pub unsafe fn fn_8072e860(this: usize) {
                     platform::read_f32(crate::platform::rel(0x807C_D624)),
                     platform::read_f32(crate::platform::rel(0x807C_D628)),
                     this,
-                    this + 0x910,
+                    this + DaRotCannon::OFFSET_UNK_910,
                 ) != 0
                 {
                     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_94c(1);
@@ -775,7 +777,7 @@ pub unsafe fn fn_8072e860(this: usize) {
                     crate::game::layouts::DaRotCannon::at(this as usize).set_unk_954(0);
                     let one = platform::read_f32(crate::platform::rel(0x807C_D5B0));
                     for slot in 0..10 {
-                        platform::write_f32(this + 0x8AC + slot * 4, one);
+                        platform::write_f32(this + DaRotCannon::OFFSET_UNK_8AC + slot * 4, one);
                     }
                     return;
                 }
@@ -786,11 +788,11 @@ pub unsafe fn fn_8072e860(this: usize) {
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8ac(first);
         let index = crate::game::layouts::DaRotCannon::at(this as usize).unk_956() as usize;
         platform::write_u32(
-            this + 0x918 + index * 4,
+            this + DaRotCannon::OFFSET_UNK_918 + index * 4,
             crate::game::layouts::DaRotCannon::at(this as usize).unk_914().to_bits(),
         );
         let previous = (crate::game::layouts::DaRotCannon::at(this as usize).unk_956().wrapping_sub(2) & 3) as usize;
-        let second = platform::read_u32(this + 0x918 + previous * 4);
+        let second = platform::read_u32(this + DaRotCannon::OFFSET_UNK_918 + previous * 4);
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_8b0(second);
         crate::game::layouts::DaRotCannon::at(this as usize).set_unk_956(crate::game::layouts::DaRotCannon::at(this as usize).unk_956().wrapping_add(1) & 3);
 
@@ -927,7 +929,7 @@ pub unsafe fn fn_8072e520(this: usize) {
             abi_call5!(
                 0x8006_4610,
                 0x15B,
-                (id << 4) | 0x200 | (platform::read_u32(this + 4) & 0x30_0000),
+                (id << 4) | 0x200 | (FBase::at(this).params() & 0x30_0000),
                 position.as_mut_ptr() as usize,
                 0,
                 0
@@ -956,7 +958,7 @@ pub unsafe fn fn_8072e520(this: usize) {
     let mut bit = 8u8;
     for slot in 0..4usize {
         if mask & bit != 0 {
-            let record = this + 0x8E0 + slot * 0xC;
+            let record = this + DaRotCannon::OFFSET_UNK_8E0 + slot * 0xC;
             let mut spawn = crate::platform::GuestLocal::new( [
                 platform::read_u32(record),
                 platform::read_u32(record + 4),

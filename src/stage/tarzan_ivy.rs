@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaTarzanIvy, FBase};
 use crate::game::bases::*;
 
 
@@ -66,8 +67,8 @@ pub unsafe fn fn_80740c70(base: usize) {
 /// stores are literal.
 pub unsafe fn fn_80740e20(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // observed: 0.0f
-    let mut record = actor + 0x514;
-    while record < actor + 0x714 {
+    let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
+    while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         call_u32x9(
             0x800D_F860,
             record as u32,
@@ -112,8 +113,8 @@ pub unsafe fn fn_80740e20(actor: usize) {
 /// medium - the two guards and the store are literal; the meaning of the
 /// `+0x4EE` byte is `// inferred:` from the comparison shape.
 pub unsafe fn fn_80740ed0(actor: usize) {
-    let mut record = actor + 0x514;
-    while record < actor + 0x714 {
+    let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
+    while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         let slot = platform::read_u8(record + 0x1D);
         if slot < 4 && slot != platform::read_u8(actor + slot as usize * 0xC + 0x4EE) {
             platform::write_u8(record + 0x1D, 0xFF);
@@ -155,7 +156,7 @@ pub unsafe fn fn_80740f20(actor: usize) -> f32 {
     let cap = platform::read_f32(crate::platform::rel(0x807C_E098));
     let mut best = baseline;
     for slot in 0..4 {
-        let base = actor + 0x394 + slot * 0x10;
+        let base = actor + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
         if platform::read_i32(base) != -1
             && platform::read_u8(base + 4) != 0
             && best < platform::read_f32(base + 8)
@@ -196,8 +197,8 @@ pub unsafe fn fn_80740f20(actor: usize) -> f32 {
 /// # Confidence
 /// high - one word copy at a literal stride.
 pub unsafe fn fn_80741280(actor: usize) {
-    let mut record = actor + 0x514;
-    while record < actor + 0x714 {
+    let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
+    while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         platform::write_u32(record + 0x18, platform::read_u32(record + 0x14));
         record += 0x20;
     }
@@ -234,8 +235,8 @@ pub unsafe fn fn_80741280(actor: usize) {
 pub unsafe fn fn_807412a0(actor: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // observed: 0.0f
     let step = platform::read_f32(crate::platform::rel(0x807C_E0C8)); // observed: 2.0f
-    let mut record = actor + 0x514;
-    while record < actor + 0x714 {
+    let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
+    while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         if platform::read_u8(record + 0x1C) != 0 {
             let value = platform::read_f32(record + 0x14);
             let next = if platform::read_u8(record + 0x1D) < 4 {
@@ -255,11 +256,11 @@ pub unsafe fn fn_807412a0(actor: usize) {
                 if falling < zero {
                     for word in 0..8 {
                         platform::write_u16(
-                            actor + 0x4D0 + word * 2,
+                            actor + DaTarzanIvy::OFFSET_UNK_4D0 + word * 2,
                             platform::read_u16(record + word * 2),
                         );
                     }
-                    platform::write_u32(actor + 0x4E0, platform::read_u32(record + 0x10));
+                    DaTarzanIvy::at(actor).set_unk_4e0(platform::read_u32(record + 0x10));
                     platform::write_u8(record + 0x1C, 0);
                 }
                 falling
@@ -304,10 +305,10 @@ pub unsafe fn fn_80741380(actor: usize) {
     // so at most 16 entries are ever used.
     let mut collected = [0usize; 16];
     let mut count = 0usize;
-    let mut record = actor + 0x514;
+    let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     loop {
         if platform::read_u8(record + 0x1C) != 0 && platform::read_u8(record + 0x1D) >= 4 {
-            let mut other = actor + 0x514;
+            let mut other = actor + DaTarzanIvy::OFFSET_UNK_514;
             loop {
                 if other != record
                     && platform::read_u8(other + 0x1C) != 0
@@ -319,13 +320,13 @@ pub unsafe fn fn_80741380(actor: usize) {
                     break;
                 }
                 other += 0x20;
-                if other >= actor + 0x714 {
+                if other >= actor + DaTarzanIvy::OFFSET_UNK_714 {
                     break;
                 }
             }
         }
         record += 0x20;
-        if record >= actor + 0x714 {
+        if record >= actor + DaTarzanIvy::OFFSET_UNK_714 {
             break;
         }
     }
@@ -357,11 +358,11 @@ pub unsafe fn fn_80741380(actor: usize) {
 /// # Confidence
 /// high - the four identical blocks are literal.
 pub unsafe fn fn_80741910(actor: usize) {
-    let source = platform::read_u16(actor + 0x514);
+    let source = DaTarzanIvy::at(actor).unk_514();
     for slot in 0..4 {
-        let base = actor + 0x394 + slot * 0x10;
+        let base = actor + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
         if platform::read_u8(base + 4) == 0 {
-            platform::write_u16(actor + 0x4C4 + slot * 2, 0);
+            platform::write_u16(actor + DaTarzanIvy::OFFSET_UNK_4C4 + slot * 2, 0);
         } else {
             let index = platform::read_i32(base) as usize;
             platform::write_u16(actor + index * 2 + 0x4C4, source);
@@ -403,37 +404,38 @@ pub unsafe fn fn_80741910(actor: usize) {
 /// address-named. The spec's `(f32)y` multiplier is the constant `10.0` in the
 /// shipped words (`li r5,10` at `0x80741674`).
 pub unsafe fn fn_80741510(this: usize) {
+    let tarzan_ivy = DaTarzanIvy::at(this);
     let players = platform::read_u32(0x8042_9F50) as usize;
 
     // observed: the loop stops at the first active record, or at +0x714.
-    let mut record = this + 0x514;
+    let mut record = this + DaTarzanIvy::OFFSET_UNK_514;
     loop {
         if platform::read_u8(record + 0x1C) != 0 {
             break;
         }
         record += 0x20;
-        if record >= this + 0x714 {
+        if record >= this + DaTarzanIvy::OFFSET_UNK_714 {
             return;
         }
     }
 
     // observed: the smoothed limit, with 1.0 while it has not reached the target.
     let target = call_u32_f64(crate::platform::rel(0x8074_0F20), this as u32);
-    let step = if platform::read_f32(this + 0x3D4) as f64 <= target {
+    let step = if tarzan_ivy.unk_3d4() as f64 <= target {
         platform::read_f32(crate::platform::rel(0x807C_E090)) // observed: 1.0
     } else {
         platform::read_f32(crate::platform::rel(0x807C_E0CC)) // observed: 0.3
     };
-    call_f64x2_u32(0x8015_F470, target, step as f64, (this + 0x3D4) as u32);
+    call_f64x2_u32(0x8015_F470, target, step as f64, (this + DaTarzanIvy::OFFSET_UNK_3D4) as u32);
 
     // observed: divisor 0x200 and the integer limit word.
     platform::write_u16(record + 4, 0x200);
-    let limit = platform::read_f32(this + 0x3D4) as i32 as u16;
+    let limit = tarzan_ivy.unk_3d4() as i32 as u16;
     platform::write_u16(record + 8, limit);
 
     // observed: band selection - selector 0 keeps the wide band.
-    if platform::read_u8(this + 0x3D8) == 0 {
-        platform::write_f32(this + 0x3E0, platform::read_f32(crate::platform::rel(0x807C_E0D4))); // 2.5
+    if tarzan_ivy.unk_3d8() == 0 {
+        tarzan_ivy.set_unk_3e0(platform::read_f32(crate::platform::rel(0x807C_E0D4))); // 2.5
         platform::write_u16(record + 0x0A, 8);
         platform::write_u16(record + 0x0C, 0x20);
     } else {
@@ -441,20 +443,20 @@ pub unsafe fn fn_80741510(this: usize) {
         let narrow = (offset as u16) <= 0x10
             || (offset as u16).wrapping_add(0x10) <= 0xF;
         if narrow {
-            platform::write_f32(this + 0x3E0, platform::read_f32(crate::platform::rel(0x807C_E08C))); // 0.0
+            tarzan_ivy.set_unk_3e0(platform::read_f32(crate::platform::rel(0x807C_E08C))); // 0.0
             platform::write_u16(record + 0x0A, 0);
             platform::write_u16(record + 0x0C, 0);
         } else {
-            platform::write_f32(this + 0x3E0, platform::read_f32(crate::platform::rel(0x807C_E0D0))); // 1.5
+            tarzan_ivy.set_unk_3e0(platform::read_f32(crate::platform::rel(0x807C_E0D0))); // 1.5
         }
     }
     // observed: the band word is the truncated float, written after the arms.
-    platform::write_u16(record + 6, platform::read_f32(this + 0x3E0) as i32 as u16);
+    platform::write_u16(record + 6, tarzan_ivy.unk_3e0() as i32 as u16);
 
     // observed: four player slots; `r30` advances by four per iteration.
     let speed_scale = platform::read_f32(crate::platform::rel(0x807C_E0D8)); // observed: 135.0
     for slot in 0..4usize {
-        let base = this + 0x394 + slot * 0x10;
+        let base = this + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
         if platform::read_i32(base) == -1 || platform::read_u8(base + 4) == 0 {
             continue;
         }
@@ -499,10 +501,10 @@ pub unsafe fn fn_80741510(this: usize) {
     // +0x10 from the divisor, band, limit, range and wrap fields.
     let hit = abi_call1!(0x800D_F890, record) as u16 as i16;
 
-    let previous = platform::read_i32(this + 0x3E4);
-    platform::write_i32(this + 0x3E8, previous);
+    let previous = tarzan_ivy.unk_3e4();
+    tarzan_ivy.set_unk_3e8(previous);
     let offset = platform::read_u16(record) as i16;
-    platform::write_i32(this + 0x3E4, offset as i32);
+    tarzan_ivy.set_unk_3e4(offset as i32);
     let crossed = (previous > 0 && offset <= 0) || (previous < 0 && offset >= 0);
 
     // observed: `divw` runs unconditionally before the crossover test; the
@@ -517,13 +519,13 @@ pub unsafe fn fn_80741510(this: usize) {
 
     if crossed {
         let volume = abi_call1!(0x802D_E514, quotient as u32) as u16 as i16;
-        let id = if platform::read_u32(this + 4) & 1 == 0 {
+        let id = if FBase::at(this).params() & 1 == 0 {
             0x12Au32
         } else {
             0x12Eu32
         };
         let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_8FC0,
             platform::read_u32(0x8042_9D60),
@@ -564,15 +566,16 @@ pub unsafe fn fn_80741510(this: usize) {
 /// literal; `0x807CE0A0` is loaded with `lfd` and is the double `64.0`
 /// (`|angle| <= 64.0`), not the `3.25f` in its first word.
 pub unsafe fn fn_80741010(this: usize) {
+    let tarzan_ivy = DaTarzanIvy::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C)); // 0.0
 
     // Phase 1: claim a popup slot per changed request row.
     for i in 0..4usize {
-        let request = this + 0x4E4 + i * 0x0C;
+        let request = this + DaTarzanIvy::OFFSET_UNK_4E4 + i * 0x0C;
         let kind = platform::read_u8(request + 0x0A);
         if (kind as u32) < 4 && kind != platform::read_u8(request + 0x0B) {
             for j in 0..16usize {
-                let slot = this + 0x514 + j * 0x20;
+                let slot = this + DaTarzanIvy::OFFSET_UNK_514 + j * 0x20;
                 if platform::read_u8(slot + 0x1C) == 0 {
                     platform::write_u8(slot + 0x1C, 1);
                     platform::write_u8(slot + 0x1D, kind);
@@ -620,10 +623,10 @@ pub unsafe fn fn_80741010(this: usize) {
             continue;
         }
 
-        if platform::read_u8(this + 0x3D8) != 0 && platform::read_u8(this + 0x3D9) == 0 {
-            let angle = platform::read_u16(this + 0x514) as i16 as f64;
+        if tarzan_ivy.unk_3d8() != 0 && tarzan_ivy.unk_3d9() == 0 {
+            let angle = tarzan_ivy.unk_514() as i16 as f64;
             if angle.abs() <= 64.0 {
-                platform::write_i32(this + 0x3DC, 4);
+                tarzan_ivy.set_unk_3dc(4);
             }
         }
 
@@ -642,8 +645,8 @@ pub unsafe fn fn_80741010(this: usize) {
         } else {
             delta = 16;
         }
-        let angle = platform::read_u16(this + 0x514) as i16;
-        platform::write_u16(this + 0x514, (angle as i32 + delta) as u16);
+        let angle = tarzan_ivy.unk_514() as i16;
+        tarzan_ivy.set_unk_514((angle as i32 + delta) as u16);
     }
 }
 
@@ -687,14 +690,15 @@ pub unsafe fn fn_80741010(this: usize) {
 /// literal; the `+0x60` vtable slot `+0x6C` is the same type virtual that
 /// [`fn_806a3960`]'s neighbours read as the character/type byte.
 pub unsafe fn fn_80740c90(this: usize, records: usize) {
+    let tarzan_ivy = DaTarzanIvy::at(this);
     // observed: 0x807CE08C is 0.0f.
     let zero = platform::read_f32(crate::platform::rel(0x807C_E08C));
 
-    platform::write_u8(this + 0x3D9, platform::read_u8(this + 0x3D8));
-    platform::write_u8(this + 0x3D8, 0);
+    tarzan_ivy.set_unk_3d9(tarzan_ivy.unk_3d8());
+    tarzan_ivy.set_unk_3d8(0);
 
     for slot in 0..4usize {
-        let base = this + 0x394 + slot * 0x10;
+        let base = this + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
         if platform::read_u32(base) != 0xFFFF_FFFF {
             platform::write_u8(base + 5, platform::read_u8(base + 4));
             platform::write_u8(base + 4, 0);
@@ -703,10 +707,10 @@ pub unsafe fn fn_80740c90(this: usize, records: usize) {
         }
     }
 
-    let mut node = platform::read_u32(this + 0x4A0) as usize;
+    let mut node = tarzan_ivy.unk_4a0() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
-        if object != 0 && platform::read_u8(object + 0x38C) == 1 {
+        if object != 0 && DActor::at(object as usize).kind() == 1 {
             let index = platform::read_u8(actor_method0(object, 0x6C) as usize) as i8;
             if (index as u32) < 4 {
                 let out = records + index as usize * 0xC;
@@ -720,7 +724,7 @@ pub unsafe fn fn_80740c90(this: usize, records: usize) {
                 platform::write_u8(slot + 0x398, 1);
                 platform::write_f32(slot + 0x39C, platform::read_f32(node + 0x1C));
                 platform::write_f32(slot + 0x3A0, platform::read_f32(node + 0x24));
-                platform::write_u8(this + 0x3D8, 1);
+                tarzan_ivy.set_unk_3d8(1);
             }
         }
         node = platform::read_u32(node + 8) as usize;
@@ -759,7 +763,7 @@ pub unsafe fn fn_80740c90(this: usize, records: usize) {
 /// base `0x807CDFF0` and the `+0x7E0` displacement differ, and both are read
 /// out of the raw words.
 pub unsafe fn fn_80740a60(this: usize, _unused: u32, out: *mut u32, key: u32) {
-    let base = platform::read_u32(this + 4) as usize;
+    let base = FBase::at(this).params() as usize;
     let resolved = abi_call1!(0x8023_B300, key) as usize;
     let offset = platform::read_u32(resolved + 8);
 
@@ -826,8 +830,8 @@ pub unsafe fn fn_807419c0(actor: usize) {
     fn_80741280(actor);
     fn_807412a0(actor);
     fn_80741380(actor);
-    let count = fn_80741a30(actor, actor + 0x714);
-    platform::write_u8(actor + 0x881, count as u8);
+    let count = fn_80741a30(actor, actor + DaTarzanIvy::OFFSET_UNK_714);
+    DaTarzanIvy::at(actor).set_unk_881(count as u8);
     // unknown: 0x80741510 is the per-frame record driver paired with +0x881.
     abi_call1!(crate::platform::rel(0x8074_1510), actor);
     fn_80741910(actor);
@@ -858,8 +862,8 @@ pub unsafe fn fn_807419c0(actor: usize) {
 /// `+0x514` base.
 pub unsafe fn fn_80741a30(actor: usize, out: usize) -> usize {
     let mut count = 0usize;
-    let mut record = actor + 0x514;
-    while record < actor + 0x714 {
+    let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
+    while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         if platform::read_u8(record + 0x1C) != 0 {
             platform::write_u32(out + count * 4, record as u32);
             count += 1;
@@ -894,15 +898,16 @@ pub unsafe fn fn_80741a30(actor: usize, out: usize) -> usize {
 /// are literal; `0x80064AF0` is the same angle normaliser used by
 /// [`fn_8074e7d0`]. The call order here is Y, X, Z and is preserved.
 pub unsafe fn fn_80742010(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
 
     // unknown: 0x80064AF0 normalises a position/angle pair; the third argument
@@ -918,18 +923,18 @@ pub unsafe fn fn_80742010(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x450, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x450, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + DaTarzanIvy::OFFSET_UNK_450, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaTarzanIvy::OFFSET_UNK_450, actor + DBaseActor::OFFSET_SCALE);
 }
 
 /// Advances the marker actor's 16-slot angle tape and its 64-entry history
@@ -968,19 +973,20 @@ pub unsafe fn fn_80742010(actor: usize) {
 /// literal, and the only `psq` words in the body are the `f29`/`f30`/`f31`
 /// save bracket.
 pub unsafe fn fn_80741a70(this: usize) {
+    let tarzan_ivy = DaTarzanIvy::at(this);
     // observed: 0x807CE08C is 0.0f (the tape clock) and 0x807CE0DC is 8.0f.
-    let mut current = platform::read_u16(this + 0x4D2) as i16;
+    let mut current = tarzan_ivy.unk_4d2() as i16;
     let mut clock = 0.0f32;
     let step = 8.0f32;
     let mut emitted = 0usize;
 
-    let records = platform::read_u8(this + 0x881) as usize;
+    let records = tarzan_ivy.unk_881() as usize;
     for index in 0..records {
-        let record = platform::read_u32(this + 0x714 + index * 4) as usize;
+        let record = platform::read_u32(this + DaTarzanIvy::OFFSET_UNK_714 + index * 4) as usize;
         let target = platform::read_u16(record + 2) as i16;
         let due = platform::read_f32(record + 0x14);
         while due >= clock && emitted != 16 {
-            let mut value = crate::platform::GuestLocal::new( platform::read_u16(this + 0x7E0 + emitted * 2) as i16);
+            let mut value = crate::platform::GuestLocal::new( platform::read_u16(this + DaTarzanIvy::OFFSET_UNK_7E0 + emitted * 2) as i16);
             // unknown: 0x8015F4F0 steps an `s16` angle toward a target by 0x200.
             abi_call3!(
                 0x8015_F4F0,
@@ -989,34 +995,34 @@ pub unsafe fn fn_80741a70(this: usize) {
                 0x200
             );
             clock += step;
-            platform::write_u16(this + 0x7E0 + emitted * 2, *value as u16);
+            platform::write_u16(this + DaTarzanIvy::OFFSET_UNK_7E0 + emitted * 2, *value as u16);
             current = *value;
             emitted += 1;
         }
     }
 
-    let next = platform::read_u8(this + 0x880).wrapping_add(1);
-    platform::write_u8(this + 0x880, next);
+    let next = tarzan_ivy.unk_880().wrapping_add(1);
+    tarzan_ivy.set_unk_880(next);
     let ring = (next & 0x3F) as usize;
-    platform::write_u16(this + 0x800 + ring * 2, current as u16);
+    platform::write_u16(this + DaTarzanIvy::OFFSET_UNK_800 + ring * 2, current as u16);
 
     if emitted < 16 {
         let remaining = 16 - emitted;
-        let mut dst = this + 0x7E0 + emitted * 2;
+        let mut dst = this + DaTarzanIvy::OFFSET_UNK_7E0 + emitted * 2;
         // observed: as shipped the source index moves two halfwords per step
         // while the destination advances one, so the replay reverses the tape.
         let mut source = ring.wrapping_sub(1);
         for _ in 0..(remaining >> 3) {
             for _ in 0..8 {
                 source = source.wrapping_sub(2) & 0x3F;
-                platform::write_u16(dst, platform::read_u16(this + 0x800 + source * 2));
+                platform::write_u16(dst, platform::read_u16(this + DaTarzanIvy::OFFSET_UNK_800 + source * 2));
                 dst += 2;
             }
         }
         let mut rest = remaining & 7;
         while rest != 0 {
             source = source.wrapping_sub(2) & 0x3F;
-            platform::write_u16(dst, platform::read_u16(this + 0x800 + source * 2));
+            platform::write_u16(dst, platform::read_u16(this + DaTarzanIvy::OFFSET_UNK_800 + source * 2));
             dst += 2;
             rest -= 1;
         }

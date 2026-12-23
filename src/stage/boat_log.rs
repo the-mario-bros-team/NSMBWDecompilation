@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBoatLog};
 use crate::game::stage::*;
 
 
@@ -33,11 +34,12 @@ use crate::game::stage::*;
 /// high - the add and the two conversions are explicit; only the callee's
 /// meaning is unknown.
 pub unsafe fn stage_timer_advance(this: usize) {
+    let boat_log = DBoatLog::at(this);
     // observed 0x80088DA0: `mr r31,r3` and r3 kept for `bl 0x800D80D0`,
     // which reads and writes `this+0`/`+4`.
     let delta = call1_f32(FRAME_DELTA, this as u32);
-    let sum = read_f32(this + 0x2c) as f64 + delta as f64;
-    write_f32(this + 0x2c, sum as f32);
+    let sum = boat_log.unk_2c() as f64 + delta as f64;
+    boat_log.set_unk_2c(sum as f32);
 }
 
 // ---------------------------------------------------------------------------

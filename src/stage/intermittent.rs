@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaIntermittent, FBase};
 use crate::game::bases::*;
 
 
@@ -35,26 +36,28 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the loop bound, the constant stores and the spawn call are literal.
 pub unsafe fn fn_80695830(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
+    let intermittent = DaIntermittent::at(actor);
     actor_method0(actor, 0x98);
-    abi_call1!(0x800D_AED0, actor + 0x129C);
+    abi_call1!(0x800D_AED0, actor + DaIntermittent::OFFSET_UNK_129C);
 
-    platform::write_u32(actor + 0x544, 0);
+    intermittent.set_unk_544(0);
     let zero = platform::read_u32(crate::platform::rel(0x807C_9E90));
     let maximum = platform::read_u32(crate::platform::rel(0x807C_9E94));
     for index in 0..10usize {
-        let slot = actor + 0x548 + index * 0x154;
+        let slot = actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
         platform::write_u32(slot, 0);
         platform::write_u32(slot + 0xC, zero);
         platform::write_u32(slot + 0x10, maximum);
     }
 
-    platform::write_f32(actor + 0xE0, platform::read_f32(crate::platform::rel(0x807C_9E90)));
-    platform::write_f32(actor + 0x530, platform::read_f32(crate::platform::rel(0x807C_9E90)));
-    platform::write_u32(actor + 0x534, 0x3C);
+    base_actor.scale().set_y(platform::read_f32(crate::platform::rel(0x807C_9E90)));
+    intermittent.set_unk_530(platform::read_f32(crate::platform::rel(0x807C_9E90)));
+    platform::write_u32(actor + DaIntermittent::OFFSET_UNK_534, 0x3C);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_9F10)),
     ]);
     abi_call5!(
@@ -89,7 +92,7 @@ pub unsafe fn fn_80695830(actor: usize) {
 /// # Confidence
 /// high - two calls, both explicit.
 pub unsafe fn fn_80695990(actor: usize) {
-    abi_call1!(0x800D_AE80, actor + 0x129C);
+    abi_call1!(0x800D_AE80, actor + DaIntermittent::OFFSET_UNK_129C);
     actor_method0(actor, 0x9C);
 }
 
@@ -120,11 +123,13 @@ pub unsafe fn fn_80695990(actor: usize) {
 /// # Confidence
 /// high - the three-way timer split, event id and strings are literal.
 pub unsafe fn fn_80695a20(actor: usize) {
-    let remaining = platform::read_i32(actor + 0x534) - 1;
-    platform::write_i32(actor + 0x534, remaining);
+    let intermittent = DaIntermittent::at(actor);
+    let base_actor = DBaseActor::at(actor);
+    let remaining = intermittent.unk_534() - 1;
+    intermittent.set_unk_534(remaining);
 
     if remaining < 1 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B2A0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B2A0));
         return;
     }
     if remaining >= 0x3D {
@@ -132,8 +137,8 @@ pub unsafe fn fn_80695a20(actor: usize) {
     }
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_9F10)),
     ]);
     if remaining == 0x3C {
@@ -149,7 +154,7 @@ pub unsafe fn fn_80695a20(actor: usize) {
         // unknown: 0x80198C30 raises one event (id 0x307) at the actor
         // position; it consumes the 40-byte sample built by 0x8006A4B0.
         let mut sample = crate::platform::GuestLocal::new( [0u8; 40]);
-        abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -159,11 +164,11 @@ pub unsafe fn fn_80695a20(actor: usize) {
         );
     }
 
-    let vtable = platform::read_u32(actor + 0x1548) as usize;
+    let vtable = intermittent.unk_1548() as usize;
     let spawn = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         spawn,
-        actor + 0x1548,
+        actor + DaIntermittent::OFFSET_UNK_1548,
         crate::platform::rel(0x807F_07C8u32),
         0,
         position.as_mut_ptr() as u32,
@@ -198,13 +203,14 @@ pub unsafe fn fn_80695a20(actor: usize) {
 /// # Confidence
 /// high - both strings, the binding calls and the four stores are literal.
 pub unsafe fn fn_80695b20(actor: usize) {
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_0764u32));
-    platform::write_u32(actor + 0x430, clip);
+    let intermittent = DaIntermittent::at(actor);
+    let clip = abi_call2!(0x8023_A270, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0764u32));
+    intermittent.set_unk_430(clip);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x434,
-        actor + 0x3F0,
+        actor + DaIntermittent::OFFSET_UNK_434,
+        actor + DaIntermittent::OFFSET_UNK_3F0,
         clip_slot.as_mut_ptr() as u32,
         0,
         0
@@ -212,16 +218,16 @@ pub unsafe fn fn_80695b20(actor: usize) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_9F00)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_3F0) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_434) as u32,
     );
 
-    let end_anim = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x807F_0770u32));
+    let end_anim = abi_call2!(0x8023_A190, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0770u32));
     let mut end_slot = crate::platform::GuestLocal::new( [end_anim]);
     abi_call5!(
         0x8016_5FD0,
-        actor + 0x460,
-        actor + 0x3F0,
+        actor + DaIntermittent::OFFSET_UNK_460,
+        actor + DaIntermittent::OFFSET_UNK_3F0,
         end_slot.as_mut_ptr() as u32,
         0,
         1
@@ -229,20 +235,20 @@ pub unsafe fn fn_80695b20(actor: usize) {
     call_f32_u32x2(
         0x8016_6310,
         platform::read_f32(crate::platform::rel(0x807C_9E90)),
-        (actor + 0x460) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_460) as u32,
         0,
     );
     call_f32_u32x2(
         0x8016_62F0,
         platform::read_f32(crate::platform::rel(0x807C_9E90)),
-        (actor + 0x460) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_460) as u32,
         0,
     );
 
-    platform::write_f32(actor + 0x540, platform::read_f32(crate::platform::rel(0x807C_9E9C)));
-    platform::write_f32(actor + 0xE0, platform::read_f32(crate::platform::rel(0x807C_9E90)));
-    platform::write_f32(actor + 0x53C, platform::read_f32(crate::platform::rel(0x807C_9EA0)));
-    platform::write_f32(actor + 0x538, platform::read_f32(crate::platform::rel(0x807C_9E9C)));
+    intermittent.set_unk_540(platform::read_f32(crate::platform::rel(0x807C_9E9C)));
+    DBaseActor::at(actor).scale().set_y(platform::read_f32(crate::platform::rel(0x807C_9E90)));
+    intermittent.set_unk_53c(platform::read_f32(crate::platform::rel(0x807C_9EA0)));
+    intermittent.set_unk_538(platform::read_f32(crate::platform::rel(0x807C_9E9C)));
 }
 
 /// Advances the sign climb and spawns the two sand-pillar effects.
@@ -276,18 +282,20 @@ pub unsafe fn fn_80695b20(actor: usize) {
 /// exact float/double conversions unprovable, and the effect roles are
 /// inferred from their names.
 pub unsafe fn fn_80695c20(actor: usize) {
-    vmethod0(actor + 0x434, 0x14);
+    let base_actor = DBaseActor::at(actor);
+    let intermittent = DaIntermittent::at(actor);
+    vmethod0(actor + DaIntermittent::OFFSET_UNK_434, 0x14);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
         platform::read_f32(crate::platform::rel(0x807C_9F10)),
     ]);
-    let vtable = platform::read_u32(actor + 0x1548) as usize;
+    let vtable = intermittent.unk_1548() as usize;
     let spawn = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         spawn,
-        actor + 0x1548,
+        actor + DaIntermittent::OFFSET_UNK_1548,
         crate::platform::rel(0x807F_07C8u32),
         0,
         position.as_mut_ptr() as u32,
@@ -298,7 +306,7 @@ pub unsafe fn fn_80695c20(actor: usize) {
     // unknown: 0x80199390 raises one event (id 0x308) and takes the actor's
     // first word as its context argument.
     let mut sample = crate::platform::GuestLocal::new( [0u8; 40]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
@@ -308,41 +316,41 @@ pub unsafe fn fn_80695c20(actor: usize) {
         0
     );
 
-    let first_vtable = platform::read_u32(actor + 0x12F8) as usize;
+    let first_vtable = intermittent.unk_12f8() as usize;
     let first_spawn = platform::read_u32(first_vtable + 0xA0) as usize;
     abi_call6!(
         first_spawn,
-        actor + 0x12F8,
+        actor + DaIntermittent::OFFSET_UNK_12F8,
         crate::platform::rel(0x807F_0A70u32),
         0,
-        actor + 0x1290,
+        actor + DaIntermittent::OFFSET_UNK_1290,
         0,
         0
     );
-    let second_vtable = platform::read_u32(actor + 0x1420) as usize;
+    let second_vtable = intermittent.unk_1420() as usize;
     let second_spawn = platform::read_u32(second_vtable + 0xA0) as usize;
     abi_call6!(
         second_spawn,
-        actor + 0x1420,
+        actor + DaIntermittent::OFFSET_UNK_1420,
         crate::platform::rel(0x807F_0A5Cu32),
         0,
-        actor + 0x1290,
+        actor + DaIntermittent::OFFSET_UNK_1290,
         0,
         0
     );
 
     fn_80695760(actor);
 
-    let height = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x538);
-    platform::write_f32(actor + 0xE0, height);
+    let height = base_actor.scale().y() + intermittent.unk_538();
+    base_actor.scale().set_y(height);
     let ceiling = platform::read_f32(crate::platform::rel(0x807C_9E98));
     if height < ceiling {
         if platform::read_f32(crate::platform::rel(0x807C_9F34)) * ceiling <= height {
-            platform::write_f32(actor + 0x540, platform::read_f32(crate::platform::rel(0x807C_9F38)) * platform::read_f32(crate::platform::rel(0x807C_9E9C)));
+            intermittent.set_unk_540(platform::read_f32(crate::platform::rel(0x807C_9F38)) * platform::read_f32(crate::platform::rel(0x807C_9E9C)));
         }
     } else {
-        platform::write_f32(actor + 0xE0, ceiling);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B2E0));
+        base_actor.scale().set_y(ceiling);
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B2E0));
     }
 }
 
@@ -372,13 +380,13 @@ pub unsafe fn fn_80695c20(actor: usize) {
 /// # Confidence
 /// high - the string, the binding call and both start calls are literal.
 pub unsafe fn fn_80696050(actor: usize) {
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_0770u32));
-    platform::write_u32(actor + 0x430, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0770u32));
+    DaIntermittent::at(actor).set_unk_430(clip);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x434,
-        actor + 0x3F0,
+        actor + DaIntermittent::OFFSET_UNK_434,
+        actor + DaIntermittent::OFFSET_UNK_3F0,
         clip_slot.as_mut_ptr() as u32,
         0,
         0
@@ -386,13 +394,13 @@ pub unsafe fn fn_80696050(actor: usize) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_9F00)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_3F0) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_434) as u32,
     );
     call_f32_u32x2(
         0x8016_6310,
         platform::read_f32(crate::platform::rel(0x807C_9F00)),
-        (actor + 0x460) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_460) as u32,
         0,
     );
 }
@@ -427,61 +435,62 @@ pub unsafe fn fn_80696050(actor: usize) {
 /// return values are printed as doubles and the slot release is delegated to
 /// the untranslated `0x806954C0`.
 pub unsafe fn fn_806960f0(actor: usize) {
-    call_u32x2_f32(0x8016_62E0, (actor + 0x460) as u32, 0);
-    vmethod0(actor + 0x434, 0x14);
-    vmethod0(actor + 0x460, 0x14);
+    let intermittent = DaIntermittent::at(actor);
+    call_u32x2_f32(0x8016_62E0, (actor + DaIntermittent::OFFSET_UNK_460) as u32, 0);
+    vmethod0(actor + DaIntermittent::OFFSET_UNK_434, 0x14);
+    vmethod0(actor + DaIntermittent::OFFSET_UNK_460, 0x14);
 
-    if abi_call2!(0x8016_6320, actor + 0x460, 0) != 0 {
+    if abi_call2!(0x8016_6320, actor + DaIntermittent::OFFSET_UNK_460, 0) != 0 {
         // unknown: 0x806954C0 releases every live ring slot; it is not
         // translated in this pass.
         abi_call1!(crate::platform::rel(0x8069_54C0), actor);
 
-        platform::write_u32(actor + 0x544, 0);
+        intermittent.set_unk_544(0);
         let zero = platform::read_u32(crate::platform::rel(0x807C_9E90));
         let maximum = platform::read_u32(crate::platform::rel(0x807C_9E94));
         for index in 0..10usize {
-            let slot = actor + 0x548 + index * 0x154;
+            let slot = actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
             platform::write_u32(slot, 0);
             platform::write_u32(slot + 0xC, zero);
             platform::write_u32(slot + 0x10, maximum);
         }
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B260));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B260));
         return;
     }
 
     if call_f32_u32x2(
         0x8016_6330,
         platform::read_f32(crate::platform::rel(0x807C_9F3C)),
-        (actor + 0x460) as u32,
+        (actor + DaIntermittent::OFFSET_UNK_460) as u32,
         0,
     ) != 0
     {
         actor_method0(actor, 0x98);
-        abi_call1!(0x800D_AED0, actor + 0x129C);
+        abi_call1!(0x800D_AED0, actor + DaIntermittent::OFFSET_UNK_129C);
         return;
     }
 
-    let progress = call_u32x2_f32(0x8016_62E0, (actor + 0x460) as u32, 0);
+    let progress = call_u32x2_f32(0x8016_62E0, (actor + DaIntermittent::OFFSET_UNK_460) as u32, 0);
     if progress < platform::read_f32(crate::platform::rel(0x807C_9F40)) {
-        let first_vtable = platform::read_u32(actor + 0x12F8) as usize;
+        let first_vtable = intermittent.unk_12f8() as usize;
         let first_spawn = platform::read_u32(first_vtable + 0xA0) as usize;
         abi_call6!(
             first_spawn,
-            actor + 0x12F8,
+            actor + DaIntermittent::OFFSET_UNK_12F8,
             crate::platform::rel(0x807F_0A70u32),
             0,
-            actor + 0x1290,
+            actor + DaIntermittent::OFFSET_UNK_1290,
             0,
             0
         );
-        let second_vtable = platform::read_u32(actor + 0x1420) as usize;
+        let second_vtable = intermittent.unk_1420() as usize;
         let second_spawn = platform::read_u32(second_vtable + 0xA0) as usize;
         abi_call6!(
             second_spawn,
-            actor + 0x1420,
+            actor + DaIntermittent::OFFSET_UNK_1420,
             crate::platform::rel(0x807F_0A5Cu32),
             0,
-            actor + 0x1290,
+            actor + DaIntermittent::OFFSET_UNK_1290,
             0,
             0
         );
@@ -527,20 +536,23 @@ pub unsafe fn fn_806960f0(actor: usize) {
 /// prints as an uninitialised `bool`) is the `li r4,0`/`li r4,1` pair at
 /// `0x80695F2C`/`0x80695F54`, so the body has exactly one parameter.
 pub unsafe fn fn_80695e00(actor: usize) {
-    vmethod0(actor + 0x434, 0x14);
+    let base_actor = DBaseActor::at(actor);
+    let intermittent = DaIntermittent::at(actor);
+    let actor_view = DActor::at(actor);
+    vmethod0(actor + DaIntermittent::OFFSET_UNK_434, 0x14);
 
     // The element `+0xA0` slot emits (name, 0, position, 0, 0).
-    vmethod5(actor + 0x12F8, 0xA0, crate::platform::rel(0x807F_0A70), 0, (actor + 0x1290) as u32, 0, 0);
-    vmethod5(actor + 0x1420, 0xA0, crate::platform::rel(0x807F_0A5C), 0, (actor + 0x1290) as u32, 0, 0);
+    vmethod5(actor + DaIntermittent::OFFSET_UNK_12F8, 0xA0, crate::platform::rel(0x807F_0A70), 0, (actor + DaIntermittent::OFFSET_UNK_1290) as u32, 0, 0);
+    vmethod5(actor + DaIntermittent::OFFSET_UNK_1420, 0xA0, crate::platform::rel(0x807F_0A5C), 0, (actor + DaIntermittent::OFFSET_UNK_1290) as u32, 0, 0);
 
     // observed: the sign effect gets (x, y, 5500.0) built on the stack; z of the
     // actor is replaced by `*(f32*)0x807C9F10`.
     let mut sign_pos = crate::platform::GuestLocal::new( [0u32; 3]);
-    sign_pos[0] = platform::read_u32(actor + 0xAC);
-    sign_pos[1] = platform::read_u32(actor + 0xB0);
+    sign_pos[0] = platform::read_u32(actor + DBaseActor::OFFSET_POS);
+    sign_pos[1] = platform::read_u32(actor + DBaseActor::OFFSET_POS + 4);
     sign_pos[2] = platform::read_u32(crate::platform::rel(0x807C_9F10));
     vmethod5(
-        actor + 0x1548,
+        actor + DaIntermittent::OFFSET_UNK_1548,
         0xA0,
         crate::platform::rel(0x807F_07C8),
         0,
@@ -552,7 +564,7 @@ pub unsafe fn fn_80695e00(actor: usize) {
     // A 40-byte positional sample built from the actor position, then the
     // five-argument spawn `fn_80695c20` also uses for id `0x308`.
     let mut sample = crate::platform::GuestLocal::new( [0u32; 10]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
@@ -563,48 +575,48 @@ pub unsafe fn fn_80695e00(actor: usize) {
     );
 
     // Both values are read before the integrator and reused after it.
-    let old_height = platform::read_f32(actor + 0xE0);
-    let old_speed = platform::read_f32(actor + 0x538);
+    let old_height = base_actor.scale().y();
+    let old_speed = intermittent.unk_538();
     fn_80695760(actor);
 
     let mut flag = false;
-    let speed = platform::read_f32(actor + 0x538);
-    platform::write_f32(actor + 0xE0, old_height + speed);
+    let speed = intermittent.unk_538();
+    base_actor.scale().set_y(old_height + speed);
 
     if speed == 0.0 {
         // observed: `0x807C9E9C` is 0.017f.
         if old_speed > 0.0 {
-            platform::write_f32(actor + 0x540, -platform::read_f32(crate::platform::rel(0x807C_9E9C)));
+            intermittent.set_unk_540(-platform::read_f32(crate::platform::rel(0x807C_9E9C)));
             flag = true;
         } else if old_speed < 0.0 {
-            platform::write_f32(actor + 0x540, platform::read_f32(crate::platform::rel(0x807C_9E9C)));
+            intermittent.set_unk_540(platform::read_f32(crate::platform::rel(0x807C_9E9C)));
         }
     }
 
     // observed: `0x807C9E98` is 0.95f. The two arms are the upward and the
     // downward crossing, not a clamp; the else of the outer test is the
     // upward crossing, exactly as `0x80695FC8..0x8069600C` encodes it.
-    let height = platform::read_f32(actor + 0xE0);
+    let height = base_actor.scale().y();
     let threshold = platform::read_f32(crate::platform::rel(0x807C_9E98));
     if threshold <= old_height || height < threshold {
         if threshold < old_height && height <= threshold {
-            platform::write_f32(actor + 0x540, 0.0);
+            intermittent.set_unk_540(0.0);
         }
     } else {
-        platform::write_f32(actor + 0x540, 0.0);
+        intermittent.set_unk_540(0.0);
     }
 
-    let phase = platform::read_u32(actor + 0x360);
+    let phase = actor_view.action_state();
     if phase == 1 {
-        let left = platform::read_i32(actor + 0x534) - 1;
-        platform::write_i32(actor + 0x534, left);
+        let left = intermittent.unk_534() - 1;
+        intermittent.set_unk_534(left);
         if left == 0 {
-            platform::write_u32(actor + 0x360, 2);
+            actor_view.set_action_state(2);
         }
     } else if phase == 2 && flag {
         // `0x8082B320` is this REL's BSS: an opaque 0x40-byte state record
         // whose address is the argument.
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B320));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B320));
     }
 }
 
@@ -635,9 +647,10 @@ pub unsafe fn fn_80695e00(actor: usize) {
 /// # Confidence
 /// high - all three strings and every binding are explicit.
 pub unsafe fn fn_80694a70(actor: usize) {
+    let intermittent = DaIntermittent::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaIntermittent::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -651,50 +664,50 @@ pub unsafe fn fn_80694a70(actor: usize) {
         crate::platform::rel(0x807F_0764u32),
         crate::platform::rel(0x807F_074Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    intermittent.set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_0764u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0764u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaIntermittent::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaIntermittent::OFFSET_UNK_3D0,
         0x32C,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_4BF0, actor + DaIntermittent::OFFSET_UNK_3F0);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_0764u32));
-    platform::write_u32(actor + 0x430, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0764u32));
+    intermittent.set_unk_430(clip);
     let mut clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x434,
+        actor + DaIntermittent::OFFSET_UNK_434,
         clip_binding.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaIntermittent::OFFSET_UNK_3D0,
         0,
         1
     );
 
-    let end_anim = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x807F_0770u32));
+    let end_anim = abi_call2!(0x8023_A190, actor + DaIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0770u32));
     let mut anim_binding = crate::platform::GuestLocal::new( [model]);
     let mut anim_source = crate::platform::GuestLocal::new( [end_anim]);
     abi_call6!(
         0x8016_5C30,
-        actor + 0x460,
+        actor + DaIntermittent::OFFSET_UNK_460,
         anim_binding.as_mut_ptr() as u32,
         anim_source.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaIntermittent::OFFSET_UNK_3D0,
         0,
         1
     );
-    vmethod1(actor + 0x3F0, 0x18, (actor + 0x460) as u32);
-    abi_call3!(0x8016_6340, actor + 0x460, 0, 0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    vmethod1(actor + DaIntermittent::OFFSET_UNK_3F0, 0x18, (actor + DaIntermittent::OFFSET_UNK_460) as u32);
+    abi_call3!(0x8016_6340, actor + DaIntermittent::OFFSET_UNK_460, 0, 0);
+    abi_call1!(0x8006_90E0, actor + DaIntermittent::OFFSET_UNK_3D0);
 }
 
 /// Allocates `0x1678` bytes and constructs an unnamed actor with a ten-entry
@@ -730,59 +743,59 @@ pub unsafe fn fn_80694640() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_07E0));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3F0);
-        platform::write_u32(object + 0x430, 0);
-        platform::write_u32(object + 0x434, 0x8032_95D8);
-        platform::write_u32(object + 0x438, 0);
-        platform::write_u32(object + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, object + 0x440);
-        platform::write_u32(object + 0x434, 0x8032_9578);
-        platform::write_u32(object + 0x45C, 0);
-        platform::write_u32(object + 0x460, 0x8032_95D8);
-        platform::write_u32(object + 0x464, 0);
-        platform::write_u32(object + 0x468, 0);
-        abi_call1!(0x8016_A5E0, object + 0x46C);
-        platform::write_u32(object + 0x460, 0x8032_9518);
-        platform::write_u32(object + 0x488, 0);
-        abi_call1!(0x8008_C200, object + 0x48C);
-        platform::write_u32(object + 0x530, platform::read_u32(crate::platform::rel(0x807C_9E90)));
-        platform::write_u32(object + 0x544, 0);
+        platform::write_u32(object + DActorState::OFFSET_VPTR, crate::platform::rel(0x807F_07E0));
+        abi_call1!(0x8006_9020, object + DaIntermittent::OFFSET_UNK_3D0);
+        DaIntermittent::at(object as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, object + DaIntermittent::OFFSET_UNK_3F0);
+        DaIntermittent::at(object as usize).set_unk_430(0);
+        DaIntermittent::at(object as usize).set_unk_434(0x8032_95D8);
+        DaIntermittent::at(object as usize).set_unk_438(0);
+        DaIntermittent::at(object as usize).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, object + DaIntermittent::OFFSET_UNK_440);
+        DaIntermittent::at(object as usize).set_unk_434(0x8032_9578);
+        DaIntermittent::at(object as usize).set_unk_45c(0);
+        DaIntermittent::at(object as usize).set_unk_460(0x8032_95D8);
+        DaIntermittent::at(object as usize).set_unk_464(0);
+        DaIntermittent::at(object as usize).set_unk_468(0);
+        abi_call1!(0x8016_A5E0, object + DaIntermittent::OFFSET_UNK_46C);
+        DaIntermittent::at(object as usize).set_unk_460(0x8032_9518);
+        DaIntermittent::at(object as usize).set_unk_488(0);
+        abi_call1!(0x8008_C200, object + DaIntermittent::OFFSET_UNK_48C);
+        platform::write_u32(object + DaIntermittent::OFFSET_UNK_530, platform::read_u32(crate::platform::rel(0x807C_9E90)));
+        DaIntermittent::at(object as usize).set_unk_544(0);
         abi_call5!(
             0x802D_C9A0,
-            object + 0x548,
+            object + DaIntermittent::OFFSET_UNK_548,
             crate::platform::rel(0x8069_47C0u32),
             crate::platform::rel(0x8069_4860u32),
             0x154,
             10
         );
-        abi_call1!(0x800D_B450, object + 0x129C);
-        abi_call1!(0x802D_7AA0, object + 0x12F8);
-        platform::write_u32(object + 0x12F8, 0x8032_9958);
-        platform::write_u32(object + 0x140C, 0);
-        platform::write_u32(object + 0x1410, 0);
-        platform::write_u8(object + 0x1414, 0);
-        platform::write_u8(object + 0x1415, 0);
-        platform::write_u32(object + 0x1418, 0);
-        platform::write_u32(object + 0x141C, 0);
-        abi_call1!(0x802D_7AA0, object + 0x1420);
-        platform::write_u32(object + 0x1420, 0x8032_9958);
-        platform::write_u32(object + 0x1534, 0);
-        platform::write_u32(object + 0x1538, 0);
-        platform::write_u8(object + 0x153C, 0);
-        platform::write_u8(object + 0x153D, 0);
-        platform::write_u32(object + 0x1540, 0);
-        platform::write_u32(object + 0x1544, 0);
-        abi_call1!(0x802D_7AA0, object + 0x1548);
-        platform::write_u32(object + 0x1548, 0x8032_9958);
-        platform::write_u32(object + 0x165C, 0);
-        platform::write_u32(object + 0x1660, 0);
-        platform::write_u8(object + 0x1664, 0);
-        platform::write_u8(object + 0x1665, 0);
-        platform::write_u32(object + 0x1668, 0);
-        platform::write_u32(object + 0x166C, 0);
+        abi_call1!(0x800D_B450, object + DaIntermittent::OFFSET_UNK_129C);
+        abi_call1!(0x802D_7AA0, object + DaIntermittent::OFFSET_UNK_12F8);
+        DaIntermittent::at(object as usize).set_unk_12f8(0x8032_9958);
+        DaIntermittent::at(object as usize).set_unk_140c(0);
+        DaIntermittent::at(object as usize).set_unk_1410(0);
+        DaIntermittent::at(object as usize).set_unk_1414(0);
+        DaIntermittent::at(object as usize).set_unk_1415(0);
+        DaIntermittent::at(object as usize).set_unk_1418(0);
+        DaIntermittent::at(object as usize).set_unk_141c(0);
+        abi_call1!(0x802D_7AA0, object + DaIntermittent::OFFSET_UNK_1420);
+        DaIntermittent::at(object as usize).set_unk_1420(0x8032_9958);
+        DaIntermittent::at(object as usize).set_unk_1534(0);
+        DaIntermittent::at(object as usize).set_unk_1538(0);
+        DaIntermittent::at(object as usize).set_unk_153c(0);
+        DaIntermittent::at(object as usize).set_unk_153d(0);
+        DaIntermittent::at(object as usize).set_unk_1540(0);
+        DaIntermittent::at(object as usize).set_unk_1544(0);
+        abi_call1!(0x802D_7AA0, object + DaIntermittent::OFFSET_UNK_1548);
+        DaIntermittent::at(object as usize).set_unk_1548(0x8032_9958);
+        DaIntermittent::at(object as usize).set_unk_165c(0);
+        DaIntermittent::at(object as usize).set_unk_1660(0);
+        DaIntermittent::at(object as usize).set_unk_1664(0);
+        DaIntermittent::at(object as usize).set_unk_1665(0);
+        DaIntermittent::at(object as usize).set_unk_1668(0);
+        DaIntermittent::at(object as usize).set_unk_166c(0);
     }
     object
 }
@@ -902,15 +915,16 @@ pub unsafe fn fn_806948f0(owner: usize, free: i32) -> usize {
 /// high - identical instruction shape to [`fn_806b1970`], every call and
 /// offset literal.
 pub unsafe fn fn_80694dc0(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -924,20 +938,20 @@ pub unsafe fn fn_80694dc0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy.
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    abi_call2!(0x8016_A170, actor + DaIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaIntermittent::OFFSET_UNK_3F0, 0);
     crate::platform::in_frame(crate::platform::rel(0x8069_4EB0u32), || fn_80694eb0(actor));
 }
 
@@ -971,7 +985,8 @@ pub unsafe fn fn_80694dc0(actor: usize) {
 /// medium - the string and the two helper calls are explicit, but the role of
 /// record `+0x0C` and the second stack word of the lookup are inferred.
 pub unsafe fn fn_80694eb0(actor: usize) {
-    let mut model = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x3F0)]);
+    let intermittent = DaIntermittent::at(actor);
+    let mut model = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + DaIntermittent::OFFSET_UNK_3F0)]);
     // unknown: 0x8023B200 resolves a named record inside the resource.
     let entry = abi_call2!(0x8023_B200, model.as_mut_ptr() as u32, crate::platform::rel(0x807F_0780u32));
     let handle = if entry == 0 {
@@ -983,14 +998,12 @@ pub unsafe fn fn_80694eb0(actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u8; 60]);
     abi_call3!(
         0x8016_8180,
-        actor + 0x3F0,
+        actor + DaIntermittent::OFFSET_UNK_3F0,
         handle,
         transform.as_mut_ptr() as u32
     );
-    abi_call2!(0x8016_F130, transform.as_mut_ptr() as u32, actor + 0x1290);
-    platform::write_f32(
-        actor + 0x530,
-        platform::read_f32(actor + 0x1294) - platform::read_f32(actor + 0xB0),
+    abi_call2!(0x8016_F130, transform.as_mut_ptr() as u32, actor + DaIntermittent::OFFSET_UNK_1290);
+    intermittent.set_unk_530(intermittent.unk_1294() - DBaseActor::at(actor).pos().y(),
     );
 }
 
@@ -1022,7 +1035,7 @@ pub unsafe fn fn_80694eb0(actor: usize) {
 /// high - the list walk, state test and call argument are literal.
 pub unsafe fn fn_806950f0(actor: usize) -> u32 {
     let mut found = 0u32;
-    let mut link = platform::read_u32(actor + 0x12AC) as usize;
+    let mut link = DaIntermittent::at(actor).unk_12ac() as usize;
     while link != 0 {
         let target = platform::read_u32(link + 4) as usize;
         let state = platform::read_u8(target + 0x38C);
@@ -1066,13 +1079,13 @@ pub unsafe fn fn_806950f0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the fullness guard and all ten comparisons are explicit.
 pub unsafe fn fn_80695170(actor: usize, target: usize) -> u32 {
-    if platform::read_i32(actor + 0x544) > 9 {
+    if platform::read_i32(actor + DaIntermittent::OFFSET_UNK_544) > 9 {
         return 0;
     }
 
     let candidate = platform::read_u32(target);
     for index in 0..10usize {
-        if candidate == platform::read_u32(actor + 0x548 + index * 0x154) {
+        if candidate == platform::read_u32(actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154) {
             return 0;
         }
     }
@@ -1107,7 +1120,8 @@ pub unsafe fn fn_80695170(actor: usize, target: usize) -> u32 {
 /// # Confidence
 /// high - every store and the ten-iteration bound are literal.
 pub unsafe fn fn_80695260(actor: usize, target: usize) {
-    let mut slot = actor + 0x548;
+    let intermittent = DaIntermittent::at(actor);
+    let mut slot = actor + DaIntermittent::OFFSET_UNK_548;
     let mut remaining = 10;
     loop {
         if platform::read_u32(slot) == 0 {
@@ -1116,7 +1130,7 @@ pub unsafe fn fn_80695260(actor: usize, target: usize) {
             platform::write_u32(slot + 8, platform::read_u32(target + 0xB0));
             platform::write_u32(slot + 0xC, platform::read_u32(crate::platform::rel(0x807C_9E90)));
             platform::write_u32(slot + 0x18, 0);
-            platform::write_u32(actor + 0x544, platform::read_u32(actor + 0x544) + 1);
+            intermittent.set_unk_544(intermittent.unk_544() + 1);
             return;
         }
         slot += 0x154;
@@ -1157,6 +1171,7 @@ pub unsafe fn fn_80695260(actor: usize, target: usize) {
 /// medium - the state split and effect string are explicit; the meaning of
 /// `+0xEA4` and of the two smoke constants is inferred.
 pub unsafe fn fn_806955d0(actor: usize, target: usize) {
+    let base_actor = DBaseActor::at(actor);
     let state = platform::read_u8(target + 0x38C);
     if state.wrapping_sub(1) < 2 {
         let mut strength = platform::read_f32(crate::platform::rel(0x807C_9F20));
@@ -1167,8 +1182,8 @@ pub unsafe fn fn_806955d0(actor: usize, target: usize) {
         call_f32_u32(0x8004_A350, strength, target as u32);
     } else if state == 3 {
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_f32(actor + 0xAC),
-            platform::read_f32(actor + 0xB0),
+            base_actor.pos().x(),
+            base_actor.pos().y(),
             platform::read_f32(crate::platform::rel(0x807C_9F10)),
         ]);
         abi_call5!(
@@ -1210,23 +1225,22 @@ pub unsafe fn fn_806955d0(actor: usize, target: usize) {
 /// medium - arithmetic and offsets are literal; the two record roles are
 /// inferred from their use by the sign spawners.
 pub unsafe fn fn_80695700(actor: usize) {
+    let intermittent = DaIntermittent::at(actor);
     let zero = platform::read_u32(crate::platform::rel(0x807C_9E90));
     let one = platform::read_u32(crate::platform::rel(0x807C_9F08));
-    let scale = platform::read_f32(actor + 0x530);
+    let scale = intermittent.unk_530();
     let height = scale * platform::read_f32(crate::platform::rel(0x807C_9F28)) - platform::read_f32(crate::platform::rel(0x807C_9E94));
     let width = scale - platform::read_f32(crate::platform::rel(0x807C_9F2C));
 
-    platform::write_u32(actor + 0x164, zero);
-    platform::write_u32(actor + 0x16C, one);
-    platform::write_f32(
-        actor + 0x168,
-        height - platform::read_f32(crate::platform::rel(0x807C_9F20)),
+    intermittent.set_unk_164(zero);
+    intermittent.set_unk_16c(one);
+    intermittent.set_unk_168(height - platform::read_f32(crate::platform::rel(0x807C_9F20)),
     );
-    platform::write_f32(actor + 0x170, height - platform::read_f32(crate::platform::rel(0x807C_9E94)));
-    platform::write_u32(actor + 0x4A8, zero);
-    platform::write_f32(actor + 0x4AC, width);
-    platform::write_u32(actor + 0x4B0, one);
-    platform::write_f32(actor + 0x4B4, platform::read_f32(crate::platform::rel(0x807C_9E94)));
+    intermittent.set_unk_170(height - platform::read_f32(crate::platform::rel(0x807C_9E94)));
+    intermittent.set_unk_4a8(zero);
+    intermittent.set_unk_4ac(width);
+    intermittent.set_unk_4b0(one);
+    intermittent.set_unk_4b4(platform::read_f32(crate::platform::rel(0x807C_9E94)));
 }
 
 /// Steps the sign-effect size toward its target and clamps it.
@@ -1254,28 +1268,29 @@ pub unsafe fn fn_80695700(actor: usize) {
 /// # Confidence
 /// high - the two-way comparison and both clamps are literal.
 pub unsafe fn fn_80695760(actor: usize) {
-    let current = platform::read_f32(actor + 0x538);
-    let target = platform::read_f32(actor + 0x540);
-    let step = platform::read_f32(actor + 0x53C);
+    let intermittent = DaIntermittent::at(actor);
+    let current = intermittent.unk_538();
+    let target = intermittent.unk_540();
+    let step = intermittent.unk_53c();
 
     if current < target {
         let next = current + step;
-        platform::write_f32(actor + 0x538, next);
+        intermittent.set_unk_538(next);
         if next <= target {
             return;
         }
-        platform::write_f32(actor + 0x538, target);
+        intermittent.set_unk_538(target);
         return;
     }
     if current <= target {
         return;
     }
     let next = current - step;
-    platform::write_f32(actor + 0x538, next);
+    intermittent.set_unk_538(next);
     if target <= next {
         return;
     }
-    platform::write_f32(actor + 0x538, target);
+    intermittent.set_unk_538(target);
 }
 
 /// Publishes the four scale values of the `+0x12E8` effect block.
@@ -1306,16 +1321,17 @@ pub unsafe fn fn_80695760(actor: usize) {
 /// medium - every offset and clamp is literal; the effect-block role is
 /// inferred from its neighbours.
 pub unsafe fn fn_806957b0(actor: usize) {
-    let mut height = platform::read_f32(actor + 0x530) - platform::read_f32(crate::platform::rel(0x807C_9F30));
+    let intermittent = DaIntermittent::at(actor);
+    let mut height = intermittent.unk_530() - platform::read_f32(crate::platform::rel(0x807C_9F30));
     if height < platform::read_f32(crate::platform::rel(0x807C_9E90)) {
         height = platform::read_f32(crate::platform::rel(0x807C_9E90));
     }
 
-    platform::write_u32(actor + 0x12E8, platform::read_u32(crate::platform::rel(0x807C_9F04)));
-    platform::write_f32(actor + 0x12EC, height);
-    platform::write_u32(actor + 0x12F0, platform::read_u32(crate::platform::rel(0x807C_9F08)));
-    platform::write_f32(actor + 0x12F4, height);
-    vmethod0(actor + 0x129C, 0xC);
+    intermittent.set_unk_12e8(platform::read_u32(crate::platform::rel(0x807C_9F04)));
+    intermittent.set_unk_12ec(height);
+    intermittent.set_unk_12f0(platform::read_u32(crate::platform::rel(0x807C_9F08)));
+    intermittent.set_unk_12f4(height);
+    vmethod0(actor + DaIntermittent::OFFSET_UNK_129C, 0xC);
 }
 
 /// Releases a destroyed sand-pillar object.
@@ -1464,7 +1480,7 @@ pub unsafe fn fn_806956b0(_this: usize, target: usize) {
 /// unresolved addresses but their receivers are literal.
 pub unsafe fn fn_80694f30(this: usize, collision: usize) {
     let other = platform::read_u32(collision + 4) as usize;
-    let owner = platform::read_u32(this + 4) as usize;
+    let owner = FBase::at(this).params() as usize;
     let state = platform::read_u8(other + 0x38C);
 
     if state.wrapping_sub(1) < 2 {
@@ -1555,7 +1571,8 @@ pub unsafe fn fn_80694f30(this: usize, collision: usize) {
 /// and `0x80695420` is `bc 4,2`, i.e. the retire runs when the bit is set, not
 /// clear.
 pub unsafe fn fn_806952d0(this: usize) {
-    let mut record = this + 0x548;
+    let base_actor = DBaseActor::at(this);
+    let mut record = this + DaIntermittent::OFFSET_UNK_548;
     let mut index = 0;
     while index < 10 {
         let handle = platform::read_u32(record);
@@ -1573,10 +1590,10 @@ pub unsafe fn fn_806952d0(this: usize) {
                 // unknown: 0x800B2D20 is run on the ring record itself.
                 abi_call1!(0x800B_2D20, record);
 
-                let axis_x = platform::read_f32(this + 0xAC);
+                let axis_x = base_actor.pos().x();
                 let dx = platform::read_f32(record + 0x04) - axis_x;
-                let dy = platform::read_f32(record + 0x08) - platform::read_f32(this + 0xB0);
-                if dy >= platform::read_f32(this + 0x530) - 2.0 {
+                let dy = platform::read_f32(record + 0x08) - base_actor.pos().y();
+                if dy >= DaIntermittent::at(this).unk_530() - 2.0 {
                     crate::platform::in_frame(crate::platform::rel(0x8069_55D0u32), || fn_806955d0(this, target));
                     retire = true;
                 } else if dx.abs() >= 30.72 {
@@ -1589,7 +1606,7 @@ pub unsafe fn fn_806952d0(this: usize) {
                         0x8007_0BA0,
                         probe_x,
                         platform::read_f32(record + 0x08),
-                        platform::read_u8(this + 0x38F) as u32,
+                        DActor::at(this).layer() as u32,
                     );
                     // observed 0x80695420: `rlwinm rc` + `bc 4,2` skips when bit 0
                     // is SET, so the retire runs only when it is clear.
@@ -1604,7 +1621,7 @@ pub unsafe fn fn_806952d0(this: usize) {
                 platform::write_u32(record, 0);
                 platform::write_f32(record + 0x0C, 0.0);
                 platform::write_f32(record + 0x10, 2.0);
-                platform::write_i32(this + 0x544, platform::read_i32(this + 0x544) - 1);
+                platform::write_i32(this + DaIntermittent::OFFSET_UNK_544, platform::read_i32(this + DaIntermittent::OFFSET_UNK_544) - 1);
             }
         }
         record += 0x154;
@@ -1638,17 +1655,19 @@ pub unsafe fn fn_806952d0(this: usize) {
 /// high - the element size comes from the `0x802DC9A0` registration in
 /// `80694640`; every store and the virtual call are literal.
 pub unsafe fn fn_806947c0(this: usize) -> usize {
+    let actor = DActor::at(this);
+    let intermittent = DaIntermittent::at(this);
     platform::write_u32(this, 0);
-    platform::write_f32(this + 0x10, platform::read_f32(crate::platform::rel(0x807C_9E94)));
-    abi_call1!(0x802D_7AA0, this + 0x1C);
-    platform::write_u32(this + 0x130, 0);
-    platform::write_u32(this + 0x134, 0);
-    platform::write_u8(this + 0x138, 0);
-    platform::write_u8(this + 0x139, 0);
-    platform::write_u32(this + 0x13C, 0);
-    platform::write_u32(this + 0x140, 0);
-    platform::write_u32(this + 0x1C, 0x8032_989C);
-    vmethod0(this + 0x1C, 0x98);
+    platform::write_f32(this + FBase::OFFSET_MANAGER, platform::read_f32(crate::platform::rel(0x807C_9E94)));
+    abi_call1!(0x802D_7AA0, this + DaIntermittent::OFFSET_UNK_1C);
+    platform::write_u32(this + DActor::OFFSET_UNK_130, 0);
+    actor.set_unk_134(0);
+    platform::write_u8(this + DActor::OFFSET_UNK_138, 0);
+    intermittent.set_unk_139(0);
+    actor.set_unk_13c(0);
+    platform::write_u32(this + DActor::OFFSET_UNK_140, 0);
+    intermittent.set_unk_1c(0x8032_989C);
+    vmethod0(this + DaIntermittent::OFFSET_UNK_1C, 0x98);
     this
 }
 
@@ -1679,7 +1698,7 @@ pub unsafe fn fn_806947c0(this: usize) -> usize {
 /// caller `806960F0`, which restores the same `+0xC`/`+0x10` pair.
 pub unsafe fn fn_806954c0(this: usize) {
     for index in 0..10usize {
-        let slot = this + 0x548 + index * 0x154;
+        let slot = this + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
         let handle = platform::read_u32(slot);
         if handle == 0 {
             continue;

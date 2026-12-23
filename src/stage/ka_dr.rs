@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DKADr};
 use crate::game::stage::*;
 
 
@@ -48,7 +49,7 @@ use crate::game::stage::*;
 pub unsafe fn fn_800bbd30(this: usize) {
     platform::call5(
         W88_INSTANCE_OPEN,
-        (this + 8) as u32,
+        (this + DKADr::OFFSET_UNK_8) as u32,
         0xffff_ffff,
         platform::read_u32(W88_DAT_80377C48 as usize),
         0,
@@ -60,25 +61,25 @@ pub unsafe fn fn_800bbd30(this: usize) {
         W88_G_NAME_SCRATCH as u32,
         W88_STR_KANAAMI_BRRES as u32,
     );
-    write_u32(this + 0x24, resource);
+    DKADr::at(this).set_unk_24(resource);
     let mut model = crate::platform::GuestLocal::new( [0u32;
  1]);
     model[0] = platform::call2(
         W88_MODEL_CREATE,
-        (this + 0x24) as u32,
+        (this + DKADr::OFFSET_UNK_24) as u32,
         W88_STR_KANAAMI_LARGE as u32,
     );
     platform::call6(
         W88_MODEL_BIND,
-        (this + 0x28) as u32,
+        (this + DKADr::OFFSET_UNK_28) as u32,
         model.as_ptr() as u32,
-        (this + 8) as u32,
+        (this + DKADr::OFFSET_UNK_8) as u32,
         0x20,
         1,
         0,
     );
-    platform::call1(W88_INSTANCE_POST, (this + 0x28) as u32);
-    platform::call1(W88_INSTANCE_CLOSE, (this + 8) as u32);
+    platform::call1(W88_INSTANCE_POST, (this + DKADr::OFFSET_UNK_28) as u32);
+    platform::call1(W88_INSTANCE_CLOSE, (this + DKADr::OFFSET_UNK_8) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -229,6 +230,7 @@ pub unsafe fn fn_800bbe10(this: usize) {
 /// inferred from the `strcmp` argument, and `0x801C0C60`'s arguments come from
 /// `f1` rather than from the export's `uVar6`.
 pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
+    let dka_dr = DKADr::at(this);
     let entry = platform::call2(W114_NAME_LOOKUP, record, index) as usize;
     let mut slot = W114_NODE_NAMES;
     loop {
@@ -260,7 +262,7 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
         scratch.as_mut_ptr() as u32,
     );
 
-    let node = read_u32(this + 4) as usize;
+    let node = dka_dr.unk_4() as usize;
     let mut delta = crate::platform::GuestLocal::new( [
         scratch[3] - read_f32(node + 0x68),
         scratch[7] - read_f32(node + 0x6c),
@@ -273,7 +275,7 @@ pub unsafe fn fn_800bc140(this: usize, index: u32, matrix: usize, record: u32) {
     let denom_base = read_f32(W88_F_256_6970);
     let factor = denom_base / (denom_base - delta[2]);
 
-    let node = read_u32(this + 4) as usize;
+    let node = dka_dr.unk_4() as usize;
     scratch[3] = projected[0] + read_f32(node + 0x68);
     scratch[7] = projected[1] + read_f32(node + 0x6c);
     scratch[11] = projected[2] + read_f32(node + 0x70);

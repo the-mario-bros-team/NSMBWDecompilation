@@ -11,16 +11,72 @@
       "name": "vtable"
     },
     {
+      "offset": 572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_23c",
+      "evidence": "accessed as u32 in ice.rs"
+    },
+    {
+      "offset": 644,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_284",
+      "evidence": "accessed as u8 in ice.rs"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in ice.rs (sub-object)"
+    },
+    {
       "offset": 1004,
       "size": 4,
       "type": "u32",
       "name": "unk_3ec"
     },
     {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in ice.rs (sub-object)"
+    },
+    {
       "offset": 1072,
       "size": 4,
       "type": "u32",
       "name": "unk_430"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434",
+      "evidence": "address taken in ice.rs (sub-object)"
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_460",
+      "evidence": "address taken in ice.rs (sub-object)"
+    },
+    {
+      "offset": 1132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_46c",
+      "evidence": "accessed as u32 in ice.rs"
+    },
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_470",
+      "evidence": "accessed as u32 in ice.rs"
     },
     {
       "offset": 1196,
@@ -51,6 +107,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_530"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_538",
+      "evidence": "accessed as u32 in ice.rs"
     },
     {
       "offset": 1341,
@@ -95,16 +158,79 @@
       "name": "unk_554"
     },
     {
+      "offset": 1368,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_558",
+      "evidence": "accessed as i32 in ice.rs"
+    },
+    {
+      "offset": 1372,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_55c",
+      "evidence": "accessed as i32 in ice.rs"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_560",
+      "evidence": "accessed as u32 in ice.rs"
+    },
+    {
       "offset": 1380,
       "size": 4,
       "type": "u32",
       "name": "unk_564"
     },
     {
+      "offset": 1384,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_568",
+      "evidence": "accessed as i32 in ice.rs"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_56c",
+      "evidence": "accessed as i32 in ice.rs"
+    },
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_570",
+      "evidence": "accessed as i32 in ice.rs"
+    },
+    {
       "offset": 1396,
       "size": 4,
       "type": "u32",
       "name": "unk_574"
+    },
+    {
+      "offset": 1400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_578",
+      "evidence": "accessed as u32 in ice.rs"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_57c",
+      "evidence": "accessed as i32 in ice.rs"
+    },
+    {
+      "offset": 1408,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_580",
+      "evidence": "accessed as i32 in ice.rs"
     },
     {
       "offset": 1412,
@@ -149,6 +275,20 @@
       "name": "unk_59c"
     },
     {
+      "offset": 1440,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5a0",
+      "evidence": "accessed as f32 in ice.rs"
+    },
+    {
+      "offset": 1444,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5a4",
+      "evidence": "accessed as f32 in ice.rs"
+    },
+    {
       "offset": 1448,
       "size": 4,
       "type": "u32",
@@ -177,6 +317,13 @@
       "size": 4,
       "type": "f32",
       "name": "unk_5b8"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5bc",
+      "evidence": "accessed as f32 in ice.rs"
     },
     {
       "offset": 1472,
@@ -287,6 +434,13 @@
       "name": "unk_608"
     },
     {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60c",
+      "evidence": "accessed as u32 in ice.rs"
+    },
+    {
       "offset": 1552,
       "size": 4,
       "type": "f32",
@@ -315,6 +469,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_620"
+    },
+    {
+      "offset": 4308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d4",
+      "evidence": "accessed as u32 in ice.rs"
     }
   ]
 }

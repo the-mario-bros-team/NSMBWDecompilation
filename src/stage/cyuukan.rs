@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCyuukan};
 use crate::game::stage::*;
 
 
@@ -54,21 +55,22 @@ pub unsafe fn stage_slot_construct(this: usize) -> usize {
 /// # Confidence
 /// high - the stores are listed one by one in the Ghidra body.
 pub unsafe fn stage_slot_reset(this: usize) {
+    let cyuukan = DCyuukan::at(this);
     let zero = read_u32(F_STAGE_SLOT_ZERO);
-    write_u32(this + 0x14, 0);
-    write_u8(this + 0x18, 0xff);
-    write_u8(this + 0x19, 0xff);
-    write_u8(this + 0x1a, 0xff);
-    write_u8(this + 0x1b, 0xff);
-    write_u8(this + 0x1c, 0);
-    write_u32(this + 8, zero);
-    write_u32(this + 0x0c, zero);
-    write_u32(this + 4, 0xffff_ffff);
-    write_u32(this + 0x2c, 4);
-    write_u32(this + 0x30, 4);
-    write_u32(this + 0x20, 4);
-    write_u32(this + 0x24, 4);
-    write_u32(this + 0x28, 4);
+    cyuukan.set_unk_14(0);
+    cyuukan.set_unk_18(0xff);
+    cyuukan.set_unk_19(0xff);
+    cyuukan.set_unk_1a(0xff);
+    cyuukan.set_unk_1b(0xff);
+    cyuukan.set_unk_1c(0);
+    cyuukan.set_unk_8(zero);
+    cyuukan.set_unk_c(zero);
+    cyuukan.set_unk_4(0xffff_ffff);
+    cyuukan.set_unk_2c(4);
+    cyuukan.set_unk_30(4);
+    cyuukan.set_unk_20(4);
+    cyuukan.set_unk_24(4);
+    cyuukan.set_unk_28(4);
 }
 
 /// Re-validates a stage slot against the current mode/ids and resets it when
@@ -96,13 +98,14 @@ pub unsafe fn stage_slot_reset(this: usize) {
 /// medium - the comparisons are observed, but the meanings of the mode/id
 /// globals and of the owner `+0x3B3` byte are unknown.
 pub unsafe fn stage_slot_refresh(this: usize) {
+    let cyuukan = DCyuukan::at(this);
     let mode = read_u8(STAGE_SLOT_MODE);
     if (mode < 0x19 || mode > 0x1f) && mode != 0x28 {
         let owner = read_u32(G_STAGE_SLOT_OWNER) as usize;
         if read_u8(owner + 0x3b3) == 0
             && read_u32(STAGE_SLOT_ACTIVE) == 0
-            && read_u8(STAGE_SLOT_MODE) == read_u8(this + 0x19)
-            && read_u8(STAGE_SLOT_ID) == read_u8(this + 0x18)
+            && read_u8(STAGE_SLOT_MODE) == cyuukan.unk_19()
+            && read_u8(STAGE_SLOT_ID) == cyuukan.unk_18()
         {
             if stage_slot_pair_check(this) == 0 {
                 stage_slot_reset(this);
@@ -173,13 +176,14 @@ pub unsafe fn stage_slot_pair_check(this: usize) -> u32 {
 /// # Confidence
 /// high - the comparisons and the two early exits are explicit.
 pub unsafe fn stage_slot_matches(this: usize, slot: u32, id_x: u32, id_y: u32) -> u32 {
-    if read_u32(this + 4) == u32::MAX {
+    let cyuukan = DCyuukan::at(this);
+    if cyuukan.unk_4() == u32::MAX {
         return 0;
     }
     if id_x != 0xff && id_y != 0xff {
         if read_u32(this + slot as usize * 4 + 0x2c) != 4
-            && id_y == read_u8(this + 0x19) as u32
-            && id_x == read_u8(this + 0x18) as u32
+            && id_y == cyuukan.unk_19() as u32
+            && id_x == cyuukan.unk_18() as u32
         {
             return 1;
         }

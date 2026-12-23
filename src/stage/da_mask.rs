@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DaMask};
 use crate::game::worldmap::*;
 
 
@@ -67,7 +68,7 @@ pub unsafe fn fn_80125cc0(object: usize) -> u32 {
 /// results are used; the `0x80123740` call site confirms `0x8005F900(index)`
 /// returns the player actor, and `0x8005FB70` indexes the same kind of table.
 pub unsafe fn fn_80125f10(object: usize) -> u32 {
-    let index = platform::read_u8(object + 0x392) as u32;
+    let index = platform::read_u8(object + DActor::OFFSET_UNK_392) as u32;
     if index < 4 {
         platform::call1(FUN_8005F900, index)
     } else if index < 8 {
@@ -114,7 +115,7 @@ pub unsafe fn fn_80125ff0(object: usize, probe_a: u32, probe_b: u32) -> u32 {
     if hit == 0 {
         return platform::call3(FUN_801260F0, object as u32, probe_a, probe_b);
     }
-    if platform::read_u8(object + 0x50C) != 0 {
+    if DaMask::at(object).unk_50c() != 0 {
         return 1;
     }
     let mut record = crate::platform::GuestLocal::<u32>::new( 0);
@@ -167,7 +168,7 @@ pub unsafe fn fn_801250d0(object: usize) {
     let mode = platform::read_u8(input + 0x20) as u32;
     let pad = call0_u32(W91_FUN_800CD240) as u8;
     if pad == 0 && (mode.wrapping_sub(0x10) < 3 || mode == 0x30) {
-        let _ = vcall0(object + 0x460, 0x10);
+        let _ = vcall0(object + DaMask::OFFSET_UNK_460, 0x10);
     }
 }
 
@@ -201,18 +202,18 @@ pub unsafe fn fn_80125140(object: usize) {
     if pad == 0 {
         match mode {
             0x21 => {
-                let _ = vcall0(object + 0x47C, 0x10);
+                let _ = vcall0(object + DaMask::OFFSET_UNK_47C, 0x10);
             }
             0x20 | 0x23 => {
-                let _ = vcall0(object + 0x4EC, 0x10);
+                let _ = vcall0(object + DaMask::OFFSET_UNK_4EC, 0x10);
             }
             0x22 | 0x24 | 0x30 => {
-                let _ = vcall0(object + 0x4B4, 0x10);
+                let _ = vcall0(object + DaMask::OFFSET_UNK_4B4, 0x10);
             }
             _ => {}
         }
     }
-    let _ = vcall0(object + 0x4D0, 0x10);
+    let _ = vcall0(object + DaMask::OFFSET_UNK_4D0, 0x10);
 }
 
 /// Copies the player/partner position into the `+0x394..+0x3A8` triple.
@@ -242,15 +243,16 @@ pub unsafe fn fn_80125140(object: usize) {
 /// medium - every store and call is literal; the `+0x394` triple is inferred
 /// to be a cached target position.
 pub unsafe fn fn_80125450(object: usize) {
+    let mask = DaMask::at(object);
     let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20);
     if pad != 1 && (pad != 0 || mode != 0) {
         let target = crate::platform::in_frame(0x8012_5F10, || fn_80125f10(object)) as usize;
         if target != 0 {
-            platform::write_u32(object + 0x394, platform::read_u32(target + 0xAC));
-            platform::write_u32(object + 0x398, platform::read_u32(target + 0xB0));
-            platform::write_u32(object + 0x39C, platform::read_u32(target + 0xB4));
+            mask.set_unk_394(platform::read_u32(target + 0xAC));
+            platform::write_u32(object + DaMask::OFFSET_UNK_398, platform::read_u32(target + 0xB0));
+            mask.set_unk_39c(platform::read_u32(target + 0xB4));
             let pred = platform::call1(W91_FUN_80125F70, object as u32);
             let use_linked = pred == 0
                 && platform::call2(FUN_80056CF0, target as u32, 0x4B) != 0;
@@ -260,18 +262,18 @@ pub unsafe fn fn_80125450(object: usize) {
                     platform::read_u32(target + 0x1008),
                 ) as usize;
                 if linked == 0 || read_i16(linked + 8) != 0xE {
-                    platform::write_u32(object + 0x3A0, platform::read_u32(object + 0x394));
-                    platform::write_u32(object + 0x3A8, platform::read_u32(object + 0x39C));
+                    mask.set_unk_3a0(mask.unk_394());
+                    mask.set_unk_3a8(mask.unk_39c());
                     write_f32(
-                        object + 0x3A4,
-                        read_f32(object + 0x398)
+                        object + DaMask::OFFSET_UNK_3A4,
+                        mask.unk_398()
                             + read_f32(W91_R2_5988_HALF) * read_f32(target + 0x1030),
                     );
                 } else {
-                    platform::write_u32(object + 0x3A0, platform::read_u32(linked + 0xAC));
-                    platform::write_u32(object + 0x3A8, platform::read_u32(linked + 0xB4));
+                    mask.set_unk_3a0(platform::read_u32(linked + 0xAC));
+                    mask.set_unk_3a8(platform::read_u32(linked + 0xB4));
                     write_f32(
-                        object + 0x3A4,
+                        object + DaMask::OFFSET_UNK_3A4,
                         read_f32(linked + 0xB0)
                             + read_f32(W91_R2_5988_HALF) * read_f32(linked + 0x1030),
                     );
@@ -281,11 +283,11 @@ pub unsafe fn fn_80125450(object: usize) {
                 if read_f32(W91_R2_5984_31) < height {
                     height = read_f32(W91_R2_5984_31);
                 }
-                platform::write_u32(object + 0x3A0, platform::read_u32(object + 0x394));
-                platform::write_u32(object + 0x3A8, platform::read_u32(object + 0x39C));
+                mask.set_unk_3a0(mask.unk_394());
+                mask.set_unk_3a8(mask.unk_39c());
                 write_f32(
-                    object + 0x3A4,
-                    read_f32(object + 0x398) + read_f32(W91_R2_5988_HALF) * height,
+                    object + DaMask::OFFSET_UNK_3A4,
+                    mask.unk_398() + read_f32(W91_R2_5988_HALF) * height,
                 );
             }
             if platform::call1(W91_FUN_80125F70, object as u32) != 0 {
@@ -293,15 +295,15 @@ pub unsafe fn fn_80125450(object: usize) {
                 if platform::read_u8(target + 0x348) == 1 {
                     shift = -shift;
                 }
-                write_f32(object + 0x3A0, read_f32(object + 0x3A0) + shift);
+                write_f32(object + DaMask::OFFSET_UNK_3A0, read_f32(object + DaMask::OFFSET_UNK_3A0) + shift);
             }
             platform::call1(W91_FUN_80125670, object as u32);
-            if read_f32(W91_R2_599C_EPS) < read_f32(object + 0x3AC).abs() {
+            if read_f32(W91_R2_599C_EPS) < mask.unk_3ac().abs() {
                 crate::platform::in_frame(0x8012_5A30, || fn_80125a30(object));
             }
             platform::call1(W91_FUN_80125830, object as u32);
-            if read_f32(W91_R2_599C_EPS) < read_f32(object + 0x3B4).abs()
-                || read_f32(W91_R2_599C_EPS) < read_f32(object + 0x3B8).abs()
+            if read_f32(W91_R2_599C_EPS) < mask.unk_3b4().abs()
+                || read_f32(W91_R2_599C_EPS) < mask.unk_3b8().abs()
             {
                 crate::platform::in_frame(0x8012_5A90, || fn_80125a90(object));
             }
@@ -339,7 +341,7 @@ pub unsafe fn fn_80125a30(object: usize) {
     if pad == 0 && (mode.wrapping_sub(0x10) < 3 || mode == 0x30) {
         let _ = call_f64_u32(
             W91_FUN_80125210,
-            read_f32(object + 0x3AC) as f64,
+            DaMask::at(object).unk_3ac() as f64,
             object as u32,
         );
     }
@@ -369,6 +371,7 @@ pub unsafe fn fn_80125a30(object: usize) {
 /// low - every constant and call is literal, but four callees have
 /// unrecovered jump tables and the pad-mode grouping is inferred.
 pub unsafe fn fn_80125a90(object: usize) {
+    let mask = DaMask::at(object);
     let pad = call0_u32(W91_FUN_800CD240) as u8;
     let input = platform::read_u32(W91_SDA_56E0_PTR) as usize;
     let mode = platform::read_u8(input + 0x20);
@@ -393,7 +396,7 @@ pub unsafe fn fn_80125a90(object: usize) {
             0x22 | 0x24 | 0x30 => {
                 let _ = call_f64_u32(
                     W91_FUN_80125240,
-                    read_f32(object + 0x3B4) as f64,
+                    mask.unk_3b4() as f64,
                     object as u32,
                 );
             }
@@ -402,7 +405,7 @@ pub unsafe fn fn_80125a90(object: usize) {
     }
     let _ = call_f64_u32(
         W91_FUN_80125270,
-        read_f32(object + 0x3B8) as f64,
+        mask.unk_3b8() as f64,
         object as u32,
     );
 }
@@ -431,11 +434,12 @@ pub unsafe fn fn_80125a90(object: usize) {
 /// medium - the loop, the two gates and the return ladder are literal; the
 /// `countLeadingZeros` pair is recorded as a boolean test.
 pub unsafe fn fn_80125b80(object: usize) -> u32 {
+    let mask = DaMask::at(object);
     let mut found = false;
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = platform::read_u32(object + 0x3A0);
-    point[1] = platform::read_u32(object + 0x3A4);
-    point[2] = platform::read_u32(object + 0x3A8);
+    point[0] = mask.unk_3a0();
+    point[1] = mask.unk_3a4();
+    point[2] = mask.unk_3a8();
     let count = platform::call2(
         W91_FUN_80077980,
         platform::read_u32(SDA_58B0_WORD),
@@ -508,11 +512,12 @@ pub unsafe fn fn_80125b80(object: usize) -> u32 {
 /// medium - the copies and stores are literal; the export drops the virtual
 /// call's argument list, so only the receiver is reconstructed.
 pub unsafe fn fn_80125210(object: usize, value: f32) {
-    platform::write_u32(object + 0x464, platform::read_u32(object + 0x3A0));
-    platform::write_u32(object + 0x468, platform::read_u32(object + 0x3A4));
-    platform::write_u32(object + 0x46C, platform::read_u32(object + 0x3A8));
-    write_f32(object + 0x470, value);
-    let _ = vcall0(object + 0x460, 0x0C);
+    let mask = DaMask::at(object);
+    mask.set_unk_464(mask.unk_3a0());
+    mask.set_unk_468(mask.unk_3a4());
+    mask.set_unk_46c(mask.unk_3a8());
+    mask.set_unk_470(value);
+    let _ = vcall0(object + DaMask::OFFSET_UNK_460, 0x0C);
 }
 
 /// Copies the actor's `+0x3A0` position into the `+0x4B8` record.
@@ -541,11 +546,12 @@ pub unsafe fn fn_80125210(object: usize, value: f32) {
 /// medium - the copies and stores are literal; the virtual call's argument
 /// list is dropped by the export.
 pub unsafe fn fn_80125240(object: usize, value: f32) {
-    platform::write_u32(object + 0x4B8, platform::read_u32(object + 0x3A0));
-    platform::write_u32(object + 0x4BC, platform::read_u32(object + 0x3A4));
-    platform::write_u32(object + 0x4C0, platform::read_u32(object + 0x3A8));
-    write_f32(object + 0x4C4, value);
-    let _ = vcall0(object + 0x4B4, 0x0C);
+    let mask = DaMask::at(object);
+    mask.set_unk_4b8(mask.unk_3a0());
+    mask.set_unk_4bc(mask.unk_3a4());
+    mask.set_unk_4c0(mask.unk_3a8());
+    mask.set_unk_4c4(value);
+    let _ = vcall0(object + DaMask::OFFSET_UNK_4B4, 0x0C);
 }
 
 /// Copies the actor's `+0x3A0` position into the `+0x4D4` record.
@@ -574,11 +580,12 @@ pub unsafe fn fn_80125240(object: usize, value: f32) {
 /// medium - the copies and stores are literal; the virtual call's argument
 /// list is dropped by the export.
 pub unsafe fn fn_80125270(object: usize, value: f32) {
-    platform::write_u32(object + 0x4D4, platform::read_u32(object + 0x3A0));
-    platform::write_u32(object + 0x4D8, platform::read_u32(object + 0x3A4));
-    platform::write_u32(object + 0x4DC, platform::read_u32(object + 0x3A8));
-    write_f32(object + 0x4E0, value);
-    let _ = vcall0(object + 0x4D0, 0x0C);
+    let mask = DaMask::at(object);
+    mask.set_unk_4d4(mask.unk_3a0());
+    mask.set_unk_4d8(mask.unk_3a4());
+    mask.set_unk_4dc(mask.unk_3a8());
+    mask.set_unk_4e0(value);
+    let _ = vcall0(object + DaMask::OFFSET_UNK_4D0, 0x0C);
 }
 
 /// Copies the actor's `+0x3A0` position into the `+0x4F0` record.
@@ -608,12 +615,13 @@ pub unsafe fn fn_80125270(object: usize, value: f32) {
 /// medium - the copies and stores are literal; the virtual call's argument
 /// list is dropped by the export.
 pub unsafe fn fn_801252a0(object: usize, first: f32, second: f32) {
-    platform::write_u32(object + 0x4F0, platform::read_u32(object + 0x3A0));
-    platform::write_u32(object + 0x4F4, platform::read_u32(object + 0x3A4));
-    platform::write_u32(object + 0x4F8, platform::read_u32(object + 0x3A8));
-    write_f32(object + 0x4FC, first);
-    write_f32(object + 0x500, second);
-    let _ = vcall0(object + 0x4EC, 0x0C);
+    let mask = DaMask::at(object);
+    mask.set_unk_4f0(mask.unk_3a0());
+    mask.set_unk_4f4(mask.unk_3a4());
+    mask.set_unk_4f8(mask.unk_3a8());
+    mask.set_unk_4fc(first);
+    mask.set_unk_500(second);
+    let _ = vcall0(object + DaMask::OFFSET_UNK_4EC, 0x0C);
 }
 
 /// Places `+0x3AC` on the ground with `0x8015F140` after the first call.
@@ -646,12 +654,13 @@ pub unsafe fn fn_801252a0(object: usize, first: f32, second: f32) {
 /// `ldexpf` result is discarded and the float operands are the plain `r2`
 /// loads.
 pub unsafe fn fn_80125670(object: usize) {
+    let mask = DaMask::at(object);
     let rate = read_f32(W102_R2_597C) as f64;
     let limit = read_f32(W102_R2_5978) as f64;
     let deadband = read_f32(W102_R2_598C) as f64;
     let in_water = call0_u32(W102_FUN_80125B80);
     if in_water == 0 {
-        write_f32(object + 0x3B0, read_f32(W102_R2_59A0));
+        mask.set_unk_3b0(read_f32(W102_R2_59A0));
     } else {
         platform::call1(W102_FUN_80125F10, object as u32);
         let analog = call0_u32(W102_FUN_800CD240) & 0xFF;
@@ -688,18 +697,18 @@ pub unsafe fn fn_80125670(object: usize) {
                 _ => None,
             };
             if let Some(addr) = target {
-                write_f32(object + 0x3B0, read_f32(addr));
+                mask.set_unk_3b0(read_f32(addr));
             }
         } else {
-            write_f32(object + 0x3B0, w102_call_f64_0(W102_FUN_800CD220) as f32);
+            mask.set_unk_3b0(w102_call_f64_0(W102_FUN_800CD220) as f32);
         }
     }
     let _ = w102_ease(
-        read_f32(object + 0x3B0) as f64,
+        mask.unk_3b0() as f64,
         rate,
         limit,
         deadband,
-        object + 0x3AC,
+        object + DaMask::OFFSET_UNK_3AC,
     );
 }
 
@@ -732,6 +741,7 @@ pub unsafe fn fn_80125670(object: usize) {
 /// `ldexpf` result is discarded and `0x80126310` is called by raw address with
 /// the three scratch pointers the export shows.
 pub unsafe fn fn_80125830(object: usize) {
+    let mask = DaMask::at(object);
     let mut first = crate::platform::GuestLocal::new( read_f32(W102_R2_5974));
     let mut second = crate::platform::GuestLocal::new( read_f32(W102_R2_5970));
     let mut third = crate::platform::GuestLocal::new( read_f32(W102_R2_598C));
@@ -741,8 +751,8 @@ pub unsafe fn fn_80125830(object: usize) {
     let in_water = call0_u32(W102_FUN_80125CC0);
     if in_water == 0 {
         let zero = platform::read_u32(W102_R2_59A0);
-        platform::write_u32(object + 0x3BC, zero);
-        platform::write_u32(object + 0x3C0, zero);
+        platform::write_u32(object + DaMask::OFFSET_UNK_3BC, zero);
+        platform::write_u32(object + DaMask::OFFSET_UNK_3C0, zero);
     } else {
         let owner = platform::call1(W102_FUN_80125F10, object as u32) as usize;
         let analog = call0_u32(W102_FUN_800CD240) & 0xFF;
@@ -751,7 +761,7 @@ pub unsafe fn fn_80125830(object: usize) {
             match pad {
                 0x22 => {
                     if platform::call1(W102_FUN_80125F70, object as u32) == 0 {
-                        write_f32(object + 0x3BC, read_f32(W102_DAT_802F4DD0));
+                        mask.set_unk_3bc(read_f32(W102_DAT_802F4DD0));
                         platform::call4(
                             W102_FUN_80126310,
                             object as u32,
@@ -760,12 +770,12 @@ pub unsafe fn fn_80125830(object: usize) {
                             ((third.as_mut_ptr() as *mut f32)) as u32,
                         );
                     } else {
-                        write_f32(object + 0x3BC, read_f32(W102_DAT_802F4DDC));
+                        mask.set_unk_3bc(read_f32(W102_DAT_802F4DDC));
                     }
                 }
                 0x24 | 0x30 => {
                     if platform::call1(W102_FUN_80125F70, object as u32) == 0 {
-                        write_f32(object + 0x3BC, read_f32(W102_DAT_802F4DF8));
+                        mask.set_unk_3bc(read_f32(W102_DAT_802F4DF8));
                         platform::call4(
                             W102_FUN_80126310,
                             object as u32,
@@ -774,35 +784,35 @@ pub unsafe fn fn_80125830(object: usize) {
                             ((third.as_mut_ptr() as *mut f32)) as u32,
                         );
                     } else {
-                        write_f32(object + 0x3BC, read_f32(W102_DAT_802F4E04));
+                        mask.set_unk_3bc(read_f32(W102_DAT_802F4E04));
                     }
                 }
-                _ => write_f32(object + 0x3BC, read_f32(W102_DAT_802F4D94)),
+                _ => mask.set_unk_3bc(read_f32(W102_DAT_802F4D94)),
             }
         } else {
-            write_f32(object + 0x3BC, w102_call_f64_0(W102_FUN_800CD230) as f32);
+            mask.set_unk_3bc(w102_call_f64_0(W102_FUN_800CD230) as f32);
         }
         if vcall60_0(owner, 0x3D4) == 0 {
-            write_f32(object + 0x3C0, read_f32(W102_R2_59A0));
+            mask.set_unk_3c0(read_f32(W102_R2_59A0));
         } else {
-            write_f32(object + 0x3C0, read_f32(W102_R2_5964));
+            mask.set_unk_3c0(read_f32(W102_R2_5964));
             limit = read_f32(W102_R2_5960) as f64;
             deadband = read_f32(W102_R2_595C) as f64;
         }
     }
     let _ = w102_ease(
-        read_f32(object + 0x3BC) as f64,
+        mask.unk_3bc() as f64,
         *first as f64,
         *second as f64,
         *third as f64,
-        object + 0x3B4,
+        object + DaMask::OFFSET_UNK_3B4,
     );
     let _ = w102_ease(
-        read_f32(object + 0x3C0) as f64,
+        mask.unk_3c0() as f64,
         rate,
         limit,
         deadband,
-        object + 0x3B8,
+        object + DaMask::OFFSET_UNK_3B8,
     );
 }
 
@@ -833,7 +843,7 @@ pub unsafe fn fn_80125830(object: usize) {
 /// low - the instruction sequence is certain, but the export gives only the
 /// branch-free bit trick without naming the predicate.
 pub unsafe fn fn_80125f70(object: usize) -> u32 {
-    let slot = (platform::read_u8(object + 0x392) as u32).wrapping_add(0xFC) & 0xFF;
+    let slot = (platform::read_u8(object + DActor::OFFSET_UNK_392) as u32).wrapping_add(0xFC) & 0xFF;
     let value = (!slot | 3).wrapping_sub((3u32.wrapping_sub(slot)) >> 1);
     // observed 0x80125F90: `rlwinm r3,r0,1,31,31` keeps only bit 31 of the
     // rotate, i.e. bit 0 (the sign bit) of `value`, not bit 30.
@@ -874,6 +884,7 @@ pub unsafe fn fn_80125f70(object: usize) -> u32 {
 /// value, which is the remaining delta (its export returns
 /// `target - *param_1`).
 pub unsafe fn fn_801252d0(object: usize) {
+    let mask = DaMask::at(object);
     if platform::read_u8(W102_SDA_5378) == 0 {
         platform::write_u32(W102_DAT_80375C08, platform::read_u32(W102_R2_5998));
         platform::write_u32(W102_DAT_80375C0C, platform::read_u32(W102_R2_5994));
@@ -892,7 +903,7 @@ pub unsafe fn fn_801252d0(object: usize) {
     let player = platform::call1(W108_FUN_80125F10, object as u32) as usize;
     let pose = platform::call1(
         W108_FUN_800B5C50,
-        platform::read_u32(table + platform::read_u8(object + 0x392) as usize * 4 + 4),
+        platform::read_u32(table + platform::read_u8(object + DActor::OFFSET_UNK_392) as usize * 4 + 4),
     );
     let target = if platform::read_u8(player + 0x348) == 0 {
         0
@@ -901,26 +912,26 @@ pub unsafe fn fn_801252d0(object: usize) {
     };
     platform::call5(
         W102_FUN_8015F200,
-        (object + 0x3C4) as u32,
+        (object + DaMask::OFFSET_UNK_3C4) as u32,
         target,
         0xE,
         0x1000,
         0x200,
     );
     let tail_word = platform::read_u32(W102_R2_598C);
-    platform::write_u32(object + 0x480, platform::read_u32(object + 0x3A0));
-    platform::write_u32(object + 0x484, platform::read_u32(object + 0x3A4));
-    platform::write_u32(object + 0x488, platform::read_u32(object + 0x3A8));
-    platform::write_u32(object + 0x48C, second_word);
-    platform::write_u32(object + 0x490, high_word);
-    platform::write_u32(object + 0x494, high_word);
-    platform::write_u16(object + 0x498, platform::read_u16(object + 0x3C4));
+    mask.set_unk_480(mask.unk_3a0());
+    mask.set_unk_484(mask.unk_3a4());
+    mask.set_unk_488(mask.unk_3a8());
+    mask.set_unk_48c(second_word);
+    mask.set_unk_490(high_word);
+    mask.set_unk_494(high_word);
+    mask.set_unk_498(mask.unk_3c4());
     // observed 0x8012538C `rlwinm r3,r3,16,16,31` + 0x80125390 `extsh`: the
     // pose halfword is the high half of the 0x800B5C50 result.
-    platform::write_u16(object + 0x49A, (pose >> 16) as u16);
-    platform::write_u32(object + 0x49C, tail_word);
-    platform::write_u32(object + 0x4A0, tail_word);
-    vcall0(object + 0x47C, 0xC);
+    mask.set_unk_49a((pose >> 16) as u16);
+    mask.set_unk_49c(tail_word);
+    mask.set_unk_4a0(tail_word);
+    vcall0(object + DaMask::OFFSET_UNK_47C, 0xC);
 }
 
 /// Four-byte branch thunk to [`fn_801260f0`].
@@ -1074,55 +1085,50 @@ pub unsafe fn fn_801260f0(_unused: u32, bounds: usize, point: usize) -> u32 {
 /// parameters; the three pose words are read from SDA slots whose values are
 /// not in the export.
 pub unsafe fn fn_80126310(actor: usize, pose: usize, out_x: usize, out_z: usize) {
+    let mask = DaMask::at(actor);
     // observed 0x8012633C `bl 0x80125F10` runs first, before the record read at
     // 0x80126348 and the distance probe.
     let player = platform::call1(W108_FUN_80125F10, actor as u32) as usize;
-    let record = platform::call1(W108_FUN_8005FB90, platform::read_u8(actor + 0x392) as u32) as usize;
+    let record = platform::call1(W108_FUN_8005FB90, platform::read_u8(actor + DActor::OFFSET_UNK_392) as u32) as usize;
     let distance = call_u32_f64(W102_FUN_801C14C0, (record + 0x1038) as u32) as f32;
     if distance.abs() <= read_f32(W102_R2_599C) {
-        if platform::read_i32(actor + 0x3C8) > 0 {
-            let factor = if platform::read_i32(actor + 0x3CC) < 1 {
+        if mask.unk_3c8() > 0 {
+            let factor = if mask.unk_3cc() < 1 {
                 w102_call_f64_0(W108_FUN_800CD370)
             } else {
                 w102_call_f64_0(W108_FUN_800CD360)
             };
-            write_f32(
-                actor + 0x3BC,
-                (read_f32(actor + 0x3BC) as f64 * factor) as f32,
+            mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32,
             );
-            let count = platform::read_i32(actor + 0x3C8) - 1;
-            platform::write_u32(actor + 0x3C8, count as u32);
+            let count = mask.unk_3c8() - 1;
+            platform::write_u32(actor + DaMask::OFFSET_UNK_3C8, count as u32);
             if count == 0 {
-                platform::write_u32(actor + 0x3CC, 0);
+                platform::write_u32(actor + DaMask::OFFSET_UNK_3CC, 0);
             }
         }
     } else {
         let speed = read_f32(player + 0x10C).abs() as f64;
         let limit = read_f32(platform::call1(W108_FUN_80057650, player as u32) as usize) as f64;
         if speed <= limit {
-            if platform::read_i32(actor + 0x3CC) > 0 {
-                let count = platform::read_i32(actor + 0x3CC) - 1;
-                platform::write_u32(actor + 0x3CC, count as u32);
+            if mask.unk_3cc() > 0 {
+                let count = mask.unk_3cc() - 1;
+                platform::write_u32(actor + DaMask::OFFSET_UNK_3CC, count as u32);
             }
-            let factor = if platform::read_i32(actor + 0x3CC) == 0 {
+            let factor = if mask.unk_3cc() == 0 {
                 w102_call_f64_0(W108_FUN_800CD360)
             } else {
                 w102_call_f64_0(W108_FUN_800CD370)
             };
-            write_f32(
-                actor + 0x3BC,
-                (read_f32(actor + 0x3BC) as f64 * factor) as f32,
+            mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32,
             );
         } else {
             let factor = w102_call_f64_0(W108_FUN_800CD370);
-            write_f32(
-                actor + 0x3BC,
-                (read_f32(actor + 0x3BC) as f64 * factor) as f32,
+            mask.set_unk_3bc((mask.unk_3bc() as f64 * factor) as f32,
             );
-            platform::write_u32(actor + 0x3CC, 0x3C);
+            platform::write_u32(actor + DaMask::OFFSET_UNK_3CC, 0x3C);
         }
         let count = call0_u32(W108_FUN_800CD380);
-        platform::write_u32(actor + 0x3C8, count);
+        platform::write_u32(actor + DaMask::OFFSET_UNK_3C8, count);
         platform::write_u32(pose, platform::read_u32(W108_R2_5930));
         platform::write_u32(out_x, platform::read_u32(W108_R2_592C));
         platform::write_u32(out_z, platform::read_u32(W102_R2_598C));

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaRotBarnar, FBase};
 use crate::game::bases::*;
 
 
@@ -41,18 +42,19 @@ use crate::game::bases::*;
 /// literally; that helper's exact transform is `// inferred:` from the
 /// compare-then-clamp shape used by [`fn_806eae50`].
 pub unsafe fn fn_8072c330(this: usize) {
-    let index = (platform::read_u8(this + 0x348) as usize) * 2;
+    let rot_barnar = DaRotBarnar::at(this);
+    let index = (DActor::at(this).facing() as usize) * 2;
     let limit = platform::read_u16(crate::platform::rel(0x807C_D4F4) + index) as i16;
     let step = platform::read_u16(crate::platform::rel(0x807C_D4F0) + index) as i16;
 
-    let next = (platform::read_u16(this + 0x4A0) as i16).wrapping_add(step);
-    platform::write_u16(this + 0x4A0, next as u16);
+    let next = (rot_barnar.unk_4a0() as i16).wrapping_add(step);
+    rot_barnar.set_unk_4a0(next as u16);
 
     let limit_key = abi_call1!(0x802D_E514, limit as i32 as u32);
     let next_key = abi_call1!(0x802D_E514, next as i32 as u32);
     if limit_key <= next_key {
-        platform::write_u16(this + 0x4A0, limit as u16);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_0958));
+        rot_barnar.set_unk_4a0(limit as u16);
+        vmethod1(this + DaRotBarnar::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0958));
     }
 }
 
@@ -253,9 +255,10 @@ pub unsafe fn fn_8072c980(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - both panes, the clip and the two animation calls are explicit.
 pub unsafe fn fn_8072b8d0(actor: usize) {
+    let rot_barnar = DaRotBarnar::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaRotBarnar::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -269,58 +272,58 @@ pub unsafe fn fn_8072b8d0(actor: usize) {
         crate::platform::rel(0x8080_C3B0u32),
         crate::platform::rel(0x8080_C394u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    rot_barnar.set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_C3B0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaRotBarnar::OFFSET_UNK_3EC, crate::platform::rel(0x8080_C3B0u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaRotBarnar::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaRotBarnar::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_4BF0, actor + DaRotBarnar::OFFSET_UNK_3F0);
 
-    let flame = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_C3C0u32));
+    let flame = abi_call2!(0x8023_9E30, actor + DaRotBarnar::OFFSET_UNK_3EC, crate::platform::rel(0x8080_C3C0u32));
     let mut flame_binding = crate::platform::GuestLocal::new( [flame]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x430,
+        actor + DaRotBarnar::OFFSET_UNK_430,
         flame_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaRotBarnar::OFFSET_UNK_3D0,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x430);
+    abi_call1!(0x8006_4BF0, actor + DaRotBarnar::OFFSET_UNK_430);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8080_C3C0u32));
-    platform::write_u32(actor + 0x470, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaRotBarnar::OFFSET_UNK_3EC, crate::platform::rel(0x8080_C3C0u32));
+    rot_barnar.set_unk_470(clip);
     let mut clip_model = crate::platform::GuestLocal::new( [flame]);
     let mut clip_value = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x474,
+        actor + DaRotBarnar::OFFSET_UNK_474,
         clip_model.as_mut_ptr() as u32,
         clip_value.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaRotBarnar::OFFSET_UNK_3D0,
         0,
         1
     );
 
-    let mut clip_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x470)]);
+    let mut clip_slot = crate::platform::GuestLocal::new( [rot_barnar.unk_470()]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x474,
-        actor + 0x430,
+        actor + DaRotBarnar::OFFSET_UNK_474,
+        actor + DaRotBarnar::OFFSET_UNK_430,
         clip_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, actor + DaRotBarnar::OFFSET_UNK_3D0);
 }
 
 /// Copies the `fire_rot_cannon_gun` pane transform into the actor's gun
@@ -349,7 +352,7 @@ pub unsafe fn fn_8072b8d0(actor: usize) {
 /// high - the pane name, the null check and the two calls are explicit.
 pub unsafe fn fn_8072c180(actor: usize) {
     let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
-    source[0] = abi_call1!(0x8016_8400, actor + 0x3F0);
+    source[0] = abi_call1!(0x8016_8400, actor + DaRotBarnar::OFFSET_UNK_3F0);
     let entry = abi_call2!(0x8023_B200, source.as_ptr() as u32, crate::platform::rel(0x8080_C3D8u32));
     let pane_id = if entry == 0 {
         0
@@ -359,8 +362,8 @@ pub unsafe fn fn_8072c180(actor: usize) {
 
     // The C passes a 60-byte stack block to 0x80168180.
     let mut buffer = crate::platform::GuestLocal::new( [0u32; 15]);
-    abi_call3!(0x8016_8180, actor + 0x3F0, pane_id, buffer.as_mut_ptr() as u32);
-    abi_call2!(0x8016_F130, buffer.as_mut_ptr() as u32, actor + 0x4A8);
+    abi_call3!(0x8016_8180, actor + DaRotBarnar::OFFSET_UNK_3F0, pane_id, buffer.as_mut_ptr() as u32);
+    abi_call2!(0x8016_F130, buffer.as_mut_ptr() as u32, actor + DaRotBarnar::OFFSET_UNK_4A8);
 }
 
 /// Positions the two `Wm_en_fireburner*` effect panes on the fire cannon.
@@ -390,34 +393,35 @@ pub unsafe fn fn_8072c180(actor: usize) {
 /// # Confidence
 /// high - the record layout, branch and both virtual calls are explicit.
 pub unsafe fn fn_8072c200(actor: usize) {
+    let rot_barnar = DaRotBarnar::at(actor);
     // Record at the original's `r1+8`: the rotation is three halfwords
     // (`sth` 0, 0, angle at +0x08/+0x0A/+0x0C of the frame), so the angle is the
     // high half of word 1; words 2..4 (`r1+0x10`) hold actor +0x4B4, +0x4B8
     // and +0x4BC.
     let mut record = crate::platform::GuestLocal::at_frame(8, [0u32; 5]);
-    let raw_angle = platform::read_u16(actor + 0x4A0);
-    let angle = if platform::read_u32(actor + 0x4D0) == 0 {
+    let raw_angle = rot_barnar.unk_4a0();
+    let angle = if rot_barnar.unk_4d0() == 0 {
         raw_angle
     } else {
         // observed: the C subtracts 0x8000 in 16-bit arithmetic.
         raw_angle ^ 0x8000
     };
     record[1] = (angle as u32) << 16;
-    record[2] = platform::read_u32(actor + 0x4B4);
-    record[3] = platform::read_u32(actor + 0x4B8);
-    record[4] = platform::read_u32(actor + 0x4BC);
+    record[2] = rot_barnar.unk_4b4();
+    record[3] = rot_barnar.unk_4b8();
+    record[4] = rot_barnar.unk_4bc();
 
-    let first_name: u32 = if (platform::read_u32(actor + 4) & 7) < 2 {
+    let first_name: u32 = if (FBase::at(actor).params() & 7) < 2 {
         crate::platform::rel(0x8080_C3EC)
     } else {
         crate::platform::rel(0x8080_C404)
     };
 
-    let first_vtable = platform::read_u32(actor + 0x1374) as usize;
+    let first_vtable = rot_barnar.unk_1374() as usize;
     let first_method = platform::read_u32(first_vtable + 0xA0) as usize;
     abi_call6!(
         first_method,
-        actor + 0x1374,
+        actor + DaRotBarnar::OFFSET_UNK_1374,
         first_name,
         0,
         (record.as_mut_ptr().add(2) as *mut u32) as u32,
@@ -425,11 +429,11 @@ pub unsafe fn fn_8072c200(actor: usize) {
         0
     );
 
-    let second_vtable = platform::read_u32(actor + 0x149C) as usize;
+    let second_vtable = rot_barnar.unk_149c() as usize;
     let second_method = platform::read_u32(second_vtable + 0xA0) as usize;
     abi_call6!(
         second_method,
-        actor + 0x149C,
+        actor + DaRotBarnar::OFFSET_UNK_149C,
         crate::platform::rel(0x8080_C41Cu32),
         0,
         (record.as_mut_ptr().add(2) as *mut u32) as u32,
@@ -464,17 +468,17 @@ pub unsafe fn fn_8072c200(actor: usize) {
 /// medium - all calls and offsets are literal, but `0x8072C000` is
 /// GQR-rejected and `0x8072C1F0` is a bare `blr`.
 pub unsafe fn fn_8072ba10(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
-    vmethod0(actor + 0x474, 0x14);
+    vmethod0(actor + DaRotBarnar::OFFSET_UNK_394, 0x10);
+    vmethod0(actor + DaRotBarnar::OFFSET_UNK_474, 0x14);
     // unknown: 0x8072C000 is the paired-single transform step.
     abi_call1!(crate::platform::rel(0x8072_C000), actor);
-    abi_call1!(0x8007_FDA0, actor + 0x11A4);
+    abi_call1!(0x8007_FDA0, actor + DaRotBarnar::OFFSET_UNK_11A4);
     // observed: 0x8072C1F0 is a four-byte `blr`; it takes no arguments.
     platform::call0(crate::platform::rel(0x8072_C1F0));
-    abi_call1!(0x8007_FDA0, actor + 0x1288);
+    abi_call1!(0x8007_FDA0, actor + DaRotBarnar::OFFSET_UNK_1288);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
@@ -513,8 +517,8 @@ pub unsafe fn fn_8072ba10(actor: usize) -> u32 {
 /// high - the reason test, stride and count are literal.
 pub unsafe fn fn_8072bad0(actor: usize, reason: i32) {
     if reason == 2 {
-        let count = platform::read_i32(actor + 0x4CC);
-        let mut record = actor + 0x4D4;
+        let count = platform::read_i32(actor + DaRotBarnar::OFFSET_UNK_4CC);
+        let mut record = actor + DaRotBarnar::OFFSET_UNK_4D4;
         let mut index = 0;
         while index < count {
             abi_call1!(0x8008_C2C0, record);
@@ -547,8 +551,8 @@ pub unsafe fn fn_8072bad0(actor: usize, reason: i32) {
 /// # Confidence
 /// high - both slots and the constant return are literal.
 pub unsafe fn fn_8072bb50(actor: usize) -> u32 {
-    vmethod0(actor + 0x3F0, 0x14);
-    vmethod0(actor + 0x430, 0x14);
+    vmethod0(actor + DaRotBarnar::OFFSET_UNK_3F0, 0x14);
+    vmethod0(actor + DaRotBarnar::OFFSET_UNK_430, 0x14);
     1
 }
 
@@ -575,8 +579,8 @@ pub unsafe fn fn_8072bb50(actor: usize) -> u32 {
 /// high - the frame size and both calls are explicit.
 pub unsafe fn fn_8072bea0(actor: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
-    abi_call3!(0x8016_8180, actor + 0x430, 0, matrix.as_mut_ptr() as u32);
-    abi_call2!(0x8016_F130, matrix.as_mut_ptr() as u32, actor + 0x4B4);
+    abi_call3!(0x8016_8180, actor + DaRotBarnar::OFFSET_UNK_430, 0, matrix.as_mut_ptr() as u32);
+    abi_call2!(0x8016_F130, matrix.as_mut_ptr() as u32, actor + DaRotBarnar::OFFSET_UNK_4B4);
 }
 
 /// Rebuilds the fire cannon's `0xA4`-stride collision array.
@@ -604,11 +608,11 @@ pub unsafe fn fn_8072bea0(actor: usize) {
 /// # Confidence
 /// high - the variant mask, table and stride are literal.
 pub unsafe fn fn_8072bf60(actor: usize) {
-    let variant = (platform::read_u32(actor + 4) & 7) as usize;
+    let variant = (FBase::at(actor).params() & 7) as usize;
     let count = platform::read_u32(crate::platform::rel(0x807C_D4A0) + variant * 4) as i32;
-    platform::write_u32(actor + 0x4CC, count as u32);
+    DaRotBarnar::at(actor).set_unk_4cc(count as u32);
 
-    let mut record = actor + 0x4D4;
+    let mut record = actor + DaRotBarnar::OFFSET_UNK_4D4;
     let mut index = 0;
     while index < count {
         abi_call3!(0x8008_C3E0, record, actor, crate::platform::rel(0x807C_D448u32));
@@ -650,6 +654,8 @@ pub unsafe fn fn_8072bf60(actor: usize) {
 /// high - both `qr3` loads are u16 (GQR3 = 0x00050005); every call, constant and
 /// matrix argument is literal.
 pub unsafe fn fn_8072bc40(this: usize) {
+    let base_actor = DBaseActor::at(this);
+    let rot_barnar = DaRotBarnar::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_D480));
     let eight = platform::read_f32(crate::platform::rel(0x807C_D484));
     let minus_eight = platform::read_f32(crate::platform::rel(0x807C_D488));
@@ -659,14 +665,14 @@ pub unsafe fn fn_8072bc40(this: usize) {
     // observed: a 3-float position and a 3-halfword angle triple are passed to
     // 0x80064AF0 in place; the helper rewrites both in the stack slots.
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut angle3 = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -715,26 +721,26 @@ pub unsafe fn fn_8072bc40(this: usize) {
         out
     );
 
-    abi_call2!(0x8016_A170, this + 0x3F0, out);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
+    abi_call2!(0x8016_A170, this + DaRotBarnar::OFFSET_UNK_3F0, out);
+    abi_call2!(0x8016_A150, this + DaRotBarnar::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaRotBarnar::OFFSET_UNK_3F0, 0);
     crate::platform::in_frame(crate::platform::rel(0x8072_C180u32), || fn_8072c180(this));
 
     // observed: the second mount uses the radial offset (0.0, 13.0).
     let mut radial = crate::platform::GuestLocal::new( [zero, thirteen, zero]);
-    let angle = if platform::read_u32(this + 0x4D0) == 0 {
-        platform::read_u16(this + 0x4A0) as i16 as i32
+    let angle = if rot_barnar.unk_4d0() == 0 {
+        rot_barnar.unk_4a0() as i16 as i32
     } else {
-        (platform::read_u16(this + 0x4A0) as i16 as i32) - 0x8000
+        (rot_barnar.unk_4a0() as i16 as i32) - 0x8000
     } as u16;
     let radians = angle as f32 * inverse256;
     let cosine = f32_of_f32(0x8023_7C40, radians);
     let sine = f32_of_f32(0x8023_7BD0, radians);
     let offset_x = radial[0];
     let offset_y = radial[1];
-    radial[0] = platform::read_f32(this + 0x4A8) + (offset_x * cosine - offset_y * sine);
-    radial[1] = platform::read_f32(this + 0x4AC) + (offset_x * sine + offset_y * cosine);
-    radial[2] = platform::read_f32(this + 0x4B0);
+    radial[0] = rot_barnar.unk_4a8() + (offset_x * cosine - offset_y * sine);
+    radial[1] = rot_barnar.unk_4ac() + (offset_x * sine + offset_y * cosine);
+    radial[2] = rot_barnar.unk_4b0();
     abi_call3!(
         0x8006_4AF0,
         radial.as_mut_ptr() as usize,
@@ -750,9 +756,9 @@ pub unsafe fn fn_8072bc40(this: usize) {
     );
     half[0] = angle;
     abi_call2!(0x8016_EEF0, out, half.as_mut_ptr() as usize);
-    abi_call2!(0x8016_A170, this + 0x430, out);
-    abi_call2!(0x8016_A150, this + 0x430, this + 0x4C0);
-    abi_call2!(0x8016_A1A0, this + 0x430, 0);
+    abi_call2!(0x8016_A170, this + DaRotBarnar::OFFSET_UNK_430, out);
+    abi_call2!(0x8016_A150, this + DaRotBarnar::OFFSET_UNK_430, this + DaRotBarnar::OFFSET_UNK_4C0);
+    abi_call2!(0x8016_A1A0, this + DaRotBarnar::OFFSET_UNK_430, 0);
     crate::platform::in_frame(crate::platform::rel(0x8072_BEA0u32), || fn_8072bea0(this));
 }
 
@@ -785,12 +791,15 @@ pub unsafe fn fn_8072bc40(this: usize) {
 /// at `0x807CD4C0` is read as signed integers (its last word is the `19.0`
 /// float cell, transcribed literally).
 pub unsafe fn fn_8072c000(this: usize) {
+    let rot_barnar = DaRotBarnar::at(this);
+    let f_base = FBase::at(this);
+    let base_actor = DBaseActor::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_D480));
     let mut radius = platform::read_f32(crate::platform::rel(0x807C_D4DC));
-    let angle = if platform::read_u32(this + 0x4D0) == 0 {
-        platform::read_u16(this + 0x4A0) as i16 as i32
+    let angle = if rot_barnar.unk_4d0() == 0 {
+        rot_barnar.unk_4a0() as i16 as i32
     } else {
-        (platform::read_u16(this + 0x4A0) as i16 as i32) - 0x8000
+        (rot_barnar.unk_4a0() as i16 as i32) - 0x8000
     } as u16;
     let radians = angle as f32 * platform::read_f32(crate::platform::rel(0x807C_D49C));
     let cosine = f32_of_f32(0x8023_7C40, radians);
@@ -800,23 +809,23 @@ pub unsafe fn fn_8072c000(this: usize) {
     // to float ladder; the index is `(this[4] & 7)` and bit 8 of `this[4]` adds
     // the 0.25 cell at 0x807CD4E0.
     let mut step =
-        platform::read_u32(crate::platform::rel(0x807C_D4C0) + (platform::read_u32(this + 4) & 7) as usize * 4) as i32
+        platform::read_u32(crate::platform::rel(0x807C_D4C0) + (f_base.params() & 7) as usize * 4) as i32
             as f32;
-    if (platform::read_u32(this + 4) >> 8) & 1 != 0 {
+    if (f_base.params() >> 8) & 1 != 0 {
         step += platform::read_f32(crate::platform::rel(0x807C_D4E0));
     }
 
-    let position_x = platform::read_f32(this + 0x4A8);
-    let position_y = platform::read_f32(this + 0x4AC);
-    for record in 0..platform::read_u32(this + 0x4CC) as usize {
+    let position_x = rot_barnar.unk_4a8();
+    let position_y = rot_barnar.unk_4ac();
+    for record in 0..rot_barnar.unk_4cc() as usize {
         let base = this + record * 0xA4;
         platform::write_f32(
             base + 0x4F0,
-            (position_x + (zero * cosine - radius * sine)) - platform::read_f32(this + 0xAC),
+            (position_x + (zero * cosine - radius * sine)) - base_actor.pos().x(),
         );
         platform::write_f32(
             base + 0x4F4,
-            (position_y + (zero * sine + radius * cosine)) - platform::read_f32(this + 0xB0),
+            (position_y + (zero * sine + radius * cosine)) - base_actor.pos().y(),
         );
         radius += step;
     }
@@ -860,20 +869,22 @@ pub unsafe fn fn_8072c000(this: usize) {
 /// the wave-154 prose: the `flip == 0` arm's second range is `(-8, 24, 8, 8)`
 /// and the flipped arm's is `(-8, 8, 8, -8)`.
 pub unsafe fn fn_8072b670(actor: usize) -> u32 {
+    let rot_barnar = DaRotBarnar::at(actor);
+    let base_actor = DBaseActor::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8072_B8D0u32), || fn_8072b8d0(actor));
 
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
     let variant = flags & 0x7;
     let flip = (flags >> 4) & 0x1;
 
-    platform::write_u16(actor + 0x4A0, 0);
-    platform::write_u8(actor + 0x348, 1);
+    rot_barnar.set_unk_4a0(0);
+    DActor::at(actor).set_facing(1);
 
     // observed: 0x807CD46C is 1.0f.
     let one = platform::read_f32(crate::platform::rel(0x807C_D46C));
-    platform::write_f32(actor + 0xDC, one);
-    platform::write_f32(actor + 0xE0, one);
-    platform::write_f32(actor + 0xE4, one);
+    base_actor.scale().set_x(one);
+    base_actor.scale().set_y(one);
+    base_actor.scale().set_z(one);
 
     // 16.0 * (variant + 4), clamped to 128.0, then divided by 64.
     let mut size = platform::read_f32(crate::platform::rel(0x807C_D470)) * (variant + 4) as f32;
@@ -883,11 +894,11 @@ pub unsafe fn fn_8072b670(actor: usize) -> u32 {
     }
     size *= platform::read_f32(crate::platform::rel(0x807C_D478));
 
-    platform::write_f32(actor + 0x4C0, one);
-    platform::write_f32(actor + 0x4C4, size);
-    platform::write_f32(actor + 0x4C8, one);
-    platform::write_f32(actor + 0xB4, platform::read_f32(crate::platform::rel(0x807C_D47C)));
-    platform::write_u32(actor + 0x4D0, flip);
+    rot_barnar.set_unk_4c0(one);
+    rot_barnar.set_unk_4c4(size);
+    rot_barnar.set_unk_4c8(one);
+    base_actor.pos().set_z(platform::read_f32(crate::platform::rel(0x807C_D47C)));
+    rot_barnar.set_unk_4d0(flip);
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_D480));
     let range8 = platform::read_f32(crate::platform::rel(0x807C_D484));
@@ -896,13 +907,13 @@ pub unsafe fn fn_8072b670(actor: usize) -> u32 {
     let range16 = platform::read_f32(crate::platform::rel(0x807C_D470));
 
     if flip == 0 {
-        platform::write_u16(actor + 0x104, 0);
+        platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, 0);
     } else {
-        platform::write_u16(actor + 0x104, 0x8000);
+        platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, 0x8000);
     }
-    platform::write_f32(actor + 0xD0, zero);
-    platform::write_f32(actor + 0xD4, range8);
-    platform::write_f32(actor + 0xD8, zero);
+    base_actor.center_offset().set_x(zero);
+    base_actor.center_offset().set_y(range8);
+    base_actor.center_offset().set_z(zero);
 
     // observed: the first range is identical in both arms.
     call_f64x4_u32x8(
@@ -911,7 +922,7 @@ pub unsafe fn fn_8072b670(actor: usize) -> u32 {
         range16 as f64,
         range8 as f64,
         zero as f64,
-        (actor + 0x11A4) as u32,
+        (actor + DaRotBarnar::OFFSET_UNK_11A4) as u32,
         actor as u32,
         0,
         0,
@@ -927,7 +938,7 @@ pub unsafe fn fn_8072b670(actor: usize) -> u32 {
             range24 as f64,
             range8 as f64,
             range8 as f64,
-            (actor + 0x1288) as u32,
+            (actor + DaRotBarnar::OFFSET_UNK_1288) as u32,
             actor as u32,
             0,
             0,
@@ -943,7 +954,7 @@ pub unsafe fn fn_8072b670(actor: usize) -> u32 {
             range8 as f64,
             range8 as f64,
             minus8 as f64,
-            (actor + 0x1288) as u32,
+            (actor + DaRotBarnar::OFFSET_UNK_1288) as u32,
             actor as u32,
             0,
             0,
@@ -955,26 +966,26 @@ pub unsafe fn fn_8072b670(actor: usize) -> u32 {
     }
 
     crate::platform::in_frame(crate::platform::rel(0x8072_BF60u32), || fn_8072bf60(actor));
-    abi_call1!(0x8007_F900, actor + 0x11A4);
-    abi_call2!(0x8007_FD80, actor + 0x1288, actor + 0x4A0);
-    abi_call1!(0x8007_F900, actor + 0x1288);
+    abi_call1!(0x8007_F900, actor + DaRotBarnar::OFFSET_UNK_11A4);
+    abi_call2!(0x8007_FD80, actor + DaRotBarnar::OFFSET_UNK_1288, actor + DaRotBarnar::OFFSET_UNK_4A0);
+    abi_call1!(0x8007_F900, actor + DaRotBarnar::OFFSET_UNK_1288);
 
     // observed: the three callback words are written after the collision
     // rebuild, so that pass still sees the old (null) slots.
-    platform::write_u32(actor + 0x12D4, crate::platform::rel(0x8073_BF40));
-    platform::write_u32(actor + 0x12D8, crate::platform::rel(0x8073_BF30));
-    platform::write_u32(actor + 0x12DC, crate::platform::rel(0x8073_BF50));
+    rot_barnar.set_unk_12d4(crate::platform::rel(0x8073_BF40));
+    rot_barnar.set_unk_12d8(crate::platform::rel(0x8073_BF30));
+    rot_barnar.set_unk_12dc(crate::platform::rel(0x8073_BF50));
 
-    abi_call2!(0x8016_A000, actor + 0x3F0, actor + 0x136C);
-    abi_call3!(0x8016_7B60, actor + 0x474, 0, 0);
+    abi_call2!(0x8016_A000, actor + DaRotBarnar::OFFSET_UNK_3F0, actor + DaRotBarnar::OFFSET_UNK_136C);
+    abi_call3!(0x8016_7B60, actor + DaRotBarnar::OFFSET_UNK_474, 0, 0);
     // observed: the frame argument is `lfs f1,36(r31)` = 0x807CD46C = 1.0f.
     call_f32_u32x2(
         0x8016_9F80,
         one,
-        (actor + 0x430) as u32,
-        (actor + 0x474) as u32,
+        (actor + DaRotBarnar::OFFSET_UNK_430) as u32,
+        (actor + DaRotBarnar::OFFSET_UNK_474) as u32,
     );
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0918));
+    vmethod1(actor + DaRotBarnar::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_0918));
     1
 }
 

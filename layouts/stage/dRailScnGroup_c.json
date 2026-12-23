@@ -1,0 +1,28 @@
+{
+  "name": "dRailScnGroup_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cc",
+      "evidence": "accessed as u32 in rail_scn_group.rs"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc",
+      "evidence": "accessed as u32 in rail_scn_group.rs"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4",
+      "evidence": "accessed as u32 in rail_scn_group.rs"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState, DBaseActor, DaRemoDoor};
 use crate::game::bases::*;
 
 
@@ -66,7 +67,7 @@ pub unsafe fn fn_80728550(actor: usize) {
         // export loses the result register (`extraout_var`).
         let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
         if value > 0x1FFF {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_06D8));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_06D8));
         }
     }
 }
@@ -95,7 +96,7 @@ pub unsafe fn fn_80728550(actor: usize) {
 /// high - the cue id, the packer and the manager global are literal.
 pub unsafe fn fn_807285d0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -132,11 +133,11 @@ pub unsafe fn fn_807285d0(actor: usize) {
 /// medium - the arithmetic, the clamp and both guards are literal; the role of
 /// `0x800B5C50` is inferred.
 pub unsafe fn fn_80728630(actor: usize) {
-    let mut angle = (platform::read_u16(actor + 0x102) as i16).wrapping_add(0x400);
+    let mut angle = ((DBaseActor::at(actor).angle().y() as u16) as i16).wrapping_add(0x400);
     if angle < 0 {
         angle = -0x8000;
     }
-    platform::write_u16(actor + 0x102, angle as u16);
+    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 2, angle as u16);
 
     if angle == -0x8000 {
         let index = platform::read_u32(0x8042_9CA4) as usize;
@@ -145,7 +146,7 @@ pub unsafe fn fn_80728630(actor: usize) {
             // unknown: same halfword result as in fn_80728550.
             let value = (abi_call1!(0x800B_5C50, pad) >> 16) as u16 as i16;
             if value < 0x1001 {
-                vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_0718));
+                vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0718));
             }
         }
     }
@@ -174,7 +175,7 @@ pub unsafe fn fn_80728630(actor: usize) {
 /// high - body is byte-for-byte [`fn_807285d0`] with a different cue id.
 pub unsafe fn fn_807286e0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -217,10 +218,10 @@ pub unsafe fn fn_80728260() -> usize {
         // observed: Ghidra prints `func_0x80066fc0()` with no argument; the
         // sibling constructors pass the new object as `this`.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_B380));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8080_B380));
+        abi_call1!(0x8006_9020, actor + DaRemoDoor::OFFSET_UNK_3D0);
+        DaRemoDoor::at(actor as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaRemoDoor::OFFSET_UNK_3F0);
     }
     actor
 }
@@ -255,7 +256,7 @@ pub unsafe fn fn_80728260() -> usize {
 pub unsafe fn fn_807282d0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaRemoDoor::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -268,21 +269,21 @@ pub unsafe fn fn_807282d0(actor: usize) {
         crate::platform::rel(0x8080_B368u32),
         crate::platform::rel(0x8080_B354u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaRemoDoor::at(actor).set_unk_3ec(resource);
 
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_B374u32));
+    binding[0] = abi_call2!(0x8023_9E30, actor + DaRemoDoor::OFFSET_UNK_3EC, crate::platform::rel(0x8080_B374u32));
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaRemoDoor::OFFSET_UNK_3F0,
         binding.as_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaRemoDoor::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaRemoDoor::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaRemoDoor::OFFSET_UNK_3D0);
 }
 
 /// Releases the `0x5F8`-byte `remo_lift_soroban` actor.

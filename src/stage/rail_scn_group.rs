@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DRailScnGroup};
 use crate::game::actor::*;
 
 
@@ -42,6 +43,7 @@ use crate::game::actor::*;
 /// high for the stores; medium for the vtable's class identity (no RTTI name
 /// is available in the image).
 pub unsafe fn fn_8000f460(this: usize, a: u32, b: u32, c: u32) -> u32 {
+    let rail_scn_group = DRailScnGroup::at(this);
     // observed 0x8000F474: `bl 0x80258710` with r4..r6 still holding the
     // incoming arguments.
     call4(FN_80258710, this as u32, a, b, c);
@@ -52,8 +54,8 @@ pub unsafe fn fn_8000f460(this: usize, a: u32, b: u32, c: u32) -> u32 {
     // observed 0x8000F488..0x8000F490:
     //   oris  r0,r0,0x2000      ; set   0x20000000
     //   rlwinm r0,r0,0,2,0      ; clear 0x40000000
-    let flags = platform::read_u32(this + 0xCC);
-    platform::write_u32(this + 0xCC, (flags & 0xBFFF_FFFF) | 0x2000_0000);
+    let flags = rail_scn_group.unk_cc();
+    rail_scn_group.set_unk_cc((flags & 0xBFFF_FFFF) | 0x2000_0000);
 
     this as u32
 }
@@ -174,7 +176,8 @@ pub unsafe fn fn_8000f570(
     _param_3: u32,
     vtable_owner: usize,
 ) {
-    let flags = platform::read_u32(this + 0xCC);
+    let rail_scn_group = DRailScnGroup::at(this);
+    let flags = rail_scn_group.unk_cc();
 
     // observed: `param_2 < 9 && ((1 << (param_2 - 1)) & flags) != 0`.
     // The PowerPC `slw` masks the count to six bits; a count >= 32 yields zero.
@@ -185,7 +188,7 @@ pub unsafe fn fn_8000f570(
     if already_set {
         return;
     }
-    if platform::read_u32(this + 0xE4) == 0 {
+    if rail_scn_group.unk_e4() == 0 {
         return;
     }
 
@@ -220,8 +223,8 @@ pub unsafe fn fn_8000f570(
         block.addr(),
     );
 
-    let count = platform::read_u32(this + 0xE4);
-    let array = platform::read_u32(this + 0xDC) as usize;
+    let count = rail_scn_group.unk_e4();
+    let array = rail_scn_group.unk_dc() as usize;
 
     let mut index: u32 = 0;
     let mut offset: u32 = 0;

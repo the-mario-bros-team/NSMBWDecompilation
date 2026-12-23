@@ -1,0 +1,490 @@
+{
+  "name": "daIceCube_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in ice_cube.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in ice_cube.rs (sub-object)"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_438",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_440",
+      "evidence": "address taken in ice_cube.rs (sub-object)"
+    },
+    {
+      "offset": 1116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_45c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_460",
+      "evidence": "address taken in ice_cube.rs (sub-object)"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_544",
+      "evidence": "accessed as f32 in ice_cube.rs"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_548",
+      "evidence": "accessed as f32 in ice_cube.rs"
+    },
+    {
+      "offset": 1356,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_54c",
+      "evidence": "accessed as f32 in ice_cube.rs"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_550",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_554",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1372,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_55c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_560",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1380,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_564",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_568",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_56c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1664,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_680",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1668,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_684",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1672,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_688",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1680,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_690",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1956,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7a4",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1960,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7a8",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1964,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7ac",
+      "evidence": "accessed as u8 in ice_cube.rs"
+    },
+    {
+      "offset": 1965,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7ad",
+      "evidence": "accessed as u8 in ice_cube.rs"
+    },
+    {
+      "offset": 1968,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b0",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1972,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b4",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b8",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7bc",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c0",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1988,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c4",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 1992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c8",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8dc",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2272,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8e0",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8e4",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8e8",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2284,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8ec",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a00",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a04",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a08",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a0c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a10",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b24",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b28",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b2c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2864,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b30",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 2868,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b34",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c48",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c4c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c50",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c54",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c58",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d6c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3440,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d70",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3444,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d74",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3448,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d78",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d7c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3456,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d80",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3460,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d84",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3464,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d88",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d8c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d90",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d94",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d98",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    },
+    {
+      "offset": 3484,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d9c",
+      "evidence": "accessed as u32 in ice_cube.rs"
+    }
+  ]
+}

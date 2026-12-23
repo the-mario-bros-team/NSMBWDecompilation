@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaYoganIntermittent, FBase};
 use crate::game::bases::*;
 
 
@@ -32,12 +33,13 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - every offset and both constants are literal.
 pub unsafe fn fn_807a2530(actor: usize) {
-    abi_call1!(0x8008_C380, actor + 0x148);
-    platform::write_u32(actor + 0x16C, platform::read_u32(crate::platform::rel(0x807D_03AC)));
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
+    yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03AC)));
     let zero = platform::read_u32(crate::platform::rel(0x807D_0388));
-    platform::write_u32(actor + 0x170, zero);
-    platform::write_u32(actor + 0xE0, zero);
-    platform::write_u32(actor + 0x49C, 0x3C);
+    yogan_intermittent.set_unk_170(zero);
+    platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, zero);
+    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_49C, 0x3C);
 }
 
 /// Counts the firepillar's rising timer down and switches state at zero.
@@ -64,11 +66,12 @@ pub unsafe fn fn_807a2530(actor: usize) {
 /// # Confidence
 /// high - the timer, the sound id and the state pointer are literal.
 pub unsafe fn fn_807a25a0(actor: usize) {
-    let timer = platform::read_i32(actor + 0x49C) - 1;
-    platform::write_i32(actor + 0x49C, timer);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    let timer = yogan_intermittent.unk_49c() - 1;
+    yogan_intermittent.set_unk_49c(timer);
     if timer == 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -76,7 +79,7 @@ pub unsafe fn fn_807a25a0(actor: usize) {
             position.as_mut_ptr() as u32,
             0
         );
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2FA0));
+        vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_2FA0));
     }
 }
 
@@ -105,13 +108,14 @@ pub unsafe fn fn_807a25a0(actor: usize) {
 /// # Confidence
 /// high - every offset and both constants are literal.
 pub unsafe fn fn_807a2630(actor: usize) {
-    abi_call1!(0x8008_C380, actor + 0x148);
-    platform::write_u32(actor + 0x16C, platform::read_u32(crate::platform::rel(0x807D_03AC)));
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
+    yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03AC)));
     let zero = platform::read_u32(crate::platform::rel(0x807D_0388));
-    platform::write_u32(actor + 0x170, zero);
-    platform::write_u32(actor + 0xE0, zero);
-    platform::write_u32(actor + 0x49C, 0x96);
-    platform::write_u16(actor + 0x4B8, 0);
+    yogan_intermittent.set_unk_170(zero);
+    platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, zero);
+    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_49C, 0x96);
+    yogan_intermittent.set_unk_4b8(0);
 }
 
 /// Counts the firepillar's falling timer down and switches state at zero.
@@ -138,11 +142,12 @@ pub unsafe fn fn_807a2630(actor: usize) {
 /// # Confidence
 /// high - the body is byte-for-byte the same shape as [`fn_807a25a0`].
 pub unsafe fn fn_807a26a0(actor: usize) {
-    let timer = platform::read_i32(actor + 0x49C) - 1;
-    platform::write_i32(actor + 0x49C, timer);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    let timer = yogan_intermittent.unk_49c() - 1;
+    yogan_intermittent.set_unk_49c(timer);
     if timer == 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
             0x8019_8C30,
             platform::read_u32(0x8042_9D60),
@@ -150,7 +155,7 @@ pub unsafe fn fn_807a26a0(actor: usize) {
             position.as_mut_ptr() as u32,
             0
         );
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2FA0));
+        vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_2FA0));
     }
 }
 
@@ -178,13 +183,13 @@ pub unsafe fn fn_807a26a0(actor: usize) {
 /// # Confidence
 /// high - the clip name and every constant are literal.
 pub unsafe fn fn_807a2730(actor: usize) {
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8081_C2B0u32));
-    platform::write_u32(actor + 0x468, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaYoganIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x8081_C2B0u32));
+    DaYoganIntermittent::at(actor).set_unk_468(clip);
     let mut clip_arg = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x46C,
-        actor + 0x3F0,
+        actor + DaYoganIntermittent::OFFSET_UNK_46C,
+        actor + DaYoganIntermittent::OFFSET_UNK_3F0,
         clip_arg.as_mut_ptr() as u32,
         0,
         0
@@ -192,13 +197,13 @@ pub unsafe fn fn_807a2730(actor: usize) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807D_037C)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x46C) as u32,
+        (actor + DaYoganIntermittent::OFFSET_UNK_3F0) as u32,
+        (actor + DaYoganIntermittent::OFFSET_UNK_46C) as u32,
     );
     let start = platform::read_u32(crate::platform::rel(0x807D_0300));
-    platform::write_u32(actor + 0x4A8, start);
-    platform::write_u32(actor + 0x4A0, start);
-    platform::write_u32(actor + 0xE0, platform::read_u32(crate::platform::rel(0x807D_0388)));
+    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_4A8, start);
+    platform::write_u32(actor + DaYoganIntermittent::OFFSET_UNK_4A0, start);
+    platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, platform::read_u32(crate::platform::rel(0x807D_0388)));
 }
 
 /// Raises the firepillar until it reaches the ceiling constant.
@@ -225,12 +230,13 @@ pub unsafe fn fn_807a2730(actor: usize) {
 /// # Confidence
 /// high - the constant, the clamp and the state pointer are literal.
 pub unsafe fn fn_807a27d0(actor: usize) {
-    let value = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
-    platform::write_f32(actor + 0xE0, value);
+    let base_actor = DBaseActor::at(actor);
+    let value = base_actor.scale().y() + DaYoganIntermittent::at(actor).unk_4a0();
+    base_actor.scale().set_y(value);
     if platform::read_f32(crate::platform::rel(0x807D_0324)) <= value {
         let ceiling = platform::read_f32(crate::platform::rel(0x807D_0324));
-        platform::write_f32(actor + 0xE0, ceiling);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2FE0));
+        base_actor.scale().set_y(ceiling);
+        vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_2FE0));
     }
     fn_807a2410(actor);
 }
@@ -261,10 +267,13 @@ pub unsafe fn fn_807a27d0(actor: usize) {
 /// # Confidence
 /// high - both effect strings, the phase bytes and every constant are literal.
 pub unsafe fn fn_807a2ac0(actor: usize) {
-    vmethod0(actor + 0x3F0, 0x1C);
+    let base_actor = DBaseActor::at(actor);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    let actor_view = DActor::at(actor);
+    vmethod0(actor + DaYoganIntermittent::OFFSET_UNK_3F0, 0x1C);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
@@ -274,45 +283,43 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
         0
     );
 
-    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    let first_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_4C4) + 0xA0);
     abi_call6!(
         first_method,
-        actor + 0x4C4,
+        actor + DaYoganIntermittent::OFFSET_UNK_4C4,
         crate::platform::rel(0x8081_C630u32), // observed: "Wm_ob_firespillar01"
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
-    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    let second_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_5EC) + 0xA0);
     abi_call6!(
         second_method,
-        actor + 0x5EC,
+        actor + DaYoganIntermittent::OFFSET_UNK_5EC,
         crate::platform::rel(0x8081_C61Cu32), // observed: "Wm_ob_firespillar02"
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
 
     fn_807a24e0(actor);
-    let height = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
-    platform::write_f32(actor + 0xE0, height);
+    let height = base_actor.scale().y() + yogan_intermittent.unk_4a0();
+    base_actor.scale().set_y(height);
 
     let limit = platform::read_f32(
-        crate::platform::rel(0x807D_0338) + ((platform::read_u32(actor + 4) >> 10) & 0x1C) as usize,
+        crate::platform::rel(0x807D_0338) + ((FBase::at(actor).params() >> 10) & 0x1C) as usize,
     );
-    if platform::read_u32(actor + 0x360) == 1 {
+    if actor_view.action_state() == 1 {
         if limit - platform::read_f32(crate::platform::rel(0x807D_03B4)) <= height {
-            platform::write_u32(actor + 0x360, 2);
-            platform::write_f32(
-                actor + 0x4A8,
-                platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308)),
+            actor_view.set_action_state(2);
+            yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308)),
             );
         }
-    } else if platform::read_u32(actor + 0x360) == 2 && limit <= height {
-        platform::write_f32(actor + 0xE0, limit);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_3060));
+    } else if actor_view.action_state() == 2 && limit <= height {
+        base_actor.scale().set_y(limit);
+        vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_3060));
     }
     fn_807a2410(actor);
 }
@@ -342,29 +349,30 @@ pub unsafe fn fn_807a2ac0(actor: usize) {
 /// # Confidence
 /// high - the two effect names, the sound id and the clamp are literal.
 pub unsafe fn fn_807a2ee0(actor: usize) {
-    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    let base_actor = DBaseActor::at(actor);
+    let first_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_4C4) + 0xA0);
     abi_call6!(
         first_method,
-        actor + 0x4C4,
+        actor + DaYoganIntermittent::OFFSET_UNK_4C4,
         crate::platform::rel(0x8081_C630u32),
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
-    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    let second_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_5EC) + 0xA0);
     abi_call6!(
         second_method,
-        actor + 0x5EC,
+        actor + DaYoganIntermittent::OFFSET_UNK_5EC,
         crate::platform::rel(0x8081_C61Cu32),
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
@@ -375,13 +383,13 @@ pub unsafe fn fn_807a2ee0(actor: usize) {
     );
 
     fn_807a24e0(actor);
-    let height = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
-    platform::write_f32(actor + 0xE0, height);
+    let height = base_actor.scale().y() + DaYoganIntermittent::at(actor).unk_4a0();
+    base_actor.scale().set_y(height);
     fn_807a2410(actor);
 
     if height <= platform::read_f32(crate::platform::rel(0x807D_0388)) {
-        platform::write_u32(actor + 0xE0, platform::read_u32(crate::platform::rel(0x807D_0388)));
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_2F60));
+        platform::write_u32(actor + DBaseActor::OFFSET_SCALE + 4, platform::read_u32(crate::platform::rel(0x807D_0388)));
+        vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_2F60));
     }
 }
 
@@ -418,44 +426,46 @@ pub unsafe fn fn_807a2ee0(actor: usize) {
 /// comparison directions were re-checked against the raw `bc` BO/BI fields
 /// (`4,1` = `ble`, `4,0` = `bge`).
 pub unsafe fn fn_807a28b0(actor: usize) {
-    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    let base_actor = DBaseActor::at(actor);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    let first_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_4C4) + 0xA0);
     abi_call6!(
         first_method,
-        actor + 0x4C4,
+        actor + DaYoganIntermittent::OFFSET_UNK_4C4,
         crate::platform::rel(0x8081_C630u32), // observed: "Wm_ob_firespillar01"
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
-    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    let second_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_5EC) + 0xA0);
     abi_call6!(
         second_method,
-        actor + 0x5EC,
+        actor + DaYoganIntermittent::OFFSET_UNK_5EC,
         crate::platform::rel(0x8081_C61Cu32), // observed: "Wm_ob_firespillar02"
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
 
     // observed: f31 and f30 hold the pre-call height and step; the gate below
     // tests the step that 0x807A24E0 produced.
-    let old_height = platform::read_f32(actor + 0xE0);
-    let old_step = platform::read_f32(actor + 0x4A0);
+    let old_height = base_actor.scale().y();
+    let old_step = yogan_intermittent.unk_4a0();
     fn_807a24e0(actor);
-    let step = platform::read_f32(actor + 0x4A0);
-    let height = platform::read_f32(actor + 0xE0) + step;
-    platform::write_f32(actor + 0xE0, height);
+    let step = yogan_intermittent.unk_4a0();
+    let height = base_actor.scale().y() + step;
+    base_actor.scale().set_y(height);
 
     if step == platform::read_f32(crate::platform::rel(0x807D_0388)) {
         if old_step > platform::read_f32(crate::platform::rel(0x807D_0388)) {
-            platform::write_f32(actor + 0x4A8, -platform::read_f32(crate::platform::rel(0x807D_0300)));
+            yogan_intermittent.set_unk_4a8(-platform::read_f32(crate::platform::rel(0x807D_0300)));
         } else if old_step < platform::read_f32(crate::platform::rel(0x807D_0388)) {
-            let counter = platform::read_i32(actor + 0x4BC) - 1;
-            platform::write_i32(actor + 0x4BC, counter);
+            let counter = yogan_intermittent.unk_4bc() - 1;
+            yogan_intermittent.set_unk_4bc(counter);
             let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+            abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
@@ -463,22 +473,22 @@ pub unsafe fn fn_807a28b0(actor: usize) {
                 position.as_mut_ptr() as u32,
                 0
             );
-            platform::write_f32(actor + 0x4A8, platform::read_f32(crate::platform::rel(0x807D_0300)));
+            yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0300)));
         }
     }
 
     let threshold = platform::read_f32(crate::platform::rel(0x807D_0324));
     if threshold <= old_height || height < threshold {
         if threshold < old_height && height <= threshold {
-            platform::write_f32(actor + 0x4A8, platform::read_f32(crate::platform::rel(0x807D_0388)));
+            yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0388)));
         }
     } else {
-        platform::write_f32(actor + 0x4A8, platform::read_f32(crate::platform::rel(0x807D_0388)));
+        yogan_intermittent.set_unk_4a8(platform::read_f32(crate::platform::rel(0x807D_0388)));
     }
 
-    if platform::read_i32(actor + 0x4BC) < 1 {
-        let method = ptr_at(ptr_at(actor + 0x394) + 0x18);
-        abi_call2!(method, actor + 0x394, crate::platform::rel(0x8083_3020u32));
+    if yogan_intermittent.unk_4bc() < 1 {
+        let method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_394) + 0x18);
+        abi_call2!(method, actor + DaYoganIntermittent::OFFSET_UNK_394, crate::platform::rel(0x8083_3020u32));
     }
 }
 
@@ -523,31 +533,33 @@ pub unsafe fn fn_807a28b0(actor: usize) {
 /// same expression already used by [`fn_807a2ac0`] for the same table; the
 /// export's `unaff_GQR0`/`ldexpf` text is only the compiler's `psq_l` bracket.
 pub unsafe fn fn_807a2ca0(actor: usize) {
-    vmethod0(actor + 0x3F0, 0x1C);
+    let base_actor = DBaseActor::at(actor);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    vmethod0(actor + DaYoganIntermittent::OFFSET_UNK_3F0, 0x1C);
 
-    let first_method = ptr_at(ptr_at(actor + 0x4C4) + 0xA0);
+    let first_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_4C4) + 0xA0);
     abi_call6!(
         first_method,
-        actor + 0x4C4,
+        actor + DaYoganIntermittent::OFFSET_UNK_4C4,
         crate::platform::rel(0x8081_C630u32), // observed: "Wm_ob_firespillar01"
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
-    let second_method = ptr_at(ptr_at(actor + 0x5EC) + 0xA0);
+    let second_method = ptr_at(ptr_at(actor + DaYoganIntermittent::OFFSET_UNK_5EC) + 0xA0);
     abi_call6!(
         second_method,
-        actor + 0x5EC,
+        actor + DaYoganIntermittent::OFFSET_UNK_5EC,
         crate::platform::rel(0x8081_C61Cu32), // observed: "Wm_ob_firespillar02"
         0,
-        actor + 0x4AC,
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC,
         0,
         0
     );
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call5!(
         0x8019_9390,
         platform::read_u32(0x8042_9D60),
@@ -559,36 +571,36 @@ pub unsafe fn fn_807a2ca0(actor: usize) {
 
     // observed: the two heights and the two steps are sampled across the
     // `0x807A24E0` call, so the pre-call copies stay in f31/f30.
-    let previous_height = platform::read_f32(actor + 0xE0);
-    let previous_step = platform::read_f32(actor + 0x4A0);
+    let previous_height = base_actor.scale().y();
+    let previous_step = yogan_intermittent.unk_4a0();
     fn_807a24e0(actor);
-    let height = platform::read_f32(actor + 0xE0) + platform::read_f32(actor + 0x4A0);
-    platform::write_f32(actor + 0xE0, height);
+    let height = base_actor.scale().y() + yogan_intermittent.unk_4a0();
+    base_actor.scale().set_y(height);
 
     let zero = platform::read_f32(crate::platform::rel(0x807D_0388));
     let step_unit = platform::read_f32(crate::platform::rel(0x807D_0318)) * platform::read_f32(crate::platform::rel(0x807D_0308));
-    if zero == platform::read_f32(actor + 0x4A0) {
+    if zero == yogan_intermittent.unk_4a0() {
         if previous_step > zero {
-            platform::write_f32(actor + 0x4A8, -step_unit);
-            let count = platform::read_i32(actor + 0x4BC);
-            platform::write_i32(actor + 0x4BC, count - 1);
+            yogan_intermittent.set_unk_4a8(-step_unit);
+            let count = yogan_intermittent.unk_4bc();
+            yogan_intermittent.set_unk_4bc(count - 1);
         } else if previous_step < zero {
-            platform::write_f32(actor + 0x4A8, step_unit);
+            yogan_intermittent.set_unk_4a8(step_unit);
         }
     }
 
     let limit = platform::read_f32(
-        crate::platform::rel(0x807D_0338) + ((platform::read_u32(actor + 4) >> 10) & 0x1C) as usize,
+        crate::platform::rel(0x807D_0338) + ((FBase::at(actor).params() >> 10) & 0x1C) as usize,
     );
     if previous_height < limit && height >= limit {
-        platform::write_f32(actor + 0x4A8, zero);
+        yogan_intermittent.set_unk_4a8(zero);
     }
     if previous_height > limit && height <= limit {
-        platform::write_f32(actor + 0x4A8, zero);
+        yogan_intermittent.set_unk_4a8(zero);
     }
 
-    if platform::read_i32(actor + 0x4BC) < 1 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8083_30A0));
+    if yogan_intermittent.unk_4bc() < 1 {
+        vmethod1(actor + DaYoganIntermittent::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8083_30A0));
     }
     fn_807a2410(actor);
 }
@@ -758,9 +770,10 @@ pub unsafe fn fn_807a3850(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - both resource strings, the pane name and every offset are literal.
 pub unsafe fn fn_807a1fc0(actor: usize) {
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaYoganIntermittent::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -772,34 +785,34 @@ pub unsafe fn fn_807a1fc0(actor: usize) {
         crate::platform::rel(0x8081_C28Cu32), // observed: "g3d/firepillar.brres"
         crate::platform::rel(0x8081_C2A4u32)  // observed: "firepillar"
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    yogan_intermittent.set_unk_3ec(resource);
 
-    let pane = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8081_C2A4u32));
+    let pane = abi_call2!(0x8023_9E30, actor + DaYoganIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x8081_C2A4u32));
     let mut binding = crate::platform::GuestLocal::new( [pane]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaYoganIntermittent::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaYoganIntermittent::OFFSET_UNK_3D0,
         0x224,
         1,
         0
     );
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8081_C2B0u32));
-    platform::write_u32(actor + 0x468, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaYoganIntermittent::OFFSET_UNK_3EC, crate::platform::rel(0x8081_C2B0u32));
+    yogan_intermittent.set_unk_468(clip);
     let mut model = crate::platform::GuestLocal::new( pane);
     let mut clip_arg = crate::platform::GuestLocal::new( clip);
     abi_call6!(
         0x8016_7420,
-        actor + 0x46C,
+        actor + DaYoganIntermittent::OFFSET_UNK_46C,
         (model.as_mut_ptr() as *mut u32) as u32,
         (clip_arg.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x3D0,
+        actor + DaYoganIntermittent::OFFSET_UNK_3D0,
         0,
         1
     );
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, actor + DaYoganIntermittent::OFFSET_UNK_3D0);
 }
 
 /// Rebuilds the firepillar transform and updates its effect anchor.
@@ -828,15 +841,16 @@ pub unsafe fn fn_807a1fc0(actor: usize) {
 /// high - the position/rotation copies, all four matrix calls and the final
 /// delegate are explicit.
 pub unsafe fn fn_807a2320(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -849,19 +863,19 @@ pub unsafe fn fn_807a2320(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut rot_y = crate::platform::GuestLocal::new( rotation[1]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, (rot_y.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, (rot_y.as_mut_ptr() as *mut u16) as u32);
     let mut rot_x = crate::platform::GuestLocal::new( rotation[0]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, (rot_x.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, (rot_x.as_mut_ptr() as *mut u16) as u32);
     let mut rot_z = crate::platform::GuestLocal::new( rotation[2]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, (rot_z.as_mut_ptr() as *mut u16) as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, (rot_z.as_mut_ptr() as *mut u16) as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    abi_call2!(0x8016_A170, actor + DaYoganIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaYoganIntermittent::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaYoganIntermittent::OFFSET_UNK_3F0, 0);
     crate::platform::in_frame(crate::platform::rel(0x807A_2450u32), || fn_807a2450(actor));
 }
 
@@ -889,12 +903,13 @@ pub unsafe fn fn_807a2320(actor: usize) {
 /// # Confidence
 /// high - the three constants and the two products are literal.
 pub unsafe fn fn_807a2410(actor: usize) {
-    let height = platform::read_f32(actor + 0x498);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    let height = yogan_intermittent.unk_498();
     let scale = platform::read_f32(crate::platform::rel(0x807D_039C)) * (platform::read_f32(crate::platform::rel(0x807D_03A0)) * height);
-    platform::write_u32(actor + 0x164, platform::read_u32(crate::platform::rel(0x807D_0388)));
-    platform::write_u32(actor + 0x16C, platform::read_u32(crate::platform::rel(0x807D_03A4)));
-    platform::write_f32(actor + 0x168, scale);
-    platform::write_f32(actor + 0x170, scale);
+    yogan_intermittent.set_unk_164(platform::read_u32(crate::platform::rel(0x807D_0388)));
+    yogan_intermittent.set_unk_16c(platform::read_u32(crate::platform::rel(0x807D_03A4)));
+    yogan_intermittent.set_unk_168(scale);
+    platform::write_f32(actor + DaYoganIntermittent::OFFSET_UNK_170, scale);
 }
 
 /// Samples the `ef_firepillar` model node and records the burst vector.
@@ -923,7 +938,8 @@ pub unsafe fn fn_807a2410(actor: usize) {
 /// high - the lookup string, the null branch and the transform pair are
 /// literal.
 pub unsafe fn fn_807a2450(actor: usize) {
-    let model = abi_call1!(0x8016_8400, actor + 0x3F0);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    let model = abi_call1!(0x8016_8400, actor + DaYoganIntermittent::OFFSET_UNK_3F0);
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     let node = abi_call2!(
         0x8023_B200,
@@ -940,19 +956,17 @@ pub unsafe fn fn_807a2450(actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     abi_call3!(
         0x8016_8180,
-        actor + 0x3F0,
+        actor + DaYoganIntermittent::OFFSET_UNK_3F0,
         value,
         transform.as_mut_ptr() as u32
     );
     abi_call2!(
         0x8016_F130,
         transform.as_mut_ptr() as u32,
-        actor + 0x4AC
+        actor + DaYoganIntermittent::OFFSET_UNK_4AC
     );
-    platform::write_u32(actor + 0x4B4, platform::read_u32(crate::platform::rel(0x807D_03A8)));
-    platform::write_f32(
-        actor + 0x498,
-        platform::read_f32(actor + 0x4B0) - platform::read_f32(actor + 0xB0),
+    yogan_intermittent.set_unk_4b4(platform::read_u32(crate::platform::rel(0x807D_03A8)));
+    yogan_intermittent.set_unk_498(yogan_intermittent.unk_4b0() - DBaseActor::at(actor).pos().y(),
     );
 }
 
@@ -979,27 +993,28 @@ pub unsafe fn fn_807a2450(actor: usize) {
 /// # Confidence
 /// high - the three comparisons and the two clamps are explicit.
 pub unsafe fn fn_807a24e0(actor: usize) {
-    let mut value = platform::read_f32(actor + 0x4A0);
-    let target = platform::read_f32(actor + 0x4A8);
-    let step = platform::read_f32(actor + 0x4A4);
+    let yogan_intermittent = DaYoganIntermittent::at(actor);
+    let mut value = yogan_intermittent.unk_4a0();
+    let target = yogan_intermittent.unk_4a8();
+    let step = yogan_intermittent.unk_4a4();
     if value < target {
         value += step;
-        platform::write_f32(actor + 0x4A0, value);
+        yogan_intermittent.set_unk_4a0(value);
         if value <= target {
             return;
         }
-        platform::write_f32(actor + 0x4A0, target);
+        yogan_intermittent.set_unk_4a0(target);
         return;
     }
     if value <= target {
         return;
     }
     value -= step;
-    platform::write_f32(actor + 0x4A0, value);
+    yogan_intermittent.set_unk_4a0(value);
     if target <= value {
         return;
     }
-    platform::write_f32(actor + 0x4A0, target);
+    yogan_intermittent.set_unk_4a0(target);
 }
 
 /// Dispatches virtual slot `0x14` on the `0x3F0` interface and returns
@@ -1026,6 +1041,6 @@ pub unsafe fn fn_807a24e0(actor: usize) {
 /// high - the `lwzu` pre-increment, the slot load, the `bctrl` and the
 /// `li r3,1` after the frame restore are literal.
 pub unsafe fn fn_807a2200(this: usize) -> u32 {
-    vmethod0(this + 0x3F0, 0x14);
+    vmethod0(this + DaYoganIntermittent::OFFSET_UNK_3F0, 0x14);
     1
 }

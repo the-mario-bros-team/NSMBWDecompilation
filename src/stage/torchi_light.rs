@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaTorchiLight};
 use crate::game::bases::*;
 
 
@@ -40,10 +41,11 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - both calls and offsets are literal; the slot role is inferred.
 pub unsafe fn fn_80743ba0(actor: usize) {
-    let first = platform::read_u32(actor + 0x460) as usize;
-    abi_call1!(platform::read_u32(first + 0x14) as usize, actor + 0x460);
-    let second = platform::read_u32(actor + 0x434) as usize;
-    abi_call1!(platform::read_u32(second + 0x14) as usize, actor + 0x434);
+    let torchi_light = DaTorchiLight::at(actor);
+    let first = torchi_light.unk_460() as usize;
+    abi_call1!(platform::read_u32(first + 0x14) as usize, actor + DaTorchiLight::OFFSET_UNK_460);
+    let second = torchi_light.unk_434() as usize;
+    abi_call1!(platform::read_u32(second + 0x14) as usize, actor + DaTorchiLight::OFFSET_UNK_434);
 }
 
 
@@ -146,7 +148,7 @@ pub unsafe fn fn_80743dd0(state: usize, free: i32) -> usize {
 /// literal.
 pub unsafe fn fn_80743bf0(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        let sub_object = actor + 0x4A8;
+        let sub_object = actor + DaTorchiLight::OFFSET_UNK_4A8;
         // observed: Ghidra keeps both null tests even though the address is
         // computed and can never be 0.
         platform::write_u32(sub_object, 0x8032_9958);
@@ -154,11 +156,11 @@ pub unsafe fn fn_80743bf0(actor: usize, free: i32) -> usize {
         // observed: the export passes a second word to `0x802D7B20`; every
         // sibling teardown in this file calls it with `delete_flag = 0`.
         abi_call2!(0x802D_7B20, sub_object, 0);
-        abi_call2!(0x8006_9060, actor + 0x48C, 0xFFFF_FFFF);
-        abi_call2!(0x8016_5E70, actor + 0x460, 0xFFFF_FFFF);
-        abi_call2!(0x8016_76A0, actor + 0x434, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, actor + 0x3F0, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, actor + 0x3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + DaTorchiLight::OFFSET_UNK_48C, 0xFFFF_FFFF);
+        abi_call2!(0x8016_5E70, actor + DaTorchiLight::OFFSET_UNK_460, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, actor + DaTorchiLight::OFFSET_UNK_434, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, actor + DaTorchiLight::OFFSET_UNK_3F0, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + DaTorchiLight::OFFSET_UNK_3D0, 0xFFFF_FFFF);
         abi_call2!(0x8006_71B0, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);
@@ -219,7 +221,7 @@ pub unsafe fn fn_80743ef0(interface: usize, object: u32) -> u32 {
 /// high - `lwzu r12,0x5D0(r3)`, `li r5,2`, the slot load and `bctr` are
 /// literal; the export's jump-table warning is the indirect tail branch.
 pub unsafe fn fn_80743920(this: usize, value: u32) -> u32 {
-    vmethod2(this + 0x5D0, 8, value, 2)
+    vmethod2(this + DaTorchiLight::OFFSET_UNK_5D0, 8, value, 2)
 }
 
 /// Builds the `daTorchiLight_c` centre-fire model, torch clip and pane.
@@ -255,11 +257,12 @@ pub unsafe fn fn_80743920(this: usize, value: u32) -> u32 {
 /// were read from the REL at `0x808102DC`/`0x808102F4`/`0x80810300`, and
 /// `0x807CE2F0` reads as `0.0`.
 pub unsafe fn fn_80743790(actor: usize) {
+    let torchi_light = DaTorchiLight::at(actor);
     // unknown: 0x800690C0 opens the actor's resource accessor; 0x80377C48 is
     // the main.dol arena handle and 0x20 the alignment.
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaTorchiLight::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -273,40 +276,40 @@ pub unsafe fn fn_80743790(actor: usize) {
         crate::platform::rel(0x8081_02F4u32), // "center_fire"
         crate::platform::rel(0x8081_02DCu32), // "g3d/center_fire.brres"
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    torchi_light.set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8081_02F4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaTorchiLight::OFFSET_UNK_3EC, crate::platform::rel(0x8081_02F4u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaTorchiLight::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaTorchiLight::OFFSET_UNK_3D0,
         0x32C,
         1,
         0,
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_4BF0, actor + DaTorchiLight::OFFSET_UNK_3F0);
 
     // observed: 0x8023A270 looks up the effect pane by name.
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8081_0300u32));
-    platform::write_u32(actor + 0x430, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaTorchiLight::OFFSET_UNK_3EC, crate::platform::rel(0x8081_0300u32));
+    torchi_light.set_unk_430(clip);
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_value = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x434,
+        actor + DaTorchiLight::OFFSET_UNK_434,
         clip_model.as_mut_ptr() as u32,
         clip_value.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaTorchiLight::OFFSET_UNK_3D0,
         0,
         1,
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x430)]);
+    let mut clip_slot = crate::platform::GuestLocal::new( [torchi_light.unk_430()]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x434,
-        actor + 0x3F0,
+        actor + DaTorchiLight::OFFSET_UNK_434,
+        actor + DaTorchiLight::OFFSET_UNK_3F0,
         clip_slot.as_mut_ptr() as u32,
         0,
         0,
@@ -314,34 +317,34 @@ pub unsafe fn fn_80743790(actor: usize) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_E2F0)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaTorchiLight::OFFSET_UNK_3F0) as u32,
+        (actor + DaTorchiLight::OFFSET_UNK_434) as u32,
     );
 
     // unknown: 0x8023A190 looks up a clip for the second `obj_torch` pane.
-    let torch = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x8081_0300u32));
+    let torch = abi_call2!(0x8023_A190, actor + DaTorchiLight::OFFSET_UNK_3EC, crate::platform::rel(0x8081_0300u32));
     let mut torch_model = crate::platform::GuestLocal::new( [model]);
     let mut torch_value = crate::platform::GuestLocal::new( [torch]);
     abi_call6!(
         0x8016_5C30,
-        actor + 0x460,
+        actor + DaTorchiLight::OFFSET_UNK_460,
         torch_model.as_mut_ptr() as u32,
         torch_value.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaTorchiLight::OFFSET_UNK_3D0,
         0,
         1,
     );
     let mut torch_slot = crate::platform::GuestLocal::new( [torch]);
     abi_call5!(
         0x8016_5FD0,
-        actor + 0x460,
-        actor + 0x3F0,
+        actor + DaTorchiLight::OFFSET_UNK_460,
+        actor + DaTorchiLight::OFFSET_UNK_3F0,
         torch_slot.as_mut_ptr() as u32,
         0,
         0,
     );
-    vmethod1(actor + 0x3F0, 0x18, (actor + 0x460) as u32);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    vmethod1(actor + DaTorchiLight::OFFSET_UNK_3F0, 0x18, (actor + DaTorchiLight::OFFSET_UNK_460) as u32);
+    abi_call1!(0x8006_90E0, actor + DaTorchiLight::OFFSET_UNK_3D0);
 }
 
 /// Rebuilds the model transform at `+0x3F0` from the position at `+0xAC`.
@@ -375,10 +378,11 @@ pub unsafe fn fn_80743790(actor: usize) {
 /// stream, and its meaning is the same unknown vector-adjust helper used by
 /// `fn_806b1970`.
 pub unsafe fn fn_80743af0(this: usize) {
+    let base_actor = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
 
     // unknown: 0x80064AF0 adjusts the vector in place; here the second
@@ -403,9 +407,9 @@ pub unsafe fn fn_80743af0(this: usize) {
 
     // unknown: 0x8016A170 copies the transform into the model holder,
     // 0x8016A150 installs the parent transform and 0x8016A1A0 sets draw mode 0.
-    abi_call2!(0x8016_A170, this + 0x3F0, matrix.as_ptr() as u32);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x3F0, 0u32);
+    abi_call2!(0x8016_A170, this + DaTorchiLight::OFFSET_UNK_3F0, matrix.as_ptr() as u32);
+    abi_call2!(0x8016_A150, this + DaTorchiLight::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaTorchiLight::OFFSET_UNK_3F0, 0u32);
 }
 
 /// Finishes the `daTorchiLight_c` constructor and starts its clip.
@@ -438,8 +442,9 @@ pub unsafe fn fn_80743af0(this: usize) {
 /// are corrected here. The four `stfs` into the parameter-save area are never
 /// reloaded and are dead scratch.
 pub unsafe fn fn_807436c0(this: usize) -> u32 {
+    let actor = DActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8074_3790u32), || fn_80743790(this));
-    fn_80743920(this, (this + 0x48C) as u32);
+    fn_80743920(this, (this + DaTorchiLight::OFFSET_UNK_48C) as u32);
 
     // observed 0x80743700..0x80743720: `[r31+0xC]` = 0x807CE2FC = 96.0 is added
     // to 0x8042BB0C for +0x338/+0x33C; +0x318/+0x31C get 0x807CE304 (128.0) and
@@ -447,17 +452,17 @@ pub unsafe fn fn_807436c0(this: usize) -> u32 {
     let extent_a = 96.0f32 + platform::read_f32(0x8042_BB0C);
     let extent_b = 160.0f32 + platform::read_f32(0x8042_BB08);
 
-    platform::write_f32(this + 0xB4, 500.0); // 0x807CE2F8
-    platform::write_f32(this + 0x318, 128.0); // 0x807CE304
-    platform::write_f32(this + 0x31C, 128.0);
-    platform::write_f32(this + 0x338, extent_a);
-    platform::write_f32(this + 0x33C, extent_a);
-    platform::write_f32(this + 0x340, extent_b);
-    platform::write_f32(this + 0x344, extent_b);
-    platform::write_f32(this + 0x320, 0.0); // 0x807CE2F0
-    platform::write_f32(this + 0x324, 2.0); // 0x807CE308
+    DBaseActor::at(this).pos().set_z(500.0); // 0x807CE2F8
+    actor.visible_size().set_x(128.0); // 0x807CE304
+    actor.visible_size().set_y(128.0);
+    actor.set_unk_338(extent_a);
+    actor.set_unk_33c(extent_a);
+    actor.set_unk_340(extent_b);
+    actor.set_unk_344(extent_b);
+    actor.visible_offset().set_x(0.0); // 0x807CE2F0
+    actor.visible_offset().set_y(2.0); // 0x807CE308
 
-    vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8083_1548));
+    vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_1548));
     1
 }
 
@@ -495,8 +500,10 @@ pub unsafe fn fn_807436c0(this: usize) -> u32 {
 /// `0x807CE310 = 0.00390625`, `0x807CE2F4 = 130.0` and `0x807CE314 = 0.04` are
 /// literal, and `0x80064AF0`'s GQR3 is not involved here.
 pub unsafe fn fn_80743a20(this: usize) {
-    let counter = platform::read_u32(this + 0x5EC).wrapping_add(1);
-    platform::write_u32(this + 0x5EC, counter);
+    let torchi_light = DaTorchiLight::at(this);
+    let base_actor = DBaseActor::at(this);
+    let counter = torchi_light.unk_5ec().wrapping_add(1);
+    torchi_light.set_unk_5ec(counter);
 
     let sample = (counter.wrapping_mul(900) & 0xFFFF) as u16 as f32;
     let phase = call_f32_f32(
@@ -506,11 +513,11 @@ pub unsafe fn fn_80743a20(this: usize) {
     let radius = 130.0f32; // 0x807CE2F4
     let offset = 0.04f32 * (phase * radius); // 0x807CE314
 
-    platform::write_f32(this + 0x5D8, platform::read_f32(this + 0xB0) + 4.0); // 0x807CE30C
-    platform::write_f32(this + 0x5D4, platform::read_f32(this + 0xAC));
-    platform::write_f32(this + 0x5DC, platform::read_f32(this + 0xB4));
-    platform::write_f32(this + 0x5E0, offset + radius);
-    vmethod0(this + 0x5D0, 0xC);
+    torchi_light.set_unk_5d8(base_actor.pos().y() + 4.0); // 0x807CE30C
+    torchi_light.set_unk_5d4(base_actor.pos().x());
+    torchi_light.set_unk_5dc(base_actor.pos().z());
+    torchi_light.set_unk_5e0(offset + radius);
+    vmethod0(this + DaTorchiLight::OFFSET_UNK_5D0, 0xC);
 }
 
 /// Allocates and constructs the `0x5F8`-byte actor with vtable `0x80810310`.
@@ -543,38 +550,38 @@ pub unsafe fn fn_807435a0() -> usize {
     if actor != 0 {
         // observed: Ghidra lost the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_0310));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0);
-        platform::write_u32(actor + 0x434, 0x8032_95D8);
-        platform::write_u32(actor + 0x438, 0);
-        platform::write_u32(actor + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x440);
-        platform::write_u32(actor + 0x434, 0x8032_9578);
-        platform::write_u32(actor + 0x45C, 0);
-        platform::write_u32(actor + 0x460, 0x8032_95D8);
-        platform::write_u32(actor + 0x464, 0);
-        platform::write_u32(actor + 0x468, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x46C);
-        platform::write_u32(actor + 0x460, 0x8032_9518);
-        platform::write_u32(actor + 0x488, 0);
-        abi_call1!(0x8006_9020, actor + 0x48C);
-        abi_call1!(0x802D_7AA0, actor + 0x4A8);
-        platform::write_u32(actor + 0x4A8, 0x8032_9958);
-        platform::write_u32(actor + 0x5BC, 0);
+        platform::write_u32(actor + DActorState::OFFSET_VPTR, crate::platform::rel(0x8081_0310));
+        abi_call1!(0x8006_9020, actor + DaTorchiLight::OFFSET_UNK_3D0);
+        DaTorchiLight::at(actor as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaTorchiLight::OFFSET_UNK_3F0);
+        DaTorchiLight::at(actor as usize).set_unk_430(0);
+        DaTorchiLight::at(actor as usize).set_unk_434(0x8032_95D8);
+        DaTorchiLight::at(actor as usize).set_unk_438(0);
+        DaTorchiLight::at(actor as usize).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, actor + DaTorchiLight::OFFSET_UNK_440);
+        DaTorchiLight::at(actor as usize).set_unk_434(0x8032_9578);
+        DaTorchiLight::at(actor as usize).set_unk_45c(0);
+        DaTorchiLight::at(actor as usize).set_unk_460(0x8032_95D8);
+        DaTorchiLight::at(actor as usize).set_unk_464(0);
+        DaTorchiLight::at(actor as usize).set_unk_468(0);
+        abi_call1!(0x8016_A5E0, actor + DaTorchiLight::OFFSET_UNK_46C);
+        DaTorchiLight::at(actor as usize).set_unk_460(0x8032_9518);
+        DaTorchiLight::at(actor as usize).set_unk_488(0);
+        abi_call1!(0x8006_9020, actor + DaTorchiLight::OFFSET_UNK_48C);
+        abi_call1!(0x802D_7AA0, actor + DaTorchiLight::OFFSET_UNK_4A8);
+        DaTorchiLight::at(actor as usize).set_unk_4a8(0x8032_9958);
+        DaTorchiLight::at(actor as usize).set_unk_5bc(0);
         // 0x807CE2F0 holds 0.0.
         let zero = platform::read_f32(crate::platform::rel(0x807C_E2F0));
-        platform::write_u32(actor + 0x5C0, 0);
-        platform::write_u8(actor + 0x5C4, 0);
-        platform::write_u8(actor + 0x5C5, 0);
-        platform::write_u32(actor + 0x5C8, 0);
-        platform::write_u32(actor + 0x5CC, 0);
-        platform::write_u32(actor + 0x5D0, 0x8031_7860);
-        platform::write_f32(actor + 0x5E0, zero);
-        platform::write_u32(actor + 0x5E4, 0);
-        platform::write_u32(actor + 0x5E8, 0);
+        DaTorchiLight::at(actor as usize).set_unk_5c0(0);
+        DaTorchiLight::at(actor as usize).set_unk_5c4(0);
+        DaTorchiLight::at(actor as usize).set_unk_5c5(0);
+        DaTorchiLight::at(actor as usize).set_unk_5c8(0);
+        DaTorchiLight::at(actor as usize).set_unk_5cc(0);
+        DaTorchiLight::at(actor as usize).set_unk_5d0(0x8031_7860);
+        DaTorchiLight::at(actor as usize).set_unk_5e0(zero);
+        DaTorchiLight::at(actor as usize).set_unk_5e4(0);
+        DaTorchiLight::at(actor as usize).set_unk_5e8(0);
     }
     actor
 }

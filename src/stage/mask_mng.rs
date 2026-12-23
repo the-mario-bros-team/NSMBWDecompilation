@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DMaskMng};
 use crate::game::stage::*;
 
 
@@ -236,7 +237,7 @@ pub unsafe fn camera_word_c0() -> u32 {
 /// explicit.
 pub unsafe fn camera_manager_construct(this: usize) -> usize {
     write_u32(this, CAMERA_VTABLE as u32);
-    platform::call1(CAMERA_BASE_CONSTRUCT, (this + 4) as u32);
+    platform::call1(CAMERA_BASE_CONSTRUCT, (this + DMaskMng::OFFSET_UNK_4) as u32);
     write_u32(G_CAMERA_MANAGER, this as u32);
     this
 }
@@ -270,11 +271,11 @@ pub unsafe fn camera_manager_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
         write_u32(this, CAMERA_VTABLE as u32);
         let current = call0_ret(CAMERA_CURRENT_QUERY);
-        if read_u32(this + 0x18) != current {
-            platform::call1(CAMERA_CHILD_RELEASE, (this + 4) as u32);
+        if DMaskMng::at(this).unk_18() != current {
+            platform::call1(CAMERA_CHILD_RELEASE, (this + DMaskMng::OFFSET_UNK_4) as u32);
         }
         write_u32(G_CAMERA_MANAGER, 0);
-        platform::call2(CAMERA_BASE_DESTROY, (this + 4) as u32, 0xffff_ffff);
+        platform::call2(CAMERA_BASE_DESTROY, (this + DMaskMng::OFFSET_UNK_4) as u32, 0xffff_ffff);
         if size > 0 {
             platform::call2(DELETE_ONE, this as u32, size as u32);
         }
@@ -324,7 +325,7 @@ pub unsafe fn stage_point_section_code(this: usize) {
     );
     // observed 0x800CD4EC: `rlwinm r4,r0,0,24,31` masks the section id to 8 bits.
     let code = section4b_byte_11(stage, (id as u32) & 0xFF);
-    write_u8(this + 0x20, code);
+    DMaskMng::at(this).set_unk_20(code);
 }
 
 // ---------------------------------------------------------------------------
@@ -468,20 +469,21 @@ pub unsafe fn fn_800cd580(manager: usize) -> u32 {
 /// without arguments, so the receiver is restored from `r3` as the object
 /// pointer.
 pub unsafe fn fn_800cd610(this: usize) {
+    let mask_mng = DMaskMng::at(this);
     let ready = crate::game::actor::call0_r(W85_MASK_REFRESH_TEST);
     if ready == 0 {
         return;
     }
     let zero = read_u32(W85_F_66F0);
     let far = read_u32(W85_F_66EC);
-    let first = read_u32(this + 0x24) as usize;
+    let first = mask_mng.unk_24() as usize;
     write_u32(first + 8, zero);
     write_u32(first + 0xc, zero);
     write_u32(first + 0x10, far);
     let vtable = read_u32(first) as usize;
     platform::call1(read_u32(vtable + 0x14) as usize, first as u32);
     let byte = crate::game::actor::call0_r(W85_MASK_CELL_BYTE) as u8;
-    let second = read_u32(this + 0x28) as usize;
+    let second = mask_mng.unk_28() as usize;
     write_u8(second + 0x14, byte);
     write_u32(second + 8, zero);
     write_u32(second + 0xc, zero);

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DEffWanChain};
 use crate::game::stage::*;
 
 
@@ -40,7 +41,7 @@ use crate::game::stage::*;
 pub unsafe fn wanwan_models_load(this: usize) {
     platform::call5(
         STAGE_BLOCK_INIT,
-        (this + 0x60) as u32,
+        (this + DEffWanChain::OFFSET_UNK_60) as u32,
         0xffff_ffff,
         read_u32(TILE_HEAP),
         0,
@@ -53,19 +54,19 @@ pub unsafe fn wanwan_models_load(this: usize) {
         G_WANWAN_PATH as u32,
         WANWAN_BRRES as u32,
     );
-    write_u32(this + 0x7c, model);
-    let mut slot = this + 0x80;
+    DEffWanChain::at(this).set_unk_7c(model);
+    let mut slot = this + DEffWanChain::OFFSET_UNK_80;
     let mut index = 0u32;
     loop {
         let name = read_u32(G_WANWAN_NAMES + (index & 1) as usize * 4);
         let mut argument = crate::platform::GuestLocal::new( [0u32;
  1]);
-        argument[0] = platform::call2(J3D_LOAD_ANM, (this + 0x7c) as u32, name);
+        argument[0] = platform::call2(J3D_LOAD_ANM, (this + DEffWanChain::OFFSET_UNK_7C) as u32, name);
         platform::call6(
             J3D_SETUP,
             slot as u32,
             argument.as_ptr() as u32,
-            (this + 0x60) as u32,
+            (this + DEffWanChain::OFFSET_UNK_60) as u32,
             0x20,
             1,
             0,
@@ -77,7 +78,7 @@ pub unsafe fn wanwan_models_load(this: usize) {
             break;
         }
     }
-    platform::call1(J3D_FINALIZE, (this + 0x60) as u32);
+    platform::call1(J3D_FINALIZE, (this + DEffWanChain::OFFSET_UNK_60) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -110,8 +111,8 @@ pub unsafe fn stage_block_six_segment_matrices(this: usize) {
  12]);
     let mut i = 0usize;
     while i < 6 {
-        let position_addr = this + 0xC8 + i * 0x0C;
-        let angle_addr = this + 0x158 + i * 6;
+        let position_addr = this + DEffWanChain::OFFSET_UNK_C8 + i * 0x0C;
+        let angle_addr = this + DEffWanChain::OFFSET_UNK_158 + i * 6;
         let mut position = crate::platform::GuestLocal::new( [
             read_f32(position_addr),
             read_f32(position_addr + 4),
@@ -153,9 +154,9 @@ pub unsafe fn stage_block_six_segment_matrices(this: usize) {
             matrix.as_mut_ptr() as u32,
             angle_z.as_mut_ptr() as u32,
         );
-        let model = this + 0x80 + i * 0x0C;
+        let model = this + DEffWanChain::OFFSET_UNK_80 + i * 0x0C;
         platform::call2(W29_MODEL_SET_MATRIX, model as u32, matrix.as_ptr() as u32);
-        platform::call2(W29_MODEL_SET_BASE, model as u32, (this + 0x28) as u32);
+        platform::call2(W29_MODEL_SET_BASE, model as u32, (this + DEffWanChain::OFFSET_UNK_28) as u32);
         platform::call2(W29_MODEL_SET_FLAG, model as u32, 0);
         i += 1;
     }
@@ -186,10 +187,11 @@ pub unsafe fn stage_block_six_segment_matrices(this: usize) {
 /// # Confidence
 /// high - a literal six-way copy; `3250.0f` was read from the shipped ELF.
 pub unsafe fn stage_block_six_segment_reset(this: usize) {
-    let x = read_u32(this + 4);
-    let y = read_u32(this + 8);
+    let eff_wan_chain = DEffWanChain::at(this);
+    let x = eff_wan_chain.unk_4();
+    let y = eff_wan_chain.unk_8();
     let z = read_u32(W29_F_SEGMENT_Z);
-    let mut cursor = this + 0xC8;
+    let mut cursor = this + DEffWanChain::OFFSET_UNK_C8;
     for _ in 0..6 {
         write_u32(cursor, x);
         write_u32(cursor + 4, y);
@@ -225,6 +227,7 @@ pub unsafe fn stage_block_six_segment_reset(this: usize) {
 /// # Confidence
 /// high - all stores are literal; the table values were read from the ELF.
 pub unsafe fn stage_block_six_segment_motion_init(this: usize) {
+    let eff_wan_chain = DEffWanChain::at(this);
     if read_u8(W29_F6_TABLE_INIT) == 0 {
         write_u32(W29_F6_MOTION_TABLE, read_u32(W29_F_MOTION_0));
         write_u32(W29_F6_MOTION_TABLE + 4, read_u32(W29_F_MOTION_1));
@@ -241,24 +244,24 @@ pub unsafe fn stage_block_six_segment_motion_init(this: usize) {
         write_u8(W29_F6_TABLE_INIT, 1);
     }
     let two = read_u32(W29_F_MOTION_STRIDE);
-    write_u32(this + 0x110, read_u32(W29_F6_MOTION_TABLE));
-    write_u32(this + 0x114, read_u32(W29_F6_MOTION_TABLE + 4));
-    write_u32(this + 0x118, two);
-    write_u32(this + 0x11C, read_u32(W29_F6_MOTION_TABLE + 8));
-    write_u32(this + 0x120, read_u32(W29_F6_MOTION_TABLE + 0x0C));
-    write_u32(this + 0x124, two);
-    write_u32(this + 0x128, read_u32(W29_F6_MOTION_TABLE + 0x10));
-    write_u32(this + 0x12C, read_u32(W29_F6_MOTION_TABLE + 0x14));
-    write_u32(this + 0x130, two);
-    write_u32(this + 0x134, read_u32(W29_F6_MOTION_TABLE + 0x18));
-    write_u32(this + 0x138, read_u32(W29_F6_MOTION_TABLE + 0x1C));
-    write_u32(this + 0x13C, two);
-    write_u32(this + 0x140, read_u32(W29_F6_MOTION_TABLE + 0x20));
-    write_u32(this + 0x144, read_u32(W29_F6_MOTION_TABLE + 0x24));
-    write_u32(this + 0x148, two);
-    write_u32(this + 0x14C, read_u32(W29_F6_MOTION_TABLE + 0x28));
-    write_u32(this + 0x150, read_u32(W29_F6_MOTION_TABLE + 0x2C));
-    write_u32(this + 0x154, two);
+    eff_wan_chain.set_unk_110(read_u32(W29_F6_MOTION_TABLE));
+    eff_wan_chain.set_unk_114(read_u32(W29_F6_MOTION_TABLE + 4));
+    eff_wan_chain.set_unk_118(two);
+    eff_wan_chain.set_unk_11c(read_u32(W29_F6_MOTION_TABLE + 8));
+    eff_wan_chain.set_unk_120(read_u32(W29_F6_MOTION_TABLE + 0x0C));
+    eff_wan_chain.set_unk_124(two);
+    eff_wan_chain.set_unk_128(read_u32(W29_F6_MOTION_TABLE + 0x10));
+    eff_wan_chain.set_unk_12c(read_u32(W29_F6_MOTION_TABLE + 0x14));
+    eff_wan_chain.set_unk_130(two);
+    eff_wan_chain.set_unk_134(read_u32(W29_F6_MOTION_TABLE + 0x18));
+    eff_wan_chain.set_unk_138(read_u32(W29_F6_MOTION_TABLE + 0x1C));
+    eff_wan_chain.set_unk_13c(two);
+    eff_wan_chain.set_unk_140(read_u32(W29_F6_MOTION_TABLE + 0x20));
+    eff_wan_chain.set_unk_144(read_u32(W29_F6_MOTION_TABLE + 0x24));
+    eff_wan_chain.set_unk_148(two);
+    eff_wan_chain.set_unk_14c(read_u32(W29_F6_MOTION_TABLE + 0x28));
+    eff_wan_chain.set_unk_150(read_u32(W29_F6_MOTION_TABLE + 0x2C));
+    eff_wan_chain.set_unk_154(two);
 }
 
 // ---------------------------------------------------------------------------
@@ -281,7 +284,7 @@ pub unsafe fn stage_block_six_segment_motion_init(this: usize) {
 /// # Confidence
 /// high - literal zero fill.
 pub unsafe fn stage_block_six_segment_angles_clear(this: usize) {
-    let mut cursor = this + 0x158;
+    let mut cursor = this + DEffWanChain::OFFSET_UNK_158;
     for _ in 0..18 {
         write_u16(cursor, 0);
         cursor += 2;
@@ -315,14 +318,15 @@ pub unsafe fn stage_block_six_segment_angles_clear(this: usize) {
 /// # Confidence
 /// high - every offset and both angle steps are literal.
 pub unsafe fn stage_block_six_segment_advance(this: usize) {
+    let eff_wan_chain = DEffWanChain::at(this);
     let threshold = read_f32(W29_F_ZERO);
     for i in 0..3usize {
         let pos = this + i * 0x18;
         let ang = this + i * 0x0C;
-        let mut vy = read_f32(pos + 0x114) + read_f32(this + 0x3C);
+        let mut vy = read_f32(pos + 0x114) + eff_wan_chain.unk_3c();
         write_f32(pos + 0x114, vy);
-        if vy < read_f32(this + 0x20) {
-            vy = read_f32(this + 0x20);
+        if vy < eff_wan_chain.unk_20() {
+            vy = eff_wan_chain.unk_20();
             write_f32(pos + 0x114, vy);
         }
         write_f32(pos + 0xC8, read_f32(pos + 0xC8) + read_f32(pos + 0x110));
@@ -333,10 +337,10 @@ pub unsafe fn stage_block_six_segment_advance(this: usize) {
         } else {
             write_u16(ang + 0x15C, read_u16(ang + 0x15C).wrapping_sub(0x600));
         }
-        let mut vy = read_f32(pos + 0x120) + read_f32(this + 0x3C);
+        let mut vy = read_f32(pos + 0x120) + eff_wan_chain.unk_3c();
         write_f32(pos + 0x120, vy);
-        if vy < read_f32(this + 0x20) {
-            vy = read_f32(this + 0x20);
+        if vy < eff_wan_chain.unk_20() {
+            vy = eff_wan_chain.unk_20();
             write_f32(pos + 0x120, vy);
         }
         write_f32(pos + 0xD4, read_f32(pos + 0xD4) + read_f32(pos + 0x11C));

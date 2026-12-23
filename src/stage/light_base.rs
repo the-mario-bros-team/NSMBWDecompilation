@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaLightBase};
 use crate::game::player::*;
 
 
@@ -94,27 +95,29 @@ pub unsafe fn fn_80061540(kind: u32, selector: u32) -> usize {
 /// whose three-float result is used directly; the `(float)param_2[...]` casts in
 /// the export are its `u32` typing of `lfs` words.
 pub unsafe fn fn_80061590(this: usize, anchor: usize) {
-    let mode = platform::read_u8(this + 0x3E4);
-    platform::write_u32(this + 0x3D0, platform::read_u32(anchor));
+    let light_base = DaLightBase::at(this);
+    let base_actor = DBaseActor::at(this);
+    let mode = light_base.unk_3e4();
+    light_base.set_unk_3d0(platform::read_u32(anchor));
 
     match mode {
         0 => {
-            write_f32(this + 0x3D4, read_f32(this + 0xAC) - read_f32(anchor + 0x3EC));
-            write_f32(this + 0x3D8, read_f32(this + 0xB0) - read_f32(anchor + 0x3F0));
-            write_f32(this + 0x3DC, read_f32(this + 0xB4) - read_f32(anchor + 0x3F4));
+            light_base.set_unk_3d4(base_actor.pos().x() - read_f32(anchor + 0x3EC));
+            light_base.set_unk_3d8(base_actor.pos().y() - read_f32(anchor + 0x3F0));
+            light_base.set_unk_3dc(base_actor.pos().z() - read_f32(anchor + 0x3F4));
         }
         1 => {
-            write_f32(this + 0x3D4, read_f32(this + 0xAC));
-            write_f32(this + 0x3D8, read_f32(this + 0xB0));
-            write_f32(this + 0x3DC, read_f32(this + 0xB4));
-            platform::write_u8(this + 0x3E5, platform::read_u8(anchor + 0x5A1));
+            light_base.set_unk_3d4(base_actor.pos().x());
+            light_base.set_unk_3d8(base_actor.pos().y());
+            light_base.set_unk_3dc(base_actor.pos().z());
+            light_base.set_unk_3e5(platform::read_u8(anchor + 0x5A1));
         }
         2 | 3 => {
             let mut probe = crate::platform::GuestLocal::new( [0.0f32; 3]);
             platform::call2(FN_8006CED0_C, probe.as_mut_ptr() as u32, this as u32);
-            write_f32(this + 0x3D4, probe[0] - read_f32(anchor + 0xAC));
-            write_f32(this + 0x3D8, probe[1] - read_f32(anchor + 0xB0));
-            write_f32(this + 0x3DC, probe[2] - read_f32(anchor + 0xB4));
+            light_base.set_unk_3d4(probe[0] - read_f32(anchor + 0xAC));
+            light_base.set_unk_3d8(probe[1] - read_f32(anchor + 0xB0));
+            light_base.set_unk_3dc(probe[2] - read_f32(anchor + 0xB4));
         }
         _ => {}
     }
@@ -170,24 +173,26 @@ pub unsafe fn fn_80061590(this: usize, anchor: usize) {
 /// (`0x80237C40` cosine, `0x80237BD0` sine); the `1/256` factor is the `lfs`
 /// from `r2 - 0x75E0`.
 pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
-    let mode = platform::read_u8(this + 0x3E4);
+    let light_base = DaLightBase::at(this);
+    let base_actor = DBaseActor::at(this);
+    let mode = light_base.unk_3e4();
 
     match mode {
         0 => {
-            write_f32(this + 0xAC, read_f32(anchor + 0xAC) + read_f32(this + 0x3D4));
-            write_f32(this + 0xB0, read_f32(anchor + 0xB0) + read_f32(this + 0x3D8));
-            write_f32(this + 0xB4, read_f32(anchor + 0xB4) + read_f32(this + 0x3DC));
+            base_actor.pos().set_x(read_f32(anchor + 0xAC) + light_base.unk_3d4());
+            base_actor.pos().set_y(read_f32(anchor + 0xB0) + light_base.unk_3d8());
+            base_actor.pos().set_z(read_f32(anchor + 0xB4) + light_base.unk_3dc());
         }
         1 => {
-            if platform::read_u8(this + 0x3E5) == 0 {
-                write_f32(this + 0xAC, read_f32(this + 0x3D4) + read_f32(anchor + 0x524));
+            if light_base.unk_3e5() == 0 {
+                base_actor.pos().set_x(light_base.unk_3d4() + read_f32(anchor + 0x524));
             } else {
-                write_f32(this + 0xB0, read_f32(this + 0x3D8) + read_f32(anchor + 0x524));
+                base_actor.pos().set_y(light_base.unk_3d8() + read_f32(anchor + 0x524));
             }
         }
         2 | 3 => {
             let angle = (platform::read_u16(anchor + 0x104) as i16).wrapping_add(0x4000);
-            platform::write_u16(this + 0x3E0, angle as u16);
+            light_base.set_unk_3e0(angle as u16);
 
             let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAA0_C);
             // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
@@ -195,19 +200,15 @@ pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
             let cosine = w103_sin_cos(W103_COS_80237C40, theta);
             let sine = w103_sin_cos(W103_SIN_80237BD0, theta);
 
-            let offset_x = read_f32(this + 0x3D4);
-            let offset_y = read_f32(this + 0x3D8);
+            let offset_x = light_base.unk_3d4();
+            let offset_y = light_base.unk_3d8();
             let anchor_x = read_f32(anchor + 0xAC);
             let anchor_y = read_f32(anchor + 0xB0);
 
-            write_f32(this + 0xB4, read_f32(this + 0xB4) - read_f32(this + 0xD8));
-            write_f32(
-                this + 0xAC,
-                (anchor_x + (offset_x * cosine - offset_y * sine)) - read_f32(this + 0xD0),
+            base_actor.pos().set_z(base_actor.pos().z() - base_actor.center_offset().z());
+            base_actor.pos().set_x((anchor_x + (offset_x * cosine - offset_y * sine)) - base_actor.center_offset().x(),
             );
-            write_f32(
-                this + 0xB0,
-                (anchor_y + (offset_x * sine + offset_y * cosine)) - read_f32(this + 0xD4),
+            base_actor.pos().set_y((anchor_y + (offset_x * sine + offset_y * cosine)) - base_actor.center_offset().y(),
             );
         }
         _ => {}
@@ -247,8 +248,8 @@ pub unsafe fn fn_800616a0(this: usize, anchor: usize) {
 /// high - the load/`mtspr ctr`/`bcctr` sequence is the plain one-argument
 /// vtable dispatch, and `r3` is untouched, so the callee receives `this`.
 pub unsafe fn fn_800618b0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x3E2) != 0 {
-        let vtable = platform::read_u32(this + 0x60) as usize;
+    if DaLightBase::at(this).unk_3e2() != 0 {
+        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         let method = platform::read_u32(vtable + 0xE0) as usize;
         platform::call1(method, this as u32);
     }
@@ -290,8 +291,9 @@ pub unsafe fn fn_800618b0(this: usize) -> u32 {
 /// `0x800619B0` (real body 96 bytes; the `functions.tsv` 100 includes the
 /// 4-byte alignment pad).
 pub unsafe fn fn_80061950(object: usize) -> u32 {
-    let kind = platform::read_u8(object + 0x3E4) as u32;
-    let id = platform::read_u8(object + 0x3E3) as u32;
+    let light_base = DaLightBase::at(object);
+    let kind = light_base.unk_3e4() as u32;
+    let id = light_base.unk_3e3() as u32;
     let found = platform::call2(FN_80061540_D, kind, id);
     if found != 0 {
         platform::call2(FN_80061590_D, object as u32, found);
@@ -328,7 +330,7 @@ pub unsafe fn fn_80061950(object: usize) -> u32 {
 /// `0x80061ACC` (real body 76 bytes; 80 in `functions.tsv` with the pad).
 pub unsafe fn fn_80061a80(object: usize) {
     if crate::platform::in_frame(0x8006_1950, || fn_80061950(object)) != 0 {
-        let receiver = object + 0x394;
+        let receiver = object + DaLightBase::OFFSET_UNK_394;
         let vtable = platform::read_u32(receiver) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
         platform::call2(method, receiver as u32, DAT_80355D0C_D as u32);

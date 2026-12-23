@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaBlockWindTag};
+use crate::game::layouts::{DActorState, DBaseActor};
 use crate::game::bases::*;
 
 
@@ -140,7 +142,7 @@ pub unsafe fn fn_80656570(this: usize) {
 
     // observed: `0x394(r31)` is the interface pointer and `0x18(r12)` its slot,
     // so the receiver is the embedded object at `this + 0x394`.
-    let interface = this + 0x394;
+    let interface = this + DActorState::OFFSET_STATE_MGR;
     let vtable = platform::read_u32(interface) as usize;
     let entry = platform::read_u32(vtable + 0x18) as usize;
     let tag = if crate::game::layouts::DaBlockWindTag::at(this as usize).unk_3e8() == 1 {
@@ -231,7 +233,7 @@ pub unsafe fn fn_80655f20() -> usize {
     if object != 0 {
         // observed: the export drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_5E90));
+        platform::write_u32(object + DaBlockWindTag::OFFSET_VPTR, crate::platform::rel(0x807E_5E90));
     }
     object
 }
@@ -260,7 +262,7 @@ pub unsafe fn fn_80655f20() -> usize {
 /// high - the call and the constant return are explicit; the body is identical
 /// to [`fn_80651470`].
 pub unsafe fn fn_80656040(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     1
 }
 
@@ -289,13 +291,14 @@ pub unsafe fn fn_80656040(actor: usize) -> u32 {
 /// medium - the guard, the subtract and both stores are literal; the role of
 /// `0x800B2EE0` (timer or frame delta) is `// unknown:`.
 pub unsafe fn fn_806561b0(actor: usize, sample: u32) -> i32 {
+    let block_wind_tag = DaBlockWindTag::at(actor);
     // unknown: 0x800B2EE0 converts its argument into the same time base that is
     // cached at +0x3E4.
     let mut value = abi_call1!(0x800B_2EE0, sample) as i32;
-    if value == platform::read_i32(actor + 0x3E4) {
+    if value == block_wind_tag.unk_3e4() {
         value -= abi_call1!(0x800B_2EE0, 4) as i32;
     }
-    platform::write_i32(actor + 0x3E4, value);
+    block_wind_tag.set_unk_3e4(value);
     value
 }
 
@@ -494,8 +497,8 @@ pub unsafe fn fn_80656080(this: usize) -> u32 {
     for index in 0..4u32 {
         if bit & platform::read_u8(0x8042_9CA8) != 0 {
             let actor = abi_call1!(0x8005_F900, index) as usize;
-            let px = platform::read_f32(actor + 0xAC);
-            let py = platform::read_f32(actor + 0xB0);
+            let px = DBaseActor::at(actor as usize).pos().x();
+            let py = DBaseActor::at(actor as usize).pos().y();
             if window[0] <= px
                 && px <= window[0] + window[2]
                 && py <= window[1]

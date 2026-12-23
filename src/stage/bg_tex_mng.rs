@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBgTexMng};
 use crate::game::stage::*;
 
 
@@ -272,22 +273,23 @@ pub unsafe fn stage_anim_list_release(owner: usize) {
 /// # Confidence
 /// high - the vtable, the subobject call and every field store are explicit.
 pub unsafe fn stage_tex_manager_construct(this: usize) -> usize {
+    let bg_tex_mng = DBgTexMng::at(this);
     platform::call1(BUFFER_BASE_CTOR, this as u32);
     write_u32(this, STAGE_TEX_MANAGER_VTABLE as u32);
-    platform::call1(CAMERA_BASE_CONSTRUCT, (this + 8) as u32);
-    write_u32(this + 0x24, 0);
-    write_u32(this + 0x28, 0);
-    write_u32(this + 0x2c, 0);
-    write_u32(this + 0x34, 0);
-    write_u32(this + 0x38, read_u32(STAGE_TEX_PARAM_38));
-    write_u32(this + 0x3c, read_u32(STAGE_TEX_PARAM_3C));
-    write_u32(this + 0x40, read_u32(STAGE_TEX_PARAM_40));
-    write_u32(this + 0x50, 0);
+    platform::call1(CAMERA_BASE_CONSTRUCT, (this + DBgTexMng::OFFSET_UNK_8) as u32);
+    bg_tex_mng.set_unk_24(0);
+    bg_tex_mng.set_unk_28(0);
+    bg_tex_mng.set_unk_2c(0);
+    bg_tex_mng.set_unk_34(0);
+    bg_tex_mng.set_unk_38(read_u32(STAGE_TEX_PARAM_38));
+    bg_tex_mng.set_unk_3c(read_u32(STAGE_TEX_PARAM_3C));
+    bg_tex_mng.set_unk_40(read_u32(STAGE_TEX_PARAM_40));
+    bg_tex_mng.set_unk_50(0);
     write_u32(G_STAGE_RENDER_OWNER, this as u32);
-    write_u8(this + 0x30, 0);
-    write_u8(this + 0x31, 0);
-    write_u8(this + 0x32, 0);
-    write_u8(this + 0x33, 0);
+    bg_tex_mng.set_unk_30(0);
+    bg_tex_mng.set_unk_31(0);
+    bg_tex_mng.set_unk_32(0);
+    bg_tex_mng.set_unk_33(0);
     this
 }
 
@@ -330,7 +332,7 @@ pub unsafe fn stage_tex_manager_construct(this: usize) -> usize {
 pub unsafe fn stage_tex_manager_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
         write_u32(this, STAGE_TEX_MANAGER_VTABLE as u32);
-        if read_u32(this + 0x1c) != call0_ret(CAMERA_CURRENT_QUERY) {
+        if DBgTexMng::at(this).unk_1c() != call0_ret(CAMERA_CURRENT_QUERY) {
             platform::call1(BUFFER_OWNER_RELEASE, this as u32);
         }
         stage_anim_list_release(this);
@@ -342,7 +344,7 @@ pub unsafe fn stage_tex_manager_destroy(this: usize, size: i32) -> usize {
             }
         }
         write_u32(G_STAGE_RENDER_OWNER, 0);
-        platform::call2(CAMERA_BASE_DESTROY, (this + 8) as u32, 0xffff_ffff);
+        platform::call2(CAMERA_BASE_DESTROY, (this + DBgTexMng::OFFSET_UNK_8) as u32, 0xffff_ffff);
         platform::call2(CAMERA_BASE_DESTROY_2, this as u32, 0);
         if size > 0 {
             platform::call2(DELETE_ONE, this as u32, size as u32);
@@ -389,9 +391,10 @@ pub unsafe fn stage_tex_manager_destroy(this: usize, size: i32) -> usize {
 /// string is built at boot in `r13-0x7C84`, and the allocator argument is
 /// recovered from the single shipped call site.
 pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
+    let bg_tex_mng = DBgTexMng::at(this);
     platform::call6(
         STAGE_TEX_ALLOC_INIT,
-        (this + 8) as u32,
+        (this + DBgTexMng::OFFSET_UNK_8) as u32,
         0x400,
         allocator as u32,
         STAGE_TEX_ALLOC_NAME as u32,
@@ -399,7 +402,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
         0,
     );
     platform::call1(STAGE_TEX_PREPARE, this as u32);
-    platform::call3(TILEMAP_CREATE_BUFFER, this as u32, (this + 8) as u32, 0);
+    platform::call3(TILEMAP_CREATE_BUFFER, this as u32, (this + DBgTexMng::OFFSET_UNK_8) as u32, 0);
     platform::call3(TILEMAP_SET_FLAG, this as u32, 7, 1);
     platform::call3(TILEMAP_APPLY_FILLS, this as u32, 0, 0xffff_ffff);
     let archive = read_u32(G_ARC_MANAGER) as usize;
@@ -407,7 +410,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
     let allocator_vtable = read_u32(allocator) as usize;
     let allocate = read_u32(allocator_vtable + 0x14) as usize;
     let buffer = platform::call3(allocate, allocator as u32, 0x20_0000, 0x20);
-    write_u32(this + 0x24, buffer);
+    bg_tex_mng.set_unk_24(buffer);
     let mut path_a = crate::platform::GuestLocal::new( [0u8;
  64]);
     let mut path_b = crate::platform::GuestLocal::new( [0u8;
@@ -439,7 +442,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
                 ((size_a.as_mut_ptr() as *mut u32)) as u32,
                 ((size_b.as_mut_ptr() as *mut u32)) as u32,
             );
-            let destination = read_u32(this + 0x24) + unit * 0x8_0000;
+            let destination = bg_tex_mng.unk_24() + unit * 0x8_0000;
             platform::call4(ARC_DMA_COPY, handle, destination, *size_a, *size_b);
         }
     }
@@ -496,7 +499,7 @@ pub unsafe fn stage_tex_manager_init(this: usize, allocator: usize) {
             0,
         );
     }
-    platform::call1(STAGE_TEX_FINISH, (this + 8) as u32);
+    platform::call1(STAGE_TEX_FINISH, (this + DBgTexMng::OFFSET_UNK_8) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -834,5 +837,5 @@ pub unsafe fn bg_unit_flag_refresh(this: usize) {
     } else {
         1
     };
-    write_u8(this + 0x54, value);
+    DBgTexMng::at(this).set_unk_54(value);
 }

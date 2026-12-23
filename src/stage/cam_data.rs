@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DCamData};
 use crate::game::stage::*;
 
 
@@ -26,13 +27,13 @@ use crate::game::stage::*;
 /// high - three unconditional calls with literal offsets.
 pub unsafe fn stage_camera_submit(this: usize) {
     platform::call1(0x801C_9900, this as u32); // r3 is still `this`
-    platform::call1(0x801C_9C40, (this + 0x1c) as u32);
+    platform::call1(0x801C_9C40, (this + DCamData::OFFSET_UNK_1C) as u32);
     platform::call4(
         0x801C_9CD0,
-        (this + 0x34) as u32,
-        (this + 0x38) as u32,
-        (this + 0x3c) as u32,
-        (this + 0x40) as u32,
+        (this + DCamData::OFFSET_UNK_34) as u32,
+        (this + DCamData::OFFSET_UNK_38) as u32,
+        (this + DCamData::OFFSET_UNK_3C) as u32,
+        (this + DCamData::OFFSET_UNK_40) as u32,
     );
 }
 
@@ -53,22 +54,23 @@ pub unsafe fn stage_camera_submit(this: usize) {
 /// # Confidence
 /// high - the six float loads and four word loads are explicit.
 pub unsafe fn stage_camera_apply(this: usize) {
+    let cam_data = DCamData::at(this);
     // observed: r3 is still `this`, and 0x801C98B0 reads `[this]`.
     platform::call1(0x801C_98B0, this as u32);
     call6_f32(
         0x801C_9C10,
-        read_f32(this + 0x1c),
-        read_f32(this + 0x20),
-        read_f32(this + 0x24),
-        read_f32(this + 0x28),
-        read_f32(this + 0x2c),
-        read_f32(this + 0x30),
+        cam_data.unk_1c(),
+        cam_data.unk_20(),
+        cam_data.unk_24(),
+        cam_data.unk_28(),
+        cam_data.unk_2c(),
+        cam_data.unk_30(),
     );
     platform::call4(
         0x801C_9C60,
-        read_u32(this + 0x34),
-        read_u32(this + 0x38),
-        read_u32(this + 0x3c),
-        read_u32(this + 0x40),
+        cam_data.unk_34(),
+        cam_data.unk_38(),
+        cam_data.unk_3c(),
+        cam_data.unk_40(),
     );
 }

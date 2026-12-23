@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DWipeMario};
 use crate::ui::hud::*;
 
 
@@ -43,9 +44,9 @@ pub unsafe fn fn_8001c690(this: usize, colour: usize, status: u32) -> usize {
         status,
     );
     platform::write_u32(this, VT_WIPE_MARIO);
-    platform::call1(FN_800C8950, p32(this + 0x14));
+    platform::call1(FN_800C8950, p32(this + DWipeMario::OFFSET_UNK_14));
     platform::write_u32(SDA_BASE - 0x5A38, p32(this));
-    platform::write_u8(this + 0x1B8, 0);
+    DWipeMario::at(this).set_unk_1b8(0);
     this
 }
 
@@ -76,47 +77,48 @@ pub unsafe fn fn_8001c690(this: usize, colour: usize, status: u32) -> usize {
 /// medium - the layout names and two-element binds are literal, but the SDA
 /// animation/pane tables are unnamed.
 pub unsafe fn fn_8001c760(this: usize) -> u32 {
-    if platform::read_u8(this + 0x1B8) != 0 {
+    let wipe_mario = DWipeMario::at(this);
+    if wipe_mario.unk_1b8() != 0 {
         return 1;
     }
-    let archive = platform::call3(FN_800C8CB0, p32(this + 0x14), p32(S_WIPE_MARIO_ARC), 0);
+    let archive = platform::call3(FN_800C8CB0, p32(this + DWipeMario::OFFSET_UNK_14), p32(S_WIPE_MARIO_ARC), 0);
     if archive == 0 {
         return 0;
     }
     let set_layout = vtable_method(this, 0x1C, 0x14);
     platform::call3(
         set_layout,
-        p32(this + 0x14),
+        p32(this + DWipeMario::OFFSET_UNK_14),
         p32(S_WIPE_MARIO_BRLYT),
         0,
     );
     platform::call3(
         FN_800C8FB0,
-        p32(this + 0x14),
+        p32(this + DWipeMario::OFFSET_UNK_14),
         p32(TABLE_WIPE_MARIO_ANIMS),
         2,
     );
     platform::call4(
         FN_800C90F0,
-        p32(this + 0x14),
+        p32(this + DWipeMario::OFFSET_UNK_14),
         p32(TABLE_WIPE_MARIO_PANES),
         p32(TABLE_WIPE_MARIO_RES),
         2,
     );
-    let root = platform::call1(FN_80007220, p32(this + 0x14));
-    platform::write_u32(this + 0x1AC, root);
+    let root = platform::call1(FN_80007220, p32(this + DWipeMario::OFFSET_UNK_14));
+    wipe_mario.set_unk_1ac(root);
     platform::call4(
         FN_800C8DD0,
-        p32(this + 0x14),
+        p32(this + DWipeMario::OFFSET_UNK_14),
         p32(TABLE_WIPE_MARIO_BIND),
-        p32(this + 0x1B0),
+        p32(this + DWipeMario::OFFSET_UNK_1B0),
         1,
     );
-    platform::write_u8(this + 0x1B8, 1);
-    platform::call1(FN_800C9500, p32(this + 0x14));
-    let pane = platform::read_u32(this + 0x1AC) as usize;
+    wipe_mario.set_unk_1b8(1);
+    platform::call1(FN_800C9500, p32(this + DWipeMario::OFFSET_UNK_14));
+    let pane = wipe_mario.unk_1ac() as usize;
     platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
-    platform::write_u8(this + 0x20, 0x9A);
-    platform::write_u32(this + 0x1B4, 3);
+    wipe_mario.set_unk_20(0x9A);
+    wipe_mario.set_unk_1b4(3);
     1
 }

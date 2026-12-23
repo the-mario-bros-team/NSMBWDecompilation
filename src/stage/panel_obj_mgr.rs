@@ -9,6 +9,7 @@ pub use from_actor::*;
 
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
+    use crate::game::layouts::DPanelObjMgr;
     use crate::game::actor::*;
 
 
@@ -179,6 +180,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::DPanelObjMgr;
     use crate::ui::hud::*;
 
 
@@ -203,9 +205,10 @@ mod from_hud {
 /// # Confidence
 /// high - the three stores are literal.
 pub unsafe fn fn_800148f0(this: usize) {
+    let panel_obj_mgr = DPanelObjMgr::at(this);
     platform::write_u32(this, 0);
-    platform::write_u32(this + 4, 0);
-    platform::write_u32(this + 8, 0);
+    panel_obj_mgr.set_unk_4(0);
+    panel_obj_mgr.set_unk_8(0);
 }
 }
 

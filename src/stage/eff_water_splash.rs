@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DEffWaterSplash};
 use crate::game::stage::*;
 
 
@@ -35,18 +36,18 @@ use crate::game::stage::*;
 /// medium - the indirect slot is explicit; the interface type is unknown.
 pub unsafe fn stage_block_waterwave_step(this: usize) {
     stage_block_waterwave_ground_snap(this);
-    let owner = this + 0x68;
+    let owner = this + DEffWaterSplash::OFFSET_UNK_68;
     let vtable = read_u32(owner) as usize;
     let slot = read_u32(vtable + 0xB0) as usize;
     let result = platform::call4(
         slot,
         owner as u32,
-        (this + 4) as u32,
+        (this + DEffWaterSplash::OFFSET_UNK_4) as u32,
         0,
-        (this + 0x28) as u32,
+        (this + DEffWaterSplash::OFFSET_UNK_28) as u32,
     );
     if result == 0 {
-        write_u32(this + 0x50, 1);
+        DEffWaterSplash::at(this).set_unk_50(1);
     }
 }
 
@@ -81,33 +82,34 @@ pub unsafe fn stage_block_waterwave_step(this: usize) {
 /// medium - the mode/name selection is observed; the effect name table and the
 /// interface slot are inferred from call sites.
 pub unsafe fn stage_block_waterwave_effect(this: usize) -> u32 {
+    let eff_water_splash = DEffWaterSplash::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        read_u32(this + 4),
-        read_u32(this + 8),
-        read_u32(this + 0x0C),
+        eff_water_splash.unk_4(),
+        read_u32(this + DEffWaterSplash::OFFSET_UNK_8),
+        eff_water_splash.unk_c(),
     ]);
     let mut offset = crate::platform::GuestLocal::new( [
-        read_f32(this + 0x28),
-        read_f32(this + 0x2C),
-        read_f32(this + 0x30),
+        eff_water_splash.unk_28(),
+        eff_water_splash.unk_2c(),
+        eff_water_splash.unk_30(),
     ]);
     let info = read_u32(G_STAGE_INFO) as usize;
     if info != 0 && read_u8(info + 0x120C) == 7 && read_u8(info + 0x120D) == 2 {
-        if read_i32(this + 0x60) == 4 {
+        if eff_water_splash.unk_60() == 4 {
             let scale = read_f32(W29_F_WATER_SCALE);
             offset[0] *= scale;
             offset[1] *= scale;
             offset[2] *= scale;
         }
-        if read_i32(this + 0x60) == 5 {
-            write_u32(this + 0x60, 4);
+        if eff_water_splash.unk_60() == 5 {
+            write_u32(this + DEffWaterSplash::OFFSET_UNK_60, 4);
         }
     }
-    let mode = read_i32(this + 0x60);
+    let mode = eff_water_splash.unk_60();
     let name = read_u32(W29_WATERWAVE_NAMES + mode as usize * 4);
     let direct = (mode as u32).wrapping_sub(6) <= 1;
     if !direct {
-        let owner = this + 0x68;
+        let owner = this + DEffWaterSplash::OFFSET_UNK_68;
         let vtable = read_u32(owner) as usize;
         let slot = read_u32(vtable + 0xA0) as usize;
         platform::call6(
@@ -162,22 +164,23 @@ pub unsafe fn stage_block_waterwave_effect(this: usize) -> u32 {
 /// medium - the retry loop is literal; the probe status meanings are inferred
 /// from the branch structure.
 pub unsafe fn stage_block_waterwave_ground_snap(this: usize) {
+    let eff_water_splash = DEffWaterSplash::at(this);
     let mut result = crate::platform::GuestLocal::new( [read_u32(W29_F_PROBE_ZERO), 0, 0, 0]);
     let step = read_f32(W29_F_GROUND_STEP) as f64;
-    let mut y = read_f32(this + 8) - read_f32(W29_F_GROUND_FIRST);
+    let mut y = eff_water_splash.unk_8() - read_f32(W29_F_GROUND_FIRST);
     let mut retry = 0;
     loop {
         let probe_y = y as f64;
         let status = call_f32x2_u32x2(
             0x8007_5270,
-            read_f32(this + 4),
+            read_f32(this + DEffWaterSplash::OFFSET_UNK_4),
             y,
-            read_u32(this + 0x64) & 0xFF,
+            eff_water_splash.unk_64() & 0xFF,
             result.as_mut_ptr() as u32,
         );
         if status != 0 {
             if status != 2 {
-                write_f32(this + 8, f32::from_bits(result[0]));
+                eff_water_splash.set_unk_8(f32::from_bits(result[0]));
             }
             break;
         }
@@ -216,12 +219,12 @@ pub unsafe fn stage_block_waterwave_ground_snap(this: usize) {
 /// high - the destructor sequence is literal.
 pub unsafe fn stage_block_variant_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
-        if this + 0x68 != 0 {
-            platform::call2(W29_SUBOBJECT_DTOR, (this + 0x68) as u32, 0);
+        if this + DEffWaterSplash::OFFSET_UNK_68 != 0 {
+            platform::call2(W29_SUBOBJECT_DTOR, (this + DEffWaterSplash::OFFSET_UNK_68) as u32, 0);
         }
         if this != 0 {
             write_u32(this, STAGE_BLOCK_VTABLE as u32);
-            platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + 0x54) as u32);
+            platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + DEffWaterSplash::OFFSET_UNK_54) as u32);
         }
         if size > 0 {
             platform::call1(DELETE_ONE, this as u32);

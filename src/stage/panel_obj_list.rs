@@ -9,6 +9,7 @@ pub use from_actor::*;
 
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
+    use crate::game::layouts::DPanelObjList;
     use crate::game::actor::*;
 
 
@@ -64,7 +65,7 @@ pub unsafe fn fn_800145f0(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - the original is `lbz; neg; srwi 31`.
 pub unsafe fn fn_80014640(this: usize) -> u32 {
-    (platform::read_u8(this + 0x0B) != 0) as u32
+    (DPanelObjList::at(this).unk_b() != 0) as u32
 }
 
 /// Stores a three-float position into `this + 0x0C..+0x14`.
@@ -94,9 +95,10 @@ pub unsafe fn fn_80014640(this: usize) -> u32 {
 /// # Confidence
 /// high - the stores and offsets are explicit.
 pub unsafe fn fn_800146b0(x: f32, y: f32, z: f32, this: usize) {
-    write_f32(this + 0x0C, x);
-    write_f32(this + 0x10, y);
-    write_f32(this + 0x14, z);
+    let panel_obj_list = DPanelObjList::at(this);
+    panel_obj_list.set_unk_c(x);
+    panel_obj_list.set_unk_10(y);
+    panel_obj_list.set_unk_14(z);
 }
 
 /// Initialises one node record: state `2`, a float value, a `u16` id and a
@@ -123,10 +125,11 @@ pub unsafe fn fn_800146b0(x: f32, y: f32, z: f32, this: usize) {
 /// # Confidence
 /// high.
 pub unsafe fn fn_800146f0(value: f32, this: usize, id: u16) {
-    platform::write_u8(this + 0x0A, 2);
-    write_f32(this + 0x18, value);
-    platform::write_u16(this + 0x1C, id);
-    platform::write_u8(this + 0x1E, 0);
+    let panel_obj_list = DPanelObjList::at(this);
+    panel_obj_list.set_unk_a(2);
+    panel_obj_list.set_unk_18(value);
+    panel_obj_list.set_unk_1c(id);
+    panel_obj_list.set_unk_1e(0);
 }
 
 /// Returns the state-scaled float at `+0x18` for states 1 and 2, otherwise
@@ -156,7 +159,7 @@ pub unsafe fn fn_80014710(this: usize) -> f32 {
     let state = call1(FN_800146C0, this as u32) as u8;
     if state == 1 || state == 2 {
         // observed: `lfs f1, 0x18(r31)`.
-        read_f32(this + 0x18)
+        DPanelObjList::at(this).unk_18()
     } else {
         // observed: `lfs f1, -0x7EFC(r2)`.
         read_f32(SDA_ONE_F32)
@@ -221,7 +224,7 @@ pub unsafe fn fn_800147a0(this: usize) -> i32 {
     let state = call1(FN_800146C0, this as u32) as u8;
     if state == 2 || state == 3 {
         // observed: `lha r3, 0x1C(r31)`.
-        platform::read_u16(this + 0x1C) as i16 as i32
+        DPanelObjList::at(this).unk_1c() as i16 as i32
     } else {
         0
     }
@@ -250,7 +253,7 @@ pub unsafe fn fn_800147a0(this: usize) -> i32 {
 pub unsafe fn fn_800147e0(this: usize) -> u8 {
     let state = call1(FN_800146C0, this as u32) as u8;
     if state == 3 {
-        platform::read_u8(this + 0x1E)
+        DPanelObjList::at(this).unk_1e()
     } else {
         0
     }
@@ -261,6 +264,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::DPanelObjList;
     use crate::ui::hud::*;
 
 
@@ -288,7 +292,7 @@ mod from_hud {
 /// # Confidence
 /// high - the single `lhz` is literal.
 pub unsafe fn fn_80014630(this: usize) -> u16 {
-    platform::read_u16(this + 8)
+    DPanelObjList::at(this).unk_8()
 }
 
 /// Reads the `f32` at `+0x0C` of a record.
@@ -315,7 +319,7 @@ pub unsafe fn fn_80014630(this: usize) -> u16 {
 /// # Confidence
 /// high - the single `lfs` is literal; the field role is unknown.
 pub unsafe fn fn_80014670(this: usize) -> f32 {
-    read_f32(this + 0xC)
+    DPanelObjList::at(this).unk_c()
 }
 
 /// Reads the `f32` at `+0x10` of a record.
@@ -339,7 +343,7 @@ pub unsafe fn fn_80014670(this: usize) -> f32 {
 /// # Confidence
 /// high - the single `lfs` is literal; the field role is unknown.
 pub unsafe fn fn_80014680(this: usize) -> f32 {
-    read_f32(this + 0x10)
+    DPanelObjList::at(this).unk_10()
 }
 
 /// Reads the `f32` at `+0x14` of a record.
@@ -363,7 +367,7 @@ pub unsafe fn fn_80014680(this: usize) -> f32 {
 /// # Confidence
 /// high - the single `lfs` is literal; the field role is unknown.
 pub unsafe fn fn_80014690(this: usize) -> f32 {
-    read_f32(this + 0x14)
+    DPanelObjList::at(this).unk_14()
 }
 
 /// Reads the `u8` at `+0x0A` of a record.
@@ -391,7 +395,7 @@ pub unsafe fn fn_80014690(this: usize) -> f32 {
 /// high - the single `lbz` is literal; the state role is inferred from its three
 /// callers in `crate::game::actor`.
 pub unsafe fn fn_800146c0(this: usize) -> u8 {
-    platform::read_u8(this + 0xA)
+    DPanelObjList::at(this).unk_a()
 }
 }
 

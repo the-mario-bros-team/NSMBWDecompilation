@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaFarBG};
+use crate::game::layouts::{FBase};
 use crate::game::worldmap::*;
 
 
@@ -89,7 +91,7 @@ pub unsafe fn fn_80115d10(object: usize) -> u32 {
     }
     platform::call6(
         W89_FUN_8016A960,
-        (object + 0x39C) as u32,
+        (object + DaFarBG::OFFSET_UNK_39C) as u32,
         0xFFFF_FFFF,
         platform::read_u32(W89_DATA_80377C48),
         0,
@@ -97,7 +99,7 @@ pub unsafe fn fn_80115d10(object: usize) -> u32 {
         0,
     );
     platform::call1(W89_FUN_80117DC0, object as u32);
-    platform::call1(W89_FUN_8016A9B0, (object + 0x39C) as u32);
+    platform::call1(W89_FUN_8016A9B0, (object + DaFarBG::OFFSET_UNK_39C) as u32);
     platform::call1(W89_FUN_801183B0, object as u32);
     platform::call1(W89_FUN_80118450, object as u32);
     crate::game::layouts::DActor::at(object as usize).set_exec_stop_mask(0);
@@ -139,7 +141,7 @@ pub unsafe fn fn_80116050(object: usize, source: usize) -> u32 {
         platform::read_u32(source),
         scratch.as_mut_ptr() as u32,
     );
-    let index = platform::read_u32(object + 0x4E4) as usize;
+    let index = DaFarBG::at(object).unk_4e4() as usize;
     if platform::read_u8(W89_DATA_80375462 + index * 0x80) == 0 {
         platform::call2(W89_FUN_80118860, object as u32, platform::read_u32(source));
     }
@@ -380,7 +382,7 @@ pub unsafe fn fn_80116ac0(object: usize, variant: i32) -> f64 {
 /// # Confidence
 /// high - the eight-way state dispatch and each field read are literal.
 pub unsafe fn fn_80116b10(object: usize) -> f64 {
-    let state = platform::read_u32(object + 0x4E0);
+    let state = DaFarBG::at(object).unk_4e0();
     let world = platform::read_u32(W89_SDA_58B0) as usize;
     let value = match state {
         2 | 3 => read_f32(world + 0x8FE6C),
@@ -414,7 +416,7 @@ pub unsafe fn fn_80116b10(object: usize) -> f64 {
 /// # Confidence
 /// high - the unsigned range test was reduced to the equivalent state match.
 pub unsafe fn fn_80116bb0(object: usize) -> u32 {
-    match platform::read_u32(object + 0x4E0) {
+    match DaFarBG::at(object).unk_4e0() {
         2 | 3 => 1,
         7 => 2,
         _ => 0,
@@ -446,8 +448,9 @@ pub unsafe fn fn_80116bb0(object: usize) -> u32 {
 /// medium - the three formulas are literal; the `short` narrowing at `+0x5F8`
 /// and the unsigned form of `cell - 1` are compiler-idiom reconstructions.
 pub unsafe fn fn_80116c00(speed: f64, object: usize, cell: i32, count: i32) -> f64 {
-    let mode = platform::read_u32(object + 0x5F0);
-    let base = read_f32(object + 0x5EC);
+    let far_bg = DaFarBG::at(object);
+    let mode = far_bg.unk_5f0();
+    let base = far_bg.unk_5ec();
     let mut result = read_f32(W89_R2_5C1C_ZERO) as f64;
     // observed 0x80116C28..0x80116C38: `rlwinm r6,r5,1,31,31` / `add` /
     // `srawi 1` is `(count + (count & 1)) >> 1`, i.e. ceil(count/2).
@@ -463,11 +466,11 @@ pub unsafe fn fn_80116c00(speed: f64, object: usize, cell: i32, count: i32) -> f
         result = (base + (step as f64 * speed) as f32) as f64;
     }
     if mode == 0 {
-        platform::write_u16(object + 0x5F8, half as u16);
+        far_bg.set_unk_5f8(half as u16);
     } else if mode == 1 {
-        platform::write_u16(object + 0x5F8, (count - 1) as u16);
+        far_bg.set_unk_5f8((count - 1) as u16);
     } else if mode == 2 {
-        platform::write_u16(object + 0x5F8, 0);
+        far_bg.set_unk_5f8(0);
     }
     result
 }
@@ -573,7 +576,7 @@ pub unsafe fn fn_80117c10(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the index expression and the load are literal.
 pub unsafe fn fn_80118d80(object: usize) -> u32 {
-    let index = platform::read_u32(object + 0x4E4) as usize;
+    let index = DaFarBG::at(object).unk_4e4() as usize;
     platform::read_u32(object + index * 4 + 0x3BC)
 }
 
@@ -598,10 +601,11 @@ pub unsafe fn fn_80118d80(object: usize) -> u32 {
 /// # Confidence
 /// high - the two-way branch and both loads are literal.
 pub unsafe fn fn_80118da0(object: usize) -> u32 {
-    if platform::read_u32(object + 0x4E4) == 0 {
-        platform::read_u32(object + 0x3C0)
+    let far_bg = DaFarBG::at(object);
+    if far_bg.unk_4e4() == 0 {
+        far_bg.unk_3c0()
     } else {
-        platform::read_u32(object + 0x3BC)
+        far_bg.unk_3bc()
     }
 }
 
@@ -699,7 +703,7 @@ pub unsafe fn fn_8011a1a0(object: usize) -> f64 {
 /// argument, so `object` is passed explicitly, and the `0x80119060` return is
 /// read although Ghidra declares that callee `void`.
 pub unsafe fn fn_80116110(object: usize) -> u32 {
-    crate::game::layouts::DaFarBG::at(object as usize).set_unk_4e4(platform::read_u32(object + 4) & 0xF);
+    crate::game::layouts::DaFarBG::at(object as usize).set_unk_4e4(FBase::at(object).params() & 0xF);
     platform::call1(W94_FUN_80116A30, object as u32);
     // observed: the export repeats the same getter three times; it is pure.
     let grid = fn_80118d80(object);
@@ -762,7 +766,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
     crate::game::layouts::DaFarBG::at(object as usize).set_unk_5f6(0xFFFF);
     for index in 0..100usize {
         let value = platform::call1(W94_FUN_801613A0, 0x1_0000) as u16;
-        platform::write_u16(object + 0x658 + index * 2, value);
+        platform::write_u16(object + DaFarBG::OFFSET_UNK_658 + index * 2, value);
     }
     1
 }
@@ -796,6 +800,7 @@ pub unsafe fn fn_80116110(object: usize) -> u32 {
 /// high - the allocation, the two constants and the two nested loops are
 /// literal.
 pub unsafe fn fn_80117ac0(object: usize) {
+    let far_bg = DaFarBG::at(object);
     let raw = platform::call1(FUN_802B9250, 0x8C50);
     let base = platform::call5(
         W94_FUN_802DC7E0,
@@ -805,11 +810,11 @@ pub unsafe fn fn_80117ac0(object: usize) {
         0x10,
         0x8C4,
     ) as usize;
-    platform::write_u32(object + 0x3B8, base as u32);
+    far_bg.set_unk_3b8(base as u32);
     let zero = platform::read_u32(W89_R2_5C1C_ZERO);
     let high = platform::read_u32(W94_R2_5BFC_NEG7000);
     let low = platform::read_u32(W94_R2_5BF8_NEG8000);
-    let variant = platform::read_u32(object + 0x4E4);
+    let variant = far_bg.unk_4e4();
     let mut record = base;
     for _ in 0..0x22 {
         for _ in 0..0x16 {
@@ -936,6 +941,8 @@ pub unsafe fn fn_80117c50(owner: u32, index: u32, archive: usize) {
 /// medium - the arithmetic is literal; the six-float record comes from
 /// `0x80254110`, whose prototype is inferred from the stack layout.
 pub unsafe fn fn_801183b0(object: usize) {
+    let far_bg = DaFarBG::at(object);
+    let base_actor = DBaseActor::at(object);
     let mut source = crate::platform::GuestLocal::new( [0u32; 2]);
     source[0] = platform::call1(W94_FUN_80164B20, 0);
     let mut extents = crate::platform::GuestLocal::new( [0f32; 6]);
@@ -945,13 +952,13 @@ pub unsafe fn fn_801183b0(object: usize) {
         extents.as_mut_ptr() as u32,
     );
     let one = read_f32(W89_R2_5C20_ONE);
-    write_f32(object + 0x48C, read_f32(W94_R2_5BF4_INV204) * (one / extents[0]));
-    write_f32(object + 0x490, read_f32(W94_R2_5BF0_INV112) * (one / extents[5]));
+    far_bg.set_unk_48c(read_f32(W94_R2_5BF4_INV204) * (one / extents[0]));
+    far_bg.set_unk_490(read_f32(W94_R2_5BF0_INV112) * (one / extents[5]));
     let factor = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(object));
-    let x = read_f32(object + 0x48C);
-    write_f32(object + 0xDC, x - ((x - one) as f64 * factor) as f32);
-    let y = read_f32(object + 0x490);
-    write_f32(object + 0xE0, y - ((y - one) as f64 * factor) as f32);
+    let x = far_bg.unk_48c();
+    base_actor.scale().set_x(x - ((x - one) as f64 * factor) as f32);
+    let y = far_bg.unk_490();
+    base_actor.scale().set_y(y - ((y - one) as f64 * factor) as f32);
 }
 
 /// Matches a six-float tile span against the `0x802F8FF0` record.
@@ -999,7 +1006,7 @@ pub unsafe fn fn_80118860(owner: usize, object: usize) {
         if spans[0] == spans[3] && spans[1] == spans[4] && spans[2] == spans[5] {
             continue;
         }
-        let mut node = platform::read_u32(object + 4) as usize;
+        let mut node = FBase::at(object).params() as usize;
         let mut accepted = false;
         if node != 0 {
             let mut filter = crate::platform::GuestLocal::new( [W94_DATA_802F8FF0 as u32]);
@@ -1207,9 +1214,9 @@ pub unsafe fn fn_8011a100(out: usize, param: u32) {
     let value = crate::platform::in_frame(0x8011_A1A0, || fn_8011a1a0(param as usize));
     if read_f32(W94_R2_5BE8_EPS) < value.abs() as f32 {
         let object = platform::call1(W94_FUN_80101950, 0) as usize;
-        platform::write_u32(out, platform::read_u32(object + 0x378));
-        platform::write_u32(out + 4, platform::read_u32(object + 0x37C));
-        platform::write_u32(out + 8, platform::read_u32(object + 0x380));
+        platform::write_u32(out, platform::read_u32(object + DActor::OFFSET_UNK_370 + 8));
+        platform::write_u32(out + 4, DActor::at(object as usize).unk_37c());
+        platform::write_u32(out + 8, DActor::at(object as usize).unk_380());
     } else {
         platform::write_u32(out, platform::read_u32(scene + 0x38));
         let depth = read_f32(scene + 0x44);
@@ -1251,7 +1258,7 @@ pub unsafe fn fn_8011a1e0(object: usize) {
         ((columns.as_mut_ptr() as *mut u32)) as usize,
         ((rows.as_mut_ptr() as *mut u32)) as usize,
     );
-    let routine = match platform::read_u32(object + 0x4E0) {
+    let routine = match DaFarBG::at(object).unk_4e0() {
         1 => W94_FUN_80116D20,
         2 => W94_FUN_80116EF0,
         3 => W94_FUN_801170B0,
@@ -1577,7 +1584,7 @@ pub unsafe fn fn_80118760(this: usize) {
         (-inner) as f64,
         one as f64,
         far as f64,
-        (this + 0x4F4) as u32,
+        (this + DaFarBG::OFFSET_UNK_4F4) as u32,
         scratch.as_mut_ptr() as u32,
         1,
     );
@@ -1812,11 +1819,11 @@ pub unsafe fn fn_80116430(
             let object = platform::call1(FUN_802B9210, 0x2C) as usize;
             if object != 0 {
                 platform::write_u32(object, W106_VTABLE_803295D8 as u32);
-                platform::write_u32(object + 4, 0);
-                platform::write_u32(object + 8, 0);
-                platform::call1(FUN_8016A5E0, (object + 0xC) as u32);
+                FBase::at(object as usize).set_params(0);
+                platform::write_u32(object + FBase::OFFSET_PROFILE_NAME, 0);
+                platform::call1(FUN_8016A5E0, (object + FBase::OFFSET_UPDATE_REQUEST) as u32);
                 platform::write_u32(object, W106_VTABLE_80329578 as u32);
-                platform::write_u32(object + 0x28, 0);
+                DaFarBG::at(object as usize).set_unk_28(0);
             }
             platform::write_u32(records + 0xC, object as u32);
             let mut model_word = crate::platform::GuestLocal::new( model_id);
@@ -1854,11 +1861,11 @@ pub unsafe fn fn_80116430(
             let object = platform::call1(FUN_802B9210, 0x2C) as usize;
             if object != 0 {
                 platform::write_u32(object, W106_VTABLE_803295D8 as u32);
-                platform::write_u32(object + 4, 0);
-                platform::write_u32(object + 8, 0);
-                platform::call1(FUN_8016A5E0, (object + 0xC) as u32);
+                FBase::at(object as usize).set_params(0);
+                platform::write_u32(object + FBase::OFFSET_PROFILE_NAME, 0);
+                platform::call1(FUN_8016A5E0, (object + FBase::OFFSET_UPDATE_REQUEST) as u32);
                 platform::write_u32(object, W106_VTABLE_80329518 as u32);
-                platform::write_u32(object + 0x28, 0);
+                DaFarBG::at(object as usize).set_unk_28(0);
             }
             platform::write_u32(records + 8, object as u32);
             let mut model_word = crate::platform::GuestLocal::new( model_id);
@@ -2179,7 +2186,7 @@ pub unsafe fn fn_80119240(this: usize) {
                         fn_80119230(
                             this as u32,
                             head as u32,
-                            platform::read_u16(this + 0x5F4 + clip as usize * 2) as u32,
+                            platform::read_u16(this + DaFarBG::OFFSET_UNK_5F4 + clip as usize * 2) as u32,
                             position.as_mut_ptr() as u32,
                         );
                         if refreshing {
@@ -2308,7 +2315,7 @@ pub unsafe fn fn_801194a0(this: usize) {
     let mut buffer = crate::platform::GuestLocal::new( [0f32; 12]);
     if (size.abs() as f32) <= read_f32(W94_R2_5BE8_EPS) {
         w114_translate(
-            this + 0x5FC,
+            this + DaFarBG::OFFSET_UNK_5FC,
             probe[0] as f64,
             probe[1] as f64,
             probe[2] as f64,
@@ -2319,7 +2326,7 @@ pub unsafe fn fn_801194a0(this: usize) {
             -(crate::game::layouts::DaFarBG::at(this as usize).unk_49c() as f64),
             0.0,
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         call_f64_f64_f64_u32(
             W107_FUN_801C0C60,
             crate::game::layouts::DBaseActor::at(this as usize).scale().x() as f64,
@@ -2327,12 +2334,12 @@ pub unsafe fn fn_801194a0(this: usize) {
             read_f32(W89_R2_5C20_ONE) as f64,
             buffer.as_mut_ptr() as u32,
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         if fn_80116bb0(this) == 1 {
             w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
-            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+            w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         }
         w114_translate(
             buffer.as_mut_ptr() as usize,
@@ -2340,37 +2347,37 @@ pub unsafe fn fn_801194a0(this: usize) {
             -(probe[1] as f64),
             -(probe[2] as f64),
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         w114_translate(
             buffer.as_mut_ptr() as usize,
             0.0,
             probe[1] as f64,
             probe[2] as f64,
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         w114_translate(
             buffer.as_mut_ptr() as usize,
             cell_x as f64,
             cell_y as f64,
             0.0,
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
     } else {
         probe[2] = read_f32(W89_R2_5C1C_ZERO);
         probe[0] -= crate::game::layouts::DaFarBG::at(this as usize).unk_5ec();
         probe[1] -= read_f32(W89_R2_5C10_HALF) * read_f32(scene + 0x44);
 
         w114_translate(
-            this + 0x5FC,
+            this + DaFarBG::OFFSET_UNK_5FC,
             probe[0] as f64,
             probe[1] as f64,
             probe[2] as f64,
         );
         w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         if fn_80116bb0(this) == 1 {
             w114_translate(buffer.as_mut_ptr() as usize, 0.0, depth, 0.0);
-            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+            w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         }
         w114_translate(
             buffer.as_mut_ptr() as usize,
@@ -2378,15 +2385,15 @@ pub unsafe fn fn_801194a0(this: usize) {
             -(crate::game::layouts::DaFarBG::at(this as usize).unk_49c() as f64),
             0.0,
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
 
         if crate::game::layouts::DaFarBG::at(this as usize).unk_5f0() == 0 {
             w114_translate(buffer.as_mut_ptr() as usize, cell_x as f64, 0.0, 0.0);
-            w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+            w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         }
 
         w114_translate(buffer.as_mut_ptr() as usize, 0.0, fn_80116b10(this), 0.0);
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         call_f64_f64_f64_u32(
             W107_FUN_801C0C60,
             crate::game::layouts::DBaseActor::at(this as usize).scale().x() as f64,
@@ -2394,9 +2401,9 @@ pub unsafe fn fn_801194a0(this: usize) {
             read_f32(W89_R2_5C20_ONE) as f64,
             buffer.as_mut_ptr() as u32,
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         w114_translate(buffer.as_mut_ptr() as usize, 0.0, -fn_80116b10(this), 0.0);
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
 
         w114_translate(
             buffer.as_mut_ptr() as usize,
@@ -2404,14 +2411,14 @@ pub unsafe fn fn_801194a0(this: usize) {
             -(probe[1] as f64),
             -(probe[2] as f64),
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
         w114_translate(
             buffer.as_mut_ptr() as usize,
             probe[0] as f64,
             probe[1] as f64,
             probe[2] as f64,
         );
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
 
         if crate::game::layouts::DaFarBG::at(this as usize).unk_5f0() == 0 {
             w114_translate(buffer.as_mut_ptr() as usize, 0.0, cell_y as f64, 0.0);
@@ -2423,7 +2430,7 @@ pub unsafe fn fn_801194a0(this: usize) {
                 0.0,
             );
         }
-        w114_concat(this + 0x5FC, buffer.as_mut_ptr() as usize);
+        w114_concat(this + DaFarBG::OFFSET_UNK_5FC, buffer.as_mut_ptr() as usize);
     }
 }
 
@@ -2473,7 +2480,7 @@ pub unsafe fn fn_80119c50(this: usize) {
     // observed: 27 record pointers at `+0x3C4 + n * 4`, then `+0x430`.
     let mut index = 0;
     while index < 27 {
-        let record = platform::read_u32(this + 0x3C4 + index * 4) as usize;
+        let record = platform::read_u32(this + DaFarBG::OFFSET_UNK_3C4 + index * 4) as usize;
         if record != 0 {
             platform::write_u8(record + 0x14, 0);
         }
@@ -2522,7 +2529,7 @@ pub unsafe fn fn_80119c50(this: usize) {
                 let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
                 let mut word = 0;
                 while word < 12 {
-                    matrix[word] = read_f32(this + 0x5FC + word * 4);
+                    matrix[word] = read_f32(this + DaFarBG::OFFSET_UNK_5FC + word * 4);
                     word += 1;
                 }
                 matrix[3] = crate::game::layouts::DaFarBG::at(this as usize).unk_608()

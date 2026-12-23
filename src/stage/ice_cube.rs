@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorState, DBaseActor, DaIceCube};
 use crate::game::bases::*;
 
 
@@ -30,12 +31,12 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the two calls and the `1.0f` argument (`0x807C9E10`) are literal.
 pub unsafe fn fn_80693080(actor: usize) {
-    abi_call3!(0x8016_7B60, actor + 0x434, 0, 0);
+    abi_call3!(0x8016_7B60, actor + DaIceCube::OFFSET_UNK_434, 0, 0);
     call_f32_u32x2(
         0x8016_9F80,
         1.0,
-        (actor + 0x3F0) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaIceCube::OFFSET_UNK_3F0) as u32,
+        (actor + DaIceCube::OFFSET_UNK_434) as u32,
     );
 }
 
@@ -65,14 +66,16 @@ pub unsafe fn fn_80693080(actor: usize) {
 /// re-reading the pool shows the constant is `60.0`, so the factor is `1/60`,
 /// but that reconstruction is an interpretation of the magic sequence.
 pub unsafe fn fn_806930f0(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
+    let ice_cube = DaIceCube::at(actor);
     // observed: `1.0 / (float)(4503601774854204.0 - DAT_807c9e38)`; the pool
     // word is the high half of the `2^52 + 2^31` conversion double, so the
     // difference is `60.0` and the factor is one frame at 60 Hz.
     let step = 1.0 / 60.0;
-    platform::write_u32(actor + 0x550, 0x3C);
-    platform::write_f32(actor + 0x544, platform::read_f32(actor + 0xDC) * step);
-    platform::write_f32(actor + 0x548, platform::read_f32(actor + 0xE0) * step);
-    platform::write_f32(actor + 0x54C, platform::read_f32(actor + 0xE4) * step);
+    ice_cube.set_unk_550(0x3C);
+    ice_cube.set_unk_544(base_actor.scale().x() * step);
+    ice_cube.set_unk_548(base_actor.scale().y() * step);
+    ice_cube.set_unk_54c(base_actor.scale().z() * step);
 
     // unknown: `0x80693060` only shows `+0x554 &= ~2` before Ghidra halts on
     // bad instruction data; it is called by address.
@@ -104,9 +107,10 @@ pub unsafe fn fn_806930f0(actor: usize) {
 /// # Confidence
 /// high - both strings, the priority and all bindings are explicit.
 pub unsafe fn fn_80692c90(actor: usize) {
+    let ice_cube = DaIceCube::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaIceCube::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -120,44 +124,44 @@ pub unsafe fn fn_80692c90(actor: usize) {
         crate::platform::rel(0x807F_01CCu32),
         crate::platform::rel(0x807F_01B4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    ice_cube.set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_01CCu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaIceCube::OFFSET_UNK_3EC, crate::platform::rel(0x807F_01CCu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaIceCube::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaIceCube::OFFSET_UNK_3D0,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_4BF0, actor + DaIceCube::OFFSET_UNK_3F0);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_01CCu32));
-    platform::write_u32(actor + 0x430, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaIceCube::OFFSET_UNK_3EC, crate::platform::rel(0x807F_01CCu32));
+    ice_cube.set_unk_430(clip);
     let mut clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x434,
+        actor + DaIceCube::OFFSET_UNK_434,
         clip_binding.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaIceCube::OFFSET_UNK_3D0,
         0,
         1
     );
-    let mut clip_slot = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x430)]);
+    let mut clip_slot = crate::platform::GuestLocal::new( [ice_cube.unk_430()]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x434,
-        actor + 0x3F0,
+        actor + DaIceCube::OFFSET_UNK_434,
+        actor + DaIceCube::OFFSET_UNK_3F0,
         clip_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, actor + DaIceCube::OFFSET_UNK_3D0);
 }
 
 /// Allocates `0xDA0` bytes and constructs an unnamed actor with eight
@@ -191,95 +195,95 @@ pub unsafe fn fn_80692920() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_01D8));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3F0);
-        platform::write_u32(object + 0x430, 0);
-        platform::write_u32(object + 0x434, 0x8032_95D8);
-        platform::write_u32(object + 0x438, 0);
-        platform::write_u32(object + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, object + 0x440);
-        platform::write_u32(object + 0x434, 0x8032_9578);
-        platform::write_u32(object + 0x45C, 0);
-        abi_call1!(0x8007_F7A0, object + 0x460);
+        platform::write_u32(object + DActorState::OFFSET_VPTR, crate::platform::rel(0x807F_01D8));
+        abi_call1!(0x8006_9020, object + DaIceCube::OFFSET_UNK_3D0);
+        DaIceCube::at(object as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, object + DaIceCube::OFFSET_UNK_3F0);
+        DaIceCube::at(object as usize).set_unk_430(0);
+        DaIceCube::at(object as usize).set_unk_434(0x8032_95D8);
+        DaIceCube::at(object as usize).set_unk_438(0);
+        DaIceCube::at(object as usize).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, object + DaIceCube::OFFSET_UNK_440);
+        DaIceCube::at(object as usize).set_unk_434(0x8032_9578);
+        DaIceCube::at(object as usize).set_unk_45c(0);
+        abi_call1!(0x8007_F7A0, object + DaIceCube::OFFSET_UNK_460);
 
-        platform::write_u32(object + 0x554, 0);
-        platform::write_u32(object + 0x55C, crate::platform::rel(0x807E_EDD8));
-        platform::write_u32(object + 0x560, platform::read_u32(crate::platform::rel(0x807C_9E10)));
+        DaIceCube::at(object as usize).set_unk_554(0);
+        DaIceCube::at(object as usize).set_unk_55c(crate::platform::rel(0x807E_EDD8));
+        DaIceCube::at(object as usize).set_unk_560(platform::read_u32(crate::platform::rel(0x807C_9E10)));
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0x564, fill);
-        platform::write_u32(object + 0x568, fill);
-        platform::write_u32(object + 0x55C, crate::platform::rel(0x807E_EDC8));
-        abi_call1!(0x802D_7AA0, object + 0x56C);
-        platform::write_u32(object + 0x56C, crate::platform::rel(0x807E_2740));
-        platform::write_u32(object + 0x684, platform::read_u32(crate::platform::rel(0x807C_9E10)));
+        DaIceCube::at(object as usize).set_unk_564(fill);
+        DaIceCube::at(object as usize).set_unk_568(fill);
+        DaIceCube::at(object as usize).set_unk_55c(crate::platform::rel(0x807E_EDC8));
+        abi_call1!(0x802D_7AA0, object + DaIceCube::OFFSET_UNK_56C);
+        DaIceCube::at(object as usize).set_unk_56c(crate::platform::rel(0x807E_2740));
+        DaIceCube::at(object as usize).set_unk_684(platform::read_u32(crate::platform::rel(0x807C_9E10)));
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0x688, fill);
-        platform::write_u32(object + 0x68C, fill);
-        platform::write_u32(object + 0x680, crate::platform::rel(0x807E_EDB8));
-        abi_call1!(0x802D_7AA0, object + 0x690);
-        platform::write_u32(object + 0x690, 0x8032_9958);
+        DaIceCube::at(object as usize).set_unk_688(fill);
+        DaIceCube::at(object as usize).set_unk_68c(fill);
+        DaIceCube::at(object as usize).set_unk_680(crate::platform::rel(0x807E_EDB8));
+        abi_call1!(0x802D_7AA0, object + DaIceCube::OFFSET_UNK_690);
+        DaIceCube::at(object as usize).set_unk_690(0x8032_9958);
 
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0x7A4, 0);
-        platform::write_u32(object + 0x7A8, 0);
-        platform::write_u8(object + 0x7AC, 0);
-        platform::write_u8(object + 0x7AD, 0);
-        platform::write_u32(object + 0x7B0, 0);
-        platform::write_u32(object + 0x7B4, 0);
-        platform::write_u32(object + 0x7BC, fill);
-        platform::write_u32(object + 0x7C0, fill);
-        platform::write_u32(object + 0x7C4, fill);
-        platform::write_u32(object + 0x7B8, crate::platform::rel(0x807E_EDA8));
-        abi_call1!(0x802D_7AA0, object + 0x7C8);
-        platform::write_u32(object + 0x7C8, crate::platform::rel(0x807E_2740));
+        DaIceCube::at(object as usize).set_unk_7a4(0);
+        DaIceCube::at(object as usize).set_unk_7a8(0);
+        DaIceCube::at(object as usize).set_unk_7ac(0);
+        DaIceCube::at(object as usize).set_unk_7ad(0);
+        DaIceCube::at(object as usize).set_unk_7b0(0);
+        DaIceCube::at(object as usize).set_unk_7b4(0);
+        DaIceCube::at(object as usize).set_unk_7bc(fill);
+        DaIceCube::at(object as usize).set_unk_7c0(fill);
+        DaIceCube::at(object as usize).set_unk_7c4(fill);
+        DaIceCube::at(object as usize).set_unk_7b8(crate::platform::rel(0x807E_EDA8));
+        abi_call1!(0x802D_7AA0, object + DaIceCube::OFFSET_UNK_7C8);
+        DaIceCube::at(object as usize).set_unk_7c8(crate::platform::rel(0x807E_2740));
 
-        platform::write_u32(object + 0x8E0, platform::read_u32(crate::platform::rel(0x807C_9E10)));
+        DaIceCube::at(object as usize).set_unk_8e0(platform::read_u32(crate::platform::rel(0x807C_9E10)));
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0x8E4, fill);
-        platform::write_u32(object + 0x8E8, fill);
-        platform::write_u32(object + 0x8DC, crate::platform::rel(0x807E_ED98));
-        abi_call1!(0x802D_7AA0, object + 0x8EC);
-        platform::write_u32(object + 0x8EC, crate::platform::rel(0x807E_2740));
-        platform::write_u32(object + 0xA04, platform::read_u32(crate::platform::rel(0x807C_9E10)));
+        DaIceCube::at(object as usize).set_unk_8e4(fill);
+        DaIceCube::at(object as usize).set_unk_8e8(fill);
+        DaIceCube::at(object as usize).set_unk_8dc(crate::platform::rel(0x807E_ED98));
+        abi_call1!(0x802D_7AA0, object + DaIceCube::OFFSET_UNK_8EC);
+        DaIceCube::at(object as usize).set_unk_8ec(crate::platform::rel(0x807E_2740));
+        DaIceCube::at(object as usize).set_unk_a04(platform::read_u32(crate::platform::rel(0x807C_9E10)));
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0xA08, fill);
-        platform::write_u32(object + 0xA0C, fill);
-        platform::write_u32(object + 0xA00, crate::platform::rel(0x807E_ED88));
-        abi_call1!(0x802D_7AA0, object + 0xA10);
-        platform::write_u32(object + 0xA10, crate::platform::rel(0x807E_2740));
-        platform::write_u32(object + 0xB28, platform::read_u32(crate::platform::rel(0x807C_9E10)));
+        DaIceCube::at(object as usize).set_unk_a08(fill);
+        DaIceCube::at(object as usize).set_unk_a0c(fill);
+        DaIceCube::at(object as usize).set_unk_a00(crate::platform::rel(0x807E_ED88));
+        abi_call1!(0x802D_7AA0, object + DaIceCube::OFFSET_UNK_A10);
+        DaIceCube::at(object as usize).set_unk_a10(crate::platform::rel(0x807E_2740));
+        DaIceCube::at(object as usize).set_unk_b28(platform::read_u32(crate::platform::rel(0x807C_9E10)));
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0xB2C, fill);
-        platform::write_u32(object + 0xB30, fill);
-        platform::write_u32(object + 0xB24, crate::platform::rel(0x807E_ED78));
-        abi_call1!(0x802D_7AA0, object + 0xB34);
-        platform::write_u32(object + 0xB34, crate::platform::rel(0x807E_2740));
+        DaIceCube::at(object as usize).set_unk_b2c(fill);
+        DaIceCube::at(object as usize).set_unk_b30(fill);
+        DaIceCube::at(object as usize).set_unk_b24(crate::platform::rel(0x807E_ED78));
+        abi_call1!(0x802D_7AA0, object + DaIceCube::OFFSET_UNK_B34);
+        DaIceCube::at(object as usize).set_unk_b34(crate::platform::rel(0x807E_2740));
 
-        platform::write_u32(object + 0xC4C, platform::read_u32(crate::platform::rel(0x807C_9E10)));
+        DaIceCube::at(object as usize).set_unk_c4c(platform::read_u32(crate::platform::rel(0x807C_9E10)));
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0xC50, fill);
-        platform::write_u32(object + 0xC54, fill);
-        platform::write_u32(object + 0xC48, crate::platform::rel(0x807E_ED68));
-        abi_call1!(0x802D_7AA0, object + 0xC58);
-        platform::write_u32(object + 0xC58, crate::platform::rel(0x807E_2740));
+        DaIceCube::at(object as usize).set_unk_c50(fill);
+        DaIceCube::at(object as usize).set_unk_c54(fill);
+        DaIceCube::at(object as usize).set_unk_c48(crate::platform::rel(0x807E_ED68));
+        abi_call1!(0x802D_7AA0, object + DaIceCube::OFFSET_UNK_C58);
+        DaIceCube::at(object as usize).set_unk_c58(crate::platform::rel(0x807E_2740));
 
-        platform::write_u32(object + 0xD70, platform::read_u32(crate::platform::rel(0x807C_9E10)));
+        DaIceCube::at(object as usize).set_unk_d70(platform::read_u32(crate::platform::rel(0x807C_9E10)));
         let fill = platform::read_u32(crate::platform::rel(0x807C_9E10));
-        platform::write_u32(object + 0xD74, fill);
-        platform::write_u32(object + 0xD78, fill);
-        platform::write_u32(object + 0xD6C, crate::platform::rel(0x807E_ED58));
+        DaIceCube::at(object as usize).set_unk_d74(fill);
+        DaIceCube::at(object as usize).set_unk_d78(fill);
+        DaIceCube::at(object as usize).set_unk_d6c(crate::platform::rel(0x807E_ED58));
 
-        platform::write_u32(object + 0xD9C, object as u32);
-        platform::write_u32(object + 0xD7C, (object + 0x55C) as u32);
-        platform::write_u32(object + 0xD80, (object + 0x680) as u32);
-        platform::write_u32(object + 0xD84, (object + 0x7B8) as u32);
-        platform::write_u32(object + 0xD88, (object + 0x8DC) as u32);
-        platform::write_u32(object + 0xD8C, (object + 0xA00) as u32);
-        platform::write_u32(object + 0xD90, (object + 0xB24) as u32);
-        platform::write_u32(object + 0xD94, (object + 0xC48) as u32);
-        platform::write_u32(object + 0xD98, (object + 0xD6C) as u32);
+        DaIceCube::at(object as usize).set_unk_d9c(object as u32);
+        DaIceCube::at(object as usize).set_unk_d7c((object + DaIceCube::OFFSET_UNK_55C) as u32);
+        DaIceCube::at(object as usize).set_unk_d80((object + DaIceCube::OFFSET_UNK_680) as u32);
+        DaIceCube::at(object as usize).set_unk_d84((object + DaIceCube::OFFSET_UNK_7B8) as u32);
+        DaIceCube::at(object as usize).set_unk_d88((object + DaIceCube::OFFSET_UNK_8DC) as u32);
+        DaIceCube::at(object as usize).set_unk_d8c((object + DaIceCube::OFFSET_UNK_A00) as u32);
+        DaIceCube::at(object as usize).set_unk_d90((object + DaIceCube::OFFSET_UNK_B24) as u32);
+        DaIceCube::at(object as usize).set_unk_d94((object + DaIceCube::OFFSET_UNK_C48) as u32);
+        DaIceCube::at(object as usize).set_unk_d98((object + DaIceCube::OFFSET_UNK_D6C) as u32);
     }
     object
 }
@@ -309,15 +313,16 @@ pub unsafe fn fn_80692920() -> usize {
 /// high - identical call order to the `kazan_rock` transform
 /// [`fn_806b92c0`], with all three angle halfwords explicit.
 pub unsafe fn fn_80692e80(actor: usize) {
+    let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        base_actor.pos().x(),
+        base_actor.pos().y(),
+        base_actor.pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (base_actor.angle().x() as u16),
+        (base_actor.angle().y() as u16),
+        (base_actor.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -331,21 +336,21 @@ pub unsafe fn fn_80692e80(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy; the
     // order is Y (`+0x102`), X (`+0x100`) and Z (`+0x104`).
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    abi_call2!(0x8016_A170, actor + DaIceCube::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaIceCube::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaIceCube::OFFSET_UNK_3F0, 0);
 }
 
 /// Releases a destroyed stage object.
@@ -404,11 +409,10 @@ pub unsafe fn fn_80693530(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the exact sibling of `0x8068AB10` with the `+0x554` field.
 pub unsafe fn fn_80693060(this: usize) -> u32 {
-    platform::write_u32(
-        this + 0x554,
-        platform::read_u32(this + 0x554) & 0xFFFF_FFFD,
+    let ice_cube = DaIceCube::at(this);
+    ice_cube.set_unk_554(ice_cube.unk_554() & 0xFFFF_FFFD,
     );
-    abi_call2!(0x800B_8250, this + 0x554, 4)
+    abi_call2!(0x800B_8250, this + DaIceCube::OFFSET_UNK_554, 4)
 }
 
 /// Forwards both register arguments to the interface embedded at

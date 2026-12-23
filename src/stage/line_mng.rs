@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DLineMng};
 use crate::game::stage::*;
 
 
@@ -120,8 +121,9 @@ pub unsafe fn fn_800c1740(id: u32) -> u32 {
 /// # Confidence
 /// high - two stores, both literal.
 pub unsafe fn fn_800c1780(obj: usize) {
-    write_u8(obj + 0x68, read_u8(obj + 0x68) ^ 1);
-    write_f32(obj + 0x60, -read_f32(obj + 0x60));
+    let line_mng = DLineMng::at(obj);
+    line_mng.set_unk_68(line_mng.unk_68() ^ 1);
+    line_mng.set_unk_60(-line_mng.unk_60());
 }
 
 // ---------------------------------------------------------------------------
@@ -365,6 +367,7 @@ pub unsafe fn fn_800c1e10(radius: f64, a: usize, b: usize) -> u32 {
 /// medium - the arithmetic and stores are literal; the bearing and state
 /// roles are inferred from the call shape.
 pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let off = read_f32(W38_F_6800);
     let rel_y = read_f32(center + 4) - off;
     let rel_x = read_f32(center) + off;
@@ -377,9 +380,9 @@ pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 
         let angle = call2_f64_i32(W38_ANGLE_CONV, read_f32(b + 4) as f64, read_f32(b) as f64) as u16;
         let cx = read_f32(center);
         let cy = read_f32(center + 4);
-        write_u16(obj + 100, angle);
-        write_f32(obj + 0x50, cx);
-        write_f32(obj + 0x54, cy);
+        line_mng.set_unk_64(angle);
+        line_mng.set_unk_50(cx);
+        line_mng.set_unk_54(cy);
         w38_transition(obj, 0x8035_9210);
     }
     result
@@ -423,6 +426,7 @@ pub unsafe fn fn_800c2700(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// medium - the arithmetic, clamp and stores are literal; the angle bias
 /// roles are inferred.
 pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let off = read_f32(W38_F_6818);
     let rel_y = read_f32(center + 4) - off;
     let rel_x = read_f32(center) + off;
@@ -442,9 +446,9 @@ pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             }
             let cx = read_f32(center);
             let cy = read_f32(center + 4);
-            write_u16(obj + 100, value.wrapping_add(0x3f00));
-            write_f32(obj + 0x50, cx);
-            write_f32(obj + 0x54, cy);
+            line_mng.set_unk_64(value.wrapping_add(0x3f00));
+            line_mng.set_unk_50(cx);
+            line_mng.set_unk_54(cy);
             fn_800c1780(obj);
             w38_transition(obj, 0x8035_9250);
         } else {
@@ -489,6 +493,7 @@ pub unsafe fn fn_800c27f0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
     let rel_y = read_f32(center + 4) - read_f32(W38_F_6818);
     write_f32(b, read_f32(b) - cx);
@@ -505,9 +510,9 @@ pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
-            write_u16(obj + 100, value.wrapping_sub(0x100));
-            write_f32(obj + 0x50, cx);
-            write_f32(obj + 0x54, read_f32(center + 4));
+            line_mng.set_unk_64(value.wrapping_sub(0x100));
+            line_mng.set_unk_50(cx);
+            line_mng.set_unk_54(read_f32(center + 4));
             fn_800c1780(obj);
             w38_transition(obj, 0x8035_9290);
         } else {
@@ -551,6 +556,7 @@ pub unsafe fn fn_800c2930(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let cy = read_f32(center + 4);
     let rel_x = read_f32(center) + read_f32(W38_F_6818);
     write_f32(b, read_f32(b) - rel_x);
@@ -567,9 +573,9 @@ pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
-            write_u16(obj + 100, value.wrapping_add(0x7f00));
-            write_f32(obj + 0x50, read_f32(center));
-            write_f32(obj + 0x54, cy);
+            line_mng.set_unk_64(value.wrapping_add(0x7f00));
+            line_mng.set_unk_50(read_f32(center));
+            line_mng.set_unk_54(cy);
             w38_transition(obj, 0x8035_92D0);
         } else {
             result = 0;
@@ -612,6 +618,7 @@ pub unsafe fn fn_800c2a60(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
     let cy = read_f32(center + 4);
     write_f32(b, read_f32(b) - cx);
@@ -628,9 +635,9 @@ pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
-            write_u16(obj + 100, value.wrapping_add(0xbf00));
-            write_f32(obj + 0x50, cx);
-            write_f32(obj + 0x54, cy);
+            line_mng.set_unk_64(value.wrapping_add(0xbf00));
+            line_mng.set_unk_50(cx);
+            line_mng.set_unk_54(cy);
             w38_transition(obj, 0x8035_9310);
         } else {
             result = 0;
@@ -674,6 +681,7 @@ pub unsafe fn fn_800c2b90(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
     let rel_y = read_f32(center + 4) - read_f32(W38_F_67E8);
     write_f32(b, read_f32(b) - cx);
@@ -690,9 +698,9 @@ pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
-            write_u16(obj + 100, value.wrapping_sub(0x100));
-            write_f32(obj + 0x50, cx);
-            write_f32(obj + 0x54, read_f32(center + 4));
+            line_mng.set_unk_64(value.wrapping_sub(0x100));
+            line_mng.set_unk_50(cx);
+            line_mng.set_unk_54(read_f32(center + 4));
             fn_800c1780(obj);
             w38_transition(obj, 0x8035_9350);
         } else {
@@ -737,6 +745,7 @@ pub unsafe fn fn_800c2cb0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let off = read_f32(W38_F_67E8);
     let rel_y = read_f32(center + 4) - off;
     let rel_x = read_f32(center) + off;
@@ -754,9 +763,9 @@ pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
-            write_u16(obj + 100, value.wrapping_add(0x3f00));
-            write_f32(obj + 0x50, read_f32(center));
-            write_f32(obj + 0x54, read_f32(center + 4));
+            line_mng.set_unk_64(value.wrapping_add(0x3f00));
+            line_mng.set_unk_50(read_f32(center));
+            line_mng.set_unk_54(read_f32(center + 4));
             fn_800c1780(obj);
             w38_transition(obj, 0x8035_9390);
         } else {
@@ -800,6 +809,7 @@ pub unsafe fn fn_800c2de0(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let cy = read_f32(center + 4);
     let rel_x = read_f32(center) + read_f32(W38_F_67E8);
     write_f32(b, read_f32(b) - rel_x);
@@ -816,9 +826,9 @@ pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
-            write_u16(obj + 100, value.wrapping_add(0x7f00));
-            write_f32(obj + 0x50, read_f32(center));
-            write_f32(obj + 0x54, cy);
+            line_mng.set_unk_64(value.wrapping_add(0x7f00));
+            line_mng.set_unk_50(read_f32(center));
+            line_mng.set_unk_54(cy);
             w38_transition(obj, 0x8035_93D0);
         } else {
             result = 0;
@@ -861,6 +871,7 @@ pub unsafe fn fn_800c2f20(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c27f0`].
 pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let cx = read_f32(center);
     let cy = read_f32(center + 4);
     write_f32(b, read_f32(b) - cx);
@@ -877,9 +888,9 @@ pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 
             } else if 0x40ff < value {
                 value = 0x40ff;
             }
-            write_u16(obj + 100, value.wrapping_add(0xbf00));
-            write_f32(obj + 0x50, cx);
-            write_f32(obj + 0x54, cy);
+            line_mng.set_unk_64(value.wrapping_add(0xbf00));
+            line_mng.set_unk_50(cx);
+            line_mng.set_unk_54(cy);
             w38_transition(obj, 0x8035_9410);
         } else {
             result = 0;
@@ -923,13 +934,14 @@ pub unsafe fn fn_800c3050(obj: usize, center: usize, a: usize, b: usize) -> u32 
 /// high - the branch and arithmetic are literal; the thunk target is
 /// [`fn_800c3bac`].
 pub unsafe fn fn_800c3bc0(obj: usize, base: i16, flag: u32) {
-    let stored = read_u16(obj + 100);
+    let line_mng = DLineMng::at(obj);
+    let stored = line_mng.unk_64();
     if flag == 0 {
         let delta = fn_800c3b50(stored as u32);
-        write_u16(obj + 100, ((base as i32) - delta) as u16);
+        line_mng.set_unk_64(((base as i32) - delta) as u16);
     } else {
         let delta = fn_800c3bac(stored);
-        write_u16(obj + 100, ((base as i32) + delta) as u16);
+        line_mng.set_unk_64(((base as i32) + delta) as u16);
     }
 }
 
@@ -967,13 +979,14 @@ pub unsafe fn fn_800c3bc0(obj: usize, base: i16, flag: u32) {
 /// # Confidence
 /// high - the branch and arithmetic are literal.
 pub unsafe fn fn_800c3c30(obj: usize, base: i16, flag: u32) {
-    let stored = read_u16(obj + 100);
+    let line_mng = DLineMng::at(obj);
+    let stored = line_mng.unk_64();
     if flag == 0 {
         let delta = fn_800c3b50(stored as u32);
-        write_u16(obj + 100, ((base as i32) + delta) as u16);
+        line_mng.set_unk_64(((base as i32) + delta) as u16);
     } else {
         let delta = fn_800c3bac(stored);
-        write_u16(obj + 100, ((base as i32) - delta) as u16);
+        line_mng.set_unk_64(((base as i32) - delta) as u16);
     }
 }
 
@@ -1025,11 +1038,12 @@ pub unsafe fn fn_800c3c30(obj: usize, base: i16, flag: u32) {
 /// medium - the switch, stores and transitions are literal; the object and
 /// state meanings are inferred from the dispatcher call sites.
 pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         1 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 1 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1039,8 +1053,8 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         4 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1048,8 +1062,8 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         5 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 5 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1059,8 +1073,8 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         9 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1068,8 +1082,8 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0xD => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1077,10 +1091,10 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x12 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x7fff);
+                line_mng.set_unk_64(0x7fff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x7fff, flag));
             }
@@ -1091,10 +1105,10 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x13 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0xc000);
+                line_mng.set_unk_64(0xc000);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0xc000u16 as i16, flag));
             }
@@ -1106,10 +1120,10 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x19 => {
             let y = read_f32(point + 4) + read_f32(W38_F_6818);
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, y);
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(y);
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x7fff);
+                line_mng.set_unk_64(0x7fff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x7fff, flag));
             }
@@ -1121,10 +1135,10 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x1F => {
             let y = read_f32(point + 4) + read_f32(W38_F_6818);
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, y);
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(y);
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0xc000);
+                line_mng.set_unk_64(0xc000);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0xc000u16 as i16, flag));
             }
@@ -1177,11 +1191,12 @@ pub unsafe fn fn_800c3ca0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         2 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 2 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1191,8 +1206,8 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0xB => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1200,8 +1215,8 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0xF => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1209,10 +1224,10 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x11 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x3fff);
+                line_mng.set_unk_64(0x3fff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x3fff, flag));
             }
@@ -1223,10 +1238,10 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x14 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x8000);
+                line_mng.set_unk_64(0x8000);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x8000u16 as i16, flag));
             }
@@ -1237,10 +1252,10 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x17 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x3fff);
+                line_mng.set_unk_64(0x3fff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0x3fff, flag));
             }
@@ -1251,10 +1266,10 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x1B => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x8000);
+                line_mng.set_unk_64(0x8000);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x8000u16 as i16, flag));
             }
@@ -1308,12 +1323,13 @@ pub unsafe fn fn_800c4060(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let blend = flag.leading_zeros() >> 5;
     let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         2 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 2 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1323,8 +1339,8 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         5 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 5 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1334,8 +1350,8 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         6 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 6 {
                 if flag == 0 {
                     fn_800c1780(obj);
@@ -1345,8 +1361,8 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0xA => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1354,8 +1370,8 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0xE => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1363,10 +1379,10 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x11 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0);
+                line_mng.set_unk_64(0);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0, blend));
             }
@@ -1377,10 +1393,10 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x14 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0xbfff);
+                line_mng.set_unk_64(0xbfff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0xbfffu16 as i16, blend));
             }
@@ -1392,10 +1408,10 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x1A => {
             let off = read_f32(W38_F_6818);
-            write_f32(obj + 0x50, read_f32(point) - off);
-            write_f32(obj + 0x54, read_f32(point + 4) + off);
+            line_mng.set_unk_50(read_f32(point) - off);
+            line_mng.set_unk_54(read_f32(point + 4) + off);
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0);
+                line_mng.set_unk_64(0);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0, blend));
             }
@@ -1407,10 +1423,10 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x1E => {
             let off = read_f32(W38_F_6818);
-            write_f32(obj + 0x50, read_f32(point) - off);
-            write_f32(obj + 0x54, read_f32(point + 4) + off);
+            line_mng.set_unk_50(read_f32(point) - off);
+            line_mng.set_unk_54(read_f32(point + 4) + off);
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0xbfff);
+                line_mng.set_unk_64(0xbfff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, 0xbfffu16 as i16, blend));
             }
@@ -1463,12 +1479,13 @@ pub unsafe fn fn_800c43a0(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
 /// # Confidence
 /// medium - same reasoning as [`fn_800c3ca0`].
 pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> u32 {
+    let line_mng = DLineMng::at(obj);
     let blend = flag.leading_zeros() >> 5;
     let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(point) as f64, read_f32(point + 4) as f64));
     let result = match kind {
         1 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 1 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1478,8 +1495,8 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         4 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1487,8 +1504,8 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         6 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if prev_id != 6 {
                 if flag != 0 {
                     fn_800c1780(obj);
@@ -1498,8 +1515,8 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         8 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1507,8 +1524,8 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0xC => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if flag != 0 {
                 fn_800c1780(obj);
             }
@@ -1516,10 +1533,10 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x12 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x4000);
+                line_mng.set_unk_64(0x4000);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x4000, blend));
             }
@@ -1530,10 +1547,10 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
             1
         }
         0x13 => {
-            write_f32(obj + 0x50, read_f32(point));
-            write_f32(obj + 0x54, read_f32(point + 4));
+            line_mng.set_unk_50(read_f32(point));
+            line_mng.set_unk_54(read_f32(point + 4));
             if fn_800c1700(prev_id) == 0 && fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0xffff);
+                line_mng.set_unk_64(0xffff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, -1, blend));
             }
@@ -1545,10 +1562,10 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x16 => {
             let x = read_f32(point) - read_f32(W38_F_6818);
-            write_f32(obj + 0x54, read_f32(point + 4));
-            write_f32(obj + 0x50, x);
+            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_50(x);
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0x4000);
+                line_mng.set_unk_64(0x4000);
             } else {
                 crate::platform::in_frame(0x800C_3C30, || fn_800c3c30(obj, 0x4000, blend));
             }
@@ -1560,10 +1577,10 @@ pub unsafe fn fn_800c4780(obj: usize, prev_id: u32, point: usize, flag: u32) -> 
         }
         0x1C => {
             let x = read_f32(point) - read_f32(W38_F_6818);
-            write_f32(obj + 0x54, read_f32(point + 4));
-            write_f32(obj + 0x50, x);
+            line_mng.set_unk_54(read_f32(point + 4));
+            line_mng.set_unk_50(x);
             if fn_800c1740(prev_id) == 0 {
-                write_u16(obj + 100, 0xffff);
+                line_mng.set_unk_64(0xffff);
             } else {
                 crate::platform::in_frame(0x800C_3BC0, || fn_800c3bc0(obj, -1, blend));
             }
@@ -1827,11 +1844,12 @@ pub unsafe fn fn_800c4e50(obj: usize, point: usize, flag: u32) {
 /// # Confidence
 /// high - the call, the constant and the two-term formula are literal.
 pub unsafe fn fn_800c55e0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0xe000);
-    let y = (read_f32(obj + 0x54) - half) + (read_f32(obj + 0x40) - read_f32(obj + 0x50));
-    write_f32(obj + 0x44, y);
+    line_mng.set_unk_64(0xe000);
+    let y = (line_mng.unk_54() - half) + (line_mng.unk_40() - line_mng.unk_50());
+    line_mng.set_unk_44(y);
 }
 
 // ---------------------------------------------------------------------------
@@ -1867,31 +1885,32 @@ pub unsafe fn fn_800c55e0(obj: usize) {
 /// # Confidence
 /// high - the two branches and every store are literal.
 pub unsafe fn fn_800c5650(obj: usize) {
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67C8);
-    let saved_x = read_u32(obj + 0x40);
-    let x = read_f32(obj + 0x40) + step;
+    let line_mng = DLineMng::at(obj);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67C8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let x = line_mng.unk_40() + step;
     let half = read_f32(W38_F_6818);
-    write_f32(obj + 0x38, step);
-    write_f32(obj + 0x3c, step);
-    write_f32(obj + 0x40, x);
-    let y = (read_f32(obj + 0x54) - half) + (x - read_f32(obj + 0x50));
-    write_f32(obj + 0x44, y);
+    line_mng.set_unk_38(step);
+    line_mng.set_unk_3c(step);
+    line_mng.set_unk_40(x);
+    let y = (line_mng.unk_54() - half) + (x - line_mng.unk_50());
+    line_mng.set_unk_44(y);
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67C8);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x38, step2);
-        write_f32(obj + 0x3c, step2);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67C8);
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_38(step2);
+        line_mng.set_unk_3c(step2);
     }
 }
 
@@ -1923,12 +1942,11 @@ pub unsafe fn fn_800c5650(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c5740(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0xa000);
-    write_f32(
-        obj + 0x44,
-        read_f32(obj + 0x54) - (read_f32(obj + 0x40) - read_f32(obj + 0x50)),
+    line_mng.set_unk_64(0xa000);
+    line_mng.set_unk_44(line_mng.unk_54() - (line_mng.unk_40() - line_mng.unk_50()),
     );
 }
 
@@ -1964,33 +1982,32 @@ pub unsafe fn fn_800c5740(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c57a0(obj: usize) {
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67C8);
-    let saved_x = read_u32(obj + 0x40);
-    let x = read_f32(obj + 0x40) + step;
-    write_f32(obj + 0x38, step);
-    write_f32(obj + 0x3c, -step);
-    write_f32(obj + 0x40, x);
-    write_f32(
-        obj + 0x44,
-        read_f32(obj + 0x54) - (x - read_f32(obj + 0x50)),
+    let line_mng = DLineMng::at(obj);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67C8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let x = line_mng.unk_40() + step;
+    line_mng.set_unk_38(step);
+    line_mng.set_unk_3c(-step);
+    line_mng.set_unk_40(x);
+    line_mng.set_unk_44(line_mng.unk_54() - (x - line_mng.unk_50()),
     );
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
-                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
+                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67C8);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x38, step2);
-        write_f32(obj + 0x3c, -step2);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67C8);
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_38(step2);
+        line_mng.set_unk_3c(-step2);
     }
 }
 
@@ -2020,10 +2037,11 @@ pub unsafe fn fn_800c57a0(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c5890(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0xc000);
-    write_f32(obj + 0x44, read_f32(obj + 0x54) - half);
+    line_mng.set_unk_64(0xc000);
+    line_mng.set_unk_44(line_mng.unk_54() - half);
 }
 
 // ---------------------------------------------------------------------------
@@ -2057,28 +2075,29 @@ pub unsafe fn fn_800c5890(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c58f0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + 0x44);
-    let saved_x = read_u32(obj + 0x40);
-    let speed = read_f32(obj + 0x60);
-    write_f32(obj + 0x38, speed);
-    write_u32(obj + 0x3c, zero);
-    write_f32(obj + 0x40, read_f32(obj + 0x40) + speed);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let speed = line_mng.unk_60();
+    line_mng.set_unk_38(speed);
+    write_u32(obj + DLineMng::OFFSET_UNK_3C, zero);
+    line_mng.set_unk_40(line_mng.unk_40() + speed);
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
-                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
+                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_u32(obj + 0x38, read_u32(obj + 0x60));
-        write_u32(obj + 0x3c, read_u32(W38_F_6844));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(obj + DLineMng::OFFSET_UNK_60));
+        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(W38_F_6844));
     }
 }
 
@@ -2108,10 +2127,11 @@ pub unsafe fn fn_800c58f0(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c59c0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3b10(obj);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0);
-    write_f32(obj + 0x40, read_f32(obj + 0x50) + half);
+    line_mng.set_unk_64(0);
+    line_mng.set_unk_40(line_mng.unk_50() + half);
 }
 
 // ---------------------------------------------------------------------------
@@ -2145,28 +2165,29 @@ pub unsafe fn fn_800c59c0(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c5a20(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + 0x44);
-    let saved_x = read_u32(obj + 0x40);
-    let speed = read_f32(obj + 0x60);
-    write_u32(obj + 0x38, zero);
-    write_f32(obj + 0x3c, speed);
-    write_f32(obj + 0x44, read_f32(obj + 0x44) + speed);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let speed = line_mng.unk_60();
+    write_u32(obj + DLineMng::OFFSET_UNK_38, zero);
+    line_mng.set_unk_3c(speed);
+    line_mng.set_unk_44(line_mng.unk_44() + speed);
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
-        let limit = read_f32(obj + 0x54);
-        if limit - half <= read_f32(obj + 0x44) {
-            if limit <= read_f32(obj + 0x44) {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
+        let limit = line_mng.unk_54();
+        if limit - half <= line_mng.unk_44() {
+            if limit <= line_mng.unk_44() {
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 1));
+            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 1));
         }
     } else {
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_u32(obj + 0x38, read_u32(W38_F_6844));
-        write_u32(obj + 0x3c, read_u32(obj + 0x60));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(W38_F_6844));
+        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(obj + DLineMng::OFFSET_UNK_60));
     }
 }
 
@@ -2196,10 +2217,11 @@ pub unsafe fn fn_800c5a20(obj: usize) {
 /// # Confidence
 /// high - literal, identical to [`fn_800c59c0`].
 pub unsafe fn fn_800c5af0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3b10(obj);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0);
-    write_f32(obj + 0x40, read_f32(obj + 0x50) + half);
+    line_mng.set_unk_64(0);
+    line_mng.set_unk_40(line_mng.unk_50() + half);
 }
 
 // ---------------------------------------------------------------------------
@@ -2233,28 +2255,29 @@ pub unsafe fn fn_800c5af0(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c5b50(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + 0x44);
-    let saved_x = read_u32(obj + 0x40);
-    let speed = read_f32(obj + 0x60);
-    write_u32(obj + 0x38, zero);
-    write_f32(obj + 0x3c, speed);
-    write_f32(obj + 0x44, read_f32(obj + 0x44) + speed);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let speed = line_mng.unk_60();
+    write_u32(obj + DLineMng::OFFSET_UNK_38, zero);
+    line_mng.set_unk_3c(speed);
+    line_mng.set_unk_44(line_mng.unk_44() + speed);
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
-        let limit = read_f32(obj + 0x54);
-        if limit - half <= read_f32(obj + 0x44) {
-            if limit <= read_f32(obj + 0x44) {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
+        let limit = line_mng.unk_54();
+        if limit - half <= line_mng.unk_44() {
+            if limit <= line_mng.unk_44() {
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
             w38_transition(obj, 0x8035_8FD0);
         }
     } else {
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_u32(obj + 0x38, read_u32(W38_F_6844));
-        write_u32(obj + 0x3c, read_u32(obj + 0x60));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(W38_F_6844));
+        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(obj + DLineMng::OFFSET_UNK_60));
     }
 }
 
@@ -2285,10 +2308,11 @@ pub unsafe fn fn_800c5b50(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c5c30(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0xc000);
-    write_f32(obj + 0x44, read_f32(obj + 0x54) - half);
+    line_mng.set_unk_64(0xc000);
+    line_mng.set_unk_44(line_mng.unk_54() - half);
 }
 
 // ---------------------------------------------------------------------------
@@ -2321,28 +2345,29 @@ pub unsafe fn fn_800c5c30(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c5c90(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + 0x44);
-    let saved_x = read_u32(obj + 0x40);
-    let speed = read_f32(obj + 0x60);
-    write_f32(obj + 0x38, speed);
-    write_u32(obj + 0x3c, zero);
-    write_f32(obj + 0x40, read_f32(obj + 0x40) + speed);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let speed = line_mng.unk_60();
+    line_mng.set_unk_38(speed);
+    write_u32(obj + DLineMng::OFFSET_UNK_3C, zero);
+    line_mng.set_unk_40(line_mng.unk_40() + speed);
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
                 w38_transition(obj, 0x8035_8F90);
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_u32(obj + 0x38, read_u32(obj + 0x60));
-        write_u32(obj + 0x3c, read_u32(W38_F_6844));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(obj + DLineMng::OFFSET_UNK_60));
+        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(W38_F_6844));
     }
 }
 
@@ -2375,13 +2400,14 @@ pub unsafe fn fn_800c5c90(obj: usize) {
 /// # Confidence
 /// high - the widened arithmetic is literal.
 pub unsafe fn fn_800c5d70(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let slope = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0xd333);
-    let base = read_f32(obj + 0x54) - half;
-    let run = read_f32(obj + 0x40) - read_f32(obj + 0x50);
-    write_f32(obj + 0x44, (base as f64 + slope * run as f64) as f32);
+    line_mng.set_unk_64(0xd333);
+    let base = line_mng.unk_54() - half;
+    let run = line_mng.unk_40() - line_mng.unk_50();
+    line_mng.set_unk_44((base as f64 + slope * run as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2410,13 +2436,14 @@ pub unsafe fn fn_800c5d70(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c5f80(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let slope = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6800);
-    write_u16(obj + 100, 0xd333);
-    let base = read_f32(obj + 0x54) - half;
-    let run = read_f32(obj + 0x40) - read_f32(obj + 0x50);
-    write_f32(obj + 0x44, (base as f64 + slope * run as f64) as f32);
+    line_mng.set_unk_64(0xd333);
+    let base = line_mng.unk_54() - half;
+    let run = line_mng.unk_40() - line_mng.unk_50();
+    line_mng.set_unk_44((base as f64 + slope * run as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2446,13 +2473,12 @@ pub unsafe fn fn_800c5f80(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c6190(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let slope = read_f64(W41_D_67C0);
-    write_u16(obj + 100, 0xaccc);
-    let run = read_f32(obj + 0x40) - read_f32(obj + 0x50);
-    write_f32(
-        obj + 0x44,
-        (read_f32(obj + 0x54) as f64 - slope * run as f64) as f32,
+    line_mng.set_unk_64(0xaccc);
+    let run = line_mng.unk_40() - line_mng.unk_50();
+    line_mng.set_unk_44((line_mng.unk_54() as f64 - slope * run as f64) as f32,
     );
 }
 
@@ -2484,13 +2510,12 @@ pub unsafe fn fn_800c6190(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c63a0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3ad0(obj);
     let half = read_f32(W38_F_6800);
     let slope = read_f32(W41_F_6804);
-    write_u16(obj + 100, 0xaccc);
-    write_f32(
-        obj + 0x44,
-        (read_f32(obj + 0x54) - half) - slope * (read_f32(obj + 0x40) - read_f32(obj + 0x50)),
+    line_mng.set_unk_64(0xaccc);
+    line_mng.set_unk_44((line_mng.unk_54() - half) - slope * (line_mng.unk_40() - line_mng.unk_50()),
     );
 }
 
@@ -2522,14 +2547,13 @@ pub unsafe fn fn_800c63a0(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c65b0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3b10(obj);
     let slope = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6818);
-    write_u16(obj + 100, 0xeccc);
-    let rise = read_f32(obj + 0x54) - read_f32(obj + 0x44);
-    write_f32(
-        obj + 0x40,
-        ((read_f32(obj + 0x50) + half) as f64 - slope * rise as f64) as f32,
+    line_mng.set_unk_64(0xeccc);
+    let rise = line_mng.unk_54() - line_mng.unk_44();
+    line_mng.set_unk_40(((line_mng.unk_50() + half) as f64 - slope * rise as f64) as f32,
     );
 }
 
@@ -2562,13 +2586,14 @@ pub unsafe fn fn_800c65b0(obj: usize) {
 /// # Confidence
 /// high - the double narrowing in the anchor term is preserved literally.
 pub unsafe fn fn_800c67d0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3b10(obj);
     let offset = read_f64(W41_D_67B0);
     let slope = read_f64(W41_D_67C0);
-    write_u16(obj + 100, 0xeccc);
-    let anchor = (read_f32(obj + 0x50) as f64 + offset) as f32;
-    let rise = read_f32(obj + 0x54) - read_f32(obj + 0x44);
-    write_f32(obj + 0x40, (anchor as f64 - slope * rise as f64) as f32);
+    line_mng.set_unk_64(0xeccc);
+    let anchor = (line_mng.unk_50() as f64 + offset) as f32;
+    let rise = line_mng.unk_54() - line_mng.unk_44();
+    line_mng.set_unk_40((anchor as f64 - slope * rise as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2598,13 +2623,14 @@ pub unsafe fn fn_800c67d0(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c69f0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3b10(obj);
     let offset = read_f64(W41_D_67B0);
     let slope = read_f64(W41_D_67C0);
-    write_u16(obj + 100, 0x9333);
-    let anchor = (read_f32(obj + 0x50) as f64 + offset) as f32;
-    let rise = read_f32(obj + 0x54) - read_f32(obj + 0x44);
-    write_f32(obj + 0x40, (anchor as f64 + slope * rise as f64) as f32);
+    line_mng.set_unk_64(0x9333);
+    let anchor = (line_mng.unk_50() as f64 + offset) as f32;
+    let rise = line_mng.unk_54() - line_mng.unk_44();
+    line_mng.set_unk_40((anchor as f64 + slope * rise as f64) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2635,13 +2661,12 @@ pub unsafe fn fn_800c69f0(obj: usize) {
 /// # Confidence
 /// high - literal.
 pub unsafe fn fn_800c6c10(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     fn_800c3b10(obj);
     let slope = read_f64(W41_D_67C0);
-    write_u16(obj + 100, 0x9333);
-    let rise = read_f32(obj + 0x54) - read_f32(obj + 0x44);
-    write_f32(
-        obj + 0x40,
-        (read_f32(obj + 0x50) as f64 + slope * rise as f64) as f32,
+    line_mng.set_unk_64(0x9333);
+    let rise = line_mng.unk_54() - line_mng.unk_44();
+    line_mng.set_unk_40((line_mng.unk_50() as f64 + slope * rise as f64) as f32,
     );
 }
 
@@ -2678,47 +2703,46 @@ pub unsafe fn fn_800c6c10(obj: usize) {
 /// medium - the arithmetic is literal but the `FUN_800c17a0` operands were
 /// dropped by the export; the border point is an inference.
 pub unsafe fn fn_800c5df0(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + 0x40);
-    let x = read_f32(obj + 0x40) + step;
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67B8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let x = line_mng.unk_40() + step;
     let half = read_f32(W38_F_6818);
-    write_f32(obj + 0x38, step);
-    write_f32(obj + 0x3c, slope * step);
-    write_f32(obj + 0x40, x);
-    write_f32(
-        obj + 0x44,
-        (read_f32(obj + 0x54) - half) + slope * (x - read_f32(obj + 0x50)),
+    line_mng.set_unk_38(step);
+    line_mng.set_unk_3c(slope * step);
+    line_mng.set_unk_40(x);
+    line_mng.set_unk_44((line_mng.unk_54() - half) + slope * (x - line_mng.unk_50()),
     );
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(border_x, +0x54)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
                 if kind == 8 {
-                    write_f32(obj + 0x50, border_x);
+                    line_mng.set_unk_50(border_x);
                     w38_transition(obj, 0x8035_9050);
                 } else if kind == 10 {
-                    write_f32(obj + 0x50, border_x);
+                    line_mng.set_unk_50(border_x);
                     w38_transition(obj, 0x8035_90D0);
                 } else {
                     w38_transition(obj, W41_STATE_DEFAULT);
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x38, step2);
-        write_f32(obj + 0x3c, slope2 * step2);
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_38(step2);
+        line_mng.set_unk_3c(slope2 * step2);
     }
 }
 
@@ -2754,48 +2778,47 @@ pub unsafe fn fn_800c5df0(obj: usize) {
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
 pub unsafe fn fn_800c6000(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + 0x40);
-    let x = read_f32(obj + 0x40) + step;
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67B8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let x = line_mng.unk_40() + step;
     let half_y = read_f32(W38_F_6800);
     let half = read_f32(W38_F_6818);
-    write_f32(obj + 0x38, step);
-    write_f32(obj + 0x3c, slope * step);
-    write_f32(obj + 0x40, x);
-    write_f32(
-        obj + 0x44,
-        (read_f32(obj + 0x54) - half_y) + slope * (x - read_f32(obj + 0x50)),
+    line_mng.set_unk_38(step);
+    line_mng.set_unk_3c(slope * step);
+    line_mng.set_unk_40(x);
+    line_mng.set_unk_44((line_mng.unk_54() - half_y) + slope * (x - line_mng.unk_50()),
     );
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
-                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
+                crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
             let border_x = anchor_x - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(border_x, +0x54)` is queried.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
             if kind == 9 {
-                write_f32(obj + 0x50, border_x);
+                line_mng.set_unk_50(border_x);
                 w38_transition(obj, 0x8035_9010);
             } else if kind == 0xb {
-                write_f32(obj + 0x50, border_x);
+                line_mng.set_unk_50(border_x);
                 w38_transition(obj, 0x8035_9090);
             } else {
                 w38_transition(obj, W41_STATE_DEFAULT);
             }
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x38, step2);
-        write_f32(obj + 0x3c, step2 * slope2);
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_38(step2);
+        line_mng.set_unk_3c(step2 * slope2);
     }
 }
 
@@ -2830,50 +2853,49 @@ pub unsafe fn fn_800c6000(obj: usize) {
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
 pub unsafe fn fn_800c6200(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + 0x40);
-    let x = read_f32(obj + 0x40) + step;
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67B8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let x = line_mng.unk_40() + step;
     let half = read_f32(W38_F_6818);
-    write_f32(obj + 0x38, step);
-    write_f32(obj + 0x3c, -(slope * step));
-    write_f32(obj + 0x40, x);
-    write_f32(
-        obj + 0x44,
-        read_f32(obj + 0x54) - slope * (x - read_f32(obj + 0x50)),
+    line_mng.set_unk_38(step);
+    line_mng.set_unk_3c(-(slope * step));
+    line_mng.set_unk_40(x);
+    line_mng.set_unk_44(line_mng.unk_54() - slope * (x - line_mng.unk_50()),
     );
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
-                let saved_limit = read_u32(obj + 0x54);
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
+                let saved_limit = read_u32(obj + DLineMng::OFFSET_UNK_54);
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(border_x, +0x54)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
                 if kind == 8 {
-                    write_f32(obj + 0x50, border_x);
-                    write_u32(obj + 0x54, saved_limit);
+                    line_mng.set_unk_50(border_x);
+                    write_u32(obj + DLineMng::OFFSET_UNK_54, saved_limit);
                     w38_transition(obj, 0x8035_9050);
                 } else if kind == 10 {
-                    write_f32(obj + 0x50, border_x);
-                    write_u32(obj + 0x54, saved_limit);
+                    line_mng.set_unk_50(border_x);
+                    write_u32(obj + DLineMng::OFFSET_UNK_54, saved_limit);
                     w38_transition(obj, 0x8035_90D0);
                 } else {
                     w38_transition(obj, W41_STATE_DEFAULT);
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x38, step2);
-        write_f32(obj + 0x3c, -(slope2 * step2));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_38(step2);
+        line_mng.set_unk_3c(-(slope2 * step2));
     }
 }
 
@@ -2908,50 +2930,49 @@ pub unsafe fn fn_800c6200(obj: usize) {
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
 pub unsafe fn fn_800c6410(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + 0x40);
-    let x = read_f32(obj + 0x40) + step;
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67B8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let x = line_mng.unk_40() + step;
     let half_y = read_f32(W38_F_6800);
     let half = read_f32(W38_F_6818);
-    write_f32(obj + 0x38, step);
-    write_f32(obj + 0x3c, -(slope * step));
-    write_f32(obj + 0x40, x);
-    write_f32(
-        obj + 0x44,
-        (read_f32(obj + 0x54) - half_y) - slope * (x - read_f32(obj + 0x50)),
+    line_mng.set_unk_38(step);
+    line_mng.set_unk_3c(-(slope * step));
+    line_mng.set_unk_40(x);
+    line_mng.set_unk_44((line_mng.unk_54() - half_y) - slope * (x - line_mng.unk_50()),
     );
     if w41_line_contact(obj) == 0 {
-        let anchor_x = read_f32(obj + 0x50);
-        if anchor_x <= read_f32(obj + 0x40) {
-            if half + anchor_x <= read_f32(obj + 0x40) {
-                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
+        let anchor_x = line_mng.unk_50();
+        if anchor_x <= line_mng.unk_40() {
+            if half + anchor_x <= line_mng.unk_40() {
+                crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            let saved_limit = read_u32(obj + 0x54);
+            let saved_limit = read_u32(obj + DLineMng::OFFSET_UNK_54);
             let border_x = anchor_x - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(border_x, +0x54)` is queried.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, read_f32(obj + 0x54) as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(border_x as f64, line_mng.unk_54() as f64));
             if kind == 9 {
-                write_f32(obj + 0x50, border_x);
+                line_mng.set_unk_50(border_x);
                 w38_transition(obj, 0x8035_9010);
             } else if kind == 0xb {
-                write_f32(obj + 0x50, border_x);
-                write_u32(obj + 0x54, saved_limit);
+                line_mng.set_unk_50(border_x);
+                write_u32(obj + DLineMng::OFFSET_UNK_54, saved_limit);
                 w38_transition(obj, 0x8035_9090);
             } else {
                 w38_transition(obj, W41_STATE_DEFAULT);
             }
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x38, step2);
-        write_f32(obj + 0x3c, -(slope2 * step2));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_38(step2);
+        line_mng.set_unk_3c(-(slope2 * step2));
     }
 }
 
@@ -2987,48 +3008,47 @@ pub unsafe fn fn_800c6410(obj: usize) {
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
 pub unsafe fn fn_800c6630(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + 0x40);
-    let y = read_f32(obj + 0x44) + step;
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67B8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let y = line_mng.unk_44() + step;
     let slope_d = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6818);
-    write_f32(obj + 0x3c, step);
-    write_f32(obj + 0x38, slope * step);
-    write_f32(obj + 0x44, y);
-    let anchor_x = read_f32(obj + 0x50) + half;
-    let rise = read_f32(obj + 0x54) - y;
-    write_f32(
-        obj + 0x40,
-        (anchor_x as f64 - slope_d * rise as f64) as f32,
+    line_mng.set_unk_3c(step);
+    line_mng.set_unk_38(slope * step);
+    line_mng.set_unk_44(y);
+    let anchor_x = line_mng.unk_50() + half;
+    let rise = line_mng.unk_54() - y;
+    line_mng.set_unk_40((anchor_x as f64 - slope_d * rise as f64) as f32,
     );
     if w41_line_contact(obj) == 0 {
-        let limit = read_f32(obj + 0x54);
-        let y = read_f32(obj + 0x44);
+        let limit = line_mng.unk_54();
+        let y = line_mng.unk_44();
         let border_y = limit - half;
         if y < border_y {
             // observed 0x800C6704..6718: the lookup point is `(+0x50, limit - 16)`.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
             if kind == 0xd {
-                write_f32(obj + 0x54, border_y);
+                line_mng.set_unk_54(border_y);
                 w38_transition(obj, 0x8035_9150);
             } else if kind == 0xe {
-                write_f32(obj + 0x54, border_y);
+                line_mng.set_unk_54(border_y);
                 w38_transition(obj, 0x8035_9190);
             } else {
                 w38_transition(obj, W41_STATE_DEFAULT);
             }
         } else if y < limit {
-            crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x3c, step2);
-        write_f32(obj + 0x38, slope2 * step2);
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_3c(step2);
+        line_mng.set_unk_38(slope2 * step2);
     }
 }
 
@@ -3062,48 +3082,49 @@ pub unsafe fn fn_800c6630(obj: usize) {
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
 pub unsafe fn fn_800c6850(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let offset = read_f64(W41_D_67B0);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
+    let step = line_mng.unk_60() * read_f32(W41_F_67B8);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let y = read_f32(obj + 0x44) + step;
-    let saved_x = read_u32(obj + 0x40);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let y = line_mng.unk_44() + step;
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
     let slope_d = read_f64(W41_D_67C0);
-    write_f32(obj + 0x3c, step);
-    write_f32(obj + 0x38, slope * step);
-    write_f32(obj + 0x44, y);
-    let anchor_x = (read_f32(obj + 0x50) as f64 + offset) as f32;
-    let rise = read_f32(obj + 0x54) - y;
-    write_f32(obj + 0x40, (anchor_x as f64 - slope_d * rise as f64) as f32);
+    line_mng.set_unk_3c(step);
+    line_mng.set_unk_38(slope * step);
+    line_mng.set_unk_44(y);
+    let anchor_x = (line_mng.unk_50() as f64 + offset) as f32;
+    let rise = line_mng.unk_54() - y;
+    line_mng.set_unk_40((anchor_x as f64 - slope_d * rise as f64) as f32);
     if w41_line_contact(obj) == 0 {
         let half = read_f32(W38_F_6818);
-        let limit = read_f32(obj + 0x54);
-        if limit - half <= read_f32(obj + 0x44) {
-            if limit <= read_f32(obj + 0x44) {
+        let limit = line_mng.unk_54();
+        if limit - half <= line_mng.unk_44() {
+            if limit <= line_mng.unk_44() {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(+0x50, border_y)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
                 if kind == 0xc {
-                    write_f32(obj + 0x54, border_y);
+                    line_mng.set_unk_54(border_y);
                     w38_transition(obj, 0x8035_9110);
                 } else if kind == 0xf {
-                    write_f32(obj + 0x54, border_y);
+                    line_mng.set_unk_54(border_y);
                     w38_transition(obj, 0x8035_91D0);
                 } else {
                     w38_transition(obj, W41_STATE_DEFAULT);
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67B8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x3c, step2);
-        write_f32(obj + 0x38, slope2 * step2);
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_3c(step2);
+        line_mng.set_unk_38(slope2 * step2);
     }
 }
 
@@ -3137,48 +3158,49 @@ pub unsafe fn fn_800c6850(obj: usize) {
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
 pub unsafe fn fn_800c6a70(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let offset = read_f64(W41_D_67B0);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67A8);
+    let step = line_mng.unk_60() * read_f32(W41_F_67A8);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let y = read_f32(obj + 0x44) + step;
-    let saved_x = read_u32(obj + 0x40);
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let y = line_mng.unk_44() + step;
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
     let slope_d = read_f64(W41_D_67C0);
-    write_f32(obj + 0x3c, step);
-    write_f32(obj + 0x38, -(slope * step));
-    write_f32(obj + 0x44, y);
-    let anchor_x = (read_f32(obj + 0x50) as f64 + offset) as f32;
-    let rise = read_f32(obj + 0x54) - y;
-    write_f32(obj + 0x40, (anchor_x as f64 + slope_d * rise as f64) as f32);
+    line_mng.set_unk_3c(step);
+    line_mng.set_unk_38(-(slope * step));
+    line_mng.set_unk_44(y);
+    let anchor_x = (line_mng.unk_50() as f64 + offset) as f32;
+    let rise = line_mng.unk_54() - y;
+    line_mng.set_unk_40((anchor_x as f64 + slope_d * rise as f64) as f32);
     if w41_line_contact(obj) == 0 {
         let half = read_f32(W38_F_6818);
-        let limit = read_f32(obj + 0x54);
-        if limit - half <= read_f32(obj + 0x44) {
-            if limit <= read_f32(obj + 0x44) {
+        let limit = line_mng.unk_54();
+        if limit - half <= line_mng.unk_44() {
+            if limit <= line_mng.unk_44() {
                 let border_y = limit + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(+0x50, border_y)` is queried.
-                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
+                let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
                 if kind == 0xc {
-                    write_f32(obj + 0x54, border_y);
+                    line_mng.set_unk_54(border_y);
                     w38_transition(obj, 0x8035_9110);
                 } else if kind == 0xf {
-                    write_f32(obj + 0x54, border_y);
+                    line_mng.set_unk_54(border_y);
                     w38_transition(obj, 0x8035_91D0);
                 } else {
                     w38_transition(obj, W41_STATE_DEFAULT);
                 }
             }
         } else {
-            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + 0x50, 0));
+            crate::platform::in_frame(0x800C_4D50, || fn_800c4d50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67A8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67A8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x3c, step2);
-        write_f32(obj + 0x38, -(slope2 * step2));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_3c(step2);
+        line_mng.set_unk_38(-(slope2 * step2));
     }
 }
 
@@ -3214,49 +3236,48 @@ pub unsafe fn fn_800c6a70(obj: usize) {
 /// # Confidence
 /// medium - literals are faithful, the lookup operands are inferred.
 pub unsafe fn fn_800c6c80(obj: usize) {
+    let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + 0x44);
-    let step = read_f32(obj + 0x60) * read_f32(W41_F_67A8);
-    let saved_x = read_u32(obj + 0x40);
-    let y = read_f32(obj + 0x44) + step;
+    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let step = line_mng.unk_60() * read_f32(W41_F_67A8);
+    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let y = line_mng.unk_44() + step;
     let slope_d = read_f64(W41_D_67C0);
-    write_f32(obj + 0x3c, step);
-    write_f32(obj + 0x38, -(slope * step));
-    write_f32(obj + 0x44, y);
-    let rise = read_f32(obj + 0x54) - y;
-    write_f32(
-        obj + 0x40,
-        (read_f32(obj + 0x50) as f64 + slope_d * rise as f64) as f32,
+    line_mng.set_unk_3c(step);
+    line_mng.set_unk_38(-(slope * step));
+    line_mng.set_unk_44(y);
+    let rise = line_mng.unk_54() - y;
+    line_mng.set_unk_40((line_mng.unk_50() as f64 + slope_d * rise as f64) as f32,
     );
     if w41_line_contact(obj) == 0 {
         let half = read_f32(W38_F_6818);
-        let limit = read_f32(obj + 0x54);
-        if limit - half <= read_f32(obj + 0x44) {
-            if limit <= read_f32(obj + 0x44) {
-                crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + 0x50, 0));
+        let limit = line_mng.unk_54();
+        if limit - half <= line_mng.unk_44() {
+            if limit <= line_mng.unk_44() {
+                crate::platform::in_frame(0x800C_4E50, || fn_800c4e50(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
             let border_y = limit - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(+0x50, border_y)` is queried.
-            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(read_f32(obj + 0x50) as f64, border_y as f64));
+            let kind = crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(line_mng.unk_50() as f64, border_y as f64));
             if kind == 0xd {
-                write_f32(obj + 0x54, border_y);
+                line_mng.set_unk_54(border_y);
                 w38_transition(obj, 0x8035_9150);
             } else if kind == 0xe {
-                write_f32(obj + 0x54, border_y);
+                line_mng.set_unk_54(border_y);
                 w38_transition(obj, 0x8035_9190);
             } else {
                 w38_transition(obj, W41_STATE_DEFAULT);
             }
         }
     } else {
-        let step2 = read_f32(obj + 0x60) * read_f32(W41_F_67A8);
+        let step2 = line_mng.unk_60() * read_f32(W41_F_67A8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + 0x40, saved_x);
-        write_u32(obj + 0x44, saved_y);
-        write_f32(obj + 0x3c, step2);
-        write_f32(obj + 0x38, -(slope2 * step2));
+        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_3c(step2);
+        line_mng.set_unk_38(-(slope2 * step2));
     }
 }
 
@@ -3394,8 +3415,8 @@ pub unsafe fn fn_800c8860(this: usize, free_count: i32) -> usize {
 /// # Confidence
 /// high - two loads and two stores, nothing else.
 pub unsafe fn fn_800c12b0(out: usize, actor: usize) {
-    write_u32(out, read_u32(actor + 0x40));
-    write_u32(out + 4, read_u32(actor + 0x44));
+    write_u32(out, read_u32(actor + DLineMng::OFFSET_UNK_40));
+    write_u32(out + 4, read_u32(actor + DLineMng::OFFSET_UNK_44));
 }
 
 // ---------------------------------------------------------------------------
@@ -3428,12 +3449,13 @@ pub unsafe fn fn_800c12b0(out: usize, actor: usize) {
 /// # Confidence
 /// high - the flag test, the negation and the store are literal.
 pub unsafe fn fn_800c1510(value: f32, actor: usize) {
-    let signed = if read_u8(actor + 0x68) != 0 {
+    let line_mng = DLineMng::at(actor);
+    let signed = if line_mng.unk_68() != 0 {
         -value
     } else {
         value
     };
-    write_f32(actor + 0x60, signed);
+    line_mng.set_unk_60(signed);
 }
 
 // ---------------------------------------------------------------------------
@@ -3791,6 +3813,7 @@ pub unsafe fn fn_800c71a0(obj: usize) {
 /// # Confidence
 /// high - every store, vtable and call is literal.
 pub unsafe fn fn_800c0d70(this: usize) {
+    let line_mng = DLineMng::at(this);
     platform::call5(
         W85_HEADER_INIT,
         this as u32,
@@ -3799,37 +3822,37 @@ pub unsafe fn fn_800c0d70(this: usize) {
         8,
         7,
     );
-    write_u32(this + 0x6c, W85_VT_80316BD8 as u32);
-    write_u32(this + 0x70, W85_VT_80316C48 as u32);
-    write_u32(this + 0x74, W85_DESC_802FEAF8 as u32);
-    write_u32(this + 0x78, W85_VT_80316C78 as u32);
-    write_u32(this + 0x7c, W85_VT_80316C90 as u32);
-    write_u32(this + 0x80, this as u32);
-    write_u32(this + 0x84, 0);
+    line_mng.set_unk_6c(W85_VT_80316BD8 as u32);
+    line_mng.set_unk_70(W85_VT_80316C48 as u32);
+    line_mng.set_unk_74(W85_DESC_802FEAF8 as u32);
+    line_mng.set_unk_78(W85_VT_80316C78 as u32);
+    line_mng.set_unk_7c(W85_VT_80316C90 as u32);
+    line_mng.set_unk_80(this as u32);
+    line_mng.set_unk_84(0);
     platform::call4(
         W85_IFACE_INIT,
-        (this + 0x88) as u32,
-        (this + 0x74) as u32,
-        (this + 0x78) as u32,
+        (this + DLineMng::OFFSET_UNK_88) as u32,
+        (this + DLineMng::OFFSET_UNK_74) as u32,
+        (this + DLineMng::OFFSET_UNK_78) as u32,
         W84_TYPE_INFO as u32,
     );
-    write_u32(this + 0xac, W85_VT_80316C48 as u32);
-    write_u32(this + 0x70, W85_VT_80316C18 as u32);
-    write_u32(this + 0xb0, W85_DESC_802FEAF8 as u32);
-    write_u32(this + 0xb4, W85_VT_80316C78 as u32);
-    write_u32(this + 0xb8, W85_VT_80316C90 as u32);
-    write_u32(this + 0xbc, this as u32);
-    write_u32(this + 0xc0, 0);
+    line_mng.set_unk_ac(W85_VT_80316C48 as u32);
+    line_mng.set_unk_70(W85_VT_80316C18 as u32);
+    line_mng.set_unk_b0(W85_DESC_802FEAF8 as u32);
+    line_mng.set_unk_b4(W85_VT_80316C78 as u32);
+    line_mng.set_unk_b8(W85_VT_80316C90 as u32);
+    line_mng.set_unk_bc(this as u32);
+    line_mng.set_unk_c0(0);
     platform::call4(
         W85_IFACE_INIT,
-        (this + 0xc4) as u32,
-        (this + 0xb0) as u32,
-        (this + 0xb4) as u32,
+        (this + DLineMng::OFFSET_UNK_C4) as u32,
+        (this + DLineMng::OFFSET_UNK_B0) as u32,
+        (this + DLineMng::OFFSET_UNK_B4) as u32,
         W84_TYPE_INFO as u32,
     );
-    write_u32(this + 0xac, W85_VT_80316C18 as u32);
-    write_u32(this + 0xe8, (this + 0x70) as u32);
-    write_u32(this + 0x6c, W85_VT_80316B98 as u32);
+    line_mng.set_unk_ac(W85_VT_80316C18 as u32);
+    line_mng.set_unk_e8((this + DLineMng::OFFSET_UNK_70) as u32);
+    line_mng.set_unk_6c(W85_VT_80316B98 as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -3936,13 +3959,14 @@ pub unsafe fn fn_800c10b0(this: usize, owned: i32) -> usize {
 /// medium - the guard and both copies are literal; the export prints the
 /// virtual call without arguments, but the receiver is still live in `r3`.
 pub unsafe fn fn_800c1230(this: usize) {
-    if read_u8(this + 0x67) == 0 {
+    let line_mng = DLineMng::at(this);
+    if line_mng.unk_67() == 0 {
         // observed 0x800C1250: `lwzu r12,0x6c(r3)` leaves `r3 = this + 0x6C`,
         // the embedded state object, as the receiver.
-        let vtable = read_u32(this + 0x6c) as usize;
-        platform::call1(read_u32(vtable + 0x10) as usize, (this + 0x6c) as u32);
-        write_u32(this + 0x48, read_u32(this + 0x40));
-        write_u32(this + 0x4c, read_u32(this + 0x44));
+        let vtable = line_mng.unk_6c() as usize;
+        platform::call1(read_u32(vtable + 0x10) as usize, (this + DLineMng::OFFSET_UNK_6C) as u32);
+        line_mng.set_unk_48(read_u32(this + DLineMng::OFFSET_UNK_40));
+        line_mng.set_unk_4c(read_u32(this + DLineMng::OFFSET_UNK_44));
     }
 }
 
@@ -3984,7 +4008,7 @@ pub unsafe fn fn_800c1230(this: usize) {
 pub unsafe fn fn_800c1810(this: usize) {
     let zero = read_u32(W71_F_6844);
     let mut cursor = this;
-    while cursor < this + 0x18 {
+    while cursor < this + DLineMng::OFFSET_UNK_18 {
         write_u32(cursor, zero);
         write_u32(cursor + 4, zero);
         cursor += 8;
@@ -4003,7 +4027,7 @@ pub unsafe fn fn_800c1810(this: usize) {
         write_u8(W85_G_SEED_FLAG, 1);
     }
     let mut source = W85_SEED_TABLE;
-    while cursor < this + 0x38 {
+    while cursor < this + DLineMng::OFFSET_UNK_38 {
         write_u32(cursor, read_u32(source));
         write_u32(cursor + 4, read_u32(source + 4));
         cursor += 8;
@@ -4053,29 +4077,30 @@ pub unsafe fn fn_800c1810(this: usize) {
 /// printed by Ghidra and is inferred to be `this` because the call empties the
 /// block immediately below the fields this body fills.
 pub unsafe fn fn_800c10f0(speed: f64, this: usize, point: usize, mode: u8, variant: u8) {
-    write_u8(this + 0x69, mode);
+    let line_mng = DLineMng::at(this);
+    line_mng.set_unk_69(mode);
     fn_800c1810(this);
     let start_x = read_f32(point);
     let start_y = read_f32(point + 4);
     let step = read_f32(W93_F_6848);
     let zero = read_u32(W71_F_6844);
-    write_u32(this + 0x38, zero);
-    write_u32(this + 0x3c, zero);
-    write_f32(this + 0x40, start_x);
-    write_f32(this + 0x44, start_y);
-    write_f32(this + 0x48, start_x);
-    write_f32(this + 0x4c, start_y);
-    write_f32(this + 0x60, speed as f32);
-    write_u16(this + 100, 0);
-    write_u8(this + 0x66, variant);
-    write_u8(this + 0x68, 0);
+    write_u32(this + DLineMng::OFFSET_UNK_38, zero);
+    write_u32(this + DLineMng::OFFSET_UNK_3C, zero);
+    line_mng.set_unk_40(start_x);
+    line_mng.set_unk_44(start_y);
+    write_f32(this + DLineMng::OFFSET_UNK_48, start_x);
+    write_f32(this + DLineMng::OFFSET_UNK_4C, start_y);
+    line_mng.set_unk_60(speed as f32);
+    line_mng.set_unk_64(0);
+    line_mng.set_unk_66(variant);
+    line_mng.set_unk_68(0);
     // observed: `(int)(fVar1 / fVar3)` then `fVar3 * (float)(double)`, i.e. a
     // truncating snap to the `-0x6848` grid; the `r2-0x6840` `2^52` bias is the
     // usual `0x43300000` signed-int conversion constant.
-    write_f32(this + 0x50, step * ((start_x / step) as i32 as f32));
-    write_f32(this + 0x54, step * ((start_y / step) as i32 as f32));
+    line_mng.set_unk_50(step * ((start_x / step) as i32 as f32));
+    line_mng.set_unk_54(step * ((start_y / step) as i32 as f32));
     w38_transition(this, 0x8035_8E10);
-    write_u8(this + 0x67, 0);
+    line_mng.set_unk_67(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -4404,9 +4429,10 @@ pub unsafe fn fn_800c2610(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// medium - every load, store and call is literal; the pass-through of `this`
 /// as the slide's third argument is inferred from the shared `r3`.
 pub unsafe fn fn_800c6e70(this: usize) {
-    let saved_z = read_u32(this + 0x44);
-    let saved_x = read_u32(this + 0x40);
-    let saved_angle = read_u16(this + 100);
+    let line_mng = DLineMng::at(this);
+    let saved_z = read_u32(this + DLineMng::OFFSET_UNK_44);
+    let saved_x = read_u32(this + DLineMng::OFFSET_UNK_40);
+    let saved_angle = line_mng.unk_64();
     call2_f64_ptr(
         W98_LINE_SLIDE,
         read_f32(W38_F_6800) as f64,
@@ -4414,11 +4440,11 @@ pub unsafe fn fn_800c6e70(this: usize) {
         this as u32,
     );
     if platform::call1(W98_LINE_CONTACT, this as u32) != 0 {
-        write_u32(this + 0x40, saved_x);
-        write_u32(this + 0x44, saved_z);
-        write_u16(this + 100, saved_angle);
-        write_f32(this + 0x38, -read_f32(this + 0x38));
-        write_f32(this + 0x3c, -read_f32(this + 0x3c));
+        write_u32(this + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(this + DLineMng::OFFSET_UNK_44, saved_z);
+        line_mng.set_unk_64(saved_angle);
+        line_mng.set_unk_38(-line_mng.unk_38());
+        line_mng.set_unk_3c(-line_mng.unk_3c());
     }
 }
 
@@ -4574,6 +4600,7 @@ pub unsafe fn fn_800c1f20(
     b: usize,
     limit: f32,
 ) -> u32 {
+    let line_mng = DLineMng::at(this);
     let half = read_f32(W38_F_6818);
     let query_x = read_f32(point) + half;
     let query_y = read_f32(point + 4) - half;
@@ -4594,19 +4621,19 @@ pub unsafe fn fn_800c1f20(
         contact.as_mut_ptr() as usize,
     ));
     if hit != 0 {
-        write_f32(this + 0x40, query[0]);
+        line_mng.set_unk_40(query[0]);
         // observed 0x800C1FAC: the y is re-read from the query slot.
         contact[0] += query[1];
-        write_f32(this + 0x44, contact[0]);
-        write_f32(this + 0x50, read_f32(point));
-        write_f32(this + 0x54, read_f32(point + 4));
+        line_mng.set_unk_44(contact[0]);
+        line_mng.set_unk_50(read_f32(point));
+        line_mng.set_unk_54(read_f32(point + 4));
 
         let zero = read_f32(W38_F_6844);
-        if read_f32(this + 0x3c) < zero {
-            if read_f32(this + 0x60) > zero {
+        if line_mng.unk_3c() < zero {
+            if line_mng.unk_60() > zero {
                 fn_800c1780(this);
             }
-        } else if read_f32(this + 0x60) < zero {
+        } else if line_mng.unk_60() < zero {
             fn_800c1780(this);
         }
     }
@@ -5006,9 +5033,10 @@ pub unsafe fn fn_800c2690(this: usize, point: usize, a: usize, b: usize) -> u32 
 /// per-node argument pair follows the `(double)*param_3, (double)param_3[1]`
 /// call shape that [`fn_800c3ca0`] spells out for the same callee.
 pub unsafe fn fn_800c18b0(this: usize) -> u32 {
+    let line_mng = DLineMng::at(this);
     let step = read_f32(W93_F_6848);
-    let origin_x = read_f32(this + 0x40);
-    let origin_y = read_f32(this + 0x44);
+    let origin_x = line_mng.unk_40();
+    let origin_y = line_mng.unk_44();
     let mut cursor = this;
     loop {
         // observed 0x800C18F4..0x800C1918: `fadds` origin+node, `fdivs` by the
@@ -5019,14 +5047,14 @@ pub unsafe fn fn_800c18b0(this: usize) -> u32 {
         let x = crate::platform::fmuls(step as f64, (xq as i32 as f32) as f64) as f64;
         let y = crate::platform::fmuls(step as f64, (yq as i32 as f32) as f64) as f64;
         if crate::platform::in_frame(0x800C_17A0, || fn_800c17a0(x, y)) == 0x22 {
-            if read_u8(this + 0x69) == 0 {
+            if line_mng.unk_69() == 0 {
                 fn_800c1780(this);
             }
-            write_u8(this + 0x6A, 1);
+            line_mng.set_unk_6a(1);
             return 1;
         }
         cursor += 8;
-        if cursor >= this + 0x38 {
+        if cursor >= this + DLineMng::OFFSET_UNK_38 {
             return 0;
         }
     }
@@ -5182,18 +5210,19 @@ pub unsafe fn fn_800c1a90(
 /// medium - all five stores and both trig calls are literal; the fixed-point
 /// prologue is reproduced as a cast (same reading as [`fn_800b3000`]).
 pub unsafe fn fn_800c3a10(step: f64, this: usize, offset: usize) {
-    let x = read_f32(this + 0x50) + read_f32(offset);
-    let y = read_f32(this + 0x54) + read_f32(offset + 4);
-    write_f32(this + 0x5C, y);
-    write_f32(this + 0x58, x);
-    write_f32(this + 0x40, x);
-    write_f32(this + 0x44, y);
+    let line_mng = DLineMng::at(this);
+    let x = line_mng.unk_50() + read_f32(offset);
+    let y = line_mng.unk_54() + read_f32(offset + 4);
+    line_mng.set_unk_5c(y);
+    line_mng.set_unk_58(x);
+    line_mng.set_unk_40(x);
+    line_mng.set_unk_44(y);
     // `lha`, `sth`, `psq_l ..,1,3`: the halfword is widened unsigned.
-    let radians = (read_f32(W106_F_67E0) * read_u16(this + 100) as f32) as f64;
+    let radians = (read_f32(W106_F_67E0) * line_mng.unk_64() as f32) as f64;
     let cosine = call1_f64(W100_TRIG_COS, radians);
-    write_f32(this + 0x40, read_f32(this + 0x40) + (step * cosine) as f32);
+    line_mng.set_unk_40(line_mng.unk_40() + (step * cosine) as f32);
     let sine = call1_f64(W102_TRIG_SIN, radians);
-    write_f32(this + 0x44, read_f32(this + 0x44) + (step * sine) as f32);
+    line_mng.set_unk_44(line_mng.unk_44() + (step * sine) as f32);
 }
 
 // ---------------------------------------------------------------------------
@@ -5236,25 +5265,26 @@ pub unsafe fn fn_800c3a10(step: f64, this: usize, offset: usize) {
 /// # Confidence
 /// high - every store, constant and truncation is literal.
 pub unsafe fn fn_800c4f50(step: f64, rate: f64, this: usize) {
-    let speed = read_f32(this + 0x60);
+    let line_mng = DLineMng::at(this);
+    let speed = line_mng.unk_60();
     // observed 0x800C4F8C: `fmuls f3,f3,f2` (Broadway's 25-bit frC).
-    let turned = (read_u16(this + 100) as f64 as f32) + platform::fmuls(speed as f64, rate);
+    let turned = (line_mng.unk_64() as f64 as f32) + platform::fmuls(speed as f64, rate);
     let angle = turned as i32 as i16;
-    write_u16(this + 100, angle as u16);
+    line_mng.set_unk_64(angle as u16);
     // observed 0x800C4FB0..: every angle is read back through `psq_l` with
     // GQR3 (u16), so it is unsigned.
     let radians = (read_f32(W106_F_67E0) * angle as u16 as f32) as f64;
     let sine = call1_f64(W102_TRIG_SIN, radians);
     // observed 0x800C4FC0: `fneg f1,f1` then `fmuls f0,f0,f1`.
-    write_f32(this + 0x38, platform::fmuls(speed as f64, -sine));
+    line_mng.set_unk_38(platform::fmuls(speed as f64, -sine));
     let cosine = call1_f64(W100_TRIG_COS, radians);
-    write_f32(this + 0x40, read_f32(this + 0x58));
-    write_f32(this + 0x3C, platform::fmuls(speed as f64, cosine));
-    write_f32(this + 0x44, read_f32(this + 0x5C));
+    line_mng.set_unk_40(line_mng.unk_58());
+    line_mng.set_unk_3c(platform::fmuls(speed as f64, cosine));
+    line_mng.set_unk_44(line_mng.unk_5c());
     let cosine = call1_f64(W100_TRIG_COS, radians);
-    write_f32(this + 0x40, read_f32(this + 0x40) + platform::fmuls(step, cosine));
+    line_mng.set_unk_40(line_mng.unk_40() + platform::fmuls(step, cosine));
     let sine = call1_f64(W102_TRIG_SIN, radians);
-    write_f32(this + 0x44, read_f32(this + 0x44) + platform::fmuls(step, sine));
+    line_mng.set_unk_44(line_mng.unk_44() + platform::fmuls(step, sine));
 }
 
 // ---------------------------------------------------------------------------
@@ -5305,35 +5335,36 @@ pub unsafe fn fn_800c4f50(step: f64, rate: f64, this: usize) {
 /// the register the export drops, exposed as a parameter instead of a guessed
 /// constant.
 pub unsafe fn fn_800c51a0(step: f64, rate: f64, this: usize) {
-    let saved_x = read_u32(this + 0x40);
-    let saved_y = read_u32(this + 0x44);
-    let saved_angle = read_u16(this + 100);
+    let line_mng = DLineMng::at(this);
+    let saved_x = read_u32(this + DLineMng::OFFSET_UNK_40);
+    let saved_y = read_u32(this + DLineMng::OFFSET_UNK_44);
+    let saved_angle = line_mng.unk_64();
     crate::platform::in_frame(0x800C_4F50, || fn_800c4f50(step, rate, this));
     if crate::platform::in_frame(0x800C_18B0, || fn_800c18b0(this)) == 0 {
-        let angle = read_u16(this + 100) as i16 as i32;
+        let angle = line_mng.unk_64() as i16 as i32;
         let below_quarter = ((angle - 0x4000) as i16) < 0;
         if below_quarter {
-            write_f32(this + 0x3C, read_f32(W38_F_6844));
+            line_mng.set_unk_3c(read_f32(W38_F_6844));
             let mut point = crate::platform::GuestLocal::new( [
-                ((read_f32(this + 0x50) as f64 + step) as f32) - read_f32(W38_F_6818),
-                read_f32(this + 0x54),
+                ((line_mng.unk_50() as f64 + step) as f32) - read_f32(W38_F_6818),
+                line_mng.unk_54(),
             ]);
-            write_f32(this + 0x38, -read_f32(this + 0x60));
+            line_mng.set_unk_38(-line_mng.unk_60());
             crate::platform::in_frame(0x800C_4B50, || fn_800c4b50(this, point.as_mut_ptr() as usize, 1));
         } else if (angle - 0x8000) as i16 >= 0 {
-            write_f32(this + 0x38, read_f32(W38_F_6844));
+            line_mng.set_unk_38(read_f32(W38_F_6844));
             let mut point = crate::platform::GuestLocal::new( [
-                read_f32(this + 0x50),
-                ((read_f32(this + 0x54) as f64 - step) as f32) + read_f32(W38_F_6818),
+                line_mng.unk_50(),
+                ((line_mng.unk_54() as f64 - step) as f32) + read_f32(W38_F_6818),
             ]);
-            write_f32(this + 0x3C, -read_f32(this + 0x60));
+            line_mng.set_unk_3c(-line_mng.unk_60());
             crate::platform::in_frame(0x800C_4C50, || fn_800c4c50(this, point.as_mut_ptr() as usize, 1));
         }
     } else {
-        write_u32(this + 0x40, saved_x);
-        write_u32(this + 0x44, saved_y);
-        write_u16(this + 100, saved_angle);
-        write_f32(this + 0x38, -read_f32(this + 0x38));
-        write_f32(this + 0x3C, -read_f32(this + 0x3C));
+        write_u32(this + DLineMng::OFFSET_UNK_40, saved_x);
+        write_u32(this + DLineMng::OFFSET_UNK_44, saved_y);
+        line_mng.set_unk_64(saved_angle);
+        line_mng.set_unk_38(-line_mng.unk_38());
+        line_mng.set_unk_3c(-line_mng.unk_3c());
     }
 }

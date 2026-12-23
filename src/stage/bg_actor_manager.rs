@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBgActorManager};
 use crate::game::stage::*;
 
 
@@ -71,10 +72,11 @@ pub unsafe fn fn_8007f700(object: usize, flag: i32) -> usize {
 /// # Confidence
 /// high - the vtable store, base constructor call and both clears are literal.
 pub unsafe fn fn_8007e180(this: usize) -> usize {
+    let bg_actor_manager = DBgActorManager::at(this);
     write_u32(this, W70_ACTOR_VTABLE as u32);
-    platform::call1(CAMERA_BASE_CONSTRUCT, (this + 4) as u32);
-    write_u32(this + 0x38, 0);
-    write_u32(this + 0x3c, 0);
+    platform::call1(CAMERA_BASE_CONSTRUCT, (this + DBgActorManager::OFFSET_UNK_4) as u32);
+    bg_actor_manager.set_unk_38(0);
+    bg_actor_manager.set_unk_3c(0);
     write_u32(W70_G_ACTOR_MANAGER, this as u32);
     this
 }
@@ -118,10 +120,11 @@ pub unsafe fn fn_8007e180(this: usize) -> usize {
 /// medium - the loop, guards and calls are literal; the role of the
 /// `0x8016A5D0`/`0x8016A880` pair is inferred from its other uses in this file.
 pub unsafe fn fn_8007e1d0(this: usize, flag: i32) -> usize {
+    let bg_actor_manager = DBgActorManager::at(this);
     if this != 0 {
         write_u32(this, W70_ACTOR_VTABLE as u32);
-        let count = read_i32(this + 0x3c);
-        let base = read_u32(this + 0x38) as usize;
+        let count = read_i32(this + DBgActorManager::OFFSET_UNK_3C);
+        let base = bg_actor_manager.unk_38() as usize;
         for index in 0..count.max(0) as usize {
             let entry = base + index * 0xc;
             if read_u16(entry) != 0xffff {
@@ -132,12 +135,12 @@ pub unsafe fn fn_8007e1d0(this: usize, flag: i32) -> usize {
             }
         }
         let context = call0_ret(TILEMAP_HEAP_ID);
-        if read_u32(this + 0x18) != context {
-            platform::call1(CAMERA_CHILD_RELEASE, (this + 4) as u32);
+        if bg_actor_manager.unk_18() != context {
+            platform::call1(CAMERA_CHILD_RELEASE, (this + DBgActorManager::OFFSET_UNK_4) as u32);
         }
         write_u32(W70_G_ACTOR_MANAGER, 0);
         write_u32(W70_G_ACTOR_DESCRIPTORS, 0);
-        platform::call2(CAMERA_BASE_DESTROY, (this + 4) as u32, 0xffff_ffff);
+        platform::call2(CAMERA_BASE_DESTROY, (this + DBgActorManager::OFFSET_UNK_4) as u32, 0xffff_ffff);
         if flag > 0 {
             platform::call1(DELETE_ONE, this as u32);
         }
@@ -197,7 +200,7 @@ pub unsafe fn fn_8007e2c0(this: usize) {
     } else if platform::call2(STRCMP, name as u32, W70_STR_MG_HOUSE as u32) == 0 {
         kind = 4;
     }
-    write_u32(this + 0x40, kind);
+    DBgActorManager::at(this).set_unk_40(kind);
     write_u32(
         W70_G_ACTOR_DESCRIPTORS,
         read_u32(W70_ACTOR_DESCRIPTOR_TABLE + kind as usize * 4),
@@ -235,7 +238,7 @@ pub unsafe fn fn_8007e2c0(this: usize) {
 pub unsafe fn fn_8007e3d0(this: usize) {
     platform::call6(
         STAGE_TEX_ALLOC_INIT,
-        (this + 4) as u32,
+        (this + DBgActorManager::OFFSET_UNK_4) as u32,
         0x1_0000,
         read_u32(G_ROOT_HEAP),
         W70_STR_ALLOCATOR as u32,
@@ -243,7 +246,7 @@ pub unsafe fn fn_8007e3d0(this: usize) {
         0,
     );
     crate::platform::in_frame(0x8007_E430, || fn_8007e430(this));
-    platform::call1(STAGE_TEX_FINISH, (this + 4) as u32);
+    platform::call1(STAGE_TEX_FINISH, (this + DBgActorManager::OFFSET_UNK_4) as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -280,12 +283,13 @@ pub unsafe fn fn_8007e3d0(this: usize) {
 /// high - the sizes, stride, stores and the constant return are literal; the
 /// two scan modes are inferred from the two calls.
 pub unsafe fn fn_8007e430(this: usize) -> u32 {
+    let bg_actor_manager = DBgActorManager::at(this);
     let count = platform::call2(W70_ACTOR_SCAN, this as u32, 0) as i32;
-    write_u32(this + 0x3c, count as u32);
+    bg_actor_manager.set_unk_3c(count as u32);
     if count > 0 {
         let memory = platform::call1(NEW_ALIGN4, (count * 0xc + 0x10) as u32);
         let array = platform::call5(W59_ARRAY_NEW, memory, 0, 0, 0xc, count as u32);
-        write_u32(this + 0x38, array);
+        bg_actor_manager.set_unk_38(array);
         let base = array as usize;
         for index in 0..count as usize {
             fn_8007ea30(base + index * 0xc);
@@ -795,14 +799,15 @@ pub unsafe fn fn_8007e860(param_1: u32, report: u32) -> u32 {
 /// medium - the frame copy, the fixed-point conversions and the four calls are
 /// literal; the roles of `+0x20..+0x30` (a bounding frame) are inferred.
 pub unsafe fn fn_8007e4e0(this: usize) {
+    let bg_actor_manager = DBgActorManager::at(this);
     let scene = read_u32(G_BG_SCENE) as usize;
     let zero = read_f32(W91_F_ZERO_ALT);
-    write_f32(this + 0x20, read_f32(scene + 0x38));
-    write_f32(this + 0x24, read_f32(scene + 0x3c) - read_f32(scene + 0x44));
-    write_f32(this + 0x28, zero);
-    write_f32(this + 0x2c, read_f32(scene + 0x38) + read_f32(scene + 0x40));
-    write_f32(this + 0x30, read_f32(scene + 0x3c));
-    write_f32(this + 0x34, zero);
+    bg_actor_manager.set_unk_20(read_f32(scene + 0x38));
+    bg_actor_manager.set_unk_24(read_f32(scene + 0x3c) - read_f32(scene + 0x44));
+    bg_actor_manager.set_unk_28(zero);
+    bg_actor_manager.set_unk_2c(read_f32(scene + 0x38) + read_f32(scene + 0x40));
+    bg_actor_manager.set_unk_30(read_f32(scene + 0x3c));
+    bg_actor_manager.set_unk_34(zero);
     let manager = this;
     // observed 0x8007E51C: `b 0x8007E520`, whose `stwu r1,-0xE0(r1)` frame
     // holds the locals; its callees run below that frame.
