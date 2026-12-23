@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DaEnBrickBlock};
 
 
 /// Counts the `+0x6C0` timer down and retires the actor when it reaches zero.
@@ -35,22 +37,24 @@ use crate::game::enemies::*;
 /// high - the `lhz`/`sth` reload-decrement, both guards, the five calls and the
 /// final byte store are literal.
 pub unsafe fn fn_80a2d660(this: usize) -> u32 {
-    let _ = call2(W136_FN_8006EF40, (this + 0x1EC) as u32, 0);
+    let act = DActor::at(this);
+    let brick = DaEnBrickBlock::at(this);
+    let _ = call2(D_BC_CHECK_HEAD, act.bc().addr, 0);
 
-    let count = platform::read_u16(this + 0x6C0);
+    let count = brick.countdown();
     if count == 0 {
-        let _ = call1(W136_FN_80162510, this as u32);
+        let _ = call1(F_BASE_DELETE_REQUEST, this as u32);
     } else {
-        platform::write_u16(this + 0x6C0, count.wrapping_sub(1));
+        brick.set_countdown(count.wrapping_sub(1));
         let _ = call1(crate::platform::rel(W136_FN_80A2D460), this as u32);
     }
 
-    if platform::read_u16(this + 0x6C4) != 0 {
-        let _ = call1(W136_FN_8007FDA0, (this + 0x534) as u32);
+    if brick.path_update_gate() != 0 {
+        let _ = call1(D_BG_CTR_CALC, brick.path_addr());
     }
 
     let _ = call1(W136_FN_800217B0, this as u32);
-    platform::write_u8(this + 0x366, 0);
+    act.set_block_hit_pending(false);
     1
 }
 
@@ -79,8 +83,9 @@ pub unsafe fn fn_80a2d660(this: usize) -> u32 {
 /// are literal; the two callees are the bases already named by
 /// `fn_80a1c7a0`.
 pub unsafe fn fn_80a2d460(this: usize) -> u32 {
-    if platform::read_u8(this + 0x666) == 2 {
-        return call1(W140_FN_80021600, this as u32);
+    let brick = DaEnBrickBlock::at(this);
+    if brick.category() == 2 {
+        return call1(DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK_JUMP, this as u32);
     }
-    call1(W140_FN_800214F0, this as u32)
+    call1(DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK, this as u32)
 }

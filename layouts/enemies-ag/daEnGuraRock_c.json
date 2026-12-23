@@ -1,0 +1,67 @@
+{
+  "name": "daEnGuraRock_c",
+  "base": "dActorState_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 980,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_3d4"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1012,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1024,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1036,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_40c"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_41c"
+    },
+    {
+      "offset": 1134,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_46e"
+    },
+    {
+      "offset": 1152,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_480"
+    },
+    {
+      "offset": 1157,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_485"
+    },
+    {
+      "offset": 1158,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_486"
+    }
+  ]
+}

@@ -6,6 +6,15 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DaEnBigPile, DaEnBigPileUpper};
+
+/// Module data at `0x80B2_B3B0`.
+const REC_80B2B3B0: usize = 0x80B2_B3B0;
+/// Module data at `0x80B2_B3D4`.
+const REC_80B2B3D4: usize = 0x80B2_B3D4;
+/// Module data at `0x80B2_B3F8`.
+const PARAM_80B2B3F8: usize = 0x80B2_B3F8;
 
 
 /// Initialises the actor as block-family variant 4 (type byte `+0x6A6 = 3`).
@@ -35,29 +44,31 @@ use crate::game::enemies::*;
 /// high - both record pointers, the type byte and the four copied words are
 /// literal; the absence of the blend call matches the export.
 pub unsafe fn fn_80a17e20(this: usize) {
+    let act = DActor::at(this);
+    let upper = DaEnBigPileUpper::at(this);
     call3(
-        FN_8008C3E0,
-        (this + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         this as u32,
-        crate::platform::rel(W68_REC_80B2B3B0) as u32,
+        crate::platform::rel(REC_80B2B3B0) as u32,
     );
     call3(
-        FN_8008C3E0,
-        (this + 0x608) as u32,
+        D_CC_SET,
+        upper.record_list_addr(),
         this as u32,
-        crate::platform::rel(W68_REC_80B2B3D4) as u32,
+        crate::platform::rel(REC_80B2B3D4) as u32,
     );
 
-    platform::write_u8(this + 0x6A6, 3);
+    upper.set_block_type(3);
     for (index, offset) in [0x648usize, 0x64C, 0x650, 0x654].iter().enumerate() {
         platform::write_u32(
             this + offset,
-            platform::read_u32(crate::platform::rel(W68_PARAM_80B2B3F8) + index * 4),
+            platform::read_u32(crate::platform::rel(PARAM_80B2B3F8) + index * 4),
         );
     }
 
-    call1(FN_8008C330, (this + 0x148) as u32);
-    call1(FN_8008C330, (this + 0x608) as u32);
+    call1(D_CC_ENTRY, act.cc().addr);
+    call1(D_CC_ENTRY, upper.record_list_addr());
 }
 
 /// Releases the `daikonbou` actor's four holders and returns it.
@@ -85,15 +96,17 @@ pub unsafe fn fn_80a17e20(this: usize) {
 /// high - the five holder releases, the guard and the base teardown are
 /// literal.
 pub unsafe fn fn_80a17ff0(this: usize, mode: i32) -> u32 {
+    let sup = DaEnBigPile::at(this);
+    let upper = DaEnBigPileUpper::at(this);
     if this != 0 {
-        call2(FN_8008C260, (this + 0x608) as u32, 0xFFFF_FFFF);
-        call2(FN_801676A0, (this + 0x5B8) as u32, 0xFFFF_FFFF);
-        call2(FN_80166A70, (this + 0x588) as u32, 0xFFFF_FFFF);
-        call2(FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
-        call2(FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        call2(FN_80095130, this as u32, 0);
+        call2(D_CC_DT, upper.record_list_addr(), 0xFFFF_FFFF);
+        call2(ANM_TEX_SRT_DT, sup.unk_5b8_addr(), 0xFFFF_FFFF);
+        call2(ANM_TEX_PAT_DT, sup.unk_588_addr(), 0xFFFF_FFFF);
+        call2(MDL_DT, sup.unk_544_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, sup.unk_524_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if mode > 0 {
-            call1(FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this as u32

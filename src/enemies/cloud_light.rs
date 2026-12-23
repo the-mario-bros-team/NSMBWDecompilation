@@ -6,6 +6,11 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{CloudLightVec3, DaEnCloudLight};
+
+/// The float 0.0 that the zero-length guard of the normalise compares against.
+const ZERO: usize = 0x80B2_C460;
 
 
 /// Normalises a direction vector; duplicate of [`fn_80a3a000`] with a different
@@ -37,21 +42,23 @@ use crate::game::enemies::*;
 /// medium - the arithmetic and the guard are literal; the square-root identity
 /// and the role of `0x80B2C460` are inferred.
 pub unsafe fn fn_80a3cdd0(src: usize, out: usize) {
+    let out_v3 = CloudLightVec3::at(out);
+    let src_v3 = CloudLightVec3::at(src);
     let x = read_f32(src);
-    let y = read_f32(src + 4);
-    let z = read_f32(src + 8);
+    let y = src_v3.y();
+    let z = src_v3.z();
     // observed 0x80A3CDF4..0x80A3CE08: f0 = fadds(x*x, y*y), then
     // f1 = fadds(z*z, f0); the y term joins x before z.
-    let len = call1_f64_ret_f64(0x802E_8868, (z * z + (x * x + y * y)) as f64) as f32;
-    let zero = read_f32(crate::platform::rel(0x80B2_C460));
+    let len = call1_f64_ret_f64(SQRT, (z * z + (x * x + y * y)) as f64) as f32;
+    let zero = read_f32(crate::platform::rel(ZERO));
     if zero == len {
         write_f32(out, zero);
-        write_f32(out + 4, zero);
-        write_f32(out + 8, zero);
+        out_v3.set_y(zero);
+        out_v3.set_z(zero);
     } else {
         write_f32(out, x / len);
-        write_f32(out + 4, y / len);
-        write_f32(out + 8, z / len);
+        out_v3.set_y(y / len);
+        out_v3.set_z(z / len);
     }
 }
 
@@ -81,9 +88,11 @@ pub unsafe fn fn_80a3cdd0(src: usize, out: usize) {
 /// # Confidence
 /// high - the three subtractions and the tail call are literal.
 pub unsafe fn fn_80a3ce70(from: usize, to: usize, out: usize) {
+    let from_v3 = CloudLightVec3::at(from);
+    let to_v3 = CloudLightVec3::at(to);
     let dx = read_f32(to) - read_f32(from);
-    let dy = read_f32(to + 4) - read_f32(from + 4);
-    let dz = read_f32(to + 8) - read_f32(from + 8);
+    let dy = to_v3.y() - from_v3.y();
+    let dz = to_v3.z() - from_v3.z();
     let diff = crate::platform::GuestLocal::new( [dx, dy, dz]);
     platform::in_frame(crate::platform::rel(0x80A3_CDD0u32), || fn_80a3cdd0(diff.as_ptr() as usize, out));
 }
@@ -110,12 +119,13 @@ pub unsafe fn fn_80a3ce70(from: usize, to: usize, out: usize) {
 /// # Confidence
 /// medium - the instruction sequence is identical to [`fn_80a3ca30`].
 pub unsafe fn fn_80a3db90(this: usize) -> u32 {
+    let light = DaEnCloudLight::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
-    if platform::read_u32(this + 0x538) != owner {
-        let vtable = platform::read_u32(this + 0x544) as usize;
+    if light.owner() != owner {
+        let vtable = platform::read_u32(light.holder_addr() as usize) as usize;
         call1(
             platform::read_u32(vtable + 0x10) as usize,
-            (this + 0x544) as u32,
+            light.holder_addr(),
         );
     }
     1
@@ -147,57 +157,58 @@ pub unsafe fn fn_80a3db90(this: usize) -> u32 {
 /// high - the six counts, the element sizes and the four teardown calls are
 /// literal.
 pub unsafe fn fn_80a3dbe0(this: usize, flags: i32) -> usize {
+    let light = DaEnCloudLight::at(this);
     if this != 0 {
         call4(
-            W117_FN_802DCA98,
-            (this + 0x189C) as u32,
+            DESTROY_ARR,
+            light.unk_189c_addr(),
             crate::platform::rel(W117_FN_80A00200) as u32,
             0xC,
             0x4B,
         );
-        let element = this + 0x544;
+        let element = light.holder_addr() as usize;
         if element != 0 {
             call4(
-                W117_FN_802DCA98,
-                (this + 0x1294) as u32,
+                DESTROY_ARR,
+                light.unk_1294_addr(),
                 crate::platform::rel(W117_FN_80A00200) as u32,
                 0xC,
                 0x4B,
             );
             call4(
-                W117_FN_802DCA98,
-                (this + 0xF10) as u32,
+                DESTROY_ARR,
+                light.unk_f10_addr(),
                 crate::platform::rel(W117_FN_80A00200) as u32,
                 0xC,
                 0x4B,
             );
             call4(
-                W117_FN_802DCA98,
-                (this + 0xA60) as u32,
+                DESTROY_ARR,
+                light.unk_a60_addr(),
                 crate::platform::rel(W117_FN_80A22AE0) as u32,
                 4,
                 0x4B,
             );
             call4(
-                W117_FN_802DCA98,
-                (this + 0x934) as u32,
+                DESTROY_ARR,
+                light.unk_934_addr(),
                 crate::platform::rel(W117_FN_80A22AE0) as u32,
                 4,
                 0x4B,
             );
             call4(
-                W117_FN_802DCA98,
-                (this + 0x5B0) as u32,
+                DESTROY_ARR,
+                light.unk_5b0_addr(),
                 crate::platform::rel(W117_FN_80A00240) as u32,
                 8,
                 0x4B,
             );
-            call2(W117_FN_8016A030, element as u32, 0);
+            call2(SCN_LEAF_DT, element as u32, 0);
         }
-        call2(W117_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        call2(W117_FN_80095130, this as u32, 0);
+        call2(D_HEAP_ALLOCATOR_DT, light.model_block_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if flags > 0 {
-            call1(W117_FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this

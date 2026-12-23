@@ -1,0 +1,73 @@
+{
+  "name": "daEnWanPile_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1360,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_550"
+    },
+    {
+      "offset": 1372,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_55c"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_560"
+    },
+    {
+      "offset": 1380,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_564"
+    },
+    {
+      "offset": 1384,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_568"
+    },
+    {
+      "offset": 1388,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_56c"
+    },
+    {
+      "offset": 1616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_650"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_654"
+    }
+  ]
+}

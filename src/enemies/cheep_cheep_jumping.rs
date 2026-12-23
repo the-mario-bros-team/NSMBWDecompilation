@@ -402,8 +402,8 @@ pub unsafe fn fn_80a99a10(actor: usize) {
     }
 
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + side * 2)) as i16);
-    platform::write_u16(actor + 0x460, 5);
-    platform::write_u8(actor + 0x462, 0);
+    platform::write_u16(actor + DEn::OFFSET_UNK_45F + 1, 5);
+    platform::write_u8(actor + DEn::OFFSET_UNK_45F + 3, 0);
     crate::game::layouts::DaEnJumpPuku::at(actor as usize).set_unk_5f4(0x3C);
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EF4C))));
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EF54))));

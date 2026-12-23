@@ -1,0 +1,127 @@
+{
+  "name": "daEnDfpakkun_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5dc"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e0"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1536,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1704,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a8"
+    },
+    {
+      "offset": 1752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d8"
+    },
+    {
+      "offset": 1756,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6dc"
+    },
+    {
+      "offset": 1760,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e0"
+    },
+    {
+      "offset": 1764,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e4"
+    },
+    {
+      "offset": 1816,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_718"
+    },
+    {
+      "offset": 1820,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_71c"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_720"
+    },
+    {
+      "offset": 1828,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_724"
+    },
+    {
+      "offset": 1864,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_748"
+    },
+    {
+      "offset": 1868,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_74c"
+    }
+  ]
+}

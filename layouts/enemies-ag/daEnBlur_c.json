@@ -1,0 +1,14 @@
+{
+  "name": "daEnBlur_c",
+  "base": "dEn_c",
+  "size": 1344,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
+    }
+  ]
+}

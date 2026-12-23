@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DaEnFireBros};
 
 
 /// Emits the `+0x5EC` sample through the `0x6B` effect class.
@@ -27,18 +29,20 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the sample call, the class `0x6B` and the facing mask are literal.
 pub unsafe fn fn_80a55cb0(actor: usize) {
+    let act = DActor::at(actor);
+    let fb = DaEnFireBros::at(actor);
     // `addi r4,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`,
     // so it must be the original's own stack slot.
     let mut sample = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
     call2(
-        FN_8016F130,
-        (actor + 0x5EC) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        fb.sample_source_addr(),
         sample.as_mut_ptr() as u32,
     );
     call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x6B,
-        (platform::read_u8(actor + 0x348) & 1) as u32,
+        (act.facing() & 1) as u32,
         sample.as_mut_ptr() as u32,
         0,
         0,
@@ -64,6 +68,7 @@ pub unsafe fn fn_80a55cb0(actor: usize) {
 /// # Confidence
 /// high - the call, the `+10` and the store are literal.
 pub unsafe fn fn_80a55de0(actor: usize) {
-    let timer = call1(FN_800B2EE0, 0x6E) as i32;
-    platform::write_u32(actor + 0x6DC, (timer + 10) as u32);
+    let fb = DaEnFireBros::at(actor);
+    let timer = call1(D_GAME_COM_RND_INT, 0x6E) as i32;
+    fb.set_countdown((timer + 10) as u32);
 }

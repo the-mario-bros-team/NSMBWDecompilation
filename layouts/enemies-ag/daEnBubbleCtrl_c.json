@@ -1,0 +1,80 @@
+{
+  "name": "daEnBubbleCtrl_c",
+  "base": "dEn_c",
+  "size": 26960,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_holder"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "scene_handle"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "model"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "holder"
+    },
+    {
+      "offset": 1388,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_56c"
+    },
+    {
+      "offset": 5388,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_150c"
+    },
+    {
+      "offset": 11388,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_2c7c"
+    },
+    {
+      "offset": 13388,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_344c"
+    },
+    {
+      "offset": 19388,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_4bbc"
+    },
+    {
+      "offset": 26896,
+      "size": 1,
+      "type": "sub",
+      "name": "emitter_block"
+    },
+    {
+      "offset": 26944,
+      "size": 1,
+      "type": "sub",
+      "name": "node_slot_a"
+    },
+    {
+      "offset": 26948,
+      "size": 1,
+      "type": "sub",
+      "name": "node_slot_b"
+    }
+  ]
+}

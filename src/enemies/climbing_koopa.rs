@@ -8,6 +8,9 @@
 use crate::ui::hud::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DEn, DaEnNetNoko, FBase};
+
 /// Builds the `nokonokoB` actor: model and animation records first, then the
 /// per-variant field set-up.
 ///
@@ -54,12 +57,16 @@ use crate::ui::hud::*;
 /// `0x802EE6B8` descriptor and of the two virtual slots are inferred from the
 /// data-block shape and from the neighbouring actor bodies.
 pub unsafe fn fn_800356d0(this: usize) -> u32 {
+    let act = DActor::at(this);
+    let en = DEn::at(this);
+    let fbase = FBase::at(this);
+    let net_noko = DaEnNetNoko::at(this);
     platform::in_frame(0x8003_5820u32, || fn_80035820(this));
 
-    let flags = platform::read_u32(this + 4);
+    let flags = fbase.params();
     crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_5f0(flags & 1);
 
-    platform::call4(FN_800B86F0_F, p32(this + 0x484), 0, 3, 3);
+    platform::call4(FN_800B86F0_F, p32(net_noko.unk_484_addr() as usize), 0, 3, 3);
 
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(read_f32(F32_8042B544_F));
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(read_f32(F32_8042B544_F));
@@ -71,34 +78,34 @@ pub unsafe fn fn_800356d0(this: usize) -> u32 {
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(read_f32(F32_8042B54C_F));
 
     platform::call5(
-        FN_8006D090,
-        p32(this + 0x1EC),
+        D_BC_SET,
+        p32(act.bc().addr as usize),
         p32(this),
         p32(DAT_802EE6E8_F),
         p32(DAT_802EE6DC_F),
         p32(DAT_802EE6F4_F),
     );
 
-    platform::call3(FN_8008C3E0_F, p32(this + 0x148), p32(this), p32(DAT_802EE6B8_F));
-    platform::call1(FN_8008C330_F, p32(this + 0x148));
+    platform::call3(FN_8008C3E0_F, p32(act.cc().addr as usize), p32(this), p32(DAT_802EE6B8_F));
+    platform::call1(FN_8008C330_F, p32(act.cc().addr as usize));
 
     // observed: the flags word is loaded a second time here (`lwz r6,0x4`),
     // after the two model-group calls.
-    let flags = platform::read_u32(this + 4);
+    let flags = fbase.params();
     // observed: `rlwinm r5,r6,29,30,30` keeps bit 4 as the value `2`, and
     // `lhax` sign-extends the `s16` before the 16-bit store.
     let limit = platform::read_u16(TABLE_TURN_LIMIT_F + (flags >> 3 & 2) as usize);
-    platform::write_u32(this + 0x518, 3);
-    platform::write_u8(this + 0x391, ((flags >> 4) & 1) as u8);
+    en.set_unk_518(3);
+    platform::write_u8(this + DActor::OFFSET_UNK_391, ((flags >> 4) & 1) as u8);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((limit) as i16);
-    platform::write_u32(this + 0x4FC, platform::read_u32(this + 0x4FC) | 2);
+    en.set_unk_4fc(en.unk_4fc() | 2);
     crate::game::layouts::DActor::at(this as usize).set_unk_36d(1);
 
     platform::in_frame(0x8003_5B10u32, || fn_80035b10(this));
 
     let first = vtable_method(this, 0x60, 0x2A0);
     platform::call1(first, p32(this));
-    platform::write_u32(this + 0x4FC, 6);
+    en.set_unk_4fc(6);
     let second = vtable_method(this, 0x60, 0x2A4);
     platform::call1(second, p32(this));
 
@@ -154,7 +161,7 @@ pub unsafe fn fn_800356d0(this: usize) -> u32 {
 /// (`0x23`/`1`/`0`, `0`/`1`) and every call argument are literal.
 pub unsafe fn fn_80035820(this: usize) {
     platform::call5(
-        FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         p32(this + 0x528),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
@@ -163,16 +170,16 @@ pub unsafe fn fn_80035820(this: usize) {
     );
 
     let archive = platform::call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(G_SDA_5648_D).wrapping_add(4),
         p32(S_NOKONOKO_B_F),
         p32(S_NOKONOKO_B_BRRES_F),
     );
     crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_544(archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x544), p32(S_NOKONOKO_B_F)));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + 0x544), p32(S_NOKONOKO_B_F)));
     platform::call6(
-        FN_80169D90,
+        MDL_CREATE,
         p32(this + 0x548),
         p32(model.as_mut_ptr() as usize),
         p32(this + 0x528),
@@ -180,11 +187,11 @@ pub unsafe fn fn_80035820(this: usize) {
         1,
         0,
     );
-    platform::call1(FN_80064BD0, p32(this + 0x548));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(this + 0x548));
 
-    let mut clip = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x544), p32(S_NET_WALK1_F)));
+    let mut clip = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_CHR, p32(this + 0x544), p32(S_NET_WALK1_F)));
     platform::call5(
-        FN_801650D0,
+        ANM_CHR_CREATE,
         p32(this + 0x588),
         p32(model.as_mut_ptr() as usize),
         p32(clip.as_mut_ptr() as usize),
@@ -192,11 +199,11 @@ pub unsafe fn fn_80035820(this: usize) {
         0,
     );
 
-    let damage = platform::call2(FN_8023A200, p32(this + 0x544), p32(S_NOKONOKO_B_F));
+    let damage = platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + 0x544), p32(S_NOKONOKO_B_F));
     crate::game::layouts::DaEnNetNoko::at(this as usize).set_unk_5c0(damage);
     let mut damage_word = crate::platform::GuestLocal::new( [damage]);
     platform::call6(
-        FN_80166830,
+        ANM_TEX_PAT_CREATE,
         p32(this + 0x5C4),
         p32(model.as_mut_ptr() as usize),
         p32(damage_word.as_mut_ptr() as usize),
@@ -207,7 +214,7 @@ pub unsafe fn fn_80035820(this: usize) {
 
     let mut start_word = crate::platform::GuestLocal::new( [crate::game::layouts::DaEnNetNoko::at(this as usize).unk_5c0()]);
     platform::call5(
-        FN_80166BD0,
+        ANM_TEX_PAT_SET_ANM,
         p32(this + 0x5C4),
         p32(this + 0x548),
         p32(start_word.as_mut_ptr() as usize),
@@ -215,7 +222,7 @@ pub unsafe fn fn_80035820(this: usize) {
         1,
     );
 
-    platform::call1(FN_800690E0, p32(this + 0x528));
+    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(this + 0x528));
 }
 
 /// Initialises the `+0x5C4` damage record from the `+0x5F0` variant word.
@@ -262,12 +269,12 @@ pub unsafe fn fn_80035b10(this: usize) {
 
     platform::call3(FN_80166F40_F, p32(this + 0x5C4), 1, 0);
     call_f32_2u(
-        FN_80169F80,
+        MDL_SET_ANM,
         read_f32(F32_8042B548_F),
         p32(this + 0x548),
         p32(this + 0x5C4),
     );
-    call_f32_2u(FN_80166EF0, rate, p32(this + 0x5C4), 0);
+    call_f32_2u(ANM_TEX_PAT_SET_FRAME, rate, p32(this + 0x5C4), 0);
     call_f32_2u(FN_80166F10_F, read_f32(F32_8042B548_F), p32(this + 0x5C4), 0);
 }
 
@@ -337,7 +344,7 @@ pub unsafe fn fn_80035ca0(this: usize, other: usize) -> u32 {
     ]);
     let packed = ((class_byte as u32) << 24) | 0x2000_0000;
     let spawned = platform::call5(
-        FN_80064610,
+        D_ACTOR_CONSTRUCT,
         0x36,
         packed,
         p32(position.as_mut_ptr() as usize),
@@ -350,7 +357,7 @@ pub unsafe fn fn_80035ca0(this: usize, other: usize) -> u32 {
         platform::write_u32(spawned + 0x368, crate::game::layouts::DActor::at(this as usize).unk_368());
     }
 
-    platform::call1(FN_80162510, p32(this));
+    platform::call1(F_BASE_DELETE_REQUEST, p32(this));
     1
 }
 
@@ -453,9 +460,9 @@ pub unsafe fn fn_80035dc0(this: usize, arg2: u32, contact: usize) {
 /// Ghidra: 80036570 80036570_FUN_80036570.c
 pub unsafe fn fn_80036570(this: usize, free: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if free > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -500,9 +507,9 @@ pub unsafe fn fn_800365d0(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the original re-tests `this` here (`bc 12,2`) although the
         // enclosing branch already proved it non-zero; not reproduced.
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if free > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -614,13 +621,13 @@ pub unsafe fn fn_80036730(this: usize) -> usize {
 ///
 /// Ghidra: 80036810 80036810_FUN_80036810.c
 pub unsafe fn fn_80036810(this: usize, key: u32) -> bool {
-    let hit = platform::call2(FN_802E1C40, key, 0x3A);
+    let hit = platform::call2(STRRCHR, key, 0x3A);
     let key_tail = if hit != 0 { hit.wrapping_add(1) } else { key };
 
     let name = platform::call1(vtable_method(this, 0, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, name, 0x3A);
+    let tail = platform::call2(STRRCHR, name, 0x3A);
 
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key_tail) == 0
+    platform::call2(STRCMP, tail.wrapping_add(1), key_tail) == 0
 }
 
 /// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the

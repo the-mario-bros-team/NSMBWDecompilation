@@ -6,6 +6,49 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DaEnNetNoko, DaEnNetNokoLR};
+
+/// Module data at `0x8042_B540`.
+const TABLE_8042B540: usize = 0x8042_B540;
+/// Module data at `0x80B7_61E0`.
+const TOKEN_80B761E0: u32 = 0x80B7_61E0;
+/// Module data at `0x8042_C1A0`.
+const TABLE_8042C1A0: usize = 0x8042_C1A0;
+/// Module data at `0x8042_BB20`.
+const TABLE_8042BB20: usize = 0x8042_BB20;
+/// Module data at `0x8042_BB18`.
+const TABLE_8042BB18: usize = 0x8042_BB18;
+/// Module data at `0x80B7_61C0`.
+const TABLE_80B761C0: usize = 0x80B7_61C0;
+/// Module data at `0x80B7_6220`.
+const MSG_80B76220: u32 = 0x80B7_6220;
+/// Module data at `0x8035_418C`.
+const TOKEN_8035418C: u32 = 0x8035_418C;
+/// Module data at `0x8035_41CC`.
+const TOKEN_803541CC: u32 = 0x8035_41CC;
+/// Module data at `0x80B3_076C`.
+const F32_80B3076C: usize = 0x80B3_076C;
+/// Module data at `0x80B3_0770`.
+const F32_80B30770: usize = 0x80B3_0770;
+/// Module data at `0x8042_C1A0`.
+const TABLE_8042C1A0_C1A0: usize = 0x8042_C1A0;
+/// Module data at `0x8042_B538`.
+const TABLE_8042B538: usize = 0x8042_B538;
+/// Module data at `0x80B3_0744`.
+const F32_80B30744: usize = 0x80B3_0744;
+/// Module data at `0x8042_B530`.
+const TABLE_8042B530: usize = 0x8042_B530;
+/// Module data at `0x80B3_0740`.
+const F32_80B30740: usize = 0x80B3_0740;
+/// Module data at `0x80B3_0748`.
+const F32_80B30748: usize = 0x80B3_0748;
+/// Module data at `0x80B5_A7FC`.
+const STR_80B5A7FC: usize = 0x80B5_A7FC;
+/// Module data at `0x80B3_0750`.
+const TABLE_80B30750: usize = 0x80B3_0750;
+/// Module data at `0x80B3_0758`.
+const F32_80B30758: usize = 0x80B3_0758;
 
 
 /// Counts a turntable phase down and flips the actor at its midpoint.
@@ -34,34 +77,35 @@ use crate::game::enemies::*;
 /// `0x8042BB18` and `0x8042B540` above) are read at run time instead of being
 /// transcribed, so a byte-exact comparison needs those tables.
 pub unsafe fn fn_80ace000(this: usize) {
-    w131_vt(this + 0x548, 0x1C);
-    let _ = call1(W134_FN_8006CD40, this as u32);
+    let net_noko_l_r = DaEnNetNokoLR::at(this);
+    w131_vt(net_noko_l_r.unk_548_addr() as usize, 0x1C);
+    let _ = call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-    let remaining = platform::read_u32(this + 0x600).wrapping_sub(1);
-    platform::write_u32(this + 0x600, remaining);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(platform::read_u16(this + 0x604))) as i16);
+    let remaining = net_noko_l_r.unk_600().wrapping_sub(1);
+    net_noko_l_r.set_unk_600(remaining);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16).wrapping_add(net_noko_l_r.unk_604())) as i16);
 
     if remaining == 0 {
-        let side2 = platform::read_u8(this + 0x391);
-        let yaw = platform::read_u16(W134_TABLE_8042B540 + 2 * side2 as usize);
+        let side2 = platform::read_u8(this + DActor::OFFSET_UNK_391);
+        let yaw = platform::read_u16(TABLE_8042B540 + 2 * side2 as usize);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw) as i16);
-        let _ = w134_class_slot2(this, 0xD4, crate::platform::rel(W134_TOKEN_80B761E0));
-    } else if remaining == platform::read_u32(this + 0x5FC) >> 1 {
+        let _ = w134_class_slot2(this, 0xD4, crate::platform::rel(TOKEN_80B761E0));
+    } else if remaining == net_noko_l_r.unk_5fc() >> 1 {
         let side = crate::game::layouts::DActor::at(this as usize).facing();
-        let other = platform::read_u8(this + 0x391);
+        let other = platform::read_u8(this + DActor::OFFSET_UNK_391);
         let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
-        let sign = platform::read_u8(W134_TABLE_8042C1A0 + (side ^ 1) as usize) as i8;
+        let sign = platform::read_u8(TABLE_8042C1A0 + (side ^ 1) as usize) as i8;
         let yaw = (sign as i16 as u16) << 14;
         // observed: `lfsx f0,r4,r3` with `r4 = 0x8042BB20` and `r3 = 4 * side`.
-        let z = read_f32(W134_TABLE_8042BB20 + 4 * (other ^ 1) as usize);
+        let z = read_f32(TABLE_8042BB20 + 4 * (other ^ 1) as usize);
 
         crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw) as i16);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-speed);
-        platform::write_u8(this + 0x391, other ^ 1);
+        platform::write_u8(this + DActor::OFFSET_UNK_391, other ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(z);
-        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(W134_TABLE_8042BB18 + (other ^ 1) as usize));
-        crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(platform::read_u8(W134_TABLE_8042BB18 + (other ^ 1) as usize));
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(TABLE_8042BB18 + (other ^ 1) as usize));
+        crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(platform::read_u8(TABLE_8042BB18 + (other ^ 1) as usize));
     }
 }
 
@@ -97,9 +141,11 @@ pub unsafe fn fn_80ace000(this: usize) {
 /// as `addis r0,r3,1` / `cmpli 0xFFFF` and the payloads are literal;
 /// `0x80035BB0`'s action-record semantics are inferred from the table shape.
 pub unsafe fn fn_80acde00(this: usize) {
-    let _ = w141_vcall0((this + 0x548) as u32, 0x1C);
-    let _ = call1(W141_FN_8006CD40, this as u32);
-    let _ = call2(W141_FN_8006FA40, (this + 0x1EC) as u32, 0);
+    let act = DActor::at(this);
+    let net_noko_l_r = DaEnNetNokoLR::at(this);
+    let _ = w141_vcall0(net_noko_l_r.unk_548_addr(), 0x1C);
+    let _ = call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+    let _ = call2(D_BC_CHECK_WALL, act.bc().addr, 0);
 
     let side = crate::game::layouts::DActor::at(this as usize).facing();
     // observed: `li r0,0x15` / `slw r0,r0,side` / `and.` - bits 0, 2 and 4.
@@ -109,21 +155,21 @@ pub unsafe fn fn_80acde00(this: usize) {
         let flipped = side ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
-        write_f32(this + 0x5F4, 0.0);
-        platform::write_u8(this + 0x5F8, flipped);
+        net_noko_l_r.set_unk_5f4(0.0);
+        net_noko_l_r.set_unk_5f8(flipped);
         // observed: `bl 0x80168080` with r3 = this+0x588 leaves the live clip
         // frame in `f1`, and `bl 0x80ACDB00` consumes it unchanged. Wave 155
         // corrected this call site from `call1` (which dropped `f1`) to the
         // f32 ABI that `fn_80acdb00` now declares.
-        let frame = call1_ret_f32(W141_FN_80168080, (this + 0x588) as u32);
+        let frame = call1_ret_f32(BANM_GET_FRAME, (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32);
         let _ = w155_call_fu(crate::platform::rel(W141_FN_80ACDB00), frame, this as u32);
     } else {
-        let table = crate::platform::rel(W141_TABLE_80B761C0) + side as usize * 8;
+        let table = crate::platform::rel(TABLE_80B761C0) + side as usize * 8;
         let result = call2(W141_FN_80035BB0, this as u32, table as u32);
         // observed: `addis r0,r3,0x1` / `cmpli r0,0xFFFF` is the `r3 == -1` test.
         if result == 0xFFFF_FFFF {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
-            crate::game::enemies::switch_state(this, crate::platform::rel(W141_MSG_80B76220) as usize);
+            crate::game::enemies::switch_state(this, crate::platform::rel(MSG_80B76220) as usize);
         }
     }
 }
@@ -158,23 +204,24 @@ pub unsafe fn fn_80acde00(this: usize) {
 /// literal, but the `+0x14` token semantics and the `0x8042C1A0` byte table are
 /// external. `divw` by zero traps on the target; the port keeps 0 there.
 pub unsafe fn fn_80acdef0(this: usize) {
-    let sub = w133_vt0_ret(this + 0x394, 0x2C) as usize;
-    if w133_vt1_ret(sub, 0x14, W134_TOKEN_8035418C) != 0 {
+    let net_noko_l_r = DaEnNetNokoLR::at(this);
+    let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
+    if w133_vt1_ret(sub, 0x14, TOKEN_8035418C) != 0 {
         return;
     }
-    let sub = w133_vt0_ret(this + 0x394, 0x2C) as usize;
-    if w133_vt1_ret(sub, 0x14, W145_TOKEN_803541CC) != 0 {
+    let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
+    if w133_vt1_ret(sub, 0x14, TOKEN_803541CC) != 0 {
         return;
     }
 
-    let scale = read_f32(crate::platform::rel(W145_F32_80B3076C)) * crate::game::layouts::DBaseActor::at(this as usize).speed().x();
-    let count = read_f32(crate::platform::rel(W145_F32_80B30770)) / scale.abs();
+    let scale = read_f32(crate::platform::rel(F32_80B3076C)) * crate::game::layouts::DBaseActor::at(this as usize).speed().x();
+    let count = read_f32(crate::platform::rel(F32_80B30770)) / scale.abs();
     let doubled = (((count as i32) as i16) as i32).wrapping_shl(1) as u32 & 0xFFFF_FFFE;
-    platform::write_u32(this + 0x5FC, doubled);
-    platform::write_u32(this + 0x600, doubled);
+    net_noko_l_r.set_unk_5fc(doubled);
+    net_noko_l_r.set_unk_600(doubled);
 
     let direction =
-        platform::read_u8(W145_TABLE_8042C1A0 + platform::read_u8(this + 0x5F8) as usize) as i8
+        platform::read_u8(TABLE_8042C1A0_C1A0 + net_noko_l_r.unk_5f8() as usize) as i8
             as i32;
     // unknown: the original divides with no zero guard; a zero divisor traps.
     let step = if doubled == 0 {
@@ -182,7 +229,7 @@ pub unsafe fn fn_80acdef0(this: usize) {
     } else {
         0x8000i32 / doubled as i32
     };
-    platform::write_u16(this + 0x604, direction.wrapping_mul(step) as u16);
+    net_noko_l_r.set_unk_604(direction.wrapping_mul(step) as u16);
 }
 
 // --- 127b.8 `0x80ACDCC0` learner walk-clip selector -------------------------
@@ -215,37 +262,39 @@ pub unsafe fn fn_80acdef0(this: usize) {
 /// high - both arms, the two four-float tables and both byte/float tables are
 /// literal in the stream.
 pub unsafe fn fn_80acdcc0(this: usize) {
-    let sub = w133_vt0_ret(this + 0x394, 0x2C) as usize;
-    if w133_vt1_ret(sub, 0x14, W134_TOKEN_8035418C) != 0 {
+    let net_noko_l_r = DaEnNetNokoLR::at(this);
+    let sup = DaEnNetNoko::at(this);
+    let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
+    if w133_vt1_ret(sub, 0x14, TOKEN_8035418C) != 0 {
         return;
     }
-    let sub = w133_vt0_ret(this + 0x394, 0x2C) as usize;
-    if w133_vt1_ret(sub, 0x14, W145_TOKEN_803541CC) != 0 {
+    let sub = w133_vt0_ret(this + STATE_MGR, 0x2C) as usize;
+    if w133_vt1_ret(sub, 0x14, TOKEN_803541CC) != 0 {
         return;
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    if platform::read_u32(this + 0x5F0) == 1 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W145_TABLE_8042B538 + side * 4));
+    if sup.unk_5f0() == 1 {
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(TABLE_8042B538 + side * 4));
         call2_f64(
-            FN_801680E0,
-            read_f32(crate::platform::rel(W145_F32_80B30744)) as f64,
-            (this + 0x588) as u32,
+            BANM_SET_RATE,
+            read_f32(crate::platform::rel(F32_80B30744)) as f64,
+            (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32,
         );
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(W145_TABLE_8042B530 + side * 4));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(TABLE_8042B530 + side * 4));
         call2_f64(
-            FN_801680E0,
-            read_f32(crate::platform::rel(W145_F32_80B30740)) as f64,
-            (this + 0x588) as u32,
+            BANM_SET_RATE,
+            read_f32(crate::platform::rel(F32_80B30740)) as f64,
+            (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32,
         );
     }
 
-    let other = platform::read_u8(this + 0x391) as usize;
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(W134_TABLE_8042BB18 + other));
-    crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(platform::read_u8(W134_TABLE_8042BB18 + other));
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(W134_TABLE_8042BB20 + other * 4));
-    write_f32(this + 0x5F4, read_f32(crate::platform::rel(W145_F32_80B30748)));
+    let other = platform::read_u8(this + DActor::OFFSET_UNK_391) as usize;
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(TABLE_8042BB18 + other));
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(platform::read_u8(TABLE_8042BB18 + other));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(TABLE_8042BB20 + other * 4));
+    net_noko_l_r.set_unk_5f4(read_f32(crate::platform::rel(F32_80B30748)));
 }
 
 
@@ -284,25 +333,27 @@ pub unsafe fn fn_80acdcc0(this: usize) {
 /// receiver is inferred, and the class identity comes from the duplicated
 /// layout and the neighbouring `net_walk` binders, not from this export.
 pub unsafe fn fn_80acd9a0() -> usize {
-    let base = call1(FN_801628C0, 0x608) as usize;
+    let base = call1(F_BASE_NW, 0x608) as usize;
+    let base_sup = DaEnNetNoko::at(base as usize);
+    let net_noko_l_r = DaEnNetNokoLR::at(base as usize);
     if base != 0 {
         // inferred: base-actor constructor, receiver in r3 (no visible args).
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x524, 0);
-        platform::write_u32(base + 0x60, 0x8030_533C);
-        call1(FN_80069020, (base + 0x528) as u32);
-        platform::write_u32(base + 0x544, 0);
-        call1(FN_80169CD0, (base + 0x548) as u32);
-        call1(FN_80168D10, (base + 0x588) as u32);
-        platform::write_u32(base + 0x588, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(base + 0x5C0, 0);
-        platform::write_u32(base + 0x5C4, 0x8032_95D8);
-        platform::write_u32(base + 0x5C8, 0);
-        platform::write_u32(base + 0x5CC, 0);
-        call1(FN_8016A5E0, (base + 0x5D0) as u32);
-        platform::write_u32(base + 0x5C4, 0x8032_9548);
-        platform::write_u32(base + 0x5EC, 0);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B5_A808));
+        call1(D_EN_CT, base as u32);
+        net_noko_l_r.set_unk_524(0);
+        platform::write_u32(base + VPTR, 0x8030_533C);
+        call1(D_HEAP_ALLOCATOR_CT, net_noko_l_r.unk_528_addr());
+        base_sup.set_unk_544(0);
+        call1(MDL_CT, net_noko_l_r.unk_548_addr());
+        call1(FANM_CT, (base + DaEnNetNokoLR::OFFSET_UNK_588) as u32);
+        net_noko_l_r.set_unk_588(crate::platform::rel(0x80B3_30E0));
+        base_sup.set_unk_5c0(0);
+        net_noko_l_r.set_unk_5c4(0x8032_95D8);
+        net_noko_l_r.set_unk_5c8(0);
+        net_noko_l_r.set_unk_5cc(0);
+        call1(M_ALLOCATOR_CT, net_noko_l_r.unk_5d0_addr());
+        net_noko_l_r.set_unk_5c4(0x8032_9548);
+        net_noko_l_r.set_unk_5ec(0);
+        platform::write_u32(base + VPTR, crate::platform::rel(0x80B5_A808));
     }
     base
 }
@@ -335,9 +386,9 @@ pub unsafe fn fn_80acd9a0() -> usize {
 /// high - identical to the literal body of [`fn_80aca9a0`].
 pub unsafe fn fn_80ace3c0(node: usize, count: i32) -> usize {
     if node != 0 {
-        call2(EN114_FN_8015F800, node as u32, 0);
+        call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
-            call1(EN114_FN_802B9280, node as u32);
+            call1(DL, node as u32);
         }
     }
     node
@@ -431,27 +482,29 @@ pub unsafe fn fn_80ace510(param_1: u32, param_2: u32) {
 /// high - all 37 instructions decode; the only judgement call is the `f32`
 /// width, which the `lfs`/`stfd`/`fmr` sequence settles.
 pub unsafe fn fn_80acdb00(this: usize, frame: f32) {
+    let act = DActor::at(this);
+    let net_noko_l_r = DaEnNetNokoLR::at(this);
     // observed: `addi r3,r3,0x544` / `bl 0x8023A0B0` / `stw r3,8(r1)`.
-    let clip = crate::platform::GuestLocal::new( call2(FN_8023A0B0, (this + 0x544) as u32, crate::platform::rel(W155_STR_80B5A7FC) as u32));
+    let clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnNetNoko::OFFSET_UNK_544) as u32, crate::platform::rel(STR_80B5A7FC) as u32));
     // observed: `lbz r0,0x348(r31)` / `slwi` / `lwzx` on `0x80B30750`.
-    let side = platform::read_u8(this + 0x348) as usize;
-    let mode = platform::read_u32(crate::platform::rel(W155_TABLE_80B30750) + side * 4);
+    let side = act.facing() as usize;
+    let mode = platform::read_u32(crate::platform::rel(TABLE_80B30750) + side * 4);
     // observed: r3 = +0x588, r4 = +0x548, r5 = &clip, r6 = mode.
     let _ = call4(
-        FN_801651F0,
-        (this + 0x588) as u32,
-        (this + 0x548) as u32,
+        ANM_CHR_SET_ANM,
+        (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32,
+        net_noko_l_r.unk_548_addr(),
         ((clip.as_ptr() as *const u32)) as u32,
         mode,
     );
     // observed: `lfs f1,0x758(r4)` with r4 = 0x80B3, then r3 = +0x548,
     // r4 = +0x588.
     let _ = w155_call_fuu(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W155_F32_80B30758)),
-        (this + 0x548) as u32,
-        (this + 0x588) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(F32_80B30758)),
+        net_noko_l_r.unk_548_addr(),
+        (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32,
     );
     // observed: `fmr f1,f31` / `addi r3,r31,0x588` / `bl 0x80168FE0`.
-    let _ = w155_call_fu(FN_80168FE0, frame, (this + 0x588) as u32);
+    let _ = w155_call_fu(FANM_SET_FRAME, frame, (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32);
 }

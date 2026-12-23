@@ -1,0 +1,61 @@
+{
+  "name": "daEnCloudLight_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_block"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "owner"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "holder"
+    },
+    {
+      "offset": 1456,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5b0"
+    },
+    {
+      "offset": 2356,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_934"
+    },
+    {
+      "offset": 2656,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_a60"
+    },
+    {
+      "offset": 3856,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_f10"
+    },
+    {
+      "offset": 4756,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_1294"
+    },
+    {
+      "offset": 6300,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_189c"
+    }
+  ]
+}

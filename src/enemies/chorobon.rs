@@ -6,6 +6,43 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DaEnChorobon, FBase};
+
+/// Module data at `0x80B3_D994`.
+const STR_RUN: u32 = 0x80B3_D994;
+/// Module data at `0x80B2_C090`.
+const DATA_80B2C090: usize = 0x80B2_C090;
+/// Module data at `0x80B3_D998`.
+const VTABLE_80B3D998: u32 = 0x80B3_D998;
+/// Module data at `0x80B3_30E0`.
+const DATA_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x80B3_D988`.
+const STR_80B3D988: usize = 0x80B3_D988;
+/// Module data at `0x80B3_D974`.
+const STR_80B3D974: usize = 0x80B3_D974;
+/// Module data at `0x80B3_D994`.
+const STR_80B3D994: usize = 0x80B3_D994;
+/// Module data at `0x80B2_C0A8`.
+const TABLE_80B2C0A8: usize = 0x80B2_C0A8;
+/// Module data at `0x80B2_C0E8`.
+const F32_80B2C0E8: usize = 0x80B2_C0E8;
+/// Module data at `0x8035_8E50`.
+const TOKEN_EXT_80358E50: u32 = 0x8035_8E50;
+/// Module data at `0x8042_9D5C`.
+const PTR_80429D5C: usize = 0x8042_9D5C;
+/// Module data at `0x80B2_C094`.
+const DATA_80B2C094: usize = 0x80B2_C094;
+/// Module data at `0x80B2_C0A4`.
+const DATA_80B2C0A4: usize = 0x80B2_C0A4;
+/// Module data at `0x80B2_C0A0`.
+const DATA_80B2C0A0: usize = 0x80B2_C0A0;
+/// Module data at `0x80B2_C08C`.
+const DATA_80B2C08C: usize = 0x80B2_C08C;
+/// Module data at `0x80B2_C094`.
+const DATA_80B2C094_C094: usize = 0x80B2_C094;
+/// Module data at `0x80A0_B5A0`.
+const DATA_80A0B5A0: u32 = 0x80A0_B5A0;
 
 
 /// Steps the `chorobon` holder and then the model-follow helper.
@@ -58,34 +95,34 @@ pub unsafe fn fn_80a35470(this: usize) {
 /// count because only its range is provable.
 pub unsafe fn fn_80a35370(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
-    clip[0] = call2(W132_FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W133_STR_RUN));
+    clip[0] = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, crate::platform::rel(STR_RUN));
 
     call4(
-        W132_FN_801651F0,
+        ANM_CHR_SET_ANM,
         (this + 0x584) as u32,
         (this + 0x544) as u32,
         clip.as_mut_ptr() as u32,
         0,
     );
     call2_f64(
-        W132_FN_801680E0,
-        read_f32(crate::platform::rel(W133_DAT_80B2C090)) as f64,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(DATA_80B2C090)) as f64,
         (this + 0x584) as u32,
     );
     call3_f64(
-        W132_FN_80169F80,
-        read_f32(crate::platform::rel(W133_DAT_80B2C090)) as f64,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(DATA_80B2C090)) as f64,
         (this + 0x544) as u32,
         (this + 0x584) as u32,
     );
 
-    let jitter = call1(W133_FN_800B2ED0, 10);
+    let jitter = call1(D_GAME_COM_GET_RANDOM, 10);
     // observed: `fctiwz` of `+0x5AC`, then the signed divide-by-ten magic
     // (`mulhw 0x66666667` / `srawi 2` / sign fix) which truncates toward zero.
     let frames = crate::game::layouts::DaEnChorobon::at(this as usize).unk_5ac() as i32;
     let quotient = frames / 10;
     let offset = (quotient as f32) * (jitter as i32 as f32);
-    call2_f64(W133_FN_80168FE0, offset as f64, (this + 0x584) as u32);
+    call2_f64(FANM_SET_FRAME, offset as f64, (this + 0x584) as u32);
 }
 
 
@@ -129,9 +166,9 @@ pub unsafe fn fn_80a35370(this: usize) {
 /// high - the guard, both calls and the argument order are literal.
 pub unsafe fn fn_80a35b10(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
@@ -161,9 +198,9 @@ pub unsafe fn fn_80a35b10(descriptor: usize, mode: i32) -> u32 {
 /// high - the instruction sequence is identical to [`fn_80a35b10`].
 pub unsafe fn fn_80a35b70(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32
@@ -287,7 +324,7 @@ pub unsafe fn fn_80a35cd0(node: usize) -> usize {
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
 pub unsafe fn fn_80a35db0(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
-    let colon = call2(FN_802E1C40, other as u32, 0x3A);
+    let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
         tail = colon + 1;
     }
@@ -295,8 +332,8 @@ pub unsafe fn fn_80a35db0(name_object: usize, other: usize) -> bool {
     let vtable = platform::read_u32(name_object) as usize;
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let own_name = call1(get_name, name_object as u32);
-    let own_colon = call2(FN_802E1C40, own_name, 0x3A);
-    call2(FN_802E1AB4, own_colon + 1, tail) == 0
+    let own_colon = call2(STRRCHR, own_name, 0x3A);
+    call2(STRCMP, own_colon + 1, tail) == 0
 }
 
 /// Deleting-destructor forwarder; the first of this skeleton's two 48-byte
@@ -374,16 +411,17 @@ pub unsafe fn fn_80a35ea0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the size, the vtable and every field are literal.
 pub unsafe fn fn_80a34a40() -> usize {
-    let actor = call1(FN_801628C0, 0x6C0) as usize;
+    let actor = call1(F_BASE_NW, 0x6C0) as usize;
+    let chorobon = DaEnChorobon::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W99_VT_80B3D998));
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(W99_DATA_80B330E0));
-        call1(FN_800C0D70, (actor + 0x5BC) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_80B3D998));
+        call1(D_HEAP_ALLOCATOR_CT, chorobon.unk_524_addr());
+        chorobon.set_unk_540(0);
+        call1(MDL_CT, chorobon.unk_544_addr());
+        call1(FANM_CT, (actor + DaEnChorobon::OFFSET_UNK_584) as u32);
+        chorobon.set_unk_584(crate::platform::rel(DATA_80B330E0));
+        call1(D_LINE_MNG_CT, chorobon.unk_5bc_addr());
     }
     actor
 }
@@ -408,7 +446,7 @@ pub unsafe fn fn_80a34a40() -> usize {
 /// high - the three strings, the two lookups and every offset are literal.
 pub unsafe fn fn_80a34c40(this: usize) {
     call5(
-        FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         (this + 0x524) as u32,
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
@@ -417,16 +455,16 @@ pub unsafe fn fn_80a34c40(this: usize) {
     );
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         (platform::read_u32(DAT_8042A038) as usize + 4) as u32,
-        crate::platform::rel(W99_STR_80B3D988) as u32,
-        crate::platform::rel(W99_STR_80B3D974) as u32,
+        crate::platform::rel(STR_80B3D988) as u32,
+        crate::platform::rel(STR_80B3D974) as u32,
     );
     crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_540(model);
 
-    let mut node = crate::platform::GuestLocal::new( call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W99_STR_80B3D988) as u32));
+    let mut node = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, crate::platform::rel(STR_80B3D988) as u32));
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         (this + 0x544) as u32,
         ((node.as_mut_ptr() as *mut u32)) as usize as u32,
         (this + 0x524) as u32,
@@ -434,20 +472,20 @@ pub unsafe fn fn_80a34c40(this: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x544) as u32);
 
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W99_STR_80B3D994) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, crate::platform::rel(STR_80B3D994) as u32);
     let mut node_arg = crate::platform::GuestLocal::new( *node);
     let mut clip_arg = crate::platform::GuestLocal::new( clip);
     call5(
-        FN_801650D0,
+        ANM_CHR_CREATE,
         (this + 0x584) as u32,
         ((node_arg.as_mut_ptr() as *mut u32)) as usize as u32,
         ((clip_arg.as_mut_ptr() as *mut u32)) as usize as u32,
         (this + 0x524) as u32,
         0,
     );
-    call1(FN_800690E0, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, (this + 0x524) as u32);
 }
 
 /// Rebinds the `chorobon` animation when the `+0x538` view word changes.
@@ -474,7 +512,7 @@ pub unsafe fn fn_80a34c40(this: usize) {
 /// medium - the comparison and the two slots are literal; `0x8016A5D0` is
 /// identified only as a global accessor.
 pub unsafe fn fn_80a34f00(this: usize) -> u32 {
-    let current = call0_ret_u32(W99_FN_8016A5D0);
+    let current = call0_ret_u32(M_ALLOCATOR_DUMMY_HEAP_GET_INSTANCE);
     if crate::game::layouts::DaEnChorobon::at(this as usize).unk_538() != current {
         invoke_slot(this + 0x584, 0x10);
         invoke_slot(this + 0x544, 0x10);
@@ -508,22 +546,24 @@ pub unsafe fn fn_80a34f00(this: usize) -> u32 {
 /// medium - the table stride and every store are literal; the first argument
 /// of `0x800C10F0` is read as the table entry printed at the call site.
 pub unsafe fn fn_80a350e0(this: usize) {
+    let chorobon = DaEnChorobon::at(this);
+    let fbase = FBase::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
     ]);
-    let word = platform::read_u32(this + 4);
+    let word = fbase.params();
     let entry = ((word >> 2) & 0x1C) as usize + (word as usize & 1) * 0x20;
-    let speed = read_f32(crate::platform::rel(W99_TABLE_80B2C0A8) + entry) as f64;
+    let speed = read_f32(crate::platform::rel(TABLE_80B2C0A8) + entry) as f64;
     call5_f64(
-        FN_800C10F0,
+        D_LINE_MNG_INIT,
         speed,
-        (this + 0x5BC) as u32,
+        chorobon.unk_5bc_addr(),
         position.as_mut_ptr() as usize as u32,
         0,
         1,
     );
-    call1(FN_800C1580, (this + 0x5BC) as u32);
+    call1(FN_800C1580, chorobon.unk_5bc_addr());
 
     crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6a8(0);
     crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b0(0xFFFF_FFFF);
@@ -563,11 +603,11 @@ pub unsafe fn fn_80a350e0(this: usize) {
 pub unsafe fn fn_80a35680(raw_0: u32, raw_1: u32, param_3: usize) -> u32 {
     let _ = (raw_0, raw_1);
     let actor = platform::read_u32(param_3 + 4) as usize;
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let body = DBaseActor::at(actor as usize);
     call6_f64x2(
-        platform::read_u32(vtable + 0x3FC) as usize,
-        read_f32(crate::platform::rel(W99_F32_80B2C0E8)) as f64,
-        read_f32(actor + 0xE8) as f64,
+        vmethod(actor, VPTR, 0x3FC),
+        read_f32(crate::platform::rel(F32_80B2C0E8)) as f64,
+        body.speed().x() as f64,
         actor as u32,
         1,
         0,
@@ -604,27 +644,30 @@ pub unsafe fn fn_80a35680(raw_0: u32, raw_1: u32, param_3: usize) -> u32 {
 /// specification's `+0x6B4` for that slot is a typo, and `+0x6B4` is the ramp
 /// direction written later at `0x80A352B0`.
 pub unsafe fn fn_80a35170(this: usize) {
-    call1(W130_FN_800C1230, (this + 0x5BC) as u32);
+    let body = DBaseActor::at(this);
+    let chorobon = DaEnChorobon::at(this);
+    let fbase = FBase::at(this);
+    call1(D_LINE_MNG_MOVE, chorobon.unk_5bc_addr());
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(W130_FN_800C12B0, sample.as_mut_ptr() as u32, (this + 0x5BC) as u32);
+    call2(D_LINE_MNG_GET_POS, sample.as_mut_ptr() as u32, chorobon.unk_5bc_addr());
     // 0x80A3519C: two dead stack copies of the sample (no observable effect).
     let px = f32::from_bits(sample[0]);
     let py = f32::from_bits(sample[1]);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(px);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(py);
 
-    if (platform::read_u32(this + 0x488) as i32) > 0 {
+    if (chorobon.unk_488() as i32) > 0 {
         return;
     }
 
     // 0x80A351C0: remember the previous query result, then refresh it.
     crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b0(crate::game::layouts::DaEnChorobon::at(this as usize).unk_6ac());
     let holder = crate::game::layouts::DaEnChorobon::at(this as usize).unk_628() as usize;
-    let owner = call1(platform::read_u32(holder + 0x28) as usize, (this + 0x628) as u32) as usize;
+    let owner = call1(platform::read_u32(holder + 0x28) as usize, (this + DaEnChorobon::OFFSET_UNK_628) as u32) as usize;
     let now = call2(
         platform::read_u32(platform::read_u32(owner) as usize + 0x10) as usize,
         owner as u32,
-        W130_TOKEN_EXT_80358E50,
+        TOKEN_EXT_80358E50,
     );
     let previous = crate::game::layouts::DaEnChorobon::at(this as usize).unk_6b0();
     crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6ac(now);
@@ -635,31 +678,31 @@ pub unsafe fn fn_80a35170(this: usize) {
     // 0x80A35218: the first trigger of a slide picks the ramp direction.
     if (crate::game::layouts::DaEnChorobon::at(this as usize).unk_6b8() as i32) > 0 && crate::game::layouts::DaEnChorobon::at(this as usize).unk_6a8() == 0 {
         crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6a8(1);
-        let sound = platform::read_u32(W130_PTR_80429D5C);
+        let sound = platform::read_u32(PTR_80429D5C);
         let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-        if (platform::read_u32(this + 4) >> 8) & 1 == 0 {
+        if (fbase.params() >> 8) & 1 == 0 {
             call2(
-                W130_FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 record.as_mut_ptr() as u32,
-                (this + 0xAC) as u32,
+                body.pos().addr,
             );
-            call4(W130_FN_80197F00, sound, 0x21D, record.as_ptr() as u32, 0);
+            call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x21D, record.as_ptr() as u32, 0);
         } else {
             call2(
-                W130_FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 record.as_mut_ptr() as u32,
-                (this + 0xAC) as u32,
+                body.pos().addr,
             );
-            call4(W130_FN_80197F00, sound, 0x21E, record.as_ptr() as u32, 0);
+            call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x21E, record.as_ptr() as u32, 0);
         }
 
         let speed = crate::game::layouts::DaEnChorobon::at(this as usize).unk_5f4();
-        if speed > read_f32(crate::platform::rel(W130_DAT_80B2C094)) {
+        if speed > read_f32(crate::platform::rel(DATA_80B2C094)) {
             crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b4(0);
-        } else if speed < read_f32(crate::platform::rel(W130_DAT_80B2C094)) {
+        } else if speed < read_f32(crate::platform::rel(DATA_80B2C094)) {
             crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b4(1);
         } else {
-            crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b4(call1(W130_FN_800B2ED0, 2));
+            crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b4(call1(D_GAME_COM_GET_RANDOM, 2));
         }
     }
 
@@ -707,17 +750,19 @@ pub unsafe fn fn_80a35170(this: usize) {
 /// high - both arms, every constant and both calls are literal; the small arm
 /// is `(0.5, -14.0)` and the large arm `(0.9, -25.2)`.
 pub unsafe fn fn_80a34f80(this: usize) -> u32 {
+    let chorobon = DaEnChorobon::at(this);
+    let fbase = FBase::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[0] = 0x1003;
     record[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     record[3] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
 
-    let base_scale = read_f32(crate::platform::rel(W132_DAT_80B2C0A4));
-    let base_drop = read_f32(crate::platform::rel(W132_DAT_80B2C0A0));
-    let (scale, drop) = if (platform::read_u32(this + 4) >> 8) & 1 == 0 {
+    let base_scale = read_f32(crate::platform::rel(DATA_80B2C0A4));
+    let base_drop = read_f32(crate::platform::rel(DATA_80B2C0A0));
+    let (scale, drop) = if (fbase.params() >> 8) & 1 == 0 {
         (base_scale, base_drop)
     } else {
-        let grow = read_f32(crate::platform::rel(W132_DAT_80B2C08C));
+        let grow = read_f32(crate::platform::rel(DATA_80B2C08C));
         (base_scale * grow, base_drop * grow)
     };
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - drop;
@@ -725,21 +770,21 @@ pub unsafe fn fn_80a34f80(this: usize) -> u32 {
     record[4] = scale.to_bits();
     record[5] = scale.to_bits();
     record[6] = scale.to_bits();
-    let fill = platform::read_u32(crate::platform::rel(W132_DAT_80B2C094));
+    let fill = platform::read_u32(crate::platform::rel(DATA_80B2C094_C094));
     for slot in record.iter_mut().skip(7) {
         *slot = fill;
     }
 
     let result = call3(
-        W132_FN_800B8700,
-        (this + 0x484) as u32,
+        D_ICE_MNG_CREATE_ICE,
+        chorobon.unk_484_addr(),
         record.as_ptr() as u32,
         1,
     );
     call4(
-        W132_FN_802DCA98,
+        DESTROY_ARR,
         record.as_ptr() as u32,
-        crate::platform::rel(W132_DAT_80A0B5A0),
+        crate::platform::rel(DATA_80A0B5A0),
         0x3C,
         1,
     );
@@ -774,9 +819,8 @@ pub unsafe fn fn_80a34f80(this: usize) -> u32 {
 /// high - the single vtable call and both of its arguments are literal.
 pub unsafe fn fn_80a35570(a: u32, _b: u32, record: usize) {
     let owner = platform::read_u32(record + 4) as usize;
-    let vtable = platform::read_u32(owner + 0x60) as usize;
     call3(
-        platform::read_u32(vtable + 0x3F4) as usize,
+        vmethod(owner, VPTR, 0x3F4),
         owner as u32,
         a,
         0,

@@ -6,6 +6,11 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnEnv};
+
+/// Vtable of daEnEnv_c, stored at +0x60 by the constructor.
+const CLASS_VTABLE: usize = 0x80B4_5E88;
 
 
 /// Allocates and constructs the `0x548`-byte actor of the seventh shell.
@@ -35,11 +40,12 @@ use crate::game::enemies::*;
 /// medium - the size, vtable and offsets are literal; the base constructor's
 /// receiver is only implicit in `r3`.
 pub unsafe fn fn_80a558a0() -> usize {
-    let actor = call1(FN_801628C0, 0x548) as usize;
+    let actor = call1(F_BASE_NW, 0x548) as usize;
+    let env = DaEnEnv::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W106_VT_80B45E88));
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
+        call1(D_HEAP_ALLOCATOR_CT, env.unk_524_addr());
     }
     actor
 }
