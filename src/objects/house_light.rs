@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaHouseLight};
 
 
 /// Releases the `+0x3D0` accessor, `+0x3F0` model and `+0x430` clip holder.
@@ -274,9 +275,9 @@ pub unsafe fn fn_8072d7a0(actor: usize) {
         crate::platform::rel(0x8080_CA10u32),
         crate::platform::rel(0x8080_C9FCu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaHouseLight::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x8080_CA10u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaHouseLight::OFFSET_UNK_3EC, crate::platform::rel(0x8080_CA10u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -289,13 +290,13 @@ pub unsafe fn fn_8072d7a0(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
-    let clip = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x8080_CA10u32));
-    platform::write_u32(actor + 0x430, clip);
+    let clip = abi_call2!(0x8023_A270, actor + DaHouseLight::OFFSET_UNK_3EC, crate::platform::rel(0x8080_CA10u32));
+    DaHouseLight::at(actor).set_unk_430(clip);
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_value = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x430,
+        actor + DaHouseLight::OFFSET_UNK_430,
         clip_model.as_mut_ptr() as u32,
         clip_value.as_mut_ptr() as u32,
         actor + 0x3D0,
@@ -305,7 +306,7 @@ pub unsafe fn fn_8072d7a0(actor: usize) {
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x430,
+        actor + DaHouseLight::OFFSET_UNK_430,
         actor + 0x3F0,
         clip_slot.as_mut_ptr() as u32,
         0,
@@ -315,7 +316,7 @@ pub unsafe fn fn_8072d7a0(actor: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_D56C)),
         (actor + 0x3F0) as u32,
-        (actor + 0x430) as u32,
+        (actor + DaHouseLight::OFFSET_UNK_430) as u32,
     );
     abi_call1!(0x8006_90E0, actor + 0x3D0);
 }
