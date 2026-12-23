@@ -9021,21 +9021,21 @@ impl DaEnBossCastleLemmy {
     pub const OFFSET_UNK_E74: usize = 0xe74;
     #[inline] pub unsafe fn unk_e74(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E74) }
     #[inline] pub unsafe fn set_unk_e74(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E74, v) }
-    pub const OFFSET_UNK_E84: usize = 0xe84;
-    #[inline] pub unsafe fn unk_e84(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E84) }
-    #[inline] pub unsafe fn set_unk_e84(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E84, v) }
-    pub const OFFSET_UNK_E88: usize = 0xe88;
-    #[inline] pub unsafe fn unk_e88(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E88) }
-    #[inline] pub unsafe fn set_unk_e88(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E88, v) }
-    pub const OFFSET_UNK_E8C: usize = 0xe8c;
-    #[inline] pub unsafe fn unk_e8c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E8C) }
-    #[inline] pub unsafe fn set_unk_e8c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E8C, v) }
+    pub const OFFSET_ANCHOR_X: usize = 0xe84;
+    #[inline] pub unsafe fn anchor_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR_X) }
+    #[inline] pub unsafe fn set_anchor_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_X, v) }
+    pub const OFFSET_ANCHOR_Y: usize = 0xe88;
+    #[inline] pub unsafe fn anchor_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR_Y) }
+    #[inline] pub unsafe fn set_anchor_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_Y, v) }
+    pub const OFFSET_ANCHOR_Z: usize = 0xe8c;
+    #[inline] pub unsafe fn anchor_z(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR_Z) }
+    #[inline] pub unsafe fn set_anchor_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_Z, v) }
     pub const OFFSET_UNK_EBC: usize = 0xebc;
     #[inline] pub unsafe fn unk_ebc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EBC) }
     #[inline] pub unsafe fn set_unk_ebc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EBC, v) }
-    pub const OFFSET_UNK_EC0: usize = 0xec0;
-    #[inline] pub unsafe fn unk_ec0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_EC0) }
-    #[inline] pub unsafe fn set_unk_ec0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_EC0, v) }
+    pub const OFFSET_SELF_PTR: usize = 0xec0;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
     pub const OFFSET_EFFECT_EC4: usize = 0xec4;
     #[inline] pub fn effect_ec4_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT_EC4 as u32 }
     pub const OFFSET_UNK_FD8: usize = 0xfd8;
@@ -9056,21 +9056,21 @@ impl DaEnBossCastleLemmy {
     pub const OFFSET_UNK_FE8: usize = 0xfe8;
     #[inline] pub unsafe fn unk_fe8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FE8) }
     #[inline] pub unsafe fn set_unk_fe8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FE8, v) }
-    pub const OFFSET_UNK_FF0: usize = 0xff0;
-    #[inline] pub unsafe fn unk_ff0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FF0) }
-    #[inline] pub unsafe fn set_unk_ff0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FF0, v) }
-    pub const OFFSET_UNK_FF4: usize = 0xff4;
-    #[inline] pub unsafe fn unk_ff4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FF4) }
-    #[inline] pub unsafe fn set_unk_ff4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FF4, v) }
-    pub const OFFSET_UNK_FF8: usize = 0xff8;
-    #[inline] pub unsafe fn unk_ff8(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_FF8) }
-    #[inline] pub unsafe fn set_unk_ff8(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_FF8, v) }
+    pub const OFFSET_EFFECT_FF0: usize = 0xff0;
+    #[inline] pub unsafe fn effect_ff0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_FF0) }
+    #[inline] pub unsafe fn set_effect_ff0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_FF0, v) }
+    pub const OFFSET_EFFECT_FF4: usize = 0xff4;
+    #[inline] pub unsafe fn effect_ff4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT_FF4) }
+    #[inline] pub unsafe fn set_effect_ff4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT_FF4, v) }
+    pub const OFFSET_X_SPEED_FROZEN: usize = 0xff8;
+    #[inline] pub unsafe fn x_speed_frozen(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_X_SPEED_FROZEN) }
+    #[inline] pub unsafe fn set_x_speed_frozen(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_X_SPEED_FROZEN, v) }
     pub const OFFSET_UNK_FFC: usize = 0xffc;
     #[inline] pub unsafe fn unk_ffc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_FFC) }
     #[inline] pub unsafe fn set_unk_ffc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_FFC, v) }
-    pub const OFFSET_UNK_1000: usize = 0x1000;
-    #[inline] pub unsafe fn unk_1000(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1000) }
-    #[inline] pub unsafe fn set_unk_1000(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1000, v) }
+    pub const OFFSET_CHASE_SPEED_X: usize = 0x1000;
+    #[inline] pub unsafe fn chase_speed_x(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHASE_SPEED_X) }
+    #[inline] pub unsafe fn set_chase_speed_x(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHASE_SPEED_X, v) }
     pub const OFFSET_UNK_1004: usize = 0x1004;
     #[inline] pub unsafe fn unk_1004(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_1004) as i16 }
     #[inline] pub unsafe fn set_unk_1004(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_1004, v as u16) }
@@ -22297,11 +22297,11 @@ mod tests {
     #[test]
     fn da_en_boss_castle_lemmy_c_layout() {
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_E84, 0xe84);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_E88, 0xe88);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_E8C, 0xe8c);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_ANCHOR_X, 0xe84);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_ANCHOR_Y, 0xe88);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_ANCHOR_Z, 0xe8c);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_EBC, 0xebc);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_EC0, 0xec0);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_SELF_PTR, 0xec0);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_EFFECT_EC4, 0xec4);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FD8, 0xfd8);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FDC, 0xfdc);
@@ -22309,11 +22309,11 @@ mod tests {
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FE1, 0xfe1);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FE4, 0xfe4);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FE8, 0xfe8);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FF0, 0xff0);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FF4, 0xff4);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FF8, 0xff8);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_EFFECT_FF0, 0xff0);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_EFFECT_FF4, 0xff4);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_X_SPEED_FROZEN, 0xff8);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_FFC, 0xffc);
-        assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_1000, 0x1000);
+        assert_eq!(DaEnBossCastleLemmy::OFFSET_CHASE_SPEED_X, 0x1000);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_1004, 0x1004);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_EFFECT_1008, 0x1008);
         assert_eq!(DaEnBossCastleLemmy::OFFSET_UNK_111C, 0x111c);
