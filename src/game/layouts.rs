@@ -13542,6 +13542,48 @@ impl AmpInterface {
     #[inline] pub unsafe fn set_unk_3f4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3F4, v) }
 }
 
+/// `ampLineController_c`
+#[derive(Clone, Copy)]
+pub struct AmpLineController { pub addr: u32 }
+impl AmpLineController {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_10: usize = 0x10;
+    #[inline] pub unsafe fn unk_10(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_10) }
+    #[inline] pub unsafe fn set_unk_10(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_10, v) }
+    pub const OFFSET_UNK_28: usize = 0x28;
+    #[inline] pub unsafe fn unk_28(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_28) }
+    #[inline] pub unsafe fn set_unk_28(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_28, v) }
+}
+
+/// `ampLineHolder_c`
+#[derive(Clone, Copy)]
+pub struct AmpLineHolder { pub addr: u32 }
+impl AmpLineHolder {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_14: usize = 0x14;
+    #[inline] pub unsafe fn unk_14(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14) }
+    #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
+    pub const OFFSET_UNK_1C: usize = 0x1c;
+    #[inline] pub unsafe fn unk_1c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1C) }
+    #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+}
+
+/// `ampLineLinked_c`
+#[derive(Clone, Copy)]
+pub struct AmpLineLinked { pub addr: u32 }
+impl AmpLineLinked {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_614: usize = 0x614;
+    #[inline] pub unsafe fn unk_614(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_614) }
+    #[inline] pub unsafe fn set_unk_614(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_614, v) }
+}
+
 /// `ampLineRecord_c`
 #[derive(Clone, Copy)]
 pub struct AmpLineRecord { pub addr: u32 }
@@ -52660,6 +52702,23 @@ mod tests {
     #[test]
     fn amp_interface_c_layout() {
         assert_eq!(AmpInterface::OFFSET_UNK_3F4, 0x3f4);
+    }
+
+    #[test]
+    fn amp_line_controller_c_layout() {
+        assert_eq!(AmpLineController::OFFSET_UNK_10, 0x10);
+        assert_eq!(AmpLineController::OFFSET_UNK_28, 0x28);
+    }
+
+    #[test]
+    fn amp_line_holder_c_layout() {
+        assert_eq!(AmpLineHolder::OFFSET_UNK_14, 0x14);
+        assert_eq!(AmpLineHolder::OFFSET_UNK_1C, 0x1c);
+    }
+
+    #[test]
+    fn amp_line_linked_c_layout() {
+        assert_eq!(AmpLineLinked::OFFSET_UNK_614, 0x614);
     }
 
     #[test]

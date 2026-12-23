@@ -1,0 +1,11 @@
+{
+  "name": "ampLineLinked_c",
+  "fields": [
+    {
+      "offset": 1556,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_614"
+    }
+  ]
+}
