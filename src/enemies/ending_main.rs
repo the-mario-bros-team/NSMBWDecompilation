@@ -9,7 +9,7 @@ use crate::game::bases::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{DaEndingMain};
+use crate::game::layouts::{DaEndingMain, EndingMainScene, EndingMainSpawned};
 
 /// Ticks the `daYoshiEgg_c` exit timer and dispatches when it reaches zero.
 ///
@@ -244,11 +244,9 @@ pub unsafe fn fn_807a5830(actor: usize, position: usize) {
             0,
             0
         ) as usize;
+        let spawned_obj = EndingMainSpawned::at(spawned as usize);
         if spawned != 0 {
-            platform::write_u32(
-                spawned + 0x804,
-                crate::game::layouts::DaEndingMain::at(actor as usize).unk_404(),
-            );
+            spawned_obj.set_unk_804(crate::game::layouts::DaEndingMain::at(actor as usize).unk_404());
         }
     }
 }
@@ -436,11 +434,12 @@ pub unsafe fn fn_807a58e0(this: usize) {
     let mut position = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
     let angle = crate::game::layouts::DaEndingMain::at(this as usize).unk_3f0();
     let scene = platform::read_u32(0x8042_9E00) as usize;
+    let scene_obj = EndingMainScene::at(scene as usize);
     position[0] = 8.0
         + header as f32 * platform::read_f32(crate::platform::rel(0x807D_0540))
-        + platform::read_f32(scene + 0x38);
-    position[1] = ((angle + platform::read_f32(scene + 0x3C))
-        - platform::read_f32(scene + 0x44))
+        + scene_obj.unk_38();
+    position[1] = ((angle + scene_obj.unk_3c())
+        - scene_obj.unk_44())
         - platform::read_f32(crate::platform::rel(0x807D_0554));
     position[2] = platform::read_f32(crate::platform::rel(0x807D_0558));
 
