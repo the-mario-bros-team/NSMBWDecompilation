@@ -14683,6 +14683,22 @@ impl DaEnBigPileRight {
     #[inline] pub unsafe fn set_block_type(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BLOCK_TYPE, v) }
 }
 
+/// `daEnBigPileUnder_c` : `daEnBigPile_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBigPileUnder { pub addr: u32 }
+impl DaEnBigPileUnder {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_big_pile(&self) -> DaEnBigPile { DaEnBigPile { addr: self.addr } }
+    pub const OFFSET_RECORD_LIST: usize = 0x608;
+    #[inline] pub fn record_list_addr(&self) -> u32 { self.addr + Self::OFFSET_RECORD_LIST as u32 }
+    pub const OFFSET_BLOCK_TYPE: usize = 0x6a6;
+    #[inline] pub unsafe fn block_type(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_BLOCK_TYPE) }
+    #[inline] pub unsafe fn set_block_type(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_BLOCK_TYPE, v) }
+}
+
 /// `daEnBigPile_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnBigPile { pub addr: u32 }
@@ -52949,6 +52965,12 @@ mod tests {
     fn da_en_big_pile_right_c_layout() {
         assert_eq!(DaEnBigPileRight::OFFSET_RECORD_LIST, 0x608);
         assert_eq!(DaEnBigPileRight::OFFSET_BLOCK_TYPE, 0x6a6);
+    }
+
+    #[test]
+    fn da_en_big_pile_under_c_layout() {
+        assert_eq!(DaEnBigPileUnder::OFFSET_RECORD_LIST, 0x608);
+        assert_eq!(DaEnBigPileUnder::OFFSET_BLOCK_TYPE, 0x6a6);
     }
 
     #[test]
