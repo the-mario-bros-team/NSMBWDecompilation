@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
 use crate::game::layouts::{DaEnBlockStaffRoll};
 use crate::game::layouts::{DBgParameter, DaEnBlockStaffRollNode, DaEnBlockStaffRollPlayer};
+use crate::game::layouts::{DaEnBlockStaffRollPatch};
 
 
 /// Class-Z allocating constructor: `0x808` bytes, four animation holders and
@@ -316,9 +317,9 @@ pub unsafe fn fn_80a22710(this: usize, mode: u32, patch: usize) {
         let mut value = colour[0];
         let bytes = [
             platform::read_u8(patch),
-            platform::read_u8(patch + 1),
-            platform::read_u8(patch + 2),
-            platform::read_u8(patch + 3),
+            DaEnBlockStaffRollPatch::at(patch).unk_1(),
+            DaEnBlockStaffRollPatch::at(patch).unk_2(),
+            DaEnBlockStaffRollPatch::at(patch).unk_3(),
         ];
         if bytes[0] != 0 {
             value = (value & 0x00FF_FFFF) | ((bytes[0] as u32) << 24);
