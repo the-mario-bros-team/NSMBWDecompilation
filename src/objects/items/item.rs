@@ -4475,9 +4475,9 @@ pub unsafe fn fn_80a84a00(this: usize) -> u32 {
         platform::write_u32(base + 8, platform::read_u32(this + DaEnItem::OFFSET_UNK_C2C + i * 0xC));
 
         let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-        angles[0] = platform::read_u16(this + 0xD14 + i * 6);
-        angles[1] = platform::read_u16(this + 0xD16 + i * 6);
-        angles[2] = platform::read_u16(this + 0xD18 + i * 6);
+        angles[0] = platform::read_u16(this + DaEnItem::OFFSET_UNK_D14 + i * 6);
+        angles[1] = platform::read_u16(this + DaEnItem::OFFSET_UNK_D16 + i * 6);
+        angles[2] = platform::read_u16(this + DaEnItem::OFFSET_UNK_D18 + i * 6);
 
         call3(
             0x8006_4AF0,
@@ -4498,9 +4498,9 @@ pub unsafe fn fn_80a84a00(this: usize) -> u32 {
         let mut yaw = crate::platform::GuestLocal::new( [angles[1]]);
         call2(0x8016_EDD0, (this + DBaseActor::OFFSET_MATRIX) as u32, yaw.as_mut_ptr() as u32);
 
-        let node = this + 0x584 + i * 0x40;
+        let node = this + DaEnItem::OFFSET_UNK_584 + i * 0x40;
         call2(0x8016_A170, node as u32, matrix.as_ptr() as u32);
-        call2(0x8016_A150, node as u32, (this + 0xC9C + i * 0xC) as u32);
+        call2(0x8016_A150, node as u32, (this + DaEnItem::OFFSET_UNK_C9C + i * 0xC) as u32);
         call2(0x8016_A1A0, node as u32, 0);
         let vtable = platform::read_u32(node) as usize;
         call1(platform::read_u32(vtable + 0x14) as usize, node as u32);
