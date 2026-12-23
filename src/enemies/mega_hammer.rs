@@ -9,6 +9,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DBaseActor, DEn};
 use crate::platform::GuestLocal;
 use crate::game::bases::*;
@@ -46,8 +48,8 @@ pub unsafe fn da_mega_hammer_execute_state_wait(actor: usize) {
     let handle = platform::read_u32(actor + 0x410);
     if handle != 0 {
         let target = abi_call1!(0x8016_2D00, handle) as usize;
-        if target != 0 && platform::read_u8(target + 0x390) == 0 {
-            let view = vmethod0(target + 0x394, 0x28) as usize;
+        if target != 0 && !DActor::at(target).unk_390() {
+            let view = vmethod0(DActorMultiState::at(target).state_mgr_addr() as usize, 0x28) as usize;
             // observed: `-1 < (int)(-uVar3 | uVar3)` is the compiler's zero test.
             let bound = vmethod1(view, 0x14, 0x8035_8004);
             if bound == 0 {

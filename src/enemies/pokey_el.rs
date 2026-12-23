@@ -8,8 +8,9 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn};
 use crate::game::layouts::{DActor, DaEnSanboEl};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, SourceRecord};
+use crate::game::layouts::{DActorMultiState, DBaseActor, SourceRecord};
 
 /// `dCc_c::clear( void )`.
 const D_CC_CLEAR: usize = 0x8008_C2C0;
@@ -1123,7 +1124,7 @@ pub unsafe fn pokey_el_enter_state_if_flag_clear_80afd280(actor: usize, side: u8
     let segment = DaEnSanboEl::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    if platform::read_i32(actor + 0x490) == 0 {
+    if (DEn::at(actor).unk_490() as i32) == 0 {
         // observed 0x80AFD2A8: `r3` is still the actor when `0x80162590` runs.
         call1(F_BASE_GET_CONNECT_PARENT, actor as u32);
         act.set_facing(side);

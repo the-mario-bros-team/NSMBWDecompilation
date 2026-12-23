@@ -8,8 +8,9 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor};
-use crate::game::layouts::{DBaseActor, DEn, DaEnKanibo};
+use crate::game::layouts::{DEn, DaEnKanibo};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -1064,12 +1065,12 @@ pub unsafe fn huckit_crab_is_near_player_in_dx_dy_range_by_facing_80a9c520(actor
         scratch.as_mut_ptr() as u32,
     ) as usize;
     if other != 0 {
-        let dx = read_f32(other + 0xAC) - body.pos().x();
+        let dx = DBaseActor::at(other).pos().x() - body.pos().x();
         let mut range = ro_f32(F_216);
         if extended != 0 {
             range = ro_f32(F_216) - ro_f32(F_34);
         }
-        if !((read_f32(other + 0xB0) - body.pos().y()).abs() >= ro_f32(F_96))
+        if !((DBaseActor::at(other).pos().y() - body.pos().y()).abs() >= ro_f32(F_96))
         {
             if act.facing() == 0 {
                 if dx < 0.0 {

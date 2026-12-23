@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DHanaBodyBase};
 use crate::game::layouts::{DBaseActor};
 use crate::game::stage::*;
 
@@ -112,21 +113,12 @@ pub unsafe fn d_hana_body_base_calc_pos_angle(this: usize) {
     let atan2s = crate::platform::guest_fn!(0x8016_11C0usize, fn(f64, f64) -> u32);
     let heading = atan2s(dx as f64, dz as f64) as u16;
     let scale = read_f32(W94_F_SPEED_SCALE);
-    write_u16(this + 0x8e, heading.wrapping_sub(0x8000));
-    write_u16(this + 0x8c, 0);
-    write_u16(this + 0x90, 0);
-    write_f32(
-        this + 0x80,
-        scale * (DBaseActor::at(this).pos().x() + DBaseActor::at(this).prev_pos().x()),
-    );
-    write_f32(
-        this + 0x84,
-        scale * (DBaseActor::at(this).pos().y() + DBaseActor::at(this).prev_pos().y()),
-    );
-    write_f32(
-        this + 0x88,
-        scale * (DBaseActor::at(this).pos().z() + DBaseActor::at(this).prev_pos().z()),
-    );
+    DHanaBodyBase::at(this).angle().set_y((heading.wrapping_sub(0x8000)) as i16);
+    DHanaBodyBase::at(this).angle().set_x(0);
+    DHanaBodyBase::at(this).angle().set_z(0);
+    DHanaBodyBase::at(this).pos().set_x(scale * (DBaseActor::at(this).pos().x() + DBaseActor::at(this).prev_pos().x()));
+    DHanaBodyBase::at(this).pos().set_y(scale * (DBaseActor::at(this).pos().y() + DBaseActor::at(this).prev_pos().y()));
+    DHanaBodyBase::at(this).pos().set_z(scale * (DBaseActor::at(this).pos().z() + DBaseActor::at(this).prev_pos().z()));
 }
 
 // ---------------------------------------------------------------------------
@@ -207,10 +199,10 @@ pub unsafe fn d_hana_body_base_set_pos_angle(scale: f64, this: usize, position: 
         (this + 0xB8) as u32,
     );
     // observed: the raw position and angles are copied last.
-    write_f32(this + 0x80, read_f32(position));
-    write_f32(this + 0x84, read_f32(position + 4));
-    write_f32(this + 0x88, read_f32(position + 8));
-    write_u16(this + 0x8C, read_u16(angles));
-    write_u16(this + 0x8E, read_u16(angles + 2));
-    write_u16(this + 0x90, read_u16(angles + 4));
+    DHanaBodyBase::at(this).pos().set_x(read_f32(position));
+    DHanaBodyBase::at(this).pos().set_y(read_f32(position + 4));
+    DHanaBodyBase::at(this).pos().set_z(read_f32(position + 8));
+    DHanaBodyBase::at(this).angle().set_x((read_u16(angles)) as i16);
+    DHanaBodyBase::at(this).angle().set_y((read_u16(angles + 2)) as i16);
+    DHanaBodyBase::at(this).angle().set_z((read_u16(angles + 4)) as i16);
 }

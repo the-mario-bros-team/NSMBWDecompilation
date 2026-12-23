@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlayerSlotRec};
 use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DaManta, WheelNode, WheelRecord};
 use crate::platform::GuestLocal;
@@ -416,7 +417,7 @@ pub unsafe fn da_manta_create_806f0140(actor: usize) -> u32 {
         // values; they have no Rust-visible effect.
         let mut player = platform::read_u32(0x8042_9E98)
             + platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as u32 * 0x3B0;
-        if platform::read_i32(player as usize + 0x2C) == 0 {
+        if (PlayerSlotRec::at(player as usize).unk_2c() as i32) == 0 {
             player = 0;
         }
 
@@ -867,8 +868,8 @@ pub unsafe fn manta_fill_angle_x_history_806f1110(actor: usize) {
 /// high - the mask, the store and the returned value are literal.
 pub unsafe fn manta_push_angle_x_history_return_index_806f1140(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
-    let index = platform::read_u16(actor + 0x954).wrapping_add(1) & 0xFF;
-    platform::write_u16(actor + 0x954, index);
+    let index = DaManta::at(actor).history_index().wrapping_add(1) & 0xFF;
+    DaManta::at(actor).set_history_index(index);
     platform::write_u16(
         actor + 0x752 + index as usize * 2,
         (body.angle().x() as u16),
@@ -1039,7 +1040,7 @@ pub unsafe fn manta_tick_timers_and_latch_wheel_players_806f0db0(this: usize, fl
             let actor = WheelNode::at(node).player() as usize;
             let mut latched = 0usize;
             let mut index = 0usize;
-            if platform::read_u8(actor + 0x38C) == 1 {
+            if DActor::at(actor).kind() == 1 {
                 // the virtual returns a pointer to the player-index byte.
                 let code = actor_method0(actor, 0x6C) as usize;
                 index = platform::read_u8(code) as usize;

@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlayerSlotRec};
 use crate::game::layouts::{DActor, DaMantaMgr2, MantaRecord, SpawnedRider, StageActorNode};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{F_BASE_GET_CONNECT_CHILD};
@@ -550,12 +551,12 @@ pub unsafe fn manta_mgr2_collect_matching_specs_806f2710(this: usize) {
     let act = DActor::at(this);
     let stage_index = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let mut stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    if platform::read_u32(stage + 0x2C) == 0 {
+    if PlayerSlotRec::at(stage).unk_2c() == 0 {
         stage = 0;
     }
 
-    let specs = platform::read_u32(stage + 0x24) as usize;
-    let count = platform::read_i32(stage + 0x94);
+    let specs = PlayerSlotRec::at(stage).unk_24() as usize;
+    let count = PlayerSlotRec::at(stage).unk_94();
     let mask = platform::read_u32(this + 4) & 0xF;
     mgr2.set_unk_3d8(0 as i32);
 

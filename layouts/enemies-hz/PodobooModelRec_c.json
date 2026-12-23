@@ -1,0 +1,33 @@
+{
+  "name": "PodobooModelRec_c",
+  "fields": [
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "set to ANM_BASE_VTABLE, then W92_VT_80329578"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44",
+      "note": "cleared"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48",
+      "note": "cleared"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68",
+      "note": "cleared"
+    }
+  ]
+}

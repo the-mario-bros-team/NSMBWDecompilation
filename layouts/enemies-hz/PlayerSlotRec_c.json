@@ -1,0 +1,26 @@
+{
+  "name": "PlayerSlotRec_c",
+  "fields": [
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24",
+      "note": "pointer read as the spec table base"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "note": "zero makes the player pointer null"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_94",
+      "note": "entry count, read signed"
+    }
+  ]
+}

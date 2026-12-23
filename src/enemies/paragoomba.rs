@@ -9,10 +9,12 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor};
+use crate::game::layouts::{DEn};
+use crate::game::layouts::{MdlNode};
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnPataKuribo};
-use crate::game::layouts::{DActorMultiState, DEn, WingSub};
+use crate::game::layouts::{DActorMultiState, WingSub};
 
 /// `m3d::fanm_c::checkFrame( float ) const`.
 const FANM_CHECK_FRAME: usize = 0x8016_90E0;
@@ -490,7 +492,7 @@ pub unsafe fn paragoomba_copy_jnt_wing_world_mtx_80adee60(this: usize, out: usiz
     let index = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        MdlNode::at(node).index()
     };
     call3(BMDL_GET_NODE_WORLD_MTX, kuri.model_addr(), index, out as u32);
 }
@@ -640,10 +642,10 @@ pub unsafe fn paragoomba_set_side_from_other_and_leave_turn_80adf030(this: usize
 pub unsafe fn da_en_pata_kuribo_hit_callback_ice(this: usize, _contact: u32, record: usize) -> u32 {
     let kuri = DaEnPataKuribo::at(this);
     let multi = DActorMultiState::at(this);
-    if platform::read_u32(this + 0x490) == 0 {
+    if DEn::at(this).unk_490() == 0 {
         let owner = platform::read_u32(record + 4) as usize;
-        let slow = !(read_f32(owner + 0xE8) >= ro_f32(F_0));
-        platform::write_u8(this + 0x480, if slow { 1 } else { 0 });
+        let slow = !(DBaseActor::at(owner).speed().x() >= ro_f32(F_0));
+        DEn::at(this).set_unk_480(if slow { 1 } else { 0 });
         kuri.set_wing_armed(0);
 
         call2(

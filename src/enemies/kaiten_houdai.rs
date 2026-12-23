@@ -7,6 +7,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{GlobalW22Scene80429e00};
 use crate::game::layouts::{DActor, DaEnKaitenHoudai};
 use crate::game::layouts::{DBaseActor, KaitenKeyframe};
 
@@ -692,9 +693,9 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                         let reach = ro_f32(F_0_5) * act.visible_size().x();
                         let region = platform::read_u32(W155_PTR_80429E00) as usize;
                         let bound_x = read_f32(region + 0x38);
-                        let bound_w = read_f32(region + 0x40);
+                        let bound_w = GlobalW22Scene80429e00::at(region).unk_40();
                         let bound_y = read_f32(region + 0x3C);
-                        let bound_h = read_f32(region + 0x44);
+                        let bound_h = GlobalW22Scene80429e00::at(region).unk_44();
                         inside = bound_x <= x + reach
                             && x - reach <= bound_x + bound_w
                             && y < ro_f32(F_8) + bound_y

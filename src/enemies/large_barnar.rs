@@ -171,7 +171,7 @@ pub unsafe fn large_barnar_dispatch_table_entry_by_byte_348_80ab6df0(object: u32
     let _ = interface_call2::<u32>(
         rel(0x80B2_FDB0),
         object,
-        (platform::read_u8(object as usize + 0x348) as u32).wrapping_mul(12),
+        (DActor::at(object as usize).facing() as u32).wrapping_mul(12),
         rel(0x80B2_FDB0),
     );
 }

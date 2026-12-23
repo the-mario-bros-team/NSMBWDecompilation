@@ -8,8 +8,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DaEnSanboEl};
 use crate::game::layouts::{DActor, DaEnSanbo};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, DaEnSanboEl, FBase};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `dActor_c::construct( unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char )`.
 const D_ACTOR_CONSTRUCT_80064680: usize = 0x8006_4680;
@@ -1198,7 +1199,7 @@ pub unsafe fn pokey_set_child_model_index_1_80afb8f0(this: usize) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
-            platform::write_u32(node + 0x5C4, 1);
+            DaEnSanboEl::at(node).set_model_index(1);
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }
@@ -1227,8 +1228,8 @@ pub unsafe fn pokey_reset_child_timers_80afb940(this: usize) {
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
             DaEnSanboEl::at(node).set_timer(0x18 as i32);
-            platform::write_u32(node + 0x610, 0x18);
-            platform::write_u32(node + 0x614, 0);
+            DaEnSanboEl::at(node).set_timer_total((0x18) as i32);
+            DaEnSanboEl::at(node).set_slot_latch(0);
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }
@@ -1255,8 +1256,8 @@ pub unsafe fn pokey_reset_child_timers_alt_80afb9a0(this: usize) {
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
             DaEnSanboEl::at(node).set_timer(0x18 as i32);
-            platform::write_u32(node + 0x610, 0x18);
-            platform::write_u32(node + 0x614, 0);
+            DaEnSanboEl::at(node).set_timer_total((0x18) as i32);
+            DaEnSanboEl::at(node).set_slot_latch(0);
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }

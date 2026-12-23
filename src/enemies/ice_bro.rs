@@ -9,7 +9,8 @@
 
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnIceBros};
+use crate::game::layouts::{DActor, FBase};
+use crate::game::layouts::{DaEnIceBros};
 use crate::game::layouts::{SpawnedFx};
 use super::common_ag::*;
 use crate::platform::rel;
@@ -254,8 +255,8 @@ pub unsafe fn ice_bro_construct_actor_76_at_spawn_mtx_80a7d5a0(record: usize) {
         bro.spawn_mtx_addr(),
         position.as_mut_ptr() as u32,
     );
-    let effect_arg = ((platform::read_u8(record + 0x38F) as u32) & 3)
-        | ((platform::read_u8(record + 0x348) as u32) << 4);
+    let effect_arg = ((DActor::at(record).layer() as u32) & 3)
+        | ((DActor::at(record).facing() as u32) << 4);
     let effect = call5(
         D_ACTOR_CONSTRUCT,
         0x76,
@@ -265,7 +266,7 @@ pub unsafe fn ice_bro_construct_actor_76_at_spawn_mtx_80a7d5a0(record: usize) {
         0,
     ) as usize;
     if effect != 0 {
-        SpawnedFx::at(effect).set_spawner_first_word(platform::read_u32(record));
+        SpawnedFx::at(effect).set_spawner_first_word(FBase::at(record).id());
     }
 }
 

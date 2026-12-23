@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DaKeronpaFire};
 use crate::platform::GuestLocal;
@@ -439,7 +440,7 @@ pub unsafe fn da_keronpa_fire_execute(actor: usize) -> u32 {
         abi_call1!(0x8016_2510, actor);
     }
 
-    if platform::read_u8(actor + 0xB) == 0 {
+    if !FBase::at(actor).delete_request() {
         let vtable = fire.unk_3dc() as usize;
         let function = platform::read_u32(vtable + 0xA0) as usize;
         abi_call6!(
