@@ -598,3 +598,19 @@ pub(crate) const INT_S_LIB_CHASE_T: usize = 0x8015_F480;
 pub(crate) const ANM_CHR_BLEND_ATTACH: usize = 0x8016_56C0;
 /// `daEnLkuriboBase_c::setAnm( char*, m3d::playMode_e, float )`.
 pub(crate) const DA_EN_LKURIBO_BASE_SET_ANM: usize = 0x8003_4260;
+/// `dActorCreateMng_c::addZposCount( void )`.
+pub(crate) const D_ACTOR_CREATE_MNG_ADD_ZPOS_COUNT: usize = 0x8006_8BC0;
+/// `d3d::texQuad_bubble_c::create( nw4r::g3d::ResTex, int, int, mAllocator_c* )`.
+pub(crate) const TEX_QUAD_BUBBLE_CREATE: usize = 0x8000_99D0;
+/// `nw4r::g3d::ResFile::GetResTex( const char* ) const`.
+pub(crate) const RES_FILE_GET_RES_TEX: usize = 0x8023_9F20;
+/// `nw4r::g3d::ResMdl::GetResMat( int ) const`.
+pub(crate) const RES_MDL_GET_RES_MAT: usize = 0x8023_B800;
+/// `nw4r::g3d::ResMatTevColor::GXGetTevColor( _GXTevRegID, _GXColor* ) const`.
+pub(crate) const RES_MAT_TEV_COLOR_GX_GET_TEV_COLOR: usize = 0x8023_D300;
+/// `daEnBlockMain_c::ObjBg_PonCheck( void )`.
+pub(crate) const DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK: usize = 0x8002_14F0;
+/// `daEnBlockMain_c::ObjBg_PonCheck_jump( void )`.
+pub(crate) const DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK_JUMP: usize = 0x8002_1600;
+/// `dBg_ctr_c::calc( void )`.
+pub(crate) const D_BG_CTR_CALC: usize = 0x8007_FDA0;

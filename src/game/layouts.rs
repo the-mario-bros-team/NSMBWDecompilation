@@ -19090,6 +19090,47 @@ impl DaFireBlitz {
     #[inline] pub unsafe fn set_unk_538(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_538, v) }
 }
 
+/// `daWakiKiller_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiKiller { pub addr: u32 }
+impl DaWakiKiller {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_CUE_HEIGHT: usize = 0x3d4;
+    #[inline] pub unsafe fn cue_height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CUE_HEIGHT) }
+    #[inline] pub unsafe fn set_cue_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CUE_HEIGHT, v) }
+    pub const OFFSET_NEAREST_HEIGHT: usize = 0x3d8;
+    #[inline] pub unsafe fn nearest_height(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEAREST_HEIGHT) }
+    #[inline] pub unsafe fn set_nearest_height(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEAREST_HEIGHT, v) }
+    pub const OFFSET_CUE_OFFSET: usize = 0x3dc;
+    #[inline] pub unsafe fn cue_offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CUE_OFFSET) }
+    #[inline] pub unsafe fn set_cue_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CUE_OFFSET, v) }
+    pub const OFFSET_X_BASE: usize = 0x3e0;
+    #[inline] pub unsafe fn x_base(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_X_BASE) }
+    #[inline] pub unsafe fn set_x_base(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_X_BASE, v) }
+    pub const OFFSET_RANDOM_BOUND: usize = 0x3e4;
+    #[inline] pub unsafe fn random_bound(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RANDOM_BOUND) }
+    #[inline] pub unsafe fn set_random_bound(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RANDOM_BOUND, v) }
+    pub const OFFSET_COUNTER: usize = 0x3e8;
+    #[inline] pub unsafe fn counter(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_COUNTER) }
+    #[inline] pub unsafe fn set_counter(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_COUNTER, v) }
+    pub const OFFSET_PLACEMENT_MODE: usize = 0x3ea;
+    #[inline] pub unsafe fn placement_mode(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PLACEMENT_MODE) }
+    #[inline] pub unsafe fn set_placement_mode(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PLACEMENT_MODE, v) }
+    pub const OFFSET_VIEW_INDEX: usize = 0x3eb;
+    #[inline] pub unsafe fn view_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_VIEW_INDEX) }
+    #[inline] pub unsafe fn set_view_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_VIEW_INDEX, v) }
+    pub const OFFSET_QUAD_COUNT: usize = 0x3ec;
+    #[inline] pub unsafe fn quad_count(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_QUAD_COUNT) }
+    #[inline] pub unsafe fn set_quad_count(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_QUAD_COUNT, v) }
+    pub const OFFSET_SUB_INDEX: usize = 0x3ed;
+    #[inline] pub unsafe fn sub_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SUB_INDEX) }
+    #[inline] pub unsafe fn set_sub_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SUB_INDEX, v) }
+}
+
 /// `daWakiPukuPuku_c` : `dActorState_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiPukuPuku { pub addr: u32 }
@@ -19622,6 +19663,25 @@ impl SlipPenguinIce {
     pub const OFFSET_PHASE: usize = 0x8e3;
     #[inline] pub unsafe fn phase(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PHASE) }
     #[inline] pub unsafe fn set_phase(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PHASE, v) }
+}
+
+/// `spawnerGlobal_c`
+#[derive(Clone, Copy)]
+pub struct SpawnerGlobal { pub addr: u32 }
+impl SpawnerGlobal {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_3C: usize = 0x3c;
+    #[inline] pub unsafe fn unk_3c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3C) }
+    #[inline] pub unsafe fn set_unk_3c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3C, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
 }
 
 /// `teresaCarrier_c`
@@ -54119,6 +54179,20 @@ mod tests {
     }
 
     #[test]
+    fn da_waki_killer_c_layout() {
+        assert_eq!(DaWakiKiller::OFFSET_CUE_HEIGHT, 0x3d4);
+        assert_eq!(DaWakiKiller::OFFSET_NEAREST_HEIGHT, 0x3d8);
+        assert_eq!(DaWakiKiller::OFFSET_CUE_OFFSET, 0x3dc);
+        assert_eq!(DaWakiKiller::OFFSET_X_BASE, 0x3e0);
+        assert_eq!(DaWakiKiller::OFFSET_RANDOM_BOUND, 0x3e4);
+        assert_eq!(DaWakiKiller::OFFSET_COUNTER, 0x3e8);
+        assert_eq!(DaWakiKiller::OFFSET_PLACEMENT_MODE, 0x3ea);
+        assert_eq!(DaWakiKiller::OFFSET_VIEW_INDEX, 0x3eb);
+        assert_eq!(DaWakiKiller::OFFSET_QUAD_COUNT, 0x3ec);
+        assert_eq!(DaWakiKiller::OFFSET_SUB_INDEX, 0x3ed);
+    }
+
+    #[test]
     fn da_waki_puku_puku_c_layout() {
         assert_eq!(DaWakiPukuPuku::SIZE, 0x438);
         assert_eq!(DaWakiPukuPuku::OFFSET_SPRITE_0, 0x3d0);
@@ -54313,6 +54387,13 @@ mod tests {
         assert_eq!(SlipPenguinIce::OFFSET_PHASE_TIMER, 0x8e0);
         assert_eq!(SlipPenguinIce::OFFSET_VISIBLE, 0x8e2);
         assert_eq!(SlipPenguinIce::OFFSET_PHASE, 0x8e3);
+    }
+
+    #[test]
+    fn spawner_global_c_layout() {
+        assert_eq!(SpawnerGlobal::OFFSET_UNK_38, 0x38);
+        assert_eq!(SpawnerGlobal::OFFSET_UNK_3C, 0x3c);
+        assert_eq!(SpawnerGlobal::OFFSET_UNK_40, 0x40);
     }
 
     #[test]
