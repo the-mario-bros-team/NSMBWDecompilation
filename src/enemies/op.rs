@@ -1,5 +1,5 @@
 //! daEnOP_c: the OP enemy (unit op). Its file holds 18 functions; the class is built on dEn_c.
-//! It is a grid of cells: fn_80ad5760 sets up the grid from its task word, the cell count comes from the column and row nibbles.
+//! It is a grid of cells: da_en_op_create_80ad5760 sets up the grid from its task word, the cell count comes from the column and row nibbles.
 //! Its state machine has a still state and a move state; the vanish state is entered and run by da_en_op_initialize_state_vanish and da_en_op_execute_state_vanish.
 //! The actor carries a model, a rectangle, a grid controller, a state method, a background counter, a cell heap and an array of two element blocks.
 //! Start at da_en_op_execute_state_vanish for the per-frame logic and da_en_op_c_class_init for construction.
@@ -653,7 +653,7 @@ pub unsafe fn fn_80ad5690(this: usize) {
 ///
 /// # Confidence
 /// high - every teardown call and the release flag are literal.
-pub unsafe fn fn_80ad5e70(this: usize, flags: i32) -> usize {
+pub unsafe fn da_en_op_destruct(this: usize, flags: i32) -> usize {
     let op = DaEnOP::at(this);
     if this != 0 {
         // observed: the export tests `this + 0x6DC`, which is always non-null.
@@ -793,7 +793,7 @@ pub unsafe fn s_f_state_id_da_en_op_finalize_state(first: u32, second: u32) {
 /// # Confidence
 /// high - every shift, clamp and constant is literal; the two `psq_st qr0`
 /// pairs only spill `f31`/`f30`.
-pub unsafe fn fn_80ad5760(this: usize) -> i32 {
+pub unsafe fn da_en_op_create_80ad5760(this: usize) -> i32 {
     let op = DaEnOP::at(this);
     let task = platform::read_u32(this + 4);
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(ro_f32(F_NEG_256));

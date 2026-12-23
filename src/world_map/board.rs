@@ -175,7 +175,7 @@ pub unsafe fn da_wm_board_calc_model(actor: usize) {
 /// # Side effects
 /// When `0x800FC470(flags & 0xF)` reports a live player, clears `+0x124`;
 /// copies the word at `0x807CEC34` into all three scale components; then calls
-/// [`fn_8075ca40`].
+/// [`set_unk_1e8_8075ca40`].
 ///
 /// # Safety
 /// `actor` must be live; the player table consulted by `0x800FC470` must be
@@ -184,7 +184,7 @@ pub unsafe fn da_wm_board_calc_model(actor: usize) {
 /// # Confidence
 /// high - the mask, the guard and the three identical stores are literal; only
 /// the role of `0x800FC470` is inferred from the argument shape.
-pub unsafe fn fn_8075c9e0(actor: usize) {
+pub unsafe fn reset_board_scale_and_effect_8075c9e0(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     if abi_call1!(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, fbase.params() & 0xF) != 0 {
@@ -196,7 +196,7 @@ pub unsafe fn fn_8075c9e0(actor: usize) {
     body.scale().set_x(f32::from_bits(scale));
     body.scale().set_y(f32::from_bits(scale));
     body.scale().set_z(f32::from_bits(scale));
-    fn_8075ca40(actor);
+    set_unk_1e8_8075ca40(actor);
 }
 
 /// Clears the node handle at `+0x1E8`.
@@ -220,7 +220,7 @@ pub unsafe fn fn_8075c9e0(actor: usize) {
 ///
 /// # Confidence
 /// high - a single literal store.
-pub unsafe fn fn_8075ca40(actor: usize) {
+pub unsafe fn set_unk_1e8_8075ca40(actor: usize) {
     let board = DaWmBoard::at(actor);
     board.set_unk_1e8(0);
 }
@@ -392,7 +392,7 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
 /// `mr r3,r30` leaves `this` in `r3`; the dispatch below reproduces the shipped
 /// `0x802D_CBFC` word for word (see the note in
 /// `docs/COVERAGE_WAVE201_LANEF.md`).
-pub unsafe fn fn_8075c550(this: usize) -> u32 {
+pub unsafe fn update_board_frame_8075c550(this: usize) -> u32 {
     let board = DaWmBoard::at(this);
     let body = DBaseActor::at(this);
     let node = board.unk_1ec() as usize;

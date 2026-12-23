@@ -584,7 +584,7 @@ pub unsafe fn fn_80af9c00() -> u32 {
     WORD_80353A64 as u32
 }
 
-/// Second `+0x30` chain walker, identical in shape to [`fn_80af8800`].
+/// Second `+0x30` chain walker, identical in shape to [`s_f_state_virtual_id_da_en_roulet_block_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af9cf0` at `0x80AF9CF0` (224 bytes)

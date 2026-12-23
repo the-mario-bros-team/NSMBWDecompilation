@@ -75,7 +75,7 @@ pub unsafe fn character_change_indicator_construct(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - every string, call and store is explicit.
-pub unsafe fn fn_80600400(actor: usize) -> bool {
+pub unsafe fn load_character_change_indicator_layout_80600400(actor: usize) -> bool {
     let character_change_indicator = DCharacterChangeIndicator::at(actor);
     let ready = character_change_indicator.layout().resource_accessor() != 0;
     if ready {
@@ -128,7 +128,7 @@ pub unsafe fn fn_80600400(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - two byte tests and two early returns.
-pub unsafe fn fn_80600510() -> bool {
+pub unsafe fn check_character_change_available_80600510() -> bool {
     if platform::read_u8(0x8042_A2DD) == 0 {
         return false;
     }

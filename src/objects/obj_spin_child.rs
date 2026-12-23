@@ -91,7 +91,7 @@ pub unsafe fn class_init_8071bbb0() -> usize {
 /// high - every `lfs`/`stfs` offset and each of the four table variants are
 /// read from the raw words: `0x807CCF98` = `16, -136, 992, 752`,
 /// `+0x10` = `256`, `+0x14` = `136`, `+0x18` = `-256`, `+0x1C` = `-16`.
-pub unsafe fn fn_8071bc50(this: usize, variant: i32) {
+pub unsafe fn select_visible_record_8071bc50(this: usize, variant: i32) {
     let table = crate::platform::rel(0x807C_CF98);
     let (w320, w324, w318, w31c) = match variant {
         0 => (
@@ -143,7 +143,7 @@ pub unsafe fn fn_8071bc50(this: usize, variant: i32) {
 ///
 /// # Side effects
 /// Writes `+0x3DD`, rebuilds the `+0x4C4` area through `0x800B_FC60`, applies a
-/// `0x8004_5F40` vector and calls [`fn_8071bc50`].
+/// `0x8004_5F40` vector and calls [`select_visible_record_8071bc50`].
 ///
 /// # Safety
 /// `this` must be live and `0x800B_FC60` must take
@@ -155,7 +155,7 @@ pub unsafe fn fn_8071bc50(this: usize, variant: i32) {
 /// `this`), the two `rlwinm` nibbles, the `0x43300000` conversions and the
 /// `(b+2)*16`/`-(c+2)*16` vector are literal; the trailing `0x802DCDC0(1)` is
 /// the `_restgpr_27` epilogue and is not emitted.
-pub unsafe fn fn_8071bd20(this: usize) {
+pub unsafe fn resize_spin_child_area_8071bd20(this: usize) {
     let id = FBase::at(this).params();
     let horizontal = (id >> 4) & 0xF;
     let variant = (id >> 0x18) & 3;
@@ -184,5 +184,5 @@ pub unsafe fn fn_8071bd20(this: usize) {
         zeros.as_mut_ptr() as u32,
         vector.as_mut_ptr() as u32
     );
-    fn_8071bc50(this, variant as i32);
+    select_visible_record_8071bc50(this, variant as i32);
 }

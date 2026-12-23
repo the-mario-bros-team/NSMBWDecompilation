@@ -187,7 +187,7 @@ pub unsafe fn execute_state_fall_806ca470(this: usize) {
 
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.
 ///
-/// Byte-identical sibling of [`fn_806c6e40`].
+/// Byte-identical sibling of [`destroy_object_806c6e40`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806CA820` at `0x806CA820` (88 bytes)
@@ -209,8 +209,8 @@ pub unsafe fn execute_state_fall_806ca470(this: usize) {
 /// describes.
 ///
 /// # Confidence
-/// high - byte-for-byte the same instruction sequence as [`fn_806bf4b0`].
-pub unsafe fn fn_806ca820(this: usize, free: i32) -> usize {
+/// high - byte-for-byte the same instruction sequence as [`destroy_object_806bf4b0`].
+pub unsafe fn destroy_lift_fall_806ca820(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

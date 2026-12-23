@@ -85,7 +85,7 @@ pub unsafe fn execute_state_serch_obj_pol_id_80ad4850(this: usize) {
 /// Runs one of the two carrier steps selected by `+0x84C`.
 ///
 /// Mode `4` runs [`enter_popped`] (the `+0x664/+0x662` kill gate); every other
-/// value runs [`fn_80ad3d50`] (the bubble step). `0x80021780` validates the
+/// value runs [`update_bubble_block_80ad3d50`] (the bubble step). `0x80021780` validates the
 /// actor afterwards.
 ///
 /// # Original
@@ -109,7 +109,7 @@ pub unsafe fn execute_state_wait_80ad48c0(this: usize) {
     if DaEnObjBlock::at(this).state_phase() == 4 {
         crate::platform::in_frame(crate::platform::rel(0x80AD_4000u32), || enter_popped(this));
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80AD_3D50u32), || fn_80ad3d50(this));
+        crate::platform::in_frame(crate::platform::rel(0x80AD_3D50u32), || update_bubble_block_80ad3d50(this));
     }
     call1(W133_FN_80021780, this as u32);
 }
@@ -217,7 +217,7 @@ pub unsafe fn fn_80ad4f10(first: u32, second: u32) {
 /// # Confidence
 /// high - the class test, the two animation tokens and the record layout are
 /// literal; the `main.dol` pointers are operands only.
-pub unsafe fn fn_80ad3d50(this: usize) {
+pub unsafe fn update_bubble_block_80ad3d50(this: usize) {
     if w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B76630)) >= 0 {
         return;
     }
@@ -348,7 +348,7 @@ pub unsafe fn fn_80ad3d50(this: usize) {
 ///
 /// # Confidence
 /// high - the state guard, the two-entry window and both writes are literal.
-pub unsafe fn fn_80ad4220(this: usize) -> u32 {
+pub unsafe fn check_surface_contact_80ad4220(this: usize) -> u32 {
     if DaEnObjBlock::at(this).sub_state() != 10 {
         return 1;
     }
@@ -424,7 +424,7 @@ pub unsafe fn sample_rail_position(this: usize) {
 /// # Confidence
 /// medium - every branch and store is literal; `+0x84C`/`+0x854` roles are
 /// inferred from the compared values and the six function-pointer stores.
-pub unsafe fn fn_80ad4420(this: usize, mode: i32) {
+pub unsafe fn dispatch_obj_block_state_80ad4420(this: usize, mode: i32) {
     // 0x80AD4440: the store order is fixed: z first, then the four bytes.
     ActUnk80ad3c10::at(this).set_unk_b4(DaEnObjBlock::at(this).source_z());
     platform::write_u8(this + DaEnBlockMain::OFFSET_FOOT_HANDLED, 0);
@@ -499,7 +499,7 @@ pub unsafe fn fn_80ad4420(this: usize, mode: i32) {
 /// # Confidence
 /// medium - the record layout, the two-arm gate and the state-2/4 override are
 /// literal; the meaning of the flag/count bytes is inferred.
-pub unsafe fn fn_80ad42e0(this: usize) {
+pub unsafe fn report_contact_pad_80ad42e0(this: usize) {
     if call2(
         W132_FN_80022770,
         this as u32,
@@ -640,7 +640,7 @@ pub unsafe fn fn_80ad42b0(this: usize) {
     }
 
     let byte = DaEnBlockMain::at(this).hit_player() as i8 as i32 as u32;
-    let _ = crate::ui::hud::fn_80022100(this as u32, this + DaEnObjBlock::OFFSET_SUB_STATE, byte);
+    let _ = crate::ui::hud::advance_transition_record_state_80022100(this as u32, this + DaEnObjBlock::OFFSET_SUB_STATE, byte);
 }
 
 // --- 130b.4 `0x80AD4000` `+0x664/+0x662` kill gate ---------------------------

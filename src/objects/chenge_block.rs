@@ -73,7 +73,7 @@ pub unsafe fn class_init_80673da0() -> usize {
 /// # Confidence
 /// medium - the two branches are literal mirrors; the input-mask semantics and
 /// the `0x80673F50` prototype are inferred.
-pub unsafe fn fn_806741e0(this: usize) {
+pub unsafe fn update_input_latch_806741e0(this: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let first = platform::read_u32(this + DActor::OFFSET_UNK_358) & platform::read_u32(masks);
     let second = DaChengeBlock::at(this).unk_35c() & platform::read_u32(masks + 4);
@@ -143,7 +143,7 @@ pub unsafe fn fn_806741e0(this: usize) {
 /// # Confidence
 /// high - the six paired-single words are only the `f29`/`f30`/`f31` spill, and
 /// both toggles and both sign arms are literal.
-pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
+pub unsafe fn emit_burst_grid_80673f50(this: usize, flag: usize, mode: i32) {
     // observed: `fctiwz` of the position, then `rlwinm ...,0,16,27` (mask the
     // low four bits) before the loop. The y term is the negated position.
     let x_base = (DBaseActor::at(this).pos().x() as i32) & !0xF;

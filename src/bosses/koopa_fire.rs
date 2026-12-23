@@ -200,7 +200,7 @@ pub unsafe fn da_koopa_fire_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every call, resource string and offset is explicit.
-pub unsafe fn fn_806babc0(actor: usize) {
+pub unsafe fn load_attack_model_806babc0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaKoopaFire::OFFSET_ALLOCATOR_3D0,
@@ -283,7 +283,7 @@ pub unsafe fn fn_806babc0(actor: usize) {
 ///
 /// # Confidence
 /// high - the virtual slot, helper call and both increments are explicit.
-pub unsafe fn fn_806bacf0(actor: usize) -> u32 {
+pub unsafe fn advance_effect_actor_806bacf0(actor: usize) -> u32 {
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call2!(0x8006_4F50, actor, 4);
     DaKoopaFire::at(actor).set_unk_6e0(DaKoopaFire::at(actor).unk_6e0() + 1);
@@ -319,7 +319,7 @@ pub unsafe fn fn_806bacf0(actor: usize) -> u32 {
 /// compiler's signed-int-to-double conversion; `0x807CACB8` is `4096.0f`, so
 /// each coordinate round-trips through the fixed-point scale before the actor
 /// scale is applied.
-pub unsafe fn fn_806baed0(actor: usize) {
+pub unsafe fn build_collision_points_806baed0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_ACB8));
     let scale_x = DBaseActor::at(actor).scale().x();
     let scale_y = DBaseActor::at(actor).scale().y();
@@ -372,7 +372,7 @@ pub unsafe fn fn_806baed0(actor: usize) {
 /// high - the flag, strings, stack blocks and virtual slot are explicit. The
 /// 12-byte local sample is printed as an 8-byte array plus a separate `float`;
 /// the Rust models the three words as one array, as the callee writes them.
-pub unsafe fn fn_806bb230(actor: usize) {
+pub unsafe fn spawn_attack_effect_806bb230(actor: usize) {
     if platform::read_u8(crate::platform::rel(0x807F_66C1)) != 0 {
         let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call4!(
@@ -433,7 +433,7 @@ pub unsafe fn fn_806bb230(actor: usize) {
 ///
 /// # Confidence
 /// high - the five unrolled checks and the recursion target are explicit.
-pub unsafe fn fn_806bc410(object: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_806bc410(object: usize) -> usize {
     let mut current = object;
     let mut depth = 0;
     while depth < 5 {
@@ -444,7 +444,7 @@ pub unsafe fn fn_806bc410(object: usize) -> usize {
         current = child;
         depth += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806B_C410u32), || fn_806bc410(current))
+    platform::in_frame(crate::platform::rel(0x806B_C410u32), || find_ancestor_with_child_806bc410(current))
 }
 
 /// Compares the part of two names after the first `:` separator.
@@ -471,7 +471,7 @@ pub unsafe fn fn_806bc410(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the separator constant and both helper calls are explicit.
-pub unsafe fn fn_806bc4f0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_806bc4f0(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1
@@ -501,7 +501,7 @@ pub unsafe fn fn_806bc4f0(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806baab0() -> u32 {
+pub unsafe fn return_data_80377a04_806baab0() -> u32 {
     0x8037_7A04
 }
 
@@ -519,7 +519,7 @@ pub unsafe fn fn_806baab0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806baac0() -> u32 {
+pub unsafe fn return_data_80377a04_806baac0() -> u32 {
     0x8037_7A04
 }
 
@@ -580,7 +580,7 @@ pub unsafe fn fn_806bc320() -> u32 {
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_806bb220() {}
+pub unsafe fn noop_806bb220() {}
 
 /// Stores the `u16` at `+0x6DC` and forwards the descriptor through `+0x394`.
 ///
@@ -635,7 +635,7 @@ pub unsafe fn fn_806baeb0(this: usize, value: u16) -> u32 {
 /// high - the 92-byte extent only adds a second, redundant `beq` on `r3`
 /// (`4182000c` at `0x806BC2D4`) before the `0x8015_F800` call; the reachable
 /// behaviour is identical to [`s_f_state_virtual_id_da_kazan_mgr_destruct`].
-pub unsafe fn fn_806bc2b0(this: usize, free: i32) -> usize {
+pub unsafe fn delete_destructor_806bc2b0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

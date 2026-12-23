@@ -141,7 +141,7 @@ pub unsafe fn fn_806521f0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every load, store and call is literal; the role of `0x80064AF0`
 /// (position offset by the angle triple) is `// inferred:` from its arguments.
-pub unsafe fn fn_80652230(actor: usize) {
+pub unsafe fn write_copy_right_transform_80652230(actor: usize) {
     let copy_right = DaCopyRight::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         copy_right.unk_ac(),
@@ -208,7 +208,7 @@ pub unsafe fn fn_80652230(actor: usize) {
 ///
 /// # Confidence
 /// high - the strings, offsets and call sequence are literal.
-pub unsafe fn fn_80652340(actor: usize) {
+pub unsafe fn load_copyright_brres_80652340(actor: usize) {
     let copy_right = DaCopyRight::at(actor);
     // unknown: 0x8016A7F0 constructs a resource accessor; 0x80377C48 is the
     // main.dol arena handle and 0x20 the alignment.
@@ -307,7 +307,7 @@ pub unsafe fn fn_806525e0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the `fcmpo`/`cror` fold, the `8.0` (`0x807C8778`) constant, the two
 /// fields and the tail call are literal.
-pub unsafe fn fn_80652310(this: usize) {
+pub unsafe fn check_copy_right_limit_80652310(this: usize) {
     let copy_right = DaCopyRight::at(this);
     let world = platform::read_u32(0x8042_9E00) as usize;
     let world_fields = UirCopyRightWorld::at(world);

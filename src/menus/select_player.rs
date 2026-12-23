@@ -775,7 +775,7 @@ pub unsafe fn select_player_initialize_state_button_change_anime_end_wait(this: 
 /// Registers the eight `dSelectPlayer_c` state descriptors.
 ///
 /// Each descriptor uses vtable `0x807E158C`, nine parameter words from a
-/// 0x24-byte block, callback [`fn_8063fe80`], and a node at
+/// 0x24-byte block, callback [`destroy_select_player_state_8063fe80`], and a node at
 /// `descriptor - 0x10`.
 ///
 /// # Original
@@ -800,7 +800,7 @@ pub unsafe fn select_player_initialize_state_button_change_anime_end_wait(this: 
 ///
 /// # Confidence
 /// high - all eight state strings, parameter blocks and nodes are explicit.
-pub unsafe fn fn_8063f850() {
+pub unsafe fn register_select_player_states_8063f850() {
     // observed: StateID_StartWait.
     register_state_desc(
         crate::platform::rel(0x8082_74A0),
@@ -897,7 +897,7 @@ pub unsafe fn fn_8063f850() {
 ///
 /// # Confidence
 /// high - standard registered-destructor shape.
-pub unsafe fn fn_8063fe80(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_select_player_state_8063fe80(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

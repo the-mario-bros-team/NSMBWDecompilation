@@ -38,7 +38,7 @@ use crate::game::layouts::{DaLiftHurikoBase, DaLiftHurikoNames, DaLiftHurikoNode
 ///
 /// # Confidence
 /// high - the size, vtable, constructors and the array stride/count are
-/// explicit. The class name is `// inferred:` from [`fn_806cae40`].
+/// explicit. The class name is `// inferred:` from [`load_lift_huriko_resources_806cae40`].
 pub unsafe fn class_init_806ca9a0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x550) as usize;
     if object != 0 {
@@ -79,7 +79,7 @@ pub unsafe fn class_init_806ca9a0() -> usize {
 /// # Confidence
 /// medium - every call and store is explicit, but the meaning of the
 /// `0x8025C4xx`/`0x8023Cxxx` rendering chain is `// unknown:`.
-pub unsafe fn fn_806caad0(actor: usize) {
+pub unsafe fn rebuild_lift_huriko_attachment_806caad0(actor: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
     let mut object = FBase::at(actor).params() as usize;
     let accepted =
@@ -137,7 +137,7 @@ pub unsafe fn fn_806caad0(actor: usize) {
 ///
 /// # Confidence
 /// high - the string and all six arguments are explicit.
-pub unsafe fn fn_806cabd0(slot: usize, accessor: usize, resource: usize) {
+pub unsafe fn load_lift_huriko_chain_part_806cabd0(slot: usize, accessor: usize, resource: usize) {
     let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, resource, crate::platform::rel(0x807F_9B6Cu32))]);
     abi_call6!(
         0x8016_9D90,
@@ -169,7 +169,7 @@ pub unsafe fn fn_806cabd0(slot: usize, accessor: usize, resource: usize) {
 /// # Side effects
 /// Opens `g3d/lift_huriko.brres`, binds both panes with `0x8016A3A0` and fills
 /// the three `0x5C`-stride chain slots at `+0x484..+0x53C` through
-/// [`fn_806cabd0`].
+/// [`load_lift_huriko_chain_part_806cabd0`].
 ///
 /// # Safety
 /// `actor` must be live, `names` must point to two valid name words.
@@ -177,7 +177,7 @@ pub unsafe fn fn_806cabd0(slot: usize, accessor: usize, resource: usize) {
 /// # Confidence
 /// high - the loop bound, both strings and the two-entry name array are
 /// explicit.
-pub unsafe fn fn_806cae40(actor: usize, names: usize) {
+pub unsafe fn load_lift_huriko_resources_806cae40(actor: usize, names: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D4,
@@ -228,7 +228,7 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
 
     let mut slot = actor + 0x484;
     while slot < actor + DaLiftHuriko::OFFSET_UNK_53C {
-        crate::platform::in_frame(crate::platform::rel(0x806C_ABD0u32), || fn_806cabd0(slot, actor + 0x3D4, actor + DaLiftHuriko::OFFSET_UNK_3F0));
+        crate::platform::in_frame(crate::platform::rel(0x806C_ABD0u32), || load_lift_huriko_chain_part_806cabd0(slot, actor + 0x3D4, actor + DaLiftHuriko::OFFSET_UNK_3F0));
         slot += 0x5C;
     }
     abi_call1!(0x8006_90E0, actor + 0x3D4);
@@ -255,7 +255,7 @@ pub unsafe fn fn_806cae40(actor: usize, names: usize) {
 ///
 /// # Confidence
 /// high - the type constant, offset and loop are explicit.
-pub unsafe fn fn_806caf50(kind: u32) -> usize {
+pub unsafe fn find_lift_huriko_by_kind_806caf50(kind: u32) -> usize {
     let mut candidate = 0usize;
     loop {
         candidate = abi_call2!(0x8016_2D50, 0x1A3, candidate) as usize;
@@ -289,7 +289,7 @@ pub unsafe fn fn_806caf50(kind: u32) -> usize {
 ///
 /// # Confidence
 /// high - the type constant, offset and loop are explicit.
-pub unsafe fn fn_806cafb0(kind: u32) -> usize {
+pub unsafe fn find_second_lift_huriko_806cafb0(kind: u32) -> usize {
     let mut candidate = 0usize;
     loop {
         candidate = abi_call2!(0x8016_2D50, 0x1A4, candidate) as usize;
@@ -316,7 +316,7 @@ pub unsafe fn fn_806cafb0(kind: u32) -> usize {
 /// Nothing; both search results are discarded by the C.
 ///
 /// # Side effects
-/// Calls [`fn_806caf50`] and, when that returns `0`, [`fn_806cafb0`].
+/// Calls [`find_lift_huriko_by_kind_806caf50`] and, when that returns `0`, [`find_second_lift_huriko_806cafb0`].
 ///
 /// # Safety
 /// The actor list must be initialised.
@@ -325,9 +325,9 @@ pub unsafe fn fn_806cafb0(kind: u32) -> usize {
 /// high - both calls and the fallback are explicit; `0x806CB020` keeps the
 /// incoming selector in `r3` through the `mr r31,r3` prologue, so the dropped
 /// first argument is recovered.
-pub unsafe fn fn_806cb010(kind: u32) {
-    if crate::platform::in_frame(crate::platform::rel(0x806C_AF50u32), || fn_806caf50(kind)) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806C_AFB0u32), || fn_806cafb0(kind));
+pub unsafe fn lookup_lift_huriko_actor_806cb010(kind: u32) {
+    if crate::platform::in_frame(crate::platform::rel(0x806C_AF50u32), || find_lift_huriko_by_kind_806caf50(kind)) == 0 {
+        crate::platform::in_frame(crate::platform::rel(0x806C_AFB0u32), || find_second_lift_huriko_806cafb0(kind));
     }
 }
 
@@ -355,7 +355,7 @@ pub unsafe fn fn_806cb010(kind: u32) {
 /// high - the three kind branches are explicit; the instruction stream passes
 /// the actor to `0x8012DBE0` (`0x806CB354`) and keeps it in `r3` for the second
 /// `+0x6C` virtual, so both dropped receivers are recovered.
-pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
+pub unsafe fn compute_lift_huriko_rider_mask_806cb2f0(actor: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = DaLiftHuriko::at(actor).unk_420() as usize;
     while node != 0 {
@@ -418,7 +418,7 @@ pub unsafe fn fn_806cb2f0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every load, arithmetic step and call is literal; the record's
 /// physical meaning is inferred from the field layout.
-pub unsafe fn fn_806cac40(this: usize, position: *const f32, offset: *mut f32) {
+pub unsafe fn write_lift_huriko_motion_806cac40(this: usize, position: *const f32, offset: *mut f32) {
     let px = platform::read_f32(position as usize);
     let py = platform::read_f32(position as usize + (1) * 4);
     let pz = platform::read_f32(position as usize + (2) * 4);
@@ -470,11 +470,11 @@ pub unsafe fn fn_806cac40(this: usize, position: *const f32, offset: *mut f32) {
 /// # Confidence
 /// medium - the return path, all four call targets and the vtable slot are
 /// literal; the descriptor's meaning is inferred.
-pub unsafe fn fn_806cb270(this: usize, param: u32) -> usize {
+pub unsafe fn attach_lift_huriko_object_806cb270(this: usize, param: u32) -> usize {
     let found = abi_call1!(crate::platform::rel(0x806C_B010), param) as usize;
     if found != 0 {
         abi_call2!(crate::platform::rel(0x806C_B050), this, found);
-        crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || fn_806cb140(this, found as usize));
+        crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || place_lift_huriko_on_actor_806cb140(this, found as usize));
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
         abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D2D0u32));
@@ -536,7 +536,7 @@ pub unsafe fn fn_806caa40(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the `li r4,-1` at `0x806CAA94` and both call targets are literal.
-pub unsafe fn fn_806caa70(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_huriko_806caa70(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_9D20, this, 0xFFFF_FFFF);
         if free > 0 {
@@ -576,10 +576,10 @@ pub unsafe fn fn_806caa70(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the load, the null branch, the two-argument call and the returned
 /// register (`mr r3,r31` at `0x806CB248`) are literal.
-pub unsafe fn fn_806cb210(this: usize) -> usize {
+pub unsafe fn follow_lift_huriko_handle_806cb210(this: usize) -> usize {
     let found = abi_call1!(0x8016_2D00, DaLiftHuriko::at(this).unk_40c());
     if found != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || fn_806cb140(this, found as usize));
+        crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || place_lift_huriko_on_actor_806cb140(this, found as usize));
     }
     found as usize
 }
@@ -613,7 +613,7 @@ pub unsafe fn fn_806cb210(this: usize) -> usize {
 /// # Confidence
 /// high - `cmpwi`/`beq`, `bl 0x8015F800` with `li r4,0`, the `cmpwi cr0,31`
 /// plus `ble` guard, and `bl 0x802B9280` are all literal in the raw words.
-pub unsafe fn fn_806cbaf0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_huriko_806cbaf0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -641,7 +641,7 @@ pub unsafe fn fn_806cbaf0(actor: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Writes `+0x40C`, the two offsets `+0x53C`/`+0x540`, and two records through
-/// [`fn_806cac40`].
+/// [`write_lift_huriko_motion_806cac40`].
 ///
 /// # Safety
 /// Both actors must be live and `+0x548` must point at four readable floats.
@@ -651,7 +651,7 @@ pub unsafe fn fn_806cbaf0(actor: usize, free: i32) -> usize {
 /// `this + 0x53C`) and the `lfsx` height table `0x807CB258` indexed by
 /// `+0x54C` were re-read from the raw words; the second record argument is the
 /// third float of the stack vector at `0x18(r1)`.
-pub unsafe fn fn_806cb050(this: usize, other: usize) {
+pub unsafe fn anchor_lift_huriko_records_806cb050(this: usize, other: usize) {
     let height =
         platform::read_f32(crate::platform::rel(0x807C_B258) + DaLiftHuriko::at(this).unk_54c() as usize * 4);
     let dx = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
@@ -671,7 +671,7 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
             dz,
         ]);
         let mut offset = crate::platform::GuestLocal::new( [dx, dy]);
-        crate::platform::in_frame(crate::platform::rel(0x806C_AC40u32), || fn_806cac40(
+        crate::platform::in_frame(crate::platform::rel(0x806C_AC40u32), || write_lift_huriko_motion_806cac40(
             this + 0x484 + index * 0x5C,
             position.as_ptr(),
             offset.as_mut_ptr(),
@@ -681,7 +681,7 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
 
 /// Places `this` on the reference actor and re-derives its heading.
 ///
-/// Called by [`fn_806cb210`] with the actor resolved from the `+0x40C` handle.
+/// Called by [`follow_lift_huriko_handle_806cb210`] with the actor resolved from the `+0x40C` handle.
 ///
 /// # Original
 /// - Ghidra: `FUN_806cb140` at `0x806CB140` (208 bytes)
@@ -709,7 +709,7 @@ pub unsafe fn fn_806cb050(this: usize, other: usize) {
 /// `0x807CB250` = 1/256, `0x80237C40` is the cosine helper and `0x80237BD0`
 /// the sine helper; all four `fmuls`/`fadds`/`fsubs` operand registers were
 /// checked against the raw words.
-pub unsafe fn fn_806cb140(this: usize, other: usize) {
+pub unsafe fn place_lift_huriko_on_actor_806cb140(this: usize, other: usize) {
     let angle = (DBaseActor::at(other).angle().z() as u16).wrapping_add(0x4000);
     DBaseActor::at(this).angle().set_z((angle) as i16);
 
@@ -767,7 +767,7 @@ pub unsafe fn fn_806cb140(this: usize, other: usize) {
 /// high - offsets, the `1/256` scale, the sin/cos pairing, the in-place update
 /// order, the three-float matrix call (recovered from `f1`/`f2`/`f3`) and the
 /// `+0x58` spin are literal.
-pub unsafe fn fn_806cad10(this: usize, position: usize, angle: i16) {
+pub unsafe fn rotate_lift_huriko_position_806cad10(this: usize, position: usize, angle: i16) {
     let phase = angle as u16 as f32 * platform::read_f32(crate::platform::rel(0x807C_B250)); // observed: 1/256
     let cosine = call_f32_f32(0x8023_7C40, phase);
     let sine = call_f32_f32(0x8023_7BD0, phase);

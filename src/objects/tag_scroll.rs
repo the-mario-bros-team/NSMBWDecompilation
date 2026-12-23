@@ -39,7 +39,7 @@ use crate::game::layouts::{DaTagScroll};
 /// # Confidence
 /// high - `lha`/`sth`/`psq_l` fold to `u16 as f32` (GQR3), and the two
 /// constants are `0.00390625` at `0x807C_DEE0` and `12.5` at `0x807C_DEE4`.
-pub unsafe fn fn_8073f000(this: usize) -> u32 {
+pub unsafe fn advance_tag_scroll_angle_8073f000(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let angle = DaTagScroll::at(this).unk_398();
     let radians = platform::read_f32(crate::platform::rel(0x807C_DEE0)) * angle as f32;

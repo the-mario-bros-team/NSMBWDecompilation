@@ -114,7 +114,7 @@ pub unsafe fn da_floor_jr_a_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - both strings and every call are explicit.
-pub unsafe fn fn_80683900(actor: usize) {
+pub unsafe fn load_asiba_model_80683900(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaFloorJrA::OFFSET_ALLOCATOR,
@@ -173,7 +173,7 @@ pub unsafe fn fn_80683900(actor: usize) {
 /// # Confidence
 /// medium - the scale stores and both calls are literal; the probe word layout
 /// is `// inferred:` from the two other `0x8007FB10` call sites in this file.
-pub unsafe fn fn_80683a60(actor: usize) {
+pub unsafe fn reset_scale_and_probe_80683a60(actor: usize) {
     // observed: DAT_807c97c4 is 1.0f; it resets the model scale.
     let mut scale = crate::platform::GuestLocal::new( [1.0f32, 1.0f32, 1.0f32]);
     DBaseActor::at(actor).scale().set_x(scale[0]);
@@ -232,7 +232,7 @@ pub unsafe fn fn_80683a60(actor: usize) {
 /// # Confidence
 /// high - both vtables, both slots, both strings and all six arguments are
 /// explicit.
-pub unsafe fn fn_80683b00(actor: usize) {
+pub unsafe fn start_crumble_effects_80683b00(actor: usize) {
     let effect0 = actor + DaFloorJrA::OFFSET_UNK_678;
     let start0 = object_method(effect0, 0xA0);
     abi_call6!(start0, effect0, crate::platform::rel(0x807E_D3C8u32), 0, actor + DBaseActor::OFFSET_POS, 0, 0);
@@ -264,7 +264,7 @@ pub unsafe fn fn_80683b00(actor: usize) {
 ///
 /// # Confidence
 /// high - both slots and all four arguments are literal.
-pub unsafe fn fn_80683b80(actor: usize) {
+pub unsafe fn stop_crumble_effects_80683b80(actor: usize) {
     let effect0 = actor + DaFloorJrA::OFFSET_UNK_678;
     let stop0 = object_method(effect0, 0xB0);
     abi_call4!(stop0, effect0, actor + DBaseActor::OFFSET_POS, 0, 0);
@@ -350,7 +350,7 @@ pub unsafe fn fn_80683d70(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_80684150(actor: usize, free: i32) -> usize {
+pub unsafe fn release_board_variant_80684150(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {

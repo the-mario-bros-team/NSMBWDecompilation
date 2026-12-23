@@ -78,7 +78,7 @@ pub unsafe fn d_collection_coin_base_c(actor: usize) -> usize {
 /// # Confidence
 /// high - all 62 words decode, there is no callee, and the export agrees field
 /// for field.
-pub unsafe fn fn_80608df0(this: usize) {
+pub unsafe fn copy_coin_render_records_80608df0(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_6730)); // observed: 0.0
     // observed: the orientation source is re-loaded every iteration but cannot
     // change, because the body contains no call.
@@ -105,7 +105,7 @@ pub unsafe fn fn_80608df0(this: usize) {
 ///
 /// When both flag bytes `+0x270` and `+0x271` are set, sets bit 0 of the render
 /// record's `+0xBB` byte, fires virtual slot `0x10` on the receiver at `+0xA0`
-/// and re-runs [`fn_80608df0`]. Otherwise it only clears that bit. Returns `1` on
+/// and re-runs [`copy_coin_render_records_80608df0`]. Otherwise it only clears that bit. Returns `1` on
 /// both paths.
 ///
 /// # Original
@@ -121,7 +121,7 @@ pub unsafe fn fn_80608df0(this: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// One byte store on both paths, plus the virtual call and [`fn_80608df0`] on
+/// One byte store on both paths, plus the virtual call and [`copy_coin_render_records_80608df0`] on
 /// the set path (which writes twelve render records).
 ///
 /// # Safety
@@ -130,7 +130,7 @@ pub unsafe fn fn_80608df0(this: usize) {
 /// # Confidence
 /// high - all 34 words decode, both arms are literal, and the export matches
 /// including the receiver at `this+0xA0` and the `& 0xFE | 1` bit dance.
-pub unsafe fn fn_80608d10(this: usize) -> u32 {
+pub unsafe fn set_coin_render_flag_80608d10(this: usize) -> u32 {
     if DCollectionCoinBase::at(this).unk_270() != 0 && DCollectionCoinBase::at(this).unk_271() != 0 {
         // observed: the record pointer is read before the virtual call on this
         // path (`lwz r4,568(r3)` at 0x80608D3C).
@@ -141,7 +141,7 @@ pub unsafe fn fn_80608d10(this: usize) -> u32 {
         // receiver at `this+0xA0`.
         let vtable = DCollectionCoinBase::at(this).unk_a8() as usize;
         abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + 0xA0);
-        crate::platform::in_frame(crate::platform::rel(0x8060_8DF0u32), || fn_80608df0(this));
+        crate::platform::in_frame(crate::platform::rel(0x8060_8DF0u32), || copy_coin_render_records_80608df0(this));
     } else {
         // observed: the clear arm re-reads `+0x238` after the branch.
         let record = DCollectionCoinBase::at(this).unk_238() as usize;
@@ -178,7 +178,7 @@ pub unsafe fn fn_80608d10(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, both strings, the slot and all three arguments are literal
 /// in the export and the raw stream.
-pub unsafe fn fn_80608c40(this: usize) -> u32 {
+pub unsafe fn load_coin_base_layout_80608c40(this: usize) -> u32 {
     if DCollectionCoinBase::at(this).unk_124() == 0 {
         return 0;
     }

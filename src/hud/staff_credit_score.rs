@@ -72,7 +72,7 @@ pub unsafe fn staff_credit_score_construct(actor: usize) -> usize {
 // `dStaffCreditScore_c` helper tail (0x80640530..0x80641300)
 //
 // These are the member bodies of the screen whose in-place constructor is
-// [`staff_credit_score_construct`] and whose eight-state table is [`fn_806415d0`]. The class
+// [`staff_credit_score_construct`] and whose eight-state table is [`register_staff_credit_states_806415d0`]. The class
 // keeps four player columns at `+0x288/+0x28C/+0x290/+0x294` (current score),
 // the matching `+0x298..+0x2A4` latches, the "column selected" bytes at
 // `+0x281..+0x284`, a `+0x2B0` maximum, the winning column at `+0x2B4` and the
@@ -843,7 +843,7 @@ pub unsafe fn staff_credit_score_set_coin_count(this: usize, column: usize) {
 /// The states are `OnStageWait`, `OnStageAnimeEndWait`, `NowDisp`,
 /// `HighScoreCheck`, `HighScoreAnimeEndWait`, `No1PlayerKiMeStartWait`,
 /// `No1PlayerKiMe` and `EndWait`. All use state vtable `0x807E2098` and
-/// destructor [`fn_80641c00`].
+/// destructor [`destroy_staff_credit_state_80641c00`].
 ///
 /// # Original
 /// `FUN_806415d0`, `0x806415D0`, 1,576 bytes,
@@ -866,7 +866,7 @@ pub unsafe fn staff_credit_score_set_coin_count(this: usize, column: usize) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_806415d0() {
+pub unsafe fn register_staff_credit_states_806415d0() {
     register_state_desc(
         crate::platform::rel(0x8082_76C0),
         crate::platform::rel(0x807E_1F28), // dStaffCreditScore_c::StateID_OnStageWait
@@ -955,7 +955,7 @@ pub unsafe fn fn_806415d0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80641c00(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_staff_credit_state_80641c00(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

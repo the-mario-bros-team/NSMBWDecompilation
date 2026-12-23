@@ -93,7 +93,7 @@ pub unsafe fn class_init_80745a80() -> usize {
 ///
 /// # Confidence
 /// high - both strings and the two-step loop bound `+0x474` are explicit.
-pub unsafe fn fn_80745b30(actor: usize) {
+pub unsafe fn load_untei_rope_80745b30(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x394,
@@ -173,7 +173,7 @@ pub unsafe fn fn_80745b30(actor: usize) {
 /// # Confidence
 /// medium - the range and stride are literal; the reset helper is identified
 /// only by address.
-pub unsafe fn fn_80746100(actor: usize) -> u32 {
+pub unsafe fn reset_rope_subobjects_80746100(actor: usize) -> u32 {
     let mut slot = actor + 0x474;
     loop {
         abi_call1!(0x8007_F950, slot);
@@ -218,7 +218,7 @@ pub unsafe fn fn_80746100(actor: usize) -> u32 {
 /// high - every constant, both rectangles, all three element transforms and the
 /// layer linkage are literal; the three address-only siblings fix their own
 /// argument shape at this call site.
-pub unsafe fn fn_80745dc0(actor: usize) -> u32 {
+pub unsafe fn create_untei_rope_80745dc0(actor: usize) -> u32 {
     // observed: 400.0f is `0x807CE37C`, 1.0f `0x807CE380`, 520.0f
     // `0x807CE384`, 0.0f `0x807CE388`, 1056.0f `0x807CE38C`, 16.0f
     // `0x807CE378`.
@@ -353,7 +353,7 @@ pub unsafe fn fn_80745dc0(actor: usize) -> u32 {
 /// are read directly from the words; the decompiler's `ldexpf`/GQR noise is
 /// compiler bookkeeping and is not semantic. A non-positive `count` would spin
 /// in the original `do/while`; it is modelled as an empty range here.
-pub unsafe fn fn_80745d10(this: usize, count: i32) {
+pub unsafe fn emit_ground_markers_80745d10(this: usize, count: i32) {
     let y = DBaseActor::at(this).pos().y();
     let step = platform::read_f32(crate::platform::rel(0x807C_E378));
     let mut x = step + DBaseActor::at(this).pos().x();
@@ -405,10 +405,10 @@ pub unsafe fn fn_80745d10(this: usize, count: i32) {
 ///
 /// # Confidence
 /// high - the byte-identical translated neighbour is
-/// [`fn_806caad0`] (`0x8025C660`/`0x8025C470`/`0x801C0C60`/`0x8023CFA0` with
+/// [`rebuild_lift_huriko_attachment_806caad0`] (`0x8025C660`/`0x8025C470`/`0x801C0C60`/`0x8023CFA0` with
 /// the `0x802F8FF0` tag); the only differences are the `+0x3B8` source and the
 /// `point` argument list.
-pub unsafe fn fn_80745c40(this: usize, point: *const f32) {
+pub unsafe fn apply_rope_point_80745c40(this: usize, point: *const f32) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
     let mut object = DaUnteiRope::at(this).unk_3b8() as usize;
     let accepted =

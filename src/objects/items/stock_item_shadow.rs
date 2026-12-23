@@ -76,7 +76,7 @@ pub unsafe fn d_stock_item_shadow_c(actor: usize) -> usize {
 /// # Confidence
 /// high - the archive, layout and pane strings are explicit; the NW4R helper
 /// names are left as addresses.
-pub unsafe fn fn_80644b30(actor: usize) -> bool {
+pub unsafe fn load_stock_shadow_80644b30(actor: usize) -> bool {
     let loaded = abi_call3!(0x800C_8CB0, actor + 0x70, crate::platform::rel(0x807E_2D14u32), 0);
     if loaded != 0 {
         // observed: vtable word is at +0x78 for the layout object at +0x70.
@@ -134,7 +134,7 @@ pub unsafe fn fn_80644b30(actor: usize) -> bool {
 /// Always `1`.
 ///
 /// # Side effects
-/// When `+0x260` and `+0x261` are both set, calls [`fn_80644cf0`] and the
+/// When `+0x260` and `+0x261` are both set, calls [`recolour_stock_items_80644cf0`] and the
 /// `+0x78` interface slot `+0x10`.
 ///
 /// # Safety
@@ -142,9 +142,9 @@ pub unsafe fn fn_80644b30(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the two guards, the call and the virtual dispatch are literal.
-pub unsafe fn fn_80644c40(this: usize) -> u32 {
+pub unsafe fn draw_stock_shadow_80644c40(this: usize) -> u32 {
     if DStockItemShadow::at(this).unk_260() != 0 && DStockItemShadow::at(this).unk_261() != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8064_4CF0u32), || fn_80644cf0(this));
+        crate::platform::in_frame(crate::platform::rel(0x8064_4CF0u32), || recolour_stock_items_80644cf0(this));
         let vtable = DStockItemShadow::at(this).unk_78() as usize;
         let draw = platform::read_u32(vtable + 0x10) as usize;
         abi_call1!(draw, this + 0x70);
@@ -184,7 +184,7 @@ pub unsafe fn fn_80644c40(this: usize) -> u32 {
 /// medium - every index, colour and call is literal; the two colour tables and
 /// the record layout are `// inferred:` from their use as
 /// selected/unselected variants.
-pub unsafe fn fn_80644cf0(owner: usize) {
+pub unsafe fn recolour_stock_items_80644cf0(owner: usize) {
     if DStockItemShadow::at(owner).unk_262() != 0 {
         DStockItemShadow::at(owner).set_unk_262(0);
         if platform::read_u8(crate::platform::rel(0x8082_7AE0)) == 0 {

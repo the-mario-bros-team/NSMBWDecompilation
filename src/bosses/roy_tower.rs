@@ -347,7 +347,7 @@ pub unsafe fn da_en_boss_roy_initialize_state_shell_atk(actor: usize) {
 ///
 /// # Confidence
 /// high - seventeen complete blocks plus exact table data.
-pub unsafe fn fn_80c49540() {
+pub unsafe fn register_roy_states_80c49540() {
     // observed: eight static table words written before registration; role unknown.
     platform::write_u32(crate::platform::rel(0x80C6956C), platform::read_u32(crate::platform::rel(0x80C58D30usize)));
     platform::write_u32(crate::platform::rel(0x80C69570), platform::read_u32(crate::platform::rel(0x80C58E00usize)));
@@ -439,15 +439,15 @@ pub unsafe fn fn_80c49540() {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same base teardown and release calls as [`fn_80c046d0`].
+/// Same base teardown and release calls as [`clear_state_object_80c046d0`].
 ///
 /// # Safety
 /// `this` must be null or a valid state object.
 ///
 /// # Confidence
 /// high - identical body; the role comes from the Roy registrar.
-pub unsafe fn fn_80c4a4b0(this: usize, free_it: i32) -> usize {
-    fn_80c046d0(this, free_it)
+pub unsafe fn forward_80c4a4b0(this: usize, free_it: i32) -> usize {
+    clear_state_object_80c046d0(this, free_it)
 }
 
 /// Initializes a Roy-family boss actor.
@@ -477,7 +477,7 @@ pub unsafe fn fn_80c4a4b0(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// medium - stores and calls are exact; field roles are inferred.
-pub unsafe fn fn_80c46970(actor: usize) -> u32 {
+pub unsafe fn init_roy_actor_80c46970(actor: usize) -> u32 {
     platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossRoy::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8D30));
@@ -632,8 +632,8 @@ pub unsafe fn da_en_boss_roy_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the loop, the `lha` constant (`0x80C698EC = 150`) and the lock pair
-/// are literal. This is the wave-15 sibling of [`fn_80c43860`].
-pub unsafe fn fn_80c47340(base: usize) {
+/// are literal. This is the wave-15 sibling of [`relay_stomp_to_players_80c43860`].
+pub unsafe fn relay_damage_to_players_80c47340(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
         platform::write_u32(slot + 0xE98, 0);
@@ -649,7 +649,7 @@ pub unsafe fn fn_80c47340(base: usize) {
     }
 }
 
-/// Releases the four damage relays set by [`fn_80c47340`].
+/// Releases the four damage relays set by [`relay_damage_to_players_80c47340`].
 ///
 /// Walks the same four slots and calls `0x80137650` for every live player whose
 /// slot flag at `+0xE98` is non-zero.
@@ -672,7 +672,7 @@ pub unsafe fn fn_80c47340(base: usize) {
 /// medium - the loop and the slot test are exact; the export drops the
 /// argument to `0x80137650`, which is recovered as the player pointer from
 /// the register state at the call.
-pub unsafe fn fn_80c473f0(base: usize) {
+pub unsafe fn release_damage_relays_80c473f0(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
         let player = platform::call1(0x8005_F900, index) as usize;
@@ -703,7 +703,7 @@ pub unsafe fn fn_80c473f0(base: usize) {
 ///
 /// # Confidence
 /// high - the comparison and both branch bodies are literal.
-pub unsafe fn fn_80c477b0(actor: usize) {
+pub unsafe fn branch_damage_state_80c477b0(actor: usize) {
     let controller = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
     let found = vcall2(controller, 0x14, controller as u32, 0x8035_85C4);
 
@@ -721,7 +721,7 @@ pub unsafe fn fn_80c477b0(actor: usize) {
 /// Plays clip `0x529` or `0x52A` on the `+0x544` animation controller.
 ///
 /// `// observed:` the selector is virtual slot `+0x14` on the object at
-/// `+0x5F8`; slot `+0x24` differs from the wave-16 sibling [`fn_80c194e0`].
+/// `+0x5F8`; slot `+0x24` differs from the wave-16 sibling [`select_clip_80c194e0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -740,7 +740,7 @@ pub unsafe fn fn_80c477b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch and both clip ids are literal.
-pub unsafe fn fn_80c476d0(actor: usize) {
+pub unsafe fn play_damage_clip_80c476d0(actor: usize) {
     let object = DEnBoss::at(actor).hit_points() as usize;
     let value = vcall1(object, 0x14, object as u32);
     let clip = if value == 0 { 0x529u32 } else { 0x52Au32 };
@@ -750,7 +750,7 @@ pub unsafe fn fn_80c476d0(actor: usize) {
 /// Copies class slot `+0x4B4` into the vertical acceleration and switches to
 /// the `0x80358204` state.
 ///
-/// This is the second half of the wave-16 [`fn_80c477b0`] damage response,
+/// This is the second half of the wave-16 [`branch_damage_state_80c477b0`] damage response,
 /// split out for callers that do not need the `0x803585C4` test.
 ///
 /// # Original
@@ -771,7 +771,7 @@ pub unsafe fn fn_80c476d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the float conversion and both stores are literal.
-pub unsafe fn fn_80c47750(actor: usize) {
+pub unsafe fn apply_gravity_and_switch_state_80c47750(actor: usize) {
     let gravity = vcall_f32_arg1(actor + DaEnBossRoy::OFFSET_VPTR, 0x4B4, actor as u32);
     DBaseActor::at(actor).set_gravity(gravity);
     DaEnBossRoy::at(actor).set_unk_848(1);
@@ -797,8 +797,8 @@ pub unsafe fn fn_80c47750(actor: usize) {
 /// The three objects must be live.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_80c3e560`] with a different string instance.
-pub unsafe fn fn_80c475c0(actor: usize) {
+/// high - identical shape to [`bind_damage_clip_80c3e560`] with a different string instance.
+pub unsafe fn bind_damage_clip_80c475c0(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 1]);
     handle[0] = platform::call2(0x8023_A190, (actor + DEnTorideKokoopa::OFFSET_RES_FILE) as u32, crate::platform::rel(0x80C6_9980));
     platform::call5(
@@ -830,8 +830,8 @@ pub unsafe fn fn_80c475c0(actor: usize) {
 /// `object` and `name` must be readable C strings.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80c04a10`]; the string helper names are inferred.
-pub unsafe fn fn_80c4a750(object: usize, name: usize) -> bool {
+/// medium - identical to [`compare_name_suffix_80c04a10`]; the string helper names are inferred.
+pub unsafe fn compare_object_name_80c4a750(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -864,9 +864,9 @@ pub unsafe fn fn_80c4a750(object: usize, name: usize) -> bool {
 /// `this` must be live; the partner must accept the buffer.
 ///
 /// # Confidence
-/// high - byte-identical to the translated [`fn_80c43670`]; the dispatch reads
+/// high - byte-identical to the translated [`send_handle_block_to_partner_80c43670`]; the dispatch reads
 /// the partner vtable at `target + 0x60`, as the C expression requires.
-pub unsafe fn fn_80c47210(this: usize) {
+pub unsafe fn send_handle_block_to_partner_80c47210(this: usize) {
     let source = platform::call1(0x8005_F900, DEnTorideKokoopa::at(this).look_player_no());
     if source != 0 {
         let target = if DEnTorideKokoopa::at(this).base_id() == 0 {
@@ -889,7 +889,7 @@ pub unsafe fn fn_80c47210(this: usize) {
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -909,8 +909,8 @@ pub unsafe fn fn_80c47210(this: usize) {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c4a670(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn find_pending_chain_node_80c4a670(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -923,7 +923,7 @@ pub unsafe fn fn_80c4a670(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_A670u32), || fn_80c4a670(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_A670u32), || find_pending_chain_node_80c4a670(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -945,7 +945,7 @@ pub unsafe fn fn_80c4a670(node: usize) -> usize {
 ///
 /// # Confidence
 /// high - one `li r3, 1; blr`.
-pub unsafe fn fn_80c46d10() -> i32 {
+pub unsafe fn return_1_80c46d10() -> i32 {
     1
 }
 
@@ -1018,7 +1018,7 @@ pub unsafe fn fn_80c4a840(param_1: u32, param_2: u32) {
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_AirSpin` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1039,13 +1039,13 @@ pub unsafe fn fn_80c4a840(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c468e0() -> u32 {
+pub unsafe fn return_data_80377a04_80c468e0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_AirWait` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1066,13 +1066,13 @@ pub unsafe fn fn_80c468e0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c468f0() -> u32 {
+pub unsafe fn return_data_80377a04_80c468f0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_QuakeFall` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1093,13 +1093,13 @@ pub unsafe fn fn_80c468f0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46900() -> u32 {
+pub unsafe fn return_data_80377a04_80c46900() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_Quake` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1120,13 +1120,13 @@ pub unsafe fn fn_80c46900() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46910() -> u32 {
+pub unsafe fn return_data_80377a04_80c46910() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoFall` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1147,13 +1147,13 @@ pub unsafe fn fn_80c46910() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46920() -> u32 {
+pub unsafe fn return_data_80377a04_80c46920() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoFallEd` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1174,13 +1174,13 @@ pub unsafe fn fn_80c46920() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46930() -> u32 {
+pub unsafe fn return_data_80377a04_80c46930() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoEscape_St` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1201,13 +1201,13 @@ pub unsafe fn fn_80c46930() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46940() -> u32 {
+pub unsafe fn return_data_80377a04_80c46940() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoEscape_Ready` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1228,13 +1228,13 @@ pub unsafe fn fn_80c46940() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46950() -> u32 {
+pub unsafe fn return_data_80377a04_80c46950() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoEscape_Jump` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1255,13 +1255,13 @@ pub unsafe fn fn_80c46950() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46960() -> u32 {
+pub unsafe fn return_data_80377a04_80c46960() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Roy state id `0x80358584`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_ShellAtk` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1281,13 +1281,13 @@ pub unsafe fn fn_80c46960() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a510() -> u32 {
+pub unsafe fn return_data_80358584_80c4a510() -> u32 {
     0x8035_8584
 }
 
 /// Returns the opaque Roy state id `0x80358804`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_ShellAtk_Ed` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1307,13 +1307,13 @@ pub unsafe fn fn_80c4a510() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a520() -> u32 {
+pub unsafe fn return_data_80358804_80c4a520() -> u32 {
     0x8035_8804
 }
 
 /// Returns the opaque Roy state id `0x803587C4`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoIkaku_Wait` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1333,13 +1333,13 @@ pub unsafe fn fn_80c4a520() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a530() -> u32 {
+pub unsafe fn return_data_803587c4_80c4a530() -> u32 {
     0x8035_87C4
 }
 
 /// Returns the opaque Roy state id `0x80358784`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoIkaku` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1359,13 +1359,13 @@ pub unsafe fn fn_80c4a530() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a540() -> u32 {
+pub unsafe fn return_data_80358784_80c4a540() -> u32 {
     0x8035_8784
 }
 
 /// Returns the opaque Roy state id `0x80358744`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoAwake_Wait` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1385,13 +1385,13 @@ pub unsafe fn fn_80c4a540() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a550() -> u32 {
+pub unsafe fn return_data_80358744_80c4a550() -> u32 {
     0x8035_8744
 }
 
 /// Returns the opaque Roy state id `0x80358704`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DemoAwake` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1411,13 +1411,13 @@ pub unsafe fn fn_80c4a550() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a560() -> u32 {
+pub unsafe fn return_data_80358704_80c4a560() -> u32 {
     0x8035_8704
 }
 
 /// Returns the opaque Roy state id `0x80358204`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_BigJump` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1437,13 +1437,13 @@ pub unsafe fn fn_80c4a560() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a570() -> u32 {
+pub unsafe fn return_data_80358204_80c4a570() -> u32 {
     0x8035_8204
 }
 
 /// Returns the opaque Roy state id `0x803576F4`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c49540`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c49540`] calls it once while
 /// registering `daEnBossRoy_c::StateID_DieFumi` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1463,6 +1463,6 @@ pub unsafe fn fn_80c4a570() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a580() -> u32 {
+pub unsafe fn return_data_803576f4_80c4a580() -> u32 {
     0x8035_76F4
 }

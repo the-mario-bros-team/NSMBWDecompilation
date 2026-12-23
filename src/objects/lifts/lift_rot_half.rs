@@ -121,7 +121,7 @@ pub unsafe fn da_en_lift_rot_half_c(object: usize) -> usize {
 /// # Confidence
 /// high - both teardown calls and the release guard are literal; the two
 /// additional null re-tests in the export cannot fail for a non-null base.
-pub unsafe fn fn_80aba3c0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_rot_half_80aba3c0(object: usize, free: i32) -> usize {
     if object != 0 {
         // observed: the export re-tests `object + 0x58` and `object + 0x1C`
         // against null; with a non-null base neither can wrap to zero here.
@@ -164,7 +164,7 @@ pub unsafe fn fn_80aba3c0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every constant and store is literal; the role of the count
 /// (period, not duration) is inferred from its use at `+0x5F4`.
-pub unsafe fn fn_80aba630(actor: usize) -> u32 {
+pub unsafe fn init_lift_rot_half_80aba630(actor: usize) -> u32 {
     let bias = read_f64(crate::platform::rel(W101_DAT_80B2FF98));
     let scale = read_f32(crate::platform::rel(W101_DAT_80B2FF88));
     let count = ((platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 8) & 0x1F) + 1;
@@ -173,7 +173,7 @@ pub unsafe fn fn_80aba630(actor: usize) -> u32 {
     platform::write_u8(actor + DaEnLiftRotHalf::OFFSET_VARIANT, platform::read_u32(actor + FBase::OFFSET_PARAMS) as u8);
     // observed: `0x43300000` above `count` (`lfd`) minus the 2^52 double.
     DaEnLiftRotHalf::at(actor).set_period(scale * (f64::from_bits(0x4330_0000_0000_0000 | count as u64) - bias) as f32);
-    crate::platform::in_frame(crate::platform::rel(0x80AB_A8A0u32), || fn_80aba8a0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80AB_A8A0u32), || bind_lift_rot_half_model_80aba8a0(actor));
 
     let height = read_f32(crate::platform::rel(W101_DAT_80B2FF90));
     let steps = f64::from_bits(0x4330_0000_0000_0000 | count as u64) - read_f64(crate::platform::rel(W101_DAT_80B2FF98));
@@ -217,7 +217,7 @@ pub unsafe fn fn_80aba630(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both resource strings, the holder id and the four calls are literal.
-pub unsafe fn fn_80aba8a0(actor: usize) {
+pub unsafe fn bind_lift_rot_half_model_80aba8a0(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x524) as u32,
@@ -277,7 +277,7 @@ pub unsafe fn fn_80aba8a0(actor: usize) {
 /// # Confidence
 /// medium - the two kind ids, the two byte offsets and the iteration are
 /// literal; the semantic of the keyword byte is not established.
-pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
+pub unsafe fn find_lift_rot_half_rig_80aba9f0(actor: usize) -> usize {
     let keyword = DaEnLiftRotHalf::at(actor).variant();
     let mut candidate = 0usize;
     loop {
@@ -302,7 +302,7 @@ pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
 
 /// Frame entry that re-snapshots the followed rig.
 ///
-/// Looks the rig up with [`fn_80aba9f0`] and hands it to [`fn_80abac40`].
+/// Looks the rig up with [`find_lift_rot_half_rig_80aba9f0`] and hands it to [`snapshot_lift_rot_half_rig_80abac40`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80abaa80` at `0x80ABAA80` (56 bytes)
@@ -317,13 +317,13 @@ pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
 /// Rewrites the `+0x5E4..+0x5FE` snapshot and the model transform.
 ///
 /// # Safety
-/// Same requirements as [`fn_80abac40`].
+/// Same requirements as [`snapshot_lift_rot_half_rig_80abac40`].
 ///
 /// # Confidence
 /// high - both calls are literal.
 pub unsafe fn initialize_state_create_wait(actor: usize) {
-    let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || fn_80aba9f0(actor));
-    crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || fn_80abac40(actor, record));
+    let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || find_lift_rot_half_rig_80aba9f0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || snapshot_lift_rot_half_rig_80abac40(actor, record));
 }
 
 /// Same re-snapshot as [`initialize_state_create_wait`], plus a release switch.
@@ -344,13 +344,13 @@ pub unsafe fn initialize_state_create_wait(actor: usize) {
 /// Rewrites the snapshot and may switch state.
 ///
 /// # Safety
-/// Same requirements as [`fn_80abac40`]; the class vtable must be valid.
+/// Same requirements as [`snapshot_lift_rot_half_rig_80abac40`]; the class vtable must be valid.
 ///
 /// # Confidence
 /// high - the guard and both arguments of the state switch are literal.
 pub unsafe fn execute_state_create_wait(actor: usize) {
-    let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || fn_80aba9f0(actor));
-    crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || fn_80abac40(actor, record));
+    let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || find_lift_rot_half_rig_80aba9f0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || snapshot_lift_rot_half_rig_80abac40(actor, record));
     if DaEnLiftRotHalf::at(actor).child_id() != 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
@@ -445,7 +445,7 @@ pub unsafe fn execute_state_move_80abab50(this: usize) {
 /// # Confidence
 /// high - both trig calls, the two store offsets and the radius reads are
 /// literal; the `f31` park across the sine is the documented spill pair.
-pub unsafe fn fn_80aba950(this: usize) {
+pub unsafe fn update_lift_rot_half_radius_80aba950(this: usize) {
     let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
     let radius = DaEnLiftRotHalf::at(this).radius();
     let cos = w141_cos16(heading);
@@ -595,7 +595,7 @@ pub unsafe fn register_lift_rot_half_states() {
 /// # Confidence
 /// high - the guard, the two calls and the return are literal, and the caller
 /// (the state registry drain) fixes the role.
-pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_lift_rot_half_state_80abb3d0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -623,7 +623,7 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 ///
 /// # Arguments
 /// - `actor`: `test_lift` actor.
-/// - `record`: rig returned by [`fn_80aba9f0`], or zero to do nothing.
+/// - `record`: rig returned by [`find_lift_rot_half_rig_80aba9f0`], or zero to do nothing.
 ///
 /// # Side effects
 /// Writes ten fields, then the `+0x584` animator.
@@ -634,7 +634,7 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// medium - all reads, constants and the ten-argument call are literal; the
 /// `atan2`-shaped helper is identified by its argument pair and result use.
-pub unsafe fn fn_80abac40(actor: usize, record: usize) {
+pub unsafe fn snapshot_lift_rot_half_rig_80abac40(actor: usize, record: usize) {
     if record != 0 {
         DaEnLiftRotHalf::at(actor).set_child_id(ActUnk80abac40Record::at(record).unk_0());
         let mut target_x = DBaseActor::at(record).pos().x();
@@ -708,7 +708,7 @@ pub unsafe fn fn_80abac40(actor: usize, record: usize) {
 /// # Confidence
 /// high - the whole teardown chain is explicit; the three additional null
 /// re-tests cannot fail for a non-null base.
-pub unsafe fn fn_80abad60(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_rot_half_actor_80abad60(object: usize, free: i32) -> usize {
     if object != 0 {
         // observed: the export re-tests `object + 0x65C`, `object + 0x620` and
         // the two holder offsets against null; none can wrap here.

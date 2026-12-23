@@ -111,7 +111,7 @@ pub unsafe fn point_result_multi_construct(actor: usize) -> usize {
 /// high - every string address, pane count and call argument is literal in the
 /// export; the archive name at `0x807E0538` is truncated by Ghidra's symbol
 /// printer, not by this translation.
-pub unsafe fn fn_8063b680(screen: usize) -> u32 {
+pub unsafe fn load_point_result_multi_layout_8063b680(screen: usize) -> u32 {
     let point_result_multi = DPointResultMulti::at(screen);
     if point_result_multi.unk_91c() != 0 {
         return 1;
@@ -159,7 +159,7 @@ pub unsafe fn fn_8063b680(screen: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the index arithmetic and the table base `0x807C8018` are literal.
-pub unsafe fn fn_8063b8d0(screen: usize, column: i32) -> u32 {
+pub unsafe fn read_point_result_multi_pane_8063b8d0(screen: usize, column: i32) -> u32 {
     let point_result_multi = DPointResultMulti::at(screen);
     let offset = column * 4 + ((point_result_multi.unk_928() as i32) - 1) * 0x10;
     platform::read_u32(crate::platform::rel(0x807C_8018u32).wrapping_add(offset as u32) as usize)
@@ -186,7 +186,7 @@ pub unsafe fn fn_8063b8d0(screen: usize, column: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the increment, compare and reset are literal.
-pub unsafe fn fn_8063bba0(screen: usize) -> u32 {
+pub unsafe fn advance_point_result_frame_counter_8063bba0(screen: usize) -> u32 {
     let point_result_multi = DPointResultMulti::at(screen);
     let next = point_result_multi.unk_920() + 1;
     point_result_multi.set_unk_920(next);
@@ -222,8 +222,8 @@ pub unsafe fn fn_8063bba0(screen: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two tables, the mask and both calls are literal; only the pane
-/// roles are `// inferred:` from the loader [`fn_8063b680`].
-pub unsafe fn fn_8063bbd0(screen: usize) {
+/// roles are `// inferred:` from the loader [`load_point_result_multi_layout_8063b680`].
+pub unsafe fn write_point_result_label_style_8063bbd0(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let style = call0_ret(0x800C_DC60);
     let index = point_result_multi.unk_93c() as i32;
@@ -280,8 +280,8 @@ pub unsafe fn fn_8063bbd0(screen: usize) {
 ///
 /// # Confidence
 /// medium - the loop and offsets are literal, but the meaning of the profile
-/// pair and the `10 - index` weight are `// inferred:` from [`fn_8063c160`].
-pub unsafe fn fn_8063bc90(_screen: usize, character: u32, variant: u32) -> i32 {
+/// pair and the `10 - index` weight are `// inferred:` from [`import_point_result_score_table_8063c160`].
+pub unsafe fn lookup_point_result_rank_bucket_8063bc90(_screen: usize, character: u32, variant: u32) -> i32 {
     let active_character = platform::read_u8(0x8031_5B9C) as u32;
     let active_variant = platform::read_u8(0x8031_5B9D) as u32;
     if character == active_character && variant == active_variant {
@@ -349,7 +349,7 @@ pub unsafe fn fn_8063bc90(_screen: usize, character: u32, variant: u32) -> i32 {
 ///
 /// # Confidence
 /// high - every bound, stride and the three-column step are literal.
-pub unsafe fn fn_8063bd90(table: usize, best: usize, row: i32, column: i32) {
+pub unsafe fn raise_point_result_best_score_8063bd90(table: usize, best: usize, row: i32, column: i32) {
     let bucket = platform::read_u32(best) / 100;
     let mut replaced = false;
     let mut row_index = 0i32;
@@ -406,7 +406,7 @@ pub unsafe fn fn_8063bd90(table: usize, best: usize, row: i32, column: i32) {
 ///
 /// # Confidence
 /// high - the two limits (10 rows, 0x2A columns) and the compare are literal.
-pub unsafe fn fn_8063bec0(table: usize, score: u32, row_out: usize, col_out: usize) {
+pub unsafe fn find_point_result_score_entry_8063bec0(table: usize, score: u32, row_out: usize, col_out: usize) {
     loop {
         if platform::read_i32(row_out) > 9 {
             return;
@@ -429,7 +429,7 @@ pub unsafe fn fn_8063bec0(table: usize, score: u32, row_out: usize, col_out: usi
 
 /// Discounts every score-table entry at or below a threshold.
 ///
-/// The entry found by [`fn_8063bec0`] is preserved; each other entry whose
+/// The entry found by [`find_point_result_score_entry_8063bec0`] is preserved; each other entry whose
 /// value is non-zero and `<= score` is scaled by `0x5F / 100`.
 ///
 /// # Original
@@ -453,10 +453,10 @@ pub unsafe fn fn_8063bec0(table: usize, score: u32, row_out: usize, col_out: usi
 /// # Confidence
 /// high - the probe call, the 0x5F/100 scale and the 10 x 14 x 3 walk are
 /// literal.
-pub unsafe fn fn_8063bf30(table: usize, score: u32) {
+pub unsafe fn discount_point_result_scores_8063bf30(table: usize, score: u32) {
     let mut row = crate::platform::GuestLocal::<i32>::new( 0i32);
     let mut column = crate::platform::GuestLocal::<i32>::new( 0i32);
-    fn_8063bec0(
+    find_point_result_score_entry_8063bec0(
         table,
         score,
         (row.as_mut_ptr() as *mut i32) as usize,
@@ -488,7 +488,7 @@ pub unsafe fn fn_8063bf30(table: usize, score: u32) {
 /// The result board at `0x8042A040 + 0x20` supplies the raw halfword scores;
 /// the current profile's own entry is advanced by 100 (clamped to 10000)
 /// first. Each imported value is multiplied by 100, or by `0x5F` when
-/// [`fn_8063bc90`] reports a better rank than the stored one.
+/// [`lookup_point_result_rank_bucket_8063bc90`] reports a better rank than the stored one.
 ///
 /// # Original
 /// - Ghidra: `FUN_8063C160` at `0x8063C160` (252 bytes)
@@ -511,7 +511,7 @@ pub unsafe fn fn_8063bf30(table: usize, score: u32) {
 /// medium - the loops and constants are literal; the save-data accessor roles
 /// (`0x800CE600` read, `0x800CE620` write) are `// inferred:` from the call
 /// order and argument shapes.
-pub unsafe fn fn_8063c160(screen: usize) {
+pub unsafe fn import_point_result_score_table_8063c160(screen: usize) {
     let board = platform::read_u32(0x8042_A040) as usize + 0x20;
     let profile = platform::read_u8(0x8031_5B9C) as u32;
     let variant = platform::read_u8(0x8031_5B9D) as u32;
@@ -528,7 +528,7 @@ pub unsafe fn fn_8063c160(screen: usize) {
         while column < 0x2A {
             let value = abi_call3!(0x800C_E600, board, row as u32, column as u32) & 0xFFFF;
             PointResultMultiRow::at(entry).set_unk_28c(value);
-            let rank = fn_8063bc90(screen, row as u32, column as u32);
+            let rank = lookup_point_result_rank_bucket_8063bc90(screen, row as u32, column as u32);
             let current = PointResultMultiRow::at(entry).unk_28c();
             if (rank as u32) < current {
                 PointResultMultiRow::at(entry).set_unk_28c(current * 0x5F);
@@ -564,7 +564,7 @@ pub unsafe fn fn_8063c160(screen: usize) {
 /// # Confidence
 /// high - the five-entry walk, the two byte offsets per view and the early
 /// returns are literal.
-pub unsafe fn fn_8063c360(_screen: usize) -> u32 {
+pub unsafe fn check_point_result_profile_present_8063c360(_screen: usize) -> u32 {
     let base = platform::read_u32(0x8042_9F7C) as usize;
     let pair_offset = if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
         0x400usize
@@ -809,7 +809,7 @@ pub unsafe fn point_result_multi_initialize_state_title_disp(screen: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Raises `0x808270E0` once [`fn_8063bba0`] reports a wrap.
+/// Raises `0x808270E0` once [`advance_point_result_frame_counter_8063bba0`] reports a wrap.
 ///
 /// # Safety
 /// `screen` must be live.
@@ -817,7 +817,7 @@ pub unsafe fn point_result_multi_initialize_state_title_disp(screen: usize) {
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn point_result_multi_execute_state_title_disp(screen: usize) {
-    if fn_8063bba0(screen) != 0 {
+    if advance_point_result_frame_counter_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_70E0));
     }
 }
@@ -877,7 +877,7 @@ pub unsafe fn point_result_multi_execute_state_title_exit_anime_end_check(screen
     if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 3) != 0 {
         return;
     }
-    if fn_8063bba0(screen) == 0 {
+    if advance_point_result_frame_counter_8063bba0(screen) == 0 {
         return;
     }
     point_result_multi.set_unk_93c(0);
@@ -906,7 +906,7 @@ pub unsafe fn point_result_multi_execute_state_title_exit_anime_end_check(screen
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn point_result_multi_execute_state_sub_title_exit_wait(screen: usize) {
-    if fn_8063bba0(screen) != 0 {
+    if advance_point_result_frame_counter_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7160));
     }
 }
@@ -972,7 +972,7 @@ pub unsafe fn point_result_multi_execute_state_sub_title_exit_anime_end_check(sc
 /// paired-single bodies are not reconstructable.
 pub unsafe fn point_result_multi_initialize_state_sub_title_on_stage_anime_end_check(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
-    crate::platform::in_frame(crate::platform::rel(0x8063_BBD0u32), || fn_8063bbd0(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8063_BBD0u32), || write_point_result_label_style_8063bbd0(screen));
     abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 5, 0);
     if (point_result_multi.unk_93c() as i32) == 0 {
         abi_call3!(0x800C_92F0, screen + DPointResultMulti::OFFSET_LAYOUT, 4, 0);
@@ -1052,7 +1052,7 @@ pub unsafe fn point_result_multi_execute_state_sub_title_on_stage_anime_end_chec
     if abi_call2!(0x800C_9610, screen + DPointResultMulti::OFFSET_LAYOUT, 5) != 0 {
         return;
     }
-    if fn_8063bba0(screen) == 0 {
+    if advance_point_result_frame_counter_8063bba0(screen) == 0 {
         return;
     }
     if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
@@ -1207,7 +1207,7 @@ pub unsafe fn point_result_multi_execute_state_ranking_window_on_stage_end_wait(
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn point_result_multi_execute_state_coin_add_start_wait(screen: usize) {
-    if fn_8063bba0(screen) != 0 {
+    if advance_point_result_frame_counter_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_7260));
     }
 }
@@ -1234,7 +1234,7 @@ pub unsafe fn point_result_multi_execute_state_coin_add_start_wait(screen: usize
 /// # Confidence
 /// high - the counter call and the event pointer are literal.
 pub unsafe fn point_result_multi_execute_state_star_coin_add_start_wait(screen: usize) {
-    if fn_8063bba0(screen) != 0 {
+    if advance_point_result_frame_counter_8063bba0(screen) != 0 {
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_72E0));
     }
 }
@@ -1255,7 +1255,7 @@ pub unsafe fn point_result_multi_execute_state_star_coin_add_start_wait(screen: 
 /// # Side effects
 /// On input `0x900` it clears the `+0x8B1` flag (split layout), and either
 /// enables system input and raises `0x808273A0` or plays cue `0xB` and raises
-/// `0x80827460`, depending on [`fn_8063c360`].
+/// `0x80827460`, depending on [`check_point_result_profile_present_8063c360`].
 ///
 /// # Safety
 /// `screen` must be live and `0x8042A468` a valid view object.
@@ -1271,7 +1271,7 @@ pub unsafe fn point_result_multi_execute_state_goal_de_mo_end_wait(screen: usize
     if platform::read_u32(0x8042_9F80) & 0x40 != 0 {
         platform::write_u8(point_result_multi.unk_244() as usize + 0x8B1, 0);
     }
-    if fn_8063c360(screen) == 0 {
+    if check_point_result_profile_present_8063c360(screen) == 0 {
         let system = abi_call1!(0x8010_7F10, 0);
         abi_call2!(0x8010_8160, system, 1);
         vmethod1(screen + DPointResultMulti::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_73A0));
@@ -1303,7 +1303,7 @@ pub unsafe fn point_result_multi_execute_state_goal_de_mo_end_wait(screen: usize
 ///
 /// # Confidence
 /// medium - the loops and both accessors are literal; which accessor means
-/// "write" is `// inferred:` from the read/write split in [`fn_8063c160`].
+/// "write" is `// inferred:` from the read/write split in [`import_point_result_score_table_8063c160`].
 pub unsafe fn point_result_multi_finalize_state_play_point_calc(screen: usize) {
     let board = platform::read_u32(0x8042_A040) as usize + 0x20;
     let split = platform::read_u32(0x8042_9F80) & 0x20 != 0;
@@ -1532,7 +1532,7 @@ pub unsafe fn point_result_multi_initialize_state_play_count_save() {
 /// an index at `+0x2E0`; that index selects a record from the pointer array at
 /// `+0x24C` (4-byte stride). Records whose `+0xBB` bit 0 is set are placed:
 /// the pane pointer comes from the `+0x250` array using the running ordinal
-/// returned by [`fn_8063b8d0`], the record's `+0x2C` gets
+/// returned by [`read_point_result_multi_pane_8063b8d0`], the record's `+0x2C` gets
 /// `pane[0x90] + screen[index*4 + 0x940]`, `+0x30` receives the raw word at
 /// `pane + 0xA0`, and `+0x34` is cleared to `0.0` (the `f31` loaded from
 /// `0x807C8058`). Finally the byte at `table[0x248] + 0xB8` is copied from
@@ -1564,7 +1564,7 @@ pub unsafe fn point_result_multi_initialize_state_play_count_save() {
 /// `0x807C8058` are literal; the `psq_st`/`psq_l f31` pair on GQR0 is only the
 /// scalar `f32` spill of the zero constant, and the stack staging after the
 /// `+0x34` store is dead (Ghidra marks it unreachable and nothing reads it).
-pub unsafe fn fn_8063ba50(screen: usize) {
+pub unsafe fn place_point_result_records_8063ba50(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let table = point_result_multi.unk_248() as usize;
     let table_fields = UirPointResultMultiTable::at(table);
@@ -1577,7 +1577,7 @@ pub unsafe fn fn_8063ba50(screen: usize) {
             continue;
         }
         let pane = platform::read_u32(
-            screen + fn_8063b8d0(screen, ordinal) as usize * 4 + 0x250,
+            screen + read_point_result_multi_pane_8063b8d0(screen, ordinal) as usize * 4 + 0x250,
         ) as usize;
         let pane_fields = UirPointResultMultiPane::at(pane);
         ordinal += 1;
@@ -1598,14 +1598,14 @@ pub unsafe fn fn_8063ba50(screen: usize) {
 
 /// Places the four split-screen result panes of a results screen.
 ///
-/// Split-screen twin of [`fn_8063ba50`], which walks the paired layout through
+/// Split-screen twin of [`place_point_result_records_8063ba50`], which walks the paired layout through
 /// `+0x248`. Here the pane root is `+0x244`: the slot loop reads the record
 /// index from the `0x3C`-stride index array at `+0x7E0`, takes the result record
 /// from the `4`-byte array at `+0x6EC`, and for every record whose `+0xBB` bit 0
 /// is set writes `+0x2C` = `pane[0x90] + screen[index*4 + 0x940]`, `+0x30` =
 /// the float at `pane + 0xA0`, and `+0x34` = `0.0`. The pane pointer comes from
 /// the `+0x250` array through the running ordinal returned by
-/// [`fn_8063b8d0`]. Finally the byte at `root[0x6E8] + 0xB8` is copied from
+/// [`read_point_result_multi_pane_8063b8d0`]. Finally the byte at `root[0x6E8] + 0xB8` is copied from
 /// `*(screen + 0x274) + 0xB9`.
 ///
 /// # Original
@@ -1632,12 +1632,12 @@ pub unsafe fn fn_8063ba50(screen: usize) {
 /// # Confidence
 /// high - all offsets, the `0x3C`/`4` strides and the `0.0` constant at
 /// `0x807C8058` are literal, the body is the structural twin of the already
-/// translated [`fn_8063ba50`] (only the root/index/record offsets differ), and
+/// translated [`place_point_result_records_8063ba50`] (only the root/index/record offsets differ), and
 /// the `+0x940` indexing agrees with [`point_result_multi_execute_state_ranking_window_on_stage_end_wait`]. The `psq_st`/`psq_l f31`
 /// pair on GQR0 is only the scalar `f32` spill of the zero constant; the
 /// `0x18..0x44` stack staging after the `+0x34` store is dead (nothing reads
 /// it, and Ghidra marks the following block unreachable).
-pub unsafe fn fn_8063b900(screen: usize) {
+pub unsafe fn place_point_result_split_panes_8063b900(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let table = point_result_multi.unk_244() as usize;
     let table_fields = UirPointResultMultiTable2::at(table);
@@ -1650,7 +1650,7 @@ pub unsafe fn fn_8063b900(screen: usize) {
             continue;
         }
         let pane = platform::read_u32(
-            screen + fn_8063b8d0(screen, ordinal) as usize * 4 + 0x250,
+            screen + read_point_result_multi_pane_8063b8d0(screen, ordinal) as usize * 4 + 0x250,
         ) as usize;
         let pane_fields = UirPointResultMultiPane::at(pane);
         ordinal += 1;
@@ -1699,7 +1699,7 @@ pub unsafe fn fn_8063b900(screen: usize) {
 /// live vtable with a valid `+0x18` entry.
 ///
 /// # Confidence
-/// high - the descriptor `0x808273E0` is registered by `fn_8063d7a0` as
+/// high - the descriptor `0x808273E0` is registered by `register_point_result_multi_states_8063d7a0` as
 /// `dPointResultMulti_c::StateID_PlayCountSave`, and the `+0x18` slot with the
 /// `this + 0x208` receiver is literal (`lwz r12,0x208(r31)` / `addi r3,r31,520`).
 /// Ghidra drops the `this` argument of `0x8063C090`; the raw `bl` still carries
@@ -1713,7 +1713,7 @@ pub unsafe fn point_result_multi_execute_state_play_point_calc(this: usize) {
 
 /// Returns the results screen to the idle state when no board is active.
 ///
-/// The body runs only when the two mode bytes read by [`fn_80600510`] are not
+/// The body runs only when the two mode bytes read by [`check_character_change_available_80600510`] are not
 /// both set and the game object's `+0xB00` word is below 1. It then re-enables
 /// system input, requests sound `(0xB, 0, 0)` and dispatches `0x8082_7460`
 /// through the interface at `+0x208`.
@@ -1743,7 +1743,7 @@ pub unsafe fn point_result_multi_execute_state_play_point_calc(this: usize) {
 pub unsafe fn point_result_multi_execute_state_save_error(this: usize) {
     let game = platform::read_u32(0x8042_A2D8) as usize;
     let game_fields = UirPointResultMultiGame::at(game);
-    if fn_80600510() || game_fields.unk_b00() >= 1 {
+    if check_character_change_available_80600510() || game_fields.unk_b00() >= 1 {
         return;
     }
     let system = abi_call1!(0x8010_7F10, 0);
@@ -1757,8 +1757,8 @@ pub unsafe fn point_result_multi_execute_state_save_error(this: usize) {
 /// Walks `bucket` from `10000` down to `1`. For each bucket it scans the
 /// `10 x 42` score table (`base + row*0xA8 + column*4 + 0x28C`), and on the
 /// first entry whose value is non-zero and divides by `100` to the current
-/// bucket it calls [`fn_8063bd90`] with a pointer to that entry. If the entry
-/// is still non-zero afterwards it calls [`fn_8063bf30`] and abandons the rest
+/// bucket it calls [`raise_point_result_best_score_8063bd90`] with a pointer to that entry. If the entry
+/// is still non-zero afterwards it calls [`discount_point_result_scores_8063bf30`] and abandons the rest
 /// of that bucket's scan.
 ///
 /// # Original
@@ -1774,7 +1774,7 @@ pub unsafe fn point_result_multi_execute_state_save_error(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Rewrites score words in `base` through [`fn_8063bd90`]/[`fn_8063bf30`].
+/// Rewrites score words in `base` through [`raise_point_result_best_score_8063bd90`]/[`discount_point_result_scores_8063bf30`].
 ///
 /// # Safety
 /// `base` must cover ten rows of `0xA8` bytes, and the two score helpers must
@@ -1787,7 +1787,7 @@ pub unsafe fn point_result_multi_execute_state_save_error(this: usize) {
 /// because the body opens with the `_savegpr_27` helper at `0x802DCD74`,
 /// which preserves `r3`; the raw `bl` sites and the caller `0x8063D260`
 /// (`r3 = this`) prove the argument.
-pub unsafe fn fn_8063c090(base: usize) {
+pub unsafe fn rebuild_point_result_buckets_8063c090(base: usize) {
     // observed: the do/while counts 10000, 9999, ..., 1; each pass restarts
     // the two scan counters, and the found-bucket exit only leaves the scan.
     for bucket in (1u32..=10000).rev() {
@@ -1796,7 +1796,7 @@ pub unsafe fn fn_8063c090(base: usize) {
                 let mut best = crate::platform::GuestLocal::new(
                     platform::read_u32(base + row * 0xA8 + column * 4 + 0x28C));
                 if *best != 0 && *best / 100 == bucket {
-                    fn_8063bd90(
+                    raise_point_result_best_score_8063bd90(
                         base,
                         (best.as_mut_ptr() as *mut u32) as usize,
                         row as i32,
@@ -1805,7 +1805,7 @@ pub unsafe fn fn_8063c090(base: usize) {
                     if *best != 0 {
                         // observed: `r4` still holds the reloaded best word at
                         // the call, so the threshold argument is real.
-                        crate::platform::in_frame(crate::platform::rel(0x8063_BF30u32), || fn_8063bf30(base, *best));
+                        crate::platform::in_frame(crate::platform::rel(0x8063_BF30u32), || discount_point_result_scores_8063bf30(base, *best));
                         break 'scan;
                     }
                 }
@@ -1821,7 +1821,7 @@ pub unsafe fn fn_8063c090(base: usize) {
 /// animations, the ranking window, coin and star-coin add states, the rank
 /// change, the goal demo and the play-point/save states. Several names use
 /// the original `Satge` spelling. All use the shared state vtable
-/// `0x807E0D64` and the destructor [`fn_8063e6a0`].
+/// `0x807E0D64` and the destructor [`destroy_point_result_multi_state_8063e6a0`].
 ///
 /// # Original
 /// `FUN_8063d7a0`, `0x8063D7A0`, 3,832 bytes,
@@ -1837,7 +1837,7 @@ pub unsafe fn fn_8063c090(base: usize) {
 /// # Side effects
 /// Builds 20 0x30-byte descriptors from `0x80826FA0` through
 /// `0x80827460` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -1845,7 +1845,7 @@ pub unsafe fn fn_8063c090(base: usize) {
 /// # Confidence
 /// high - all twenty state strings, the parameter blocks and the
 /// shared vtable are explicit.
-pub unsafe fn fn_8063d7a0() {
+pub unsafe fn register_point_result_multi_states_8063d7a0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -2032,7 +2032,7 @@ pub unsafe fn fn_8063d7a0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8063e6a0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_point_result_multi_state_8063e6a0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

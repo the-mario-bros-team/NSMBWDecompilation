@@ -89,7 +89,7 @@ pub unsafe fn da_wm_switch_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - the angle writes and adapter calls are literal; `0x801C0BD0`
 /// prints only its matrix argument, so the three position words it loads are
-/// reconstructed as the lost `f32` arguments (same shape as `fn_80650d40`).
+/// reconstructed as the lost `f32` arguments (same shape as `set_big_shell_part_transform_80650d40`).
 pub unsafe fn da_wm_switch_calc_model(actor: usize) {
     let switch = DaWmSwitch::at(actor);
     let body = DBaseActor::at(actor);
@@ -141,7 +141,7 @@ pub unsafe fn da_wm_switch_calc_model(actor: usize) {
 /// # Confidence
 /// high - the `-1`/`0x5E` cases, the `0xBF8`/`0x1A0` slot arithmetic, the
 /// vtable slot `+0x68` and the `+0x139` store are literal.
-pub unsafe fn fn_80782970(this: usize, id: i32, flag: i32) {
+pub unsafe fn handle_switch_event_80782970(this: usize, id: i32, flag: i32) {
     let switch = DaWmSwitch::at(this);
     let demo = DWmDemoActor::at(this);
     if id == -1 {

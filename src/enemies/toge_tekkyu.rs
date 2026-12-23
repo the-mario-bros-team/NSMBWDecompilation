@@ -274,7 +274,7 @@ pub unsafe fn da_en_toge_tekkyu_execute_state_move(actor: usize) {
             toge.set_landing_latch(1);
         }
         act.set_facing(side ^ 1);
-        fn_80b13a00();
+        noop_80b13a00();
         platform::in_frame(rel(0x80B1_37A0u32), || fn_80b137a0(actor));
     }
 
@@ -979,7 +979,7 @@ pub unsafe fn fn_80b13950(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is literally empty.
-pub unsafe fn fn_80b13a00() {}
+pub unsafe fn noop_80b13a00() {}
 
 /// Returns the effect amount: ten times the larger of the absolute horizontal and vertical speeds,
 /// truncated to an integer.

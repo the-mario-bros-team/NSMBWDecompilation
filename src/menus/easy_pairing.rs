@@ -241,7 +241,7 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the returned receiver are literal.
-pub unsafe fn fn_80612d30(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_easy_pairing_screen_80612d30(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the C tests `param_1 + 0x18 != 0`, which only fails for the
         // impossible `-0x18` receiver; the sub-object call is unconditional here.
@@ -281,7 +281,7 @@ pub unsafe fn fn_80612d30(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every call, string address and constant is literal; the roles of the
 /// two panes are `// inferred:` from their names.
-pub unsafe fn fn_80612ec0(this: usize) -> u32 {
+pub unsafe fn load_easy_pairing_layout_80612ec0(this: usize) -> u32 {
     let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x800C8CB0 opens a layout archive by name (0x807D5708 is
     // "easyPairing_easyPairing.arc").
@@ -334,7 +334,7 @@ pub unsafe fn fn_80612ec0(this: usize) -> u32 {
 /// medium - the loop bound, both transitions and the `+0x10` slot are literal;
 /// the player chain is the one [`player_actor`] reconstructs from
 /// `0x80602460`/`0x80602DB0`.
-pub unsafe fn fn_806131d0(this: usize) {
+pub unsafe fn scan_pairing_player_slots_806131d0(this: usize) {
     for index in 0..4usize {
         let player = player_actor(index);
         let state = this + 0x27C + index * 4;
@@ -367,7 +367,7 @@ pub unsafe fn fn_806131d0(this: usize) {
 ///
 /// # Side effects
 /// Sets the system "screen open" bit, resets the layout, seeds the twelve state
-/// and time words, runs [`fn_806131d0`], updates four panes/texts and posts sound
+/// and time words, runs [`scan_pairing_player_slots_806131d0`], updates four panes/texts and posts sound
 /// event `0x83`.
 ///
 /// # Safety
@@ -405,7 +405,7 @@ pub unsafe fn easy_pairing_execute_state_disp_wait(this: usize) {
     easy_pairing.set_unk_298((10) as u32);
     easy_pairing.set_unk_2a8((10) as u32);
 
-    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || scan_pairing_player_slots_806131d0(this));
 
     for index in 0..4usize {
         let state = this + 0x27C + index * 4;
@@ -594,7 +594,7 @@ pub unsafe fn easy_pairing_initialize_state_exit_anime_end_wait(this: usize) {
 /// # Confidence
 /// high - both returns are `li` immediates, `rlwinm r0,r0,0,26,24` is the
 /// `& 0xFFFF_FFBF` mask, and the guard callee keeps its address name.
-pub unsafe fn fn_80613180(this: usize) -> bool {
+pub unsafe fn check_pairing_layout_done_80613180(this: usize) -> bool {
     // unknown: 0x800C9930 is the layout/animation-done query used at `+0x70`.
     if abi_call1!(0x800C_9930, this + DEasyPairing::OFFSET_LAYOUT) == 0 {
         return false;
@@ -726,7 +726,7 @@ pub unsafe fn easy_pairing_execute_state_stop_end_wait(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_806131d0`] (the ready-state scan); when the layout's
+/// Runs [`scan_pairing_player_slots_806131d0`] (the ready-state scan); when the layout's
 /// `0xFFFFFFFF` animation has finished it starts `0x80613290(this, i)` for
 /// every player whose state word is `0`, then dispatches
 /// `dEasyPairing_c::StateID_StartWait` (`0x8082_3DB0`) through slot `+0x18` of
@@ -740,7 +740,7 @@ pub unsafe fn easy_pairing_execute_state_stop_end_wait(this: usize) {
 /// high - the loop bound, the four state offsets, the guard and both the callee
 /// and descriptor are literal in the raw words.
 pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || scan_pairing_player_slots_806131d0(this));
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation".
     if abi_call2!(0x800C_9610, this + DEasyPairing::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
@@ -759,7 +759,7 @@ pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
 ///
 /// This is the body already called from the select-state code as
 /// `abi_call2!(0x8061_3290, this, i as u32)`, so its exact signature is
-/// `fn_80613290(this: usize, slot: u32)` - see the lane coverage note.
+/// `start_pairing_arrow_slot_80613290(this: usize, slot: u32)` - see the lane coverage note.
 ///
 /// # Original
 /// - Ghidra: `FUN_80613290` at `0x80613290` (216 bytes)
@@ -788,7 +788,7 @@ pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
 /// high - the unsigned `slot-1 < 4` window, the `1..4` index table, the
 /// `stride 0x28`/`+0x8` field and both calls match the raw words; the default
 /// `0.0` at `0x807C6AC8` is the no-match value.
-pub unsafe fn fn_80613290(this: usize, slot: u32) {
+pub unsafe fn start_pairing_arrow_slot_80613290(this: usize, slot: u32) {
     let easy_pairing = DEasyPairing::at(this);
     // observed: `_savegpr`/`_restgpr` thunks are compiler helpers and are omitted.
     let new_index = platform::read_u32(crate::platform::rel(0x807C_6AB8) + slot as usize * 4);
@@ -841,7 +841,7 @@ pub unsafe fn fn_80613290(this: usize, slot: u32) {
 ///
 /// # Confidence
 /// high - state strings and shared vtable `0x807D5AA8` are explicit.
-pub unsafe fn fn_80613ca0() {
+pub unsafe fn register_pairing_states_80613ca0() {
     register_state_desc(
         crate::platform::rel(0x8082_3D30),
         crate::platform::rel(0x807D_599C), // dEasyPairing_c::StateID_DispWait
@@ -922,7 +922,7 @@ pub unsafe fn fn_80613ca0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80614210(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_pairing_state_80614210(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

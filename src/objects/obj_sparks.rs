@@ -36,7 +36,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - the three-way branch and all data reads are explicit.
-pub unsafe fn fn_8071aff0(actor: usize) -> u32 {
+pub unsafe fn load_magma_sparks_8071aff0(actor: usize) -> u32 {
     platform::write_u32(actor + DaObjSparks::OFFSET_UNK_12F8, platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xF);
 
     abi_call5!(
@@ -141,7 +141,7 @@ pub unsafe fn fn_8071b700(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the compare, the `bcctr` dispatch and the constant return are literal.
-pub unsafe fn fn_8071b730(this: usize) -> u32 {
+pub unsafe fn refresh_frame_subobject_8071b730(this: usize) -> u32 {
     // observed: 0x8016A5D0 takes no arguments; it reads a main.dol cell through
     // r13 and returns the current frame id.
     let current = call0_ret(0x8016_A5D0);

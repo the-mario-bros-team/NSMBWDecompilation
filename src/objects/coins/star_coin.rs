@@ -36,10 +36,10 @@ use crate::game::layouts::{DaEnStarCoinBlock, DaEnStarCoinOther, DaEnStarCoinOwn
 /// # Confidence
 /// high - the three calls and the state switch are literal.
 pub unsafe fn execute_state_search_id_80b07ce0(this: usize) {
-    let target = crate::platform::in_frame(crate::platform::rel(0x80B0_71E0u32), || fn_80b071e0(this));
+    let target = crate::platform::in_frame(crate::platform::rel(0x80B0_71E0u32), || find_star_partner_80b071e0(this));
     if target != 0 {
-        fn_80b07240(this, target);
-        crate::platform::in_frame(crate::platform::rel(0x80B0_7250u32), || fn_80b07250(this));
+        call_at_80b07240(this, target);
+        crate::platform::in_frame(crate::platform::rel(0x80B0_7250u32), || place_star_beside_target_80b07250(this));
         let class = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             DBaseActor::at(class).center_offset().y().to_bits() as usize,
@@ -55,7 +55,7 @@ pub unsafe fn execute_state_search_id_80b07ce0(this: usize) {
 /// and retires once the vertical speed falls below both `0x80B31B7C` and
 /// `0x80B31BAC`. State `1` counts `+0x6BA` down and retires at zero. Every
 /// other value either runs the base step or ramps `+0xEC` towards `+0xF8`, then
-/// probes the floor with [`fn_80b07c20`] and retires on contact.
+/// probes the floor with [`test_star_overlap_80b07c20`] and retires on contact.
 ///
 /// The heading `+0x102` is advanced by `7000` on every path.
 ///
@@ -119,7 +119,7 @@ pub unsafe fn execute_state_demo_down(this: usize) {
         block[2] = (read_f32(crate::platform::rel(EN82_DAT_80B31BB8)) * crate::game::layouts::DActor::at(this as usize).visible_size().x()).to_bits();
         block[3] = platform::read_u32(crate::platform::rel(EN82_DAT_80B31BBC));
 
-        if fn_80b07c20(this as u32, this + DBaseActor::OFFSET_POS, block.as_ptr() as usize) {
+        if test_star_overlap_80b07c20(this as u32, this + DBaseActor::OFFSET_POS, block.as_ptr() as usize) {
             crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6be(0);
             call1(EN82_FN_80162510, this as u32);
         }
@@ -207,7 +207,7 @@ pub unsafe fn execute_state_wait_down_80b080b0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(chosen));
         }
     }
-    crate::platform::in_frame(crate::platform::rel(0x80B0_7880u32), || fn_80b07880(this));
+    crate::platform::in_frame(crate::platform::rel(0x80B0_7880u32), || update_attached_star_80b07880(this));
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(EN82_DAT_80429E82)) as i16);
 }
 
@@ -333,7 +333,7 @@ pub unsafe fn class_init_80b06a50() -> usize {
 /// # Confidence
 /// medium - the loop and both byte reads are literal; the role of the iterator
 /// and of the key byte are inferred from the call shape.
-pub unsafe fn fn_80b071e0(this: usize) -> usize {
+pub unsafe fn find_star_partner_80b071e0(this: usize) -> usize {
     let wanted = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6d8();
     let mut found = 0u32;
     loop {
@@ -366,7 +366,7 @@ pub unsafe fn fn_80b071e0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the single load and store are literal.
-pub unsafe fn fn_80b07240(this: usize, source: usize) {
+pub unsafe fn call_at_80b07240(this: usize, source: usize) {
     crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6c8(ActUnk80b06a50Source::at(source).unk_0());
 }
 
@@ -393,7 +393,7 @@ pub unsafe fn fn_80b07240(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the resolve call, the scale and all four stores are literal.
-pub unsafe fn fn_80b07250(this: usize) {
+pub unsafe fn place_star_beside_target_80b07250(this: usize) {
     let target = call1(EN82_FN_80162D00, crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c8()) as usize;
     if target != 0 {
         let spread = DaEnStarCoinTarget::at(target).unk_434() * crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6cc();
@@ -426,7 +426,7 @@ pub unsafe fn fn_80b07250(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and both position words are explicit.
-pub unsafe fn fn_80b072f0(this: usize) {
+pub unsafe fn place_star_transform_80b072f0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     position[0] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
     position[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits();
@@ -459,7 +459,7 @@ pub unsafe fn fn_80b072f0(this: usize) {
 ///
 /// # Confidence
 /// high - the three calls and both stores are literal.
-pub unsafe fn fn_80b07350(this: usize) {
+pub unsafe fn read_star_transform_80b07350(this: usize) {
     call1(EN82_FN_800C1230, (this + 0x528) as u32);
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(
@@ -497,7 +497,7 @@ pub unsafe fn fn_80b07350(this: usize) {
 /// # Confidence
 /// high - the mask arithmetic is literal and the bound comes from the sibling
 /// three-word walks.
-pub unsafe fn fn_80b073a0(slot: usize) -> u32 {
+pub unsafe fn check_star_slot_occupied_80b073a0(slot: usize) -> u32 {
     let value = platform::read_u32(EN82_DAT_803741B0 + slot * 4) as i32;
     let below = 4u32.wrapping_sub(value as u32);
     let above = (value as u32).wrapping_sub(4);
@@ -529,7 +529,7 @@ pub unsafe fn fn_80b073a0(slot: usize) -> u32 {
 /// # Confidence
 /// medium - all four conditions are literal; the meaning of the two player
 /// bytes and of `0x800CE210` is inferred.
-pub unsafe fn fn_80b073d0(this: usize) -> u32 {
+pub unsafe fn check_star_spawn_gate_80b073d0(this: usize) -> u32 {
     let player = platform::read_u32(EN82_DAT_8042A1C8) as usize;
     let first = call2(
         EN82_FN_800E0380,
@@ -574,7 +574,7 @@ pub unsafe fn fn_80b073d0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both strings, the array index and every holder offset are literal.
-pub unsafe fn fn_80b07470(this: usize) {
+pub unsafe fn bind_star_coin_model_80b07470(this: usize) {
     call5(
         EN82_FN_800690C0,
         (this + 0x614) as u32,
@@ -634,7 +634,7 @@ pub unsafe fn fn_80b07470(this: usize) {
 ///
 /// # Confidence
 /// high - the three comparisons and the `clz(count - 3)` test are literal.
-pub unsafe fn fn_80b07530(_this: usize) -> u32 {
+pub unsafe fn check_star_slots_full_80b07530(_this: usize) -> u32 {
     let mut occupied = u32::from(platform::read_u32(EN82_DAT_803741B0) != 4);
     if platform::read_u32(EN82_DAT_803741B0 + 4) != 4 {
         occupied += 1;
@@ -677,7 +677,7 @@ pub unsafe fn fn_80b07530(_this: usize) -> u32 {
 /// # Confidence
 /// medium - the loop is literal; the roles of the three name words are inferred
 /// from the sibling sites.
-pub unsafe fn fn_80b07580(actor: usize) -> u32 {
+pub unsafe fn check_star_slots_scene_80b07580(actor: usize) -> u32 {
     let low = platform::read_u8(EN82_DAT_80315B9C) as u32;
     let high = platform::read_u8(EN82_DAT_80315B9D) as u32;
     let mut result = 0;
@@ -731,7 +731,7 @@ pub unsafe fn fn_80b07580(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every call and store is literal, but the callee `0x80B07C90`
 /// cannot be decoded, so its effect is unknown.
-pub unsafe fn fn_80b07650(this: usize) {
+pub unsafe fn update_star_coin_frame_80b07650(this: usize) {
     if crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6a8() == 0 {
         crate::game::layouts::DaEnStarCoin::at(this as usize).set_unk_6be(1);
     }
@@ -763,10 +763,10 @@ pub unsafe fn fn_80b07650(this: usize) {
     );
 
     if platform::read_u32(EN82_DAT_80315B98) == 0 {
-        if fn_80b07530(this) != 0 {
+        if check_star_slots_full_80b07530(this) != 0 {
             call1(EN82_FN_800CE8C0, platform::read_u32(EN82_DAT_80429FB0));
         }
-        if crate::platform::in_frame(crate::platform::rel(0x80B0_7580u32), || fn_80b07580(this)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x80B0_7580u32), || check_star_slots_scene_80b07580(this)) != 0 {
             call1(EN82_FN_80058170, player as u32);
             let owner = call1(EN82_FN_80069530, slot);
             let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -856,7 +856,7 @@ pub unsafe fn fn_80b07650(this: usize) {
 /// `true` when `+0x6C2` is not `-1`.
 ///
 /// # Side effects
-/// Calls [`fn_80b07650`] when the slot is set.
+/// Calls [`update_star_coin_frame_80b07650`] when the slot is set.
 ///
 /// # Safety
 /// `this` must be live.
@@ -865,10 +865,10 @@ pub unsafe fn fn_80b07650(this: usize) {
 /// high - the byte test, the branch and the forwarded call are literal; the
 /// export prints the callee without arguments and the caller's actor is passed
 /// here instead.
-pub unsafe fn fn_80b07880(this: usize) -> bool {
+pub unsafe fn update_attached_star_80b07880(this: usize) -> bool {
     let attached = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c2() as i8 != -1;
     if attached {
-        crate::platform::in_frame(crate::platform::rel(0x80B0_7650u32), || fn_80b07650(this));
+        crate::platform::in_frame(crate::platform::rel(0x80B0_7650u32), || update_star_coin_frame_80b07650(this));
     }
     attached
 }
@@ -900,7 +900,7 @@ pub unsafe fn fn_80b07880(this: usize) -> bool {
 /// # Confidence
 /// medium - the mode test, the two virtual slots and the store are literal; the
 /// `+0x107C` word and the two event records are inferred from their shape.
-pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
+pub unsafe fn assign_star_slot_80b078c0(_callback: u32, pair: usize, other: usize) {
     let other_actor = DaEnStarCoinOther::at(other).unk_4() as usize;
     let mode = DActor::at(other_actor).kind().wrapping_sub(1);
     if mode < 2 {
@@ -952,7 +952,7 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
 /// # Confidence
 /// medium - the expression is literal; the meaning of `block + 4` and
 /// `block + 0xC` is not established.
-pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> bool {
+pub unsafe fn test_star_overlap_80b07c20(_callback: u32, own_position: usize, block: usize) -> bool {
     let margin = DaEnStarCoinBlock::at(block).unk_c() * read_f32(crate::platform::rel(EN82_DAT_80B31B94));
     let stage = platform::read_u32(EN82_DAT_80429E00) as usize;
     margin + DBgParameter::at(stage).height()
@@ -983,7 +983,7 @@ pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> 
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_en_snake_block_destruct`]; only the address differs.
-pub unsafe fn fn_80b085b0(this: usize, mode: i32) -> usize {
+pub unsafe fn delete_star_sibling_80b085b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(EN82_FN_8015F800, this as u32, 0);
         if mode > 0 {

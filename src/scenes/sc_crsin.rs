@@ -47,7 +47,7 @@ use crate::game::layouts::{UirScCrsinSecond};
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_807b1700(actor: usize) -> usize {
+pub unsafe fn construct_sc_crsin_scene_807b1700(actor: usize) -> usize {
     let crsin = DScCrsin::at(actor);
     let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
@@ -95,7 +95,7 @@ pub unsafe fn fn_807b1700(actor: usize) -> usize {
 // ---------------------------------------------------------------------------
 //
 // The `0x807B1800..0x807B2ED0` run belongs to the course-in screen whose state
-// table is [`fn_807b3140`] and whose constructor is [`fn_807b1700`]: every body
+// table is [`register_sc_crsin_states_807b3140`] and whose constructor is [`construct_sc_crsin_scene_807b1700`]: every body
 // works on `this` with the NW4R layout at `+0x74`, the four-player presence
 // bytes at `+0x3C4..+0x3C7` and the stage/timer words at `+0x390`/`+0x391`/
 // `+0x3B4`/`+0x3B8`. The layout dispatches transitions through its own vtable
@@ -255,7 +255,7 @@ pub unsafe fn fn_807b18e0(obj: usize, free: i32) -> usize {
 /// medium - every guard, offset and the fold are literal; the roles of
 /// `0x80600510` (pause check) and `0x800E1BE0` (liveness query) are `// inferred:`
 /// from the `0x80600510` guard used by neighbouring bodies.
-pub unsafe fn fn_807b1af0(actor: usize) -> u32 {
+pub unsafe fn advance_course_in_actor_807b1af0(actor: usize) -> u32 {
     let crsin = DScCrsin::at(actor);
     let paused = call0_ret(crate::platform::rel(0x8060_0510));
     if paused == 0 && crsin.unk_390() != 0 {
@@ -302,7 +302,7 @@ pub unsafe fn fn_807b1af0(actor: usize) -> u32 {
 /// `0x800934D0`/`0x80093170`/`0x800931B0` triple (archive open probe) and of
 /// `0x800DF130` (name append) is `// inferred:` from the sibling bodies
 /// [`sc_crsin_execute_state_init_stage_proc`] and [`sc_crsin_execute_state_create_replay_heap_proc`].
-pub unsafe fn fn_807b1c20() -> u32 {
+pub unsafe fn mount_stage_archives_807b1c20() -> u32 {
     if platform::read_u32(0x8042_A220) != 0 {
         abi_call1!(0x8009_34D0, 2);
         if abi_call1!(0x8009_3170, 2) == 0 {
@@ -727,7 +727,7 @@ pub unsafe fn sc_crsin_initialize_state_effect_res_wait_proc() {
 /// # Confidence
 /// medium - the loop, the short-circuit probes and the descriptor are literal;
 /// `0x80092FD0`/`0x800930A0` (archive open and size probe) is `// inferred:`
-/// from [`fn_807b4cd0`], which uses the same triple for archive `0xD`.
+/// from [`open_and_size_movie_archive_807b4cd0`], which uses the same triple for archive `0xD`.
 pub unsafe fn sc_crsin_execute_state_effect_res_wait_proc(actor: usize) {
     let mut i = 0i32;
     while i < platform::read_i32(0x8042_A218) {
@@ -1272,7 +1272,7 @@ pub unsafe fn sc_crsin_execute_state_init_stage_proc2(this: usize) {
 /// `initStageProc`, `resWaitProc`, `loadCourseProc`, `initSoundProc`, the
 /// second stage/resource pair, the replay heap and resource waits and
 /// `DispEndCheck`. All use the shared state vtable `0x8081F2F8` and the
-/// destructor [`fn_807b38f0`].
+/// destructor [`destroy_sc_crsin_state_807b38f0`].
 ///
 /// The prelude calls `0x8015F600` to register a two-entry table at
 /// `0x80833C90` from the function-pointer table `0x8081EE40`.
@@ -1291,7 +1291,7 @@ pub unsafe fn sc_crsin_execute_state_init_stage_proc2(this: usize) {
 /// # Side effects
 /// Builds 10 0x30-byte descriptors from `0x80833CA8` through
 /// `0x80833EE8` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -1299,7 +1299,7 @@ pub unsafe fn sc_crsin_execute_state_init_stage_proc2(this: usize) {
 /// # Confidence
 /// high - all ten state strings, the parameter blocks, the prelude
 /// call and the shared vtable are explicit.
-pub unsafe fn fn_807b3140() {
+pub unsafe fn register_sc_crsin_states_807b3140() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     // unknown: 0x8015F600 registers a two-entry name/context table at
@@ -1409,7 +1409,7 @@ pub unsafe fn fn_807b3140() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807b38f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_sc_crsin_state_807b38f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

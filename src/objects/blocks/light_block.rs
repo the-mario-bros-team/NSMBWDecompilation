@@ -43,7 +43,7 @@ use crate::game::layouts::{DaLightBlockCurrent, DaLightBlockOther};
 /// and `0x806E8990` is a body Ghidra could not decode.
 pub unsafe fn execute_state_wait_806e8c40(this: usize) {
     if DaLightBlock::at(this).unk_6a8() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, 0));
+        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || create_contact_range_806e89a0(this, 0));
     }
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
@@ -92,7 +92,7 @@ pub unsafe fn execute_state_wait_806e8c40(this: usize) {
         ]);
         abi_call3!(0x8006_51C0, this, 4, vector.as_mut_ptr());
     }
-    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || fn_806e8840(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || step_carrier_yaw_806e8840(this));
     // unknown: 0x806E8990 is a body Ghidra could not decode (bad instruction
     // data); the call is kept by address.
     abi_call1!(crate::platform::rel(0x806E_8990), this);
@@ -201,7 +201,7 @@ pub unsafe fn execute_state_carry_806e8e80(this: usize) {
     if riding == 0 {
         crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, player as u32));
+        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || create_contact_range_806e89a0(this, player as u32));
     }
 
     riding = abi_call2!(0x8005_6CF0, player, 4);
@@ -273,7 +273,7 @@ pub unsafe fn initialize_state_throw_806e8fd0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed_x);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE1C))));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_BDBC)));
-    crate::platform::in_frame(crate::platform::rel(0x806E_8A30u32), || fn_806e8a30(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_8A30u32), || lift_carrier_on_contacts_806e8a30(this));
     DaLightBlock::at(this).set_hold_timer(0x12);
     DaLightBlock::at(this).set_bounce_count(0);
     DaLightBlock::at(this).set_yaw_latch(1);
@@ -316,12 +316,12 @@ pub unsafe fn execute_state_throw_806e90e0(this: usize) {
         platform::write_u32(this + DaLightBlock::OFFSET_HOLD_TIMER, DaLightBlock::at(this).hold_timer() - 1);
     }
     if DaLightBlock::at(this).hold_timer() == 0 && DaLightBlock::at(this).unk_6a8() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || fn_806e89a0(this, 0));
+        crate::platform::in_frame(crate::platform::rel(0x806E_89A0u32), || create_contact_range_806e89a0(this, 0));
         DaLightBlock::at(this).set_unk_67c(0x1000);
     }
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || fn_806e8840(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_8840u32), || step_carrier_yaw_806e8840(this));
 
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
         if DaLightBlock::at(this).bounce_count() == 0 {
@@ -421,9 +421,9 @@ pub unsafe fn initialize_state_down_806e9250(this: usize) {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`fn_806e0720`] except the branch words
+/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
 /// (`0x4BA75D79`, `0x4BBCF7E9`).
-pub unsafe fn fn_806e9a60(state: usize, free: i32) -> usize {
+pub unsafe fn delete_light_state_806e9a60(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -458,7 +458,7 @@ pub unsafe fn fn_806e9a60(state: usize, free: i32) -> usize {
 /// medium - the two calls, the `:` separator and the comparison are literal;
 /// the helper identities (`strchr`-style scan and string compare) are inferred
 /// from their arguments, and the virtual slot's text source is unnamed.
-pub unsafe fn fn_806e9cf0(this: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_806e9cf0(this: usize, name: usize) -> bool {
     // observed: `li r4,58` is the ':' separator.
     let mut first = name;
     let hit = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
@@ -487,7 +487,7 @@ pub unsafe fn fn_806e9cf0(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806e9b20() -> u32 {
+pub unsafe fn return_data_80358104_806e9b20() -> u32 {
     0x8035_8104
 }
 
@@ -521,7 +521,7 @@ pub unsafe fn fn_806e9b20() -> u32 {
 /// high - the raw words contain the same guard pair as [`fn_806511d0`]; this
 /// copy keeps one extra, redundant `beq` at `0x806E9AE4` that the C folds
 /// away, and it does not change the branch targets.
-pub unsafe fn fn_806e9ac0(object: usize, free: i32) -> usize {
+pub unsafe fn delete_block_state_806e9ac0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -556,7 +556,7 @@ pub unsafe fn fn_806e9ac0(object: usize, free: i32) -> usize {
 /// high - the body is a literal five-times-unrolled probe (`lwz r3,0x30(r31)`
 /// then vtable slot `0xC`) followed by `bl 0x806e9c10` on the fifth successor;
 /// `0x802DCDxx` register helpers are not involved and no branch was guessed.
-pub unsafe fn fn_806e9c10(this: usize) -> usize {
+pub unsafe fn find_carrier_link_806e9c10(this: usize) -> usize {
     let mut current = this;
     let mut step = 0;
     while step < 5 {
@@ -567,7 +567,7 @@ pub unsafe fn fn_806e9c10(this: usize) -> usize {
         current = next;
         step += 1;
     }
-    crate::platform::in_frame(crate::platform::rel(0x806E_9C10u32), || fn_806e9c10(current))
+    crate::platform::in_frame(crate::platform::rel(0x806E_9C10u32), || find_carrier_link_806e9c10(current))
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -650,7 +650,7 @@ pub unsafe fn fn_806e9de0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both strings and the bind sequence are explicit.
-pub unsafe fn fn_806e8140(actor: usize) {
+pub unsafe fn load_light_block_model_806e8140(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x524,
@@ -742,7 +742,7 @@ pub unsafe fn fn_806e8780(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the vtable offset, both stores and the dispatch are literal.
-pub unsafe fn fn_806e87d0(this: usize, player: usize) {
+pub unsafe fn adopt_rider_806e87d0(this: usize, player: usize) {
     let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let character = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     DActor::at(this).set_owner_player((ActUnk806e7ef0Character::at(character).unk_0()) as i8);
@@ -773,7 +773,7 @@ pub unsafe fn fn_806e87d0(this: usize, player: usize) {
 ///
 /// # Confidence
 /// high - the latch test, the wrapped call and the clear are literal.
-pub unsafe fn fn_806e8840(this: usize) {
+pub unsafe fn step_carrier_yaw_806e8840(this: usize) {
     if DaLightBlock::at(this).yaw_latch() != 0 {
         let mut yaw = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().y() as u16]);
         let wrapped = abi_call3!(0x8015_F4F0, yaw.as_mut_ptr(), 0, 0x800);
@@ -809,7 +809,7 @@ pub unsafe fn fn_806e8840(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the six arguments and the three stores are literal.
-pub unsafe fn fn_806e89a0(this: usize, owner: u32) {
+pub unsafe fn create_contact_range_806e89a0(this: usize, owner: u32) {
     if DaLightBlock::at(this).range_created() != 0 {
         return;
     }
@@ -861,7 +861,7 @@ pub unsafe fn fn_806e89a0(this: usize, owner: u32) {
 /// medium - every probe, constant and store is literal; the meaning of the
 /// `0x80000000` flag toggles and of `0x80072CB0`'s sphere argument is
 /// `// inferred:` from the sibling bodies.
-pub unsafe fn fn_806e8a30(this: usize) {
+pub unsafe fn lift_carrier_on_contacts_806e8a30(this: usize) {
     let saved_x = DBaseActor::at(this).pos().x().to_bits();
     let mut saved_y = DBaseActor::at(this).pos().y();
     // observed: the C snapshots +0xB4 into a local it never reads again.
@@ -973,7 +973,7 @@ pub unsafe fn fn_806e7f20(this: usize) -> u32 {
 /// medium - every load, bias and store is literal; the two `0x807FDBDC` /
 /// `0x807FDBE0` cells are shipped constants of unknown meaning, and the slot
 /// is dispatched without an argument.
-pub unsafe fn fn_806e81f0(this: usize) {
+pub unsafe fn sync_light_transform_806e81f0(this: usize) {
     // observed: `lfs f3,-9252(0x8080)` = 0x807FDBDC and
     // `lfs f0,-9248(0x8080)` = 0x807FDBE0; only the y coordinate is biased.
     let x = DBaseActor::at(this).pos().x();
@@ -1074,7 +1074,7 @@ pub unsafe fn fn_806e7ef0(this: usize) -> u32 {
 /// # Confidence
 /// high - the `0x8082E448` descriptor test, the `8.0` height offset and the
 /// `0x8016E*` angle writes are literal.
-pub unsafe fn fn_806e7ff0(this: usize) {
+pub unsafe fn rebuild_light_matrix_806e7ff0(this: usize) {
     let state = vmethod0(this + 0x394, 0x28) as usize;
     if vmethod1(state, 0x14, crate::platform::rel(0x8082_E448)) != 0 {
         abi_call1!(crate::platform::rel(0x806E_7F50), this);
@@ -1119,7 +1119,7 @@ pub unsafe fn fn_806e7ff0(this: usize) {
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e7f50_FUN_806e7f50.c`
 ///
-/// Signature: `pub unsafe fn fn_806e7f50(this: usize)` - `void (r3 = this)`.
+/// Signature: `pub unsafe fn position_from_rider_806e7f50(this: usize)` - `void (r3 = this)`.
 ///
 /// # Arguments
 /// * `this` - carrier actor; player slot byte at `+0x38D`, position record at
@@ -1141,7 +1141,7 @@ pub unsafe fn fn_806e7ff0(this: usize) {
 /// high - the guard, the calls and their order are literal; the role of query
 /// id `4` and of the `+0x108` transform owner are `// inferred:` from
 /// [`write_rider_anchor`], whose body is the same call chain.
-pub unsafe fn fn_806e7f50(this: usize) {
+pub unsafe fn position_from_rider_806e7f50(this: usize) {
     let player = abi_call1!(
         0x8005_F900,
         DActor::at(this).owner_player() as i32 as u32
@@ -1214,7 +1214,7 @@ pub unsafe fn fn_806e7f50(this: usize) {
 /// reads, the `0x45D` half-scale and the `0x3F4` vtable slot are literal. The
 /// `< 0x7BFF`-style windows of the sibling function do not occur here; the raw
 /// `cmpli` bounds are `0x19C` and `0x90`-free.
-pub unsafe fn fn_806e8340(this: usize, other: usize) {
+pub unsafe fn set_rider_launch_speed_806e8340(this: usize, other: usize) {
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let blocked = if this == 0 {

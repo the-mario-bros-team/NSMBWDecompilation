@@ -32,7 +32,7 @@ use crate::game::layouts::{DaMouseHole};
 ///
 /// # Confidence
 /// high - both strings and the bind sequence are explicit.
-pub unsafe fn fn_806ff4c0(actor: usize) {
+pub unsafe fn load_mouse_hole_model_806ff4c0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x394,

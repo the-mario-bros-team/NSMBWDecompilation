@@ -1480,7 +1480,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_hanachan_destruct(state: u32, mode: i32
 ///
 /// # Confidence
 /// high - the single `li` result is printed verbatim.
-pub unsafe fn fn_80a72f70() -> u32 {
+pub unsafe fn return_data_80357bf4_80a72f70() -> u32 {
     0x8035_7BF4
 }
 
@@ -1507,7 +1507,7 @@ pub unsafe fn fn_80a72f70() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are explicit.
-pub unsafe fn fn_80a73060(actor: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_hanachan_super_id(actor: usize) -> usize {
     let mut current = actor;
     let mut level = 0;
     while level < 5 {
@@ -1520,7 +1520,7 @@ pub unsafe fn fn_80a73060(actor: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(rel(0x80A7_3060u32), || fn_80a73060(current))
+    platform::in_frame(rel(0x80A7_3060u32), || s_f_state_virtual_id_da_en_hanachan_super_id(current))
 }
 
 /// Returns true when the class-name suffix of the object (after the last colon) equals the suffix

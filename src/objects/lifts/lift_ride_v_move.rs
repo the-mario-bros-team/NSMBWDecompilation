@@ -274,7 +274,7 @@ pub unsafe fn class_init_806d7570() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806d8140(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_v_move_copy_806d8140(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -304,10 +304,10 @@ pub unsafe fn fn_806d8140(actor: usize, free: i32) -> usize {
 /// `this` must be live and `0x8016C890` must accept the effect descriptor.
 ///
 /// # Confidence
-/// high - the body is [`fn_806d4a20`] with the `0x807CB788..0x807CB794` pool
+/// high - the body is [`spawn_ride_h_burst_row_806d4a20`] with the `0x807CB788..0x807CB794` pool
 /// (0.0625, 8.0, 32.0, 16.0) and the descriptor string at `0x807FB31C`, which
 /// is also `"Wm_en_burst_ss"`.
-pub unsafe fn fn_806d7a30(this: usize) {
+pub unsafe fn spawn_ride_v_burst_row_806d7a30(this: usize) {
     let count = (DaLiftRideVMove::at(this).burst_count() * platform::read_f32(crate::platform::rel(0x807C_B788))) as i32;
     let step = platform::read_f32(crate::platform::rel(0x807C_B794)); // 16.0
     let mut position = crate::platform::GuestLocal::new( [

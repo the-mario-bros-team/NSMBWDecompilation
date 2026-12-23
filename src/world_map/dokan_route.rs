@@ -18,13 +18,13 @@ use crate::game::layouts::Rec80762890Slots;
 use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DaWmDokanRoute, FBase};
 use super::engine::*;
 
-/// Data table at `0x807C_EE40`, indexed by `fn_80762fe0`.
+/// Data table at `0x807C_EE40`, indexed by `select_stage_sound_entry_80762fe0`.
 const TBL_807CEE40: usize = 0x807C_EE40;
 
-/// Data table at `0x8081_5470`, indexed by `fn_80762fe0`.
+/// Data table at `0x8081_5470`, indexed by `select_stage_sound_entry_80762fe0`.
 const TBL_80815470: usize = 0x8081_5470;
 
-/// Data table at `0x8081_5494`, indexed by `fn_80762fe0`.
+/// Data table at `0x8081_5494`, indexed by `select_stage_sound_entry_80762fe0`.
 const TBL_80815494: usize = 0x8081_5494;
 
 /// `"cobDokanRoute"`
@@ -159,7 +159,7 @@ pub unsafe fn da_wm_dokan_route_ctor(actor: usize) -> usize {
 /// `r3 = actor` are literal, the signed `bt` guard was re-read from
 /// `main.elf`, and the `state == 0` entry at `0x807CEE4C` decodes to
 /// `{0, -1, 0x80762C50}`, which is consistent with that guard.
-pub unsafe fn fn_80762890(actor: usize) -> u32 {
+pub unsafe fn dispatch_state_interface_80762890(actor: usize) -> u32 {
     let dokan_route = DaWmDokanRoute::at(actor);
     let players = platform::read_u32(0x8042_A1AC) as usize;
     let seq_mng = DCsSeqMng::at(players);
@@ -274,7 +274,7 @@ pub unsafe fn da_wm_dokan_route_calc_model(actor: usize, part: usize) {
 /// `0x80377DD4..0x80377DF4` live in `main.dol`'s zero-fill segment, so only their
 /// addresses are known, and the record's `+0x1A` field overlaps the next 24-byte
 /// entry.
-pub unsafe fn fn_80762ce0(this: usize) {
+pub unsafe fn place_spawned_actor_from_record_80762ce0(this: usize) {
     let dokan_route = DaWmDokanRoute::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -340,7 +340,7 @@ pub unsafe fn fn_80762ce0(this: usize) {
 ///
 /// # Confidence
 /// high - `li r0,0; stw r0,0x254(r3); blr`.
-pub unsafe fn fn_80762c40(this: usize) {
+pub unsafe fn set_unk_254_80762c40(this: usize) {
     let dokan_route = DaWmDokanRoute::at(this);
     dokan_route.set_unk_254(0);
 }
@@ -581,7 +581,7 @@ pub unsafe fn da_wm_dokan_route_create_model(actor: usize) {
 /// `0x807CEE68` were all re-read from the words. The case-`3` ramp is
 /// `(1.0 - ratio) * amplitude`: `0x807631F4 lfs f1,-0x119C(r4)` with
 /// `r4 = 0x807D0000` loads `0x807CEE64`, which is `1.0` (`3F800000`).
-pub unsafe fn fn_807630c0(this: usize) {
+pub unsafe fn advance_appear_wait_fade_807630c0(this: usize) {
     let dokan_route = DaWmDokanRoute::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -658,32 +658,32 @@ pub unsafe fn fn_807630c0(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80762bf0_FUN_80762bf0.c`
 ///
 /// # Arguments
-/// * `this` - object with the model/animation block used by [`fn_80762ce0`].
+/// * `this` - object with the model/animation block used by [`place_spawned_actor_from_record_80762ce0`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80762ce0`], then the untranslated `0x80762EA0(this)`, clears the
+/// Calls [`place_spawned_actor_from_record_80762ce0`], then the untranslated `0x80762EA0(this)`, clears the
 /// three timer floats `+0xDC/+0xE0/+0xE4` to `1.0` (`0x8081_5494`) and finally
-/// calls [`fn_80762c40`], which zeroes `+0x254`.
+/// calls [`set_unk_254_80762c40`], which zeroes `+0x254`.
 ///
 /// # Safety
-/// `this` must be a live object of the class owning [`fn_80762ce0`].
+/// `this` must be a live object of the class owning [`place_spawned_actor_from_record_80762ce0`].
 ///
 /// # Confidence
 /// high - the call order, the three identical `stfs` of the `1.0` constant and
 /// the final call are literal; `0x80762EA0` has no Rust body yet, so it is
 /// called by address.
-pub unsafe fn fn_80762bf0(this: usize) {
+pub unsafe fn reset_ride_animation_state_80762bf0(this: usize) {
     let body = DBaseActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8076_2CE0u32), || fn_80762ce0(this));
-    crate::platform::in_frame(crate::platform::rel(0x8076_2EA0u32), || fn_80762ea0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_2CE0u32), || place_spawned_actor_from_record_80762ce0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_2EA0u32), || apply_variant_vine_value_80762ea0(this));
     let one = platform::read_f32(crate::platform::rel(0x8081_5494)); // 1.0
     body.scale().set_x(one);
     body.scale().set_y(one);
     body.scale().set_z(one);
-    fn_80762c40(this);
+    set_unk_254_80762c40(this);
 }
 
 /// Selects the per-stage sound bank entry into `+0x258`/`+0x25C`.
@@ -717,7 +717,7 @@ pub unsafe fn fn_80762bf0(this: usize) {
 /// # Confidence
 /// high - the `rlwinm` byte extraction, both query branches, the `0x18` stride
 /// and the sign-extending `lha` are all literal.
-pub unsafe fn fn_80762fe0(this: usize) {
+pub unsafe fn select_stage_sound_entry_80762fe0(this: usize) {
     let dokan_route = DaWmDokanRoute::at(this);
     let fbase = FBase::at(this);
     let state = fbase.params();
@@ -778,7 +778,7 @@ pub unsafe fn fn_80762fe0(this: usize) {
 /// writes were checked against the raw words. Ghidra's `ldexpf`/`unaff_GQR0`
 /// noise is absent from the machine code (the `psq_st` pair is a plain `f32`
 /// spill).
-pub unsafe fn fn_80762ea0(this: usize) {
+pub unsafe fn apply_variant_vine_value_80762ea0(this: usize) {
     let fbase = FBase::at(this);
     let variant = (fbase.params() & 0xFF) as usize;
     let name = abi_call1!(

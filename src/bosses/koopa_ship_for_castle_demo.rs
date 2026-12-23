@@ -37,7 +37,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - every table, vtable and constructor call is explicit; the class name
-/// is `// inferred:` from the `KoopaShip` BRRES loaded by [`fn_806bfb80`].
+/// is `// inferred:` from the `KoopaShip` BRRES loaded by [`load_koopa_ship_model_806bfb80`].
 pub unsafe fn da_koopa_ship_for_castle_demo_da_koopa_ship_for_castle_demo_c(actor: usize) {
     // observed: 0x802DCD64 saves the callee-saved registers and leaves the
     // incoming object pointer in r3; the C uses that value as `iVar1`.
@@ -179,7 +179,7 @@ pub unsafe fn da_koopa_ship_for_castle_demo_da_koopa_ship_for_castle_demo_c(acto
 ///
 /// # Confidence
 /// high - all three resource strings and every constructor call are explicit.
-pub unsafe fn fn_806bfb80(actor: usize) {
+pub unsafe fn load_koopa_ship_model_806bfb80(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaKoopaShipForCastleDemo::OFFSET_ALLOCATOR,
@@ -247,7 +247,7 @@ pub unsafe fn fn_806bfb80(actor: usize) {
 ///
 /// # Confidence
 /// high - the construction and the three angle stores are explicit.
-pub unsafe fn fn_806bfd50(actor: usize) {
+pub unsafe fn build_koopa_ship_matrix_806bfd50(actor: usize) {
     let position = actor + DBaseActor::OFFSET_MATRIX;
     call_f32x3_u32(
         0x801C_0BD0,
@@ -296,7 +296,7 @@ pub unsafe fn fn_806bfd50(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Refreshes the model matrix through [`fn_806bfd50`], looks
+/// Refreshes the model matrix through [`build_koopa_ship_matrix_806bfd50`], looks
 /// `s_Position_Peach_807f748c` up in the model's animation, and copies the
 /// named bone into `+0x8E0`.
 ///
@@ -307,10 +307,10 @@ pub unsafe fn fn_806bfd50(actor: usize) {
 /// high - the name string and the destination offset are explicit. The
 /// receiver of `0x806BFD50` is dropped in the C; the instruction stream passes
 /// `r31` (this actor) in `r3`.
-pub unsafe fn fn_806bfdf0(actor: usize) {
+pub unsafe fn copy_peach_bone_matrix_806bfdf0(actor: usize) {
     // observed: 0x806BFE04 passes r31 (the receiver) in r3; the C prints no
     // argument for this call.
-    platform::in_frame(crate::platform::rel(0x806B_FD50u32), || fn_806bfd50(actor));
+    platform::in_frame(crate::platform::rel(0x806B_FD50u32), || build_koopa_ship_matrix_806bfd50(actor));
 
     let mut name = crate::platform::GuestLocal::new( [0u32; 5]);
     name[0] = abi_call1!(0x8016_8400, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL);
@@ -349,7 +349,7 @@ pub unsafe fn fn_806bfdf0(actor: usize) {
 /// # Confidence
 /// high - both loops and every seed word are explicit; the class is
 /// `// inferred:` from the offsets shared with the wave-24 jump actor.
-pub unsafe fn fn_806bff00(actor: usize) {
+pub unsafe fn init_ship_callback_arrays_806bff00(actor: usize) {
     // observed: 0x802DCD74 saves the callee-saved registers and leaves the
     // incoming object pointer in r3.
     DBaseActor::at(actor).angle().set_y(0x900);
@@ -417,7 +417,7 @@ pub unsafe fn fn_806bff00(actor: usize) {
 /// # Confidence
 /// high - the four identical loops, their counters and every seed word are
 /// explicit.
-pub unsafe fn fn_806c0010(actor: usize) {
+pub unsafe fn init_ship_callback_tables_806c0010(actor: usize) {
     let c88 = platform::read_u32(crate::platform::rel(0x807C_AE88));
     let c94 = platform::read_u32(crate::platform::rel(0x807C_AE94));
     let c98 = platform::read_u32(crate::platform::rel(0x807C_AE98));
@@ -540,7 +540,7 @@ pub unsafe fn fn_806c0010(actor: usize) {
 ///
 /// # Confidence
 /// high - the standard registered-state destructor shape is literal.
-pub unsafe fn fn_806c07d0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806c07d0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -571,9 +571,9 @@ pub unsafe fn fn_806c07d0(state: usize, free: i32) -> usize {
 /// `state` must be null or a live descriptor.
 ///
 /// # Confidence
-/// high - identical to [`fn_806c07d0`]; the two classes share the destructor
+/// high - identical to [`destroy_state_object_806c07d0`]; the two classes share the destructor
 /// shape and differ only in their (unrecorded) vtables.
-pub unsafe fn fn_806c0830(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806c0830(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -611,7 +611,7 @@ pub unsafe fn fn_806c0830(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the link offset and the virtual slot are literal; the five-fold
 /// unroll is a compiler artefact of the recursive tail.
-pub unsafe fn fn_806c0970(node: usize) -> usize {
+pub unsafe fn find_chain_node_806c0970(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -647,7 +647,7 @@ pub unsafe fn fn_806c0970(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper identities (`0x802E1C40` scan, `0x802E1AB4` compare) are
 /// inferred from the argument order, the rest of the body is literal.
-pub unsafe fn fn_806c0a50(object: usize, name: u32) -> bool {
+pub unsafe fn compare_object_name_806c0a50(object: usize, name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name as usize };
 
@@ -671,7 +671,7 @@ pub unsafe fn fn_806c0a50(object: usize, name: u32) -> bool {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806bf660() -> u32 {
+pub unsafe fn return_data_80377a04_806bf660() -> u32 {
     0x8037_7A04
 }
 
@@ -689,7 +689,7 @@ pub unsafe fn fn_806bf660() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806bf670() -> u32 {
+pub unsafe fn return_data_80377a04_806bf670() -> u32 {
     0x8037_7A04
 }
 
@@ -727,7 +727,7 @@ pub unsafe fn da_koopa_ship_for_castle_demo_c_class_init() -> usize {
 
 /// Copies the `Position_Jr` bone of the ship model into `+0x910`.
 ///
-/// The `Position_Peach` sibling is the already-translated [`fn_806bfdf0`]; this
+/// The `Position_Peach` sibling is the already-translated [`copy_peach_bone_matrix_806bfdf0`]; this
 /// one is the single-bone variant for the Junior boss.
 ///
 /// # Original
@@ -743,7 +743,7 @@ pub unsafe fn da_koopa_ship_for_castle_demo_c_class_init() -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Refreshes the model matrix through [`fn_806bfd50`], looks
+/// Refreshes the model matrix through [`build_koopa_ship_matrix_806bfd50`], looks
 /// `s_Position_Jr_807f749c` up in the model (`0x80168400` + `0x8023B200`) and
 /// copies the bone transform through `0x80168180` into `+0x910`.
 ///
@@ -753,11 +753,11 @@ pub unsafe fn da_koopa_ship_for_castle_demo_c_class_init() -> usize {
 /// # Confidence
 /// high - the name string `"Position_Jr"` at `0x807F749C`, the destination
 /// `+0x910` and the null-bone branch are explicit; the shape is identical to
-/// [`fn_806bfdf0`].
-pub unsafe fn fn_806bfe60(actor: usize) {
+/// [`copy_peach_bone_matrix_806bfdf0`].
+pub unsafe fn copy_jr_bone_matrix_806bfe60(actor: usize) {
     // observed: 0x806BFE74 passes r31 (the receiver) in r3; the C prints no
-    // argument for this call, exactly as in fn_806bfdf0.
-    platform::in_frame(crate::platform::rel(0x806B_FD50u32), || fn_806bfd50(actor));
+    // argument for this call, exactly as in copy_peach_bone_matrix_806bfdf0.
+    platform::in_frame(crate::platform::rel(0x806B_FD50u32), || build_koopa_ship_matrix_806bfd50(actor));
 
     let mut name = crate::platform::GuestLocal::new( [0u32; 5]);
     name[0] = abi_call1!(0x8016_8400, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL);

@@ -467,7 +467,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
 // Byte-for-byte the same shapes as the wave-47 `iron_ball` helpers: the two
 // constant producers return the same two data pointers (`0x80357BF4` and
 // `0x80358004`, in swapped order here), and the five unrolled `+0x30` probes
-// are the compiler's expansion of [`fn_80b18740`]'s loop.
+// are the compiler's expansion of [`s_f_state_virtual_id_da_en_unizoo_super_id`]'s loop.
 
 /// Registration/dispose callback for a state object: clears it and, when the mode is positive, runs
 /// the extra dispose call.
@@ -552,7 +552,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_unizoo_destruct(state: usize, mode: i32
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80b18640() -> u32 {
+pub unsafe fn return_data_80358004_80b18640() -> u32 {
     0x8035_8004
 }
 
@@ -574,7 +574,7 @@ pub unsafe fn fn_80b18640() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80b18650() -> u32 {
+pub unsafe fn return_data_80357bf4_80b18650() -> u32 {
     0x8035_7BF4
 }
 
@@ -601,7 +601,7 @@ pub unsafe fn fn_80b18650() -> u32 {
 /// # Confidence
 /// medium - the loop and the dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80b18740(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_unizoo_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;

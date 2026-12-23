@@ -139,7 +139,7 @@ pub unsafe fn da_wm_sink_ship_create_model(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `0x80817D9C..0x80817DB0` and `0x80832B9C`; calls [`fn_80600160`]
+/// Writes `0x80817D9C..0x80817DB0` and `0x80832B9C`; calls [`push_registry_node_80600160`]
 /// with node `0x80832B90`.
 ///
 /// # Safety
@@ -147,12 +147,12 @@ pub unsafe fn da_wm_sink_ship_create_model(actor: usize) {
 ///
 /// # Confidence
 /// medium - every store is explicit, but the class has no name string.
-pub unsafe fn fn_80779820() {
+pub unsafe fn register_class_object_80779820() {
     platform::write_u32(crate::platform::rel(0x8081_7D9C), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x8081_7DA8), platform::read_u32(crate::platform::rel(0x807C_F59C)));
     platform::write_u32(crate::platform::rel(0x8081_7DAC), platform::read_u32(crate::platform::rel(0x807C_F5A0)));
     platform::write_u32(crate::platform::rel(0x8081_7DB0), platform::read_u32(crate::platform::rel(0x807C_F5A4)));
-    fn_80600160(0, crate::platform::rel(0x8077_98B0), crate::platform::rel(0x8083_2B90));
+    push_registry_node_80600160(0, crate::platform::rel(0x8077_98B0), crate::platform::rel(0x8083_2B90));
     platform::write_u32(crate::platform::rel(0x8083_2B9C), platform::read_u32(0x8042_CF84));
 }
 

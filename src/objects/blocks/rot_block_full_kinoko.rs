@@ -33,7 +33,7 @@ use crate::game::layouts::{DaRotBlock, DaRotBlockFullKinoko, FBase};
 ///
 /// # Confidence
 /// high - every initialiser is explicit; `// inferred:` the `cube_kinoko`
-/// pairing comes from [`fn_8072d270`].
+/// pairing comes from [`load_full_kinoko_model_8072d270`].
 pub unsafe fn class_init_8072d1c0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x510) as usize;
     if actor != 0 {
@@ -90,7 +90,7 @@ pub unsafe fn class_init_8072d1c0() -> usize {
 ///
 /// # Confidence
 /// high - the pane table and priority are explicit.
-pub unsafe fn fn_8072d270(actor: usize, index: usize) {
+pub unsafe fn load_full_kinoko_model_8072d270(actor: usize, index: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x4E0,
@@ -149,7 +149,7 @@ pub unsafe fn fn_8072d270(actor: usize, index: usize) {
 ///
 /// # Confidence
 /// high - both unregister calls and all four fields are literal.
-pub unsafe fn fn_8072d450(object: usize, free: i32) -> usize {
+pub unsafe fn free_full_kinoko_8072d450(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_A340, object + 0x500, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, object + 0x4E0, 0xFFFF_FFFF);
@@ -178,7 +178,7 @@ pub unsafe fn fn_8072d450(object: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Writes the gravity returned by `0x80068CE0` or `0x80068D70`, loads the
-/// pane selected by `(actor + 4) >> 8 & 1` through [`fn_8072d270`], and applies
+/// pane selected by `(actor + 4) >> 8 & 1` through [`load_full_kinoko_model_8072d270`], and applies
 /// the matching `0x807CD558` scale pair via `0x800620F0`.
 ///
 /// # Safety
@@ -186,7 +186,7 @@ pub unsafe fn fn_8072d450(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the branch, the table and the two loads are literal.
-pub unsafe fn fn_8072d3b0(actor: usize) -> u32 {
+pub unsafe fn start_full_kinoko_8072d3b0(actor: usize) -> u32 {
     let manager = platform::read_u32(0x8042_9D48);
     let gravity = if DActor::at(actor).layer() == 0 {
         call_f32_1(0x8006_8CE0, manager)
@@ -199,7 +199,7 @@ pub unsafe fn fn_8072d3b0(actor: usize) -> u32 {
     if variant > 1 {
         variant = 1;
     }
-    crate::platform::in_frame(crate::platform::rel(0x8072_D270u32), || fn_8072d270(actor, variant as usize));
+    crate::platform::in_frame(crate::platform::rel(0x8072_D270u32), || load_full_kinoko_model_8072d270(actor, variant as usize));
     call_f32x2_u32(
         0x8006_20F0,
         platform::read_f32(crate::platform::rel(0x807C_D558) + variant as usize * 8),

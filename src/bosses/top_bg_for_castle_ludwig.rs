@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// high - vtable, offsets and both array descriptors are literal;
 /// `0x802DC9A0` is `// inferred:` to be the Metrowerks `__construct_array`
 /// helper from its `(ptr, ctor, dtor, size, count)` shape, the same reading
-/// already used by [`fn_806f52b0`].
+/// already used by [`construct_castle_ludwig_screen_806f52b0`].
 pub unsafe fn da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x8080_FF80));
@@ -115,9 +115,9 @@ pub unsafe fn da_top_bg_for_castle_ludwig_c_class_init() -> usize {
 /// None; the value is a constant.
 ///
 /// # Confidence
-/// medium - the constant is literal and matches [`fn_806f52a0`]; the record's
+/// medium - the constant is literal and matches [`return_data_80377a04_806f52a0`]; the record's
 /// role is `// unknown:`.
-pub unsafe fn fn_807429b0() -> u32 {
+pub unsafe fn return_data_80377a04_807429b0() -> u32 {
     0x8037_7A04
 }
 
@@ -145,7 +145,7 @@ pub unsafe fn fn_807429b0() -> u32 {
 /// # Confidence
 /// high - both strings, the accessor global and every call argument are
 /// literal.
-pub unsafe fn fn_80742b90(actor: usize) {
+pub unsafe fn load_bg_pane_80742b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaTopBGForCastleLudwig::OFFSET_ALLOCATOR,
@@ -203,7 +203,7 @@ pub unsafe fn fn_80742b90(actor: usize) {
 /// # Confidence
 /// high - the two vtable slots, both loop bounds and strides, and the constant
 /// return are literal.
-pub unsafe fn fn_80742ec0(actor: usize) -> u32 {
+pub unsafe fn release_bg_arrays_80742ec0(actor: usize) -> u32 {
     let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let release = platform::read_u32(interface + 0x10) as usize;
     abi_call1!(release, actor + DActorMultiState::OFFSET_STATE_MGR);
@@ -248,7 +248,7 @@ pub unsafe fn fn_80742ec0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three float reads and the three calls are literal.
-pub unsafe fn fn_80742f70(actor: usize) {
+pub unsafe fn write_world_transform_80742f70(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),
@@ -282,7 +282,7 @@ pub unsafe fn fn_80742f70(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same shape as [`fn_80742800`].
-pub unsafe fn fn_80743260(owner: usize, free: i32) -> usize {
+pub unsafe fn destroy_owner_80743260(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
         if free > 0 {
@@ -315,9 +315,9 @@ pub unsafe fn fn_80743260(owner: usize, free: i32) -> usize {
 /// vtable slot `+0x20`.
 ///
 /// # Confidence
-/// high - clone of [`fn_807227e0`]; the raw words differ only in the relative
+/// high - clone of [`compare_object_name_807227e0`]; the raw words differ only in the relative
 /// `bl` displacements to the same three helpers.
-pub unsafe fn fn_80743480(object: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_80743480(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1
@@ -362,7 +362,7 @@ pub unsafe fn fn_80743480(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - the five unrolled `lwz r3,0x30; lwz r12,0x0; lwz r12,0xc; bctrl`
 /// blocks and the tail recursion on `*(r31 + 0x30)` are literal.
-pub unsafe fn fn_807433a0(this: usize) -> usize {
+pub unsafe fn find_chain_node_807433a0(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let child = platform::read_u32(node + 0x30) as usize;
@@ -371,7 +371,7 @@ pub unsafe fn fn_807433a0(this: usize) -> usize {
         }
         node = child;
     }
-    platform::in_frame(crate::platform::rel(0x8074_33A0u32), || fn_807433a0(node))
+    platform::in_frame(crate::platform::rel(0x8074_33A0u32), || find_chain_node_807433a0(node))
 }
 
 /// Forwards both register arguments to the interface embedded at

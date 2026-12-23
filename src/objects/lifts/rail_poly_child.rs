@@ -146,7 +146,7 @@ pub unsafe fn fn_80aebb90(actor: usize, free: u32) -> usize {
 ///
 /// # Confidence
 /// high - the nested guards, the sub-object release and the free are literal.
-pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
+pub unsafe fn destroy_rail_poly_child_80aebbd0(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
@@ -156,7 +156,7 @@ pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
     actor
 }
 
-/// Second destructor copy; byte-identical to [`fn_80aebbd0`].
+/// Second destructor copy; byte-identical to [`destroy_rail_poly_child_80aebbd0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aebc30` at `0x80AEBC30` (100 bytes)
@@ -178,7 +178,7 @@ pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
 ///
 /// # Confidence
 /// high - the nested guards, the sub-object release and the free are literal.
-pub unsafe fn fn_80aebc30(actor: usize, free: u32) -> usize {
+pub unsafe fn destroy_rail_poly_child_80aebc30(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
@@ -225,7 +225,7 @@ pub unsafe fn fn_80aebc30(actor: usize, free: u32) -> usize {
 /// # Confidence
 /// medium - every store and the loop are literal; the latch/timer roles are
 /// inferred from the ordering of the block.
-pub unsafe fn fn_80aec610(actor: usize) {
+pub unsafe fn refresh_rail_poly_latches_80aec610(actor: usize) {
     DaEnRailPolyChild::at(actor).set_latch_dirty(0);
     if DaEnRailPolyChild::at(actor).latch_enabled() == 0 {
         return;
@@ -417,7 +417,7 @@ pub unsafe fn execute_state_move_80aec8e0(actor: usize) {
 /// descriptor stores are literal, but `0x8023D170`, `0x8023DC10` and the
 /// functor `0x802F8FF0` are unledgered `main.dol` symbols, so what the 8-byte
 /// descriptor means is not established.
-pub unsafe fn fn_80aec4e0(rec: usize) {
+pub unsafe fn rebuild_rail_poly_child_records_80aec4e0(rec: usize) {
     let mut iterator = crate::platform::GuestLocal::new( call1(0x8016_8400, rec as u32));
     let mut index: u32 = 0;
 
@@ -609,7 +609,7 @@ pub unsafe fn fn_80aecd10(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the 22 words are rank 1's body at base `0x80AECF00`; both branch
 /// targets (`0x80AECF3C`) and both callees are literal.
-pub unsafe fn fn_80aecf00(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_rail_poly_ice_80aecf00(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {

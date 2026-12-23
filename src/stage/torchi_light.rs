@@ -395,7 +395,7 @@ pub unsafe fn torchi_light_rebuild_model_transform(this: usize) {
     );
 
     // observed: 0x801C0BD0 builds a 48-byte 3x4 transform at its pointer from
-    // the three float arguments (see fn_80650d40 for the same prototype).
+    // the three float arguments (see set_big_shell_part_transform_80650d40 for the same prototype).
     let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 12]);
     call_f32x3_u32(
         0x801C_0BD0,

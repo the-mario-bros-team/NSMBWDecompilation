@@ -63,7 +63,7 @@ pub unsafe fn initialize_state_move_806dc7e0(this: usize) {
 /// # Side effects
 /// Sums the two steering bytes into a step, clamps it to `-0x7F..0x7F`, adds it
 /// to the heading, arrests and halves the step at the `+0x4A0` limit, and - when
-/// [`fn_806dc660`] reports no contact - sets a step of `0..0xF` to `0x10` and a step of
+/// [`choose_lift_seesaw_steer_806dc660`] reports no contact - sets a step of `0..0xF` to `0x10` and a step of
 /// `-0xF..-1` to `-0x10` inside the `-0x3FF..0x3FF` heading window or latches a `-1`/`-2`/`1`/`2` direction
 /// byte into `+0x4A4`. Stores the step in `+0x4A5` and the heading in `+0x104`;
 /// when `+0x49C` is set and no pad input is active it switches to `0x8082DC68`.
@@ -94,7 +94,7 @@ pub unsafe fn execute_state_move_806dc850(this: usize) {
         heading = -limit;
     }
 
-    if fn_806dc660(this) == 0 {
+    if choose_lift_seesaw_steer_806dc660(this) == 0 {
         let mut direction = 0i8;
         if (heading as u32).wrapping_add(0x3FF) < 0x7FF {
             if (step as u32).wrapping_add(0xF) < 0xF {
@@ -150,7 +150,7 @@ pub unsafe fn execute_state_move_806dc850(this: usize) {
 /// # Confidence
 /// high - the position, the heading, both matrix helpers and the virtual slot are
 /// literal.
-pub unsafe fn fn_806dc9e0(this: usize) {
+pub unsafe fn rebuild_lift_seesaw_matrix_806dc9e0(this: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(this).pos().x(),
@@ -182,14 +182,14 @@ pub unsafe fn fn_806dc9e0(this: usize) {
 ///
 /// # Side effects
 /// Calls `0x8015F800(this, 0)` when non-null and `0x802B9280(this)` when
-/// `free > 0`; byte-identical to [`fn_806d90e0`].
+/// `free > 0`; byte-identical to [`destroy_ride_move_actor_806d90e0`].
 ///
 /// # Safety
 /// `this` must be a live object of this family.
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806dccc0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_seesaw_copy_806dccc0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -280,7 +280,7 @@ pub unsafe fn fn_806dce10(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both strings, the pane name and the whole call sequence are literal.
-pub unsafe fn fn_806dc5b0(this: usize) {
+pub unsafe fn load_lift_seesaw_model_806dc5b0(this: usize) {
     abi_call5!(
         0x8006_90C0,
         this + 0x3D0,
@@ -339,7 +339,7 @@ pub unsafe fn fn_806dc5b0(this: usize) {
 /// # Confidence
 /// medium - every branch, threshold and store is literal; the two thresholds are
 /// `// inferred:` as near/far distances and the vote meaning is `// inferred:`.
-pub unsafe fn fn_806dc660(this: usize) -> i32 {
+pub unsafe fn choose_lift_seesaw_steer_806dc660(this: usize) -> i32 {
     let mut seen = 0i32;
     let mut vote = 0i32;
 

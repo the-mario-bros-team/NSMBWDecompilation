@@ -81,7 +81,7 @@ pub unsafe fn da_wm_stop_ctor(actor: usize) -> usize {
 /// # Confidence
 /// high - both strings are read from the REL (`0x80818150` = `cobStop`,
 /// `0x80818140` = `g3d/model.brres`), and the call sequence matches the
-/// already translated `fn_80650e60`.
+/// already translated `load_big_shell_model_parts_80650e60`.
 pub unsafe fn da_wm_stop_create_model(this: usize) {
     // unknown: 0x800690C0 constructs a resource accessor; G_GAME_HEAP is a
     // main.dol allocator/arena handle, 0x20 the alignment.

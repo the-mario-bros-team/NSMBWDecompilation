@@ -1195,7 +1195,7 @@ pub unsafe fn fn_80a8e240(actor: usize) {
 /// `state` must be a live state object or null.
 ///
 /// # Confidence
-/// high - the body is identical to [`fn_80a8b8d0`].
+/// high - the body is identical to [`delete_ivy_state_80a8b8d0`].
 pub unsafe fn s_f_state_virtual_id_da_en_jelly_fish_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -1257,7 +1257,7 @@ pub unsafe fn fn_80a8e870(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - a single `li`/`blr` body.
-pub unsafe fn fn_80a8e8d0() -> u32 {
+pub unsafe fn return_data_80358004_80a8e8d0() -> u32 {
     0x8035_8004
 }
 
@@ -1280,7 +1280,7 @@ pub unsafe fn fn_80a8e8d0() -> u32 {
 ///
 /// # Confidence
 /// high - a single `li`/`blr` body.
-pub unsafe fn fn_80a8e8e0() -> u32 {
+pub unsafe fn return_data_80357bf4_80a8e8e0() -> u32 {
     0x8035_7BF4
 }
 

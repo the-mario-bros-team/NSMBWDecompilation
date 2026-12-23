@@ -34,7 +34,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaLiftDownOn, FBase};
 ///
 /// # Confidence
 /// high - the allocation size, both vtable stores and every constructor call
-/// are explicit. The class name is `// inferred:` from [`fn_806c9100`].
+/// are explicit. The class name is `// inferred:` from [`load_lift_down_on_model_806c9100`].
 pub unsafe fn class_init_806c9080() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4F0) as usize;
     if object != 0 {
@@ -61,7 +61,7 @@ pub unsafe fn class_init_806c9080() -> usize {
 /// # Arguments
 /// * `actor` - live lift actor (heap allocator, resource file and model).
 /// * `name` - ResMdl name (`lift_zen_yogan_down_S`/`_M`/`_L`), passed by
-///   [`fn_806c91b0`] from the table at `0x807CB188`.
+///   [`init_lift_down_on_variant_806c91b0`] from the table at `0x807CB188`.
 ///
 /// # Returns
 /// Nothing.
@@ -77,7 +77,7 @@ pub unsafe fn class_init_806c9080() -> usize {
 ///
 /// # Confidence
 /// high - the three strings and every call are explicit.
-pub unsafe fn fn_806c9100(actor: usize, name: u32) {
+pub unsafe fn load_lift_down_on_model_806c9100(actor: usize, name: u32) {
     let lift = DaLiftDownOn::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -124,7 +124,7 @@ pub unsafe fn fn_806c9100(actor: usize, name: u32) {
 ///
 /// # Side effects
 /// Sets the scale to `1.0`, loads the variant model through
-/// [`fn_806c9100`], writes the visible offset (96, -56) and size (192, 176),
+/// [`load_lift_down_on_model_806c9100`], writes the visible offset (96, -56) and size (192, 176),
 /// sets the centre offset (8 * s, -72, 0), builds the seven-word probe
 /// (`0, 0, 16 * class, -144`, then three handler pointers installed by
 /// `0x800454C0` at `+0x10..+0x18`) and registers it with `0x8007FB10`, then
@@ -137,7 +137,7 @@ pub unsafe fn fn_806c9100(actor: usize, name: u32) {
 /// medium - all stores and calls are explicit, but `0x800454C0` and
 /// `0x8007FB10` have no recovered prototype and the C renders the two
 /// integer-to-double conversions through `CONCAT44`.
-pub unsafe fn fn_806c91b0(actor: usize) {
+pub unsafe fn init_lift_down_on_variant_806c91b0(actor: usize) {
     // Single-precision constants at 0x807CB1A0..0x807CB1C8 in the data
     // section: 1.0, 16.0, 96.0, -96.0, 192.0, -192.0, 8.0, -8.0, 0.0, 0.0
     // and the 2^52 bias used by the integer-to-double conversion.
@@ -153,7 +153,7 @@ pub unsafe fn fn_806c91b0(actor: usize) {
 
     // 8-byte variant records: { ResMdl name pointer, size-class byte }.
     let name = platform::read_u32(crate::platform::rel(0x807C_B188) + variant as usize * 8);
-    crate::platform::in_frame(crate::platform::rel(0x806C_9100u32), || fn_806c9100(actor, name));
+    crate::platform::in_frame(crate::platform::rel(0x806C_9100u32), || load_lift_down_on_model_806c9100(actor, name));
     let scale = platform::read_u8(crate::platform::rel(0x807C_B18C) + variant as usize * 8) as f64;
 
     let visible_offset = DActor::at(actor).visible_offset();

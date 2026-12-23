@@ -19,7 +19,7 @@ use crate::game::layouts::{DaEnCoinFloorBase, DaEnCoinFloorFound, DaEnCoinFloorO
 /// `0x80A43660(actor)` searches class `0x261` for a matching marker byte at
 /// `+0x912`. If found, `0x80A436C0(actor, target)` decides whether the target
 /// is usable: a zero result calls `0x80162510(actor)` (retire), otherwise the
-/// model is updated with `0x80A43810`, [`fn_80a43910`] runs and the class
+/// model is updated with `0x80A43810`, [`place_floor_coin_model_80a43910`] runs and the class
 /// state switches through `+0xD4` to `0x80B70BA8`.
 ///
 /// # Original
@@ -52,7 +52,7 @@ pub unsafe fn execute_state_floor_search(actor: usize) {
         call1(0x8016_2510, actor as u32);
     } else {
         call1(crate::platform::rel(0x80A4_3810), actor as u32);
-        crate::platform::in_frame(crate::platform::rel(0x80A4_3910u32), || fn_80a43910(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A4_3910u32), || place_floor_coin_model_80a43910(actor));
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -67,7 +67,7 @@ pub unsafe fn execute_state_floor_search(actor: usize) {
 /// `0x8007F950`/`0x8007FDA0` bracket the model update at `+0x534`,
 /// `0x80A43810` recomputes the `+0x8D0` transform, and `0x80036A70` asks the
 /// scene whether the coin is over a valid cell. When it is, `0x800777B0`
-/// submits the quantised grid coordinates; [`fn_80a43910`] commits the model
+/// submits the quantised grid coordinates; [`place_floor_coin_model_80a43910`] commits the model
 /// position last.
 ///
 /// # Original
@@ -103,7 +103,7 @@ pub unsafe fn execute_state_angle_move(actor: usize) {
     }
 
     call1(0x8007_FDA0, (actor + 0x534) as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A4_3910u32), || fn_80a43910(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A4_3910u32), || place_floor_coin_model_80a43910(actor));
 }
 
 
@@ -208,7 +208,7 @@ pub unsafe fn class_init_80a432d0() -> usize {
 ///
 /// The model block receives `x - 0x80B2C70C`, `-(z + 0x80B2C70C)` and `y`
 /// through `0x800146B0`, then the yaw `-*(i16 *)(+0x104)` through
-/// `0x800146F0`. This is the same pair used by [`fn_80a426f0`] for the
+/// `0x800146F0`. This is the same pair used by [`place_coin_model_80a426f0`] for the
 /// `+0x698` block.
 ///
 /// # Original
@@ -227,7 +227,7 @@ pub unsafe fn class_init_80a432d0() -> usize {
 ///
 /// # Confidence
 /// high - both calls and every arithmetic term are explicit.
-pub unsafe fn fn_80a43910(actor: usize) {
+pub unsafe fn place_floor_coin_model_80a43910(actor: usize) {
     call4_f64x3(
         0x8001_46B0,
         (DBaseActor::at(actor).pos().x() - read_f32(crate::platform::rel(0x80B2_C70C))) as f64,
@@ -303,7 +303,7 @@ pub unsafe fn fn_80a435c0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop, the byte compare and the two exits are literal.
-pub unsafe fn fn_80a43660(actor: usize) -> usize {
+pub unsafe fn find_matching_floor_80a43660(actor: usize) -> usize {
     let mut index = 0u32;
     loop {
         let found = call2(FN_80162D50, 0x261, index);
@@ -344,7 +344,7 @@ pub unsafe fn fn_80a43660(actor: usize) -> usize {
 /// high - the guard, the two calls, the `bgt` and the saved-register return are
 /// literal; the 22 words match the ledgered `fn_80a1f390` once the branch
 /// displacements are normalised.
-pub unsafe fn fn_80a43dc0(this: usize, free_count: i32) -> usize {
+pub unsafe fn delete_floor_coin_80a43dc0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {
@@ -386,7 +386,7 @@ pub unsafe fn fn_80a43dc0(this: usize, free_count: i32) -> usize {
 /// # Confidence
 /// high - both `subfic`/`extsh` conversions, the two `psq_l` angle loads, the
 /// `fneg` of the y term and the inverted return are literal.
-pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
+pub unsafe fn project_floor_coin_80a436c0(this: usize, other: usize) -> u32 {
     // observed: `subfic r0,r0,0x4000` then `extsh`.
     let angle = 0x4000u16.wrapping_sub(DaEnCoinFloor::at(this).unk_910() as u16);
     DaEnCoinFloor::at(this).set_unk_900(ActUnk80a432d0Other::at(other).unk_0());
@@ -448,7 +448,7 @@ pub unsafe fn fn_80a436c0(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the id test, the `+0x4000` arithmetic and both trig calls are literal
 /// in the export; the z copy is a raw 32-bit store.
-pub unsafe fn fn_80a43810(this: usize) {
+pub unsafe fn place_coin_behind_sub_80a43810(this: usize) {
     let sub = call1(W141_FN_80162D00, DaEnCoinFloor::at(this).unk_900()) as usize;
     if sub == 0 {
         let _ = call2(W140_FN_80064D10, this as u32, 0);

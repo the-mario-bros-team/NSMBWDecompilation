@@ -100,7 +100,7 @@ pub unsafe fn da_jr_clown_for_jr_c_demo_c_class_init() -> usize {
 /// arguments are literal; the two vector arguments start at different stack
 /// slots in the export, which is kept as printed, and `0x800757B0`'s second
 /// argument role stays `// unknown:`.
-pub unsafe fn fn_806a1850(actor: usize) {
+pub unsafe fn spawn_landsmoke_burst_806a1850(actor: usize) {
     // observed: six adjacent stack slots, indexed 0 = lowest address.
     let mut block = crate::platform::GuestLocal::new( [0u32; 6]);
     block[5] = DBaseActor::at(actor).pos().z().to_bits();
@@ -150,7 +150,7 @@ pub unsafe fn fn_806a1850(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the returned pointer are literal.
-pub unsafe fn fn_806a1f40(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806a1f40(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -188,7 +188,7 @@ pub unsafe fn fn_806a1fa0() -> u32 {
 /// Walks at most five `+0x30` child links and returns the last node that failed
 /// the child probe.
 ///
-/// Second instantiation of the walk written as [`fn_806a13c0`]; the body, the
+/// Second instantiation of the walk written as [`find_ancestor_with_child_806a13c0`]; the body, the
 /// five-level unrolling and the recursive tail are identical.
 ///
 /// # Original
@@ -209,9 +209,9 @@ pub unsafe fn fn_806a1fa0() -> u32 {
 /// Every node must be a live object whose first word is a valid vtable.
 ///
 /// # Confidence
-/// medium - same reason as [`fn_806a13c0`]: the receiver of the `+0xC` call is
+/// medium - same reason as [`find_ancestor_with_child_806a13c0`]: the receiver of the `+0xC` call is
 /// dropped by the export and the probe's meaning is unknown.
-pub unsafe fn fn_806a2090(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_806a2090(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
@@ -222,12 +222,12 @@ pub unsafe fn fn_806a2090(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806A_2090u32), || fn_806a2090(current))
+    platform::in_frame(crate::platform::rel(0x806A_2090u32), || find_ancestor_with_child_806a2090(current))
 }
 
 /// Compares the object's name with `name` after trimming both at the first `:`.
 ///
-/// Second instantiation of the compare written as [`fn_806a14a0`].
+/// Second instantiation of the compare written as [`compare_name_suffix_806a14a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a2170` at `0x806A2170` (136 bytes)
@@ -250,7 +250,7 @@ pub unsafe fn fn_806a2090(node: usize) -> usize {
 /// # Confidence
 /// medium - both library helpers are identified only by argument shape and the
 /// export keeps `strchr + 1` even when `strchr` returned null.
-pub unsafe fn fn_806a2170(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_name_suffix_806a2170(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;

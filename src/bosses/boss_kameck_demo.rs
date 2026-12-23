@@ -66,7 +66,7 @@ pub unsafe fn da_boss_kameck_demo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_8065b160(object: usize, free: i32) -> usize {
+pub unsafe fn release_heap_object_8065b160(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -98,8 +98,8 @@ pub unsafe fn fn_8065b160(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal; only the eight bytes of
-/// alignment padding separate it from [`fn_8065b160`].
-pub unsafe fn fn_8065b1c0(object: usize, free: i32) -> usize {
+/// alignment padding separate it from [`release_heap_object_8065b160`].
+pub unsafe fn release_heap_object_8065b1c0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -130,7 +130,7 @@ pub unsafe fn fn_8065b1c0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is the literal `return 0x80352730`.
-pub unsafe fn fn_8065b220() -> u32 {
+pub unsafe fn return_data_80352730_8065b220() -> u32 {
     0x8035_2730
 }
 
@@ -145,7 +145,7 @@ pub unsafe fn fn_8065b220() -> u32 {
 /// None.
 ///
 /// # Returns
-/// `0x803526B0`, the sibling of [`fn_8065b220`]'s pointer.
+/// `0x803526B0`, the sibling of [`return_data_80352730_8065b220`]'s pointer.
 ///
 /// # Side effects
 /// None.
@@ -155,7 +155,7 @@ pub unsafe fn fn_8065b220() -> u32 {
 ///
 /// # Confidence
 /// high - the body is the literal `return 0x803526b0`.
-pub unsafe fn fn_8065b230() -> u32 {
+pub unsafe fn return_data_803526b0_8065b230() -> u32 {
     0x8035_26B0
 }
 
@@ -185,7 +185,7 @@ pub unsafe fn fn_8065b230() -> u32 {
 /// medium - the C unrolls five probes and then recurses, which the body folds
 /// into one loop; the probe slot and the field offset are literal, the meaning of
 /// the answer is `// unknown:`.
-pub unsafe fn fn_8065b320(object: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_8065b320(object: usize) -> usize {
     let mut current = object;
     loop {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -221,7 +221,7 @@ pub unsafe fn fn_8065b320(object: usize) -> usize {
 /// medium - the C calls three unprototyped helpers; `0x802E1C40` with `':'` and
 /// `0x802E1AB4` are `// inferred:` from their argument shapes (`strchr` and
 /// `strcmp`). A missing colon makes the C compare from `1`, which is preserved.
-pub unsafe fn fn_8065b400(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_8065b400(object: usize, name: usize) -> bool {
     let mut wanted = name;
     let colon = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if colon != 0 {

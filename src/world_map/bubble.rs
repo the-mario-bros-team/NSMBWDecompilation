@@ -1,7 +1,7 @@
 //! `daWmBubble_c`: the floating bubble of the world map with its ring of small
 //! bubbles, 17 functions.
 //!
-//! Start at [`fn_8075cef0`] (it starts the actor and loads its model). The
+//! Start at [`start_bubble_actor_8075cef0`] (it starts the actor and loads its model). The
 //! fields are typed by the [`DaWmBubble`] view of guest memory
 //! (`layouts/worldmap/daWmBubble_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -140,7 +140,7 @@ pub unsafe fn da_wm_bubble_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two vtable words and the sub-object calls are literal.
-pub unsafe fn fn_8075ccb0(slot: usize) -> usize {
+pub unsafe fn construct_bubble_ring_record_8075ccb0(slot: usize) -> usize {
     abi_call1!(MDL_CT, slot + 0x10);
     Rec8075ccb0Slot::at(slot).set_unk_50(0x8032_95D8);
     Rec8075ccb0Slot::at(slot).set_unk_54(0);
@@ -173,11 +173,11 @@ pub unsafe fn fn_8075ccb0(slot: usize) -> usize {
 /// frees the record.
 ///
 /// # Safety
-/// A non-null `slot` must be a record previously built by [`fn_8075ccb0`].
+/// A non-null `slot` must be a record previously built by [`construct_bubble_ring_record_8075ccb0`].
 ///
 /// # Confidence
 /// high - the null guard, both releases and the flag test are literal.
-pub unsafe fn fn_8075cd20(slot: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_bubble_ring_record_8075cd20(slot: usize, free_flag: i32) -> usize {
     if slot != 0 {
         abi_call2!(ANM_TEX_SRT_DT, slot + 0x50, 0xFFFF_FFFF);
         abi_call2!(MDL_DT, slot + 0x10, 0xFFFF_FFFF);
@@ -204,7 +204,7 @@ pub unsafe fn fn_8075cd20(slot: usize, free_flag: i32) -> usize {
 /// # Side effects
 /// Runs [`da_wm_bubble_create_model`] (the `bubble` model loader), copies the position into
 /// the anchor at `+0x3A0` and the previous-position block at `+0x128`, runs
-/// [`fn_8075cff0`], allocates the 0x40-byte effect record at `+0x3B4`
+/// [`place_bubble_on_player_8075cff0`], allocates the 0x40-byte effect record at `+0x3B4`
 /// (`0x802B9210`, vtable `0x80814A34`), attaches the interface to node
 /// `+0x1AC`, runs `FUN_8075D5C0` by address and resets the three surface
 /// blocks.
@@ -216,7 +216,7 @@ pub unsafe fn fn_8075cd20(slot: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// medium - the allocation, the record fields and the loop are literal;
 /// `FUN_8075D5C0` is a GQR-damaged export and is called by address only.
-pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
+pub unsafe fn start_bubble_actor_8075cef0(actor: usize) -> u32 {
     let bubble = DaWmBubble::at(actor);
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -224,7 +224,7 @@ pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
     bubble.set_unk_3a0(body.pos().x());
     bubble.set_unk_3a4(body.pos().y());
     bubble.set_unk_3a8(body.pos().z());
-    crate::platform::in_frame(crate::platform::rel(0x8075_CFF0u32), || fn_8075cff0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_CFF0u32), || place_bubble_on_player_8075cff0(actor));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
@@ -266,11 +266,11 @@ pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `+0x398` through [`fn_8075da00`], sets the scale from `0x8081479C`,
+/// Clears `+0x398` through [`set_unk_398_8075da00`], sets the scale from `0x8081479C`,
 /// and for variants `1`/`2` republishes the flags word with the low byte from
 /// `0x80832610`, copies the player position from `0x8042A1A0`, raises `+0xB0`
 /// by `0x807CEC48` and, for variant `1`, shifts `+0xAC` by `0x807CEC50` in the
-/// player's facing direction. Finishes with [`fn_8075da30`].
+/// player's facing direction. Finishes with [`enter_bubble_pop_state_8075da30`].
 ///
 /// # Safety
 /// `actor` must be live and `0x8042A1A0` must hold the current player actor.
@@ -278,10 +278,10 @@ pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the variant tests, the flag mask, both position writes and the facing
 /// branch are literal.
-pub unsafe fn fn_8075cff0(actor: usize) {
+pub unsafe fn place_bubble_on_player_8075cff0(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
-    fn_8075da00(actor);
+    set_unk_398_8075da00(actor);
     let scale = platform::read_u32(crate::platform::rel(0x8081_479C));
     body.scale().set_x(f32::from_bits(scale));
     body.scale().set_y(f32::from_bits(scale));
@@ -306,7 +306,7 @@ pub unsafe fn fn_8075cff0(actor: usize) {
                 body.pos().set_x(x + side);
             }
         }
-        crate::platform::in_frame(crate::platform::rel(0x8075_DA30u32), || fn_8075da30(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8075_DA30u32), || enter_bubble_pop_state_8075da30(actor));
     }
 }
 
@@ -504,9 +504,9 @@ pub unsafe fn da_wm_bubble_create_model(actor: usize) {
 ///
 /// # Confidence
 /// high - a single literal store. The C never shows the argument at the call
-/// sites inside [`fn_8075cff0`]; the callee reads `r3`, which still holds the
+/// sites inside [`place_bubble_on_player_8075cff0`]; the callee reads `r3`, which still holds the
 /// caller's `this`.
-pub unsafe fn fn_8075da00(actor: usize) {
+pub unsafe fn set_unk_398_8075da00(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     bubble.set_unk_398(0);
 }
@@ -538,7 +538,7 @@ pub unsafe fn fn_8075da00(actor: usize) {
 /// medium - the variant guard, the table stride and the two state stores are
 /// literal; the eight-argument spawn prototype and the meaning of the first
 /// three floats are inferred from the call shape.
-pub unsafe fn fn_8075da30(actor: usize) {
+pub unsafe fn enter_bubble_pop_state_8075da30(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -583,7 +583,7 @@ pub unsafe fn fn_8075da30(actor: usize) {
 ///
 /// # Side effects
 /// Sets `+0x398 = 1`, clears `+0x3AC`, re-derives the position with
-/// [`fn_8075df70`], then spawns through `0x800F69F0` using the per-variant
+/// [`rebuild_bubble_position_8075df70`], then spawns through `0x800F69F0` using the per-variant
 /// record at `0x808147E0` (0x2C-byte stride: two s16 counts, four floats). The
 /// second and third float are swapped when the actor sits below its own
 /// reference height. Ends by clearing `+0x3B0` and reloading `+0x39C` from
@@ -595,13 +595,13 @@ pub unsafe fn fn_8075da30(actor: usize) {
 /// # Confidence
 /// medium - the record layout, the swap branch and both stores are literal; the
 /// spawn prototype is inferred from the call shape.
-pub unsafe fn fn_8075dc40(actor: usize) {
+pub unsafe fn enter_bubble_attached_state_8075dc40(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     bubble.set_unk_398(1);
     bubble.set_unk_3ac(0);
-    fn_8075df70(actor);
+    rebuild_bubble_position_8075df70(actor);
     let record = crate::platform::rel(0x8081_47E0) + (fbase.params() & 0xFF) as usize * 0x2C;
     let scale = platform::read_f32(crate::platform::rel(0x8081_479C));
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -667,11 +667,11 @@ pub unsafe fn fn_8075dc40(actor: usize) {
 /// # Side effects
 /// When `0x800F6AB0` reports the spawn finished, toggles `+0x3AD` (the C stores
 /// `countLeadingZeros(byte) >> 5`, i.e. `byte == 0`) and re-enters the attached
-/// state through [`fn_8075dc40`]. Then, depending on whether the actor is
+/// state through [`enter_bubble_attached_state_8075dc40`]. Then, depending on whether the actor is
 /// already scaled up, emits the `0x11`/`0x5E` or the `0x11`/`0x5F` effect pair
 /// through `0x80103390` / `0x80105240`, grows `+0x3B0` by `0x808147BA` clamped
-/// to `0x8000`, decrements `+0x39C` (re-bubbling through [`fn_8075e430`] when
-/// it reaches zero) and finally runs [`fn_8075e010`].
+/// to `0x8000`, decrements `+0x39C` (re-bubbling through [`push_bubble_ring_position_8075e430`] when
+/// it reaches zero) and finally runs [`detect_player_in_bubble_box_8075e010`].
 ///
 /// # Safety
 /// `actor` must be live and both effect managers `0x8042A26C`/`0x8042A27C`
@@ -680,7 +680,7 @@ pub unsafe fn fn_8075dc40(actor: usize) {
 /// # Confidence
 /// medium - every guard, constant and store is literal; the effect ids and the
 /// two manager pointers are recorded by address only.
-pub unsafe fn fn_8075dd60(actor: usize) {
+pub unsafe fn update_bubble_frame_8075dd60(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     if platform::call1(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, actor as u32) != 0 {
@@ -688,7 +688,7 @@ pub unsafe fn fn_8075dd60(actor: usize) {
         // observed: the C stores `countLeadingZeros(byte) >> 5`, which is 1 for
         // a zero byte and 0 otherwise.
         bubble.set_unk_3ad(if attached == 0 { 1 } else { 0 });
-        crate::platform::in_frame(crate::platform::rel(0x8075_DC40u32), || fn_8075dc40(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8075_DC40u32), || enter_bubble_attached_state_8075dc40(actor));
     }
     let rise = platform::read_f32(crate::platform::rel(0x8081_4798));
     if platform::read_f32(crate::platform::rel(0x807C_EC4C)) <= body.speed().y() {
@@ -734,12 +734,12 @@ pub unsafe fn fn_8075dd60(actor: usize) {
         }
     }
     if bubble.unk_39c() < 1 {
-        crate::platform::in_frame(crate::platform::rel(0x8075_E430u32), || fn_8075e430(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8075_E430u32), || push_bubble_ring_position_8075e430(actor));
         bubble.set_unk_39c(platform::read_u16(crate::platform::rel(0x8081_47BE)) as i16 as i32);
     } else {
         bubble.set_unk_39c(bubble.unk_39c() - 1);
     }
-    crate::platform::in_frame(crate::platform::rel(0x8075_E010u32), || fn_8075e010(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8075_E010u32), || detect_player_in_bubble_box_8075e010(actor));
 }
 
 /// Enters the bubble actor's "popped" state and emits both pop effects.
@@ -764,7 +764,7 @@ pub unsafe fn fn_8075dd60(actor: usize) {
 ///
 /// # Confidence
 /// high - both ids, the manager pointer and the final state store are literal.
-pub unsafe fn fn_8075def0(actor: usize) {
+pub unsafe fn enter_bubble_popped_state_8075def0(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     bubble.set_unk_398(3);
@@ -811,9 +811,9 @@ pub unsafe fn fn_8075def0(actor: usize) {
 ///
 /// # Confidence
 /// high - the six table offsets and the three sums are literal. The C never
-/// shows the argument at the call site inside [`fn_8075dc40`]; the callee reads
+/// shows the argument at the call site inside [`enter_bubble_attached_state_8075dc40`]; the callee reads
 /// `r3`, which still holds the caller's `this`.
-pub unsafe fn fn_8075df70(actor: usize) {
+pub unsafe fn rebuild_bubble_position_8075df70(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -847,14 +847,14 @@ pub unsafe fn fn_8075df70(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs at most once per latch. When [`fn_8075e170`] reports the actor inside
+/// Runs at most once per latch. When [`test_actor_in_box_8075e170`] reports the actor inside
 /// the box at `0x80832618`, the player's `+0x18C` byte is set and the player is
 /// strictly above the bubble, sets `+0x3AC`. Then, if `0x80101090` reports "no
 /// current player", spawns effect `0xF` at the midpoint of both positions
 /// scaled by `0x807CECA4`, publishes the low flag byte into `0x80832610` and
 /// calls `0x801016B0(0x8042A1AC, 0x28, 0, 0, 0x80)`; otherwise it flags the
 /// player with `0x80101230(player, 1)` and re-enters the attached state through
-/// [`fn_8075def0`].
+/// [`enter_bubble_popped_state_8075def0`].
 ///
 /// # Safety
 /// `actor` must be live, `0x8042A1A0` must hold the current player and the
@@ -863,7 +863,7 @@ pub unsafe fn fn_8075df70(actor: usize) {
 /// # Confidence
 /// medium - every guard and store is literal; the roles of `0x80101090` and
 /// `0x80101230` are inferred from their surrounding conditions.
-pub unsafe fn fn_8075e010(actor: usize) {
+pub unsafe fn detect_player_in_bubble_box_8075e010(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -871,7 +871,7 @@ pub unsafe fn fn_8075e010(actor: usize) {
         return;
     }
     let mut inside = false;
-    if crate::platform::in_frame(crate::platform::rel(0x8075_E170u32), || fn_8075e170(actor, crate::platform::rel(0x8083_2618))) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8075_E170u32), || test_actor_in_box_8075e170(actor, crate::platform::rel(0x8083_2618))) != 0 {
         let player = platform::read_u32(0x8042_A1A0) as usize;
         let player_obj = DaWmPlayer::at(player);
         let player_demo = DWmDemoActor::at(player);
@@ -914,7 +914,7 @@ pub unsafe fn fn_8075e010(actor: usize) {
         );
     } else {
         abi_call2!(DA_WM_PLAYER_ATTACK_MAP_ENEMY, platform::read_u32(0x8042_A1A0), 1);
-        crate::platform::in_frame(crate::platform::rel(0x8075_DEF0u32), || fn_8075def0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8075_DEF0u32), || enter_bubble_popped_state_8075def0(actor));
     }
 }
 
@@ -942,7 +942,7 @@ pub unsafe fn fn_8075e010(actor: usize) {
 ///
 /// # Confidence
 /// high - both abs-difference comparisons and all four box fields are literal.
-pub unsafe fn fn_8075e170(actor: usize, box_ptr: usize) -> u32 {
+pub unsafe fn test_actor_in_box_8075e170(actor: usize, box_ptr: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let scale = platform::read_f32(crate::platform::rel(0x807C_ECA4));
     let centre_x = (platform::read_f32(box_ptr) + platform::read_f32(box_ptr + 0x0C)) * scale;
@@ -986,7 +986,7 @@ pub unsafe fn fn_8075e170(actor: usize, box_ptr: usize) -> u32 {
 /// medium - the record stride, the wrap and the two stores are literal; the two
 /// magic-number conversions are reproduced as plain integer-to-float casts and
 /// the role of `0x800B2EE0` is unknown.
-pub unsafe fn fn_8075e430(actor: usize) {
+pub unsafe fn push_bubble_ring_position_8075e430(actor: usize) {
     let bubble = DaWmBubble::at(actor);
     let body = DBaseActor::at(actor);
     let index = bubble.unk_890() as usize;
@@ -1034,7 +1034,7 @@ pub unsafe fn fn_8075e430(actor: usize) {
 ///
 /// # Confidence
 /// high - the two-pass walk, the five offsets and the clamp are literal.
-pub unsafe fn fn_8075e530(actor: usize) {
+pub unsafe fn age_bubble_ring_records_8075e530(actor: usize) {
     let step = platform::read_f32(crate::platform::rel(0x807C_EC88));
     let floor = platform::read_f32(crate::platform::rel(0x807C_ECB8));
     let mut base = actor;

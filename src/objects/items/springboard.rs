@@ -83,7 +83,7 @@ pub unsafe fn da_en_jumpdai_c(object: usize) -> usize {
 ///
 /// # Side effects
 /// Writes roughly twenty fields, binds the model/animation assets through
-/// [`fn_80a968d0`], registers `+0x148` with `0x8008C3E0`/`0x8008C330`, and
+/// [`bind_jumpdai_model_80a968d0`], registers `+0x148` with `0x8008C3E0`/`0x8008C330`, and
 /// switches the actor state to [`STATE_80B741B8`] through vtable slot `+0xD4`.
 ///
 /// # Safety
@@ -94,9 +94,9 @@ pub unsafe fn da_en_jumpdai_c(object: usize) -> usize {
 /// medium - every store is explicit, but the meaning of the three- and
 /// four-word parameter blocks and of the `+0x5F0`/`+0x5F4` nibbles is inferred
 /// from their later use.
-pub unsafe fn fn_80a95e70(actor: usize) -> u32 {
+pub unsafe fn init_jumpdai_spawn_80a95e70(actor: usize) -> u32 {
     DaEnJumpdai::at(actor).set_spawn_z(crate::game::layouts::DBaseActor::at(actor as usize).pos().z());
-    crate::platform::in_frame(crate::platform::rel(0x80A9_68D0u32), || fn_80a968d0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A9_68D0u32), || bind_jumpdai_model_80a968d0(actor));
 
     let flags = FBase::at(actor).params();
     crate::game::layouts::DActor::at(actor as usize).set_unk_364(8);
@@ -223,7 +223,7 @@ pub unsafe fn fn_80a95e70(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every branch and store is explicit; the controller slot `+0x10`
 /// receiver is inferred from the load, and the probe block roles are unknown.
-pub unsafe fn fn_80a96050(actor: usize) -> u32 {
+pub unsafe fn update_jumpdai_frame_80a96050(actor: usize) -> u32 {
     platform::write_u32(actor + DaEnJumpdai::OFFSET_SQUASH_PREV, DaEnJumpdai::at(actor).squash_scale().to_bits());
 
     if DaEnJumpdai::at(actor).countdown() != 0 {
@@ -315,7 +315,7 @@ pub unsafe fn fn_80a96050(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the guards and stores are explicit; `0x80049A40` has no export so
 /// its role is unknown.
-pub unsafe fn fn_80a96500(actor: usize, other: usize, player: usize) -> u32 {
+pub unsafe fn da_en_remocon_cannon_c_undef_80a964e0(actor: usize, other: usize, player: usize) -> u32 {
     let mut result = 0;
     let z = DBaseActor::at(player).pos().z().to_bits();
     let x = DBaseActor::at(player).pos().x().to_bits();
@@ -361,7 +361,7 @@ pub unsafe fn fn_80a96500(actor: usize, other: usize, player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both name comparisons and the re-fetch are explicit.
-pub unsafe fn fn_80a966f0(actor: usize) -> u32 {
+pub unsafe fn check_jumpdai_ride_state_80a966f0(actor: usize) -> u32 {
     if state_has_name(controller_state(actor + DActorMultiState::OFFSET_STATE_MGR), crate::platform::rel(STATE_80B741B8)) != 0 {
         return 1;
     }
@@ -395,7 +395,7 @@ pub unsafe fn fn_80a966f0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards and the single store are explicit.
-pub unsafe fn fn_80a967b0(actor: usize) -> u32 {
+pub unsafe fn arm_jumpdai_flash_80a967b0(actor: usize) -> u32 {
     if read_i16(actor + DaEnJumpdai::OFFSET_HIT_FLAG) != 0 && DaEnJumpdai::at(actor).collapse_timer() == 0 {
         DaEnJumpdai::at(actor).set_collapse_timer(0x11);
     }
@@ -426,7 +426,7 @@ pub unsafe fn fn_80a967b0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two asset strings, every id and the call order are explicit.
-pub unsafe fn fn_80a968d0(actor: usize) {
+pub unsafe fn bind_jumpdai_model_80a968d0(actor: usize) {
     call5(
         FN_800690C0,
         (actor + DaEnJumpdai::OFFSET_MODEL_HOLDER) as u32,
@@ -483,7 +483,7 @@ pub unsafe fn fn_80a968d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the stride and all four stores are explicit.
-pub unsafe fn fn_80a96990(actor: usize, slot: i32) {
+pub unsafe fn reset_jumpdai_slot_80a96990(actor: usize, slot: i32) {
     let base = actor + slot as usize * 2;
     DaEnJumpdaiBase::at(base as usize).set_unk_624(0);
     DaEnJumpdaiBase::at(base as usize).set_unk_61c(0);
@@ -513,7 +513,7 @@ pub unsafe fn fn_80a96990(actor: usize, slot: i32) {
 ///
 /// # Confidence
 /// high - the guard, the step call and both stores are explicit.
-pub unsafe fn fn_80a97110(actor: usize) {
+pub unsafe fn step_jumpdai_yaw_80a97110(actor: usize) {
     if DaEnJumpdai::at(actor).drift_flag() != 0 {
         let mut angle = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(actor as usize).angle().y());
         let arrived = call3(
@@ -588,7 +588,7 @@ pub unsafe fn finalize_state_carry_up(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0x102`, `+0x348`, `+0x114`, `+0x5EC`, `+0xE8`, `+0xEC`, `+0xF0`;
-/// runs [`fn_80a97180`] at the end.
+/// runs [`animate_jumpdai_collapse_80a97180`] at the end.
 ///
 /// # Safety
 /// The player, the `+0x394` controller and the `+0x1EC` record must be valid.
@@ -646,7 +646,7 @@ pub unsafe fn execute_state_carry_up(actor: usize) {
 /// becomes `-1.5` and `+0xF0` becomes `0.0`. The airborne flag `+0x62E` is set
 /// when the player is in a hit record and its speed is below `0.5`, the drift
 /// flag `+0x604` is raised, the model record is refreshed, the four slots are
-/// reset through [`fn_80a96990`], and the spawn Z at `+0x600` is restored to
+/// reset through [`reset_jumpdai_slot_80a96990`], and the spawn Z at `+0x600` is restored to
 /// `+0xB4`.
 ///
 /// # Original
@@ -699,7 +699,7 @@ pub unsafe fn initialize_state_carry_up_throw(actor: usize) {
 
     let mut slot = 0;
     while slot < 4 {
-        fn_80a96990(actor, slot);
+        reset_jumpdai_slot_80a96990(actor, slot);
         slot += 1;
     }
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(DaEnJumpdai::at(actor).spawn_z().to_bits()));
@@ -739,7 +739,7 @@ pub unsafe fn initialize_state_carry_up_throw(actor: usize) {
 pub unsafe fn execute_state_carry_up_throw(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A9_7110u32), || fn_80a97110(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A9_7110u32), || step_jumpdai_yaw_80a97110(actor));
     call1(FN_80096F60, actor as u32);
     call2(
         FN_8006EF40,
@@ -895,7 +895,7 @@ pub unsafe fn execute_state_move_80a977c0(actor: usize) {
 /// # Confidence
 /// high - every call site and every store is literal in the export; the only
 /// elided values are the two `f31` `psq_st qr0` spills.
-pub unsafe fn fn_80a96230(this: usize) {
+pub unsafe fn da_en_remocon_cannon_c_calc_tilt_pos(this: usize) {
     // 0x80A96250..0x80A96258: record `+0x5FC` and publish `+0x5F8` instead.
     let saved = DaEnJumpdai::at(this).squash_prev();
     platform::write_u32(this + DaEnJumpdai::OFFSET_SQUASH_PREV, DaEnJumpdai::at(this).squash_scale().to_bits());
@@ -1039,7 +1039,7 @@ pub unsafe fn fn_80a96230(this: usize) {
 /// high - every constant, branch and call argument is literal. A negative height
 /// difference would index below the original's stack copy of the table; the port
 /// clamps such an index to entry 0.
-pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
+pub unsafe fn launch_jumpdai_slot_80a96dc0(this: usize, mode: u32, slot: i32) {
     let player = if mode == 1 {
         call1(FN_8005F900, slot as u32) as usize
     } else {
@@ -1050,7 +1050,7 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
         || call2(FN_80056CF0, player as u32, 4) != 0
         || call2(FN_80056CF0, player as u32, 6) != 0
     {
-        fn_80a96990(this, slot);
+        reset_jumpdai_slot_80a96990(this, slot);
         return;
     }
 
@@ -1156,9 +1156,9 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
 
 /// Runs the actor's twelve-frame collapse animation.
 ///
-/// `+0x632` counts down once per frame, [`fn_80a967b0`] performs the shared
+/// `+0x632` counts down once per frame, [`arm_jumpdai_flash_80a967b0`] performs the shared
 /// step, and while the counter is non-zero each of the four `+0x61C` slots is
-/// passed to [`fn_80a96dc0`] with its index. At the `1` frame the `+0x62C`
+/// passed to [`launch_jumpdai_slot_80a96dc0`] with its index. At the `1` frame the `+0x62C`
 /// word is cleared and `+0x631` becomes `4`. The remaining block maps the
 /// counter onto `+0x630` (mode `0`..`3`) and `+0x5F8` (scale), then copies the
 /// four `+0x590..0x59C` values to `+0x164..0x170` while the timer runs, with the
@@ -1183,7 +1183,7 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
 /// # Confidence
 /// medium - the ladder boundaries, the four constants and every store are
 /// literal; the field roles are `// inferred:` from the shape of the ladder.
-pub unsafe fn fn_80a97180(this: usize) {
+pub unsafe fn animate_jumpdai_collapse_80a97180(this: usize) {
     let mut timer = DaEnJumpdai::at(this).collapse_timer();
     if timer != 0 {
         timer -= 1;
@@ -1196,7 +1196,7 @@ pub unsafe fn fn_80a97180(this: usize) {
             // observed: `lhz r4,0x61c(r29)` — zero-extended, not `lha`.
             let slot = platform::read_u16(this + DaEnJumpdai::OFFSET_SLOT_MODE + i * 2);
             if slot != 0 {
-                crate::platform::in_frame(crate::platform::rel(0x80A9_6DC0u32), || fn_80a96dc0(this, slot as i32 as u32, i as i32));
+                crate::platform::in_frame(crate::platform::rel(0x80A9_6DC0u32), || launch_jumpdai_slot_80a96dc0(this, slot as i32 as u32, i as i32));
             }
         }
     }
@@ -1419,7 +1419,7 @@ pub unsafe fn execute_state_move_80a969c0(actor: usize, row: i32, extent: usize)
 /// `+0x60` vtable.
 ///
 /// When the platform reports one of its two ride states and both slot words
-/// (`+0x61C`, `+0x612`) are clear, the snap query [`fn_80a96500`] runs. On
+/// (`+0x61C`, `+0x612`) are clear, the snap query [`da_en_remocon_cannon_c_undef_80a964e0`] runs. On
 /// success the slot is marked (`1` for a player, `2` for a carried object),
 /// the `+0x5C0`/`+0x5DC` `f32` arrays take the player's and the platform's x,
 /// `+0x62C` becomes `1`, the player's `+0x10C` is cleared, and the `+0x608`
@@ -1448,7 +1448,7 @@ pub unsafe fn execute_state_move_80a969c0(actor: usize, row: i32, extent: usize)
 /// medium - every guard, array index and store is literal in the raw stream;
 /// the two callback-record types are not established by this module (the body
 /// has no `bl` caller, only the data word at `0x80B2ED30`).
-pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
+pub unsafe fn register_jumpdai_rider_80a965d0(rec_a: usize, rec_b: usize) {
     let this = DaEnJumpdaiRecA::at(rec_a).unk_4() as usize;
     let player = DaEnJumpdaiRecB::at(rec_b).unk_4() as usize;
     let kind = DActor::at(player).kind();
@@ -1474,14 +1474,14 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
     let pair_offset = (slot * 2) as u32 as usize;
     let word_offset = (slot * 4) as u32 as usize;
 
-    if crate::platform::in_frame(crate::platform::rel(0x80A9_66F0u32), || fn_80a966f0(this)) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A9_66F0u32), || check_jumpdai_ride_state_80a966f0(this)) == 0 {
         return;
     }
     let flags = this.wrapping_add(pair_offset);
     if DaEnJumpdaiFlags::at(flags as usize).unk_61c() != 0 || DaEnJumpdaiFlags::at(flags as usize).unk_612() != 0 {
         return;
     }
-    if crate::platform::in_frame(crate::platform::rel(0x80A9_6500u32), || fn_80a96500(this, rec_a, player)) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A9_6500u32), || da_en_remocon_cannon_c_undef_80a964e0(this, rec_a, player)) == 0 {
         return;
     }
 
@@ -1556,7 +1556,7 @@ pub unsafe fn class_init_80a95d60() -> usize {
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_id_da_en_jugem_body_destruct`].
-pub unsafe fn fn_80a97ea0(node: usize, count: i32) -> usize {
+pub unsafe fn delete_jumpdai_node_80a97ea0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
         if count > 0 {
@@ -1591,7 +1591,7 @@ pub unsafe fn fn_80a97ea0(node: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_id_da_en_jugem_body_destruct`].
-pub unsafe fn fn_80a97f00(node: usize, count: i32) -> usize {
+pub unsafe fn delete_jumpdai_node_80a97f00(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
         if count > 0 {
@@ -1650,7 +1650,7 @@ pub unsafe fn fn_80a97f60() -> usize {
 ///
 /// # Confidence
 /// high - the five-step nesting and the recursive tail are explicit.
-pub unsafe fn fn_80a98050(node: usize) -> usize {
+pub unsafe fn find_jumpdai_owner_80a98050(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let owner = DaEnJumpdaiCurrent::at(current as usize).unk_30() as usize;
@@ -1660,7 +1660,7 @@ pub unsafe fn fn_80a98050(node: usize) -> usize {
         }
         current = owner;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || fn_80a98050(current))
+    crate::platform::in_frame(crate::platform::rel(0x80A9_8050u32), || find_jumpdai_owner_80a98050(current))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied
@@ -1689,7 +1689,7 @@ pub unsafe fn fn_80a98050(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result.
-pub unsafe fn fn_80a98130(object: usize, name: usize) -> bool {
+pub unsafe fn compare_jumpdai_name_80a98130(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(FN_802E1C40, suffix as u32, 0x3A) as usize;
     if colon != 0 {

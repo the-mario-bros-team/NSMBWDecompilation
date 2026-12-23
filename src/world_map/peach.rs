@@ -190,7 +190,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the position words are the lost `f32` arguments of `0x801C0BD0`
-/// (the same shape as [`fn_80650d40`]); all other calls are literal.
+/// (the same shape as [`set_big_shell_part_transform_80650d40`]); all other calls are literal.
 pub unsafe fn da_wm_peach_calc_model(this: usize) {
     let peach = DaWmPeach::at(this);
     let body = DBaseActor::at(this);
@@ -239,12 +239,12 @@ pub unsafe fn da_wm_peach_calc_model(this: usize) {
 ///
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_80776c10(this: usize) {
+pub unsafe fn set_unk_258_80776c10(this: usize) {
     let peach = DaWmPeach::at(this);
     peach.set_unk_258(0);
 }
 
-/// Tail-branches to [`fn_80776c10`].
+/// Tail-branches to [`set_unk_258_80776c10`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80776c00` at `0x80776C00` (4 bytes)
@@ -265,8 +265,8 @@ pub unsafe fn fn_80776c10(this: usize) {
 ///
 /// # Confidence
 /// high - the body is the single tail branch `b 0x80776C10`.
-pub unsafe fn fn_80776c00(this: usize) {
-    fn_80776c10(this)
+pub unsafe fn forward_80776c00(this: usize) {
+    set_unk_258_80776c10(this)
 }
 
 /// Dispatches virtual slot `0x14` on the `0x1A4` interface and returns
@@ -324,7 +324,7 @@ pub unsafe fn fn_807769b0(this: usize) -> u32 {
 /// # Confidence
 /// high - the three `fmr` moves at `0x80776CA0..0x80776CA8` prove the float
 /// argument rotation that Ghidra's `param_4`/`param_5` prototype hides.
-pub unsafe fn fn_80776c80(
+pub unsafe fn bind_animation_part_80776c80(
     this: usize,
     part: i32,
     clip_rate: f32,

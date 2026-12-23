@@ -1229,7 +1229,7 @@ pub unsafe fn da_py_demo_mng_is_goal_all_entry_player(this: usize) -> u32 {
 ///
 /// # Safety
 /// `this + 0x43` must be writable and the SDA sound object at `0x8042A4A8` must
-/// be initialised, as required by [`crate::audio::ax::fn_8019bd20`].
+/// be initialised, as required by [`crate::audio::ax::clear_cue_bit_8019bd20`].
 ///
 /// # Confidence
 /// high - the guard, the byte store, the SDA base and the cue id are literal.
@@ -1238,7 +1238,7 @@ pub unsafe fn da_py_demo_mng_stop_bgm_goal_demo(this: usize) {
         return;
     }
     DaPyDemoMng::at(this).set_unk_43(1);
-    crate::audio::ax::fn_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 1);
+    crate::audio::ax::clear_cue_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 1);
 }
 
 // ---------------------------------------------------------------------------

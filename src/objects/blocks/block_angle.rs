@@ -27,8 +27,8 @@ use crate::game::layouts::{DaEnBlockAngleFound, DaEnBlockAngleSecond};
 /// - `this`: the follower actor.
 ///
 /// # Side effects
-/// When [`fn_80a1e7e0`] finds a target, writes the capture through
-/// [`fn_80a1e880`], runs the untranslated `0x80A1E990` placement step and
+/// When [`find_side_actor_80a1e7e0`] finds a target, writes the capture through
+/// [`capture_target_angles_80a1e880`], runs the untranslated `0x80A1E990` placement step and
 /// dispatches the `+0xD4` class slot with `0x80B6F718`.
 ///
 /// # Safety
@@ -38,11 +38,11 @@ use crate::game::layouts::{DaEnBlockAngleFound, DaEnBlockAngleSecond};
 /// medium - the gate, the call order and the state token are literal; the
 /// argument of the zero-argument `0x80A1E990` call is the still-live `r3`.
 pub unsafe fn execute_state_search_id_80a1edf0(this: usize) {
-    let target = crate::platform::in_frame(crate::platform::rel(0x80A1_E7E0u32), || fn_80a1e7e0(this));
+    let target = crate::platform::in_frame(crate::platform::rel(0x80A1_E7E0u32), || find_side_actor_80a1e7e0(this));
     if target == 0 {
         return;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A1_E880u32), || fn_80a1e880(this, target as usize));
+    crate::platform::in_frame(crate::platform::rel(0x80A1_E880u32), || capture_target_angles_80a1e880(this, target as usize));
     // unknown: `0x80A1E990` (560 bytes) consumes a GQR3 quantiser and stays
     // untranslated; only its receiver is provable.
     call1(crate::platform::rel(W133_FN_80A1E990), this as u32);
@@ -63,7 +63,7 @@ pub unsafe fn execute_state_search_id_80a1edf0(this: usize) {
 ///   tracked flag, `+0x710`/`+0x712` the captured and current angles.
 ///
 /// # Side effects
-/// Calls [`fn_80a1e2a0`] when there is no target, when the tracked flag is
+/// Calls [`run_block_angle_frame_80a1e2a0`] when there is no target, when the tracked flag is
 /// clear, or when the captured and current angles agree and are cardinal; the
 /// function returns before the final validator when the angles disagree.
 ///
@@ -75,17 +75,17 @@ pub unsafe fn execute_state_search_id_80a1edf0(this: usize) {
 /// `0xC000`, `0x8000`) and the early return are literal.
 pub unsafe fn execute_state_wait_80a1ee80(this: usize) {
     if DaEnBlockAngle::at(this).target_id() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || run_block_angle_frame_80a1e2a0(this));
     } else if DaEnBlockAngle::at(this).found_kind() == 1 {
         let captured = DaEnBlockAngle::at(this).tracked_angle();
         if DaEnBlockAngle::at(this).target_angle() != captured {
             return;
         }
         if captured == 0 || captured == 0x4000 || captured == 0xC000 || captured == 0x8000 {
-            crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
+            crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || run_block_angle_frame_80a1e2a0(this));
         }
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || run_block_angle_frame_80a1e2a0(this));
     }
     call1(W133_FN_80021780, this as u32);
 }
@@ -103,15 +103,15 @@ pub unsafe fn execute_state_wait_80a1ee80(this: usize) {
 /// - `this`: the actor, forwarded unchanged as `r3` to both calls.
 ///
 /// # Side effects
-/// Everything [`fn_80a1e2a0`] and `0x80021780` do.
+/// Everything [`run_block_angle_frame_80a1e2a0`] and `0x80021780` do.
 ///
 /// # Safety
-/// The same requirements as [`fn_80a1e2a0`].
+/// The same requirements as [`run_block_angle_frame_80a1e2a0`].
 ///
 /// # Confidence
 /// high - the two calls and the unchanged `r3` are literal.
 pub unsafe fn execute_state_non_move_wait(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || fn_80a1e2a0(this));
+    crate::platform::in_frame(crate::platform::rel(0x80A1_E2A0u32), || run_block_angle_frame_80a1e2a0(this));
     call1(W133_FN_80021780, this as u32);
 }
 
@@ -228,7 +228,7 @@ pub unsafe fn fn_80a1f4e0(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the `10` gate, the `result - 2 < 2` range test and both state writes
 /// are literal.
-pub unsafe fn fn_80a1e170(this: usize) -> u32 {
+pub unsafe fn advance_block_angle_state_80a1e170(this: usize) -> u32 {
     if DaEnBlockAngle::at(this).sub_state() != 10 {
         return 1;
     }
@@ -274,7 +274,7 @@ pub unsafe fn fn_80a1e170(this: usize) -> u32 {
 /// medium - the latch, the record layout and all three calls are literal; the
 /// direction byte at `+0x67E` and the trailing zero bytes are typed by their
 /// positions only.
-pub unsafe fn fn_80a1e200(this: usize) -> u32 {
+pub unsafe fn check_landing_latch_80a1e200(this: usize) -> u32 {
     let latched = DaEnBlockAngle::at(this).landing_latch() != 0;
     if latched {
         // observed: {x, y, byte +0x67E, 0, 0} as three words.
@@ -309,10 +309,10 @@ pub unsafe fn fn_80a1e200(this: usize) -> u32 {
 ///   `+0x6EC`/`+0x708` the effect-row arguments.
 ///
 /// # Side effects
-/// Returns early when [`fn_80a1e200`] fires or both state queries are zero.
+/// Returns early when [`check_landing_latch_80a1e200`] fires or both state queries are zero.
 /// Otherwise it may emit the impact record and retire the actor, always rises
 /// `+0xB4` by `1.0`, dispatches the `+0xD4` class slot for controller modes 1
-/// and 2, copies `+0x694` to `+0x38D`, runs [`fn_80a1e170`], dispatches the
+/// and 2, copies `+0x694` to `+0x38D`, runs [`advance_block_angle_state_80a1e170`], dispatches the
 /// effect row and finally submits a 24-byte position record.
 ///
 /// # Safety
@@ -322,8 +322,8 @@ pub unsafe fn fn_80a1e200(this: usize) -> u32 {
 /// # Confidence
 /// medium - every branch, store and argument is literal; the state-word and
 /// record-field roles are inferred from the values compared and written.
-pub unsafe fn fn_80a1e2a0(this: usize) {
-    if platform::in_frame(crate::platform::rel(0x80A1_E200u32), || fn_80a1e200(this)) != 0 {
+pub unsafe fn run_block_angle_frame_80a1e2a0(this: usize) {
+    if platform::in_frame(crate::platform::rel(0x80A1_E200u32), || check_landing_latch_80a1e200(this)) != 0 {
         return;
     }
 
@@ -390,7 +390,7 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
 
     platform::write_u8(this + DActor::OFFSET_OWNER_PLAYER, DaEnBlockAngle::at(this).unk_694() as u8);
 
-    let mut dispatched = platform::in_frame(crate::platform::rel(0x80A1_E170u32), || fn_80a1e170(this)) != 0;
+    let mut dispatched = platform::in_frame(crate::platform::rel(0x80A1_E170u32), || advance_block_angle_state_80a1e170(this)) != 0;
     if DaEnBlockAngle::at(this).unk_704() == 2 && DaEnBlockAngle::at(this).sub_state() == 0x11 {
         dispatched = false;
     }
@@ -407,7 +407,7 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
         );
     }
 
-    let _ = platform::in_frame(0x8002_2100u32, || crate::ui::hud::fn_80022100(
+    let _ = platform::in_frame(0x8002_2100u32, || crate::ui::hud::advance_transition_record_state_80022100(
         this as u32,
         this + DaEnBlockAngle::OFFSET_SUB_STATE,
         (DaEnBlockAngle::at(this).unk_694()) as i32 as u32,
@@ -449,7 +449,7 @@ pub unsafe fn fn_80a1e2a0(this: usize) {
 /// # Confidence
 /// high - both iterator loops, the two compared offsets (`+0x39C` and
 /// `+0x3E2`) and the two flag writes are literal.
-pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
+pub unsafe fn find_side_actor_80a1e7e0(this: usize) -> u32 {
     let wanted = DaEnBlockAngle::at(this).wanted_side();
     let mut found = 0u32;
     loop {
@@ -489,7 +489,7 @@ pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
 ///   the tracked or the raw arm, `+0x720`/`+0x724`/`+0x726`/`+0x710` are the
 ///   derived distance, pitch, yaw and target angle, `+0x6F8`/`+0x6FC` the raw
 ///   x/y offsets.
-/// - `target`: the actor returned by [`fn_80a1e7e0`]; `+0xAC`/`+0xB0` its
+/// - `target`: the actor returned by [`find_side_actor_80a1e7e0`]; `+0xAC`/`+0xB0` its
 ///   position, `+0x104` its angle.
 ///
 /// # Side effects
@@ -504,7 +504,7 @@ pub unsafe fn fn_80a1e7e0(this: usize) -> u32 {
 /// medium - the sibling `0x80A428B0` has the identical shape and every store is
 /// literal, but the roles of `0x802BE470`/`0x80237ED0`/`0x807073D0` are
 /// inferred from their use.
-pub unsafe fn fn_80a1e880(this: usize, target: usize) {
+pub unsafe fn capture_target_angles_80a1e880(this: usize, target: usize) {
     DaEnBlockAngle::at(this).set_target_id(ActUnk80a1e100Target::at(target).unk_0());
 
     let target_x = DBaseActor::at(target).pos().x();
@@ -564,7 +564,7 @@ pub unsafe fn fn_80a1e880(this: usize, target: usize) {
 /// high - the object word sits in `r3` (`addi r3,r3,0x698`) and the three floats
 /// in `f1`/`f2`/`f3`, which Ghidra prints in the wrong order; the angle negation
 /// and the `extsh` truncation to `u16` are literal.
-pub unsafe fn fn_80a1e100(this: usize) {
+pub unsafe fn seed_block_record_80a1e100(this: usize) {
     let x = DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(W136_DAT_80B2B6DC));
     let y = -(DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(W136_DAT_80B2B6E4)));
     let z = DBaseActor::at(this).pos().z();
@@ -616,7 +616,7 @@ pub unsafe fn fn_80a1e100(this: usize) {
 /// high - both `qr3` sites are the `(f32)(u16)` widen pinned by
 /// `docs/REL_ELF_MAPPING.md`; the sine/cosine table identities were verified
 /// from `work/dol/main.elf` (`0x802F74A0` sine, `0x802F74A4` cosine).
-pub unsafe fn fn_80a1e990(this: usize) {
+pub unsafe fn update_orbit_position_80a1e990(this: usize) {
     let target = call1(FN_80162D00, DaEnBlockAngle::at(this).target_id()) as usize;
     if target == 0 {
         return;
@@ -694,7 +694,7 @@ pub unsafe fn fn_80a1e990(this: usize) {
 /// high - the six `qr3` sites are the `(f32)(u16)` widen pinned by
 /// `docs/REL_ELF_MAPPING.md`; cosine drives x and sine y, matching the verified
 /// `0x80237C40`/`0x80237BD0` table identities.
-pub unsafe fn fn_80a1ebc0(this: usize, out: *mut f32) {
+pub unsafe fn compute_orbit_point_80a1ebc0(this: usize, out: *mut f32) {
     let unit = read_f32(crate::platform::rel(0x80B2_B6F0));
     if DaEnBlockAngle::at(this).unk_716() == 0 {
         let target = call1(FN_80162D00, DaEnBlockAngle::at(this).target_id()) as usize;

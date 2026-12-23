@@ -400,7 +400,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_initialize_state_demo_st(actor: usize) {
     DActor::at(actor).set_action_state(1);
 }
 
-/// State entry that seeds the same flight fields as [`fn_80c2e5c0`] but with a
+/// State entry that seeds the same flight fields as [`seed_flight_state_80c2e5c0`] but with a
 /// different forward offset and spawn set.
 ///
 /// # Original
@@ -415,7 +415,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_initialize_state_demo_st(actor: usize) {
 /// `1`.
 ///
 /// # Side effects
-/// Same shape as [`fn_80c2e5c0`]: speed clear, side byte, collision init,
+/// Same shape as [`seed_flight_state_80c2e5c0`]: speed clear, side byte, collision init,
 /// model state `3`, reference positions, three untranslated sub-spawners
 /// (`0x80C30560`, `0x80C30760`, `0x80C30820`) and one effect registration.
 ///
@@ -424,7 +424,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_initialize_state_demo_st(actor: usize) {
 ///
 /// # Confidence
 /// high - the store order and all constants are literal.
-pub unsafe fn fn_80c30240(actor: usize) -> i32 {
+pub unsafe fn seed_flight_state_80c30240(actor: usize) -> i32 {
     platform::call1(0x8009_B400, actor as u32);
     let one_point_two_five = platform::read_f32(crate::platform::rel(0x80C5_806C));
     DBaseActor::at(actor as usize).scale().set_x(one_point_two_five);
@@ -550,7 +550,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_execute_state_needle_hit_rot_damp(actor: usi
 ///
 /// # Confidence
 /// high - both points and the two index arguments are literal.
-pub unsafe fn fn_80c30760(actor: usize) {
+pub unsafe fn spawn_mirrored_pair_80c30760(actor: usize) {
     let offset = platform::read_f32(crate::platform::rel(0x80C5_80B0)); // 224
     let x = DEnBossKoopaJrBase::at(actor).spawn_x();
     let y = DaEnBossKoopaJrB::at(actor).unk_78c().to_bits();
@@ -589,9 +589,9 @@ pub unsafe fn fn_80c30760(actor: usize) {
 /// `actor` must be live.
 ///
 /// # Confidence
-/// high - the translation is the same verified shape as [`fn_80c2eac0`] with
+/// high - the translation is the same verified shape as [`spawn_seven_arc_objects_80c2eac0`] with
 /// the constants at `0x80C58090/0x80C580B0/0x80C580BC`.
-pub unsafe fn fn_80c30820(actor: usize) {
+pub unsafe fn spawn_seven_arc_objects_80c30820(actor: usize) {
     let step = platform::read_f32(crate::platform::rel(0x80C5_80BC)); // 64
     let start = step * platform::read_f32(crate::platform::rel(0x80C5_80A4)); // 32
     let base_x = DEnBossKoopaJrBase::at(actor).spawn_x() - platform::read_f32(crate::platform::rel(0x80C5_80B0));
@@ -635,7 +635,7 @@ pub unsafe fn fn_80c30820(actor: usize) {
 ///
 /// # Confidence
 /// high - the list walk, the identity test and the notification are literal.
-pub unsafe fn fn_80c30a00() {
+pub unsafe fn notify_armed_actors_80c30a00() {
     let mut actor = platform::call2(0x8016_2D50, 0x186, 0) as usize;
     while actor != 0 {
         let controller = vcall1(actor + 0x394, 0x28, (actor + 0x394) as u32) as usize;
@@ -664,7 +664,7 @@ pub unsafe fn fn_80c30a00() {
 ///
 /// # Confidence
 /// high - the loop and both calls are literal.
-pub unsafe fn fn_80c30ab0(this: u32) {
+pub unsafe fn run_list_teardown_80c30ab0(this: u32) {
     // observed: `r3` passes straight through to 0x8009BE40.
     platform::call1(0x8009_BE40, this);
     let mut actor = platform::call2(0x8016_2D50, 0x186, 0) as usize;
@@ -736,7 +736,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_destruct(this: usize, free_it: i32) -> usize
 /// # Confidence
 /// medium - every field and constant is literal; the paired-single staging and
 /// the two `0x80064610`/`0x80064680` argument orders are taken from the export.
-pub unsafe fn fn_80c30560(actor: usize) {
+pub unsafe fn spawn_guard_and_effect_ring_80c30560(actor: usize) {
     // `addi r6,r1,0x14`: 0x80064680 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x14, [0f32; 3]);
     position[0] = DEnBossKoopaJrBase::at(actor).spawn_x();
@@ -861,7 +861,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_finalize_state_needle_hit_rot_damp(actor: us
 
 /// Advances seven effect slots by a fixed time step.
 ///
-/// Same shape as [`fn_80c2ebe0`], but the slot window starts at
+/// Same shape as [`advance_seven_effect_slots_80c2ebe0`], but the slot window starts at
 /// `manager + 0xD6C` and walks down to `manager + 0xD54`, and the step is
 /// `5.0` from `0x80C5808C` against the bias at `0x80C580A8`.
 ///
@@ -888,7 +888,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_finalize_state_needle_hit_rot_damp(actor: us
 /// # Confidence
 /// high - the loop count, stride, offsets and both constants are literal; the
 /// GQR/`ldexpf` blocks are paired-single register noise.
-pub unsafe fn fn_80c30940(manager: usize) {
+pub unsafe fn advance_seven_effect_slots_80c30940(manager: usize) {
     let bias = read_f64(crate::platform::rel(0x80C5_80A8));
     let step = platform::read_f32(crate::platform::rel(0x80C5_808C)) as f64;
     let mut slot = manager + 0x18;
@@ -934,7 +934,7 @@ pub unsafe fn fn_80c30940(manager: usize) {
 /// # Confidence
 /// medium - the byte guard and the token test are literal; the two callee
 /// roles are inferred from their arguments.
-pub unsafe fn fn_80c300e0(handler: usize, object: usize) {
+pub unsafe fn call_base_handler_unless_80c300e0(handler: usize, object: usize) {
     let owner = platform::read_u32(object + 4) as usize;
     if DActor::at(owner).kind() != 1
         || platform::call2(0x8005_6CF0, owner as u32, 0x4F) == 0
@@ -979,7 +979,7 @@ pub unsafe fn da_en_boss_koopa_jr_b_c_class_init() -> usize {
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -999,8 +999,8 @@ pub unsafe fn da_en_boss_koopa_jr_b_c_class_init() -> usize {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c32150(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn resolve_chain_probe_80c32150(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -1013,13 +1013,13 @@ pub unsafe fn fn_80c32150(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C3_2150u32), || fn_80c32150(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C3_2150u32), || resolve_chain_probe_80c32150(platform::read_u32(current + 0x30) as usize))
     }
 }
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// See [`fn_80c18470`] for the shared shape.
+/// See [`compare_name_suffix_80c18470`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1041,7 +1041,7 @@ pub unsafe fn fn_80c32150(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are named from their calling shape only.
-pub unsafe fn fn_80c32230(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c32230(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1055,7 +1055,7 @@ pub unsafe fn fn_80c32230(object: usize, name: usize) -> bool {
 
 /// Destroys one state object through `0x8015F800`, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09d20`].
+/// Same shape as [`destroy_state_object_80c09d20`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1076,8 +1076,8 @@ pub unsafe fn fn_80c32230(object: usize, name: usize) -> bool {
 /// `this` must be null or an object accepted by `0x8015F800`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80c09d20`] after relocation.
-pub unsafe fn fn_80c31f90(this: usize, free_it: i32) -> usize {
+/// high - byte-identical to [`destroy_state_object_80c09d20`] after relocation.
+pub unsafe fn destroy_state_object_80c31f90(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -1089,7 +1089,7 @@ pub unsafe fn fn_80c31f90(this: usize, free_it: i32) -> usize {
 
 /// Destroys one state object through `0x8015F800`, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09d20`].
+/// Same shape as [`destroy_state_object_80c09d20`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1110,8 +1110,8 @@ pub unsafe fn fn_80c31f90(this: usize, free_it: i32) -> usize {
 /// `this` must be null or an object accepted by `0x8015F800`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80c09d20`] after relocation.
-pub unsafe fn fn_80c31ff0(this: usize, free_it: i32) -> usize {
+/// high - byte-identical to [`destroy_state_object_80c09d20`] after relocation.
+pub unsafe fn destroy_state_object_80c31ff0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -1220,14 +1220,14 @@ pub unsafe fn fn_80c32320(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c32050() -> u32 {
+pub unsafe fn return_data_80357ab4_80c32050() -> u32 {
     0x8035_7AB4
 }
 
 /// Returns the opaque state word `0x803578B4`.
 ///
 /// `// inferred:` entry 2 of 2 in the 12-byte constant-return run at
-/// `0x80C32050..0x80C32060` (head: [`fn_80c32050`]).
+/// `0x80C32050..0x80C32060` (head: [`return_data_80357ab4_80c32050`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c32060` at `0x80C32060` (12 bytes)
@@ -1248,6 +1248,6 @@ pub unsafe fn fn_80c32050() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c32060() -> u32 {
+pub unsafe fn return_data_803578b4_80c32060() -> u32 {
     0x8035_78B4
 }

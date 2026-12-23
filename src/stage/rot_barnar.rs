@@ -41,7 +41,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// medium - the step and limit tables and the two `0x802DE514` keys are read
 /// literally; that helper's exact transform is `// inferred:` from the
-/// compare-then-clamp shape used by [`fn_806eae50`].
+/// compare-then-clamp shape used by [`build_line_spin_masks_806eae50`].
 pub unsafe fn da_rot_barnar_execute_state_move(this: usize) {
     let rot_barnar = DaRotBarnar::at(this);
     let index = (DActor::at(this).facing() as usize) * 2;
@@ -89,7 +89,7 @@ pub unsafe fn rot_barnar_run_refreshes(this: usize) {
 /// Destroys a `game::bases` object and optionally frees it.
 ///
 /// Fourth copy of the 88-byte registered-destructor body. Behaviour matches
-/// [`fn_80722560`].
+/// [`destroy_bases_object_80722560`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8072c830` at `0x8072C830` (88 bytes)

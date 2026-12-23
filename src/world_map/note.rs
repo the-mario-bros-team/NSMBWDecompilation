@@ -77,7 +77,7 @@ pub unsafe fn da_wm_note_ctor(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - one flag store and four float copies, all offsets literal.
-pub unsafe fn fn_80776360(this: usize) {
+pub unsafe fn reset_interpolated_pose_80776360(this: usize) {
     let note = DaWmNote::at(this);
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
@@ -119,7 +119,7 @@ pub unsafe fn fn_80776360(this: usize) {
 /// medium - all offsets, constants and the four call sites are literal;
 /// `0x80772BD0` and `0x80160AE0` are address-named and the action ids are
 /// `// inferred:` from their blocks.
-pub unsafe fn fn_80776440(this: usize, action: i32, flag: i32) {
+pub unsafe fn run_approach_and_idle_actions_80776440(this: usize, action: i32, flag: i32) {
     let note = DaWmNote::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);

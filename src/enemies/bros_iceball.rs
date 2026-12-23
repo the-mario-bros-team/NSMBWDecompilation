@@ -372,6 +372,6 @@ pub unsafe fn fn_80667cf0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is the single tail branch `b 0x80667DE0`.
-pub unsafe fn fn_80667dd0(actor: usize) {
+pub unsafe fn forward_80667dd0(actor: usize) {
     fn_80667de0(actor)
 }

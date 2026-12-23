@@ -26,7 +26,7 @@ use crate::game::bases::*;
 ///
 /// # Side effects
 /// Writes `+0xE8`, `+0xEC`, `+0xF8`, `+0x114`, `+0x360`, `+0x6C8`, `+0x6D4`
-/// and `+0x6D8`; calls [`fn_806b5a80`], `0x8007F900` and the sound helper
+/// and `+0x6D8`; calls [`set_starting_angles_806b5a80`], `0x8007F900` and the sound helper
 /// `0x80197F00` with sound id `0x536`.
 ///
 /// # Safety
@@ -43,12 +43,12 @@ pub unsafe fn da_kokoopa_ball_initialize_state_move(actor: usize) {
     let index = DActor::at(actor).facing() as usize;
     let table_char = platform::read_u8(0x8042_C1A0 + index) as i8;
     // observed: signed-byte conversion through the 2^52+2^31 constant at
-    // 0x807CAB00 (see [`fn_806b5a80`]).
+    // 0x807CAB00 (see [`set_starting_angles_806b5a80`]).
     DBaseActor::at(actor).speed().set_x((table_char as f32) * platform::read_f32(crate::platform::rel(0x807C_AA74)));
 
     DaKokoopaBall::at(actor).set_spin_speed(actor_method0(actor, 0x2A4) as i16);
     DActor::at(actor).set_action_state(1);
-    platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(actor));
+    platform::in_frame(crate::platform::rel(0x806B_5A80u32), || set_starting_angles_806b5a80(actor));
     DaKokoopaBall::at(actor).set_unk_6c8(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_AA64))));
     DaKokoopaBall::at(actor).set_bounce_speed(actor_method0_f32(actor, 0x28C));
 
@@ -216,7 +216,7 @@ pub unsafe fn da_kokoopa_ball_execute_state_move(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the branch are explicit.
-pub unsafe fn fn_806b6aa0(object: usize, free: i32) -> usize {
+pub unsafe fn release_object_806b6aa0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -251,7 +251,7 @@ pub unsafe fn fn_806b6aa0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the five unrolled steps and the recursion target are explicit.
-pub unsafe fn fn_806b6be0(object: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_806b6be0(object: usize) -> usize {
     let mut current = object;
     let mut depth = 0;
     while depth < 5 {
@@ -262,7 +262,7 @@ pub unsafe fn fn_806b6be0(object: usize) -> usize {
         current = child;
         depth += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806B_6BE0u32), || fn_806b6be0(current))
+    platform::in_frame(crate::platform::rel(0x806B_6BE0u32), || find_ancestor_with_child_806b6be0(current))
 }
 
 /// Compares the part of two names after the first `:` separator.
@@ -290,7 +290,7 @@ pub unsafe fn fn_806b6be0(object: usize) -> usize {
 /// # Confidence
 /// high - the separator constant and both helper calls are explicit; the
 /// helper identities are `// inferred:` from their use.
-pub unsafe fn fn_806b6cc0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_806b6cc0(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1
@@ -443,7 +443,7 @@ pub unsafe fn fn_806b6db0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - three identical virtual calls and every store are explicit; only the
 /// meaning of the returned value is `// unknown:`.
-pub unsafe fn fn_806b53f0(actor: usize) {
+pub unsafe fn reset_transform_records_806b53f0(actor: usize) {
     DaKokoopaBall::at(actor).set_unk_5bc(0);
     DaKokoopaBall::at(actor).set_unk_5c0(0);
 
@@ -525,7 +525,7 @@ pub unsafe fn fn_806b58e0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every constant word is explicit; the palette meaning is `// unknown:`.
-pub unsafe fn fn_806b59a0(actor: usize, source: usize) {
+pub unsafe fn copy_palette_block_806b59a0(actor: usize, source: usize) {
     let mut variant = 0xFFu8;
     if source != 0 {
         let function = actor_method(source, 0x6C);
@@ -573,7 +573,7 @@ pub unsafe fn fn_806b59a0(actor: usize, source: usize) {
 /// # Confidence
 /// high - the table indexing and both arithmetic paths are explicit.
 /// `// unknown:` the physical meaning of the table entries.
-pub unsafe fn fn_806b5a80(actor: usize) {
+pub unsafe fn set_starting_angles_806b5a80(actor: usize) {
     let player = abi_call1!(0x8016_2590, actor) as usize;
     let scale = platform::read_f32(crate::platform::rel(0x807C_AA9C));
 
@@ -633,7 +633,7 @@ pub unsafe fn fn_806b5a80(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is a single literal return.
-pub unsafe fn fn_806b4d70() -> u32 {
+pub unsafe fn return_data_80377a04_806b4d70() -> u32 {
     0x8037_7A04
 }
 
@@ -658,7 +658,7 @@ pub unsafe fn fn_806b4d70() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single literal return.
-pub unsafe fn fn_806b4d80() -> u32 {
+pub unsafe fn return_data_80377a04_806b4d80() -> u32 {
     0x8037_7A04
 }
 
@@ -683,7 +683,7 @@ pub unsafe fn fn_806b4d80() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single literal return.
-pub unsafe fn fn_806b4d90() -> u32 {
+pub unsafe fn return_data_80377a04_806b4d90() -> u32 {
     0x8037_7A04
 }
 
@@ -708,7 +708,7 @@ pub unsafe fn fn_806b4d90() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single literal return.
-pub unsafe fn fn_806b4da0() -> u32 {
+pub unsafe fn return_data_80377a04_806b4da0() -> u32 {
     0x8037_7A04
 }
 
@@ -737,7 +737,7 @@ pub unsafe fn fn_806b4da0() -> u32 {
 /// # Confidence
 /// high - the body is a single literal return; only the slot's meaning is
 /// inferred.
-pub unsafe fn fn_806b4f40() -> u32 {
+pub unsafe fn return_2_806b4f40() -> u32 {
     2
 }
 
@@ -770,7 +770,7 @@ pub unsafe fn fn_806b4f40() -> u32 {
 /// # Confidence
 /// high - every virtual slot, constant and the `+0x28`-stride loop is literal;
 /// the `unaff_GQR0` noise is the `f31` spill pair.
-pub unsafe fn fn_806b5180(this: usize) -> u32 {
+pub unsafe fn init_stomp_actor_806b5180(this: usize) -> u32 {
     abi_call1!(actor_method(this, 0x300), this);
 
     DaKokoopaBall::at(this).set_unk_6c8(platform::read_f32(crate::platform::rel(0x807C_AA68))); // 1.0
@@ -795,7 +795,7 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
     DActor::at(this).visible_size().set_x(second);
     DActor::at(this).visible_size().set_y(first);
 
-    crate::platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806B_53F0u32), || reset_transform_records_806b53f0(this));
 
     abi_call1!(actor_method(this, 0x304), this);
 
@@ -861,7 +861,7 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
         platform::read_f32(crate::platform::rel(0x807C_AAC0)), // 14.0
         (this + DaKokoopaBall::OFFSET_UNK_6DC) as u32,
     );
-    crate::platform::in_frame(crate::platform::rel(0x806B_5A80u32), || fn_806b5a80(this));
+    crate::platform::in_frame(crate::platform::rel(0x806B_5A80u32), || set_starting_angles_806b5a80(this));
     DaKokoopaBall::at(this).set_unk_6d6(1);
 
     let rate = actor_method0_f32(this, 0x28C);
@@ -904,7 +904,7 @@ pub unsafe fn fn_806b5180(this: usize) -> u32 {
 /// medium - all 52 words decode and the height override plus the spawn are
 /// literal; the contract of vtable slot `0x2AC` and the meaning of the three
 /// parameter floats are not in this artifact.
-pub unsafe fn fn_806b4f90(this: usize) {
+pub unsafe fn emit_landsmoke_s_806b4f90(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         // observed: `y` is replaced by the height at `+0x6C4`.
@@ -948,7 +948,7 @@ pub unsafe fn fn_806b4f90(this: usize) {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806b4db0() -> u32 {
+pub unsafe fn return_data_80377a04_806b4db0() -> u32 {
     0x8037_7A04
 }
 
@@ -973,7 +973,7 @@ pub unsafe fn fn_806b4db0() -> u32 {
 ///
 /// # Confidence
 /// high - `li r3,0` and `blr`.
-pub unsafe fn fn_806b4ec0() -> u32 {
+pub unsafe fn return_0_806b4ec0() -> u32 {
     0
 }
 
@@ -984,7 +984,7 @@ pub unsafe fn fn_806b4ec0() -> u32 {
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4ba0_FUN_806b4ba0.c`
 ///
-/// The closest already-translated sibling is [`fn_806c3790`], which shares the
+/// The closest already-translated sibling is [`apply_slope_reaction_806c3790`], which shares the
 /// `0x806B4ED0`/`0x80170980`/virtual `+0x2A0`/`+0x294`/`+0x2B8`/`0x806B4F40`/
 /// `+0x3FC` skeleton. This body differs in three ways: it has no `+0x898`
 /// ground-band step, it clamps the vertical component against the virtual
@@ -1017,8 +1017,8 @@ pub unsafe fn fn_806b4ec0() -> u32 {
 /// operands `0xEC2100B2` (`fmuls f1,f1,f2`) and `0xEC00082A`
 /// (`fadds f0,f0,f1`), the `fcmpo`/`bc 4,0` max fold and the `fc000840`;
 /// `bc 4,1` min fold were all decoded by hand. The reaction's meaning is
-/// `// inferred:` from the shared skeleton with [`fn_806c3790`].
-pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
+/// `// inferred:` from the shared skeleton with [`apply_slope_reaction_806c3790`].
+pub unsafe fn throw_actor_away_from_other_806b4ba0(this: usize, other: usize) {
     if DActor::at(other).kind() != 1 {
         return;
     }
@@ -1050,7 +1050,7 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
     }
 
     actor_method0(this, 0x2B8);
-    let kinematic = fn_806b4f40();
+    let kinematic = return_2_806b4f40();
     let slot = actor_method(other, 0x3FC);
     call_f32x2_u32x4(slot, vector[1], vector[0], other as u32, 1, kinematic, 0);
 }
@@ -1062,7 +1062,7 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806b4b20_FUN_806b4b20.c`
 ///
-/// This is the twin of [`fn_806c3710`]: same `+0x38C == 1` gate, same
+/// This is the twin of [`notify_crossing_actors_806c3710`]: same `+0x38C == 1` gate, same
 /// `0x806B_4ED0(this, 1)`, same `fcmpu`/`mfcr`/`rlwinm`/`cntlzw` sign fold, and
 /// the same `delta = this.x - other.x` subtraction (the raw `fsubs f1,f2,f1`
 /// loads `f2` from `r30` = `this`, which is the reverse of the C text).
@@ -1075,26 +1075,26 @@ pub unsafe fn fn_806b4ba0(this: usize, other: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806b4ed0`]`(this, 1)` and then [`fn_806b4ba0`]`(this, other)`.
+/// Calls [`clear_aim_store_state_806b4ed0`]`(this, 1)` and then [`throw_actor_away_from_other_806b4ba0`]`(this, other)`.
 ///
 /// # Safety
-/// Both actors must be live; `fn_806b4ed0` touches `+0x6DC..+0x6EE`.
+/// Both actors must be live; `clear_aim_store_state_806b4ed0` touches `+0x6DC..+0x6EE`.
 ///
 /// # Confidence
 /// high - every instruction of the 124-byte extent decodes literally. The
 /// compare block (`0xFC010040`, `0x7C000026`, `0x540017FE`, `0x7C000034`,
 /// `0x5405DE3E`) isolates the CR0 **GT** bit, so Ghidra's spelling
 /// `cntlzw(0.0 < delta) >> 5` is `1` exactly when `delta <= 0.0`. The result
-/// (r5) is computed for `fn_806b4ba0`, which never reads r5 (its whole body
+/// (r5) is computed for `throw_actor_away_from_other_806b4ba0`, which never reads r5 (its whole body
 /// uses only r3, r4, r12, r0 and the float registers), so it is not forwarded.
-pub unsafe fn fn_806b4b20(this: usize, other: usize) {
+pub unsafe fn notify_and_aim_806b4b20(this: usize, other: usize) {
     if DActor::at(other).kind() == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x806B_4ED0u32), || fn_806b4ed0(this, 1));
+        crate::platform::in_frame(crate::platform::rel(0x806B_4ED0u32), || clear_aim_store_state_806b4ed0(this, 1));
         let delta = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
         // observed: `cntlzw(0.0 < delta) >> 5`, i.e. 1 unless the delta is positive.
-        // `fn_806b4ba0` has no third parameter and never reads r5.
+        // `throw_actor_away_from_other_806b4ba0` has no third parameter and never reads r5.
         let _flag = (delta <= 0.0) as u32;
-        crate::platform::in_frame(crate::platform::rel(0x806B_4BA0u32), || fn_806b4ba0(this, other));
+        crate::platform::in_frame(crate::platform::rel(0x806B_4BA0u32), || throw_actor_away_from_other_806b4ba0(this, other));
     }
 }
 
@@ -1129,7 +1129,7 @@ pub unsafe fn fn_806b4b20(this: usize, other: usize) {
 /// `0x807C_AA68` = `1.0f`). `// unknown:` the element contract of `0x800E_81C0`
 /// (the same helper the translated [`da_koopa_ship_for_airship_demo_initialize_state_demo_wait`] calls with a count), here
 /// invoked with `r4 = 0`.
-pub unsafe fn fn_806b4ed0(this: usize, value: u16) {
+pub unsafe fn clear_aim_store_state_806b4ed0(this: usize, value: u16) {
     if DaKokoopaBall::at(this).unk_6ec() != 0 {
         DaKokoopaBall::at(this).set_unk_6dc(0.0);
         call_f32_u32x2(0x800E_81C0, 1.0, (this + DaKokoopaBall::OFFSET_UNK_6DC) as u32, 0);
@@ -1172,7 +1172,7 @@ pub unsafe fn fn_806b4ed0(this: usize, value: u16) {
 /// `0x806B4AB4..0x806B4AC0`) and the constant callees (`0x806B4F40` returns 2,
 /// `0x806B4EC0` returns 0) are literal. The three stack floats are the player
 /// speed vector; only `+0xE8` survives as the second float.
-pub unsafe fn fn_806b4a10(this: usize, player: usize) {
+pub unsafe fn ride_player_velocity_806b4a10(this: usize, player: usize) {
     if DActor::at(player).kind() != 1 {
         return;
     }

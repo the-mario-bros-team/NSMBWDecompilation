@@ -90,14 +90,14 @@ pub unsafe fn d_draw_game_d_draw_game_c(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard and the delete call are literal.
-pub unsafe fn fn_80611eb0(element: usize, free: i32) -> usize {
+pub unsafe fn release_element_80611eb0(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         abi_call1!(0x802B_9280, element);
     }
     element
 }
 
-/// Second copy of [`fn_80611eb0`]'s release helper.
+/// Second copy of [`release_element_80611eb0`]'s release helper.
 ///
 /// # Original
 /// - Ghidra: `FUN_80611ef0` at `0x80611EF0` (64 bytes)
@@ -118,8 +118,8 @@ pub unsafe fn fn_80611eb0(element: usize, free: i32) -> usize {
 /// `element` must be null or a heap block from this allocator.
 ///
 /// # Confidence
-/// high - identical body to [`fn_80611eb0`].
-pub unsafe fn fn_80611ef0(element: usize, free: i32) -> usize {
+/// high - identical body to [`release_element_80611eb0`].
+pub unsafe fn release_element_80611ef0(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         abi_call1!(0x802B_9280, element);
     }
@@ -148,7 +148,7 @@ pub unsafe fn fn_80611ef0(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the calls are literal; the `+0x18` holder role is `// unknown:`.
-pub unsafe fn fn_80611f30(element: usize, free: i32) -> usize {
+pub unsafe fn release_with_slot_80611f30(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x8015_F9F0, element + 0x18, 0);
         if free > 0 {
@@ -158,7 +158,7 @@ pub unsafe fn fn_80611f30(element: usize, free: i32) -> usize {
     element
 }
 
-/// Second copy of [`fn_80611f30`]'s teardown helper.
+/// Second copy of [`release_with_slot_80611f30`]'s teardown helper.
 ///
 /// # Original
 /// - Ghidra: `FUN_80611f90` at `0x80611F90` (100 bytes)
@@ -179,8 +179,8 @@ pub unsafe fn fn_80611f30(element: usize, free: i32) -> usize {
 /// `element` must be null or a live element with the holder at `+0x18`.
 ///
 /// # Confidence
-/// medium - identical body to [`fn_80611f30`]; the holder role is `// unknown:`.
-pub unsafe fn fn_80611f90(element: usize, free: i32) -> usize {
+/// medium - identical body to [`release_with_slot_80611f30`]; the holder role is `// unknown:`.
+pub unsafe fn release_with_slot_80611f90(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x8015_F9F0, element + 0x18, 0);
         if free > 0 {
@@ -217,7 +217,7 @@ pub unsafe fn fn_80611f90(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every string, count, table and store is literal.
-pub unsafe fn fn_80612130(screen: usize) -> bool {
+pub unsafe fn load_draw_layout_80612130(screen: usize) -> bool {
     let this = DDrawGame::at(screen);
     let layout = this.layout_addr() as usize;
     let loaded = abi_call3!(0x800C_8CB0, layout, crate::platform::rel(0x807D_51D8u32), 0);
@@ -265,7 +265,7 @@ pub unsafe fn fn_80612130(screen: usize) -> bool {
 ///
 /// # Confidence
 /// high - the export is an empty body.
-pub unsafe fn fn_806122f0() {}
+pub unsafe fn noop_806122f0() {}
 
 /// Transitions the draw screen when exactly one player-status value is active.
 ///
@@ -439,7 +439,7 @@ pub unsafe fn d_draw_game_execute_state_exit_anime_end_wait(screen: usize) {
 ///
 /// # Confidence
 /// high - state strings and shared vtable `0x807D5484` are explicit.
-pub unsafe fn fn_80612740() {
+pub unsafe fn register_draw_states_80612740() {
     register_state_desc(
         crate::platform::rel(0x8082_3C30),
         crate::platform::rel(0x807D_53E8), // dDrawGame_c::StateID_FadeInEndWait

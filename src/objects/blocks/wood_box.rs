@@ -34,7 +34,7 @@ use crate::game::layouts::{DaEnWoodBoxBase, DaEnWoodBoxOther};
 ///
 /// # Confidence
 /// medium - every store and both guards are literal; the `0x80072BC0` probe is
-/// inferred from its use in [`fn_80b297a0`].
+/// inferred from its use in [`latch_wood_lift_80b297a0`].
 pub unsafe fn initialize_state_wait_80b29910(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(W137_DAT_80B32CE0));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
@@ -65,7 +65,7 @@ pub unsafe fn initialize_state_wait_80b29910(this: usize) {
 ///
 /// # Side effects
 /// Moves `+0x704` into `+0xE8`, clears `+0x704`, calls `0x800955F0(this)`,
-/// clears `+0xE8` again, then runs [`fn_80b297a0`] and [`fn_80b29450`].
+/// clears `+0xE8` again, then runs [`latch_wood_lift_80b297a0`] and [`update_wood_box_break_80b29450`].
 ///
 /// # Safety
 /// `this` must be live and the two sibling steps callable.
@@ -79,8 +79,8 @@ pub unsafe fn execute_state_wait_80b299a0(this: usize) {
     DaEnWoodBox::at(this).set_stored_speed_x(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
     let _ = call1(W137_FN_800955F0, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(W137_DAT_80B32CE0)));
-    crate::platform::in_frame(crate::platform::rel(0x80B2_97A0u32), || fn_80b297a0(this));
-    crate::platform::in_frame(crate::platform::rel(0x80B2_9450u32), || fn_80b29450(this));
+    crate::platform::in_frame(crate::platform::rel(0x80B2_97A0u32), || latch_wood_lift_80b297a0(this));
+    crate::platform::in_frame(crate::platform::rel(0x80B2_9450u32), || update_wood_box_break_80b29450(this));
 }
 
 
@@ -165,7 +165,7 @@ pub unsafe fn fn_80b29d70(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_en_wrturn_destruct`].
-pub unsafe fn fn_80b29c50(record: u32, mode: i32) -> u32 {
+pub unsafe fn delete_wood_record_80b29c50(record: u32, mode: i32) -> u32 {
     if record != 0 {
         call2(W129_FN_8015F800, record, 0);
         if mode > 0 {
@@ -195,7 +195,7 @@ pub unsafe fn fn_80b29c50(record: u32, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards and the three word copies are literal.
-pub unsafe fn fn_80b29100(this: usize, other: usize) {
+pub unsafe fn copy_wood_move_offset_80b29100(this: usize, other: usize) {
     if DActor::at(other).kind() != 3 {
         return;
     }
@@ -261,7 +261,7 @@ pub unsafe fn fn_80b28f30(this: usize) -> u32 {
 /// # Confidence
 /// high - the table indexing and both strings are literal; the variant names
 /// themselves are read from the in-REL pointer array.
-pub unsafe fn fn_80b292d0(this: usize) {
+pub unsafe fn bind_wood_box_model_80b292d0(this: usize) {
     call5(
         W129_FN_800690C0,
         (this + 0x698) as u32,
@@ -341,8 +341,8 @@ pub unsafe fn fn_80b28f60(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both strings, the pointer table and the six calls are literal, and the
-/// body is the `box_iron` twin of the translated [`fn_80b292d0`].
-pub unsafe fn fn_80b29390(this: usize) {
+/// body is the `box_iron` twin of the translated [`bind_wood_box_model_80b292d0`].
+pub unsafe fn bind_iron_box_model_80b29390(this: usize) {
     call5(
         W137_FN_800690C0,
         (this + 0x698) as u32,
@@ -400,7 +400,7 @@ pub unsafe fn fn_80b29390(this: usize) {
 /// medium - the branch structure, the state table at `0x80B32D08`, the float
 /// tables and all stores are literal; the `main.dol` helper roles and the
 /// `0x27F` effect id are inferred from this cluster.
-pub unsafe fn fn_80b29450(this: usize) {
+pub unsafe fn update_wood_box_break_80b29450(this: usize) {
     if DaEnWoodBox::at(this).break_latch() == 1 {
         return;
     }
@@ -591,7 +591,7 @@ pub unsafe fn fn_80b29450(this: usize) {
 /// # Confidence
 /// medium - the two branches, every store and each effect id are literal; the
 /// `0x800D8C60`/`0x80198FC0` roles are inferred from sibling bodies.
-pub unsafe fn fn_80b297a0(this: usize) {
+pub unsafe fn latch_wood_lift_80b297a0(this: usize) {
     if DaEnWoodBox::at(this).lift_armed() == 0 {
         if call1(W137_FN_80072BC0, (this + DActor::OFFSET_BC) as u32) == 0 {
             DaEnWoodBox::at(this).set_unk_710(0xC1);
@@ -708,7 +708,7 @@ pub unsafe fn fn_80b29da0(first: u32, second: u32) {
 /// # Confidence
 /// high - the order Y/translate/X/translate/Z, both `(0, +-d, 0)` translations
 /// and the node calls are literal; `+0x100..+0x104` are `lha` halfwords.
-pub unsafe fn fn_80b28f90(this: usize) {
+pub unsafe fn rebuild_wood_pivot_matrix_80b28f90(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x().to_bits(),
         DBaseActor::at(this).pos().y().to_bits(),

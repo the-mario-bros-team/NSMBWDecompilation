@@ -35,7 +35,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - the BRRES strings and the caller-supplied pane are explicit.
-pub unsafe fn fn_80668670(actor: usize, pane: u32) {
+pub unsafe fn load_lift_zen_kaiten_80668670(actor: usize, pane: u32) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3EC,
@@ -94,7 +94,7 @@ pub unsafe fn fn_80668670(actor: usize, pane: u32) {
 /// # Confidence
 /// medium - every call and offset is literal; the model virtual slot `+0x14`
 /// is `// inferred:` from the sibling loaders.
-pub unsafe fn fn_80668720(actor: usize) -> u32 {
+pub unsafe fn build_elevator_matrix_80668720(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),
@@ -127,7 +127,7 @@ pub unsafe fn fn_80668720(actor: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the three shared constants to `+0x318`/`+0x31C`/`+0x320`/`+0x324`,
-/// loads the variant pane through [`fn_80668670`] and builds the six
+/// loads the variant pane through [`load_lift_zen_kaiten_80668670`] and builds the six
 /// `0xE4`-stride objects at `+0x418` through `0x80062600`.
 ///
 /// # Safety
@@ -137,8 +137,8 @@ pub unsafe fn fn_80668720(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the table indexing, stores and both calls are literal; the meaning
 /// of each 12-byte table row is `// inferred:` from the `lift_zen_kaitenA` name
-/// consumed by [`fn_80668670`].
-pub unsafe fn fn_806687a0(actor: usize) -> u32 {
+/// consumed by [`load_lift_zen_kaiten_80668670`].
+pub unsafe fn bind_elevator_variant_806687a0(actor: usize) -> u32 {
     let shared_b = platform::read_u32(crate::platform::rel(0x807C_8D80));
     let shared_a = platform::read_u32(crate::platform::rel(0x807C_8D7C));
 
@@ -155,7 +155,7 @@ pub unsafe fn fn_806687a0(actor: usize) -> u32 {
     // name, +0x04 the object table and +0x08 the object count.
     let variant_offset = variant as usize * 12;
     let pane = platform::read_u32(crate::platform::rel(0x807C_8D40) + variant_offset);
-    crate::platform::in_frame(crate::platform::rel(0x8066_8670u32), || fn_80668670(actor, pane));
+    crate::platform::in_frame(crate::platform::rel(0x8066_8670u32), || load_lift_zen_kaiten_80668670(actor, pane));
 
     let count = platform::read_u8(crate::platform::rel(0x807C_8D48) + variant_offset) as usize;
     let table = platform::read_u32(crate::platform::rel(0x807C_8D44) + variant_offset);
@@ -194,7 +194,7 @@ pub unsafe fn fn_806687a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guards, the four releases and the free are explicit.
-pub unsafe fn fn_80668840(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_elevator_80668840(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + 0x418, 0x8007_F810, 0xE4, 6);
         abi_call2!(0x8016_A340, actor + 0x40C, 0xFFFF_FFFF);

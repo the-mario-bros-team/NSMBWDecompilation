@@ -17,16 +17,16 @@ use crate::game::layouts::Rec80630bf0Entry;
 use crate::game::layouts::{DMultiCourseSelectContents, FBase, MultiCourseSelectContentsUnk288, RecDMultiCourseSelectContentsInitializeStateClearAnimeEndWaitThis};
 use super::engine::*;
 
-/// Data table at `0x807C_7BA8`, indexed by `fn_80630660`.
+/// Data table at `0x807C_7BA8`, indexed by `get_course_name_pane_id_80630660`.
 const TBL_807C7BA8: usize = 0x807C_7BA8;
 
-/// Data table at `0x807C_7BF0`, indexed by `fn_806306c0`.
+/// Data table at `0x807C_7BF0`, indexed by `refresh_course_preview_panes_806306c0`.
 const TBL_807C7BF0: usize = 0x807C_7BF0;
 
 /// Data table at `0x807D_D420`, indexed by `fn_80630800`.
 const TBL_807DD420: usize = 0x807D_D420;
 
-/// Data table at `0x807D_D5D8`, indexed by `fn_80630820`.
+/// Data table at `0x807D_D5D8`, indexed by `refresh_texture_banner_80630820`.
 const TBL_807DD5D8: usize = 0x807D_D5D8;
 
 /// `"MultiCourseSelectContents_03.brlyt"`
@@ -136,7 +136,7 @@ pub unsafe fn d_multi_course_select_contents_ctor(actor: usize) -> usize {
 /// # Confidence
 /// high - both guards, both calls and the return are literal; the `+0x18`
 /// comparison is preserved even though it can only fail for `state == -0x18`.
-pub unsafe fn fn_80630030(state: usize, free: i32) -> usize {
+pub unsafe fn release_state_object_80630030(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, state + 0x18, 0);
@@ -148,7 +148,7 @@ pub unsafe fn fn_80630030(state: usize, free: i32) -> usize {
     state
 }
 
-/// Byte-identical twin of [`fn_80630030`] at the next entry point.
+/// Byte-identical twin of [`release_state_object_80630030`] at the next entry point.
 ///
 /// # Original
 /// `FUN_80630090`, `0x80630090`, 100 bytes,
@@ -156,20 +156,20 @@ pub unsafe fn fn_80630030(state: usize, free: i32) -> usize {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// Same as [`fn_80630030`].
+/// Same as [`release_state_object_80630030`].
 ///
 /// # Returns
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80630030`].
+/// Same as [`release_state_object_80630030`].
 ///
 /// # Safety
-/// Same as [`fn_80630030`].
+/// Same as [`release_state_object_80630030`].
 ///
 /// # Confidence
 /// high - the export body matches `0x80630030` statement for statement.
-pub unsafe fn fn_80630090(state: usize, free: i32) -> usize {
+pub unsafe fn release_state_object_80630090(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, state + 0x18, 0);
@@ -213,7 +213,7 @@ pub unsafe fn fn_80630090(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every string, pane count and call argument is literal in the export;
 /// the `+0xF4` word's exact owner is `// unknown:`.
-pub unsafe fn fn_80630360(this: usize) -> bool {
+pub unsafe fn load_contents_layout_and_panes_80630360(this: usize) -> bool {
     let contents = DMultiCourseSelectContents::at(this);
     let present = contents.layout().resource_accessor() != 0;
     if present {
@@ -261,7 +261,7 @@ pub unsafe fn fn_80630360(this: usize) -> bool {
 /// # Confidence
 /// medium - the loop, 16-byte buffer and six call arguments are literal; the
 /// callee roles and `arg3` are `// inferred:` from their positions.
-pub unsafe fn fn_80630560(_this: usize, value: i32, arg3: u32, target: u32) {
+pub unsafe fn write_course_number_text_80630560(_this: usize, value: i32, arg3: u32, target: u32) {
     let style = call0_ret(0x800C_DC60);
     let mut digits = 1i32;
     let mut rest = value;
@@ -291,7 +291,7 @@ pub unsafe fn fn_80630560(_this: usize, value: i32, arg3: u32, target: u32) {
 ///
 /// # Side effects
 /// Turns the `+0x274` pane on, the `+0x278` pane off, and writes
-/// `index + 1` through [`fn_80630560`] with style `0x2A`.
+/// `index + 1` through [`write_course_number_text_80630560`] with style `0x2A`.
 ///
 /// # Safety
 /// `this` must be a live screen with constructed panes at `+0x274`/`+0x278`.
@@ -299,13 +299,13 @@ pub unsafe fn fn_80630560(_this: usize, value: i32, arg3: u32, target: u32) {
 /// # Confidence
 /// medium - the two bit writes and the call are literal; the pane roles are
 /// `// inferred:` from the surrounding number/name pane groups.
-pub unsafe fn fn_80630620(this: usize, index: i32) {
+pub unsafe fn show_course_number_label_80630620(this: usize, index: i32) {
     let contents = DMultiCourseSelectContents::at(this);
     let number_pane = contents.unk_274();
     let empty_pane = contents.unk_278();
     pane_selected(number_pane as usize, true);
     pane_selected(empty_pane as usize, false);
-    fn_80630560(this, index + 1, 0x2A, number_pane);
+    write_course_number_text_80630560(this, index + 1, 0x2A, number_pane);
 }
 
 /// Returns the course-name pane id for a course index.
@@ -336,7 +336,7 @@ pub unsafe fn fn_80630620(this: usize, index: i32) {
 /// # Confidence
 /// medium - the arithmetic and the table base are literal; the table's exact
 /// label meaning is `// unknown:`.
-pub unsafe fn fn_80630660(this: usize, index: i32) -> u32 {
+pub unsafe fn get_course_name_pane_id_80630660(this: usize, index: i32) -> u32 {
     let contents = DMultiCourseSelectContents::at(this);
     // observed 0x80630660..0x80630688: before any test, the `+0x274` pane is
     // hidden and the `+0x278` pane shown (bit 0 of `+0xBB`).
@@ -377,7 +377,7 @@ pub unsafe fn fn_80630660(this: usize, index: i32) -> u32 {
 /// medium - the table lookup and pane writes are literal; Ghidra drops the
 /// second argument of the `0x80630660` call, which is restored here as the
 /// computed course index (`// inferred:`).
-pub unsafe fn fn_806306c0(this: usize) {
+pub unsafe fn refresh_course_preview_panes_806306c0(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     let style = call0_ret(0x800C_DC60);
     let mut index = contents.unk_298();
@@ -390,11 +390,11 @@ pub unsafe fn fn_806306c0(this: usize) {
     if kind < 0x14 {
         pane_selected(contents.unk_274() as usize, true);
         pane_selected(contents.unk_268() as usize, false);
-        crate::platform::in_frame(crate::platform::rel(0x8063_0560u32), || fn_80630560(this, index + 1, 0x2A, contents.unk_274()));
+        crate::platform::in_frame(crate::platform::rel(0x8063_0560u32), || write_course_number_text_80630560(this, index + 1, 0x2A, contents.unk_274()));
     } else {
         pane_selected(contents.unk_274() as usize, false);
         pane_selected(contents.unk_268() as usize, true);
-        let label = fn_80630660(this, kind);
+        let label = get_course_name_pane_id_80630660(this, kind);
         abi_call5!(
             LYT_TEXT_BOX_SET_MESSAGE,
             contents.unk_268(),
@@ -465,7 +465,7 @@ pub unsafe fn fn_80630800(_this: usize, row: i32, column: i32) -> u32 {
 /// # Confidence
 /// high - both kind branches and the final clear are literal; the meaning of
 /// the two callees is `// inferred:` from their arguments.
-pub unsafe fn fn_80630de0(this: usize) {
+pub unsafe fn clear_cursor_sound_latch_80630de0(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     let kind = contents.unk_2a4();
     if kind != 0 {
@@ -508,7 +508,7 @@ pub unsafe fn fn_80630de0(this: usize) {
 /// # Confidence
 /// medium - every copied offset and both call arguments are literal; slot 3
 /// is never written by the export (`// unknown:`) and is zero-filled here.
-pub unsafe fn fn_80630e60(this: usize) {
+pub unsafe fn spawn_multiclear_effect_80630e60(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     let source = contents.unk_288() as usize;
     let source_obj = MultiCourseSelectContentsUnk288::at(source);
@@ -852,7 +852,7 @@ pub unsafe fn d_multi_course_select_contents_execute_state_off_anime_end_wait(th
 /// The face-button mask `0x20` in `0x80429F80` selects the branch. Without
 /// the bit, pane `+0x258` is shown. With it, mode `1` from
 /// `0x80630BF0` shows `+0x27C`/`+0x254`, mode `3` shows `+0x280`/`+0x258`,
-/// and both spawn the `Wm_2d_multiclear` effect through [`fn_80630e60`].
+/// and both spawn the `Wm_2d_multiclear` effect through [`spawn_multiclear_effect_80630e60`].
 /// The tail starts layout animation `5`, sets `+0x293`, the `+0x2A8` timer to
 /// `0x4B` and the animation byte `+0x7C` to `0x0D`.
 ///
@@ -893,7 +893,7 @@ pub unsafe fn d_multi_course_select_contents_initialize_state_clear_anime_end_wa
             pane_selected(contents.unk_280() as usize, true);
             pane_selected(contents.unk_258() as usize, true);
         }
-        crate::platform::in_frame(crate::platform::rel(0x8063_0E60u32), || fn_80630e60(this));
+        crate::platform::in_frame(crate::platform::rel(0x8063_0E60u32), || spawn_multiclear_effect_80630e60(this));
     }
     abi_call3!(LYT_BASE_ANIME_START_SETUP, contents.layout().addr(), 5, 0);
     contents.set_unk_293(1);
@@ -976,7 +976,7 @@ pub unsafe fn d_multi_course_select_contents_execute_state_clear_anime_end_wait(
 /// medium - every pane write, string, table entry and branch is literal;
 /// `0x80630800`, `0x800B4F40` and `0x80630BF0` are unclaimed helpers called with
 /// visible registers, and only their integer results are consumed.
-pub unsafe fn fn_80630820(this: usize) {
+pub unsafe fn refresh_texture_banner_80630820(this: usize) {
     let contents = DMultiCourseSelectContents::at(this);
     // observed: change gate on the requested/published index pair.
     if contents.unk_29c() == contents.unk_2a0() {
@@ -1138,7 +1138,7 @@ pub unsafe fn fn_80630820(this: usize) {
 /// # Confidence
 /// high - byte-identical to the twenty-one Wave 165 destructors after
 /// normalising the single `bl` displacement.
-pub unsafe fn fn_8062fff0(this: usize, count: u32) -> usize {
+pub unsafe fn release_buffer_if_nonzero_8062fff0(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -1180,9 +1180,9 @@ pub unsafe fn fn_8062fff0(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - every offset, the single `-10` reduction, the two table bases, the
 /// 0x50 row stride, the 11-entry fallback and both value offsets come straight
-/// from the raw words; the table role is `// inferred:` from [`fn_8063bc90`],
+/// from the raw words; the table role is `// inferred:` from [`lookup_point_result_rank_bucket_8063bc90`],
 /// which documents the same `0x80429F7C`/`0x80429F80 & 0x20` pair.
-pub unsafe fn fn_80630bf0(this: usize) -> u32 {
+pub unsafe fn resolve_score_table_bucket_80630bf0(this: usize) -> u32 {
     let contents = DMultiCourseSelectContents::at(this);
     let mut row = contents.unk_298();
     // observed: a single conditional `-10`, not a division.
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_80630bf0(this: usize) -> u32 {
 /// The states are `DispWait`, `ActionWait`, `OnAnimeEndWait`,
 /// `HitAnimeEndWait`, `PauseAnimeEndWait`, `OffAnimeEndWait` and
 /// `ClearAnimeEndWait`. All use state vtable `0x807DDA28` and destructor
-/// [`fn_80631ec0`].
+/// [`destroy_contents_state_object_80631ec0`].
 ///
 /// # Original
 /// `FUN_80631950`, `0x80631950`, 1,388 bytes,
@@ -1250,7 +1250,7 @@ pub unsafe fn fn_80630bf0(this: usize) -> u32 {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_80631950() {
+pub unsafe fn register_contents_state_descriptors_80631950() {
     register_state_desc(
         crate::platform::rel(0x8082_6408),
         crate::platform::rel(STR_DMULTICOURSESELECTCONTENTS_C_STATEID_DISPWAIT), // dMultiCourseSelectContents_c::StateID_DispWait
@@ -1331,7 +1331,7 @@ pub unsafe fn fn_80631950() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80631ec0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_contents_state_object_80631ec0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(S_STATE_ID_DT, state, 0);
         if free > 0 {

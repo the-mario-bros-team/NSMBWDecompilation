@@ -973,7 +973,7 @@ const MACHINE_CHECK_HANDLER: usize = 0x801a_c840;
 /// are literal. The `mr r3,r31` before `0x801AD070` is retained for
 /// instruction-level fidelity even though that dump reads its snapshot through
 /// `0x802DCD6C`.
-pub unsafe fn fn_801bb960() -> ! {
+pub unsafe fn halt_with_exception_report_801bb960() -> ! {
     let destination = read_u32(0xC0).wrapping_add(0x8000_0000);
     call2(0x8015_F730, 0x8034_0050, destination);
     call1(0x801A_D070, destination);

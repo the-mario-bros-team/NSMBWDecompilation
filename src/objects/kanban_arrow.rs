@@ -79,7 +79,7 @@ pub unsafe fn class_init_806af1b0() -> usize {
 /// # Confidence
 /// high - both strings, the pane, the clip geometry and the frame constant
 /// are explicit.
-pub unsafe fn fn_806af450(actor: usize) {
+pub unsafe fn load_kanban_arrow_806af450(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,

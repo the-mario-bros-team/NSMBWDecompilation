@@ -47,7 +47,7 @@ use crate::game::layouts::{DaTagWind};
 /// arguments of each `0x8015F140` call (all at `0x807CDEF8..0x807CDF1C`), the
 /// `extsh` (`0x7c050734`) clamp of the cued height and the final
 /// `+0x3A0 * (+0x398 * +0x39C)` product are read out of the raw words.
-pub unsafe fn fn_8073f440(param_1: usize) -> u32 {
+pub unsafe fn step_tag_wind_fade_8073f440(param_1: usize) -> u32 {
     let limit_a = DaTagWind::at(param_1).unk_3a8();
     let limit_b = DaTagWind::at(param_1).unk_3ac();
 

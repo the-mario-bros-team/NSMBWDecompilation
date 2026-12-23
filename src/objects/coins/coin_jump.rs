@@ -209,7 +209,7 @@ pub unsafe fn class_init_80a44830() -> usize {
 /// # Confidence
 /// medium - the guard, the decrement and the two calls are literal; the owner
 /// method's identity is not established, so the argument is inferred.
-pub unsafe fn fn_80a44a40(this: usize) -> u32 {
+pub unsafe fn step_jump_coin_timer_80a44a40(this: usize) -> u32 {
     if DaEnCoinJump::at(this).unk_8d8() != 0 {
         platform::write_u32(
             this + DaEnCoinJump::OFFSET_UNK_8D8,
@@ -274,7 +274,7 @@ pub unsafe fn fn_80a44ad0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null test, the base call and the `> 0` free test are literal.
-pub unsafe fn fn_80a44f80(this: usize, free_flag: i32) -> usize {
+pub unsafe fn delete_jump_coin_80a44f80(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(EN59_FN_8015F800, this as u32, 0);
         if free_flag > 0 {

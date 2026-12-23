@@ -15,7 +15,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, Rec80769040Entry, Rec80769290Entry, Rec807694b0Candidate, Rec807698a0Record, WmKillerBulletUnk1b4, WmKillerBulletUnk1fc};
 use super::engine::*;
 
-/// Data table at `0x8081_6088`, indexed by `fn_80768a80`.
+/// Data table at `0x8081_6088`, indexed by `place_launcher_by_variant_80768a80`.
 const TBL_80816088: usize = 0x8081_6088;
 
 /// `"killer"`
@@ -67,10 +67,10 @@ pub unsafe fn da_wm_killer_bullet_ctor(actor: usize) -> usize {
 
 /// Places the launcher according to its variant.
 ///
-/// Variant 0 binds the live projectile found by [`fn_807694b0`] and copies its
+/// Variant 0 binds the live projectile found by [`find_projectile_by_owner_807694b0`] and copies its
 /// position; variants 1 and 2 teleport to the recorded `0x80832720` point,
 /// reset the colour and (variant 2) pick the entry from the `0x80816088`
-/// table and arm the projectile through [`fn_80769170`].
+/// table and arm the projectile through [`arm_projectile_start_effect_80769170`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80768A80` at `0x80768A80` (284 bytes)
@@ -84,8 +84,8 @@ pub unsafe fn da_wm_killer_bullet_ctor(actor: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80768f50`], [`fn_807694b0`], [`fn_80769590`], `0x800F6410`,
-/// [`fn_80769170`]; writes position, colour and `+0x10C`/`+0x1EC..+0x1F4`.
+/// Calls [`stop_launcher_effect_80768f50`], [`find_projectile_by_owner_807694b0`], [`copy_projectile_pose_to_launcher_80769590`], `0x800F6410`,
+/// [`arm_projectile_start_effect_80769170`]; writes position, colour and `+0x10C`/`+0x1EC..+0x1F4`.
 ///
 /// # Safety
 /// `actor` must be live and the projectile list initialised.
@@ -93,17 +93,17 @@ pub unsafe fn da_wm_killer_bullet_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - the three branches are literal; the `0x80832720` record and the
 /// `0x80816088` stride table have inferred roles.
-pub unsafe fn fn_80768a80(actor: usize) {
+pub unsafe fn place_launcher_by_variant_80768a80(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
-    crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || fn_80768f50(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || stop_launcher_effect_80768f50(actor));
 
     match fbase.params() >> 16 {
         0 => {
-            let projectile = crate::platform::in_frame(crate::platform::rel(0x8076_94B0u32), || fn_807694b0(actor));
+            let projectile = crate::platform::in_frame(crate::platform::rel(0x8076_94B0u32), || find_projectile_by_owner_807694b0(actor));
             killer_bullet.set_unk_1b4(projectile);
-            crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || copy_projectile_pose_to_launcher_80769590(actor));
         }
         1 => {
             abi_call2!(0x800F_6410, actor, crate::platform::rel(0x8083_2720u32));
@@ -130,7 +130,7 @@ pub unsafe fn fn_80768a80(actor: usize) {
             killer_bullet.set_unk_1ec(platform::read_u32(crate::platform::rel(0x8083_272C)));
             killer_bullet.set_unk_1f0(platform::read_u32(crate::platform::rel(0x8083_2730)));
             killer_bullet.set_unk_1f4(platform::read_u32(crate::platform::rel(0x8083_2734)));
-            crate::platform::in_frame(crate::platform::rel(0x8076_9170u32), || fn_80769170(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8076_9170u32), || arm_projectile_start_effect_80769170(actor));
         }
         _ => {}
     }
@@ -158,7 +158,7 @@ pub unsafe fn fn_80768a80(actor: usize) {
 ///
 /// # Confidence
 /// high - both conditions and the two calls are literal.
-pub unsafe fn fn_80768cf0(actor: usize) -> u32 {
+pub unsafe fn destroy_or_hide_launcher_80768cf0(actor: usize) -> u32 {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let fbase = FBase::at(actor);
     let state = killer_bullet.unk_1b0();
@@ -319,7 +319,7 @@ pub unsafe fn da_wm_killer_bullet_calc_model(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the call and both stores are literal.
-pub unsafe fn fn_80768f50(actor: usize) {
+pub unsafe fn stop_launcher_effect_80768f50(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     if killer_bullet.unk_1e4() >= 0 {
         abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), (killer_bullet.unk_1e4() as u32));
@@ -342,7 +342,7 @@ pub unsafe fn fn_80768f50(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// For variant 0 only, calls [`fn_807695f0`] and then [`fn_80769040`] when the
+/// For variant 0 only, calls [`fn_807695f0`] and then [`wait_or_consume_projectile_80769040`] when the
 /// projectile is available.
 ///
 /// # Safety
@@ -353,7 +353,7 @@ pub unsafe fn fn_80768f50(actor: usize) {
 pub unsafe fn fn_80768fa0(actor: usize) {
     let fbase = FBase::at(actor);
     if fbase.params() >> 16 == 0 && fn_807695f0(actor) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8076_9040u32), || fn_80769040(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8076_9040u32), || wait_or_consume_projectile_80769040(actor));
     }
 }
 
@@ -388,8 +388,8 @@ pub unsafe fn fn_80768ff0(actor: usize) {
 /// Waits for or consumes the live projectile.
 ///
 /// When the projectile is gone the launcher clears `+0x204` and resets through
-/// [`fn_80768f50`]; otherwise it copies the projectile position through
-/// [`fn_80769590`], enters state `1` with the countdown taken from the variant
+/// [`stop_launcher_effect_80768f50`]; otherwise it copies the projectile position through
+/// [`copy_projectile_pose_to_launcher_80769590`], enters state `1` with the countdown taken from the variant
 /// table at [`fn_80769600`], stops the effect and calls `0x800F6CB0`.
 ///
 /// # Original
@@ -404,7 +404,7 @@ pub unsafe fn fn_80768ff0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_807695f0`], [`fn_80768f50`], [`fn_80769590`],
+/// Calls [`fn_807695f0`], [`stop_launcher_effect_80768f50`], [`copy_projectile_pose_to_launcher_80769590`],
 /// [`fn_80769600`], `0x801034E0` and `0x800F6CB0`; writes `+0x204`, `+0x1B0`,
 /// `+0x1B8`, `+0x1E4`.
 ///
@@ -414,13 +414,13 @@ pub unsafe fn fn_80768ff0(actor: usize) {
 /// # Confidence
 /// medium - the branch tree is literal; the float-to-int countdown and the
 /// role of `0x800F6CB0` are inferred.
-pub unsafe fn fn_80769040(actor: usize) {
+pub unsafe fn wait_or_consume_projectile_80769040(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     if fn_807695f0(actor) == 0 {
         killer_bullet.set_unk_204(0);
-        crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || fn_80768f50(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || stop_launcher_effect_80768f50(actor));
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || fn_80769590(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8076_9590u32), || copy_projectile_pose_to_launcher_80769590(actor));
         let entry = fn_80769600(actor);
         let countdown = Rec80769040Entry::at(entry).unk_14();
         killer_bullet.set_unk_1b0(1);
@@ -456,7 +456,7 @@ pub unsafe fn fn_80769040(actor: usize) {
 ///
 /// # Confidence
 /// high - the effect id and the `skl_root` string are literal.
-pub unsafe fn fn_80769170(actor: usize) {
+pub unsafe fn arm_projectile_start_effect_80769170(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     killer_bullet.set_unk_1c0((0) as i32);
@@ -504,7 +504,7 @@ pub unsafe fn fn_80769170(actor: usize) {
 /// # Confidence
 /// medium - all calls are explicit; the speed threshold semantic is inferred
 /// from the `ABS` comparison.
-pub unsafe fn fn_807691e0(actor: usize) {
+pub unsafe fn advance_fuse_phase_807691e0(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     if killer_bullet.unk_1b8() < 1 {
@@ -548,7 +548,7 @@ pub unsafe fn fn_807691e0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80769600`], `0x800F6410`, [`fn_807683e0`]; writes `+0x10C`,
+/// Calls [`fn_80769600`], `0x800F6410`, [`play_projectile_burst_807683e0`]; writes `+0x10C`,
 /// `+0xDC..+0xE4`, `+0x1B0`, `+0x1BC`, `+0x1C0`, `+0x1CC`, `+0x1E8`, `+0x1F9`
 /// and the projectile's `+0x20C`.
 ///
@@ -558,7 +558,7 @@ pub unsafe fn fn_807691e0(actor: usize) {
 /// # Confidence
 /// medium - the stores are literal; the `+0x10C` table entry and the aim
 /// vector roles are inferred.
-pub unsafe fn fn_80769290(actor: usize) {
+pub unsafe fn start_detonation_sequence_80769290(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -586,7 +586,7 @@ pub unsafe fn fn_80769290(actor: usize) {
     ]);
     abi_call2!(0x800F_6410, actor, delta.as_ptr() as u32);
 
-    crate::platform::in_frame(crate::platform::rel(0x8076_83E0u32), || fn_807683e0(projectile));
+    crate::platform::in_frame(crate::platform::rel(0x8076_83E0u32), || play_projectile_burst_807683e0(projectile));
     killer_bullet.set_unk_1e8(10);
     killer_bullet.set_unk_1f9(1);
 }
@@ -612,7 +612,7 @@ pub unsafe fn fn_80769290(actor: usize) {
 ///
 /// # Confidence
 /// high - the list walk and the byte comparison are literal.
-pub unsafe fn fn_807694b0(actor: usize) -> u32 {
+pub unsafe fn find_projectile_by_owner_807694b0(actor: usize) -> u32 {
     let fbase = FBase::at(actor);
     let wanted = fbase.params() >> 8 & 0xFF;
     let mut candidate = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x275, 0);
@@ -649,7 +649,7 @@ pub unsafe fn fn_807694b0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the subtraction is literal; the two constant words are kept as
 /// raw bits because Ghidra typed them `undefined4`.
-pub unsafe fn fn_80769520(actor: usize) {
+pub unsafe fn aim_launcher_at_player_80769520(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let player = platform::read_u32(0x8042_A1A0) as usize;
     let demo = DWmDemoActor::at(player);
@@ -678,14 +678,14 @@ pub unsafe fn fn_80769520(actor: usize) {
 ///
 /// # Side effects
 /// Copies `+0x1EC..+0x1F4` to `+0xAC..+0xB4`, writes the `0x807CF038` colour
-/// to `+0xDC..+0xE4` and calls [`fn_80769520`].
+/// to `+0xDC..+0xE4` and calls [`aim_launcher_at_player_80769520`].
 ///
 /// # Safety
 /// `actor` and the projectile must be live.
 ///
 /// # Confidence
 /// high - the copy chain and the colour store are literal.
-pub unsafe fn fn_80769590(actor: usize) {
+pub unsafe fn copy_projectile_pose_to_launcher_80769590(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let projectile = killer_bullet.unk_1b4() as usize;
@@ -697,7 +697,7 @@ pub unsafe fn fn_80769590(actor: usize) {
     body.scale().set_x(f32::from_bits(colour));
     body.scale().set_y(f32::from_bits(colour));
     body.scale().set_z(f32::from_bits(colour));
-    crate::platform::in_frame(crate::platform::rel(0x8076_9520u32), || fn_80769520(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_9520u32), || aim_launcher_at_player_80769520(actor));
 }
 
 /// Returns whether the launcher's projectile may arm.
@@ -711,11 +711,11 @@ pub unsafe fn fn_80769590(actor: usize) {
 /// * `actor` - the launcher object; projectile at `+0x1B4`.
 ///
 /// # Returns
-/// The projectile's eligibility result from [`fn_80768590`] with
+/// The projectile's eligibility result from [`check_projectile_can_arm_80768590`] with
 /// `immediate = 0`.
 ///
 /// # Side effects
-/// Calls [`fn_80768590`].
+/// Calls [`check_projectile_can_arm_80768590`].
 ///
 /// # Safety
 /// The projectile pointer must be live.
@@ -724,7 +724,7 @@ pub unsafe fn fn_80769590(actor: usize) {
 /// high - the single call and the `0` argument are literal.
 pub unsafe fn fn_807695f0(actor: usize) -> u32 {
     let killer_bullet = DaWmKillerBullet::at(actor);
-    fn_80768590(killer_bullet.unk_1b4() as usize, 0)
+    check_projectile_can_arm_80768590(killer_bullet.unk_1b4() as usize, 0)
 }
 
 /// Points at the launcher's per-variant parameter block.
@@ -773,7 +773,7 @@ pub unsafe fn fn_80769600(actor: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80768350`] on the projectile with `9` for variant `0`, otherwise
+/// Calls [`check_slot_armed_80768350`] on the projectile with `9` for variant `0`, otherwise
 /// `variant - 1`.
 ///
 /// # Safety
@@ -781,12 +781,12 @@ pub unsafe fn fn_80769600(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the variant read, the `9` fallback and the call are literal.
-pub unsafe fn fn_80769620(actor: usize) {
+pub unsafe fn select_variant_slot_80769620(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let fbase = FBase::at(actor);
     let variant = fbase.params() & 0xFF;
     let index = if variant == 0 { 9 } else { variant as i32 - 1 };
-    fn_80768350(killer_bullet.unk_1b4() as usize, index);
+    check_slot_armed_80768350(killer_bullet.unk_1b4() as usize, index);
 }
 
 /// Resets all ten projectile slots and advances the armed slot.
@@ -813,17 +813,17 @@ pub unsafe fn fn_80769620(actor: usize) {
 /// # Confidence
 /// medium - the ten-iteration loop and the wrap are literal; the role of the
 /// `+0x20C` index as "next slot" is inferred from the wrap.
-pub unsafe fn fn_80769640(actor: usize) {
+pub unsafe fn reset_slots_advance_armed_80769640(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let projectile = killer_bullet.unk_1b4() as usize;
     let bullet_1b4 = WmKillerBulletUnk1b4::at(projectile);
     for index in 0..10 {
-        fn_807683c0(projectile, index, 0);
-        fn_807683a0(projectile, index);
+        set_slot_flag_807683c0(projectile, index, 0);
+        mark_slot_detonated_807683a0(projectile, index);
     }
     let current = bullet_1b4.unk_20c();
     let next = if current == 9 { 0 } else { current + 1 };
-    fn_807683c0(projectile, next, 1);
+    set_slot_flag_807683c0(projectile, next, 1);
 }
 
 /// Arms the launcher when the player stands inside the throw zone.
@@ -843,8 +843,8 @@ pub unsafe fn fn_80769640(actor: usize) {
 ///
 /// # Side effects
 /// When the actor is not armed, tests the six-float zone record at
-/// `0x80832740` ([`fn_807698a0`]) and the projectile distance
-/// ([`fn_80769e90`]), then the two script gates `0x801012F0`/`0x80101090`.
+/// `0x80832740` ([`test_position_in_zone_807698a0`]) and the projectile distance
+/// ([`check_projectile_in_throw_range_80769e90`]), then the two script gates `0x801012F0`/`0x80101090`.
 /// On success it sets `+0x1D4`, emits effect `0xF` through `0x80103390`, copies
 /// the launcher position and variant into `0x80832720..0x8083273C`, stores the
 /// projectile-relative offset and plays `0x801016B0`. When `0x80101090`
@@ -857,7 +857,7 @@ pub unsafe fn fn_80769640(actor: usize) {
 /// # Confidence
 /// medium - every guard, store and call is literal; the effect ids and the two
 /// script gates have inferred roles.
-pub unsafe fn fn_807696d0(actor: usize) {
+pub unsafe fn arm_launcher_in_throw_zone_807696d0(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -866,7 +866,7 @@ pub unsafe fn fn_807696d0(actor: usize) {
     }
 
     let in_zone =
-        fn_807698a0(actor, crate::platform::rel(0x8083_2740)) != 0 && crate::platform::in_frame(crate::platform::rel(0x8076_9E90u32), || fn_80769e90(actor)) != 0;
+        test_position_in_zone_807698a0(actor, crate::platform::rel(0x8083_2740)) != 0 && crate::platform::in_frame(crate::platform::rel(0x8076_9E90u32), || check_projectile_in_throw_range_80769e90(actor)) != 0;
     if !in_zone || call0_ret(0x8010_12F0) == 0 {
         return;
     }
@@ -951,7 +951,7 @@ pub unsafe fn fn_807696d0(actor: usize) {
 /// # Confidence
 /// medium - the comparisons and the scaled tolerance are literal; the meaning of
 /// the four direction codes is inferred from the axis they test.
-pub unsafe fn fn_807698a0(actor: usize, record: usize) -> u32 {
+pub unsafe fn test_position_in_zone_807698a0(actor: usize, record: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let x = body.pos().x();
     let z = body.pos().z();
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_807698a0(actor: usize, record: usize) -> u32 {
 /// # Confidence
 /// medium - every branch and store is literal; the meter/step roles are
 /// inferred from the arithmetic and the `+0x1C4` write to `+0x104`.
-pub unsafe fn fn_807699d0(actor: usize) {
+pub unsafe fn drive_throw_meter_807699d0(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     abi_call1!(0x8010_37C0, killer_bullet.unk_1fc());
@@ -1031,7 +1031,7 @@ pub unsafe fn fn_807699d0(actor: usize) {
         }
         killer_bullet.set_unk_1c4(value as u16);
 
-        if fn_80769c70(actor, value as i16 as i32) {
+        if add_meter_step_80769c70(actor, value as i16 as i32) {
             killer_bullet.set_unk_1cc(killer_bullet.unk_1cc() + 1);
         }
         if platform::read_i32(crate::platform::rel(0x8081_604C)) < killer_bullet.unk_1cc()
@@ -1050,7 +1050,7 @@ pub unsafe fn fn_807699d0(actor: usize) {
             killer_bullet.set_unk_1c4(0);
         }
         let value = killer_bullet.unk_1c4() as i16;
-        fn_80769c70(actor, value as i32);
+        add_meter_step_80769c70(actor, value as i32);
         if value == 0 {
             killer_bullet.set_unk_1d0((1) as i32);
             killer_bullet.set_unk_1c0((4) as i32);
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_807699d0(actor: usize) {
             killer_bullet.set_unk_1c4(0);
         }
         let value = killer_bullet.unk_1c4() as i16;
-        fn_80769c70(actor, value as i32);
+        add_meter_step_80769c70(actor, value as i32);
         if value == 0 {
             killer_bullet.set_unk_1d0((0) as i32);
             killer_bullet.set_unk_1c0((4) as i32);
@@ -1079,7 +1079,7 @@ pub unsafe fn fn_807699d0(actor: usize) {
                 value = limit;
             }
             killer_bullet.set_unk_1c4(value as u16);
-            fn_80769c70(actor, value);
+            add_meter_step_80769c70(actor, value);
             if (body.angle().z() as i32)
                 < -(platform::read_u16(crate::platform::rel(0x8081_604A)) as i16 as i32)
             {
@@ -1095,7 +1095,7 @@ pub unsafe fn fn_807699d0(actor: usize) {
                 value = limit;
             }
             killer_bullet.set_unk_1c4(value as u16);
-            fn_80769c70(actor, value);
+            add_meter_step_80769c70(actor, value);
             if (platform::read_u16(crate::platform::rel(0x8081_604A)) as i16 as i32)
                 < (body.angle().z() as i32)
             {
@@ -1130,7 +1130,7 @@ pub unsafe fn fn_807699d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the add, the single wrap and the halfword store are literal.
-pub unsafe fn fn_80769c70(actor: usize, step: i32) -> bool {
+pub unsafe fn add_meter_step_80769c70(actor: usize, step: i32) -> bool {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let total = killer_bullet.unk_1c8().wrapping_add(step);
@@ -1161,7 +1161,7 @@ pub unsafe fn fn_80769c70(actor: usize, step: i32) -> bool {
 /// # Side effects
 /// Gated by vtable slot `+0x64`. On `0x56` it stops the `+0x1FC` effect and
 /// advances the vtable `+0x68` transition; on `0x59` it calls
-/// [`fn_80769f00`] for variant `1` or the transition otherwise; on `0x9A` it
+/// [`spawn_pickup_effect_80769f00`] for variant `1` or the transition otherwise; on `0x9A` it
 /// rewrites `+0x205`; every other button sets `+0x139`.
 ///
 /// # Safety
@@ -1170,7 +1170,7 @@ pub unsafe fn fn_80769c70(actor: usize, step: i32) -> bool {
 /// # Confidence
 /// medium - all guards and calls are literal; the button ids and the meaning of
 /// the `+0x205` bit expression are inferred.
-pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
+pub unsafe fn handle_throw_pause_buttons_80769cb0(actor: usize, button: i32, pressed: i32) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let demo = DWmDemoActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1203,7 +1203,7 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
             }
         } else if button == 0x59 {
             if fbase.params() >> 16 == 1 {
-                crate::platform::in_frame(crate::platform::rel(0x8076_9F00u32), || fn_80769f00(actor));
+                crate::platform::in_frame(crate::platform::rel(0x8076_9F00u32), || spawn_pickup_effect_80769f00(actor));
             } else {
                 abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
             }
@@ -1233,7 +1233,7 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
             }
         }
     } else if button == 0x59 {
-        if fbase.params() >> 16 == 1 && crate::platform::in_frame(crate::platform::rel(0x8076_9FF0u32), || fn_80769ff0(actor)) != 0 {
+        if fbase.params() >> 16 == 1 && crate::platform::in_frame(crate::platform::rel(0x8076_9FF0u32), || stop_charge_effect_80769ff0(actor)) != 0 {
             body.set_draw_enabled(false);
             abi_call1!(platform::read_u32(vtable + 0x68) as usize, actor);
         }
@@ -1265,7 +1265,7 @@ pub unsafe fn fn_80769cb0(actor: usize, button: i32, pressed: i32) {
 ///
 /// # Confidence
 /// high - the null guard, the `f1` hand-off and the compare are literal.
-pub unsafe fn fn_80769e90(actor: usize) -> u32 {
+pub unsafe fn check_projectile_in_throw_range_80769e90(actor: usize) -> u32 {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let projectile = killer_bullet.unk_1b4() as usize;
@@ -1304,7 +1304,7 @@ pub unsafe fn fn_80769e90(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the call and the save/restore are literal; the `0x800F69F0` role is
 /// inferred from its eight arguments and the following transform copy.
-pub unsafe fn fn_80769f00(actor: usize) {
+pub unsafe fn spawn_pickup_effect_80769f00(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -1367,7 +1367,7 @@ pub unsafe fn fn_80769f00(actor: usize) {
 /// # Confidence
 /// medium - the stores and the two emission calls are literal; the return value
 /// is recovered from the caller, because the C prints a `void` body.
-pub unsafe fn fn_80769ff0(actor: usize) -> u32 {
+pub unsafe fn stop_charge_effect_80769ff0(actor: usize) -> u32 {
     let killer_bullet = DaWmKillerBullet::at(actor);
     let body = DBaseActor::at(actor);
     abi_call3!(

@@ -569,7 +569,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_met_destruct(descriptor: usize, mode: i
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac6c60() -> u32 {
+pub unsafe fn return_data_80353ae4_80ac6c60() -> u32 {
     0x8035_3AE4
 }
 
@@ -591,7 +591,7 @@ pub unsafe fn fn_80ac6c60() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac6c70() -> u32 {
+pub unsafe fn return_data_80353b24_80ac6c70() -> u32 {
     0x8035_3B24
 }
 
@@ -613,7 +613,7 @@ pub unsafe fn fn_80ac6c70() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac6c80() -> u32 {
+pub unsafe fn return_data_80353aa4_80ac6c80() -> u32 {
     0x8035_3AA4
 }
 
@@ -635,7 +635,7 @@ pub unsafe fn fn_80ac6c80() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac6c90() -> u32 {
+pub unsafe fn return_data_80353a64_80ac6c90() -> u32 {
     0x8035_3A64
 }
 

@@ -35,7 +35,7 @@ use crate::game::layouts::{DaChoropooShadow};
 ///
 /// # Confidence
 /// high - the branch and the `countLeadingZeros` expression are literal.
-pub unsafe fn fn_80674470(actor: u32) -> u32 {
+pub unsafe fn check_player_idle_80674470(actor: u32) -> u32 {
     if platform::call1(0x8009_5240, actor) == 0 {
         return 0;
     }
@@ -98,7 +98,7 @@ pub unsafe fn fn_806744c0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both resource names and every call argument are literal.
-pub unsafe fn fn_806744f0(this: usize) {
+pub unsafe fn load_choropoo_model_806744f0(this: usize) {
     abi_call5!(
         0x8006_90C0,
         this + 0x524,

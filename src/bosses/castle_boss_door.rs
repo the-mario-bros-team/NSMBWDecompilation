@@ -76,7 +76,7 @@ pub unsafe fn da_castle_boss_door_da_castle_boss_door_c(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two string pairs and the re-read of `+0x4` are explicit.
-pub unsafe fn fn_8066b170(actor: usize) {
+pub unsafe fn load_shutter_model_8066b170(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaCastleBossDoor::OFFSET_ALLOCATOR,
@@ -167,7 +167,7 @@ pub unsafe fn fn_8066b170(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the free guard and both calls are literal.
-pub unsafe fn fn_8066bb30(object: usize, free: i32) -> usize {
+pub unsafe fn release_key_gate_8066bb30(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -203,7 +203,7 @@ pub unsafe fn fn_8066bb30(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the five unrolled tests and the tail recursion are literal.
-pub unsafe fn fn_8066bc70(object: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_8066bc70(object: usize) -> usize {
     let mut current = object;
     for _ in 0..5 {
         let child = ptr_at(current + 0x30);
@@ -212,7 +212,7 @@ pub unsafe fn fn_8066bc70(object: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_BC70u32), || fn_8066bc70(current))
+    platform::in_frame(crate::platform::rel(0x8066_BC70u32), || find_ancestor_with_child_8066bc70(current))
 }
 
 /// Compares the class name's `:`-suffix with the given name suffix.
@@ -239,7 +239,7 @@ pub unsafe fn fn_8066bc70(object: usize) -> usize {
 /// # Confidence
 /// high - this is the same `:`-suffix compare shape as the other copies of the
 /// class helper in this bucket, with every call literal.
-pub unsafe fn fn_8066bd50(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_8066bd50(object: usize, name: usize) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let rhs = if colon != 0 { colon + 1 } else { name };
     let class_name = vmethod0(object, 0x20) as usize;
@@ -274,7 +274,7 @@ pub unsafe fn fn_8066bd50(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - every slot, receiver and the `0x80829644` argument are literal; the
 /// four contracts are not described by this REL.
-pub unsafe fn fn_8066b0f0(this: usize) -> u32 {
+pub unsafe fn run_fixed_virtual_methods_8066b0f0(this: usize) -> u32 {
     // observed: `lwz r12,96(r31)` is repeated before every call.
     abi_call1!(actor_method(this, 0x2A4), this);
 
@@ -342,7 +342,7 @@ pub unsafe fn fn_8066b440(this: usize) -> u32 {
 /// # Confidence
 /// high - both stores are `stfs f1`; the export's `(double)` is the missing
 /// prototype, not a double argument.
-pub unsafe fn fn_8066b470(this: usize, value: f32) {
+pub unsafe fn set_float_fields_8066b470(this: usize, value: f32) {
     DaCastleBossDoor::at(this).set_unk_588(value);
     DBaseActor::at(this).pos().set_y(value);
 }
@@ -473,11 +473,11 @@ pub unsafe fn fn_8066be40(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - one constant materialisation; the role is `// unknown:`.
-pub unsafe fn fn_8066afe0() -> u32 {
+pub unsafe fn return_data_80377a04_8066afe0() -> u32 {
     0x8037_7A04
 }
 
-/// Returns the constant `0x80377A04`; see [`fn_8066afe0`].
+/// Returns the constant `0x80377A04`; see [`return_data_80377a04_8066afe0`].
 ///
 /// # Original
 /// `FUN_8066AFF0`, `0x8066AFF0`, 12 bytes,
@@ -489,11 +489,11 @@ pub unsafe fn fn_8066afe0() -> u32 {
 ///
 /// # Confidence
 /// high - one constant materialisation; the role is `// unknown:`.
-pub unsafe fn fn_8066aff0() -> u32 {
+pub unsafe fn return_data_80377a04_8066aff0() -> u32 {
     0x8037_7A04
 }
 
-/// Returns the constant `0x80377A04`; see [`fn_8066afe0`].
+/// Returns the constant `0x80377A04`; see [`return_data_80377a04_8066afe0`].
 ///
 /// # Original
 /// `FUN_8066B000`, `0x8066B000`, 12 bytes,
@@ -505,6 +505,6 @@ pub unsafe fn fn_8066aff0() -> u32 {
 ///
 /// # Confidence
 /// high - one constant materialisation; the role is `// unknown:`.
-pub unsafe fn fn_8066b000() -> u32 {
+pub unsafe fn return_data_80377a04_8066b000() -> u32 {
     0x8037_7A04
 }

@@ -125,7 +125,7 @@ pub unsafe fn point_result_date_file_construct(actor: usize) -> usize {
 /// # Confidence
 /// high - the archive/layout/animation strings and every pane offset are
 /// literal in the export.
-pub unsafe fn fn_80636cb0(screen: usize) -> bool {
+pub unsafe fn load_point_result_date_layout_80636cb0(screen: usize) -> bool {
     let point_result_date_file = DPointResultDateFile::at(screen);
     if point_result_date_file.unk_8ac() != 0 {
         return true;
@@ -220,7 +220,7 @@ pub unsafe fn fn_80636cb0(screen: usize) -> bool {
 /// # Confidence
 /// medium - the loop, clamp and call offsets are literal; the score/star roles
 /// of `+0x7C0`/`+0x7C8` are `// inferred:` from the panel destinations.
-pub unsafe fn fn_80637050(screen: usize) {
+pub unsafe fn write_point_result_score_panels_80637050(screen: usize) {
     let mut destination = screen + 0x7D4;
     let mut record = screen;
     for _ in 0..4 {
@@ -599,7 +599,7 @@ pub unsafe fn point_result_date_file_execute_state_coin_add(this: usize) {
 /// # Confidence
 /// high - the pending guard, the table at `0x807C7D18` and the two copy loops are
 /// literal; the record id sort key is `+0x24`.
-pub unsafe fn fn_80637a40(this: usize) {
+pub unsafe fn reorder_point_result_players_80637a40(this: usize) {
     for i in 0..4usize {
         let record = this + 0x7BC + i * 0x3C;
         let lane_row = PointResultLaneRow::at(record);
@@ -653,7 +653,7 @@ pub unsafe fn fn_80637a40(this: usize) {
 /// # Confidence
 /// high - the four-iteration countdown, the `0x3C` stride, the `+0x7E0` result
 /// and the `3` fallback are literal.
-pub unsafe fn fn_80637380(this: usize, key: u32) -> u32 {
+pub unsafe fn find_point_result_slot_by_key_80637380(this: usize, key: u32) -> u32 {
     for index in 0..4usize {
         if platform::read_u32(this + 0x7DC + index * 0x3C) == key {
             return platform::read_u32(this + index * 0x3C + 0x7E0);
@@ -688,7 +688,7 @@ pub unsafe fn fn_80637380(this: usize, key: u32) -> u32 {
 /// the raw `srawi` on `2 - tag` maps the `>= 3` case to index `7` (not the
 /// export's `7`/`8` ambiguity) and one transform word is left uninitialised by
 /// the original body.
-pub unsafe fn fn_80637910(this: usize) {
+pub unsafe fn spawn_point_result_number_effect_80637910(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let slot = point_result_date_file.unk_8d0() as usize;
     let lane = this + slot * 0x3C;
@@ -762,7 +762,7 @@ pub unsafe fn fn_80637910(this: usize) {
 /// and - only when all four offsets truncate to `0` - dispatches the state
 /// interface's slot `+0x18` with the descriptor `0x80826D60`
 /// (`dPointResultDateFile_c::StateID_BigSmallAnimeEndWait`, built by
-/// [`fn_806393f0`]).
+/// [`register_point_result_date_states_806393f0`]).
 ///
 /// # Safety
 /// `this + 0x6EC..+0x8B0` must be readable, every `+0x7E0` index must select a
@@ -818,7 +818,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
 
 /// Spawns the `Wm_2d_result` effect for every lane record that is not occupied.
 ///
-/// The per-record transform is the same sixteen-word build as [`fn_80637910`]
+/// The per-record transform is the same sixteen-word build as [`spawn_point_result_number_effect_80637910`]
 /// (word 0 from `+0x90`, word 1 from `+0xA0`, word 2 `0.0`, words 4..16 from
 /// `+0x84..+0xB0`, word 3 never written); the difference is that this body walks
 /// all four lane records (stride `0x3C`), reads the record table at `+0x7AC`
@@ -847,7 +847,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_change(this: usize) {
 /// high - the four-record loop, the transform word sources and the
 /// `0x807C7EB8` (= `0.0f`) fill are literal; the tag clamp is the raw
 /// `nor`/`srawi` pair, which yields `2` for tag `2` and `3` otherwise.
-pub unsafe fn fn_806377a0(this: usize) {
+pub unsafe fn spawn_point_result_effects_806377a0(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     // observed: 0x807C7EB8 is 0.0f, the shared "no extra offset" word.
     let zero = platform::read_u32(crate::platform::rel(0x807C_7EB8));
@@ -909,7 +909,7 @@ pub unsafe fn fn_806377a0(this: usize) {
 /// `r31`, so this translation restores the `this` argument.
 ///
 /// # Arguments
-/// * `this` - the page/state object; the four records from `fn_80637a40` start at
+/// * `this` - the page/state object; the four records from `reorder_point_result_players_80637a40` start at
 ///   `+0x7BC` with stride `0x3C`; the counter table `+0x70`.
 ///
 /// # Returns
@@ -927,7 +927,7 @@ pub unsafe fn fn_806377a0(this: usize) {
 /// valid functions.
 ///
 /// # Confidence
-/// high - the record offsets match the already-translated `fn_80637a40`
+/// high - the record offsets match the already-translated `reorder_point_result_players_80637a40`
 /// (`+0x00` byte, `+0x04..+0x24`, `+0x28..+0x2A` bytes, `+0x2C..+0x38` words).
 /// Two export corrections from the raw words: (a) `0x80429FB0` is a *pointer*
 /// that is dereferenced, and the `+0x48`/`+0x28`/`+0x08` words are read with a
@@ -1140,10 +1140,10 @@ pub unsafe fn point_result_date_file_execute_state_star_on_stage(this: usize) {
 /// `subfic`/`mtdbcr` pass count, both guard bytes (`+0x29` of each record), the
 /// byte-at-a-time `+0x00` copy and the `lfs`/`stfs` float copies are literal in
 /// `0x80637120..0x80637308`; the record layout agrees with the translated
-/// sibling [`fn_80637380`] (`key +0x20`, payload `+0x24`). The export's
+/// sibling [`find_point_result_slot_by_key_80637380`] (`key +0x20`, payload `+0x24`). The export's
 /// `func_0x802dcd6c()` split is the `_savegpr_27` prologue and its `3 - iVar4`
 /// arithmetic is the loop counter, not an object offset.
-pub unsafe fn fn_80637120(this: usize, index: i32) {
+pub unsafe fn bubble_point_result_record_80637120(this: usize, index: i32) {
     if index >= 3 {
         return;
     }
@@ -1217,7 +1217,7 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
 
 /// Runs four full sort sweeps over the four `0x3C`-byte records at `+0x7BC`.
 ///
-/// Calls [`fn_80637120`] for record indices `0`, `1`, `2` four times; each call
+/// Calls [`bubble_point_result_record_80637120`] for record indices `0`, `1`, `2` four times; each call
 /// is one bubble pass that moves a record toward the front. The results screen
 /// reset `0x80637D20` calls this after `0x80637050`.
 ///
@@ -1233,21 +1233,21 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Twelve [`fn_80637120`] calls; they may swap record fields and set the
+/// Twelve [`bubble_point_result_record_80637120`] calls; they may swap record fields and set the
 /// `+0x28`/`+0x29` flag bytes.
 ///
 /// # Safety
 /// `this + 0x7BC` must hold four complete `0x3C`-byte records; see
-/// [`fn_80637120`].
+/// [`bubble_point_result_record_80637120`].
 ///
 /// # Confidence
 /// high - the outer `4` and inner `3` counters (`cmpi cr0,31,r31,4` /
 /// `cmpi cr0,30,r30,3`), the `r3`/`r4` forwarding and the `0x80637120` target
 /// are literal in `0x80637310..0x80637370`.
-pub unsafe fn fn_80637310(this: usize) {
+pub unsafe fn sort_point_result_records_80637310(this: usize) {
     for _pass in 0..4 {
         for index in 0..3i32 {
-            crate::platform::in_frame(crate::platform::rel(0x8063_7120u32), || fn_80637120(this, index));
+            crate::platform::in_frame(crate::platform::rel(0x8063_7120u32), || bubble_point_result_record_80637120(this, index));
         }
     }
 }
@@ -1255,7 +1255,7 @@ pub unsafe fn fn_80637310(this: usize) {
 /// Hides the four results-screen panes and rewinds their layout animations.
 ///
 /// For each of the four entries of the pane array loaded at `+0x76C` (see
-/// [`fn_80636cb0`]), starts layout animation id `index` with `0x800C93D0` and
+/// [`load_point_result_date_layout_80636cb0`]), starts layout animation id `index` with `0x800C93D0` and
 /// clears bit 0 of the pane object's `+0xBB` byte. That bit is the visibility
 /// flag raised by `0x80602B70` (`read_u8(+0xBB) & 0xFE | 1`), so clearing it
 /// hides the pane.
@@ -1411,7 +1411,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_exit_anime_end_wait(this
 /// `lwzx` table loads, and the `rlwinm 0,24,30` + `rlwimi` pairs (insert flag
 /// bits `0`,`1`,`2` into byte bit `0`) are literal; the pane byte semantics come
 /// from the translated sibling `0x80637CB0`.
-pub unsafe fn fn_806373c0(this: usize, slot: i32) {
+pub unsafe fn apply_point_result_flag_bits_806373c0(this: usize, slot: i32) {
     let record = this + slot as usize * 0x3C;
     let panel_view = PointResultPanel::at(record);
     let bits = panel_view.unk_7bc();
@@ -1450,7 +1450,7 @@ pub unsafe fn fn_806373c0(this: usize, slot: i32) {
 /// high - the three mode arms and every `cmpl` pair are literal; the four keys
 /// are the `+0x04` word of records 0..3 (`0x7C0 + n*0x3C`). The comparisons are
 /// signed `i32`: the raw instruction is `cmp` (`0x7C002000`), not `cmpl`.
-pub unsafe fn fn_80637560(this: usize) -> u32 {
+pub unsafe fn check_point_result_records_ordered_80637560(this: usize) -> u32 {
     let point_result_date_file = DPointResultDateFile::at(this);
     let key = |offset: usize| platform::read_u32(this + offset) as i32;
     if point_result_date_file.unk_899() != 0 {
@@ -1492,7 +1492,7 @@ pub unsafe fn fn_80637560(this: usize) -> u32 {
 /// high - the four compare/branch pairs and the four `li r4,0x9B..0x9E`
 /// constants are literal, and the single reload/add/store at `0x80637778` is the
 /// only write to `+0x8D4`.
-pub unsafe fn fn_806376e0(this: usize) {
+pub unsafe fn step_point_result_start_cue_806376e0(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     let step = point_result_date_file.unk_8d4() as i32;
     let cue = match step {
@@ -1563,7 +1563,7 @@ pub unsafe fn point_result_date_file_execute_state_star_coin_anime_end_wait(this
 ///
 /// Runs only while the `+0x8AF` byte is non-zero. It asks
 /// `0x8063_7560(this)` whether all four players are placed; on zero it refreshes
-/// the four start positions with [`fn_80637310`] and dispatches `0x8082_6D20`,
+/// the four start positions with [`sort_point_result_records_80637310`] and dispatches `0x8082_6D20`,
 /// otherwise it resets the sequence through `0x8063_7610(this, 0)` and
 /// dispatches `0x8082_6D60`.
 ///
@@ -1596,7 +1596,7 @@ pub unsafe fn point_result_date_file_execute_state_rank_change_start_wait(this: 
         return;
     }
     if abi_call1!(crate::platform::rel(0x8063_7560), this) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8063_7310u32), || fn_80637310(this));
+        crate::platform::in_frame(crate::platform::rel(0x8063_7310u32), || sort_point_result_records_80637310(this));
         vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6D20));
     } else {
         abi_call2!(crate::platform::rel(0x8063_7610), this, 0);
@@ -1683,7 +1683,7 @@ pub unsafe fn point_result_date_file_initialize_state_big_small_anime_end_wait(t
 /// high - the `0x3C` stride, four-iteration loop, `0x65` message id, the
 /// `+4` second-slot offset and the `+0x7DC/+0x7E4` stores are literal; `r4` is
 /// not the save thunk's return value, as the raw `cmpi r25,0` shows.
-pub unsafe fn fn_80637610(this: usize, flag: u32) {
+pub unsafe fn rebind_point_result_pane_texts_80637610(this: usize, flag: u32) {
     let token = call0_ret(0x800C_DC60);
     let mut message = 0u32;
     let mut index = 0u32;
@@ -1895,8 +1895,8 @@ pub unsafe fn point_result_date_file_execute_state_rank_on_stage_anime_end_wait(
         point_result_date_file.set_unk_8d0(remaining);
         let slot = platform::read_u32(this + remaining as usize * 0x3C + 0x7E0);
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, slot + 0xC, 0);
-        crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || fn_806376e0(this));
-        crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || fn_80637910(this));
+        crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || step_point_result_start_cue_806376e0(this));
+        crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || spawn_point_result_number_effect_80637910(this));
     }
 }
 
@@ -1998,7 +1998,7 @@ pub unsafe fn point_result_date_file_initialize_state_star_on_stage(this: usize)
 /// four bytes apart in the frame), so the two virtuals are modelled by their
 /// observed interface (`out` word, receiver, index) rather than by a named
 /// NW4R method.
-pub unsafe fn fn_80636f30(this: usize) {
+pub unsafe fn raise_point_result_pane_nodes_80636f30(this: usize) {
     let kind = call0_ret(0x800B_4610) as u8;
     if kind.wrapping_sub(3) >= 3 {
         return;
@@ -2056,7 +2056,7 @@ pub unsafe fn fn_80636f30(this: usize) {
 /// high - the copy chain, the three-iteration bound and the recursive `bl` are
 /// literal; the four `frsp` round-trips are preserved as `f32` read/write
 /// pairs.
-pub unsafe fn fn_80637450(this: usize) {
+pub unsafe fn push_point_result_records_forward_80637450(this: usize) {
     for slot in 0..3usize {
         let record = this + slot * 0x3C;
         let row = PointResultFileRow::at(record);
@@ -2084,7 +2084,7 @@ pub unsafe fn fn_80637450(this: usize) {
             row.set_unk_828(row.unk_828());
             row.set_unk_82c(row.unk_82c());
             row.set_unk_830(row.unk_830());
-            crate::platform::in_frame(crate::platform::rel(0x8063_7450u32), || fn_80637450(this));
+            crate::platform::in_frame(crate::platform::rel(0x8063_7450u32), || push_point_result_records_forward_80637450(this));
         }
     }
 }
@@ -2113,7 +2113,7 @@ pub unsafe fn fn_80637450(this: usize) {
 /// While the delay runs it only decrements `+0x8C8`. Otherwise the first
 /// record whose `+0x7BC` byte matches bit `+0x8C4` gets `+0x7C0 += 10`, two
 /// pane channels rebound through `0x800C92F0`, a score refresh via
-/// [`fn_80637050`] and the `0x80826C60` dispatch. If no record matches, the
+/// [`write_point_result_score_panels_80637050`] and the `0x80826C60` dispatch. If no record matches, the
 /// index increments and the `0x80826CA0` dispatch runs when it exceeds `3`.
 ///
 /// # Safety
@@ -2144,7 +2144,7 @@ pub unsafe fn point_result_date_file_execute_state_star_coin_add(this: usize) {
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane + 0x1D, 0);
         let channel = platform::read_u32(crate::platform::rel(0x807C_7EC0) + pane as usize * 12 + count as usize * 4);
         abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, channel, 0);
-        crate::platform::in_frame(crate::platform::rel(0x8063_7050u32), || fn_80637050(this));
+        crate::platform::in_frame(crate::platform::rel(0x8063_7050u32), || write_point_result_score_panels_80637050(this));
         vmethod1(this + DPointResultDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_6C60));
         return;
     }
@@ -2180,7 +2180,7 @@ pub unsafe fn point_result_date_file_execute_state_star_coin_add(this: usize) {
 /// Resets `+0x8D0`, rebinds the `+0x74C`/`+0x75C` texts of every record whose
 /// `+0x7E5` byte is set, selects the next animation channel through
 /// `0x800C92F0`, sets `+0x8D4 = 0` / `+0x8D8 = 0x1E` and runs
-/// [`fn_806376e0`] then [`fn_80637910`].
+/// [`step_point_result_start_cue_806376e0`] then [`spawn_point_result_number_effect_80637910`].
 ///
 /// # Safety
 /// `this` and its four records must be live; the `+0x74C`/`+0x75C` handles
@@ -2233,14 +2233,14 @@ pub unsafe fn point_result_date_file_initialize_state_rank_on_stage_anime_end_wa
     abi_call3!(0x800C_92F0, this + DPointResultDateFile::OFFSET_LAYOUT, pane + 0xC, 0);
     point_result_date_file.set_unk_8d4(0);
     point_result_date_file.set_unk_8d8(0x1E);
-    crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || fn_806376e0(this));
-    crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || fn_80637910(this));
+    crate::platform::in_frame(crate::platform::rel(0x8063_76E0u32), || step_point_result_start_cue_806376e0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8063_7910u32), || spawn_point_result_number_effect_80637910(this));
 }
 
 /// Rebuilds the four `0x3C`-strided track-tilt words from the geometry table.
 ///
 /// Writes `10.0` into `+0x8DC`, then for each of the four slots copies the
-/// `+0x30` float of the geometry record selected by [`fn_80637380`] into
+/// `+0x30` float of the geometry record selected by [`find_point_result_slot_by_key_80637380`] into
 /// `+0x7E8 + slot * 0x3C` and compares its rounded value against the rounded
 /// value of the record named by the slot's `+0x7E0` index, storing `-10.0`,
 /// `+10.0` or `0.0` into `+0x7EC + slot * 0x3C`.
@@ -2278,7 +2278,7 @@ pub unsafe fn point_result_date_file_initialize_state_rank_change(this: usize) {
 
     let bias = platform::read_f32(crate::platform::rel(0x807C_7F24)); // observed: 0.5
     for index in 0..4usize {
-        let key = fn_80637380(this, index as u32) as usize;
+        let key = find_point_result_slot_by_key_80637380(this, index as u32) as usize;
         let record = platform::read_u32(this + key * 4 + 0x6EC) as usize;
         let record_fields = UirPointResultDateFileRecord2::at(record);
         let height = record_fields.unk_30();
@@ -2313,7 +2313,7 @@ pub unsafe fn point_result_date_file_initialize_state_rank_change(this: usize) {
 /// `StarCoinAnimeEndWait`, `RankChangeStartWait`, `RankExitAnimeEndWait`,
 /// `RankChange`, `BigSmallAnimeEndWait`, `RankOnStageAnimeEndWait`,
 /// `StarDispWait`, `StarOnStage` and `GoalDeMoEndWait`. All use the shared
-/// state vtable `0x807DFB30` and the destructor [`fn_8063a000`].
+/// state vtable `0x807DFB30` and the destructor [`destroy_point_result_date_state_8063a000`].
 ///
 /// # Original
 /// `FUN_806393f0`, `0x806393F0`, 3,080 bytes,
@@ -2337,7 +2337,7 @@ pub unsafe fn point_result_date_file_initialize_state_rank_change(this: usize) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit.
-pub unsafe fn fn_806393f0() {
+pub unsafe fn register_point_result_date_states_806393f0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -2492,7 +2492,7 @@ pub unsafe fn fn_806393f0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8063a000(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_point_result_date_state_8063a000(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

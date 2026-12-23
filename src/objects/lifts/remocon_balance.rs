@@ -906,7 +906,7 @@ pub unsafe fn da_remocon_balance_c_node_callback_b_node_callback_b_c(this: usize
 /// `r3` is `this` and `r4` is the out word. The trailing `0x802DCDC0` is
 /// `_restgpr_26`; it preserves `r3`, which the body sets to the counter with
 /// `mr r3,r30`. Neither helper is emitted. The walk mirrors the already
-/// translated [`fn_806d3680`] (same `+0x3E0` chain, `+0x0C` next, `+0x04`
+/// translated [`count_remo_xline_riders_806d3680`] (same `+0x3E0` chain, `+0x0C` next, `+0x04`
 /// actor, `+0x38C` kind, `0x8006EF40(actor + 0x1EC, 0)` probe,
 /// `0x800656C0(actor, slot, flag)` dispatch).
 ///
@@ -1982,7 +1982,7 @@ pub unsafe fn in_scene_band(center: f32, half: f32) -> u32 {
 /// # Confidence
 /// high - Ghidra's `halt_baddata` is the `b 0x800B3600` tail branch at
 /// `0x806D07F4`, which resumes the same `+0x381`/`+0x368` gate shape already
-/// translated in [`fn_806df770`]; the stride `0x23C`, the offsets and the id are
+/// translated in [`end_lift_spin_switch_806df770`]; the stride `0x23C`, the offsets and the id are
 /// literal.
 pub unsafe fn release_rider_slot(this: usize) {
     let slot = DaLiftRemoconMain::at(this).rider_slot();

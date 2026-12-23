@@ -1,6 +1,6 @@
 //! daEnGabon_c: the Gabon rock enemy. The object is 0x668 bytes and derives from dEn_c (0x524 bytes); the model is loaded per variant in fn_80a5d590.
 //! The middle angle is stepped and clamped by a per-side table each frame (fn_80a5d950). When the turn limit is reached, fn_80a5d770 adds a sine delta from fn_80a5dbc0, built from the wave divisor and turn amplitude.
-//! States, registered by register_gabon_states: Appear (init da_en_gabon_initialize_state_appear, exec da_en_gabon_execute_state_appear), Move (init da_en_gabon_initialize_state_move, exec da_en_gabon_execute_state_move), MoveEd (exec da_en_gabon_execute_state_move_ed), Attack (init da_en_gabon_initialize_state_attack, exec da_en_gabon_execute_state_attack), DieFumi and DieFall (callbacks s_f_state_virtual_id_da_en_gabon_destruct and descriptor words fn_80a5f510 and fn_80a5f520; no exec functions in this file).
+//! States, registered by register_gabon_states: Appear (init da_en_gabon_initialize_state_appear, exec da_en_gabon_execute_state_appear), Move (init da_en_gabon_initialize_state_move, exec da_en_gabon_execute_state_move), MoveEd (exec da_en_gabon_execute_state_move_ed), Attack (init da_en_gabon_initialize_state_attack, exec da_en_gabon_execute_state_attack), DieFumi and DieFall (callbacks s_f_state_virtual_id_da_en_gabon_destruct and descriptor words return_data_80357bf4_80a5f510 and return_data_80357bb4_80a5f520; no exec functions in this file).
 //! The dead clip is entered in da_en_gabon_initialize_state_die_fumi. Attack throws an item that fn_80a5dca0 spawns and fn_80a5dd20 later re-states.
 //! Start at da_en_gabon_execute_state_move (Move exec) and da_en_gabon_execute_state_attack (Attack exec) for the logic, and at alloc_gabon_rock_actor and fn_80a5d590 for construction and model load.
 
@@ -1371,7 +1371,7 @@ pub unsafe fn da_en_gabon_final_update(actor: usize) {
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a5f510() -> u32 {
+pub unsafe fn return_data_80357bf4_80a5f510() -> u32 {
     0x8035_7BF4
 }
 
@@ -1393,7 +1393,7 @@ pub unsafe fn fn_80a5f510() -> u32 {
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a5f520() -> u32 {
+pub unsafe fn return_data_80357bb4_80a5f520() -> u32 {
     0x8035_7BB4
 }
 
@@ -1486,7 +1486,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gabon_destruct(state: usize, mode: i32)
 /// # Confidence
 /// medium - the five-step unrolling is explicit; the predicate's owner is
 /// outside this lane.
-pub unsafe fn fn_80a5f610(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gabon_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1500,7 +1500,7 @@ pub unsafe fn fn_80a5f610(node: usize) -> usize {
     if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
         return current;
     }
-    platform::in_frame(rel(0x80A5_F610u32), || fn_80a5f610(AgOwnerChainNode::at(current as usize).owner() as usize))
+    platform::in_frame(rel(0x80A5_F610u32), || s_f_state_virtual_id_da_en_gabon_super_id(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Returns whether the state name of an object, taken after its last colon, equals the given state

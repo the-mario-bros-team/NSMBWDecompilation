@@ -35,7 +35,7 @@ use crate::game::layouts::{DaLiftZenKaiheiKanaami};
 ///
 /// # Confidence
 /// high - both strings (`0x807FD0C0`, `0x807FD09C`) and every call are literal.
-pub unsafe fn fn_806e48d0(this: usize) {
+pub unsafe fn load_lift_zen_kanaami_806e48d0(this: usize) {
     abi_call5!(
         0x8006_90C0,
         this + 0x3EC,
@@ -75,14 +75,14 @@ pub unsafe fn fn_806e48d0(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e4a00_FUN_806e4a00.c`
 ///
 /// # Arguments
-/// * `this` - live actor of the same family as [`fn_806e4670`].
+/// * `this` - live actor of the same family as [`setup_lift_zen_hammer_806e4670`].
 ///
 /// # Returns
 /// `1`, the C's constant.
 ///
 /// # Side effects
 /// Writes `+0x318`/`+0x31C`/`+0x320`/`+0x324`, loads the model through
-/// [`fn_806e48d0`], and fills `+0x418..+0x4FC` with one `0xE4`-byte part.
+/// [`load_lift_zen_kanaami_806e48d0`], and fills `+0x418..+0x4FC` with one `0xE4`-byte part.
 ///
 /// # Safety
 /// `this` must be live and its `+0x418` array writable.
@@ -90,15 +90,15 @@ pub unsafe fn fn_806e48d0(this: usize) {
 /// # Confidence
 /// medium - the stores and the array bounds are literal; Ghidra prints the model
 /// loader without arguments, so passing `this` is `// inferred:` from the sibling
-/// body [`fn_806e4670`].
-pub unsafe fn fn_806e4a00(this: usize) -> u32 {
+/// body [`setup_lift_zen_hammer_806e4670`].
+pub unsafe fn setup_lift_zen_kanaami_806e4a00(this: usize) -> u32 {
     let shared_318 = platform::read_u32(crate::platform::rel(0x807C_BC8C));
     let shared_320 = platform::read_u32(crate::platform::rel(0x807C_BC88));
     DActor::at(this).visible_offset().set_x(f32::from_bits(shared_320));
     DActor::at(this).visible_offset().set_y(f32::from_bits(shared_320));
     DActor::at(this).visible_size().set_x(f32::from_bits(shared_318));
     DActor::at(this).visible_size().set_y(f32::from_bits(shared_318));
-    // inferred: the loader body [`fn_806e48d0`] reads `this + 0x3EC`.
+    // inferred: the loader body [`load_lift_zen_kanaami_806e48d0`] reads `this + 0x3EC`.
     abi_call1!(crate::platform::rel(0x806E_48D0), this);
     // observed: the range +0x418..+0x4FC is exactly one 0xE4-byte part.
     abi_call4!(0x8006_2600, this, this + 0x418, this + 0x4FC, crate::platform::rel(0x8082_E1B0u32));

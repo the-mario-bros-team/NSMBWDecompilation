@@ -1850,7 +1850,7 @@ pub unsafe fn egg_archive_ctor(object: usize) -> u32 {
 /// # Confidence
 /// high - the null guard, the vtable store, the three calls and the ownership
 /// test are literal.
-pub unsafe fn fn_802b73f0(object: usize, release: i32) -> usize {
+pub unsafe fn remove_from_list_and_release_802b73f0(object: usize, release: i32) -> usize {
     if object != 0 {
         platform::write_u32(object, 0x8034_FBD0);
         egg_archive_remove_list(object);
@@ -2495,7 +2495,7 @@ pub unsafe fn nw4r_g3d_res_file_get_res_mdl(file_ptr: usize, name: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two-stage chain, the section tag and the null guard are literal.
-pub unsafe fn fn_8023a2e0(file_ptr: usize, name: u32) -> u32 {
+pub unsafe fn find_named_anm_scn_8023a2e0(file_ptr: usize, name: u32) -> u32 {
     let base = platform::read_u32(file_ptr) as usize;
     let dictionary = (base + BRRES_ROOT_DICT) as u32;
     let section = res_dict_get_record_value(dictionary, BRRES_TYPE_ANM_SCN);
@@ -10785,7 +10785,7 @@ pub unsafe fn nw4r_db_dbg_print_base_ctor(record: usize, source: usize, kind: u3
 /// # Confidence
 /// high - the guard order, the two release calls and the global clears are
 /// literal.
-pub unsafe fn fn_80236c10() -> u32 {
+pub unsafe fn destroy_heap_a_80236c10() -> u32 {
     let mut heap = platform::read_u32(SCRIPT_HEAP_A);
     if heap == 0 {
         return 0;
@@ -10899,14 +10899,14 @@ pub unsafe fn nw4r_db_dbg_print_base_initialize_80236d70(size: u32, size2: u32, 
 ///
 /// # Confidence
 /// high - the allocator call and the single SDA store are literal.
-pub unsafe fn fn_80236be0(size: u32, size2: u32) {
+pub unsafe fn create_heap_a_80236be0(size: u32, size2: u32) {
     let heap = platform::call3(HEAP_CREATE, size, size2, 0);
     platform::write_u32(SCRIPT_HEAP_A, heap);
 }
 
 /// Creates the script queue B heap without allocating its first record.
 ///
-/// The queue-B twin of [`fn_80236be0`]: [`nw4r_db_dbg_print_base_initialize_80236d70`] allocates the first
+/// The queue-B twin of [`create_heap_a_80236be0`]: [`nw4r_db_dbg_print_base_initialize_80236d70`] allocates the first
 /// record on this heap afterwards.
 ///
 /// # Original (untabled)
@@ -10936,7 +10936,7 @@ pub unsafe fn fn_80236be0(size: u32, size2: u32) {
 /// # Confidence
 /// high - the allocator call and the single SDA store are literal (the store
 /// uses `-0x49E8(r13)`, the queue-B heap word).
-pub unsafe fn fn_80237970(size: u32, size2: u32) {
+pub unsafe fn create_heap_b_80237970(size: u32, size2: u32) {
     let heap = platform::call3(HEAP_CREATE, size, size2, 0);
     platform::write_u32(SCRIPT_HEAP_B, heap);
 }
@@ -17844,7 +17844,7 @@ pub unsafe fn nw4r_math_frustum_set_802389f0(
 /// # Confidence
 /// high - the `addi`, the two calls and the two SDA/heap words are literal; the
 /// queue-A heap word is the same one [`nw4r_db_dbg_print_base_nw`] allocates from.
-pub unsafe fn fn_80236ba0(this: usize, node: usize) {
+pub unsafe fn free_node_a_80236ba0(this: usize, node: usize) {
     platform::call2(LIST_REMOVE, (this + 4) as u32, node as u32);
     platform::call2(HEAP_FREE, platform::read_u32(SCRIPT_HEAP_A), node as u32);
 }
@@ -17855,7 +17855,7 @@ pub unsafe fn fn_80236ba0(this: usize, node: usize) {
 
 /// Unlinks one queue-B script record and frees it.
 ///
-/// The queue-B twin of [`fn_80236ba0`]: the same `+0x04` list remove, but the
+/// The queue-B twin of [`free_node_a_80236ba0`]: the same `+0x04` list remove, but the
 /// free goes to [`SCRIPT_HEAP_B`] (`-0x49E8(r13)`).
 ///
 /// # Original (untabled)
@@ -17886,9 +17886,9 @@ pub unsafe fn fn_80236ba0(this: usize, node: usize) {
 /// be a block owned by [`SCRIPT_HEAP_B`].
 ///
 /// # Confidence
-/// high - the only difference from [`fn_80236ba0`] is the `-0x49E8(r13)` heap
+/// high - the only difference from [`free_node_a_80236ba0`] is the `-0x49E8(r13)` heap
 /// word.
-pub unsafe fn fn_80237930(this: usize, node: usize) {
+pub unsafe fn free_node_b_80237930(this: usize, node: usize) {
     platform::call2(LIST_REMOVE, (this + 4) as u32, node as u32);
     platform::call2(HEAP_FREE, platform::read_u32(SCRIPT_HEAP_B), node as u32);
 }
@@ -17905,7 +17905,7 @@ pub unsafe fn fn_80237930(this: usize, node: usize) {
 //
 // They are the deleting destructors of the two queue-A/queue-B script record
 // families whose list removal and freeing already live in
-// [`fn_80236ba0`]/[`fn_80237930`].
+// [`free_node_a_80236ba0`]/[`free_node_b_80237930`].
 
 /// Deleting destructor for a record owned by [`SCRIPT_HEAP_A`].
 ///
@@ -17918,7 +17918,7 @@ pub unsafe fn fn_80237930(this: usize, node: usize) {
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80236B30`.
 /// - Extent: `0x80236B30..0x80236B78` (72 bytes, 17 instructions), ending at
 ///   the `blr` at `0x80236B74`; three zero words precede it at
-///   `0x80236B24..0x80236B30` and the next body is [`fn_80236ba0`] at
+///   `0x80236B24..0x80236B30` and the next body is [`free_node_a_80236ba0`] at
 ///   `0x80236BA0`.
 /// - Reach: no `b` or `bl` in the executable segments targets it, and no data
 ///   word names it.
@@ -17944,7 +17944,7 @@ pub unsafe fn fn_80237930(this: usize, node: usize) {
 ///
 /// # Confidence
 /// high - the guard, the heap word and the call are literal.
-pub unsafe fn fn_80236b30(this: usize, release: i32) -> usize {
+pub unsafe fn release_node_a_80236b30(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call2(HEAP_FREE, platform::read_u32(SCRIPT_HEAP_A), this as u32);
     }
@@ -17953,14 +17953,14 @@ pub unsafe fn fn_80236b30(this: usize, release: i32) -> usize {
 
 /// Deleting destructor for a record owned by [`SCRIPT_HEAP_B`].
 ///
-/// The queue-B twin of [`fn_80236b30`]: the same null/positive-release guard,
+/// The queue-B twin of [`release_node_a_80236b30`]: the same null/positive-release guard,
 /// but the free goes to the queue-B script heap (`r13 - 0x49E8`).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x802378C0`.
 /// - Extent: `0x802378C0..0x80237908` (72 bytes, 17 instructions), ending at
 ///   the `blr` at `0x80237904`; three zero words precede it at
-///   `0x802378B4..0x802378C0` and the next body is [`fn_80237930`] at
+///   `0x802378B4..0x802378C0` and the next body is [`free_node_b_80237930`] at
 ///   `0x80237930`.
 /// - Reach: no `b` or `bl` in the executable segments targets it, and no data
 ///   word names it.
@@ -17985,8 +17985,8 @@ pub unsafe fn fn_80236b30(this: usize, release: i32) -> usize {
 /// A non-null `this` must be a block owned by [`SCRIPT_HEAP_B`].
 ///
 /// # Confidence
-/// high - identical to [`fn_80236b30`] except for the heap word.
-pub unsafe fn fn_802378c0(this: usize, release: i32) -> usize {
+/// high - identical to [`release_node_a_80236b30`] except for the heap word.
+pub unsafe fn release_node_b_802378c0(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call2(HEAP_FREE, platform::read_u32(SCRIPT_HEAP_B), this as u32);
     }
@@ -17999,7 +17999,7 @@ pub unsafe fn fn_802378c0(this: usize, release: i32) -> usize {
 
 /// Destroys script queue B: frees its first record, then its heap.
 ///
-/// The byte-for-byte sibling of [`fn_80236c10`] with [`SCRIPT_HEAP_B`] and
+/// The byte-for-byte sibling of [`destroy_heap_a_80236c10`] with [`SCRIPT_HEAP_B`] and
 /// [`SCRIPT_RECORD_B`] as the targets. When the heap is non-null it frees the
 /// record through `0x801D4710`, releases the heap block through
 /// [`crate::runtime::dvd::mem_destroy_exp_heap`], clears both globals and returns the
@@ -18029,8 +18029,8 @@ pub unsafe fn fn_802378c0(this: usize, release: i32) -> usize {
 /// The globals must describe a live queue-B heap/record pair when non-null.
 ///
 /// # Confidence
-/// high - identical to [`fn_80236c10`] except for the two global words.
-pub unsafe fn fn_802379a0() -> u32 {
+/// high - identical to [`destroy_heap_a_80236c10`] except for the two global words.
+pub unsafe fn destroy_heap_b_802379a0() -> u32 {
     let mut heap = platform::read_u32(SCRIPT_HEAP_B);
     if heap == 0 {
         return 0;

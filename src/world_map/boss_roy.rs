@@ -34,7 +34,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the `cmpi`/`bne`/`mr` register shuffles and both tail branches are
 /// literal; the class id is the only per-body constant.
-pub unsafe fn fn_8078be30(this: usize, arg: u32) -> u32 {
+pub unsafe fn release_actor_class_647_8078be30(this: usize, arg: u32) -> u32 {
     if this == 0 {
         abi_call4!(0x800F_29F0, 647, arg, 0, 0)
     } else {

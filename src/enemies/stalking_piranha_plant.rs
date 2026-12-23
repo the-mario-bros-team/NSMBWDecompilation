@@ -743,7 +743,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_walk_pakkun_destruct(state: usize, mode
 ///
 /// # Confidence
 /// high - the instruction sequence matches the sibling exactly.
-pub unsafe fn fn_80b1c3a0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_walk_pakkun_destruct_80b1c3a0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -771,7 +771,7 @@ pub unsafe fn fn_80b1c3a0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the constant return is literal.
-pub unsafe fn fn_80b1c400() -> u32 {
+pub unsafe fn return_data_80357bf4_80b1c400() -> u32 {
     0x8035_7BF4
 }
 
@@ -801,7 +801,7 @@ pub unsafe fn fn_80b1c400() -> u32 {
 /// # Confidence
 /// medium - the loop and dereferences are explicit; the `+0xC` role is
 /// inferred from the `== 0` test.
-pub unsafe fn fn_80b1c4f0(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_walk_pakkun_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;

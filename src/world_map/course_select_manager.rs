@@ -106,7 +106,7 @@ const VTABLE: u32 = 0x8082_1988;
 /// Runs the actor base constructor, installs class vtable `0x80821988`, builds
 /// the interface group at `+0x70..+0x84`, and the NW4R interface wrapper at
 /// `+0x88`. The context `0x80834480` is the first `dCourseSelectManager_c`
-/// state descriptor registered by [`fn_807c3d70`], which ties this constructor
+/// state descriptor registered by [`register_state_descriptors_807c3d70`], which ties this constructor
 /// to that class. The interface vtable is replaced by `0x808219D8`, the helper
 /// at `+0xC8` is constructed with `0x8000FC30`, the singleton pointer
 /// `0x80834470` is set to this object, four words at `+0x518..+0x524` are
@@ -292,7 +292,7 @@ pub unsafe fn d_course_select_manager_execute_state_key_wait(this: usize) {
 ///
 /// # Confidence
 /// high - seven stores and the global load are literal in the export.
-pub unsafe fn fn_807c39d0(this: usize) {
+pub unsafe fn open_guide_state_with_clock_807c39d0(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if manager.guide().unk_43a() != 0 {
         return;
@@ -318,14 +318,14 @@ pub unsafe fn fn_807c39d0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same gate as [`fn_807c39d0`], but the latch is cleared instead of loaded.
+/// Same gate as [`open_guide_state_with_clock_807c39d0`], but the latch is cleared instead of loaded.
 ///
 /// # Safety
 /// `this` must point to the live state object.
 ///
 /// # Confidence
 /// high - byte-for-byte the sibling of `0x807C39D0` with `li r0,0`.
-pub unsafe fn fn_807c3a10(this: usize) {
+pub unsafe fn open_guide_state_zero_latch_807c3a10(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if manager.guide().unk_43a() != 0 {
         return;
@@ -358,7 +358,7 @@ pub unsafe fn fn_807c3a10(this: usize) {
 ///
 /// # Confidence
 /// high - the same guard and six stores are literal.
-pub unsafe fn fn_807c3a40(this: usize) {
+pub unsafe fn open_guide_state_raise_flag_807c3a40(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if manager.guide().unk_43a() != 0 {
         return;
@@ -392,7 +392,7 @@ pub unsafe fn fn_807c3a40(this: usize) {
 ///
 /// # Confidence
 /// high - three stores and `blr`, no branch.
-pub unsafe fn fn_807c3a70(this: usize) {
+pub unsafe fn reset_guide_state_first_half_807c3a70(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.guide().set_unk_43b(1);
     manager.guide().set_unk_43d(0);
@@ -421,7 +421,7 @@ pub unsafe fn fn_807c3a70(this: usize) {
 ///
 /// # Confidence
 /// high - five stores and the guard are literal.
-pub unsafe fn fn_807c3a90(this: usize) {
+pub unsafe fn open_guide_second_half_807c3a90(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if manager.guide().unk_436() != 0 {
         return;
@@ -454,7 +454,7 @@ pub unsafe fn fn_807c3a90(this: usize) {
 ///
 /// # Confidence
 /// high - the sibling of `0x807C3A90` with `+0x501` raised.
-pub unsafe fn fn_807c3ac0(this: usize) {
+pub unsafe fn open_guide_second_half_raise_flag_807c3ac0(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if manager.guide().unk_436() != 0 {
         return;
@@ -539,7 +539,7 @@ pub unsafe fn fn_807c3b00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - five contiguous stores.
-pub unsafe fn fn_807c3b10(this: usize) {
+pub unsafe fn open_guide_state_pairs_807c3b10(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.guide().set_unk_43e(1);
     manager.guide().set_unk_440(1);
@@ -659,7 +659,7 @@ pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u3
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_807c1ae0(this: usize, count: u32) -> usize {
+pub unsafe fn release_object_if_counted_807c1ae0(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -880,7 +880,7 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_button_select
 /// # Confidence
 /// high - the null guard, the `addic.` member test and both direct calls are
 /// explicit; the shape matches the already-translated [`fn_806511d0`].
-pub unsafe fn fn_807c1b20(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_and_release_807c1b20(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
@@ -907,7 +907,7 @@ pub unsafe fn fn_807c1b20(object: usize, free: i32) -> usize {
 /// `object` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_807c1b20`].
+/// Same as [`destroy_member_and_release_807c1b20`].
 ///
 /// # Safety
 /// `object` must be null or live; `free` must describe the owning allocator.
@@ -915,7 +915,7 @@ pub unsafe fn fn_807c1b20(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - identical body; the extra `bc 12,2` at `0x807C1BA4` is a redundant
 /// re-test of the `object != 0` guard emitted by the compiler.
-pub unsafe fn fn_807c1b80(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_member_and_release_807c1b80(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
@@ -942,7 +942,7 @@ pub unsafe fn fn_807c1b80(object: usize, free: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `+0x53E`, runs [`fn_807c3a10`] and [`fn_807c3a90`], calls
+/// Clears `+0x53E`, runs [`open_guide_state_zero_latch_807c3a10`] and [`open_guide_second_half_807c3a90`], calls
 /// `0x8019CC70(*(0x8042A4A8))`, then runs pane virtual slot `+0x18` with
 /// `0x80834540` (`0x8083` is main.dol data, not in the REL image).
 ///
@@ -952,11 +952,11 @@ pub unsafe fn fn_807c1b80(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the byte store, both block calls, the global load and the
 /// `lwz`/`lwz 0x18`/`bcctr` sequence are literal.
-pub unsafe fn fn_807c1fe0(this: usize) {
+pub unsafe fn close_state_halves_and_redispatch_pane_807c1fe0(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.set_unk_53e(0);
-    fn_807c3a10(this);
-    fn_807c3a90(this);
+    open_guide_state_zero_latch_807c3a10(this);
+    open_guide_second_half_807c3a90(this);
     abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
     let vtable = manager.unk_70() as usize;
     let manager_70 = CourseSelectManagerUnk70::at(vtable);
@@ -996,7 +996,7 @@ pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     let object = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(object);
-    info.set_unk_afd(fn_807bb0c0() as u8);
+    info.set_unk_afd(return_0_807bb0c0() as u8);
     let vtable = manager.unk_70() as usize;
     let manager_70 = CourseSelectManagerUnk70::at(vtable);
     abi_call2!(
@@ -1021,7 +1021,7 @@ pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
 ///
 /// # Side effects
 /// Calls `0x80195380(*(0x8042A488), 0x79, 1)`, then [`fn_807c3af0`],
-/// [`fn_807c3a70`], and finally writes byte `1` at
+/// [`reset_guide_state_first_half_807c3a70`], and finally writes byte `1` at
 /// `*(*(this + 0xB4) + 0x8DD)`.
 ///
 /// # Safety
@@ -1034,7 +1034,7 @@ pub unsafe fn d_course_select_manager_initialize_state_stock_item_select_wait(th
     let manager = DCourseSelectManager::at(this);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
     fn_807c3af0(this);
-    fn_807c3a70(this);
+    reset_guide_state_first_half_807c3a70(this);
     let object = manager.unk_b4() as usize;
     let object_obj = CourseSelectManagerUnkb4::at(object);
     object_obj.set_unk_8dd(1);
@@ -1056,7 +1056,7 @@ pub unsafe fn d_course_select_manager_initialize_state_stock_item_select_wait(th
 ///
 /// # Side effects
 /// Only when `*(*(this + 0x530) + 0x295) == 0`: if the controller mode at
-/// `+0x284` is `1`, calls [`fn_807c1fe0`] and clears `+0x542`; otherwise runs
+/// `+0x284` is `1`, calls [`close_state_halves_and_redispatch_pane_807c1fe0`] and clears `+0x542`; otherwise runs
 /// pane virtual slot `+0x18` with `0x80834780`.
 ///
 /// # Safety
@@ -1071,7 +1071,7 @@ pub unsafe fn d_course_select_manager_execute_state_save_window_close(this: usiz
     let manager_530 = CourseSelectManagerUnk530::at(object);
     if manager_530.unk_295() == 0 {
         if manager_530.unk_284() == 1 {
-            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || fn_807c1fe0(this));
+            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || close_state_halves_and_redispatch_pane_807c1fe0(this));
             manager.set_unk_542(0);
         } else {
             let vtable = manager.unk_70() as usize;
@@ -1134,7 +1134,7 @@ pub unsafe fn d_course_select_manager_initialize_state_interrupt_save_window_ope
 /// Sets byte `1` at `*(*(this + 0xC0) + 0x2B3)` and at
 /// `*(*(*(this + 0xC0) + 0x26C) + 0x229)`, stores the low byte of
 /// `0x807714F0()` at `*(*(this + 0xC0) + 0x27C)`, runs [`fn_807c3af0`] and
-/// [`fn_807c3a70`], then `0x80195380(*(0x8042A488), 0x79, 1)`.
+/// [`reset_guide_state_first_half_807c3a70`], then `0x80195380(*(0x8042A488), 0x79, 1)`.
 ///
 /// # Safety
 /// The `+0xC0` member and its `+0x26C` child must be live; the audio handle
@@ -1156,7 +1156,7 @@ pub unsafe fn d_course_select_manager_initialize_state_world_select(this: usize)
     let controller_obj = CourseSelectManagerUnkc0::at(controller);
     controller_obj.set_unk_27c((result & 0xFF) as u32);
     fn_807c3af0(this);
-    fn_807c3a70(this);
+    reset_guide_state_first_half_807c3a70(this);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
 }
 
@@ -1176,7 +1176,7 @@ pub unsafe fn d_course_select_manager_initialize_state_world_select(this: usize)
 ///
 /// # Side effects
 /// When `*(u8 *)(*(u32 *)(this + 0xC0) + 0x2B3) == 0` it clears `+0x53F`, runs
-/// [`fn_807c3a90`] and [`fn_807c3a10`] on `this`, and dispatches the `+0x70`
+/// [`open_guide_second_half_807c3a90`] and [`open_guide_state_zero_latch_807c3a10`] on `this`, and dispatches the `+0x70`
 /// layout's virtual slot `+0x18` with `0x8083_4540`.
 ///
 /// # Safety
@@ -1191,8 +1191,8 @@ pub unsafe fn d_course_select_manager_execute_state_world_select(this: usize) {
     let manager = DCourseSelectManager::at(this);
     if platform::read_u8(ptr_at(this + 0xC0) + 0x2B3) == 0 {
         manager.set_unk_53f(0);
-        fn_807c3a90(this);
-        fn_807c3a10(this);
+        open_guide_second_half_807c3a90(this);
+        open_guide_state_zero_latch_807c3a10(this);
         // observed: `lwz r12,0x70(r31)` is the vtable word stored at +0x70 and
         // the receiver at the `bctr` is `this+0x70` (same shape as `vmethod1`).
         vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4540));
@@ -1402,7 +1402,7 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on
 ///
 /// When the world object's `+0x680` byte is clear and its `+0x67E` byte is also
 /// clear, the body releases controller slots `0..4` through `0x800B4710`, writes
-/// `4` to `+0x558`, runs [`fn_807c1fe0`] and writes `-10` to `+0x4D4`. When
+/// `4` to `+0x558`, runs [`close_state_halves_and_redispatch_pane_807c1fe0`] and writes `-10` to `+0x4D4`. When
 /// `+0x680` is set instead, it tests bit `0x10` of the `+0x1C` word of the
 /// current pad record (index `0x8042A464` into the pointer table at
 /// `0x80429F50`) and, if set, dispatches pane virtual slot `+0x18` with
@@ -1422,7 +1422,7 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_end_window_on
 ///
 /// # Side effects
 /// Four `0x800B4710` calls, the `+0x558`/`+0x4D4` stores with the
-/// [`fn_807c1fe0`] reset, or one pane virtual call.
+/// [`close_state_halves_and_redispatch_pane_807c1fe0`] reset, or one pane virtual call.
 ///
 /// # Safety
 /// `this` and its `+0xB0` member must be live, the pad table must be usable and
@@ -1445,7 +1445,7 @@ pub unsafe fn d_course_select_manager_execute_state_character_change_wait(this: 
                 abi_call1!(D_GAME_COM_PLAYER_ENTER_CHECK, slot);
             }
             manager.set_unk_558(4);
-            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || fn_807c1fe0(this));
+            crate::platform::in_frame(crate::platform::rel(0x807C_1FE0u32), || close_state_halves_and_redispatch_pane_807c1fe0(this));
             manager.guide().set_unk_40c(-10);
         }
     } else {
@@ -1489,7 +1489,7 @@ pub unsafe fn d_course_select_manager_execute_state_character_change_wait(this: 
 /// descriptor `0x80834CC0` is registered in this file as
 /// `dCourseSelectManager_c::StateID_YesNoWindowExitAnimeEndWait`
 /// (`// observed:` the `0x8083_4CC0` row of the state-registration table built
-/// by [`fn_807c3d70`]).
+/// by [`register_state_descriptors_807c3d70`]).
 ///
 /// # Safety
 /// `this` must be live and `*(0x8042A468)` must be an initialised allocator.
@@ -1631,7 +1631,7 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
 /// high - the guard, the query call, all seventeen zero stores and both
 /// `0x80429F7C` stores are literal; the compiler interleaved the `+0x558`
 /// word between `+0x540` and `+0x541`, which does not change the result.
-pub unsafe fn fn_807c1c80(this: usize) -> u32 {
+pub unsafe fn open_selection_phase_807c1c80(this: usize) -> u32 {
     let manager = DCourseSelectManager::at(this);
     if manager.unk_53c() != 0 {
         return 1;
@@ -1729,7 +1729,7 @@ pub unsafe fn d_course_select_manager_execute_state_continue_end_wait(this: usiz
 ///
 /// All thirty-five states use the shared state vtable `0x80822710`, the same
 /// nine-word parameter block at `0x80821FB0`, and the destructor
-/// [`fn_807c57f0`]. The first registry node is `descriptor - 0x0C`; the other
+/// [`destroy_state_object_807c57f0`]. The first registry node is `descriptor - 0x0C`; the other
 /// thirty-four are `descriptor - 0x10`.
 ///
 /// # Original
@@ -1746,7 +1746,7 @@ pub unsafe fn d_course_select_manager_execute_state_continue_end_wait(this: usiz
 /// # Side effects
 /// Writes `0x80821964`, `0x80821970..0x80821978`, `0x8083446C`, builds 35
 /// 0x30-byte descriptors from `0x80834480` through `0x80834D00` (stride 0x40),
-/// and pushes each registry node with [`fn_80600160`].
+/// and pushes each registry node with [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -1754,7 +1754,7 @@ pub unsafe fn d_course_select_manager_execute_state_continue_end_wait(this: usiz
 /// # Confidence
 /// high - every state string, parameter block, vtable and callback are
 /// explicit.
-pub unsafe fn fn_807c3d70() {
+pub unsafe fn register_state_descriptors_807c3d70() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     platform::write_u32(crate::platform::rel(0x8082_1964), platform::read_u32(0x8042_CF6C));
@@ -1762,7 +1762,7 @@ pub unsafe fn fn_807c3d70() {
     platform::write_u32(crate::platform::rel(0x8082_1974), platform::read_u32(crate::platform::rel(0x807D_0BA0)));
     platform::write_u32(crate::platform::rel(0x8082_1978), platform::read_u32(crate::platform::rel(0x807D_0BA4)));
     // unknown: 0x807C57D0 is the callback of the descriptor-less node.
-    fn_80600160(0, crate::platform::rel(0x807C_57D0), crate::platform::rel(0x8083_4460));
+    push_registry_node_80600160(0, crate::platform::rel(0x807C_57D0), crate::platform::rel(0x8083_4460));
     platform::write_u32(crate::platform::rel(0x8083_446C), platform::read_u32(0x8042_CF84));
 
     register_state_desc(
@@ -2073,7 +2073,7 @@ pub unsafe fn fn_807c3d70() {
 ///
 /// # Confidence
 /// high - both calls, the null check and the sign test are explicit.
-pub unsafe fn fn_807c57f0(object: usize, teardown: i32) -> usize {
+pub unsafe fn destroy_state_object_807c57f0(object: usize, teardown: i32) -> usize {
     if object != 0 {
         abi_call2!(S_STATE_ID_DT, object, 0);
         if teardown > 0 {

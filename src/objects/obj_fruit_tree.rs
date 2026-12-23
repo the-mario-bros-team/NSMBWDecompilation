@@ -74,7 +74,7 @@ pub unsafe fn class_init_80708450() -> usize {
 /// # Confidence
 /// high - the conversion, the z override, the three writers and the attaches
 /// are literal; the two height constants are unnamed.
-pub unsafe fn fn_80708860(owner: usize) -> u32 {
+pub unsafe fn rebuild_sled_transform_80708860(owner: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(owner).pos().x(),
         DBaseActor::at(owner).pos().y(),
@@ -146,7 +146,7 @@ pub unsafe fn fn_80708860(owner: usize) -> u32 {
 /// # Confidence
 /// high - every offset and call is literal; the `+0x584 != 0` test is always
 /// true after the outer guard and is preserved as the compiler left it.
-pub unsafe fn fn_807089d0(owner: usize, free: i32) -> usize {
+pub unsafe fn destroy_sled_actor_807089d0(owner: usize, free: i32) -> usize {
     if owner != 0 {
         // observed: the C keeps the always-true `param_1 + 0x584 != 0` test.
         abi_call2!(0x8016_8D80, owner + 0x584, 0);

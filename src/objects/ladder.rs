@@ -91,7 +91,7 @@ pub unsafe fn class_init_806c0b70() -> usize {
 ///
 /// # Confidence
 /// high - both BRRES strings and the pane-table read are explicit.
-pub unsafe fn fn_806c0e10(actor: usize, variant: u32) {
+pub unsafe fn load_ladder_model_806c0e10(actor: usize, variant: u32) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x39C,
@@ -218,7 +218,7 @@ pub unsafe fn fn_806c0c70(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the two literal offsets and the loop are explicit.
-pub unsafe fn fn_806c0ed0(actor: usize) -> u32 {
+pub unsafe fn count_ladder_nodes_806c0ed0(actor: usize) -> u32 {
     let mut count = 0u32;
     let mut node = DaLadder::at(actor).unk_40c() as usize;
     while node != 0 {
@@ -250,7 +250,7 @@ pub unsafe fn fn_806c0ed0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop bounds and the store are literal.
-pub unsafe fn fn_806c1020(actor: usize, value: u16) {
+pub unsafe fn fill_ladder_window_806c1020(actor: usize, value: u16) {
     let mut cursor = actor + 0x4E4;
     while cursor < actor + DaLadder::OFFSET_UNK_524 {
         ActUnk806c0b70Cursor::at(cursor as usize).set_unk_0(value);
@@ -328,7 +328,7 @@ pub unsafe fn fn_806c0cd0(this: usize, size: i32) -> usize {
 /// medium - the loop, the character-id test and both vtable slots are literal,
 /// and `f1`/`f2` are both the `0.0` at `0x807CAF68`; the meaning of the
 /// `0x400`/`0x434` slots and of the `0x1E` word is `// unknown:`.
-pub unsafe fn fn_806c12f0(this: usize) {
+pub unsafe fn apply_small_character_setup_806c12f0(this: usize) {
     let mut node = DaLadder::at(this).unk_40c() as usize;
     while node != 0 {
         let actor = DaLadderNode::at(node).unk_4() as usize;
@@ -396,7 +396,7 @@ pub unsafe fn fn_806c12f0(this: usize) {
 /// # Confidence
 /// high - the cursor mask, the signed `divw` weight formula, the `& 0x1F` ring
 /// stride, the `+-0xC00` limiter and the post-tested loop are all literal.
-pub unsafe fn fn_806c1040(this: usize, value: i16) {
+pub unsafe fn append_ring_sample_806c1040(this: usize, value: i16) {
     let n = DaLadder::at(this).unk_527().wrapping_add(1) & 0x1F;
     DaLadder::at(this).set_unk_527(n);
     platform::write_u16(this + DaLadder::OFFSET_UNK_4E4 + n as usize * 2, value as u16);
@@ -455,7 +455,7 @@ pub unsafe fn fn_806c1040(this: usize, value: i16) {
 /// Always `1`.
 ///
 /// # Side effects
-/// Runs [`fn_806c0e10`], `0x806C0F00`, [`fn_806c1020`], writes the float block
+/// Runs [`load_ladder_model_806c0e10`], `0x806C0F00`, [`fill_ladder_window_806c1020`], writes the float block
 /// `+0x318..+0x324`, the variant byte at `+0x526`, calls `0x800D2610` with nine
 /// arguments and binds `+0x3BC` to `+0x394` through `0x8016A000`.
 ///
@@ -469,13 +469,13 @@ pub unsafe fn fn_806c1040(this: usize, value: i16) {
 /// `0x807CAF88` = -128.0), the `+0x526` byte table `0x807CAF80 = [8,12,16,0]`
 /// and all nine argument registers of `0x800D2610` were re-read from the raw
 /// words.
-pub unsafe fn fn_806c13b0(this: usize) -> u32 {
+pub unsafe fn build_ladder_variant_806c13b0(this: usize) -> u32 {
     let mut variant = FBase::at(this).params() & 3;
     if variant > 2 {
         variant = 2;
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806C_0E10u32), || fn_806c0e10(this, variant));
+    crate::platform::in_frame(crate::platform::rel(0x806C_0E10u32), || load_ladder_model_806c0e10(this, variant));
 
     let one = platform::read_f32(crate::platform::rel(0x807C_AF84)); // 1.0
     DBaseActor::at(this).scale().set_x(one);
@@ -483,7 +483,7 @@ pub unsafe fn fn_806c13b0(this: usize) -> u32 {
     DBaseActor::at(this).scale().set_z(one);
 
     abi_call1!(crate::platform::rel(0x806C_0F00), this);
-    fn_806c1020(this, DBaseActor::at(this).angle().z() as u16);
+    fill_ladder_window_806c1020(this, DBaseActor::at(this).angle().z() as u16);
 
     // observed: 0x807CAF80 holds [8, 12, 16, 0]; only the clamped variants
     // 0..2 are reachable.
@@ -546,7 +546,7 @@ pub unsafe fn fn_806c13b0(this: usize) -> u32 {
 /// non-negative and `-0x400` otherwise, and the `psq_l ...,1,3` reads the
 /// stored halfword as `u16 as f32`. Ghidra labels the return `double` only
 /// because of the save pair; `fmr f1,f31` at `0x806C0FCC` returns the scale.
-pub unsafe fn fn_806c0f00(this: usize) -> f32 {
+pub unsafe fn advance_ladder_tilt_806c0f00(this: usize) -> f32 {
     let mut scale = platform::read_f32(crate::platform::rel(0x807C_AF68));
     let entry = abi_call2!(0x8016_2D50, 0x79, 0);
     if entry != 0 {

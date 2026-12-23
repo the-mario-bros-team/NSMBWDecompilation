@@ -32935,7 +32935,7 @@ unsafe fn w270_vcall2(object: usize, slot: usize, arg: u32) -> u32 {
 ///
 /// # Confidence
 /// high - every offset, virtual slot and free condition is raw-verified.
-pub unsafe fn fn_802af980(window: usize, delete_flag: i32) -> usize {
+pub unsafe fn destroy_window_record_802af980(window: usize, delete_flag: i32) -> usize {
     if window != 0 {
         let children = platform::read_u32(window + 0x100) as usize;
         let count = platform::read_u8(window + 0x104);
@@ -33050,7 +33050,7 @@ pub unsafe fn fn_802af980(window: usize, delete_flag: i32) -> usize {
 /// medium - the guard, matrix sources, destinations, axes and child walk are
 /// raw-verified; the two alpha computations use the CodeWarrior `2^52` bias
 /// pair, which collapses in single precision exactly as the hardware does.
-pub unsafe fn fn_802aba60(window: usize, caller: usize) {
+pub unsafe fn recompute_window_matrices_802aba60(window: usize, caller: usize) {
     let flags = platform::read_u8(window + 0xBB);
     let caller_flags = platform::read_u8(caller + 0x50);
     if (flags & 0x01) == 0 && (caller_flags & 0x08) == 0 {
@@ -33208,7 +33208,7 @@ pub unsafe fn fn_802aba60(window: usize, caller: usize) {
 ///
 /// # Confidence
 /// high - the guard, walk, slots and return paths are raw-verified.
-pub unsafe fn fn_802ab8f0(window: usize, name: u32, key: u32) -> usize {
+pub unsafe fn find_descendant_pane_802ab8f0(window: usize, name: u32, key: u32) -> usize {
     if call1(FN_802B67B0, (window + 0xBC) as u32) != 0 {
         return window;
     }
@@ -33265,7 +33265,7 @@ pub unsafe fn fn_802ab8f0(window: usize, name: u32, key: u32) -> usize {
 ///
 /// # Confidence
 /// high - slot, guard, offsets and walk are raw-verified.
-pub unsafe fn fn_802abd60(window: usize, param_2: u32) {
+pub unsafe fn update_window_and_children_802abd60(window: usize, param_2: u32) {
     if (platform::read_u8(window + 0xBB) & 0x01) == 0 {
         return;
     }
@@ -33317,7 +33317,7 @@ pub unsafe fn fn_802abd60(window: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - both slots, the guard and the walk are raw-verified.
-pub unsafe fn fn_802abe00(window: usize, param_2: u32) {
+pub unsafe fn draw_window_and_children_802abe00(window: usize, param_2: u32) {
     let table = platform::read_u32(window) as usize;
     call2(platform::read_u32(table + 0x20) as usize, window as u32, param_2);
 
@@ -33371,7 +33371,7 @@ pub unsafe fn fn_802abe00(window: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - slots, guard and three-argument forwarding are raw-verified.
-pub unsafe fn fn_802abf70(window: usize, param_2: u32, param_3: u32) {
+pub unsafe fn run_interface_pass_802abf70(window: usize, param_2: u32, param_3: u32) {
     let table = platform::read_u32(window) as usize;
     call3(
         platform::read_u32(table + 0x50) as usize,
@@ -33434,7 +33434,7 @@ pub unsafe fn fn_802abf70(window: usize, param_2: u32, param_3: u32) {
 /// medium - the slots, loop bounds and forwarding are raw-verified; the byte
 /// store's operand `r0` is not defined in this body (it holds the LR saved by
 /// the `0x802DCD70` prologue stub), so the stored value is not recoverable.
-pub unsafe fn fn_802ac0e0(window: usize, param_2: u32, param_3: u32, param_4: u32) {
+pub unsafe fn dispatch_layout_pass_802ac0e0(window: usize, param_2: u32, param_3: u32, param_4: u32) {
     let table = platform::read_u32(window) as usize;
     let selected = call1(platform::read_u32(table + 0x54) as usize, window as u32);
     if selected != 0 {
@@ -33523,7 +33523,7 @@ pub unsafe fn fn_802ac0e0(window: usize, param_2: u32, param_3: u32, param_4: u3
 ///
 /// # Confidence
 /// high - the two probes, array stride and virtual fallback are raw-verified.
-pub unsafe fn fn_802afad0(window: usize, name: u32, param_3: u32) -> usize {
+pub unsafe fn find_pane_by_name_802afad0(window: usize, name: u32, param_3: u32) -> usize {
     let sub = platform::read_u32(window + 0x28) as usize;
     if sub != 0 && call2(W270_FN_802B67E0, (sub + 0x44) as u32, name) != 0 {
         return sub;
@@ -33597,7 +33597,7 @@ pub unsafe fn fn_802afad0(window: usize, name: u32, param_3: u32) -> usize {
 /// # Confidence
 /// high - the three count arms, rectangle components and virtual slots are
 /// raw-verified.
-pub unsafe fn fn_802afc60(window: usize, param_2: u32) {
+pub unsafe fn draw_window_pane_802afc60(window: usize, param_2: u32) {
     let table = platform::read_u32(window) as usize;
     call2(platform::read_u32(table + 0x70) as usize, window as u32, param_2);
 
@@ -33700,7 +33700,7 @@ pub unsafe fn fn_802afc60(window: usize, param_2: u32) {
 ///
 /// # Confidence
 /// high - the guard, array stride and slot are raw-verified.
-pub unsafe fn fn_802afe40(window: usize, param_2: u32) {
+pub unsafe fn animate_window_and_children_802afe40(window: usize, param_2: u32) {
     platform::in_frame(0x802A_BE90, || nw4r_lyt_pane_animate_self(window, param_2));
 
     let flags = Nw4rLytPane::at(window).unk_bb();
@@ -33812,7 +33812,7 @@ const D271_FN_802B62E0: usize = 0x802B_62E0;
 ///
 /// # Confidence
 /// high - the scale, offset, load and store are literal.
-pub unsafe fn fn_802afbd0(out: usize, base: usize, index: u32) {
+pub unsafe fn read_vertex_colour_802afbd0(out: usize, base: usize, index: u32) {
     let offset = base + 0xE8 + (index as usize) * 4;
     platform::write_u32(out, platform::read_u32(offset));
 }
@@ -33852,7 +33852,7 @@ pub unsafe fn fn_802afbd0(out: usize, base: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the four byte copies are literal.
-pub unsafe fn fn_802afbf0(base: usize, index: u32, src: usize) {
+pub unsafe fn write_vertex_colour_802afbf0(base: usize, index: u32, src: usize) {
     let offset = base + 0xE8 + (index as usize) * 4;
     for k in 0..4 {
         platform::write_u8(offset + k, platform::read_u8(src + k));
@@ -33894,7 +33894,7 @@ pub unsafe fn fn_802afbf0(base: usize, index: u32, src: usize) {
 ///
 /// # Confidence
 /// high - the compare, both arms and the slot offset are raw-verified.
-pub unsafe fn fn_802ab870(window: usize, index: u32) -> u32 {
+pub unsafe fn read_colour_byte_802ab870(window: usize, index: u32) -> u32 {
     if index == 16 {
         let table = platform::read_u32(window) as usize;
         return call2(
@@ -33912,7 +33912,7 @@ pub unsafe fn fn_802ab870(window: usize, index: u32) -> u32 {
 
 /// Stores a colour element at `+0xB8`, or through virtual `+0x38` for index 16.
 ///
-/// The compare and both arms mirror [`fn_802ab870`]: index 16 tail-dispatches
+/// The compare and both arms mirror [`read_colour_byte_802ab870`]: index 16 tail-dispatches
 /// vtable `+0x38` with `(receiver, index, value)`; every other index writes
 /// the low byte of `value` to `+0xB8`.
 ///
@@ -33942,7 +33942,7 @@ pub unsafe fn fn_802ab870(window: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the compare, both arms and the slot offset are raw-verified.
-pub unsafe fn fn_802ab8a0(window: usize, index: u32, value: u32) {
+pub unsafe fn write_colour_byte_802ab8a0(window: usize, index: u32, value: u32) {
     if index == 16 {
         let table = platform::read_u32(window) as usize;
         call3(
@@ -33970,7 +33970,7 @@ pub unsafe fn fn_802ab8a0(window: usize, index: u32, value: u32) {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AFC20`.
 /// - Table: `0x8034F9FC` slot 11 (`+0x02C`); vptr header `0x8034F9F4`. This
-///   is the target of the index-16 dispatch in [`fn_802ab870`].
+///   is the target of the index-16 dispatch in [`read_colour_byte_802ab870`].
 /// - Extent: `0x802AFC20..0x802AFC38` (24 bytes); two alignment zeros at
 ///   `0x802AFC38`/`0x802AFC3C` before slot 12.
 /// - Evidence: `work/wave271/d_dis.txt`; the two `rlwinm` masks at
@@ -33991,7 +33991,7 @@ pub unsafe fn fn_802ab8a0(window: usize, index: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the mask split, offset and load are literal.
-pub unsafe fn fn_802afc20(window: usize, index: u32) -> u32 {
+pub unsafe fn read_colour_byte_block_802afc20(window: usize, index: u32) -> u32 {
     let word = index & !3;
     let byte = index & 3;
     platform::read_u8(window + 0xE8 + word as usize + byte as usize) as u32
@@ -34003,15 +34003,15 @@ pub unsafe fn fn_802afc20(window: usize, index: u32) -> u32 {
 
 /// Stores one byte into the `+0xE8` vertex-colour block.
 ///
-/// Same mask split as [`fn_802afc20`], but the low byte of `value` (r5) is
+/// Same mask split as [`read_colour_byte_block_802afc20`], but the low byte of `value` (r5) is
 /// written with `stb r5,0xE8(r3)`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AFC40`.
 /// - Table: `0x8034F9FC` slot 12 (`+0x030`); vptr header `0x8034F9F4`. This
-///   is the target of the index-16 dispatch in [`fn_802ab8a0`].
+///   is the target of the index-16 dispatch in [`write_colour_byte_802ab8a0`].
 /// - Extent: `0x802AFC40..0x802AFC58` (24 bytes); `0x802AFC60` is slot 4
-///   [`fn_802afc60`] above.
+///   [`draw_window_pane_802afc60`] above.
 /// - Evidence: `work/wave271/d_dis.txt`; the two `rlwinm` masks at
 ///   `0x802AFC40`/`0x802AFC44`, `stb r5,0xE8(r3)` at `0x802AFC50`.
 ///
@@ -34031,7 +34031,7 @@ pub unsafe fn fn_802afc20(window: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the mask split, offset and store are literal.
-pub unsafe fn fn_802afc40(window: usize, index: u32, value: u32) {
+pub unsafe fn write_colour_byte_block_802afc40(window: usize, index: u32, value: u32) {
     let word = index & !3;
     let byte = index & 3;
     platform::write_u8(window + 0xE8 + word as usize + byte as usize, value as u8);
@@ -34054,7 +34054,7 @@ pub unsafe fn fn_802afc40(window: usize, index: u32, value: u32) {
 /// - Ghidra: none - no `functions.tsv` row for `0x802ABF50`.
 /// - Table: `0x8034F9FC` slot 15 (`+0x03C`); vptr header `0x8034F9F4`.
 /// - Extent: `0x802ABF50..0x802ABF6C` (28 bytes); `0x802ABF70` is slot 16
-///   [`fn_802abf70`] above.
+///   [`run_interface_pass_802abf70`] above.
 /// - Evidence: `work/wave271/d_dis.txt`; `lwz r12,0(r4)` at `0x802ABF50`,
 ///   the two `mr` swaps at `0x802ABF54`/`0x802ABF58`, `lwz r12,0x14(r12)`
 ///   at `0x802ABF5C` and `bcctr` at `0x802ABF68`.
@@ -34077,7 +34077,7 @@ pub unsafe fn fn_802afc40(window: usize, index: u32, value: u32) {
 /// # Confidence
 /// medium - the swap, load and tail branch are literal; the slot's meaning is
 /// not observable from this thunk.
-pub unsafe fn fn_802abf50(this: usize, other: usize) -> u32 {
+pub unsafe fn forward_to_vslot14_802abf50(this: usize, other: usize) -> u32 {
     let table = platform::read_u32(other) as usize;
     call2(
         platform::read_u32(table + 0x14) as usize,
@@ -34094,7 +34094,7 @@ pub unsafe fn fn_802abf50(this: usize, other: usize) -> u32 {
 ///
 /// The body loads `r12` from `this`, moves the caller's `r4` into `r5`, sets
 /// `r4 = 0`, loads `+0x48` and `bcctr`s with `(this, 0, arg)`. On this table
-/// `+0x48` is slot 16 [`fn_802abf70`] (`0x8034F9F4 + 0x48 = 0x8034FA3C`), so
+/// `+0x48` is slot 16 [`run_interface_pass_802abf70`] (`0x8034F9F4 + 0x48 = 0x8034FA3C`), so
 /// the wrapper is the zero-index form of the interface pass.
 ///
 /// # Original (untabled)
@@ -34122,7 +34122,7 @@ pub unsafe fn fn_802abf50(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register moves and slot offset are literal.
-pub unsafe fn fn_802ac000(window: usize, arg: u32) {
+pub unsafe fn forward_to_802abf70_802ac000(window: usize, arg: u32) {
     let table = platform::read_u32(window) as usize;
     call3(
         platform::read_u32(table + 0x48) as usize,
@@ -34182,7 +34182,7 @@ pub unsafe fn fn_802ac0c0(window: usize) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row for `0x802AC0D0`.
 /// - Table: `0x8034F9FC` slot 20 (`+0x050`); vptr header `0x8034F9F4`.
 /// - Extent: `0x802AC0D0..0x802AC0D8` (8 bytes); `0x802AC0E0` is slot 21
-///   [`fn_802ac0e0`] above.
+///   [`dispatch_layout_pass_802ac0e0`] above.
 /// - Evidence: `work/wave271/d_dis.txt`; `addi r3,r3,0x1C` at `0x802AC0D0`,
 ///   `b 0x802B62E0` at `0x802AC0D4`.
 ///
@@ -34286,7 +34286,7 @@ pub unsafe fn fn_802ac430(window: usize) -> u32 {
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8029D1F0`.
 /// - Extent: `0x8029D1F0..0x8029D230` (64 bytes, 15 instructions), ending at
 ///   the `blr` at `0x8029D22C`; one zero word precedes it at `0x8029D1EC` and
-///   the next body starts at `0x8029D230` ([`fn_8029d230`]).
+///   the next body starts at `0x8029D230` ([`write_float_matrices_8029d230`]).
 /// - Reach: no `b` or `bl` in the executable segments targets it. The one data
 ///   word naming it, `0x8034F6D0`, is slot 0 (`+0x08`) of the `0x8034F6C8`
 ///   table.
@@ -34508,7 +34508,7 @@ const D278_FN_802AC550: usize = 0x802A_C550;
 /// high - both guards, the two calls and the `r3` reload are literal; the
 /// base-vtable twin `0x8034F878` slot 0 (`0x802ACB80`) is what makes this the
 /// deleting-destructor arm.
-pub unsafe fn fn_80006d90(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_layout_80006d90(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         platform::in_frame(0x802A_CB80, || nw4r_lyt_layout_dtor(this, 0));
         if free_flag > 0 {
@@ -34596,7 +34596,7 @@ pub unsafe fn fn_80006d90(this: usize, free_flag: i32) -> usize {
 /// `pae1` pop reads `parent + 0x0C`, which is the back-pointer
 /// [`nw4r_lyt_pane_append_child`] writes, so the push/pop pairing is verified rather than
 /// guessed.
-pub unsafe fn fn_802accb0(this: usize, resource: usize, param_3: u32) -> u32 {
+pub unsafe fn build_layout_tree_from_rlyt_802accb0(this: usize, resource: usize, param_3: u32) -> u32 {
     const RLYT: u32 = 0x524C_5954;
     const LYT1: u32 = 0x6C79_7431;
     const TXL1: u32 = 0x7478_6C31;
@@ -34761,7 +34761,7 @@ pub unsafe fn fn_802accb0(this: usize, resource: usize, param_3: u32) -> u32 {
 /// medium - the call, the guard and the unlink are literal; that the unlink
 /// target is the ring counted at `this + 0x04` follows from `0x80229190`'s
 /// count/record contract, which is translated in `runtime::bt`.
-pub unsafe fn fn_801634d0(this: usize, param_2: u32, param_3: u32) -> usize {
+pub unsafe fn create_node_detach_ring_801634d0(this: usize, param_2: u32, param_3: u32) -> usize {
     let created = call3(D278_FN_802AD080, this as u32, param_2, param_3) as usize;
     if created != 0 {
         call2(FN_80229190, (this + 0x04) as u32, (created + 0x04) as u32);
@@ -34810,7 +34810,7 @@ pub unsafe fn fn_801634d0(this: usize, param_2: u32, param_3: u32) -> usize {
 /// high - the two dispatch offsets resolve to slots 2 and 1 with the
 /// `8 + 4*slot` convention this cluster uses, and the argument registers are
 /// explicit at `0x802AD130`/`0x802AD134`.
-pub unsafe fn fn_802ad0e0(this: usize, param_2: usize, param_3: u32) -> usize {
+pub unsafe fn create_node_bind_descriptor_802ad0e0(this: usize, param_2: usize, param_3: u32) -> usize {
     let key = platform::read_u32(param_2 + 0x04) as usize;
     if key == 0 {
         return 0;
@@ -34865,7 +34865,7 @@ pub unsafe fn fn_802ad0e0(this: usize, param_2: usize, param_3: u32) -> usize {
 /// # Confidence
 /// high - the offsets, the two literal arguments and the `beqlr` guard are
 /// literal.
-pub unsafe fn fn_802ad170(this: usize, param_2: u32) -> u32 {
+pub unsafe fn forward_to_root_vslot44_802ad170(this: usize, param_2: u32) -> u32 {
     let pane = platform::read_u32(this + 0x10) as usize;
     if pane == 0 {
         return 0;
@@ -34914,7 +34914,7 @@ pub unsafe fn fn_802ad170(this: usize, param_2: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the offset and the forced `r5 = 1` are literal.
-pub unsafe fn fn_802ad1a0(this: usize, param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn forward_to_root_vslot48_802ad1a0(this: usize, param_2: u32, param_3: u32) -> u32 {
     let pane = platform::read_u32(this + 0x10) as usize;
     if pane == 0 {
         return 0;
@@ -34937,7 +34937,7 @@ pub unsafe fn fn_802ad1a0(this: usize, param_2: u32, param_3: u32) -> u32 {
 ///
 /// Unlike slots 5/6/9..12 this body does not read the root pane: `lwz r12,0(r3)`
 /// reads the receiver's own vtable, and `+0x20` is `8 + 4*6`, slot 6 of this
-/// very table ([`fn_802ad1a0`]). `r4` is forced to 0; `r5`/`r6` ride through and
+/// very table ([`forward_to_root_vslot48_802ad1a0`]). `r4` is forced to 0; `r5`/`r6` ride through and
 /// are modelled as `param_2`/`param_3`, which is exactly what the callee
 /// forwards to the root pane.
 ///
@@ -34966,7 +34966,7 @@ pub unsafe fn fn_802ad1a0(this: usize, param_2: u32, param_3: u32) -> u32 {
 /// # Confidence
 /// high - the offset resolves to slot 6 of this table and the zeroed `r4` is
 /// literal.
-pub unsafe fn fn_802ad1d0(this: usize, param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn forward_to_vslot20_802ad1d0(this: usize, param_2: u32, param_3: u32) -> u32 {
     let vtable = platform::read_u32(this) as usize;
     call4(
         platform::read_u32(vtable + 0x20) as usize,
@@ -35045,7 +35045,7 @@ pub unsafe fn fn_802ad1d0(this: usize, param_2: u32, param_3: u32) -> u32 {
 /// medium - every offset, count, stride and call is literal; the record roles
 /// (window/collector/group entry) are `// inferred:` from the helper contracts
 /// translated in `resource::archive`, not from a name.
-pub unsafe fn fn_802ad1f0(this: usize, param_2: usize, param_3: u32) -> u32 {
+pub unsafe fn create_node_bind_window_802ad1f0(this: usize, param_2: usize, param_3: u32) -> u32 {
     if platform::read_u32(this + 0x10) == 0 {
         return 0;
     }
@@ -35218,7 +35218,7 @@ pub unsafe fn fn_802ad1f0(this: usize, param_2: usize, param_3: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, offset and forced `r6 = 1` are literal.
-pub unsafe fn fn_802ad490(this: usize, param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn forward_to_root_vslot5c_802ad490(this: usize, param_2: u32, param_3: u32) -> u32 {
     let pane = platform::read_u32(this + 0x10) as usize;
     if pane == 0 {
         return 0;
@@ -35267,7 +35267,7 @@ pub unsafe fn fn_802ad490(this: usize, param_2: u32, param_3: u32) -> u32 {
 /// # Confidence
 /// high - the guard and offset are literal; the pass-through of `r4`..`r6` is
 /// the register-explicit reading of a body that never writes them.
-pub unsafe fn fn_802ad4c0(this: usize) -> u32 {
+pub unsafe fn forward_to_root_vslot10_802ad4c0(this: usize) -> u32 {
     let pane = platform::read_u32(this + 0x10) as usize;
     if pane == 0 {
         return 0;
@@ -35282,7 +35282,7 @@ pub unsafe fn fn_802ad4c0(this: usize) -> u32 {
 
 /// Tail-dispatches virtual `+0x14` of the root pane with only the receiver set.
 ///
-/// `+0x14` is `8 + 4*3`, the root pane's slot 3. As in [`fn_802ad4c0`], `r4`..
+/// `+0x14` is `8 + 4*3`, the root pane's slot 3. As in [`forward_to_root_vslot10_802ad4c0`], `r4`..
 /// `r6` are untouched.
 ///
 /// # Original (untabled)
@@ -35308,7 +35308,7 @@ pub unsafe fn fn_802ad4c0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and offset are literal.
-pub unsafe fn fn_802ad4e0(this: usize) -> u32 {
+pub unsafe fn forward_to_root_vslot14_802ad4e0(this: usize) -> u32 {
     let pane = platform::read_u32(this + 0x10) as usize;
     if pane == 0 {
         return 0;
@@ -35323,7 +35323,7 @@ pub unsafe fn fn_802ad4e0(this: usize) -> u32 {
 
 /// Tail-dispatches virtual `+0x1C` of the root pane with only the receiver set.
 ///
-/// `+0x1C` is `8 + 4*5`, the root pane's slot 5. As in [`fn_802ad4c0`], `r4`..
+/// `+0x1C` is `8 + 4*5`, the root pane's slot 5. As in [`forward_to_root_vslot10_802ad4c0`], `r4`..
 /// `r6` are untouched. The next body in the image starts at `0x802AD520`
 /// ([`nw4r_lyt_layout_get_layout_rect`], the half-angle orientation copy), which is not a table
 /// slot.
@@ -35352,7 +35352,7 @@ pub unsafe fn fn_802ad4e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and offset are literal.
-pub unsafe fn fn_802ad500(this: usize) -> u32 {
+pub unsafe fn forward_to_root_vslot1c_802ad500(this: usize) -> u32 {
     let pane = platform::read_u32(this + 0x10) as usize;
     if pane == 0 {
         return 0;
@@ -35412,7 +35412,7 @@ pub unsafe fn fn_802ad500(this: usize) -> u32 {
 /// high - the marker address, the ring sentinels, the `-4` adjustment and the
 /// recursive callee all match [`nw4r_lyt_unnamed_lyt_layout_cpp_set_tag_processor_impl`] exactly; only the entry
 /// indirection differs.
-pub unsafe fn fn_802ad560(this: usize, tag: u32) {
+pub unsafe fn set_tag_under_root_802ad560(this: usize, tag: u32) {
     let root = platform::read_u32(this + 0x10) as usize;
     platform::in_frame(0x802A_C8B0, || nw4r_lyt_unnamed_lyt_layout_cpp_set_tag_processor_impl(root, tag));
 }
@@ -35432,7 +35432,7 @@ pub unsafe fn fn_802ad560(this: usize, tag: u32) {
 // * `0x8034F930` - not `0x8034F938` - is what the code materialises:
 //   `lis 0x8035` / `addi -0x6D0` at `0x802ADEC4..0x802ADECC` (constructor
 //   [`nw4r_lyt_text_box_ctor`]) and at `0x802AE1BC..0x802AE1C4` (destructor
-//   [`fn_802ae190`]), each followed by `stw rX,0(rThis)`;
+//   [`destroy_text_record_802ae190`]), each followed by `stw rX,0(rThis)`;
 // * dispatch is by fixed immediate offset (`lwz r12,0x70(r12)`,
 //   `lwz r12,0x78(r12)`, `lwz r12,0x68(r12)`), i.e. `8 + 4*slot`.
 //
@@ -35532,7 +35532,7 @@ fn d279_clamp_u8(value: i32) -> u8 {
 /// - Ghidra: none - no `functions.tsv` row for `0x802AE190`.
 /// - Table: `0x8034F938` slot 0 (`+0x000`); vptr header `0x8034F930`.
 /// - Extent: `0x802AE190..0x802AE330` (416 bytes, 83 instructions); the
-///   following word `0x802AE330` is slot 7 [`fn_802ae330`].
+///   following word `0x802AE330` is slot 7 [`read_word_from_colour_block_802ae330`].
 /// - Observed: `7c0802a6 mflr r0` / `3c808035` `3884f930` /
 ///   `90830000 stw r4,0(r3)` at `0x802AE1BC..0x802AE1C4`, the `+0xE4` release
 ///   at `0x802AE1D0..0x802AE1FC`, `818c0078 lwz r12,0x78(r12)` at
@@ -35564,7 +35564,7 @@ fn d279_clamp_u8(value: i32) -> u8 {
 /// # Confidence
 /// high - every offset, virtual slot, guard and free condition is raw-verified
 /// against the 83-instruction extent.
-pub unsafe fn fn_802ae190(this: usize, delete_flag: i32) -> usize {
+pub unsafe fn destroy_text_record_802ae190(this: usize, delete_flag: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, D279_VTABLE_TXT1 as u32);
 
@@ -35667,7 +35667,7 @@ pub unsafe fn fn_802af6d0() -> u32 {
 ///
 /// The body returns immediately unless `+0xD8` (the wide-char buffer), `+0xE4`
 /// (the font/glyph object) and `+0x28` (the material) are all non-null. It then
-/// runs virtual `+0x70` (slot 26, [`fn_802af1b0`]) with `(this, descriptor)`,
+/// runs virtual `+0x70` (slot 26, [`build_draw_matrix_and_submit_802af1b0`]) with `(this, descriptor)`,
 /// builds the 0x64-byte text-run record with `0x80230780`, lays the rectangle
 /// out with [`nw4r_lyt_text_box_get_text_draw_rect`], converts the two colours at `+0xDC`/`+0xE0`
 /// through `0x802B6B50` with the `+0xB9` alpha byte, selects the record's
@@ -35729,7 +35729,7 @@ pub unsafe fn fn_802af6d0() -> u32 {
 /// medium-high - every guard, store, virtual slot and call target is literal;
 /// the segment callback's paired-single body and the record's field meanings
 /// stay opaque, and two dead compiler regions are excluded and documented.
-pub unsafe fn fn_802ae430(this: usize, descriptor: usize) {
+pub unsafe fn draw_text_record_run_802ae430(this: usize, descriptor: usize) {
     if platform::read_u32(this + 0xd8) == 0
         || platform::read_u32(this + 0xe4) == 0
         || platform::read_u32(this + 0x28) == 0
@@ -35875,7 +35875,7 @@ pub unsafe fn fn_802ae430(this: usize, descriptor: usize) {
 ///
 /// # Confidence
 /// high - the rotate, mask, offset, load and store are literal.
-pub unsafe fn fn_802ae330(out: usize, base: usize, index: u32) {
+pub unsafe fn read_word_from_colour_block_802ae330(out: usize, base: usize, index: u32) {
     let offset = base + 0xdc + (index.rotate_left(1) & 0xffff_fffc) as usize;
     platform::write_u32(out, platform::read_u32(offset));
 }
@@ -35917,7 +35917,7 @@ pub unsafe fn fn_802ae330(out: usize, base: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the four byte copies are literal.
-pub unsafe fn fn_802ae350(base: usize, index: u32, source: usize) {
+pub unsafe fn write_word_to_colour_block_802ae350(base: usize, index: u32, source: usize) {
     let offset = base + 0xdc + (index.rotate_left(1) & 0xffff_fffc) as usize;
     let mut k = 0;
     while k < 4 {
@@ -35961,7 +35961,7 @@ pub unsafe fn fn_802ae350(base: usize, index: u32, source: usize) {
 ///
 /// # Confidence
 /// high - the two mask instructions, offset and load are literal.
-pub unsafe fn fn_802ae390(base: usize, index: u32) -> u32 {
+pub unsafe fn read_byte_from_colour_block_802ae390(base: usize, index: u32) -> u32 {
     let word = index.rotate_left(31) & 0x7fff_fffc;
     let byte = index & 3;
     platform::read_u8(base + 0xdc + word as usize + byte as usize) as u32
@@ -35973,14 +35973,14 @@ pub unsafe fn fn_802ae390(base: usize, index: u32) -> u32 {
 
 /// Stores one byte into the `+0xDC` colour block.
 ///
-/// Same split as [`fn_802ae390`] (`rlwinm r6,r4,31,1,29` and
+/// Same split as [`read_byte_from_colour_block_802ae390`] (`rlwinm r6,r4,31,1,29` and
 /// `rlwinm r0,r4,0,30,31`, i.e. `ROTL(index, 31) & 0x7FFFFFFC` plus
 /// `index & 3`), but the low byte of `r5` is written with `stb r5,0xDC(r3)`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AE3B0`.
 /// - Table: `0x8034F968` slot 12 (`+0x030`); vptr header `0x8034F930`.
-/// - Extent: `0x802AE3B0..0x802AE3C8` (24 bytes); [`fn_802ae3d0`] is the
+/// - Extent: `0x802AE3B0..0x802AE3C8` (24 bytes); [`get_text_draw_rect_802ae3d0`] is the
 ///   separate body that starts at `0x802AE3D0`.
 /// - Observed: `5486f87a rlwinm r6,r4,31,1,29` / `548007be rlwinm r0,r4,0,30,31`
 ///   / `98a300dc stb r5,0xDC(r3)`.
@@ -36002,7 +36002,7 @@ pub unsafe fn fn_802ae390(base: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two mask instructions, offset and store are literal.
-pub unsafe fn fn_802ae3b0(base: usize, index: u32, value: u32) {
+pub unsafe fn write_byte_to_colour_block_802ae3b0(base: usize, index: u32, value: u32) {
     let word = index.rotate_left(31) & 0x7fff_fffc;
     let byte = index & 3;
     platform::write_u8(
@@ -36018,7 +36018,7 @@ pub unsafe fn fn_802ae3b0(base: usize, index: u32, value: u32) {
 /// Builds the four-float rectangle of `object` into `rect`.
 ///
 /// The body is the record prelude of the `DrawSelf` path
-/// ([`fn_802ae430`]) with the rectangle written to the caller's word instead of
+/// ([`draw_text_record_run_802ae430`]) with the rectangle written to the caller's word instead of
 /// a stack buffer: a 0x64-byte text-run record is built (`0x80230780`),
 /// [`nw4r_lyt_text_box_get_text_draw_rect`] lays the object's bounds out into `rect` and the record, and
 /// the record is finalised with `0x802307E0`.
@@ -36027,7 +36027,7 @@ pub unsafe fn fn_802ae3b0(base: usize, index: u32, value: u32) {
 /// - Ghidra: none - no `functions.tsv` row for `0x802AE3D0`.
 /// - Extent: `0x802AE3D0..0x802AE428` (88 bytes, 22 words), ending at the `blr`
 ///   at `0x802AE424`; two zero words fill `0x802AE428..0x802AE430` and the
-///   text draw-self [`fn_802ae430`] follows.
+///   text draw-self [`draw_text_record_run_802ae430`] follows.
 /// - Reach: no `b`/`bl` in the main image and no data word names it; the only
 ///   reference is `bl 0x802AE3D0` at `0x80C5024C` in `d_en_bossNP`, the caller
 ///   that positions by a value derived from this body.
@@ -36057,7 +36057,7 @@ pub unsafe fn fn_802ae3b0(base: usize, index: u32, value: u32) {
 /// medium-high - every call, argument move and the stack record size are
 /// literal; the rectangle meaning of `rect` is [`nw4r_lyt_text_box_get_text_draw_rect`]'s translated
 /// contract.
-pub unsafe fn fn_802ae3d0(rect: usize, object: usize) {
+pub unsafe fn get_text_draw_rect_802ae3d0(rect: usize, object: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 25]);
     let record_ptr = record.as_mut_ptr() as usize;
     call1(D279_FN_80230780, record_ptr as u32);
@@ -36105,7 +36105,7 @@ pub unsafe fn fn_802ae3d0(rect: usize, object: usize) {
 /// # Confidence
 /// high - the guard, ring sentinel, `-4` adjustment and slot offset are
 /// literal.
-pub unsafe fn fn_802ab9a0(this: usize, name: u32, param_3: u32) -> u32 {
+pub unsafe fn find_pane_by_name_802ab9a0(this: usize, name: u32, param_3: u32) -> u32 {
     let material = platform::read_u32(this + 0x28) as usize;
     if material != 0
         && call1(W270_FN_802B67E0, (material + 0x44) as u32) != 0
@@ -36254,7 +36254,7 @@ pub unsafe fn fn_802ac440(this: usize, param_2: u32) -> u32 {
 ///
 /// # Confidence
 /// high for the branch, offsets and negations; medium for the draw role.
-pub unsafe fn fn_802af1b0(receiver: usize, descriptor: usize) {
+pub unsafe fn build_draw_matrix_and_submit_802af1b0(receiver: usize, descriptor: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 14]);
     let matrix_ptr = matrix.as_mut_ptr() as usize;
 
@@ -36334,7 +36334,7 @@ pub unsafe fn fn_802af1b0(receiver: usize, descriptor: usize) {
 /// # Confidence
 /// high - the guards, size arithmetic and `memcpy` call are literal; the
 /// capacity derivation is documented above.
-pub unsafe fn fn_802aeec0(this: usize, source: u32, count: u32) -> u32 {
+pub unsafe fn append_wide_chars_802aeec0(this: usize, source: u32, count: u32) -> u32 {
     let length = call1(D279_FN_802E441C, source) as u32;
     let buffer = platform::read_u32(this + 0xd8) as usize;
     if buffer == 0 {
@@ -36412,21 +36412,21 @@ pub unsafe fn fn_802aeec0(this: usize, source: u32, count: u32) -> u32 {
 // | slot | target | existing body |
 // |---:|---|---|
 // | 0 | `0x802AB680` | [`nw4r_lyt_pane_dtor`] |
-// | 2 | `0x802ABA60` | [`fn_802aba60`] |
-// | 3 | `0x802ABD60` | [`fn_802abd60`] |
-// | 5 | `0x802ABE00` | [`fn_802abe00`] |
+// | 2 | `0x802ABA60` | [`recompute_window_matrices_802aba60`] |
+// | 3 | `0x802ABD60` | [`update_window_and_children_802abd60`] |
+// | 5 | `0x802ABE00` | [`draw_window_and_children_802abe00`] |
 // | 6 | `0x802ABE90` | [`nw4r_lyt_pane_animate_self`] |
-// | 9 | `0x802AB870` | [`fn_802ab870`] |
-// | 10 | `0x802AB8A0` | [`fn_802ab8a0`] |
-// | 13 | `0x802AB8F0` | [`fn_802ab8f0`] |
-// | 14 | `0x802AB9A0` | [`fn_802ab9a0`] |
-// | 15 | `0x802ABF50` | [`fn_802abf50`] |
-// | 16 | `0x802ABF70` | [`fn_802abf70`] |
-// | 17 | `0x802AC000` | [`fn_802ac000`] |
+// | 9 | `0x802AB870` | [`read_colour_byte_802ab870`] |
+// | 10 | `0x802AB8A0` | [`write_colour_byte_802ab8a0`] |
+// | 13 | `0x802AB8F0` | [`find_descendant_pane_802ab8f0`] |
+// | 14 | `0x802AB9A0` | [`find_pane_by_name_802ab9a0`] |
+// | 15 | `0x802ABF50` | [`forward_to_vslot14_802abf50`] |
+// | 16 | `0x802ABF70` | [`run_interface_pass_802abf70`] |
+// | 17 | `0x802AC000` | [`forward_to_802abf70_802ac000`] |
 // | 18 | `0x802AC020` | [`nw4r_lyt_pane_unbind_animation_self`] |
 // | 19 | `0x802AC0C0` | [`fn_802ac0c0`] |
 // | 20 | `0x802AC0D0` | [`fn_802ac0d0`] |
-// | 21 | `0x802AC0E0` | [`fn_802ac0e0`] |
+// | 21 | `0x802AC0E0` | [`dispatch_layout_pass_802ac0e0`] |
 // | 22 | `0x802AC1E0` | [`nw4r_lyt_pane_set_animation_enable`] |
 // | 23 | `0x802AC410` | [`fn_802ac410`] |
 // | 24 | `0x802AC430` | [`fn_802ac430`] |
@@ -36501,7 +36501,7 @@ pub unsafe fn fn_800073c0() -> u32 {
 
 /// Empty default `DrawSelf`: one `blr` and nothing else.
 ///
-/// `TextBox` overrides this slot with [`fn_802ae430`]; the base pane draws
+/// `TextBox` overrides this slot with [`draw_text_record_run_802ae430`]; the base pane draws
 /// nothing of its own. The virtual calling convention passes `(this,
 /// descriptor)` in `r3`/`r4`, but the body ignores both registers.
 ///
@@ -36527,7 +36527,7 @@ pub unsafe fn fn_800073c0() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is one `bclr`.
-pub unsafe fn fn_802abdf0() {}
+pub unsafe fn noop_802abdf0() {}
 
 // ---------------------------------------------------------------------------
 // 0x802AB850 - default 32-bit vertex-colour getter, slot 7
@@ -36538,7 +36538,7 @@ pub unsafe fn fn_802abdf0() {}
 /// The raw body is `li r0,-1` / `stw r0,0(r3)` / `bclr`: the virtual getter
 /// receives the destination word in `r3`, the pane in `r4` and the colour
 /// index in `r5`, and the default implementation ignores the pane and index.
-/// `TextBox` overrides this slot with [`fn_802ae330`], which copies from the
+/// `TextBox` overrides this slot with [`read_word_from_colour_block_802ae330`], which copies from the
 /// `+0xDC` block instead.
 ///
 /// # Original (untabled)
@@ -36575,7 +36575,7 @@ pub unsafe fn fn_802ab850(out: usize) {
 ///
 /// The virtual setter passes `(this, index, colour)` in `r3`/`r4`/`r5`, but
 /// the base pane keeps no per-vertex colour and ignores all three. `TextBox`
-/// overrides this slot with [`fn_802ae350`].
+/// overrides this slot with [`write_word_to_colour_block_802ae350`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AB860`.
@@ -36599,7 +36599,7 @@ pub unsafe fn fn_802ab850(out: usize) {
 ///
 /// # Confidence
 /// high - the whole body is one `bclr`.
-pub unsafe fn fn_802ab860() {}
+pub unsafe fn noop_802ab860() {}
 
 // ---------------------------------------------------------------------------
 // 0x802AB8D0 - default vertex-colour byte getter, slot 11
@@ -36609,7 +36609,7 @@ pub unsafe fn fn_802ab860() {}
 ///
 /// The raw body is `li r3,255` / `bclr`. The virtual getter passes `(this,
 /// index)` in `r3`/`r4`; the default ignores both. `TextBox` overrides this
-/// slot with [`fn_802ae390`], which reads the `+0xDC` block.
+/// slot with [`read_byte_from_colour_block_802ae390`], which reads the `+0xDC` block.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AB8D0`.
@@ -36633,7 +36633,7 @@ pub unsafe fn fn_802ab860() {}
 ///
 /// # Confidence
 /// high - the constant and the return are literal.
-pub unsafe fn fn_802ab8d0() -> u32 {
+pub unsafe fn return_255_802ab8d0() -> u32 {
     0xFF
 }
 
@@ -36645,7 +36645,7 @@ pub unsafe fn fn_802ab8d0() -> u32 {
 ///
 /// The virtual setter passes `(this, index, value)` in `r3`/`r4`/`r5`, but
 /// the base pane stores no per-vertex colour and ignores all three.
-/// `TextBox` overrides this slot with [`fn_802ae3b0`].
+/// `TextBox` overrides this slot with [`write_byte_to_colour_block_802ae3b0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x802AB8E0`.
@@ -36669,4 +36669,4 @@ pub unsafe fn fn_802ab8d0() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is one `bclr`.
-pub unsafe fn fn_802ab8e0() {}
+pub unsafe fn noop_802ab8e0() {}

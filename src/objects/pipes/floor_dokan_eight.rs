@@ -56,7 +56,7 @@ use crate::game::layouts::{DaFloorDokanEightNode};
 pub unsafe fn execute_state_move_80680fd0(this: usize) {
     // observed: the two prologue helpers run before the tilt update.
     abi_call1!(crate::platform::rel(0x8068_0CD0), this); // unknown: unexported REL helper
-    crate::platform::in_frame(crate::platform::rel(0x8068_0E80u32), || fn_80680e80(this));
+    crate::platform::in_frame(crate::platform::rel(0x8068_0E80u32), || spawn_floor_dokan_effect_80680e80(this));
 
     let step = DaFloorDokanEight::at(this).unk_3732();
     if crate::game::layouts::DActor::at(this as usize).facing() != 0 {
@@ -157,7 +157,7 @@ pub unsafe fn execute_state_move_80680fd0(this: usize) {
 ///
 /// # Confidence
 /// high - both strings and every call are explicit.
-pub unsafe fn fn_80680560(actor: usize) {
+pub unsafe fn load_floor_dokan_model_80680560(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x774,
@@ -214,7 +214,7 @@ pub unsafe fn fn_80680560(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds, stride and both panes are explicit.
-pub unsafe fn fn_80680610(actor: usize) {
+pub unsafe fn load_floor_dokan_panes_80680610(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x790,
@@ -409,7 +409,7 @@ pub unsafe fn fn_806809c0(value: u32) -> u32 {
 /// # Confidence
 /// high - the guard, both calls and the `li r4,0` are literal in the raw stream
 /// and the export agrees.
-pub unsafe fn fn_80681480(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_floor_dokan_80681480(this: usize, count: i32) -> usize {
     if this != 0 {
         // unknown: 0x8015F800(this, 0) is the first release step.
         abi_call2!(0x8015_F800, this, 0);
@@ -452,7 +452,7 @@ pub unsafe fn fn_80681480(this: usize, count: i32) -> usize {
 /// medium - every offset, constant and call target is literal; the four
 /// `psq_l ...,qr3,w1` conversions need the main.dol GQR3 word, and the rotate
 /// helper's parameter roles are inferred from its three-float signature.
-pub unsafe fn fn_80680720(this: usize, actor: usize, angle: i32) {
+pub unsafe fn rebuild_floor_dokan_mounts_80680720(this: usize, actor: usize, angle: i32) {
     // observed: `lfs` trio at the head, then three `lha` halfwords from the actor
     // and the signed `+0x104` angle; `h4` adds the two signed halfwords.
     let x = DBaseActor::at(this).pos().x();
@@ -565,7 +565,7 @@ pub unsafe fn fn_80680720(this: usize, actor: usize, angle: i32) {
 /// medium - everything in the body is literal; the callee `0x80050D40` is an
 /// unclaimed main.dol spawn helper, so the meaning of its fourth argument is
 /// inferred from the call shape.
-pub unsafe fn fn_80680e80(this: usize) {
+pub unsafe fn spawn_floor_dokan_effect_80680e80(this: usize) {
     let player_index = DaFloorDokanEight::at(this).unk_374d();
     // observed: `lbz` + `extsb` + `cmpi -1`.
     if player_index as i8 == -1 {
@@ -643,7 +643,7 @@ pub unsafe fn fn_80680e80(this: usize) {
 /// constant are literal. The `0x8007FAD0`/`0x8007FD80`/`0x8007F900` NW4R
 /// helpers and the `0x8082A728` `StateID` are named by slot only; the record
 /// height at `+0x3724` is `400.0 - 48.0` (the wave-141 prose said `d - 48`).
-pub unsafe fn fn_8067fc80(this: usize) -> u32 {
+pub unsafe fn create_floor_dokan_water_8067fc80(this: usize) -> u32 {
     let word = FBase::at(this).params();
     let vertical = ((word >> 4) & 0xF) as f32;
     // observed: (10.0 * (1.0 / 25.0)) * 32.0 * (1.0 + d), truncated to `s16`.
@@ -841,7 +841,7 @@ pub unsafe fn fn_8067fc80(this: usize) -> u32 {
 /// high - both calls, the `+0x40` displacement and the `mr r3,r31` return are
 /// literal; `0x80169CD0` is the 0x40-byte sub-object initialiser listed in
 /// `docs/COVERAGE_WAVE10_BASES.md:216` and `COVERAGE_WAVE20_BASES.md:97`.
-pub unsafe fn fn_8067f5d0(record: usize) -> usize {
+pub unsafe fn init_floor_dokan_record_8067f5d0(record: usize) -> usize {
     abi_call1!(0x8016_9CD0, record);
     abi_call1!(0x8016_9CD0, record + 0x40);
     record
@@ -870,12 +870,12 @@ pub unsafe fn fn_8067f5d0(record: usize) -> usize {
 /// Releases two 0x40-byte holders and may free `record`.
 ///
 /// # Safety
-/// `record` must be null or a live record produced by [`fn_8067f5d0`].
+/// `record` must be null or a live record produced by [`init_floor_dokan_record_8067f5d0`].
 ///
 /// # Confidence
 /// high - both release calls, the `-1` argument, the signed `free > 0` test
 /// and the reload of `r30` into `r3` are literal.
-pub unsafe fn fn_8067f610(record: usize, free: i32) -> usize {
+pub unsafe fn destroy_floor_dokan_record_8067f610(record: usize, free: i32) -> usize {
     if record != 0 {
         abi_call2!(0x8016_9D20, record + 0x40, 0xFFFF_FFFF);
         abi_call2!(0x8016_9D20, record, 0xFFFF_FFFF);
@@ -926,7 +926,7 @@ pub unsafe fn fn_8067f610(record: usize, free: i32) -> usize {
 /// of `0x80237BD0` (angle-to-unit conversion) and of the `+0x3732` halfword are
 /// `// inferred:`; the `unaff_GQR0`/`ldexpf` blocks are `f29..f31` spills and
 /// are not emitted.
-pub unsafe fn fn_80680cd0(this: usize) {
+pub unsafe fn rebuild_floor_dokan_slot_levels_80680cd0(this: usize) {
     // observed: 0x807C9664 is 0.0f, used as the initial value of every output.
     let zero = platform::read_u32(crate::platform::rel(0x807C_9664));
     DaFloorDokanEight::at(this).set_unk_372c(0);
@@ -1027,7 +1027,7 @@ pub unsafe fn fn_80680cd0(this: usize) {
 /// high - the 1-or-2 state guard, the `% 3` gate, the `0x10` mask (MSB bit 27),
 /// the two `0xE4` strides and the `0.0` threshold are all literal. The two dead
 /// component subtractions at `+0xCD4`/`+0xCDC` are not reproduced.
-pub unsafe fn fn_80680ab0(index: u32, table: usize, actor: usize) {
+pub unsafe fn handle_floor_dokan_landing_80680ab0(index: u32, table: usize, actor: usize) {
     let state = DActor::at(actor).kind();
     if state != 1 && state != 2 {
         return;

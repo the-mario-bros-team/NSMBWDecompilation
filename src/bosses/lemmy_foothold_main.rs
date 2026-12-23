@@ -79,7 +79,7 @@ pub unsafe fn da_lemmy_foothold_main_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - all four strings and every constructor call are explicit.
-pub unsafe fn fn_806c5ee0(actor: usize) {
+pub unsafe fn load_main_model_806c5ee0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaLemmyFootholdMain::OFFSET_ALLOCATOR_524,
@@ -194,7 +194,7 @@ pub unsafe fn fn_806c6210(actor: usize) -> u32 {
 
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.
 ///
-/// Byte-identical sibling of [`fn_806bf4b0`] and [`fn_806c6f00`].
+/// Byte-identical sibling of [`destroy_object_806bf4b0`] and [`destroy_object_806c6f00`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806C6E40` at `0x806C6E40` (88 bytes)
@@ -216,8 +216,8 @@ pub unsafe fn fn_806c6210(actor: usize) -> u32 {
 /// describes.
 ///
 /// # Confidence
-/// high - byte-for-byte the same instruction sequence as [`fn_806bf4b0`].
-pub unsafe fn fn_806c6e40(this: usize, free: i32) -> usize {
+/// high - byte-for-byte the same instruction sequence as [`destroy_object_806bf4b0`].
+pub unsafe fn destroy_object_806c6e40(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -229,7 +229,7 @@ pub unsafe fn fn_806c6e40(this: usize, free: i32) -> usize {
 
 /// Compares the actor's trimmed name with a `"Class:Name"` argument.
 ///
-/// Byte-for-byte clone of [`fn_806ae010`] with the same two-`strchr`/`strcmp`
+/// Byte-for-byte clone of [`compare_name_suffix_806ae010`] with the same two-`strchr`/`strcmp`
 /// shape.
 ///
 /// # Original
@@ -251,9 +251,9 @@ pub unsafe fn fn_806c6e40(this: usize, free: i32) -> usize {
 /// `this` and `name` must be live; the vtable slot must return a C string.
 ///
 /// # Confidence
-/// medium - the raw words match `fn_806ae010` apart from the call
+/// medium - the raw words match `compare_name_suffix_806ae010` apart from the call
 /// displacements; the helper identities are inferred from argument shape.
-pub unsafe fn fn_806c7240(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_object_name_806c7240(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;

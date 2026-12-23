@@ -198,7 +198,7 @@ pub unsafe fn fn_807a8c20(object: usize, free: i32) -> usize {
 /// The archive is `otasukeInfo/otasukeInfo.arc`; the root layout is
 /// `otasukeInfo_18.brlyt`. Seven `inWindow` animations, twelve `A00_inWindow`
 /// pane animations, two `P_yesBase_00` panes and six `T_infoS_00` textboxes are
-/// bound, the pane handle is stored at `+0x244`, and [`fn_807a9020`] fills the
+/// bound, the pane handle is stored at `+0x244`, and [`write_otasuke_info_lines_807a9020`] fills the
 /// six message slots.
 ///
 /// # Original
@@ -225,7 +225,7 @@ pub unsafe fn fn_807a8c20(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every string pointer, count and call is literal; the class name is
 /// `// inferred:` from the `otasukeInfo` resource names.
-pub unsafe fn fn_807a8db0(actor: usize) -> bool {
+pub unsafe fn load_otasuke_info_layout_807a8db0(actor: usize) -> bool {
     let otasuke_info = DOtasukeInfo::at(actor);
     // observed: `otasukeInfo/otasukeInfo.arc`.
     let loaded = abi_call3!(0x800C_8CB0, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D628u32), 0);
@@ -244,7 +244,7 @@ pub unsafe fn fn_807a8db0(actor: usize) -> bool {
         abi_call4!(0x800C_8E40, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D5C8u32), actor + 0x260, 2);
         // observed: the six `T_infoS_00` textboxes.
         abi_call4!(0x800C_8EB0, actor + DOtasukeInfo::OFFSET_LAYOUT, crate::platform::rel(0x8081_D610u32), actor + 0x248, 6);
-        crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || fn_807a9020(actor));
+        crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || write_otasuke_info_lines_807a9020(actor));
     }
     loaded != 0
 }
@@ -278,7 +278,7 @@ pub unsafe fn fn_807a8db0(actor: usize) -> bool {
 /// high - the selector arithmetic, the row stride and the six stores are
 /// literal; the meaning of the mode word is `// inferred:` from
 /// `docs/COVERAGE_WAVE5_PLAYER.md`.
-pub unsafe fn fn_807a9020(actor: usize) {
+pub unsafe fn write_otasuke_info_lines_807a9020(actor: usize) {
     // unknown: 0x800CDC60 returns the message id used by all six lines.
     let message = call0_ret(0x800C_DC60);
 
@@ -334,7 +334,7 @@ pub unsafe fn fn_807a9020(actor: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the pause-controller identity of
 /// `0x80429FD8` is `// inferred:` from `docs/COVERAGE_WAVE16_ENGINE.md`.
-pub unsafe fn fn_807a90e0(actor: usize) {
+pub unsafe fn enter_otasuke_info_pause_state_807a90e0(actor: usize) {
     let otasuke_info = DOtasukeInfo::at(actor);
     // unknown: 0x801020F0 is the shared pause/close prelude.
     platform::call0(0x8010_20F0);
@@ -368,7 +368,7 @@ pub unsafe fn fn_807a90e0(actor: usize) {
 /// # Confidence
 /// medium - every copy is literal; the record layout is `// inferred:` to be a
 /// colour-plus-fade descriptor because of the `0x80102260` call.
-pub unsafe fn fn_807a9150(actor: usize) {
+pub unsafe fn start_otasuke_info_fade_807a9150(actor: usize) {
     vmethod1(actor + DOtasukeInfo::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_35A0));
 
     let colour = platform::read_u32(0x8031_5B90);
@@ -666,8 +666,8 @@ pub unsafe fn otasuke_info_initialize_state_hit_anime_end_wait(actor: usize) {
 /// # Side effects
 /// Only after `0x800C9610(layout, -1)` returns zero: clears `+0x26C`; for page
 /// 0 sets the pause-controller byte when mode is `1` and dispatches
-/// `0x80833560`; for page 1 mode `1` calls [`fn_807a90e0`], mode `0` calls
-/// [`fn_807a9150`], and mode `4` calls `0x801018C0`, clears `+0x26D` and
+/// `0x80833560`; for page 1 mode `1` calls [`enter_otasuke_info_pause_state_807a90e0`], mode `0` calls
+/// [`start_otasuke_info_fade_807a9150`], and mode `4` calls `0x801018C0`, clears `+0x26D` and
 /// dispatches `0x808335A0`.
 ///
 /// # Safety
@@ -694,9 +694,9 @@ pub unsafe fn otasuke_info_execute_state_hit_anime_end_wait(actor: usize) {
 
     let mode = platform::read_i32(0x8042_A204);
     if mode == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x807A_90E0u32), || fn_807a90e0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x807A_90E0u32), || enter_otasuke_info_pause_state_807a90e0(actor));
     } else if mode == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x807A_9150u32), || fn_807a9150(actor));
+        crate::platform::in_frame(crate::platform::rel(0x807A_9150u32), || start_otasuke_info_fade_807a9150(actor));
     } else if mode == 4 {
         // unknown: 0x801018C0 is the mode-4 exit prelude.
         platform::call0(0x8010_18C0);
@@ -750,7 +750,7 @@ pub unsafe fn otasuke_info_initialize_state_clouse_anime_end_wait(actor: usize) 
 /// After `0x800C9610(layout, -1)` returns zero: clears `+0x269` and the pane's
 /// visible bit, dispatches descriptor `0x808333E0`, calls
 /// `0x8010C780(0x8042A2C8, 0)`; when `+0x26C` is set it re-runs
-/// [`fn_807a9020`] and `0x80159D20(0x8042A328)`; in mode `4` it calls
+/// [`write_otasuke_info_lines_807a9020`] and `0x80159D20(0x8042A328)`; in mode `4` it calls
 /// [`fn_807a9960`].
 ///
 /// # Safety
@@ -773,7 +773,7 @@ pub unsafe fn otasuke_info_execute_state_clouse_anime_end_wait(actor: usize) {
     abi_call2!(0x8010_C780, platform::read_u32(0x8042_A2C8), 0);
 
     if otasuke_info.unk_26c() != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || fn_807a9020(actor));
+        crate::platform::in_frame(crate::platform::rel(0x807A_9020u32), || write_otasuke_info_lines_807a9020(actor));
         abi_call1!(0x8015_9D20, platform::read_u32(0x8042_A328));
     }
     if platform::read_i32(0x8042_A204) == 4 {
@@ -842,7 +842,7 @@ pub unsafe fn otasuke_info_finalize_state_clouse_anime_end_wait(actor: usize) {
 /// The Otasuke-info panel uses `Initial`, the open and button-change
 /// animations, `Select`, the hit and close animations and the Otehon-
 /// course exit (`Clouse` is the original spelling). All use the shared
-/// state vtable `0x8081DA38` and the destructor [`fn_807aa1f0`].
+/// state vtable `0x8081DA38` and the destructor [`destroy_otasuke_info_state_807aa1f0`].
 ///
 /// # Original
 /// `FUN_807a9bc0`, `0x807A9BC0`, 1,576 bytes,
@@ -858,7 +858,7 @@ pub unsafe fn otasuke_info_finalize_state_clouse_anime_end_wait(actor: usize) {
 /// # Side effects
 /// Builds 8 0x30-byte descriptors from `0x808333E0` through
 /// `0x808335A0` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -866,7 +866,7 @@ pub unsafe fn otasuke_info_finalize_state_clouse_anime_end_wait(actor: usize) {
 /// # Confidence
 /// high - all eight state strings, the parameter blocks and the
 /// shared vtable are explicit.
-pub unsafe fn fn_807a9bc0() {
+pub unsafe fn register_otasuke_info_states_807a9bc0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -957,7 +957,7 @@ pub unsafe fn fn_807a9bc0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807aa1f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_otasuke_info_state_807aa1f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

@@ -69,7 +69,7 @@ pub unsafe fn fn_807482c0(actor: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Spawns actors through `0x80064610`, calls [`fn_80691f90`] on each spawn and
+/// Spawns actors through `0x80064610`, calls [`advance_ice_water_frames_80691f90`] on each spawn and
 /// writes the two ring words.
 ///
 /// # Safety
@@ -110,7 +110,7 @@ pub unsafe fn fn_807481b0(this: usize, frames: i32) {
             0
         );
         if actor != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8069_1F90u32), || fn_80691f90(actor as usize, remaining));
+            crate::platform::in_frame(crate::platform::rel(0x8069_1F90u32), || advance_ice_water_frames_80691f90(actor as usize, remaining));
         }
 
         // observed: twelve u32 slots; `addi 0x30` on the base yields the end.

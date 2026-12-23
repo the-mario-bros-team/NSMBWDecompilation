@@ -69,7 +69,7 @@ use crate::runtime::cpp::{ptmf_scall, Descriptor};
 /// # Confidence
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the argument roles follow the `0x8002CAE0`/`0x800408C0` siblings.
-pub unsafe fn fn_80114a30(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80114a30(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -101,9 +101,9 @@ pub unsafe fn fn_80114a30(object: usize, receiver: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the same instruction sequence is already translated as
-/// `crate::subsystems::r80014_80040::fn_80037d80`; every branch, call and
+/// `crate::subsystems::r80014_80040::compare_name_after_colon_80037d80`; every branch, call and
 /// constant is literal.
-pub unsafe fn fn_80115970(this: u32, path: u32) -> u32 {
+pub unsafe fn compare_path_suffix_80115970(this: u32, path: u32) -> u32 {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path, 0x3A);
     if colon != 0 {
@@ -145,7 +145,7 @@ pub unsafe fn fn_80115970(this: u32, path: u32) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
-pub unsafe fn fn_80115a00(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80115a00(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -178,7 +178,7 @@ pub unsafe fn fn_80115a00(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - allocation size, vtables, offsets and call arguments are literal;
 /// that `0x80064110` is the base constructor is inferred from its call shape.
-pub unsafe fn fn_80115c20() -> u32 {
+pub unsafe fn create_bg_object_80115c20() -> u32 {
     let this = platform::call1(0x8016_28C0, 0x720);
     if this != 0 {
         platform::call1(0x8006_4110, this);
@@ -234,7 +234,7 @@ pub unsafe fn fn_80115c20() -> u32 {
 ///
 /// # Confidence
 /// high - both guards, the free call and the `r31` return are literal.
-pub unsafe fn fn_80115cd0(this: u32, flag: i32) -> u32 {
+pub unsafe fn release_if_deleting_80115cd0(this: u32, flag: i32) -> u32 {
     if this != 0 && flag > 0 {
         platform::call1(0x802B_9280, this);
     }
@@ -303,7 +303,7 @@ pub unsafe fn fn_80115dc0(this: u32) -> u32 {
 /// # Confidence
 /// high - the null guard, both calls, the positive-flag guard and the `r30`
 /// return are literal.
-pub unsafe fn fn_8011b150(this: u32, flag: i32) -> u32 {
+pub unsafe fn clear_then_release_8011b150(this: u32, flag: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8015_F800, this, 0);
         if flag > 0 {
@@ -342,7 +342,7 @@ pub unsafe fn fn_8011b150(this: u32, flag: i32) -> u32 {
 /// # Confidence
 /// high - the five iterations, the `+0x30` stride, the `+0x0C` virtual slot
 /// and both exit calls are literal; the node semantics are not named.
-pub unsafe fn fn_8011b220(this: u32) -> u32 {
+pub unsafe fn find_ancestor_until_accepted_8011b220(this: u32) -> u32 {
     let mut node = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -390,7 +390,7 @@ pub unsafe fn fn_8011b220(this: u32) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
-pub unsafe fn fn_8011b470(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_8011b470(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -420,7 +420,7 @@ pub unsafe fn fn_8011b470(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
-pub unsafe fn fn_80123220(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80123220(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -450,7 +450,7 @@ pub unsafe fn fn_80123220(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
-pub unsafe fn fn_80124b70(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80124b70(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -536,7 +536,7 @@ pub unsafe fn fn_80124c70() -> u32 {
 /// # Confidence
 /// high - the null guard, both calls, the positive-flag guard and the `r30`
 /// return are literal.
-pub unsafe fn fn_80124d10(this: u32, flag: i32) -> u32 {
+pub unsafe fn clear_then_release_80124d10(this: u32, flag: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8006_C490, this, 0);
         if flag > 0 {
@@ -578,7 +578,7 @@ pub unsafe fn fn_80124d10(this: u32, flag: i32) -> u32 {
 /// medium - every branch, store and call is literal, and the SDA constants
 /// `0x8042D160` (`0.0`) / `0x8042D164` (`1.0`) are read from the image; the
 /// timer/progress meaning of the fields is inferred from their use.
-pub unsafe fn fn_80102ca0(this: u32) -> u32 {
+pub unsafe fn advance_indexed_timer_80102ca0(this: u32) -> u32 {
     let obj80102ca0 = Obj80102ca0::at(this as usize);
     if obj80102ca0.table() == 0 {
         return 0;
@@ -646,7 +646,7 @@ pub unsafe fn fn_80102ca0(this: u32) -> u32 {
 /// medium - the array geometry (8 elements, 6 words, element routine
 /// `0x80046490`), both calls and the free guard are literal; the role of
 /// `0x80197380` is inferred as cleanup from its `(this,0)` call shape.
-pub unsafe fn fn_80104050(this: u32, deleting: i32) -> u32 {
+pub unsafe fn teardown_then_release_80104050(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call4(0x802D_CA98, this.wrapping_add(0x74), 0x8004_6490, 8, 6);
         platform::call2(0x8019_7380, this, 0);
@@ -800,7 +800,7 @@ pub unsafe fn d_goal_manager_dt(this: u32, deleting: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the virtual slot, the store and both return values are literal.
-pub unsafe fn fn_8010b6c0(this: u32, child: u32) -> u32 {
+pub unsafe fn attach_child_if_accepted_8010b6c0(this: u32, child: u32) -> u32 {
     let obj8010b6c0 = Obj8010b6c0::at(this as usize);
     let vtable = platform::read_u32(child as usize) as usize;
     if platform::call1(platform::read_u32(vtable + 0x0C) as usize, child) == 0 {
@@ -832,7 +832,7 @@ pub unsafe fn fn_8010b6c0(this: u32, child: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both guards, the free call and the `r31` return are literal.
-pub unsafe fn fn_8010d290(this: u32, deleting: i32) -> u32 {
+pub unsafe fn release_if_deleting_8010d290(this: u32, deleting: i32) -> u32 {
     if this != 0 && deleting > 0 {
         platform::call1(0x802B_9280, this);
     }
@@ -1020,9 +1020,9 @@ pub unsafe fn d_warning_manager_execute(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the same instruction sequence is translated as
-/// [`crate::subsystems::r80014_80040::fn_80037d80`] and
-/// [`fn_80115970`]; every branch, call and constant is literal.
-pub unsafe fn fn_8010eee0(this: u32, path: u32) -> u32 {
+/// [`crate::subsystems::r80014_80040::compare_name_after_colon_80037d80`] and
+/// [`compare_path_suffix_80115970`]; every branch, call and constant is literal.
+pub unsafe fn compare_path_suffix_8010eee0(this: u32, path: u32) -> u32 {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path, 0x3A);
     if colon != 0 {
@@ -1059,7 +1059,7 @@ pub unsafe fn fn_8010eee0(this: u32, path: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the positive-flag guard are literal.
-pub unsafe fn fn_8010fdc0(this: u32, deleting: i32) -> u32 {
+pub unsafe fn clear_then_release_8010fdc0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8015_F800, this, 0);
         if deleting > 0 {
@@ -1094,8 +1094,8 @@ pub unsafe fn fn_8010fdc0(this: u32, deleting: i32) -> u32 {
 /// # Confidence
 /// high - the five iterations, the `+0x30` stride, the `+0x0C` slot and both
 /// exit calls are literal; the node semantics are not named. The same shape is
-/// staged as [`fn_8011b220`] from slice s11.
-pub unsafe fn fn_8010fe90(this: u32) -> u32 {
+/// staged as [`find_ancestor_until_accepted_8011b220`] from slice s11.
+pub unsafe fn find_ancestor_until_accepted_8010fe90(this: u32) -> u32 {
     let mut node = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -1140,7 +1140,7 @@ pub unsafe fn fn_8010fe90(this: u32) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the `0x8002CAE0`/`0x800408C0` siblings.
-pub unsafe fn fn_801100e0(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_801100e0(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -1187,7 +1187,7 @@ unsafe fn p10_call_f32_1(addr: usize, a: u32) -> f32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80101be0() {}
+pub unsafe fn noop_80101be0() {}
 
 // ---------------------------------------------------------------------------
 // 0x80108AE0 - empty leaf (pointer table)
@@ -1212,7 +1212,7 @@ pub unsafe fn fn_80101be0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80108ae0() {}
+pub unsafe fn noop_80108ae0() {}
 
 // ---------------------------------------------------------------------------
 // 0x8010B250 - empty leaf (pointer table)
@@ -2760,7 +2760,7 @@ pub unsafe fn fn_8010e7a0(interface: u32, object: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the listing is the same `0x3A`-key shape as its neighbours.
-pub unsafe fn fn_801149a0(this: u32, text: u32) -> u32 {
+pub unsafe fn compare_key_suffix_801149a0(this: u32, text: u32) -> u32 {
     let mut key = text;
     let colon = platform::call2(0x802E_1C40, key, 0x3A);
     if colon != 0 {
@@ -2800,7 +2800,7 @@ pub unsafe fn fn_801149a0(this: u32, text: u32) -> u32 {
 /// # Confidence
 /// medium - all strides, bounds and the extra visit are literal; what the
 /// array elements are is inferred from the per-element call.
-pub unsafe fn fn_80115e20(this: u32) -> u32 {
+pub unsafe fn apply_to_slot_grid_80115e20(this: u32) -> u32 {
     let da_far_bg = DaFarBG::at(this as usize);
     platform::call0(0x8011_8760);
     for outer in 0..3u32 {
@@ -2845,7 +2845,7 @@ pub unsafe fn fn_80115e20(this: u32) -> u32 {
 /// medium - all offsets, constants and guards are literal; the first two
 /// calls are inferred to destroy the embedded members from their pointer
 /// arguments.
-pub unsafe fn fn_8011a2e0(this: u32, deleting: i32) -> u32 {
+pub unsafe fn teardown_sub_objects_and_release_8011a2e0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::call4(0x802D_CA98, this + 0x498, 0x8000_FBF0, 0x0C, 6);
         platform::call4(0x802D_CA98, this + 0x438, 0x8000_FBF0, 0x0C, 6);
@@ -2882,7 +2882,7 @@ pub unsafe fn fn_8011a2e0(this: u32, deleting: i32) -> u32 {
 /// # Confidence
 /// medium - every load, single-precision op and call is literal; the four
 /// callees are unnamed setters on the child at `+0x460`.
-pub unsafe fn fn_8011d720(this: u32) {
+pub unsafe fn update_scroll_offsets_8011d720(this: u32) {
     let obj8011d720 = Obj8011d720::at(this as usize);
     let max_x = obj8011d720.max_x();
     let mut x = obj8011d720.scroll_x();
@@ -2939,7 +2939,7 @@ pub unsafe fn fn_8011d720(this: u32) {
 ///
 /// # Confidence
 /// medium - the listing is the same `0x3A`-key shape as its neighbours.
-pub unsafe fn fn_80123190(this: u32, text: u32) -> u32 {
+pub unsafe fn compare_key_suffix_80123190(this: u32, text: u32) -> u32 {
     let mut key = text;
     let colon = platform::call2(0x802E_1C40, key, 0x3A);
     if colon != 0 {
@@ -2984,8 +2984,8 @@ pub unsafe fn fn_80123190(this: u32, text: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the same instruction sequence is already transcribed as
-/// `fn_80115970` and `fn_80123190`; every branch and call is literal.
-pub unsafe fn fn_80124ae0(this: u32, path: u32) -> u32 {
+/// `compare_path_suffix_80115970` and `compare_key_suffix_80123190`; every branch and call is literal.
+pub unsafe fn compare_key_suffix_80124ae0(this: u32, path: u32) -> u32 {
     let mut key = path;
     let colon = platform::call2(0x802E_1C40, key, 0x3A);
     if colon != 0 {
@@ -3088,7 +3088,7 @@ pub unsafe fn fn_8011ed10(this: u32, arg: u32) -> u32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
 /// branch and the following word is zero.
-pub unsafe fn fn_801299f4() {}
+pub unsafe fn noop_801299f4() {}
 
 // ---------------------------------------------------------------------------
 // 0x8012AB38 - empty leaf after a tail branch
@@ -3115,7 +3115,7 @@ pub unsafe fn fn_801299f4() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
 /// branch and the following word is zero.
-pub unsafe fn fn_8012ab38() {}
+pub unsafe fn noop_8012ab38() {}
 
 // ---------------------------------------------------------------------------
 // 0x8012CF70 - empty leaf after a tail branch
@@ -3142,7 +3142,7 @@ pub unsafe fn fn_8012ab38() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the preceding word is a tail
 /// branch and the following words are zero.
-pub unsafe fn fn_8012cf70() {}
+pub unsafe fn noop_8012cf70() {}
 
 // ---------------------------------------------------------------------------
 // Phase 1.5 lane P78: unreferenced `.text` starts in `0x8010xxxx`, from
@@ -3180,7 +3180,7 @@ pub unsafe fn fn_8012cf70() {}
 /// # Confidence
 /// medium - the masks, strides, counts, both call shapes and the five-byte
 /// copy are literal; the meaning of the records is unknown.
-pub unsafe fn fn_80100030(manager: u32, value: u32, out: u32) -> u32 {
+pub unsafe fn find_unflagged_slot_other_record_80100030(manager: u32, value: u32, out: u32) -> u32 {
     let manager_view = Obj80100030::at(manager as usize);
     let current = manager_view.unk_338c();
     let base = manager
@@ -3244,7 +3244,7 @@ pub unsafe fn fn_80100030(manager: u32, value: u32, out: u32) -> u32 {
 /// # Confidence
 /// medium - the stride, count offset, call shape and `-1` fallback are
 /// literal; the slot meaning is unknown.
-pub unsafe fn fn_80100390(manager: u32, value: u32) -> u32 {
+pub unsafe fn find_slot_with_value_80100390(manager: u32, value: u32) -> u32 {
     let manager_view = Obj80100390::at(manager as usize);
     let index = manager_view.unk_338c();
     let base = manager
@@ -3291,7 +3291,7 @@ pub unsafe fn fn_80100390(manager: u32, value: u32) -> u32 {
 /// # Confidence
 /// medium - the stride, masks, early `47` and final bit test are literal; the
 /// meaning of the two masks follows the `0x800F57A0` mask semantics.
-pub unsafe fn fn_80100aa0(index: u32) -> u32 {
+pub unsafe fn test_record_flag_bits_80100aa0(index: u32) -> u32 {
     let scene = platform::read_u32(0x8042_A18C);
     let scene_view = Obj80100390::at(scene as usize);
     let world = scene_view.unk_338c();
@@ -3389,7 +3389,7 @@ pub unsafe fn fn_80100b40(object: u32) -> u32 {
 /// # Confidence
 /// medium - every threshold, mode and branch is literal; NaN/unordered
 /// comparisons are not modelled and the meaning of `0x80100F70` is unknown.
-pub unsafe fn fn_80100ca0(mode: u32, flag: u32, a: f32, b: f32) -> u32 {
+pub unsafe fn test_threshold_crossing_80100ca0(mode: u32, flag: u32, a: f32, b: f32) -> u32 {
     let mut enabled = 0u32;
     if mode == 24 || mode == 25 || mode == 3 || mode == 21 || mode == 22 {
         if (a < 16.0 && b >= 16.0) || (a < 36.0 && b >= 36.0) {
@@ -3438,7 +3438,7 @@ pub unsafe fn fn_80100ca0(mode: u32, flag: u32, a: f32, b: f32) -> u32 {
 /// medium - the gate, byte literals, stride and compare lengths are literal;
 /// the `r1+8` buffer is left uninitialised when both selectors fail, which is
 /// preserved with `at_frame_unwritten`.
-pub unsafe fn fn_801012f0() -> u32 {
+pub unsafe fn match_region_key_801012f0() -> u32 {
     let state = platform::read_u32(0x8042_A1A0);
     let state_view = Obj801012f0::at(state as usize);
     if state_view.unk_18c() == 0 {
@@ -3520,7 +3520,7 @@ pub unsafe fn fn_801012f0() -> u32 {
 /// medium - the selection, bit test and comparison set are literal; the
 /// 16-bit signed conversion is reproduced verbatim with the original's
 /// `2^52 + 2^31` bias even though it yields a large negative value.
-pub unsafe fn fn_80101990() {
+pub unsafe fn classify_entry_kind_80101990() {
     let manager = platform::read_u32(0x8042_A1C8);
     let manager_view = Obj80101990::at(manager as usize);
     let base = platform::read_u32(0x8042_9E98);
@@ -3581,7 +3581,7 @@ pub unsafe fn fn_80101990() {
 /// # Confidence
 /// high - the signed tests, decrement, conditional reload and call are literal;
 /// the role of `0x80103840` is inferred from the fields it reads.
-pub unsafe fn fn_801037c0(this: u32) -> u32 {
+pub unsafe fn tick_repeat_timer_801037c0(this: u32) -> u32 {
     let obj801037c0 = Obj801037c0::at(this as usize);
     if (obj801037c0.repeat_count() as i32) <= 0
         && obj801037c0.unk_28() == 0
@@ -3639,7 +3639,7 @@ pub unsafe fn fn_801037c0(this: u32) -> u32 {
 /// medium - the mode fields, record offsets and stores are literal; `divw`
 /// by zero is guarded because the guest result is undefined there and the
 /// `fctiwz` truncation is modelled with an `as i32` cast.
-pub unsafe fn fn_801038f0(this: u32, mode: u32, value: u32, position: f32) {
+pub unsafe fn init_repeat_timer_801038f0(this: u32, mode: u32, value: u32, position: f32) {
     let obj801037c0 = Obj801037c0::at(this as usize);
     obj801037c0.set_unk_28(0);
     match mode {
@@ -3700,7 +3700,7 @@ pub unsafe fn fn_801038f0(this: u32, mode: u32, value: u32, position: f32) {
 /// # Confidence
 /// high - both call shapes, the stack offsets, the `0.1`/`0.0` arguments and
 /// the subtraction order are literal.
-pub unsafe fn fn_80103ca0(this: u32, source: u32) {
+pub unsafe fn compute_track_delta_80103ca0(this: u32, source: u32) {
     let source_view = Obj80103ca0Source::at(source as usize);
     let mut first = platform::GuestLocal::at_frame(0x14, [0f32; 3]);
     let mut second = platform::GuestLocal::at_frame(0x08, [0f32; 3]);
@@ -3811,8 +3811,8 @@ pub unsafe fn fn_80105370(this: u32, arg: u32) {
 /// # Confidence
 /// high - both destructor targets, the `> 0` gate and the `this` return are
 /// literal; the two element destructors match the arrays built by
-/// `fn_80105fd0` (`0x14`/`0x0C` strides).
-pub unsafe fn fn_80106200(this: u32, free_it: i32) -> u32 {
+/// `init_row_and_slot_tables_80105fd0` (`0x14`/`0x0C` strides).
+pub unsafe fn teardown_then_release_80106200(this: u32, free_it: i32) -> u32 {
     let obj80106200 = Obj80106200::at(this as usize);
     if this != 0 {
         let first = obj80106200.unk_4();
@@ -3952,7 +3952,7 @@ pub unsafe fn fn_80108870(this: u32) {
 /// # Confidence
 /// high - the strides, null checks, slot and two callees are literal; the
 /// `0x430` group breaks at its first null just like the grid's first cell.
-pub unsafe fn fn_80115ec0(this: u32) -> u32 {
+pub unsafe fn refresh_grid_cell_objects_80115ec0(this: u32) -> u32 {
     let base = this as usize;
     let base_view = DaFarBG::at(base);
     let stamp = platform::guest_fn!(0x8016_A5D0usize, fn() -> u32)();
@@ -4036,7 +4036,7 @@ pub unsafe fn fn_80115ec0(this: u32) -> u32 {
 /// medium - the allocation size, vtables, offsets, `2.0f` and stores are
 /// literal; that `0x80066FC0` is the base constructor is inferred from the
 /// constructor shape.
-pub unsafe fn fn_8011a470() -> u32 {
+pub unsafe fn create_actor_560_8011a470() -> u32 {
     let this = platform::call1(0x8016_28C0, 0x560);
     if this != 0 {
         let base = this as usize;
@@ -4103,7 +4103,7 @@ pub unsafe fn fn_8011a470() -> u32 {
 /// medium - every arithmetic step and the call are literal; the GQR3 signed
 /// halfword conversion and the `0x80237BD0` sine role are read from the
 /// encoding, not a symbol.
-pub unsafe fn fn_8011d980(this: u32) {
+pub unsafe fn advance_sine_wobble_8011d980(this: u32) {
     let base = this as usize;
     let base_view = Obj8011d980::at(base);
     let mut rate = (base_view.rate() as i16).wrapping_add(0x180);
@@ -4164,7 +4164,7 @@ pub unsafe fn fn_8011d980(this: u32) {
 /// medium - the allocation size, vtables, offsets and the 28/5 interface
 /// arguments are literal; that `0x80064110` is the base constructor is
 /// inferred from the constructor shape.
-pub unsafe fn fn_80124d70() -> u32 {
+pub unsafe fn create_object_510_80124d70() -> u32 {
     let this = platform::call1(0x8016_28C0, 0x510);
     if this != 0 {
         let base = this as usize;
@@ -4237,7 +4237,7 @@ pub unsafe fn fn_80124d70() -> u32 {
 /// # Confidence
 /// medium - every load, single-precision step and call is literal; the four
 /// callees are unnamed setters on the child at `+0x460`.
-pub unsafe fn fn_8011d7e0(this: u32) {
+pub unsafe fn update_scroll_offsets_8011d7e0(this: u32) {
     let obj8011d720 = Obj8011d720::at(this as usize);
     let half = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5B5C);
     let one = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5B68);
@@ -4539,7 +4539,7 @@ pub unsafe fn fn_80100da0(this: u32, arg: u32, arg5: u32) {
 /// medium - every allocation size, offset, call and loop bound is literal;
 /// the roles of `count`/`extra` and of the `0x80106190` element hook are
 /// inferred from the array shape.
-pub unsafe fn fn_80105fd0(this: u32, count: i32, extra: i32, value: f32) -> u32 {
+pub unsafe fn init_row_and_slot_tables_80105fd0(this: u32, count: i32, extra: i32, value: f32) -> u32 {
     let base = this as usize;
     let base_view = Obj80105fd0::at(base);
     base_view.set_unk_0(0);
@@ -4608,7 +4608,7 @@ pub unsafe fn fn_80105fd0(this: u32, count: i32, extra: i32, value: f32) -> u32 
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80103ec0() {}
+pub unsafe fn noop_80103ec0() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4630,7 +4630,7 @@ pub unsafe fn fn_80103ec0() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80108258() {}
+pub unsafe fn noop_80108258() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4652,7 +4652,7 @@ pub unsafe fn fn_80108258() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80108464() {}
+pub unsafe fn noop_80108464() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4674,7 +4674,7 @@ pub unsafe fn fn_80108464() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80108768() {}
+pub unsafe fn noop_80108768() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4696,7 +4696,7 @@ pub unsafe fn fn_80108768() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_8010d0ec() {}
+pub unsafe fn noop_8010d0ec() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4718,7 +4718,7 @@ pub unsafe fn fn_8010d0ec() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80110b58() {}
+pub unsafe fn noop_80110b58() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4740,7 +4740,7 @@ pub unsafe fn fn_80110b58() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80111fc0() {}
+pub unsafe fn noop_80111fc0() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4762,7 +4762,7 @@ pub unsafe fn fn_80111fc0() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80113484() {}
+pub unsafe fn noop_80113484() {}
 
 /// Empty `blr` leaf after the preceding tail branch.
 ///
@@ -4784,7 +4784,7 @@ pub unsafe fn fn_80113484() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_80113ac8() {}
+pub unsafe fn noop_80113ac8() {}
 
 /// Empty `blr` leaf after the preceding return stub.
 ///
@@ -4807,7 +4807,7 @@ pub unsafe fn fn_80113ac8() {}
 ///
 /// # Confidence
 /// high - the body is a single `blr` and its neighbours are literal.
-pub unsafe fn fn_801151e0() {}
+pub unsafe fn noop_801151e0() {}
 
 /// Empty `blr` leaf between zero padding.
 ///
@@ -4832,7 +4832,7 @@ pub unsafe fn fn_801151e0() {}
 /// # Confidence
 /// high - the body is a single `blr`, its neighbours are literal, and the
 /// address is used as an array element callback.
-pub unsafe fn fn_80117c00() {}
+pub unsafe fn noop_80117c00() {}
 
 // ---------------------------------------------------------------------------
 // 0x801045A0 - update 3D sound-emitter handles, listener position, and slots
@@ -4867,7 +4867,7 @@ pub unsafe fn fn_80117c00() {}
 /// # Confidence
 /// medium - every load, branch, float argument, stack slot offset, and call
 /// target is literal; field names are inferred from offsets and callees.
-pub unsafe fn fn_801045a0(this: u32) {
+pub unsafe fn update_sound_handles_801045a0(this: u32) {
     /// Updates the sound handles the object holds, using the info block at `info_offset`.
     unsafe fn update_sound_handles(obj: u32, info_offset: u32) {
         let obj_view = ObjUpdateSoundHandles::at(obj as usize);
@@ -5080,7 +5080,7 @@ pub unsafe fn fn_801045a0(this: u32) {
 /// # Confidence
 /// medium - every loop bound, stack slot offset, float operation, and row
 /// offset is literal; field names follow the `0x801061C0` sibling layout.
-pub unsafe fn fn_801062b0(this: u32) {
+pub unsafe fn build_path_samples_801062b0(this: u32) {
     let obj801062b0 = Obj801062b0::at(this as usize);
     let pts = obj801062b0.unk_4();
     let eq = platform::read_f32(pts as usize) == platform::read_f32(0x8037_7DC8)
@@ -5272,7 +5272,7 @@ pub unsafe fn fn_801062b0(this: u32) {
 /// # Confidence
 /// medium - jump table (`0x80323B08`), `.sdata2` float constants, strings, and
 /// stack offsets are all verified directly from `main.elf`.
-pub unsafe fn fn_80118a20(this: u32, kind: u32, mtx_holder: u32, node_arg: u32) {
+pub unsafe fn rotate_named_node_80118a20(this: u32, kind: u32, mtx_holder: u32, node_arg: u32) {
     let obj80118a20 = Obj80118a20::at(this as usize);
     let node = platform::call1(0x8023_B300, node_arg);
     let node_view = Nw4rG3dResNode::at(node as usize);
@@ -5552,7 +5552,7 @@ pub unsafe fn fn_8011e720(ap_this: u32, ap_other: u32) {
 /// - Extent: `0x80105F30..0x80105F38` (8 bytes, two words), ending at the tail
 ///   branch `b 0x8019A1F0` at `0x80105F34`; two zero words follow at
 ///   `0x80105F38`/`0x80105F3C` and the next body starts at `0x80105F40`
-///   ([`crate::boot::init_tables::fn_80105f40`]). No frame is built, so the
+///   ([`crate::boot::init_tables::init_param_block_80105f40`]). No frame is built, so the
 ///   branch keeps the caller's LR and every register it does not write.
 /// - Table: the data word at `0x80321BA0` is the only reference - a full-image
 ///   scan finds no `b`/`bl`/`bc` to `0x80105F30` in `main.dol`, and the word pair
@@ -5561,12 +5561,12 @@ pub unsafe fn fn_8011e720(ap_this: u32, ap_other: u32) {
 ///   destructor `0x80104050` (its doc names it "slot 0 of the 14-word run at
 ///   `0x80321B78`"), i.e. `+0x28` from `0x80321B78` and `+0x40` from the
 ///   `0x80321B60` word that
-///   [`crate::game::worldmap::fn_80103e40`] installs at `+0x00` of the effect
+///   [`crate::game::worldmap::allocate_effect_pool_80103e40`] installs at `+0x00` of the effect
 ///   pool. Slots 1..5 of the same run are the shared forwarders
 ///   `0x802755D0`/`0x80275610`/`0x80275590`/`0x802755B0`/`0x80197570`
 ///   documented in `audio::seq`/`audio::ax`; slot 12 is
 ///   [`crate::audio::ax::snd_objct_ply_start_sound`] and slot 13 is its sibling
-///   [`crate::audio::ax::fn_8019a580`].
+///   [`crate::audio::ax::publish_cue_reuse_row_and_post_8019a580`].
 /// - Observed: `7CA50734 extsh r5,r5`; `480942BC b 0x8019A1F0`
 ///   (`0x80105F34 + 0x942BC`). The decoder note: the first word is opcode-31
 ///   `XO=922` (`extsh`), not `extsb` (`XO=954`), so only the low halfword is
@@ -5618,7 +5618,7 @@ pub unsafe fn fn_80105f30(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 ///
 /// # Confidence
 /// high - both instructions literal.
-pub unsafe fn fn_80105a0c() -> u32 { 0 }
+pub unsafe fn return_0_80105a0c() -> u32 { 0 }
 
 /// `li r3,47; blr` constant-return leaf.
 ///
@@ -5631,7 +5631,7 @@ pub unsafe fn fn_80105a0c() -> u32 { 0 }
 ///
 /// # Confidence
 /// high - both instructions literal.
-pub unsafe fn fn_801009f0() -> u32 { 47 }
+pub unsafe fn return_47_801009f0() -> u32 { 47 }
 
 /// Tail branch to `0x80105c10` with the incoming registers unchanged.
 ///
@@ -5665,7 +5665,7 @@ pub unsafe fn fn_80105918(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions literal.
-pub unsafe fn fn_80100c6c() -> u32 { 26 }
+pub unsafe fn return_26_80100c6c() -> u32 { 26 }
 
 /// `li r3,16; blr` constant-return leaf.
 ///
@@ -5678,7 +5678,7 @@ pub unsafe fn fn_80100c6c() -> u32 { 26 }
 ///
 /// # Confidence
 /// high - both instructions literal.
-pub unsafe fn fn_80100bf8() -> u32 { 16 }
+pub unsafe fn return_16_80100bf8() -> u32 { 16 }
 
 /// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
 ///
@@ -5843,7 +5843,7 @@ pub unsafe fn fn_8010e740(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_80100998() -> u32 {
+pub unsafe fn return_4_80100998() -> u32 {
     4
 }
 
@@ -5860,7 +5860,7 @@ pub unsafe fn fn_80100998() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009a0() -> u32 {
+pub unsafe fn return_8_801009a0() -> u32 {
     8
 }
 
@@ -5877,7 +5877,7 @@ pub unsafe fn fn_801009a0() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009a8() -> u32 {
+pub unsafe fn return_9_801009a8() -> u32 {
     9
 }
 
@@ -5894,7 +5894,7 @@ pub unsafe fn fn_801009a8() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009b0() -> u32 {
+pub unsafe fn return_6_801009b0() -> u32 {
     6
 }
 
@@ -5911,7 +5911,7 @@ pub unsafe fn fn_801009b0() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009b8() -> u32 {
+pub unsafe fn return_7_801009b8() -> u32 {
     7
 }
 
@@ -5928,7 +5928,7 @@ pub unsafe fn fn_801009b8() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009c0() -> u32 {
+pub unsafe fn return_2_801009c0() -> u32 {
     2
 }
 
@@ -5945,7 +5945,7 @@ pub unsafe fn fn_801009c0() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009c8() -> u32 {
+pub unsafe fn return_2_801009c8() -> u32 {
     2
 }
 
@@ -5962,7 +5962,7 @@ pub unsafe fn fn_801009c8() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009d0() -> u32 {
+pub unsafe fn return_5_801009d0() -> u32 {
     5
 }
 
@@ -5979,7 +5979,7 @@ pub unsafe fn fn_801009d0() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009d8() -> u32 {
+pub unsafe fn return_10_801009d8() -> u32 {
     10
 }
 
@@ -5996,7 +5996,7 @@ pub unsafe fn fn_801009d8() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009e0() -> u32 {
+pub unsafe fn return_2_801009e0() -> u32 {
     2
 }
 
@@ -6013,7 +6013,7 @@ pub unsafe fn fn_801009e0() -> u32 {
 ///
 /// # Confidence
 /// high - one immediate load.
-pub unsafe fn fn_801009e8() -> u32 {
+pub unsafe fn return_8_801009e8() -> u32 {
     8
 }
 
@@ -6025,7 +6025,7 @@ pub unsafe fn fn_801009e8() -> u32 {
 /// `121` when `r4 == 2`, else `18`.
 /// # Confidence
 /// high - literal compare and immediates.
-pub unsafe fn fn_80100c00(_this: u32, selector: u32) -> u32 {
+pub unsafe fn select_code_by_selector_80100c00(_this: u32, selector: u32) -> u32 {
     if selector == 2 { 121 } else { 18 }
 }
 
@@ -6036,7 +6036,7 @@ pub unsafe fn fn_80100c00(_this: u32, selector: u32) -> u32 {
 /// `19` (`0x13`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c14() -> u32 {
+pub unsafe fn return_19_80100c14() -> u32 {
     19
 }
 
@@ -6047,7 +6047,7 @@ pub unsafe fn fn_80100c14() -> u32 {
 /// `20` (`0x14`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c1c() -> u32 {
+pub unsafe fn return_20_80100c1c() -> u32 {
     20
 }
 
@@ -6058,7 +6058,7 @@ pub unsafe fn fn_80100c1c() -> u32 {
 /// `21` (`0x15`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c24() -> u32 {
+pub unsafe fn return_21_80100c24() -> u32 {
     21
 }
 
@@ -6069,7 +6069,7 @@ pub unsafe fn fn_80100c24() -> u32 {
 /// `121` when `r4 == 2`, else `18`.
 /// # Confidence
 /// high - literal compare and immediates.
-pub unsafe fn fn_80100c2c(_this: u32, selector: u32) -> u32 {
+pub unsafe fn select_code_by_selector_80100c2c(_this: u32, selector: u32) -> u32 {
     if selector == 2 { 121 } else { 18 }
 }
 
@@ -6080,7 +6080,7 @@ pub unsafe fn fn_80100c2c(_this: u32, selector: u32) -> u32 {
 /// `121` when `r4 == 2`, else `21`.
 /// # Confidence
 /// high - literal compare and immediates.
-pub unsafe fn fn_80100c40(_this: u32, selector: u32) -> u32 {
+pub unsafe fn select_code_by_selector_80100c40(_this: u32, selector: u32) -> u32 {
     if selector == 2 { 121 } else { 21 }
 }
 
@@ -6091,7 +6091,7 @@ pub unsafe fn fn_80100c40(_this: u32, selector: u32) -> u32 {
 /// `18` (`0x12`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c54() -> u32 {
+pub unsafe fn return_18_80100c54() -> u32 {
     18
 }
 
@@ -6102,7 +6102,7 @@ pub unsafe fn fn_80100c54() -> u32 {
 /// `23` (`0x17`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c5c() -> u32 {
+pub unsafe fn return_23_80100c5c() -> u32 {
     23
 }
 
@@ -6113,7 +6113,7 @@ pub unsafe fn fn_80100c5c() -> u32 {
 /// `22` (`0x16`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c64() -> u32 {
+pub unsafe fn return_22_80100c64() -> u32 {
     22
 }
 
@@ -6124,7 +6124,7 @@ pub unsafe fn fn_80100c64() -> u32 {
 /// `27` (`0x1B`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c74() -> u32 {
+pub unsafe fn return_27_80100c74() -> u32 {
     27
 }
 
@@ -6135,7 +6135,7 @@ pub unsafe fn fn_80100c74() -> u32 {
 /// `25` (`0x19`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c7c() -> u32 {
+pub unsafe fn return_25_80100c7c() -> u32 {
     25
 }
 
@@ -6146,7 +6146,7 @@ pub unsafe fn fn_80100c7c() -> u32 {
 /// `9` (`0x9`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c84() -> u32 {
+pub unsafe fn return_9_80100c84() -> u32 {
     9
 }
 
@@ -6157,7 +6157,7 @@ pub unsafe fn fn_80100c84() -> u32 {
 /// `17` (`0x11`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c8c() -> u32 {
+pub unsafe fn return_17_80100c8c() -> u32 {
     17
 }
 
@@ -6169,7 +6169,7 @@ pub unsafe fn fn_80100c8c() -> u32 {
 /// `121` (`0x79`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80100c94() -> u32 {
+pub unsafe fn return_121_80100c94() -> u32 {
     121
 }
 
@@ -6678,7 +6678,7 @@ pub unsafe fn fn_801051b0(a: u32, b: u32, c: u32) -> u32 {
 /// `1567` (`0x61F`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801056e8() -> u32 {
+pub unsafe fn return_1567_801056e8() -> u32 {
     1567
 }
 
@@ -6689,7 +6689,7 @@ pub unsafe fn fn_801056e8() -> u32 {
 /// `1568` (`0x620`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801056f0() -> u32 {
+pub unsafe fn return_1568_801056f0() -> u32 {
     1568
 }
 
@@ -6700,7 +6700,7 @@ pub unsafe fn fn_801056f0() -> u32 {
 /// `1590` (`0x636`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801056f8() -> u32 {
+pub unsafe fn return_1590_801056f8() -> u32 {
     1590
 }
 
@@ -6711,7 +6711,7 @@ pub unsafe fn fn_801056f8() -> u32 {
 /// `1593` (`0x639`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105700() -> u32 {
+pub unsafe fn return_1593_80105700() -> u32 {
     1593
 }
 
@@ -6722,7 +6722,7 @@ pub unsafe fn fn_80105700() -> u32 {
 /// `1602` (`0x642`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105708() -> u32 {
+pub unsafe fn return_1602_80105708() -> u32 {
     1602
 }
 
@@ -6733,7 +6733,7 @@ pub unsafe fn fn_80105708() -> u32 {
 /// `1604` (`0x644`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105710() -> u32 {
+pub unsafe fn return_1604_80105710() -> u32 {
     1604
 }
 
@@ -6744,7 +6744,7 @@ pub unsafe fn fn_80105710() -> u32 {
 /// `1569` (`0x621`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105718() -> u32 {
+pub unsafe fn return_1569_80105718() -> u32 {
     1569
 }
 
@@ -6755,7 +6755,7 @@ pub unsafe fn fn_80105718() -> u32 {
 /// `1572` (`0x624`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105720() -> u32 {
+pub unsafe fn return_1572_80105720() -> u32 {
     1572
 }
 
@@ -6766,7 +6766,7 @@ pub unsafe fn fn_80105720() -> u32 {
 /// `1570` (`0x622`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105728() -> u32 {
+pub unsafe fn return_1570_80105728() -> u32 {
     1570
 }
 
@@ -6777,7 +6777,7 @@ pub unsafe fn fn_80105728() -> u32 {
 /// `1571` (`0x623`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105730() -> u32 {
+pub unsafe fn return_1571_80105730() -> u32 {
     1571
 }
 
@@ -6788,7 +6788,7 @@ pub unsafe fn fn_80105730() -> u32 {
 /// `1647` (`0x66F`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105738() -> u32 {
+pub unsafe fn return_1647_80105738() -> u32 {
     1647
 }
 
@@ -6799,7 +6799,7 @@ pub unsafe fn fn_80105738() -> u32 {
 /// `1591` (`0x637`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105740() -> u32 {
+pub unsafe fn return_1591_80105740() -> u32 {
     1591
 }
 
@@ -6810,7 +6810,7 @@ pub unsafe fn fn_80105740() -> u32 {
 /// `1540` (`0x604`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105748() -> u32 {
+pub unsafe fn return_1540_80105748() -> u32 {
     1540
 }
 
@@ -6821,7 +6821,7 @@ pub unsafe fn fn_80105748() -> u32 {
 /// `1542` (`0x606`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105750() -> u32 {
+pub unsafe fn return_1542_80105750() -> u32 {
     1542
 }
 
@@ -6832,7 +6832,7 @@ pub unsafe fn fn_80105750() -> u32 {
 /// `1546` (`0x60A`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105758() -> u32 {
+pub unsafe fn return_1546_80105758() -> u32 {
     1546
 }
 
@@ -6844,7 +6844,7 @@ pub unsafe fn fn_80105758() -> u32 {
 /// `1546` (`0x60A`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105760() -> u32 {
+pub unsafe fn return_1546_80105760() -> u32 {
     1546
 }
 
@@ -6855,7 +6855,7 @@ pub unsafe fn fn_80105760() -> u32 {
 /// `1548` (`0x60C`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105768() -> u32 {
+pub unsafe fn return_1548_80105768() -> u32 {
     1548
 }
 
@@ -6866,7 +6866,7 @@ pub unsafe fn fn_80105768() -> u32 {
 /// `1550` (`0x60E`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105770() -> u32 {
+pub unsafe fn return_1550_80105770() -> u32 {
     1550
 }
 
@@ -6877,7 +6877,7 @@ pub unsafe fn fn_80105770() -> u32 {
 /// `1552` (`0x610`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105778() -> u32 {
+pub unsafe fn return_1552_80105778() -> u32 {
     1552
 }
 
@@ -6888,7 +6888,7 @@ pub unsafe fn fn_80105778() -> u32 {
 /// `1558` (`0x616`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105780() -> u32 {
+pub unsafe fn return_1558_80105780() -> u32 {
     1558
 }
 
@@ -6899,7 +6899,7 @@ pub unsafe fn fn_80105780() -> u32 {
 /// `1562` (`0x61A`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105788() -> u32 {
+pub unsafe fn return_1562_80105788() -> u32 {
     1562
 }
 
@@ -6910,7 +6910,7 @@ pub unsafe fn fn_80105788() -> u32 {
 /// `1564` (`0x61C`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105790() -> u32 {
+pub unsafe fn return_1564_80105790() -> u32 {
     1564
 }
 
@@ -6921,7 +6921,7 @@ pub unsafe fn fn_80105790() -> u32 {
 /// `1544` (`0x608`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_80105798() -> u32 {
+pub unsafe fn return_1544_80105798() -> u32 {
     1544
 }
 
@@ -6932,7 +6932,7 @@ pub unsafe fn fn_80105798() -> u32 {
 /// `1556` (`0x614`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057a0() -> u32 {
+pub unsafe fn return_1556_801057a0() -> u32 {
     1556
 }
 
@@ -6943,7 +6943,7 @@ pub unsafe fn fn_801057a0() -> u32 {
 /// `1536` (`0x600`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057a8() -> u32 {
+pub unsafe fn return_1536_801057a8() -> u32 {
     1536
 }
 
@@ -6954,7 +6954,7 @@ pub unsafe fn fn_801057a8() -> u32 {
 /// `1539` (`0x603`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057b0() -> u32 {
+pub unsafe fn return_1539_801057b0() -> u32 {
     1539
 }
 
@@ -6965,7 +6965,7 @@ pub unsafe fn fn_801057b0() -> u32 {
 /// `1574` (`0x626`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057b8() -> u32 {
+pub unsafe fn return_1574_801057b8() -> u32 {
     1574
 }
 
@@ -6976,7 +6976,7 @@ pub unsafe fn fn_801057b8() -> u32 {
 /// `1575` (`0x627`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057c0() -> u32 {
+pub unsafe fn return_1575_801057c0() -> u32 {
     1575
 }
 
@@ -6987,7 +6987,7 @@ pub unsafe fn fn_801057c0() -> u32 {
 /// `1576` (`0x628`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057c8() -> u32 {
+pub unsafe fn return_1576_801057c8() -> u32 {
     1576
 }
 
@@ -6998,7 +6998,7 @@ pub unsafe fn fn_801057c8() -> u32 {
 /// `1592` (`0x638`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057d0() -> u32 {
+pub unsafe fn return_1592_801057d0() -> u32 {
     1592
 }
 
@@ -7009,7 +7009,7 @@ pub unsafe fn fn_801057d0() -> u32 {
 /// `1573` (`0x625`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057d8() -> u32 {
+pub unsafe fn return_1573_801057d8() -> u32 {
     1573
 }
 
@@ -7021,7 +7021,7 @@ pub unsafe fn fn_801057d8() -> u32 {
 /// `1594` (`0x63A`).
 /// # Confidence
 /// high - the immediate is the whole body.
-pub unsafe fn fn_801057e0() -> u32 {
+pub unsafe fn return_1594_801057e0() -> u32 {
     1594
 }
 
@@ -7034,7 +7034,7 @@ pub unsafe fn fn_801057e0() -> u32 {
 /// `1595`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801057e8() -> i32 {
+pub unsafe fn return_1595_801057e8() -> i32 {
     1595
 }
 
@@ -7047,7 +7047,7 @@ pub unsafe fn fn_801057e8() -> i32 {
 /// `1577`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801057f0() -> i32 {
+pub unsafe fn return_1577_801057f0() -> i32 {
     1577
 }
 
@@ -7060,7 +7060,7 @@ pub unsafe fn fn_801057f0() -> i32 {
 /// `1578`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801057f8() -> i32 {
+pub unsafe fn return_1578_801057f8() -> i32 {
     1578
 }
 
@@ -7073,7 +7073,7 @@ pub unsafe fn fn_801057f8() -> i32 {
 /// `1579`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105800() -> i32 {
+pub unsafe fn return_1579_80105800() -> i32 {
     1579
 }
 
@@ -7086,7 +7086,7 @@ pub unsafe fn fn_80105800() -> i32 {
 /// `1618`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105808() -> i32 {
+pub unsafe fn return_1618_80105808() -> i32 {
     1618
 }
 
@@ -7099,7 +7099,7 @@ pub unsafe fn fn_80105808() -> i32 {
 /// `1619`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105810() -> i32 {
+pub unsafe fn return_1619_80105810() -> i32 {
     1619
 }
 
@@ -7112,7 +7112,7 @@ pub unsafe fn fn_80105810() -> i32 {
 /// `1620`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105818() -> i32 {
+pub unsafe fn return_1620_80105818() -> i32 {
     1620
 }
 
@@ -7125,7 +7125,7 @@ pub unsafe fn fn_80105818() -> i32 {
 /// `1623`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105820() -> i32 {
+pub unsafe fn return_1623_80105820() -> i32 {
     1623
 }
 
@@ -7138,7 +7138,7 @@ pub unsafe fn fn_80105820() -> i32 {
 /// `1580`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105828() -> i32 {
+pub unsafe fn return_1580_80105828() -> i32 {
     1580
 }
 
@@ -7151,7 +7151,7 @@ pub unsafe fn fn_80105828() -> i32 {
 /// `1581`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105830() -> i32 {
+pub unsafe fn return_1581_80105830() -> i32 {
     1581
 }
 
@@ -7164,7 +7164,7 @@ pub unsafe fn fn_80105830() -> i32 {
 /// `1582`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105838() -> i32 {
+pub unsafe fn return_1582_80105838() -> i32 {
     1582
 }
 
@@ -7177,7 +7177,7 @@ pub unsafe fn fn_80105838() -> i32 {
 /// `1583`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105840() -> i32 {
+pub unsafe fn return_1583_80105840() -> i32 {
     1583
 }
 
@@ -7190,7 +7190,7 @@ pub unsafe fn fn_80105840() -> i32 {
 /// `1584`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105848() -> i32 {
+pub unsafe fn return_1584_80105848() -> i32 {
     1584
 }
 
@@ -7203,7 +7203,7 @@ pub unsafe fn fn_80105848() -> i32 {
 /// `1585`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105850() -> i32 {
+pub unsafe fn return_1585_80105850() -> i32 {
     1585
 }
 
@@ -7216,7 +7216,7 @@ pub unsafe fn fn_80105850() -> i32 {
 /// `1586`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105858() -> i32 {
+pub unsafe fn return_1586_80105858() -> i32 {
     1586
 }
 
@@ -7229,7 +7229,7 @@ pub unsafe fn fn_80105858() -> i32 {
 /// `1086`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105860() -> i32 {
+pub unsafe fn return_1086_80105860() -> i32 {
     1086
 }
 
@@ -7242,7 +7242,7 @@ pub unsafe fn fn_80105860() -> i32 {
 /// `1633`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105868() -> i32 {
+pub unsafe fn return_1633_80105868() -> i32 {
     1633
 }
 
@@ -7255,7 +7255,7 @@ pub unsafe fn fn_80105868() -> i32 {
 /// `1088`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105870() -> i32 {
+pub unsafe fn return_1088_80105870() -> i32 {
     1088
 }
 
@@ -7268,7 +7268,7 @@ pub unsafe fn fn_80105870() -> i32 {
 /// `1265`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105878() -> i32 {
+pub unsafe fn return_1265_80105878() -> i32 {
     1265
 }
 
@@ -7281,7 +7281,7 @@ pub unsafe fn fn_80105878() -> i32 {
 /// `1637`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105880() -> i32 {
+pub unsafe fn return_1637_80105880() -> i32 {
     1637
 }
 
@@ -7294,7 +7294,7 @@ pub unsafe fn fn_80105880() -> i32 {
 /// `1638`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105888() -> i32 {
+pub unsafe fn return_1638_80105888() -> i32 {
     1638
 }
 
@@ -7307,7 +7307,7 @@ pub unsafe fn fn_80105888() -> i32 {
 /// `1635`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105890() -> i32 {
+pub unsafe fn return_1635_80105890() -> i32 {
     1635
 }
 
@@ -7320,7 +7320,7 @@ pub unsafe fn fn_80105890() -> i32 {
 /// `1266`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105898() -> i32 {
+pub unsafe fn return_1266_80105898() -> i32 {
     1266
 }
 
@@ -7333,7 +7333,7 @@ pub unsafe fn fn_80105898() -> i32 {
 /// `1636`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058a0() -> i32 {
+pub unsafe fn return_1636_801058a0() -> i32 {
     1636
 }
 
@@ -7346,7 +7346,7 @@ pub unsafe fn fn_801058a0() -> i32 {
 /// `1267`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058a8() -> i32 {
+pub unsafe fn return_1267_801058a8() -> i32 {
     1267
 }
 
@@ -7359,7 +7359,7 @@ pub unsafe fn fn_801058a8() -> i32 {
 /// `1629`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058b0() -> i32 {
+pub unsafe fn return_1629_801058b0() -> i32 {
     1629
 }
 
@@ -7372,7 +7372,7 @@ pub unsafe fn fn_801058b0() -> i32 {
 /// `1630`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058b8() -> i32 {
+pub unsafe fn return_1630_801058b8() -> i32 {
     1630
 }
 
@@ -7385,7 +7385,7 @@ pub unsafe fn fn_801058b8() -> i32 {
 /// `1627`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058c0() -> i32 {
+pub unsafe fn return_1627_801058c0() -> i32 {
     1627
 }
 
@@ -7398,7 +7398,7 @@ pub unsafe fn fn_801058c0() -> i32 {
 /// `1628`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058c8() -> i32 {
+pub unsafe fn return_1628_801058c8() -> i32 {
     1628
 }
 
@@ -7411,7 +7411,7 @@ pub unsafe fn fn_801058c8() -> i32 {
 /// `1588`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058d0() -> i32 {
+pub unsafe fn return_1588_801058d0() -> i32 {
     1588
 }
 
@@ -7424,7 +7424,7 @@ pub unsafe fn fn_801058d0() -> i32 {
 /// `1537`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058d8() -> i32 {
+pub unsafe fn return_1537_801058d8() -> i32 {
     1537
 }
 
@@ -7437,7 +7437,7 @@ pub unsafe fn fn_801058d8() -> i32 {
 /// `1538`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058e0() -> i32 {
+pub unsafe fn return_1538_801058e0() -> i32 {
     1538
 }
 
@@ -7450,7 +7450,7 @@ pub unsafe fn fn_801058e0() -> i32 {
 /// `1587`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058e8() -> i32 {
+pub unsafe fn return_1587_801058e8() -> i32 {
     1587
 }
 
@@ -7463,7 +7463,7 @@ pub unsafe fn fn_801058e8() -> i32 {
 /// `1588`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058f0() -> i32 {
+pub unsafe fn return_1588_801058f0() -> i32 {
     1588
 }
 
@@ -7476,7 +7476,7 @@ pub unsafe fn fn_801058f0() -> i32 {
 /// `1589`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801058f8() -> i32 {
+pub unsafe fn return_1589_801058f8() -> i32 {
     1589
 }
 
@@ -7489,7 +7489,7 @@ pub unsafe fn fn_801058f8() -> i32 {
 /// `1624`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105900() -> i32 {
+pub unsafe fn return_1624_80105900() -> i32 {
     1624
 }
 
@@ -7502,7 +7502,7 @@ pub unsafe fn fn_80105900() -> i32 {
 /// `1625`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105908() -> i32 {
+pub unsafe fn return_1625_80105908() -> i32 {
     1625
 }
 
@@ -7515,7 +7515,7 @@ pub unsafe fn fn_80105908() -> i32 {
 /// `1626`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105910() -> i32 {
+pub unsafe fn return_1626_80105910() -> i32 {
     1626
 }
 
@@ -7528,7 +7528,7 @@ pub unsafe fn fn_80105910() -> i32 {
 /// `1606`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105924() -> i32 {
+pub unsafe fn return_1606_80105924() -> i32 {
     1606
 }
 
@@ -7541,7 +7541,7 @@ pub unsafe fn fn_80105924() -> i32 {
 /// `1607`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010592c() -> i32 {
+pub unsafe fn return_1607_8010592c() -> i32 {
     1607
 }
 
@@ -7554,7 +7554,7 @@ pub unsafe fn fn_8010592c() -> i32 {
 /// `1608`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105934() -> i32 {
+pub unsafe fn return_1608_80105934() -> i32 {
     1608
 }
 
@@ -7567,7 +7567,7 @@ pub unsafe fn fn_80105934() -> i32 {
 /// `1609`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010593c() -> i32 {
+pub unsafe fn return_1609_8010593c() -> i32 {
     1609
 }
 
@@ -7580,7 +7580,7 @@ pub unsafe fn fn_8010593c() -> i32 {
 /// `1610`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105944() -> i32 {
+pub unsafe fn return_1610_80105944() -> i32 {
     1610
 }
 
@@ -7593,7 +7593,7 @@ pub unsafe fn fn_80105944() -> i32 {
 /// `1611`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010594c() -> i32 {
+pub unsafe fn return_1611_8010594c() -> i32 {
     1611
 }
 
@@ -7606,7 +7606,7 @@ pub unsafe fn fn_8010594c() -> i32 {
 /// `1612`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105954() -> i32 {
+pub unsafe fn return_1612_80105954() -> i32 {
     1612
 }
 
@@ -7619,7 +7619,7 @@ pub unsafe fn fn_80105954() -> i32 {
 /// `1613`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010595c() -> i32 {
+pub unsafe fn return_1613_8010595c() -> i32 {
     1613
 }
 
@@ -7632,7 +7632,7 @@ pub unsafe fn fn_8010595c() -> i32 {
 /// `1614`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105964() -> i32 {
+pub unsafe fn return_1614_80105964() -> i32 {
     1614
 }
 
@@ -7645,7 +7645,7 @@ pub unsafe fn fn_80105964() -> i32 {
 /// `1622`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010596c() -> i32 {
+pub unsafe fn return_1622_8010596c() -> i32 {
     1622
 }
 
@@ -7658,7 +7658,7 @@ pub unsafe fn fn_8010596c() -> i32 {
 /// `1639`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105974() -> i32 {
+pub unsafe fn return_1639_80105974() -> i32 {
     1639
 }
 
@@ -7671,7 +7671,7 @@ pub unsafe fn fn_80105974() -> i32 {
 /// `1640`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010597c() -> i32 {
+pub unsafe fn return_1640_8010597c() -> i32 {
     1640
 }
 
@@ -7684,7 +7684,7 @@ pub unsafe fn fn_8010597c() -> i32 {
 /// `1275`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105984() -> i32 {
+pub unsafe fn return_1275_80105984() -> i32 {
     1275
 }
 
@@ -7697,7 +7697,7 @@ pub unsafe fn fn_80105984() -> i32 {
 /// `1603`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010598c() -> i32 {
+pub unsafe fn return_1603_8010598c() -> i32 {
     1603
 }
 
@@ -7710,7 +7710,7 @@ pub unsafe fn fn_8010598c() -> i32 {
 /// `1598`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105994() -> i32 {
+pub unsafe fn return_1598_80105994() -> i32 {
     1598
 }
 
@@ -7723,7 +7723,7 @@ pub unsafe fn fn_80105994() -> i32 {
 /// `1599`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_8010599c() -> i32 {
+pub unsafe fn return_1599_8010599c() -> i32 {
     1599
 }
 
@@ -7736,7 +7736,7 @@ pub unsafe fn fn_8010599c() -> i32 {
 /// `1600`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059a4() -> i32 {
+pub unsafe fn return_1600_801059a4() -> i32 {
     1600
 }
 
@@ -7749,7 +7749,7 @@ pub unsafe fn fn_801059a4() -> i32 {
 /// `1601`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059ac() -> i32 {
+pub unsafe fn return_1601_801059ac() -> i32 {
     1601
 }
 
@@ -7762,7 +7762,7 @@ pub unsafe fn fn_801059ac() -> i32 {
 /// `1615`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059b4() -> i32 {
+pub unsafe fn return_1615_801059b4() -> i32 {
     1615
 }
 
@@ -7775,7 +7775,7 @@ pub unsafe fn fn_801059b4() -> i32 {
 /// `1616`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059bc() -> i32 {
+pub unsafe fn return_1616_801059bc() -> i32 {
     1616
 }
 
@@ -7788,7 +7788,7 @@ pub unsafe fn fn_801059bc() -> i32 {
 /// `1617`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059c4() -> i32 {
+pub unsafe fn return_1617_801059c4() -> i32 {
     1617
 }
 
@@ -7801,7 +7801,7 @@ pub unsafe fn fn_801059c4() -> i32 {
 /// `1621`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059cc() -> i32 {
+pub unsafe fn return_1621_801059cc() -> i32 {
     1621
 }
 
@@ -7814,7 +7814,7 @@ pub unsafe fn fn_801059cc() -> i32 {
 /// `1596`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059d4() -> i32 {
+pub unsafe fn return_1596_801059d4() -> i32 {
     1596
 }
 
@@ -7827,7 +7827,7 @@ pub unsafe fn fn_801059d4() -> i32 {
 /// `1597`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059dc() -> i32 {
+pub unsafe fn return_1597_801059dc() -> i32 {
     1597
 }
 
@@ -7840,7 +7840,7 @@ pub unsafe fn fn_801059dc() -> i32 {
 /// `1087`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059e4() -> i32 {
+pub unsafe fn return_1087_801059e4() -> i32 {
     1087
 }
 
@@ -7853,7 +7853,7 @@ pub unsafe fn fn_801059e4() -> i32 {
 /// `1899`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059ec() -> i32 {
+pub unsafe fn return_1899_801059ec() -> i32 {
     1899
 }
 
@@ -7866,7 +7866,7 @@ pub unsafe fn fn_801059ec() -> i32 {
 /// `1921`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059f4() -> i32 {
+pub unsafe fn return_1921_801059f4() -> i32 {
     1921
 }
 
@@ -7879,7 +7879,7 @@ pub unsafe fn fn_801059f4() -> i32 {
 /// `1920`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_801059fc() -> i32 {
+pub unsafe fn return_1920_801059fc() -> i32 {
     1920
 }
 
@@ -7892,7 +7892,7 @@ pub unsafe fn fn_801059fc() -> i32 {
 /// `1922`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105a04() -> i32 {
+pub unsafe fn return_1922_80105a04() -> i32 {
     1922
 }
 
@@ -7905,7 +7905,7 @@ pub unsafe fn fn_80105a04() -> i32 {
 /// `11`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105ad8() -> i32 {
+pub unsafe fn return_11_80105ad8() -> i32 {
     11
 }
 
@@ -7918,7 +7918,7 @@ pub unsafe fn fn_80105ad8() -> i32 {
 /// `12`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105ae0() -> i32 {
+pub unsafe fn return_12_80105ae0() -> i32 {
     12
 }
 
@@ -7931,7 +7931,7 @@ pub unsafe fn fn_80105ae0() -> i32 {
 /// `13`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105ae8() -> i32 {
+pub unsafe fn return_13_80105ae8() -> i32 {
     13
 }
 
@@ -7944,7 +7944,7 @@ pub unsafe fn fn_80105ae8() -> i32 {
 /// `5`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105af0() -> i32 {
+pub unsafe fn return_5_80105af0() -> i32 {
     5
 }
 
@@ -7957,7 +7957,7 @@ pub unsafe fn fn_80105af0() -> i32 {
 /// `6`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105af8() -> i32 {
+pub unsafe fn return_6_80105af8() -> i32 {
     6
 }
 
@@ -7970,7 +7970,7 @@ pub unsafe fn fn_80105af8() -> i32 {
 /// `7`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105b00() -> i32 {
+pub unsafe fn return_7_80105b00() -> i32 {
     7
 }
 
@@ -7983,7 +7983,7 @@ pub unsafe fn fn_80105b00() -> i32 {
 /// `25`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105b08() -> i32 {
+pub unsafe fn return_25_80105b08() -> i32 {
     25
 }
 
@@ -7996,7 +7996,7 @@ pub unsafe fn fn_80105b08() -> i32 {
 /// `4`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105b10() -> i32 {
+pub unsafe fn return_4_80105b10() -> i32 {
     4
 }
 
@@ -8009,7 +8009,7 @@ pub unsafe fn fn_80105b10() -> i32 {
 /// `10`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105b18() -> i32 {
+pub unsafe fn return_10_80105b18() -> i32 {
     10
 }
 
@@ -8022,7 +8022,7 @@ pub unsafe fn fn_80105b18() -> i32 {
 /// `8`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105b20() -> i32 {
+pub unsafe fn return_8_80105b20() -> i32 {
     8
 }
 
@@ -8035,7 +8035,7 @@ pub unsafe fn fn_80105b20() -> i32 {
 /// `14`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105b28() -> i32 {
+pub unsafe fn return_14_80105b28() -> i32 {
     14
 }
 
@@ -8048,7 +8048,7 @@ pub unsafe fn fn_80105b28() -> i32 {
 /// `64`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105b30() -> i32 {
+pub unsafe fn return_64_80105b30() -> i32 {
     64
 }
 
@@ -8061,7 +8061,7 @@ pub unsafe fn fn_80105b30() -> i32 {
 /// `1130`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105c70() -> i32 {
+pub unsafe fn return_1130_80105c70() -> i32 {
     1130
 }
 
@@ -8074,7 +8074,7 @@ pub unsafe fn fn_80105c70() -> i32 {
 /// `1150`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105c78() -> i32 {
+pub unsafe fn return_1150_80105c78() -> i32 {
     1150
 }
 
@@ -8087,7 +8087,7 @@ pub unsafe fn fn_80105c78() -> i32 {
 /// `1168`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105c80() -> i32 {
+pub unsafe fn return_1168_80105c80() -> i32 {
     1168
 }
 
@@ -8100,7 +8100,7 @@ pub unsafe fn fn_80105c80() -> i32 {
 /// `1196`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105c88() -> i32 {
+pub unsafe fn return_1196_80105c88() -> i32 {
     1196
 }
 
@@ -8113,7 +8113,7 @@ pub unsafe fn fn_80105c88() -> i32 {
 /// `1215`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105c90() -> i32 {
+pub unsafe fn return_1215_80105c90() -> i32 {
     1215
 }
 
@@ -8126,7 +8126,7 @@ pub unsafe fn fn_80105c90() -> i32 {
 /// `1236`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105c98() -> i32 {
+pub unsafe fn return_1236_80105c98() -> i32 {
     1236
 }
 
@@ -8139,7 +8139,7 @@ pub unsafe fn fn_80105c98() -> i32 {
 /// `1248`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105ca0() -> i32 {
+pub unsafe fn return_1248_80105ca0() -> i32 {
     1248
 }
 
@@ -8152,7 +8152,7 @@ pub unsafe fn fn_80105ca0() -> i32 {
 /// `1131`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105cd4() -> i32 {
+pub unsafe fn return_1131_80105cd4() -> i32 {
     1131
 }
 
@@ -8165,7 +8165,7 @@ pub unsafe fn fn_80105cd4() -> i32 {
 /// `1151`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105cdc() -> i32 {
+pub unsafe fn return_1151_80105cdc() -> i32 {
     1151
 }
 
@@ -8178,7 +8178,7 @@ pub unsafe fn fn_80105cdc() -> i32 {
 /// `1169`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105ce4() -> i32 {
+pub unsafe fn return_1169_80105ce4() -> i32 {
     1169
 }
 
@@ -8191,7 +8191,7 @@ pub unsafe fn fn_80105ce4() -> i32 {
 /// `1197`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105cec() -> i32 {
+pub unsafe fn return_1197_80105cec() -> i32 {
     1197
 }
 
@@ -8204,7 +8204,7 @@ pub unsafe fn fn_80105cec() -> i32 {
 /// `1216`.
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80105cf4() -> i32 {
+pub unsafe fn return_1216_80105cf4() -> i32 {
     1216
 }
 
@@ -8219,7 +8219,7 @@ pub unsafe fn fn_80105cf4() -> i32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105cfc() -> u32 {
+pub unsafe fn return_1237_80105cfc() -> u32 {
     1237
 }
 
@@ -8234,7 +8234,7 @@ pub unsafe fn fn_80105cfc() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d04() -> u32 {
+pub unsafe fn return_1249_80105d04() -> u32 {
     1249
 }
 
@@ -8249,7 +8249,7 @@ pub unsafe fn fn_80105d04() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d38() -> u32 {
+pub unsafe fn return_1132_80105d38() -> u32 {
     1132
 }
 
@@ -8264,7 +8264,7 @@ pub unsafe fn fn_80105d38() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d40() -> u32 {
+pub unsafe fn return_1152_80105d40() -> u32 {
     1152
 }
 
@@ -8279,7 +8279,7 @@ pub unsafe fn fn_80105d40() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d48() -> u32 {
+pub unsafe fn return_1170_80105d48() -> u32 {
     1170
 }
 
@@ -8294,7 +8294,7 @@ pub unsafe fn fn_80105d48() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d50() -> u32 {
+pub unsafe fn return_1198_80105d50() -> u32 {
     1198
 }
 
@@ -8309,7 +8309,7 @@ pub unsafe fn fn_80105d50() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d58() -> u32 {
+pub unsafe fn return_1217_80105d58() -> u32 {
     1217
 }
 
@@ -8324,7 +8324,7 @@ pub unsafe fn fn_80105d58() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d60() -> u32 {
+pub unsafe fn return_1238_80105d60() -> u32 {
     1238
 }
 
@@ -8339,7 +8339,7 @@ pub unsafe fn fn_80105d60() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80105d68() -> u32 {
+pub unsafe fn return_1250_80105d68() -> u32 {
     1250
 }
 
@@ -8354,7 +8354,7 @@ pub unsafe fn fn_80105d68() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_801072b0(this: usize) -> f32 {
+pub unsafe fn get_unk_8_801072b0(this: usize) -> f32 {
     let obj801072b0 = Obj801072b0::at(this);
     obj801072b0.unk_8()
 }
@@ -8370,7 +8370,7 @@ pub unsafe fn fn_801072b0(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_801072c0(this: usize) -> f32 {
+pub unsafe fn get_unk_4_801072c0(this: usize) -> f32 {
     let obj801072c0 = Obj801072c0::at(this);
     obj801072c0.unk_4()
 }
@@ -8386,7 +8386,7 @@ pub unsafe fn fn_801072c0(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80108370(this: usize) -> u32 {
+pub unsafe fn get_unk_4_80108370(this: usize) -> u32 {
     let obj80108370 = Obj80108370::at(this);
     obj80108370.unk_4()
 }
@@ -8405,7 +8405,7 @@ pub unsafe fn fn_80108370(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - branch ladder and both targets literal.
-pub unsafe fn fn_80108730(this: usize) {
+pub unsafe fn dispatch_reset_callback_80108730(this: usize) {
     let d_reset_manage = DResetManage::at(this);
     if d_reset_manage.power_callback_flag() != 0 {
         call2(0x8010_8670, this as u32, 4);
@@ -9439,7 +9439,7 @@ pub unsafe fn da_ice_ball_initialize_state_fire_move(this: usize) {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80124c50() -> u32 {
+pub unsafe fn return_1_80124c50() -> u32 {
     1
 }
 
@@ -9454,7 +9454,7 @@ pub unsafe fn fn_80124c50() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80124c60() -> u32 {
+pub unsafe fn return_1_80124c60() -> u32 {
     1
 }
 
@@ -9469,7 +9469,7 @@ pub unsafe fn fn_80124c60() -> u32 {
 ///
 /// # Confidence
 /// high - both words literal.
-pub unsafe fn fn_80124d00() -> u32 {
+pub unsafe fn return_1_80124d00() -> u32 {
     1
 }
 
@@ -9486,7 +9486,7 @@ pub unsafe fn fn_80124d00() -> u32 {
 ///
 /// # Confidence
 /// high - both instructions are literal.
-pub unsafe fn fn_80121fa0() -> u32 {
+pub unsafe fn return_0_80121fa0() -> u32 {
     0
 }
 
@@ -9510,7 +9510,7 @@ pub unsafe fn fn_80121fa0() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_80100990() -> u32 {
+pub unsafe fn return_3_80100990() -> u32 {
     3
 }
 
@@ -9535,7 +9535,7 @@ pub unsafe fn fn_80100990() -> u32 {
 ///
 /// # Confidence
 /// high - body is literal; the "default case" role is read off the table.
-pub unsafe fn fn_80100bf0() -> u32 {
+pub unsafe fn return_121_80100bf0() -> u32 {
     121
 }
 
@@ -9665,7 +9665,7 @@ pub unsafe fn fn_80103718(_param_1: usize, _param_2: usize, param_3: usize) -> u
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_801056e0() -> u32 {
+pub unsafe fn return_1566_801056e0() -> u32 {
     1566
 }
 
@@ -9686,7 +9686,7 @@ pub unsafe fn fn_801056e0() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_8010591c() -> u32 {
+pub unsafe fn return_1605_8010591c() -> u32 {
     1605
 }
 
@@ -9707,7 +9707,7 @@ pub unsafe fn fn_8010591c() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_80105ad0() -> u32 {
+pub unsafe fn return_9_80105ad0() -> u32 {
     9
 }
 
@@ -9728,12 +9728,12 @@ pub unsafe fn fn_80105ad0() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_80105c68() -> u32 {
+pub unsafe fn return_1108_80105c68() -> u32 {
     1108
 }
 
 /// Returns the constant `1109` (`0x455`), the `+1` companion of
-/// [`fn_80105c68`].
+/// [`return_1108_80105c68`].
 ///
 /// # Original (untabled)
 /// - Address: `0x80105CCC`
@@ -9749,12 +9749,12 @@ pub unsafe fn fn_80105c68() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_80105ccc() -> u32 {
+pub unsafe fn return_1109_80105ccc() -> u32 {
     1109
 }
 
 /// Returns the constant `1110` (`0x456`), the `+2` companion of
-/// [`fn_80105c68`].
+/// [`return_1108_80105c68`].
 ///
 /// # Original (untabled)
 /// - Address: `0x80105D30`
@@ -9770,7 +9770,7 @@ pub unsafe fn fn_80105ccc() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is the two words above.
-pub unsafe fn fn_80105d30() -> u32 {
+pub unsafe fn return_1110_80105d30() -> u32 {
     1110
 }
 
@@ -9806,7 +9806,7 @@ pub unsafe fn fn_80105d30() -> u32 {
 ///
 /// # Confidence
 /// high - the three store offsets and their float registers are literal.
-pub unsafe fn fn_801072d0(this: usize, f1: f32, f2: f32) {
+pub unsafe fn store_float_pair_801072d0(this: usize, f1: f32, f2: f32) {
     let obj801072d0 = Obj801072d0::at(this);
     obj801072d0.set_unk_4(f1);
     obj801072d0.set_unk_8(f2);

@@ -213,7 +213,7 @@ pub unsafe fn da_en_boss_larry_initialize_state_demo_escape_ready(actor: usize) 
 ///
 /// # Confidence
 /// high - nine complete blocks plus exact table data.
-pub unsafe fn fn_80c37030() {
+pub unsafe fn register_states_80c37030() {
     // observed: eight static table words written before registration; role unknown.
     platform::write_u32(crate::platform::rel(0x80C650BC), platform::read_u32(crate::platform::rel(0x80C58344usize)));
     platform::write_u32(crate::platform::rel(0x80C650C0), platform::read_u32(crate::platform::rel(0x80C58428usize)));
@@ -295,7 +295,7 @@ pub unsafe fn fn_80c37030() {
 ///
 /// # Confidence
 /// medium - strings and call sequence exact; field roles inferred.
-pub unsafe fn fn_80c34f10(this: usize) {
+pub unsafe fn load_body_models_80c34f10(this: usize) {
     let a = this as u32;
     let handle = platform::call3(
         0x800D_F180,
@@ -412,20 +412,20 @@ pub unsafe fn fn_80c34f10(this: usize) {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same base teardown and release calls as [`fn_80c046d0`].
+/// Same base teardown and release calls as [`clear_state_object_80c046d0`].
 ///
 /// # Safety
 /// `this` must be null or a valid state object.
 ///
 /// # Confidence
 /// high - identical body; the role comes from the Larry registrar.
-pub unsafe fn fn_80c37940(this: usize, free_it: i32) -> usize {
-    fn_80c046d0(this, free_it)
+pub unsafe fn forward_80c37940(this: usize, free_it: i32) -> usize {
+    clear_state_object_80c046d0(this, free_it)
 }
 
 /// Initializes a Larry-family boss actor.
 ///
-/// Same constructor shape as [`fn_80c18640`], with Larry's motion constants
+/// Same constructor shape as [`init_iggy_tower_actor_80c18640`], with Larry's motion constants
 /// (`0x80C58344..0x80C58354`), clip table (`0x80C65080..0x80C65218`), extra
 /// four-word block at `+0x164..+0x170` and effect name `Wm_la_shelltail`
 /// (`0x80C582F8`). The initial heading comes from `0x8042C1A0` scaled by the
@@ -452,7 +452,7 @@ pub unsafe fn fn_80c37940(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - stores, table addresses and calls are exact; field roles are
 /// inferred from the sibling constructors.
-pub unsafe fn fn_80c34d90(actor: usize) -> u32 {
+pub unsafe fn init_larry_actor_80c34d90(actor: usize) -> u32 {
     platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossLarry::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8344));
@@ -539,7 +539,7 @@ pub unsafe fn fn_80c34d90(actor: usize) -> u32 {
 /// # Confidence
 /// high - the three-way `||`/`&&` structure and all six progress values are
 /// literal.
-pub unsafe fn fn_80c35990(actor: usize) {
+pub unsafe fn select_controller_clip_80c35990(actor: usize) {
     let first = call_f64_1(
         0x8016_90E0,
         platform::read_f32(crate::platform::rel(0x80C5_8378)) as f64,
@@ -608,7 +608,7 @@ pub unsafe fn fn_80c35990(actor: usize) {
 /// # Confidence
 /// medium - the joint/rotation roles are inferred from the `face_1` string and
 /// the 90-degree scale; the arithmetic and calls are literal.
-pub unsafe fn fn_80c36f60(owner: usize, _unused: u32, joint: usize, resource: usize) {
+pub unsafe fn add_joint_heading_80c36f60(owner: usize, _unused: u32, joint: usize, resource: usize) {
     let entry = platform::call1(0x8023_B300, resource as u32) as usize;
     let name = if platform::read_i32(entry + 8) == 0 {
         0
@@ -689,8 +689,8 @@ pub unsafe fn da_en_boss_larry_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the slot, the clear call and the return value are literal; the body
-/// is the same shape as the already-translated [`fn_80c4aca0`].
-pub unsafe fn fn_80c350e0(actor: usize) -> u32 {
+/// is the same shape as the already-translated [`step_and_clear_actor_80c4aca0`].
+pub unsafe fn step_and_clear_actor_80c350e0(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
     platform::call2(0x8006_4F50, actor as u32, 0);
     1
@@ -722,7 +722,7 @@ pub unsafe fn fn_80c350e0(actor: usize) -> u32 {
 /// medium - the guards and offsets are literal; the buffer size comes from the
 /// export's 16-byte stack slot and the partner lookup is printed without
 /// arguments.
-pub unsafe fn fn_80c35640(actor: usize) {
+pub unsafe fn send_handle_block_to_partner_80c35640(actor: usize) {
     let source = platform::call1(0x8005_F900, DEnTorideKokoopa::at(actor).look_player_no()) as usize;
     if source != 0 {
         let partner = if DEnTorideKokoopa::at(actor).base_id() == 0 {
@@ -746,7 +746,7 @@ pub unsafe fn fn_80c35640(actor: usize) {
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -766,8 +766,8 @@ pub unsafe fn fn_80c35640(actor: usize) {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c37ab0(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn find_chain_node_80c37ab0(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -780,13 +780,13 @@ pub unsafe fn fn_80c37ab0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C3_7AB0u32), || fn_80c37ab0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C3_7AB0u32), || find_chain_node_80c37ab0(platform::read_u32(current + 0x30) as usize))
     }
 }
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// Same shape as [`fn_80c18470`]: both strings are cut at the first `:`, the
+/// Same shape as [`compare_name_suffix_80c18470`]: both strings are cut at the first `:`, the
 /// candidate side advances only when a delimiter exists, the object side
 /// always advances, and `0x802E1AB4` compares the remainders.
 ///
@@ -811,7 +811,7 @@ pub unsafe fn fn_80c37ab0(node: usize) -> usize {
 /// # Confidence
 /// medium - the byte flow is literal; `0x802E1C40`/`0x802E1AB4` are named as
 /// `strchr`/`strcmp` from their calling shape only.
-pub unsafe fn fn_80c37b90(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c37b90(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -841,7 +841,7 @@ pub unsafe fn fn_80c37b90(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - one `li r3, 1; blr`.
-pub unsafe fn fn_80c35140() -> i32 {
+pub unsafe fn return_1_80c35140() -> i32 {
     1
 }
 
@@ -849,7 +849,7 @@ pub unsafe fn fn_80c35140() -> i32 {
 
 /// Returns the opaque Larry state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_Dance` and stores the result in that
 /// state's `+0x30` word.
 ///
@@ -870,13 +870,13 @@ pub unsafe fn fn_80c35140() -> i32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c34d30() -> u32 {
+pub unsafe fn return_data_80377a04_80c34d30() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Larry state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_DemoFall` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -896,13 +896,13 @@ pub unsafe fn fn_80c34d30() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c34d40() -> u32 {
+pub unsafe fn return_data_80377a04_80c34d40() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Larry state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_DemoFallEd` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -922,13 +922,13 @@ pub unsafe fn fn_80c34d40() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c34d50() -> u32 {
+pub unsafe fn return_data_80377a04_80c34d50() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Larry state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_DemoEscape_Ready` and stores the
 /// result in that state's `+0x30` word.
 ///
@@ -948,13 +948,13 @@ pub unsafe fn fn_80c34d50() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c34d60() -> u32 {
+pub unsafe fn return_data_80377a04_80c34d60() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Larry state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_DemoEscape_Jump` and stores the
 /// result in that state's `+0x30` word.
 ///
@@ -974,13 +974,13 @@ pub unsafe fn fn_80c34d60() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c34d70() -> u32 {
+pub unsafe fn return_data_80377a04_80c34d70() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Larry state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_ShellAtk_Ed` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1000,7 +1000,7 @@ pub unsafe fn fn_80c34d70() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c34d80() -> u32 {
+pub unsafe fn return_data_80377a04_80c34d80() -> u32 {
     0x8037_7A04
 }
 
@@ -1008,7 +1008,7 @@ pub unsafe fn fn_80c34d80() -> u32 {
 
 /// Returns the opaque Larry state id `0x80358584`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_ShellAtk` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1028,13 +1028,13 @@ pub unsafe fn fn_80c34d80() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c379a0() -> u32 {
+pub unsafe fn return_data_80358584_80c379a0() -> u32 {
     0x8035_8584
 }
 
 /// Returns the opaque Larry state id `0x80358804`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_DemoEscape_St` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -1054,16 +1054,16 @@ pub unsafe fn fn_80c379a0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c379b0() -> u32 {
+pub unsafe fn return_data_80358804_80c379b0() -> u32 {
     0x8035_8804
 }
 
 /// Returns the opaque Larry state id `0x803576F4`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c37030`] calls it once while
+/// `// inferred:` state-id factory. [`register_states_80c37030`] calls it once while
 /// registering `daEnBossLarry_c::StateID_DieFumi` and stores the result in
 /// that state's `+0x30` word. The same word is returned by the Castle Iggy
-/// factory [`fn_80c047b0`]; the two factories are separate bodies.
+/// factory [`return_data_803576f4_80c047b0`]; the two factories are separate bodies.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1081,7 +1081,7 @@ pub unsafe fn fn_80c379b0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c379c0() -> u32 {
+pub unsafe fn return_data_803576f4_80c379c0() -> u32 {
     0x8035_76F4
 }
 

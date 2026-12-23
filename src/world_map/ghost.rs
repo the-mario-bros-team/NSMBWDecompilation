@@ -1,7 +1,7 @@
 //! `daWmGhost_c`: the Ghost House actor (`cobGhost`) with its break panels, 7
 //! functions.
 //!
-//! Start at [`fn_80763c20`] (it runs the state entry and cue). The fields are
+//! Start at [`run_ghost_state_entry_80763c20`] (it runs the state entry and cue). The fields are
 //! typed by the [`DaWmGhost`] view of guest memory
 //! (`layouts/worldmap/daWmGhost_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -105,7 +105,7 @@ pub unsafe fn da_wm_ghost_ctor(this: usize) -> usize {
 // Eight boot-time registrations push one registry node each. They have no
 // class-name string and no state table, so the class identity is `// unknown:`;
 // the bodies are the exact BSS/REL-data initialisation and the
-// `fn_80600160` link. These were deferred by wave 16 for class attribution;
+// `push_registry_node_80600160` link. These were deferred by wave 16 for class attribution;
 // this pass preserves the explicit words without inventing a name.
 // ---------------------------------------------------------------------------
 
@@ -128,19 +128,19 @@ pub unsafe fn da_wm_ghost_ctor(this: usize) -> usize {
 ///
 /// # Side effects
 /// Writes `0x80815684..0x80815698` and `0x808326CC`; calls
-/// [`fn_80600160`] with node `0x808326C0`.
+/// [`push_registry_node_80600160`] with node `0x808326C0`.
 ///
 /// # Safety
 /// The REL data/BSS block must be writable; run once during boot.
 ///
 /// # Confidence
 /// medium - every store is explicit, but the class has no name string.
-pub unsafe fn fn_80764270() {
+pub unsafe fn register_class_object_80764270() {
     platform::write_u32(crate::platform::rel(0x8081_5684), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x8081_5690), platform::read_u32(crate::platform::rel(0x807C_EEAC)));
     platform::write_u32(crate::platform::rel(0x8081_5694), platform::read_u32(crate::platform::rel(0x807C_EEB0)));
     platform::write_u32(crate::platform::rel(0x8081_5698), platform::read_u32(crate::platform::rel(0x807C_EEB4)));
-    fn_80600160(0, crate::platform::rel(0x8076_4300), crate::platform::rel(0x8083_26C0));
+    push_registry_node_80600160(0, crate::platform::rel(0x8076_4300), crate::platform::rel(0x8083_26C0));
     platform::write_u32(crate::platform::rel(0x8083_26CC), platform::read_u32(0x8042_CF84));
 }
 
@@ -180,7 +180,7 @@ pub unsafe fn fn_80764270() {
 /// medium - all six arms, both phases and every effect id are literal. The four
 /// unclaimed helpers `0x800F60E0` / `0x800FD800` / `0x800FD820` / `0x80169020`
 /// are named by address only.
-pub unsafe fn fn_80763e50(this: usize, event: i32, start: u32) {
+pub unsafe fn handle_world_map_event_80763e50(this: usize, event: i32, start: u32) {
     let ghost = DaWmGhost::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
@@ -374,7 +374,7 @@ pub unsafe fn fn_80763e50(this: usize, event: i32, start: u32) {
 /// high - every branch, state value and constant is literal; the class name and
 /// the six-element clip stride come from the constructor `0x80763740` and the
 /// loader `0x80763A30` in the same window.
-pub unsafe fn fn_80763c20(this: usize) {
+pub unsafe fn run_ghost_state_entry_80763c20(this: usize) {
     let ghost = DaWmGhost::at(this);
     let body = DBaseActor::at(this);
     // unknown: 0x8042A1AC is the current context record, 0x8042A1A0 the player

@@ -135,7 +135,7 @@ pub unsafe fn da_en_boss_kameck_da_en_boss_kameck_c(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_80c1c840(this: usize, free_it: i32) -> usize {
+pub unsafe fn clear_base_and_release_80c1c840(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8016_8D80, this as u32, 0);
         if free_it > 0 {
@@ -166,7 +166,7 @@ pub unsafe fn fn_80c1c840(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - the slot, the increment and the return value are literal.
-pub unsafe fn fn_80c1cc80(actor: usize) -> u32 {
+pub unsafe fn step_controller_advance_phase_80c1cc80(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
     DaEnBossKameck::at(actor).set_phase(DaEnBossKameck::at(actor).phase() + 1);
     1
@@ -194,7 +194,7 @@ pub unsafe fn fn_80c1cc80(actor: usize) -> u32 {
 /// medium - the `+0x770` guard is exact; `0x80162D00` is printed without
 /// arguments and the virtual call without them, so both inputs are
 /// reconstructed by the sibling convention.
-pub unsafe fn fn_80c1d0b0(actor: usize) {
+pub unsafe fn call_target_slot_11c_80c1d0b0(actor: usize) {
     let mut target = 0usize;
     if DEnTorideKokoopa::at(actor).base_id() != 0 {
         target = platform::call1(0x8016_2D00, DEnTorideKokoopa::at(actor).base_id()) as usize;
@@ -229,7 +229,7 @@ pub unsafe fn fn_80c1d0b0(actor: usize) {
 ///
 /// # Confidence
 /// high - both slots and both halfword addresses are literal.
-pub unsafe fn fn_80c1d130(actor: usize) -> i32 {
+pub unsafe fn select_halfword_by_query_80c1d130(actor: usize) -> i32 {
     let object = DEnBoss::at(actor).hit_points() as usize;
     let mut flagged = true;
     if vcall1(object, 0x0C, object as u32) == 0
@@ -272,7 +272,7 @@ pub unsafe fn fn_80c1d130(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the four comparisons and the return values are literal.
-pub unsafe fn fn_80c1d2d0(actor: usize, point: usize) -> u32 {
+pub unsafe fn test_point_in_box_80c1d2d0(actor: usize, point: usize) -> u32 {
     let x = platform::read_f32(point);
     let y = platform::read_f32(point + 4);
     let origin_x = DaEnBossKameck::at(actor).origin_x();
@@ -317,7 +317,7 @@ pub unsafe fn fn_80c1d2d0(actor: usize, point: usize) -> u32 {
 /// # Confidence
 /// medium - the arithmetic and the branch are exact; `0x800B2ED0` is an
 /// unresolved DOL helper whose inclusive range is inferred from `bound + 1`.
-pub unsafe fn fn_80c1d6f0() -> i32 {
+pub unsafe fn random_count_above_low_80c1d6f0() -> i32 {
     let low = platform::read_i32(crate::platform::rel(0x80C6_0130));
     let bound = platform::read_i32(crate::platform::rel(0x80C6_0134));
     if low < bound {
@@ -349,7 +349,7 @@ pub unsafe fn fn_80c1d6f0() -> i32 {
 ///
 /// # Confidence
 /// high - the two clip ids and the branch order are literal.
-pub unsafe fn fn_80c1d780(actor: usize) {
+pub unsafe fn select_clip_by_query_80c1d780(actor: usize) {
     let object = DEnBoss::at(actor).hit_points() as usize;
     let clip = if vcall1(object, 0x10, object as u32) != 0 {
         0x4DBu32
@@ -447,7 +447,7 @@ pub unsafe fn da_en_boss_kameck_execute_state_disappear(actor: usize) {
 /// `+0xAC/+0xB0` and, when the retry counter `+0x1080` is below 1, probes the
 /// lists `0x85` and `0x51` (`0x80C1D350`) and the third list with
 /// `0x80C1D430`. Only when all three probes return non-zero is the retry counter
-/// reseeded by [`fn_80c1d6f0`], the class slot `+0x4B0` called and the state
+/// reseeded by [`random_count_above_low_80c1d6f0`], the class slot `+0x4B0` called and the state
 /// descriptor `0x80C6E744` set. Otherwise the counter is decremented and
 /// `0x80C6E684` is set.
 ///
@@ -506,10 +506,10 @@ pub unsafe fn da_en_boss_kameck_execute_state_appear(actor: usize) {
     let found = DaEnBossKameck::at(actor).cooldown() < 1
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x85) != 0
         && platform::call3(crate::platform::rel(0x80C1_D350), actor as u32, probe_point.as_mut_ptr() as u32, 0x51) != 0
-        && platform::in_frame(crate::platform::rel(0x80C1_D430u32), || fn_80c1d430(actor, probe_point.as_mut_ptr() as usize)) != 0;
+        && platform::in_frame(crate::platform::rel(0x80C1_D430u32), || scan_slots_for_class_x_range_80c1d430(actor, probe_point.as_mut_ptr() as usize)) != 0;
 
     if found {
-        DaEnBossKameck::at(actor).set_cooldown((platform::in_frame(crate::platform::rel(0x80C1_D6F0u32), || fn_80c1d6f0()) as u32) as i32);
+        DaEnBossKameck::at(actor).set_cooldown((platform::in_frame(crate::platform::rel(0x80C1_D6F0u32), || random_count_above_low_80c1d6f0()) as u32) as i32);
         class_call1(actor, 0x4B0, actor as u32);
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_E744));
     } else {
@@ -542,7 +542,7 @@ pub unsafe fn da_en_boss_kameck_execute_state_appear(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop, the radius and the two comparisons are literal.
-pub unsafe fn fn_80c1d350(_unused: u32, point: usize, kind: u32) -> u32 {
+pub unsafe fn reject_point_near_lower_actor_80c1d350(_unused: u32, point: usize, kind: u32) -> u32 {
     let radius = platform::read_f32(crate::platform::rel(0x80C6_01B0)) as f64; // 96.0
     let mut cursor = platform::call2(0x8016_2D50, kind, 0) as usize;
 
@@ -607,7 +607,7 @@ pub unsafe fn fn_80c1d350(_unused: u32, point: usize, kind: u32) -> u32 {
 /// # Confidence
 /// medium - the loop bound, the `16.0` band and the class tag are literal; the
 /// caller `da_en_boss_kameck_execute_state_appear` supplies the two arguments.
-pub unsafe fn fn_80c1d430(actor: usize, point: usize) -> u32 {
+pub unsafe fn scan_slots_for_class_x_range_80c1d430(actor: usize, point: usize) -> u32 {
     let mut index = 0u32;
     let result;
     loop {
@@ -668,7 +668,7 @@ pub unsafe fn fn_80c1d430(actor: usize, point: usize) -> u32 {
 /// # Confidence
 /// medium - the box comparisons are literal; the two width/height helpers and
 /// the four `0x80C601BC..0x80C601C8` offsets have unproven meanings.
-pub unsafe fn fn_80c1d550(actor: usize, point: usize) -> u32 {
+pub unsafe fn scan_slots_for_class_box_80c1d550(actor: usize, point: usize) -> u32 {
     let px = platform::read_f32(point);
     let py = platform::read_f32(point + 4);
     let low_y = py + platform::read_f32(crate::platform::rel(0x80C6_01C0));
@@ -725,7 +725,7 @@ pub unsafe fn fn_80c1d550(actor: usize, point: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three moves are literal.
-pub unsafe fn fn_80c1df40(a: usize, b: usize) {
+pub unsafe fn swap_words_80c1df40(a: usize, b: usize) {
     let tmp = platform::read_u32(a);
     platform::write_u32(a, platform::read_u32(b));
     platform::write_u32(b, tmp);
@@ -765,7 +765,7 @@ pub unsafe fn da_en_boss_kameck_c_class_init() -> usize {
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -785,8 +785,8 @@ pub unsafe fn da_en_boss_kameck_c_class_init() -> usize {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c213c0(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn resolve_chain_probe_80c213c0(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -799,13 +799,13 @@ pub unsafe fn fn_80c213c0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_13C0u32), || fn_80c213c0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_13C0u32), || resolve_chain_probe_80c213c0(platform::read_u32(current + 0x30) as usize))
     }
 }
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// See [`fn_80c18470`] for the shared shape.
+/// See [`compare_name_suffix_80c18470`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -827,7 +827,7 @@ pub unsafe fn fn_80c213c0(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are named from their calling shape only.
-pub unsafe fn fn_80c214a0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c214a0(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -841,7 +841,7 @@ pub unsafe fn fn_80c214a0(object: usize, name: usize) -> bool {
 
 /// Clears an object through the base teardown, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09cc0`].
+/// Same shape as [`destroy_object_80c09cc0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -849,8 +849,8 @@ pub unsafe fn fn_80c214a0(object: usize, name: usize) -> bool {
 /// `work/ghidra/rel-d_en_bossNP/export/80c21180_FUN_80c21180.c`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80c0df20`] after relocation.
-pub unsafe fn fn_80c21180(this: usize, free_it: i32) -> usize {
+/// high - byte-identical to [`destroy_object_80c0df20`] after relocation.
+pub unsafe fn clear_object_80c21180(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -927,7 +927,7 @@ pub unsafe fn fn_80c21590(param_1: u32, param_2: u32) {
 /// `// inferred:` first entry of the sixteen-body run at
 /// `0x80C211E0..0x80C212D0`. No decompiled caller and no relocation in this
 /// module names the slot, so the owning registrar stays unknown. See
-/// [`fn_80c211e0`] for the run's common shape.
+/// [`return_data_80358804_80c211e0`] for the run's common shape.
 ///
 /// # Original
 /// - Ghidra: `FUN_80c211e0` at `0x80C211E0` (12 bytes)
@@ -947,14 +947,14 @@ pub unsafe fn fn_80c21590(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the export body is one constant return and the 12-byte size matches
 /// `functions.tsv`.
-pub unsafe fn fn_80c211e0() -> u32 {
+pub unsafe fn return_data_80358804_80c211e0() -> u32 {
     0x8035_8804
 }
 
 /// Returns the opaque state word `0x803576F4`.
 ///
 /// `// inferred:` second entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c211f0` at `0x80C211F0` (12 bytes)
@@ -972,14 +972,14 @@ pub unsafe fn fn_80c211e0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c211f0() -> u32 {
+pub unsafe fn return_data_803576f4_80c211f0() -> u32 {
     0x8035_76F4
 }
 
 /// Returns the opaque state word `0x80358604`.
 ///
 /// `// inferred:` third entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21200` at `0x80C21200` (12 bytes)
@@ -997,14 +997,14 @@ pub unsafe fn fn_80c211f0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21200() -> u32 {
+pub unsafe fn return_data_80358604_80c21200() -> u32 {
     0x8035_8604
 }
 
 /// Returns the opaque state word `0x803577F4`.
 ///
 /// `// inferred:` fourth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21210` at `0x80C21210` (12 bytes)
@@ -1022,14 +1022,14 @@ pub unsafe fn fn_80c21200() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21210() -> u32 {
+pub unsafe fn return_data_803577f4_80c21210() -> u32 {
     0x8035_77F4
 }
 
 /// Returns the opaque state word `0x803577B4`.
 ///
 /// `// inferred:` fifth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21220` at `0x80C21220` (12 bytes)
@@ -1047,14 +1047,14 @@ pub unsafe fn fn_80c21210() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21220() -> u32 {
+pub unsafe fn return_data_803577b4_80c21220() -> u32 {
     0x8035_77B4
 }
 
 /// Returns the opaque state word `0x80357734`.
 ///
 /// `// inferred:` sixth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21230` at `0x80C21230` (12 bytes)
@@ -1072,14 +1072,14 @@ pub unsafe fn fn_80c21220() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21230() -> u32 {
+pub unsafe fn return_data_80357734_80c21230() -> u32 {
     0x8035_7734
 }
 
 /// Returns the opaque state word `0x80358504`.
 ///
 /// `// inferred:` seventh entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21240` at `0x80C21240` (12 bytes)
@@ -1097,14 +1097,14 @@ pub unsafe fn fn_80c21230() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21240() -> u32 {
+pub unsafe fn return_data_80358504_80c21240() -> u32 {
     0x8035_8504
 }
 
 /// Returns the opaque state word `0x80358444`.
 ///
 /// `// inferred:` eighth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21250` at `0x80C21250` (12 bytes)
@@ -1122,14 +1122,14 @@ pub unsafe fn fn_80c21240() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21250() -> u32 {
+pub unsafe fn return_data_80358444_80c21250() -> u32 {
     0x8035_8444
 }
 
 /// Returns the opaque state word `0x80358404`.
 ///
 /// `// inferred:` ninth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21260` at `0x80C21260` (12 bytes)
@@ -1147,14 +1147,14 @@ pub unsafe fn fn_80c21250() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21260() -> u32 {
+pub unsafe fn return_data_80358404_80c21260() -> u32 {
     0x8035_8404
 }
 
 /// Returns the opaque state word `0x803583C4`.
 ///
 /// `// inferred:` tenth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21270` at `0x80C21270` (12 bytes)
@@ -1172,14 +1172,14 @@ pub unsafe fn fn_80c21260() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21270() -> u32 {
+pub unsafe fn return_data_803583c4_80c21270() -> u32 {
     0x8035_83C4
 }
 
 /// Returns the opaque state word `0x80358384`.
 ///
 /// `// inferred:` eleventh entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21280` at `0x80C21280` (12 bytes)
@@ -1197,14 +1197,14 @@ pub unsafe fn fn_80c21270() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21280() -> u32 {
+pub unsafe fn return_data_80358384_80c21280() -> u32 {
     0x8035_8384
 }
 
 /// Returns the opaque state word `0x80358344`.
 ///
 /// `// inferred:` twelfth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21290` at `0x80C21290` (12 bytes)
@@ -1222,14 +1222,14 @@ pub unsafe fn fn_80c21280() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21290() -> u32 {
+pub unsafe fn return_data_80358344_80c21290() -> u32 {
     0x8035_8344
 }
 
 /// Returns the opaque state word `0x80358304`.
 ///
 /// `// inferred:` thirteenth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c212a0` at `0x80C212A0` (12 bytes)
@@ -1247,14 +1247,14 @@ pub unsafe fn fn_80c21290() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c212a0() -> u32 {
+pub unsafe fn return_data_80358304_80c212a0() -> u32 {
     0x8035_8304
 }
 
 /// Returns the opaque state word `0x80358744`.
 ///
 /// `// inferred:` fourteenth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c212b0` at `0x80C212B0` (12 bytes)
@@ -1272,14 +1272,14 @@ pub unsafe fn fn_80c212a0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c212b0() -> u32 {
+pub unsafe fn return_data_80358744_80c212b0() -> u32 {
     0x8035_8744
 }
 
 /// Returns the opaque state word `0x80358704`.
 ///
 /// `// inferred:` fifteenth entry of the sixteen-body `0x80C211E0` run (see
-/// [`fn_80c211e0`]).
+/// [`return_data_80358804_80c211e0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c212c0` at `0x80C212C0` (12 bytes)
@@ -1297,14 +1297,14 @@ pub unsafe fn fn_80c212b0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c212c0() -> u32 {
+pub unsafe fn return_data_80358704_80c212c0() -> u32 {
     0x8035_8704
 }
 
 /// Returns the opaque state word `0x803586C4`.
 ///
 /// `// inferred:` sixteenth and last entry of the run at
-/// `0x80C211E0..0x80C212D0`. The next function is [`fn_80c213c0`],
+/// `0x80C211E0..0x80C212D0`. The next function is [`resolve_chain_probe_80c213c0`],
 /// `0xF0` bytes later, which fixes the run's upper boundary.
 ///
 /// # Original
@@ -1323,7 +1323,7 @@ pub unsafe fn fn_80c212c0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c212d0() -> u32 {
+pub unsafe fn return_data_803586c4_80c212d0() -> u32 {
     0x8035_86C4
 }
 
@@ -1353,14 +1353,14 @@ pub unsafe fn fn_80c212d0() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c6c0() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c6c0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` entry 2 of 8 in the 12-byte constant-return run at
-/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+/// `0x80C1C6C0..0x80C1C730` (head: [`return_data_80377a04_80c1c6c0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c1c6d0` at `0x80C1C6D0` (12 bytes)
@@ -1381,14 +1381,14 @@ pub unsafe fn fn_80c1c6c0() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c6d0() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c6d0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` entry 3 of 8 in the 12-byte constant-return run at
-/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+/// `0x80C1C6C0..0x80C1C730` (head: [`return_data_80377a04_80c1c6c0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c1c6e0` at `0x80C1C6E0` (12 bytes)
@@ -1409,14 +1409,14 @@ pub unsafe fn fn_80c1c6d0() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c6e0() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c6e0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` entry 4 of 8 in the 12-byte constant-return run at
-/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+/// `0x80C1C6C0..0x80C1C730` (head: [`return_data_80377a04_80c1c6c0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c1c6f0` at `0x80C1C6F0` (12 bytes)
@@ -1437,14 +1437,14 @@ pub unsafe fn fn_80c1c6e0() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c6f0() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c6f0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` entry 5 of 8 in the 12-byte constant-return run at
-/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+/// `0x80C1C6C0..0x80C1C730` (head: [`return_data_80377a04_80c1c6c0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c1c700` at `0x80C1C700` (12 bytes)
@@ -1465,14 +1465,14 @@ pub unsafe fn fn_80c1c6f0() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c700() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c700() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` entry 6 of 8 in the 12-byte constant-return run at
-/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+/// `0x80C1C6C0..0x80C1C730` (head: [`return_data_80377a04_80c1c6c0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c1c710` at `0x80C1C710` (12 bytes)
@@ -1493,14 +1493,14 @@ pub unsafe fn fn_80c1c700() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c710() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c710() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` entry 7 of 8 in the 12-byte constant-return run at
-/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+/// `0x80C1C6C0..0x80C1C730` (head: [`return_data_80377a04_80c1c6c0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c1c720` at `0x80C1C720` (12 bytes)
@@ -1521,14 +1521,14 @@ pub unsafe fn fn_80c1c710() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c720() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c720() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` entry 8 of 8 in the 12-byte constant-return run at
-/// `0x80C1C6C0..0x80C1C730` (head: [`fn_80c1c6c0`]).
+/// `0x80C1C6C0..0x80C1C730` (head: [`return_data_80377a04_80c1c6c0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c1c730` at `0x80C1C730` (12 bytes)
@@ -1549,6 +1549,6 @@ pub unsafe fn fn_80c1c720() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c1c730() -> u32 {
+pub unsafe fn return_data_80377a04_80c1c730() -> u32 {
     0x8037_7A04
 }

@@ -1,6 +1,6 @@
 //! `dWmPyCam5_c`: player-following camera mode 5, 2 functions.
 //!
-//! Start at [`fn_80c55490`] (its first function). The fields are typed by the
+//! Start at [`construct_owner5_effect_80c55490`] (its first function). The fields are typed by the
 //! [`DWmPyCam5`] view of guest memory (`layouts/worldmap/dWmPyCam5_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -15,7 +15,7 @@ use crate::game::layouts::{DWmPyCamBase};
 
 /// Constructs the `owner == 5` effect object.
 ///
-/// Runs the shared initializer [`fn_80c55db0`] with owner `5`, then replaces the
+/// Runs the shared initializer [`init_effect_object_80c55db0`] with owner `5`, then replaces the
 /// sub-object vtable at `+0x04` with `0x80C6C540`.
 ///
 /// # Original
@@ -33,20 +33,20 @@ use crate::game::layouts::{DWmPyCamBase};
 /// Writes the whole initializer block and the vtable at `+0x04`.
 ///
 /// # Safety
-/// `this` must cover every field written by [`fn_80c55db0`].
+/// `this` must cover every field written by [`init_effect_object_80c55db0`].
 ///
 /// # Confidence
 /// high - the owner constant and the vtable word are literal.
-pub unsafe fn fn_80c55490(this: usize) -> usize {
+pub unsafe fn construct_owner5_effect_80c55490(this: usize) -> usize {
     let cam_base = DWmPyCamBase::at(this);
-    platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || fn_80c55db0(this, 5));
+    platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || init_effect_object_80c55db0(this, 5));
     cam_base.set_unk_4(crate::platform::rel(0x80C6_C540));
     this
 }
 
-/// Destroys an object through [`fn_80c55f30`], then releases it if asked.
+/// Destroys an object through [`destroy_effect_arrays_80c55f30`], then releases it if asked.
 ///
-/// Same shape as [`fn_80c53800`].
+/// Same shape as [`destroy_object_80c53800`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -54,10 +54,10 @@ pub unsafe fn fn_80c55490(this: usize) -> usize {
 /// `work/ghidra/rel-d_en_bossNP/export/80c554d0_FUN_80c554d0.c`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80c53800`] after relocation.
-pub unsafe fn fn_80c554d0(this: usize, free_it: i32) -> usize {
+/// high - byte-identical to [`destroy_object_80c53800`] after relocation.
+pub unsafe fn destroy_object_80c554d0(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || fn_80c55f30(this, 0));
+        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || destroy_effect_arrays_80c55f30(this, 0));
         if free_it > 0 {
             platform::call1(0x802B_9280, this as u32);
         }

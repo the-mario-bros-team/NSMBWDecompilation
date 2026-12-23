@@ -124,14 +124,14 @@ pub unsafe fn da_lift_scales_step_c(actor: usize) {
 /// medium - every offset, count and frame step is literal; the state selector
 /// folds Ghidra's `~(value - 1 | 1 - value) >> 31` into `value == 1`, and the
 /// `0x1520` rider word is `// inferred:` as a carried object.
-pub unsafe fn fn_806db6e0(this: usize) {
+pub unsafe fn recount_lift_scales_step_riders_806db6e0(this: usize) {
     // observed: the C keeps fourteen words here, but only the first four can be
     // written because the index is a player slot byte.
     let mut flags = [0u32; 14];
     crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_588(0);
     crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_56c(0);
     crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_57c(platform::read_f32(crate::platform::rel(0x807C_B8E8)));
-    fn_806db9d0(this);
+    clear_lift_scales_step_presence_806db9d0(this);
 
     let mut node = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_500() as usize;
     while node != 0 {
@@ -238,7 +238,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
 ///
 /// # Confidence
 /// high - four byte stores are literal.
-pub unsafe fn fn_806db9d0(this: usize) {
+pub unsafe fn clear_lift_scales_step_presence_806db9d0(this: usize) {
     let mut offset = 0;
     while offset < 4 {
         platform::write_u8(this + DaLiftScalesStep::OFFSET_UNK_584 + offset, 0);
@@ -269,7 +269,7 @@ pub unsafe fn fn_806db9d0(this: usize) {
 ///
 /// # Confidence
 /// high - all six stores and both increments are literal.
-pub unsafe fn fn_806db9f0(actor: usize) {
+pub unsafe fn step_lift_scales_step_player_806db9f0(actor: usize) {
     let frame = DaLiftScalesStep::at(actor).unk_4c8().wrapping_add(0x100);
     DaLiftScalesStep::at(actor).set_unk_4c8(frame);
     let second = DaLiftScalesStep::at(actor).unk_4dc().wrapping_add(0x80);
@@ -301,7 +301,7 @@ pub unsafe fn fn_806db9f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds `+0x584..+0x588` and the final byte are literal.
-pub unsafe fn fn_806dba30(actor: usize) -> u8 {
+pub unsafe fn check_lift_scales_step_presence_806dba30(actor: usize) -> u8 {
     let mut value = 0u8;
     let mut offset = 0x584;
     while offset < 0x588 {
@@ -356,7 +356,7 @@ pub unsafe fn execute_state_release_806dbae0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x800DAED0(+0x4F0)` and clears the four flags with [`fn_806db9d0`].
+/// Calls `0x800DAED0(+0x4F0)` and clears the four flags with [`clear_lift_scales_step_presence_806db9d0`].
 ///
 /// # Safety
 /// `this` must be live.
@@ -365,7 +365,7 @@ pub unsafe fn execute_state_release_806dbae0(this: usize) {
 /// high - both calls and the interface offset are literal.
 pub unsafe fn initialize_state_no_disp_806dbb20(this: usize) {
     abi_call1!(0x800D_AED0, this + 0x4F0);
-    fn_806db9d0(this);
+    clear_lift_scales_step_presence_806db9d0(this);
 }
 
 /// Restarts the lift's motion interface and clears the player flags.
@@ -383,7 +383,7 @@ pub unsafe fn initialize_state_no_disp_806dbb20(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x800DAE80(+0x4F0)` and clears the four flags with [`fn_806db9d0`].
+/// Calls `0x800DAE80(+0x4F0)` and clears the four flags with [`clear_lift_scales_step_presence_806db9d0`].
 /// This is the counterpart of [`initialize_state_no_disp_806dbb20`], which uses `0x800DAED0`.
 ///
 /// # Safety
@@ -393,7 +393,7 @@ pub unsafe fn initialize_state_no_disp_806dbb20(this: usize) {
 /// high - both calls and the interface offset are literal.
 pub unsafe fn initialize_state_disp(this: usize) {
     abi_call1!(0x800D_AE80, this + 0x4F0);
-    fn_806db9d0(this);
+    clear_lift_scales_step_presence_806db9d0(this);
 }
 
 /// Refreshes the lift and copies the actor heading into the motion block.
@@ -411,7 +411,7 @@ pub unsafe fn initialize_state_disp(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Re-runs [`fn_806db6e0`], copies the 16-bit heading `+0x104` into `+0x530`, and
+/// Re-runs [`recount_lift_scales_step_riders_806db6e0`], copies the 16-bit heading `+0x104` into `+0x530`, and
 /// calls virtual `+0xC` of the `+0x4F0` motion block.
 ///
 /// # Safety
@@ -492,7 +492,7 @@ pub unsafe fn fn_806db2c0(object: usize, free: i32) -> usize {
 /// pushes and the final interface write are literal. The export's
 /// `unaff_GQR0`/`ldexpf` block is the `qr0` prologue save of `f31`, not body
 /// code.
-pub unsafe fn fn_806db340(actor: usize) -> u32 {
+pub unsafe fn construct_lift_scales_step_806db340(actor: usize) -> u32 {
     let index = FBase::at(actor).params() & 0xF;
     let f = index as f32;
 
@@ -557,7 +557,7 @@ pub unsafe fn fn_806db340(actor: usize) -> u32 {
     crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(width);
 
     // observed: `0x8082DC28` is the Disp descriptor, `0x8082DB68` the Hold
-    // descriptor; both are built by the class registrar `fn_806dbed0`.
+    // descriptor; both are built by the class registrar `register_lift_scales_step_states_806dbed0`.
     vmethod1(actor + DaLiftScalesStep::OFFSET_DISP_INTERFACE, 0x18, crate::platform::rel(0x8082_DC28));
     vmethod1(actor + DaLiftScalesStep::OFFSET_HOLD_INTERFACE, 0x18, crate::platform::rel(0x8082_DB68));
 
@@ -678,7 +678,7 @@ pub unsafe fn class_init_806db0b0() -> usize {
 ///
 /// # Confidence
 /// high - every state name, parameter block and the vtable are explicit.
-pub unsafe fn fn_806dbed0() {
+pub unsafe fn register_lift_scales_step_states_806dbed0() {
     register_state_desc(
         crate::platform::rel(0x8082_DB68),
         crate::platform::rel(0x807F_BCF0),
@@ -735,7 +735,7 @@ pub unsafe fn fn_806dbed0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806dc210(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_scales_step_state_806dc210(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

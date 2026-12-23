@@ -16,10 +16,10 @@ use crate::game::layouts::WmIntCell;
 use crate::game::layouts::{DBaseActor, DaWmCloud, RetResMdlGetResNode8023b2a0};
 use super::engine::*;
 
-/// Data table at `0x807C_ED30`, indexed by `fn_807603d0`.
+/// Data table at `0x807C_ED30`, indexed by `update_cloud_clip_highlights_807603d0`.
 const TBL_807CED30: usize = 0x807C_ED30;
 
-/// Data table at `0x8081_4E60`, indexed by `fn_80760340`.
+/// Data table at `0x8081_4E60`, indexed by `resolve_cloud_clip_slots_80760340`.
 const TBL_80814E60: usize = 0x8081_4E60;
 
 /// `"g3d/model.brres"`
@@ -80,7 +80,7 @@ pub unsafe fn da_wm_cloud_ctor(actor: usize) -> usize {
 //     (`0x807605C0..0x80761930`).
 // The class names are inferred from the archive/pane strings; the offsets,
 // calls and constants are literal. Start with [`da_wm_course_create_model`] (the loader) and
-// [`fn_80761040`] (the cue handler).
+// [`handle_door_events_80761040`] (the cue handler).
 // ---------------------------------------------------------------------------
 
 /// Loads the `CS_W7` cloud model and binds its animated part.
@@ -250,14 +250,14 @@ pub unsafe fn da_wm_cloud_calc_model(lift: usize) {
 /// # Side effects
 /// Copies the three zero words at `0x80377DC8..0x80377DD0` into the position,
 /// sets both clip rates from the pool floats `0x807CEDA0`/`0x807CED9C`, calls
-/// `0x8016A2A0` and then [`fn_807602d0`].
+/// `0x8016A2A0` and then [`set_unk_1f4_807602d0`].
 ///
 /// # Safety
 /// `lift` must be live and writable.
 ///
 /// # Confidence
 /// high - the three stores, two constant loads and the tail call are literal.
-pub unsafe fn fn_80760250(lift: usize) {
+pub unsafe fn reset_cloud_lift_80760250(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     let body = DBaseActor::at(lift);
     body.pos().set_x(platform::read_f32(0x8037_7DC8));
@@ -275,7 +275,7 @@ pub unsafe fn fn_80760250(lift: usize) {
         (lift + 0x1B8) as u32,
     );
     abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, cloud.model_addr(), 0, 0);
-    fn_807602d0(lift);
+    set_unk_1f4_807602d0(lift);
 }
 
 /// Clears the cloud lift's counter at `+0x1F4`.
@@ -299,7 +299,7 @@ pub unsafe fn fn_80760250(lift: usize) {
 ///
 /// # Confidence
 /// high - one store, literal offset.
-pub unsafe fn fn_807602d0(lift: usize) {
+pub unsafe fn set_unk_1f4_807602d0(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     cloud.set_unk_1f4(0);
 }
@@ -330,7 +330,7 @@ pub unsafe fn fn_807602d0(lift: usize) {
 /// medium - the loop bound, the null test and both stores are literal; the role
 /// of `0x80164F00` (clip lookup by name) is inferred from the pair with
 /// `0x80168400`.
-pub unsafe fn fn_80760340(lift: usize) {
+pub unsafe fn resolve_cloud_clip_slots_80760340(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     for index in 0..20usize {
         let name = platform::read_u32(crate::platform::rel(TBL_80814E60) + index * 4);
@@ -374,7 +374,7 @@ pub unsafe fn fn_80760340(lift: usize) {
 /// medium - the loop, the bit operation and the four stores are literal; the
 /// identity of `0x800FE040` (sphere overlap test) and of the `0x807CED30` walk
 /// constants is inferred from the collision call.
-pub unsafe fn fn_807603d0(lift: usize) {
+pub unsafe fn update_cloud_clip_highlights_807603d0(lift: usize) {
     let cloud = DaWmCloud::at(lift);
     let collision = platform::read_u32(0x8042_A284) as usize;
     for index in 0..20usize {

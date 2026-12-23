@@ -89,7 +89,7 @@ pub unsafe fn execute_state_release_8073a6e0(actor: usize) {
 ///
 /// # Confidence
 /// high - every store is explicit; `// inferred:` the `penguin2` pairing
-/// comes from [`fn_8073a360`].
+/// comes from [`load_penguin_glasses_model_8073a360`].
 pub unsafe fn class_init_8073a2f0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x460) as usize;
     if actor != 0 {
@@ -126,7 +126,7 @@ pub unsafe fn class_init_8073a2f0() -> usize {
 ///
 /// # Confidence
 /// high - the BRRES/pane names and the different finaliser are explicit.
-pub unsafe fn fn_8073a360(actor: usize) {
+pub unsafe fn load_penguin_glasses_model_8073a360(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -161,7 +161,7 @@ pub unsafe fn fn_8073a360(actor: usize) {
     abi_call1!(0x8006_90E0, actor + 0x3D0);
 }
 
-/// Releases an object through `0x802B9280`; twin of [`fn_8073a170`].
+/// Releases an object through `0x802B9280`; twin of [`delete_slide_state_8073a170`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8073aa10` at `0x8073aa10` (88 bytes)
@@ -183,7 +183,7 @@ pub unsafe fn fn_8073a360(actor: usize) {
 /// `object` must be null or a live heap object with the name/state header.
 ///
 /// # Confidence
-/// high - the body is identical to [`fn_8073a170`].
+/// high - the body is identical to [`delete_slide_state_8073a170`].
 pub unsafe fn fn_8073aa10(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

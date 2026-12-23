@@ -32,7 +32,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the loop geometry and the animation binding are explicit.
-pub unsafe fn fn_806ffdb0(actor: usize) {
+pub unsafe fn load_needle_model_806ffdb0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaNeedleForKoopaJrB::OFFSET_ALLOCATOR_524,
@@ -134,7 +134,7 @@ pub unsafe fn fn_806ffdb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the `0x40` stride and the `+0x14` slot are literal.
-pub unsafe fn fn_807001c0(owner: usize) -> u32 {
+pub unsafe fn run_member_methods_807001c0(owner: usize) -> u32 {
     let mut member = owner + DaNeedleForKoopaJrB::OFFSET_UNK_544;
     for _ in 0..4 {
         vmethod0(member, 0x14);
@@ -577,7 +577,7 @@ pub unsafe fn da_needle_for_koopa_jr_b_destruct(this: usize, free_flag: i32) -> 
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn fn_80700c50(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80700c50(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -589,7 +589,7 @@ pub unsafe fn fn_80700c50(object: usize, free: i32) -> usize {
 
 /// Destroys a registered state object and optionally frees it.
 ///
-/// Byte-identical to [`fn_80700c50`]; the pair are two instantiations of the
+/// Byte-identical to [`destroy_state_object_80700c50`]; the pair are two instantiations of the
 /// same registered-state destructor.
 ///
 /// # Original
@@ -612,7 +612,7 @@ pub unsafe fn fn_80700c50(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn fn_80700cb0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80700cb0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -647,7 +647,7 @@ pub unsafe fn fn_80700cb0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the unrolled depth, the recursion and the slot are literal.
-pub unsafe fn fn_80700df0(owner: usize) -> usize {
+pub unsafe fn find_chain_node_80700df0(owner: usize) -> usize {
     // observed 0x80700E04..0x80700EA8: each probe is `*(parent+0x30)` and a hit
     // returns the parent (`0x80700EB0/EB8 mr r3,r31`); after five failed probes
     // (four advances) the recursion gets the fifth probed node.
@@ -659,7 +659,7 @@ pub unsafe fn fn_80700df0(owner: usize) -> usize {
         }
         parent = node;
     }
-    platform::in_frame(crate::platform::rel(0x8070_0DF0u32), || fn_80700df0(parent))
+    platform::in_frame(crate::platform::rel(0x8070_0DF0u32), || find_chain_node_80700df0(parent))
 }
 
 /// Compares the part after `:` of an object's name with a wanted suffix.
@@ -686,7 +686,7 @@ pub unsafe fn fn_80700df0(owner: usize) -> usize {
 /// medium - both `0x802E1C40` calls take `:` and return a pointer, and
 /// `0x802E1AB4` compares two strings; those identities are inferred, while the
 /// control flow is literal.
-pub unsafe fn fn_80700ed0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80700ed0(object: usize, name: usize) -> bool {
     let mut wanted = name;
     let separator = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if separator != 0 {
@@ -825,6 +825,6 @@ pub unsafe fn fn_80700fc0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_806ff900() -> u32 {
+pub unsafe fn return_data_80377a04_806ff900() -> u32 {
     0x8037_7A04
 }

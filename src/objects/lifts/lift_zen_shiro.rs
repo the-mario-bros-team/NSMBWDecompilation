@@ -38,7 +38,7 @@ use crate::game::layouts::{DaLiftZenShiroCaptured, DaLiftZenShiroFound, DaLiftZe
 ///
 /// # Safety
 /// `this` must be live; `0x8082E2D0` is `daLiftZenShiro_c`'s third state
-/// descriptor, registered by [`fn_806e6810`].
+/// descriptor, registered by [`register_lift_zen_shiro_states_806e6810`].
 ///
 /// # Confidence
 /// medium - every branch, offset and call is literal; the state id is named from
@@ -122,7 +122,7 @@ pub unsafe fn initialize_state_vanish(this: usize) {
 ///
 /// # Safety
 /// `this` must be live; `0x8082E290` is `daLiftZenShiro_c`'s second state
-/// descriptor, registered by [`fn_806e6810`].
+/// descriptor, registered by [`register_lift_zen_shiro_states_806e6810`].
 ///
 /// # Confidence
 /// medium - every branch and offset is literal; the state id is named from the
@@ -175,7 +175,7 @@ pub unsafe fn execute_state_vanish_806e66a0(this: usize) {
 /// # Confidence
 /// medium - all three call sites, the stack out-parameter and both virtual
 /// words are literal; `0x806E5D60` reads the `+0x592` kind from its argument `r3`
-/// (see [`fn_806e5d60`]), and `0x8082E290` is a zero-fill cell.
+/// (see [`find_lift_zen_shiro_partner_806e5d60`]), and `0x8082E290` is a zero-fill cell.
 pub unsafe fn execute_state_searchparent(this: usize) {
     // unknown: 0x806E5D60 returns the peer/sub-object pointer or 0. The callee
     // never reads r3, so the register still holds `this` here.
@@ -212,7 +212,7 @@ pub unsafe fn execute_state_searchparent(this: usize) {
 /// Runs the lift's collision-range registration and installs the motion record
 /// at `+0x584`.
 ///
-/// [`fn_806e60d0`] registers the three-phase range block and the three
+/// [`activate_lift_zen_shiro_range_806e60d0`] registers the three-phase range block and the three
 /// callbacks; this body then copies the three-word constant record at
 /// `0x807FD564` into `+0x584..+0x58C`. That record is `{ 0, -1, 0x806E5F30 }`,
 /// the per-frame matrix writer of the same `0x598`-byte actor.
@@ -230,11 +230,11 @@ pub unsafe fn execute_state_searchparent(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806e60d0`], then writes `0` to `+0x584`, `-1` to `+0x588` and
+/// Calls [`activate_lift_zen_shiro_range_806e60d0`], then writes `0` to `+0x584`, `-1` to `+0x588` and
 /// the matrix writer `0x806E5F30` to `+0x58C`.
 ///
 /// # Safety
-/// `this` must be live and the range callbacks of [`fn_806e60d0`] must be
+/// `this` must be live and the range callbacks of [`activate_lift_zen_shiro_range_806e60d0`] must be
 /// valid entry points.
 ///
 /// # Confidence
@@ -242,7 +242,7 @@ pub unsafe fn execute_state_searchparent(this: usize) {
 /// (`0x807FD564 = 0`, `0x807FD568 = -1`, `0x807FD56C = 0x806E5F30`) and the
 /// stores are unswapped (`+0x584` gets the first word, `+0x588` the second).
 pub unsafe fn initialize_state_move_806e64d0(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806E_60D0u32), || fn_806e60d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_60D0u32), || activate_lift_zen_shiro_range_806e60d0(this));
 
     // observed: `lwzu r3,-0xd564(r4)` / `lwz r0,4(r4)` / `lwz r0,8(r4)`.
     crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_584(0);
@@ -266,7 +266,7 @@ pub unsafe fn initialize_state_move_806e64d0(this: usize) {
 ///
 /// # Side effects
 /// Builds three 0x30-byte descriptors sharing vtable `0x807FD750` and callback
-/// `0x806E6A90`, then pushes them through [`fn_80600160`]. The
+/// `0x806E6A90`, then pushes them through [`push_registry_node_80600160`]. The
 /// `0x802DCD74`/`0x802DCDC0` prologue/epilogue pseudo-calls are omitted.
 ///
 /// # Safety
@@ -275,7 +275,7 @@ pub unsafe fn initialize_state_move_806e64d0(this: usize) {
 ///
 /// # Confidence
 /// high - all three state strings and every data address are explicit.
-pub unsafe fn fn_806e6810() {
+pub unsafe fn register_lift_zen_shiro_states_806e6810() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     register_state_desc(
         crate::platform::rel(0x8082_E250),
@@ -333,7 +333,7 @@ pub unsafe fn fn_806e6810() {
 /// # Confidence
 /// medium - the optional branch and all constants are explicit; the caller's
 /// pane and animation roles are `// inferred:` from the two name arguments.
-pub unsafe fn fn_806e5df0(actor: usize, pane: u32, animation_name: u32) {
+pub unsafe fn load_lift_zen_shiro_model_806e5df0(actor: usize, pane: u32, animation_name: u32) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -411,7 +411,7 @@ pub unsafe fn fn_806e5df0(actor: usize, pane: u32, animation_name: u32) {
 ///
 /// # Arguments
 /// * `actor` - live `lift_zen_shiro` actor whose `+0x592` byte is the wanted
-///   kind (the same class as the loader [`fn_806e5df0`]).
+///   kind (the same class as the loader [`load_lift_zen_shiro_model_806e5df0`]).
 ///
 /// # Returns
 /// The matching actor, or `0` when the walk ends.
@@ -426,7 +426,7 @@ pub unsafe fn fn_806e5df0(actor: usize, pane: u32, animation_name: u32) {
 /// medium - the `0x1C0` size filter, the `+0x04` high-byte compare and the
 /// `+0x592` source are literal; the `0x80162D50` role is `// inferred:` from
 /// the previous-result chaining.
-pub unsafe fn fn_806e5d60(actor: usize) -> usize {
+pub unsafe fn find_lift_zen_shiro_partner_806e5d60(actor: usize) -> usize {
     let mut found = 0usize;
     loop {
         found = abi_call2!(0x8016_2D50, 0x1C0, found) as usize;
@@ -465,7 +465,7 @@ pub unsafe fn fn_806e5d60(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - every load, store and the mask are literal.
-pub unsafe fn fn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
+pub unsafe fn copy_lift_zen_shiro_spawn_806e5dc0(actor: usize, source: usize, kind_out: usize) {
     let record = DaLiftZenShiroSource::at(source).unk_528();
     let flag = DaLiftZenShiroSource::at(source).unk_5a1();
     let flags = DaLiftZenShiroSource::at(source).unk_4();
@@ -546,7 +546,7 @@ pub unsafe fn class_init_806e5ac0() -> usize {
 ///
 /// # Confidence
 /// high - the call order, the angle word and the slot are literal.
-pub unsafe fn fn_806e5f30(this: usize) {
+pub unsafe fn rebuild_lift_zen_shiro_matrix_806e5f30(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr(), this);
     call_f32x3_u32(
@@ -624,7 +624,7 @@ pub unsafe fn fn_806e5fc0(forward: f32, lateral: f32, this: usize) {
 ///
 /// # Confidence
 /// high - all six constants, the side test and both store blocks are literal.
-pub unsafe fn fn_806e5fe0(forward: f32, lateral: f32, this: usize, index: u32) {
+pub unsafe fn place_lift_zen_shiro_corners_806e5fe0(forward: f32, lateral: f32, this: usize, index: u32) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_BD28));
     DaLiftZenShiro::at(this).set_corner_0(scale * forward);
     DaLiftZenShiro::at(this).set_corner_1(scale * -lateral);
@@ -681,7 +681,7 @@ pub unsafe fn fn_806e5fe0(forward: f32, lateral: f32, this: usize, index: u32) {
 /// # Confidence
 /// high - the twelve arguments, the three callback addresses and the activation
 /// call are literal.
-pub unsafe fn fn_806e60d0(this: usize) {
+pub unsafe fn activate_lift_zen_shiro_range_806e60d0(this: usize) {
     call_f64x4_u32x8(
         0x8007_FA40,
         crate::game::layouts::DaLiftZenShiro::at(this as usize).unk_56c() as f64,
@@ -725,9 +725,9 @@ pub unsafe fn fn_806e60d0(this: usize) {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`fn_806e0720`] except the branch words
+/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
 /// (`0x4BA78D49`, `0x4BBD27B9`).
-pub unsafe fn fn_806e6a90(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_zen_shiro_state_806e6a90(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

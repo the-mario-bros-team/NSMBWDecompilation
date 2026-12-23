@@ -45,7 +45,7 @@ const CLASS_VT: usize = 0x8081_0DC8;
 pub unsafe fn da_waki_fire_execute_state_waki(actor: usize) {
     let fire = DaWakiFire::at(actor);
     if (fire.player_slot() as i32) > 0 && platform::in_frame(crate::platform::rel(0x8074_79E0u32), || fn_807479e0(actor)) == 0 {
-        fn_80747ae0(actor);
+        set_wait_timer_80747ae0(actor);
         return;
     }
 
@@ -255,7 +255,7 @@ pub unsafe fn fn_80747a80(actor: usize, point: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single literal store.
-pub unsafe fn fn_80747ae0(actor: usize) {
+pub unsafe fn set_wait_timer_80747ae0(actor: usize) {
     let fire = DaWakiFire::at(actor);
     fire.set_wait_timer(0x1E);
 }

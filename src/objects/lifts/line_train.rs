@@ -56,18 +56,18 @@ pub unsafe fn num_players_ride(manager: usize) -> u8 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806ec420`] for every pointer in `+0x1024..+0x1388`.
+/// Calls [`clamp_line_train_targets_806ec420`] for every pointer in `+0x1024..+0x1388`.
 ///
 /// # Safety
 /// The cart array must be fully populated.
 ///
 /// # Confidence
 /// high - the do/while loop bounds and the call are literal.
-pub unsafe fn fn_806ed460(manager: usize) {
+pub unsafe fn apply_line_train_anim_806ed460(manager: usize) {
     let end = DaLineTrain::at(manager).unk_1388() as usize;
     let mut cursor = manager + DaLineTrain::OFFSET_UNK_1024;
     loop {
-        crate::platform::in_frame(crate::platform::rel(0x806E_C420u32), || fn_806ec420(ActUnk806ed340Cursor::at(cursor as usize).unk_0() as usize));
+        crate::platform::in_frame(crate::platform::rel(0x806E_C420u32), || clamp_line_train_targets_806ec420(ActUnk806ed340Cursor::at(cursor as usize).unk_0() as usize));
         cursor += 4;
         if cursor >= end {
             break;
@@ -96,7 +96,7 @@ pub unsafe fn fn_806ed460(manager: usize) {
 ///
 /// # Confidence
 /// high - the loop bound and the single store are literal.
-pub unsafe fn fn_806ed4b0(manager: usize) {
+pub unsafe fn mark_line_train_carts_806ed4b0(manager: usize) {
     let end = DaLineTrain::at(manager).unk_1388() as usize;
     let mut cursor = manager + DaLineTrain::OFFSET_UNK_1024;
     loop {
@@ -134,7 +134,7 @@ pub unsafe fn fn_806ed4b0(manager: usize) {
 /// # Confidence
 /// medium - the comparison chain is literal; the two mode constants are
 /// `// inferred:` movement flags.
-pub unsafe fn fn_806ed4e0(this: usize, from: usize, to: usize) {
+pub unsafe fn set_line_train_mode_806ed4e0(this: usize, from: usize, to: usize) {
     let dx = ActUnk806ed340To::at(to).unk_0() - ActUnk806ed340From::at(from).unk_0();
     let mode = if platform::read_f32(crate::platform::rel(0x807C_BF84)) <= dx
         || dx <= platform::read_f32(crate::platform::rel(0x807C_BF88))
@@ -386,7 +386,7 @@ pub unsafe fn execute_state_move_806ede70(this: usize) {
 /// # Side effects
 /// Snap-steps the first actor once, then for every pointer in
 /// `(this+0x1028)..end` copies the actor's two-float sample at `+0x80` through
-/// `0x800C_12B0` and calls [`fn_806ec380`] up to 16 times until the squared
+/// `0x800C_12B0` and calls [`apply_line_train_speed_806ec380`] up to 16 times until the squared
 /// distance from the previous actor's sample is at most `0x807C_BF80` (1024.0).
 /// The previous sample is then replaced by the current one.
 ///
@@ -400,10 +400,10 @@ pub unsafe fn execute_state_move_806ede70(this: usize) {
 /// (`cmpli 0x10`), the `fcmpo`+`cror` pair against `0x807C_BF80 = 1024.0` and
 /// the `x`/`y`-only copy-back are literal; the `GQR0` guards Ghidra prints are
 /// compiler noise. The `z` component is never loaded or compared.
-pub unsafe fn fn_806ed340(this: usize) {
+pub unsafe fn space_line_train_carts_806ed340(this: usize) {
     let rate = crate::game::layouts::DaLineTrain::at(this as usize).unk_1384();
     let first = crate::game::layouts::DaLineTrain::at(this as usize).unk_1024() as usize;
-    crate::platform::in_frame(crate::platform::rel(0x806E_C380u32), || fn_806ec380(first, rate));
+    crate::platform::in_frame(crate::platform::rel(0x806E_C380u32), || apply_line_train_speed_806ec380(first, rate));
 
     let mut previous = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(
@@ -429,7 +429,7 @@ pub unsafe fn fn_806ed340(this: usize) {
             if dx * dx + dy * dy <= 1024.0 {
                 break;
             }
-            crate::platform::in_frame(crate::platform::rel(0x806E_C380u32), || fn_806ec380(actor, rate));
+            crate::platform::in_frame(crate::platform::rel(0x806E_C380u32), || apply_line_train_speed_806ec380(actor, rate));
             attempt += 1;
             if attempt >= 0x10 {
                 break;
@@ -468,7 +468,7 @@ pub unsafe fn fn_806ed340(this: usize) {
 ///
 /// # Confidence
 /// high - all four names, parameter blocks and the vtable are explicit.
-pub unsafe fn fn_806ee170() {
+pub unsafe fn register_line_train_states_806ee170() {
     register_state_desc(
         crate::platform::rel(0x8082_E6E8),
         crate::platform::rel(0x807F_E718),
@@ -525,7 +525,7 @@ pub unsafe fn fn_806ee170() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806ee4b0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_line_train_state_806ee4b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -554,7 +554,7 @@ pub unsafe fn fn_806ee4b0(state: usize, free: i32) -> usize {
 /// mirrored halves: vtable `0x807FE540`, accessor `+0x3D4`, model
 /// `+0x3F0`/`+0x3F4`/`+0x3F8`, animation `+0x438`/`+0x470`, then the same
 /// set again at `+0xEA4..+0xF24`, plus the `0x180`-byte array `+0x5A4`
-/// (6 elements, [`fn_806ebf10`]/[`fn_806ebf90`]) and the `0x5C`-byte array
+/// (6 elements, [`construct_line_train_state_806ebf10`]/[`destroy_line_train_element_806ebf90`]) and the `0x5C`-byte array
 /// `+0x1044` (9 elements).
 ///
 /// # Safety
@@ -636,7 +636,7 @@ pub unsafe fn class_init_806ebdc0() -> usize {
 ///
 /// # Confidence
 /// high - every offset and both vtable words are explicit.
-pub unsafe fn fn_806ebf10(this: usize) -> usize {
+pub unsafe fn construct_line_train_state_806ebf10(this: usize) -> usize {
     ActUnk806ebf10::at(this).set_unk_0(crate::platform::rel(0x807F_E65C));
     DaLineTrainCart::at(this).set_unk_4(0);
     abi_call1!(0x8016_9CD0, this + 8);
@@ -672,7 +672,7 @@ pub unsafe fn fn_806ebf10(this: usize) -> usize {
 /// # Confidence
 /// high - every release call and the array descriptor are explicit;
 /// `observed:` the `!= -0xNNN` forms are the `+0xNNN != 0` guards.
-pub unsafe fn fn_806ebf90(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_line_train_element_806ebf90(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + DActor::OFFSET_UNK_144, 0);
         abi_call2!(0x8015_F9F0, this + DBaseActor::OFFSET_MOVE_ANGLE + 2, 0);
@@ -708,7 +708,7 @@ pub unsafe fn fn_806ebf90(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the BRRES string and the single store are explicit.
-pub unsafe fn fn_806ec080(this: usize) {
+pub unsafe fn load_line_train_model_806ec080(this: usize) {
     // unknown: 0x800DF180 is the main.dol BRRES loader.
     let resource = abi_call3!(
         0x800D_F180,
@@ -751,7 +751,7 @@ pub unsafe fn fn_806ec080(this: usize) {
 /// # Confidence
 /// high - the table lookup, the four calls and their arguments are literal; the
 /// single-precision width follows the established `0x80169F80` wrapper.
-pub unsafe fn fn_806ec0d0(a: f32, b: f32, this: usize, mode: u32, flag: u32) {
+pub unsafe fn bind_line_train_animation_806ec0d0(a: f32, b: f32, this: usize, mode: u32, flag: u32) {
     let mut resource = crate::platform::GuestLocal::new( [0u32; 1]);
     resource[0] = abi_call2!(
         0x8023_A0B0,
@@ -798,9 +798,9 @@ pub unsafe fn fn_806ec0d0(a: f32, b: f32, this: usize, mode: u32, flag: u32) {
 /// # Confidence
 /// high - both state branches, the two float arguments and the sound id are
 /// literal.
-pub unsafe fn fn_806ec190(this: usize) {
+pub unsafe fn drive_line_train_transition_806ec190(this: usize) {
     if DaLineTrainCart::at(this).unk_17e() != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || fn_806ec0d0(
+        crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || bind_line_train_animation_806ec0d0(
             platform::read_f32(crate::platform::rel(0x807C_BF2C)),
             platform::read_f32(crate::platform::rel(0x807C_BF28)),
             this,
@@ -821,7 +821,7 @@ pub unsafe fn fn_806ec190(this: usize) {
     }
     if DaLineTrainCart::at(this).unk_17b() == 0 {
         if DaLineTrainCart::at(this).unk_17d() != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || fn_806ec0d0(
+            crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || bind_line_train_animation_806ec0d0(
                 platform::read_f32(crate::platform::rel(0x807C_BF2C)),
                 platform::read_f32(crate::platform::rel(0x807C_BF28)),
                 this,
@@ -834,7 +834,7 @@ pub unsafe fn fn_806ec190(this: usize) {
         let finished = abi_call1!(0x8016_9020, this + DaLineTrainCart::OFFSET_UNK_48);
         if finished != 0 {
             if DaLineTrainCart::at(this).unk_17c() != 0 {
-                crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || fn_806ec0d0(
+                crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || bind_line_train_animation_806ec0d0(
                     platform::read_f32(crate::platform::rel(0x807C_BF2C)),
                     platform::read_f32(crate::platform::rel(0x807C_BF28)),
                     this,
@@ -869,7 +869,7 @@ pub unsafe fn fn_806ec190(this: usize) {
 ///
 /// # Confidence
 /// high - the two reads and the four float arguments are literal.
-pub unsafe fn fn_806ec420(this: usize) {
+pub unsafe fn clamp_line_train_targets_806ec420(this: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x800C_12B0, sample.as_mut_ptr() as u32, this + 0x80);
     call_f32x4_u32(
@@ -915,7 +915,7 @@ pub unsafe fn fn_806ec420(this: usize) {
 /// # Confidence
 /// medium - the virtual indices and the tag are literal; the tag meaning is
 /// `// inferred:` from the neighbouring animation code.
-pub unsafe fn fn_806ec4a0(this: usize) {
+pub unsafe fn finish_line_train_update_806ec4a0(this: usize) {
     let vtable = platform::read_u32(this) as usize;
     abi_call1!(platform::read_u32(vtable + 0xC) as usize, this);
     if DaLineTrainCart::at(this).unk_17d() != 0 {
@@ -969,7 +969,7 @@ pub unsafe fn fn_806ec4a0(this: usize) {
 /// # Confidence
 /// medium - every call is literal; the exact stack-matrix size is inferred from
 /// the `0x801C0BD0`/`0x8016EEF0` prototypes.
-pub unsafe fn fn_806ec560(this: usize) {
+pub unsafe fn build_line_train_matrix_806ec560(this: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 16]);
     call_f32x3_u32(
         0x801C_0BD0,
@@ -1014,7 +1014,7 @@ pub unsafe fn fn_806ec560(this: usize) {
 ///
 /// # Confidence
 /// high - the string pointer and both call argument lists are literal.
-pub unsafe fn fn_806ec830(this: usize, kind: u32) {
+pub unsafe fn load_line_train_torokko_a_806ec830(this: usize, kind: u32) {
     let mut names = crate::platform::GuestLocal::new( [0u32; 1]);
     names[0] = abi_call2!(0x8023_A190, this + 4, platform::read_u32(crate::platform::rel(0x807C_BEE0)));
     abi_call5!(
@@ -1043,7 +1043,7 @@ pub unsafe fn fn_806ec830(this: usize, kind: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806ec0d0`] with mode 3, writes `+0x1B1 = 3` and plays sound
+/// Calls [`bind_line_train_animation_806ec0d0`] with mode 3, writes `+0x1B1 = 3` and plays sound
 /// `0x233`.
 ///
 /// # Safety
@@ -1051,8 +1051,8 @@ pub unsafe fn fn_806ec830(this: usize, kind: u32) {
 ///
 /// # Confidence
 /// high - the constants, the write and the sound id are literal.
-pub unsafe fn fn_806ec8b0(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || fn_806ec0d0(
+pub unsafe fn enter_line_train_orbit_806ec8b0(this: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x806E_C0D0u32), || bind_line_train_animation_806ec0d0(
         platform::read_f32(crate::platform::rel(0x807C_BF2C)),
         platform::read_f32(crate::platform::rel(0x807C_BF28)),
         this,
@@ -1098,7 +1098,7 @@ pub unsafe fn fn_806ec8b0(this: usize) {
 /// # Confidence
 /// medium - all calls and constants are literal; the effect id mask is
 /// `// inferred:` from the single call site.
-pub unsafe fn fn_806ec930(this: usize) {
+pub unsafe fn emit_line_train_burst_806ec930(this: usize) {
     let mut config = crate::platform::GuestLocal::new( [0u32; 2]);
     config[0] = platform::read_u32(crate::platform::rel(0x807C_BF50));
     let hit = call_f32x2_u32x2(
@@ -1178,7 +1178,7 @@ pub unsafe fn fn_806ec930(this: usize) {
 ///
 /// # Confidence
 /// high - both string pointers and the two five-argument call lists are literal.
-pub unsafe fn fn_806eceb0(this: usize, kind: u32) {
+pub unsafe fn load_line_train_torokko_b_806eceb0(this: usize, kind: u32) {
     let model = abi_call2!(0x8023_9E30, this + 4, platform::read_u32(crate::platform::rel(0x807C_BEE4)));
     let mut names = crate::platform::GuestLocal::new( [0u32; 2]);
     let base = abi_call2!(0x8023_A0B0, this + 4, platform::read_u32(crate::platform::rel(0x807C_BEF0)));
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_806eceb0(this: usize, kind: u32) {
 ///
 /// # Confidence
 /// high - the loop, the id `0x24D` and both byte tests are literal.
-pub unsafe fn fn_806ed010(kind: u32) -> usize {
+pub unsafe fn find_line_train_actor_806ed010(kind: u32) -> usize {
     let mut current = 0u32;
     loop {
         current = abi_call2!(0x8016_2D50, 0x24D, current);
@@ -1246,7 +1246,7 @@ pub unsafe fn fn_806ed010(kind: u32) -> usize {
     }
 }
 
-/// Stores the handle (first word) of the actor found by [`fn_806ed010`] in
+/// Stores the handle (first word) of the actor found by [`find_line_train_actor_806ed010`] in
 /// `+0x1380` and starts its
 /// WaitParent state.
 ///
@@ -1257,7 +1257,7 @@ pub unsafe fn fn_806ed010(kind: u32) -> usize {
 ///
 /// # Arguments
 /// * `this` - live manager.
-/// * `kind` - passed to [`fn_806ed010`].
+/// * `kind` - passed to [`find_line_train_actor_806ed010`].
 ///
 /// # Returns
 /// The found actor pointer, or 0.
@@ -1271,8 +1271,8 @@ pub unsafe fn fn_806ed010(kind: u32) -> usize {
 ///
 /// # Confidence
 /// high - the returned word, the store and the tag are literal.
-pub unsafe fn fn_806ed080(this: usize, kind: u32) -> usize {
-    let found = crate::platform::in_frame(crate::platform::rel(0x806E_D010u32), || fn_806ed010(kind));
+pub unsafe fn attach_line_train_actor_806ed080(this: usize, kind: u32) -> usize {
+    let found = crate::platform::in_frame(crate::platform::rel(0x806E_D010u32), || find_line_train_actor_806ed010(kind));
     if found != 0 {
         crate::game::layouts::DaLineTrain::at(this as usize).set_unk_1380(ActUnk806ebdc0Found::at(found as usize).unk_0());
         let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
@@ -1314,7 +1314,7 @@ pub unsafe fn fn_806ed080(this: usize, kind: u32) -> usize {
 /// # Confidence
 /// medium - the loop and stores are literal; the span interpretation is
 /// `// inferred:` from the `+0x16C` field shared with the state handlers.
-pub unsafe fn fn_806ed0f0(distance: f64, manager: usize) {
+pub unsafe fn flag_line_train_cart_806ed0f0(distance: f64, manager: usize) {
     let mut cursor = manager + DaLineTrain::OFFSET_UNK_1024;
     let mut previous = platform::read_f32(platform::read_u32(cursor) as usize + 0x16C);
     loop {
@@ -1366,7 +1366,7 @@ pub unsafe fn fn_806ed0f0(distance: f64, manager: usize) {
 /// same window on `y` (`0x807CBF30 = -16384.0`, `0x807CBF34 = 16384.0`); the
 /// two calls and the `f1`/`r3` registers are literal. NaN inputs take the
 /// unordered path in the original and are treated as out of range here.
-pub unsafe fn fn_806ec380(this: usize, value: f32) {
+pub unsafe fn apply_line_train_speed_806ec380(this: usize, value: f32) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x800C_12B0, sample.as_mut_ptr() as u32, this + 0x80);
     let x = f32::from_bits(sample[0]);
@@ -1404,8 +1404,8 @@ pub unsafe fn fn_806ec380(this: usize, value: f32) {
 /// sample, and the two `fadds`/`stfs` pairs are explicit. The sigil order
 /// (`0x80237C40` feeds `target[0]`, `0x80237BD0` feeds `target[1]`) follows the
 /// raw call order.
-pub unsafe fn fn_806ec6d0(this: usize, target: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806E_C5F0u32), || fn_806ec5f0(this, target));
+pub unsafe fn offset_line_train_target_806ec6d0(this: usize, target: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x806E_C5F0u32), || compute_line_train_attach_806ec5f0(this, target));
     let radians = ActUnk806ebf10::at(this).unk_178() as f32 * 0.00390625;
     let cosine = f32_of_f32(0x8023_7C40, radians);
     ActUnk806ebdc0Target::at(target).set_unk_0(ActUnk806ebdc0Target::at(target).unk_0() + 20.0 * cosine);
@@ -1435,10 +1435,10 @@ pub unsafe fn fn_806ec6d0(this: usize, target: usize) {
 /// `target` must point to two writable floats.
 ///
 /// # Confidence
-/// high - identical to `fn_806ec6d0` except for `0x807CBF4C = -20.0`, which is
+/// high - identical to `offset_line_train_target_806ec6d0` except for `0x807CBF4C = -20.0`, which is
 /// the only differing constant between the two raw bodies.
-pub unsafe fn fn_806ec780(this: usize, target: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806E_C5F0u32), || fn_806ec5f0(this, target));
+pub unsafe fn offset_line_train_target_806ec780(this: usize, target: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x806E_C5F0u32), || compute_line_train_attach_806ec5f0(this, target));
     let radians = ActUnk806ebf10::at(this).unk_178() as f32 * 0.00390625;
     let cosine = f32_of_f32(0x8023_7C40, radians);
     ActUnk806ebdc0Target::at(target).set_unk_0(ActUnk806ebdc0Target::at(target).unk_0() + -20.0 * cosine);
@@ -1473,9 +1473,9 @@ pub unsafe fn fn_806ec780(this: usize, target: usize) {
 /// `+= 4`/`< +0x1388` cursor test, the `+= 0x5C` record stride and the
 /// single-byte store are literal; `0x802DCD74` is a `_savegpr` helper, so the
 /// `int` base Ghidra recovered from it is the incoming argument, matching
-/// `fn_806ed460`/`fn_806ed4b0`. `0x806ED160` has no Rust body yet, so it is
+/// `apply_line_train_anim_806ed460`/`mark_line_train_carts_806ed4b0`. `0x806ED160` has no Rust body yet, so it is
 /// reached through `abi_call2!`; it returns the per-cart rider byte.
-pub unsafe fn fn_806ed260(this: usize) {
+pub unsafe fn tick_line_train_holds_806ed260(this: usize) {
     let mut counter = this + 0x138E;
     let counters_end = this + 0x1392;
     loop {
@@ -1492,17 +1492,17 @@ pub unsafe fn fn_806ed260(this: usize) {
     let end = crate::game::layouts::DaLineTrain::at(this as usize).unk_1388();
     let mut cursor = this + DaLineTrain::OFFSET_UNK_1024;
     let mut record = this + 0x1044;
-    let mut mask = crate::platform::in_frame(crate::platform::rel(0x806E_D160u32), || fn_806ed160(this, record));
+    let mut mask = crate::platform::in_frame(crate::platform::rel(0x806E_D160u32), || collect_line_train_mask_806ed160(this, record));
     record += 0x5C;
     loop {
         cursor += 4;
         if cursor >= end as usize {
             break;
         }
-        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_D160u32), || fn_806ed160(this, record));
+        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_D160u32), || collect_line_train_mask_806ed160(this, record));
         record += 0x5C;
     }
-    mask |= crate::platform::in_frame(crate::platform::rel(0x806E_D160u32), || fn_806ed160(this, record));
+    mask |= crate::platform::in_frame(crate::platform::rel(0x806E_D160u32), || collect_line_train_mask_806ed160(this, record));
     crate::game::layouts::DaLineTrain::at(this as usize).set_unk_1393(mask as u8);
 }
 
@@ -1528,7 +1528,7 @@ pub unsafe fn fn_806ed260(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Loads `g3d/lift_torokko.brres` through [`fn_806ec080`], calls the actor's `virtual
+/// Loads `g3d/lift_torokko.brres` through [`load_line_train_model_806ec080`], calls the actor's `virtual
 /// +0x08`, sets the animation pair with `0x800C10F0(this+0x80, pair, 1, 0)`,
 /// commits it with `0x800C1580`, and clears `+0x17A..+0x17E`.
 ///
@@ -1540,7 +1540,7 @@ pub unsafe fn fn_806ed260(this: usize) {
 /// (`r3` cart, `r4` `r1+0x48` position, `r5` manager, `r6` `+0x3D4` object,
 /// `r7` zero, `f1` a float), and every store and callee is literal; the export
 /// mistook `r4`/`r6` for `param_2`/`param_3`.
-pub unsafe fn fn_806ec2b0(
+pub unsafe fn seed_line_train_attach_806ec2b0(
     this: usize,
     position: usize,
     _manager: usize,
@@ -1553,7 +1553,7 @@ pub unsafe fn fn_806ec2b0(
     ActUnk806ebf10::at(this).set_unk_174(DaLineTrainPosition::at(position).unk_8());
     ActUnk806ebf10::at(this).set_unk_178(angle);
 
-    crate::platform::in_frame(crate::platform::rel(0x806E_C080u32), || fn_806ec080(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_C080u32), || load_line_train_model_806ec080(this));
     vmethod1(this, 0x08, attach);
 
     let mut pair = crate::platform::GuestLocal::new( [
@@ -1604,7 +1604,7 @@ pub unsafe fn fn_806ec2b0(
 /// are literal; the magnitude is the runtime global `0x8042B7A8` (the export's
 /// `_DAT_8042b7a8`), which is read rather than guessed. The `lha` plus
 /// `psq_l ...,1,3` pair is the unsigned-16-bit angle sample.
-pub unsafe fn fn_806ec5f0(this: usize, target: usize) {
+pub unsafe fn compute_line_train_attach_806ec5f0(this: usize, target: usize) {
     let scale = platform::read_f32(0x8042_B7A8);
     let radians = ActUnk806ebf10::at(this).unk_178() as f32 * 0.00390625;
     let sine = f32_of_f32(0x8023_7BD0, radians);
@@ -1632,7 +1632,7 @@ pub unsafe fn fn_806ec5f0(this: usize, target: usize) {
 ///
 /// # Side effects
 /// For each node carrying a rider with `+0x38C == 1` it ORs the slot bit,
-/// starts the `+0x138E` hold counter through `fn_806ed0f0` when the cart passes
+/// starts the `+0x138E` hold counter through `flag_line_train_cart_806ed0f0` when the cart passes
 /// `0x80056CF0(cart, 0x1C)`, and ORs the attached rider's slot.
 ///
 /// # Safety
@@ -1644,7 +1644,7 @@ pub unsafe fn fn_806ec5f0(this: usize, target: usize) {
 /// the `0x5C` caller stride are literal; the export lost both arguments in the
 /// `0x802DCD6C` save block, and the call sites at `0x806ED2B4..0x806ED2EC`
 /// pass `r3 = manager`, `r4 = record`.
-pub unsafe fn fn_806ed160(this: usize, record: usize) -> u32 {
+pub unsafe fn collect_line_train_mask_806ed160(this: usize, record: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = DaLineTrainRecord::at(record).unk_10() as usize;
     while node != 0 {
@@ -1660,7 +1660,7 @@ pub unsafe fn fn_806ed160(this: usize, record: usize) -> u32 {
                 {
                     // observed: the raw call is `lfs f1,0xAC(r28)` with the
                     // manager in `r3`; the translated twin declares `f64`.
-                    fn_806ed0f0(DBaseActor::at(cart).pos().x() as f64, this);
+                    flag_line_train_cart_806ed0f0(DBaseActor::at(cart).pos().x() as f64, this);
                     DaLineTrainCounter::at(counter).set_unk_138e(4);
                 }
                 let rider = abi_call1!(0x8012_DBE0, cart) as usize;

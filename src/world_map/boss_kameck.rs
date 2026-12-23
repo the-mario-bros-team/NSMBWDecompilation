@@ -1,7 +1,7 @@
 //! `daWmBossKameck_c`: Kameck on the world map (`kameck` model on a broom), 6
 //! functions.
 //!
-//! Start at [`fn_8078a8f0`] (it loads the model and binds its clips). The
+//! Start at [`bind_model_and_clips_8078a8f0`] (it loads the model and binds its clips). The
 //! fields are typed by the [`DaWmBossKameck`] view of guest memory
 //! (`layouts/worldmap/daWmBossKameck_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -16,16 +16,16 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DWmDemoActor, DaWmBossKameck, Rec8078a8f0P};
 use super::engine::*;
 
-/// Data table at `0x807C_FB68`, indexed by `fn_8078a8f0`.
+/// Data table at `0x807C_FB68`, indexed by `bind_model_and_clips_8078a8f0`.
 const TBL_807CFB68: usize = 0x807C_FB68;
 
-/// Data table at `0x8081_9658`, indexed by `fn_8078a8f0`.
+/// Data table at `0x8081_9658`, indexed by `bind_model_and_clips_8078a8f0`.
 const TBL_80819658: usize = 0x8081_9658;
 
-/// Data table at `0x8081_9690`, indexed by `fn_8078a8f0`.
+/// Data table at `0x8081_9690`, indexed by `bind_model_and_clips_8078a8f0`.
 const TBL_80819690: usize = 0x8081_9690;
 
-/// Data table at `0x8081_96D8`, indexed by `fn_8078a8f0`.
+/// Data table at `0x8081_96D8`, indexed by `bind_model_and_clips_8078a8f0`.
 const TBL_808196D8: usize = 0x8081_96D8;
 
 /// `"kameck"`
@@ -69,7 +69,7 @@ const STR_FFF: usize = 0x807C_FB50;
 /// # Confidence
 /// high - the `cmpi`/`bne`/`mr` register shuffles and both tail branches are
 /// literal; the class id is the only per-body constant.
-pub unsafe fn fn_8078a740(this: usize, arg: u32) -> u32 {
+pub unsafe fn release_actor_class_653_8078a740(this: usize, arg: u32) -> u32 {
     if this == 0 {
         abi_call4!(0x800F_29F0, 653, arg, 0, 0)
     } else {
@@ -109,7 +109,7 @@ pub unsafe fn fn_8078a740(this: usize, arg: u32) -> u32 {
 /// # Confidence
 /// high - every string, clip id, frame value and call argument is literal; there
 /// is no `psq` word in the body.
-pub unsafe fn fn_8078a8f0(this: usize) {
+pub unsafe fn bind_model_and_clips_8078a8f0(this: usize) {
     let boss_kameck = DaWmBossKameck::at(this);
     // 1./2. Archive handle and the broom model.
     let handle = abi_call3!(
@@ -228,7 +228,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
 /// Runs the shared pre-handler and then the two command phases of a scripted
 /// screen object.
 ///
-/// The body is the sibling of [`fn_807886e0`]: it first forwards
+/// The body is the sibling of [`handle_screen_command_807886e0`]: it first forwards
 /// `(this, command, run_first)` to that routine, then gates on the `+0x64`
 /// virtual, on `command != -1` and on the `+0x65C` once-only latch, runs the
 /// `+0x6C` "start" virtual, performs the `run_first` phase over the interface
@@ -264,10 +264,10 @@ pub unsafe fn fn_8078a8f0(this: usize) {
 /// high - the gate, all five command arms of both phases and every call target
 /// are literal in the raw words; the helpers are address-only and the doc names
 /// them by band rather than by behaviour.
-pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
+pub unsafe fn handle_kameck_screen_command_8078af50(this: usize, command: i32, run_first: i32) {
     let boss_kameck = DaWmBossKameck::at(this);
     let demo = DWmDemoActor::at(this);
-    crate::platform::in_frame(crate::platform::rel(0x8078_86E0u32), || fn_807886e0(this, command, run_first));
+    crate::platform::in_frame(crate::platform::rel(0x8078_86E0u32), || handle_screen_command_807886e0(this, command, run_first));
 
     if actor_method0(this, 0x64) == 0 || command == -1 {
         return;
@@ -337,7 +337,7 @@ pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
 /// Plays one of two broom animation clips and binds the actor to a variant.
 ///
 /// Converts `flag` into a `0`/`1` index, plays the five-second clip through
-/// [`fn_80789b80`], resolves the animation name from the two-entry table at
+/// [`switch_broom_part_80789b80`], resolves the animation name from the two-entry table at
 /// `0x80819658` (`"ride_wait_broom"`, `"fly_broom"`), and only when the slot
 /// handle is non-null binds `this+0x610` to the variant sub-object at
 /// `this + 0x44C + 56 * index`.
@@ -365,12 +365,12 @@ pub unsafe fn fn_8078af50(this: usize, command: i32, run_first: i32) {
 /// # Confidence
 /// medium - every operand is decoded and the export agrees; the animation-name
 /// semantics and the `+0x610`/`+0x44C` sub-object pair are inferred.
-pub unsafe fn fn_8078b120(this: usize, flag: u32) {
+pub unsafe fn play_broom_clip_8078b120(this: usize, flag: u32) {
     // observed: `neg` / `or` / `rlwinm 1,31,31` - 0 when flag == 0, else 1.
     let index = ((flag.wrapping_neg() | flag) >> 31) as usize;
 
     // observed: f1 = 5.0 (0x807CFB64), r3 = this, r4 = index.
-    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || fn_80789b80(5.0, this, index as i32));
+    crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || switch_broom_part_80789b80(5.0, this, index as i32));
 
     // observed: `lwzx` over the pointer table at 0x80819658.
     let name = platform::read_u32(crate::platform::rel(TBL_80819658) + 4 * index);
@@ -426,7 +426,7 @@ pub unsafe fn fn_8078b120(this: usize, flag: u32) {
 /// # Confidence
 /// medium - every operand and both guards are literal; the meaning of the
 /// `a`/`b`/`c` triple and the four emitter contracts are not visible here.
-pub unsafe fn fn_8078b1d0(this: usize, index: u32, a: f32, b: f32, c: f32) {
+pub unsafe fn configure_emitter_slot_8078b1d0(this: usize, index: u32, a: f32, b: f32, c: f32) {
     let boss_kameck = DaWmBossKameck::at(this);
     let emitter = this + index as usize * 56;
 
@@ -484,19 +484,19 @@ pub unsafe fn fn_8078b1d0(this: usize, index: u32, a: f32, b: f32, c: f32) {
 ///
 /// # Side effects
 /// Writes `0x808195A4..0x808195D0` and `0x80832D44/0x80832D48`; calls
-/// [`fn_80600160`] with node `0x80832D38`.
+/// [`push_registry_node_80600160`] with node `0x80832D38`.
 ///
 /// # Safety
 /// The REL data/BSS block must be writable; run once during boot.
 ///
 /// # Confidence
 /// medium - every store is explicit, but the class has no name string.
-pub unsafe fn fn_8078b460() {
+pub unsafe fn register_class_object_with_defaults_8078b460() {
     platform::write_u32(crate::platform::rel(0x8081_95A4), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x8081_95B0), platform::read_u32(crate::platform::rel(0x807C_FB84)));
     platform::write_u32(crate::platform::rel(0x8081_95B4), platform::read_u32(crate::platform::rel(0x807C_FB88)));
     platform::write_u32(crate::platform::rel(0x8081_95B8), platform::read_u32(crate::platform::rel(0x807C_FB8C)));
-    fn_80600160(0, crate::platform::rel(0x8078_B540), crate::platform::rel(0x8083_2D38));
+    push_registry_node_80600160(0, crate::platform::rel(0x8078_B540), crate::platform::rel(0x8083_2D38));
     platform::write_u32(crate::platform::rel(0x8083_2D44), platform::read_u32(0x8042_CF84));
     if platform::read_u8(crate::platform::rel(0x8083_2D48)) == 0 {
         platform::write_u32(crate::platform::rel(0x8081_95BC), platform::read_u32(crate::platform::rel(0x807C_FB48)));

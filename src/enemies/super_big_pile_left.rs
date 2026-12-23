@@ -278,7 +278,7 @@ pub unsafe fn fn_80b08b40(this: usize) {
 /// release for a positive mode.
 ///
 /// The first three families of this section all open with a copy of this
-/// helper; it is identical to [`fn_80b085b0`] and [`s_f_state_virtual_id_da_en_snake_block_destruct`].
+/// helper; it is identical to [`delete_star_sibling_80b085b0`] and [`s_f_state_virtual_id_da_en_snake_block_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b091f0` at `0x80B091F0` (88 bytes)
@@ -333,7 +333,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_left_destruct(this: usiz
 ///
 /// # Confidence
 /// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_super_big_pile_left_destruct`].
-pub unsafe fn fn_80b09250(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_left_destruct_80b09250(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -364,7 +364,7 @@ pub unsafe fn fn_80b09250(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the returned word is literal; only the role of its target is
 /// unknown.
-pub unsafe fn fn_80b092b0() -> usize {
+pub unsafe fn return_data_80353c64_80b092b0() -> usize {
     0x8035_3C64
 }
 
@@ -387,7 +387,7 @@ pub unsafe fn fn_80b092b0() -> usize {
 ///
 /// # Confidence
 /// high - the returned word is literal; the target role is unknown.
-pub unsafe fn fn_80b092c0() -> usize {
+pub unsafe fn return_data_80353be4_80b092c0() -> usize {
     0x8035_3BE4
 }
 
@@ -417,7 +417,7 @@ pub unsafe fn fn_80b092c0() -> usize {
 /// # Confidence
 /// high - the unrolled window, the predicate slot and the recursion are
 /// literal.
-pub unsafe fn fn_80b093b0(mut object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_left_super_id(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
         let child = AgOwnerChainNode::at(object).owner() as usize;
@@ -428,7 +428,7 @@ pub unsafe fn fn_80b093b0(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80B0_93B0u32), || fn_80b093b0(object))
+    platform::in_frame(crate::platform::rel(0x80B0_93B0u32), || s_f_state_virtual_id_da_en_super_big_pile_left_super_id(object))
 }
 
 /// `:`-suffix name predicate of the `0x6A8` family.

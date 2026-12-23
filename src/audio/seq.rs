@@ -331,17 +331,17 @@
 //!
 //! `VT_SEQ_PLAYER` (header `0x8034F000`, methods `0x8034F008..0x8034F034`) is
 //! the outer sequence player built by [`nw4r_snd_seq_sound_ctor`]. Ten of its twelve
-//! methods were untabled: the destructor [`fn_80272830`], release
-//! [`fn_80272750`], base reset [`fn_802724a0`], priority re-insert
-//! [`fn_802728d0`], and the six leaves [`fn_80272c20`], [`fn_80272c10`],
-//! [`fn_80272a60`], [`fn_80272a80`], [`fn_80272bf0`], [`fn_80272c00`].
+//! methods were untabled: the destructor [`delete_seq_player_80272830`], release
+//! [`release_seq_player_registrations_80272750`], base reset [`reset_seq_player_armed_word_802724a0`], priority re-insert
+//! [`call_reinsert_by_priority_802728d0`], and the six leaves [`fn_80272c20`], [`fn_80272c10`],
+//! [`fn_80272a60`], [`call_nw4r_snd_seq_sound_handle_detach_sound_80272a80`], [`fn_80272bf0`], [`fn_80272c00`].
 //!
 //! `VT_ELEMENT_PLAYER` (header `0x8034F218`, methods `0x8034F220..0x8034F24C`)
 //! is the large element player built by [`nw4r_snd_strm_sound_ctor`]. Ten of its twelve
-//! methods were untabled: the destructor [`fn_8027fa80`], detach
-//! [`fn_8027f9e0`], ramp reset [`fn_8027f510`], priority re-insert
-//! [`fn_8027fae0`], and the six leaves [`fn_8027fc30`], [`fn_8027fc20`],
-//! [`fn_8027fbd0`], [`fn_8027fbf0`], [`fn_8027fc00`], [`fn_8027fc10`].
+//! methods were untabled: the destructor [`delete_large_element_player_8027fa80`], detach
+//! [`teardown_element_note_record_8027f9e0`], ramp reset [`reset_eight_ramp_records_8027f510`], priority re-insert
+//! [`call_reinsert_by_priority_8027fae0`], and the six leaves [`fn_8027fc30`], [`fn_8027fc20`],
+//! [`fn_8027fbd0`], [`call_nw4r_snd_strm_sound_handle_detach_sound_8027fbf0`], [`fn_8027fc00`], [`fn_8027fc10`].
 //!
 //! The nine pointer words at `0x8034F250..0x8034F270` are **not** vtable
 //! slots. They are the nine-case jump table of the already-translated
@@ -2945,7 +2945,7 @@ pub unsafe fn nw4r_snd_seq_player_parse_next_tick(this: usize, bank: u32) -> u32
 ///
 /// # Confidence
 /// high - the callee, the single store and the frame are literal.
-pub unsafe fn fn_802724a0(this: usize) {
+pub unsafe fn reset_seq_player_armed_word_802724a0(this: usize) {
     platform::call1(FUN_802660D0, this as u32);
     platform::write_u32(this + 0x284, 0);
 }
@@ -3195,7 +3195,7 @@ pub unsafe fn nw4r_snd_seq_sound_notify_load_async_end_seq_data(param_1: u32, pa
 ///
 /// # Confidence
 /// high - every guard, callee and offset is literal.
-pub unsafe fn fn_80272750(this: usize) {
+pub unsafe fn release_seq_player_registrations_80272750(this: usize) {
     if platform::read_u8(this + 0x288) != 0 {
         let registry = call0_r(FUN_8027FDD0);
         platform::call2(FUN_802802D0, registry, (this + 0x490) as u32);
@@ -3244,7 +3244,7 @@ pub unsafe fn fn_80272750(this: usize) {
 ///
 /// # Confidence
 /// high - the guards, all three calls and the returned address are literal.
-pub unsafe fn fn_80272830(this: usize, flag: i32) -> u32 {
+pub unsafe fn delete_seq_player_80272830(this: usize, flag: i32) -> u32 {
     if this != 0 {
         // `addic. r3,r3,0x490` forms the second-vtable address and tests it;
         // the image only skips this call when that address is zero.
@@ -3368,7 +3368,7 @@ pub unsafe fn nw4r_snd_seq_sound_set_seq_userproc_callback(this: usize, callback
 ///
 /// # Confidence
 /// high - the clamp, list offsets and both list calls are literal.
-pub unsafe fn fn_802728d0(this: usize) {
+pub unsafe fn call_reinsert_by_priority_802728d0(this: usize) {
     reinsert_by_priority(this, 0x278);
 }
 
@@ -3529,7 +3529,7 @@ pub unsafe fn fn_80272a60(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the load and tail branch are literal.
-pub unsafe fn fn_80272a80(this: usize) {
+pub unsafe fn call_nw4r_snd_seq_sound_handle_detach_sound_80272a80(this: usize) {
     nw4r_snd_seq_sound_handle_detach_sound(platform::read_u32(this + 0x274) as usize);
 }
 
@@ -9844,7 +9844,7 @@ pub unsafe fn nw4r_snd_sound_heap_destroy(this: usize) {
 // 0x8027A330
 // ===========================================================================
 
-/// `0x8027A4F0`: record tag installed by [`fn_8027a330`]. The word is the
+/// `0x8027A4F0`: record tag installed by [`alloc_tagged_record_8027a330`]. The word is the
 /// entry address of [`nw4r_snd_sound_heap_dispose_callback_func`], the triple re-registration callback.
 const W290_SEQ_TAG_8027A4F0: u32 = 0x8027_A4F0;
 
@@ -9893,7 +9893,7 @@ const W290_SEQ_TAG_8027A4F0: u32 = 0x8027_A4F0;
 /// # Confidence
 /// high - the lock pair, the two literal tag words and the returned record are
 /// literal.
-pub unsafe fn fn_8027a330(this: usize, size: u32) -> u32 {
+pub unsafe fn alloc_tagged_record_8027a330(this: usize, size: u32) -> u32 {
     platform::call1(MUTEX_LOCK, (this + 4) as u32);
     let record = platform::call4(
         FUN_8026A2A0,
@@ -11838,7 +11838,7 @@ pub unsafe fn nw4r_snd_strm_player_strm_header_load_task_execute(this: usize) {
 ///
 /// # Confidence
 /// high - the loop count, stride, constants and final stores are literal.
-pub unsafe fn fn_8027f510(this: usize) {
+pub unsafe fn reset_eight_ramp_records_8027f510(this: usize) {
     platform::call1(FUN_802660D0, this as u32);
     let mut record = this + 0xe30;
     for _ in 0..8 {
@@ -16674,7 +16674,7 @@ pub unsafe fn nw4r_snd_strm_sound_set_track_volume(this: usize, mask: u32, level
 ///
 /// # Confidence
 /// high - every call, guard and offset is literal.
-pub unsafe fn fn_8027f9e0(this: usize) {
+pub unsafe fn teardown_element_note_record_8027f9e0(this: usize) {
     platform::call1(FUN_80267190, this as u32);
     detach_from_owner_list(this, 0xe2c);
 }
@@ -16708,8 +16708,8 @@ pub unsafe fn fn_8027f9e0(this: usize) {
 ///
 /// # Confidence
 /// high - the guards and both calls are literal; this is the same deleting
-/// destructor shape as [`fn_80272830`].
-pub unsafe fn fn_8027fa80(this: usize, flag: i32) -> u32 {
+/// destructor shape as [`delete_seq_player_80272830`].
+pub unsafe fn delete_large_element_player_8027fa80(this: usize, flag: i32) -> u32 {
     if this != 0 {
         platform::in_frame(0x8027_C970, || nw4r_snd_strm_player_dtor(this.wrapping_add(0x110), -1));
         if flag > 0 {
@@ -16726,7 +16726,7 @@ pub unsafe fn fn_8027fa80(this: usize, flag: i32) -> u32 {
 /// Re-inserts the large element player into its `+0xE2C` list by priority.
 ///
 /// The priority is the `+0x98` byte plus the `+0x50` word, clamped to
-/// `0..=0x7F`, exactly as in [`fn_802728d0`]. The player's `+0xF0` node is
+/// `0..=0x7F`, exactly as in [`call_reinsert_by_priority_802728d0`]. The player's `+0xF0` node is
 /// unlinked from `owner + 4`, the first node whose priority is greater is
 /// found from `owner + 8`, and the node is inserted before it under the
 /// `owner + 0x10` lock.
@@ -16750,8 +16750,8 @@ pub unsafe fn fn_8027fa80(this: usize, flag: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the offsets and list calls are literal; the shared helper was
-/// validated on the sequence-player twin [`fn_802728d0`].
-pub unsafe fn fn_8027fae0(this: usize) {
+/// validated on the sequence-player twin [`call_reinsert_by_priority_802728d0`].
+pub unsafe fn call_reinsert_by_priority_8027fae0(this: usize) {
     reinsert_by_priority(this, 0xe2c);
 }
 
@@ -16805,7 +16805,7 @@ pub unsafe fn fn_8027fbd0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the load and tail branch are literal.
-pub unsafe fn fn_8027fbf0(this: usize) {
+pub unsafe fn call_nw4r_snd_strm_sound_handle_detach_sound_8027fbf0(this: usize) {
     nw4r_snd_strm_sound_handle_detach_sound(platform::read_u32(this + 0xe28) as usize);
 }
 
@@ -19767,7 +19767,7 @@ const FN_80278AD0: usize = 0x8027_8AD0;
 ///
 /// # Confidence
 /// high - every register move and the byte load are literal.
-pub unsafe fn fn_80275590(this: usize, a: u32, b: u32, c: u32, d: usize) -> u32 {
+pub unsafe fn forward_to_80278ad0_80275590(this: usize, a: u32, b: u32, c: u32, d: usize) -> u32 {
     platform::call7(
         FN_80278AD0,
         platform::read_u32(this + 4),
@@ -19782,7 +19782,7 @@ pub unsafe fn fn_80275590(this: usize, a: u32, b: u32, c: u32, d: usize) -> u32 
 
 /// Tail-calls the shared dispatcher `0x80278AD0` from slot 4.
 ///
-/// The same dispatcher as [`fn_80275590`] with `r6 = arg4`, `r8 = *arg5` and
+/// The same dispatcher as [`forward_to_80278ad0_80275590`] with `r6 = arg4`, `r8 = *arg5` and
 /// `r9 = arg3`: `(this->+4, arg1, arg2, arg4, this, *arg5, arg3)`.
 ///
 /// # Original (untabled)
@@ -19809,7 +19809,7 @@ pub unsafe fn fn_80275590(this: usize, a: u32, b: u32, c: u32, d: usize) -> u32 
 ///
 /// # Confidence
 /// high - every register move and the byte load are literal.
-pub unsafe fn fn_802755b0(this: usize, a: u32, b: u32, c: u32, d: u32, e: usize) -> u32 {
+pub unsafe fn forward_to_80278ad0_802755b0(this: usize, a: u32, b: u32, c: u32, d: u32, e: usize) -> u32 {
     platform::call7(
         FN_80278AD0,
         platform::read_u32(this + 4),
@@ -19854,7 +19854,7 @@ pub unsafe fn fn_802755b0(this: usize, a: u32, b: u32, c: u32, d: u32, e: usize)
 /// # Confidence
 /// high - the spill, both register moves and the `mtctr`/`bcctr` sequence are
 /// literal.
-pub unsafe fn fn_802755d0(this: usize, a: u32, b: u32, c: u8, d: u32) {
+pub unsafe fn forward_to_vslot14_802755d0(this: usize, a: u32, b: u32, c: u8, d: u32) {
     let mut flag = c;
     let method = platform::read_u32(platform::read_u32(this) as usize + 0x14) as usize;
     let call = crate::platform::guest_fn!(method, fn(u32, u32, u32, u32, *mut u8));
@@ -19889,7 +19889,7 @@ pub unsafe fn fn_802755d0(this: usize, a: u32, b: u32, c: u8, d: u32) {
 /// # Confidence
 /// high - the two loads, the third load at `+0x28` and the tail `bcctr` are
 /// literal.
-pub unsafe fn fn_80275610(this: usize, a: u32, b: u32) -> u32 {
+pub unsafe fn forward_to_vslot28_80275610(this: usize, a: u32, b: u32) -> u32 {
     let object = platform::read_u32(this + 4) as usize;
     let method = platform::read_u32(platform::read_u32(object + 8) as usize + 0x28) as usize;
     let call = crate::platform::guest_fn!(method, fn(u32, u32, u32) -> u32);

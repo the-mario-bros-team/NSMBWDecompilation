@@ -180,7 +180,7 @@ pub unsafe fn da_kameck_for_castle_demo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every store offset, constant and loop bound is literal.
-pub unsafe fn fn_806ac260(this: usize) {
+pub unsafe fn rebuild_inline_animation_tables_806ac260(this: usize) {
     let mut cursor = this + DaKameckForCastleDemo::OFFSET_ENTRIES_A;
     DaKameckForCastleDemo::at(this).set_unk_674(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_A5A0))));
     DaKameckForCastleDemo::at(this).set_unk_68c(platform::read_u32(crate::platform::rel(0x807C_A5AC)));
@@ -230,7 +230,7 @@ pub unsafe fn fn_806ac260(this: usize) {
 
 /// Applies the class animation frame reported by vtable slot `+0x2B8`.
 ///
-/// Same shape as [`fn_806aa190`], with the `+0x2B8` slot instead of `+0x2C0`.
+/// Same shape as [`apply_frame_from_slot_2c0_806aa190`], with the `+0x2B8` slot instead of `+0x2C0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806ac430` at `0x806AC430` (88 bytes)
@@ -253,7 +253,7 @@ pub unsafe fn fn_806ac260(this: usize) {
 /// # Confidence
 /// medium - the slot, the store and the sign extension are literal; the virtual
 /// call prints no arguments, so the receiver is taken as `r3` (the actor).
-pub unsafe fn fn_806ac430(actor: usize, rate: u32) {
+pub unsafe fn apply_frame_from_slot_2b8_806ac430(actor: usize, rate: u32) {
     let frame = abi_call1!(actor_method(actor, 0x2B8), actor) as i16;
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, frame as i32 as u32, rate);
 }
@@ -280,7 +280,7 @@ pub unsafe fn fn_806ac430(actor: usize, rate: u32) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the returned pointer are literal.
-pub unsafe fn fn_806addf0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806addf0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -304,7 +304,7 @@ pub unsafe fn fn_806addf0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806ab6b0() -> u32 {
+pub unsafe fn return_data_80377a04_806ab6b0() -> u32 {
     0x8037_7A04
 }
 
@@ -322,7 +322,7 @@ pub unsafe fn fn_806ab6b0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806ab6c0() -> u32 {
+pub unsafe fn return_data_80377a04_806ab6c0() -> u32 {
     0x8037_7A04
 }
 
@@ -340,13 +340,13 @@ pub unsafe fn fn_806ab6c0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806ab6d0() -> u32 {
+pub unsafe fn return_data_80377a04_806ab6d0() -> u32 {
     0x8037_7A04
 }
 
 /// Destroys an object whose teardown routine is `0x8027A200`.
 ///
-/// Same shape as [`fn_807b4ee0`]: the guard, the argument-less teardown call
+/// Same shape as [`destroy_sc_movie_screen_807b4ee0`]: the guard, the argument-less teardown call
 /// and the positive-free test. Unlike the state-destructor group above, the
 /// inner call is `0x8027A200` rather than `0x8015F800`, and no `r4 = 0` is
 /// set up, so the teardown receives no established arguments.
@@ -370,11 +370,11 @@ pub unsafe fn fn_806ab6d0() -> u32 {
 /// `obj` must be null or a live object of the owning class.
 ///
 /// # Confidence
-/// high - the code is word-for-word the body of [`fn_807b4ee0`] at
+/// high - the code is word-for-word the body of [`destroy_sc_movie_screen_807b4ee0`] at
 /// `0x806AB8FC..0x806AB91C` (only the duplicated `bc 12,2` null re-test at
 /// `0x806AB904` differs, and it is dead). No vtable word in this REL points at
 /// `0x806AB8E0`, so the class is not named.
-pub unsafe fn fn_806ab8e0(obj: usize, free: i32) -> usize {
+pub unsafe fn destroy_object_via_8027a200_806ab8e0(obj: usize, free: i32) -> usize {
     if obj != 0 {
         platform::call1(0x8027_A200, obj as u32);
         if free > 0 {
@@ -417,7 +417,7 @@ pub unsafe fn fn_806ab8e0(obj: usize, free: i32) -> usize {
 /// `0x806ABCD0` passes the same `0x8082BD04` to slot `+0xD4` of the
 /// `Wm_bs_kameckmagic` vtable at `0x807F3FF8`, which is why the class is
 /// described only loosely.
-pub unsafe fn fn_806abbc0(this: usize) {
+pub unsafe fn reset_sub_object_via_interface_806abbc0(this: usize) {
     let interface = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
         platform::read_u32(interface + 0x28) as usize,
@@ -453,7 +453,7 @@ pub unsafe fn fn_806abbc0(this: usize) {
 /// literal; the export prints the first two slots without arguments, but `r3`
 /// is `this` at both `bcctr`s, and the last slot takes only `this + 0x394`
 /// (the stale `r4` is call-clobbered, so no argument is intended).
-pub unsafe fn fn_806abcd0(this: usize) -> u32 {
+pub unsafe fn stop_motion_enter_state_1_806abcd0(this: usize) -> u32 {
     actor_method0(this, 0x2A4);
     actor_method0(this, 0x2A8);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_BD04));
@@ -489,9 +489,9 @@ pub unsafe fn fn_806abcd0(this: usize) -> u32 {
 /// # Confidence
 /// medium - both library helpers are identified only by argument shape
 /// (`0x802E1C40` scans for `:`; `0x802E1AB4` is the name compare used by
-/// [`fn_80672f00`]); the export also adds one to a null `strchr` result, which
+/// [`compare_name_suffix_80672f00`]); the export also adds one to a null `strchr` result, which
 /// is kept literally.
-pub unsafe fn fn_806ae010(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_name_suffix_806ae010(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;
@@ -503,7 +503,7 @@ pub unsafe fn fn_806ae010(this: usize, mut name: u32) -> bool {
 
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
 ///
-/// Sibling of [`fn_806990b0`]; identical raw words with this address as the
+/// Sibling of [`find_ancestor_with_child_806990b0`]; identical raw words with this address as the
 /// recursive tail.
 ///
 /// # Original
@@ -526,8 +526,8 @@ pub unsafe fn fn_806ae010(this: usize, mut name: u32) -> bool {
 ///
 /// # Confidence
 /// high - same five unrolled levels, slot `+0xC` and child receiver as
-/// [`fn_806990b0`]; only the `bl` target differs.
-pub unsafe fn fn_806adf30(mut object: usize) -> usize {
+/// [`find_ancestor_with_child_806990b0`]; only the `bl` target differs.
+pub unsafe fn find_ancestor_with_child_806adf30(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -537,7 +537,7 @@ pub unsafe fn fn_806adf30(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806A_DF30u32), || fn_806adf30(object))
+    platform::in_frame(crate::platform::rel(0x806A_DF30u32), || find_ancestor_with_child_806adf30(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

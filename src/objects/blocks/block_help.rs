@@ -95,7 +95,7 @@ pub unsafe fn class_init_80b209e0() -> usize {
 /// Runs the stance step when the shared player object exists.
 ///
 /// `0x80064540()` answers with the live player object; a zero answer leaves the
-/// body untouched and reports `false`. Otherwise [`fn_80b20e90`] rebuilds the
+/// body untouched and reports `false`. Otherwise [`rebuild_help_matrix_80b20e90`] rebuilds the
 /// actor stance and the function reports `true`.
 ///
 /// # Original
@@ -118,11 +118,11 @@ pub unsafe fn class_init_80b209e0() -> usize {
 /// # Confidence
 /// medium - both calls are literal; the role of `0x80064540` is `// inferred:`
 /// from the shared "player exists" pattern.
-pub unsafe fn fn_80b20de0(actor: usize) -> bool {
+pub unsafe fn update_help_stance_80b20de0(actor: usize) -> bool {
     // observed 0x80B20DF0 `mr r31,r3` + 0x80B20DF4 `bl 0x80064540`: r3 = actor.
     let player = call1(W94_FN_80064540, actor as u32);
     if player != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80B2_0E90u32), || fn_80b20e90(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80B2_0E90u32), || rebuild_help_matrix_80b20e90(actor));
     }
     player != 0
 }
@@ -179,7 +179,7 @@ pub unsafe fn fn_80b20e60(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every call and the position/angle formulas are literal; the two
 /// axis setters and the `+0x10` slot are addressed but not named.
-pub unsafe fn fn_80b20e90(actor: usize) {
+pub unsafe fn rebuild_help_matrix_80b20e90(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = DBaseActor::at(actor).pos().x().to_bits();
     position[1] = DBaseActor::at(actor).pos().y().to_bits();
@@ -259,7 +259,7 @@ pub unsafe fn fn_80b20e90(actor: usize) {
 /// medium - the resource names and every call are literal; the pair/single
 /// records are modelled as one-word arrays because the export does not print
 /// their extent.
-pub unsafe fn fn_80b20f80(actor: usize) {
+pub unsafe fn bind_help_model_80b20f80(actor: usize) {
     call5(
         W94_FN_800690C0,
         (actor + 0x698) as u32,
@@ -340,7 +340,7 @@ pub unsafe fn fn_80b20f80(actor: usize) {
 /// # Confidence
 /// medium - both modes and every store are literal; `0x800212C0`'s return
 /// meaning and `0x8005FB90`'s object role are `// inferred:` from the branch.
-pub unsafe fn fn_80b210d0(actor: usize) {
+pub unsafe fn select_help_state_80b210d0(actor: usize) {
     let embedded = actor + DActorMultiState::OFFSET_STATE_MGR;
     let getter = platform::read_u32(platform::read_u32(embedded) as usize + 0x28) as usize;
     let object = call1(getter, embedded as u32) as usize;
@@ -395,7 +395,7 @@ pub unsafe fn fn_80b210d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the teardown call and the mode test are literal.
-pub unsafe fn fn_80b214e0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_help_state_80b214e0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(W94_FN_8015F800, state as u32, 0);
         if mode > 0 {

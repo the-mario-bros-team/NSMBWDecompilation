@@ -10495,7 +10495,7 @@ pub unsafe fn mem_alloc_from_unit_heap(heap: usize) -> usize {
 /// # Confidence
 /// high - both flag tests, the store order and the two mutex calls are
 /// literal.
-pub unsafe fn fn_801d53b0(heap: usize, node: usize) {
+pub unsafe fn push_heap_free_node_801d53b0(heap: usize, node: usize) {
     if node == 0 {
         return;
     }
@@ -33285,7 +33285,7 @@ pub unsafe fn wpad_manage_handler() {
 ///
 /// # Confidence
 /// high - the flag tests, the loop and both mutex calls are literal.
-pub unsafe fn fn_801d47e0(heap: usize) -> u32 {
+pub unsafe fn sum_heap_free_size_801d47e0(heap: usize) -> u32 {
     if HeapHead801d39c0::at(heap).unk_38() & 4 != 0 {
         platform::call1(HEAP_MUTEX_LOCK, (heap + 0x20) as u32);
     }
@@ -33391,7 +33391,7 @@ pub unsafe fn fn_801cb2c0() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cd9e0() {
+pub unsafe fn prepare_dvd_cover_regs_801cd9e0() {
     if crate::platform::read_u32(crate::runtime::os::sda(DVD_COVER_REGS_PREPARED_SDA)) != 0 {
         return;
     }
@@ -33451,7 +33451,7 @@ pub unsafe fn fn_801cf8e0() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cfcf0(result: u32) {
+pub unsafe fn notify_dvd_result_hook_801cfcf0(result: u32) {
     let hook = crate::platform::read_u32(crate::runtime::os::sda(DVD_RESULT_HOOK_SDA)) as usize;
     if hook != 0 {
         crate::platform::call2(hook, if result == 0 { 1 } else { 2 }, 0);
@@ -33616,7 +33616,7 @@ pub unsafe fn fn_801dbea0() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801dda30() -> u32 {
+pub unsafe fn return_0_801dda30() -> u32 {
     0
 }
 
@@ -33630,6 +33630,6 @@ pub unsafe fn fn_801dda30() -> u32 {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801dda40() -> u32 {
+pub unsafe fn return_0_801dda40() -> u32 {
     0
 }

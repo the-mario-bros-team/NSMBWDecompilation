@@ -39,7 +39,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - both interval branches and the ratio are literal.
-pub unsafe fn fn_80713690(probe: usize, start: usize, target: usize) -> f64 {
+pub unsafe fn normalise_u16_position_80713690(probe: usize, start: usize, target: usize) -> f64 {
     let a = platform::read_u16(probe) as i32;
     let b = platform::read_u16(start) as i32;
     let c = platform::read_u16(target) as i32;
@@ -71,7 +71,7 @@ pub unsafe fn fn_80713690(probe: usize, start: usize, target: usize) -> f64 {
 
 /// Normalised position of one signed halfword inside an interval.
 ///
-/// Identical to [`fn_80713690`] except that the three halfwords are read as
+/// Identical to [`normalise_u16_position_80713690`] except that the three halfwords are read as
 /// signed values, which is what the sibling angle sampler needs.
 ///
 /// # Original
@@ -95,7 +95,7 @@ pub unsafe fn fn_80713690(probe: usize, start: usize, target: usize) -> f64 {
 ///
 /// # Confidence
 /// high - both interval branches and the ratio are literal.
-pub unsafe fn fn_807137a0(probe: usize, start: usize, target: usize) -> f64 {
+pub unsafe fn normalise_i16_position_807137a0(probe: usize, start: usize, target: usize) -> f64 {
     let a = platform::read_u16(probe) as i16 as i32;
     let b = platform::read_u16(start) as i16 as i32;
     let c = platform::read_u16(target) as i16 as i32;
@@ -130,9 +130,9 @@ pub unsafe fn fn_807137a0(probe: usize, start: usize, target: usize) -> f64 {
 ///
 /// The halfword at `+0x6D6` is advanced by `0xB6` and then measured against the
 /// interval anchored at `+0x6D4`: when the advanced value lies in the upper half
-/// (`(value + 0x4000) <= 0x7FFF`) the signed sampler [`fn_807137a0`] is called
+/// (`(value + 0x4000) <= 0x7FFF`) the signed sampler [`normalise_i16_position_807137a0`] is called
 /// with the endpoints `0x8080_6D3E` (`0x4000`); otherwise the unsigned sampler
-/// [`fn_80713690`] sees the two stack copies of the pair against `0x8080_6D40`
+/// [`normalise_u16_position_80713690`] sees the two stack copies of the pair against `0x8080_6D40`
 /// (`0xC000`). Crossing the interval sets the same flag in both arms. The body
 /// then refreshes the `+0x584` clip with `0x801680E0`, dispatches slot `+0x1C` of
 /// the `+0x544` interface, and writes
@@ -175,7 +175,7 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
     let mut crossed = false;
     // observed: the first test is on the old `+0x6D4` value (`addi r0,r6,0x4000`).
     if old_angle.wrapping_add(0x4000) <= 0x7FFF {
-        let _ = fn_807137a0(this + DaObjLarry::OFFSET_UNK_6D6, crate::platform::rel(0x8080_6D3E), this + DaObjLarry::OFFSET_UNK_6D4);
+        let _ = normalise_i16_position_807137a0(this + DaObjLarry::OFFSET_UNK_6D6, crate::platform::rel(0x8080_6D3E), this + DaObjLarry::OFFSET_UNK_6D4);
         if DaObjLarry::at(this).unk_6d6().wrapping_add(0x4000) > 0x7FFF {
             crossed = true;
         }
@@ -186,7 +186,7 @@ pub unsafe fn da_obj_larry_execute_state_brake(this: usize) {
         let mut pair = crate::platform::GuestLocal::new( [0u16; 2]);
         pair[0] = old_angle;
         pair[1] = new_angle;
-        let _ = fn_80713690(
+        let _ = normalise_u16_position_80713690(
             pair.as_ptr().add(1) as usize,
             crate::platform::rel(0x8080_6D40),
             pair.as_ptr() as usize,
@@ -292,7 +292,7 @@ pub unsafe fn da_obj_larry_initialize_state_stop(this: usize) {
 ///
 /// # Confidence
 /// high - the null/free guards and both calls are literal.
-pub unsafe fn fn_80714150(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80714150(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -327,7 +327,7 @@ pub unsafe fn fn_80714150(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the five unrolled tests and the recursion tail are literal; the
 /// meaning of virtual `+0x0C` is `// unknown:`.
-pub unsafe fn fn_80714290(node: usize) -> usize {
+pub unsafe fn find_chain_node_80714290(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
@@ -338,7 +338,7 @@ pub unsafe fn fn_80714290(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8071_4290u32), || fn_80714290(current))
+    platform::in_frame(crate::platform::rel(0x8071_4290u32), || find_chain_node_80714290(current))
 }
 
 /// Forwards an object destructor through the interface at `param_1 + 0x18`.
@@ -424,7 +424,7 @@ pub unsafe fn fn_80714460(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the `+1` skips are literal (`addi ...,1` after each `strchr`) and the
 /// `== 0` to `1`/`0` fold is the explicit `beq`/`li r3,1`/`li r3,0` sequence.
-pub unsafe fn fn_80714370(this: usize, name: usize) -> u32 {
+pub unsafe fn compare_name_suffix_80714370(this: usize, name: usize) -> u32 {
     let mut wanted = name;
     let split = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     if split != 0 {
@@ -463,7 +463,7 @@ pub unsafe fn fn_80714370(this: usize, name: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every branch and all six pane names are explicit.
-pub unsafe fn fn_80712b90(actor: usize) {
+pub unsafe fn load_larry_block_model_80712b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaObjLarry::OFFSET_ALLOCATOR,
@@ -601,7 +601,7 @@ pub unsafe fn fn_80712b90(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is a single literal return.
-pub unsafe fn fn_80712870() -> u32 {
+pub unsafe fn return_data_80377a04_80712870() -> u32 {
     0x8037_7A04
 }
 
@@ -616,7 +616,7 @@ pub unsafe fn fn_80712870() -> u32 {
 /// None.
 ///
 /// # Returns
-/// The constant `0x80377A04`; see [`fn_80712870`].
+/// The constant `0x80377A04`; see [`return_data_80377a04_80712870`].
 ///
 /// # Side effects
 /// None.
@@ -625,8 +625,8 @@ pub unsafe fn fn_80712870() -> u32 {
 /// No memory is touched.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80712870`].
-pub unsafe fn fn_80712880() -> u32 {
+/// high - byte-identical to [`return_data_80377a04_80712870`].
+pub unsafe fn return_data_80377a04_80712880() -> u32 {
     0x8037_7A04
 }
 
@@ -641,7 +641,7 @@ pub unsafe fn fn_80712880() -> u32 {
 /// None.
 ///
 /// # Returns
-/// The constant `0x80377A04`; see [`fn_80712870`].
+/// The constant `0x80377A04`; see [`return_data_80377a04_80712870`].
 ///
 /// # Side effects
 /// None.
@@ -650,8 +650,8 @@ pub unsafe fn fn_80712880() -> u32 {
 /// No memory is touched.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80712870`].
-pub unsafe fn fn_80712890() -> u32 {
+/// high - byte-identical to [`return_data_80377a04_80712870`].
+pub unsafe fn return_data_80377a04_80712890() -> u32 {
     0x8037_7A04
 }
 
@@ -666,7 +666,7 @@ pub unsafe fn fn_80712890() -> u32 {
 /// None.
 ///
 /// # Returns
-/// The constant `0x80377A04`; see [`fn_80712870`].
+/// The constant `0x80377A04`; see [`return_data_80377a04_80712870`].
 ///
 /// # Side effects
 /// None.
@@ -675,8 +675,8 @@ pub unsafe fn fn_80712890() -> u32 {
 /// No memory is touched.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80712870`].
-pub unsafe fn fn_807128a0() -> u32 {
+/// high - byte-identical to [`return_data_80377a04_80712870`].
+pub unsafe fn return_data_80377a04_807128a0() -> u32 {
     0x8037_7A04
 }
 
@@ -706,7 +706,7 @@ pub unsafe fn fn_807128a0() -> u32 {
 /// # Confidence
 /// medium - every call, offset and the `128` rounding factor are literal; the
 /// record layout behind `0x8000D5B0`/`0x80168880` is `// unknown:`.
-pub unsafe fn fn_80712ff0(actor: usize) {
+pub unsafe fn rebuild_model_transform_80712ff0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_CB70));
     call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + DaObjLarry::OFFSET_MODEL) as u32);
 

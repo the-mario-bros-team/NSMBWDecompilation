@@ -1602,7 +1602,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_keronpa_destruct(node: usize, count: i3
 ///
 /// # Confidence
 /// high - a single literal return, and `0x80AA5790` shows where the word goes.
-pub unsafe fn fn_80aa5f90() -> u32 {
+pub unsafe fn return_data_80357c34_80aa5f90() -> u32 {
     0x8035_7C34
 }
 
@@ -1627,7 +1627,7 @@ pub unsafe fn fn_80aa5f90() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return with a known destination field.
-pub unsafe fn fn_80aa5fa0() -> u32 {
+pub unsafe fn return_data_80357bf4_80aa5fa0() -> u32 {
     0x8035_7BF4
 }
 
@@ -1652,7 +1652,7 @@ pub unsafe fn fn_80aa5fa0() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return with a known destination field.
-pub unsafe fn fn_80aa5fb0() -> u32 {
+pub unsafe fn return_data_80357bb4_80aa5fb0() -> u32 {
     0x8035_7BB4
 }
 

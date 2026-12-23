@@ -386,7 +386,7 @@ pub unsafe fn create_layout(this: usize) -> bool {
 /// # Confidence
 /// medium - the count-leading-zeros trick is literal; the identity of the two
 /// queries is `// inferred:` from their call sites in this class.
-pub unsafe fn fn_80642340(this: u32) -> u32 {
+pub unsafe fn check_stock_window_open_80642340(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -1377,7 +1377,7 @@ pub unsafe fn execute_state_window_close_wait(this: usize) {
 ///
 /// # Confidence
 /// high - both guards and both calls are explicit.
-pub unsafe fn fn_80641f30(this: usize, free: i32) -> usize {
+pub unsafe fn delete_stock_screen_80641f30(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the C also tests `this + 0x18 != 0`, which is dead for a
         // non-null base.
@@ -1407,11 +1407,11 @@ pub unsafe fn fn_80641f30(this: usize, free: i32) -> usize {
 /// Calls `0x8015F9F0(this + 0x18, 0)` and, when `free > 0`, `0x802B9280(this)`.
 ///
 /// # Safety
-/// Same as [`fn_80641f30`].
+/// Same as [`delete_stock_screen_80641f30`].
 ///
 /// # Confidence
-/// high - identical body to [`fn_80641f30`], only the allocation size differs.
-pub unsafe fn fn_80641f90(this: usize, free: i32) -> usize {
+/// high - identical body to [`delete_stock_screen_80641f30`], only the allocation size differs.
+pub unsafe fn delete_stock_screen_80641f90(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + FBase::OFFSET_MANAGER + 8, 0);
         if free > 0 {
@@ -1884,7 +1884,7 @@ pub unsafe fn calc_use_effects(this: usize) {
 /// # Confidence
 /// high - the `26.0` constant (`0x807C8350`), the `mulli 0x114`, the five
 /// register moves and the seven call arguments are raw-byte verified.
-pub unsafe fn fn_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
+pub unsafe fn advance_stock_record_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
     let value = DStockItemRecord::at(record).unk_4() + 26.0;
     DStockItemRecord::at(record).set_unk_4(value);
     platform::call7(
@@ -1932,7 +1932,7 @@ pub unsafe fn fn_80642ce0(this: usize, owner: u32, record: usize, slot: u32) {
 /// # Confidence
 /// high - both loops, the `addic.`-driven `i32`/`u32` split, the `rlwinm` `<<2`
 /// stride and the final `lwz r0,0x8a0(r3)` are literal; the terminal
-/// `b 0x80195380` is the sound queue already used by `fn_806376e0` and
+/// `b 0x80195380` is the sound queue already used by `step_point_result_start_cue_806376e0` and
 /// `character_change_select_base_execute_state_connect_wait` (Ghidra's `halt_baddata` is only the unmodelled tail call).
 pub unsafe fn step_column_cursor(this: usize, cursor: usize) {
     if DStockItem::at(this).scroll_direction() == 1 {
@@ -2008,7 +2008,7 @@ pub unsafe fn register_item_states() {
     platform::write_u32(crate::platform::rel(0x807E_20FC), platform::read_u32(crate::platform::rel(0x807C_83C8usize)));
     platform::write_u32(crate::platform::rel(0x807E_2100), platform::read_u32(crate::platform::rel(0x807C_83CCusize)));
     // unknown: 0x806448A0 is the class-name callback; it has no exported body.
-    fn_80600160(0, crate::platform::rel(0x8064_48A0), crate::platform::rel(0x8082_78B0));
+    push_registry_node_80600160(0, crate::platform::rel(0x8064_48A0), crate::platform::rel(0x8082_78B0));
     platform::write_u32(crate::platform::rel(0x8082_78BC), platform::read_u32(0x8042_CF84));
     // observed: one-time guard around the stock-item configuration words.
     if platform::read_u8(crate::platform::rel(0x8082_7AD8)) == 0 {

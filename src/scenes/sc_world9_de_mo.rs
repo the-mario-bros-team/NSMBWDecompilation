@@ -557,9 +557,9 @@ pub unsafe fn sc_world9_de_mo_execute_state_world9_on_stage_anime_end_wait(this:
 /// The archive group and the three virtual objects must be live.
 ///
 /// # Confidence
-/// high - byte-for-byte the [`fn_807aecb0`] body with the `0x8081E658` string
+/// high - byte-for-byte the [`bind_result_env_world_resources_807aecb0`] body with the `0x8081E658` string
 /// block; all four names and the `+0x14` lightmap offset are literal.
-pub unsafe fn fn_807b06c0(_unused: u32, course: u32) {
+pub unsafe fn bind_world9_env_world_resources_807b06c0(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
     let world_fields = UirScWorld9DeMoWorld::at(world);
@@ -603,8 +603,8 @@ pub unsafe fn fn_807b06c0(_unused: u32, course: u32) {
 /// # Confidence
 /// high - the strings, the two-way pair call, the `-1`/`3` arguments and the
 /// `1` test are literal, and `0x807D07C0` is `0.0f32` in the shipped REL.
-/// The body is instruction-for-instruction the twin of [`fn_807abe20`].
-pub unsafe fn fn_807b0780(this: usize, course: u32) {
+/// The body is instruction-for-instruction the twin of [`start_main_select_world_807abe20`].
+pub unsafe fn start_world9_main_select_world_807b0780(this: usize, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
     let mut file = crate::platform::GuestLocal::new( [abi_call3!(
@@ -667,7 +667,7 @@ pub unsafe fn fn_807b0780(this: usize, course: u32) {
 /// high - the call order, both loops and the global byte are literal and
 /// byte-for-byte the same sequence as [`game_setup_draw_func`] minus its trailing
 /// `0x80093F10(0, 2)`.
-pub unsafe fn fn_807af520() {
+pub unsafe fn rebuild_world9_display_list_807af520() {
     platform::call0(0x8016_3220);
     platform::call0(0x8000_67B0);
     platform::call0(0x801C_4EA0);
@@ -720,7 +720,7 @@ pub unsafe fn fn_807af520() {
 /// # Confidence
 /// high - the call, `cntlzw` and `rlwinm 27,5,31` implement `value == 0`;
 /// the export's `countLeadingZeros >> 5` agrees.
-pub unsafe fn fn_807af940(this: usize) -> u32 {
+pub unsafe fn check_world9_query_zero_807af940(this: usize) -> u32 {
     if abi_call1!(0x8016_2A20, this) == 0 {
         1
     } else {
@@ -734,7 +734,7 @@ pub unsafe fn fn_807af940(this: usize) -> u32 {
 /// The world-9 demo scene uses the fade-in, world-on-stage, save-window
 /// and save-end states, the save-error state and the next-scene wait. All
 /// use the shared state vtable `0x8081EB8C` and the destructor
-/// [`fn_807b13f0`].
+/// [`destroy_world9_state_807b13f0`].
 ///
 /// # Original
 /// `FUN_807b0c50`, `0x807B0C50`, 1,952 bytes,
@@ -750,7 +750,7 @@ pub unsafe fn fn_807af940(this: usize) -> u32 {
 /// # Side effects
 /// Builds 10 0x30-byte descriptors from `0x80833A20` through
 /// `0x80833C60` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 /// The first node is `descriptor - 0x0C` (`0x80833A14`);
 /// the other nodes sit at `descriptor - 0x10`.
 ///
@@ -760,7 +760,7 @@ pub unsafe fn fn_807af940(this: usize) -> u32 {
 /// # Confidence
 /// high - all ten state strings, the parameter blocks and the shared
 /// vtable are explicit.
-pub unsafe fn fn_807b0c50() {
+pub unsafe fn register_world9_states_807b0c50() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -867,7 +867,7 @@ pub unsafe fn fn_807b0c50() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807b13f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_world9_state_807b13f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -907,7 +907,7 @@ pub unsafe fn fn_807b13f0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the dimensions, both rect calls, the nine stores and both virtual
 /// slots are literal; `0x800B54B0`'s result is only tested for non-zero.
-pub unsafe fn fn_807b08b0(this: usize) {
+pub unsafe fn init_world9_pane_rects_807b08b0(this: usize) {
     let world9_de_mo = DScWorld9DeMo::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]`
     record[0] = abi_call1!(0x8016_4B20, 1);

@@ -88,7 +88,7 @@ pub unsafe fn execute_state_wait_80738f00(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Rebuilds the flat records with [`fn_80738690`], sets state `2`, ORs `0x900000`
+/// Rebuilds the flat records with [`rebuild_flat_slide_collision_80738690`], sets state `2`, ORs `0x900000`
 /// into the `+0x47C` mask, sets the collision extents to the half extents plus `1.0`,
 /// and calls `0x80065480(actor, 7, character)`.
 ///
@@ -97,10 +97,10 @@ pub unsafe fn execute_state_wait_80738f00(actor: usize) {
 ///
 /// # Confidence
 /// medium - all constants and stores are literal; Ghidra prints the
-/// [`fn_80738690`] call without an operand, so the receiver is `// observed:`
+/// [`rebuild_flat_slide_collision_80738690`] call without an operand, so the receiver is `// observed:`
 /// from the fact that `actor` stays live in a callee-saved register.
 pub unsafe fn initialize_state_carry_80738ff0(actor: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8073_8690u32), || fn_80738690(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8073_8690u32), || rebuild_flat_slide_collision_80738690(actor));
 
     let half_y = 0.5f32 * DaSlideBlock::at(actor).half_extent_y();
     let half_x = 0.5f32 * DaSlideBlock::at(actor).half_extent_x();
@@ -129,7 +129,7 @@ pub unsafe fn initialize_state_carry_80738ff0(actor: usize) {
 /// # Side effects
 /// Resolves the character object through `0x8005F900`, hands it to
 /// `0x8012E510`, clears the low two bits of `+0x12C`, and calls
-/// [`fn_80738580`].
+/// [`rebuild_slide_collision_80738580`].
 ///
 /// # Safety
 /// `actor` must be live and the character resolver initialised.
@@ -140,7 +140,7 @@ pub unsafe fn finalize_state_carry_80739080(actor: usize) {
     let character = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32);
     abi_call2!(0x8012_E510, character, actor);
     crate::game::layouts::DActor::at(actor as usize).set_unk_12c(crate::game::layouts::DActor::at(actor as usize).unk_12c() & 0xFFFF_FFFC);
-    crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || fn_80738580(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || rebuild_slide_collision_80738580(actor));
 }
 
 /// Resets the actor to its "mounted" pose and forces the four masks.
@@ -596,7 +596,7 @@ pub unsafe fn execute_state_carry_807390d0(this: usize) {
             return;
         }
         let mut flag = crate::platform::GuestLocal::<u32>::new( 0u32);
-        let found = fn_80738d40(this, (flag.as_mut_ptr() as *mut u32) as usize);
+        let found = scan_slide_occupants_80738d40(this, (flag.as_mut_ptr() as *mut u32) as usize);
         if found != 0 && *flag != 0 {
             fn_80738780(this);
             return;
@@ -656,7 +656,7 @@ pub unsafe fn execute_state_carry_807390d0(this: usize) {
 ///
 /// # Confidence
 /// high - the comma operator, both guards and the two calls are literal.
-pub unsafe fn fn_8073a170(object: usize, free: i32) -> usize {
+pub unsafe fn delete_slide_state_8073a170(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -746,7 +746,7 @@ pub unsafe fn fn_8073a2c0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the BRRES name, pane name and both animation calls are explicit.
-pub unsafe fn fn_80737f30(actor: usize) {
+pub unsafe fn load_ice_model_80737f30(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -844,7 +844,7 @@ pub unsafe fn fn_80737f30(actor: usize) {
 ///
 /// # Confidence
 /// high - the two virtual slots and the three calls are literal.
-pub unsafe fn fn_80738050(actor: usize) -> u32 {
+pub unsafe fn teardown_slide_block_80738050(actor: usize) -> u32 {
     vmethod0(actor + 0x394, 0x10);
     vmethod0(actor + 0x434, 0x14);
     abi_call1!(0x8007_FDA0, actor + 0x4AC);
@@ -905,7 +905,7 @@ pub unsafe fn fn_807380c0(actor: usize) -> u32 {
 /// medium - the byte copy and the two stores are literal; the `+0x6C` slot is
 /// `// inferred:` to return a character-id pointer because its byte is stored
 /// and later fed to `0x8005F900`.
-pub unsafe fn fn_807383f0(actor: usize, player: usize) {
+pub unsafe fn attach_slide_player_807383f0(actor: usize, player: usize) {
     let character = actor_method0(player, 0x6C) as usize;
     DActor::at(actor).set_owner_player((ActUnk80737f30Character::at(character).unk_0()) as i8);
     DaSlideBlock::at(actor).set_player_object(player as u32);
@@ -942,7 +942,7 @@ pub unsafe fn fn_807383f0(actor: usize, player: usize) {
 /// high - all nine stores and the four constants (`4096.0f` at `0x807CDBF0`,
 /// `4.0f` at `0x807CDBF4`, `1.0f` at `0x807CDBA8`, `0.5f` at `0x807CDBE0`) are
 /// literal.
-pub unsafe fn fn_80738580(actor: usize) {
+pub unsafe fn rebuild_slide_collision_80738580(actor: usize) {
     let half_x = 0.5f32 * DaSlideBlock::at(actor).half_extent_x();
     let tall_y = 1.0f32 + DaSlideBlock::at(actor).half_extent_y();
     let raw_y = DaSlideBlock::at(actor).half_extent_y();
@@ -973,7 +973,7 @@ pub unsafe fn fn_80738580(actor: usize) {
 
 /// Rebuilds the three collision records with the flat `1` kind.
 ///
-/// This is [`fn_80738580`] for the state that only needs the y extent: each
+/// This is [`rebuild_slide_collision_80738580`] for the state that only needs the y extent: each
 /// record's kind word becomes `1`, the x extents collapse onto the centred
 /// span, and only the y extent words `+0x488` and `+0x494` are written.
 ///
@@ -997,7 +997,7 @@ pub unsafe fn fn_80738580(actor: usize) {
 ///
 /// # Confidence
 /// high - every store is literal; only the record layout stays `// unknown:`.
-pub unsafe fn fn_80738690(actor: usize) {
+pub unsafe fn rebuild_flat_slide_collision_80738690(actor: usize) {
     let tall_y = DaSlideBlock::at(actor).half_extent_y();
     let half_x = 0.5f32 * DaSlideBlock::at(actor).half_extent_x();
 
@@ -1082,8 +1082,8 @@ pub unsafe fn fn_80738780(actor: usize) {
 /// # Confidence
 /// medium - the guards, the effect arguments and the event id are literal; the
 /// meaning of the `0x800D8B00` argument tuple is `// inferred:` and the
-/// character-id slot is inferred as in [`fn_807383f0`].
-pub unsafe fn fn_807387a0(actor: usize, player: usize) -> u32 {
+/// character-id slot is inferred as in [`attach_slide_player_807383f0`].
+pub unsafe fn report_slide_touch_807387a0(actor: usize, player: usize) -> u32 {
     let state = DActor::at(player).kind();
     if DBaseActor::at(actor).speed().y() < 0.0 && (state == 1 || state == 2) {
         let character = actor_method0(player, 0x6C) as usize;
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_807387a0(actor: usize, player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is literally `return 0`.
-pub unsafe fn fn_80738890() -> u32 {
+pub unsafe fn return_0_80738890() -> u32 {
     0
 }
 
@@ -1162,7 +1162,7 @@ pub unsafe fn fn_80738890() -> u32 {
 /// medium - the slots, the name and the event id are literal; the state
 /// object's `+0x14` query is `// inferred:` to be an "is playing" test because
 /// its zero/non-zero result gates the event.
-pub unsafe fn fn_807388a0(actor: usize, player: usize) -> u32 {
+pub unsafe fn report_slide_animator_touch_807388a0(actor: usize, player: usize) -> u32 {
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     let playing = vmethod1(state, 0x14, crate::platform::rel(0x8083_0FE8));
     let player_state = DActor::at(player).kind();
@@ -1185,14 +1185,14 @@ pub unsafe fn fn_807388a0(actor: usize, player: usize) -> u32 {
 ///
 /// # Arguments
 /// * `actor` - live actor; animator `+0x394`, flag word `+0x584`.
-/// * `player` - player object handed to [`fn_807387a0`].
+/// * `player` - player object handed to [`report_slide_touch_807387a0`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
 /// When neither clip `0x80831028` nor `0x808310E8` is playing and either the
-/// `0xE` flag bits are set or [`fn_807387a0`] reports a touch, restarts the
+/// `0xE` flag bits are set or [`report_slide_touch_807387a0`] reports a touch, restarts the
 /// clip through [`fn_80738780`].
 ///
 /// # Safety
@@ -1200,7 +1200,7 @@ pub unsafe fn fn_807388a0(actor: usize, player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two queries, the `0xE` mask and the three-way guard are literal.
-pub unsafe fn fn_80738950(actor: usize, player: usize) {
+pub unsafe fn trigger_slide_restart_80738950(actor: usize, player: usize) {
     let mut blocked = true;
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     if vmethod1(state, 0x14, crate::platform::rel(0x8083_1028)) == 0 {
@@ -1210,14 +1210,14 @@ pub unsafe fn fn_80738950(actor: usize, player: usize) {
         }
     }
     if !blocked
-        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_87A0u32), || fn_807387a0(actor, player)) != 0)
+        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_87A0u32), || report_slide_touch_807387a0(actor, player)) != 0)
     {
         fn_80738780(actor);
     }
 }
 
-/// Touch handler for the "idle" callback slot; identical to [`fn_80738950`]
-/// except that its ad-hoc test is the always-zero [`fn_80738890`].
+/// Touch handler for the "idle" callback slot; identical to [`trigger_slide_restart_80738950`]
+/// except that its ad-hoc test is the always-zero [`return_0_80738890`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80738a40` at `0x80738a40` (236 bytes)
@@ -1240,9 +1240,9 @@ pub unsafe fn fn_80738950(actor: usize, player: usize) {
 /// `actor` must be live and its animator initialised.
 ///
 /// # Confidence
-/// high - the body is the same shape as [`fn_80738950`] with a constant-false
-/// second disjunct, which matches the `return 0` of [`fn_80738890`].
-pub unsafe fn fn_80738a40(actor: usize, _player: usize) {
+/// high - the body is the same shape as [`trigger_slide_restart_80738950`] with a constant-false
+/// second disjunct, which matches the `return 0` of [`return_0_80738890`].
+pub unsafe fn trigger_slide_restart_idle_80738a40(actor: usize, _player: usize) {
     let mut blocked = true;
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     if vmethod1(state, 0x14, crate::platform::rel(0x8083_1028)) == 0 {
@@ -1252,14 +1252,14 @@ pub unsafe fn fn_80738a40(actor: usize, _player: usize) {
         }
     }
     if !blocked
-        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || fn_80738890() != 0)
+        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || return_0_80738890() != 0)
     {
         fn_80738780(actor);
     }
 }
 
 /// Touch handler for the "animator" callback slot; identical to
-/// [`fn_80738950`] except that its ad-hoc test is [`fn_807388a0`].
+/// [`trigger_slide_restart_80738950`] except that its ad-hoc test is [`report_slide_animator_touch_807388a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80738b30` at `0x80738b30` (252 bytes)
@@ -1268,8 +1268,8 @@ pub unsafe fn fn_80738a40(actor: usize, _player: usize) {
 ///
 /// # Arguments
 /// * `actor` - live actor; animator `+0x394`, flag word `+0x584`.
-/// * `player` - player object handed to [`fn_807388a0`].
-/// * `_arg` - third callback argument; the callee [`fn_807388a0`] takes two
+/// * `player` - player object handed to [`report_slide_animator_touch_807388a0`].
+/// * `_arg` - third callback argument; the callee [`report_slide_animator_touch_807388a0`] takes two
 ///   parameters, so this one is unused.
 ///
 /// # Returns
@@ -1277,15 +1277,15 @@ pub unsafe fn fn_80738a40(actor: usize, _player: usize) {
 ///
 /// # Side effects
 /// Restarts the clip through [`fn_80738780`] when both clips are idle and
-/// either the `0xE` flag bits are set or [`fn_807388a0`] reports a touch.
+/// either the `0xE` flag bits are set or [`report_slide_animator_touch_807388a0`] reports a touch.
 ///
 /// # Safety
 /// Both objects must be live and every vtable valid.
 ///
 /// # Confidence
-/// high - the body is [`fn_80738950`] with the three-argument dispatch swapped
-/// for the two-argument [`fn_807388a0`].
-pub unsafe fn fn_80738b30(actor: usize, player: usize, _arg: u32) {
+/// high - the body is [`trigger_slide_restart_80738950`] with the three-argument dispatch swapped
+/// for the two-argument [`report_slide_animator_touch_807388a0`].
+pub unsafe fn trigger_slide_restart_animator_80738b30(actor: usize, player: usize, _arg: u32) {
     let mut blocked = true;
     let state = vmethod0(actor + 0x394, 0x28) as usize;
     if vmethod1(state, 0x14, crate::platform::rel(0x8083_1028)) == 0 {
@@ -1295,7 +1295,7 @@ pub unsafe fn fn_80738b30(actor: usize, player: usize, _arg: u32) {
         }
     }
     if !blocked
-        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_88A0u32), || fn_807388a0(actor, player)) != 0)
+        && ((DaSlideBlock::at(actor).restart_flags() & 0xE) != 0 || crate::platform::in_frame(crate::platform::rel(0x8073_88A0u32), || report_slide_animator_touch_807388a0(actor, player)) != 0)
     {
         fn_80738780(actor);
     }
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_80738b30(actor: usize, player: usize, _arg: u32) {
 /// # Confidence
 /// medium - the walk and the mask are literal; the `+0x6C` link is
 /// `// inferred:` to be the list successor from the loop shape.
-pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
+pub unsafe fn scan_slide_occupants_80738d40(actor: usize, flag: usize) -> u32 {
     if flag != 0 {
         ActUnk80737f30Flag::at(flag).set_unk_0(0);
     }
@@ -1350,10 +1350,10 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
 /// Initialises the `daTorchiLight_c` collision box and its story callback.
 ///
 /// Halves the two half extents (`+0x464` x, `+0x468` y) into the four-word box
-/// at `+0x164`, rebuilds the three collision records with [`fn_80738580`], and
+/// at `+0x164`, rebuilds the three collision records with [`rebuild_slide_collision_80738580`], and
 /// installs the touching callback triple on the `+0x4AC` record together with
-/// its `0x964` word. The framing is the same actor [`fn_807383f0`] and
-/// [`fn_80738580`] serve.
+/// its `0x964` word. The framing is the same actor [`attach_slide_player_807383f0`] and
+/// [`rebuild_slide_collision_80738580`] serve.
 ///
 /// # Original
 /// - Ghidra: `FUN_807382f0` at `0x807382F0` (256 bytes)
@@ -1369,7 +1369,7 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the box words, the byte `+0x38F -> +0x58A` and the word `0x964` at
-/// `+0x57C`, and calls `0x8008C3E0`, `0x8008C330`, [`fn_80738580`],
+/// `+0x57C`, and calls `0x8008C3E0`, `0x8008C330`, [`rebuild_slide_collision_80738580`],
 /// `0x8007FA40` and `0x8007F900`.
 ///
 /// # Safety
@@ -1380,7 +1380,7 @@ pub unsafe fn fn_80738d40(actor: usize, flag: usize) -> u32 {
 /// named in the brief (there is no `psq_l`/`psq_st` in the raw words); every
 /// load, store and call target is literal, and `0x807CDBE0` is `0.5`,
 /// `0x807CDBE4` and `0x807CDBAC` are `0.0`, and `0x807CDBA8` is `1.0`.
-pub unsafe fn fn_807382f0(this: usize) {
+pub unsafe fn init_slide_collision_807382f0(this: usize) {
     let half_x = 0.5f32 * DaSlideBlock::at(this).half_extent_x();
     let half_y = 0.5f32 * DaSlideBlock::at(this).half_extent_y();
 
@@ -1391,7 +1391,7 @@ pub unsafe fn fn_807382f0(this: usize) {
     DaSlideBlock::at(this).set_unk_170(1.0 + half_y); // 0x807CDBA8
     abi_call1!(0x8008_C330, this + DActor::OFFSET_CC);
 
-    crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || fn_80738580(this));
+    crate::platform::in_frame(crate::platform::rel(0x8073_8580u32), || rebuild_slide_collision_80738580(this));
 
     call_f32x4_u32x8(
         0x8007_FA40,
@@ -1448,7 +1448,7 @@ pub unsafe fn fn_807382f0(this: usize) {
 /// high - the frame helpers `0x802DCD74`/`0x802DCDC0` are the `_savegpr`/
 /// `_restgpr` pair named in the brief (they preserve `r3 = r30`), and the two
 /// `fcmpo`/`cror` pairs are the `<=` windows Ghidra folds.
-pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
+pub unsafe fn check_slide_child_side_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
     if !found.is_null() {
         ActUnk80737f30Found::at(found as usize).set_unk_0(0);
     }
@@ -1509,7 +1509,7 @@ pub unsafe fn fn_80738db0(this: usize, side: u32, found: *mut u32) -> u32 {
 /// address are literal; the transform argument order follows the raw registers
 /// (`r3` is the destination of `0x801C0BD0`/`0x801C0540`) and is not otherwise
 /// documented.
-pub unsafe fn fn_80738460(out: usize, actor: usize) {
+pub unsafe fn resolve_slide_position_80738460(out: usize, actor: usize) {
     // 0x807CDBE4 = 0.0, used as the uniform scale of the second transform.
     let id = DActor::at(actor).owner_player();
     let object = abi_call1!(0x8005_F900, id as i32 as u32) as usize;

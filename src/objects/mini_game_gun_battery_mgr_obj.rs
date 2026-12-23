@@ -718,7 +718,7 @@ pub unsafe fn class_init_806f8aa0() -> usize {
 /// # Confidence
 /// high - the descriptor layout, parameter blocks and vtable are explicit; the
 /// class prefix is visible even though Ghidra truncates the state suffix.
-pub unsafe fn fn_806f98c0() {
+pub unsafe fn register_gun_battery_states_806f98c0() {
     register_state_desc(
         crate::platform::rel(0x8082_ECB0),
         crate::platform::rel(0x8080_27D4),
@@ -782,7 +782,7 @@ pub unsafe fn fn_806f9b40(state: usize, free: i32) -> usize {
 /// Same four-instruction setup as [`fn_806f8a10`]: `mr r5,r3`, `mr r3,r4`,
 /// `addi r12,r5,24`, `bl 0x802DCBFC`. Its sibling [`fn_806f9890`] forwards the
 /// neighbouring descriptor at `first + 0xC`, and the registration helper
-/// [`fn_806f98c0`] follows directly below.
+/// [`register_gun_battery_states_806f98c0`] follows directly below.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F9860` at `0x806F9860` (48 bytes)

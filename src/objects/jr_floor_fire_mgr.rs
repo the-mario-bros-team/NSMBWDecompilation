@@ -41,7 +41,7 @@ use crate::game::layouts::{DaJrFloorFireMgrOut};
 /// # Confidence
 /// high - every store and both interface wrappers are explicit; the class
 /// identity is `// unknown:`.
-pub unsafe fn fn_806a8640(actor: usize) {
+pub unsafe fn construct_jr_floor_fire_mgr_806a8640(actor: usize) {
     // observed: 0x802DCD60 supplies `this`; omitted.
     abi_call1!(0x8006_4110, actor);
     DaJrFloorFireMgr::at(actor).set_unk_394(crate::platform::rel(0x807E_DFE8));
@@ -82,7 +82,7 @@ pub unsafe fn fn_806a8640(actor: usize) {
     // observed: 0x802DCDAC is a compiler save/restore thunk; omitted.
 }
 
-/// Allocates `0x5F0` bytes and forwards to [`fn_806a8640`].
+/// Allocates `0x5F0` bytes and forwards to [`construct_jr_floor_fire_mgr_806a8640`].
 ///
 /// # Original
 /// `FUN_806A8560`, `0x806a8560`, 48 bytes,
@@ -97,10 +97,10 @@ pub unsafe fn fn_806a8640(actor: usize) {
 /// `void`; the pointer is returned for the factory chain.
 ///
 /// # Side effects
-/// Calls [`fn_806a8640`] with the freshly allocated object.
+/// Calls [`construct_jr_floor_fire_mgr_806a8640`] with the freshly allocated object.
 ///
 /// # Safety
-/// The allocator and [`fn_806a8640`]'s dependencies must be ready.
+/// The allocator and [`construct_jr_floor_fire_mgr_806a8640`]'s dependencies must be ready.
 ///
 /// # Confidence
 /// high - the allocation size and the forwarded call are explicit.
@@ -108,7 +108,7 @@ pub unsafe fn class_init_806a8560() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5F0) as usize;
     if actor != 0 {
         // observed: the C drops the `this` argument of 0x806A8640.
-        crate::platform::in_frame(crate::platform::rel(0x806A_8640u32), || fn_806a8640(actor));
+        crate::platform::in_frame(crate::platform::rel(0x806A_8640u32), || construct_jr_floor_fire_mgr_806a8640(actor));
     }
     actor
 }
@@ -116,7 +116,7 @@ pub unsafe fn class_init_806a8560() -> usize {
 /// Spawns or refreshes the child in one of the owner's 56 slot handles.
 ///
 /// The owner arrives in `r3` and the source record in `r4`.
-/// [`fn_806a8a40`] maps the source X to a slot index
+/// [`map_x_to_slot_index_806a8a40`] maps the source X to a slot index
 /// `0..0x37`; the handle at `owner + 0x428 + index * 4` is resolved through
 /// `0x80162D00`. A missing child is spawned with profile `0x135`, its `+0x774`
 /// and `+0x77C` words become `slot` (incoming `r5`), and the new handle is
@@ -134,7 +134,7 @@ pub unsafe fn class_init_806a8560() -> usize {
 ///
 /// # Arguments
 /// * `owner` - owner actor, incoming `r3`; 56 slot handles at `+0x428`.
-/// * `source` - source record, incoming `r4`; forwarded to [`fn_806a8a40`].
+/// * `source` - source record, incoming `r4`; forwarded to [`map_x_to_slot_index_806a8a40`].
 /// * `slot` - value written to the child's `+0x774` and `+0x77C`.
 ///
 /// # Returns
@@ -152,8 +152,8 @@ pub unsafe fn class_init_806a8560() -> usize {
 /// literal; the two arguments of `0x806A8A40` are dropped by the
 /// export and are supplied as `(owner, source)` from the sibling call in
 /// `0x806A8AA0`, and the meaning of `slot` stays `// unknown:`.
-pub unsafe fn fn_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
-    let index = fn_806a8a40(owner, source) as i32;
+pub unsafe fn spawn_or_refresh_slot_child_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
+    let index = map_x_to_slot_index_806a8a40(owner, source) as i32;
     let mut handle = 0u32;
     if index >= 0 {
         let entry = owner + index as usize * 4 + 0x428;
@@ -216,7 +216,7 @@ pub unsafe fn fn_806a8980(owner: usize, source: usize, slot: u32) -> u32 {
 /// # Confidence
 /// high - the arithmetic, the `0x37` bound and the `-1` sentinel are literal;
 /// only the two `DAT_807CA4Cx` offsets stay `// unknown:`.
-pub unsafe fn fn_806a8a40(owner: usize, position: usize) -> i32 {
+pub unsafe fn map_x_to_slot_index_806a8a40(owner: usize, position: usize) -> i32 {
     let scale = DaJrFloorFireMgr::at(owner).unk_424();
     let base = scale * platform::read_f32(crate::platform::rel(0x807C_A4D0))
         + (DaJrFloorFireMgr::at(owner).unk_414() - platform::read_f32(crate::platform::rel(0x807C_A4D4)));
@@ -231,7 +231,7 @@ pub unsafe fn fn_806a8a40(owner: usize, position: usize) -> i32 {
 /// Builds an aim point 224 units above an actor plus a counted forward advance.
 ///
 /// Computes `0.5 * owner[+0x424] + (owner[+0x414] - 224)`, adds
-/// `owner[+0x424] * count` where `count` comes from [`fn_806a8a40`], and stores
+/// `owner[+0x424] * count` where `count` comes from [`map_x_to_slot_index_806a8a40`], and stores
 /// the resulting three-float point (`x`, `owner[+0x420]`, `5500.0`).
 ///
 /// # Original
@@ -242,13 +242,13 @@ pub unsafe fn fn_806a8a40(owner: usize, position: usize) -> i32 {
 /// # Arguments
 /// * `out` - destination for three `f32` values.
 /// * `owner` - actor supplying `+0x414`, `+0x420` and `+0x424`.
-/// * `position` - second argument of [`fn_806a8a40`].
+/// * `position` - second argument of [`map_x_to_slot_index_806a8a40`].
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `out[0..3]` and calls [`fn_806a8a40`].
+/// Writes `out[0..3]` and calls [`map_x_to_slot_index_806a8a40`].
 ///
 /// # Safety
 /// `out` must be writable for three floats and `owner` must be a live actor.
@@ -257,12 +257,12 @@ pub unsafe fn fn_806a8a40(owner: usize, position: usize) -> i32 {
 /// medium - every operand is literal; the multiply at `0x806A8B1C` is read as a
 /// multiply by the integer count, which is the only reading under which the
 /// `0x43300000` ladder has a consumer (see the note at the site).
-pub unsafe fn fn_806a8aa0(out: usize, owner: usize, position: usize) {
+pub unsafe fn build_aim_point_806a8aa0(out: usize, owner: usize, position: usize) {
     let forward = DaJrFloorFireMgr::at(owner).unk_424();
     // observed: f2 = 0.5 * f3, f0 = f1 - 224.0, f31 = f2 + f0.
     let base = forward * 0.5 + (DaJrFloorFireMgr::at(owner).unk_414() - 224.0);
 
-    let count = fn_806a8a40(owner, position);
+    let count = map_x_to_slot_index_806a8a40(owner, position);
     // observed: `xoris`/`lis 0x4330`/`lfd`/`fsubs` - count -> f32.
     let converted = f64::from_bits(0x4330_0000_0000_0000 | (count as u32 as u64 ^ 0x8000_0000))
         - read_f64(crate::platform::rel(0x807C_A4C8));
@@ -332,9 +332,9 @@ pub unsafe fn fn_806a93d0(state: usize, free: i32) -> usize {
 /// readable string.
 ///
 /// # Confidence
-/// high - instruction-for-instruction identical to [`fn_80699190`] (only the
+/// high - instruction-for-instruction identical to [`compare_name_suffix_80699190`] (only the
 /// `bl` displacements differ).
-pub unsafe fn fn_806a95b0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_suffix_806a95b0(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1

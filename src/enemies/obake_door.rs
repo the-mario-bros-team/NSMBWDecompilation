@@ -224,7 +224,7 @@ pub unsafe fn fn_80ad2d60(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the four teardown calls and the release are literal.
-pub unsafe fn fn_80ad2e10(this: usize, flags: i32) -> usize {
+pub unsafe fn da_en_obake_door_destruct(this: usize, flags: i32) -> usize {
     let door = DaEnObakeDoor::at(this);
     if this != 0 {
         if door.anim_addr() as usize != 0 {

@@ -40,7 +40,7 @@ use crate::game::layouts::{UirScMovieScene};
 /// # Confidence
 /// medium - every store and call argument is literal; the class identity is
 /// `// unknown:` (the nearest strings are `Env_movie` and `MovieScene` in
-/// [`fn_807b5c60`], which calls this constructor's neighbours), and the meaning
+/// [`start_movie_scene_807b5c60`], which calls this constructor's neighbours), and the meaning
 /// of `0x802DC9A0` (callback-array builder) is `// inferred:`.
 pub unsafe fn sc_movie_construct(actor: usize) -> usize {
     let movie = DScMovie::at(actor);
@@ -101,7 +101,7 @@ pub unsafe fn sc_movie_construct(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the unconditional teardown and the free are literal.
-pub unsafe fn fn_807b4ee0(obj: usize, free: i32) -> usize {
+pub unsafe fn destroy_sc_movie_screen_807b4ee0(obj: usize, free: i32) -> usize {
     if obj != 0 {
         platform::call1(0x8027_A200, obj as u32);
         if free > 0 {
@@ -210,7 +210,7 @@ pub unsafe fn fn_807b5c50(_this: usize, value: u32) -> u32 {
 /// # Confidence
 /// high - every string, both `0x80164B70`/`0x80164B80` calls, the `-1`/`3`
 /// arguments and the trailing call are literal; `0x807D07E8` is `0.0f32`.
-pub unsafe fn fn_807b5c60(this: usize, index: u32) {
+pub unsafe fn start_movie_scene_807b5c60(this: usize, index: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let holder = abi_call1!(0x8016_4B70, index) as usize;
     abi_call1!(0x8016_4B80, index);
@@ -281,7 +281,7 @@ pub unsafe fn fn_807b5c60(this: usize, index: u32) {
 /// literal. The 64-byte buffer sizes are generous upper bounds; the longest
 /// shipped name is 27 bytes. The export drops `param_2`; the raw `mr r27,r4`
 /// and the two `mr r3,r27` prove the second argument is the movie index.
-pub unsafe fn fn_807b5d20(this: usize, index: u32) {
+pub unsafe fn load_demo_movie_env_files_807b5d20(this: usize, index: u32) {
     let movie = DScMovie::at(this);
     let mut light = crate::platform::GuestLocal::new( [0u8; 64]);
     let mut light_map = crate::platform::GuestLocal::new( [0u8; 64]);
@@ -347,7 +347,7 @@ pub unsafe fn fn_807b5d20(this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - every call, argument and the order are literal.
-pub unsafe fn fn_807b4a10() {
+pub unsafe fn unmount_movie_scene_archives_807b4a10() {
     abi_call1!(0x8016_4C10, 0);
     abi_call1!(0x8016_4CD0, 0);
     abi_call1!(0x8016_4D60, 0);
@@ -385,7 +385,7 @@ pub unsafe fn fn_807b4a10() {
 /// medium - the id, the short-circuit order and the success value are literal;
 /// the probe roles are `// inferred:` from the identical triple in
 /// [`sc_crsin_execute_state_effect_res_wait_proc`].
-pub unsafe fn fn_807b4cd0() -> u32 {
+pub unsafe fn open_and_size_movie_archive_807b4cd0() -> u32 {
     let opened = abi_call3!(0x8009_2FD0, 0xD, 0, platform::read_u32(0x8042_A44C));
     if opened == 0 {
         return 0;

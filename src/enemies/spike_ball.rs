@@ -1871,7 +1871,7 @@ pub unsafe fn fn_8068c210(actor: usize, slot: u32) {
 /// `state` must be null or live; `free` must describe the owning allocator.
 ///
 /// # Confidence
-/// high - word-for-word identical to [`fn_806876d0`] except for the two `bl`
+/// high - word-for-word identical to [`release_state_object_806876d0`] except for the two `bl`
 /// displacements.
 pub unsafe fn s_f_state_virtual_id_da_gabon_rock_destruct(state: usize, free: i32) -> usize {
     if state != 0 {

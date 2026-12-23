@@ -797,7 +797,7 @@ pub(crate) const W228_LIST_ENEMY_BOSS: usize = 0x8037_73B0;
 ///
 /// # Confidence
 /// high - the two offsets, the flag bytes and the branch polarity are literal.
-pub unsafe fn fn_8015c100(boot: usize) -> u32 {
+pub unsafe fn wait_boot_window_and_save_ready_8015c100(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     // observed: `lwz r4,0xf4(r3)` / `lwz r3,0xf8(r3)`, then the two byte tests.
     let window = boot_view.unk_f4() as usize;
@@ -936,7 +936,7 @@ pub unsafe fn fn_8015be20() -> u32 {
 /// # Confidence
 /// high - the id `741` (`li r3,0x2E5`), the owner register and the store are
 /// explicit.
-pub unsafe fn fn_8015c090(boot: usize) -> u32 {
+pub unsafe fn create_boot_save_resource_8015c090(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     // observed: `li r3,741` / `mr r4,r31` / `li r5,0` / `li r6,0` /
     // `bl 0x80162b00` / `stw r3,0xfc(r31)`.
@@ -948,7 +948,7 @@ pub unsafe fn fn_8015c090(boot: usize) -> u32 {
 /// Reports whether the object at `boot + 0xFC` has raised its `+0x208` flag.
 ///
 /// In plain English: this is the readiness test of the save/controller object
-/// created by [`fn_8015c090`]; the step completes once its `+0x208` byte is set.
+/// created by [`create_boot_save_resource_8015c090`]; the step completes once its `+0x208` byte is set.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8015C0E0`.
@@ -971,7 +971,7 @@ pub unsafe fn fn_8015c090(boot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the field chain and the boolean fold are literal.
-pub unsafe fn fn_8015c0e0(boot: usize) -> u32 {
+pub unsafe fn check_boot_save_ready_8015c0e0(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     // observed: `lwz r3,0xfc(r3)`; `lbz r3,0x208(r3)`; `neg`/`or`/`rlwinm`.
     let save_object = boot_view.unk_fc() as usize;
@@ -1004,7 +1004,7 @@ pub unsafe fn fn_8015c0e0(boot: usize) -> u32 {
 /// # Confidence
 /// high - `lis 0x8016`/`addi -17136` resolves to the literal `0x8015BD10` and
 /// the destination word is `r13 - 0x5330`.
-pub unsafe fn fn_8015bd40() -> u32 {
+pub unsafe fn open_boot_descriptor_8015bd40() -> u32 {
     let handle = platform::call2(W228_FN_8016B950, W228_DESC_8015BD10 as u32, 0);
     write_global_word(W228_G_DESCRIPTOR_5330, handle);
     1
@@ -1012,7 +1012,7 @@ pub unsafe fn fn_8015bd40() -> u32 {
 
 /// Waits for the `0x8015BD10` descriptor, then releases it and starts the sound.
 ///
-/// In plain English: while the descriptor opened by [`fn_8015bd40`] still
+/// In plain English: while the descriptor opened by [`open_boot_descriptor_8015bd40`] still
 /// reports `+0x08 == 0` the step stops; once it is set, the descriptor is
 /// released, the global handle is cleared, sound id `1` is published and its
 /// descriptor opened.
@@ -1039,7 +1039,7 @@ pub unsafe fn fn_8015bd40() -> u32 {
 /// # Confidence
 /// high - the guard, both calls and the store are literal; the sound id `1` is
 /// the only argument the source passes to `0x8006A6A0`.
-pub unsafe fn fn_8015bd80() -> u32 {
+pub unsafe fn release_boot_descriptor_play_sound_8015bd80() -> u32 {
     let handle = read_global_word(W228_G_DESCRIPTOR_5330) as usize;
     let handle_fields = UirBootSceneHandle::at(handle);
     // observed: `lbz r0,8(r3)`; `cmpi cr0,0`; `bc 4,2` keeps going, `bc 12,2`
@@ -1118,7 +1118,7 @@ pub unsafe fn fn_8015bee0() -> u32 {
 /// # Confidence
 /// high - `lis 0x8037`/`addi 29440` resolves to the literal `0x80377300`, and
 /// both calls plus the branch are explicit.
-pub unsafe fn fn_8015b970() -> u32 {
+pub unsafe fn advance_env_actor_list_8015b970() -> u32 {
     // observed: `addi r3,r31,29440` with `lis r31,0x8037`; `bl 0x80160020`;
     // `cmpi cr0,0`; beq -> `li r3,0`.
     if platform::call1(W228_FN_80160020, W228_LIST_ENV as u32) == 0 {
@@ -1128,7 +1128,7 @@ pub unsafe fn fn_8015b970() -> u32 {
     1
 }
 
-/// Advances the `d_enemies` actor list (see [`fn_8015b970`] for the shape).
+/// Advances the `d_enemies` actor list (see [`advance_env_actor_list_8015b970`] for the shape).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8015B9C0`.
@@ -1152,7 +1152,7 @@ pub unsafe fn fn_8015b970() -> u32 {
 /// # Confidence
 /// high - `addi r3,r31,29528` resolves to `0x80377358`; the rest is identical
 /// to slot 15.
-pub unsafe fn fn_8015b9c0() -> u32 {
+pub unsafe fn advance_enemy_actor_list_8015b9c0() -> u32 {
     if platform::call1(W228_FN_80160020, W228_LIST_ENEMY as u32) == 0 {
         return 0;
     }
@@ -1160,7 +1160,7 @@ pub unsafe fn fn_8015b9c0() -> u32 {
     1
 }
 
-/// Advances the `d_en_boss` actor list (see [`fn_8015b970`] for the shape).
+/// Advances the `d_en_boss` actor list (see [`advance_env_actor_list_8015b970`] for the shape).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8015BA10`.
@@ -1184,7 +1184,7 @@ pub unsafe fn fn_8015b9c0() -> u32 {
 /// # Confidence
 /// high - `addi r3,r31,29616` resolves to `0x803773B0`; the rest is identical
 /// to slot 15.
-pub unsafe fn fn_8015ba10() -> u32 {
+pub unsafe fn advance_enemy_boss_list_8015ba10() -> u32 {
     if platform::call1(W228_FN_80160020, W228_LIST_ENEMY_BOSS as u32) == 0 {
         return 0;
     }
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_8015ba10() -> u32 {
 /// # Confidence
 /// high - the six ids are literal (`li r3,7`; `li r3,5`; `li r3,6`;
 /// `li r3,9`; `li r3,711`; `li r3,8`) and every arm compares against `1`.
-pub unsafe fn fn_8015ba60() -> u32 {
+pub unsafe fn wait_controller_ready_ids_8015ba60() -> u32 {
     for id in [7u32, 5, 6, 9, 0x2C7, 8] {
         if platform::call1(FN_8008F620, id) != 1 {
             return 0;
@@ -1283,7 +1283,7 @@ pub unsafe fn fn_8015baf0() -> u32 {
 ///
 /// # Confidence
 /// high - the whole body is two instructions.
-pub unsafe fn fn_8015bb20() -> u32 {
+pub unsafe fn return_1_8015bb20() -> u32 {
     1
 }
 
@@ -1346,7 +1346,7 @@ pub unsafe fn fn_8015bb30() -> u32 {
 /// (`lis 0x8033`/`addi -32556` = `0x803280D4`) and the count `3` are literal;
 /// the three array words were read back from the image and are exactly the
 /// `Env_world` / `Env_course` / `Env_movie` pointers.
-pub unsafe fn fn_8015bea0() -> u32 {
+pub unsafe fn register_boot_archives_8015bea0() -> u32 {
     // observed: `lis r5,0x8033`; `addi r4,r13,-25224`; `addi r5,r5,-32556`;
     // `li r6,3`; `li r7,0`; `lwz r3,0xffffa9b8(r13)`; `bl 0x800df7d0`.
     let _ = platform::call5(
@@ -1395,7 +1395,7 @@ pub unsafe fn fn_8015bea0() -> u32 {
 /// # Confidence
 /// high - the allocation size, the null guard and the constructor call are
 /// literal.
-pub unsafe fn fn_8015b930() -> usize {
+pub unsafe fn allocate_boot_scene_8015b930() -> usize {
     let object = platform::call1(0x8016_28C0, 0x110) as usize;
     if object != 0 {
         dsc_boot_construct(object);
@@ -1499,7 +1499,7 @@ pub(crate) const W281_FN_80162920: usize = 0x8016_2920;
 /// high - every call target, allocator size, store offset and the return value
 /// are literal. `// inferred:` the mode commit is `0x801BE2F0(1)` because the
 /// callee replaces the SDA byte at `0x8042A860` with `1`.
-pub unsafe fn fn_8015c410(boot: usize) -> u32 {
+pub unsafe fn init_boot_scene_managers_8015c410(boot: usize) -> u32 {
     let boot_view = DScBoot::at(boot);
     // 0x8015C41C..0x8015C430: the callee reads one word and copies its four
     // bytes in big-endian order, so the local word is 0x000000FF.
@@ -1599,7 +1599,7 @@ pub unsafe fn sc_boot_pre_execute(boot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions are literal and identical to the base stub.
-pub unsafe fn fn_8015c620() -> u32 {
+pub unsafe fn return_1_8015c620() -> u32 {
     1
 }
 
@@ -1632,7 +1632,7 @@ pub unsafe fn fn_8015c620() -> u32 {
 ///
 /// # Confidence
 /// high - the load, the zero and the store are literal.
-pub unsafe fn fn_8015c4b0() -> u32 {
+pub unsafe fn clear_registered_object_word_8015c4b0() -> u32 {
     let object = read_global_word(W281_G_REGISTERED_OBJECT) as usize;
     write_word(object, 0, 0);
     object as u32

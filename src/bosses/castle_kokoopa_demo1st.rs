@@ -88,7 +88,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_set_flag115(owner: u32) {
 ///
 /// # Confidence
 /// high - both bases, the stride and the flag test are literal.
-pub unsafe fn fn_8066e350(actor: usize) -> f32 {
+pub unsafe fn get_height_offset_8066e350(actor: usize) -> f32 {
     let base = if (platform::read_u32(0x8042_9F80) & 0x10) != 0 {
         crate::platform::rel(0x807E_97E0)
     } else {
@@ -212,7 +212,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                         *value = -*value;
                     }
                     if slot == slots - 1 {
-                        let smoothed = crate::platform::GuestLocal::new( fn_8065c210(
+                        let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
                             rate,
                             (value.as_mut_ptr() as *mut f32) as usize,
                             crate::platform::rel(0x807C_8F60),
@@ -233,7 +233,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                             <= near
                         {
                             let mut half = crate::platform::GuestLocal::new( target * platform::read_f32(crate::platform::rel(0x807C_8F94)));
-                            let smoothed = crate::platform::GuestLocal::new( fn_8065c210(
+                            let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
                                 rate,
                                 (value.as_mut_ptr() as *mut f32) as usize,
                                 (half.as_mut_ptr() as *mut f32) as usize,
@@ -245,7 +245,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_battle_st_demo_control(this: usize)
                                 (smoothed.as_ptr() as *const f32) as u32
                             );
                         } else {
-                            let smoothed = crate::platform::GuestLocal::new( fn_8065c210(
+                            let smoothed = crate::platform::GuestLocal::new( clamp_and_lerp_floats_8065c210(
                                 rate,
                                 (value.as_mut_ptr() as *mut f32) as usize,
                                 crate::platform::rel(0x807C_8F60),
@@ -422,7 +422,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_calc_iggy_demo_scroll(this: usize) -> u3
 /// # Confidence
 /// high - the class string, three names, parameter blocks, vtable and
 /// destructor are explicit in the export.
-pub unsafe fn fn_8066f000() {
+pub unsafe fn register_demo1st_states_8066f000() {
     platform::write_u32(crate::platform::rel(0x807E_97B4), platform::read_u32(0x8042_CF6C));
     // observed: three configuration words copied from main.dol data.
     platform::write_u32(crate::platform::rel(0x807E_97C0), platform::read_u32(crate::platform::rel(0x807C_8FE4)));
@@ -431,12 +431,12 @@ pub unsafe fn fn_8066f000() {
 
     // unknown: 0x8066F310 has no exported body; it is stored as the callback
     // of the class-name node and receives `(0, 0xFFFFFFFF)` on teardown.
-    fn_80600160(0, crate::platform::rel(0x8066_F310), crate::platform::rel(0x8082_98E8));
+    push_registry_node_80600160(0, crate::platform::rel(0x8066_F310), crate::platform::rel(0x8082_98E8));
     platform::write_u32(crate::platform::rel(0x8082_98F4), platform::read_u32(0x8042_CF84));
 
     // observed: each getter is called before the descriptor is constructed and
     // its return value is stored at descriptor + 0x30.
-    let handler0 = fn_8066f410();
+    let handler0 = return_data_803526b0_8066f410();
     register_state_desc(
         crate::platform::rel(0x8082_9904),
         crate::platform::rel(0x807E_9AB8),
@@ -447,7 +447,7 @@ pub unsafe fn fn_8066f000() {
     );
     platform::write_u32(crate::platform::rel(0x8082_9904) + 0x30, handler0);
 
-    let handler1 = fn_8066f400();
+    let handler1 = return_data_803526f0_8066f400();
     register_state_desc(
         crate::platform::rel(0x8082_9944),
         crate::platform::rel(0x807E_9AE8),
@@ -458,7 +458,7 @@ pub unsafe fn fn_8066f000() {
     );
     platform::write_u32(crate::platform::rel(0x8082_9944) + 0x30, handler1);
 
-    let handler2 = fn_8066f3f0();
+    let handler2 = return_data_80352730_8066f3f0();
     register_state_desc(
         crate::platform::rel(0x8082_9984),
         crate::platform::rel(0x807E_9B14),
@@ -492,7 +492,7 @@ pub unsafe fn fn_8066f000() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8066f390(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_8066f390(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -523,7 +523,7 @@ pub unsafe fn fn_8066f390(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_8066f3f0() -> u32 {
+pub unsafe fn return_data_80352730_8066f3f0() -> u32 {
     0x8035_2730
 }
 
@@ -548,7 +548,7 @@ pub unsafe fn fn_8066f3f0() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_8066f400() -> u32 {
+pub unsafe fn return_data_803526f0_8066f400() -> u32 {
     0x8035_26F0
 }
 
@@ -573,7 +573,7 @@ pub unsafe fn fn_8066f400() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_8066f410() -> u32 {
+pub unsafe fn return_data_803526b0_8066f410() -> u32 {
     0x8035_26B0
 }
 
@@ -651,7 +651,7 @@ pub unsafe fn da_castle_kokoopa_demo1st_c_class_init() -> usize {
 /// # Confidence
 /// high - every table offset, constant, store and spawn call is literal; the
 /// lost `this` is reconstructed from the `0x802DCD74` save thunk.
-pub unsafe fn fn_8066d800(actor: usize) {
+pub unsafe fn start_key_gate_actor_8066d800(actor: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     let variant = platform::read_u32(actor + 4) & 0xF;
     DaCastleKokoopaDemo1st::at(actor as usize).set_variant((variant) as i32);
@@ -728,7 +728,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         DBaseActor::at(first).pos().set_z(f32::from_bits(plane));
     }
 
-    let offset = fn_8066e350(actor);
+    let offset = get_height_offset_8066e350(actor);
     let mut middle = crate::platform::GuestLocal::at_frame(0x14, [
         DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
         (base_y + step * (extra + offset)).to_bits(),
@@ -801,7 +801,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
 ///
 /// # Confidence
 /// high - the three conditions and the two returns are literal.
-pub unsafe fn fn_8066daf0(actor: usize) -> u32 {
+pub unsafe fn check_player_present_8066daf0(actor: usize) -> u32 {
     let variant = (DaCastleKokoopaDemo1st::at(actor).variant() as u32);
     if call0_ret(0x800F_BFB0) != 0 {
         if abi_call2!(0x800F_AE40, variant, 0x17) == 0
@@ -837,7 +837,7 @@ pub unsafe fn fn_8066daf0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the ids, the subtraction and the virtual call are literal; the
 /// manager's role is `// inferred:` from the `0x2C` slot.
-pub unsafe fn fn_8066dcf0(actor: usize) {
+pub unsafe fn push_second_count_sprite_8066dcf0(actor: usize) {
     const IDS: [u32; 7] = [0x314, 0x315, 0x316, 0x317, 0x318, 0x319, 0x31A];
 
     let clock = call0_f32(0x800B_30C0) as f64;
@@ -860,7 +860,7 @@ pub unsafe fn fn_8066dcf0(actor: usize) {
 
 /// Compares the part of `name` after the first `:` with the object's own name.
 ///
-/// Same body as [`fn_806628d0`]; this is the fifth of five copies in the
+/// Same body as [`compare_name_suffix_806628d0`]; this is the fifth of five copies in the
 /// `0x8066` block.
 ///
 /// # Original
@@ -884,7 +884,7 @@ pub unsafe fn fn_8066dcf0(actor: usize) {
 /// # Confidence
 /// high - the instruction words are identical to `0x806628d0` except for the
 /// three branch displacements, which land on the same relative targets.
-pub unsafe fn fn_8066f5e0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_8066f5e0(object: usize, name: usize) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
 
@@ -917,7 +917,7 @@ pub unsafe fn fn_8066f5e0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - identical byte pattern to `0x806627F0`; the query's `this` argument
 /// is dropped by Ghidra and inferred to be the child object.
-pub unsafe fn fn_8066f500(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_8066f500(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
@@ -927,7 +927,7 @@ pub unsafe fn fn_8066f500(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_F500u32), || fn_8066f500(current))
+    platform::in_frame(crate::platform::rel(0x8066_F500u32), || find_ancestor_with_child_8066f500(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

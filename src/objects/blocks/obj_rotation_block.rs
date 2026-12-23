@@ -16,8 +16,8 @@ use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInne
 
 /// Retargets the actor and re-enters the follow state.
 ///
-/// [`fn_80ad8790`] is called to find a player; when it returns non-zero the
-/// target link is written by [`fn_80ad8820`] and the class state switches
+/// [`find_wanted_player_80ad8790`] is called to find a player; when it returns non-zero the
+/// target link is written by [`compute_target_offset_80ad8820`] and the class state switches
 /// through virtual slot `+0xD4` to the name word `0x80B767C8`.
 ///
 /// # Original
@@ -41,9 +41,9 @@ use crate::game::layouts::{DaEnObjRotationBlockCurrent, DaEnObjRotationBlockInne
 pub unsafe fn execute_state_search_id_80ad8a60(this: usize) {
     // inferred: Ghidra prints no argument for the search, but the actor is
     // still live in r3.
-    let target = crate::platform::in_frame(crate::platform::rel(0x80AD_8790u32), || fn_80ad8790(this));
+    let target = crate::platform::in_frame(crate::platform::rel(0x80AD_8790u32), || find_wanted_player_80ad8790(this));
     if target != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80AD_8820u32), || fn_80ad8820(this, target));
+        crate::platform::in_frame(crate::platform::rel(0x80AD_8820u32), || compute_target_offset_80ad8820(this, target));
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -76,7 +76,7 @@ pub unsafe fn execute_state_search_id_80ad8a60(this: usize) {
 ///
 /// # Confidence
 /// high - identical statement sequence to [`s_f_state_virtual_id_da_en_op_destruct`].
-pub unsafe fn fn_80ad8e90(this: usize, flags: i32) -> usize {
+pub unsafe fn delete_rotation_block_80ad8e90(this: usize, flags: i32) -> usize {
     if this != 0 {
         call2(EN80_FN_8015F800, this as u32, 0);
         if flags > 0 {
@@ -143,7 +143,7 @@ pub unsafe fn fn_80ad8fe0(first: u32, second: u32) {
 /// virtual slot `+0x10`, emit the `0x800E41C0` input request once the
 /// countdown reaches 1, commit the `+0x534` holder, run the base frame step,
 /// copy the angle word `+0x6F6` into `+0x6F4` while a target is latched, run
-/// [`fn_80ad8720`], and finally sets the actor mode to `0` through
+/// [`place_rotation_model_80ad8720`], and finally sets the actor mode to `0` through
 /// `0x80064F50` when the child of `+0x394` still answers non-zero to the name
 /// `0x80B767C8`.
 ///
@@ -171,7 +171,7 @@ pub unsafe fn fn_80ad8fe0(first: u32, second: u32) {
 /// # Confidence
 /// medium - the flow, the offsets and the mask use are literal; the two
 /// virtual slots and `0x80AD8900`'s identity are `// inferred:`.
-pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
+pub unsafe fn update_rotation_block_80ad83a0(this: usize) -> u32 {
     if DaEnObjRotationBlock::at(this).countdown() != 0 {
         let left = DaEnObjRotationBlock::at(this).countdown().wrapping_sub(1);
         DaEnObjRotationBlock::at(this).set_countdown(left);
@@ -205,7 +205,7 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
         platform::write_u16(this + DaEnObjRotationBlock::OFFSET_TARGET_ANGLE, DaEnObjRotationBlock::at(this).cached_target_angle());
     }
 
-    platform::in_frame(crate::platform::rel(0x80AD_8720u32), || fn_80ad8720(this));
+    platform::in_frame(crate::platform::rel(0x80AD_8720u32), || place_rotation_model_80ad8720(this));
 
     let sub = (this + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let sub_vtable = ActUnk80ad83a0Sub::at(sub as usize).unk_0() as usize;
@@ -246,7 +246,7 @@ pub unsafe fn fn_80ad83a0(this: usize) -> u32 {
 /// # Confidence
 /// high - both call shapes, both offsets and both constants (`8.0f`, `16.0f`)
 /// are literal.
-pub unsafe fn fn_80ad8720(this: usize) {
+pub unsafe fn place_rotation_model_80ad8720(this: usize) {
     call4_f64x3(
         EN80_FN_800146B0,
         (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(EN80_DAT_80B309F0))) as f64,
@@ -289,7 +289,7 @@ pub unsafe fn fn_80ad8720(this: usize) {
 /// medium - the export declares the argument but the only call site prints no
 /// argument; the actor is still live in `r3` there, as with the identical coin
 /// helper `0x80A42810`.
-pub unsafe fn fn_80ad8790(this: usize) -> usize {
+pub unsafe fn find_wanted_player_80ad8790(this: usize) -> usize {
     let mut current = 0u32;
     loop {
         current = call2(EN80_FN_80162D50, 0x1A3, current);
@@ -341,7 +341,7 @@ pub unsafe fn fn_80ad8790(this: usize) -> usize {
 /// medium - every offset and store is literal; the roles of `0x802BE470`,
 /// `0x80237ED0` and `0x807073D0` are `// inferred:` from their shapes, as in
 /// the identical coin step `0x80A428B0`.
-pub unsafe fn fn_80ad8820(this: usize, target: usize) {
+pub unsafe fn compute_target_offset_80ad8820(this: usize, target: usize) {
     DaEnObjRotationBlock::at(this).set_target_id(ActUnk80ad83a0Target::at(target).unk_0());
 
     let target_x = DBaseActor::at(target).pos().x();
@@ -403,7 +403,7 @@ pub unsafe fn fn_80ad8820(this: usize, target: usize) {
 /// # Confidence
 /// high - the three bias chains and both `qr3` u16 widenings are literal in the
 /// export; the two trig calls are `0x80237C40` (x) and `0x80237BD0` (y).
-pub unsafe fn fn_80ad8900(this: usize) {
+pub unsafe fn update_orbit_position_80ad8900(this: usize) {
     let sub = call1(W141_FN_80162D00, DaEnObjRotationBlock::at(this).target_id()) as usize;
     let sub_x = DBaseActor::at(sub).pos().x();
     let sub_y = DBaseActor::at(sub).pos().y();

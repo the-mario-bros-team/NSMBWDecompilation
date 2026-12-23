@@ -1834,7 +1834,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
 /// shared-word initialisation.
 ///
 /// Each state builds a 0x30-byte descriptor at `0x808265C8 + 0x40 * n`. The
-/// shared vtable is `0x807DE514`, the callback is [`fn_80635580`], and the link
+/// shared vtable is `0x807DE514`, the callback is [`destroy_number_of_people_state_80635580`], and the link
 /// node is `descriptor - 0x10`; the parameter blocks are the consecutive
 /// 0x24-byte records at `0x807DE130..0x807DE2B8`. Before the first state the
 /// function copies two section-4 words into the BSS pair `0x807DDA74` /
@@ -1864,7 +1864,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
 /// # Confidence
 /// high - every state string, vtable, parameter block and link node is explicit
 /// in the export; the state names are the eleven `StateID_*` strings.
-pub unsafe fn fn_80634cf0() {
+pub unsafe fn register_number_of_people_states_80634cf0() {
     // observed: one-time copy of two section-4 words into the BSS pair.
     if platform::read_u8(crate::platform::rel(0x8082_6878)) == 0 {
         platform::write_u32(crate::platform::rel(0x807D_DA74), platform::read_u32(crate::platform::rel(0x807C_7C34)));
@@ -1999,7 +1999,7 @@ pub unsafe fn fn_80634cf0() {
 /// # Confidence
 /// high - the body is the standard registered-destructor shape used by every
 /// state table in this module.
-pub unsafe fn fn_80635580(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_number_of_people_state_80635580(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

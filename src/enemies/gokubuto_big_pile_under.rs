@@ -555,7 +555,7 @@ pub unsafe fn s_f_state_id_da_en_gokubuto_big_pile_under_destruct(state: usize, 
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a6a350() -> u32 {
+pub unsafe fn return_data_80353c64_80a6a350() -> u32 {
     0x8035_3C64
 }
 
@@ -577,7 +577,7 @@ pub unsafe fn fn_80a6a350() -> u32 {
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a6a360() -> u32 {
+pub unsafe fn return_data_80353be4_80a6a360() -> u32 {
     0x8035_3BE4
 }
 

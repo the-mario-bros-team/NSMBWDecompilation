@@ -310,7 +310,7 @@ pub unsafe fn da_wm_kinoko_base_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_8076ba60() {}
+pub unsafe fn noop_8076ba60() {}
 
 /// Rebuilds a second ride family's pose and restarts its model and effects.
 ///
@@ -335,11 +335,11 @@ pub unsafe fn fn_8076ba60() {}
 /// `this` must be a live ride object of the [`da_wm_kinoko_base_create_model`] class.
 ///
 /// # Confidence
-/// high - the same position-copy/constant template as [`fn_8075aef0`], with the
+/// high - the same position-copy/constant template as [`rebuild_ride_pose_8075aef0`], with the
 /// `120.0` literal read from the ELF; `0x8076BA60` is the 4-byte `blr` already
-/// transcribed as [`fn_8076ba60`], and `0x8076B9B0` has no Rust body yet, so it
+/// transcribed as [`noop_8076ba60`], and `0x8076B9B0` has no Rust body yet, so it
 /// is called by address with the observed `this`.
-pub unsafe fn fn_8076b560(this: usize) -> u32 {
+pub unsafe fn rebuild_ride_pose_8076b560(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8076_B710u32), || da_wm_kinoko_base_create_model(this));
@@ -347,7 +347,7 @@ pub unsafe fn fn_8076b560(this: usize) -> u32 {
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(platform::read_f32(crate::platform::rel(0x807C_F0C8))); // 120.0
-    fn_8076ba60();
+    noop_8076ba60();
     abi_call1!(crate::platform::rel(0x8076_B9B0), this);
     1
 }
@@ -355,7 +355,7 @@ pub unsafe fn fn_8076b560(this: usize) -> u32 {
 /// Rebuilds the model matrix of the sibling actor from position and angles.
 ///
 /// Byte-for-byte the same body as [`da_wm_ghost_calc_model`], reached from
-/// [`fn_8076b560`] with `r3 = this`.
+/// [`rebuild_ride_pose_8076b560`] with `r3 = this`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8076b9b0` at `0x8076B9B0` (176 bytes)
@@ -365,7 +365,7 @@ pub unsafe fn fn_8076b560(this: usize) -> u32 {
 ///   `0xB4`/`0xB0`/`0xAC`, three `lha` of `0x100`/`0x102`/`0x104`,
 ///   `bl 0x801C0BD0(+0x7C)`, `bl 0x8016EF50`, `bl 0x8016A170`,
 ///   `bl 0x8016A150`, `bl 0x8016A1A0`).
-/// - Caller: `0x8076B5A8` in `fn_8076b560`, `mr r3,r31` then `bl 0x8076B9B0`.
+/// - Caller: `0x8076B5A8` in `rebuild_ride_pose_8076b560`, `mr r3,r31` then `bl 0x8076B9B0`.
 ///
 /// # Arguments
 /// * `this` - the actor: position at `+0xAC`, matrix at `+0x7C`, angles at

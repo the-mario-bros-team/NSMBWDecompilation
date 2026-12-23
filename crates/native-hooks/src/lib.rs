@@ -16875,7 +16875,7 @@ unsafe fn scene_band_init_9(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let arg_b = nsmbw::platform::read_u32(sp + 8);
-        nsmbw::subsystems::r80005_80014::fn_8000a0c0(
+        nsmbw::subsystems::r80005_80014::init_five_points_8000a0c0(
             gprs[3] as usize,
             gprs[4] as usize,
             gprs[5] as usize,
@@ -16898,7 +16898,7 @@ unsafe fn m_print_format_register(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let arg = nsmbw::platform::read_u32(sp + 8);
-        nsmbw::subsystems::r80140_80180::fn_8016f870(
+        nsmbw::subsystems::r80140_80180::format_and_submit_buffer_8016f870(
             gprs[3],
             gprs[4],
             gprs[5],
@@ -16923,7 +16923,7 @@ unsafe fn m_print_wformat_register(
     let sp = gprs[1] as usize;
     nsmbw::platform::with_guest_runtime(runtime, || {
         let arg = nsmbw::platform::read_u32(sp + 8);
-        nsmbw::subsystems::r80140_80180::fn_80170000(
+        nsmbw::subsystems::r80140_80180::format_and_submit_buffer_80170000(
             gprs[3],
             gprs[4],
             gprs[5],

@@ -29,7 +29,7 @@ use crate::game::bosses::*;
 ///
 /// # Confidence
 /// high - only three blocks, all exact and named.
-pub unsafe fn fn_80c29cc0() {
+pub unsafe fn register_cage_demo_states_80c29cc0() {
     // observed: s__daEnBossKoopaDemoCage_c__StateI_80c62c2b + 1
     register_state(crate::platform::rel(0x80C6EFD4), crate::platform::rel(0x80C62BC0), crate::platform::rel(0x80C62CA4), crate::platform::rel(0x80C29650), crate::platform::rel(0x80C2A050), crate::platform::rel(0x80C6EFC8), crate::platform::rel(0x80C62C2C));
     // observed: s_daEnBossKoopaDemoCage_c__StateID_80c62c54
@@ -78,7 +78,7 @@ pub unsafe fn fn_80c29cc0() {
 /// # Confidence
 /// medium - addresses, strings and BRRES names are exact; field roles are
 /// inferred from the model-loading call pattern.
-pub unsafe fn fn_80c297a0(this: usize) {
+pub unsafe fn load_cage_model_80c297a0(this: usize) {
     let a = this as u32;
     platform::call5(
         0x8006_90C0,
@@ -140,15 +140,15 @@ pub unsafe fn fn_80c297a0(this: usize) {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same base teardown and release calls as [`fn_80c046d0`].
+/// Same base teardown and release calls as [`clear_state_object_80c046d0`].
 ///
 /// # Safety
 /// `this` must be null or a valid state object.
 ///
 /// # Confidence
 /// high - identical body; the role comes from the demo-cage registrar.
-pub unsafe fn fn_80c2a050(this: usize, free_it: i32) -> usize {
-    fn_80c046d0(this, free_it)
+pub unsafe fn forward_80c2a050(this: usize, free_it: i32) -> usize {
+    clear_state_object_80c046d0(this, free_it)
 }
 
 /// Allocates `0x6B0` bytes and constructs a small actor.
@@ -216,7 +216,7 @@ pub unsafe fn da_en_boss_koopa_demo_cage_c_class_init() -> usize {
 /// # Confidence
 /// medium - the field copies, the angle order and the call order are literal;
 /// the helper roles are inferred from the matrix/transform names.
-pub unsafe fn fn_80c298f0(actor: usize) {
+pub unsafe fn rebuild_actor_matrix_80c298f0(actor: usize) {
     platform::call2(0x8016_A150, (actor + DaEnBossKoopaDemoCage::OFFSET_MODEL) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [
@@ -261,7 +261,7 @@ pub unsafe fn fn_80c298f0(actor: usize) {
 
 /// Resolves five `+0x30` links and recurses on the next one.
 ///
-/// Identical control flow to [`fn_80c09ed0`]; this body is byte-identical to
+/// Identical control flow to [`find_pending_chain_node_80c09ed0`]; this body is byte-identical to
 /// `0x80C09ED0` in the analysis image.
 ///
 /// # Original
@@ -283,7 +283,7 @@ pub unsafe fn fn_80c298f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the five probes and the recursive tail are literal.
-pub unsafe fn fn_80c2a190(node: usize) -> usize {
+pub unsafe fn resolve_chain_probe_80c2a190(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -296,13 +296,13 @@ pub unsafe fn fn_80c2a190(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_A190u32), || fn_80c2a190(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_A190u32), || resolve_chain_probe_80c2a190(platform::read_u32(current + 0x30) as usize))
     }
 }
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// Identical control flow to [`fn_80c09fb0`].
+/// Identical control flow to [`compare_name_suffix_80c09fb0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -324,8 +324,8 @@ pub unsafe fn fn_80c2a190(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the byte flow is literal; the string callees are inferred from
-/// the same calling shape as [`fn_80c06a60`].
-pub unsafe fn fn_80c2a270(object: usize, name: usize) -> bool {
+/// the same calling shape as [`compare_name_suffix_80c06a60`].
+pub unsafe fn compare_name_suffix_80c2a270(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -341,7 +341,7 @@ pub unsafe fn fn_80c2a270(object: usize, name: usize) -> bool {
 
 /// Returns the opaque Koopa demo-cage state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c29cc0`] calls it once while
+/// `// inferred:` state-id factory. [`register_cage_demo_states_80c29cc0`] calls it once while
 /// registering `daEnBossKoopaDemoCage_c::StateID_Wait` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -361,13 +361,13 @@ pub unsafe fn fn_80c2a270(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c29650() -> u32 {
+pub unsafe fn return_data_80377a04_80c29650() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Koopa demo-cage state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c29cc0`] calls it once while
+/// `// inferred:` state-id factory. [`register_cage_demo_states_80c29cc0`] calls it once while
 /// registering `daEnBossKoopaDemoCage_c::StateID_Magic` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -387,13 +387,13 @@ pub unsafe fn fn_80c29650() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c29660() -> u32 {
+pub unsafe fn return_data_80377a04_80c29660() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Koopa demo-cage state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c29cc0`] calls it once while
+/// `// inferred:` state-id factory. [`register_cage_demo_states_80c29cc0`] calls it once while
 /// registering `daEnBossKoopaDemoCage_c::StateID_Open` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -413,7 +413,7 @@ pub unsafe fn fn_80c29660() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c29670() -> u32 {
+pub unsafe fn return_data_80377a04_80c29670() -> u32 {
     0x8037_7A04
 }
 

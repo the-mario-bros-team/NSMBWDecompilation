@@ -137,7 +137,7 @@ pub unsafe fn da_peach_for_airship_demo_destruct(this: usize, free: i32) -> usiz
 /// # Confidence
 /// high - the float loads and every call argument are literal; the `(double)`
 /// casts are Ghidra's rendering of single-precision arguments.
-pub unsafe fn fn_807215e0(this: usize) {
+pub unsafe fn write_ship_transform_807215e0(this: usize) {
     let position = [
         DBaseActor::at(this as usize).pos().x(),
         DBaseActor::at(this as usize).pos().y(),
@@ -187,7 +187,7 @@ pub unsafe fn fn_807215e0(this: usize) {
 /// medium - the arithmetic and table address are literal, but the export passes
 /// no explicit receiver to the virtual slot, so the receiver is `// inferred:`
 /// from the vtable load at `+0x60`.
-pub unsafe fn fn_807216e0(this: usize) -> i32 {
+pub unsafe fn scale_angle_by_facing_807216e0(this: usize) -> i32 {
     // inferred: Ghidra prints no argument; the vtable load proves the receiver.
     let angle = actor_method0(this, 0x298) as u16 as i16 as i32;
     let face = DActor::at(this as usize).facing() as usize;
@@ -247,7 +247,7 @@ pub unsafe fn fn_80721790(this: usize) {
 /// medium - the two calls, offsets and steps are literal; the callee role is
 /// `// inferred:` as a bounded angle approach from its use here and in the
 /// translated jump-state bodies.
-pub unsafe fn fn_807217b0(this: usize) {
+pub unsafe fn step_aim_angles_807217b0(this: usize) {
     let target_y = DaPeachForAirshipDemo::at(this).aim_yaw_target() as i32 as u32;
     abi_call3!(0x8015_F4F0, this + DaPeachForAirshipDemo::OFFSET_AIM_YAW, target_y, 0x400);
     let target_x = DaPeachForAirshipDemo::at(this).aim_pitch_target() as i32 as u32;
@@ -278,7 +278,7 @@ pub unsafe fn fn_807217b0(this: usize) {
 ///
 /// # Confidence
 /// high - the pane name, every offset and all four callees are literal.
-pub unsafe fn fn_807219f0(this: usize) {
+pub unsafe fn copy_face_bone_transform_807219f0(this: usize) {
     let mut handle = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, this + DaPeachForAirshipDemo::OFFSET_MODEL)]);
     let bone = abi_call2!(0x8023_B200, handle.as_mut_ptr() as u32, crate::platform::rel(0x8080_A238u32));
     let value = if bone == 0 {
@@ -327,7 +327,7 @@ pub unsafe fn fn_807219f0(this: usize) {
 ///
 /// # Confidence
 /// high - the type constant, flags and sound id are literal.
-pub unsafe fn fn_80721a90(this: usize) {
+pub unsafe fn play_lock_on_cue_80721a90(this: usize) {
     let target = DaPeachForAirshipDemo::at(this).aim_target() as usize;
     if target != 0 && platform::read_u16(target + 8) == 0x138 {
         let newly_aimed =
@@ -501,7 +501,7 @@ pub unsafe fn da_peach_for_airship_demo_initialize_state_demo_find(this: usize) 
 /// Ticks the model and clip, refreshes the actor, snaps the vertical scale while
 /// `0x80072BC0(+0x1EC)` is nonzero, plays cues `0x442`/`0x443` from the two
 /// `0x801690E0` windows, and when `0x80169020(+0x584)` reports the end starts
-/// `s_ship_find_wait_8080a24c`, sets `+0x640`, then runs [`fn_80721a90`] and the
+/// `s_ship_find_wait_8080a24c`, sets `+0x640`, then runs [`play_lock_on_cue_80721a90`] and the
 /// aim clamp at `0x80721800`.
 ///
 /// # Safety
@@ -602,7 +602,7 @@ pub unsafe fn da_peach_for_airship_demo_execute_state_demo_find(this: usize) {
         );
     }
 
-    platform::in_frame(crate::platform::rel(0x8072_1A90u32), || fn_80721a90(this));
+    platform::in_frame(crate::platform::rel(0x8072_1A90u32), || play_lock_on_cue_80721a90(this));
     // observed: the export calls 0x80721800 here; that body is out of scope.
     abi_call1!(crate::platform::rel(0x8072_1800), this);
 }
@@ -764,7 +764,7 @@ pub unsafe fn fn_80721270(this: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - `stw` and `blr`.
-pub unsafe fn fn_80721290(this: usize, value: u32) {
+pub unsafe fn set_aim_target_80721290(this: usize, value: u32) {
     DaPeachForAirshipDemo::at(this).set_aim_target(value);
 }
 
@@ -837,7 +837,7 @@ pub unsafe fn fn_807211d0(this: usize) -> u32 {
 /// at `target + 0x60` and `r3` carries the sample buffer while `r4` carries the
 /// target, so `vmethod*` would pass the arguments in the wrong order; the exact
 /// meaning of slot `+0x70` is not recovered.
-pub unsafe fn fn_80721800(this: usize) {
+pub unsafe fn aim_attack_angles_80721800(this: usize) {
     let target = DaPeachForAirshipDemo::at(this).aim_target() as usize;
     if target == 0 {
         return;
@@ -953,7 +953,7 @@ pub unsafe fn fn_80721800(this: usize) {
 /// medium - the probes, the integer ladder and the two transform calls are
 /// literal; only the decompose/recompose contract is inferred from the
 /// register pattern.
-pub unsafe fn fn_80722180(this: usize, _unused: u32, xf: usize, model: usize) {
+pub unsafe fn add_yaw_offset_to_joint_80722180(this: usize, _unused: u32, xf: usize, model: usize) {
     let object = abi_call1!(0x8023_B300, model) as usize;
     let offset = platform::read_u32(object + 8);
     let name = if offset == 0 {
@@ -1022,7 +1022,7 @@ pub unsafe fn fn_80722180(this: usize, _unused: u32, xf: usize, model: usize) {
 /// # Confidence
 /// high - `cmpwi cr0,3,r3,0` / `beq`, `li r4,0` + `bl 0x8015F800`, the
 /// `cmpwi cr0,31,r31,0` plus `ble` guard and `bl 0x802B9280` are literal.
-pub unsafe fn fn_80722560(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_bases_object_80722560(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -1034,7 +1034,7 @@ pub unsafe fn fn_80722560(this: usize, free: i32) -> usize {
 
 /// Destroys a `game::bases` object and optionally frees it.
 ///
-/// Same body as [`fn_80722560`] and the other registered destructors. The raw
+/// Same body as [`destroy_bases_object_80722560`] and the other registered destructors. The raw
 /// words contain one extra redundant null test (`beq` on a `cr0` that is already
 /// known non-zero), which the compiler emitted around the inlined base
 /// destructor; it has no observable effect and is folded away here.
@@ -1062,7 +1062,7 @@ pub unsafe fn fn_80722560(this: usize, free: i32) -> usize {
 /// high - identical to `0x80722560` except for the second `bc 12,2` at
 /// `0x807225E4`, which re-tests the same `cr0` and therefore always falls
 /// through.
-pub unsafe fn fn_807225c0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_bases_object_807225c0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -1096,8 +1096,8 @@ pub unsafe fn fn_807225c0(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the raw words are instruction-for-instruction identical to the
-/// already translated [`fn_806b6cc0`]; only the `bl` displacements differ.
-pub unsafe fn fn_807227e0(object: usize, name: usize) -> bool {
+/// already translated [`compare_name_suffix_806b6cc0`]; only the `bl` displacements differ.
+pub unsafe fn compare_object_name_807227e0(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1
@@ -1140,7 +1140,7 @@ pub unsafe fn fn_807227e0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - the 224 raw bytes are identical to `0x807203D0`, and the `bl` at
 /// `0x807227B8` is self-relative to `0x80722700`.
-pub unsafe fn fn_80722700(mut object: usize) -> usize {
+pub unsafe fn find_chain_node_80722700(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -1150,7 +1150,7 @@ pub unsafe fn fn_80722700(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8072_2700u32), || fn_80722700(object))
+    platform::in_frame(crate::platform::rel(0x8072_2700u32), || find_chain_node_80722700(object))
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -1274,6 +1274,6 @@ pub unsafe fn fn_807228d0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80721020() -> u32 {
+pub unsafe fn return_data_80377a04_80721020() -> u32 {
     0x8037_7A04
 }

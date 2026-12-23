@@ -128,7 +128,7 @@ pub unsafe fn class_init_80704e60() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn fn_807053c0(object: usize, free: i32) -> usize {
+pub unsafe fn delete_boat_light_807053c0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

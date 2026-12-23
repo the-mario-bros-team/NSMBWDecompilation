@@ -218,7 +218,7 @@ pub unsafe fn da_koopa_ship_for_airship_demo_execute_state_demo_wait(actor: usiz
 /// medium - the slots, the descriptor and the constant are literal; the `+0xE4`
 /// call is printed with no arguments, so passing the actor as its receiver is
 /// inferred from the ABI.
-pub unsafe fn fn_806beeb0(actor: usize) -> u32 {
+pub unsafe fn release_ring_resources_806beeb0(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + DaKoopaShipForAirshipDemo::OFFSET_VPTR) as usize;
     // inferred: a virtual call always receives its receiver in `r3`; the export
     // simply lacks the prototype and prints an empty argument list.
@@ -266,8 +266,8 @@ pub unsafe fn fn_806beeb0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every call and offset is literal; the mapping of the three
 /// halfwords to the three Euler slots is inferred from the identical sequence
-/// in [`fn_80650d40`].
-pub unsafe fn fn_806bef30(actor: usize) {
+/// in [`set_big_shell_part_transform_80650d40`].
+pub unsafe fn rebuild_ring_transform_806bef30(actor: usize) {
     // unknown: 0x801C0BD0 builds an NW4R transform from the position floats.
     call_f32x3_u32(
         0x801C_0BD0,
@@ -319,10 +319,10 @@ pub unsafe fn fn_806bef30(actor: usize) {
 /// `this` must be a live actor and `+0x570..+0x620` writable.
 ///
 /// # Confidence
-/// high - the same shape as [`fn_806bff00`]; every seed address
+/// high - the same shape as [`init_ship_callback_arrays_806bff00`]; every seed address
 /// (`0x807CAE3C` = 0.0, `0x807CAE44` = 120.0, `0x807CAE48` = 4.0) and every
 /// store width (`stfs` vs `stw`) was re-read from the raw words.
-pub unsafe fn fn_806bf1c0(this: usize) {
+pub unsafe fn init_ring_callback_arrays_806bf1c0(this: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     DaKoopaShipForAirshipDemo::at(this as usize).set_unk_594(platform::read_f32(crate::platform::rel(0x807C_AE3C))); // 0.0
     DaKoopaShipForAirshipDemo::at(this as usize).set_unk_5ac(platform::read_f32(crate::platform::rel(0x807C_AE44))); // 120.0
@@ -398,7 +398,7 @@ pub unsafe fn fn_806bf1c0(this: usize) {
 /// `0x807CAE40 = -256.0`. The three trailing words are `stw` of a zeroed `r0`,
 /// which is byte-identical to the `0.0` floats written into the same block. The
 /// meaning of the third and sixth arguments is `// unknown:`.
-pub unsafe fn fn_806bf080(this: usize) -> u32 {
+pub unsafe fn reset_ring_range_block_806bf080(this: usize) -> u32 {
     let half_tan = platform::read_f32(crate::platform::rel(0x807C_AE30)) * platform::read_f32(crate::platform::rel(0x807C_AE38));
     let one = platform::read_f32(crate::platform::rel(0x807C_AE2C));
     let mut block = crate::platform::GuestLocal::new( [
@@ -471,8 +471,8 @@ pub unsafe fn da_koopa_ship_for_airship_demo_c_class_init() -> usize {
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.
 ///
 /// One of the seven byte-identical deleting-destructor wrappers in the
-/// `0x806BF4B0`..`0x806CAA70` window (see also [`fn_806c6e40`],
-/// [`fn_806c6f00`], [`fn_806c8200`], [`fn_806c8f00`], [`fn_806ca820`]).
+/// `0x806BF4B0`..`0x806CAA70` window (see also [`destroy_object_806c6e40`],
+/// [`destroy_object_806c6f00`], [`destroy_lift_balance_806c8200`], [`destroy_lift_dokan_806c8f00`], [`destroy_lift_fall_806ca820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_806BF4B0` at `0x806BF4B0` (88 bytes)
@@ -496,7 +496,7 @@ pub unsafe fn da_koopa_ship_for_airship_demo_c_class_init() -> usize {
 /// # Confidence
 /// high - the two guards (`bc 12,2` on `this == 0`, `bc 4,1` on `free <= 0` at
 /// `0x806BF4D0`/`0x806BF4E0`) and both call targets are literal.
-pub unsafe fn fn_806bf4b0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_object_806bf4b0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

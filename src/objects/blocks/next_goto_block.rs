@@ -203,7 +203,7 @@ pub unsafe fn class_init_80700ff0() -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_807016a0(object: usize, free: i32) -> usize {
+pub unsafe fn delete_goto_state_807016a0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

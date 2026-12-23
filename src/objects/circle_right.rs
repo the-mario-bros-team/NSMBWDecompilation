@@ -80,7 +80,7 @@ pub unsafe fn class_init_80676220() -> usize {
 /// # Confidence
 /// medium - the stores and both slots are literal; the dropped `this` argument
 /// of `+0xF0` and the meaning of the float are `// inferred:`.
-pub unsafe fn fn_806762a0(this: usize) {
+pub unsafe fn publish_position_record_806762a0(this: usize) {
     // An actor: its vtable is at `+0x60` (`lwz r12,0x60(r3)`).
     let value = actor_method0_f32(this, 0xF0);
     DaCircleRight::at(this).set_unk_408(DBaseActor::at(this).pos().x().to_bits());

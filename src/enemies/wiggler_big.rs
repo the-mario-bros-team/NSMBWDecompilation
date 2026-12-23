@@ -523,7 +523,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_big_hanachan_destruct(descriptor: usize
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a11270() -> u32 {
+pub unsafe fn return_data_80357bf4_80a11270() -> u32 {
     0x8035_7BF4
 }
 
@@ -550,7 +550,7 @@ pub unsafe fn fn_80a11270() -> u32 {
 /// # Confidence
 /// medium - the loop and the two dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a11360(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_big_hanachan_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;

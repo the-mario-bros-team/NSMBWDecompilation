@@ -172,8 +172,8 @@ pub unsafe fn da_mega_hammer_execute_state_move(this: usize) {
 
 /// Standard registered-state destructor (second copy).
 ///
-/// Byte-for-byte the same store/teardown shape as [`fn_806f2cd0`]; the class is
-/// the `0x768`-byte screen whose constructor is [`fn_806f52b0`].
+/// Byte-for-byte the same store/teardown shape as [`da_manta_mgr2_create_806f2cd0`]; the class is
+/// the `0x768`-byte screen whose constructor is [`construct_castle_ludwig_screen_806f52b0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806F50A0` at `0x806F50A0` (88 bytes)

@@ -34,7 +34,7 @@ use crate::game::layouts::{DaDummyDoor};
 ///
 /// # Confidence
 /// high - all three strings and every call are explicit.
-pub unsafe fn fn_80677870(actor: usize) {
+pub unsafe fn load_door_model_80677870(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x394,
@@ -87,7 +87,7 @@ pub unsafe fn fn_80677870(actor: usize) {
 /// `32.0`/`48.0` words at `0x807C9378..0x807C9384` into `+0x318..+0x324` and
 /// `+0xD0..+0xD8`, binds the track block `0x807C9350` with `0x8008C3E0`,
 /// starts it with `0x8008C330`, and reloads the model through
-/// [`fn_80677870`].
+/// [`load_door_model_80677870`].
 ///
 /// # Safety
 /// `actor` must be live and the model layout at `+0x394` must exist.
@@ -96,7 +96,7 @@ pub unsafe fn fn_80677870(actor: usize) {
 /// medium - every store and both calls are literal; the two `0x8008Cxxx`
 /// helpers are `// inferred:` to be the track binder and its start because they
 /// always appear as a pair around `+0x148`.
-pub unsafe fn fn_80677970(actor: usize) -> u32 {
+pub unsafe fn reset_door_state_80677970(actor: usize) -> u32 {
     // observed: the four constants decode to 0.0, 24.0, 32.0 and 48.0.
     DBaseActor::at(actor).scale().set_x(1.0);
     DBaseActor::at(actor).scale().set_y(1.0);
@@ -111,7 +111,7 @@ pub unsafe fn fn_80677970(actor: usize) -> u32 {
 
     abi_call3!(0x8008_C3E0, actor + DActor::OFFSET_CC, actor, crate::platform::rel(0x807C_9350u32));
     abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
-    crate::platform::in_frame(crate::platform::rel(0x8067_7870u32), || fn_80677870(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8067_7870u32), || load_door_model_80677870(actor));
     1
 }
 
@@ -143,7 +143,7 @@ pub unsafe fn fn_80677970(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every call, string and gate is literal; the roles of the two
 /// vector builders are `// inferred:` from their argument shapes.
-pub unsafe fn fn_80677a00(actor: usize) -> u32 {
+pub unsafe fn fire_door_burst_80677a00(actor: usize) -> u32 {
     let state = abi_call2!(0x8006_4F50, actor, 0);
     if state == 0 && DaDummyDoor::at(actor).unk_3f4() != 0 {
         let mut position = crate::platform::GuestLocal::new( [0f32; 3]);

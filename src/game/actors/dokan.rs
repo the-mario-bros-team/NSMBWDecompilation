@@ -795,7 +795,7 @@ pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80041F00`.
 /// - Extent: `0x80041F00..0x8004229C` (924 bytes, 231 words); one zero word
-///   follows, then [`fn_800422a0`] at `0x800422A0`.
+///   follows, then [`noop_800422a0`] at `0x800422A0`.
 /// - Table: slot 9 of the `0x80306D68` array (word `0x80306D8C`, header offset
 ///   `+0x2C`).
 /// - Observed: `stwu r1,-176(r1)`; `mflr r0`; six `stfd`/`psq_st` FPR saves
@@ -911,7 +911,7 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the word is exactly a `blr`.
-pub unsafe fn fn_800422a0() {}
+pub unsafe fn noop_800422a0() {}
 
 // ---------------------------------------------------------------------------
 // slot 3 - 0x800422B0

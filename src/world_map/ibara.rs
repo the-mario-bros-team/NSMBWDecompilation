@@ -19,7 +19,7 @@ use super::engine::*;
 /// Data table at `0x8081_A938`, indexed by `da_wm_ibara_create_model`.
 const TBL_8081A938: usize = 0x8081_A938;
 
-/// Data table at `0x8081_ABA0`, indexed by `fn_807901e0`.
+/// Data table at `0x8081_ABA0`, indexed by `create_effect_handles_807901e0`.
 const TBL_8081ABA0: usize = 0x8081_ABA0;
 
 /// `"g3d/model.brres"`
@@ -111,7 +111,7 @@ pub unsafe fn da_wm_ibara_ctor(this: usize) -> usize {
 /// # Confidence
 /// medium - the bound, stride and stores are literal; the record index at
 /// `+0x214` and the marker string are named only by address.
-pub unsafe fn fn_807900b0(this: usize) {
+pub unsafe fn bind_effect_instances_807900b0(this: usize) {
     let ibara = DaWmIbara::at(this);
     let record = crate::platform::rel(0x8081_AA40) + ibara.unk_214() as usize * 0x44;
     let mut slot = 0usize;
@@ -157,7 +157,7 @@ pub unsafe fn fn_807900b0(this: usize) {
 ///
 /// # Confidence
 /// high - the signed guard, the call and both stores are literal.
-pub unsafe fn fn_80790160(this: usize) {
+pub unsafe fn release_effect_handles_80790160(this: usize) {
     let mut slot = 0usize;
     while slot < 0x11 {
         if WmIntCell::at(this + DaWmIbara::OFFSET_UNK_21C + slot * 4).value() >= 0 {
@@ -198,7 +198,7 @@ pub unsafe fn fn_80790160(this: usize) {
 /// # Confidence
 /// medium - the table address, count and both stores are literal; the marker
 /// string role is inferred from the `-1` branch.
-pub unsafe fn fn_807901e0(this: usize) {
+pub unsafe fn create_effect_handles_807901e0(this: usize) {
     let mut slot = 0usize;
     while slot < 0x15 {
         let name = platform::read_u32(crate::platform::rel(TBL_8081ABA0) + slot * 4);
@@ -245,7 +245,7 @@ pub unsafe fn fn_807901e0(this: usize) {
 /// # Confidence
 /// high - the four literals, the class gate, both sub-type ladders and every
 /// mode value are literal in the words at `0x8078FC80..0x8078FF24`.
-pub unsafe fn fn_8078fc80(_this: usize) {
+pub unsafe fn map_pad_class_to_pointer_mode_8078fc80(_this: usize) {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(manager);
     let slot = call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF;
@@ -478,8 +478,8 @@ pub unsafe fn da_wm_ibara_create_model(actor: usize) {
 ///
 /// # Confidence
 /// high - the two queries, the equality gate, both ladders and the fallback
-/// writes are literal; the layout mirrors the adjacent `fn_8078fc80`.
-pub unsafe fn fn_8078ff30(this: usize) {
+/// writes are literal; the layout mirrors the adjacent `map_pad_class_to_pointer_mode_8078fc80`.
+pub unsafe fn map_pad_class_pair_to_pointer_mode_8078ff30(this: usize) {
     let ibara = DaWmIbara::at(this);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let slot = call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF;
@@ -586,7 +586,7 @@ pub unsafe fn da_wm_ibara_calc_model(this: usize) {
 ///
 /// With `mode == 4` and a non-zero third argument, restarts the two animation
 /// channels at rate `1.0`, rebuilds the `+0x21C` effect array through
-/// [`fn_807900b0`], and, when the animation has finished, submits a zeroed
+/// [`bind_effect_instances_807900b0`], and, when the animation has finished, submits a zeroed
 /// `0x6E` interface sound at `0x8042A27C`. The mode-`4` tail releases the effect
 /// array and sets the finished byte; every other mode sets the finished byte
 /// directly.
@@ -617,7 +617,7 @@ pub unsafe fn da_wm_ibara_calc_model(this: usize) {
 /// (`beq` keeps `mode == 4` on the release path) are literal. `0x807900B0` is
 /// entered with `this` in `r3`; the wrapper recovers `r3` through the
 /// `0x802DCD68` save helper, so it is called with an explicit `abi_call1!`.
-pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
+pub unsafe fn handle_ride_animation_event_8078fb80(this: usize, mode: i32, active: i32) {
     let demo = DWmDemoActor::at(this);
     if mode == -1 {
         return;
@@ -653,7 +653,7 @@ pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
         if abi_call2!(ANM_TEX_SRT_IS_STOP, this + 0x1E8, 0) != 0
             && abi_call1!(FANM_IS_STOP, this + 0x1B0) != 0
         {
-            crate::platform::in_frame(crate::platform::rel(0x8079_0160u32), || fn_80790160(this));
+            crate::platform::in_frame(crate::platform::rel(0x8079_0160u32), || release_effect_handles_80790160(this));
             demo.set_unk_139(1);
         }
     } else {
@@ -681,7 +681,7 @@ pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
 ///   `+0x260` id array; `cmpi cr0,5,r5,0` + `bc 12,0` is the `clip_id < 0`
 ///   break; `lfs r31,0xFFFFFD94` at `0x807D` is `120.0`; the `0x100` flag
 ///   pair is `rlwinm r0,r0,0,24,22` (clear) and `ori r0,r0,0x100` (set), the
-///   identical shape as [`fn_807603d0`].
+///   identical shape as [`update_cloud_clip_highlights_807603d0`].
 ///
 /// # Arguments
 /// * `this` - lift object: clip ids `+0x260`, source `+0x1A4`, output
@@ -700,9 +700,9 @@ pub unsafe fn fn_8078fb80(this: usize, mode: i32, active: i32) {
 ///
 /// # Confidence
 /// high - the loop bound, the id stride, the four calls and both flag arms are
-/// literal and match the translated sibling [`fn_807603d0`]; the only
+/// literal and match the translated sibling [`update_cloud_clip_highlights_807603d0`]; the only
 /// `// inferred:` item is the exact meaning of `+0x2C0`.
-pub unsafe fn fn_80790280(this: usize) {
+pub unsafe fn refresh_collision_clips_80790280(this: usize) {
     let ibara = DaWmIbara::at(this);
     let collision = platform::read_u32(0x8042_A284) as usize;
 

@@ -181,8 +181,8 @@ pub unsafe fn fn_80751b20(actor: usize) -> u32 {
 /// destructor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80750a70`] and [`water_bubble_parent_release_object`].
-pub unsafe fn fn_80751f80(object: usize, free_count: i32) -> usize {
+/// high - byte-identical to [`destroy_warp_cannon_object_80750a70`] and [`water_bubble_parent_release_object`].
+pub unsafe fn destroy_water_lift_80751f80(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free_count > 0 {

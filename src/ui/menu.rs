@@ -11030,7 +11030,7 @@ const DAT_80377DF8_B273: usize = 0x8037_7DF8;
 const FN_802B9210: usize = 0x802B_9210;
 /// `0x80378018`: runtime type-descriptor word for the pane interface.
 const TYPE_80378018_B273: u32 = 0x8037_8018;
-/// `0x80377FD8`: descriptor compared by the `fn_80172840` notify walk.
+/// `0x80377FD8`: descriptor compared by the `notify_typed_pane_children_80172840` notify walk.
 const TYPE_80377FD8_B273: u32 = 0x8037_7FD8;
 /// `0x80378028`: runtime type-descriptor word of the pane manager object.
 const TYPE_80378028_B273: u32 = 0x8037_8028;
@@ -11039,8 +11039,8 @@ const TYPE_80378028_B273: u32 = 0x8037_8028;
 /// whether `descriptor` is reachable.
 ///
 /// # Original
-/// Host-side factoring of the two identical walks in [`fn_80172840`] and
-/// [`fn_801723c0`]: the slot result is compared with the wanted word, then the
+/// Host-side factoring of the two identical walks in [`notify_typed_pane_children_80172840`] and
+/// [`clone_pane_node_list_801723c0`]: the slot result is compared with the wanted word, then the
 /// word at its `+0x00` is followed until it is zero.
 ///
 /// # Safety
@@ -11065,7 +11065,7 @@ unsafe fn type_chain_contains_b273(obj: usize, descriptor: u32) -> bool {
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the `+0x48` pane hit-test call in
-/// [`fn_80171e10`], which loads `f30`/`f31` into `f1`/`f2` and five words into
+/// [`forward_pane_hit_test_80171e10`], which loads `f30`/`f31` into `f1`/`f2` and five words into
 /// `r4..r8` before the `bcctrl`.
 ///
 /// # Safety
@@ -11093,7 +11093,7 @@ unsafe fn call_f32x2_u32x6(
 ///
 /// # Original
 /// Host-side factoring of the two identical 0x30-byte initialisations inside
-/// [`fn_801723c0`] (`0x8017243C..0x8017246C` and `0x801724A0..0x801724CC`).
+/// [`clone_pane_node_list_801723c0`] (`0x8017243C..0x8017246C` and `0x801724A0..0x801724CC`).
 ///
 /// # Safety
 /// `node` must be 0x30 writable bytes; `0x80377DF8` must be readable.
@@ -11137,7 +11137,7 @@ unsafe fn init_component_b273(node: usize) {
 /// # Confidence
 /// medium - the loop, lookup and slot are literal; the child role is inferred
 /// from the list shape and the sibling slot 4.
-pub unsafe fn fn_80171bc0(this: usize) {
+pub unsafe fn dispatch_pane_children_0c_80171bc0(this: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11152,7 +11152,7 @@ pub unsafe fn fn_80171bc0(this: usize) {
 
 /// Slot 4 of `0x80329D78`: dispatches virtual `+0x18` on every child.
 ///
-/// Identical to [`fn_80171bc0`] except for the virtual slot (`+0x18`).
+/// Identical to [`dispatch_pane_children_0c_80171bc0`] except for the virtual slot (`+0x18`).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x80172080`.
@@ -11168,11 +11168,11 @@ pub unsafe fn fn_80171bc0(this: usize) {
 /// One indirect call per child.
 ///
 /// # Safety
-/// Same requirements as [`fn_80171bc0`].
+/// Same requirements as [`dispatch_pane_children_0c_80171bc0`].
 ///
 /// # Confidence
 /// medium - the slot is literal; the child role is inferred.
-pub unsafe fn fn_80172080(this: usize) {
+pub unsafe fn dispatch_pane_children_18_80172080(this: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11219,7 +11219,7 @@ pub unsafe fn fn_80172080(this: usize) {
 ///
 /// # Confidence
 /// high - the install words, list calls and release guard are literal.
-pub unsafe fn fn_80172190(this: usize, flags: u32) -> usize {
+pub unsafe fn destroy_pane_manager_80172190(this: usize, flags: u32) -> usize {
     let pane_manager = HbmGuiPaneManager::at(this);
     if this == 0 {
         return this;
@@ -11293,7 +11293,7 @@ pub unsafe fn fn_80172190(this: usize, flags: u32) -> usize {
 /// # Confidence
 /// medium - the calls and stores are literal; the key/owner roles are inferred
 /// from the sibling accessors.
-pub unsafe fn fn_80171c60(this: usize, child: usize) {
+pub unsafe fn add_pane_child_80171c60(this: usize, child: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let key = platform::call1(vtable_method(child, 0, 0x20), p32(child));
     platform::call2(vtable_method(child, 0, 0x54), p32(child), p32(this));
@@ -11338,7 +11338,7 @@ pub unsafe fn fn_80171c60(this: usize, child: usize) {
 ///
 /// # Confidence
 /// high - the comparison, unlink and release paths are literal.
-pub unsafe fn fn_80171d40(this: usize, target: usize) {
+pub unsafe fn remove_pane_child_80171d40(this: usize, target: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let mut node = ut_list_get_next((this + 8) as *const u8, core::ptr::null()) as usize;
     while node != 0 {
@@ -11394,7 +11394,7 @@ pub unsafe fn fn_80171d40(this: usize, target: usize) {
 /// # Confidence
 /// medium - the register flow is literal; the hit-test and out-parameter roles
 /// are inferred from the neighbouring slot shapes.
-pub unsafe fn fn_80171e10(
+pub unsafe fn forward_pane_hit_test_80171e10(
     this: usize,
     arg1: u32,
     arg2: u32,
@@ -11484,7 +11484,7 @@ pub unsafe fn fn_80171e10(
 ///
 /// # Confidence
 /// high - loop, lookup and slot are literal.
-pub unsafe fn fn_80172100(this: usize, value: u32) {
+pub unsafe fn dispatch_pane_children_50_80172100(this: usize, value: u32) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11521,7 +11521,7 @@ pub unsafe fn fn_80172100(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - comparison, result load and miss value are literal.
-pub unsafe fn fn_801727c0(this: usize, key: u32) -> u32 {
+pub unsafe fn find_pane_entry_by_key_801727c0(this: usize, key: u32) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11564,7 +11564,7 @@ pub unsafe fn fn_801727c0(this: usize, key: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the chain walk and slot are literal; the notify role is inferred.
-pub unsafe fn fn_80172840(this: usize, value: u32) {
+pub unsafe fn notify_typed_pane_children_80172840(this: usize, value: u32) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11615,7 +11615,7 @@ pub unsafe fn fn_80172840(this: usize, value: u32) {
 /// # Confidence
 /// medium - the allocation, store and call sequence is literal; the clone role
 /// and the two type tests are inferred.
-pub unsafe fn fn_801723c0(this: usize, list: usize) {
+pub unsafe fn clone_pane_node_list_801723c0(this: usize, list: usize) {
     let list_fields = UirMenuList::at(list);
     let pane_manager = HbmGuiPaneManager::at(this);
     let sentinel = list + 4;
@@ -11688,7 +11688,7 @@ pub unsafe fn fn_801723c0(this: usize, list: usize) {
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172df0(_this: usize) {}
+pub unsafe fn noop_80172df0(_this: usize) {}
 
 /// Slot 3 of `0x80329D78`: empty virtual member.
 ///
@@ -11702,7 +11702,7 @@ pub unsafe fn fn_80172df0(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172de0(_this: usize) {}
+pub unsafe fn noop_80172de0(_this: usize) {}
 
 /// Slot 9 of `0x80329D78`: virtual predicate that always returns zero.
 ///
@@ -11717,7 +11717,7 @@ pub unsafe fn fn_80172de0(_this: usize) {}
 ///
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80172e80(_this: usize) -> u32 {
+pub unsafe fn return_0_80172e80(_this: usize) -> u32 {
     0
 }
 
@@ -11774,7 +11774,7 @@ pub unsafe fn fn_80171a90(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the store, guard and tail dispatch are literal.
-pub unsafe fn fn_80172e40(this: usize, object: usize) -> u32 {
+pub unsafe fn set_manager_object_owner_80172e40(this: usize, object: usize) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
     pane_manager.set_unk_4(p32(object));
     if object == 0 {
@@ -11806,7 +11806,7 @@ pub unsafe fn fn_80172e40(this: usize, object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two loads, addend and slot are literal.
-pub unsafe fn fn_801723a0(this: usize, arg: usize) -> u32 {
+pub unsafe fn forward_inner_pane_5c_801723a0(this: usize, arg: usize) -> u32 {
     let arg_fields = UirMenuArg::at(arg);
     let inner = arg_fields.unk_10() as usize;
     platform::call2(
@@ -11833,11 +11833,11 @@ pub unsafe fn fn_801723a0(this: usize, arg: usize) -> u32 {
 /// The forwarded `+0x60` result.
 ///
 /// # Safety
-/// Same requirements as [`fn_801723a0`].
+/// Same requirements as [`forward_inner_pane_5c_801723a0`].
 ///
 /// # Confidence
 /// high - the two loads, addend and slot are literal.
-pub unsafe fn fn_80172680(this: usize, arg: usize) -> u32 {
+pub unsafe fn forward_inner_pane_60_80172680(this: usize, arg: usize) -> u32 {
     let arg_fields = UirMenuArg::at(arg);
     let inner = arg_fields.unk_10() as usize;
     platform::call2(
@@ -11864,7 +11864,7 @@ pub unsafe fn fn_80172680(this: usize, arg: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_80172a40(this: usize) -> u32 {
+pub unsafe fn get_unk_24_80172a40(this: usize) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
     pane_manager.unk_24()
 }
@@ -11907,7 +11907,7 @@ pub unsafe fn fn_80172a40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop, both release paths and the calls are literal.
-pub unsafe fn fn_801726a0(this: usize, list: usize) {
+pub unsafe fn remove_pane_entries_from_list_801726a0(this: usize, list: usize) {
     let list_fields = UirMenuList::at(list);
     let pane_manager = HbmGuiPaneManager::at(this);
     let sentinel = list + 4;
@@ -11968,7 +11968,7 @@ pub unsafe fn fn_801726a0(this: usize, list: usize) {
 // so PaneComponent derives from both, matching the two base tables the clone
 // body initialises.
 //
-// Install site: `0x801723F0` inside `fn_801723c0` (slot 21 of `0x80329D78`):
+// Install site: `0x801723F0` inside `clone_pane_node_list_801723c0` (slot 21 of `0x80329D78`):
 // `lis r25,0x8033` / `addi r25,r25,-25400` (= `0x8032_9CC8`) / `stw r25,0(r3)`,
 // i.e. the clone body stamps the header onto every new 0x30-byte component.
 // No other `lis`/`addi` pair or raw data word materialises the header.
@@ -11980,7 +11980,7 @@ const FN_80171680_A274: usize = 0x8017_1680;
 ///
 /// # Original
 /// Host-side shim; no binary address of its own. Mirrors the four calls in
-/// [`fn_80172a50`], each of which sets `r3 = 8`, `r4 = &colour` and `f1..f5`
+/// [`draw_component_frame_quads_80172a50`], each of which sets `r3 = 8`, `r4 = &colour` and `f1..f5`
 /// before `bl 0x80171680`. The existing [`gui_draw_line`] body only models the
 /// `r3`/`r4` GX-state half of the callee, so this shim keeps the five floats
 /// visible instead of silently dropping them.
@@ -12012,7 +12012,7 @@ unsafe fn draw_quad_a274(colour: u32, f1: f32, f2: f32, f3: f32, f4: f32, f5: f3
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172070(_this: usize) {}
+pub unsafe fn noop_80172070(_this: usize) {}
 
 /// Slot 4 of `0x80329CD0`: draws the four-quad frame of the component.
 ///
@@ -12050,7 +12050,7 @@ pub unsafe fn fn_80172070(_this: usize) {}
 /// # Confidence
 /// high - every load, the colour switch and all four call groups are literal;
 /// the four float sets were folded from the `fmuls`/`fadds`/`fsubs` pairs.
-pub unsafe fn fn_80172a50(this: usize) {
+pub unsafe fn draw_component_frame_quads_80172a50(this: usize) {
     let component = HbmGuiPaneComponent::at(this);
     let owner = component.unk_28() as usize;
     if platform::call1(vtable_method(owner, 0, 0x50), p32(owner)) == 0 {
@@ -12135,7 +12135,7 @@ pub unsafe fn homebutton_gui_pane_component_dt(this: usize, flags: u32) -> usize
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_80171ac0(this: usize) -> u32 {
+pub unsafe fn get_unk_20_80171ac0(this: usize) -> u32 {
     let component = HbmGuiPaneComponent::at(this);
     component.unk_20()
 }
@@ -12218,7 +12218,7 @@ pub unsafe fn fn_80171ad0(this: usize, index: u32, value: u8) {
 ///
 /// # Confidence
 /// high - the guard, three copies and flag store are literal.
-pub unsafe fn fn_80171fd0(this: usize, _flags: u32, vec: usize) {
+pub unsafe fn copy_component_vector_80171fd0(this: usize, _flags: u32, vec: usize) {
     let vec_view = UtVec3::at(vec);
     let component = HbmGuiPaneComponent::at(this);
     if component.unk_1c() == 0 {
@@ -12247,7 +12247,7 @@ pub unsafe fn fn_80171fd0(this: usize, _flags: u32, vec: usize) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_80172e10(this: usize, value: u32) {
+pub unsafe fn set_unk_1c_80172e10(this: usize, value: u32) {
     let component = HbmGuiPaneComponent::at(this);
     component.set_unk_1c(value);
 }
@@ -12256,7 +12256,7 @@ pub unsafe fn fn_80172e10(this: usize, value: u32) {
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the `+0x5C` and `+0x38` calls in
-/// [`fn_80171850`], which load `f1`/`f2` from `f30`/`f31` and pass `r3 = this`
+/// [`drive_component_animation_80171850`], which load `f1`/`f2` from `f30`/`f31` and pass `r3 = this`
 /// before `bcctrl 20,0l`.
 ///
 /// # Safety
@@ -12316,7 +12316,7 @@ unsafe fn call_f32x2_a274(addr: usize, this: usize, f1: f32, f2: f32) -> u32 {
 ///
 /// # Confidence
 /// high - every branch, mode value and call is literal.
-pub unsafe fn fn_80171850(
+pub unsafe fn drive_component_animation_80171850(
     this: usize,
     index: u32,
     _arg3: u32,
@@ -12407,7 +12407,7 @@ pub unsafe fn fn_80171850(
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80171ae0(_this: usize) {}
+pub unsafe fn noop_80171ae0(_this: usize) {}
 
 /// Slot 10 of `0x80329CD0`: empty virtual member.
 ///
@@ -12421,7 +12421,7 @@ pub unsafe fn fn_80171ae0(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80171af0(_this: usize) {}
+pub unsafe fn noop_80171af0(_this: usize) {}
 
 /// Slot 11 of `0x80329CD0`: empty virtual member.
 ///
@@ -12434,7 +12434,7 @@ pub unsafe fn fn_80171af0(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172e20(_this: usize) {}
+pub unsafe fn noop_80172e20(_this: usize) {}
 
 /// Slot 12 of `0x80329CD0`: empty virtual member.
 ///
@@ -12448,7 +12448,7 @@ pub unsafe fn fn_80172e20(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80171a80(_this: usize) {}
+pub unsafe fn noop_80171a80(_this: usize) {}
 
 /// Slot 15 of `0x80329CD0`: virtual predicate that always returns zero.
 ///
@@ -12464,7 +12464,7 @@ pub unsafe fn fn_80171a80(_this: usize) {}
 ///
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80172e00(_this: usize) -> u32 {
+pub unsafe fn return_0_80172e00(_this: usize) -> u32 {
     0
 }
 
@@ -12485,7 +12485,7 @@ pub unsafe fn fn_80172e00(_this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single byte load.
-pub unsafe fn fn_80171fc0(this: usize) -> u8 {
+pub unsafe fn get_unk_24_80171fc0(this: usize) -> u8 {
     let component = HbmGuiPaneComponent::at(this);
     component.unk_24()
 }
@@ -12509,7 +12509,7 @@ pub unsafe fn fn_80171fc0(this: usize) -> u8 {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_80171d30(this: usize, value: u32) {
+pub unsafe fn set_unk_28_80171d30(this: usize, value: u32) {
     let component = HbmGuiPaneComponent::at(this);
     component.set_unk_28(value);
 }
@@ -12546,7 +12546,7 @@ pub unsafe fn fn_80171d30(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the tail call are literal.
-pub unsafe fn fn_80172d00(this: usize) -> u32 {
+pub unsafe fn check_component_visible_chain_80172d00(this: usize) -> u32 {
     let component = HbmGuiPaneComponent::at(this);
     let mut node = component.unk_2c() as usize;
     for _ in 0..5 {
@@ -12578,7 +12578,7 @@ pub unsafe fn fn_80172d00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_80172e30(this: usize) -> u32 {
+pub unsafe fn get_unk_2c_80172e30(this: usize) -> u32 {
     let component = HbmGuiPaneComponent::at(this);
     component.unk_2c()
 }
@@ -12628,7 +12628,7 @@ pub unsafe fn fn_80172e30(this: usize) -> u32 {
 /// otherwise through `0x802B9280`), and finally releases `this` when `flags` is
 /// greater than zero. Returns `this` in every path.
 ///
-/// This is the base half of [`fn_80172190`]; the derived destructor calls the
+/// This is the base half of [`destroy_pane_manager_80172190`]; the derived destructor calls the
 /// same two stores and the same `+8` drain inline because it must also retire
 /// the derived `+0x18` list first.
 ///
@@ -12664,7 +12664,7 @@ pub unsafe fn fn_80172e30(this: usize) -> u32 {
 /// # Confidence
 /// high - the install words, both release paths and the flag guard are
 /// literal.
-pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
+pub unsafe fn destroy_pane_manager_base_80171b00(this: usize, flags: u32) -> usize {
     let component = HbmGuiPaneComponent::at(this);
     if this == 0 {
         return this;
@@ -12704,7 +12704,7 @@ pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
 // "homebutton::gui::Interface", 0}. So Component derives from Interface only,
 // the same two-word record shape `PaneComponent` uses for its bases.
 //
-// Install: `0x801723EC` inside [`fn_801723c0`] (`lis r23,0x8033` at
+// Install: `0x801723EC` inside [`clone_pane_node_list_801723c0`] (`lis r23,0x8033` at
 // `0x801723D4` / `addi r23,r23,-24960` at `0x801723EC`); both allocation paths
 // store it at `+0x00` (`0x80172444`, `0x801724A4`). No other text instruction
 // pair and no raw data word materialises `0x80329E80`.
@@ -12712,7 +12712,7 @@ pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
 // Sharing: 18 of the 21 slots name bodies the `PaneComponent` run
 // (`0x80329CD0`) already owns, and slots 0 and 3 also belong to the
 // `PaneManager`/`Manager` runs. Only slots 4, 5 and 20 are in no other table.
-// Slots 5 (`component_dt`) and 16 (`fn_80171850`) are the only prologue-shaped
+// Slots 5 (`component_dt`) and 16 (`drive_component_animation_80171850`) are the only prologue-shaped
 // targets and both are already translated, so this lane adds the two remaining
 // uncovered leaves instead of redefining any shared body.
 
@@ -12729,7 +12729,7 @@ pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_801720f0(_this: usize) {}
+pub unsafe fn noop_801720f0(_this: usize) {}
 
 /// Slot 20 of `0x80329E88`: virtual predicate that always returns one.
 ///
@@ -12747,7 +12747,7 @@ pub unsafe fn fn_801720f0(_this: usize) {}
 ///
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80171a60(_this: usize) -> u32 {
+pub unsafe fn return_1_80171a60(_this: usize) -> u32 {
     1
 }
 // ===========================================================================
@@ -12798,7 +12798,7 @@ pub unsafe fn fn_80171a60(_this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the call and the return are literal, and the table slot
 /// proves the destructor role.
-pub unsafe fn fn_80170940(this: usize, release: i32) -> usize {
+pub unsafe fn destroy_grid_palette_80170940(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -12842,7 +12842,7 @@ pub unsafe fn fn_80170940(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - the guard, the call and the return are literal, and the vtable slot
 /// proves the destructor role.
-pub unsafe fn fn_80171590(this: usize, release: i32) -> usize {
+pub unsafe fn destroy_dialog_pane_list_80171590(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(0x802B_9280, this as u32);
     }

@@ -241,7 +241,7 @@ pub unsafe fn da_wm_pakkun_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - all three tables, masks and flags are literal.
-pub unsafe fn fn_80793470(this: usize) {
+pub unsafe fn bind_walk_model_table_80793470(this: usize) {
     let fbase = FBase::at(this);
     match fbase.params() & 0xF {
         0 => {
@@ -312,7 +312,7 @@ pub unsafe fn d_model_play_base_do_walk(this: usize) -> i32 {
 /// # Confidence
 /// medium - both stores are literal; `0x800F84C0` is printed with no
 /// arguments, so its role is inferred.
-pub unsafe fn fn_80793630(this: usize) {
+pub unsafe fn reset_walk_anim_counters_80793630(this: usize) {
     let pakkun = DaWmPakkun::at(this);
     platform::call1(0x800F_84C0, this as u32);
     pakkun.set_unk_6c8(1);
@@ -366,7 +366,7 @@ pub unsafe fn fn_807939d0() -> f32 {
 /// # Confidence
 /// medium - the calls, slots and constants are literal; the virtual slot
 /// meaning is inferred from the surrounding pair of rate writes.
-pub unsafe fn fn_807939e0(this: usize) {
+pub unsafe fn rebuild_animation_objects_807939e0(this: usize) {
     let pakkun = DaWmPakkun::at(this);
     abi_call2!(BMDL_REMOVE_ANM, pakkun.model_addr(), 0);
     vmethod1(this + 0x70C, 0x18, (this + 0x784) as u32);
@@ -398,7 +398,7 @@ pub unsafe fn fn_807939e0(this: usize) {
 /// # Confidence
 /// medium - every call and store is literal; the `0x8023A0B0` clip source at
 /// `+0x864` is inferred from the neighbouring loader bodies.
-pub unsafe fn fn_80793a60(this: usize) -> bool {
+pub unsafe fn copy_finished_anim_to_follow_slot_80793a60(this: usize) -> bool {
     let pakkun = DaWmPakkun::at(this);
     let finished = abi_call1!(FANM_IS_STOP, this + 0x784);
     if finished != 0 {
@@ -449,7 +449,7 @@ pub unsafe fn fn_80793a60(this: usize) -> bool {
 /// # Confidence
 /// high - the zero test, the `rlwinm r0,r0,0,28,31` mask and the two calls are
 /// the whole body.
-pub unsafe fn fn_80793bc0(kind: u32) {
+pub unsafe fn find_chain_actor_by_kind_80793bc0(kind: u32) {
     let mut node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, 0u32) as usize;
     while node != 0 && kind != (Rec80793bc0Node::at(node).unk_4() & 0xF) {
         node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, node) as usize;

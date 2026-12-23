@@ -15,16 +15,16 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmPakkunHead, FBase};
 use super::engine::*;
 
-/// Data table at `0x807D_0038`, indexed by `fn_807948a0`.
+/// Data table at `0x807D_0038`, indexed by `arm_placement_timer_if_cleared_807948a0`.
 const TBL_807D0038: usize = 0x807D_0038;
 
 /// Data table at `0x807D_004C`, indexed by `da_wm_pakkun_head_create_model`.
 const TBL_807D004C: usize = 0x807D_004C;
 
-/// Data table at `0x8081_B4D4`, indexed by `fn_807948a0`.
+/// Data table at `0x8081_B4D4`, indexed by `arm_placement_timer_if_cleared_807948a0`.
 const TBL_8081B4D4: usize = 0x8081_B4D4;
 
-/// Data table at `0x8081_B504`, indexed by `fn_807948a0`.
+/// Data table at `0x8081_B504`, indexed by `arm_placement_timer_if_cleared_807948a0`.
 const TBL_8081B504: usize = 0x8081_B504;
 
 /// Data table at `0x8081_B564`, indexed by `da_wm_pakkun_head_create_model`.
@@ -33,7 +33,7 @@ const TBL_8081B564: usize = 0x8081_B564;
 /// Data table at `0x8081_B584`, indexed by `da_wm_pakkun_head_create_model`.
 const TBL_8081B584: usize = 0x8081_B584;
 
-/// Data table at `0x8081_B5BC`, indexed by `fn_80794630`.
+/// Data table at `0x8081_B5BC`, indexed by `apply_placement_offset_80794630`.
 const TBL_8081B5BC: usize = 0x8081_B5BC;
 
 /// `"cobTsuta"`
@@ -338,7 +338,7 @@ pub unsafe fn da_wm_pakkun_head_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the four receivers and their slots are literal.
-pub unsafe fn fn_80794400(this: usize) {
+pub unsafe fn reset_vine_animations_80794400(this: usize) {
     vmethod0(this + 0x1AC, 0x1C);
     vmethod0(this + 0x22C, 0x14);
     vmethod0(this + 0x29C, 0x14);
@@ -437,10 +437,10 @@ pub unsafe fn da_wm_pakkun_head_calc_model(this: usize, iface: usize) {
 /// medium - the stores and three calls are literal; Ghidra prints the first
 /// call `0x80794630` without its argument, which its own export proves is the
 /// object, so it is re-supplied here.
-pub unsafe fn fn_80794540(this: usize) {
+pub unsafe fn init_vine_actor_80794540(this: usize) {
     let body = DBaseActor::at(this);
     // observed: the call prints no arguments; 0x80794630's export takes `this`.
-    crate::platform::in_frame(crate::platform::rel(0x8079_4630u32), || fn_80794630(this));
+    crate::platform::in_frame(crate::platform::rel(0x8079_4630u32), || apply_placement_offset_80794630(this));
     // unknown: 0x807946D0 rebuilds the panes from the class tables.
     abi_call1!(crate::platform::rel(0x8079_46D0), this);
     let colour = platform::read_u32(crate::platform::rel(0x8081_B4EC));
@@ -479,7 +479,7 @@ pub unsafe fn fn_80794540(this: usize) {
 /// medium - the index, stride and three component offsets are literal; the
 /// float type of the table entries is inferred from the float addition, and the
 /// row stride 0x1C is confirmed by `0x807948A0` reading the same table.
-pub unsafe fn fn_80794630(this: usize) {
+pub unsafe fn apply_placement_offset_80794630(this: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize;
@@ -527,7 +527,7 @@ pub unsafe fn fn_80794630(this: usize) {
 /// # Confidence
 /// medium - the index, stride and both query branches are literal; the role of
 /// the flag byte and of the two course queries is inferred from their use.
-pub unsafe fn fn_807948a0(actor: usize) {
+pub unsafe fn arm_placement_timer_if_cleared_807948a0(actor: usize) {
     let pakkun_head = DaWmPakkunHead::at(actor);
     let fbase = FBase::at(actor);
     let variant = (fbase.params() & 0xFF) as usize;
@@ -567,7 +567,7 @@ pub unsafe fn fn_807948a0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `0` to `+0x32C`; the sibling `fn_80794540` writes the same field
+/// Writes `0` to `+0x32C`; the sibling `init_vine_actor_80794540` writes the same field
 /// after its placement pass.
 ///
 /// # Safety
@@ -575,7 +575,7 @@ pub unsafe fn fn_807948a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single store is literal.
-pub unsafe fn fn_80794590(this: usize) {
+pub unsafe fn set_unk_32c_80794590(this: usize) {
     let pakkun_head = DaWmPakkunHead::at(this);
     pakkun_head.set_unk_32c(0);
 }
@@ -607,7 +607,7 @@ pub unsafe fn fn_80794590(this: usize) {
 /// # Confidence
 /// medium - both guards and the return value are literal; the callee contract
 /// is not described by this REL.
-pub unsafe fn fn_80793e50(this: usize, count: i32) -> usize {
+pub unsafe fn free_buffer_bulk_80793e50(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         // unknown: 0x802B9280 processes `count` items starting at `this`.
         abi_call2!(0x802B_9280, this, count);
@@ -684,7 +684,7 @@ pub unsafe fn fn_80794c00(this: usize) -> f32 {
 /// medium - the five arms, the record table and all constants are literal; the
 /// only softness is that the record `+0x1C` fade halfword aliases the next
 /// row's first word (all three read `30`).
-pub unsafe fn fn_80794980(this: usize) {
+pub unsafe fn advance_growth_scale_80794980(this: usize) {
     let pakkun_head = DaWmPakkunHead::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -736,7 +736,7 @@ pub unsafe fn fn_80794980(this: usize) {
                     let t = (fade - left) as f32 / fade as f32;
                     let scale = platform::read_f32(row + 0x10);
                     call_f32_u32(BANM_SET_RATE, (1.0 - t) * scale, (this + 0x22C) as u32);
-                    let target = fn_80794bf0(this);
+                    let target = get_growth_height_80794bf0(this);
                     call_f32_u32(
                         BANM_SET_RATE,
                         (1.0 - t) * scale + t * target,
@@ -748,7 +748,7 @@ pub unsafe fn fn_80794980(this: usize) {
         4 => {
             // 0x807D0058 is 0.0f.
             call_f32_u32(BANM_SET_RATE, 0.0, (this + 0x22C) as u32);
-            let value = fn_80794bf0(this);
+            let value = get_growth_height_80794bf0(this);
             call_f32_u32(BANM_SET_RATE, value, (this + 0x29C) as u32);
             actor_method0(this, 0x68);
         }
@@ -790,7 +790,7 @@ pub unsafe fn fn_80794980(this: usize) {
 ///
 /// # Confidence
 /// high - the two loads and the tail call are the whole body.
-pub unsafe fn fn_80794bf0(this: usize) -> f32 {
+pub unsafe fn get_growth_height_80794bf0(this: usize) -> f32 {
     let pakkun_head = DaWmPakkunHead::at(this);
     call_u32_f32_ret_f32(
         D_WM_BGM_SYNC_GET_ANM_RATE,
@@ -804,7 +804,7 @@ pub unsafe fn fn_80794bf0(this: usize) -> f32 {
 /// The low byte of `+0x04` selects a record index. The class name from
 /// `0x8081B4D4[index]` is resolved through `0x800F9530` and the per-class flag
 /// byte `0x807D0038[index]` picks one of the two course-query pairs. On a hit
-/// the ramp mean [`fn_80794c00`] and the growth height [`fn_80794bf0`] replace
+/// the ramp mean [`fn_80794c00`] and the growth height [`get_growth_height_80794bf0`] replace
 /// the default `0.0` (the word at `0x807D0058`).
 ///
 /// # Original
@@ -835,7 +835,7 @@ pub unsafe fn fn_80794bf0(this: usize) -> f32 {
 /// tables, the two query pairs and the five pane writes were checked against
 /// the raw words; Ghidra's `ldexpf`/`unaff_GQR0` noise is absent from the
 /// machine code (the two `psq_st` pairs are plain `f32` spills).
-pub unsafe fn fn_807946d0(this: usize) {
+pub unsafe fn rebuild_vine_panes_807946d0(this: usize) {
     let pakkun_head = DaWmPakkunHead::at(this);
     let fbase = FBase::at(this);
     let variant = (fbase.params() & 0xFF) as usize;
@@ -854,14 +854,14 @@ pub unsafe fn fn_807946d0(this: usize) {
             && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, info.unk_44()) == 0
         {
             ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
-            growth = fn_80794bf0(this);
+            growth = get_growth_height_80794bf0(this);
         }
     } else if kind == 0
         && abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, player, name) != 0
         && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, info.unk_44()) == 0
     {
         ramp = crate::platform::in_frame(crate::platform::rel(0x8079_4C00u32), || fn_80794c00(this));
-        growth = fn_80794bf0(this);
+        growth = get_growth_height_80794bf0(this);
     }
 
     call_f32_u32(FANM_SET_FRAME, ramp, (this + 0x264) as u32);

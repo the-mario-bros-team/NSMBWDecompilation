@@ -81,7 +81,7 @@ pub unsafe fn class_init_806af8c0() -> usize {
 /// # Confidence
 /// high - both strings, the table and the binding are explicit; the meaning
 /// of each variant index is `// inferred:`.
-pub unsafe fn fn_806af930(actor: usize, variant: usize) {
+pub unsafe fn load_katamukiyuka_model_806af930(actor: usize, variant: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -138,7 +138,7 @@ pub unsafe fn fn_806af930(actor: usize, variant: usize) {
 /// # Confidence
 /// high - the list id, the tag offset and the loop are literal; only the
 /// profile meaning is `// inferred:`.
-pub unsafe fn fn_806af9f0(tag: u32) -> usize {
+pub unsafe fn find_tagged_actor_806af9f0(tag: u32) -> usize {
     let mut actor = 0usize;
     loop {
         actor = abi_call2!(0x8016_2D50, 0x1A3, actor) as usize;
@@ -173,7 +173,7 @@ pub unsafe fn fn_806af9f0(tag: u32) -> usize {
 /// # Confidence
 /// high - the list id, the tag offset and the loop are literal; only the
 /// profile meaning is `// inferred:`.
-pub unsafe fn fn_806afa50(tag: u32) -> usize {
+pub unsafe fn find_tagged_actor_806afa50(tag: u32) -> usize {
     let mut actor = 0usize;
     loop {
         actor = abi_call2!(0x8016_2D50, 0x1A4, actor) as usize;
@@ -198,7 +198,7 @@ pub unsafe fn fn_806afa50(tag: u32) -> usize {
 ///
 /// # Returns
 /// The first match from either list, or `0`. The C declares `void` but the
-/// caller [`fn_806afb70`] consumes the result, so the value is returned here.
+/// caller [`adopt_tagged_target_806afb70`] consumes the result, so the value is returned here.
 ///
 /// # Side effects
 /// None besides the list walks.
@@ -209,10 +209,10 @@ pub unsafe fn fn_806afa50(tag: u32) -> usize {
 /// # Confidence
 /// medium - the two calls and the short-circuit are literal; the `void`
 /// prototype is Ghidra losing the r3 result, as the caller shows.
-pub unsafe fn fn_806afab0(tag: u32) -> usize {
-    let found = crate::platform::in_frame(crate::platform::rel(0x806A_F9F0u32), || fn_806af9f0(tag));
+pub unsafe fn find_tagged_actor_any_806afab0(tag: u32) -> usize {
+    let found = crate::platform::in_frame(crate::platform::rel(0x806A_F9F0u32), || find_tagged_actor_806af9f0(tag));
     if found == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806A_FA50u32), || fn_806afa50(tag))
+        crate::platform::in_frame(crate::platform::rel(0x806A_FA50u32), || find_tagged_actor_806afa50(tag))
     } else {
         found
     }
@@ -240,7 +240,7 @@ pub unsafe fn fn_806afab0(tag: u32) -> usize {
 ///
 /// # Confidence
 /// high - the single load and store are literal.
-pub unsafe fn fn_806afaf0(this: usize, source: usize) {
+pub unsafe fn call_at_806afaf0(this: usize, source: usize) {
     DaKatamukiyuka::at(this).set_unk_430(ActUnk806af8c0Source::at(source).unk_0());
 }
 
@@ -266,7 +266,7 @@ pub unsafe fn fn_806afaf0(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the offset and the single store are literal.
-pub unsafe fn fn_806afb00(this: usize, other: usize) {
+pub unsafe fn call_at_806afb00(this: usize, other: usize) {
     DBaseActor::at(this).angle().set_z(((DBaseActor::at(other).angle().z() as u16).wrapping_add(0x4000)) as i16);
 }
 
@@ -284,7 +284,7 @@ pub unsafe fn fn_806afb00(this: usize, other: usize) {
 /// The live actor behind `+0x430`, or `0` when it is stale.
 ///
 /// # Side effects
-/// When found, calls [`fn_806afb00`] to copy its heading.
+/// When found, calls [`call_at_806afb00`] to copy its heading.
 ///
 /// # Safety
 /// `+0x430` must hold zero or a pointer `0x80162D00` accepts.
@@ -294,7 +294,7 @@ pub unsafe fn fn_806afb00(this: usize, other: usize) {
 pub unsafe fn fn_806afb10(this: usize) -> usize {
     let target = abi_call1!(0x8016_2D00, DaKatamukiyuka::at(this).unk_430()) as usize;
     if target != 0 {
-        fn_806afb00(this, target);
+        call_at_806afb00(this, target);
     }
     target
 }
@@ -308,13 +308,13 @@ pub unsafe fn fn_806afb10(this: usize) -> usize {
 ///
 /// # Arguments
 /// * `this` - live actor; target slot `+0x430`.
-/// * `tag` - tag byte forwarded to [`fn_806afab0`].
+/// * `tag` - tag byte forwarded to [`find_tagged_actor_any_806afab0`].
 ///
 /// # Returns
 /// The adopted actor, or `0`.
 ///
 /// # Side effects
-/// Stores the pointer, copies the heading with [`fn_806afb00`] and dispatches
+/// Stores the pointer, copies the heading with [`call_at_806afb00`] and dispatches
 /// the `+0x394` interface with descriptor `0x8082BEC8`.
 ///
 /// # Safety
@@ -322,11 +322,11 @@ pub unsafe fn fn_806afb10(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the three calls and the state descriptor are literal.
-pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
-    let target = crate::platform::in_frame(crate::platform::rel(0x806A_FAB0u32), || fn_806afab0(tag));
+pub unsafe fn adopt_tagged_target_806afb70(this: usize, tag: u32) -> usize {
+    let target = crate::platform::in_frame(crate::platform::rel(0x806A_FAB0u32), || find_tagged_actor_any_806afab0(tag));
     if target != 0 {
-        fn_806afaf0(this, target);
-        fn_806afb00(this, target);
+        call_at_806afaf0(this, target);
+        call_at_806afb00(this, target);
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_BEC8));
     }
     target
@@ -357,7 +357,7 @@ pub unsafe fn fn_806afb70(this: usize, tag: u32) -> usize {
 /// # Confidence
 /// medium - both branches are literal; the two virtual slots and
 /// `0x80064D10` are `// inferred:` release/advance hooks.
-pub unsafe fn fn_806afd00(this: usize) -> u32 {
+pub unsafe fn update_follow_state_806afd00(this: usize) -> u32 {
     let target = DaKatamukiyuka::at(this).unk_430();
     if target == 0 || crate::platform::in_frame(crate::platform::rel(0x806A_FB10u32), || fn_806afb10(this)) != 0 {
         vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);

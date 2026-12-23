@@ -25,7 +25,7 @@ use crate::game::layouts::DBase;
 /// The new object, or `0` when the allocator fails.
 ///
 /// # Side effects
-/// Allocates `0x768` bytes, runs [`fn_806f52b0`] and overwrites `+0x60` with
+/// Allocates `0x768` bytes, runs [`construct_castle_ludwig_screen_806f52b0`] and overwrites `+0x60` with
 /// the derived vtable `0x80801598`.
 ///
 /// # Safety
@@ -37,7 +37,7 @@ use crate::game::layouts::DBase;
 pub unsafe fn class_init_806f5250() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x768) as usize;
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806F_52B0u32), || fn_806f52b0(object));
+        crate::platform::in_frame(crate::platform::rel(0x806F_52B0u32), || construct_castle_ludwig_screen_806f52b0(object));
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_1598));
     }
     object

@@ -69,7 +69,7 @@ pub unsafe fn model_play_guide_construct(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - one guard, one call and the constant return are the whole body.
-pub unsafe fn fn_80627bc0(this: usize) -> u32 {
+pub unsafe fn close_model_play_guide_layer_80627bc0(this: usize) -> u32 {
     let model_play_guide = DModelPlayGuide::at(this);
     if model_play_guide.unk_20c() != 0 {
         abi_call1!(0x8000_6EA0, this + DModelPlayGuide::OFFSET_LAYOUT);
@@ -106,7 +106,7 @@ pub unsafe fn fn_80627bc0(this: usize) -> u32 {
 /// `+0x78`/`+0x14` vtable split and the `+0x208` store are literal. The mode
 /// helper is called with no prepared argument (`r3` still holds the archive
 /// result), so it is emitted as `call0_ret` and the leftover `r3` is not passed.
-pub unsafe fn fn_80627a80(this: usize) -> u32 {
+pub unsafe fn load_model_play_guide_layout_80627a80(this: usize) -> u32 {
     let model_play_guide = DModelPlayGuide::at(this);
     let loaded = abi_call3!(0x800C_8CB0, this + DModelPlayGuide::OFFSET_LAYOUT, crate::platform::rel(0x807D_B498u32), 0);
     if loaded == 0 {

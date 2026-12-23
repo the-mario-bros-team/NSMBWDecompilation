@@ -156,7 +156,7 @@ pub unsafe fn fn_80006a70(_this: u32, value: u32) -> u32 {
 /// # Confidence
 /// medium - the compare, store and call targets are literal; the owner/refresh
 /// relationship is inferred from the `+0x24`/`+0x1C` pair.
-pub unsafe fn fn_8000f320(this: usize) {
+pub unsafe fn reset_on_change_8000f320(this: usize) {
     let obj8000f320_this = Obj8000f320This::at(this);
     let current = platform::call1(0x8016_A5D0, this as u32);
     if obj8000f320_this.unk_1c() != current {
@@ -167,7 +167,7 @@ pub unsafe fn fn_8000f320(this: usize) {
 
 /// Refreshes an owner word after comparing it with `0x8016A5D0`'s result.
 ///
-/// Same shape as [`fn_8000f320`] and byte-identical in `main.dol`; the two
+/// Same shape as [`reset_on_change_8000f320`] and byte-identical in `main.dol`; the two
 /// table runs install it as separate object callbacks.
 ///
 /// # Original (untabled)
@@ -191,7 +191,7 @@ pub unsafe fn fn_8000f320(this: usize) {
 /// # Confidence
 /// medium - the body is literal; the duplicate install points show it is a
 /// separate callback, not the same address in two slots.
-pub unsafe fn fn_8000f410(this: usize) {
+pub unsafe fn reset_on_change_8000f410(this: usize) {
     let obj8000f410_this = Obj8000f410This::at(this);
     let current = platform::call1(0x8016_A5D0, this as u32);
     if obj8000f410_this.unk_1c() != current {
@@ -225,7 +225,7 @@ pub unsafe fn fn_8000f410(this: usize) {
 /// # Confidence
 /// medium - the guard, the `-1` argument, the two calls and the sign test are
 /// literal; the sub-object type is inferred.
-pub unsafe fn fn_8000f730(this: usize, flags: i32) -> u32 {
+pub unsafe fn release_resource_8000f730(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A630, this.wrapping_add(0x08) as u32, 0xFFFF_FFFF);
         if this != 0 {
@@ -269,7 +269,7 @@ pub unsafe fn fn_8000f840(this: usize) -> u32 {
 
 /// Destroys the sub-object at `+0x8`, the object and its allocation.
 ///
-/// Byte-identical to [`fn_8000f730`]; the second table run installs the same
+/// Byte-identical to [`release_resource_8000f730`]; the second table run installs the same
 /// callback for a different object kind.
 ///
 /// # Original (untabled)
@@ -289,12 +289,12 @@ pub unsafe fn fn_8000f840(this: usize) -> u32 {
 /// `this`.
 ///
 /// # Safety
-/// Same as [`fn_8000f730`].
+/// Same as [`release_resource_8000f730`].
 ///
 /// # Confidence
 /// medium - the body is literal and matches the sibling install; the object
 /// kind behind this run is unknown.
-pub unsafe fn fn_8000f880(this: usize, flags: i32) -> u32 {
+pub unsafe fn release_resource_8000f880(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A630, this.wrapping_add(0x08) as u32, 0xFFFF_FFFF);
         if this != 0 {
@@ -333,7 +333,7 @@ pub unsafe fn fn_8000f880(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the vtable slot, store and both returns are literal; the predicate's
 /// meaning is inferred from the admission shape.
-pub unsafe fn fn_80012780(this: usize, object: u32) -> u32 {
+pub unsafe fn store_object_if_refused_80012780(this: usize, object: u32) -> u32 {
     let obj80012780 = Obj80012780::at(this);
     let vtable = read_u32(object as usize) as usize;
     let target = read_u32(vtable + 0x0C) as usize;
@@ -407,7 +407,7 @@ pub unsafe fn fn_80012910(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8000f400() {}
+pub unsafe fn noop_8000f400() {}
 
 // ---------------------------------------------------------------------------
 // 0x80010F60 - empty leaf (12-byte record table)
@@ -1071,7 +1071,7 @@ pub unsafe fn course_select_guide_finalize_state_scroll_guide_disp() {}
 /// medium - every call target, SDA offset and the `+0x3C`/`+0x20` arithmetic
 /// is literal; the roles of the four SDA lists and of `0x8023D120`'s `2` are
 /// inferred from the sibling `d3d_set_res_tev_color_all`.
-pub unsafe fn fn_8000f030(this: u32, arg: u32) {
+pub unsafe fn init_res_mats_8000f030(this: u32, arg: u32) {
     let model = platform::call1(0x8016_8400, this);
     let mut handle = platform::GuestLocal::at_frame(0x0C, model);
     platform::call3(0x8016_4C50, 0x8042_7728, this, arg);
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_8000f030(this: u32, arg: u32) {
 /// high - the body is instruction-for-instruction the tabled sibling
 /// `0x8000F0F0` with only the writer (`0x8023D520` instead of `0x8023D3C0`)
 /// changed, so the argument order follows the reconstructed sibling.
-pub unsafe fn fn_8000f1b0(handle: u32, param: u32, source: u32) {
+pub unsafe fn apply_res_points_8000f1b0(handle: u32, param: u32, source: u32) {
     let mut index = 0u32;
     loop {
         let count = platform::call1(0x8023_B8C0, handle);
@@ -1192,7 +1192,7 @@ pub unsafe fn fn_8000f1b0(handle: u32, param: u32, source: u32) {
 /// # Confidence
 /// medium - every load, store, mask and call target is literal; the model and
 /// manager roles are inferred from the field layout.
-pub unsafe fn fn_800125c0(this: u32, id: u32, arg: u32) {
+pub unsafe fn update_guide_course_800125c0(this: u32, id: u32, arg: u32) {
     let d_course_select_guide = DCourseSelectGuide::at(this as usize);
     if (d_course_select_guide.unk_40c() as u32) == id {
         return;
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_800125c0(this: u32, id: u32, arg: u32) {
 /// # Confidence
 /// medium - every call target, branch and store is literal; the role names
 /// come from the identical sibling bodies in `framework/d3d.rs`.
-pub unsafe fn fn_800077a0(
+pub unsafe fn set_point_and_pose_800077a0(
     this: usize,
     point: usize,
     pose: i32,
@@ -1311,7 +1311,7 @@ pub unsafe fn fn_800077a0(
 /// medium - the extent, loop count and array tiling (`0x78`/`0x140`/`0x460`/
 /// `0x780` tile exactly to `0x10E0`) are literal; the pointer roles are
 /// inferred from the sibling `init_150_node_array` body.
-pub unsafe fn fn_80007bc0(
+pub unsafe fn init_three_points_80007bc0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1418,7 +1418,7 @@ pub unsafe fn fn_80007bc0(
 /// # Confidence
 /// medium - every store, loop bound and the colour word are literal; the
 /// pointer roles are inferred from the `d3d` node-array siblings.
-pub unsafe fn fn_80008a70(
+pub unsafe fn init_three_points_80008a70(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1512,7 +1512,7 @@ pub unsafe fn fn_80008a70(
 ///   `0x800093F8`.
 /// - Table: none - no data word points at `0x80009220` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: same descriptor/pose prologue as [`fn_80008a70`], then a
+/// - Observed: same descriptor/pose prologue as [`init_three_points_80008a70`], then a
 ///   75-pass loop clearing two `Vec3` arrays (`+0x9CC`, `+0xD50`), two `f32`
 ///   arrays (`+0x774`, `+0x8A0`), two `u32` arrays (`+0x648`, `+0x2C4`), a
 ///   `u16` pair (`+0x10D4`, `+0x116A`) and an interleaved `f32` pair
@@ -1536,8 +1536,8 @@ pub unsafe fn fn_80008a70(
 ///
 /// # Confidence
 /// medium - the loop bound and every offset are literal; the pointer roles
-/// are inferred from [`fn_80008a70`].
-pub unsafe fn fn_80009220(
+/// are inferred from [`init_three_points_80008a70`].
+pub unsafe fn init_three_points_80009220(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1654,7 +1654,7 @@ pub unsafe fn fn_80009220(
 /// # Confidence
 /// medium - the 12 + 4 unrolling, every offset and the stack argument slot
 /// are literal; the pointer roles follow the `d3d` siblings.
-pub unsafe fn fn_8000a0c0(
+pub unsafe fn init_five_points_8000a0c0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1747,7 +1747,7 @@ pub unsafe fn fn_8000a0c0(
 /// medium - every offset and call is literal; the record/name roles are
 /// inferred from the sibling 0x8000D5B0 body, which differs only in the
 /// `0x8023D300`/`0x8023D460` target.
-pub unsafe fn fn_8000d500(out: usize, source: u32, name: u32, key: u32) -> u32 {
+pub unsafe fn copy_record_bytes_8000d500(out: usize, source: u32, name: u32, key: u32) -> u32 {
     let mut handle = crate::platform::GuestLocal::new([0u32; 1]);
     let mut target = crate::platform::GuestLocal::new([0u32; 1]);
     let mut record = crate::platform::GuestLocal::new([0u32; 1]);
@@ -1808,7 +1808,7 @@ pub unsafe fn fn_8000d500(out: usize, source: u32, name: u32, key: u32) -> u32 {
 /// # Confidence
 /// medium - every call, literal and FIFO word is observed; the GX state names
 /// and the visual meaning of the quads are not.
-pub unsafe fn fn_8000ab50(this: usize) {
+pub unsafe fn draw_four_quads_8000ab50(this: usize) {
     let obj8000ab50_this = Obj8000ab50This::at(this);
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
     platform::call0(0x801C_4070);
@@ -1911,7 +1911,7 @@ pub unsafe fn fn_8000ab50(this: usize) {
 /// # Confidence
 /// medium - every call, literal and FIFO word is observed; the GX state names
 /// and the rectangle's visual meaning are not.
-pub unsafe fn fn_80007860(this: usize) {
+pub unsafe fn draw_sized_quad_80007860(this: usize) {
     let obj80007860_this = Obj80007860This::at(this);
     let model = obj80007860_this.unk_8();
     let model_view = EGGResTIMG::at(model as usize);
@@ -2019,7 +2019,7 @@ pub unsafe fn fn_80007860(this: usize) {
 /// # Confidence
 /// medium - the loop bound, bias idiom, constants (`0.1f`, `1.0f`) and every
 /// FIFO word are observed; the band's visual meaning is not.
-pub unsafe fn fn_800086c0(this: usize) {
+pub unsafe fn draw_triangles_800086c0(this: usize) {
     let obj800086c0_this = Obj800086c0This::at(this);
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
     platform::call0(0x801C_4070);
@@ -2140,7 +2140,7 @@ pub unsafe fn fn_800086c0(this: usize) {
 /// # Confidence
 /// medium - the loop bound, offsets and every FIFO word are observed; the
 /// band's visual meaning is not.
-pub unsafe fn fn_8000afa0(this: usize) {
+pub unsafe fn draw_twenty_quads_8000afa0(this: usize) {
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
     platform::call0(0x801C_4070);
     platform::call2(0x801C_37C0, 9, 1);
@@ -2327,8 +2327,8 @@ unsafe fn p70_cos(angle: f32) -> f32 {
 /// # Confidence
 /// medium - every call, stride, offset and literal is observed; the visual
 /// meaning of the band and the roles of the attribute words are inferred from
-/// the sibling `fn_80008a70`/`fn_80009220` bodies.
-pub unsafe fn fn_80008c50(this: usize) {
+/// the sibling `init_three_points_80008a70`/`init_three_points_80009220` bodies.
+pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
     let g = platform::call1(0x802D_CD40, this as u32) as usize;
     let g_view = Obj80008c50G::at(g);
     platform::call2(0x801C_74C0, (g + 0x0C) as u32, 0);
@@ -2482,7 +2482,7 @@ unsafe fn p70_gx_state_block(blend: u32) {
 ///   `_savegpr_14` (`addi r11,r1,0xE0` at `0x8000940C` sets its save area);
 ///   it preserves `r3`, so `mr r15,r3` at `0x8000945C` copies the incoming
 ///   `this`, not a return value. Then the same `0x801C74C0`/GX-state/
-///   colour/model sequence as [`fn_80008c50`], except the block's
+///   colour/model sequence as [`draw_rotated_quads_80008c50`], except the block's
 ///   `0x801C8DC0` third argument is `3`; the loop draws `Vec3(g+0x9CC+i*12)` and
 ///   `Vec3(g+0xD50+i*12)`, takes radii from `g+0x6C+i*8` plus `g+0x70+i*8`,
 ///   attribute words from `g+0x3F0+i*4`/`g+0x51C+i*4`, flag byte
@@ -2499,8 +2499,8 @@ unsafe fn p70_gx_state_block(blend: u32) {
 ///
 /// # Confidence
 /// medium - every call, stride and offset is observed; the 75-entry bound comes
-/// from the sibling `fn_80009220` and is read from `g+8` here.
-pub unsafe fn fn_80009400(this: usize) {
+/// from the sibling `init_three_points_80009220` and is read from `g+8` here.
+pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     // `0x802DCD40` is `_savegpr_14`, not a getter: it preserves `r3`.
     let g = this;
     let g_view = Obj80009400G::at(g);
@@ -2628,7 +2628,7 @@ pub unsafe fn fn_80009400(this: usize) {
 /// - Table: none - no data word points at `0x80009BD0` (unreferenced `.text`
 ///   start; the preceding word is zero).
 /// - Observed: `0x802DCD40` returns the band object into `r15`;
-///   `0x801C74C0(g+8, 0)`; the same 23-call GX block as [`fn_80008c50`]; the
+///   `0x801C74C0(g+8, 0)`; the same 23-call GX block as [`draw_rotated_quads_80008c50`]; the
 ///   colour/model sequence; then exactly 500 passes over
 ///   `g+0x273B+i*4` (flag byte) and `g+0x36D8+i*4` (nonzero gate), with the
 ///   centre `(f32[g+0x4678+i*12], f32[g+0x467C+i*12])`, radii
@@ -2648,7 +2648,7 @@ pub unsafe fn fn_80009400(this: usize) {
 /// # Confidence
 /// medium - the bound, strides, constants and every FIFO word are observed; the
 /// band's visual meaning is inferred.
-pub unsafe fn fn_80009bd0(this: usize) {
+pub unsafe fn draw_rotated_quads_80009bd0(this: usize) {
     let g = platform::call1(0x802D_CD40, this as u32) as usize;
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
     p70_gx_state_block(15);
@@ -2757,7 +2757,7 @@ pub unsafe fn fn_80009bd0(this: usize) {
 /// # Confidence
 /// medium - every call target, offset and literal byte is observed; the
 /// virtual-call argument registers and the resource roles are inferred.
-pub unsafe fn fn_80010290(this: usize) -> u32 {
+pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     // `lis r30,0x8030; addi r30,r30,-7000` -> 0x802FE4A8.
     const BASE: usize = 0x802F_E4A8;
@@ -2913,7 +2913,7 @@ pub unsafe fn fn_80010290(this: usize) -> u32 {
 /// # Confidence
 /// medium - the group count, strides, magic divisor, colour bytes and FIFO
 /// words are observed; the texcoord roles and the tile geometry are inferred.
-pub unsafe fn fn_8000b530(this: usize) {
+pub unsafe fn draw_counted_quads_8000b530(this: usize) {
     let g = platform::call1(0x802D_CD5C, this as u32) as usize;
     let g_view = Obj8000b530::at(g);
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
@@ -3031,7 +3031,7 @@ pub unsafe fn fn_8000b530(this: usize) {
 /// # Confidence
 /// medium - every call, stride, tile width and FIFO word is observed; the
 /// layer roles and the two-texcoord layout are inferred.
-pub unsafe fn fn_8000ba70(this: usize) {
+pub unsafe fn draw_pair_quads_8000ba70(this: usize) {
     let g = platform::call1(0x802D_CD54, this as u32) as usize;
     let g_view = Obj8000ba70::at(g);
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
@@ -3158,7 +3158,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
 /// # Confidence
 /// medium - every call, stride, group size and FIFO word is observed; the
 /// texture-layer roles are inferred.
-pub unsafe fn fn_8000c020(this: usize) {
+pub unsafe fn draw_pair_quads_8000c020(this: usize) {
     let g = platform::call1(0x802D_CD58, this as u32) as usize;
     let g_view = Obj8000c020::at(g);
     platform::call2(0x801C_74C0, (g + 8) as u32, 0);
@@ -3289,7 +3289,7 @@ pub unsafe fn fn_8000c020(this: usize) {
 /// # Confidence
 /// medium - the eight offsets, the `+0x18` bias, the container call and the
 /// sign test are literal; the member layout and callee contracts are inferred.
-pub unsafe fn fn_80010140(this: usize, flags: i32) -> u32 {
+pub unsafe fn release_sub_slots_80010140(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::write_u32(0x8042_9BFC, 0);
         for offset in [0x344usize, 0x308, 0x2CC, 0x290, 0x254, 0x218, 0x1DC, 0x1A0] {
@@ -3343,7 +3343,7 @@ pub unsafe fn fn_80010140(this: usize, flags: i32) -> u32 {
 /// medium - every call target, field, float load and the twelve-word copy are
 /// literal; the roles of the `+0x88`/`+0x8C` pair and of the callees are
 /// inferred from how the transform is used.
-pub unsafe fn fn_80006eb0(this: u32) -> u32 {
+pub unsafe fn copy_translated_matrix_80006eb0(this: u32) -> u32 {
     let d2d_multi = D2dMulti::at(this as usize);
     platform::call1(0x8000_6F70, this);
     let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 12]);
@@ -3401,7 +3401,7 @@ pub unsafe fn fn_80006eb0(this: u32) -> u32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_8000d098() {}
+pub unsafe fn noop_8000d098() {}
 
 // ---------------------------------------------------------------------------
 // 0x8000F3FC - empty unreferenced leaf
@@ -3429,7 +3429,7 @@ pub unsafe fn fn_8000d098() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by an empty-leaf stub and zero padding.
-pub unsafe fn fn_8000f3fc() {}
+pub unsafe fn noop_8000f3fc() {}
 
 // ---------------------------------------------------------------------------
 // 0x80010B30 - empty unreferenced leaf
@@ -3456,7 +3456,7 @@ pub unsafe fn fn_8000f3fc() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_80010b30() {}
+pub unsafe fn noop_80010b30() {}
 
 // ===========================================================================
 // Phase 1.5 lane: 0x80007010, 0x8000A3D0, 0x8000D930
@@ -3505,7 +3505,7 @@ pub unsafe fn fn_80010b30() {}
 /// medium - every load, store, float operation, branch and call target is
 /// literal; the projection and scissor callee names are inferred from their
 /// argument signatures.
-pub unsafe fn fn_80007010(this: u32) {
+pub unsafe fn set_ortho_projection_80007010(this: u32) {
     let obj80007010 = Obj80007010::at(this as usize);
     let mut rect = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0.0f32; 4]);
     platform::call2(0x802A_D520, rect.as_mut_ptr() as u32, this.wrapping_add(0x10));
@@ -3648,7 +3648,7 @@ pub unsafe fn fn_80007010(this: u32) {
 /// medium - every GX call, matrix op, loop bound, offset, GQR3 `u16` angle
 /// conversion, and FIFO write is literal; the `r13 - 0x58B0` global layout and
 /// callee names are inferred.
-pub unsafe fn fn_8000a3d0(this: u32) {
+pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
     let obj8000a3d0_this = Obj8000a3d0This::at(this as usize);
     platform::call2(0x801C_74C0, this.wrapping_add(8), 0);
     platform::call0(0x801C_4070);
@@ -3934,7 +3934,7 @@ pub unsafe fn fn_8000a3d0(this: u32) {
 /// medium - every GX call, angle calculation, GQR3 `u16` conversion, loop
 /// bound, and FIFO write is literal; callee names are inferred from their
 /// signatures and sibling functions in this range.
-pub unsafe fn fn_8000d930(this: u32) {
+pub unsafe fn draw_counted_strip_8000d930(this: u32) {
     let obj8000d930_this = Obj8000d930This::at(this as usize);
     if obj8000d930_this.unk_c34() == 0 {
         return;
@@ -4205,7 +4205,7 @@ pub unsafe fn fn_8000f7b0(_this: usize, tp: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the address arithmetic is literal.
-pub unsafe fn fn_8000f830() -> usize { 0x802f_8fb8 }
+pub unsafe fn return_data_802f8fb8_8000f830() -> usize { 0x802f_8fb8 }
 
 /// Tail-dispatches vtable entry `+0x10` of the member at `this+0x18`.
 ///
@@ -5000,7 +5000,7 @@ pub unsafe fn course_select_guide_execute_state_scroll_guide_disp(this: usize) {
 /// `1`.
 /// # Confidence
 /// high - single literal.
-pub unsafe fn fn_80012770() -> u32 {
+pub unsafe fn return_1_80012770() -> u32 {
     1
 }
 
@@ -5082,7 +5082,7 @@ pub unsafe fn fn_80012830(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both words are literal and the preceding word is zero.
-pub unsafe fn fn_8000f720() -> u32 {
+pub unsafe fn return_2_8000f720() -> u32 {
     2
 }
 

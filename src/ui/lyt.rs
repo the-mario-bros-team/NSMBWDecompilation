@@ -7574,7 +7574,7 @@ pub unsafe fn tag_processor_base_process_8018b630(_unused: u32, mode: i32, recor
 /// # Confidence
 /// medium - the loads, the `fadds` and the store call are literal; the meaning
 /// of the two metrics is `// inferred:` from their use in [`tag_processor_base_process_8018b630`].
-pub unsafe fn fn_8018b470(_unused: u32, record: usize) {
+pub unsafe fn set_text_cursor_from_record_8018b470(_unused: u32, record: usize) {
     let context = UtPrintContext::at(record);
     let object = read_u32(record) as usize;
     let current = context.unk_8();
@@ -7585,7 +7585,7 @@ pub unsafe fn fn_8018b470(_unused: u32, record: usize) {
 
 /// Sets the text-layout cursor from the record value and the second metric.
 ///
-/// Identical to [`fn_8018b470`] except that the horizontal metric comes from
+/// Identical to [`set_text_cursor_from_record_8018b470`] except that the horizontal metric comes from
 /// [`text_writer_base_get_line_height_8018e660`], the duplicate of [`text_writer_base_get_line_height`]. This mirrors the
 /// [`tag_processor_base_process_tab`] / [`tag_processor_base_process_tab_8018ba40`] pair, which differs only in its duration
 /// accessor (`0x8018BD80` / `0x8018E740`).
@@ -7595,7 +7595,7 @@ pub unsafe fn fn_8018b470(_unused: u32, record: usize) {
 /// - Extent: `0x8018B9D0..0x8018BA40` (112 bytes, 28 words), ending at the
 ///   `blr` at `0x8018BA3C` flush against [`tag_processor_base_process_tab_8018ba40`].
 /// - Reach: none - no `b`/`bl` site in the main image or any REL and no data
-///   word names the start (same as [`fn_8018b470`] and
+///   word names the start (same as [`set_text_cursor_from_record_8018b470`] and
 ///   [`tag_processor_base_process_tab_8018ba40`]).
 /// - Observed: `9421FFD0 stwu r1,-0x30(r1)`; `mflr r0`; `stw r0,0x34(r1)`;
 ///   `stfd f31,0x20(r1)`; `psq_st f31,0x28(r1),0,0`; `stfd f30,0x10(r1)`;
@@ -7606,7 +7606,7 @@ pub unsafe fn fn_8018b470(_unused: u32, record: usize) {
 ///   `4BFFE3E9 bl 0x80189E00`; epilogue; `4E800020 blr`.
 /// - Polarity: none - no conditional branch.
 /// - Decoder note: the paired-single `psq_st`/`psq_l` words are the same
-///   register-save pair as in [`fn_8018b470`]; the only arithmetic word is the
+///   register-save pair as in [`set_text_cursor_from_record_8018b470`]; the only arithmetic word is the
 ///   opcode-59 `fadds` `EC41F82A`.
 ///
 /// # Arguments
@@ -7623,7 +7623,7 @@ pub unsafe fn fn_8018b470(_unused: u32, record: usize) {
 /// `record[0]` must point at a live text-layout record.
 ///
 /// # Confidence
-/// medium - see [`fn_8018b470`]; only the metric accessor differs.
+/// medium - see [`set_text_cursor_from_record_8018b470`]; only the metric accessor differs.
 pub unsafe fn fn_8018b9d0(_unused: u32, record: usize) {
     let context = UtPrintContext::at(record);
     let object = read_u32(record) as usize;
@@ -7781,7 +7781,7 @@ pub unsafe fn tag_processor_base_dt_8018b5f0(object: usize, delete_flag: i32) ->
 // ---------------------------------------------------------------------------
 
 /// `0x80378064`: first layout descriptor, stored at `+0x5C` by
-/// [`fn_8018bb40`] (the same descriptor `0x8018B080`/`0x802DC780` register in
+/// [`init_lyt_material_record_8018bb40`] (the same descriptor `0x8018B080`/`0x802DC780` register in
 /// [`crate::boot::init_tables`]).
 const W284_DESC_80378064: usize = 0x8037_8064;
 
@@ -7795,7 +7795,7 @@ const W284_DESC_80378064: usize = 0x8037_8064;
 /// - Ghidra: none - no `functions.tsv` row for `0x8018BB40`.
 /// - Extent: `0x8018BB40..0x8018BB9C` (92 bytes, 23 words), ending at the
 ///   `blr` at `0x8018BB98`; one zero word at `0x8018BB9C` precedes the
-///   deleting release wrapper [`fn_8018bba0`].
+///   deleting release wrapper [`destroy_text_layout_record_8018bba0`].
 /// - Reach: no `b`/`bl` and no data word in the main image, and none of the
 ///   four REL ELFs references it, so no shipped vtable slot names it.
 /// - Observed: `9421FFF0 stwu r1,-0x10(r1)`; `mflr r0`; `stw r0,0x14(r1)`;
@@ -7829,7 +7829,7 @@ const W284_DESC_80378064: usize = 0x8037_8064;
 /// high - the reset call, the signed `addi`, the `0.0f` load and all five
 /// stores are literal. The descriptor role at `+0x5C` is inferred from the
 /// same `0x80378064` descriptor being registered by `0x8018B080`.
-pub unsafe fn fn_8018bb40(material: usize) -> usize {
+pub unsafe fn init_lyt_material_record_8018bb40(material: usize) -> usize {
     let material_view = HbmLytMaterial::at(material);
     char_writer_ct(material);
     material_view.set_unk_4c(F32_802F5F28);
@@ -7884,7 +7884,7 @@ pub unsafe fn fn_8018bb40(material: usize) -> usize {
 /// # Confidence
 /// high - the null guard, the `> 0` test (via `bc 4,1` on `cr0.gt`) and both
 /// callees are explicit.
-pub unsafe fn fn_8018bba0(record: usize, delete_flag: i32) -> usize {
+pub unsafe fn destroy_text_layout_record_8018bba0(record: usize, delete_flag: i32) -> usize {
     if record != 0 {
         platform::in_frame(0x8018_8D90, || char_writer_dt(record, 0));
         if delete_flag > 0 {
@@ -16023,7 +16023,7 @@ unsafe fn window_emit_cell(
 /// # Confidence
 /// high - the decompiler output and the instruction listing agree on every
 /// branch, matrix call and alpha restore.
-pub unsafe fn fn_80183c40(pane: usize, draw_info: usize) {
+pub unsafe fn calc_pane_matrix_80183c40(pane: usize, draw_info: usize) {
     let pane_view = HbmLytPane::at(pane);
     let draw_view = HbmLytDrawInfo::at(draw_info);
     let control = pane_view.unk_cf();
@@ -16155,7 +16155,7 @@ pub unsafe fn fn_80183c40(pane: usize, draw_info: usize) {
 ///
 /// # Confidence
 /// high - the decompiled body and listing agree.
-pub unsafe fn fn_80184050(pane: usize, flags: u32) {
+pub unsafe fn notify_pane_subtree_80184050(pane: usize, flags: u32) {
     let pane_view = HbmLytPane::at(pane);
     platform::call2(vtable_method(pane, 0, 0x20), p32(pane), flags);
     if (pane_view.unk_cf() & 1) != 0 || (flags & 1) == 0 {
@@ -16230,7 +16230,7 @@ pub unsafe fn nw4hbm_lyt_window_animate_self(window: usize, flags: u32) {
 ///
 /// # Confidence
 /// high - comparison, recursion guard and return value are literal.
-pub unsafe fn fn_80183ad0(pane: usize, name: u32, recurse: i32) -> usize {
+pub unsafe fn find_pane_by_name_80183ad0(pane: usize, name: u32, recurse: i32) -> usize {
     let pane_view = HbmLytPane::at(pane);
     let own = platform::call1(FN_8017E500, p32(pane + 0xB4));
     if own != 0 {
@@ -16280,7 +16280,7 @@ pub unsafe fn fn_80183ad0(pane: usize, name: u32, recurse: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three search stages and their short circuits are literal.
-pub unsafe fn fn_80186410(window: usize, name: u32, recurse: i32) -> usize {
+pub unsafe fn find_window_pane_by_name_80186410(window: usize, name: u32, recurse: i32) -> usize {
     let window_view = HbmLytWindow::at(window);
     let material = window_view.unk_28() as usize;
     if material != 0 && platform::call2(FN_8017E530, p32(material + 4), name) != 0 {
@@ -16338,7 +16338,7 @@ pub unsafe fn fn_80186410(window: usize, name: u32, recurse: i32) -> usize {
 ///
 /// # Confidence
 /// high - both call sites and the guard are literal.
-pub unsafe fn fn_801841c0(pane: usize, first: u32, second: u32) {
+pub unsafe fn forward_pane_subtree_pair_801841c0(pane: usize, first: u32, second: u32) {
     let pane_view = HbmLytPane::at(pane);
     platform::call3(
         vtable_method(pane, 0, 0x50),
@@ -16466,7 +16466,7 @@ pub unsafe fn nw4hbm_lyt_window_set_animation_enable(window: usize, key: u32, va
 /// # Confidence
 /// high - the four virtual offsets, the argument order and the count dispatch
 /// are explicit in both the listing and the decompiled body.
-pub unsafe fn fn_801866f0(window: usize, context: u32) {
+pub unsafe fn draw_window_glyph_frame_801866f0(window: usize, context: u32) {
     let hbm_lyt_window = HbmLytWindow::at(window);
     platform::call2(vtable_method(window, 0, 0x60), p32(window), context);
 
@@ -16531,7 +16531,7 @@ pub unsafe fn fn_801866f0(window: usize, context: u32) {
 ///
 /// # Confidence
 /// high - both branches, the sign test and the two GX calls are explicit.
-pub unsafe fn fn_80184490(window: usize, record: usize) {
+pub unsafe fn select_window_glyph_matrix_80184490(window: usize, record: usize) {
     let record_fields = UirLytRecord::at(record);
     let matrix_record = LytGlyphMatrixRecord::at(record);
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
@@ -16588,7 +16588,7 @@ pub unsafe fn fn_80184490(window: usize, record: usize) {
 /// # Confidence
 /// high - the three blocks are transcribed from the decompiled body; the
 /// record offsets and both emitter calls match the instruction listing.
-pub unsafe fn fn_80186a60(window: usize, point: usize, glyphs: usize, rect: usize, id: u32) {
+pub unsafe fn draw_window_frame_three_cell_80186a60(window: usize, point: usize, glyphs: usize, rect: usize, id: u32) {
     let point_view = UtVec2::at(point);
     let frame_glyphs = LytFrameGlyphs::at(glyphs);
     let bounds = UtRect::at(rect);
@@ -16681,7 +16681,7 @@ pub unsafe fn fn_80186a60(window: usize, point: usize, glyphs: usize, rect: usiz
 /// # Confidence
 /// high - all four blocks follow the same four templates and were transcribed
 /// from the decompiled body.
-pub unsafe fn fn_80187040(window: usize, point: usize, glyphs: usize, rect: usize, id: u32) {
+pub unsafe fn draw_window_frame_four_cell_80187040(window: usize, point: usize, glyphs: usize, rect: usize, id: u32) {
     let point_view = UtVec2::at(point);
     let frame_glyphs = LytFrameGlyphs::at(glyphs);
     let bounds = UtRect::at(rect);
@@ -16908,7 +16908,7 @@ pub unsafe fn fn_80186660(out: usize, base: usize, index: u32) {
 ///
 /// # Confidence
 /// high - leaf accessor with no arithmetic beyond the index scale.
-pub unsafe fn fn_80186680(base: usize, index: u32, colour: usize) {
+pub unsafe fn store_window_colour_bytes_80186680(base: usize, index: u32, colour: usize) {
     let rgba = UtColor::at(colour);
     let target = base + index as usize * 4 + 0xE4;
     let target_fields = UirLytTarget::at(target);
@@ -16944,7 +16944,7 @@ pub unsafe fn fn_80186680(base: usize, index: u32, colour: usize) {
 ///
 /// # Confidence
 /// high - branch and tail dispatch are both explicit.
-pub unsafe fn fn_80183a50(pane: usize, key: u32) -> u32 {
+pub unsafe fn read_pane_alpha_key_80183a50(pane: usize, key: u32) -> u32 {
     let pane_view = HbmLytPane::at(pane);
     if key == 0x10 {
         pane_view.unk_cd() as u32
@@ -16973,7 +16973,7 @@ pub unsafe fn fn_80183a50(pane: usize, key: u32) -> u32 {
 ///
 /// # Confidence
 /// high - branch and tail dispatch are both explicit.
-pub unsafe fn fn_80183a80(pane: usize, key: u32, value: u8) {
+pub unsafe fn write_pane_alpha_key_80183a80(pane: usize, key: u32, value: u8) {
     let pane_view = HbmLytPane::at(pane);
     if key == 0x10 {
         pane_view.set_unk_cd(value);
@@ -17104,7 +17104,7 @@ pub unsafe fn fn_80184250(pane: usize, value: u32) {
 ///
 /// # Confidence
 /// high - two-instruction leaf.
-pub unsafe fn fn_80184680(pane: usize) -> u32 {
+pub unsafe fn get_unk_28_80184680(pane: usize) -> u32 {
     let pane_view = HbmLytPane::at(pane);
     pane_view.unk_28()
 }
@@ -17156,7 +17156,7 @@ pub unsafe fn fn_80188570(pane: usize) {
 ///
 /// # Confidence
 /// high - both exits and the eight-byte stride are explicit.
-pub unsafe fn fn_80188540(base: usize, index: u32) -> u32 {
+pub unsafe fn read_window_record_word_80188540(base: usize, index: u32) -> u32 {
     let hbm_lyt_window = HbmLytWindow::at(base);
     if hbm_lyt_window.unk_100() as u32 <= index {
         0
@@ -17211,7 +17211,7 @@ pub unsafe fn fn_80188540(base: usize, index: u32) -> u32 {
 /// # Confidence
 /// high - the eight blocks match the four wave-270 templates; the corner,
 /// edge and border arithmetic was checked against the Ghidra pseudocode.
-pub unsafe fn fn_80187710(window: usize, point: usize, glyphs: usize, rect: usize, id: u32) {
+pub unsafe fn draw_window_frame_eight_cell_80187710(window: usize, point: usize, glyphs: usize, rect: usize, id: u32) {
     let point_view = UtVec2::at(point);
     let bounds = UtRect::at(rect);
     let window_view = HbmLytWindow::at(window);
@@ -17491,7 +17491,7 @@ pub unsafe fn fn_80186080() -> usize {
 /// # Confidence
 /// high - the guards, writer configuration, colour clamps, alignment
 /// selection and per-line loop are all literal in the listing.
-pub unsafe fn fn_80185150(text_box: usize, draw_info: u32) {
+pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
     let text_box_fields = UirLytTextBox::at(text_box);
     let pane_view = HbmLytTextBox::at(text_box);
     if pane_view.unk_d4().to_bits() == 0
@@ -17752,7 +17752,7 @@ pub unsafe fn fn_80185130(text_box: usize, index: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the two search stages and their short circuits are literal.
-pub unsafe fn fn_80183b80(text_box: usize, name: u32, recurse: i32) -> usize {
+pub unsafe fn find_text_box_by_name_80183b80(text_box: usize, name: u32, recurse: i32) -> usize {
     let pane_view = HbmLytTextBox::at(text_box);
     let material = pane_view.unk_28() as usize;
     if material != 0
@@ -17804,7 +17804,7 @@ pub unsafe fn fn_80183b80(text_box: usize, name: u32, recurse: i32) -> usize {
 ///
 /// # Confidence
 /// high - the length call, the truncation and the tail call are explicit.
-pub unsafe fn fn_80185d90(text_box: usize, text: usize, extra: u32) -> u32 {
+pub unsafe fn set_text_box_string_80185d90(text_box: usize, text: usize, extra: u32) -> u32 {
     let length = platform::call1(FN_802E441C_STRLEN16, p32(text)) as u32 & 0xFFFF;
     platform::call4(
         vtable_method(text_box, 0, 0x70),
@@ -17980,7 +17980,7 @@ pub unsafe fn snd_audio_mgr_dt(manager: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the four call arguments and the `clz >> 5` normalisation are exact.
-pub unsafe fn fn_80194e70(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_group_lookup_missing_80194e70(manager: u32, first: u32, second: u32) -> u32 {
     let manager_fields = UirLytManager::at(manager as usize);
     let table = manager_fields.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B160_D273, table, first, second, 0);
@@ -18031,7 +18031,7 @@ pub unsafe fn fn_80194e70(manager: u32, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the `-1` default, the resolved mode and the `clz >> 5` are literal.
-pub unsafe fn fn_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_group_lookup_mode_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let record = window_manager.unk_100();
     let mode = if record != 0 {
@@ -18050,7 +18050,7 @@ pub unsafe fn fn_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
 
 /// Reports whether the `0x8027B1C0` group lookup returned no entry.
 ///
-/// Same body as [`fn_80194e70`] with the alternate lookup callee, mirroring
+/// Same body as [`check_group_lookup_missing_80194e70`] with the alternate lookup callee, mirroring
 /// the wave-25 [`crate::audio::ax::snd_audio_mgr_hold_sound`] pair.
 ///
 /// # Original (untabled)
@@ -18081,7 +18081,7 @@ pub unsafe fn fn_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four call arguments and the `clz >> 5` normalisation are exact.
-pub unsafe fn fn_80194f60(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_group_lookup_b1c0_80194f60(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B1C0_D273, table, first, second, 0);
@@ -18109,7 +18109,7 @@ pub unsafe fn fn_80194f60(manager: u32, first: u32, second: u32) -> u32 {
 ///   body starts immediately.
 /// - table evidence: word `0x8032DFB4`, slot 38; slot 20 (`0x8032DF6C`) is
 ///   `0x801971D0`, `addi r3,r3,-248; b 0x80194FA0`.
-/// - observed: same body as [`fn_80194eb0`] with the alternate lookup.
+/// - observed: same body as [`check_group_lookup_mode_80194eb0`] with the alternate lookup.
 ///
 /// # Arguments
 /// - `manager`: window manager; `+0x100` is the record and `+0x5BC` the handle.
@@ -18127,7 +18127,7 @@ pub unsafe fn fn_80194f60(manager: u32, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the `-1` default, the resolved mode and the `clz >> 5` are literal.
-pub unsafe fn fn_80194fa0(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_group_lookup_mode_b1c0_80194fa0(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let record = window_manager.unk_100();
     let mode = if record != 0 {
@@ -18176,7 +18176,7 @@ pub unsafe fn fn_80194fa0(manager: u32, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four call arguments and the `clz >> 5` normalisation are exact.
-pub unsafe fn fn_80195210(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_group_lookup_b270_80195210(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B270_D273, table, first, second, 0);
@@ -18187,7 +18187,7 @@ pub unsafe fn fn_80195210(manager: u32, first: u32, second: u32) -> u32 {
 // `0x80195250` - second `0x8027B270` group lookup
 // ---------------------------------------------------------------------------
 
-/// Identical body to [`fn_80195210`], at a second address.
+/// Identical body to [`check_group_lookup_b270_80195210`], at a second address.
 ///
 /// The compiler emitted the same 52-byte lookup twice because the two slots
 /// belong to different translation units of the manager; both take the same
@@ -18203,7 +18203,7 @@ pub unsafe fn fn_80195210(manager: u32, first: u32, second: u32) -> u32 {
 ///   the `0x80195290` sibling.
 /// - table evidence: word `0x8032DFBC`, slot 40; slot 16 (`0x8032DF5C`) is
 ///   `0x801971F0`, `addi r3,r3,-248; b 0x80195250`.
-/// - observed: byte-identical to [`fn_80195210`]; kept as a separate
+/// - observed: byte-identical to [`check_group_lookup_b270_80195210`]; kept as a separate
 ///   `fn_<address>` body because both words are distinct vtable slots.
 ///
 /// # Arguments
@@ -18221,7 +18221,7 @@ pub unsafe fn fn_80195210(manager: u32, first: u32, second: u32) -> u32 {
 /// `manager + 0x5BC` must hold a readable group-table pointer.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80195210`].
+/// high - byte-identical to [`check_group_lookup_b270_80195210`].
 pub unsafe fn fn_80195250(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let table = window_manager.unk_5bc().wrapping_add(0x0C);
@@ -18251,7 +18251,7 @@ pub unsafe fn fn_80195250(manager: u32, first: u32, second: u32) -> u32 {
 /// - table evidence: word `0x8032DFC0`, the last word of the run (slot 41);
 ///   slot 17 (`0x8032DF60`) is `0x80197200`, `addi r3,r3,-248`;
 ///   `b 0x80195290`.
-/// - observed: same shape as [`fn_80194fa0`], with the `0x8027B270` lookup.
+/// - observed: same shape as [`check_group_lookup_mode_b1c0_80194fa0`], with the `0x8027B270` lookup.
 ///
 /// # Arguments
 /// - `manager`: window manager; `+0x100` is the record and `+0x5BC` the handle.
@@ -18269,7 +18269,7 @@ pub unsafe fn fn_80195250(manager: u32, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the `-1` default, the resolved mode and the `clz >> 5` are literal.
-pub unsafe fn fn_80195290(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_group_lookup_mode_b270_80195290(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let record = window_manager.unk_100();
     let mode = if record != 0 {
@@ -18328,7 +18328,7 @@ pub unsafe fn fn_80195290(manager: u32, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the double guard, the one call and the `this` return are literal.
-pub unsafe fn fn_8017f410(this: usize, release: i32) -> usize {
+pub unsafe fn destroy_draw_info_8017f410(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(FN_802B9280, this as u32);
     }
@@ -18371,7 +18371,7 @@ pub unsafe fn fn_8017f410(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the double guard, the one call and the `this` return are literal.
-pub unsafe fn fn_80185ed0(this: usize, release: i32) -> usize {
+pub unsafe fn destroy_font_base_80185ed0(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(FN_802B9280, this as u32);
     }
@@ -18398,7 +18398,7 @@ pub unsafe fn fn_80185ed0(this: usize, release: i32) -> usize {
 // is the 0x5C-byte per-material animation transform built by
 // [`material_ct`] and stored at pane `+0x28`; its `+0x4C`/`+0x50` packed
 // counts and `+0x58` work buffer are the same fields the wave-20/wave-111
-// `BRLAN` helpers in this file index. Slot 1 ([`fn_801825a0`]) programs the GX
+// `BRLAN` helpers in this file index. Slot 1 ([`bind_material_gx_state_801825a0`]) programs the GX
 // material state from those tracks.
 //
 // **Install sites.** `0x8032B2C8` is materialised at exactly two code sites
@@ -18406,7 +18406,7 @@ pub unsafe fn fn_80185ed0(this: usize, release: i32) -> usize {
 // `lis r12,0x8033` at `0x80180794` + `addi r12,r12,-0x4D38` at `0x8018079C`,
 // stored at `0x801807A0` in the constructor [`material_ct`]; and the same pair
 // at `0x80181934`/`0x80181938`, stored at `0x8018193C` in the destructor
-// [`fn_80181910`]. The data word is the type pointer inside the vtable header
+// [`destroy_material_anim_object_80181910`]. The data word is the type pointer inside the vtable header
 // itself.
 //
 // Covered slot 4 (`0x80183460`) forwards to the existing [`material_unbind_all_animation`].
@@ -18417,13 +18417,13 @@ pub unsafe fn fn_80185ed0(this: usize, release: i32) -> usize {
 /// `0x801C69E0`: selects one GX TEV stage word from a pointer.
 ///
 /// # Original
-/// Called once by [`fn_801825a0`] with the stage number and the word produced
+/// Called once by [`bind_material_gx_state_801825a0`] with the stage number and the word produced
 /// by `0x8017E8E0`. `// unknown:` the concrete GX field.
 const W285_FN_801C69E0: usize = 0x801C_69E0;
 /// `0x8017E8E0`: maps a material track word to a 4-byte texture colour.
 ///
 /// # Original
-/// Called by [`fn_801825a0`] with `(out4, track_word, context)`.
+/// Called by [`bind_material_gx_state_801825a0`] with `(out4, track_word, context)`.
 /// `// unknown:` the exact interpolation; the three-word shape is literal.
 const W285_FN_8017E8E0: usize = 0x8017_E8E0;
 /// `0x801C7120`: applies one texture-object index.
@@ -18441,7 +18441,7 @@ const W285_FN_801C74C0: usize = 0x801C_74C0;
 /// `0x801C7D90`: ten-argument TEV colour/alpha writer.
 ///
 /// # Original
-/// Called once by [`fn_801825a0`] with the eight register words and two stack
+/// Called once by [`bind_material_gx_state_801825a0`] with the eight register words and two stack
 /// words of the 16-byte texture record. `// unknown:` the concrete GX field.
 const W285_FN_801C7D90: usize = 0x801C_7D90;
 /// `0x801C7F40`: writes one texture filter pair.
@@ -18518,7 +18518,7 @@ unsafe fn w285_call10(
 ///
 /// # Confidence
 /// high - every guard, free, virtual call and field store is literal.
-pub unsafe fn fn_80181910(object: usize, release: i32) -> usize {
+pub unsafe fn destroy_material_anim_object_80181910(object: usize, release: i32) -> usize {
     let material_view = HbmLytMaterial::at(object);
     if object == 0 {
         return object;
@@ -18576,7 +18576,7 @@ pub unsafe fn fn_80181910(object: usize, release: i32) -> usize {
 /// medium - every branch, offset, mask and call is literal; the GX field
 /// names and the `0x801C88F0` stage count reused from `r3` at `0x80182B4C`
 /// are `// unknown:`.
-pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
+pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, context: usize) -> u32 {
     let material_view = HbmLytMaterial::at(object);
     let packed4c = material_view.unk_4c().to_bits();
     let packed50 = material_view.unk_50().to_bits();
@@ -19095,7 +19095,7 @@ pub unsafe fn fn_801825a0(object: usize, flag: usize, context: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the sentinel walk, the key test and the two clears are literal.
-pub unsafe fn fn_801833e0(object: usize, key: u32) {
+pub unsafe fn remove_anim_nodes_by_key_801833e0(object: usize, key: u32) {
     let sentinel = object + 0x1C;
     let mut node = read_u32(sentinel) as usize;
     while node != sentinel {
@@ -19130,7 +19130,7 @@ pub unsafe fn fn_801833e0(object: usize, key: u32) {
 ///
 /// # Confidence
 /// high - the node fields, the `+0x0E` guard and the virtual call are literal.
-pub unsafe fn fn_80183480(object: usize) {
+pub unsafe fn notify_anim_list_nodes_80183480(object: usize) {
     let sentinel = object + 0x1C;
     let mut node = read_u32(sentinel) as usize;
     while node != sentinel {
@@ -19193,7 +19193,7 @@ pub unsafe fn fn_80183540(object: usize, key: u32) -> u32 {
 /// medium - the non-null test and the `+0x0E` store are literal; the stored
 /// byte is `r5 == 0` (`cntlzw`/`rlwinm` at `0x8018357C`/`0x80183580`), not
 /// `r0` from the virtual call.
-pub unsafe fn fn_80183550(object: usize, _a4: u32, flag: u32) {
+pub unsafe fn mark_anim_result_dirty_80183550(object: usize, _a4: u32, flag: u32) {
     let result = platform::call1(vtable_method(object, 0, 0x20), p32(object)) as usize;
     let result_fields = UirLytResult::at(result);
     if result != 0 {
@@ -19350,7 +19350,7 @@ pub unsafe fn fn_801833c0(object: usize, other: usize) -> u32 {
 /// high - the null guard, the `bl 0x8018AA80` (`r4 = 0`) and the
 /// `bc 4,1` flag test are literal; `0x802B9280` is the shared deallocator
 /// (`li r4,0` + `b 0x802B8F70`).
-pub unsafe fn fn_8018a770(font: usize, delete_flag: i32) -> usize {
+pub unsafe fn destroy_res_font_8018a770(font: usize, delete_flag: i32) -> usize {
     if font != 0 {
         platform::in_frame(0x8018_AA80, || res_font_base_dt(font as *mut u8, 0));
         if delete_flag > 0 {
@@ -19426,7 +19426,7 @@ pub unsafe fn fn_8018aaf0(font: usize) -> u8 {
 ///
 /// # Confidence
 /// high - the two `lbz` loads and `subf r3,r3,r0` are literal.
-pub unsafe fn fn_8018ab00(font: usize) -> i32 {
+pub unsafe fn get_font_height_difference_8018ab00(font: usize) -> i32 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19446,7 +19446,7 @@ pub unsafe fn fn_8018ab00(font: usize) -> i32 {
 ///
 /// # Confidence
 /// high - two `lwz` dereferences plus `lbz`/`extsb` are literal.
-pub unsafe fn fn_8018ab20(font: usize) -> i32 {
+pub unsafe fn get_font_tglp_byte2_8018ab20(font: usize) -> i32 {
     let hbm_res_font_base = HbmResFontBase::at(font);
     let info = hbm_res_font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19465,7 +19465,7 @@ pub unsafe fn fn_8018ab20(font: usize) -> i32 {
 ///
 /// # Confidence
 /// high - `lbz r3,1(r3)` after the two pointer loads.
-pub unsafe fn fn_8018ab40(font: usize) -> u8 {
+pub unsafe fn get_font_tglp_byte1_8018ab40(font: usize) -> u8 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19482,7 +19482,7 @@ pub unsafe fn fn_8018ab40(font: usize) -> u8 {
 ///
 /// # Confidence
 /// high - `lbz r3,0(r3)` after the two pointer loads.
-pub unsafe fn fn_8018ab50(font: usize) -> u8 {
+pub unsafe fn get_font_tglp_byte0_8018ab50(font: usize) -> u8 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19499,7 +19499,7 @@ pub unsafe fn fn_8018ab50(font: usize) -> u8 {
 ///
 /// # Confidence
 /// high - `lbz r3,3(r3)` after the two pointer loads.
-pub unsafe fn fn_8018ab60(font: usize) -> u8 {
+pub unsafe fn get_font_tglp_byte3_8018ab60(font: usize) -> u8 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19519,7 +19519,7 @@ pub unsafe fn fn_8018ab60(font: usize) -> u8 {
 ///
 /// # Confidence
 /// high - `li r3,2` + `blr`.
-pub unsafe fn fn_8018ab70() -> i32 {
+pub unsafe fn return_2_8018ab70() -> i32 {
     2
 }
 
@@ -19533,7 +19533,7 @@ pub unsafe fn fn_8018ab70() -> i32 {
 ///
 /// # Confidence
 /// high - `lhz r3,0x0A(r3)` after the two pointer loads.
-pub unsafe fn fn_8018ab80(font: usize) -> u16 {
+pub unsafe fn get_font_tglp_halfword_8018ab80(font: usize) -> u16 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19554,7 +19554,7 @@ pub unsafe fn fn_8018ab80(font: usize) -> u16 {
 ///
 /// # Confidence
 /// high - `lbz r3,1(r3)` + `extsb`.
-pub unsafe fn fn_8018ab90(font: usize) -> i32 {
+pub unsafe fn get_font_line_feed_8018ab90(font: usize) -> i32 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19581,7 +19581,7 @@ pub unsafe fn fn_8018ab90(font: usize) -> i32 {
 /// # Confidence
 /// high - the two shifts and the mask are literal; the byte roles come from
 /// `0x8018AF70`'s default-record path (`FINF + 0x04`).
-pub unsafe fn fn_8018aba0(font: usize) -> u32 {
+pub unsafe fn get_font_default_width_8018aba0(font: usize) -> u32 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19609,7 +19609,7 @@ pub unsafe fn fn_8018aba0(font: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three `lbz`/`stb` pairs at offsets `0..2` -> `4..6`.
-pub unsafe fn fn_8018abc0(font: usize, source: usize) -> usize {
+pub unsafe fn set_font_default_width_8018abc0(font: usize, source: usize) -> usize {
     let width_view = UtCharWidth::at(source);
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
@@ -19641,7 +19641,7 @@ pub unsafe fn fn_8018abc0(font: usize, source: usize) -> usize {
 ///
 /// # Confidence
 /// high - `lwz r3,0x14(r3)` + `stb r4,1(r3)`.
-pub unsafe fn fn_8018ac80(font: usize, value: u8) -> usize {
+pub unsafe fn set_font_line_feed_8018ac80(font: usize, value: u8) -> usize {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19678,7 +19678,7 @@ pub unsafe fn fn_8018ac80(font: usize, value: u8) -> usize {
 /// # Confidence
 /// high - the vtable load, the `+0x4C` dispatch and both `rlwinm` masks are
 /// literal; the local record is dead after the return.
-pub unsafe fn fn_8018ac90(font: usize, character: u32) -> i32 {
+pub unsafe fn get_font_char_width_byte_8018ac90(font: usize, character: u32) -> i32 {
     let packed = platform::call2(
         vtable_method(font, 0, 0x4C),
         p32(font),
@@ -19723,7 +19723,7 @@ pub unsafe fn fn_8018ac90(font: usize, character: u32) -> i32 {
 /// `rlwinm`/`rlwimi` packing are literal. Note the `CWDH` link is at `+0x04`,
 /// while the existing [`res_font_base_get_glyph_from_index`] body reads `+0x08` (see the lane
 /// report); this body follows the instruction stream.
-pub unsafe fn fn_8018ace0(font: usize, code: u32) -> u32 {
+pub unsafe fn get_font_char_width_8018ace0(font: usize, code: u32) -> u32 {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19801,7 +19801,7 @@ pub unsafe fn fn_8018ace0(font: usize, code: u32) -> u32 {
 /// # Confidence
 /// high - the register shuffle (`r5 = r4` at entry, `r4 = r31` at the tail),
 /// the `0xFFFF` substitution and the tail call are literal.
-pub unsafe fn fn_8018ade0(font: usize, out: usize, code: u32) {
+pub unsafe fn get_font_glyph_texture_8018ade0(font: usize, out: usize, code: u32) {
     let font_base = HbmResFontBase::at(font);
     let info = font_base.unk_14() as usize;
     let font_info = HbmResFontInfo::at(info);
@@ -19901,7 +19901,7 @@ pub unsafe fn fn_8018ae90(font: usize) -> u8 {
 /// # Confidence
 /// high - the three call targets, the stack copies and the register order are
 /// exact; the axis semantics remain the ones [`m_mtx_zx_yrot_m`] documents.
-pub unsafe fn fn_8016efd0(
+pub unsafe fn apply_rotation_components_8016efd0(
     transform: usize,
     first: usize,
     second: usize,

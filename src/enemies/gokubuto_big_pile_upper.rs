@@ -655,7 +655,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_destruct(object
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a6b760() -> u32 {
+pub unsafe fn return_data_80353c64_80a6b760() -> u32 {
     0x8035_3C64
 }
 
@@ -674,7 +674,7 @@ pub unsafe fn fn_80a6b760() -> u32 {
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80a6b770() -> u32 {
+pub unsafe fn return_data_80353be4_80a6b770() -> u32 {
     0x8035_3BE4
 }
 

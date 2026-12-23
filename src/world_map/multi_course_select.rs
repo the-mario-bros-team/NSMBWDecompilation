@@ -200,7 +200,7 @@ pub unsafe fn d_multi_course_select_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, the two stores and the counter are literal.
-pub unsafe fn fn_8062c5f0(screen: usize) {
+pub unsafe fn copy_save_slot_availability_8062c5f0(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let save = platform::read_u32(0x8042_9F7C) as usize;
     select.set_unk_504(0);
@@ -237,7 +237,7 @@ pub unsafe fn fn_8062c5f0(screen: usize) {
 ///
 /// # Confidence
 /// high - the descending counter and the early return are literal.
-pub unsafe fn fn_8062c650(screen: usize, start: i32) -> u32 {
+pub unsafe fn check_course_slot_available_from_8062c650(screen: usize, start: i32) -> u32 {
     let mut index = start;
     let mut left = 11 - start;
     if start < 11 {
@@ -282,7 +282,7 @@ pub unsafe fn fn_8062c650(screen: usize, start: i32) -> u32 {
 /// medium - the copy order and the `9 - index` count are literal, but the
 /// exported body is a four-record block unroll and the record layout is
 /// inferred from `0x8062C770`/`0x8062D8F0`.
-pub unsafe fn fn_8062c690(screen: usize, index: i32) {
+pub unsafe fn shift_ranking_records_up_8062c690(screen: usize, index: i32) {
     let mut base = screen + 0x80;
     let mut left = 9 - index;
     if index > 8 {
@@ -1484,7 +1484,7 @@ pub unsafe fn fn_8062ba30(index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - identical in shape to [`fn_80624150`]; the class is `// unknown:`.
-pub unsafe fn fn_8062b420(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_screen_object_8062b420(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -1514,7 +1514,7 @@ pub unsafe fn fn_8062b420(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical in shape to [`fn_806241d0`]; the class is `// unknown:`.
-pub unsafe fn fn_8062b460(this: usize, free: i32) -> usize {
+pub unsafe fn release_sub_object_8062b460(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, this + 0x18, 0);
@@ -1725,7 +1725,7 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
 /// layout name is `Layout_MultiCourseSelectContents` and `0x80006BE0` also takes
 /// the length `18`, not the `_ef_attack` name of the wave-142 prose; the raw
 /// words confirm the export.
-pub unsafe fn fn_8062b5c0(screen: usize) -> u32 {
+pub unsafe fn bind_and_show_layout_panes_8062b5c0(screen: usize) -> u32 {
     let select = DMultiCourseSelect::at(screen);
     for index in 0..20usize {
         if WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + index * 4).value() == 0 {
@@ -1839,7 +1839,7 @@ pub unsafe fn fn_8062b5c0(screen: usize) -> u32 {
 /// # Confidence
 /// high - all four arms, both availability tests and the five early returns are
 /// literal in the export and in the raw words.
-pub unsafe fn fn_8062be20(this: usize, index: u32, dir: u32) -> u32 {
+pub unsafe fn step_cursor_by_dpad_8062be20(this: usize, index: u32, dir: u32) -> u32 {
     let select = DMultiCourseSelect::at(this);
     let mut cursor = index as i32;
 
@@ -1955,7 +1955,7 @@ pub unsafe fn fn_8062be20(this: usize, index: u32, dir: u32) -> u32 {
 /// # Confidence
 /// high - the two init blocks and both table indices are literal; the byte
 /// tables are `.bss`, so their initial contents come from this code.
-pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
+pub unsafe fn init_colour_tables_and_push_entry_8062c360(this: usize, player: u32, entry: u32) {
     const TABLE_A: usize = 0x8082_5F58;
     const TABLE_B: usize = 0x8082_5F68;
     if platform::read_u8(crate::platform::rel(TABLE_A)) == 0 {
@@ -1982,7 +1982,7 @@ pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
 }
 
 /// Selects the sound id and colour row for the current player, then calls
-/// [`fn_8062c360`].
+/// [`init_colour_tables_and_push_entry_8062c360`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8062c4b0` at `0x8062C4B0` (312 bytes)
@@ -2006,7 +2006,7 @@ pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
 /// # Confidence
 /// high - the context stores, the `0x32`/`0x1B`/`0x1C`/`0x1D` ids, the
 /// selector inversion and the `0x1`/`0x2`/`0` row arguments are literal.
-pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
+pub unsafe fn select_player_sound_and_colour_8062c4b0(this: usize, player: u32) {
     let select = DMultiCourseSelect::at(this);
     let context = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(context);
@@ -2024,16 +2024,16 @@ pub unsafe fn fn_8062c4b0(this: usize, player: u32) {
     match mode {
         10 => {
             abi_call5!(LYT_TEXT_BOX_SET_MESSAGE, renderer, sound, 0x32, 0x1B, 0);
-            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 2));
+            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || init_colour_tables_and_push_entry_8062c360(this, selector, 2));
         }
         0 => {
             abi_call5!(LYT_TEXT_BOX_SET_MESSAGE, renderer, sound, 0x32, 0x1C, 0);
-            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 1));
+            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || init_colour_tables_and_push_entry_8062c360(this, selector, 1));
         }
         other => {
             Rec8062c4b0Context::at(context).set_unk_3b4(other);
             abi_call5!(LYT_TEXT_BOX_SET_MESSAGE, renderer, sound, 0x32, 0x1D, 0);
-            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || fn_8062c360(this, selector, 0));
+            crate::platform::in_frame(crate::platform::rel(0x8062_C360u32), || init_colour_tables_and_push_entry_8062c360(this, selector, 0));
         }
     }
 }
@@ -2248,7 +2248,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
 
 /// Deleting destructor twin closing the `0x8062B4xx` block.
 ///
-/// Byte-identical to its neighbour [`fn_8062b460`]; the `+0x70` interface is
+/// Byte-identical to its neighbour [`release_sub_object_8062b460`]; the `+0x70` interface is
 /// not touched here, only the `+0x18` sub-object and the optional heap release.
 ///
 /// # Original
@@ -2272,7 +2272,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
 ///
 /// # Confidence
 /// high - identical to [`fn_806269a0`]; the class is `// unknown:`.
-pub unsafe fn fn_8062b4c0(this: usize, free: i32) -> usize {
+pub unsafe fn delete_sub_object_record_8062b4c0(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, this + 0x18, 0);
@@ -2302,25 +2302,25 @@ pub unsafe fn fn_8062b4c0(this: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Walks up to ten `0x10`-byte records and takes the first whose current `+0x08`
-/// key (zero-extended) is `<= key`. It opens the slot with [`fn_8062c690`],
+/// key (zero-extended) is `<= key`. It opens the slot with [`shift_ranking_records_up_8062c690`],
 /// then writes the three fields. No record is touched when every key is larger.
 ///
 /// # Safety
 /// `screen` must be a live select screen with the ten-slot table, and the
-/// shifted index must stay in `0..=8` for [`fn_8062c690`].
+/// shifted index must stay in `0..=8` for [`shift_ranking_records_up_8062c690`].
 ///
 /// # Confidence
 /// high - the `0x10` stride, the ten-iteration `mtspr ctr` loop, the unsigned
 /// `cmpl` against the `lhz` key, the `0x440`/`0x444`/`0x448` stores and the
 /// halfword truncation of `key` are literal; the record layout matches
-/// [`fn_8062c690`]. The `0x802DCD74`/`0x802DCDC0` prologue/epilogue are the
+/// [`shift_ranking_records_up_8062c690`]. The `0x802DCD74`/`0x802DCDC0` prologue/epilogue are the
 /// compiler save/restore thunks and are omitted.
 pub unsafe fn d_multi_course_select_set_favorite_course(screen: usize, record_word: u32, record_payload: u32, key: u32) {
     let mut record = screen;
     let mut index = 0i32;
     while index < 10 {
         if RecDMultiCourseSelectSetFavoriteCourseRecord::at(record).unk_448() as u32 <= key {
-            fn_8062c690(screen, index);
+            shift_ranking_records_up_8062c690(screen, index);
             let slot = screen + index as usize * 0x10;
             RecDMultiCourseSelectSetFavoriteCourseSlot::at(slot).set_unk_440(record_word);
             RecDMultiCourseSelectSetFavoriteCourseSlot::at(slot).set_unk_444(record_payload);
@@ -2410,7 +2410,7 @@ pub unsafe fn d_multi_course_select_finalize_state_disp_wait(screen: usize) {
 /// # Confidence
 /// high - the `0x14` counter, the `+4` stride, the `+0x291` guard and all live
 /// `stfs` destinations are literal; `0x807C7AD8` is `0.0f32` in the REL.
-pub unsafe fn fn_8062c270(this: usize) {
+pub unsafe fn copy_row_pane_transforms_8062c270(this: usize) {
     let mut base = this;
     for _ in 0..20usize {
         let pane = platform::read_u32(base + 0x2DC) as usize;
@@ -2645,7 +2645,7 @@ pub unsafe fn d_multi_course_select_get_content_course_no(this: usize, page: usi
 /// high - both search loops, the `10`/`11` sentinels, the `subfic` count and
 /// every branch polarity were checked against the raw words (`bc 4,0` is
 /// "branch if not less").
-pub unsafe fn fn_8062bcf0(this: usize, direction: i32) -> bool {
+pub unsafe fn step_selection_through_coin_slots_8062bcf0(this: usize, direction: i32) -> bool {
     let select = DMultiCourseSelect::at(this);
     let mut index = select.unk_500();
     if direction < 0 {
@@ -2729,7 +2729,7 @@ pub unsafe fn fn_8062bcf0(this: usize, direction: i32) -> bool {
 ///
 /// # Side effects
 /// Sets `+0x291 = 1` on each of the twenty panes, optionally calls
-/// `0x8062C0B0`, runs [`fn_8062c5f0`], clears the three flag bytes and
+/// `0x8062C0B0`, runs [`copy_save_slot_availability_8062c5f0`], clears the three flag bytes and
 /// dispatches `0x80825FC8` through the `+0x32C` vtable slot `+0x18`.
 ///
 /// # Safety
@@ -2752,7 +2752,7 @@ pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
     if platform::read_u32(0x8042_9F80) & 0x40 != 0 {
         platform::call1(crate::platform::rel(0x8062_C0B0), this as u32);
     }
-    fn_8062c5f0(this);
+    copy_save_slot_availability_8062c5f0(this);
     select.set_unk_50f(0);
     select.set_unk_510(0);
     select.set_unk_511(0);
@@ -2767,7 +2767,7 @@ pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
 /// animations, the world-select hand-off, the page scroll and the pause
 /// and exit states (`keyWait` is lower-case in the original string). All
 /// use the shared state vtable `0x807DCCC0` and the destructor
-/// [`fn_8062fdd0`].
+/// [`destroy_screen_state_object_8062fdd0`].
 ///
 /// # Original
 /// `FUN_8062f050`, `0x8062F050`, 3,456 bytes,
@@ -2783,7 +2783,7 @@ pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
 /// # Side effects
 /// Builds 18 0x30-byte descriptors from `0x80825F88` through
 /// `0x808263C8` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -2791,7 +2791,7 @@ pub unsafe fn d_multi_course_select_execute_state_disp_wait(this: usize) {
 /// # Confidence
 /// high - all eighteen state strings, the parameter blocks and the
 /// shared vtable are explicit.
-pub unsafe fn fn_8062f050() {
+pub unsafe fn register_screen_state_descriptors_8062f050() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -2962,7 +2962,7 @@ pub unsafe fn fn_8062f050() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8062fdd0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_screen_state_object_8062fdd0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(S_STATE_ID_DT, state, 0);
         if free > 0 {

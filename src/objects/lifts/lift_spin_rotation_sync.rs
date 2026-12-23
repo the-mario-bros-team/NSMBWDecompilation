@@ -15,8 +15,8 @@ use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 /// Binds the actor whose `+0x6F8` key matches `+0x6FC` and selects state
 /// `0x8082DEE8` on the interface object at `+0x394`.
 ///
-/// Runs the key search [`fn_806e0dc0`]; when it finds a partner, copies its
-/// first word into `+0x700` through [`fn_806e0e20`] and dispatches virtual
+/// Runs the key search [`find_lift_spin_sync_partner_806e0dc0`]; when it finds a partner, copies its
+/// first word into `+0x700` through [`call_at_806e0e20`] and dispatches virtual
 /// `+0x18` of the `+0x394` interface with the state descriptor `0x8082DEE8`.
 ///
 /// # Original
@@ -43,9 +43,9 @@ use crate::game::layouts::{DaLiftSpinRotationSyncOther};
 /// `lwz r12,0x394` / `lwz r12,0x18(r12)` / `addi r3,r31,916` /
 /// `addi r4,r4,-8472` sequence is the exact `vmethod1` shape.
 pub unsafe fn execute_state_search_id_806e0ea0(this: usize) {
-    let found = crate::platform::in_frame(crate::platform::rel(0x806E_0DC0u32), || fn_806e0dc0(this));
+    let found = crate::platform::in_frame(crate::platform::rel(0x806E_0DC0u32), || find_lift_spin_sync_partner_806e0dc0(this));
     if found != 0 {
-        fn_806e0e20(this, found);
+        call_at_806e0e20(this, found);
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DEE8));
     }
 }
@@ -74,7 +74,7 @@ pub unsafe fn execute_state_search_id_806e0ea0(this: usize) {
 ///
 /// # Side effects
 /// Builds one 0x30-byte state descriptor and links its node at
-/// `0x8082DFD8` through [`fn_80600160`].
+/// `0x8082DFD8` through [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be readable/writable; run once.
@@ -114,7 +114,7 @@ pub unsafe fn fn_806e0fb0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806e10c0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_spin_sync_state_806e10c0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -218,7 +218,7 @@ pub unsafe fn class_init_806e08a0() -> usize {
 /// # Confidence
 /// high - the guard pair, the five guard arguments and the teardown call are
 /// literal.
-pub unsafe fn fn_806e0d60(this: usize) {
+pub unsafe fn rebind_lift_spin_sync_panes_806e0d60(this: usize) {
     abi_call5!(
         0x8006_90C0,
         this + 0x3D4,
@@ -255,7 +255,7 @@ pub unsafe fn fn_806e0d60(this: usize) {
 ///
 /// # Confidence
 /// high - the loop, the kind word and both offsets are literal.
-pub unsafe fn fn_806e0dc0(this: usize) -> usize {
+pub unsafe fn find_lift_spin_sync_partner_806e0dc0(this: usize) -> usize {
     let mut index = 0u32;
     loop {
         let other = abi_call2!(0x8016_2D50, 0x1F7, index) as usize;
@@ -291,7 +291,7 @@ pub unsafe fn fn_806e0dc0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - `lwz`/`stw`/`blr`.
-pub unsafe fn fn_806e0e20(this: usize, source: usize) {
+pub unsafe fn call_at_806e0e20(this: usize, source: usize) {
     DaLiftSpinRotationSync::at(this).set_unk_700(ActUnk806e08a0Source::at(source).unk_0());
 }
 

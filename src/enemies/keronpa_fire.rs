@@ -1,7 +1,7 @@
 //! daKeronpaFire_c: the fire projectile actor of the keronpa enemy (unit keronpa_fire, file d_basesNP), a 0x510-byte object built on dActor_c.
 //! It flies in a direction set from its phase, grows or shrinks its scale, bobs while it recovers, and on a hit plays its hit sound and retires.
 //! States: move (da_keronpa_fire_initialize_state_move sets it up; da_keronpa_fire_execute_state_move is the step) and follow (da_keronpa_fire_execute_state_follow, the bobbing step).
-//! The class execute entry is fn_806b2ab0, which moves the actor, creates its model and checks the collision probes fn_806b2890 and fn_806b2930.
+//! The class execute entry is da_keronpa_fire_execute, which moves the actor, creates its model and checks the collision probes fn_806b2890 and fn_806b2930.
 //! Start at da_keronpa_fire_c_class_init for the layout and at da_keronpa_fire_execute_state_move for the motion.
 
 #![allow(unused_imports)]
@@ -222,7 +222,7 @@ pub unsafe fn da_keronpa_fire_initialize_state_move(this: usize) {
 // ---------------------------------------------------------------------------
 //
 // [`da_keronpa_fire_c_class_init`] allocates the `0x510`-byte object and installs vtable
-// `0x807F52B8`; [`fn_806b2ab0`] spawns the model named
+// `0x807F52B8`; [`da_keronpa_fire_execute`] spawns the model named
 // `Wm_en_keronpafire` (`0x807F52A0`) and [`fn_806b2930`] plays the matching
 // `Wm_mr_fireball_hit` sound. The class name is not in the module, so the
 // attribution is `// inferred:` from the resource strings.
@@ -424,7 +424,7 @@ pub unsafe fn fn_806b29c0(actor: usize) {
 /// # Confidence
 /// high - the virtual slots, the sign test and the six-argument spawn call are
 /// explicit; the class name stays `// unknown:`.
-pub unsafe fn fn_806b2ab0(actor: usize) -> u32 {
+pub unsafe fn da_keronpa_fire_execute(actor: usize) -> u32 {
     let fire = DaKeronpaFire::at(actor);
     let body = DBaseActor::at(actor);
     vmethod0(fire.unk_394_addr() as usize, 0x10);

@@ -72,7 +72,7 @@ pub unsafe fn mode_select_construct(actor: usize) -> usize {
 //
 // These routines operate on the mode-select screen whose class vtable
 // `0x807DA178` is stored at `+0x60` by [`mode_select_construct`] and whose six state
-// descriptors `0x80825580..0x808256C0` are registered by [`fn_80623ab0`]
+// descriptors `0x80825580..0x808256C0` are registered by [`register_mode_select_states_80623ab0`]
 // (Ghidra names them `dModeSelect_c::StateID_*`). Observed layout used below:
 // NW4R layout block at `+0x74` (its vtable word at `+0x7C`), the state object
 // at `+0x20C` whose virtual slot `+0x18` takes a state descriptor, the
@@ -110,7 +110,7 @@ pub unsafe fn mode_select_construct(actor: usize) -> usize {
 pub unsafe fn fn_80622eb0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         // inferred: 0x802B9280 is the allocator's operator delete; the dropped
-        // argument is `this` (same call shape as fn_806202b0).
+        // argument is `this` (same call shape as destroy_mini_game_cannon_state_806202b0).
         abi_call1!(0x802B_9280, this);
     }
     this
@@ -241,7 +241,7 @@ pub unsafe fn fn_80622f90(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every string pointer, count and destination field is literal.
-pub unsafe fn fn_80623170(screen: usize) -> bool {
+pub unsafe fn load_mode_select_layout_80623170(screen: usize) -> bool {
     let mode_select = DModeSelect::at(screen);
     let loaded = abi_call3!(0x800C_8CB0, screen + DModeSelect::OFFSET_LAYOUT, crate::platform::rel(0x807D_A144u32), 0);
     if loaded != 0 {
@@ -287,7 +287,7 @@ pub unsafe fn fn_80623170(screen: usize) -> bool {
 /// # Confidence
 /// medium - the guards and the `countLeadingZeros >> 5` fold are literal; the
 /// two main.dol callees are identified only by their call shape.
-pub unsafe fn fn_80623260(this: u32) -> u32 {
+pub unsafe fn check_mode_select_pad_idle_80623260(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -333,7 +333,7 @@ pub unsafe fn fn_80623260(this: u32) -> u32 {
 /// medium - the arithmetic and the clamp are literal; the role of the three
 /// floats (`// inferred:` scroll offset, limit and wrap value) is not provable
 /// from the export.
-pub unsafe fn fn_806233a0(screen: usize) {
+pub unsafe fn scroll_mode_select_text_box_806233a0(screen: usize) {
     let mode_select = DModeSelect::at(screen);
     if mode_select.unk_270() == 0 {
         return;
@@ -604,7 +604,7 @@ pub unsafe fn mode_select_execute_state_exit_anime_end_wait(screen: usize) {
 /// The states are `StartWait`, `OpenAnimeEndWait`,
 /// `ButtonChangeAnimeEndWait`, `SelectWait`, `HitAnimeEndWait` and
 /// `ExitAnimeEndWait`. All use the shared state vtable `0x807DA4A8` and the
-/// destructor [`fn_80623f80`].
+/// destructor [`destroy_mode_select_state_80623f80`].
 ///
 /// Before the first descriptor the function runs a one-time initialiser guarded
 /// by the byte `0x808256F0`, which copies the word at `0x807C6EF0` to
@@ -632,7 +632,7 @@ pub unsafe fn mode_select_execute_state_exit_anime_end_wait(screen: usize) {
 /// # Confidence
 /// high - all six state strings, the one-time guard and the shared vtable are
 /// explicit.
-pub unsafe fn fn_80623ab0() {
+pub unsafe fn register_mode_select_states_80623ab0() {
     // observed: one-time initialiser for the shared word at 0x80825570. The
     // instruction stream copies it with lfs/stfs, so it is a 32-bit float word.
     if platform::read_u8(crate::platform::rel(0x8082_56F0)) == 0 {
@@ -711,7 +711,7 @@ pub unsafe fn fn_80623ab0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80623f80(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_mode_select_state_80623f80(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

@@ -84,7 +84,7 @@ pub unsafe fn class_init_8068f0d0() -> usize {
 /// are inputs from `main.dol`. `observed:` the `stfs f1,16(r1)` after
 /// `0x801017B0` is a dead store of the incoming `f1` - no path reloads that slot -
 /// so this body has no float parameter.
-pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
+pub unsafe fn spawn_group_object_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     let index = ActUnk8068f0d0Spec::at(spec).unk_0() as usize;
     let record = 0x8030_A040usize + index * 40;
     let id = ActUnk8068f0d0Record::at(record as usize).unk_0() as u32;

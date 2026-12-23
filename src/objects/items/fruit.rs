@@ -164,7 +164,7 @@ pub unsafe fn alloc_fixation_icicle_actor() -> usize {
 /// # Confidence
 /// medium - the flow is explicit, but Ghidra omits the receiver of
 /// `0x8027A200` and the callback role is inferred from the table position.
-pub unsafe fn fn_80a5bce0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_fruit_element_80a5bce0(state: usize, mode: i32) -> usize {
     if state != 0 {
         // inferred: the live object is in r3 even though Ghidra prints no
         // operand for 0x8027A200.
@@ -181,7 +181,7 @@ pub unsafe fn fn_80a5bce0(state: usize, mode: i32) -> usize {
 /// The body resets the model holder at `+0x524`, loads the name/path pair
 /// selected by the variant at `+0x678`, binds the body clip into `+0x544`,
 /// binds the body/second clips into `+0x584`, attaches the second clip and
-/// applies the 1.0 blend before running [`fn_80a5c210`].
+/// applies the 1.0 blend before running [`seed_fruit_frame_80a5c210`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a5c0c0` at `0x80A5C0C0` (324 bytes)
@@ -203,7 +203,7 @@ pub unsafe fn fn_80a5bce0(state: usize, mode: i32) -> usize {
 /// high - every call, table index and store is explicit; the `fruit` label
 /// comes from the model-name table, and the `0x720` owner is inferred from the
 /// `+0x678` field offset.
-pub unsafe fn fn_80a5c0c0(actor: usize) {
+pub unsafe fn bind_fruit_model_80a5c0c0(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x524) as u32,
@@ -271,7 +271,7 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
         (actor + DaEnFruit::OFFSET_UNK_544) as u32,
         (actor + 0x584) as u32,
     );
-    crate::platform::in_frame(crate::platform::rel(0x80A5_C210u32), || fn_80a5c210(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A5_C210u32), || seed_fruit_frame_80a5c210(actor));
     call1(FN_800690E0, (actor + 0x524) as u32);
 }
 
@@ -302,7 +302,7 @@ pub unsafe fn fn_80a5c0c0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic and both calls are explicit, but the two integer
 /// helpers are named only by address.
-pub unsafe fn fn_80a5c210(actor: usize) {
+pub unsafe fn seed_fruit_frame_80a5c210(actor: usize) {
     let period = call1_f64_ret_u32(FN_802DCC4C, DaEnFruit::at(actor).unk_5ac() as f64);
     // observed: `divwu`/`mullw`/`subf` with no zero guard; `divwu` by zero
     // gives 0 (no trap), so a zero period leaves the counter itself.
@@ -345,7 +345,7 @@ pub unsafe fn fn_80a5c210(actor: usize) {
 /// # Confidence
 /// medium - the body is explicit; the owning table is not present in the
 /// export.
-pub unsafe fn fn_80a5d1b0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_gabon_state_80a5d1b0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -440,7 +440,7 @@ pub unsafe fn fn_80a5d300(param_1: u32, param_2: u32) {
 /// high - the mask bits, the mode gate over the two `main.dol` globals and the
 /// three explicit `lfs` operands (`+0x64`, `+0x70`) are literal, so the export's
 /// `extraout_f1` is not a missing argument.
-pub unsafe fn fn_80a5c660(this: usize, position: usize) {
+pub unsafe fn apply_fruit_attack_masks_80a5c660(this: usize, position: usize) {
     DaEnFruit::at(this).set_unk_a4(platform::read_u32(position));
     platform::write_u32(this + DaEnFruit::OFFSET_UNK_A8, DaEnFruitPosition::at(position).unk_4());
 

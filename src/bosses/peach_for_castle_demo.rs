@@ -71,7 +71,7 @@ pub unsafe fn da_peach_for_castle_demo_da_peach_for_castle_demo_c(actor: usize) 
 ///
 /// # Confidence
 /// high - the two names, the priority and all five calls are explicit.
-pub unsafe fn fn_80722b00(actor: usize) {
+pub unsafe fn load_peach_model_80722b00(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaPeachForCastleDemo::OFFSET_ALLOCATOR,
@@ -144,7 +144,7 @@ pub unsafe fn fn_80722b00(actor: usize) {
 /// # Confidence
 /// medium - the copy and the flag are literal, but `0x80162D50` and
 /// `0x806BFDF0` are unprototyped and their roles are `// unknown:`.
-pub unsafe fn fn_80722de0(actor: usize) {
+pub unsafe fn copy_player_transform_80722de0(actor: usize) {
     let player = abi_call2!(0x8016_2D50, 0x1B, 0) as usize;
     if player == 0 {
         DaPeachForCastleDemo::at(actor).set_unk_5c8(0);
@@ -187,7 +187,7 @@ pub unsafe fn fn_80722de0(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the table and the truncation are literal.
-pub unsafe fn fn_80722ea0(actor: usize) -> i32 {
+pub unsafe fn scale_speed_by_facing_80722ea0(actor: usize) -> i32 {
     let method = actor_method(actor, 0x2BC);
     let function = crate::platform::guest_fn!(method, fn(u32) -> i16);
     let speed = function(actor as u32) as i32;
@@ -298,7 +298,7 @@ pub unsafe fn da_peach_for_castle_demo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80722930() -> u32 {
+pub unsafe fn return_data_80377a04_80722930() -> u32 {
     0x8037_7A04
 }
 
@@ -316,7 +316,7 @@ pub unsafe fn fn_80722930() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80722940() -> u32 {
+pub unsafe fn return_data_80377a04_80722940() -> u32 {
     0x8037_7A04
 }
 
@@ -334,7 +334,7 @@ pub unsafe fn fn_80722940() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80722950() -> u32 {
+pub unsafe fn return_data_80377a04_80722950() -> u32 {
     0x8037_7A04
 }
 
@@ -352,14 +352,14 @@ pub unsafe fn fn_80722950() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80722960() -> u32 {
+pub unsafe fn return_data_80377a04_80722960() -> u32 {
     0x8037_7A04
 }
 
 /// Destroys a `game::bases` object and optionally frees it.
 ///
 /// Third copy of the registered-destructor body, again with the duplicated
-/// `beq` guard at `0x80723914`. Behaviour matches [`fn_80722560`].
+/// `beq` guard at `0x80723914`. Behaviour matches [`destroy_bases_object_80722560`].
 ///
 /// # Original
 /// - Ghidra: `FUN_807238f0` at `0x807238F0` (92 bytes)
@@ -383,7 +383,7 @@ pub unsafe fn fn_80722960() -> u32 {
 /// # Confidence
 /// high - the stores, both guards and both `bl` targets are explicit; the shape
 /// is byte-identical to `0x807225C0` apart from the branch displacements.
-pub unsafe fn fn_807238f0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_bases_object_807238f0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -416,9 +416,9 @@ pub unsafe fn fn_807238f0(this: usize, free: i32) -> usize {
 /// vtable slot `+0x20`.
 ///
 /// # Confidence
-/// high - clone of [`fn_807227e0`]; the raw words differ only in the relative
+/// high - clone of [`compare_object_name_807227e0`]; the raw words differ only in the relative
 /// `bl` displacements to the same three helpers.
-pub unsafe fn fn_80723b10(object: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_80723b10(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1
@@ -459,7 +459,7 @@ pub unsafe fn fn_80723b10(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - the 224 raw bytes are identical to `0x807203D0`, and the `bl` at
 /// `0x80723AE8` is self-relative to `0x80723A30`.
-pub unsafe fn fn_80723a30(mut object: usize) -> usize {
+pub unsafe fn find_chain_node_80723a30(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -469,7 +469,7 @@ pub unsafe fn fn_80723a30(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8072_3A30u32), || fn_80723a30(object))
+    platform::in_frame(crate::platform::rel(0x8072_3A30u32), || find_chain_node_80723a30(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

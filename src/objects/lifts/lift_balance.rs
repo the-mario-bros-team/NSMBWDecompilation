@@ -226,7 +226,7 @@ pub unsafe fn execute_state_move_806c7c20(this: usize) {
 ///
 /// # Confidence
 /// high - the gate and the matrix/model sequence are explicit.
-pub unsafe fn fn_806c76a0(actor: usize) -> u32 {
+pub unsafe fn update_lift_balance_transform_806c76a0(actor: usize) -> u32 {
     let state = crate::game::layouts::DaLiftBalance::at(actor as usize).unk_49a();
     let timer = crate::game::layouts::DaLiftBalance::at(actor as usize).unk_496();
     if state == 0
@@ -275,7 +275,7 @@ pub unsafe fn fn_806c76a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all three strings and the call sequence are explicit.
-pub unsafe fn fn_806c77e0(actor: usize) {
+pub unsafe fn load_lift_balance_model_806c77e0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -328,7 +328,7 @@ pub unsafe fn fn_806c77e0(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and the `0x100` step are explicit.
-pub unsafe fn fn_806c7a20(actor: usize, target: i16) {
+pub unsafe fn step_lift_balance_angle_806c7a20(actor: usize, target: i16) {
     let current = DBaseActor::at(actor).angle().z();
     let next = if target.wrapping_sub(current) < 0 {
         let lower = current.wrapping_sub(0x100);
@@ -374,7 +374,7 @@ pub unsafe fn fn_806c7a20(actor: usize, target: i16) {
 /// # Confidence
 /// high - the four-slot loop and every call are explicit. The first argument is
 /// unused by the body (`// observed:`).
-pub unsafe fn fn_806c7a70(_actor: usize, lift: usize) {
+pub unsafe fn attach_players_to_lift_806c7a70(_actor: usize, lift: usize) {
     DaLiftBalanceLift::at(lift).set_unk_390(1);
     for slot in 0..4 {
         let player = abi_call1!(0x8005_F900, slot) as usize;
@@ -440,7 +440,7 @@ pub unsafe fn class_init_806c7360() -> usize {
 /// live under a non-negative `+0x49F`, set flag bit `1` for `+0x10D4 & 0x60`,
 /// and adopt the probe (`out_adopted = 1`) when `0x80056CF0(object, 0x1C)`
 /// accepts an idle object. Objects of kind `3` whose `+0x1EC` check passes get
-/// `+0x459 = (node[+0x24] - 60.0 < 0.0)` and a [`fn_806c7a70`] attach call.
+/// `+0x459 = (node[+0x24] - 60.0 < 0.0)` and a [`attach_players_to_lift_806c7a70`] attach call.
 ///
 /// # Original
 /// - Ghidra: `FUN_806c7890` at `0x806C7890` (392 bytes)
@@ -471,7 +471,7 @@ pub unsafe fn class_init_806c7360() -> usize {
 /// (`r4` float sum, `r5` adopted word, `r6` flag word), the `0x49F` test is the
 /// `rlwinm` sign-bit extract Ghidra prints as `-1 < (char)`, and the constants
 /// `0x807CB100 = -60.0` / `0x807CB104 = 0.0` were read from the REL.
-pub unsafe fn fn_806c7890(
+pub unsafe fn scan_lift_balance_probes_806c7890(
     this: usize,
     total: *mut f32,
     adopted: *mut u32,
@@ -514,7 +514,7 @@ pub unsafe fn fn_806c7890(
         {
             let distance = DaLiftBalanceNode::at(node).unk_24() + bias;
             DaLiftBalanceObject::at(object).set_unk_459((distance < platform::read_f32(crate::platform::rel(0x807C_B104))) as u8);
-            crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || fn_806c7a70(this, object));
+            crate::platform::in_frame(crate::platform::rel(0x806C_7A70u32), || attach_players_to_lift_806c7a70(this, object));
         }
 
         node = DaLiftBalanceNode::at(node).unk_c() as usize;
@@ -528,7 +528,7 @@ pub unsafe fn fn_806c7890(
 
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.
 ///
-/// Byte-identical sibling of [`fn_806c6e40`]; the next function in the window,
+/// Byte-identical sibling of [`destroy_object_806c6e40`]; the next function in the window,
 /// `0x806C8260`, is the unrelated `Position_*` bone copier.
 ///
 /// # Original
@@ -551,8 +551,8 @@ pub unsafe fn fn_806c7890(
 /// describes.
 ///
 /// # Confidence
-/// high - byte-for-byte the same instruction sequence as [`fn_806bf4b0`].
-pub unsafe fn fn_806c8200(this: usize, free: i32) -> usize {
+/// high - byte-for-byte the same instruction sequence as [`destroy_object_806bf4b0`].
+pub unsafe fn destroy_lift_balance_806c8200(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

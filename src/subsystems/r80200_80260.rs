@@ -53,20 +53,20 @@
 //! they move to [`crate::ui::lyt`] once their subsystem is settled.
 //!
 //! Slice `work/phase15/slices/s15.tsv` adds fifteen verified starts in
-//! `0x80243250..0x8025A150` below (`fn_80243250` ... `fn_8025a150`). They keep
+//! `0x80243250..0x8025A150` below (`release_if_nonnull_80243250` ... `send_code6_to_array_8025a150`). They keep
 //! their `fn_<address>` names, carry `# Original (untabled)` and get no ledger
 //! row, `generated.rs` adapter or `#[no_mangle]` symbol. See
 //! `work/phase15/lane-P15.md`.
 //!
 //! Slice `work/phase15/refslices/r17.tsv` (lane P51) adds two unreferenced
-//! `blr` leaves below (`fn_8020b2a0`, `fn_80210228`). Each is exactly four
+//! `blr` leaves below (`noop_8020b2a0`, `noop_80210228`). Each is exactly four
 //! bytes and no data word names it. The r17 `stwu` starts at
 //! `0x8021328C..0x8021441C` were skipped: they are the state handlers of
 //! `l2c_csm_execute`, an existing 4,916-byte body, reached by the `b` ladder at
 //! `0x80213264`; see `work/phase15/lane-P51.md`.
 //!
 //! Slice `work/phase15/refslices/r19.tsv` (lane P53) adds eleven
-//! unreferenced `stwu` bodies below (`fn_8022dea0` .. `fn_80237570`). All four
+//! unreferenced `stwu` bodies below (`set_offset_from_count_8022dea0` .. `free_list_nodes_80237570`). All four
 //! `blr` starts in that slice were rejected as interior labels: `0x8022C144`
 //! is the default arm of the return-value if-chain, and `0x8022C1E8`,
 //! `0x8023341C`, `0x802357E4` are loop-exit epilogues of the preceding body.
@@ -74,7 +74,7 @@
 //! a later pass; see `work/phase15/lane-P53.md`.
 //!
 //! Slice `work/phase15/refslices/r21.tsv` (lane P55) adds eleven unreferenced
-//! `blr` leaves below (`fn_8024b01c` .. `fn_80265464`). Each is exactly four
+//! `blr` leaves below (`noop_8024b01c` .. `noop_80265464`). Each is exactly four
 //! bytes, no data word names it and no direct branch targets it. The rest of
 //! that slice was rejected: nine starts are interior return arms of jump-table
 //! dispatchers or dead words an unconditional branch jumps over. The two
@@ -390,7 +390,7 @@ pub unsafe fn fn_80242e20(this: u32) {
 ///
 /// # Confidence
 /// high - the null guard, the call pair and the return of `r31` are literal.
-pub unsafe fn fn_80243250(this: usize) -> usize {
+pub unsafe fn release_if_nonnull_80243250(this: usize) -> usize {
     if this != 0 {
         platform::call2(0x8024_9A70, this as u32, 0);
     }
@@ -447,7 +447,7 @@ pub unsafe fn fn_802432a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, the call pair and the return of `r31` are literal.
-pub unsafe fn fn_80243370(this: usize) -> usize {
+pub unsafe fn release_if_nonnull_80243370(this: usize) -> usize {
     if this != 0 {
         platform::call2(0x8024_9A70, this as u32, 0);
     }
@@ -533,7 +533,7 @@ pub unsafe fn fn_80244a70(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, the call pair and the return of `r31` are literal.
-pub unsafe fn fn_80244b40(this: usize) -> usize {
+pub unsafe fn release_if_nonnull_80244b40(this: usize) -> usize {
     if this != 0 {
         platform::call2(0x8024_9A70, this as u32, 0);
     }
@@ -619,7 +619,7 @@ pub unsafe fn fn_80246070(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, the call pair and the return of `r31` are literal.
-pub unsafe fn fn_80246140(this: usize) -> usize {
+pub unsafe fn release_if_nonnull_80246140(this: usize) -> usize {
     if this != 0 {
         platform::call2(0x8024_9A70, this as u32, 0);
     }
@@ -707,7 +707,7 @@ pub unsafe fn fn_802496a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards, the release call and the return of `r31` are literal.
-pub unsafe fn fn_8024d1d0(this: usize, flag: i32) -> usize {
+pub unsafe fn release_if_flagged_8024d1d0(this: usize, flag: i32) -> usize {
     if this != 0 && flag >= 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -737,7 +737,7 @@ pub unsafe fn fn_8024d1d0(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// high - the three resets and the three byte stores are literal; the quads'
 /// role as transforms is inferred from `0x801C04D0`.
-pub unsafe fn fn_8024d8b0(this: usize) {
+pub unsafe fn reset_sub_matrices_8024d8b0(this: usize) {
     let obj8024d8b0 = Obj8024d8b0::at(this);
     platform::call1(0x801C_04D0, this.wrapping_add(8) as u32);
     platform::call1(0x801C_04D0, this.wrapping_add(0x38) as u32);
@@ -771,7 +771,7 @@ pub unsafe fn fn_8024d8b0(this: usize) {
 /// # Confidence
 /// medium - every store, test and call is literal; the child's type and the
 /// `+0xD9` flag's meaning are inferred.
-pub unsafe fn fn_80258910(this: usize) -> usize {
+pub unsafe fn teardown_child_then_clear_80258910(this: usize) -> usize {
     let nw4r_g3d_g3d_obj = Nw4rG3dG3dObj::at(this);
     if this != 0 {
         let child = nw4r_g3d_g3d_obj.unk_d4() as usize;
@@ -811,7 +811,7 @@ pub unsafe fn fn_80258910(this: usize) -> usize {
 /// # Confidence
 /// medium - the count, array stride, three argument registers and slot are
 /// literal; the event code `6` and the `value` meaning are inferred.
-pub unsafe fn fn_8025a150(this: usize, value: u32) {
+pub unsafe fn send_code6_to_array_8025a150(this: usize, value: u32) {
     let obj8025a150 = Obj8025a150::at(this);
     let count = obj8025a150.count();
     let array = obj8025a150.array() as usize;
@@ -864,7 +864,7 @@ pub unsafe fn fn_8025a150(this: usize, value: u32) {
 /// # Confidence
 /// medium - the loop bounds, element stride, argument registers and slot are
 /// literal; the meaning of `7` and of `r4` is inferred.
-pub unsafe fn fn_8025a1e0(this: usize, context: u32) -> u32 {
+pub unsafe fn send_code7_to_array_8025a1e0(this: usize, context: u32) -> u32 {
     let obj8025a1e0 = Obj8025a1e0::at(this);
     let mut last = this as u32;
     let array = obj8025a1e0.array() as usize;
@@ -963,7 +963,7 @@ pub unsafe fn fn_8025f230(this: usize) -> u32 {
 /// # Confidence
 /// medium - the guard, call target and return are literal; the destructor's
 /// class is unidentified.
-pub unsafe fn fn_8025f270(this: usize) -> u32 {
+pub unsafe fn clear_if_nonnull_8025f270(this: usize) -> u32 {
     if this != 0 {
         platform::call2(0x8025_71F0, this as u32, 0);
     }
@@ -1089,7 +1089,7 @@ unsafe fn write_table_row(base: usize, bound: i32, scale: f32, destination: usiz
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80229d40() {}
+pub unsafe fn noop_80229d40() {}
 
 // ===========================================================================
 // Lane P51 (refslices/r17) - 2 unreferenced `blr` leaves in
@@ -1127,7 +1127,7 @@ pub unsafe fn fn_80229d40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
 /// the neighbours are a tail branch and the next body.
-pub unsafe fn fn_8020b2a0() {}
+pub unsafe fn noop_8020b2a0() {}
 
 // ---------------------------------------------------------------------------
 // 0x80210228 - empty leaf (unreferenced)
@@ -1154,7 +1154,7 @@ pub unsafe fn fn_8020b2a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
 /// the neighbours are a tail branch and the next body.
-pub unsafe fn fn_80210228() {}
+pub unsafe fn noop_80210228() {}
 
 // ---------------------------------------------------------------------------
 // Lane P52 (refslices/r18, `0x8021AB38..0x80229BF0`)
@@ -1204,7 +1204,7 @@ pub unsafe fn fn_80210228() {}
 /// medium - every guard, offset and conversion is literal; the field roles are
 /// the ones `runtime::bt::nw4r_ut_tag_processor_base_char_process`/`nw4r_ut_tag_processor_base_wchar_t_process` already established for the
 /// same palette object, and this body is their standalone kind-`9` arm.
-pub unsafe fn fn_80229740(_unused: u32, context: usize) {
+pub unsafe fn advance_char_offset_80229740(_unused: u32, context: usize) {
     let context_view = Obj80229740::at(context);
     let object = context_view.unk_0() as usize;
     let object_view = Nw4rUtCharWriter::at(object);
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_80229740(_unused: u32, context: usize) {
 
 /// Snaps a palette object's `+0x2C` cursor to the next whole row.
 ///
-/// Byte-for-byte twin of [`fn_80229740`] (same instructions, same
+/// Byte-for-byte twin of [`advance_char_offset_80229740`] (same instructions, same
 /// `0x8022D440` callee); it is a second object family's entry point.
 ///
 /// # Original (untabled)
@@ -1256,7 +1256,7 @@ pub unsafe fn fn_80229740(_unused: u32, context: usize) {
 /// # Confidence
 /// high - the body is the same word-for-word sequence as `0x80229740`, which
 /// was verified against its own listing.
-pub unsafe fn fn_80229bf0(_unused: u32, context: usize) {
+pub unsafe fn advance_char_offset_80229bf0(_unused: u32, context: usize) {
     let context_view = Obj80229bf0::at(context);
     let object = context_view.unk_0() as usize;
     let object_view = Nw4rUtCharWriter::at(object);
@@ -1351,7 +1351,7 @@ const P53_RES_OBJECT_DISPOSE: usize = 0x8022_C980;
 /// high - every guard, conversion, multiply and store is literal; only the
 /// semantic role of the `+0x34` slot's word (an unsigned count) is inferred
 /// from the conversion idiom.
-pub unsafe fn fn_8022dea0(this: usize, value: f32) {
+pub unsafe fn set_offset_from_count_8022dea0(this: usize, value: f32) {
     let obj8022dea0 = Obj8022dea0::at(this);
     let source = obj8022dea0.source() as usize;
     let count = if source == 0 {
@@ -1394,7 +1394,7 @@ pub unsafe fn fn_8022dea0(this: usize, value: f32) {
 /// # Confidence
 /// medium - the copy, the seed, the two calls and the subtraction are literal;
 /// the argument order follows the identical `0x802310D0` body.
-pub unsafe fn fn_8022e880(stream: usize, start: u32, count: u32) -> f32 {
+pub unsafe fn measure_text_height_8022e880(stream: usize, start: u32, count: u32) -> f32 {
     let seed = read_f32(P53_SDA2_TEXT_ZERO);
     let mut rect = crate::platform::GuestLocal::new([seed; 4]);
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
@@ -1427,7 +1427,7 @@ pub unsafe fn fn_8022e880(stream: usize, start: u32, count: u32) -> f32 {
 ///   `0x8022EAF0`.
 /// - Table: none - no data word in `main.dol` names it and no `b`/`bl`/`bc`
 ///   targets it (`unreferenced`, `refslices/r19.tsv`), role unknown.
-/// - Observed: the same 0x64-byte copy as [`fn_8022e880`], but `r4`/`r5`/`r6`
+/// - Observed: the same 0x64-byte copy as [`measure_text_height_8022e880`], but `r4`/`r5`/`r6`
 ///   are passed through untouched to `0x8022F960(copy, r4, r5, r6)` and the
 ///   body returns nothing after disposing the copy.
 ///
@@ -1442,7 +1442,7 @@ pub unsafe fn fn_8022e880(stream: usize, start: u32, count: u32) -> f32 {
 /// # Confidence
 /// medium - the copy, the pass-through argument registers and both calls are
 /// literal; the meaning of `r4..r6` follows the twin above.
-pub unsafe fn fn_8022e9d0(stream: usize, rect: usize, start: u32, count: u32) {
+pub unsafe fn measure_text_rect_8022e9d0(stream: usize, rect: usize, start: u32, count: u32) {
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
@@ -1487,7 +1487,7 @@ pub unsafe fn fn_8022e9d0(stream: usize, rect: usize, start: u32, count: u32) {
 /// # Confidence
 /// medium - the seeding, pen clear, call and subtraction are literal; the
 /// callee's rotated-measure role follows the existing `0x80230280` body.
-pub unsafe fn fn_8022f1f0(stream: usize, start: u32, count: u32) -> f32 {
+pub unsafe fn measure_rotated_text_width_8022f1f0(stream: usize, start: u32, count: u32) -> f32 {
     let seed = read_f32(P53_SDA2_TEXT_ZERO);
     let mut rect = crate::platform::GuestLocal::new([seed; 4]);
     let mut cursor = crate::platform::GuestLocal::new([start]);
@@ -1517,7 +1517,7 @@ pub unsafe fn fn_8022f1f0(stream: usize, start: u32, count: u32) -> f32 {
 
 /// Publishes `value - count * scale` into a second stream family's `+0x54`.
 ///
-/// The instruction sequence is word-for-word [`fn_8022dea0`]; only the object
+/// The instruction sequence is word-for-word [`set_offset_from_count_8022dea0`]; only the object
 /// family differs (it is a second entry point on the same code shape).
 ///
 /// # Original (untabled)
@@ -1532,16 +1532,16 @@ pub unsafe fn fn_8022f1f0(stream: usize, start: u32, count: u32) -> f32 {
 ///   multiply and the `+0x54` store.
 ///
 /// # Arguments
-/// * `this` - stream object (`r3`), same field layout as [`fn_8022dea0`].
+/// * `this` - stream object (`r3`), same field layout as [`set_offset_from_count_8022dea0`].
 /// * `value` - `f1`, the starting value.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Confidence
-/// high - every instruction matches [`fn_8022dea0`], which was read from the
+/// high - every instruction matches [`set_offset_from_count_8022dea0`], which was read from the
 /// same listing.
-pub unsafe fn fn_80230840(this: usize, value: f32) {
+pub unsafe fn set_offset_from_count_80230840(this: usize, value: f32) {
     let obj80230840 = Obj80230840::at(this);
     let source = obj80230840.source() as usize;
     let count = if source == 0 {
@@ -1583,7 +1583,7 @@ pub unsafe fn fn_80230840(this: usize, value: f32) {
 /// # Confidence
 /// medium - the copy, seed, call and subtraction are literal; the executor
 /// role is the documented `0x802310D0`/`0x80230280` one.
-pub unsafe fn fn_80231220(stream: usize, start: u32, count: u32) -> f32 {
+pub unsafe fn measure_text_height_80231220(stream: usize, start: u32, count: u32) -> f32 {
     let seed = read_f32(P53_SDA2_TEXT_ZERO);
     let mut rect = crate::platform::GuestLocal::new([seed; 4]);
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
@@ -1626,8 +1626,8 @@ pub unsafe fn fn_80231220(stream: usize, start: u32, count: u32) -> f32 {
 ///
 /// # Confidence
 /// medium - the copy, the pass-through registers and the dispose are literal;
-/// the argument roles follow [`fn_80231220`].
-pub unsafe fn fn_80231370(stream: usize, rect: usize, start: u32, count: u32) {
+/// the argument roles follow [`measure_text_height_80231220`].
+pub unsafe fn measure_text_rect_80231370(stream: usize, rect: usize, start: u32, count: u32) {
     let mut snapshot = crate::platform::GuestLocal::new([0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
     for offset in 0..0x64 {
@@ -1668,7 +1668,7 @@ pub unsafe fn fn_80231370(stream: usize, rect: usize, start: u32, count: u32) {
 /// # Confidence
 /// medium - every call, store and SDA slot is literal; the two size roles and
 /// the small-data float's meaning are not named by the binary.
-pub unsafe fn fn_80235f50(size: u32, size2: u32, source: usize) {
+pub unsafe fn create_script_heap_record_80235f50(size: u32, size2: u32, source: usize) {
     let heap = platform::call3(P53_HEAP_CREATE, size, size2, 0);
     write_u32(P53_SCRIPT_HEAP_A, heap);
     platform::call2(P53_HEAP_SET_LOCK, heap, 0);
@@ -1710,7 +1710,7 @@ pub unsafe fn fn_80235f50(size: u32, size2: u32, source: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two list calls, the free and the re-init are literal.
-pub unsafe fn fn_802367e0(this: usize) {
+pub unsafe fn free_list_nodes_802367e0(this: usize) {
     let list = (this + 4) as u32;
     if read_u32(P53_SCRIPT_HEAP_A) != 0 {
         let mut node = platform::call2(P53_LIST_NEXT, list, 0) as usize;
@@ -1730,7 +1730,7 @@ pub unsafe fn fn_802367e0(this: usize) {
 
 /// Creates the queue-B script heap and its first record.
 ///
-/// The queue-B twin of [`fn_80235f50`]: same stores, with the heap at
+/// The queue-B twin of [`create_script_heap_record_80235f50`]: same stores, with the heap at
 /// `r13-0x49E8` and the record at `r13-0x49E4`.
 ///
 /// # Original (untabled)
@@ -1752,7 +1752,7 @@ pub unsafe fn fn_802367e0(this: usize) {
 /// # Confidence
 /// medium - the instruction sequence is the queue-A twin; the SDA slots are
 /// read from the listing.
-pub unsafe fn fn_80236ce0(size: u32, size2: u32, source: usize) {
+pub unsafe fn create_script_heap_record_80236ce0(size: u32, size2: u32, source: usize) {
     let heap = platform::call3(P53_HEAP_CREATE, size, size2, 0);
     write_u32(P53_SCRIPT_HEAP_B, heap);
     platform::call2(P53_HEAP_SET_LOCK, heap, 0);
@@ -1774,7 +1774,7 @@ pub unsafe fn fn_80236ce0(size: u32, size2: u32, source: usize) {
 
 /// Unlinks and frees every record of a queue-B list, then re-initialises it.
 ///
-/// The queue-B twin of [`fn_802367e0`]: same walk, with the free going to
+/// The queue-B twin of [`free_list_nodes_802367e0`]: same walk, with the free going to
 /// `r13-0x49E8`.
 ///
 /// # Original (untabled)
@@ -1795,7 +1795,7 @@ pub unsafe fn fn_80236ce0(size: u32, size2: u32, source: usize) {
 ///
 /// # Confidence
 /// high - the body is the queue-B twin of the queue-A release.
-pub unsafe fn fn_80237570(this: usize) {
+pub unsafe fn free_list_nodes_80237570(this: usize) {
     let list = (this + 4) as u32;
     if read_u32(P53_SCRIPT_HEAP_B) != 0 {
         let mut node = platform::call2(P53_LIST_NEXT, list, 0) as usize;
@@ -1847,7 +1847,7 @@ pub unsafe fn fn_80237570(this: usize) {
 /// # Confidence
 /// medium - every guard, state byte and callee is literal; the field meanings
 /// follow `runtime::bt::rfc_mx_sm_execute`, which implements the same state inline.
-pub unsafe fn fn_8021ab38(chan: usize, event: u32, frame: usize) {
+pub unsafe fn dispatch_chan_event_8021ab38(chan: usize, event: u32, frame: usize) {
     let chan_view = RfcChan::at(chan);
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -1948,7 +1948,7 @@ pub unsafe fn fn_8021ab38(chan: usize, event: u32, frame: usize) {
 /// # Confidence
 /// medium - the compare tree, both state writes and every callee are literal;
 /// the config block is the same `0x3C`-byte block as state 0.
-pub unsafe fn fn_8021ad4c(chan: usize, event: u32, frame: usize) {
+pub unsafe fn dispatch_chan_event_8021ad4c(chan: usize, event: u32, frame: usize) {
     let chan_view = RfcChan::at(chan);
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2035,7 +2035,7 @@ pub unsafe fn fn_8021ad4c(chan: usize, event: u32, frame: usize) {
 /// # Confidence
 /// high - the jump-table bounds, the two forwarded calls and both logs are
 /// literal.
-pub unsafe fn fn_8021af08(chan: usize, event: u32, frame: usize) {
+pub unsafe fn dispatch_chan_event_8021af08(chan: usize, event: u32, frame: usize) {
     let chan_view = RfcChan::at(chan);
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2104,7 +2104,7 @@ pub unsafe fn fn_8021af08(chan: usize, event: u32, frame: usize) {
 ///
 /// # Confidence
 /// high - every event id, state byte and callee is literal.
-pub unsafe fn fn_8021b030(chan: usize, event: u32, frame: usize) {
+pub unsafe fn dispatch_chan_event_8021b030(chan: usize, event: u32, frame: usize) {
     let chan_view = RfcChan::at(chan);
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2187,7 +2187,7 @@ pub unsafe fn fn_8021b030(chan: usize, event: u32, frame: usize) {
 ///
 /// # Confidence
 /// high - the compare tree and all four paths are literal.
-pub unsafe fn fn_8021b1a4(chan: usize, event: u32, frame: usize) {
+pub unsafe fn dispatch_chan_event_8021b1a4(chan: usize, event: u32, frame: usize) {
     let chan_view = RfcChan::at(chan);
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2251,7 +2251,7 @@ pub unsafe fn fn_8021b1a4(chan: usize, event: u32, frame: usize) {
 ///
 /// # Confidence
 /// high - the jump-table bounds and all three paths are literal.
-pub unsafe fn fn_8021b2c4(chan: usize, event: u32, frame: usize) {
+pub unsafe fn dispatch_chan_event_8021b2c4(chan: usize, event: u32, frame: usize) {
     let chan_view = RfcChan::at(chan);
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2319,7 +2319,7 @@ pub unsafe fn fn_8021b2c4(chan: usize, event: u32, frame: usize) {
 /// # Confidence
 /// medium - all paths are literal; the `+0x70` reseat branch follows the
 /// already-translated `runtime::bt::rfc_mx_sm_execute` state 6.
-pub unsafe fn fn_8021b3dc(chan: usize, event: u32, frame: usize) {
+pub unsafe fn dispatch_chan_event_8021b3dc(chan: usize, event: u32, frame: usize) {
     let chan_view = RfcChan::at(chan);
     let trace = read_u8(0x803D_583C);
     if trace >= 4 {
@@ -2402,7 +2402,7 @@ pub unsafe fn fn_8021b3dc(chan: usize, event: u32, frame: usize) {
 /// # Confidence
 /// medium - the open path and every event arm are literal; field roles follow
 /// `runtime::bt::rfc_port_sm_execute` state 0.
-pub unsafe fn fn_8021b7c8(port: usize, event: u32, packet: u32) {
+pub unsafe fn dispatch_port_event_8021b7c8(port: usize, event: u32, packet: u32) {
     let port_view = RfcPort::at(port);
     let trace = read_u8(0x803D_583C);
     let open = |originator: u32, state: u32| {
@@ -2497,7 +2497,7 @@ pub unsafe fn fn_8021b7c8(port: usize, event: u32, packet: u32) {
 ///
 /// # Confidence
 /// high - the table bounds, every callee and all state writes are literal.
-pub unsafe fn fn_8021b93c(port: usize, event: u32, packet: u32) {
+pub unsafe fn dispatch_port_event_8021b93c(port: usize, event: u32, packet: u32) {
     let port_view = RfcPort::at(port);
     let trace = read_u8(0x803D_583C);
     let dlci = port_view.dlci() as u32;
@@ -2592,7 +2592,7 @@ pub unsafe fn fn_8021b93c(port: usize, event: u32, packet: u32) {
 /// # Confidence
 /// medium - all arms and bounds are literal; the `0x0B`/`0x0F` frame tests are
 /// the ones `runtime::bt::rfc_port_sm_execute` state 3 already documents.
-pub unsafe fn fn_8021bad8(port: usize, event: u32, packet: u32) {
+pub unsafe fn dispatch_port_event_8021bad8(port: usize, event: u32, packet: u32) {
     let port_view = RfcPort::at(port);
     let trace = read_u8(0x803D_583C);
     let dlci = port_view.dlci() as u32;
@@ -2682,7 +2682,7 @@ pub unsafe fn fn_8021bad8(port: usize, event: u32, packet: u32) {
 ///
 /// # Confidence
 /// high - both `0x0F` branches, the state write and the callees are literal.
-pub unsafe fn fn_8021bc94(port: usize, event: u32, packet: u32) {
+pub unsafe fn dispatch_port_event_8021bc94(port: usize, event: u32, packet: u32) {
     let port_view = RfcPort::at(port);
     let trace = read_u8(0x803D_583C);
     let dlci = port_view.dlci() as u32;
@@ -2761,7 +2761,7 @@ pub unsafe fn fn_8021bc94(port: usize, event: u32, packet: u32) {
 /// # Confidence
 /// medium - all arms are literal; the credit arithmetic is the same
 /// `+0x9A`/`+0x9C` pair documented for `runtime::bt::rfc_port_sm_execute` state 4.
-pub unsafe fn fn_8021bde4(port: usize, event: u32, packet: u32) {
+pub unsafe fn dispatch_port_event_8021bde4(port: usize, event: u32, packet: u32) {
     let port_view = RfcPort::at(port);
     let trace = read_u8(0x803D_583C);
     let dlci = port_view.dlci() as u32;
@@ -2868,7 +2868,7 @@ pub unsafe fn fn_8021bde4(port: usize, event: u32, packet: u32) {
 ///
 /// # Confidence
 /// high - the table bounds, the `+0x74` store and every callee are literal.
-pub unsafe fn fn_8021bfd0(port: usize, event: u32, packet: u32) {
+pub unsafe fn dispatch_port_event_8021bfd0(port: usize, event: u32, packet: u32) {
     let port_view = RfcPort::at(port);
     let trace = read_u8(0x803D_583C);
     let dlci = port_view.dlci() as u32;
@@ -2954,7 +2954,7 @@ pub unsafe fn fn_8021bfd0(port: usize, event: u32, packet: u32) {
 /// # Confidence
 /// medium - every float source, offset and call is literal; the four integers'
 /// role as a rectangle is inferred from `0x801C1350`'s six-extent quad.
-pub unsafe fn fn_802377a0(this: u32, arg4: i32, arg5: i32, arg6: i32, arg7: i32) {
+pub unsafe fn build_rect_then_call_802377a0(this: u32, arg4: i32, arg5: i32, arg6: i32, arg7: i32) {
     let f3 = arg4 as f32;
     let f4 = arg4.wrapping_add(arg6) as f32;
     let f1 = arg5 as f32;
@@ -2997,7 +2997,7 @@ pub unsafe fn fn_802377a0(this: u32, arg4: i32, arg5: i32, arg6: i32, arg7: i32)
 ///
 /// # Confidence
 /// high - every format address, branch and float load is literal.
-pub unsafe fn fn_80238540(this: u32, arg4: u32, arg5: u32) {
+pub unsafe fn print_vector_80238540(this: u32, arg4: u32, arg5: u32) {
     if arg5 != 0 {
         platform::call2(0x8015_F730, 0x8042_99E8, arg5);
     } else {
@@ -3077,7 +3077,7 @@ pub unsafe fn fn_802419a0(this: u32, arg4: u32) {
 /// # Confidence
 /// medium - every mask, clamp branch and table offset is literal; the meaning
 /// of the record and of the quantised float is inferred.
-pub unsafe fn fn_8023f250(this: u32, arg4: u32, f1: f32) -> u32 {
+pub unsafe fn test_indexed_bit_8023f250(this: u32, arg4: u32, f1: f32) -> u32 {
     let base = read_u32(this as usize);
     let base_view = Obj8023f250::at(base as usize);
     let offset = base_view.unk_10();
@@ -3148,7 +3148,7 @@ pub unsafe fn fn_8023f250(this: u32, arg4: u32, f1: f32) -> u32 {
 /// # Confidence
 /// medium - both container calls, the record stride and the call shape are
 /// literal; the meaning of the match is inferred from the boolean result.
-pub unsafe fn fn_802426d0(this: u32, arg4: u32) -> u32 {
+pub unsafe fn validate_element_pairs_802426d0(this: u32, arg4: u32) -> u32 {
     let base = read_u32(this as usize);
     let offset = Obj802426d0::at(base as usize).unk_10();
     let key = if offset != 0 {
@@ -3223,7 +3223,7 @@ pub unsafe fn fn_802426d0(this: u32, arg4: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the body is the single `blr`; no argument is invented.
-pub unsafe fn fn_8023e6f0() {}
+pub unsafe fn noop_8023e6f0() {}
 
 /// Empty leaf: a lone `blr` after the `b 0x801C4780` tail.
 ///
@@ -3240,7 +3240,7 @@ pub unsafe fn fn_8023e6f0() {}
 ///
 /// # Confidence
 /// high - the body is the single `blr`; no argument is invented.
-pub unsafe fn fn_8023e7d0() {}
+pub unsafe fn noop_8023e7d0() {}
 
 /// Empty leaf: a lone `blr` after the `b 0x801C4780` tail.
 ///
@@ -3256,7 +3256,7 @@ pub unsafe fn fn_8023e7d0() {}
 ///
 /// # Confidence
 /// high - the body is the single `blr`; no argument is invented.
-pub unsafe fn fn_8023e8bc() {}
+pub unsafe fn noop_8023e8bc() {}
 
 /// Empty leaf: a lone `blr` after the `b 0x801C4780` tail.
 ///
@@ -3273,7 +3273,7 @@ pub unsafe fn fn_8023e8bc() {}
 ///
 /// # Confidence
 /// high - the body is the single `blr`; no argument is invented.
-pub unsafe fn fn_8023ea10() {}
+pub unsafe fn noop_8023ea10() {}
 
 /// Empty leaf: a lone `blr` after the `b 0x8023F250` tail.
 ///
@@ -3290,7 +3290,7 @@ pub unsafe fn fn_8023ea10() {}
 ///
 /// # Confidence
 /// high - the body is the single `blr`; no argument is invented.
-pub unsafe fn fn_80242ff0() {}
+pub unsafe fn noop_80242ff0() {}
 
 // ===========================================================================
 // Lane P55 (refslices/r21) - 11 unreferenced `blr` leaves in
@@ -3330,7 +3330,7 @@ pub unsafe fn fn_80242ff0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_8024b01c() {}
+pub unsafe fn noop_8024b01c() {}
 
 // ---------------------------------------------------------------------------
 // 0x8024C0D4 - empty leaf (unreferenced)
@@ -3358,7 +3358,7 @@ pub unsafe fn fn_8024b01c() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_8024c0d4() {}
+pub unsafe fn noop_8024c0d4() {}
 
 // ---------------------------------------------------------------------------
 // 0x802544C0 - empty leaf (unreferenced)
@@ -3386,7 +3386,7 @@ pub unsafe fn fn_8024c0d4() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_802544c0() {}
+pub unsafe fn noop_802544c0() {}
 
 // ---------------------------------------------------------------------------
 // 0x802544E8 - empty leaf (unreferenced)
@@ -3414,7 +3414,7 @@ pub unsafe fn fn_802544c0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_802544e8() {}
+pub unsafe fn noop_802544e8() {}
 
 // ---------------------------------------------------------------------------
 // 0x8025EB14 - empty leaf (unreferenced)
@@ -3442,7 +3442,7 @@ pub unsafe fn fn_802544e8() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_8025eb14() {}
+pub unsafe fn noop_8025eb14() {}
 
 // ---------------------------------------------------------------------------
 // 0x8025EB34 - empty leaf (unreferenced)
@@ -3470,7 +3470,7 @@ pub unsafe fn fn_8025eb14() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_8025eb34() {}
+pub unsafe fn noop_8025eb34() {}
 
 // ---------------------------------------------------------------------------
 // 0x8025F3AC - empty leaf (unreferenced)
@@ -3498,7 +3498,7 @@ pub unsafe fn fn_8025eb34() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_8025f3ac() {}
+pub unsafe fn noop_8025f3ac() {}
 
 // ---------------------------------------------------------------------------
 // 0x8025F6A8 - empty leaf (unreferenced)
@@ -3526,7 +3526,7 @@ pub unsafe fn fn_8025f3ac() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_8025f6a8() {}
+pub unsafe fn noop_8025f6a8() {}
 
 // ---------------------------------------------------------------------------
 // 0x8025F6C8 - empty leaf (unreferenced)
@@ -3554,7 +3554,7 @@ pub unsafe fn fn_8025f6a8() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_8025f6c8() {}
+pub unsafe fn noop_8025f6c8() {}
 
 // ---------------------------------------------------------------------------
 // 0x802627D0 - empty leaf (unreferenced)
@@ -3582,7 +3582,7 @@ pub unsafe fn fn_8025f6c8() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_802627d0() {}
+pub unsafe fn noop_802627d0() {}
 
 // ---------------------------------------------------------------------------
 // 0x80265464 - empty leaf (unreferenced)
@@ -3610,7 +3610,7 @@ pub unsafe fn fn_802627d0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data and
 /// by direct branches, and the neighbours are a tail branch and a body start.
-pub unsafe fn fn_80265464() {}
+pub unsafe fn noop_80265464() {}
 
 // ---------------------------------------------------------------------------
 // 0x80242EB0 - publish each track record's +0x0C value into the +0x14 table
@@ -3646,7 +3646,7 @@ pub unsafe fn fn_80265464() {}
 /// medium - every offset, call and store is literal; the `+0x2C` record layout
 /// and the two-pointer chain are unnamed, and the original assumes the
 /// `+0x10`/`+0x24` intermediates are non-null.
-pub unsafe fn fn_80242eb0(this: u32, arg4: u32) -> u32 {
+pub unsafe fn build_index_map_80242eb0(this: u32, arg4: u32) -> u32 {
     let base = this as usize;
     let base_view = Obj80242eb0::at(base);
     let header = base_view.unk_2c();
@@ -3751,7 +3751,7 @@ pub unsafe fn fn_802476c0(this: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the null guards, the teardown call and the return are literal.
-pub unsafe fn fn_80247790(this: u32) -> u32 {
+pub unsafe fn release_if_nonnull_80247790(this: u32) -> u32 {
     if this != 0 {
         platform::call2(0x8024_9A70, this, 0);
     }
@@ -3829,7 +3829,7 @@ pub unsafe fn fn_80249ba0(this: u32) -> u32 {
 // full report is `work/phase15/lane-P67.md`.
 // ---------------------------------------------------------------------------
 
-/// State word read by [`fn_80259560`] (`r13 - 0x49B0`, SDA1 `0x8042F680`).
+/// State word read by [`register_entry_in_lists_80259560`] (`r13 - 0x49B0`, SDA1 `0x8042F680`).
 const P67_SDA_VALIDATE: usize = crate::boot::entry::SDA1_BASE - 0x49B0;
 
 // ---------------------------------------------------------------------------
@@ -3903,7 +3903,7 @@ pub unsafe fn fn_802589a0(this: u32) -> u32 {
 /// # Confidence
 /// medium - every offset, call and comparison is literal; the manager meaning
 /// and the two lists are inferred from the accesses.
-pub unsafe fn fn_80259560(this: u32, entry: u32, flag5: u32, flag6: u32) -> u32 {
+pub unsafe fn register_entry_in_lists_80259560(this: u32, entry: u32, flag5: u32, flag6: u32) -> u32 {
     let obj80259560 = Obj80259560::at(this as usize);
     let mut result = 0u32;
     if read_u32(P67_SDA_VALIDATE) != 0 {
@@ -3990,7 +3990,7 @@ pub unsafe fn fn_80259560(this: u32, entry: u32, flag5: u32, flag6: u32) -> u32 
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by unconditional
 /// tail branches and followed by a new function prologue.
-pub unsafe fn fn_80213288() {}
+pub unsafe fn noop_80213288() {}
 
 // ---------------------------------------------------------------------------
 // 0x80213520 - L2CAP ORIG_W4_SEC_COMP event step
@@ -4030,7 +4030,7 @@ pub unsafe fn fn_80213288() {}
 /// medium - every branch, table entry, store and call is literal; the L2CAP
 /// state names come from the format strings, the callback roles are inferred
 /// from their slots.
-pub unsafe fn fn_80213520(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_80213520(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     let id = l2cap_ccb.local_cid() as u32;
     if read_u8(0x803D_4C40) >= 4 {
@@ -4107,7 +4107,7 @@ pub unsafe fn fn_80213520(this: usize, event: u32, arg: u32) {
 /// # Confidence
 /// medium - branches, table words and calls are literal; callback roles are
 /// inferred from the slot order and format strings.
-pub unsafe fn fn_80213690(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_80213690(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_AB20, event);
@@ -4195,7 +4195,7 @@ pub unsafe fn fn_80213690(this: usize, event: u32, arg: u32) {
 /// # Confidence
 /// medium - all instructions and table entries are literal; the record and
 /// callback roles are inferred from the L2CAP format strings.
-pub unsafe fn fn_802137f8(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_802137f8(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_ABE4, event);
@@ -4307,7 +4307,7 @@ pub unsafe fn fn_802137f8(this: usize, event: u32, arg: u32) {
 /// # Confidence
 /// medium - instructions and table entries are literal; identifiers are read
 /// from the L2CAP strings.
-pub unsafe fn fn_80213a3c(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_80213a3c(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_AD50, event);
@@ -4414,7 +4414,7 @@ pub unsafe fn fn_80213a3c(this: usize, event: u32, arg: u32) {
 /// # Confidence
 /// medium - every arm was decoded from the listing and the jump table read
 /// from the image; identifier strings fix the subsystem and state name.
-pub unsafe fn fn_80213c14(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_80213c14(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_ADE4, event);
@@ -4571,7 +4571,7 @@ pub unsafe fn fn_80213c14(this: usize, event: u32, arg: u32) {
 /// # Confidence
 /// medium - all arms and the saved/restored fields are literal; the state
 /// name comes from the format string.
-pub unsafe fn fn_80213fdc(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_80213fdc(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_AF78, event);
@@ -4677,7 +4677,7 @@ pub unsafe fn fn_80213fdc(this: usize, event: u32, arg: u32) {
 /// # Confidence
 /// medium - the arms, saved callback and literal `0xEEEE` argument are
 /// literal; the state name comes from the format string.
-pub unsafe fn fn_80214238(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_80214238(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_B000, event);
@@ -4767,7 +4767,7 @@ pub unsafe fn fn_80214238(this: usize, event: u32, arg: u32) {
 /// # Confidence
 /// medium - instructions and table entries are literal; the sibling relation
 /// to `0x80214238` and the state name come from identical prologue/strings.
-pub unsafe fn fn_8021441c(this: usize, event: u32, arg: u32) {
+pub unsafe fn dispatch_ccb_event_8021441c(this: usize, event: u32, arg: u32) {
     let l2cap_ccb = L2capCcb::at(this);
     if read_u8(0x803D_4C40) >= 4 {
         platform::call3(0x801F_9D30, 0x80003, 0x8034_B0C8, event);
@@ -4934,7 +4934,7 @@ unsafe fn p84_format(
 /// medium - the formatter, comparison, 25-word copy, measure call and dispose
 /// are literal; the scratch fallback size is a fixed stand-in for the runtime
 /// capacity word.
-pub unsafe fn fn_8022e3d0(this: usize, rect: u32, format: u32, args: u32) {
+pub unsafe fn format_and_render_text_8022e3d0(this: usize, rect: u32, format: u32, args: u32) {
     let (buffer, length) = p84_format(
         P84_TEXT_SCRATCH,
         P84_TEXT_SIZE,
@@ -4976,7 +4976,7 @@ pub unsafe fn fn_8022e3d0(this: usize, rect: u32, format: u32, args: u32) {
 ///
 /// # Confidence
 /// medium - the format, copy, appender, two copies back and return are literal.
-pub unsafe fn fn_8022ed10(this: usize, format: u32, args: u32) -> f32 {
+pub unsafe fn append_formatted_text_8022ed10(this: usize, format: u32, args: u32) -> f32 {
     let obj8022ed10 = Obj8022ed10::at(this);
     let (buffer, length) = p84_format(
         P84_TEXT_SCRATCH,
@@ -5023,7 +5023,7 @@ pub unsafe fn fn_8022ed10(this: usize, format: u32, args: u32) -> f32 {
 /// # Confidence
 /// medium - the descriptor type word, format/measure calls, seed, clamp and
 /// subtraction are literal.
-pub unsafe fn fn_80230950(this: usize, format: u32, args: u32) -> f32 {
+pub unsafe fn measure_formatted_text_80230950(this: usize, format: u32, args: u32) -> f32 {
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
@@ -5043,7 +5043,7 @@ pub unsafe fn fn_80230950(this: usize, format: u32, args: u32) -> f32 {
     width
 }
 
-/// Twin of [`fn_80230950`] with the same format/measure pair; returns the text
+/// Twin of [`measure_formatted_text_80230950`] with the same format/measure pair; returns the text
 /// width from its own four-edge box.
 ///
 /// # Original (untabled)
@@ -5065,12 +5065,12 @@ pub unsafe fn fn_80230950(this: usize, format: u32, args: u32) -> f32 {
 /// The measured text width in `f1`.
 ///
 /// # Safety
-/// As [`fn_80230950`].
+/// As [`measure_formatted_text_80230950`].
 ///
 /// # Confidence
 /// medium - every call, the copy range and the subtraction are literal; the
 /// two functions differ only in their prologue/epilogue save area.
-pub unsafe fn fn_80230b60(this: usize, format: u32, args: u32) -> f32 {
+pub unsafe fn measure_formatted_text_80230b60(this: usize, format: u32, args: u32) -> f32 {
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
@@ -5116,7 +5116,7 @@ pub unsafe fn fn_80230b60(this: usize, format: u32, args: u32) -> f32 {
 ///
 /// # Confidence
 /// medium - the copy, measure call and dispose are literal.
-pub unsafe fn fn_80230d70(this: usize, rect: u32, format: u32, args: u32) {
+pub unsafe fn measure_formatted_text_rect_80230d70(this: usize, rect: u32, format: u32, args: u32) {
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
         P84_CONSOLE_CAPACITY,
@@ -5157,7 +5157,7 @@ pub unsafe fn fn_80230d70(this: usize, rect: u32, format: u32, args: u32) {
 ///
 /// # Confidence
 /// medium - the format, copy, render, two copies back and dispose are literal.
-pub unsafe fn fn_80231490(this: usize, format: u32, args: u32) -> f32 {
+pub unsafe fn render_formatted_text_80231490(this: usize, format: u32, args: u32) -> f32 {
     let obj80231490 = Obj80231490::at(this);
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
@@ -5177,7 +5177,7 @@ pub unsafe fn fn_80231490(this: usize, format: u32, args: u32) -> f32 {
     width
 }
 
-/// Twin of [`fn_80231490`]: formats with `0x802E4390`, renders the snapshot
+/// Twin of [`render_formatted_text_80231490`]: formats with `0x802E4390`, renders the snapshot
 /// with `0x802323E0`, copies the cursor words back and returns the width.
 ///
 /// # Original (untabled)
@@ -5200,11 +5200,11 @@ pub unsafe fn fn_80231490(this: usize, format: u32, args: u32) -> f32 {
 /// The rendered width in `f1`.
 ///
 /// # Safety
-/// As [`fn_80231490`].
+/// As [`render_formatted_text_80231490`].
 ///
 /// # Confidence
 /// medium - the calls, the copy and the two stores are literal.
-pub unsafe fn fn_802316b0(this: usize, format: u32, args: u32) -> f32 {
+pub unsafe fn render_formatted_text_802316b0(this: usize, format: u32, args: u32) -> f32 {
     let obj802316b0 = Obj802316b0::at(this);
     let (buffer, length) = p84_format(
         P84_CONSOLE_STAGE,
@@ -5252,7 +5252,7 @@ pub unsafe fn fn_802316b0(this: usize, format: u32, args: u32) -> f32 {
 /// # Confidence
 /// medium - the copy, seed, layout call and subtraction are literal; the
 /// `start`/`count` roles follow `0x80231CF0`'s own reads.
-pub unsafe fn fn_80231b90(this: usize, start: u32, count: u32) -> f32 {
+pub unsafe fn measure_text_run_80231b90(this: usize, start: u32, count: u32) -> f32 {
     let seed = platform::read_f32(P84_RECT_SEED);
     let mut rect = crate::platform::GuestLocal::new([seed; 4]);
     let edges = rect.as_mut_ptr() as usize;
@@ -5306,7 +5306,7 @@ pub unsafe fn fn_80231b90(this: usize, start: u32, count: u32) -> f32 {
 /// # Confidence
 /// medium - the heap calls, size arithmetic, formatter and sink arguments are
 /// literal; the owner/tag/flag roles are inferred from the sink.
-pub unsafe fn fn_80236120(owner: u32, tag: u32, flag: u32, format: u32, args: u32) {
+pub unsafe fn queue_formatted_message_80236120(owner: u32, tag: u32, flag: u32, format: u32, args: u32) {
     let heap = read_u32(P84_SCRIPT_HEAP_A);
     let available = platform::call2(P84_HEAP_AVAILABLE, heap, 4);
     let capacity = available.wrapping_sub(0x1C) >> 1;
@@ -5346,7 +5346,7 @@ pub unsafe fn fn_80236120(owner: u32, tag: u32, flag: u32, format: u32, args: u3
 /// # Confidence
 /// low - the four bytes are literally a return; the address is unreachable
 /// padding after a tail branch, so it is staged only because the slice names it.
-pub unsafe fn fn_8021e950() {}
+pub unsafe fn noop_8021e950() {}
 
 /// Empty alignment stub; returns immediately without touching a register.
 ///
@@ -5367,7 +5367,7 @@ pub unsafe fn fn_8021e950() {}
 /// # Confidence
 /// low - the four bytes are literally a return; the address is unreachable
 /// padding after a tail branch, so it is staged only because the slice names it.
-pub unsafe fn fn_8021cae0() {}
+pub unsafe fn noop_8021cae0() {}
 
 /// Empty alignment stub; returns immediately without touching a register.
 ///
@@ -5388,7 +5388,7 @@ pub unsafe fn fn_8021cae0() {}
 /// # Confidence
 /// low - the four bytes are literally a return; the address is unreachable
 /// padding after a tail branch, so it is staged only because the slice names it.
-pub unsafe fn fn_8021cbbc() {}
+pub unsafe fn noop_8021cbbc() {}
 
 /// Empty alignment stub; returns immediately without touching a register.
 ///
@@ -5410,7 +5410,7 @@ pub unsafe fn fn_8021cbbc() {}
 /// # Confidence
 /// low - the four bytes are literally a return; the address is unreachable
 /// padding after a tail branch, so it is staged only because the slice names it.
-pub unsafe fn fn_802278bc() {}
+pub unsafe fn noop_802278bc() {}
 
 /// Empty alignment stub; returns immediately without touching a register.
 ///
@@ -5432,7 +5432,7 @@ pub unsafe fn fn_802278bc() {}
 /// # Confidence
 /// low - the four bytes are literally a return; the address is unreachable
 /// padding after a tail branch, so it is staged only because the slice names it.
-pub unsafe fn fn_8022798c() {}
+pub unsafe fn noop_8022798c() {}
 
 // ===========================================================================
 // Lane P85 (v2/v15) - 4 unreferenced bodies in
@@ -5679,7 +5679,7 @@ pub unsafe fn fn_80237260(owner: usize, tag: u32, flag: u32, fmt: u32, args: u32
 /// # Confidence
 /// medium - every register move, conversion, constant and call is literal;
 /// the `x`/`y` roles follow `0x801C1350`'s `(a1-a2)`/`(a4-a3)` divisors.
-pub unsafe fn fn_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u32, arg7: u32) {
+pub unsafe fn draw_queue_a_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u32, arg7: u32) {
     let x0 = arg5 as i32 as f32;
     let x1 = arg5.wrapping_add(arg7) as i32 as f32;
     let y0 = arg4 as i32 as f32;
@@ -5749,7 +5749,7 @@ pub unsafe fn fn_80236a10(queue: usize, arg4: u32, arg5: u32, arg6: u32, arg7: u
 /// # Confidence
 /// medium - every alignment mask, clamp, store and call is literal; the
 /// callback's meaning and the bit-30 reduction are inferred from the code.
-pub unsafe fn fn_8022a280(
+pub unsafe fn reserve_buffer_range_8022a280(
     this: u32,
     source: u32,
     length: u32,
@@ -5832,7 +5832,7 @@ pub unsafe fn fn_8022a280(
 /// # Confidence
 /// medium - every index check, float load/store, constant and call is literal;
 /// the coordinate/record roles are inferred from the fill pattern.
-pub unsafe fn fn_8024d750(
+pub unsafe fn fill_vector_record_8024d750(
     this: u32,
     index: u32,
     vector: u32,
@@ -5926,7 +5926,7 @@ pub unsafe fn fn_8024d750(
 /// # Confidence
 /// medium - every branch, float operation, `fsel` order and store is literal;
 /// the field meanings and the two helper roles are inferred.
-pub unsafe fn fn_802294e0(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+pub unsafe fn advance_record_vector_802294e0(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
     let source_view = Obj802294e0::at(source as usize);
     if kind == 10 {
         let record = source_view.unk_0();
@@ -6047,7 +6047,7 @@ pub unsafe fn fn_802294e0(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
 /// medium - the 4-byte body is literally one `blr`, but that the slot is a
 /// distinct function is inferred from the alignment gap after the neighbouring
 /// tail branch; nothing references it.
-pub unsafe fn fn_8024bf68() {}
+pub unsafe fn noop_8024bf68() {}
 
 // ---------------------------------------------------------------------------
 // 0x8024C018 - empty unreferenced leaf
@@ -6077,7 +6077,7 @@ pub unsafe fn fn_8024bf68() {}
 /// medium - the 4-byte body is literally one `blr`, but that the slot is a
 /// distinct function is inferred from the alignment gap after the neighbouring
 /// tail branch; nothing references it.
-pub unsafe fn fn_8024c018() {}
+pub unsafe fn noop_8024c018() {}
 
 // ===========================================================================
 // Lane P110 (unreferenced `.text` slice `work/phase15/x2/x09.tsv`) - one
@@ -6118,7 +6118,7 @@ pub unsafe fn fn_8024c018() {}
 /// medium - the 4-byte body is literally one `blr`, but the preceding tail
 /// branch jumps over it to `0x80257FC0`; it is a dead alignment slot that is
 /// recorded as an empty leaf, not as a callable routine.
-pub unsafe fn fn_80257fb8() {}
+pub unsafe fn noop_80257fb8() {}
 
 // ===========================================================================
 // Lane P108 (unreferenced `.text` slice `work/phase15/x2/x07.tsv`) - one
@@ -6166,7 +6166,7 @@ pub unsafe fn fn_80257fb8() {}
 /// medium - the 4-byte body is literally one `blr`; that the slot is a
 /// distinct function is inferred from the unconditional tail branch before it
 /// and the next routine at `0x8021B774`, because nothing references it.
-pub unsafe fn fn_8021b770() {}
+pub unsafe fn noop_8021b770() {}
 
 // ===========================================================================
 // Lane P116 - deferred2 slice `work/phase15/deferred2/e02.tsv` -
@@ -6312,7 +6312,7 @@ unsafe fn lane_p116_axis_matrix(
 /// medium - the epsilon branch, both scale paths, every store offset and the
 /// `FrSqrt` product are literal; the g3d field names are inferred from the
 /// `GetModelLocalAxisY2` twin.
-pub unsafe fn fn_8024ebd0(
+pub unsafe fn scale_axis_matrix_8024ebd0(
     dest: u32,
     matrix: u32,
     flag: u32,
@@ -6368,7 +6368,7 @@ pub unsafe fn fn_8024ebd0(
 /// medium - the node lookup, the `+0x5C`/`+0x10` indirections, the null
 /// fallback and the shared scale tail are literal; the `ResMdl` field roles
 /// are inferred from the named `GetResNode`/`GetModelLocalAxisY2` callees.
-pub unsafe fn fn_8024f1a0(
+pub unsafe fn scale_axis_matrix_from_node_8024f1a0(
     dest: u32,
     matrix: u32,
     flag: u32,
@@ -6443,7 +6443,7 @@ pub unsafe fn fn_8024f1a0(
 /// medium - every jump-table arm, trace guard, store and indirect callback is
 /// literal; L2CAP symbol names are inferred from the format strings at
 /// `0x8034A974`/`0x8034A990`/`0x8034A9D4`.
-pub unsafe fn fn_8021328c(ccb: u32, event: u32, p_data: u32) {
+pub unsafe fn dispatch_l2cap_closed_event_8021328c(ccb: u32, event: u32, p_data: u32) {
     let ccb_view = L2capCcb::at(ccb as usize);
     let rcb = ccb_view.callbacks();
     let disconnect_ind_cb = read_u32(rcb as usize + 0x18);
@@ -6662,7 +6662,7 @@ unsafe fn g3d_billboard_store_basis(
 /// # Confidence
 /// medium - every branch, epsilon guard, cross product, `FrSqrt` length and
 /// store offset is literal; g3d billboard role is inferred from `0x8024F1A0`.
-pub unsafe fn fn_8024f4b0(
+pub unsafe fn build_perspective_basis_8024f4b0(
     dest: u32,
     matrix: u32,
     flag: u32,
@@ -6791,7 +6791,7 @@ pub unsafe fn fn_8024f4b0(
 /// # Confidence
 /// medium - every guard, reciprocal scale, cross product and store is literal;
 /// `fres` + Newton step is represented as `1.0f32 / len1`.
-pub unsafe fn fn_8024f8c0(
+pub unsafe fn build_y_axis_basis_8024f8c0(
     dest: u32,
     matrix: u32,
     flag: u32,
@@ -6881,7 +6881,7 @@ pub unsafe fn fn_8024f8c0(
 /// # Confidence
 /// medium - every guard, cross product, length calculation and store is
 /// literal; `fres` + Newton step is represented as `1.0f32 / len1`.
-pub unsafe fn fn_8024fbc0(
+pub unsafe fn build_perspective_y_basis_8024fbc0(
     dest: u32,
     matrix: u32,
     flag: u32,
@@ -7038,7 +7038,7 @@ unsafe fn scn_mdl_simple_buf_slice(this: u32, field_off: usize, elem_size: u32) 
 /// medium - every task branch, bitmask, buffer stride calculation, callback
 /// slot and 8-argument draw/view call is literal; `ScnMdlSimple` field names
 /// are inferred from the NW4R g3d layout.
-pub unsafe fn fn_8025ab10(this: u32, task: u32, param: u32, info: u32) {
+pub unsafe fn dispatch_scn_mdl_simple_task_8025ab10(this: u32, task: u32, param: u32, info: u32) {
     let nw4r_g3d_scn_mdl_simple = Nw4rG3dScnMdlSimple::at(this as usize);
     if task >= 1 && task < 9 {
         let mask = 1u32 << (task - 1);
@@ -7257,7 +7257,7 @@ pub unsafe fn fn_8025ab10(this: u32, task: u32, param: u32, info: u32) {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr` and it follows padding or a
 /// terminator rather than a live instruction stream.
-pub unsafe fn fn_8021a5dc() {}
+pub unsafe fn noop_8021a5dc() {}
 
 /// Appends one text run with the appender's "newline" flag set.
 ///
@@ -7366,7 +7366,7 @@ pub unsafe fn fn_80231b80(dst: usize, count: u32, fmt: u32, args: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the load and return are literal; the slot is named by the translated
-/// creator `fn_80235f50` and by `SCRIPT_RECORD_A` in `resource::bres`.
+/// creator `create_script_heap_record_80235f50` and by `SCRIPT_RECORD_A` in `resource::bres`.
 pub unsafe fn fn_80235f40() -> u32 {
     read_u32(0x8042_F680 - 0x49EC)
 }
@@ -7401,8 +7401,8 @@ pub unsafe fn fn_80235f40() -> u32 {
 ///
 /// # Confidence
 /// high - a single store; the record layout is the one built by the
-/// translated creator `nw4r_db_dbg_print_base_initialize`/`fn_80235f50`.
-pub unsafe fn fn_80236080(this: usize, value: u32) {
+/// translated creator `nw4r_db_dbg_print_base_initialize`/`create_script_heap_record_80235f50`.
+pub unsafe fn set_unk_0_80236080(this: usize, value: u32) {
     write_u32(this, value);
 }
 
@@ -7481,7 +7481,7 @@ pub unsafe fn fn_802367d0(
 ///
 /// # Confidence
 /// high - the argument shuffle, the small-data heap slot and the tail branch
-/// are literal; the slot's role is the one `fn_80235f50`/`nw4r_db_dbg_print_base_initialize` give it
+/// are literal; the slot's role is the one `create_script_heap_record_80235f50`/`nw4r_db_dbg_print_base_initialize` give it
 /// (`SCRIPT_HEAP_A` in `resource::bres`).
 pub unsafe fn fn_80236cc0(block: u32) {
     let heap = read_u32(0x8042_F680 - 0x49F0);
@@ -7500,7 +7500,7 @@ pub unsafe fn fn_80236cc0(block: u32) {
 ///   targets it; it is the prologue-less start inside the unreferenced gap
 ///   `0x80236E08` of `docs/UNTABLED_POINTER_TABLES.md` (row 286, whose
 ///   prologue-verified entry is the translated `0x80236EB0`).
-/// - Observed: `stw r4,0(r3)`, the queue-B twin of `fn_80236080`. The same gap
+/// - Observed: `stw r4,0(r3)`, the queue-B twin of `set_unk_0_80236080`. The same gap
 ///   holds the matching accessor set: `0x80236E20` (word at `+0x00`),
 ///   `0x80236E30` (four bytes to `+0x10`), `0x80236E60` (word at `+0x00`),
 ///   `0x80236E70`/`0x80236E80` (`f32` at `+0x14`) and
@@ -7517,9 +7517,9 @@ pub unsafe fn fn_80236cc0(block: u32) {
 /// `this` must be a writable record of that shape.
 ///
 /// # Confidence
-/// high - a single store, word for word the same as `fn_80236080`; the layout
+/// high - a single store, word for word the same as `set_unk_0_80236080`; the layout
 /// is the queue-B record built by `nw4r_db_dbg_print_base_initialize_80236d70`.
-pub unsafe fn fn_80236e10(this: usize, value: u32) {
+pub unsafe fn set_unk_0_80236e10(this: usize, value: u32) {
     write_u32(this, value);
 }
 
@@ -7589,7 +7589,7 @@ pub unsafe fn fn_80237560(
 ///
 /// # Confidence
 /// high - the seven instructions are literal.
-pub unsafe fn fn_802292e0(cursor: usize) -> u32 {
+pub unsafe fn read_stream_byte_802292e0(cursor: usize) -> u32 {
     let at = crate::platform::read_u32(cursor) as usize;
     let value = crate::platform::read_u8(at) as u32;
     crate::platform::write_u32(cursor, at as u32 + 1);
@@ -7607,7 +7607,7 @@ pub unsafe fn fn_802292e0(cursor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions literal.
-pub unsafe fn fn_80229d50() -> u32 { 1 }
+pub unsafe fn return_1_80229d50() -> u32 { 1 }
 
 /// Returns the constant `265`.
 ///
@@ -7618,7 +7618,7 @@ pub unsafe fn fn_80229d50() -> u32 { 1 }
 /// `265`.
 /// # Confidence
 /// high - single literal.
-pub unsafe fn fn_8020cc04() -> u32 {
+pub unsafe fn return_265_8020cc04() -> u32 {
     265
 }
 
@@ -7631,7 +7631,7 @@ pub unsafe fn fn_8020cc04() -> u32 {
 /// `32`.
 /// # Confidence
 /// high - single literal; byte-identical twin at `0x8022B170`.
-pub unsafe fn fn_8022b160() -> u32 {
+pub unsafe fn return_32_8022b160() -> u32 {
     32
 }
 
@@ -7644,7 +7644,7 @@ pub unsafe fn fn_8022b160() -> u32 {
 /// `32`.
 /// # Confidence
 /// high - single literal; byte-identical twin at `0x8022B160`.
-pub unsafe fn fn_8022b170() -> u32 {
+pub unsafe fn return_32_8022b170() -> u32 {
     32
 }
 
@@ -7657,7 +7657,7 @@ pub unsafe fn fn_8022b170() -> u32 {
 /// `1`.
 /// # Confidence
 /// high - single literal.
-pub unsafe fn fn_8022b180() -> u32 {
+pub unsafe fn return_1_8022b180() -> u32 {
     1
 }
 
@@ -7670,7 +7670,7 @@ pub unsafe fn fn_8022b180() -> u32 {
 /// `0`.
 /// # Confidence
 /// high - single literal.
-pub unsafe fn fn_8022b190() -> u32 {
+pub unsafe fn return_0_8022b190() -> u32 {
     0
 }
 
@@ -7683,7 +7683,7 @@ pub unsafe fn fn_8022b190() -> u32 {
 /// the byte at `+0x169`, zero-extended.
 /// # Confidence
 /// high - single literal load.
-pub unsafe fn fn_8022b1a0(this: usize) -> u32 {
+pub unsafe fn get_unk_169_8022b1a0(this: usize) -> u32 {
     let obj8022b1a0 = Obj8022b1a0::at(this);
     obj8022b1a0.unk_169() as u32
 }
@@ -7697,7 +7697,7 @@ pub unsafe fn fn_8022b1a0(this: usize) -> u32 {
 /// the byte at `+0x168`, zero-extended.
 /// # Confidence
 /// high - single literal load.
-pub unsafe fn fn_8022b1b0(this: usize) -> u32 {
+pub unsafe fn get_unk_168_8022b1b0(this: usize) -> u32 {
     let obj8022b1b0 = Obj8022b1b0::at(this);
     obj8022b1b0.unk_168() as u32
 }
@@ -7711,7 +7711,7 @@ pub unsafe fn fn_8022b1b0(this: usize) -> u32 {
 /// `1`.
 /// # Confidence
 /// high - single literal.
-pub unsafe fn fn_8022b1c0() -> u32 {
+pub unsafe fn return_1_8022b1c0() -> u32 {
     1
 }
 
@@ -7724,7 +7724,7 @@ pub unsafe fn fn_8022b1c0() -> u32 {
 /// `1`.
 /// # Confidence
 /// high - single literal; byte-identical to `0x8022B1C0`.
-pub unsafe fn fn_8022b1d0() -> u32 {
+pub unsafe fn return_1_8022b1d0() -> u32 {
     1
 }
 
@@ -7737,7 +7737,7 @@ pub unsafe fn fn_8022b1d0() -> u32 {
 /// the byte at `+0x16A`, zero-extended.
 /// # Confidence
 /// high - single literal load.
-pub unsafe fn fn_8022b200(this: usize) -> u32 {
+pub unsafe fn get_unk_16a_8022b200(this: usize) -> u32 {
     let obj8022b200 = Obj8022b200::at(this);
     obj8022b200.unk_16a() as u32
 }
@@ -7765,7 +7765,7 @@ pub unsafe fn fn_8022b210(sda: u32) -> u32 {
 /// `0`.
 /// # Confidence
 /// high - single literal.
-pub unsafe fn fn_80242ba0() -> u32 {
+pub unsafe fn return_0_80242ba0() -> u32 {
     0
 }
 
@@ -7781,7 +7781,7 @@ pub unsafe fn fn_80242ba0() -> u32 {
 /// # Confidence
 /// medium - the compare chain and stores are literal; the meaning
 ///   of the kind values and of `r6` is inferred.
-pub unsafe fn fn_80242bb0(this: usize, kind: u32, _flag: u32, value: u32) {
+pub unsafe fn set_word4_by_kind_80242bb0(this: usize, kind: u32, _flag: u32, value: u32) {
     let nw4r_g3d_anm_obj = Nw4rG3dAnmObj::at(this);
     let key = kind.wrapping_add(0xFFFF_0000);
     if kind == 8 {
@@ -7805,7 +7805,7 @@ pub unsafe fn fn_80242bb0(this: usize, kind: u32, _flag: u32, value: u32) {
 /// # Confidence
 /// medium - the mask update is literal; the meaning of the kind
 ///   selector and of the flag pair is inferred.
-pub unsafe fn fn_80257870(this: usize, kind: u32, on: u32) -> u32 {
+pub unsafe fn set_flag_bits_80257870(this: usize, kind: u32, on: u32) -> u32 {
     let obj80257870 = Obj80257870::at(this);
     if kind.wrapping_add(0xFFFF_0000) == 1 {
         let flags = obj80257870.unk_cc();
@@ -7831,7 +7831,7 @@ pub unsafe fn fn_80257870(this: usize, kind: u32, on: u32) -> u32 {
 /// `1` on the handled path, `0` for a null out-pointer.
 /// # Confidence
 /// medium - the bit test is literal; the selector meaning is inferred.
-pub unsafe fn fn_802578b0(this: usize, kind: u32, out: usize) -> u32 {
+pub unsafe fn test_flag_bits_802578b0(this: usize, kind: u32, out: usize) -> u32 {
     let obj802578b0 = Obj802578b0::at(this);
     if out == 0 {
         return 0;
@@ -7858,7 +7858,7 @@ pub unsafe fn fn_802578b0(this: usize, kind: u32, out: usize) -> u32 {
 ///
 /// # Confidence
 /// high - constant return; the meaning of the code is not recovered.
-pub unsafe fn fn_8020cbf4() -> u32 {
+pub unsafe fn return_267_8020cbf4() -> u32 {
     267
 }
 
@@ -7875,7 +7875,7 @@ pub unsafe fn fn_8020cbf4() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8020cbfc() -> u32 {
+pub unsafe fn return_259_8020cbfc() -> u32 {
     259
 }
 
@@ -7893,7 +7893,7 @@ pub unsafe fn fn_8020cbfc() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8020cc0c() -> u32 {
+pub unsafe fn return_268_8020cc0c() -> u32 {
     268
 }
 
@@ -7910,7 +7910,7 @@ pub unsafe fn fn_8020cc0c() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8020cc14() -> u32 {
+pub unsafe fn return_269_8020cc14() -> u32 {
     269
 }
 
@@ -7927,7 +7927,7 @@ pub unsafe fn fn_8020cc14() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8020cc1c() -> u32 {
+pub unsafe fn return_277_8020cc1c() -> u32 {
     277
 }
 
@@ -7945,7 +7945,7 @@ pub unsafe fn fn_8020cc1c() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8020cc24() -> u32 {
+pub unsafe fn return_276_8020cc24() -> u32 {
     276
 }
 
@@ -7974,7 +7974,7 @@ pub unsafe fn fn_8020cc24() -> u32 {
 /// # Confidence
 /// high - the mask tests and the three arms are literal; the encoding is the
 /// familiar UTF-8 shape with a 16-bit result, not a verified text decoder.
-pub unsafe fn fn_80229240(reader: usize) -> u32 {
+pub unsafe fn decode_utf8_char_80229240(reader: usize) -> u32 {
     let cursor = platform::read_u32(reader) as usize;
     let first = platform::read_u8(cursor) as u32;
     if first & 0x80 == 0 {
@@ -8009,7 +8009,7 @@ pub unsafe fn fn_80229240(reader: usize) -> u32 {
 ///
 /// # Confidence
 /// high - five literal instructions.
-pub unsafe fn fn_802292c0(reader: usize) -> u32 {
+pub unsafe fn read_u16_advance_802292c0(reader: usize) -> u32 {
     let cursor = platform::read_u32(reader) as usize;
     let value = platform::read_u16(cursor) as u32;
     platform::write_u32(reader, platform::read_u32(reader) + 2);
@@ -8034,7 +8034,7 @@ pub unsafe fn fn_802292c0(reader: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three comparisons and both arms are literal.
-pub unsafe fn fn_80229300(reader: usize) -> u32 {
+pub unsafe fn decode_sjis_char_80229300(reader: usize) -> u32 {
     let cursor = platform::read_u32(reader) as usize;
     let first = platform::read_u8(cursor) as u32;
     let lead = (0x81..0xA0).contains(&first) || first >= 0xE0;
@@ -8055,14 +8055,14 @@ pub unsafe fn fn_80229300(reader: usize) -> u32 {
 ///   follow.
 /// - Observed: `li r3,0`; `bclr 20,0`.
 /// - Ghidra: none - no `functions.tsv` row; it sits between the translated
-///   `fn_80229ce0` and `fn_80229d00`.
+///   `return_0_80229ce0` and `return_1_80229d00`.
 ///
 /// # Returns
 /// `0`.
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_80229cf0() -> u32 {
+pub unsafe fn return_0_80229cf0() -> u32 {
     0
 }
 
@@ -8079,7 +8079,7 @@ pub unsafe fn fn_80229cf0() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_80229d00() -> u32 {
+pub unsafe fn return_1_80229d00() -> u32 {
     1
 }
 
@@ -8096,7 +8096,7 @@ pub unsafe fn fn_80229d00() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_80229d10() -> u32 {
+pub unsafe fn return_1_80229d10() -> u32 {
     1
 }
 
@@ -8114,7 +8114,7 @@ pub unsafe fn fn_80229d10() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_80229d20() -> u32 {
+pub unsafe fn return_1_80229d20() -> u32 {
     1
 }
 
@@ -8135,7 +8135,7 @@ pub unsafe fn fn_80229d20() -> u32 {
 ///
 /// # Confidence
 /// high - the `r13` base is documented for this module.
-pub unsafe fn fn_80229eb0() -> usize {
+pub unsafe fn return_data_8042ac18_80229eb0() -> usize {
     0x8042_AC18
 }
 
@@ -8152,7 +8152,7 @@ pub unsafe fn fn_80229eb0() -> usize {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_8022b1e0(this: usize) -> u32 {
+pub unsafe fn get_unk_14_8022b1e0(this: usize) -> u32 {
     let obj8022b1e0 = Obj8022b1e0::at(this);
     obj8022b1e0.unk_14()
 }
@@ -8170,7 +8170,7 @@ pub unsafe fn fn_8022b1e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_8022b1f0(this: usize) -> u32 {
+pub unsafe fn get_unk_18_8022b1f0(this: usize) -> u32 {
     let obj8022b1f0 = Obj8022b1f0::at(this);
     obj8022b1f0.unk_18()
 }
@@ -8188,7 +8188,7 @@ pub unsafe fn fn_8022b1f0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_80242df0(this: usize) -> f32 {
+pub unsafe fn get_unk_18_80242df0(this: usize) -> f32 {
     let obj80242df0 = Obj80242df0::at(this);
     obj80242df0.unk_18()
 }
@@ -8209,7 +8209,7 @@ pub unsafe fn fn_80242df0(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_80242e00(this: usize, value: f32) {
+pub unsafe fn set_unk_1c_80242e00(this: usize, value: f32) {
     let obj80242e00 = Obj80242e00::at(this);
     obj80242e00.set_unk_1c(value);
 }
@@ -8228,7 +8228,7 @@ pub unsafe fn fn_80242e00(this: usize, value: f32) {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_80242e10(this: usize) -> f32 {
+pub unsafe fn get_unk_1c_80242e10(this: usize) -> f32 {
     let obj80242e10 = Obj80242e10::at(this);
     obj80242e10.unk_1c()
 }
@@ -8255,7 +8255,7 @@ pub unsafe fn fn_80242e10(this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the mask tests, the float load and the tail branch are literal.
-pub unsafe fn fn_80242fc0(this: usize, index: u32) -> u32 {
+pub unsafe fn dispatch_visible_slot_80242fc0(this: usize, index: u32) -> u32 {
     let obj80242fc0 = Obj80242fc0::at(this);
     let table = obj80242fc0.unk_14() as usize;
     let slot = platform::read_u16(table + index as usize * 2) as u32;
@@ -8345,7 +8345,7 @@ pub unsafe fn fn_802431c0(_this: usize, class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_80243240() -> u32 {
+pub unsafe fn return_data_80308540_80243240() -> u32 {
     0x8030_8540
 }
 
@@ -8362,7 +8362,7 @@ pub unsafe fn fn_80243240() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_802432d0() -> u32 {
+pub unsafe fn return_data_80308530_802432d0() -> u32 {
     0x8030_8530
 }
 
@@ -8379,7 +8379,7 @@ pub unsafe fn fn_802432d0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_80244a60() -> u32 {
+pub unsafe fn return_data_80308570_80244a60() -> u32 {
     0x8030_8570
 }
 
@@ -8396,7 +8396,7 @@ pub unsafe fn fn_80244a60() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_80244aa0() -> u32 {
+pub unsafe fn return_data_80308558_80244aa0() -> u32 {
     0x8030_8558
 }
 
@@ -8413,7 +8413,7 @@ pub unsafe fn fn_80244aa0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_80246060() -> u32 {
+pub unsafe fn return_data_803085d8_80246060() -> u32 {
     0x8030_85D8
 }
 
@@ -8430,7 +8430,7 @@ pub unsafe fn fn_80246060() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_802460a0() -> u32 {
+pub unsafe fn return_data_803085c0_802460a0() -> u32 {
     0x8030_85C0
 }
 
@@ -8470,7 +8470,7 @@ pub unsafe fn fn_80247400(_this: usize, class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_802476b0() -> u32 {
+pub unsafe fn return_data_80308640_802476b0() -> u32 {
     0x8030_8640
 }
 
@@ -8487,7 +8487,7 @@ pub unsafe fn fn_802476b0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_802476f0() -> u32 {
+pub unsafe fn return_data_80308628_802476f0() -> u32 {
     0x8030_8628
 }
 
@@ -8504,7 +8504,7 @@ pub unsafe fn fn_802476f0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_802496d0() -> u32 {
+pub unsafe fn return_data_803086a0_802496d0() -> u32 {
     0x8030_86A0
 }
 
@@ -8521,7 +8521,7 @@ pub unsafe fn fn_802496d0() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_80249710() -> u32 {
+pub unsafe fn return_data_80308690_80249710() -> u32 {
     0x8030_8690
 }
 
@@ -8538,7 +8538,7 @@ pub unsafe fn fn_80249710() -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_80249bd0() -> u32 {
+pub unsafe fn return_data_803086f0_80249bd0() -> u32 {
     0x8030_86F0
 }
 
@@ -8565,7 +8565,7 @@ pub unsafe fn fn_80249bd0() -> u32 {
 /// # Confidence
 /// high - the three flags, the `+4` destination shift and the twelve-word
 /// strides are literal; the record layout is not otherwise interpreted.
-pub unsafe fn fn_8024d900(source: usize, dest: usize) {
+pub unsafe fn copy_flagged_word_blocks_8024d900(source: usize, dest: usize) {
     let source_view = Obj8024d900::at(source);
     if source_view.unk_4() != 0 {
         let mut block = 0;
@@ -8628,7 +8628,7 @@ pub unsafe fn fn_8024d900(source: usize, dest: usize) {
 ///
 /// # Confidence
 /// high - the `slw`/`and` test, the `bnelr` and the tail branch are literal.
-pub unsafe fn fn_80257f80(this: usize, index: u32, a: u32, b: u32) {
+pub unsafe fn skip_masked_task_80257f80(this: usize, index: u32, a: u32, b: u32) {
     let nw4r_g3d_scn_group = Nw4rG3dScnGroup::at(this);
     let mut flag = 0u32;
     if index < 9 {
@@ -8701,7 +8701,7 @@ pub unsafe fn fn_80258880(_this: usize, class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_80258900() -> u32 {
+pub unsafe fn return_data_80308fa8_80258900() -> u32 {
     0x8030_8FA8
 }
 
@@ -8718,7 +8718,7 @@ pub unsafe fn fn_80258900() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8025a270() -> u32 {
+pub unsafe fn return_0_8025a270() -> u32 {
     0
 }
 
@@ -8739,7 +8739,7 @@ pub unsafe fn fn_8025a270() -> u32 {
 ///
 /// # Confidence
 /// high - three literal instructions.
-pub unsafe fn fn_8025a280(this: usize) {
+pub unsafe fn clear_cursor_words_8025a280(this: usize) {
     let obj8025a280 = Obj8025a280::at(this);
     obj8025a280.set_unk_14(0);
     obj8025a280.set_unk_10(0);
@@ -8765,7 +8765,7 @@ pub unsafe fn fn_8025a280(this: usize) {
 /// # Confidence
 /// high - the `addis`/`cmpli` kind test and the `rlwinm` bit extraction are
 /// literal.
-pub unsafe fn fn_8025b3e0(this: usize, kind: u32, out: u32) -> u32 {
+pub unsafe fn read_flag_bit8_8025b3e0(this: usize, kind: u32, out: u32) -> u32 {
     let obj8025b3e0 = Obj8025b3e0::at(this);
     if out == 0 {
         return 0;
@@ -8815,7 +8815,7 @@ pub unsafe fn fn_8025c370(_this: usize, class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_8025c410() -> u32 {
+pub unsafe fn return_data_80308fd8_8025c410() -> u32 {
     0x8030_8FD8
 }
 
@@ -8858,7 +8858,7 @@ pub unsafe fn fn_8025f1c0(_this: usize, class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - literal address materialisation.
-pub unsafe fn fn_8025f260() -> u32 {
+pub unsafe fn return_data_80309018_8025f260() -> u32 {
     0x8030_9018
 }
 
@@ -8875,7 +8875,7 @@ pub unsafe fn fn_8025f260() -> u32 {
 ///
 /// # Confidence
 /// high - both instructions are literal.
-pub unsafe fn fn_80242b90() -> u32 {
+pub unsafe fn return_0_80242b90() -> u32 {
     0
 }
 
@@ -8896,7 +8896,7 @@ pub unsafe fn fn_80242b90() -> u32 {
 ///
 /// # Confidence
 /// high - the two words are the whole body.
-pub unsafe fn fn_8020cbec() -> u32 {
+pub unsafe fn return_0_8020cbec() -> u32 {
     0
 }
 
@@ -8922,7 +8922,7 @@ pub unsafe fn fn_8020cbec() -> u32 {
 ///
 /// # Confidence
 /// high - one tail branch; `0x8021441C` is already transcribed as
-/// `fn_8021441c(this, event, arg)` in `src/subsystems/r80200_80260.rs`.
+/// `dispatch_ccb_event_8021441c(this, event, arg)` in `src/subsystems/r80200_80260.rs`.
 pub unsafe fn fn_80213284(this: usize, event: u32, arg: u32) {
     platform::call3(0x8021_441C, this as u32, event, arg);
 }
@@ -8948,7 +8948,7 @@ pub unsafe fn fn_80213284(this: usize, event: u32, arg: u32) {
 ///
 /// # Confidence
 /// high - one tail branch; `0x8021B3DC` is already transcribed as
-/// `fn_8021b3dc(chan, event, frame)` in `src/subsystems/r80200_80260.rs`.
+/// `dispatch_chan_event_8021b3dc(chan, event, frame)` in `src/subsystems/r80200_80260.rs`.
 pub unsafe fn fn_8021ab30(chan: usize, event: u32, frame: usize) {
     platform::call3(0x8021_B3DC, chan as u32, event, frame as u32);
 }
@@ -8970,7 +8970,7 @@ pub unsafe fn fn_8021ab30(chan: usize, event: u32, frame: usize) {
 /// # Confidence
 /// high - two literal instructions, same shape as `0x80229CD0`/`0x80229CE0`
 /// which follow it.
-pub unsafe fn fn_80229cc0() -> u32 {
+pub unsafe fn return_0_80229cc0() -> u32 {
     0
 }
 
@@ -8991,7 +8991,7 @@ pub unsafe fn fn_80229cc0() -> u32 {
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn fn_8022a530() -> u32 {
+pub unsafe fn return_1_8022a530() -> u32 {
     1
 }
 
@@ -9077,6 +9077,6 @@ pub unsafe fn fn_80249be0(_a: f32, _b: f32, t: f32) -> f32 {
 /// high - both instructions and the pointed-at record table are literal; the
 /// record semantics ("scene-node type records") are `// inferred:` from the
 /// `Scn*` names.
-pub unsafe fn fn_802589d0() -> usize {
+pub unsafe fn return_data_802f8f98_802589d0() -> usize {
     0x802F_8F98
 }

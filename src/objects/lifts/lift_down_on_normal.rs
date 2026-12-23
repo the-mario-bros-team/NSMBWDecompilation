@@ -81,7 +81,7 @@ pub unsafe fn class_init_806c94a0() -> usize {
 ///
 /// # Confidence
 /// high - every store and the single constructor call are explicit.
-pub unsafe fn fn_806c9590(part: usize) -> usize {
+pub unsafe fn construct_lift_down_on_part_806c9590(part: usize) -> usize {
     ActUnk806c94a0Part::at(part).set_unk_0(0x8032_95D8);
     DaLiftDownOnNormalPart::at(part).set_unk_4(0);
     DaLiftDownOnNormalPart::at(part).set_unk_8(0);
@@ -115,7 +115,7 @@ pub unsafe fn fn_806c9590(part: usize) -> usize {
 /// # Confidence
 /// high - the two compares and the three constants are explicit; the role of
 /// `0x800C0210` is `// unknown:`.
-pub unsafe fn fn_806c9690(actor: usize) {
+pub unsafe fn select_lift_down_on_rate_806c9690(actor: usize) {
     let state_mgr = DActorState::at(actor).state_mgr_addr() as usize;
     let view = vmethod0(state_mgr, 0x28) as usize;
     let rate = if vmethod1(view, 0x14, 0x8035_404C) != 0 {
@@ -155,7 +155,7 @@ pub unsafe fn fn_806c9690(actor: usize) {
 /// # Confidence
 /// high - the bound check and the scan are explicit; the C computes the loop
 /// length as `(count * 4 + 3) >> 2`, which is just `count`.
-pub unsafe fn fn_806c9760(needle: usize, entries: usize, count: u32) -> u32 {
+pub unsafe fn contains_word_806c9760(needle: usize, entries: usize, count: u32) -> u32 {
     if count > 0xF {
         return 1;
     }
@@ -196,7 +196,7 @@ pub unsafe fn fn_806c9760(needle: usize, entries: usize, count: u32) -> u32 {
 /// # Confidence
 /// high - the three calls and the constant return are explicit; the position
 /// and matrix roles are inferred from their use.
-pub unsafe fn fn_806c9b70(actor: usize) -> u32 {
+pub unsafe fn place_lift_down_on_model_806c9b70(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
     call_f32x3_u32(
@@ -243,7 +243,7 @@ pub unsafe fn fn_806c9b70(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the walk, the state test and the argument order are literal; the
 /// accumulator's meaning is inferred.
-pub unsafe fn fn_806c9940(this: usize) -> u32 {
+pub unsafe fn accumulate_lift_down_on_elements_806c9940(this: usize) -> u32 {
     let mut result = 0u32;
     let mut node = DaLiftDownOnNormal::at(this).element_list() as usize;
     // observed: one 76-byte stack record at `r1+8` for every element, so the
@@ -282,7 +282,7 @@ pub unsafe fn fn_806c9940(this: usize) -> u32 {
 /// The updated fill index.
 ///
 /// # Side effects
-/// Appends `this`'s id when [`fn_806c9760`] reports it absent, then recurses
+/// Appends `this`'s id when [`contains_word_806c9760`] reports it absent, then recurses
 /// either into the group list at `+0x460` (`type == 0x19B`) or `+0x4CC`
 /// (`type == 0x1A1`) following `+0xC`/`+0x6C`, or into `0x80162D00(+0x2A78)`
 /// when the shape byte at `+0x38C` is `1`, or into nothing when it is `3`.
@@ -298,7 +298,7 @@ pub unsafe fn fn_806c9940(this: usize) -> u32 {
 /// words; the export's `func_0x802dcd74()`/`func_0x802dcdc0()` preamble and
 /// epilogue are `_savegpr_27`/`_restgpr_27` and are not modelled, so the
 /// arguments are taken from the entry registers.
-pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
+pub unsafe fn collect_lift_actor_ids_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
     if this == 0 {
         return count;
     }
@@ -313,13 +313,13 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
 
     if group != 0 {
         let needle = FBase::at(this).id();
-        if fn_806c9760(needle as usize, entries, count) == 0 {
+        if contains_word_806c9760(needle as usize, entries, count) == 0 {
             platform::write_u32(entries + count as usize * 4, needle);
             count += 1;
 
             let mut node = DaLiftDownOnNormalGroup::at(group as usize).unk_c() as usize;
             while node != 0 {
-                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(DaLiftDownOnNormalNode::at(node).unk_4() as usize, entries, count));
+                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || collect_lift_actor_ids_806c97d0(DaLiftDownOnNormalNode::at(node).unk_4() as usize, entries, count));
                 node = DaLiftDownOnNormalNode::at(node).unk_6c() as usize;
             }
         }
@@ -328,17 +328,17 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
         let name = actor_method0(this, 0x6C) as usize;
         if platform::read_u8(name) < 4 {
             let needle = FBase::at(this).id();
-            if fn_806c9760(needle as usize, entries, count) == 0 {
+            if contains_word_806c9760(needle as usize, entries, count) == 0 {
                 platform::write_u32(entries + count as usize * 4, needle);
                 count += 1;
                 let child =
                     abi_call1!(0x8016_2D00, DaLiftDownOnNormalThis::at(this).unk_2a78()) as usize;
-                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || fn_806c97d0(child, entries, count));
+                count = crate::platform::in_frame(crate::platform::rel(0x806C_97D0u32), || collect_lift_actor_ids_806c97d0(child, entries, count));
             }
         }
     } else if DActor::at(this).kind() == 3 {
         let needle = FBase::at(this).id();
-        if fn_806c9760(needle as usize, entries, count) == 0 {
+        if contains_word_806c9760(needle as usize, entries, count) == 0 {
             platform::write_u32(entries + count as usize * 4, needle);
             count += 1;
         }
@@ -376,7 +376,7 @@ pub unsafe fn fn_806c97d0(this: usize, entries: usize, count: u32) -> u32 {
 /// medium - the call order, the two destination offsets and the `f1`-`f3`
 /// pass-through are literal; what `0x800C0010` does with them is
 /// `// unknown:`.
-pub unsafe fn fn_806c9600(this: usize, x: f32, y: f32, z: f32) {
+pub unsafe fn build_lift_down_on_matrix_806c9600(this: usize, x: f32, y: f32, z: f32) {
     let lift = DaLiftDownOnNormal::at(this);
     abi_call5!(
         0x8006_90C0,

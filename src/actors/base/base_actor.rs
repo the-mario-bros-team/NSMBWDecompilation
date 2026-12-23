@@ -537,7 +537,7 @@ pub unsafe fn d_base_actor_pre_draw_8006c9f0(this: usize) -> u32 {
 ///
 /// Symbol: `dBaseActor_c::postDraw(fBase_c::MAIN_STATE_e)`
 pub unsafe fn d_base_actor_post_draw(_this: usize, _mode: u32) {
-    fn_8006c650();
+    noop_8006c650();
 }
 
 // ---------------------------------------------------------------------------

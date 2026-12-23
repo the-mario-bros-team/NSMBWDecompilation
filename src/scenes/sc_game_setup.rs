@@ -265,7 +265,7 @@ pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
 /// # Confidence
 /// high - the clear range, the nine-iteration loop and both final stores are
 /// literal.
-pub unsafe fn fn_807aae80() {
+pub unsafe fn rebuild_hint_player_mask_807aae80() {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     for offset in 0..0xBu32 {
         platform::write_u8(screen + 0xAE0 + offset as usize, 0);
@@ -310,7 +310,7 @@ pub unsafe fn fn_807aae80() {
 /// # Confidence
 /// medium - the table stride, factory chain and comparison constant are
 /// literal; the factory/vtable roles are inferred.
-pub unsafe fn fn_807aaf40() {
+pub unsafe fn fill_player_scene_words_807aaf40() {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     let managers = platform::read_u32(0x8042_A028) as usize;
 
@@ -595,7 +595,7 @@ pub unsafe fn sc_game_setup_finalize_state_nand_access() {
 /// The byte at `screen + 0xAFD` is always cleared. When bit `0x10` of the
 /// global flag word `0x8042_9F80` is set, the two slots `+0x3E4`/`+0x3E8` are
 /// zeroed, the scene is released through `0x800B_0DB0(0)`, the nine-slot
-/// player mask is rebuilt by [`fn_807aae80`] and sound `(0xB, 0, 0)` is
+/// player mask is rebuilt by [`rebuild_hint_player_mask_807aae80`] and sound `(0xB, 0, 0)` is
 /// requested.
 ///
 /// # Original
@@ -612,7 +612,7 @@ pub unsafe fn sc_game_setup_finalize_state_nand_access() {
 ///
 /// # Side effects
 /// Writes `screen + 0xAFD`, and conditionally `screen + 0x3E4`,
-/// `screen + 0x3E8`; calls `0x800B_0DB0(0)`, [`fn_807aae80`] and
+/// `screen + 0x3E8`; calls `0x800B_0DB0(0)`, [`rebuild_hint_player_mask_807aae80`] and
 /// `0x800E_1E60(0xB, 0, 0)`.
 ///
 /// # Safety
@@ -629,7 +629,7 @@ pub unsafe fn sc_game_setup_finalize_state_low_battery_check(_this: usize) {
         DInfo::at(screen).set_unk_3e4(0);
         DInfo::at(screen).set_unk_3e8(0);
         abi_call1!(0x800B_0DB0, 0);
-        crate::platform::in_frame(crate::platform::rel(0x807A_AE80u32), || fn_807aae80());
+        crate::platform::in_frame(crate::platform::rel(0x807A_AE80u32), || rebuild_hint_player_mask_807aae80());
         abi_call3!(0x800E_1E60, 0xB, 0, 0);
     }
 }
@@ -915,7 +915,7 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
 /// check, easy-pairing, low-battery, NAND-access, voice-end and next-scene
 /// steps. All eleven states use the shared state vtable `0x8081DFCC`, the same
 /// nine-word parameter block at `0x8081DE08`, and the destructor
-/// [`fn_807acb80`]. The first registry node sits at `descriptor - 0x0C`; the
+/// [`destroy_sc_game_setup_state_807acb80`]. The first registry node sits at `descriptor - 0x0C`; the
 /// other ten sit at `descriptor - 0x10`.
 ///
 /// # Original
@@ -931,7 +931,7 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
 ///
 /// # Side effects
 /// Builds 11 0x30-byte descriptors from `0x808335E0` through `0x80833860`
-/// (stride 0x40) and pushes each registry node with [`fn_80600160`].
+/// (stride 0x40) and pushes each registry node with [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -939,7 +939,7 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
 /// # Confidence
 /// high - every state string, parameter block, vtable and callback are
 /// explicit.
-pub unsafe fn fn_807ac320() {
+pub unsafe fn register_sc_game_setup_states_807ac320() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -1058,7 +1058,7 @@ pub unsafe fn fn_807ac320() {
 ///
 /// # Confidence
 /// high - both calls, the null check and the sign test are explicit.
-pub unsafe fn fn_807acb80(object: usize, teardown: i32) -> usize {
+pub unsafe fn destroy_sc_game_setup_state_807acb80(object: usize, teardown: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if teardown > 0 {
@@ -1198,12 +1198,12 @@ pub unsafe fn fn_807abf40(_this: usize, value: u32) -> u32 {
 /// float-to-int helper used by the height branch.
 ///
 /// # Confidence
-/// high - this is word-for-word the translated sibling [`fn_807b08b0`] with
+/// high - this is word-for-word the translated sibling [`init_world9_pane_rects_807b08b0`] with
 /// every member offset shifted by `+0x38` (`0xD4 -> 0x10C`, `0x134 -> 0x16C`,
 /// `0x198 -> 0x1D0`, `0x1BC -> 0x1F4`); the constants are read out of the REL
 /// (`0x807D0738 = 0.0`, `0x807D0740 = 1.0`, `0x807D074C = 6000.0`). The screen
 /// pointer in `r3` for `0x800B54B0` is explicit here, unlike the sibling.
-pub unsafe fn fn_807abf50(this: usize) {
+pub unsafe fn init_game_setup_pane_rects_807abf50(this: usize) {
     let game_setup = DScGameSetup::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]`
     record[0] = abi_call1!(0x8016_4B20, 1);
@@ -1313,7 +1313,7 @@ pub unsafe fn game_setup_load_scene(this: usize) {
 /// load are literal. The `0x807AC2x0` helpers tail-call `*(*(obj) + 8)` with
 /// `r4` still holding the resource, which is exactly
 /// [`vmethod1`]`(obj, 8, resource)`.
-pub unsafe fn fn_807abd60(_unused: u32, course: u32) {
+pub unsafe fn bind_setup_env_world_resources_807abd60(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
     let world_fields = UirScGameSetupWorld::at(world);
@@ -1350,7 +1350,7 @@ pub unsafe fn fn_807abd60(_unused: u32, course: u32) {
 /// # Side effects
 /// Resolves the `MainSelect` resource into a local pair, starts the world
 /// animation through `0x802C8840(0.0, world, &entry, -1, 3)`, and when
-/// `course == 1` also runs [`fn_807abd60`].
+/// `course == 1` also runs [`bind_setup_env_world_resources_807abd60`].
 ///
 /// # Safety
 /// The `Env_world` archive group must be present and the world live.
@@ -1358,7 +1358,7 @@ pub unsafe fn fn_807abd60(_unused: u32, course: u32) {
 /// # Confidence
 /// high - every string, the two-way pair call and the `1` test are literal;
 /// `0x807D0738` is `0.0f32` in the shipped REL.
-pub unsafe fn fn_807abe20(_unused: u32, course: u32) {
+pub unsafe fn start_main_select_world_807abe20(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
     let mut file = crate::platform::GuestLocal::new( [abi_call3!(
@@ -1384,7 +1384,7 @@ pub unsafe fn fn_807abe20(_unused: u32, course: u32) {
         3,
     );
     if course == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x807A_BD60u32), || fn_807abd60(_unused, course));
+        crate::platform::in_frame(crate::platform::rel(0x807A_BD60u32), || bind_setup_env_world_resources_807abd60(_unused, course));
     }
 }
 

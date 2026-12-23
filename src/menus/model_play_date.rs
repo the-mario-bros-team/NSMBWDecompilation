@@ -157,7 +157,7 @@ pub unsafe fn fn_80626940(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every copied offset and both call arguments are literal; the
 /// transform post-processing role of `0x800B37E0` is `// unknown:`.
-pub unsafe fn fn_80627080(this: usize) {
+pub unsafe fn spawn_model_play_movie_open_effect_80627080(this: usize) {
     let model_play_date = DModelPlayDate::at(this);
     if model_play_date.unk_27c() != 4 {
         return;
@@ -225,7 +225,7 @@ pub unsafe fn fn_80627080(this: usize) {
 /// forwards for counters `25..=36` is `r6`, which neither call site sets; this
 /// translation uses `0` there (`// unknown:`, unreachable in the shipped
 /// script) exactly as `docs/SPEC_WAVE150_BASES.md:499-505` prescribes.
-pub unsafe fn fn_80626db0(this: usize) {
+pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
     let model_play_date = DModelPlayDate::at(this);
     /// Message bank id shared by every `0x800C9A60` call in this body.
     const MSG_BANK: u32 = 302;
@@ -450,7 +450,7 @@ pub unsafe fn fn_806269a0(this: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// On state `3`: raises `+0x27A`, decrements `+0x284` and refreshes the message
-/// through [`fn_80626db0`]. Then, unless the state is `0`/`5` with `+0x290 == 1`,
+/// through [`tick_model_play_date_counter_80626db0`]. Then, unless the state is `0`/`5` with `+0x290 == 1`,
 /// runs the state tick `0x80627240`. Always sets `+0x27B` to `1`.
 ///
 /// # Safety
@@ -459,7 +459,7 @@ pub unsafe fn fn_806269a0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the three branches (`cmpi 3`, `cmpi 0`/`cmpi 5`, `cmpi +0x290,1`), the
 /// decrement and both byte stores are literal in `0x80627350..0x806273D4`. The
-/// tick target has no Rust body yet (lane A adds `fn_80627240`), so it is called
+/// tick target has no Rust body yet (lane A adds `restart_model_play_date_layout_80627240`), so it is called
 /// through `abi_call1!` with the raw address.
 pub unsafe fn model_play_date_initialize_state_anime_end_wait(this: usize) {
     let model_play_date = DModelPlayDate::at(this);
@@ -467,7 +467,7 @@ pub unsafe fn model_play_date_initialize_state_anime_end_wait(this: usize) {
         let countdown = model_play_date.unk_284() as i32;
         model_play_date.set_unk_27a(1);
         model_play_date.set_unk_284((countdown - 1) as u32);
-        crate::platform::in_frame(crate::platform::rel(0x8062_6DB0u32), || fn_80626db0(this));
+        crate::platform::in_frame(crate::platform::rel(0x8062_6DB0u32), || tick_model_play_date_counter_80626db0(this));
     }
     let state = model_play_date.unk_27c() as i32;
     if state == 0 || state == 5 {
@@ -536,7 +536,7 @@ pub unsafe fn model_play_date_execute_state_anime_end_wait(this: usize) {
 /// The body stops the `+0xAC` layout, looks the mode word `+0x27C` up in the
 /// 32-bit table at `0x807C_6FD0`, starts that animation when the mode is below
 /// `6` (via `0x800C92F0`) or shows that entry otherwise (via `0x800C93D0`),
-/// then runs the two screen builders [`fn_80627080`] and `0x80627160`.
+/// then runs the two screen builders [`spawn_model_play_movie_open_effect_80627080`] and `0x80627160`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80627240` at `0x8062_7240` (136 bytes)
@@ -552,7 +552,7 @@ pub unsafe fn model_play_date_execute_state_anime_end_wait(this: usize) {
 ///
 /// # Side effects
 /// `0x800C9500(+0xAC)`, one animation/pane call selected by the mode, then
-/// [`fn_80627080`] and `0x80627160` (the `Wm_2d_movieopen` and
+/// [`spawn_model_play_movie_open_effect_80627080`] and `0x80627160` (the `Wm_2d_movieopen` and
 /// `Wm_2d_moviecoinkira` builders).
 ///
 /// # Safety
@@ -563,7 +563,7 @@ pub unsafe fn model_play_date_execute_state_anime_end_wait(this: usize) {
 /// high - the table address `0x807C_6FD0` (entries `0,1,2,3,4,5,0,5,...`), the
 /// `< 6` boundary, the two animation calls and both builder calls are literal;
 /// the table word is read at runtime exactly as the raw `lwzx` does.
-pub unsafe fn fn_80627240(this: usize) {
+pub unsafe fn restart_model_play_date_layout_80627240(this: usize) {
     let model_play_date = DModelPlayDate::at(this);
     abi_call1!(0x800C_9500, this + DModelPlayDate::OFFSET_LAYOUT);
     let index = model_play_date.unk_27c() as i32;
@@ -574,7 +574,7 @@ pub unsafe fn fn_80627240(this: usize) {
     } else {
         abi_call3!(0x800C_93D0, this + DModelPlayDate::OFFSET_LAYOUT, entry, 0);
     }
-    crate::platform::in_frame(crate::platform::rel(0x8062_7080u32), || fn_80627080(this));
+    crate::platform::in_frame(crate::platform::rel(0x8062_7080u32), || spawn_model_play_movie_open_effect_80627080(this));
     abi_call1!(crate::platform::rel(0x8062_7160), this);
 }
 
@@ -582,7 +582,7 @@ pub unsafe fn fn_80627240(this: usize) {
 ///
 /// This is the body already called from the model-play tick as
 /// `abi_call1!(0x8062_7160, this)`, so its exact signature is
-/// `fn_80627160(this: usize)` - see the lane coverage note.
+/// `spawn_model_play_coin_sparkle_80627160(this: usize)` - see the lane coverage note.
 ///
 /// # Original
 /// - Ghidra: `FUN_80627160` at `0x80627160` (224 bytes)
@@ -610,7 +610,7 @@ pub unsafe fn fn_80627240(this: usize) {
 /// high - the `3` gate, every copied offset, the duplicated slots and both
 /// call argument lists are literal; slot 3 is never written by the export
 /// (`// unknown:`) and the `0x800B37E0` role stays `// unknown:`.
-pub unsafe fn fn_80627160(this: usize) {
+pub unsafe fn spawn_model_play_coin_sparkle_80627160(this: usize) {
     let model_play_date = DModelPlayDate::at(this);
     if model_play_date.unk_27c() != 3 {
         return;
@@ -679,7 +679,7 @@ pub unsafe fn fn_80627160(this: usize) {
 /// out of the raw instruction stream; the `+0xB4` vtable slot `+0x14` is called
 /// with the explicit slot address, as the layout object keeps its vtable at
 /// `+0x00` only relative to `+0xAC`.
-pub unsafe fn fn_80626b80(this: usize) -> bool {
+pub unsafe fn load_model_play_date_layout_80626b80(this: usize) -> bool {
     let model_play_date = DModelPlayDate::at(this);
     if model_play_date.layout().resource_accessor() == 0 {
         return false;
@@ -719,7 +719,7 @@ pub unsafe fn fn_80626b80(this: usize) -> bool {
 /// Registers the two `dModelPlayDate_c` state descriptors.
 ///
 /// The states are `ActionWait` and `AnimeEndWait`. Both descriptors use the
-/// shared state vtable `0x807DB458` and the destructor [`fn_80627820`].
+/// shared state vtable `0x807DB458` and the destructor [`destroy_model_play_date_state_80627820`].
 ///
 /// # Original
 /// `FUN_80627660`, `0x80627660`, 448 bytes,
@@ -742,7 +742,7 @@ pub unsafe fn fn_80626b80(this: usize) -> bool {
 /// # Confidence
 /// high - both state strings, parameter blocks and the shared vtable are
 /// explicit.
-pub unsafe fn fn_80627660() {
+pub unsafe fn register_model_play_date_states_80627660() {
     register_state_desc(
         crate::platform::rel(0x8082_5A08),
         crate::platform::rel(0x807D_B408), // dModelPlayDate_c::StateID_ActionWait
@@ -783,7 +783,7 @@ pub unsafe fn fn_80627660() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80627820(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_model_play_date_state_80627820(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

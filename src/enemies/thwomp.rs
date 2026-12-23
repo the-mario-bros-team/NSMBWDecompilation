@@ -740,7 +740,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_dosun_destruct(state: usize, mode: i32)
 ///
 /// # Confidence
 /// high - same literal sequence as [`s_f_state_virtual_id_da_en_dosun_destruct`].
-pub unsafe fn fn_80a54c60(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dosun_destruct_80a54c60(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -817,7 +817,7 @@ pub unsafe fn fn_80a54cd0() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the slot argument is
 /// inferred from the live `r3`.
-pub unsafe fn fn_80a54dc0(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dosun_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -830,7 +830,7 @@ pub unsafe fn fn_80a54dc0(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A5_4DC0u32), || fn_80a54dc0(current))
+    platform::in_frame(crate::platform::rel(0x80A5_4DC0u32), || s_f_state_virtual_id_da_en_dosun_super_id(current))
 }
 
 /// Compares the `jugem` skeleton object's `:`-suffixed name with a candidate.

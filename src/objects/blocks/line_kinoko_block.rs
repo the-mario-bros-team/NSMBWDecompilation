@@ -77,7 +77,7 @@ pub unsafe fn execute_state_fall_806ea410(actor: usize) {
 /// `observed:` the C prints the two helpers without arguments; both take the
 /// owner mask and count from this reconstruction.
 pub unsafe fn execute_state_wait_806ea4e0(actor: usize) {
-    let mask = crate::platform::in_frame(crate::platform::rel(0x806E_A030u32), || fn_806ea030(actor));
+    let mask = crate::platform::in_frame(crate::platform::rel(0x806E_A030u32), || collect_collision_masks_806ea030(actor));
     let count = fn_806ea0f0(mask);
     let limit = platform::read_u32(0x8042_9CA0);
     if limit != 0 && limit <= count {
@@ -183,7 +183,7 @@ pub unsafe fn execute_state_move_806ea5c0(actor: usize) {
 ///
 /// # Confidence
 /// high - all three strings and the bind sequence are explicit.
-pub unsafe fn fn_806e9e90(actor: usize) {
+pub unsafe fn load_kinoko_model_806e9e90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -243,7 +243,7 @@ pub unsafe fn fn_806e9e90(actor: usize) {
 /// # Confidence
 /// high - the state test, both mask tests and both virtual calls are literal;
 /// the rider lookup `0x8012DBE0` is `// inferred:` from the paired bit test.
-pub unsafe fn fn_806e9f40(actor: usize, entry: usize) -> u32 {
+pub unsafe fn collect_player_mask_806e9f40(actor: usize, entry: usize) -> u32 {
     let _ = actor;
     let other = DaLineKinokoBlockEntry::at(entry).unk_4() as usize;
     let mut mask = 0u32;
@@ -281,7 +281,7 @@ pub unsafe fn fn_806e9f40(actor: usize, entry: usize) -> u32 {
 /// * `actor` - owner object; lists at `+0x408`, `+0x40C` and `+0x410`.
 ///
 /// # Returns
-/// The union of [`fn_806e9f40`] over every entry of the three lists.
+/// The union of [`collect_player_mask_806e9f40`] over every entry of the three lists.
 ///
 /// # Side effects
 /// None; the first two lists advance through `+0x6C` / `+0x70`, the third
@@ -292,24 +292,24 @@ pub unsafe fn fn_806e9f40(actor: usize, entry: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three loop shapes and the helper call are explicit.
-pub unsafe fn fn_806ea030(actor: usize) -> u32 {
+pub unsafe fn collect_collision_masks_806ea030(actor: usize) -> u32 {
     let mut mask = 0u32;
 
     let mut entry = DaLineKinokoBlock::at(actor).collision_list_a() as usize;
     while entry != 0 {
-        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
+        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || collect_player_mask_806e9f40(actor, entry));
         entry = DaLineKinokoBlockEntry::at(entry).unk_6c() as usize;
     }
 
     let mut entry = DaLineKinokoBlock::at(actor).collision_list_b() as usize;
     while entry != 0 {
-        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
+        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || collect_player_mask_806e9f40(actor, entry));
         entry = DaLineKinokoBlockEntry::at(entry).unk_70() as usize;
     }
 
     let mut entry = DaLineKinokoBlock::at(actor).collision_list_c() as usize;
     while entry != 0 {
-        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
+        mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || collect_player_mask_806e9f40(actor, entry));
         entry = abi_call2!(0x8007_5230, entry, actor + 0x3FC) as usize;
     }
 
@@ -356,7 +356,7 @@ pub unsafe fn fn_806ea0f0(mask: u32) -> u32 {
 ///
 /// # Side effects
 /// Writes the offset words `+0xD0..+0xE4`, the scale pair `+0x318..+0x324`,
-/// loads the model through [`fn_806e9e90`], registers a `0x8007FA40` range over
+/// loads the model through [`load_kinoko_model_806e9e90`], registers a `0x8007FA40` range over
 /// `+0x3FC`, sets `+0x4CC`, stores the mover length `+0x5CC` and the pane size
 /// `+0x5D0`, and fires state event `0x8082E548` on `+0x394`.
 ///
@@ -367,7 +367,7 @@ pub unsafe fn fn_806ea0f0(mask: u32) -> u32 {
 /// high - every store and both call sites are explicit; the `0x43300000`
 /// `CONCAT44` block is the integer-to-double idiom and is folded to
 /// `((flags >> 8) & 0xF) + 1`, with the `0x807CBE68` word as its `2^52` bias.
-pub unsafe fn fn_806ea110(actor: usize) -> u32 {
+pub unsafe fn start_kinoko_bolt_806ea110(actor: usize) -> u32 {
     let flags = FBase::at(actor).params();
     let scale = platform::read_f32(crate::platform::rel(0x807C_BE44));
 
@@ -379,7 +379,7 @@ pub unsafe fn fn_806ea110(actor: usize) -> u32 {
     DBaseActor::at(actor).scale().set_y(f32::from_bits(zero));
     DBaseActor::at(actor).scale().set_z(f32::from_bits(zero));
 
-    crate::platform::in_frame(crate::platform::rel(0x806E_9E90u32), || fn_806e9e90(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_9E90u32), || load_kinoko_model_806e9e90(actor));
 
     DActor::at(actor).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE5C))));
     DActor::at(actor).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE60))));
@@ -452,7 +452,7 @@ pub unsafe fn fn_806ea110(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every helper and the two matrix arguments are explicit.
-pub unsafe fn fn_806ea330(actor: usize) -> u32 {
+pub unsafe fn rebuild_bolt_matrix_806ea330(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
     call_f32x3_u32(
@@ -493,7 +493,7 @@ pub unsafe fn fn_806ea330(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the base destructor and the conditional free are literal.
-pub unsafe fn fn_806ea9a0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn delete_kinoko_helper_806ea9a0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free_flag > 0 {

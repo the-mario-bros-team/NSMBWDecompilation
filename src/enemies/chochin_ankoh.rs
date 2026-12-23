@@ -1166,7 +1166,7 @@ pub unsafe fn fn_80a33630(this: usize) {
 /// # Confidence
 /// high - `mr r6,r3` keeps the actor, and both literals and both `lfs` offsets
 /// are decoded from the ELF. The entry is also reached through the 4-byte
-/// `b 0x80A337C0` thunk at `0x80A337B0`, translated as [`fn_80a337b0`].
+/// `b 0x80A337C0` thunk at `0x80A337B0`, translated as [`forward_80a337b0`].
 pub unsafe fn fn_80a337c0(this: usize) {
     let x = crate::game::layouts::DaEnChochinAnkoh::at(this as usize).effect_x();
     let y = crate::game::layouts::DaEnChochinAnkoh::at(this as usize).effect_y();
@@ -1275,6 +1275,6 @@ pub unsafe fn da_en_chochin_ankoh_final_update(this: usize) {
 ///
 /// # Confidence
 /// high - the whole body is the single `b 0x80A337C0` word `0x48000010`.
-pub unsafe fn fn_80a337b0(this: usize) {
+pub unsafe fn forward_80a337b0(this: usize) {
     fn_80a337c0(this);
 }

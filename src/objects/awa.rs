@@ -100,7 +100,7 @@ pub unsafe fn class_init_8064b1c0() -> usize {
 ///
 /// # Confidence
 /// high - both resource strings, both getters and every call are explicit.
-pub unsafe fn fn_8064b370(actor: usize) {
+pub unsafe fn load_waterbubble_resources_8064b370(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x394,
@@ -179,7 +179,7 @@ pub unsafe fn fn_8064b370(actor: usize) {
 ///
 /// # Confidence
 /// high - the pane name, both bindings and both constants are literal.
-pub unsafe fn fn_8064b5e0(this: usize) {
+pub unsafe fn bind_waterbubble_animation_8064b5e0(this: usize) {
     let mut pane = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaAwa::OFFSET_UNK_3B0, crate::platform::rel(0x807E_3DB4u32))]);
     abi_call4!(
         0x8016_51F0,
@@ -269,7 +269,7 @@ pub unsafe fn fn_8064b270(this: usize, amount: i32) -> usize {
 /// `{0, -1, 0x8064_B6C0}`, `{0, -1, 0x8064_B6F0}`, `{0, -1, 0x8064_B720}` and
 /// `{0, -1, 0x8064_B750}`; the dispatch below reproduces `0x802D_CBFC`
 /// (negative index = literal function address).
-pub unsafe fn fn_8064b660(this: usize) {
+pub unsafe fn release_waterbubble_actor_8064b660(this: usize) {
     vmethod0(this + 0x3B4, 0x1C);
     // observed: `addi r12,r31,1068` builds the `{self_adjust, index, table}`
     // record at `this + 0x42C` and `mr r3,r31` passes `this`. The static records

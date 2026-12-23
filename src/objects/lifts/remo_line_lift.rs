@@ -151,7 +151,7 @@ pub unsafe fn initialize_state_change_player(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80728f50`]; when no player change was reported it decrements the
+/// Calls [`update_remo_line_lift_player_80728f50`]; when no player change was reported it decrements the
 /// byte at `+0x5F1` and, at zero, dispatches descriptor `0x808307D8`.
 ///
 /// # Safety
@@ -161,7 +161,7 @@ pub unsafe fn initialize_state_change_player(actor: usize) {
 /// high - the shared-change guard, the decrement and the dispatch are literal.
 pub unsafe fn execute_state_change_player(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
+    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || update_remo_line_lift_player_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed == 0 {
         let next = (DaRemoLineLift::at(actor).countdown()).wrapping_sub(1);
         DaRemoLineLift::at(actor).set_countdown((next as u8) as i8);
@@ -203,7 +203,7 @@ pub unsafe fn execute_state_change_player(actor: usize) {
 /// per-player byte array are inferred.
 pub unsafe fn execute_state_wait_80729650(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
+    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || update_remo_line_lift_player_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed != 0 || *player >= 4 {
         return;
     }
@@ -247,7 +247,7 @@ pub unsafe fn execute_state_wait_80729650(actor: usize) {
 /// # Side effects
 /// Stores `0x807CD338` into `+0x5E4` and `+0x5E8`, the speed table entry
 /// `0x807CD368[variant]` into `+0x5E0`, clears the `+0x5F0` mask, and when
-/// [`fn_80728ed0`] reports the actor is on screen queues sound cue `0x2AC`.
+/// [`test_remo_line_lift_in_view_80728ed0`] reports the actor is on screen queues sound cue `0x2AC`.
 ///
 /// # Safety
 /// The sound manager `0x80429D60` must be initialised.
@@ -262,7 +262,7 @@ pub unsafe fn initialize_state_move_80729770(actor: usize) {
     DaRemoLineLift::at(actor).set_rider_mask(0);
 
     // observed: the export prints `FUN_80728ed0()` without the `this` argument.
-    if fn_80728ed0(actor) != 0 {
+    if test_remo_line_lift_in_view_80728ed0(actor) != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
@@ -307,7 +307,7 @@ pub unsafe fn initialize_state_move_80729770(actor: usize) {
 /// player-hint call and of `+0x5F2` are inferred.
 pub unsafe fn execute_state_move_80729820(actor: usize) {
     let mut player = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || fn_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
+    let changed = crate::platform::in_frame(crate::platform::rel(0x8072_8F50u32), || update_remo_line_lift_player_80728f50(actor, (player.as_mut_ptr() as *mut u32) as usize));
     if changed != 0 {
         return;
     }
@@ -371,7 +371,7 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
         }
 
         // observed: `FUN_80728ed0(param_1)` here keeps its argument.
-        if fn_80728ed0(actor) != 0 {
+        if test_remo_line_lift_in_view_80728ed0(actor) != 0 {
             let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call4!(
@@ -418,7 +418,7 @@ pub unsafe fn execute_state_move_80729820(actor: usize) {
 /// # Confidence
 /// high - the allocation size, the vtable addresses and every store are
 /// explicit; the class name is `// inferred:` from the model loaded by
-/// [`fn_80728cc0`].
+/// [`load_remo_line_lift_soroban_80728cc0`].
 pub unsafe fn class_init_80728bf0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x5F8) as usize;
     if object != 0 {
@@ -467,7 +467,7 @@ pub unsafe fn class_init_80728bf0() -> usize {
 ///
 /// # Confidence
 /// high - the four calls and their argument order are literal.
-pub unsafe fn fn_80728e70(actor: usize) {
+pub unsafe fn update_remo_line_lift_transform_80728e70(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),
@@ -504,7 +504,7 @@ pub unsafe fn fn_80728e70(actor: usize) {
 /// medium - the bounds arithmetic is literal; `0x80429E00` is inferred to be the
 /// camera view record and the Ghidra `countLeadingZeros(...) >> 5` idiom means
 /// "1 when the comparison is false".
-pub unsafe fn fn_80728ed0(actor: usize) -> u32 {
+pub unsafe fn test_remo_line_lift_in_view_80728ed0(actor: usize) -> u32 {
     // inferred: 0x80429E00 holds the camera view; +0x38 is its left edge and
     // +0x40 its width.
     let camera = platform::read_u32(0x8042_9E00) as usize;
@@ -549,7 +549,7 @@ pub unsafe fn fn_80728ed0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the reads and the store are literal; the block layout is inferred
 /// from the `+0xD`/`+0xE` pair.
-pub unsafe fn fn_80728f20(actor: usize) -> i32 {
+pub unsafe fn read_remo_line_lift_player_80728f20(actor: usize) -> i32 {
     // `lwz r4,-0x62C0(r5)`: `0x80429D40` holds a pointer; the bytes are at
     // `+0xD`/`+0xE` of what it points to (re-read for the second).
     let active = platform::read_u8(platform::read_u32(0x8042_9D40) as usize + 0xD) as i8;
@@ -584,10 +584,10 @@ pub unsafe fn fn_80728f20(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the `-(a-b|b-a)>>31` inequality idiom and the dispatch are literal.
-pub unsafe fn fn_80728f50(actor: usize, out: usize) -> i32 {
+pub unsafe fn update_remo_line_lift_player_80728f50(actor: usize, out: usize) -> i32 {
     // observed: the export prints `FUN_80728f20()` without the `this` argument
     // it forwards to `+0x5EE`.
-    let current = fn_80728f20(actor);
+    let current = read_remo_line_lift_player_80728f20(actor);
     platform::write_i32(out, current);
 
     let previous = DaRemoLineLift::at(actor).prev_player() as i32;
@@ -628,7 +628,7 @@ pub unsafe fn fn_80728f50(actor: usize, out: usize) -> i32 {
 /// # Confidence
 /// medium - the kind tests, the two list offsets and the bit loop are literal;
 /// the owner helper `0x80162D00` and the `+0x2A78` field are inferred.
-pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
+pub unsafe fn collect_remo_line_lift_mask_80728fe0(actor: usize, mask: u32) -> u32 {
     let mut mask = mask;
     if actor == 0 {
         return mask;
@@ -651,14 +651,14 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
                 let bit = 1u32 << (player as u32);
                 if mask & bit == 0 {
                     let owner = abi_call1!(0x8016_2D00, DaRemoLineLiftActor::at(actor).unk_2a78());
-                    return crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(owner as usize, mask | bit));
+                    return crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || collect_remo_line_lift_mask_80728fe0(owner as usize, mask | bit));
                 }
             }
         }
     } else {
         let mut link = DaRemoLineLiftChildren::at(children as usize).unk_c() as usize;
         while link != 0 {
-            mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(DaRemoLineLiftLink::at(link).unk_4() as usize, mask));
+            mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || collect_remo_line_lift_mask_80728fe0(DaRemoLineLiftLink::at(link).unk_4() as usize, mask));
             link = DaRemoLineLiftLink::at(link).unk_6c() as usize;
         }
     }
@@ -680,20 +680,20 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
 ///
 /// # Side effects
 /// Walks each link's `+4` payload and `+0xC` successor through
-/// [`fn_80728fe0`].
+/// [`collect_remo_line_lift_mask_80728fe0`].
 ///
 /// # Safety
 /// The child list must be well formed.
 ///
 /// # Confidence
 /// medium - the loop is literal, but the export prints the recursive call with a
-/// single argument, so the accumulator is modelled as `fn_80728fe0`'s second
+/// single argument, so the accumulator is modelled as `collect_remo_line_lift_mask_80728fe0`'s second
 /// parameter.
-pub unsafe fn fn_807290d0(actor: usize) -> u32 {
+pub unsafe fn collect_remo_line_lift_children_807290d0(actor: usize) -> u32 {
     let mut mask = 0u32;
     let mut link = DaRemoLineLift::at(actor).child_list_head() as usize;
     while link != 0 {
-        mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(DaRemoLineLiftLink::at(link).unk_4() as usize, mask));
+        mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || collect_remo_line_lift_mask_80728fe0(DaRemoLineLiftLink::at(link).unk_4() as usize, mask));
         link = DaRemoLineLiftLink::at(link).unk_c() as usize;
     }
     mask
@@ -749,7 +749,7 @@ pub unsafe fn fn_807293a0(actor: usize) -> u32 {
 /// # Confidence
 /// high - same registered-destructor shape as [`remo_lift_soroban_destruct`]; this one closes
 /// the actor built by [`da_remo_slide_door_c_class_init`].
-pub unsafe fn fn_80729e30(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_obj_door_80729e30(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -798,7 +798,7 @@ pub unsafe fn fn_80729e30(object: usize, free: i32) -> usize {
 /// slot plus the `0x807CD338`/`0x807CD33C` constants (`0.0`/`1.0`) match the
 /// translated [`initialize_state_change_player`]. Only the role of the incoming `f1` is
 /// `// inferred:` from `initialize_state_change_player`'s identical `0x80166EF0` tail.
-pub unsafe fn fn_80728cc0(actor: usize, value: f32) {
+pub unsafe fn load_remo_line_lift_soroban_80728cc0(actor: usize, value: f32) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,

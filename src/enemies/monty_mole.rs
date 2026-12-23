@@ -1139,7 +1139,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_choropu_destruct(descriptor: usize, mod
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`s_f_state_virtual_id_da_en_choropu_destruct`].
-pub unsafe fn fn_80a38cf0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn da_en_choropu_create_80a38cf0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -1167,7 +1167,7 @@ pub unsafe fn fn_80a38cf0(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a38d50() -> u32 {
+pub unsafe fn return_data_80357bb4_80a38d50() -> u32 {
     0x8035_7BB4
 }
 
@@ -1189,7 +1189,7 @@ pub unsafe fn fn_80a38d50() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a38d60() -> u32 {
+pub unsafe fn return_data_80357bf4_80a38d60() -> u32 {
     0x8035_7BF4
 }
 
@@ -1723,7 +1723,7 @@ pub unsafe fn da_en_choropu_c_class_init() -> usize {
 /// medium - the three arms, the colour pair and the descriptor address are
 /// literal; the roles of `a`/`b` and of the mode values are inferred from the
 /// call shapes.
-pub unsafe fn fn_80a365b0(a: u32, b: u32, record: usize) {
+pub unsafe fn da_en_choropu_normal_vs_pl_hit_check(a: u32, b: u32, record: usize) {
     let owner = FumiRecord::at(record).owner();
     let mode = crate::platform::call4(D_EN_ENFUMI_CHECK, a, b, record as u32, 0);
     if mode == 0 {
@@ -1766,8 +1766,8 @@ pub unsafe fn fn_80a365b0(a: u32, b: u32, record: usize) {
 ///
 /// # Confidence
 /// medium - both arms are literal; the argument roles follow
-/// [`fn_80a365b0`].
-pub unsafe fn fn_80a36670(a: u32, b: u32, record: usize) {
+/// [`da_en_choropu_normal_vs_pl_hit_check`].
+pub unsafe fn da_en_choropu_normal_vs_yoshi_hit_check(a: u32, b: u32, record: usize) {
     let owner = FumiRecord::at(record).owner();
     let mode = crate::platform::call4(D_EN_ENFUMI_CHECK, a, b, record as u32, 0);
     if mode == 0 {

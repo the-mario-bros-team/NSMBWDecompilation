@@ -1985,7 +1985,7 @@ pub unsafe fn fn_80a2aee0() -> u32 {
 /// Five unrolled steps invoke the `+0xC` slot of `owner = *(object + 0x30)`;
 /// when all five report zero the function re-enters on the fifth owner itself
 /// (`// observed:` the export recurses on the checked object, not on a sixth
-/// link). Same algorithm as [`fn_80a54dc0`].
+/// link). Same algorithm as [`s_f_state_virtual_id_da_en_dosun_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a2afd0` at `0x80A2AFD0` (224 bytes)

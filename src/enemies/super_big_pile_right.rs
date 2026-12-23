@@ -370,7 +370,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_right_destruct(this: usi
 ///
 /// # Confidence
 /// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_super_big_pile_right_destruct`].
-pub unsafe fn fn_80b0a0b0(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_right_destruct_80b0a0b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -388,7 +388,7 @@ pub unsafe fn fn_80b0a0b0(this: usize, mode: i32) -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Returns
-/// The literal `0x80353C64`, the same word [`fn_80b092b0`] returns.
+/// The literal `0x80353C64`, the same word [`return_data_80353c64_80b092b0`] returns.
 ///
 /// # Side effects
 /// None.
@@ -399,7 +399,7 @@ pub unsafe fn fn_80b0a0b0(this: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the returned word is literal; the target role is unknown.
-pub unsafe fn fn_80b0a110() -> usize {
+pub unsafe fn return_data_80353c64_80b0a110() -> usize {
     0x8035_3C64
 }
 
@@ -411,7 +411,7 @@ pub unsafe fn fn_80b0a110() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Returns
-/// The literal `0x80353BE4`, the same word [`fn_80b092c0`] returns.
+/// The literal `0x80353BE4`, the same word [`return_data_80353be4_80b092c0`] returns.
 ///
 /// # Side effects
 /// None.
@@ -422,13 +422,13 @@ pub unsafe fn fn_80b0a110() -> usize {
 ///
 /// # Confidence
 /// high - the returned word is literal; the target role is unknown.
-pub unsafe fn fn_80b0a120() -> usize {
+pub unsafe fn return_data_80353be4_80b0a120() -> usize {
     0x8035_3BE4
 }
 
 /// Five-link `+0x30` chain walker of the `0x5E0` family.
 ///
-/// Same shape as [`fn_80b093b0`].
+/// Same shape as [`s_f_state_virtual_id_da_en_super_big_pile_left_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0a210` at `0x80B0A210` (224 bytes)
@@ -450,7 +450,7 @@ pub unsafe fn fn_80b0a120() -> usize {
 /// # Confidence
 /// high - the unrolled window, the predicate slot and the recursion are
 /// literal.
-pub unsafe fn fn_80b0a210(mut object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_right_super_id(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
         let child = AgOwnerChainNode::at(object).owner() as usize;
@@ -461,7 +461,7 @@ pub unsafe fn fn_80b0a210(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(crate::platform::rel(0x80B0_A210u32), || fn_80b0a210(object))
+    platform::in_frame(crate::platform::rel(0x80B0_A210u32), || s_f_state_virtual_id_da_en_super_big_pile_right_super_id(object))
 }
 
 /// `:`-suffix name predicate of the `0x5E0` family.

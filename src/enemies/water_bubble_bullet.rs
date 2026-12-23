@@ -267,7 +267,7 @@ pub unsafe fn fn_80b21bd0(actor: usize) {
 
 /// Rebuilds the `waterbubble` `+0x7C` matrix from the actor pose.
 ///
-/// Same shape as [`fn_80b20e90`] with the `+0x544` holder instead of `+0x6B8`,
+/// Same shape as [`rebuild_help_matrix_80b20e90`] with the `+0x544` holder instead of `+0x6B8`,
 /// and without the trailing sub-object call.
 ///
 /// # Original
@@ -394,7 +394,7 @@ pub unsafe fn fn_80b21eb0(actor: usize, mode: i32) -> usize {
 /// `actor` must be null or a fully constructed object of this class.
 ///
 /// # Confidence
-/// high - identical to [`fn_80b214e0`]; the guard, teardown and mode test are
+/// high - identical to [`delete_help_state_80b214e0`]; the guard, teardown and mode test are
 /// literal.
 pub unsafe fn s_f_state_virtual_id_da_en_water_bubble_bullet_destruct(actor: usize, mode: i32) -> usize {
     if actor != 0 {

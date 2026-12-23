@@ -83,7 +83,7 @@ pub unsafe fn select_items(owner: usize) {
 
 /// Re-tests the collection box after the frame step and re-arms the actor.
 ///
-/// When [`fn_80af1200`] returns `0` and neither mask word at the player-mask
+/// When [`collect_red_coin_80af1200`] returns `0` and neither mask word at the player-mask
 /// table `0x8042A078` intersects the actor's `+0x35C`/`+0x358` words, the body
 /// sets `+0x69C = 4`, clears `+0x674` and switches to the `0x80B778D0` state
 /// record.
@@ -109,7 +109,7 @@ pub unsafe fn select_items(owner: usize) {
 /// # Confidence
 /// high - both mask tests, the two stores and the state record are literal.
 pub unsafe fn execute_state_move_80af18b0(actor: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x80AF_1200u32), || fn_80af1200(actor)) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80AF_1200u32), || collect_red_coin_80af1200(actor)) == 0 {
         let mask_table = platform::read_u32(DAT_8042A078) as usize;
         if (platform::read_u32(mask_table + 4) & DaEnRedcoin::at(actor).unk_35c()) == 0
             && (platform::read_u32(mask_table) & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
@@ -439,7 +439,7 @@ pub unsafe fn class_init_80af0cf0() -> usize {
 ///
 /// # Confidence
 /// high - every call and the count test are literal.
-pub unsafe fn fn_80af0ef0(actor: usize) -> u32 {
+pub unsafe fn dispose_red_coin_80af0ef0(actor: usize) -> u32 {
     call1(FN_8007F950, (actor + 0x584) as u32);
     invoke_slot(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     call2(FN_80064F50, actor as u32, 0);
@@ -490,7 +490,7 @@ pub unsafe fn fn_80af0ef0(actor: usize) -> u32 {
 /// medium - every constant, index and call is literal; the roles of
 /// `0x80060250`, `0x80060690` and `0x80162D50`'s `0x1EF` class id are inferred
 /// from their position in the flow.
-pub unsafe fn fn_80af1200(actor: usize) -> u32 {
+pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
     let player_byte = DaEnRedcoin::at(actor).unk_678();
     if player_byte == 0xFF {
         call1(FN_8007F900, (actor + 0x584) as u32);
@@ -655,7 +655,7 @@ pub unsafe fn fn_80af1200(actor: usize) -> u32 {
 /// # Confidence
 /// high - both resource literals, the element size and every call are
 /// literal.
-pub unsafe fn fn_80af1500(actor: usize) {
+pub unsafe fn bind_red_coin_model_80af1500(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x524) as u32,
@@ -689,7 +689,7 @@ pub unsafe fn fn_80af1500(actor: usize) {
 
 /// Deleting destructor of the second node family at `0x80AF1F70`.
 ///
-/// Byte-for-byte identical to [`fn_80af0b70`].
+/// Byte-for-byte identical to [`delete_red_coin_80af0b70`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af1f70` at `0x80AF1F70` (88 bytes)
@@ -711,7 +711,7 @@ pub unsafe fn fn_80af1500(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal.
-pub unsafe fn fn_80af1f70(this: usize, mode: u32) -> usize {
+pub unsafe fn delete_red_coin_80af1f70(this: usize, mode: u32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if (mode as i32) > 0 {

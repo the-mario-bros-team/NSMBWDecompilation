@@ -101,7 +101,7 @@ pub unsafe fn da_wm_killer_ctor(actor: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`da_wm_killer_calc_model`], [`fn_807681e0`], [`fn_807682b0`] and `0x800F6410`;
+/// Calls [`da_wm_killer_calc_model`], [`compute_spawn_point_807681e0`], [`lookup_spawn_anchor_807682b0`] and `0x800F6410`;
 /// writes `+0x20C`, `+0x210`.
 ///
 /// # Safety
@@ -111,23 +111,23 @@ pub unsafe fn da_wm_killer_ctor(actor: usize) -> usize {
 /// high - the calls, the two clears and the variant guard are literal; the
 /// Ghidra call to `da_wm_killer_calc_model` lost its argument list, which is restored from
 /// the body of that function.
-pub unsafe fn fn_80767d60(actor: usize) {
+pub unsafe fn init_projectile_80767d60(actor: usize) {
     let killer = DaWmKiller::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8076_80A0u32), || da_wm_killer_calc_model(actor));
 
     let mut spawn = crate::platform::GuestLocal::new( [0f32; 3]);
-    crate::platform::in_frame(crate::platform::rel(0x8076_81E0u32), || fn_807681e0(spawn.as_mut_ptr() as usize, actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_81E0u32), || compute_spawn_point_807681e0(spawn.as_mut_ptr() as usize, actor));
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
-    crate::platform::in_frame(crate::platform::rel(0x8076_82B0u32), || fn_807682b0(anchor.as_mut_ptr() as usize, actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_82B0u32), || lookup_spawn_anchor_807682b0(anchor.as_mut_ptr() as usize, actor));
 
     killer.set_unk_20c(0);
     killer.set_unk_210(0);
 
     if fbase.params() >> 16 == 1 {
         // observed: the three float locals are the anchor words that
-        // fn_807682b0 just wrote; 0x800F6410 receives the offset from the
+        // lookup_spawn_anchor_807682b0 just wrote; 0x800F6410 receives the offset from the
         // live position.
         let delta = crate::platform::GuestLocal::new( [
             killer.unk_1f8() - body.pos().x(),
@@ -289,7 +289,7 @@ pub unsafe fn da_wm_killer_create_model(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bound, the id composition and the ten stores are literal.
-pub unsafe fn fn_80768010(actor: usize) {
+pub unsafe fn spawn_projectile_effects_80768010(actor: usize) {
     let killer = DaWmKiller::at(actor);
     let fbase = FBase::at(actor);
     let actor_type = fbase.params() & 0xFF;
@@ -377,7 +377,7 @@ pub unsafe fn da_wm_killer_calc_model(actor: usize) {
 /// Input callback that detonates or arms the projectile.
 ///
 /// When the action is not `-1` and the owner is not already busy, pressing
-/// `0x38` refreshes the eligibility byte `+0x208` through [`fn_80768590`];
+/// `0x38` refreshes the eligibility byte `+0x208` through [`check_projectile_can_arm_80768590`];
 /// the handler always sets the fired byte `+0x139`.
 ///
 /// # Original
@@ -394,14 +394,14 @@ pub unsafe fn da_wm_killer_calc_model(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_80768590`] and writes `+0x208` and `+0x139`.
+/// May call [`check_projectile_can_arm_80768590`] and writes `+0x208` and `+0x139`.
 ///
 /// # Safety
 /// `actor` and its owner vtable must be live.
 ///
 /// # Confidence
 /// high - the guard, the `0x38` constant and the two stores are literal.
-pub unsafe fn fn_80768150(actor: usize, button: i32, pressed: i32) {
+pub unsafe fn handle_projectile_input_80768150(actor: usize, button: i32, pressed: i32) {
     let killer = DaWmKiller::at(actor);
     let demo = DWmDemoActor::at(actor);
     // observed: the actor's vtable is at +0x60 (slot +0x64), and r4/r5 still
@@ -410,7 +410,7 @@ pub unsafe fn fn_80768150(actor: usize, button: i32, pressed: i32) {
         && abi_call3!(ptr_at(ptr_at(actor + DaWmKiller::OFFSET_VPTR) + 0x64), actor, button, pressed) == 0
     {
         if pressed != 0 && button == 0x38 {
-            killer.set_unk_208(crate::platform::in_frame(crate::platform::rel(0x8076_8590u32), || fn_80768590(actor, 1)) as u8);
+            killer.set_unk_208(crate::platform::in_frame(crate::platform::rel(0x8076_8590u32), || check_projectile_can_arm_80768590(actor, 1)) as u8);
         }
         demo.set_unk_139(1);
     }
@@ -443,7 +443,7 @@ pub unsafe fn fn_80768150(actor: usize, button: i32, pressed: i32) {
 ///
 /// # Confidence
 /// high - every step and both string addresses are explicit.
-pub unsafe fn fn_807681e0(out: usize, actor: usize) {
+pub unsafe fn compute_spawn_point_807681e0(out: usize, actor: usize) {
     let killer = DaWmKiller::at(actor);
     let body = DBaseActor::at(actor);
     let mut holder = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, killer.model_addr())]);
@@ -501,7 +501,7 @@ pub unsafe fn fn_807681e0(out: usize, actor: usize) {
 /// # Confidence
 /// medium - the memcpy and key composition are literal, but the key semantics
 /// of `0x801006E0` are inferred from its transform output.
-pub unsafe fn fn_807682b0(out: usize, actor: usize) {
+pub unsafe fn lookup_spawn_anchor_807682b0(out: usize, actor: usize) {
     let killer = DaWmKiller::at(actor);
     let fbase = FBase::at(actor);
     let template = platform::read_u32(crate::platform::rel(0x8081_5E6C)) as usize;
@@ -552,7 +552,7 @@ pub unsafe fn fn_807682b0(out: usize, actor: usize) {
 ///
 /// # Confidence
 /// high - the two tests and the two constants are literal.
-pub unsafe fn fn_80768350(actor: usize, index: i32) -> u32 {
+pub unsafe fn check_slot_armed_80768350(actor: usize, index: i32) -> u32 {
     if index < 0 {
         return 1;
     }
@@ -586,7 +586,7 @@ pub unsafe fn fn_80768350(actor: usize, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - one guard and one store.
-pub unsafe fn fn_807683a0(actor: usize, index: i32) {
+pub unsafe fn mark_slot_detonated_807683a0(actor: usize, index: i32) {
     if index < 0 {
         return;
     }
@@ -617,7 +617,7 @@ pub unsafe fn fn_807683a0(actor: usize, index: i32) {
 ///
 /// # Confidence
 /// high - one guard and one store.
-pub unsafe fn fn_807683c0(actor: usize, index: i32, value: u8) {
+pub unsafe fn set_slot_flag_807683c0(actor: usize, index: i32, value: u8) {
     if index < 0 {
         return;
     }
@@ -647,7 +647,7 @@ pub unsafe fn fn_807683c0(actor: usize, index: i32, value: u8) {
 ///
 /// # Confidence
 /// high - both effect arguments and the sound id are literal.
-pub unsafe fn fn_807683e0(actor: usize) {
+pub unsafe fn play_projectile_burst_807683e0(actor: usize) {
     let killer = DaWmKiller::at(actor);
     let body = DBaseActor::at(actor);
     call_f32_u32(
@@ -677,7 +677,7 @@ pub unsafe fn fn_807683e0(actor: usize) {
 /// Player slot 0 in state `0x38` returns the cached `+0x208` byte; the
 /// `cobKiller` variant (`type 0`) tests the collision sphere at `+0x128`;
 /// every other variant refuses while the player is in one of the four
-/// carrying states and otherwise uses [`fn_80768680`].
+/// carrying states and otherwise uses [`check_projectile_overlaps_player_80768680`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80768590` at `0x80768590` (228 bytes)
@@ -693,7 +693,7 @@ pub unsafe fn fn_807683e0(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x801015E0`, `0x800FE040`, `0x807995C0`, `0x807995A0` and
-/// [`fn_80768680`].
+/// [`check_projectile_overlaps_player_80768680`].
 ///
 /// # Safety
 /// `actor` and the main.dol player objects must be live.
@@ -701,7 +701,7 @@ pub unsafe fn fn_807683e0(actor: usize) {
 /// # Confidence
 /// medium - every call and constant is literal; the four state ids are the
 /// engine's carrying states, inferred from the surrounding player code.
-pub unsafe fn fn_80768590(actor: usize, immediate: i32) -> u32 {
+pub unsafe fn check_projectile_can_arm_80768590(actor: usize, immediate: i32) -> u32 {
     let killer = DaWmKiller::at(actor);
     let wm = DWmActor::at(actor);
     let fbase = FBase::at(actor);
@@ -731,7 +731,7 @@ pub unsafe fn fn_80768590(actor: usize, immediate: i32) -> u32 {
 
     // observed 0x8076863c: the overlap probe is called unconditionally; the
     // carrying test only discards its result.
-    let overlap = crate::platform::in_frame(crate::platform::rel(0x8076_8680u32), || fn_80768680()) != 0;
+    let overlap = crate::platform::in_frame(crate::platform::rel(0x8076_8680u32), || check_projectile_overlaps_player_80768680()) != 0;
 
     if !carrying && overlap {
         1
@@ -765,7 +765,7 @@ pub unsafe fn fn_80768590(actor: usize, immediate: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the list walk and the type/collision guards are literal.
-pub unsafe fn fn_80768680() -> u32 {
+pub unsafe fn check_projectile_overlaps_player_80768680() -> u32 {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x275, 0);
     loop {
         if actor == 0 {
@@ -818,7 +818,7 @@ pub unsafe fn fn_80768680() -> u32 {
 /// high - the walk, the vector call, the `300.0` threshold, the `0xFF` mask and
 /// both `+0x204` arms are literal; `0x801C1650` returns the squared distance
 /// in `f1`, which the following `0x802BE470` (square root) takes from `f1`.
-pub unsafe fn fn_80768470(this: usize) {
+pub unsafe fn latch_nearest_candidate_80768470(this: usize) {
     let killer = DaWmKiller::at(this);
     let mut actor = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x275, 0) as usize;
     if actor == 0 {

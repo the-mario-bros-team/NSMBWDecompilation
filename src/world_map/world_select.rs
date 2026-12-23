@@ -102,7 +102,7 @@ pub unsafe fn d_world_select_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guards, the free and the return are literal.
-pub unsafe fn fn_807bb270(object: usize, count: i32) -> usize {
+pub unsafe fn release_pane_pointer_array_807bb270(object: usize, count: i32) -> usize {
     if object != 0 && count > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -110,7 +110,7 @@ pub unsafe fn fn_807bb270(object: usize, count: i32) -> usize {
 }
 
 /// Releases a second world-select pane pointer array (twin of
-/// [`fn_807bb270`]).
+/// [`release_pane_pointer_array_807bb270`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_807bb2b0` at `0x807bb2b0` (64 bytes)
@@ -132,7 +132,7 @@ pub unsafe fn fn_807bb270(object: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-for-byte the same body as `FUN_807bb270`.
-pub unsafe fn fn_807bb2b0(object: usize, count: i32) -> usize {
+pub unsafe fn release_second_pane_pointer_array_807bb2b0(object: usize, count: i32) -> usize {
     if object != 0 && count > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -163,7 +163,7 @@ pub unsafe fn fn_807bb2b0(object: usize, count: i32) -> usize {
 /// # Confidence
 /// high - both guards and both calls are literal; the C's redundant
 /// `object + 0x18 != 0` test is kept as an `// observed:` note.
-pub unsafe fn fn_807bb2f0(object: usize, count: i32) -> usize {
+pub unsafe fn destroy_world_select_element_807bb2f0(object: usize, count: i32) -> usize {
     if object != 0 {
         // observed: the C also tests `object + 0x18 != 0`, always true here.
         abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
@@ -174,7 +174,7 @@ pub unsafe fn fn_807bb2f0(object: usize, count: i32) -> usize {
     object
 }
 
-/// Tears down a second world-select element (twin of [`fn_807bb2f0`]).
+/// Tears down a second world-select element (twin of [`destroy_world_select_element_807bb2f0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_807bb350` at `0x807bb350` (100 bytes)
@@ -197,7 +197,7 @@ pub unsafe fn fn_807bb2f0(object: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the same body as `FUN_807bb2f0`.
-pub unsafe fn fn_807bb350(object: usize, count: i32) -> usize {
+pub unsafe fn destroy_second_world_select_element_807bb350(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(S_STATE_METHOD_DT, object + 0x18, 0);
         if count > 0 {
@@ -234,8 +234,8 @@ pub unsafe fn fn_807bb350(object: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - every string, table address, pane name and field offset is literal;
-/// the helper meanings are the same as in `fn_80602160`.
-pub unsafe fn fn_807bb510(screen: usize) -> bool {
+/// the helper meanings are the same as in `load_char_select_layout_80602160`.
+pub unsafe fn load_world_select_map_layout_807bb510(screen: usize) -> bool {
     let select = DWorldSelect::at(screen);
     let loaded = abi_call3!(LYT_BASE_READ_RESOURCE, select.layout().addr(), crate::platform::rel(STR_WORLDSELECTMAP_WORLDSELECTMAP_ARC), 0) != 0;
     if loaded {
@@ -286,7 +286,7 @@ pub unsafe fn fn_807bb510(screen: usize) -> bool {
 /// medium - the guard, the four calls and the return are literal; the two
 /// receiver expressions are `// inferred:` because the export prints the first
 /// virtual call without arguments.
-pub unsafe fn fn_807bb630(screen: usize) -> u32 {
+pub unsafe fn finalize_world_select_screen_807bb630(screen: usize) -> u32 {
     let select = DWorldSelect::at(screen);
     if select.unk_2b3() != 0 {
         // inferred: the interface object at `+0x20C` is the receiver.
@@ -362,7 +362,7 @@ pub unsafe fn d_world_select_wrap_island(screen: usize, index: i32) -> i32 {
 /// medium - the loop, the stride and the store are literal; the export types
 /// the value as `double` although the callers pass a single-precision angle in
 /// `f1` and the body truncates it with `(short)(int)`.
-pub unsafe fn fn_807bb9f0(value: f32, screen: usize) {
+pub unsafe fn set_world_pane_rotation_807bb9f0(value: f32, screen: usize) {
     let select = DWorldSelect::at(screen);
     let count = select.unk_294();
     let mut index = 0;
@@ -401,7 +401,7 @@ pub unsafe fn fn_807bb9f0(value: f32, screen: usize) {
 /// medium - the loop bound, the store offset and the per-iteration call are
 /// literal; the export prints `0x80766F20` without arguments (`// unknown:`),
 /// so it is called with none.
-pub unsafe fn fn_807bbc30(screen: usize, flag: u8) {
+pub unsafe fn set_flag_on_world_panes_807bbc30(screen: usize, flag: u8) {
     let select = DWorldSelect::at(screen);
     let count = select.unk_294();
     let mut slot = screen + 0x248;
@@ -440,7 +440,7 @@ pub unsafe fn fn_807bbc30(screen: usize, flag: u8) {
 /// # Confidence
 /// medium - the counter, the guard, the descriptor and the flag store are
 /// literal; the callee and the descriptor names are `// unknown:`.
-pub unsafe fn fn_807bbca0(screen: usize) {
+pub unsafe fn count_down_back_navigation_delay_807bbca0(screen: usize) {
     let select = DWorldSelect::at(screen);
     let frames = select.unk_290() - 1;
     select.set_unk_290(frames);
@@ -482,7 +482,7 @@ pub unsafe fn fn_807bbca0(screen: usize) {
 ///
 /// # Confidence
 /// high - the three reads, the argument order and the effect name are literal.
-pub unsafe fn fn_807bbd20(screen: usize) {
+pub unsafe fn spawn_world_appear_effect_807bbd20(screen: usize) {
     let select = DWorldSelect::at(screen);
     let world = select.unk_268() as usize;
     let world_obj = WorldSelectUnk268::at(world);
@@ -675,7 +675,7 @@ pub unsafe fn d_world_select_initialize_state_exit_anime_end_wait(screen: usize)
 ///
 /// # Side effects
 /// When the layout reports idle: clears `+0x2B3`, clears the sub-layout's
-/// `+0x229`, clears bit 0 of the pane's `+0xBB`, calls [`fn_807bbc30`] with
+/// `+0x229`, clears bit 0 of the pane's `+0xBB`, calls [`set_flag_on_world_panes_807bbc30`] with
 /// flag `0`, and switches the interface to descriptor `0x808340F8`.
 ///
 /// # Safety
@@ -694,7 +694,7 @@ pub unsafe fn d_world_select_execute_state_exit_anime_end_wait(screen: usize) {
         let pane = select.unk_270() as usize;
     let pane_obj = WorldSelectUnk270::at(pane);
         pane_obj.set_unk_bb(pane_obj.unk_bb() & 0xFE);
-        crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || fn_807bbc30(screen, 0));
+        crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || set_flag_on_world_panes_807bbc30(screen, 0));
         vmethod1(screen + 0x20C, 0x18, crate::platform::rel(0x8083_40F8));
     }
 }
@@ -754,7 +754,7 @@ pub unsafe fn d_world_select_execute_state_decision_anime_end_wait(screen: usize
 /// # Side effects
 /// Stores the float constant at `0x807D0A28` at `world + 0x2A4`, starts the
 /// fade at `world + 0x184` through `0x801680E0`, plays sound `0x662` through
-/// `0x80195380`, and calls [`fn_807bbd20`].
+/// `0x80195380`, and calls [`spawn_world_appear_effect_807bbd20`].
 ///
 /// # Safety
 /// The world object at `+0x268` must be live with a fade object at `+0x184`.
@@ -774,7 +774,7 @@ pub unsafe fn d_world_select_initialize_state_world9_on_stage_anime_end_wait(scr
         (world + 0x184) as u32,
     );
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x662, 1);
-    crate::platform::in_frame(crate::platform::rel(0x807B_BD20u32), || fn_807bbd20(screen));
+    crate::platform::in_frame(crate::platform::rel(0x807B_BD20u32), || spawn_world_appear_effect_807bbd20(screen));
 }
 
 /// Waits for the world-select fade to finish.
@@ -1045,8 +1045,8 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
     if sel > 7 {
         sel = 0;
     }
-    fn_807bb9f0(spacing * sel as f32, screen);
-    crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || fn_807bbc30(screen, 1));
+    set_world_pane_rotation_807bb9f0(spacing * sel as f32, screen);
+    crate::platform::in_frame(crate::platform::rel(0x807B_BC30u32), || set_flag_on_world_panes_807bbc30(screen, 1));
     select.set_unk_298(0);
 
     // 4. the selected pane object.
@@ -1124,7 +1124,7 @@ pub unsafe fn d_world_select_execute_state_on_stage_wait(screen: usize) {
 /// # Confidence
 /// high - the `+0x84`/`+0x98` copies, the `+0xB8` visibility byte, the `+0x2B7`
 /// override and the `+0x30 + +0x234` sum are literal.
-pub unsafe fn fn_807bb710(this: usize) {
+pub unsafe fn copy_pose_and_apply_vertical_offset_807bb710(this: usize) {
     let select = DWorldSelect::at(this);
     let pose = select.unk_274() as usize;
     let pose_obj = WorldSelectUnk274::at(pose);
@@ -1183,7 +1183,7 @@ pub unsafe fn fn_807bb710(this: usize) {
 /// `0x00AC`/`0x00B0`/`0x00B4` stores, the `(0.0, -73.0, 0.0)` triad and the
 /// `16.0`/`0.0` selection all come from the raw words; the input shape matches
 /// [`spawn_column_effect`], which uses `0x800B32E0` the same way.
-pub unsafe fn fn_807bba40(this: usize) {
+pub unsafe fn place_world_panes_from_pose_807bba40(this: usize) {
     let select = DWorldSelect::at(this);
     let pose = select.unk_274() as usize;
     let pose_obj = WorldSelectUnk274::at(pose);
@@ -1231,10 +1231,10 @@ pub unsafe fn fn_807bba40(this: usize) {
 ///
 /// Every call first nudges the rotation of each world pane by the signed
 /// halfword at `+0x2A6`, then every fifth call recomputes the pane index ring
-/// through [`d_world_select_wrap_island`], publishes the angle through [`fn_807bb9f0`] and
+/// through [`d_world_select_wrap_island`], publishes the angle through [`set_world_pane_rotation_807bb9f0`] and
 /// decrements the hold counter at `+0x284`. When that counter reaches zero the
 /// pending slot `+0x280` becomes the selection `+0x27C`; if the hold byte
-/// `+0x2B5` is set the screen either hands back to [`fn_807bbca0`] (confirm
+/// `+0x2B5` is set the screen either hands back to [`count_down_back_navigation_delay_807bbca0`] (confirm
 /// pad bit `0x8` for direction byte `0`, `0x4` otherwise) or re-arms the
 /// `0x80834278` state descriptor with a four-frame delay.
 ///
@@ -1255,7 +1255,7 @@ pub unsafe fn fn_807bba40(this: usize) {
 ///
 /// # Side effects
 /// Writes the pane angle words, four state words, the hold byte and the pad
-/// cue `1632`; may call [`fn_807bbca0`] or the `+0x18` slot of the state
+/// cue `1632`; may call [`count_down_back_navigation_delay_807bbca0`] or the `+0x18` slot of the state
 /// object.
 ///
 /// # Safety
@@ -1311,7 +1311,7 @@ pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
     } else {
         step.wrapping_neg() as i16
     };
-    fn_807bb9f0(angle as f32, this);
+    set_world_pane_rotation_807bb9f0(angle as f32, this);
 
     if select.unk_284() != 0 {
         return;
@@ -1331,7 +1331,7 @@ pub unsafe fn d_world_select_execute_state_island_move(this: usize) {
             pad_word & 4 != 0
         };
         if confirmed {
-            crate::platform::in_frame(crate::platform::rel(0x807B_BCA0u32), || fn_807bbca0(this));
+            crate::platform::in_frame(crate::platform::rel(0x807B_BCA0u32), || count_down_back_navigation_delay_807bbca0(this));
             return;
         }
     }
@@ -1600,7 +1600,7 @@ pub unsafe fn d_world_select_initialize_state_decision_anime_end_wait(this: usiz
 /// # Confidence
 /// high - both calls, the guard and the return are literal; the C uses the
 /// comma operator, which is written here as two statements.
-pub unsafe fn fn_807bdc70(object: usize, count: i32) -> usize {
+pub unsafe fn stop_and_release_sub_object_807bdc70(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(S_STATE_ID_DT, object, 0);
         if count > 0 {
@@ -1646,7 +1646,7 @@ pub unsafe fn fn_807bdc70(object: usize, count: i32) -> usize {
 /// high - the two phases, all 17 floats, all 9 halfwords, the 13 names, the
 /// nine-word payload rotation and both call shapes are literal in the export
 /// and were re-read from `work/rels/elf/d_basesNP.elf`.
-pub unsafe fn fn_807bd110() {
+pub unsafe fn build_world_select_state_objects_807bd110() {
     if platform::read_u8(crate::platform::rel(0x8083_4428)) == 0 {
         // The three values built with the 2^52 magic number in the export are
         // plain `int` -> `float` conversions of 3500, 5300 and 5.

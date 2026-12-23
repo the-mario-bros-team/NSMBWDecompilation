@@ -72,9 +72,9 @@ pub unsafe fn class_init_806e1240() -> usize {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`fn_806e0720`] except the branch words
+/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
 /// (`0x4BA7E1D9`, `0x4BBD7C49`).
-pub unsafe fn fn_806e1600(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_toride_state_806e1600(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -88,7 +88,7 @@ pub unsafe fn fn_806e1600(state: usize, free: i32) -> usize {
 ///
 /// Calls `0x800690C0(this + 0x3D0, -1, *(0x80377C48), 0, 0x20)` and then
 /// `0x800690E0(this + 0x3D0)`, the same guard pair used by the sibling
-/// teardown [`fn_806e0d60`] with a different sub-object offset.
+/// teardown [`rebind_lift_spin_sync_panes_806e0d60`] with a different sub-object offset.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e12b0` at `0x806E12B0` (76 bytes)

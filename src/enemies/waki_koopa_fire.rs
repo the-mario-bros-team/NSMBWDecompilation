@@ -16,7 +16,7 @@ const CLASS_VT: usize = 0x8081_14C8;
 /// Returns the constant pointer `0x80377A04`.
 ///
 /// `// unknown:` the record at `0x80377A04` is a `main.dol` data address; the
-/// same constant is returned by [`fn_8074a390`], so it is probably a shared
+/// same constant is returned by [`return_data_80377a04_8074a390`], so it is probably a shared
 /// name/vtable record for two registrations, but nothing in this export names
 /// it.
 ///
@@ -39,11 +39,11 @@ const CLASS_VT: usize = 0x8081_14C8;
 ///
 /// # Confidence
 /// high - the `lis`/`ori` pair returns one literal word.
-pub unsafe fn fn_8074a380() -> usize {
+pub unsafe fn return_data_80377a04_8074a380() -> usize {
     0x8037_7A04
 }
 
-/// Returns the constant pointer `0x80377A04` (twin of [`fn_8074a380`]).
+/// Returns the constant pointer `0x80377A04` (twin of [`return_data_80377a04_8074a380`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8074a390` at `0x8074A390` (12 bytes)
@@ -63,8 +63,8 @@ pub unsafe fn fn_8074a380() -> usize {
 /// None; the address is a constant.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8074a380`].
-pub unsafe fn fn_8074a390() -> usize {
+/// high - byte-identical to [`return_data_80377a04_8074a380`].
+pub unsafe fn return_data_80377a04_8074a390() -> usize {
     0x8037_7A04
 }
 
@@ -133,7 +133,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct(state: usize, fre
 /// with no arguments in the export, so `this = child` is reconstructed from the
 /// vtable it is read from, and the slot's meaning (a "has ended"/"is empty"
 /// predicate) is inferred from its use as a stop test.
-pub unsafe fn fn_8074b390(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_super_id(object: usize) -> usize {
     let mut node = object;
     for _ in 0..5 {
         let child = ptr_at(node + 0x30);
@@ -143,7 +143,7 @@ pub unsafe fn fn_8074b390(object: usize) -> usize {
         node = child;
     }
 
-    platform::in_frame(crate::platform::rel(0x8074_B390u32), || fn_8074b390(ptr_at(node + 0x30)))
+    platform::in_frame(crate::platform::rel(0x8074_B390u32), || s_f_state_virtual_id_da_waki_koopa_fire_super_id(ptr_at(node + 0x30)))
 }
 
 /// Compares a class name after the last colon of both strings.
@@ -245,7 +245,7 @@ pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_waki_parabom_destruct`] plus a second `beq` on the same `cr0`
 /// at `0x8074B274`, which can never be taken.
-pub unsafe fn fn_8074b250(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct_8074b250(state: usize, free: i32) -> usize {
     if state != 0 {
         // observed: the duplicate `beq` at `0x8074B274` tests `cr0` again.
         if state != 0 {

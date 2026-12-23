@@ -217,8 +217,8 @@
 //! [`exception_dispatch_tail`]. The context trampoline `0x802E9624` now calls
 //! the prologue directly instead of `call8_u32`, and [`trktarget_continue`] calls the
 //! epilogue directly; the `0x0FE00000` compare in the tail is the
-//! `twi 31,r0,0` encoding of [`fn_802e890c`]. After Wave 113 the module holds
-//! 204 bodies over all 203 addresses of the bucket (`fn_802e890c` has a target
+//! `twi 31,r0,0` encoding of [`trap_with_args_802e890c`]. After Wave 113 the module holds
+//! 204 bodies over all 203 addresses of the bucket (`trap_with_args_802e890c` has a target
 //! and a host twin). See `docs/COVERAGE_WAVE113_MAIN_LOOP.md`.
 //!
 //! **r13 / r2 note.** The bodies read SDA globals through the register bases
@@ -8880,7 +8880,7 @@ pub unsafe fn ieee754_sqrt(x: f64) -> f64 {
 
 /// `0x802E890C` - the TRK trap gate reached by [`access_file`].
 ///
-/// Wave 106 translated the eight bytes as [`fn_802e890c`] (`twi 31,r0,0`), so
+/// Wave 106 translated the eight bytes as [`trap_with_args_802e890c`] (`twi 31,r0,0`), so
 /// the caller uses the body directly; the constant is kept for reference.
 ///
 /// # Original
@@ -9006,7 +9006,7 @@ pub unsafe fn access_file(
         return 1;
     }
     let mut word = crate::platform::GuestLocal::new( platform::read_u32(param_3));
-    let result = fn_802e890c(
+    let result = trap_with_args_802e890c(
         param_5,
         param_1,
         (word.as_mut_ptr() as *mut u32) as u32,
@@ -13938,7 +13938,7 @@ unsafe fn fpscr_image_from(_src: usize) {}
 /// convention, because the handler `0x802EC9CC` is only partly translated (its
 /// register teardown is not).
 #[cfg(target_arch = "powerpc")]
-pub unsafe fn fn_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
+pub unsafe fn trap_with_args_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
     let status: u32;
     // observed: 0x0FE00000 = twi 31,r0,0 (TO = 31 traps on every condition).
     core::arch::asm!(
@@ -13952,7 +13952,7 @@ pub unsafe fn fn_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
     status as u8
 }
 
-/// Host twin of [`fn_802e890c`]; records the call and reports success.
+/// Host twin of [`trap_with_args_802e890c`]; records the call and reports success.
 ///
 /// # Original
 /// - Same address `0x802e890c`; the host cannot raise a PowerPC trap.
@@ -13960,7 +13960,7 @@ pub unsafe fn fn_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
 /// # Confidence
 /// high for the encoding; the host return value is a stand-in.
 #[cfg(not(target_arch = "powerpc"))]
-pub unsafe fn fn_802e890c(_arg1: u32, _arg2: u32, _arg3: u32, _arg4: u32) -> u8 {
+pub unsafe fn trap_with_args_802e890c(_arg1: u32, _arg2: u32, _arg3: u32, _arg4: u32) -> u8 {
     0
 }
 
@@ -14663,7 +14663,7 @@ pub unsafe fn kernel_rem_pio2(
 ///
 /// # Confidence
 /// medium - the flag test, the `0x700` / `0xD00` test, the compare against
-/// `0x0FE00000` (the `twi 31,r0,0` encoding, see [`fn_802e890c`]) and the
+/// `0x0FE00000` (the `twi 31,r0,0` encoding, see [`trap_with_args_802e890c`]) and the
 /// 3 / 4 / 5 codes are literal in `0x802ECC10..0x802ECCA0`.
 unsafe fn exception_dispatch_tail() -> u32 {
     // observed 0x802ECC10..0x802ECC24: `lwz r0,0x9C(r3)` with r3 = 0x80427198,

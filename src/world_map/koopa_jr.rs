@@ -124,7 +124,7 @@ pub unsafe fn da_wm_koopa_jr_ctor(this: usize) -> usize {
 /// the raw words; `0x80169020`/`0x801690E0` volume tests and the
 /// `0x8006C500(0x284,0)` lookup are `main.dol` interfaces named by shape, and
 /// `0x8042DCDC` is the external speed scale.
-pub unsafe fn fn_8076da30(this: usize) -> u32 {
+pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
     let koopa_jr = DaWmKoopaJr::at(this);
     let body = DBaseActor::at(this);
     // observed: the entry loads; the r3 receiver survives the f31 spill.
@@ -500,7 +500,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `lis r4,0x807D; lfs f0,-0xDCC(r4)` resolves to `0x807CF234 = 0.01`.
-pub unsafe fn fn_8076d8b0(this: usize) {
+pub unsafe fn reset_scale_state_8076d8b0(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     let body = DBaseActor::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_F234)); // 0.01
@@ -539,7 +539,7 @@ pub unsafe fn fn_8076da10(this: usize, index: u32) {
     koopa_jr.set_unk_340((value) as i32);
 }
 
-/// Invalidates the `+0x35C` handle and falls through to [`fn_8076d8b0`].
+/// Invalidates the `+0x35C` handle and falls through to [`reset_scale_state_8076d8b0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8076d8a0` at `0x8076D8A0` (12 bytes)
@@ -553,7 +553,7 @@ pub unsafe fn fn_8076da10(this: usize, index: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x35C = -1` and then runs the [`fn_8076d8b0`] stores.
+/// Writes `+0x35C = -1` and then runs the [`reset_scale_state_8076d8b0`] stores.
 ///
 /// # Safety
 /// `this` must be writable through `+0xE4`.
@@ -565,7 +565,7 @@ pub unsafe fn fn_8076d8a0(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     koopa_jr.set_unk_35c(-1);
     // observed: tail branch (b 0x8076D8B0), same receiver in r3.
-    fn_8076d8b0(this);
+    reset_scale_state_8076d8b0(this);
 }
 
 /// Runs `0x8076DA10` and latches `+0x33C`.
@@ -731,8 +731,8 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable fetch, slot `0x14` and the reversed call order (virtual
-/// first, `0x800F6920` second) are explicit; it is the mirror of [`fn_8076ec00`].
-pub unsafe fn fn_8076d620(this: usize) -> u32 {
+/// first, `0x800F6920` second) are explicit; it is the mirror of [`finish_ship_actor_8076ec00`].
+pub unsafe fn close_animation_and_finish_8076d620(this: usize) -> u32 {
     vmethod0(this + 0x1A8, 0x14);
     abi_call2!(0x800F_6920, this, 1);
     1
@@ -839,7 +839,7 @@ pub unsafe fn da_wm_koopa_jr_calc_model(this: usize) {
 /// # Confidence
 /// high - the guard, the three table reads, the `0x38` stride and the mixed
 /// float/integer register use are literal.
-pub unsafe fn fn_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) {
+pub unsafe fn repoint_animation_binding_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) {
     let koopa_jr = DaWmKoopaJr::at(this);
     if (koopa_jr.unk_354() as u32) != index as u32 {
         let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);

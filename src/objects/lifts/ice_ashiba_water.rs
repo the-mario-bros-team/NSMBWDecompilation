@@ -38,7 +38,7 @@ use crate::game::layouts::{DBg};
 /// at `0x8082AFD0` is filled at runtime, so its state name is unknown.
 pub unsafe fn execute_state_move_under_water_appear(actor: usize) {
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
-    if fn_80691c30(actor) {
+    if step_ice_hand_up_80691c30(actor) {
         // unknown: state descriptor; `0x8082AFD0` holds the name at runtime.
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
     }
@@ -74,7 +74,7 @@ pub unsafe fn execute_state_move_upper_water(actor: usize) {
         DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
     );
     // inferred: Ghidra prints `0x80691CA0()` with no arguments.
-    if fn_80691ca0(actor) {
+    if step_ice_hand_down_80691ca0(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B010));
     }
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
@@ -113,7 +113,7 @@ pub unsafe fn execute_state_move_under_water(actor: usize) {
         DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
     );
     // inferred: Ghidra prints `0x80691C30()` with no arguments.
-    if fn_80691c30(actor) {
+    if step_ice_hand_up_80691c30(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));
     }
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
@@ -149,7 +149,7 @@ pub unsafe fn execute_state_move_under_water(actor: usize) {
 /// medium - the gate and both branches are literal; the `this` argument of
 /// `0x80691CA0` and of `0x80162510` are dropped by Ghidra and are inferred.
 pub unsafe fn execute_state_move_under_water_disappear(actor: usize) {
-    fn_80691ca0(actor);
+    step_ice_hand_down_80691ca0(actor);
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     let world = platform::read_u32(0x8042_9DD0) as usize;
     if DBaseActor::at(actor).pos().y() + DaIceAshibaWater::at(actor).unk_4fc()
@@ -189,8 +189,8 @@ pub unsafe fn execute_state_move_under_water_disappear(actor: usize) {
 /// `owner` must be live or `0`; `free` must match the allocation state.
 ///
 /// # Confidence
-/// high - same three-instruction shape as [`fn_80690030`].
-pub unsafe fn fn_806927a0(owner: usize, free: i32) -> usize {
+/// high - same three-instruction shape as [`da_hammer_create`].
+pub unsafe fn delete_ice_water_806927a0(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
         if free > 0 {
@@ -279,7 +279,7 @@ pub unsafe fn fn_806928f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the clamp, both stores and the comparison are literal; the constants
 /// are `0.0125` (`0x807C9DE4`), `+/-0.5` (`0x807C9DE8`, `0x807C9DEC`).
-pub unsafe fn fn_80691c30(actor: usize) -> bool {
+pub unsafe fn step_ice_hand_up_80691c30(actor: usize) -> bool {
     let mut step = DBaseActor::at(actor).speed().y() + 0.0125;
     if step > 0.5 {
         step = 0.5;
@@ -314,8 +314,8 @@ pub unsafe fn fn_80691c30(actor: usize) -> bool {
 /// `actor` and the world pointer at `0x80429DD0` must be readable.
 ///
 /// # Confidence
-/// high - mirror of [`fn_80691c30`] with a negated step and a `<=` test.
-pub unsafe fn fn_80691ca0(actor: usize) -> bool {
+/// high - mirror of [`step_ice_hand_up_80691c30`] with a negated step and a `<=` test.
+pub unsafe fn step_ice_hand_down_80691ca0(actor: usize) -> bool {
     let mut step = DBaseActor::at(actor).speed().y() - 0.0125;
     if step > 0.5 {
         step = 0.5;
@@ -381,7 +381,7 @@ pub unsafe fn fn_80691f30(actor: usize) {
 /// # Confidence
 /// high - the flag, the loop and the slot offset are literal; caller
 /// `0x807481B0` confirms the "fast-forward N frames" role.
-pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
+pub unsafe fn advance_ice_water_frames_80691f90(actor: usize, frames: i32) {
     DaIceAshibaWater::at(actor).set_unk_506(1);
     let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     let update = platform::read_u32(vtable + 0xE4) as usize;
@@ -425,7 +425,7 @@ pub unsafe fn fn_80691f90(actor: usize, frames: i32) {
 /// the `GQR3` unsigned-16-bit form, the `fctiwz` truncation is explicit in the
 /// raw words, and the constants `1/256`, `700`, `1024` and `256` are read from
 /// the ELF.
-pub unsafe fn fn_80691d20(this: usize) {
+pub unsafe fn update_ice_water_phases_80691d20(this: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_9DF0));
 
     let phase_x = (DaIceAshibaWater::at(this).unk_500()).wrapping_add(0x200);

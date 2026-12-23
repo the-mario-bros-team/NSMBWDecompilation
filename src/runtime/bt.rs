@@ -45015,7 +45015,7 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_process(_unused: u32, kind: i32
 /// medium - every load, store and the call are literal; the field roles are the
 /// ones [`nw4r_ut_tag_processor_base_char_process`] and [`nw4r_ut_text_writer_base_char_get_line_height`] already established for the same
 /// object.
-pub unsafe fn fn_802296d0(_unused: u32, context: usize) {
+pub unsafe fn advance_text_cursor_line_802296d0(_unused: u32, context: usize) {
     let object = platform::read_u32(context) as usize;
     let offset = platform::read_f32(context + 8);
     let y = SdkTextWriterBase::at(object).unk_30();
@@ -45027,7 +45027,7 @@ pub unsafe fn fn_802296d0(_unused: u32, context: usize) {
 /// Latches the cursor offset and advances a palette object's level, stream
 /// step variant.
 ///
-/// Identical to [`fn_802296d0`] except that the step comes from `0x802308D0`
+/// Identical to [`advance_text_cursor_line_802296d0`] except that the step comes from `0x802308D0`
 /// (translated in [`crate::resource::bres`]) instead of [`nw4r_ut_text_writer_base_char_get_line_height`]; the
 /// two object families read their height from different sources.
 ///
@@ -45037,7 +45037,7 @@ pub unsafe fn fn_802296d0(_unused: u32, context: usize) {
 ///   `blr` at `0x80229BE0`; three zero words follow at
 ///   `0x80229BE4..0x80229BF0` and the next body starts after them.
 /// - Reach: no `b`/`bl` and no data word in the main image or any REL.
-/// - Observed: the [`fn_802296d0`] instruction stream with
+/// - Observed: the [`advance_text_cursor_line_802296d0`] instruction stream with
 ///   `bl 0x802308D0` in place of `bl 0x8022DF30` and the same
 ///   `stfd`/`psq_st` (`DBC10010`/`F3C10018`) and `stfd`/`psq_st`
 ///   (`DBE10020`/`F3E10028`) frame.
@@ -45056,12 +45056,12 @@ pub unsafe fn fn_802296d0(_unused: u32, context: usize) {
 /// Two `f32` stores on the object and one virtual call inside the step.
 ///
 /// # Safety
-/// As [`fn_802296d0`]; additionally the `0x802308D0` callee must be the real
+/// As [`advance_text_cursor_line_802296d0`]; additionally the `0x802308D0` callee must be the real
 /// stream-step routine.
 ///
 /// # Confidence
-/// medium - same shape as [`fn_802296d0`] with the one callee replaced.
-pub unsafe fn fn_80229b80(_unused: u32, context: usize) {
+/// medium - same shape as [`advance_text_cursor_line_802296d0`] with the one callee replaced.
+pub unsafe fn advance_text_cursor_line_stream_80229b80(_unused: u32, context: usize) {
     let object = platform::read_u32(context) as usize;
     let offset = platform::read_f32(context + 8);
     let y = SdkTextWriterBase::at(object).unk_30();
@@ -53088,7 +53088,7 @@ pub unsafe fn exi2_imm(buffer: usize, length: i32, write: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the double guard, the one call and the `object` return are literal.
-pub unsafe fn fn_8022b520(object: usize, release: i32) -> usize {
+pub unsafe fn delete_rom_font_record_8022b520(object: usize, release: i32) -> usize {
     if object != 0 && release > 0 {
         platform::call1(FREE_802B9280, object as u32);
     }
@@ -53155,7 +53155,7 @@ const GLYPH_METRICS_801B0F40: usize = 0x801B_0F40;
 ///
 /// The body of [`nw4r_ut_dvd_file_stream_peek`] with the writer's result preserved: the capped
 /// length is computed the same way and handed to `0x801CAB20`, whose return is
-/// left in `r3` by the original. [`fn_8022a830`] returns that register value.
+/// left in `r3` by the original. [`peek_locked_file_stream_8022a830`] returns that register value.
 ///
 /// # Safety
 /// `source` must be readable for the capped length and `object + 0x28` must
@@ -53202,7 +53202,7 @@ unsafe fn d283_vcall1(object: usize, slot_word: usize, argument: u32) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row or export for `0x8022A9A0`.
 /// - Extent: `0x8022A9A0..0x8022A9A8` (8 bytes, 2 instructions); two zero words
-///   separate it from [`fn_8022a990`] and the next body starts at `0x8022A9B0`
+///   separate it from [`return_0_8022a990`] and the next body starts at `0x8022A9B0`
 ///   (a constructor-table writer).
 /// - Table: slot 0, word `0x8034CCB0`.
 /// - Reach: no `b`/`bl` in the image targets it; only the vtable word names it.
@@ -53234,7 +53234,7 @@ pub unsafe fn fn_8022a9a0() -> usize {
 /// # Original (untabled)
 /// - Ghidra: none - no export for `0x8022A710`.
 /// - Extent: `0x8022A710..0x8022A744` (52 bytes, 13 instructions); two zero
-///   words precede it and three follow it before [`fn_8022a750`].
+///   words precede it and three follow it before [`read_locked_file_stream_8022a750`].
 /// - Table: slot 2, word `0x8034CCB8`.
 /// - Reach: vtable-only.
 /// - Observed: saves `r31`, calls `0x8022A1A0`, stores `0` at `+0x6F`, reloads
@@ -53255,7 +53255,7 @@ pub unsafe fn fn_8022a9a0() -> usize {
 ///
 /// # Confidence
 /// high - both calls and the store are literal; the unused return is explicit.
-pub unsafe fn fn_8022a710(object: usize) {
+pub unsafe fn close_locked_file_stream_8022a710(object: usize) {
     platform::in_frame(0x8022_A1A0, || nw4r_ut_dvd_file_stream_close(object));
     SdkLockedDvdFileStream::at(object).set_unk_6f(0);
 }
@@ -53297,7 +53297,7 @@ pub unsafe fn fn_8022a710(object: usize) {
 ///
 /// # Confidence
 /// high - every branch target and helper address is literal.
-pub unsafe fn fn_8022a750(object: usize, source: u32, len: u32) -> i32 {
+pub unsafe fn read_locked_file_stream_8022a750(object: usize, source: u32, len: u32) -> i32 {
     let irq = call0_ret(OS_DEBUG_ENTER);
     loop {
         if platform::call1(QUEUE_ATTACH_801B3080, TABLE_803DA0C0 as u32) != 0 {
@@ -53347,7 +53347,7 @@ pub unsafe fn fn_8022a750(object: usize, source: u32, len: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the body is a constant return.
-pub unsafe fn fn_8022a990() -> u32 {
+pub unsafe fn return_0_8022a990() -> u32 {
     0
 }
 
@@ -53378,14 +53378,14 @@ pub unsafe fn fn_8022a990() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_80229cd0() -> u32 {
+pub unsafe fn return_0_80229cd0() -> u32 {
     0
 }
 
 /// Returns `0`; the second empty virtual of the derived class.
 ///
 /// Slot 6 of [`VT_8034CCA8`] (word `0x8034CCC8`), immediately after
-/// [`fn_80229cd0`].
+/// [`return_0_80229cd0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no export for `0x80229CE0`.
@@ -53408,7 +53408,7 @@ pub unsafe fn fn_80229cd0() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_80229ce0() -> u32 {
+pub unsafe fn return_0_80229ce0() -> u32 {
     0
 }
 
@@ -53439,7 +53439,7 @@ pub unsafe fn fn_80229ce0() -> u32 {
 ///
 /// # Confidence
 /// high - one load and a return.
-pub unsafe fn fn_8022a560(object: usize) -> u8 {
+pub unsafe fn get_unk_6c_8022a560(object: usize) -> u8 {
     SdkDvdFileStream::at(object).unk_6c()
 }
 
@@ -53469,7 +53469,7 @@ pub unsafe fn fn_8022a560(object: usize) -> u8 {
 ///
 /// # Confidence
 /// high - constant return; the base/derived difference is literal.
-pub unsafe fn fn_8022a970() -> u32 {
+pub unsafe fn return_0_8022a970() -> u32 {
     0
 }
 
@@ -53498,7 +53498,7 @@ pub unsafe fn fn_8022a970() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022a510() -> u32 {
+pub unsafe fn return_1_8022a510() -> u32 {
     1
 }
 
@@ -53527,7 +53527,7 @@ pub unsafe fn fn_8022a510() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022a500() -> u32 {
+pub unsafe fn return_0_8022a500() -> u32 {
     0
 }
 
@@ -53557,7 +53557,7 @@ pub unsafe fn fn_8022a500() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022a4e0() -> u32 {
+pub unsafe fn return_4_8022a4e0() -> u32 {
     4
 }
 
@@ -53586,14 +53586,14 @@ pub unsafe fn fn_8022a4e0() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022a4d0() -> u32 {
+pub unsafe fn return_32_8022a4d0() -> u32 {
     0x20
 }
 
 /// Returns the alignment constant `0x20`.
 ///
 /// Slot 13 of [`VT_8034CCA8`] (word `0x8034CCE4`). The body is identical to
-/// [`fn_8022a4d0`] but the two addresses are distinct table entries; both are
+/// [`return_32_8022a4d0`] but the two addresses are distinct table entries; both are
 /// kept so the table maps one-to-one.
 ///
 /// # Original (untabled)
@@ -53618,7 +53618,7 @@ pub unsafe fn fn_8022a4d0() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022a4c0() -> u32 {
+pub unsafe fn return_32_8022a4c0() -> u32 {
     0x20
 }
 
@@ -53647,7 +53647,7 @@ pub unsafe fn fn_8022a4c0() -> u32 {
 ///
 /// # Confidence
 /// high - one load and a return.
-pub unsafe fn fn_8022a540(object: usize) -> u32 {
+pub unsafe fn get_range_owner_offset_8022a540(object: usize) -> u32 {
     SdkDvdFileStream::at(object).range_owner_offset()
 }
 
@@ -53682,7 +53682,7 @@ pub unsafe fn fn_8022a540(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the call order and both SDA addresses are literal.
-pub unsafe fn fn_8022a910(object: usize) {
+pub unsafe fn cancel_locked_file_stream_8022a910(object: usize) {
     let irq = call0_ret(OS_DEBUG_ENTER);
     SdkLockedDvdFileStream::at(object).set_unk_6f(1);
     platform::call1(EVENT_SIGNAL_801B5D80, SDA_CTOR_TABLE_OBJECT as u32);
@@ -53726,7 +53726,7 @@ pub unsafe fn fn_8022a910(object: usize) {
 /// # Confidence
 /// high - the two stores, the callback constant and the boolean fold are
 /// literal; the callback's own body (`0x80229F00`) is not translated here.
-pub unsafe fn fn_8022a460(object: usize, done: u32, context: u32) -> bool {
+pub unsafe fn start_file_stream_read_async_8022a460(object: usize, done: u32, context: u32) -> bool {
     let sdk_dvd_file_stream = SdkDvdFileStream::at(object);
     sdk_dvd_file_stream.set_unk_1c(done);
     sdk_dvd_file_stream.set_unk_20(context);
@@ -53768,14 +53768,14 @@ pub unsafe fn fn_8022a460(object: usize, done: u32, context: u32) -> bool {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022a520() -> u32 {
+pub unsafe fn return_1_8022a520() -> u32 {
     1
 }
 
 /// Returns `1`; boolean query of the derived class.
 ///
 /// Slot 19 of [`VT_8034CCA8`] (word `0x8034CCFC`). Body identical to
-/// [`fn_8022a520`], different table word; both are kept.
+/// [`return_1_8022a520`], different table word; both are kept.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no export for `0x8022A4F0`.
@@ -53798,7 +53798,7 @@ pub unsafe fn fn_8022a520() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022a4f0() -> u32 {
+pub unsafe fn return_1_8022a4f0() -> u32 {
     1
 }
 
@@ -53827,14 +53827,14 @@ pub unsafe fn fn_8022a4f0() -> u32 {
 ///
 /// # Confidence
 /// high - one load and a return.
-pub unsafe fn fn_8022a550(object: usize) -> u32 {
+pub unsafe fn get_unk_18_8022a550(object: usize) -> u32 {
     SdkDvdFileStream::at(object).unk_18()
 }
 
 /// Appends a block under the queue without reporting or advancing the cursor.
 ///
 /// Slot 21 of [`VT_8034CCA8`], the guarded counterpart of base slot 21
-/// [`nw4r_ut_dvd_file_stream_peek`]. The control flow is exactly [`fn_8022a750`] except that the
+/// [`nw4r_ut_dvd_file_stream_peek`]. The control flow is exactly [`read_locked_file_stream_8022a750`] except that the
 /// append body is the non-reporting variant, so the slot has no useful return
 /// value (the register left in `r3` is the append writer's last result).
 ///
@@ -53845,7 +53845,7 @@ pub unsafe fn fn_8022a550(object: usize) -> u32 {
 /// - Table: slot 21, word `0x8034CD04`.
 /// - Reach: vtable-only.
 /// - Observed: same prologue, queue attach/wait and unlock sequence as
-///   [`fn_8022a750`]; the body call is `bl 0x8022A380` instead of `0x8022A1F0`.
+///   [`read_locked_file_stream_8022a750`]; the body call is `bl 0x8022A380` instead of `0x8022A1F0`.
 ///   Both helper SDA addresses (`0x803DA0C0`, `0x8042AC30`) are the same.
 ///
 /// # Arguments
@@ -53867,9 +53867,9 @@ pub unsafe fn fn_8022a550(object: usize) -> u32 {
 /// live array.
 ///
 /// # Confidence
-/// high - same literal sequence as [`fn_8022a750`] with one call swapped; the
+/// high - same literal sequence as [`read_locked_file_stream_8022a750`] with one call swapped; the
 /// `-3` arm is the explicit `li r3,-3` at `0x8022A8A8`.
-pub unsafe fn fn_8022a830(object: usize, source: u32, len: u32) -> i32 {
+pub unsafe fn peek_locked_file_stream_8022a830(object: usize, source: u32, len: u32) -> i32 {
     let irq = call0_ret(OS_DEBUG_ENTER);
     loop {
         if platform::call1(QUEUE_ATTACH_801B3080, TABLE_803DA0C0 as u32) != 0 {
@@ -53918,7 +53918,7 @@ pub unsafe fn fn_8022a830(object: usize, source: u32, len: u32) -> i32 {
 ///
 /// # Confidence
 /// high - constant return; base/derived difference is literal.
-pub unsafe fn fn_8022a980() -> u32 {
+pub unsafe fn return_0_8022a980() -> u32 {
     0
 }
 
@@ -53987,7 +53987,7 @@ pub unsafe fn fn_8022b6d0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two dispatch offsets and the `add` are literal.
-pub unsafe fn fn_8022b6e0(object: usize) -> u32 {
+pub unsafe fn sum_font_metrics_8022b6e0(object: usize) -> u32 {
     let fourth = d283_vcall1(object, 0x18, 0);
     let third = d283_vcall1(object, 0x14, 0);
     third.wrapping_add(fourth)
@@ -54202,7 +54202,7 @@ pub unsafe fn fn_8022b790(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022b7a0() -> u32 {
+pub unsafe fn return_1_8022b7a0() -> u32 {
     1
 }
 
@@ -54231,7 +54231,7 @@ pub unsafe fn fn_8022b7a0() -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022b7b0() -> u32 {
+pub unsafe fn return_0_8022b7b0() -> u32 {
     0
 }
 
@@ -54369,7 +54369,7 @@ pub unsafe fn fn_8022b7f0(object: usize, source: usize) {
 ///
 /// # Confidence
 /// high - all four stores and both comparisons are literal.
-pub unsafe fn fn_8022b810(object: usize, value: u32) -> bool {
+pub unsafe fn try_set_alternate_code_8022b810(object: usize, value: u32) -> bool {
     let sdk_res_font = SdkResFont::at(object);
     let previous = sdk_res_font.b289_selector();
     sdk_res_font.set_b289_selector(0xFFFF);
@@ -54432,7 +54432,7 @@ pub unsafe fn fn_8022b8a0(object: usize, value: u32) {
 /// - Extent: `0x8022B8B0..0x8022B93C` (140 bytes, 35 instructions), ending on
 ///   `0x8022B938 bclr`.
 /// - Table: slot 16.
-/// - Reach: vtable-only. [`fn_8022b940`] calls this slot through `+0x48`.
+/// - Reach: vtable-only. [`pack_code_value_8022b940`] calls this slot through `+0x48`.
 /// - Observed: virtual dispatch through `+0x54`; on a zero result
 ///   `r31 = lhz 0x18(r30)`; `rlwinm. r3,r31,24,24,31` tests the high byte;
 ///   the two-byte form stores `(r31 >> 8, r31, 0)` at `sp+8`, the one-byte form
@@ -54457,7 +54457,7 @@ pub unsafe fn fn_8022b8a0(object: usize, value: u32) {
 /// # Confidence
 /// medium - the encoding branch is literal, the codec's return meaning is
 /// inferred from the writer's own use of the output pointer.
-pub unsafe fn fn_8022b8b0(object: usize, value: u32) -> u32 {
+pub unsafe fn look_up_code_byte_8022b8b0(object: usize, value: u32) -> u32 {
     let accepted = d283_vcall1(object, 0x54, value) != 0;
     let code = if accepted {
         value & 0xFFFF
@@ -54514,7 +54514,7 @@ pub unsafe fn fn_8022b8b0(object: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the rotate/mask sequence is literal; the consumer is unknown.
-pub unsafe fn fn_8022b940(object: usize, value: u32) -> u32 {
+pub unsafe fn pack_code_value_8022b940(object: usize, value: u32) -> u32 {
     let packed = d283_vcall1(object, 0x48, value);
     ((packed & 0xFF) << 16) | (((packed >> 8) & 0xFF) << 8)
 }
@@ -54564,7 +54564,7 @@ pub unsafe fn fn_8022b940(object: usize, value: u32) -> u32 {
 /// # Confidence
 /// medium - the stores are literal; the meaning of the metric fields is
 /// inferred from their grouping and from `0x801B0F40`'s own output slots.
-pub unsafe fn fn_8022b990(object: usize, out: usize, value: u32) {
+pub unsafe fn measure_code_unit_8022b990(object: usize, out: usize, value: u32) {
     let sdk_res_font = SdkResFont::at(object);
     let accepted = d283_vcall1(object, 0x54, value) != 0;
     let code = if accepted {
@@ -54623,12 +54623,12 @@ pub unsafe fn fn_8022b990(object: usize, out: usize, value: u32) {
 ///   `0x8022BB4C bclr`; the next body starts at `0x8022BB50`.
 /// - Table: slot 19.
 /// - Reach: vtable-only; called through `+0x54` by
-///   [`fn_8022b810`], [`fn_8022b8b0`] and [`fn_8022b990`].
+///   [`try_set_alternate_code_8022b810`], [`look_up_code_byte_8022b8b0`] and [`measure_code_unit_8022b990`].
 /// - Observed: `lhz r0,r13-0x5CF0`; `cmpli r4,0x20` / `cmpli r4,0xFF` for
 ///   mode 0; `cmpli r4,0x7E`, `0xA1`, `0xDF` for mode 1; the two-byte case
 ///   tests `(r4 >> 8)` against `0x81..0x98` and `(r4 & 0xFF)` against
 ///   `0x40..0xFC`; the boolean is folded with `neg`/`or`/`rlwinm` in the same
-///   `(x | -x) >> 31` shape used by [`fn_8022a460`].
+///   `(x | -x) >> 31` shape used by [`start_file_stream_read_async_8022a460`].
 ///
 /// # Arguments
 /// - `value`: code unit; the high byte is the lead byte in mode 1.
@@ -54645,7 +54645,7 @@ pub unsafe fn fn_8022b990(object: usize, out: usize, value: u32) {
 /// # Confidence
 /// high - every bound and both mode comparisons are literal; the Shift-JIS
 /// reading is `// inferred:` from the exact ranges.
-pub unsafe fn fn_8022ba90(value: u32) -> bool {
+pub unsafe fn is_code_unit_valid_8022ba90(value: u32) -> bool {
     let mode = platform::read_u16(SDA_DEVICE_ID);
     if mode == 0 {
         value >= 0x20 && value <= 0xFF
@@ -54696,7 +54696,7 @@ pub unsafe fn fn_8022ba90(value: u32) -> bool {
 ///
 /// # Confidence
 /// high - three constant returns behind two comparisons.
-pub unsafe fn fn_8022bb50() -> u32 {
+pub unsafe fn get_bytes_per_code_unit_8022bb50() -> u32 {
     let mode = platform::read_u16(SDA_DEVICE_ID);
     if mode == 1 {
         2
@@ -55170,7 +55170,7 @@ pub unsafe fn fn_8022bcc0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - constant return.
-pub unsafe fn fn_8022bcd0() -> u32 {
+pub unsafe fn return_2_8022bcd0() -> u32 {
     2
 }
 
@@ -55353,7 +55353,7 @@ pub unsafe fn fn_8022be00(object: usize, value: u32) {
 ///
 /// Slot 16 of both [`VT_8034CE74`] and [`VT_8034CED0`] (word `0x8034CEBC` /
 /// `0x8034CF18`). It dispatches through the object's own `+0x4C` word (slot
-/// 17, [`fn_8022be60`]) with `value` forwarded, stores `packed >> 16` as the
+/// 17, [`resolve_cell_entry_8022be60`]) with `value` forwarded, stores `packed >> 16` as the
 /// `u16` of a three-byte stack record and `packed >> 8` (low byte) as its
 /// third byte, then returns that third byte sign-extended.
 ///
@@ -55386,7 +55386,7 @@ pub unsafe fn fn_8022be00(object: usize, value: u32) {
 /// # Confidence
 /// high - the dispatch offset, both rotate/mask pairs and the sign extension
 /// are literal.
-pub unsafe fn fn_8022be10(object: usize, value: u32) -> i32 {
+pub unsafe fn get_cell_entry_high_byte_8022be10(object: usize, value: u32) -> i32 {
     let packed = b289_vcall1(object, 0x4C, value);
     ((packed >> 8) & 0xFF) as u8 as i8 as i32
 }
@@ -55428,7 +55428,7 @@ pub unsafe fn fn_8022be10(object: usize, value: u32) -> i32 {
 ///
 /// # Confidence
 /// high - every branch, offset and the packing sequence are literal.
-pub unsafe fn fn_8022be60(object: usize, value: u32) -> u32 {
+pub unsafe fn resolve_cell_entry_8022be60(object: usize, value: u32) -> u32 {
     let mut index = b289_select(object, value);
     let model = SdkResFont::at(object).b289_model() as usize;
     if index == 0xFFFF {
@@ -55455,7 +55455,7 @@ pub unsafe fn fn_8022be60(object: usize, value: u32) -> u32 {
 /// - Table: slot 18 of both tables.
 /// - Reach: vtable-only.
 /// - Observed: `mr r31,r4` (the output), `mr r30,r3`; the same cache/search
-///   prologue as [`fn_8022be60`]; the fallback reads `lhz 2(model)`; then
+///   prologue as [`resolve_cell_entry_8022be60`]; the fallback reads `lhz 2(model)`; then
 ///   `mr r3,object` / `mr r4,out` / `rlwinm r5` and `bl 0x8022C1F0`.
 ///
 /// # Arguments
@@ -55476,7 +55476,7 @@ pub unsafe fn fn_8022be60(object: usize, value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the prologue, fallback and call arguments are literal.
-pub unsafe fn fn_8022bf80(object: usize, out: usize, value: u32) {
+pub unsafe fn fill_cell_descriptor_8022bf80(object: usize, out: usize, value: u32) {
     let mut index = b289_select(object, value);
     if index == 0xFFFF {
         let model = SdkResFont::at(object).b289_model() as usize;
@@ -55488,7 +55488,7 @@ pub unsafe fn fn_8022bf80(object: usize, out: usize, value: u32) {
 /// Reports whether a tile value resolves to an entry.
 ///
 /// Slot 19 of both [`VT_8034CE74`] and [`VT_8034CED0`] (word `0x8034CEC8` /
-/// `0x8034CF24`). It runs only the selection half of [`fn_8022be60`] and
+/// `0x8034CF24`). It runs only the selection half of [`resolve_cell_entry_8022be60`] and
 /// returns `false` when the cache/search answer is `0xFFFF`; the model's
 /// current index is not consulted as a fallback.
 ///

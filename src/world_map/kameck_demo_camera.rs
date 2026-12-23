@@ -1,6 +1,6 @@
 //! `dWmKameckDemoCamera_c`: the camera of the Kameck cutscene, 10 functions.
 //!
-//! Start at [`fn_80c50b10`] (its first function). The fields are typed by the
+//! Start at [`destroy_effect_slot_pairs_80c50b10`] (its first function). The fields are typed by the
 //! [`DWmKameckDemoCamera`] view of guest memory
 //! (`layouts/worldmap/dWmKameckDemoCamera_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -16,10 +16,10 @@ use crate::game::layouts::WmWordCell;
 use super::engine::*;
 use crate::game::layouts::{DWmKameckDemoCamera, Rec80c512f0Slot, Rec80c51520Slot, Rec80c516e0Slot, WmKameckDemoCameraUnk8};
 
-/// Data table at `0x80C6_C1A8`, indexed by `fn_80c51520`.
+/// Data table at `0x80C6_C1A8`, indexed by `populate_route_row_80c51520`.
 const TBL_80C6C1A8: usize = 0x80C6_C1A8;
 
-/// Data table at `0x80C7_1128`, indexed by `fn_80c51460`.
+/// Data table at `0x80C7_1128`, indexed by `build_kameck_route_entries_80c51460`.
 const TBL_80C71128: usize = 0x80C7_1128;
 
 
@@ -52,7 +52,7 @@ const TBL_80C71128: usize = 0x80C7_1128;
 ///
 /// # Confidence
 /// high - the two-entry loop, both release calls and the return are literal.
-pub unsafe fn fn_80c50b10(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_effect_slot_pairs_80c50b10(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, crate::platform::rel(0x80C6_C474));
         for index in 0..2 {
@@ -105,7 +105,7 @@ pub unsafe fn fn_80c50b10(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - the control flow and stores are literal; the two vector helpers'
 /// exact semantics are not proven, so their addresses are kept raw.
-pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
+pub unsafe fn update_launcher_aim_travel_80c51310(owner: usize, index: i32) -> u32 {
     let camera = DWmKameckDemoCamera::at(owner);
     let slot = platform::read_u32((owner as isize + index as isize * 4 + 0x14) as usize);
     let progress = platform::call1(D_WM_ROUTE_MANAGER_CALCULATE, slot);
@@ -161,7 +161,7 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
 /// On first use the two static path pointers at `0x80C71128`/`0x80C7112C` are
 /// filled from `0x80C6C148`/`0x80C6C15C` and guarded by `0x80C71130`. The
 /// helper then fills both slots: `0x80C51520` consumes the path pointer and
-/// [`fn_80c516e0`] consumes the corresponding `+0x0C`/`+0x10` row handle.
+/// [`create_route_element_80c516e0`] consumes the corresponding `+0x0C`/`+0x10` row handle.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -181,7 +181,7 @@ pub unsafe fn fn_80c51310(owner: usize, index: i32) -> u32 {
 /// # Confidence
 /// medium - the guard, both pointers and the loop are literal; the first
 /// callee is kept as a by-address call because it is not translated.
-pub unsafe fn fn_80c51460(this: usize) {
+pub unsafe fn build_kameck_route_entries_80c51460(this: usize) {
     if platform::read_u8(crate::platform::rel(0x80C7_1130)) == 0 {
         // observed: PTR_s_kameckRoute1 / PTR_s_kameckRoute2 at these words.
         platform::write_u32(crate::platform::rel(0x80C7_1128), platform::read_u32(crate::platform::rel(0x80C6_C148)));
@@ -193,7 +193,7 @@ pub unsafe fn fn_80c51460(this: usize) {
     while index < 2 {
         let path = platform::read_u32(crate::platform::rel(TBL_80C71128) + index * 4);
         platform::call3(crate::platform::rel(0x80C5_1520), this as u32, index as u32, path);
-        platform::in_frame(crate::platform::rel(0x80C5_16E0u32), || fn_80c516e0(
+        platform::in_frame(crate::platform::rel(0x80C5_16E0u32), || create_route_element_80c516e0(
             this,
             index as u32,
             WmWordCell::at(this + DWmKameckDemoCamera::OFFSET_UNK_C + index * 4).value(),
@@ -230,7 +230,7 @@ pub unsafe fn fn_80c51460(this: usize) {
 /// medium - all stores and the descriptor layout are literal; the export
 /// prints `0x80103AC0` without arguments, so the allocator block is not
 /// forwarded here.
-pub unsafe fn fn_80c516e0(this: usize, index: u32, value: u32) {
+pub unsafe fn create_route_element_80c516e0(this: usize, index: u32, value: u32) {
     let allocation = platform::call1(0x802B_9210, 0x38);
     let handle = if allocation != 0 {
         platform::call1(0x8010_3AC0, allocation)
@@ -286,7 +286,7 @@ pub unsafe fn fn_80c516e0(this: usize, index: u32, value: u32) {
 ///
 /// # Confidence
 /// high - the three branches and the sentinel are literal.
-pub unsafe fn fn_80c517b0(this: usize, initial: u16) -> u32 {
+pub unsafe fn tick_countdown_80c517b0(this: usize, initial: u16) -> u32 {
     let camera = DWmKameckDemoCamera::at(this);
     if camera.unk_2c() == 0xFFFF {
         camera.set_unk_2c(initial);
@@ -323,7 +323,7 @@ pub unsafe fn fn_80c517b0(this: usize, initial: u16) -> u32 {
 /// # Confidence
 /// medium - the guard and store are literal; the exported call prints the
 /// timer word but not the global argument, which is supplied from `0x8042A27C`.
-pub unsafe fn fn_80c517f0(this: usize) {
+pub unsafe fn cancel_timer_sound_80c517f0(this: usize) {
     let camera = DWmKameckDemoCamera::at(this);
     if camera.unk_5c() >= 0 {
         platform::call2(
@@ -358,7 +358,7 @@ pub unsafe fn fn_80c517f0(this: usize) {
 /// # Arguments
 /// * `owner` - route owner; the row handle lands at `owner + index * 4 + 0x0C`
 ///   (`+0x0C` for index 0 and `+0x10` for index 1, matching
-///   [`fn_80c51460`]).
+///   [`build_kameck_route_entries_80c51460`]).
 /// * `index` - row index; also selects the float at
 ///   `0x80C6C1A8 + index * 4`.
 /// * `route_name` - name handle for the scene lookup `0x80100530`.
@@ -380,11 +380,11 @@ pub unsafe fn fn_80c517f0(this: usize) {
 /// The export's `undefined8 uVar7` is the value left in `r3:r4` by the
 /// `__savegprlr_27` prologue thunk `0x802DCD74`, so it is really the incoming
 /// `(owner, index)` pair; the recovery is confirmed by the `+0x0C` row slot
-/// agreeing with [`fn_80c51460`]. The roles of `0x80105FD0` and of the four
+/// agreeing with [`build_kameck_route_entries_80c51460`]. The roles of `0x80105FD0` and of the four
 /// animation-key callees are inferred from their position in the loop.
-pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
+pub unsafe fn populate_route_row_80c51520(owner: usize, index: u32, route_name: u32) {
     // observed: 0x8042A18C holds the current scene object (the same global is
-    // read by game::bases::fn_8075ab00).
+    // read by game::bases::place_anchor_at_spawn_point_8075ab00).
     let scene = platform::read_u32(0x8042_A18C);
 
     // Count the nodes of the list selected by `route_name`.
@@ -415,7 +415,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
         };
 
         // The route row owns one handle per index; +0x0C is index 0 and +0x10
-        // is index 1 (see fn_80c51460).
+        // is index 1 (see build_kameck_route_entries_80c51460).
         let slot = owner + index as usize * 4;
         Rec80c51520Slot::at(slot).set_unk_c(animation);
 
@@ -466,7 +466,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
     }
 }
 
-/// Tail-branches to the Kameck route builder [`fn_80c51460`].
+/// Tail-branches to the Kameck route builder [`build_kameck_route_entries_80c51460`].
 ///
 /// The REL exports this address as a four-byte thunk, so it is kept as its own
 /// symbol even though the body is a single branch. Ghidra inlined the whole
@@ -479,18 +479,18 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
 /// `work/ghidra/rel-d_en_bossNP/export/80c51450_thunk_FUN_80c51460.c`.
 ///
 /// # Arguments
-/// * `this` - route owner forwarded unchanged to [`fn_80c51460`].
+/// * `this` - route owner forwarded unchanged to [`build_kameck_route_entries_80c51460`].
 ///
 /// # Side effects
-/// Identical to [`fn_80c51460`].
+/// Identical to [`build_kameck_route_entries_80c51460`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80c51460`].
+/// Same requirements as [`build_kameck_route_entries_80c51460`].
 ///
 /// # Confidence
 /// high - the four-byte body can only be a branch to the following function.
-pub unsafe fn fn_80c51450(this: usize) {
-    fn_80c51460(this);
+pub unsafe fn forward_80c51450(this: usize) {
+    build_kameck_route_entries_80c51460(this);
 }
 
 /// Reloads one `+0x14` slot word and tail-calls `main.dol`'s `0x80103DB0` with
@@ -504,7 +504,7 @@ pub unsafe fn fn_80c51450(this: usize) {
 /// `-1`, so the callee receives `(slot_word, -1)`.
 ///
 /// `// inferred:` the `+0x0C`/`+0x14` word pairs are two-slot arrays of heap
-/// objects: the destructor [`fn_80c50b10`] releases both slots, the second
+/// objects: the destructor [`destroy_effect_slot_pairs_80c50b10`] releases both slots, the second
 /// through vtable slot `+8`. The unlisted state-enter routine at `0x80C50BE0`
 /// is the only caller: it invokes this body with index `0` and then writes
 /// `+0x24 = 13`, `+0x2C = -1` and `+0x30 = 0.0f` on the same object.
@@ -591,7 +591,7 @@ pub unsafe fn fn_80c512f0(this: usize, index: u32) -> u32 {
 /// high - all six instructions decode from the raw text, the constant is a
 /// relocation-backed load, and the callee's `(f1, r3, r4)` argument order is
 /// proven by a second, Ghidra-decompiled call site in `d_basesNP`.
-pub unsafe fn fn_80c51430(out: usize, owner: usize, index: u32) -> u32 {
+pub unsafe fn sample_route_start_point_80c51430(out: usize, owner: usize, index: u32) -> u32 {
     // observed: rlwinm r0,r5,2,0,29 ; add r4,r4,r0 ; lwz r4,0xC(r4)
     let route = WmWordCell::at(owner + Rec80c51430Owner::OFFSET_UNK_C + index as usize * 4).value();
     // observed: lis r5,0x80C6 ; lfs f1,-0x6D60(r5)

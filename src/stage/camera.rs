@@ -208,7 +208,7 @@ pub unsafe fn camera_construct_two_body_actor(actor: usize) -> usize {
 //    positions into `+0x354..+0x380`, bind three animation holders, install the
 //    `0x8081D360` vtable and run the global-gated reset.
 // 2. `0x807A8DB0..0x807A9970` - the `dOtasukeInfo_c` help screen whose state
-//    table is [`fn_807a9bc0`] and whose in-place constructor is [`otasuke_info_construct`].
+//    table is [`register_otasuke_info_states_807a9bc0`] and whose in-place constructor is [`otasuke_info_construct`].
 //    The layout is `otasukeInfo/otasukeInfo.arc` with the `otasukeInfo_18.brlyt`
 //    root, six message textboxes at `+0x248`, two yes/no panes at `+0x260`, a
 //    pane handle at `+0x244` and the interface/state object at `+0x208`.
@@ -252,7 +252,7 @@ pub unsafe fn camera_construct_two_body_actor(actor: usize) -> usize {
 /// # Confidence
 /// medium - every load, product and store is literal; the roles of the two
 /// globals and of `0x807D05A0`/`0x807D0580` are `// inferred:` from the
-/// camera/world arithmetic used by [`fn_80728ed0`] and [`md_camera_seed_info_panes`].
+/// camera/world arithmetic used by [`test_remo_line_lift_in_view_80728ed0`] and [`md_camera_seed_info_panes`].
 pub unsafe fn camera_write_info_positions(offset: f32, object: usize) {
     let camera_view = DCamera::at(object);
     // inferred: 0x80429E00 holds the camera view record (left edge +0x38,

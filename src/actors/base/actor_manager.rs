@@ -195,7 +195,7 @@ pub unsafe fn d_actor_mng_actor_info_all_clear(this: usize) {
 ///
 /// # Confidence
 /// high - the arithmetic, the zero test and the truncation are literal; the
-/// "stage id" reading comes from `crate::game::bases::fn_807b8cb0`, which uses
+/// "stage id" reading comes from `crate::game::bases::load_stage_scene_resource_names_807b8cb0`, which uses
 /// the same callee for the same purpose.
 pub unsafe fn d_actor_mng_get_env_light_no() -> u16 {
     let players = platform::read_u32(PLAYER_ARRAY_8042A1C8) as usize;

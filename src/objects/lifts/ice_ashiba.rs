@@ -76,7 +76,7 @@ pub unsafe fn class_init_80691450() -> usize {
 /// helper `0x80237BD0` and the `0x807C9D60 = 1024.0` scale are literal. Only
 /// the low halfword survives the `sth`, so the signed load is modelled as
 /// `read_u16(..) + 0x4B0` (same reduction as `b_gpolygon_advance_sine_sample`).
-pub unsafe fn fn_806914d0(this: usize) {
+pub unsafe fn update_ice_wobble_806914d0(this: usize) {
     let ice = DaIceAshiba::at(this);
     let sample = ice.wobble_phase().wrapping_add(0x4B0);
     ice.set_wobble_phase(sample);

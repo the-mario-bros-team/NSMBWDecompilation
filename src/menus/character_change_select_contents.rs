@@ -81,7 +81,7 @@ pub unsafe fn character_change_select_contents_construct(actor: usize) -> usize 
 // `characterChangeSelectContents_05` identifies the screen; the pane names
 // `N_cSelectCon_00`, `PbuttonShadow_00` and `T_zanki_01` are passed through
 // pointers at `0x807D1DA0`, `0x807D1E18` and `0x807D1E68`.
-// Start with [`character_change_select_contents_create_layout`] (the layout) and [`fn_80606030`] (the row refresh).
+// Start with [`character_change_select_contents_create_layout`] (the layout) and [`refresh_contents_counter_rows_80606030`] (the row refresh).
 // ---------------------------------------------------------------------------
 
 /// Loads the `characterChangeSelectContents_05` layout and binds its panes.
@@ -161,7 +161,7 @@ pub unsafe fn character_change_select_contents_create_layout(screen: usize) -> b
 /// # Confidence
 /// medium - the call arguments and offsets are literal; the string at
 /// `0x807D1EA0` is passed by address and its content is not in the export.
-pub unsafe fn fn_80605a20(screen: usize, index: usize) {
+pub unsafe fn write_contents_counter_row_first_80605a20(screen: usize, index: usize) {
     abi_call4!(
         0x800B_3B60,
         screen + 0x2A8,
@@ -196,8 +196,8 @@ pub unsafe fn fn_80605a20(screen: usize, index: usize) {
 /// `screen`, its layout and `index` in range must be valid.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80605a20`] with literal offsets.
-pub unsafe fn fn_80605aa0(screen: usize, index: usize) {
+/// medium - identical shape to [`write_contents_counter_row_first_80605a20`] with literal offsets.
+pub unsafe fn write_contents_counter_row_second_80605aa0(screen: usize, index: usize) {
     abi_call4!(
         0x800B_3B60,
         screen + 0x2B0,
@@ -232,8 +232,8 @@ pub unsafe fn fn_80605aa0(screen: usize, index: usize) {
 /// `screen`, its layout and `index` in range must be valid.
 ///
 /// # Confidence
-/// medium - identical shape to [`fn_80605a20`] with literal offsets.
-pub unsafe fn fn_80605b20(screen: usize, index: usize) {
+/// medium - identical shape to [`write_contents_counter_row_first_80605a20`] with literal offsets.
+pub unsafe fn write_contents_counter_row_third_80605b20(screen: usize, index: usize) {
     abi_call4!(
         0x800B_3B60,
         screen + 0x2AC,
@@ -275,7 +275,7 @@ pub unsafe fn fn_80605500(this: usize, free: i32) -> usize {
     this
 }
 
-/// Fourth copy of [`fn_80600b10`], without the redundant outer null test.
+/// Fourth copy of [`destroy_arrow_member_block_80600b10`], without the redundant outer null test.
 ///
 /// 96-byte body for the registration site next to [`fn_80605500`].
 ///
@@ -298,7 +298,7 @@ pub unsafe fn fn_80605500(this: usize, free: i32) -> usize {
 /// `this` must be null or a live object with a constructed member at `+0x18`.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the same as [`fn_80600b10`] (displaced
+/// high - instruction-for-instruction the same as [`destroy_arrow_member_block_80600b10`] (displaced
 /// `bl 0x8015F9F0` and `bl 0x802B9280` words only).
 pub unsafe fn fn_80605540(this: usize, free: i32) -> usize {
     if this != 0 {
@@ -311,7 +311,7 @@ pub unsafe fn fn_80605540(this: usize, free: i32) -> usize {
     this
 }
 
-/// Fifth copy of [`fn_80600b10`], with the redundant outer null test.
+/// Fifth copy of [`destroy_arrow_member_block_80600b10`], with the redundant outer null test.
 ///
 /// Closes the same registration block as [`fn_80605540`]; 100-byte body,
 /// identical to [`fn_80600b70`] apart from the `bl` displacements.
@@ -371,8 +371,8 @@ pub unsafe fn fn_806055a0(this: usize, free: i32) -> usize {
 /// # Arguments
 /// * `screen` - contents screen; pane pointer banks `+0x254` (8 slots) and
 ///   `+0x274` (4 slots), text objects `+0x2A8`/`+0x2AC`/`+0x2B0`.
-/// * `mode` - selects the row builder: `0` -> `fn_80605aa0`, `1` ->
-///   `fn_80605b20`, `2` -> `fn_80605a20`, `3`/`4`/`5` show
+/// * `mode` - selects the row builder: `0` -> `write_contents_counter_row_second_80605aa0`, `1` ->
+///   `write_contents_counter_row_third_80605b20`, `2` -> `write_contents_counter_row_first_80605a20`, `3`/`4`/`5` show
 ///   `+0x254[index]` and then call those three; other values do nothing.
 /// * `index` - signed row index in the 4-byte slot space.
 ///
@@ -417,23 +417,23 @@ pub unsafe fn character_change_select_contents_disp_next_con_picture(screen: usi
 
     let row = (index as u32).wrapping_mul(4) as usize;
     match mode {
-        2 => crate::platform::in_frame(crate::platform::rel(0x8060_5A20u32), || fn_80605a20(screen, index as usize)),
-        0 => crate::platform::in_frame(crate::platform::rel(0x8060_5AA0u32), || fn_80605aa0(screen, index as usize)),
-        1 => crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || fn_80605b20(screen, index as usize)),
+        2 => crate::platform::in_frame(crate::platform::rel(0x8060_5A20u32), || write_contents_counter_row_first_80605a20(screen, index as usize)),
+        0 => crate::platform::in_frame(crate::platform::rel(0x8060_5AA0u32), || write_contents_counter_row_second_80605aa0(screen, index as usize)),
+        1 => crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || write_contents_counter_row_third_80605b20(screen, index as usize)),
         5 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
-            crate::platform::in_frame(crate::platform::rel(0x8060_5A20u32), || fn_80605a20(screen, index as usize));
+            crate::platform::in_frame(crate::platform::rel(0x8060_5A20u32), || write_contents_counter_row_first_80605a20(screen, index as usize));
         }
         3 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
-            crate::platform::in_frame(crate::platform::rel(0x8060_5AA0u32), || fn_80605aa0(screen, index as usize));
+            crate::platform::in_frame(crate::platform::rel(0x8060_5AA0u32), || write_contents_counter_row_second_80605aa0(screen, index as usize));
         }
         4 => {
             let pane = platform::read_u32(screen.wrapping_add(row) + 0x254) as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
-            crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || fn_80605b20(screen, index as usize));
+            crate::platform::in_frame(crate::platform::rel(0x8060_5B20u32), || write_contents_counter_row_third_80605b20(screen, index as usize));
         }
         _ => {}
     }
@@ -451,7 +451,7 @@ pub unsafe fn character_change_select_contents_disp_next_con_picture(screen: usi
 ///
 /// The contents sub-screen cycles between `OnStageWait`, `AnimeWait` and
 /// `HitAnimeEndWait`. All three use the shared state vtable `0x807D2124` and
-/// the destructor [`fn_806067c0`].
+/// the destructor [`destroy_contents_state_806067c0`].
 ///
 /// # Original
 /// `FUN_80606540`, `0x80606540`, 636 bytes,
@@ -467,7 +467,7 @@ pub unsafe fn character_change_select_contents_disp_next_con_picture(screen: usi
 /// # Side effects
 /// Builds 3 0x30-byte descriptors from `0x80822F60` through
 /// `0x80822FE0` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -475,7 +475,7 @@ pub unsafe fn character_change_select_contents_disp_next_con_picture(screen: usi
 /// # Confidence
 /// high - all three state strings, the parameter blocks and the
 /// shared vtable are explicit.
-pub unsafe fn fn_80606540() {
+pub unsafe fn register_contents_states_80606540() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -526,7 +526,7 @@ pub unsafe fn fn_80606540() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806067c0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_contents_state_806067c0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -560,7 +560,7 @@ pub unsafe fn fn_806067c0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the two guards and the two calls are literal; `0x80605BA0` is an
 /// untranslated local helper, so its parameters are taken from the export.
-pub unsafe fn fn_80606030(screen: usize) {
+pub unsafe fn refresh_contents_counter_rows_80606030(screen: usize) {
     let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
     let live = character_change_select_contents.unk_290();
     if character_change_select_contents.unk_28c() != live {
@@ -600,7 +600,7 @@ pub unsafe fn fn_80606030(screen: usize) {
 ///
 /// # Confidence
 /// high - the early-out, the four clears and every store are literal.
-pub unsafe fn fn_806060a0(screen: usize) {
+pub unsafe fn move_contents_selection_marker_806060a0(screen: usize) {
     let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
     if (character_change_select_contents.unk_288() as i32) == (character_change_select_contents.unk_284() as i32) {
         return;

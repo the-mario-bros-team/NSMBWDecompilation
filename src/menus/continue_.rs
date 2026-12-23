@@ -1092,7 +1092,7 @@ pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32)
 /// `ContinueCountUpWait`, `ContinueCountUp`, `RestCountUpWait`, `RestCountUp`,
 /// `ColorRecover`, `EndWait`, `ExitAnimeEndWait` and
 /// `BlackExitAnimeEndWait`. All use the shared state vtable `0x807D3588` and
-/// the destructor [`fn_8060bee0`].
+/// the destructor [`destroy_continue_state_8060bee0`].
 ///
 /// # Original
 /// `FUN_8060b680`, `0x8060B680`, 2,140 bytes,
@@ -1115,7 +1115,7 @@ pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32)
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit in the C.
-pub unsafe fn fn_8060b680() {
+pub unsafe fn register_continue_states_8060b680() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_8060b680() {
 ///
 /// # Confidence
 /// high - identical to the other registered-state destructors in this module.
-pub unsafe fn fn_8060bee0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_continue_state_8060bee0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

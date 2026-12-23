@@ -316,7 +316,7 @@ pub unsafe fn fn_80a46b30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a472d0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_wind_state_80a472d0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -326,7 +326,7 @@ pub unsafe fn fn_80a472d0(state: usize, mode: i32) -> usize {
     state
 }
 
-/// First argument-swapping forwarder of [`fn_80a472d0`]'s class.
+/// First argument-swapping forwarder of [`delete_wind_state_80a472d0`]'s class.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a473f0` at `0x80A473F0` (48 bytes)
@@ -396,7 +396,7 @@ pub unsafe fn fn_80a47420(first: u32, second: u32) {
 /// high - the two constants (`1024.0`, `2.0`), the read order and the wrapping
 /// `s16` add are literal. Both null arms read absolute low-RAM words (`0x398`,
 /// `0x394`) exactly as the stream does; they are unreachable in play.
-pub unsafe fn fn_80a46bf0(this: usize) {
+pub unsafe fn advance_wind_spin_80a46bf0(this: usize) {
     let base = call2(W135_FN_80162D50, 0x79, 0) as usize;
     let scale = if base != 0 {
         DaEnCoinWindBase::at(base).unk_398()

@@ -345,7 +345,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_birikyu_destruct(descriptor: usize, mod
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a1aab0() -> u32 {
+pub unsafe fn return_data_80357bf4_80a1aab0() -> u32 {
     0x8035_7BF4
 }
 
@@ -354,7 +354,7 @@ pub unsafe fn fn_80a1aab0() -> u32 {
 ///
 /// The export shows five unrolled checks followed by a self-recursion; that is
 /// the compiler's form of the plain loop below, exactly as in
-/// [`fn_80a11360`].
+/// [`s_f_state_virtual_id_da_en_big_hanachan_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1aba0` at `0x80A1ABA0` (224 bytes)

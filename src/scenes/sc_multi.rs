@@ -491,7 +491,7 @@ pub unsafe fn sc_multi_execute_state_select_course(this: usize) {
 ///
 /// The states are `FadeInEndWait`, `SelectCourse`, `ReturnTitleFinalConfirm`
 /// and `ReturnTitleHitAnimrEndWait` (the `Animr` spelling is in the original
-/// string). All use state vtable `0x8081E364` and destructor [`fn_807ae2e0`].
+/// string). All use state vtable `0x8081E364` and destructor [`destroy_sc_multi_state_807ae2e0`].
 ///
 /// # Original
 /// `FUN_807adfa0`, `0x807ADFA0`, 824 bytes,
@@ -514,7 +514,7 @@ pub unsafe fn sc_multi_execute_state_select_course(this: usize) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_807adfa0() {
+pub unsafe fn register_sc_multi_states_807adfa0() {
     register_state_desc(
         crate::platform::rel(0x8083_38A0),
         crate::platform::rel(0x8081_E2C0), // dScMulti_c::StateID_FadeInEndWait
@@ -571,7 +571,7 @@ pub unsafe fn fn_807adfa0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807ae2e0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_sc_multi_state_807ae2e0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -636,13 +636,13 @@ pub unsafe fn fn_807adbf0(_this: usize, value: u32) -> u32 {
 /// float-to-int helper used by the height branch.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the same body as [`fn_807b08b0`] with the
+/// high - instruction-for-instruction the same body as [`init_world9_pane_rects_807b08b0`] with the
 /// object shifted down by one word (`+0xD4`/`+0x134`/`+0x198`/`+0x1BC` ->
 /// `+0xD8`/`+0x138`/`+0x19C`/`+0x1C0`) and `+0x1A4 = 6000.0`, `+0x1B8 = 1.0`
 /// from `0x807D077C`/`0x807D0770`. The dimensions, both rect calls, the nine
 /// stores and both virtual slots are literal; `0x800B54B0`'s result is only
 /// tested for non-zero.
-pub unsafe fn fn_807adc00(this: usize) {
+pub unsafe fn init_multi_pane_rects_807adc00(this: usize) {
     let multi = DScMulti::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]` at `r1+8`
     record[0] = abi_call1!(0x8016_4B20, 1);
@@ -694,7 +694,7 @@ pub unsafe fn fn_807adc00(this: usize) {
 /// Binds the `Wm_mr_`-family material and runs its 188-byte continuation.
 ///
 /// The twin of [`game_setup_load_scene`] for the pane object prepared by
-/// [`fn_807adc00`]: same six-word material key, different continuation.
+/// [`init_multi_pane_rects_807adc00`]: same six-word material key, different continuation.
 ///
 /// # Original
 /// - Ghidra: `FUN_807adb90` at `0x807ADB90` (84 bytes)
@@ -728,7 +728,7 @@ pub unsafe fn fn_807adb90(this: usize) {
 /// - Ghidra: `FUN_807ada10` at `0x807ADA10` (188 bytes)
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/807ada10_FUN_807ada10.c`
-/// - Raw words: identical to [`fn_807abd60`] except the string base
+/// - Raw words: identical to [`bind_setup_env_world_resources_807abd60`] except the string base
 ///   `lis/addi 0x8081E000`: `+0xA4` = `Env_world` (`0x8081E0A4`), `+0x60`
 ///   (`0x8081E060`), `+0x78` (`0x8081E078`), `+0x90` (`0x8081E090`).
 ///
@@ -747,9 +747,9 @@ pub unsafe fn fn_807adb90(this: usize) {
 /// The archive group and the three virtual objects must be live.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the [`fn_807abd60`] twin with a `+0x34`
+/// high - instruction-for-instruction the [`bind_setup_env_world_resources_807abd60`] twin with a `+0x34`
 /// shifted string block at `0x8081E000`, all four names verified in the REL.
-pub unsafe fn fn_807ada10(_unused: u32, course: u32) {
+pub unsafe fn bind_multi_env_world_resources_807ada10(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
     let world_fields = UirScMultiWorld::at(world);
@@ -790,16 +790,16 @@ pub unsafe fn fn_807ada10(_unused: u32, course: u32) {
 /// # Side effects
 /// Resolves the `MainSelect` resource into a local pair, starts the world
 /// animation through `0x802C8840(0.0, world, &entry, -1, 3)`, and when
-/// `course == 1` also runs [`fn_807ada10`].
+/// `course == 1` also runs [`bind_multi_env_world_resources_807ada10`].
 ///
 /// # Safety
 /// The `Env_world` archive group must be present and the world live.
 ///
 /// # Confidence
-/// high - instruction-for-instruction the same body as [`fn_807abe20`] with the
+/// high - instruction-for-instruction the same body as [`start_main_select_world_807abe20`] with the
 /// `0x8081E000` string block; all three names and the `1` test are literal, and
 /// `0x807D0768` reads as `0.0f32` in the shipped REL.
-pub unsafe fn fn_807adad0(_unused: u32, course: u32) {
+pub unsafe fn start_multi_main_select_world_807adad0(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
     let mut file = crate::platform::GuestLocal::new( [abi_call3!(
@@ -825,7 +825,7 @@ pub unsafe fn fn_807adad0(_unused: u32, course: u32) {
         3,
     );
     if course == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x807A_DA10u32), || fn_807ada10(_unused, course));
+        crate::platform::in_frame(crate::platform::rel(0x807A_DA10u32), || bind_multi_env_world_resources_807ada10(_unused, course));
     }
 }
 
@@ -958,7 +958,7 @@ pub unsafe fn fn_807adf70(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the fixed call sequence is literal.
-pub unsafe fn fn_807acca0() {
+pub unsafe fn rebuild_course_setup_display_list_807acca0() {
     platform::call0(0x8016_3220);
     platform::call0(0x8000_67B0);
     platform::call0(0x801C_4EA0);
@@ -1000,7 +1000,7 @@ pub unsafe fn fn_807acca0() {
 /// # Confidence
 /// high - the key ids, the early exits and the final `clz(x - 1) >> 5` test
 /// are literal.
-pub unsafe fn fn_807acd30() -> u32 {
+pub unsafe fn check_course_setup_keys_pressed_807acd30() -> u32 {
     if abi_call1!(0x8008_F620, 0x2BD) != 1 {
         return 0;
     }
@@ -1058,7 +1058,7 @@ pub unsafe fn fn_807acd90() -> u32 {
 ///
 /// # Confidence
 /// high - the resource id, the four arguments and the store are literal.
-pub unsafe fn fn_807acf30(scene: usize) -> u32 {
+pub unsafe fn allocate_course_setup_resource_807acf30(scene: usize) -> u32 {
     let scene_fields = UirScMultiScene::at(scene);
     let handle = abi_call4!(0x8016_2B00, 0x2CF, scene, 0, 0);
     scene_fields.set_unk_b8(handle);

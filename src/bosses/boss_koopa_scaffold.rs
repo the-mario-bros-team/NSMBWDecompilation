@@ -38,7 +38,7 @@ use crate::game::bases::*;
 /// high - names, parameter blocks, getters and copied words are explicit. The
 /// first name starts at `0x807E8248` for the same leading-underscore reason as
 /// the rubble table.
-pub unsafe fn fn_806671d0() {
+pub unsafe fn register_scaffold_states_806671d0() {
     register_state_desc(
         crate::platform::rel(0x8082_913C),
         crate::platform::rel(0x807E_8248),
@@ -98,7 +98,7 @@ pub unsafe fn fn_806671d0() {
 ///
 /// # Confidence
 /// high - both scaffold-state registrations name this callback.
-pub unsafe fn fn_806674a0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_scaffold_state_806674a0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -134,7 +134,7 @@ pub unsafe fn fn_806674a0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the model names and pane selection are explicit.
-pub unsafe fn fn_80666bc0(actor: usize) {
+pub unsafe fn load_ashiba_pane_80666bc0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaBossKoopaScaffold::OFFSET_ALLOCATOR,
@@ -243,7 +243,7 @@ pub unsafe fn da_boss_koopa_scaffold_c_class_init() -> usize {
 /// medium - all values and calls are literal; the three offset constants are
 /// unnamed data, and the repeated triple at stack `+0x18` is a duplicate of the
 /// same offsets which is not consumed.
-pub unsafe fn fn_80666d00(actor: usize) {
+pub unsafe fn rebuild_scaffold_transform_80666d00(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_8C98));
 
     // observed: the C prints three `(double)` arguments, but the source is a
@@ -334,7 +334,7 @@ pub unsafe fn fn_80666e40(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80666ad0() -> u32 {
+pub unsafe fn return_data_80377a04_80666ad0() -> u32 {
     0x8037_7A04
 }
 
@@ -352,13 +352,13 @@ pub unsafe fn fn_80666ad0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80666ae0() -> u32 {
+pub unsafe fn return_data_80377a04_80666ae0() -> u32 {
     0x8037_7A04
 }
 
 /// Compares the part of `name` after the first `:` with the object's own name.
 ///
-/// Same body as [`fn_806628d0`]; this is the fourth of five copies in the
+/// Same body as [`compare_name_suffix_806628d0`]; this is the fourth of five copies in the
 /// `0x8066` block.
 ///
 /// # Original
@@ -382,7 +382,7 @@ pub unsafe fn fn_80666ae0() -> u32 {
 /// # Confidence
 /// high - the instruction words are identical to `0x806628d0` except for the
 /// three branch displacements, which land on the same relative targets.
-pub unsafe fn fn_806676c0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_806676c0(object: usize, name: usize) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
 
@@ -415,7 +415,7 @@ pub unsafe fn fn_806676c0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - identical byte pattern to `0x806627F0`; the query's `this` argument
 /// is dropped by Ghidra and inferred to be the child object.
-pub unsafe fn fn_806675e0(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_806675e0(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
@@ -425,7 +425,7 @@ pub unsafe fn fn_806675e0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_75E0u32), || fn_806675e0(current))
+    platform::in_frame(crate::platform::rel(0x8066_75E0u32), || find_ancestor_with_child_806675e0(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

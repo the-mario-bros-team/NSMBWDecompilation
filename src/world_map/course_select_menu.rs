@@ -16,7 +16,7 @@ use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu, RecDCourseSelectMenuExecuteStatePauseDispPad};
 use super::engine::*;
 
-/// Data table at `0x807C_69C0`, indexed by `fn_8060d6f0`.
+/// Data table at `0x807C_69C0`, indexed by `play_menu_pane_animation_8060d6f0`.
 const TBL_807C69C0: usize = 0x807C_69C0;
 
 /// `"corseSelectMenu/corseSelectMenu.arc"`
@@ -128,7 +128,7 @@ pub unsafe fn d_course_select_menu_ctor(actor: usize) -> usize {
 /// medium - the two guards and the return are literal; Ghidra prints the
 /// release call without its argument, and the sibling `0x8060E390` export
 /// passes the element in `r3`.
-pub unsafe fn fn_8060d1b0(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_menu_element_8060d1b0(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         // observed: the export prints `func_0x802b9280()`; the element is in r3.
         abi_call1!(0x802B_9280, element);
@@ -157,9 +157,9 @@ pub unsafe fn fn_8060d1b0(element: usize, free: i32) -> usize {
 /// `element` must be null or a live heap allocation.
 ///
 /// # Confidence
-/// medium - same literal shape as `fn_8060d1b0`; the release argument is
+/// medium - same literal shape as `destroy_menu_element_8060d1b0`; the release argument is
 /// restored from the sibling export.
-pub unsafe fn fn_8060d1f0(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_menu_element_8060d1f0(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         // observed: the export prints `func_0x802b9280()`; the element is in r3.
         abi_call1!(0x802B_9280, element);
@@ -191,7 +191,7 @@ pub unsafe fn fn_8060d1f0(element: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the teardown call and the guards are literal; the release argument
 /// is restored from the sibling export.
-pub unsafe fn fn_8060d230(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_menu_element_with_part_8060d230(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: the `element + 0x18 != 0` test can never fail; kept literal.
         if element + 0x18 != 0 {
@@ -226,9 +226,9 @@ pub unsafe fn fn_8060d230(element: usize, free: i32) -> usize {
 /// `element` must be null or a live heap allocation.
 ///
 /// # Confidence
-/// medium - same literal shape as `fn_8060d230`; the release argument is
+/// medium - same literal shape as `destroy_menu_element_with_part_8060d230`; the release argument is
 /// restored from the sibling export.
-pub unsafe fn fn_8060d290(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_menu_element_with_part_8060d290(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: the `element + 0x18 != 0` test can never fail; kept literal.
         if element + 0x18 != 0 {
@@ -316,7 +316,7 @@ pub unsafe fn d_course_select_menu_create_layout(actor: usize) -> bool {
 /// medium - the two-call shape and the `countLeadingZeros >> 5` fold are
 /// literal; the exact meaning of `0x800B3B50` is `// inferred:` from its use in
 /// `display.rs` (a controller/button query).
-pub unsafe fn fn_8060d5e0(this: u32) -> u32 {
+pub unsafe fn check_menu_input_available_8060d5e0(this: u32) -> u32 {
     if crate::platform::call1(D_BASE_PRE_EXECUTE, this) == 0 {
         return 0;
     }
@@ -354,7 +354,7 @@ pub unsafe fn fn_8060d5e0(this: u32) -> u32 {
 /// # Confidence
 /// medium - the guard and all three calls are literal; the two virtual slots
 /// are identified only by offset.
-pub unsafe fn fn_8060d620(actor: usize) -> u32 {
+pub unsafe fn close_menu_on_exit_flag_8060d620(actor: usize) -> u32 {
     let menu = DCourseSelectMenu::at(actor);
     if menu.unk_271() != 0 {
         // observed: the interface slot +0x10 takes only its receiver.
@@ -603,7 +603,7 @@ pub unsafe fn d_course_select_menu_execute_state_pause_disp(actor: usize) {
 /// # Confidence
 /// high - every shift, table load and the `b` are literal; the leading store is
 /// preserved because it is present in the shipped words.
-pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
+pub unsafe fn play_menu_pane_animation_8060d6f0(this: usize) -> u32 {
     let menu = DCourseSelectMenu::at(this);
     if menu.unk_274() == 0 {
         menu.set_unk_274(0);
@@ -630,7 +630,7 @@ pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
 ///
 /// # Side effects
 /// When the `-1` layout query reports `0`, sets `+0x272` and dispatches
-/// `0x8082_3810`, the invalid-choice descriptor registered by [`fn_8060de60`]
+/// `0x8082_3810`, the invalid-choice descriptor registered by [`register_menu_state_descriptors_8060de60`]
 /// and already posted by [`d_course_select_menu_execute_state_pause_disp`].
 ///
 /// # Safety
@@ -727,7 +727,7 @@ pub unsafe fn d_course_select_menu_execute_state_clouse_anime_end_wait(actor: us
 /// `ButtonChangeAnimeEndWait`, `PauseDisp`, `HitAnimeEndWait` and
 /// `ClouseAnimeEndWait` (the `Clouse` spelling is in the original string). All
 /// use the shared state vtable `0x807D42A8` and the destructor
-/// [`fn_8060e390`].
+/// [`destroy_menu_state_object_8060e390`].
 ///
 /// The function first copies four shared data words and links the class-name
 /// node through `0x8060E370`, then copies one more main.dol word before the
@@ -755,14 +755,14 @@ pub unsafe fn d_course_select_menu_execute_state_clouse_anime_end_wait(actor: us
 /// # Confidence
 /// high - all six state strings, the prelude stores and the shared vtable are
 /// explicit.
-pub unsafe fn fn_8060de60() {
+pub unsafe fn register_menu_state_descriptors_8060de60() {
     // observed: four shared data words copied from main.dol/REL data.
     platform::write_u32(crate::platform::rel(0x807D_3C24), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x807D_3C30), platform::read_u32(crate::platform::rel(0x807C_69D0)));
     platform::write_u32(crate::platform::rel(0x807D_3C34), platform::read_u32(crate::platform::rel(0x807C_69D4)));
     platform::write_u32(crate::platform::rel(0x807D_3C38), platform::read_u32(crate::platform::rel(0x807C_69D8)));
     // unknown: 0x8060E370 is the class-name node callback; no exported body.
-    fn_80600160(0, crate::platform::rel(0x8060_E370), crate::platform::rel(0x8082_36B0));
+    push_registry_node_80600160(0, crate::platform::rel(0x8060_E370), crate::platform::rel(0x8082_36B0));
     // observed: one main.dol word copied into the shared data block.
     platform::write_u32(crate::platform::rel(0x8082_36BC), platform::read_u32(0x8042_CF84));
     register_state_desc(
@@ -837,7 +837,7 @@ pub unsafe fn fn_8060de60() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8060e390(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_menu_state_object_8060e390(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(S_STATE_ID_DT, state, 0);
         if free > 0 {

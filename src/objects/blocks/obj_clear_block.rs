@@ -132,7 +132,7 @@ pub unsafe fn class_init_80707d40() -> usize {
 ///
 /// # Confidence
 /// high - the virtual slot, the two-argument call and the store are literal.
-pub unsafe fn fn_80707e20(owner: usize) -> u32 {
+pub unsafe fn release_clear_block_80707e20(owner: usize) -> u32 {
     vmethod0(owner + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call2!(0x8006_4F50, owner, 0);
     DaObjClearBlock::at(owner).set_effect_enable(0);
@@ -161,9 +161,9 @@ pub unsafe fn fn_80707e20(owner: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null gate, the zero second argument and the signed delete branch
-/// are literal; it is the same template as [`fn_80705b00`] with a different
+/// are literal; it is the same template as [`destroy_height_follower_80705b00`] with a different
 /// first destructor.
-pub unsafe fn fn_80708160(this: usize, free: i32) -> usize {
+pub unsafe fn delete_clear_block_80708160(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8006_71B0, this, 0);
         if free > 0 {
@@ -175,7 +175,7 @@ pub unsafe fn fn_80708160(this: usize, free: i32) -> usize {
 
 /// Deleting destructor: `0x8015F800(this, 0)`, then the allocator release.
 ///
-/// Byte-identical to [`fn_80706bd0`] and [`fn_8070f0f0`]; the class it belongs
+/// Byte-identical to [`destroy_nut_80706bd0`] and [`destroy_object_8070f0f0`]; the class it belongs
 /// to is still `// unknown:`.
 ///
 /// # Original
@@ -197,9 +197,9 @@ pub unsafe fn fn_80708160(this: usize, free: i32) -> usize {
 /// `this` must be `0` or a live object owned by the `0x802B9280` allocator.
 ///
 /// # Confidence
-/// high - byte-identical body to [`fn_80706bd0`]; only the `bl` displacements
+/// high - byte-identical body to [`destroy_nut_80706bd0`]; only the `bl` displacements
 /// differ.
-pub unsafe fn fn_807082d0(this: usize, free: i32) -> usize {
+pub unsafe fn delete_clear_state_807082d0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -233,7 +233,7 @@ pub unsafe fn fn_807082d0(this: usize, free: i32) -> usize {
 /// literal. The export's `+0x3D4`/`+0x3DC` displacement arithmetic only feeds
 /// stack locals that the raw body never reloads (the final loads are
 /// `lfs f1,0xAC(r3)`/`lfs f2,0xB0(r3)`), so that dead block is omitted.
-pub unsafe fn fn_80707f40(this: usize) -> u32 {
+pub unsafe fn check_clear_displacement_80707f40(this: usize) -> u32 {
     if DaObjClearBlock::at(this).unk_3d4() == 0 && DaObjClearBlock::at(this).unk_3dc() == 0 {
         return 1;
     }

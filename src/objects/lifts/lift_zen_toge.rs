@@ -38,7 +38,7 @@ use crate::game::layouts::{DActor, FBase};
 /// established name.
 pub unsafe fn execute_state_move_normal_80abbcc0(actor: usize) {
     call1(W72_FN_800D7820, (actor + 0x550) as u32);
-    fn_80abb8b0(actor);
+    advance_lift_zen_toge_axis_80abb8b0(actor);
 }
 
 
@@ -165,7 +165,7 @@ pub unsafe fn register_lift_zen_toge_states() {
 
 /// Normaliser of the `daEnLiftRotHalf_c` actor tail.
 ///
-/// Byte-identical to [`fn_80ab98b0`]: runs `0x8015F800` on the descriptor and,
+/// Byte-identical to [`delete_lift_descriptor_80ab98b0`]: runs `0x8015F800` on the descriptor and,
 /// for a positive mode, the heap release `0x802B9280`.
 ///
 /// # Original
@@ -187,8 +187,8 @@ pub unsafe fn register_lift_zen_toge_states() {
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence matches [`fn_80ab98b0`] exactly.
-pub unsafe fn fn_80abc370(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence matches [`delete_lift_descriptor_80ab98b0`] exactly.
+pub unsafe fn destroy_lift_zen_toge_80abc370(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -249,7 +249,7 @@ pub unsafe fn fn_80abc4c0(first: u32, second: u32) {
 }
 
 
-/// Release-only variant of [`fn_80abb3d0`]: no base destructor, only the free.
+/// Release-only variant of [`destroy_lift_rot_half_state_80abb3d0`]: no base destructor, only the free.
 ///
 /// # Original
 /// - Ghidra: `FUN_80abb5e0` at `0x80ABB5E0` (64 bytes)
@@ -304,7 +304,7 @@ pub unsafe fn fn_80abb5e0(this: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - the offsets, the mode `0` and the guard are literal; the `+0x18`
 /// sub-object's class is not named by the export.
-pub unsafe fn fn_80abb620(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_lift_zen_toge_sub_80abb620(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             call2(W72_FN_8015F9F0, (this + 0x18) as u32, 0);
@@ -316,7 +316,7 @@ pub unsafe fn fn_80abb620(this: usize, free_flag: i32) -> usize {
     this
 }
 
-/// Byte-identical copy of [`fn_80abb620`] (100 bytes) used by the next state
+/// Byte-identical copy of [`destroy_lift_zen_toge_sub_80abb620`] (100 bytes) used by the next state
 /// record of the same block.
 ///
 /// # Original
@@ -338,8 +338,8 @@ pub unsafe fn fn_80abb620(this: usize, free_flag: i32) -> usize {
 /// `this` must be null or a constructed object.
 ///
 /// # Confidence
-/// high - identical body to [`fn_80abb620`].
-pub unsafe fn fn_80abb680(this: usize, free_flag: i32) -> usize {
+/// high - identical body to [`destroy_lift_zen_toge_sub_80abb620`].
+pub unsafe fn destroy_lift_zen_toge_sub_80abb680(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             call2(W72_FN_8015F9F0, (this + 0x18) as u32, 0);
@@ -377,7 +377,7 @@ pub unsafe fn fn_80abb680(this: usize, free_flag: i32) -> usize {
 /// high - both literals are present, and the file-name pointer is the export's
 /// `s_pDg3d_lift_zen_toge_brres + 2`, i.e. the `g3d/...` text two bytes past
 /// the two padding bytes at `0x80B572DE`.
-pub unsafe fn fn_80abb7d0(actor: usize, clip: u32) {
+pub unsafe fn bind_lift_zen_toge_model_80abb7d0(actor: usize, clip: u32) {
     call5(
         FN_800690C0,
         (actor + 0x524) as u32,
@@ -434,8 +434,8 @@ pub unsafe fn fn_80abb7d0(actor: usize, clip: u32) {
 /// # Confidence
 /// high - the byte test and both copies are literal. `// inferred:` the role of
 /// `+0x6AC` as the lift's travelling coordinate comes from its use in
-/// [`fn_80abb8b0`], not from the export.
-pub unsafe fn fn_80abb880(actor: usize) {
+/// [`advance_lift_zen_toge_axis_80abb8b0`], not from the export.
+pub unsafe fn latch_lift_zen_toge_anchor_80abb880(actor: usize) {
     if DaEnLiftZenToge::at(actor).axis() == 0 {
         DaEnLiftZenToge::at(actor).set_anchor(DBaseActor::at(actor).pos().x());
     } else {
@@ -468,8 +468,8 @@ pub unsafe fn fn_80abb880(actor: usize) {
 /// # Confidence
 /// high - the add and both stores are literal. `// inferred:` the anchor/speed
 /// pair at `+0x6AC`/`+0x5AC` and the axis byte at `+0x5C5` are named from this
-/// body and [`fn_80abb880`] only.
-pub unsafe fn fn_80abb8b0(actor: usize) {
+/// body and [`latch_lift_zen_toge_anchor_80abb880`] only.
+pub unsafe fn advance_lift_zen_toge_axis_80abb8b0(actor: usize) {
     let travelled = DaEnLiftZenToge::at(actor).anchor() + DaEnLiftZenToge::at(actor).travel_speed();
     if DaEnLiftZenToge::at(actor).axis() == 0 {
         DBaseActor::at(actor).pos().set_x(travelled);
@@ -507,7 +507,7 @@ pub unsafe fn fn_80abb8b0(actor: usize) {
 /// medium - the mask, both record addresses and the calls are literal; the two
 /// record addresses are data blobs, not strings, so their contents are not
 /// interpreted.
-pub unsafe fn fn_80abb8e0(actor: usize, spawn_word: u32) {
+pub unsafe fn select_lift_zen_toge_state_80abb8e0(actor: usize, spawn_word: u32) {
     let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
     let set_state = platform::read_u32(vtable + 0xD4) as usize;
 
@@ -560,7 +560,7 @@ pub unsafe fn fn_80abb8e0(actor: usize, spawn_word: u32) {
 /// medium - every constant, mask, record offset and call is literal; the two
 /// callback addresses are code labels without their own `functions.tsv`
 /// entries, so only their use as a function pointer is established.
-pub unsafe fn fn_80abb950(owner: usize) -> u32 {
+pub unsafe fn init_lift_zen_toge_spawn_80abb950(owner: usize) -> u32 {
     let spawn_word = platform::read_u32(owner + FBase::OFFSET_PARAMS);
     let variant = (spawn_word >> 0xC) & 0xF;
     let mirrored = (spawn_word >> 0x18) & 1;
@@ -574,7 +574,7 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
         (spawn_word >> 0x14) & 0xF,
         (spawn_word >> 8) & 3,
     );
-    fn_80abb880(owner);
+    latch_lift_zen_toge_anchor_80abb880(owner);
 
     let mut index = spawn_word & 0xF;
     if index > 9 {
@@ -601,7 +601,7 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
     platform::write_u32(owner + DaEnLiftZenToge::OFFSET_UNK_D4, platform::read_u32(record + 0x38));
     DaEnLiftZenToge::at(owner).set_unk_d8(platform::read_u32(crate::platform::rel(0x80B2_FFB0))); // 0.0
 
-    platform::in_frame(crate::platform::rel(0x80AB_B7D0u32), || fn_80abb7d0(owner, platform::read_u32(record + 0x3C)));
+    platform::in_frame(crate::platform::rel(0x80AB_B7D0u32), || bind_lift_zen_toge_model_80abb7d0(owner, platform::read_u32(record + 0x3C)));
     call3(FN_8008C3E0, (owner + DActor::OFFSET_CC) as u32, owner as u32, record as u32);
     call1(FN_8008C330, (owner + DActor::OFFSET_CC) as u32);
 
@@ -633,8 +633,8 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
     DaEnLiftZenToge::at(owner).set_unk_698(1);
     call1(FN_8007F900, (owner + DaEnLiftZenToge::OFFSET_UNK_5C8) as u32);
 
-    platform::in_frame(crate::platform::rel(0x80AB_B8E0u32), || fn_80abb8e0(owner, spawn_word));
-    fn_80abb8b0(owner);
+    platform::in_frame(crate::platform::rel(0x80AB_B8E0u32), || select_lift_zen_toge_state_80abb8e0(owner, spawn_word));
+    advance_lift_zen_toge_axis_80abb8b0(owner);
     1
 }
 
@@ -665,7 +665,7 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
 /// # Confidence
 /// medium - the calls and the constant result are literal; the role of
 /// `0x80064F50` is taken from its documented use elsewhere in this file.
-pub unsafe fn fn_80abbb40(actor: usize) -> u32 {
+pub unsafe fn release_lift_zen_toge_contact_80abbb40(actor: usize) -> u32 {
     if call2(FN_80064F50, actor as u32, 0) == 0 {
         let sub = actor + DActorMultiState::OFFSET_STATE_MGR;
         let vtable = platform::read_u32(sub) as usize;
@@ -699,7 +699,7 @@ pub unsafe fn fn_80abbb40(actor: usize) -> u32 {
 /// # Confidence
 /// high - the position query, the matrix build, both attaches and the vtable
 /// call are literal.
-pub unsafe fn fn_80abbba0(actor: usize) -> u32 {
+pub unsafe fn rebuild_lift_zen_toge_matrix_80abbba0(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(FN_8006CED0, position.as_mut_ptr() as u32, actor as u32);
     call4_f64_f64_f64(

@@ -35,7 +35,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - both strings and every call are explicit.
-pub unsafe fn fn_806574d0(actor: usize) {
+pub unsafe fn load_koopa_clown_bomb_model_806574d0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaBombJrC::OFFSET_ALLOCATOR,
@@ -107,7 +107,7 @@ pub unsafe fn fn_806574d0(actor: usize) {
 /// # Confidence
 /// high - the vtable, the two zeros, the member call and the returned pointer
 /// are literal.
-pub unsafe fn fn_80657150(object: usize) -> usize {
+pub unsafe fn init_object_header_80657150(object: usize) -> usize {
     platform::write_u32(object, crate::platform::rel(0x807E_63E8));
     platform::write_u32(object + 4, 0);
     platform::write_u32(object + 8, 0);
@@ -165,7 +165,7 @@ pub unsafe fn da_bomb_jr_c_da_bomb_jr_c_c(object: usize) -> usize {
     DaBombJrC::at(object).set_unk_618(crate::platform::rel(0x807E_63F4));
 
     // unknown: 0x802DC9A0 builds the inline array at +0x634 from the element
-    // constructor 0x80657150, the element destructor fn_806571a0, a 0x18 stride
+    // constructor 0x80657150, the element destructor release_object_806571a0, a 0x18 stride
     // and two elements.
     abi_call5!(
         0x802D_C9A0,
@@ -213,7 +213,7 @@ pub unsafe fn da_bomb_jr_c_da_bomb_jr_c_c(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression, the guard and both calls are literal.
-pub unsafe fn fn_806571a0(object: usize, free: i32) -> usize {
+pub unsafe fn release_object_806571a0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x802B_E7C0, object, 0);
         if free > 0 {
@@ -248,7 +248,7 @@ pub unsafe fn fn_806571a0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the stores and calls are literal; the second null test is always
 /// true as emitted, and the identity of `0x8016D4B0` is `// unknown:`.
-pub unsafe fn fn_80657200(object: usize, free: i32) -> usize {
+pub unsafe fn teardown_object_vtable_80657200(object: usize, free: i32) -> usize {
     if object != 0 {
         platform::write_u32(object, 0x8032_9958);
         // observed: `func_0x8016d4b0()` prints no argument; the object is the
@@ -289,7 +289,7 @@ pub unsafe fn fn_80657200(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the slot, the argument address and the receiver are literal; the
 /// descriptor's contents and the slot's role are `// unknown:`.
-pub unsafe fn fn_80657390(actor: usize) {
+pub unsafe fn dispatch_actor_slot_d4_80657390(actor: usize) {
     abi_call2!(
         actor_method(actor, 0xD4),
         actor,
@@ -321,7 +321,7 @@ pub unsafe fn fn_80657390(actor: usize) {
 /// # Confidence
 /// medium - the two query strings and the byte test are literal; the returned
 /// interface object and the meaning of `+0x5F8` are `// unknown:`.
-pub unsafe fn fn_806573b0(actor: usize) -> u32 {
+pub unsafe fn check_descriptor_known_806573b0(actor: usize) -> u32 {
     let mut found = true;
     let interface = vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28) as usize;
     if vmethod1(interface, 0x14, crate::platform::rel(0x8082_8AA0)) == 0 {
@@ -400,7 +400,7 @@ pub unsafe fn fn_80657fe0(actor: usize) -> f32 {
 /// # Confidence
 /// high - the three stack words, the radius call and the string address
 /// `0x807E6100` are literal.
-pub unsafe fn fn_80657bb0(actor: usize) {
+pub unsafe fn emit_landsmoke_puff_80657bb0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = DBaseActor::at(actor as usize).pos().x().to_bits();
     position[1] = (DBaseActor::at(actor as usize).pos().y() - fn_80657fe0(actor)).to_bits();
@@ -442,7 +442,7 @@ pub unsafe fn fn_80657bb0(actor: usize) {
 /// medium - every store and the string are literal; the export prints the
 /// `+0x298` slot with no arguments, so `this = actor` is inferred from the
 /// surrounding calls.
-pub unsafe fn fn_80657b30(actor: usize) {
+pub unsafe fn rearm_fuse_part_and_sound_80657b30(actor: usize) {
     abi_call1!(
         actor_method(actor, 0x298),
         actor as u32
@@ -499,7 +499,7 @@ pub unsafe fn fn_80657b30(actor: usize) {
 /// high - both bounds, both velocity sign flips, both sound ids and the
 /// direction byte are literal. The export prints the first `0x80657FE0` call
 /// without arguments; `r3` still holds `actor` there.
-pub unsafe fn fn_80657ea0(actor: usize) {
+pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
     let radius = fn_80657fe0(actor);
     // observed: 0.0f is `0x807C8988`.
     if DaBombJrC::at(actor).unk_680() + radius <= DBaseActor::at(actor as usize).pos().x() {
@@ -592,7 +592,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_fall(actor: usize) {
 
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8009_55F0, actor);
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
         abi_call2!(
@@ -611,7 +611,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_fall(actor: usize) {
             DActor::at(actor as usize).set_facing((hit as u8) ^ 1);
             DaBombJrC::at(actor as usize).set_unk_5f9(0);
         }
-        platform::in_frame(crate::platform::rel(0x8065_7BB0u32), || fn_80657bb0(actor));
+        platform::in_frame(crate::platform::rel(0x8065_7BB0u32), || emit_landsmoke_puff_80657bb0(actor));
         let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call4!(
@@ -696,14 +696,14 @@ pub unsafe fn da_bomb_jr_c_execute_state_roll_over(actor: usize) {
         position.as_ptr() as u32,
         0
     );
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(actor));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(actor));
 
     let contact = abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC);
     if contact != 0 && DBaseActor::at(actor as usize).speed().y() < platform::read_f32(crate::platform::rel(0x807C_89C0)) {
         DBaseActor::at(actor as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_8988)));
     }
     abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
-    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(actor));
+    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || bounce_bomb_off_walls_80657ea0(actor));
 
     if DEn::at(actor as usize).timer_0() == 0 {
         abi_call2!(
@@ -859,7 +859,7 @@ pub unsafe fn da_bomb_jr_c_initialize_state_explode(actor: usize) {
 /// high - the sound call shape, the id `0x5C1`, the `stfs` target `+0xEC` and
 /// the constant `0x807C8954` = `7.5` are literal. `// inferred:` `+0xEC` is the
 /// vertical velocity, the same triple `+0xE8`/`+0xEC`/`+0xF0` used by
-/// [`fn_80657ea0`].
+/// [`bounce_bomb_off_walls_80657ea0`].
 pub unsafe fn da_bomb_jr_c_initialize_state_rise(actor: usize) {
     let sound = platform::read_u32(0x8042_9D60);
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -902,7 +902,7 @@ pub unsafe fn da_bomb_jr_c_initialize_state_rise(actor: usize) {
 /// `this` must be live and `+0x540` must already hold the loaded model.
 ///
 /// # Confidence
-/// high - byte-for-byte the same call sequence as `fn_806574d0`'s clip block
+/// high - byte-for-byte the same call sequence as `load_koopa_clown_bomb_model_806574d0`'s clip block
 /// (`abi_call2!(0x8023A0B0, actor + 0x540, ...)` + `0x801651F0` +
 /// `0x80169F80` + `0x801680E0`), the clip string is the exported
 /// `s_launch_bomb_807e60e0`, and `0x807C8988 = 0.0`, `0x807C8998 = 1.0`,
@@ -1030,7 +1030,7 @@ pub unsafe fn da_bomb_jr_c_post_execute(this: usize, mode: i32) {
 /// Updates the model and trips when the player is inside the contact bubble.
 ///
 /// Runs the `+0x544` model tick (`+0x1C` slot), the shared `0x8006CDE0` and
-/// `0x800955F0` steps, and [`fn_80657b30`], then measures the 3D distance to
+/// `0x800955F0` steps, and [`rearm_fuse_part_and_sound_80657b30`], then measures the 3D distance to
 /// the player returned by `0x80162590`. When that distance exceeds `1.5` times
 /// the actor's own radius ([`fn_80657fe0`]) plus the player's `+0x314` query,
 /// the `+0xD4` slot fires with the `0x808289E0` argument.
@@ -1064,7 +1064,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_appear(this: usize) {
     abi_call1!(update, this + DaBombJrC::OFFSET_MODEL);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(this));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(this));
 
     let player = abi_call1!(0x8016_2590, this) as usize;
     let delta = crate::platform::GuestLocal::new( [
@@ -1084,7 +1084,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_appear(this: usize) {
 /// Runs the `+0x544` tick and the trailing angle/impact tests.
 ///
 /// Besides the model tick (`+0x1C` slot), the shared `0x8006CDE0` and
-/// `0x800955F0` steps and [`fn_80657b30`]/[`fn_80657ea0`], it rolls the facing
+/// `0x800955F0` steps and [`rearm_fuse_part_and_sound_80657b30`]/[`bounce_bomb_off_walls_80657ea0`], it rolls the facing
 /// halfword `+0x104` by `+0x5F4 * sign(+0xE8)` after `0x8015F4F0` has rewritten
 /// `+0x5F4`, and fires the `+0xD4` slot when `+0xEC` is negative or `+0x500`
 /// is zero.
@@ -1134,8 +1134,8 @@ pub unsafe fn da_bomb_jr_c_execute_state_rise(this: usize) {
 
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || fn_80657b30(this));
-    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || fn_80657ea0(this));
+    platform::in_frame(crate::platform::rel(0x8065_7B30u32), || rearm_fuse_part_and_sound_80657b30(this));
+    platform::in_frame(crate::platform::rel(0x8065_7EA0u32), || bounce_bomb_off_walls_80657ea0(this));
 
     if (DBaseActor::at(this as usize).speed().y() as f64) < 0.0 {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_89E0));
@@ -1172,7 +1172,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_rise(this: usize) {
 /// high - the guard, both calls and the returned pointer are literal; the
 /// callee identities are `// inferred:` from the `count > 0` free pattern
 /// shared by every release instantiation.
-pub unsafe fn fn_806590b0(object: usize, count: i32) -> usize {
+pub unsafe fn release_object_806590b0(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if count > 0 {
@@ -1203,9 +1203,9 @@ pub unsafe fn fn_806590b0(object: usize, count: i32) -> usize {
 /// A non-null `object` must be a live instance of its class.
 ///
 /// # Confidence
-/// high - the C body is identical to [`fn_806590b0`]; only the address and the
+/// high - the C body is identical to [`release_object_806590b0`]; only the address and the
 /// 92-byte extent (alignment padding) differ.
-pub unsafe fn fn_80659110(object: usize, count: i32) -> usize {
+pub unsafe fn release_object_80659110(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if count > 0 {
@@ -1236,7 +1236,7 @@ pub unsafe fn fn_80659110(object: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the single `lis/ori` pair is literal.
-pub unsafe fn fn_80659170() -> u32 {
+pub unsafe fn return_data_80357bf4_80659170() -> u32 {
     0x8035_7BF4
 }
 
@@ -1265,7 +1265,7 @@ pub unsafe fn fn_80659170() -> u32 {
 /// medium - the five unrolled levels, the recursion and the slot are literal;
 /// the receiver of the slot call is dropped by Ghidra, so the child is passed
 /// as `this` (`// inferred:`).
-pub unsafe fn fn_80659260(mut object: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_80659260(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -1275,7 +1275,7 @@ pub unsafe fn fn_80659260(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8065_9260u32), || fn_80659260(object))
+    platform::in_frame(crate::platform::rel(0x8065_9260u32), || find_ancestor_with_child_80659260(object))
 }
 
 /// Compares the object's name after the first `:` with the given suffix.
@@ -1303,7 +1303,7 @@ pub unsafe fn fn_80659260(mut object: usize) -> usize {
 /// medium - the calls and the `0x3A` separator are literal; the export does
 /// not null-check the second `':'` search, and the vtable slot roles are
 /// `// inferred:`.
-pub unsafe fn fn_80659340(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80659340(object: usize, name: usize) -> bool {
     let first = abi_call2!(0x802E_1C40, name as u32, 0x3A) as usize;
     let tail = if first != 0 { first + 1 } else { name };
 
@@ -1335,7 +1335,7 @@ pub unsafe fn fn_80659340(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the body is the literal `return 0x80377a04`.
-pub unsafe fn fn_80656f50() -> u32 {
+pub unsafe fn return_data_80377a04_80656f50() -> u32 {
     0x8037_7A04
 }
 
@@ -1370,7 +1370,7 @@ pub unsafe fn fn_80656f50() -> u32 {
 /// medium - control flow, clamps and every store are literal; the two callback
 /// payloads are raw pointers because `0x2F0` takes two floats and `0x28C` four,
 /// which is visible from `r4` but not typed in this REL.
-pub unsafe fn fn_80656d20(this: usize, event: usize) {
+pub unsafe fn push_actors_apart_80656d20(this: usize, event: usize) {
     let other = platform::read_u32(event + 4) as usize;
     if platform::read_u16(other + 8) != 0x012A {
         platform::call2(0x8009_5950, this as u32, event as u32);
@@ -1378,7 +1378,7 @@ pub unsafe fn fn_80656d20(this: usize, event: usize) {
     }
     let actor = platform::read_u32(this + 4) as usize;
     if platform::read_u8(actor + 0x5F9) == 0 {
-        fn_80657390(actor);
+        dispatch_actor_slot_d4_80657390(actor);
         return;
     }
     let collider = vmethod0(actor + 0x394, 0x28) as usize;
@@ -1487,10 +1487,10 @@ pub unsafe fn da_bomb_jr_c_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - identical idiom to the already-translated collision handler
-/// `fn_806b9420` (same `+0x60`/`+0x3F4` receiver call with `(other, owner, 0)`);
+/// `handle_collision_806b9420` (same `+0x60`/`+0x3F4` receiver call with `(other, owner, 0)`);
 /// the `0x7C040774` at `0x80656F24` is `extsb r4,r0`, and `0x12A` is the
 /// `cmpli` immediate.
-pub unsafe fn fn_80656eb0(record: usize, entry: usize) {
+pub unsafe fn forward_contact_to_other_actor_80656eb0(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 

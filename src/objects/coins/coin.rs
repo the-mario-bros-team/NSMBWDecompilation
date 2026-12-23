@@ -450,7 +450,7 @@ pub unsafe fn initialize_state_wait_down_80a3fc20(this: usize) {
 /// # Confidence
 /// high - the guard, the random call, the sign test and the tail are literal.
 pub unsafe fn execute_state_wait_down_80a3fcc0(this: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || fn_80a3fac0(this)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || check_coin_rearm_80a3fac0(this)) != 0 {
         return;
     }
     call1(W117_FN_8006CDE0, this as u32);
@@ -557,7 +557,7 @@ pub unsafe fn initialize_state_jump_80a3fd70(this: usize) {
 /// # Confidence
 /// high - the guard and the four calls are literal.
 pub unsafe fn execute_state_jump_80a3fec0(this: usize) {
-    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || fn_80a3fac0(this)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x80A3_FAC0u32), || check_coin_rearm_80a3fac0(this)) != 0 {
         return;
     }
     call1(W117_FN_8006CDE0, this as u32);
@@ -1778,7 +1778,7 @@ pub unsafe fn raise_active_flags(this: usize) {
 ///
 /// # Confidence
 /// medium - the decrement and the branch are literal; `0x80A3FAC0` is an
-/// sibling ([`fn_80a3fac0`]) whose role is inferred from this call site.
+/// sibling ([`check_coin_rearm_80a3fac0`]) whose role is inferred from this call site.
 pub unsafe fn tick_rearm_timer(this: usize) -> u32 {
     if DaEnCoin::at(this).rearm_timer() != 0 {
         let next = DaEnCoin::at(this).rearm_timer().wrapping_sub(1);
@@ -2247,7 +2247,7 @@ pub unsafe fn place_below_parent_copy(this: usize) {
 /// # Confidence
 /// high - the counter guard, the float compare and the two negated branches
 /// are literal.
-pub unsafe fn fn_80a3fac0(this: usize) -> u32 {
+pub unsafe fn check_coin_rearm_80a3fac0(this: usize) -> u32 {
     let stop = platform::read_u32(this + DaEnCoin::OFFSET_BOUNCE_PHASE) == 0
         && DBaseActor::at(this).speed().y() > read_f32(crate::platform::rel(W117_DAT_80B2C53C));
     if stop || platform::in_frame(crate::platform::rel(0x80A3_F450u32), || can_run(this)) == 0 {
@@ -2280,7 +2280,7 @@ pub unsafe fn fn_80a3fac0(this: usize) -> u32 {
 /// slot dispatch are literal. The `p == 0` arm reads absolute address `0x398`,
 /// exactly as the stream does; it is unreachable because the lookup never
 /// returns 0 in play.
-pub unsafe fn fn_80a3f8f0(this: usize) {
+pub unsafe fn advance_coin_x_80a3f8f0(this: usize) {
     let base = call2(W135_FN_80162D50, 0x79, 0) as usize;
     let scale = if base != 0 {
         DaEnCoinBase::at(base).unk_398()
@@ -2317,7 +2317,7 @@ pub unsafe fn fn_80a3f8f0(this: usize) {
 /// # Confidence
 /// medium - the three guards and the tail branch are literal; the callee's role
 /// is inferred (it has no `main.dol` export) from the wave-133 retire group.
-pub unsafe fn fn_80a3f630(this: usize) {
+pub unsafe fn retire_coin_on_mode_80a3f630(this: usize) {
     let mode = platform::read_u32(this + DaEnCoin::OFFSET_FORM);
     // observed: `cmpwi`/`beqlr` for 0, then `cmplwi`/`beqlr` for 0xF and 0xD.
     if mode == 0 || mode == 0xF || mode == 0xD {
@@ -2337,19 +2337,19 @@ pub unsafe fn fn_80a3f630(this: usize) {
 /// - `this`: the actor; `+0xA90` is the gate word.
 ///
 /// # Side effects
-/// Calls [`fn_800279f0`]`(this)` when the word is non-zero.
+/// Calls [`release_embedded_holders_800279f0`]`(this)` when the word is non-zero.
 ///
 /// # Safety
 /// The actor must be live when the gate word is non-zero.
 ///
 /// # Confidence
 /// high - the `lwz`/`cmpwi`/`beqlr` guard and the tail branch to
-/// [`fn_800279f0`] are exact.
+/// [`release_embedded_holders_800279f0`] are exact.
 pub unsafe fn release_if_active(this: usize) {
     if DaEnCoin::at(this).active_latch() == 0 {
         return;
     }
-    fn_800279f0(this);
+    release_embedded_holders_800279f0(this);
 }
 
 /// Initialises a coin from its packed spawn parameters (form, variant, layer)
@@ -2510,7 +2510,7 @@ pub unsafe fn init_from_kind(this: usize, incoming_r5: u32) -> u32 {
         1
     };
     DaEnCoin::at(this).set_model_id(model);
-    let _ = platform::in_frame(0x8002_7310u32, || crate::ui::hud::fn_80027310(this, model));
+    let _ = platform::in_frame(0x8002_7310u32, || crate::ui::hud::register_probe_record_2de8_80027310(this, model));
 
     // observed: the two callback triples installed on the actor and its holder.
     DaEnCoin::at(this).set_unk_6d0(0);

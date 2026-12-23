@@ -2253,7 +2253,7 @@ pub unsafe fn fn_80a7aef0(actor: usize) -> u32 {
 
 /// Returns the shared extra descriptor word `0x80357BF4`.
 ///
-/// The same word is produced by [`fn_80a72f70`] and [`fn_80a76150`]; it is an
+/// The same word is produced by [`return_data_80357bf4_80a72f70`] and [`return_data_80357bf4_80a76150`]; it is an
 /// engine constant reused by the `DieFall` registration of several classes.
 ///
 /// # Original
@@ -2272,13 +2272,13 @@ pub unsafe fn fn_80a7aef0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single `li` result is printed verbatim.
-pub unsafe fn fn_80a7d030() -> u32 {
+pub unsafe fn return_data_80357bf4_80a7d030() -> u32 {
     0x8035_7BF4
 }
 
 /// Returns the shared extra descriptor word `0x80357BB4`.
 ///
-/// Sibling of [`fn_80a7d030`], used by the second `DieFall`-style record of
+/// Sibling of [`return_data_80357bf4_80a7d030`], used by the second `DieFall`-style record of
 /// the class.
 ///
 /// # Original
@@ -2297,7 +2297,7 @@ pub unsafe fn fn_80a7d030() -> u32 {
 ///
 /// # Confidence
 /// high - the single `li` result is printed verbatim.
-pub unsafe fn fn_80a7d040() -> u32 {
+pub unsafe fn return_data_80357bb4_80a7d040() -> u32 {
     0x8035_7BB4
 }
 

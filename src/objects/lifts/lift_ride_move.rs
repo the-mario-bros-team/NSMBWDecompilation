@@ -37,7 +37,7 @@ use crate::game::layouts::{DaLiftRideMoveNode};
 /// # Confidence
 /// high - the chain walk, the two states, the attach call and the flag bit are
 /// literal; the attach callee's role is inferred from its three arguments.
-pub unsafe fn fn_806d8860(actor: usize) -> u32 {
+pub unsafe fn attach_ride_move_riders_806d8860(actor: usize) -> u32 {
     let mut attached = 0u32;
     let mut node = crate::game::layouts::DaLiftRideMove::at(actor as usize).unk_518() as usize;
 
@@ -162,7 +162,7 @@ pub unsafe fn execute_state_wait_806d8a40(actor: usize) {
 ///
 /// # Side effects
 /// Moves the position, sets the latch, attaches marked riders through
-/// [`fn_806d8860`], sets bit `4` of a rider's `+0x34A`, may unlink and dispatch
+/// [`attach_ride_move_riders_806d8860`], sets bit `4` of a rider's `+0x34A`, may unlink and dispatch
 /// `+0x508`, and calls vtable slot `+0xE0` when `(flags >> 12) & 0xF` is `2`.
 ///
 /// # Safety
@@ -171,7 +171,7 @@ pub unsafe fn execute_state_wait_806d8a40(actor: usize) {
 ///
 /// # Confidence
 /// high - every branch, bound, mask, latch and call is literal, including the
-/// full rider pass in [`fn_806d8860`].
+/// full rider pass in [`attach_ride_move_riders_806d8860`].
 pub unsafe fn execute_state_move_806d8b90(this: usize) {
     // unknown: 0x8006CD40 adds the velocity triple at `+0xE8` to the position.
     abi_call1!(0x8006_CD40, this);
@@ -231,7 +231,7 @@ pub unsafe fn execute_state_move_806d8b90(this: usize) {
         }
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806D_8860u32), || fn_806d8860(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_8860u32), || attach_ride_move_riders_806d8860(this));
 
     if crate::game::layouts::DaLiftRideMove::at(this as usize).unk_588() != 0 {
         // observed: 0x8042A078 holds two mask words tested against
@@ -291,7 +291,7 @@ pub unsafe fn execute_state_move_806d8b90(this: usize) {
 /// Every list node and actor reachable from `+0x518` must be live.
 ///
 /// # Confidence
-/// high - the twin [`fn_806cb2f0`]/[`fn_806cc480`] fix the walk shape, and the
+/// high - the twin [`compute_lift_huriko_rider_mask_806cb2f0`]/[`count_lift_line_riders_806cc480`] fix the walk shape, and the
 /// table at `0x807CB7D0` reads `[1, 2, 4, 8, 0, ...]`, so the `lbzx` is
 /// `1 << slot` for slots `0..3` and `0` otherwise. `0x806D8818`'s
 /// `neg`/`or`/`rlwinm ... 1,31,31` is the sign bit of `-limit | limit`, i.e.
@@ -425,7 +425,7 @@ pub unsafe fn class_init_806d82c0() -> usize {
 /// # Confidence
 /// high - every release call, offset and element count is literal. The C's
 /// `param_1 + offset != 0` tests are redundant with the outer null guard.
-pub unsafe fn fn_806d8db0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_move_806d8db0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x800D_AE00, actor + 0x508, 0);
         abi_call4!(0x802D_CA98, actor + 0x3F4, 0x8016_9D20, 0x40, 3);
@@ -461,7 +461,7 @@ pub unsafe fn fn_806d8db0(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806d90e0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_move_actor_806d90e0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {

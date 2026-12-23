@@ -247,7 +247,7 @@ pub unsafe fn fn_80a44800(first: u32, second: u32) {
 /// medium - every field is literal, but the `y` bias lives in `main.dol` at
 /// `0x8042B354` and is read at run time because that word is not in this
 /// checkout.
-pub unsafe fn fn_80a441e0(this: usize) {
+pub unsafe fn copy_jugem_source_pose_80a441e0(this: usize) {
     if DaEnCoinJugem::at(this).unk_9fc() == 0 {
         return;
     }
@@ -288,9 +288,9 @@ pub unsafe fn fn_80a441e0(this: usize) {
 /// `this` must be null or a live CoinJugem actor.
 ///
 /// # Confidence
-/// high - word-for-word the same 22 instructions as [`fn_80a43dc0`]; only the
+/// high - word-for-word the same 22 instructions as [`delete_floor_coin_80a43dc0`]; only the
 /// two branch displacements and the two `bl` displacements differ.
-pub unsafe fn fn_80a446b0(this: usize, free_count: i32) -> usize {
+pub unsafe fn delete_jugem_coin_80a446b0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {

@@ -315,8 +315,8 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
 /// # Confidence
 /// high - the two guards, the `-1` scan argument and the
 /// `cntlzw`/`rlwinm r3,r0,27,5,31` fold are literal; the fold is `1` only for a
-/// zero probe value (identical in shape to `fn_80623260`).
-pub unsafe fn fn_8063a560(this: u32) -> u32 {
+/// zero probe value (identical in shape to `check_mode_select_pad_idle_80623260`).
+pub unsafe fn check_point_result_pad_idle_8063a560(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -365,7 +365,7 @@ pub unsafe fn fn_8063a560(this: u32) -> u32 {
 /// high - the two loop bounds (`cmpi 3`/`cmpi 4`) and the single forwarded
 /// column register are literal; the outer counter is provably dead in the raw
 /// words (`r31` is only incremented and compared).
-pub unsafe fn fn_8063a850(this: usize) {
+pub unsafe fn upload_point_result_record_block_8063a850(this: usize) {
     for _row in 0..4usize {
         for column in 0..3usize {
             // unknown: 0x8063A740 is the per-column record upload; its body is
@@ -408,7 +408,7 @@ pub unsafe fn fn_8063a850(this: usize) {
 /// the four offsets `0x25C/0x26C/0x27C/0x28C`, and the flags `1,0,0,1` are
 /// literal; the `_savegpr_24`/`_restgpr_24` calls are compiler helpers and are
 /// not emitted.
-pub unsafe fn fn_8063a680(this: usize) {
+pub unsafe fn rebind_point_result_player_anims_8063a680(this: usize) {
     for index in 0..4usize {
         let id = platform::read_u32(this + index * 0x1C + 0x2E0) as usize;
         let source = this + id * 4;
@@ -468,7 +468,7 @@ pub unsafe fn fn_8063a680(this: usize) {
 /// shape (`id` selects a group of three consecutive objects) pins the bit order
 /// to `0,1,2`; the three `rlwimi` inserts are encoded with `SH` values `0,31,30`,
 /// which Ghidra folds to `>> 0/1/2 & 1` and are spelled that way here.
-pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
+pub unsafe fn apply_point_result_player_bits_8063a8c0(this: usize, index: u32) {
     let entry = this + index as usize * 0x1C;
     let column_view = PointResultColumn::at(entry);
     let flags = column_view.unk_2cc();
@@ -567,7 +567,7 @@ pub unsafe fn point_result_date_file_free_initialize_state_on_satge_wait(this: u
 /// inline strings at `0x807DFF08`/`0x807DFF3C`, the indirect `+0x14` call, and
 /// the four binder calls with the literal counts `5`/`0x65,0x10`/`0x10`/`0xC`
 /// are all explicit in `0x8063A470..0x8063A55C`.
-pub unsafe fn fn_8063a470(this: usize) -> u32 {
+pub unsafe fn load_point_result_free_layout_8063a470(this: usize) -> u32 {
     let point_result_date_file_free = DPointResultDateFileFree::at(this);
     if point_result_date_file_free.unk_33c() != 0 {
         return 1;
@@ -628,7 +628,7 @@ pub unsafe fn fn_8063a470(this: usize) -> u32 {
 /// high - all captures happen before the stores in the raw words, the shift
 /// sources (`+0x2CC >> 24`, `+0x2E4 >> 24`, `+0x2E4 >> 16`) are explicit, and
 /// the final `+0x300 = 1` overwrites the earlier extract as shipped.
-pub unsafe fn fn_8063a740(this: usize, column: i32) {
+pub unsafe fn cascade_point_result_columns_8063a740(this: usize, column: i32) {
     if column >= 3 {
         return;
     }
@@ -671,7 +671,7 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
 ///
 /// The states are `Initial`, `OnSatgeWait`, `OnSatgeAnimeEndCheck` and
 /// `GoalDeMoEndWait` (the `Satge` spelling is in the original strings). All use
-/// state vtable `0x807E0220` and destructor [`fn_8063b250`].
+/// state vtable `0x807E0220` and destructor [`destroy_point_result_free_state_8063b250`].
 ///
 /// # Original
 /// `FUN_8063af10`, `0x8063AF10`, 824 bytes,
@@ -694,7 +694,7 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_8063af10() {
+pub unsafe fn register_point_result_free_states_8063af10() {
     register_state_desc(
         crate::platform::rel(0x8082_6EA0),
         crate::platform::rel(0x807E_0150), // dPointResultDateFileFree_c::StateID_Initial
@@ -751,7 +751,7 @@ pub unsafe fn fn_8063af10() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8063b250(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_point_result_free_state_8063b250(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

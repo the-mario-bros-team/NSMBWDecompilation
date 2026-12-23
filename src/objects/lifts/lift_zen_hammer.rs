@@ -35,7 +35,7 @@ use crate::game::layouts::{DaLiftZenHammer};
 ///
 /// # Confidence
 /// high - both strings and the bind sequence are explicit.
-pub unsafe fn fn_806e4540(actor: usize) {
+pub unsafe fn load_lift_zen_hammer_model_806e4540(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3EC,
@@ -95,7 +95,7 @@ pub unsafe fn fn_806e4540(actor: usize) {
 ///
 /// # Confidence
 /// high - every offset, the vtable and both descriptors are literal; the class
-/// identity is `// inferred:` from the loader [`fn_806e4540`] that fills the
+/// identity is `// inferred:` from the loader [`load_lift_zen_hammer_model_806e4540`] that fills the
 /// same `+0x3EC`/`+0x408`/`+0x40C` triple.
 pub unsafe fn class_init_806e44b0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5E0) as usize;
@@ -127,7 +127,7 @@ pub unsafe fn class_init_806e44b0() -> usize {
 ///
 /// # Arguments
 /// * `this` - live `lift_zen_kaiten_kanaami` actor (base fields shared with
-///   [`fn_806687a0`]'s family).
+///   [`bind_elevator_variant_806687a0`]'s family).
 ///
 /// # Returns
 /// `1`, the C's constant.
@@ -143,7 +143,7 @@ pub unsafe fn class_init_806e44b0() -> usize {
 /// # Confidence
 /// medium - the stores, the table words and the call shapes are literal; the
 /// model call is printed without arguments, so passing `this` is `// inferred:`.
-pub unsafe fn fn_806e4670(this: usize) -> u32 {
+pub unsafe fn setup_lift_zen_hammer_806e4670(this: usize) -> u32 {
     let shared_318 = platform::read_u32(crate::platform::rel(0x807C_BC68));
     let shared_31c = platform::read_u32(crate::platform::rel(0x807C_BC6C));
     DActor::at(this).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BC60))));
@@ -180,7 +180,7 @@ pub unsafe fn fn_806e4670(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both release calls and the free are literal.
-pub unsafe fn fn_806e46e0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_zen_hammer_806e46e0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x418, 0x8007_F810, 0xE4, 2);
         abi_call2!(0x8016_A340, this + 0x40C, 0xFFFF_FFFF);

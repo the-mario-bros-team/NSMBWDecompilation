@@ -19095,7 +19095,7 @@ pub unsafe fn rest_gpr_27(frame: usize) -> [u32; 5] {
 ///
 /// # Confidence
 /// high - both immediates, the three loads and the three stores are literal.
-pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
+pub unsafe fn set_effect_param_vector_68_802dc310(object: usize, source: usize, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0008_0000, mode);
     let x = platform::read_f32(source);
@@ -19120,7 +19120,7 @@ pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
 /// - Table: reached as slot 26 of `0x803507B8` through that thunk
 ///   (`0x80350828`, also `0x80308AF0`, `0x80310F48`, `0x80329868`,
 ///   `0x8032990C`, `0x803299C8`, `0x80329A90`).
-/// - Observed: identical to [`fn_802dc310`] with `lis r4,0x10`
+/// - Observed: identical to [`set_effect_param_vector_68_802dc310`] with `lis r4,0x10`
 ///   (`mask = 0x00100000`) and the stores at `0x74`/`0x78`/`0x7C`.
 ///
 /// # Arguments
@@ -19139,9 +19139,9 @@ pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
 /// writable.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_802dc310`], only the mask and the offsets
+/// high - identical shape to [`set_effect_param_vector_68_802dc310`], only the mask and the offsets
 /// differ.
-pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
+pub unsafe fn set_effect_param_vector_74_802dc380(object: usize, source: usize, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0010_0000, mode);
     let x = platform::read_f32(source);
@@ -19166,7 +19166,7 @@ pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
 /// - Table: reached as slot 28 of `0x803507B8` through that thunk
 ///   (`0x80350830`, also `0x80308AF8`, `0x80310F50`, `0x80329870`,
 ///   `0x80329914`, `0x803299D0`, `0x80329A98`).
-/// - Observed: identical to [`fn_802dc310`] with `lis r4,0x4000`
+/// - Observed: identical to [`set_effect_param_vector_68_802dc310`] with `lis r4,0x4000`
 ///   (`mask = 0x40000000`) and the stores at `0x8C`/`0x90`/`0x94` (the block
 ///   exposed by [`egg_ex_effect_param_get_local_scale`]).
 ///
@@ -19186,9 +19186,9 @@ pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
 /// writable.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_802dc310`], only the mask and the offsets
+/// high - identical shape to [`set_effect_param_vector_68_802dc310`], only the mask and the offsets
 /// differ.
-pub unsafe fn fn_802dc490(object: usize, source: usize, mode: u32) {
+pub unsafe fn set_effect_param_vector_8c_802dc490(object: usize, source: usize, mode: u32) {
     let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x4000_0000, mode);
     let x = platform::read_f32(source);

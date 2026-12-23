@@ -38,7 +38,7 @@ use crate::game::layouts::{DaMiniGameBalloonStickEntry};
 ///
 /// # Confidence
 /// high - both pane names and the selector are explicit.
-pub unsafe fn fn_806f7690(actor: usize) {
+pub unsafe fn load_balloon_stick_model_806f7690(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x590,
@@ -105,7 +105,7 @@ pub unsafe fn fn_806f7690(actor: usize) {
 /// medium - the compare and both virtuals are literal; the frame identity of
 /// `0x8016A5D0` is `// inferred:` from the identical frame compare at
 /// `0x80744C50` in this file.
-pub unsafe fn fn_806f7940(actor: usize) -> u32 {
+pub unsafe fn rearm_movers_806f7940(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DaMiniGameBalloonStick::at(actor).unk_5a4() != current {
         vmethod0(actor + DaMiniGameBalloonStick::OFFSET_UNK_5F0, 0x10);
@@ -140,7 +140,7 @@ pub unsafe fn fn_806f7940(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the table index, the two mover calls and the store are literal.
-pub unsafe fn fn_806f7a40(actor: usize) {
+pub unsafe fn sync_mover_position_806f7a40(actor: usize) {
     // observed: Ghidra sizes the scratch value as two words; the NW4R
     // translation call reads a VEC3, so three words are reserved here.
     let mut position = crate::platform::GuestLocal::new( [
@@ -165,7 +165,7 @@ pub unsafe fn fn_806f7a40(actor: usize) {
 /// Reads the mover position back into the actor's offset fields.
 ///
 /// Invalidates the `+0x628` mover, copies its translation into `+0xAC`/`+0xB0`
-/// and stops there; the pair [`fn_806f7a40`] performs the opposite direction.
+/// and stops there; the pair [`sync_mover_position_806f7a40`] performs the opposite direction.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F7AB0` at `0x806F7AB0` (84 bytes)
@@ -186,7 +186,7 @@ pub unsafe fn fn_806f7a40(actor: usize) {
 ///
 /// # Confidence
 /// high - the two mover calls and both stores are literal.
-pub unsafe fn fn_806f7ab0(actor: usize) {
+pub unsafe fn read_mover_position_806f7ab0(actor: usize) {
     abi_call1!(0x800C_1230, actor + 0x628);
     // observed: three words reserved for the VEC3 the getter writes.
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -356,7 +356,7 @@ pub unsafe fn execute_state_move_806f7bb0(this: usize) {
 /// the raw words and the image. `0x8042BB08`/`0x8042BB0C` are `main.dol` floats
 /// so they stay runtime reads; the export's four extra stack stores at
 /// `r1+8..r1+0x14` are dead and omitted.
-pub unsafe fn fn_806f7500(this: usize) -> u32 {
+pub unsafe fn init_balloon_stick_806f7500(this: usize) -> u32 {
     let flags = crate::game::layouts::FBase::at(this as usize).params();
     crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).set_unk_574((flags >> 4) & 1);
 
@@ -494,7 +494,7 @@ pub unsafe fn da_mini_game_balloon_stick_c(actor: usize) -> usize {
 /// # Confidence
 /// high - every load, call and offset is literal; the C's `(double)` casts come
 /// from the unprototyped callee, the raw words use `lfs` (single precision).
-pub unsafe fn fn_806f7830(this: usize) {
+pub unsafe fn rebuild_balloon_stick_transform_806f7830(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
@@ -557,7 +557,7 @@ pub unsafe fn fn_806f7830(this: usize) {
 ///
 /// # Confidence
 /// high - the selector and both calls are explicit.
-pub unsafe fn fn_806f80d0(actor: usize) {
+pub unsafe fn resolve_pole_end_marker_806f80d0(actor: usize) {
     let marker = if DaMiniGameBalloonStick::at(actor).unk_574() != 0 {
         crate::platform::rel(0x8080_2078u32)
     } else {
@@ -692,7 +692,7 @@ pub unsafe fn fn_806f8a40(first: usize, second: usize) {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806f8780() -> u32 {
+pub unsafe fn return_data_80357bf4_806f8780() -> u32 {
     0x8035_7BF4
 }
 
@@ -726,8 +726,8 @@ pub unsafe fn fn_806f8780() -> u32 {
 /// # Confidence
 /// high - all five factory arguments, both offsets and both branches are
 /// literal; `0x8016F130` is the transform copy already used by
-/// [`fn_806f80d0`] with the same `+0x538`/`+0x52C` pair.
-pub unsafe fn fn_806f8050(this: usize) -> u32 {
+/// [`resolve_pole_end_marker_806f80d0`] with the same `+0x538`/`+0x52C` pair.
+pub unsafe fn spawn_child_actor_806f8050(this: usize) -> u32 {
     abi_call2!(0x8016_F130, this + 0x538, this + DaMiniGameBalloonStick::OFFSET_UNK_52C);
 
     let created = abi_call5!(
@@ -751,7 +751,7 @@ pub unsafe fn fn_806f8050(this: usize) -> u32 {
 
 /// Destroys one lift state object.
 ///
-/// The non-deleting twin of [`fn_806e9ac0`]: one null guard wraps the whole
+/// The non-deleting twin of [`delete_block_state_806e9ac0`]: one null guard wraps the whole
 /// body, then `0x8015F800(object, 0)` and the optional `0x802B9280` release.
 ///
 /// # Original
@@ -822,7 +822,7 @@ pub unsafe fn fn_806f8720(state: usize, free: i32) -> usize {
 
 /// Compares the object's own name against `name` after the first `':'`.
 ///
-/// Byte-for-byte the same body as [`fn_806f6120`]: both strings are scanned for
+/// Byte-for-byte the same body as [`compare_object_name_suffix_806f6120`]: both strings are scanned for
 /// `':'` through `0x802E1C40`, the object's name comes from virtual slot
 /// `+0x20`, and the tails are compared with `0x802E1AB4`.
 ///
@@ -847,7 +847,7 @@ pub unsafe fn fn_806f8720(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the instruction stream is identical to `0x806F6120`.
-pub unsafe fn fn_806f8950(object: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_suffix_806f8950(object: usize, name: usize) -> bool {
     let mut wanted = name;
     let separator = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if separator != 0 {
@@ -886,7 +886,7 @@ pub unsafe fn fn_806f8950(object: usize, name: usize) -> bool {
 /// high - both arms and all six float expressions are literal. The raw `beq`
 /// at `0x806F_818C` jumps to the subtract arm, so the C's two arms are swapped
 /// relative to the encoding; this body follows the encoding.
-pub unsafe fn fn_806f8160(this: usize) {
+pub unsafe fn mirror_target_transform_806f8160(this: usize) {
     let target = abi_call1!(0x8016_2D00, crate::game::layouts::DaMiniGameBalloonStick::at(this as usize).unk_568()) as usize;
     if target == 0 {
         return;
@@ -938,7 +938,7 @@ pub unsafe fn fn_806f8160(this: usize) {
 /// # Confidence
 /// high - the five unrolled probes, the `slot +0x0C` dispatch and the recursive
 /// tail (`lwz r3,0x30(r31)` before `bl 0x806F_8870`) are literal.
-pub unsafe fn fn_806f8870(this: usize) -> usize {
+pub unsafe fn find_hit_ancestor_806f8870(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5 {
         let child = DaMiniGameBalloonStickCurrent::at(current as usize).unk_30() as usize;
@@ -947,5 +947,5 @@ pub unsafe fn fn_806f8870(this: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || fn_806f8870(current))
+    crate::platform::in_frame(crate::platform::rel(0x806F_8870u32), || find_hit_ancestor_806f8870(current))
 }

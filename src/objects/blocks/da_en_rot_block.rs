@@ -55,8 +55,8 @@ pub unsafe fn da_en_rot_block_c(this: usize) -> usize {
 
 /// Acquires the door/lift target and enters the `daEnRotBlock_c` `Move` state.
 ///
-/// Finds a player through [`fn_80af5e50`], snapshots its position through
-/// [`fn_80af5ee0`], then calls the class vtable slot `+0xD4` with the
+/// Finds a player through [`find_matching_player_entry_80af5e50`], snapshots its position through
+/// [`record_door_target_80af5ee0`], then calls the class vtable slot `+0xD4` with the
 /// `daEnRotBlock_c::StateID_Move` descriptor at `0x80B77BB0`.
 ///
 /// # Original
@@ -69,19 +69,19 @@ pub unsafe fn da_en_rot_block_c(this: usize) -> usize {
 /// * `this` - `daEnRotBlock_c` actor.
 ///
 /// # Side effects
-/// Writes the snapshot fields through [`fn_80af5ee0`] and may switch state.
+/// Writes the snapshot fields through [`record_door_target_80af5ee0`] and may switch state.
 ///
 /// # Safety
 /// `this` must be a live actor with a class vtable at `+0x60`.
 ///
 /// # Confidence
 /// medium - the descriptor identity is established by the state table; the
-/// export prints [`fn_80af5e50`] without an argument, so the receiver is
+/// export prints [`find_matching_player_entry_80af5e50`] without an argument, so the receiver is
 /// passed explicitly here.
 pub unsafe fn execute_state_search_80af5be0(this: usize) {
-    let target = crate::platform::in_frame(crate::platform::rel(0x80AF_5E50u32), || fn_80af5e50(this));
+    let target = crate::platform::in_frame(crate::platform::rel(0x80AF_5E50u32), || find_matching_player_entry_80af5e50(this));
     if target != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80AF_5EE0u32), || fn_80af5ee0(this, target));
+        crate::platform::in_frame(crate::platform::rel(0x80AF_5EE0u32), || record_door_target_80af5ee0(this, target));
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_7BB0));
     }
@@ -276,7 +276,7 @@ pub unsafe fn fn_80af5d90(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two names, the offsets and the five call arguments are literal.
-pub unsafe fn fn_80af5da0(this: usize) {
+pub unsafe fn bind_test_lift_model_80af5da0(this: usize) {
     call5(
         FN_800690C0,
         (this + 0x524) as u32,
@@ -333,7 +333,7 @@ pub unsafe fn fn_80af5da0(this: usize) {
 /// # Confidence
 /// medium - the loop structure is literal; the identities of the two player
 /// tables and of the compared bytes are inferred from the call shape.
-pub unsafe fn fn_80af5e50(this: usize) -> usize {
+pub unsafe fn find_matching_player_entry_80af5e50(this: usize) -> usize {
     let side = DaEnRotBlock::at(this).side();
 
     let mut entry = call2(FN_80162D50, 0x1A3, 0) as usize;
@@ -367,7 +367,7 @@ pub unsafe fn fn_80af5e50(this: usize) -> usize {
 ///
 /// # Arguments
 /// * `this` - door actor; deltas at `+0x644`/`+0x648`.
-/// * `target` - player entry found by [`fn_80af5e50`].
+/// * `target` - player entry found by [`find_matching_player_entry_80af5e50`].
 ///
 /// # Side effects
 /// Writes `+0x640`, `+0x644` and `+0x648`; the sample buffer is stack-local.
@@ -379,7 +379,7 @@ pub unsafe fn fn_80af5e50(this: usize) -> usize {
 /// # Confidence
 /// medium - the arithmetic and the two stores are literal; the direction of
 /// the resulting deltas depends on the unknown `0x8006CED0` transform.
-pub unsafe fn fn_80af5ee0(this: usize, target: usize) {
+pub unsafe fn record_door_target_80af5ee0(this: usize, target: usize) {
     DaEnRotBlock::at(this).set_target_id(ActUnk80af5d70Target::at(target).unk_0());
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -467,7 +467,7 @@ pub unsafe fn fn_80af62e0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the guard, the comma-operator call and the second call are literal.
-pub unsafe fn fn_80af6190(this: u32, count: u32) -> u32 {
+pub unsafe fn delete_rot_block_state_80af6190(this: u32, count: u32) -> u32 {
     if this != 0 {
         call2(FN_8015F800, this, 0);
         if (count as i32) > 0 {

@@ -102,7 +102,7 @@ pub unsafe fn da_en_roulet_block_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80af78a0() -> u32 {
+pub unsafe fn return_data_80377a04_80af78a0() -> u32 {
     0x8037_7A04
 }
 
@@ -710,7 +710,7 @@ pub unsafe fn fn_80af8200(actor: usize) {
 /// `this` must be a live state object when non-zero.
 ///
 /// # Confidence
-/// high - byte-identical to the export of [`fn_80af6190`].
+/// high - byte-identical to the export of [`delete_rot_block_state_80af6190`].
 pub unsafe fn s_f_state_id_da_en_roulet_block_destruct(this: u32, count: u32) -> u32 {
     if this != 0 {
         call2(S_STATE_ID_DT, this, 0);
@@ -744,7 +744,7 @@ pub unsafe fn s_f_state_id_da_en_roulet_block_destruct(this: u32, count: u32) ->
 /// `this` must be a live state object when non-zero.
 ///
 /// # Confidence
-/// high - byte-identical to the export of [`fn_80af6190`]; the 4-byte size
+/// high - byte-identical to the export of [`delete_rot_block_state_80af6190`]; the 4-byte size
 /// difference is alignment padding only.
 pub unsafe fn s_f_state_virtual_id_da_en_roulet_block_destruct(this: u32, count: u32) -> u32 {
     if this != 0 {
@@ -779,7 +779,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_roulet_block_destruct(this: u32, count:
 ///
 /// # Confidence
 /// high - the five unrolled tests and the recursive tail are literal.
-pub unsafe fn fn_80af8800(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_roulet_block_super_id(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5 {
         let node = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -790,7 +790,7 @@ pub unsafe fn fn_80af8800(this: usize) -> usize {
         }
         current = node;
     }
-    platform::in_frame(rel(0x80AF_8800u32), || fn_80af8800(current))
+    platform::in_frame(rel(0x80AF_8800u32), || s_f_state_virtual_id_da_en_roulet_block_super_id(current))
 }
 
 /// Compares the name of an object with a given name, ignoring everything up to the colon in each,

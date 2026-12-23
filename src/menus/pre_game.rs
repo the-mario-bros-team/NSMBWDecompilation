@@ -224,7 +224,7 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
 /// # Confidence
 /// high - the two iterations, the flag addresses and the table strides are
 /// literal.
-pub unsafe fn fn_80c4fdf0(actor: usize) {
+pub unsafe fn mark_pre_game_effect_slots_80c4fdf0(actor: usize) {
     for group in 0..2 {
         let count_offset = group * 8;
         let table_base = group * 0x28;
@@ -354,7 +354,7 @@ pub unsafe fn pre_game_set_player_rest(actor: usize) {
 /// # Confidence
 /// medium - the switch, its fallthrough and all cue numbers are literal; the
 /// meaning of the event byte is inferred from the cue table.
-pub unsafe fn fn_80c4f4b0(manager: usize) {
+pub unsafe fn select_pre_game_attack_cue_80c4f4b0(manager: usize) {
     let pre_game = DPreGame::at(manager);
     let sound = call0_ret(0x800C_DC60);
     let state = platform::read_u32(0x8042_9F7C) as usize;
@@ -485,7 +485,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
 /// # Confidence
 /// medium - the gate chain and the four-slot scan are literal; the slot
 /// objects' class role is inferred.
-pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
+pub unsafe fn check_pre_game_action_ready_80c4fc70(actor: usize) -> u32 {
     let pre_game = DPreGame::at(actor);
     if platform::read_u32(0x8031_5B98) == 1 || (pre_game.unk_2e4() as i32) == 0 {
         return 0;
@@ -562,7 +562,7 @@ pub unsafe fn fn_80c4fc70(actor: usize) -> u32 {
 /// # Confidence
 /// high - all four instructions decode, and both the target and its zero-value
 /// branch are printed by the `main.dol` exports.
-pub unsafe fn fn_80c4fde0(actor: usize) {
+pub unsafe fn reset_pre_game_phase_80c4fde0(actor: usize) {
     let pre_game = DPreGame::at(actor);
     // observed: li r0,0 ; stb r0,0x2E1(r3)
     pre_game.set_unk_2e1(0);
@@ -594,7 +594,7 @@ pub unsafe fn fn_80c4fde0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the scene test and all five stores are literal.
-pub unsafe fn fn_80c50460(actor: usize) {
+pub unsafe fn init_pre_game_phase_timer_80c50460(actor: usize) {
     let pre_game = DPreGame::at(actor);
     if platform::call2(0x800C_9610, actor as u32, 0) == 0 {
         pre_game.set_unk_2f4(0xFFFF_FFFF);
@@ -615,7 +615,7 @@ pub unsafe fn fn_80c50460(actor: usize) {
 /// enabled controller (`0x80354E50..0x80354E5C`) contributes the signed value
 /// at its object's `+0x50`. A negative value returns immediately; otherwise it
 /// is stored to `+0x2F4/+0x2F8/+0x2FC/+0x300` and a value below two sets the
-/// "ready" flag. Ready runs `0x800C92F0(actor, 3, 0)`, [`fn_80c4fdf0`],
+/// "ready" flag. Ready runs `0x800C92F0(actor, 3, 0)`, [`mark_pre_game_effect_slots_80c4fdf0`],
 /// `0x800C9560(actor)`, class slot `+0x10` and stores phase 4; not ready runs
 /// `0x80C4FDE0(actor)` and stores phase 7. The same not-ready path is taken
 /// when either top bit of `0x80429F80` is set.
@@ -640,7 +640,7 @@ pub unsafe fn fn_80c50460(actor: usize) {
 /// # Confidence
 /// high - the guard bits, the early return, the four controller reads and both
 /// phase values are literal.
-pub unsafe fn fn_80c504e0(actor: usize) {
+pub unsafe fn select_pre_game_next_phase_80c504e0(actor: usize) {
     let pre_game = DPreGame::at(actor);
     let input = platform::read_u32(0x8042_9F80);
     if (input & 0x8000_0000) != 0 || (input & 0x4000_0000) != 0 {
@@ -671,7 +671,7 @@ pub unsafe fn fn_80c504e0(actor: usize) {
 
     if ready {
         platform::call3(0x800C_92F0, actor as u32, 3, 0);
-        fn_80c4fdf0(actor);
+        mark_pre_game_effect_slots_80c4fdf0(actor);
         platform::call1(0x800C_9560, actor as u32);
         let vtable = pre_game.unk_8() as usize;
         let function = platform::read_u32(vtable + 0x10) as usize;

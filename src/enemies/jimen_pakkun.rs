@@ -178,7 +178,7 @@ pub unsafe fn fn_80a912e0(state: u32, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - one literal return.
-pub unsafe fn fn_80a91340() -> usize {
+pub unsafe fn return_data_803534ac_80a91340() -> usize {
     0x8035_34AC
 }
 
@@ -200,7 +200,7 @@ pub unsafe fn fn_80a91340() -> usize {
 ///
 /// # Confidence
 /// high - one literal return.
-pub unsafe fn fn_80a91350() -> usize {
+pub unsafe fn return_data_8035346c_80a91350() -> usize {
     0x8035_346C
 }
 

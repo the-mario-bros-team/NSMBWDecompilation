@@ -89,7 +89,7 @@ pub unsafe fn finalize_state_no_disp(actor: usize) {
 /// # Side effects
 /// When the gate is set and neither player input mask overlaps the actor's
 /// masks, switches to `0x8082D310` and returns. Otherwise switches to
-/// `0x8082D390` when [`fn_806cc480`] reports a full load, then runs the
+/// `0x8082D390` when [`count_lift_line_riders_806cc480`] reports a full load, then runs the
 /// `+0x508` virtual `+0x0C`.
 ///
 /// # Safety
@@ -110,7 +110,7 @@ pub unsafe fn execute_state_wait_806cc990(actor: usize) {
             return;
         }
     }
-    if crate::platform::in_frame(crate::platform::rel(0x806C_C480u32), || fn_806cc480(actor)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x806C_C480u32), || count_lift_line_riders_806cc480(actor)) != 0 {
         vmethod1(actor + DaLiftLine::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D390));
     }
     vmethod0(actor + DaLiftLine::OFFSET_UNK_508, 0x0C);
@@ -179,7 +179,7 @@ pub unsafe fn execute_state_move_806cca70(this: usize) {
 
 /// Destroys a game::bases object and optionally frees it.
 ///
-/// Byte-for-byte the same body as [`fn_806cbaf0`]: `0x8015F800(actor, 0)` under
+/// Byte-for-byte the same body as [`destroy_lift_huriko_806cbaf0`]: `0x8015F800(actor, 0)` under
 /// the non-null guard, then `0x802B9280(actor)` while `free > 0`, returning the
 /// pointer.
 ///
@@ -205,7 +205,7 @@ pub unsafe fn execute_state_move_806cca70(this: usize) {
 /// # Confidence
 /// high - the raw words are identical to `0x806CBAF0` apart from the branch
 /// displacements.
-pub unsafe fn fn_806cced0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_line_806cced0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -326,7 +326,7 @@ pub unsafe fn fn_806cc410(actor: usize) -> u32 {
 /// high - the walk is explicit; the instruction stream loads the actor into
 /// `r3` before `0x8012DBE0` (`0x806CC4A0`) and keeps it for the `+0x6C` virtual,
 /// so the dropped receivers are recovered.
-pub unsafe fn fn_806cc480(actor: usize) -> u32 {
+pub unsafe fn count_lift_line_riders_806cc480(actor: usize) -> u32 {
     let mut count = 0u32;
     let mut node = DaLiftLine::at(actor).unk_518() as usize;
     while node != 0 {
@@ -379,7 +379,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the record fill, the id selection and both call sites are literal;
 /// the singletons' roles and effect ids are inferred.
-pub unsafe fn fn_806cc620(this: usize, position: *const f32) {
+pub unsafe fn emit_lift_line_effect_806cc620(this: usize, position: *const f32) {
     let fill = platform::read_f32(crate::platform::rel(0x807C_B328));
     let mut record = crate::platform::GuestLocal::new( [fill; 6]); // observed: six identical float stores
     let key = ((DActor::at(this).layer() as u32) << 16) | 4;
@@ -434,7 +434,7 @@ pub unsafe fn fn_806cc620(this: usize, position: *const f32) {
 ///
 /// # Side effects
 /// Calls `0x800EB930` (five writable stack slots) and up to three
-/// [`fn_806cc620`] panel stamps.
+/// [`emit_lift_line_effect_806cc620`] panel stamps.
 ///
 /// # Safety
 /// `this` must be live and the global scene at `0x80429DD0` must be loaded.
@@ -447,7 +447,7 @@ pub unsafe fn fn_806cc620(this: usize, position: *const f32) {
 /// `min <= h < max` (`0x806CC7B4`..`0x806CC7E8`); `0x807CB32C = 6500.0`,
 /// `0x807CB330 = 56.0`, `0x807CB334 = 112.0`, and the second stamp restores
 /// `x - 56.0 + 112.0`.
-pub unsafe fn fn_806cc6f0(this: usize) {
+pub unsafe fn stamp_lift_line_hit_panel_806cc6f0(this: usize) {
     let mut point = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
@@ -488,12 +488,12 @@ pub unsafe fn fn_806cc6f0(this: usize) {
                 *height,
                 platform::read_f32(crate::platform::rel(0x807C_B32C)),
             ]);
-            crate::platform::in_frame(crate::platform::rel(0x806C_C620u32), || fn_806cc620(this, panel.as_ptr()));
+            crate::platform::in_frame(crate::platform::rel(0x806C_C620u32), || emit_lift_line_effect_806cc620(this, panel.as_ptr()));
             if DaLiftLine::at(this).unk_66c() > 0xB {
                 panel[0] -= platform::read_f32(crate::platform::rel(0x807C_B330));
-                crate::platform::in_frame(crate::platform::rel(0x806C_C620u32), || fn_806cc620(this, panel.as_ptr()));
+                crate::platform::in_frame(crate::platform::rel(0x806C_C620u32), || emit_lift_line_effect_806cc620(this, panel.as_ptr()));
                 panel[0] += platform::read_f32(crate::platform::rel(0x807C_B334));
-                crate::platform::in_frame(crate::platform::rel(0x806C_C620u32), || fn_806cc620(this, panel.as_ptr()));
+                crate::platform::in_frame(crate::platform::rel(0x806C_C620u32), || emit_lift_line_effect_806cc620(this, panel.as_ptr()));
             }
         }
     }
@@ -525,7 +525,7 @@ pub unsafe fn fn_806cc6f0(this: usize) {
 /// into `0x807CB2F8` (the `rlwinm` pair at `0x806CC55C`/`0x806CC568` was
 /// re-derived), and the arc keys are `span * 0.5 - 8.0` and `8.0 - span * 0.5`
 /// with the second component `0.0`.
-pub unsafe fn fn_806cc530(this: usize) {
+pub unsafe fn drive_lift_line_arc_animation_806cc530(this: usize) {
     let selector = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let index = (((selector >> 16) & 1) * 0x18 + ((selector >> 24) & 0xF) * 4) as usize;
 

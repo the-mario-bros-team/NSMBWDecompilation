@@ -372,7 +372,7 @@ pub unsafe fn da_en_boss_wendy_initialize_state_shell_atk_st(this: usize) {
 ///
 /// # Confidence
 /// medium - strings and call sequence exact; field roles inferred.
-pub unsafe fn fn_80c4aad0(this: usize) {
+pub unsafe fn load_wendy_body_80c4aad0(this: usize) {
     let a = this as u32;
     let handle = platform::call3(
         0x800D_F180,
@@ -502,7 +502,7 @@ pub unsafe fn fn_80c4aad0(this: usize) {
 ///
 /// # Confidence
 /// medium - stores and calls are exact; field roles are inferred.
-pub unsafe fn fn_80c4a940(actor: usize) -> u32 {
+pub unsafe fn init_wendy_actor_80c4a940(actor: usize) -> u32 {
     platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossWendy::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8F74));
@@ -631,7 +631,7 @@ pub unsafe fn da_en_boss_wendy_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the slot, the clear call and the return value are literal.
-pub unsafe fn fn_80c4aca0(actor: usize) -> u32 {
+pub unsafe fn step_and_clear_actor_80c4aca0(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
     platform::call2(0x8006_4F50, actor as u32, 0);
     1
@@ -661,7 +661,7 @@ pub unsafe fn fn_80c4aca0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the `+0x534` field and the three-object threshold are exact; their
 /// gameplay meaning is inferred.
-pub unsafe fn fn_80c4b0e0() -> usize {
+pub unsafe fn find_lowest_0x107_object_80c4b0e0() -> usize {
     let mut current = 0u32;
     let mut best = 0usize;
     let mut best_value = 0xFFFF_FFFFu32;
@@ -707,7 +707,7 @@ pub unsafe fn fn_80c4b0e0() -> usize {
 /// spawn failed.
 ///
 /// # Side effects
-/// Calls `0x806B7690` when [`fn_80c4b0e0`] found a target, selects subtype
+/// Calls `0x806B7690` when [`find_lowest_0x107_object_80c4b0e0`] found a target, selects subtype
 /// `0x107` for side byte zero and `0x105` otherwise, and spawns type `0x107`
 /// at the actor position.
 ///
@@ -717,8 +717,8 @@ pub unsafe fn fn_80c4b0e0() -> usize {
 /// # Confidence
 /// medium - the export drops the argument to `0x806B7690`; the translation
 /// passes the selected object, by convention.
-pub unsafe fn fn_80c4b230(actor: usize) -> u32 {
-    let target = platform::in_frame(crate::platform::rel(0x80C4_B0E0u32), || fn_80c4b0e0());
+pub unsafe fn spawn_helper_object_80c4b230(actor: usize) -> u32 {
+    let target = platform::in_frame(crate::platform::rel(0x80C4_B0E0u32), || find_lowest_0x107_object_80c4b0e0());
     if target != 0 {
         // unknown: 0x806B7690 takes no printed argument; the selected object
         // is passed here because the surrounding code only uses it for this
@@ -775,7 +775,7 @@ pub unsafe fn fn_80c4b230(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the effect-child role is inferred; the clamp, the constant and the
 /// call arguments are exact.
-pub unsafe fn fn_80c4b5b0(actor: usize) {
+pub unsafe fn emit_splash_at_actor_80c4b5b0(actor: usize) {
     let child = DEnTorideKokoopa::at(actor).effect_names() as usize;
     if platform::read_u32(child + 8) != 0 {
         let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -823,7 +823,7 @@ pub unsafe fn fn_80c4b5b0(actor: usize) {
 /// # Confidence
 /// medium - `0x800A9EC0` is unnamed; the point layout, the subtraction and the
 /// one-way clamp are exact.
-pub unsafe fn fn_80c4b700(actor: usize) {
+pub unsafe fn lift_actor_to_model_y_80c4b700(actor: usize) {
     platform::call1(0x800A_9EC0, actor as u32);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -846,7 +846,7 @@ pub unsafe fn fn_80c4b700(actor: usize) {
 ///
 /// The export prints the list probe with only the type and prints the recursive
 /// call with two arguments. `// inferred:` from the sibling
-/// [`fn_80c4b0e0`] the probe is `0x80162D50(type, previous)`, so the walk is
+/// [`find_lowest_0x107_object_80c4b0e0`] the probe is `0x80162D50(type, previous)`, so the walk is
 /// expressed as a loop with the found object as the next cursor.
 ///
 /// # Original
@@ -867,7 +867,7 @@ pub unsafe fn fn_80c4b700(actor: usize) {
 /// medium - the notification and the descriptor are exact; the second probe
 /// argument is reconstructed from the sibling walker because the export drops
 /// it.
-pub unsafe fn fn_80c4b870(mut previous: usize) {
+pub unsafe fn send_event_to_0x107_objects_80c4b870(mut previous: usize) {
     loop {
         let object = platform::call2(0x8016_2D50, 0x107, previous as u32) as usize;
         if object == 0 {
@@ -889,7 +889,7 @@ pub unsafe fn fn_80c4b870(mut previous: usize) {
 
 /// Returns the opaque Wendy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoFall` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -909,13 +909,13 @@ pub unsafe fn fn_80c4b870(mut previous: usize) {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a8f0() -> u32 {
+pub unsafe fn return_data_80377a04_80c4a8f0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Wendy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoFallEd` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -935,13 +935,13 @@ pub unsafe fn fn_80c4a8f0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a900() -> u32 {
+pub unsafe fn return_data_80377a04_80c4a900() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Wendy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoEscape_Ready` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -961,13 +961,13 @@ pub unsafe fn fn_80c4a900() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a910() -> u32 {
+pub unsafe fn return_data_80377a04_80c4a910() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Wendy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoEscape_Jump` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -987,13 +987,13 @@ pub unsafe fn fn_80c4a910() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a920() -> u32 {
+pub unsafe fn return_data_80377a04_80c4a920() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Wendy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_ShellAtk_Ed` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1013,7 +1013,7 @@ pub unsafe fn fn_80c4a920() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4a930() -> u32 {
+pub unsafe fn return_data_80377a04_80c4a930() -> u32 {
     0x8037_7A04
 }
 
@@ -1039,7 +1039,7 @@ pub unsafe fn fn_80c4a930() -> u32 {
 ///
 /// # Confidence
 /// high - seventeen complete blocks plus exact table data.
-pub unsafe fn fn_80c4e010() {
+pub unsafe fn register_wendy_states_80c4e010() {
     // observed: eight static table words written before registration; role unknown.
     platform::write_u32(crate::platform::rel(0x80C6A75C), platform::read_u32(crate::platform::rel(0x80C58F74usize)));
     platform::write_u32(crate::platform::rel(0x80C6A760), platform::read_u32(crate::platform::rel(0x80C58FE8usize)));
@@ -1135,20 +1135,20 @@ pub unsafe fn fn_80c4e010() {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same base teardown and release calls as [`fn_80c046d0`].
+/// Same base teardown and release calls as [`clear_state_object_80c046d0`].
 ///
 /// # Safety
 /// `this` must be null or a valid state object.
 ///
 /// # Confidence
 /// high - identical body; the role comes from the Wendy registrar.
-pub unsafe fn fn_80c4efa0(this: usize, free_it: i32) -> usize {
-    fn_80c046d0(this, free_it)
+pub unsafe fn forward_80c4efa0(this: usize, free_it: i32) -> usize {
+    clear_state_object_80c046d0(this, free_it)
 }
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1168,8 +1168,8 @@ pub unsafe fn fn_80c4efa0(this: usize, free_it: i32) -> usize {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c4f1a0(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn find_pending_chain_node_80c4f1a0(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -1182,13 +1182,13 @@ pub unsafe fn fn_80c4f1a0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_F1A0u32), || fn_80c4f1a0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_F1A0u32), || find_pending_chain_node_80c4f1a0(platform::read_u32(current + 0x30) as usize))
     }
 }
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// Same shape as [`fn_80c18470`].
+/// Same shape as [`compare_name_suffix_80c18470`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1196,9 +1196,9 @@ pub unsafe fn fn_80c4f1a0(node: usize) -> usize {
 /// `work/ghidra/rel-d_en_bossNP/export/80c4f280_FUN_80c4f280.c`.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80c37b90`] after relocation; the two string
+/// medium - byte-identical to [`compare_name_suffix_80c37b90`] after relocation; the two string
 /// helpers are named from their calling shape only.
-pub unsafe fn fn_80c4f280(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c4f280(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1225,7 +1225,7 @@ pub unsafe fn fn_80c4f280(object: usize, name: usize) -> bool {
 
 /// Returns the opaque Wendy state id `0x80358584`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_ShellAtk` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1245,13 +1245,13 @@ pub unsafe fn fn_80c4f280(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f000() -> u32 {
+pub unsafe fn return_data_80358584_80c4f000() -> u32 {
     0x8035_8584
 }
 
 /// Returns the opaque Wendy state id `0x80358544`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_ShellAtk_St` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1271,13 +1271,13 @@ pub unsafe fn fn_80c4f000() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f010() -> u32 {
+pub unsafe fn return_data_80358544_80c4f010() -> u32 {
     0x8035_8544
 }
 
 /// Returns the opaque Wendy state id `0x80358804`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoEscape_St` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -1297,13 +1297,13 @@ pub unsafe fn fn_80c4f010() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f020() -> u32 {
+pub unsafe fn return_data_80358804_80c4f020() -> u32 {
     0x8035_8804
 }
 
 /// Returns the opaque Wendy state id `0x803587C4`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoIkaku_Wait` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -1323,13 +1323,13 @@ pub unsafe fn fn_80c4f020() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f030() -> u32 {
+pub unsafe fn return_data_803587c4_80c4f030() -> u32 {
     0x8035_87C4
 }
 
 /// Returns the opaque Wendy state id `0x80358784`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoIkaku` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1349,13 +1349,13 @@ pub unsafe fn fn_80c4f030() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f040() -> u32 {
+pub unsafe fn return_data_80358784_80c4f040() -> u32 {
     0x8035_8784
 }
 
 /// Returns the opaque Wendy state id `0x80358744`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoAwake_Wait` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -1375,13 +1375,13 @@ pub unsafe fn fn_80c4f040() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f050() -> u32 {
+pub unsafe fn return_data_80358744_80c4f050() -> u32 {
     0x8035_8744
 }
 
 /// Returns the opaque Wendy state id `0x80358704`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DemoAwake` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1401,13 +1401,13 @@ pub unsafe fn fn_80c4f050() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f060() -> u32 {
+pub unsafe fn return_data_80358704_80c4f060() -> u32 {
     0x8035_8704
 }
 
 /// Returns the opaque Wendy state id `0x80358204`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_BigJump` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1427,13 +1427,13 @@ pub unsafe fn fn_80c4f060() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f070() -> u32 {
+pub unsafe fn return_data_80358204_80c4f070() -> u32 {
     0x8035_8204
 }
 
 /// Returns the opaque Wendy state id `0x80358184`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_Jump` and stores the result in that
 /// state's `+0x30` word.
 ///
@@ -1453,13 +1453,13 @@ pub unsafe fn fn_80c4f070() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f080() -> u32 {
+pub unsafe fn return_data_80358184_80c4f080() -> u32 {
     0x8035_8184
 }
 
 /// Returns the opaque Wendy state id `0x80358344`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_Attack` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1479,13 +1479,13 @@ pub unsafe fn fn_80c4f080() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f090() -> u32 {
+pub unsafe fn return_data_80358344_80c4f090() -> u32 {
     0x8035_8344
 }
 
 /// Returns the opaque Wendy state id `0x803585C4`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_ShellOut` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1505,13 +1505,13 @@ pub unsafe fn fn_80c4f090() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f0a0() -> u32 {
+pub unsafe fn return_data_803585c4_80c4f0a0() -> u32 {
     0x8035_85C4
 }
 
 /// Returns the opaque Wendy state id `0x803576F4`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c4e010`] calls it once while
+/// `// inferred:` state-id factory. [`register_wendy_states_80c4e010`] calls it once while
 /// registering `daEnBossWendy_c::StateID_DieFumi` and stores the result in
 /// that state's `+0x30` word. The state name is passed to `0x8015F7C0` as
 /// `0x80C6B623 + 1`; byte `0x80C6B623` is a stray backtick, so the readable
@@ -1533,7 +1533,7 @@ pub unsafe fn fn_80c4f0a0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c4f0b0() -> u32 {
+pub unsafe fn return_data_803576f4_80c4f0b0() -> u32 {
     0x8035_76F4
 }
 

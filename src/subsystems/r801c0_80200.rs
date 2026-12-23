@@ -59,7 +59,7 @@ use crate::platform::{self, read_u8, read_u16, read_u32, write_f32, write_u8, wr
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_801cad20() {}
+pub unsafe fn noop_801cad20() {}
 
 // ---------------------------------------------------------------------------
 // 0x801D5500 - empty leaf (pointer table)
@@ -85,7 +85,7 @@ pub unsafe fn fn_801cad20() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_801d5500() {}
+pub unsafe fn noop_801d5500() {}
 
 
 // ===========================================================================
@@ -319,7 +319,7 @@ pub unsafe fn fn_801d0f20() {
 /// # Confidence
 /// high - all three field offsets, both flag bits and the comparisons are
 /// literal (`cmpl` makes them unsigned).
-pub unsafe fn fn_801d50b0(this: u32, offset: u32, count: u32) -> u32 {
+pub unsafe fn reserve_buffer_range_801d50b0(this: u32, offset: u32, count: u32) -> u32 {
     let obj801d50b0 = Obj801d50b0::at(this as usize);
     let mut size = count;
     if size == 0 {
@@ -477,7 +477,7 @@ pub unsafe fn fn_801d9d20(this: u32, arg: u32) -> u32 {
 /// # Confidence
 /// high - the conversion idiom, square root call, constants (`0.0` at
 /// `0x8042E348`, bias at `0x8042E368`) and all three arms are literal.
-pub unsafe fn fn_801ec770(out: u32, a: u32, b: u32, c: u32, d: u32) {
+pub unsafe fn normalize_clamped_vector2_801ec770(out: u32, a: u32, b: u32, c: u32, d: u32) {
     let bias = f64::from_bits(0x4330_0000_8000_0000);
     let convert = |value: u32| {
         platform::fsubs(
@@ -611,7 +611,7 @@ pub unsafe fn fn_801f3980() -> u32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_801cda00() {}
+pub unsafe fn noop_801cda00() {}
 
 // ---------------------------------------------------------------------------
 // 0x801D552C - empty unreferenced leaf
@@ -638,7 +638,7 @@ pub unsafe fn fn_801cda00() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by a new function prologue.
-pub unsafe fn fn_801d552c() {}
+pub unsafe fn noop_801d552c() {}
 
 // ---------------------------------------------------------------------------
 // 0x801CFA4C - empty unreferenced leaf
@@ -665,7 +665,7 @@ pub unsafe fn fn_801d552c() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by an unconditional
 /// tail branch so there is no fall-through from the neighbour.
-pub unsafe fn fn_801cfa4c() {}
+pub unsafe fn noop_801cfa4c() {}
 
 // ---------------------------------------------------------------------------
 // 0x801E0E30 - empty unreferenced leaf
@@ -692,7 +692,7 @@ pub unsafe fn fn_801cfa4c() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_801e0e30() {}
+pub unsafe fn noop_801e0e30() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F5250 - empty unreferenced leaf
@@ -719,7 +719,7 @@ pub unsafe fn fn_801e0e30() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_801f5250() {}
+pub unsafe fn noop_801f5250() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F6A38 - empty unreferenced leaf
@@ -746,7 +746,7 @@ pub unsafe fn fn_801f5250() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_801f6a38() {}
+pub unsafe fn noop_801f6a38() {}
 
 // ===========================================================================
 // Lane P95 (deferred slice `work/phase15/deferred/d06.tsv`) - 0x801FEEC0
@@ -893,7 +893,7 @@ pub unsafe fn fn_801feec0(this: u32, record: u32) {
 ///
 /// # Confidence
 /// high - the six instructions are literal.
-pub unsafe fn fn_801c46e4(_this: usize, _unused: usize, word_a: usize, word_b: usize, byte_c: usize) {
+pub unsafe fn write_default_flags_801c46e4(_this: usize, _unused: usize, word_a: usize, word_b: usize, byte_c: usize) {
     crate::platform::write_u32(word_a, 1);
     crate::platform::write_u32(word_b, 0);
     crate::platform::write_u8(byte_c, 0);
@@ -910,7 +910,7 @@ pub unsafe fn fn_801c46e4(_this: usize, _unused: usize, word_a: usize, word_b: u
 /// nothing; all three outputs are `r5`/`r6`/`r7`.
 /// # Confidence
 /// high - every mask, store and compare is literal.
-pub unsafe fn fn_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, out3: usize) {
+pub unsafe fn decode_bit_fields_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, out3: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     let w = obj801c44f8.unk_1c();
     let mut first = (w >> 8) & 1;
@@ -948,14 +948,14 @@ pub unsafe fn fn_801c44f8(this: usize, _unused: u32, out1: usize, out2: usize, o
 ///
 /// # Confidence
 /// high - the two rotations and the zero byte are literal.
-pub unsafe fn fn_801c455c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c455c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_1c() >> 13) & 0x1);
     write_u32(second, (obj801c44f8.unk_1c() >> 14) & 0x7);
     write_u8(third, (0) as u8);
 }
 
-/// Bit-field sibling of [`fn_801c455c`] shifted up by four bits: bit 17 and the
+/// Bit-field sibling of [`extract_bitfield_801c455c`] shifted up by four bits: bit 17 and the
 /// 3-bit code at bits 18-20.
 ///
 /// # Original (untabled)
@@ -966,8 +966,8 @@ pub unsafe fn fn_801c455c(this: usize, _unused: usize, first: usize, second: usi
 /// Nothing.
 ///
 /// # Confidence
-/// high - same shape as [`fn_801c455c`].
-pub unsafe fn fn_801c4580(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+/// high - same shape as [`extract_bitfield_801c455c`].
+pub unsafe fn extract_bitfield_801c4580(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_1c() >> 17) & 0x1);
     write_u32(second, (obj801c44f8.unk_1c() >> 18) & 0x7);
@@ -987,7 +987,7 @@ pub unsafe fn fn_801c4580(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c45a4(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c45a4(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_1c() >> 21) & 0x1);
     write_u32(second, (obj801c44f8.unk_1c() >> 22) & 0x7);
@@ -1006,7 +1006,7 @@ pub unsafe fn fn_801c45a4(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - `SH=0` masks the low bit directly.
-pub unsafe fn fn_801c45cc(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c45cc(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, obj801c44f8.unk_3c() & 0x1);
     write_u32(second, (obj801c44f8.unk_3c() >> 1) & 0x7);
@@ -1025,7 +1025,7 @@ pub unsafe fn fn_801c45cc(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c45f4(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c45f4(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_3c() >> 9) & 0x1);
     write_u32(second, (obj801c44f8.unk_3c() >> 10) & 0x7);
@@ -1044,7 +1044,7 @@ pub unsafe fn fn_801c45f4(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c461c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c461c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_3c() >> 18) & 0x1);
     write_u32(second, (obj801c44f8.unk_3c() >> 19) & 0x7);
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_801c461c(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - the field change at the third read is explicit.
-pub unsafe fn fn_801c4644(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c4644(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_3c() >> 27) & 0x1);
     write_u32(second, (obj801c44f8.unk_3c() >> 28) & 0x7);
@@ -1083,7 +1083,7 @@ pub unsafe fn fn_801c4644(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c466c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c466c(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_5c() >> 5) & 0x1);
     write_u32(second, (obj801c44f8.unk_5c() >> 6) & 0x7);
@@ -1102,7 +1102,7 @@ pub unsafe fn fn_801c466c(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c4694(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c4694(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_5c() >> 14) & 0x1);
     write_u32(second, (obj801c44f8.unk_5c() >> 15) & 0x7);
@@ -1121,7 +1121,7 @@ pub unsafe fn fn_801c4694(this: usize, _unused: usize, first: usize, second: usi
 ///
 /// # Confidence
 /// high - the three rotations are literal.
-pub unsafe fn fn_801c46bc(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
+pub unsafe fn extract_bitfield_801c46bc(this: usize, _unused: usize, first: usize, second: usize, third: usize) {
     let obj801c44f8 = Obj801c44f8::at(this);
     write_u32(first, (obj801c44f8.unk_5c() >> 23) & 0x1);
     write_u32(second, (obj801c44f8.unk_5c() >> 24) & 0x7);
@@ -1205,7 +1205,7 @@ pub unsafe fn fn_801fc038(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one instruction.
-pub unsafe fn fn_801fc2f4() -> u32 {
+pub unsafe fn return_11_801fc2f4() -> u32 {
     11
 }
 
@@ -1229,7 +1229,7 @@ pub unsafe fn fn_801fc2f4() -> u32 {
 /// # Confidence
 /// medium-high - the stores and both branch targets are literal; the record's
 /// role is inferred from the `0x803D1814` block being the boot settings area.
-pub unsafe fn fn_801fc444(this: usize) {
+pub unsafe fn stage_block_fields_801fc444(this: usize) {
     let obj801fc444 = Obj801fc444::at(this);
     if obj801fc444.unk_c() != 0 {
         platform::call1(0x801F_A88C, 0x803D_1868u32);
@@ -1269,7 +1269,7 @@ pub unsafe fn fn_801fde4c(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three argument words and the slot are literal.
-pub unsafe fn fn_801feea4(this: usize) -> u32 {
+pub unsafe fn dispatch_event_code_10_801feea4(this: usize) -> u32 {
     let dispatch = read_u32(0x803D_1948 + 0x224) as usize;
     platform::call3(dispatch, 10, this as u32, 0x803D_1948)
 }
@@ -1579,7 +1579,7 @@ pub unsafe fn fn_801c3fc8(_this: usize, out: usize) {
 /// # Confidence
 /// high - the r13 offset, both halfword stores and the register use are
 /// literal.
-pub unsafe fn fn_801ca624(_param_1: usize, _param_2: usize, param_3: usize) {
+pub unsafe fn set_state_five_801ca624(_param_1: usize, _param_2: usize, param_3: usize) {
     let slot = (crate::engine::globals::SDA_BASE - 0x4DEC) as usize;
     let global = crate::platform::read_u32(slot) as usize;
     let global_view = Obj801ca624::at(global);

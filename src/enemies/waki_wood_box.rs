@@ -124,7 +124,7 @@ pub unsafe fn fn_8074eaf0() {
 /// # Confidence
 /// high - the null test, comma expression and conditional delete are explicit;
 /// the exact semantics of both callees are `// unknown:`.
-pub unsafe fn fn_8074ec30(actor: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_waki_wood_box_destruct(actor: usize, count: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if count > 0 {
@@ -183,7 +183,7 @@ pub unsafe fn fn_8074ec30(actor: usize, count: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074ed50(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_wood_box_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -236,7 +236,7 @@ pub unsafe fn fn_8074ed50(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074ed80(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_wood_box_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

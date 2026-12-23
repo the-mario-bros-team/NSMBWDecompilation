@@ -89,7 +89,7 @@ pub unsafe fn class_init_80b18940() -> usize {
 /// # Confidence
 /// medium - the guard, the table indexes and the packed word are explicit, but
 /// the meaning of the `0x150` counter and of the `2` flag is inferred.
-pub unsafe fn fn_80b189c0(this: usize) {
+pub unsafe fn spawn_dokan_wakidashi_effect_80b189c0(this: usize) {
     let manager = platform::read_u32(DAT_80429F10) as usize;
     if Unk80429F10::at(manager).unk_150() >= 8 {
         return;
@@ -117,7 +117,7 @@ pub unsafe fn fn_80b189c0(this: usize) {
 /// Spawns effect `0x85` beside the actor when fewer than eight entries have
 /// already been spawned by the effect manager.
 ///
-/// This is the second copy of [`fn_80b189c0`]'s shape: a different offset row
+/// This is the second copy of [`spawn_dokan_wakidashi_effect_80b189c0`]'s shape: a different offset row
 /// (`0x80B32388`/`0x80B32398`), a different guard field (`+0x14C`) and a
 /// different packed word (direction byte at bits `0..7` plus `0x10000000`).
 ///
@@ -138,7 +138,7 @@ pub unsafe fn fn_80b189c0(this: usize) {
 /// # Confidence
 /// medium - the guard, the table indexes and the packed word are explicit, but
 /// the meaning of the `0x14C` counter and of the `0x10000000` bit is inferred.
-pub unsafe fn fn_80b18a60(this: usize) {
+pub unsafe fn spawn_dokan_wakidashi_side_effect_80b18a60(this: usize) {
     let manager = platform::read_u32(DAT_80429F10) as usize;
     if Unk80429F10::at(manager).unk_14c() >= 8 {
         return;
@@ -181,8 +181,8 @@ pub unsafe fn fn_80b18a60(this: usize) {
 /// * `this` - actor in the `0x3C0` block.
 ///
 /// # Side effects
-/// Writes `+0x392`, `+0x394`, `+0x3A8`; may call [`fn_80b18a60`] or
-/// [`fn_80b189c0`].
+/// Writes `+0x392`, `+0x394`, `+0x3A8`; may call [`spawn_dokan_wakidashi_side_effect_80b18a60`] or
+/// [`spawn_dokan_wakidashi_effect_80b189c0`].
 ///
 /// # Safety
 /// `this` must be a live actor.
@@ -190,7 +190,7 @@ pub unsafe fn fn_80b18a60(this: usize) {
 /// # Confidence
 /// medium - the countdown and the table indexes are literal; the bit roles are
 /// inferred from their use as mode/variant selectors.
-pub unsafe fn fn_80b18b00(this: usize) {
+pub unsafe fn step_dokan_wakidashi_timer_80b18b00(this: usize) {
     let mut timer = read_i16(this + DActor::OFFSET_UNK_392) - 1;
     platform::write_u16(this + DActor::OFFSET_UNK_392, timer as u16);
     if timer != 0 {
@@ -199,14 +199,14 @@ pub unsafe fn fn_80b18b00(this: usize) {
 
     if (FBase::at(this).params() >> 4) & 1 == 1 {
         platform::write_u16(this + DActor::OFFSET_UNK_392, 0x153);
-        platform::in_frame(crate::platform::rel(0x80B1_8A60u32), || fn_80b18a60(this));
+        platform::in_frame(crate::platform::rel(0x80B1_8A60u32), || spawn_dokan_wakidashi_side_effect_80b18a60(this));
     } else {
         let step = (DaDokanWakidashi::at(this).unk_394().wrapping_add(1)) % 3;
         DaDokanWakidashi::at(this).set_unk_394(step);
         let row = step as usize * 2 + (DaDokanWakidashi::at(this).unk_3ac() & 1) as usize * 6;
         timer = platform::read_u16(crate::platform::rel(DAT_80B323A8) + row) as i16;
         platform::write_u16(this + DActor::OFFSET_UNK_392, timer as u16);
-        platform::in_frame(crate::platform::rel(0x80B1_89C0u32), || fn_80b189c0(this));
+        platform::in_frame(crate::platform::rel(0x80B1_89C0u32), || spawn_dokan_wakidashi_effect_80b189c0(this));
     }
 
     platform::write_u32(this + DaDokanWakidashi::OFFSET_UNK_3A8, DaDokanWakidashi::at(this).unk_3a8().wrapping_add(1) & 0xF);
@@ -236,7 +236,7 @@ pub unsafe fn fn_80b18b00(this: usize) {
 /// high - the branch is literal and the dispatched call now resolves
 /// `this + 0x3B0` and forwards the 20-byte stack record in `r4`; the two
 /// callees' roles are inferred from their use in the wave-47 contact path.
-pub unsafe fn fn_80b18cc0(this: usize) -> u32 {
+pub unsafe fn query_dokan_wakidashi_side_80b18cc0(this: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [0u8; 20]);
     let side = call2(FN_80064740, this as u32, probe.as_mut_ptr() as u32);
     if side == 0 {
@@ -275,7 +275,7 @@ pub unsafe fn fn_80b18cc0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the stores and the inverted test are literal; `0x80B18F20` is not
 /// translated in this pass, so its return convention is inferred.
-pub unsafe fn fn_80b18d90(this: usize) -> u32 {
+pub unsafe fn check_dokan_wakidashi_overlap_80b18d90(this: usize) -> u32 {
     DaDokanWakidashi::at(this).set_unk_398(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B323F0))));
     DaDokanWakidashi::at(this).set_unk_39c(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B323EC))));
     DaDokanWakidashi::at(this).set_unk_3a0(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B323FC))));
@@ -314,7 +314,7 @@ pub unsafe fn fn_80b18d90(this: usize) -> u32 {
 /// literal. **Corrected against the specification:** `0x80B18F58` is
 /// `or r4,r3,r3`, so the recursive call passes the freshly read candidate as
 /// the cursor; the `lis r4,0x80B3` at `0x80B18F4C` is dead.
-pub unsafe fn fn_80b18f20(this: usize, cursor: u32) -> u32 {
+pub unsafe fn scan_dokan_wakidashi_boxes_80b18f20(this: usize, cursor: u32) -> u32 {
     let probe = call2(W134_FN_80162D50, 0x19B, cursor) as usize;
     if probe == 0 {
         return 0;
@@ -332,7 +332,7 @@ pub unsafe fn fn_80b18f20(this: usize, cursor: u32) -> u32 {
     let tminy = DBaseActor::at(this).pos().y() + DaDokanWakidashi::at(this).unk_39c();
 
     if pmaxx < tminx || tmaxx < pminx || pmaxy < tmaxy || tminy < pcy {
-        return platform::in_frame(crate::platform::rel(0x80B1_8F20u32), || fn_80b18f20(this, probe as u32));
+        return platform::in_frame(crate::platform::rel(0x80B1_8F20u32), || scan_dokan_wakidashi_boxes_80b18f20(this, probe as u32));
     }
     1
 }

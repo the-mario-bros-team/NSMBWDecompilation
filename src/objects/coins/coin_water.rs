@@ -111,7 +111,7 @@ pub unsafe fn class_init_80a45c30() -> usize {
 ///
 /// # Confidence
 /// high - both call shapes and all three constants are literal.
-pub unsafe fn fn_80a46090(this: usize) {
+pub unsafe fn commit_water_coin_matrix_80a46090(this: usize) {
     call4_f64x3(
         EN59_FN_800146B0,
         (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(EN59_DAT_80B2C7B0))) as f64,
@@ -150,7 +150,7 @@ pub unsafe fn fn_80a46090(this: usize) {
 ///
 /// # Confidence
 /// high - both thresholds, both steps and both clamps are literal.
-pub unsafe fn fn_80a46100(this: usize, side: i32) {
+pub unsafe fn step_coin_tilt_ramp_80a46100(this: usize, side: i32) {
     let mut reverse = false;
     if side == 0 {
         if (DBaseActor::at(this).angle().z()) > 0x3FF {
@@ -189,7 +189,7 @@ pub unsafe fn fn_80a46100(this: usize, side: i32) {
 ///   `+0xAD2`.
 ///
 /// # Side effects
-/// Calls [`fn_80a46100`] with the current direction, then adds the ramp to
+/// Calls [`step_coin_tilt_ramp_80a46100`] with the current direction, then adds the ramp to
 /// the pitch when the direction is `0` (subtracts it otherwise). When the
 /// ramp is `0` the direction byte flips.
 ///
@@ -198,8 +198,8 @@ pub unsafe fn fn_80a46100(this: usize, side: i32) {
 ///
 /// # Confidence
 /// high - the direction test, the add/subtract and the two flips are literal.
-pub unsafe fn fn_80a46180(this: usize) {
-    fn_80a46100(this, DaEnCoinWater::at(this).unk_ad2() as i32);
+pub unsafe fn integrate_water_tilt_80a46180(this: usize) {
+    step_coin_tilt_ramp_80a46100(this, DaEnCoinWater::at(this).unk_ad2() as i32);
     if DaEnCoinWater::at(this).unk_ad2() == 0 {
         let value = (DBaseActor::at(this).angle().z())
             .wrapping_add(DaEnCoinWater::at(this).unk_ad0());
@@ -239,7 +239,7 @@ pub unsafe fn fn_80a46180(this: usize) {
 ///
 /// # Confidence
 /// high - the null test, the base call and the free test are literal.
-pub unsafe fn fn_80a466f0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn delete_water_coin_80a466f0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(EN59_FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -321,7 +321,7 @@ pub unsafe fn fn_80a46840(first: u32, second: u32) {
 /// # Confidence
 /// high - every store, both sentinel arms and all nine call sites are literal;
 /// `0x8007FB10` receives `f1 = 1.0`, `f2 = y - 8`, `f3 = x + 8`, `f4 = 8`.
-pub unsafe fn fn_80a45db0(this: usize) -> i32 {
+pub unsafe fn spawn_water_coin_80a45db0(this: usize) -> i32 {
     let scene = platform::read_u8(W130_PTR_EXT_80429D28);
     if scene == 0 {
         DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W130_DAT_80B2C7AC)));
@@ -427,7 +427,7 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
 /// `Ã‚±0x400`, `+0xACC` counts `0x400` per frame and wraps at `0x8000` (clearing
 /// the target and the offset), and the displacement is `4.0 * sin` of the
 /// offset. The height is the reference height plus `+0x61C` plus that
-/// displacement; the `+0x104` ramp is applied by [`fn_80a46180`] and the latch
+/// displacement; the `+0x104` ramp is applied by [`integrate_water_tilt_80a46180`] and the latch
 /// is refreshed from the manager.
 ///
 /// # Original
@@ -442,7 +442,7 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
 ///
 /// # Side effects
 /// Writes `+0xB0`, `+0xACC`, `+0xACE`, `+0xAD4` and `+0xAD8`; calls
-/// [`fn_80a46180`].
+/// [`integrate_water_tilt_80a46180`].
 ///
 /// # Safety
 /// The `0x80429D40` and `0x80429DD0` globals must be mapped.
@@ -450,7 +450,7 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
 /// # Confidence
 /// high - the ping-pong arithmetic, the `0x400` steps, the `0x8000` wrap and the
 /// `4.0` amplitude are literal.
-pub unsafe fn fn_80a46200(this: usize) {
+pub unsafe fn step_pingpong_platform_80a46200(this: usize) {
     let meas = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_C4);
     let manager = platform::read_u32(DAT_80429D40);
 
@@ -485,6 +485,6 @@ pub unsafe fn fn_80a46200(this: usize) {
     }
 
     ActUnk80a45db0::at(this).set_unk_b0(disp + (meas + DaEnCoinWater::at(this).unk_61c()));
-    crate::platform::in_frame(crate::platform::rel(0x80A4_6180u32), || fn_80a46180(this));
+    crate::platform::in_frame(crate::platform::rel(0x80A4_6180u32), || integrate_water_tilt_80a46180(this));
     platform::write_u32(this + DaEnCoinWater::OFFSET_UNK_AD4, Unk80429D40::at(manager as usize).unk_2c());
 }

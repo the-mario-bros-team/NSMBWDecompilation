@@ -105,7 +105,7 @@ pub unsafe fn execute_state_move_806f6990(actor: usize) {
 ///
 /// # Confidence
 /// high - the lookup, null check and two calls are explicit.
-pub unsafe fn fn_806f6a50(actor: usize) {
+pub unsafe fn resolve_pole_position_marker_806f6a50(actor: usize) {
     let mut model = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + 0x580)]);
     let entry = abi_call2!(0x8023_B200, model.as_mut_ptr() as u32, crate::platform::rel(0x8080_1BE0u32));
     let value = if entry == 0 {
@@ -183,7 +183,7 @@ pub unsafe fn fn_806f7280(this: usize, free: i32) -> usize {
 /// `4503601774854144.0 (2^52 + 2^31)` used with `xoris` on `+0x524`. The `r1`
 /// slots `0x08..0x20` are one overlapping scratch block, so the callees see
 /// adjacent words through the pointers, exactly as in the twin.
-pub unsafe fn fn_806f64b0(this: usize) {
+pub unsafe fn load_mg_balloon_806f64b0(this: usize) {
     // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is the
     // main.dol arena handle and 0x20 the alignment.
     abi_call5!(
@@ -297,7 +297,7 @@ pub unsafe fn fn_806f64b0(this: usize) {
 }
 
 /// Constructs the `0x858`-byte lift actor whose `+0x580` node
-/// [`fn_806f6700`] rebuilds.
+/// [`rebuild_lift_transform_806f6700`] rebuilds.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f6240` at `0x806F6240` (212 bytes)
@@ -376,7 +376,7 @@ pub unsafe fn class_init_806f6240() -> usize {
 /// # Confidence
 /// high - every offset, the `0x80064AF0(position, angles, 1)` call and the
 /// setter order match the already-translated `fn_806b1970` idiom; no branch.
-pub unsafe fn fn_806f6700(this: usize) {
+pub unsafe fn rebuild_lift_transform_806f6700(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),

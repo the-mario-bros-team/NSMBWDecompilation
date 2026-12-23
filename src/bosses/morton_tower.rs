@@ -86,7 +86,7 @@ pub unsafe fn da_en_boss_morton_execute_state_shell_atk(actor: usize) {
 /// # Side effects
 /// Binds `jump_quake_ed` (`0x80C68944`) with blend `0x80C58B00` and rate
 /// `0x80C58AFC`, zeroes the three speeds from `0x80C58B00`, sends sound event
-/// `0x800D8C60(..., 0, 1, 0, 0)`, runs [`fn_80c43860`] to relay the quake,
+/// `0x800D8C60(..., 0, 1, 0, 0)`, runs [`relay_stomp_to_players_80c43860`] to relay the quake,
 /// plays controller clip `0x4B5` and writes timer `0x3C`.
 ///
 /// # Safety
@@ -132,7 +132,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_quake(actor: usize) {
         0,
         0,
     );
-    platform::in_frame(crate::platform::rel(0x80C4_3860u32), || fn_80c43860(actor));
+    platform::in_frame(crate::platform::rel(0x80C4_3860u32), || relay_stomp_to_players_80c43860(actor));
     vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, (actor + DEnBoss::OFFSET_SOUND) as u32, 0x4B5, 0);
     DEn::at(actor).set_timer_0(0x3C);
 }
@@ -258,7 +258,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_shell_atk(actor: usize) {
 /// `0x800AB9F0` runs first. The elevation starts at `30.0` (0x80C58B38); when
 /// the object stored at `+0x5F8` reports nonzero through vtable slot `+0x14`,
 /// the elevation becomes `45.0` (0x80C58B3C). The chosen value is handed to
-/// [`fn_80c43b20`] with `this`.
+/// [`clamp_vertical_aim_80c43b20`] with `this`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -272,7 +272,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_shell_atk(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// One vtable predicate call, `0x800AB9F0` and one [`fn_80c43b20`] call.
+/// One vtable predicate call, `0x800AB9F0` and one [`clamp_vertical_aim_80c43b20`] call.
 ///
 /// # Safety
 /// The object at `+0x5F8` must be live and expose vtable slot `+0x14`.
@@ -288,7 +288,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_jump(this: usize) {
     if probe != 0 {
         elevation = platform::read_f32(crate::platform::rel(0x80C5_8B3C)); // observed: 45.0
     }
-    platform::in_frame(crate::platform::rel(0x80C4_3B20u32), || fn_80c43b20(elevation, this));
+    platform::in_frame(crate::platform::rel(0x80C4_3B20u32), || clamp_vertical_aim_80c43b20(elevation, this));
 }
 
 
@@ -312,7 +312,7 @@ pub unsafe fn da_en_boss_morton_initialize_state_jump(this: usize) {
 ///
 /// # Confidence
 /// high - fourteen complete blocks plus exact table data.
-pub unsafe fn fn_80c45810() {
+pub unsafe fn register_morton_states_80c45810() {
     // observed: eight static table words written before registration; role unknown.
     platform::write_u32(crate::platform::rel(0x80C68554), platform::read_u32(crate::platform::rel(0x80C58AFCusize)));
     platform::write_u32(crate::platform::rel(0x80C68558), platform::read_u32(crate::platform::rel(0x80C58BBCusize)));
@@ -386,15 +386,15 @@ pub unsafe fn fn_80c45810() {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same base teardown and release calls as [`fn_80c046d0`].
+/// Same base teardown and release calls as [`clear_state_object_80c046d0`].
 ///
 /// # Safety
 /// `this` must be null or a valid state object.
 ///
 /// # Confidence
 /// high - identical body; the role comes from the Morton registrar.
-pub unsafe fn fn_80c464b0(this: usize, free_it: i32) -> usize {
-    fn_80c046d0(this, free_it)
+pub unsafe fn forward_80c464b0(this: usize, free_it: i32) -> usize {
+    clear_state_object_80c046d0(this, free_it)
 }
 
 /// Plays the movement-dependent `Wm_mo_drop` sound/effect and the landing
@@ -422,7 +422,7 @@ pub unsafe fn fn_80c464b0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - control flow and offsets are exact; the table fields and vtable
 /// slots are named by position only.
-pub unsafe fn fn_80c43d10(actor: usize, flag: i32) {
+pub unsafe fn play_drop_effect_80c43d10(actor: usize, flag: i32) {
     let table = DEnTorideKokoopa::at(actor).effect_names() as usize;
     let threshold = platform::read_f32(crate::platform::rel(0x80C5_8B00));
     let speed = DBaseActor::at(actor).speed().x();
@@ -519,7 +519,7 @@ pub unsafe fn fn_80c43d10(actor: usize, flag: i32) {
 ///
 /// # Confidence
 /// high - name address and arguments are literal.
-pub unsafe fn fn_80c43e90(actor: usize) {
+pub unsafe fn emit_drop_effect_80c43e90(actor: usize) {
     let mut pos = crate::platform::GuestLocal::new( [
         DEnTorideKokoopa::at(actor).root_joint_pos().x().to_bits(),
         DEnTorideKokoopa::at(actor).root_joint_pos().y().to_bits(),
@@ -556,7 +556,7 @@ pub unsafe fn fn_80c43e90(actor: usize) {
 ///
 /// # Confidence
 /// high - the effect name address and offsets are literal.
-pub unsafe fn fn_80c43ef0(actor: usize) {
+pub unsafe fn emit_landsmoke_effect_80c43ef0(actor: usize) {
     let mut pos = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x().to_bits(),
         DBaseActor::at(actor).pos().y().to_bits(),
@@ -598,7 +598,7 @@ pub unsafe fn fn_80c43ef0(actor: usize) {
 ///
 /// # Confidence
 /// medium - stores and calls are exact; field roles are inferred.
-pub unsafe fn fn_80c42d70(actor: usize) -> u32 {
+pub unsafe fn init_morton_actor_80c42d70(actor: usize) -> u32 {
     platform::call2(0x8016_A000, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, (actor + DaEnBossMorton::OFFSET_MODEL_CALLBACK) as u32);
 
     let light = platform::read_u32(crate::platform::rel(0x80C5_8AFC));
@@ -690,7 +690,7 @@ pub unsafe fn fn_80c42d70(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four-slot loop, the three guards and the two stores are literal.
-pub unsafe fn fn_80c43860(base: usize) {
+pub unsafe fn relay_stomp_to_players_80c43860(base: usize) {
     for index in 0..4u32 {
         let slot = base + index as usize * 4;
         platform::write_u32(slot + 0xE80, 0);
@@ -727,7 +727,7 @@ pub unsafe fn fn_80c43860(base: usize) {
 ///
 /// # Confidence
 /// high - the query and the three clip ids are literal.
-pub unsafe fn fn_80c43fd0(actor: usize) {
+pub unsafe fn play_hit_guard_sounds_80c43fd0(actor: usize) {
     let controller = vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x28, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32) as usize;
     let found = vcall2(controller, 0x14, controller as u32, crate::platform::rel(0x80C7_06C4));
 
@@ -763,7 +763,7 @@ pub unsafe fn fn_80c43fd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the decrement, the zero test and both calls are literal.
-pub unsafe fn fn_80c430d0(actor: usize) -> u32 {
+pub unsafe fn step_countdown_80c430d0(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
 
     let remaining = DaEnBossMorton::at(actor).countdown();
@@ -803,7 +803,7 @@ pub unsafe fn fn_80c430d0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the table index, the integer-to-double idiom and all four constants
 /// are literal.
-pub unsafe fn fn_80c43490(actor: usize) {
+pub unsafe fn write_angle_block_80c43490(actor: usize) {
     let bias = read_f64(crate::platform::rel(0x80C5_8B20)); // 2^52 + 2^31
     let side = platform::read_u8(0x8042_C1A0 + DActor::at(actor).facing() as usize) as i8;
 
@@ -835,7 +835,7 @@ pub unsafe fn fn_80c43490(actor: usize) {
 /// # Confidence
 /// medium - the loop and guard are literal; `0x80137650` is printed without
 /// arguments, so its receiver is recovered by convention.
-pub unsafe fn fn_80c43900(mut owner: usize) {
+pub unsafe fn run_player_radius_hook_80c43900(mut owner: usize) {
     let mut index = 0u32;
     while index < 4 {
         let player = platform::call1(0x8005_F900, index) as usize;
@@ -908,10 +908,10 @@ pub unsafe fn da_en_boss_morton_c_class_init() -> usize {
 /// `this` must be live; the partner must accept the buffer.
 ///
 /// # Confidence
-/// high - the original body is byte-identical to [`fn_80c191a0`]; this
+/// high - the original body is byte-identical to [`transfer_contact_result_80c191a0`]; this
 /// translation dispatches through `target + 0x60`, as the C expression
 /// `*(int *)(target + 0x60)` requires. Only the address differs.
-pub unsafe fn fn_80c43670(this: usize) {
+pub unsafe fn send_handle_block_to_partner_80c43670(this: usize) {
     let source = platform::call1(0x8005_F900, DEnTorideKokoopa::at(this).look_player_no());
     if source != 0 {
         let target = if DEnTorideKokoopa::at(this).base_id() == 0 {
@@ -934,7 +934,7 @@ pub unsafe fn fn_80c43670(this: usize) {
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -954,8 +954,8 @@ pub unsafe fn fn_80c43670(this: usize) {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c46640(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn find_pending_chain_node_80c46640(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -968,7 +968,7 @@ pub unsafe fn fn_80c46640(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C4_6640u32), || fn_80c46640(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C4_6640u32), || find_pending_chain_node_80c46640(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -1012,7 +1012,7 @@ pub unsafe fn fn_80c46640(node: usize) -> usize {
 /// paired-single/GQR preamble and its `double` promotion of single-precision
 /// values are decompiler artifacts, modelled as `f32` here, and the direction
 /// table's role is inferred from [`da_en_boss_ludwig_initialize_state_air_rise_1st`]/[`da_en_boss_koopa_initialize_state_defeat`].
-pub unsafe fn fn_80c43b20(target: f32, actor: usize) {
+pub unsafe fn clamp_vertical_aim_80c43b20(target: f32, actor: usize) {
     // unknown: the export opens with four `unaff_GQR0`/`ldexpf` blocks from the
     // paired-single register save area; they have no memory effect.
     let base = DBaseActor::at(actor).pos().x() as f64;
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_80c43b20(target: f32, actor: usize) {
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// Same shape as [`fn_80c18470`].
+/// Same shape as [`compare_name_suffix_80c18470`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1062,9 +1062,9 @@ pub unsafe fn fn_80c43b20(target: f32, actor: usize) {
 /// `work/ghidra/rel-d_en_bossNP/export/80c46720_FUN_80c46720.c`.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80c37b90`] after relocation; the two string
+/// medium - byte-identical to [`compare_name_suffix_80c37b90`] after relocation; the two string
 /// helpers are named from their calling shape only.
-pub unsafe fn fn_80c46720(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c46720(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1085,7 +1085,7 @@ pub unsafe fn fn_80c46720(object: usize, name: usize) -> bool {
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_AirSpin` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1105,13 +1105,13 @@ pub unsafe fn fn_80c46720(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42ce0() -> u32 {
+pub unsafe fn return_data_80377a04_80c42ce0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_AirWait` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1131,13 +1131,13 @@ pub unsafe fn fn_80c42ce0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42cf0() -> u32 {
+pub unsafe fn return_data_80377a04_80c42cf0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_QuakeFall` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1157,13 +1157,13 @@ pub unsafe fn fn_80c42cf0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42d00() -> u32 {
+pub unsafe fn return_data_80377a04_80c42d00() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_Quake` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1183,13 +1183,13 @@ pub unsafe fn fn_80c42d00() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42d10() -> u32 {
+pub unsafe fn return_data_80377a04_80c42d10() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_ShellAtk_Ed` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -1209,13 +1209,13 @@ pub unsafe fn fn_80c42d10() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42d20() -> u32 {
+pub unsafe fn return_data_80377a04_80c42d20() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_DemoFall` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1235,13 +1235,13 @@ pub unsafe fn fn_80c42d20() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42d30() -> u32 {
+pub unsafe fn return_data_80377a04_80c42d30() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_DemoFallEd` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1261,13 +1261,13 @@ pub unsafe fn fn_80c42d30() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42d40() -> u32 {
+pub unsafe fn return_data_80377a04_80c42d40() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_DemoEscape_Ready` and stores the
 /// result in that state's `+0x30` word.
 ///
@@ -1287,13 +1287,13 @@ pub unsafe fn fn_80c42d40() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42d50() -> u32 {
+pub unsafe fn return_data_80377a04_80c42d50() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_DemoEscape_Jump` and stores the
 /// result in that state's `+0x30` word.
 ///
@@ -1313,13 +1313,13 @@ pub unsafe fn fn_80c42d50() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c42d60() -> u32 {
+pub unsafe fn return_data_80377a04_80c42d60() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Morton state id `0x80358804`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_DemoEscape_St` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -1340,13 +1340,13 @@ pub unsafe fn fn_80c42d60() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46510() -> u32 {
+pub unsafe fn return_data_80358804_80c46510() -> u32 {
     0x8035_8804
 }
 
 /// Returns the opaque Morton state id `0x80358584`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_ShellAtk` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1367,13 +1367,13 @@ pub unsafe fn fn_80c46510() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46520() -> u32 {
+pub unsafe fn return_data_80358584_80c46520() -> u32 {
     0x8035_8584
 }
 
 /// Returns the opaque Morton state id `0x80358204`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_BigJump` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1394,13 +1394,13 @@ pub unsafe fn fn_80c46520() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46530() -> u32 {
+pub unsafe fn return_data_80358204_80c46530() -> u32 {
     0x8035_8204
 }
 
 /// Returns the opaque Morton state id `0x80358184`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_Jump` and stores the result in that
 /// state's `+0x30` word.
 ///
@@ -1421,16 +1421,16 @@ pub unsafe fn fn_80c46530() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46540() -> u32 {
+pub unsafe fn return_data_80358184_80c46540() -> u32 {
     0x8035_8184
 }
 
 /// Returns the opaque Morton state id `0x803576F4`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c45810`] calls it once while
+/// `// inferred:` state-id factory. [`register_morton_states_80c45810`] calls it once while
 /// registering `daEnBossMorton_c::StateID_DieFumi` and stores the result in
 /// that state's `+0x30` word. The same word is returned by the Castle Iggy
-/// factory [`fn_80c047b0`] and the Larry factory [`fn_80c379c0`]; the bodies
+/// factory [`return_data_803576f4_80c047b0`] and the Larry factory [`return_data_803576f4_80c379c0`]; the bodies
 /// are separate.
 ///
 /// # Original
@@ -1450,7 +1450,7 @@ pub unsafe fn fn_80c46540() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c46550() -> u32 {
+pub unsafe fn return_data_803576f4_80c46550() -> u32 {
     0x8035_76F4
 }
 

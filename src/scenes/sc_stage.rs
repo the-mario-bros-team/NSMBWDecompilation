@@ -78,7 +78,7 @@ pub unsafe fn fn_807b7500(object: usize, count: i32) -> usize {
 /// on `0x8042A1D4`, whose receiver is a BSS pointer and whose slot is an
 /// immediate. The `0x8042A21E` byte is `v == 4` (the `cntlzw(v - 4) >> 5`
 /// idiom), not the `< 0` comparison the wave-146 prose printed.
-pub unsafe fn fn_807b77e0(this: usize) -> u32 {
+pub unsafe fn tear_down_stage_scene_807b77e0(this: usize) -> u32 {
     if call0_ret(crate::platform::rel(0x807B_1C20)) == 0 {
         return 0;
     }
@@ -390,8 +390,8 @@ pub unsafe fn sc_stage_exit_restore() {
 /// high - the latch, all five state ids, the bookmark window `0x15..0x18`/`0x25`,
 /// the two node kind ranges `2..6`/`0xE..0x13`/`0x1B` and the `0x3B0` stride are
 /// literal in the raw words and match the already-translated
-/// [`fn_807b84c0`]/[`sc_crsin_execute_state_init_sound_proc`] usage of the same globals.
-pub unsafe fn fn_807b7540(this: usize) {
+/// [`setup_stage_scene_807b84c0`]/[`sc_crsin_execute_state_init_sound_proc`] usage of the same globals.
+pub unsafe fn select_world_map_state_807b7540(this: usize) {
     let stage_view = DScStage::at(this);
     let state = platform::read_i32(0x8042_9010);
     if state != 6 {
@@ -734,7 +734,7 @@ pub unsafe fn fn_807b83b0(this: u32) -> u32 {
 }
 
 /// Sets up the stage/world-map scene after load (mirror half of
-/// [`fn_807b77e0`]).
+/// [`tear_down_stage_scene_807b77e0`]).
 ///
 /// Seeds the scene words, refreshes or releases the four player panes depending
 /// on `0x80315B98`, publishes the stage frame offset, and allocates/constructs
@@ -767,7 +767,7 @@ pub unsafe fn fn_807b83b0(this: u32) -> u32 {
 /// match the teardown slot for slot; the three manager constructors are named by
 /// address. The `base + 300` test is bit 30 of the `cntlzw`-free expression
 /// (`rlwinm r0,r0,1,31,31`), not the sign bit the wave-147 prose printed.
-pub unsafe fn fn_807b84c0(this: usize) {
+pub unsafe fn setup_stage_scene_807b84c0(this: usize) {
     let stage_view = DScStage::at(this);
     let stage_index = stage_view.unk_120e() as usize;
     let record = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
@@ -945,7 +945,7 @@ pub unsafe fn fn_807b84c0(this: usize) {
 /// three-way display fork are literal. `observed:` the twelve
 /// `0x80162B00(id, this, 0, 0)` calls issue in the order listed, and id `716` is
 /// stored into the `+0xB0` word of the handler created by id `715`.
-pub unsafe fn fn_807b87f0(this: usize) {
+pub unsafe fn bring_up_stage_resources_807b87f0(this: usize) {
     let stage = DScStage::at(this);
     let display_mode = platform::read_u32(0x8042_9FC0) as usize;
     let display_mode_fields = UirScStageDisplayMode::at(display_mode);
@@ -1079,7 +1079,7 @@ pub unsafe fn fn_807b8ec0(_this: usize, value: u32) -> u32 {
 /// words. `0x80253E60` has no Rust body, so it is reached through
 /// `platform::call7`; `0x801C9C10` needs six floats only, and the unused `u32`
 /// of [`call_f32x6_u32`] is the ignored `r3`.
-pub unsafe fn fn_807b8b90() {
+pub unsafe fn set_stage_viewport_scissor_807b8b90() {
     let mut frame = crate::platform::GuestLocal::new( [0u32; 1]);
     frame[0] = call0_ret(0x8016_4B30);
     let mut out_a = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -1138,7 +1138,7 @@ pub unsafe fn fn_807b8b90() {
 ///   `[0x80429E98] + stage*0x3B0` with the usual null-on-`+0x2C == 0` fold.
 ///   Ghidra drops the second argument of `bl 0x8008E3D0`, but `r4` still holds
 ///   the row byte from `stb r4,0x1211(r3)`, and the already-translated
-///   [`fn_807b7540`] calls the same helper as `(stage, row)`.
+///   [`select_world_map_state_807b7540`] calls the same helper as `(stage, row)`.
 ///
 /// # Arguments
 /// * `this` - world-map player object; work word `+4`, bookmark bytes
@@ -1158,7 +1158,7 @@ pub unsafe fn fn_807b8b90() {
 /// high - every offset, the bit windows, both guards, the `0x3B0` stride and
 /// the two node bytes are literal; only the dropped `r4` of `0x8008E3D0` had to
 /// be recovered from the register still live at the `bl`.
-pub unsafe fn fn_807b8a90(this: usize) {
+pub unsafe fn seed_world_map_bookmark_807b8a90(this: usize) {
     let stage_view = DScStage::at(this);
     let fbase = FBase::at(this);
     let bookmark = platform::read_u8(0x8031_5B9D);
@@ -1246,7 +1246,7 @@ pub unsafe fn fn_807b8a90(this: usize) {
 /// only different if `0x8008E6B0` returns an index >= 23; `0x802C8840` takes
 /// `r3`/`f1`/`r4..r6`, so a mixed integer/float signature is needed. The
 /// `0x802DCD6C`/`0x802DCDB8` prologue helpers are not emitted.
-pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
+pub unsafe fn load_stage_scene_resource_names_807b8cb0(_screen: usize, parent: usize) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let course = platform::read_u32(0x8042_A1C8) as usize;
     let stage_table = platform::read_u32(0x8042_9E98) as usize;
@@ -1334,7 +1334,7 @@ pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
 /// # Confidence
 /// medium - the two byte tests, the mask and both virtual calls are literal; the
 /// parameter roles (`6`/`7` = object ids, `1` = visible) are `// inferred:`.
-pub unsafe fn fn_807b65c0(actor: usize) -> u32 {
+pub unsafe fn enable_mode_screen_objects_807b65c0(actor: usize) -> u32 {
     let actor_view = ScStageActor::at(actor);
     let mode = actor_view.unk_d1();
     let state = actor_view.unk_d0();
@@ -1360,16 +1360,16 @@ pub unsafe fn fn_807b65c0(actor: usize) -> u32 {
 /// The constant `0`.
 ///
 /// # Side effects
-/// With the same guards as [`fn_807b65c0`], calls vtable slot `+0x20` twice
+/// With the same guards as [`enable_mode_screen_objects_807b65c0`], calls vtable slot `+0x20` twice
 /// with `(actor, 6, 0)` and `(actor, 7, 0)`.
 ///
 /// # Safety
 /// `actor` must be a live object with a valid vtable and at least `0xD2` bytes.
 ///
 /// # Confidence
-/// medium - identical guards to [`fn_807b65c0`]; only the second virtual
+/// medium - identical guards to [`enable_mode_screen_objects_807b65c0`]; only the second virtual
 /// argument differs, and the `0`/`1` role is `// inferred:`.
-pub unsafe fn fn_807b6660(actor: usize) -> u32 {
+pub unsafe fn disable_mode_screen_objects_807b6660(actor: usize) -> u32 {
     let actor_view = ScStageActor::at(actor);
     let mode = actor_view.unk_d1();
     let state = actor_view.unk_d0();
@@ -1406,7 +1406,7 @@ pub unsafe fn fn_807b6660(actor: usize) -> u32 {
 /// symbol `s_hObject__s_arc_8081fe5f`, so the text is read at `0x8081FE60`
 /// (`// observed:` the export's `+ 1`); the archive-exists role of `0x8016B410`
 /// is `// inferred:` from [`sc_crsin_execute_state_create_replay_heap_proc`], which uses it the same way.
-pub unsafe fn fn_807b6d60(name: usize) {
+pub unsafe fn open_named_object_archive_807b6d60(name: usize) {
     let mut path = crate::platform::GuestLocal::new( [0u32; 9]); // observed: the export reserves 0x24 bytes.
     abi_call3!(0x802E_17DC, path.as_mut_ptr() as u32, crate::platform::rel(0x8081_FE60u32), name);
     if abi_call1!(0x8016_B410, path.as_ptr() as u32) != 0 {
@@ -1450,7 +1450,7 @@ pub unsafe fn fn_807b6d60(name: usize) {
 /// # Confidence
 /// medium - every record id, store offset and global is literal; `0x807B87F0`
 /// is unclaimed and is called by address.
-pub unsafe fn fn_807b7080(this: usize) -> u32 {
+pub unsafe fn spawn_stage_child_records_807b7080(this: usize) -> u32 {
     let stage = DScStage::at(this);
     platform::call1(crate::platform::rel(0x807B_87F0), this as u32);
 

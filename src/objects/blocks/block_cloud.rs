@@ -24,7 +24,7 @@ use crate::game::layouts::{DaEnBlockCloud, DaEnBlockMain, FBase};
 /// - `this`: the actor; `+0x6B8` is the animation holder.
 ///
 /// # Side effects
-/// Everything [`fn_80a1fa70`] does, then the `+0x1C` slot of the `+0x6B8`
+/// Everything [`trigger_cloud_impact_80a1fa70`] does, then the `+0x1C` slot of the `+0x6B8`
 /// holder.
 ///
 /// # Safety
@@ -34,7 +34,7 @@ use crate::game::layouts::{DaEnBlockCloud, DaEnBlockMain, FBase};
 /// medium - the two calls are literal; the first callee's receiver is the
 /// still-live `r3`, which Ghidra prints as a zero-argument call.
 pub unsafe fn execute_state_wait_80a1fce0(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x80A1_FA70u32), || fn_80a1fa70(this));
+    crate::platform::in_frame(crate::platform::rel(0x80A1_FA70u32), || trigger_cloud_impact_80a1fa70(this));
     w131_vt(this + 0x6B8, 0x1C);
 }
 
@@ -164,7 +164,7 @@ pub unsafe fn class_init_80a1f510() -> u32 {
 /// # Confidence
 /// high - the position arithmetic, both holder calls and the retire gate are
 /// literal.
-pub unsafe fn fn_80a1f760(this: usize) -> u32 {
+pub unsafe fn update_cloud_frame_80a1f760(this: usize) -> u32 {
     w131_vt(this + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     ActUnk80a1f760::at(this).set_unk_b0(DaEnBlockCloud::at(this).base_y() + DaEnBlockCloud::at(this).y_offset());
     call1(W133_FN_8007FDA0, (this + 0x534) as u32);
@@ -199,7 +199,7 @@ pub unsafe fn fn_80a1f760(this: usize) -> u32 {
 /// # Confidence
 /// high - the reset arguments, the loader order, the `(node, clip)` record and
 /// all seven calls are literal.
-pub unsafe fn fn_80a1f950(this: usize) {
+pub unsafe fn bind_cloud_model_80a1f950(this: usize) {
     call5(
         W133_FN_800690C0,
         (this + 0x698) as u32,
@@ -287,7 +287,7 @@ pub unsafe fn fn_80a1f950(this: usize) {
 /// medium - every branch, string, cue and store is literal; the roles of the
 /// two mode bytes and of the splash nibbles are inferred from the sibling
 /// handlers.
-pub unsafe fn fn_80a1fa70(this: usize) {
+pub unsafe fn trigger_cloud_impact_80a1fa70(this: usize) {
     let object = w133_vt0_ret(this + DActorMultiState::OFFSET_STATE_MGR, 0x28) as usize;
     if w133_vt1_ret(object, 0x14, crate::platform::rel(W133_TOKEN_80B6F7D8)) == 0 {
         return;
@@ -379,7 +379,7 @@ pub unsafe fn fn_80a1fa70(this: usize) {
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`fn_80a1f390`].
-pub unsafe fn fn_80a1ffb0(this: u32, count: i32) -> u32 {
+pub unsafe fn delete_block_cloud_80a1ffb0(this: u32, count: i32) -> u32 {
     if this != 0 {
         call2(W133_FN_8015F800, this, 0);
         if count > 0 {

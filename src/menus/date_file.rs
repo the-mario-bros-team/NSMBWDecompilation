@@ -115,7 +115,7 @@ pub unsafe fn date_file_construct(actor: usize) -> usize {
 /// # Confidence
 /// high - the body and offsets are explicit; the element role is
 /// `// inferred:` from the `0x802DC9A0` call in [`date_file_construct`].
-pub unsafe fn fn_8060f590(element: usize) -> usize {
+pub unsafe fn construct_date_file_element_8060f590(element: usize) -> usize {
     let element_fields = UirDateFileElement::at(element);
     let element_view = DateFileElement::at(element);
     // observed: `0x802D7AA0` is a main.dol base constructor; Ghidra drops its
@@ -135,7 +135,7 @@ pub unsafe fn fn_8060f590(element: usize) -> usize {
 // Wave 53: `dDateFile_c` animation tail (0x80610020..0x80610320)
 //
 // The `dDateFile_c` screen is the date/file screen whose seven state
-// descriptors are registered by [`fn_806108b0`]. These eight methods drive the
+// descriptors are registered by [`register_date_file_states_806108b0`]. These eight methods drive the
 // NW4R layout at `+0x74`, publish transitions through the interface object at
 // `+0xD9C` (virtual `+0x18`), and raise the `+0xE4D` "layout changed" flag.
 // `+0xDD8` is the screen's mode word and `+0xDF8`/`+0xDFC`/`+0xE00`/`+0xE04`
@@ -377,7 +377,7 @@ pub unsafe fn date_file_execute_state_off_anime_end_wait(screen: usize) {
 /// # Confidence
 /// medium - the teardown call and guards are literal; the release argument is
 /// restored from the sibling `0x8060E390` export.
-pub unsafe fn fn_8060f6d0(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_date_file_element_8060f6d0(element: usize, free: i32) -> usize {
     if element != 0 {
         // observed: the `element + 0x18 != 0` test can never fail; kept literal.
         if element + 0x18 != 0 {
@@ -417,7 +417,7 @@ pub unsafe fn fn_8060f6d0(element: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every archive/layout/pane name, pane count and field offset is
 /// literal.
-pub unsafe fn fn_8060f8b0(actor: usize) -> bool {
+pub unsafe fn load_date_file_layout_8060f8b0(actor: usize) -> bool {
     let date_file = DDateFile::at(actor);
     let loaded = abi_call3!(0x800C_8CB0, actor + DDateFile::OFFSET_LAYOUT, crate::platform::rel(0x807D_4980u32), 0);
     if loaded != 0 {
@@ -685,11 +685,11 @@ pub unsafe fn fn_8060f630(this: usize, amount: i32) -> usize {
 ///
 /// # Confidence
 /// high - the record layout is word-for-word the translated
-/// [`fn_80630e60`] builder (`w0 = src+0x90`, `w1 = src+0xA0`, `w4..w15 =
+/// [`spawn_multiclear_effect_80630e60`] builder (`w0 = src+0x90`, `w1 = src+0xA0`, `w4..w15 =
 /// src+0x84..+0xB0`, duplicates at `w7`/`w11`) and both effect names
 /// (`0x807D49AC`, `0x807D49C0`) were read from the REL. The export's
 /// `in_f31`/`psq_st` text is the compiler f31 save bracket on GQR0.
-pub unsafe fn fn_8060fb50(this: usize) {
+pub unsafe fn spawn_title_star_effects_8060fb50(this: usize) {
     let date_file = DDateFile::at(this);
     if date_file.unk_e4f() == 0 {
         return;
@@ -832,7 +832,7 @@ pub unsafe fn fn_8060f670(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - state strings, shared vtable `0x807D4D48` and parameter blocks are
 /// explicit.
-pub unsafe fn fn_806108b0() {
+pub unsafe fn register_date_file_states_806108b0() {
     register_state_desc(
         crate::platform::rel(0x8082_3958),
         crate::platform::rel(0x807D_4C34), // dDateFile_c::StateID_InitialSetup
@@ -913,7 +913,7 @@ pub unsafe fn fn_806108b0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80610e20(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_date_file_state_80610e20(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -950,7 +950,7 @@ pub unsafe fn fn_80610e20(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the scan, both format calls and the five bit branches are literal;
 /// the button index meaning is `// inferred:` from the `8..0` loop.
-pub unsafe fn fn_80610320(screen: usize, pad: usize) {
+pub unsafe fn render_pressed_button_digit_80610320(screen: usize, pad: usize) {
     let pad_fields = UirDateFilePad::at(pad);
     let date_file = DDateFile::at(screen);
     let text_token = call0_ret(0x800C_DC60);
@@ -1045,7 +1045,7 @@ pub unsafe fn fn_80610320(screen: usize, pad: usize) {
 /// Writes the two flags and `+0xE4F`, optionally starts layout animations `5`
 /// and `6`, sets channel `+0xC8`, toggles bit 0 of five panes' `+0xBB` byte,
 /// writes two text rows through `0x800C9A60`, and renders the pressed button
-/// through [`fn_80610320`].
+/// through [`render_pressed_button_digit_80610320`].
 ///
 /// # Safety
 /// `screen`, the manager global `0x8042A040`, its two records and every pane
@@ -1055,9 +1055,9 @@ pub unsafe fn fn_80610320(screen: usize, pad: usize) {
 /// high - every offset, mask, animation id, text id and call is literal;
 /// `observed:` the `0x802DCD6C` prologue is the compiler register-save thunk
 /// (Ghidra prints `void`, the incoming `r3` is `screen`), and the record `+2`
-/// bit roles are `// inferred:` from [`fn_80610320`], which takes the same
+/// bit roles are `// inferred:` from [`render_pressed_button_digit_80610320`], which takes the same
 /// record as its pad argument.
-pub unsafe fn fn_80610510(screen: usize) {
+pub unsafe fn refresh_date_file_pad_flags_80610510(screen: usize) {
     let date_file = DDateFile::at(screen);
     let manager = platform::read_u32(0x8042_A040);
     // observed: `lwz` + `extsb` sign-extends the low byte of the index word.
@@ -1119,12 +1119,12 @@ pub unsafe fn fn_80610510(screen: usize) {
         let pane = date_file.unk_de8() as usize;
         LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         if flag_b {
-            crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || fn_80610320(screen, record_b));
+            crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || render_pressed_button_digit_80610320(screen, record_b));
         } else {
             if record_view.unk_2() & 0x40 == 0 {
                 date_file.set_unk_e4f(1);
             }
-            crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || fn_80610320(screen, record_a));
+            crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || render_pressed_button_digit_80610320(screen, record_a));
         }
     }
 }

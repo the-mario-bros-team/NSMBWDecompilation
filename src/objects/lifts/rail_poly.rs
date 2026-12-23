@@ -169,7 +169,7 @@ pub unsafe fn execute_state_rail_move_80aef130(this: usize) {
 /// are literal; `+0xE4` copies the uninitialised `0x10(r1)` slot, read from the
 /// original's own frame. `fmuls f1,f2,f3` takes its multiplicand from bits 6-10
 /// (`0.5 * (1.0 + nibble)`), which the `fadds` before it confirms.
-pub unsafe fn fn_80aeea30(this: usize) {
+pub unsafe fn set_rail_poly_scale_80aeea30(this: usize) {
     // observed: `lfs f0,0x10(r1)` / `stfs f0,0xE4(r3)` copies this frame's
     // `r1+0x10` word, which nothing here writes: the stack's leftover bytes,
     // read from the original's own slot.
@@ -190,12 +190,12 @@ pub unsafe fn fn_80aeea30(this: usize) {
 
 // --- 126c.2 `0x80AEEFA0` `+0x544` record list rebuild ------------------------
 
-/// Rebuilds the `+0x544` record list; the twin of [`fn_80aec4e0`].
+/// Rebuilds the `+0x544` record list; the twin of [`rebuild_rail_poly_child_records_80aec4e0`].
 ///
 /// The 292-byte streams are instruction-for-instruction identical; only the
 /// branch displacements differ, because the caller at `0x80AEE980` passes
 /// `this+0x544` (its 32-entry block is bound at `this+0x524`, exactly `0x80`
-/// below the `+0x5A4`/`+0x5C4` pair of [`fn_80aec4e0`]'s caller).
+/// below the `+0x5A4`/`+0x5C4` pair of [`rebuild_rail_poly_child_records_80aec4e0`]'s caller).
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeefa0` at `0x80AEEFA0` (292 bytes)
@@ -206,17 +206,17 @@ pub unsafe fn fn_80aeea30(this: usize) {
 /// - `rec`: `r4`, the record head whose `+0x04` word is the object pointer.
 ///
 /// # Side effects
-/// Same eight helpers and one vtable slot as [`fn_80aec4e0`].
+/// Same eight helpers and one vtable slot as [`rebuild_rail_poly_child_records_80aec4e0`].
 ///
 /// # Safety
-/// Same requirements as [`fn_80aec4e0`]; the two records are distinct, so a
+/// Same requirements as [`rebuild_rail_poly_child_records_80aec4e0`]; the two records are distinct, so a
 /// port must not substitute one call for the other.
 ///
 /// # Confidence
-/// medium - the body is an exact copy of [`fn_80aec4e0`] and every constant is
+/// medium - the body is an exact copy of [`rebuild_rail_poly_child_records_80aec4e0`] and every constant is
 /// literal, but the three unledgered `main.dol` symbols leave the descriptor
 /// meaning open.
-pub unsafe fn fn_80aeefa0(rec: usize) {
+pub unsafe fn rebuild_rail_poly_records_80aeefa0(rec: usize) {
     let mut iterator = crate::platform::GuestLocal::new( call1(0x8016_8400, rec as u32));
     let mut index: u32 = 0;
 
@@ -372,7 +372,7 @@ pub unsafe fn class_init_80aee850() -> usize {
 /// # Confidence
 /// high - the 22 words are rank 1's body at base `0x80AEF910`; both branch
 /// targets (`0x80AEF94C`) and both callees are literal.
-pub unsafe fn fn_80aef910(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_rail_poly_80aef910(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {

@@ -127,7 +127,7 @@ pub unsafe fn execute_state_fly_8_loop(this: usize) {
 ///
 /// # Confidence
 /// high - the body is byte-identical to [`fn_80adbf70`].
-pub unsafe fn fn_80ade970(object: usize, mode: i32) -> usize {
+pub unsafe fn delete_pata_bucket_80ade970(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(FN_8015F800, object as u32, 0);
         if mode > 0 {
@@ -214,7 +214,7 @@ pub unsafe fn fn_80adeac0(first: u32, second: u32) {
 /// medium - every operand and store is literal, but the two floats copied from
 /// `0x8042BB08`/`0x8042BB0C` live in `main.dol` and their values are outside
 /// this REL. The `+0x348` byte is `(task >> 8) & 1` (`rlwinm r11,r0,24,31,31`).
-pub unsafe fn fn_80add350(this: usize) -> i32 {
+pub unsafe fn setup_pata_block_80add350(this: usize) -> i32 {
     let x = DBaseActor::at(this).pos().x();
     let y = DBaseActor::at(this).pos().y();
     let hit = call4(
@@ -343,7 +343,7 @@ pub unsafe fn fn_80add350(this: usize) -> i32 {
 /// high - the three strings, the two holder layouts and every call argument are
 /// literal; the two stack blocks are passed as `&block[1]`/`&block[0]` exactly
 /// as the `addi r4/r5` pairs show.
-pub unsafe fn fn_80add570(this: usize) {
+pub unsafe fn bind_pata_model_80add570(this: usize) {
     call5(
         W130_FN_800690C0,
         (this + 0x698) as u32,
@@ -425,7 +425,7 @@ pub unsafe fn fn_80add570(this: usize) {
 /// high - the four calls are literal. Ghidra's two-argument declaration drops
 /// `r4`, but the stream keeps the incoming clip word in `r4` for `0x8023A0B0`
 /// (only `r3` is rewritten at `0x80ADE260`).
-pub unsafe fn fn_80ade240(this: usize, clip: u32, blend: f32) {
+pub unsafe fn bind_pata_clip_80ade240(this: usize, clip: u32, blend: f32) {
     let mut name = crate::platform::GuestLocal::new( [call2(W130_FN_8023A0B0, (this + DaEnPataBlock::OFFSET_MODEL) as u32, clip)]);
     call4(
         W130_FN_801651F0,
@@ -468,7 +468,7 @@ pub unsafe fn fn_80ade240(this: usize, clip: u32, blend: f32) {
 ///
 /// # Confidence
 /// high - the type test, both node ids and the flag `1` are literal.
-pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
+pub unsafe fn assign_pata_owner_80addb40(actor: usize, contact: usize) {
     if (FBase::at(contact).profile_name() as i16) != 0xD {
         return;
     }
@@ -507,7 +507,7 @@ pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
 ///
 /// # Confidence
 /// high - the sentinel `-1`, both speed tests and the owner branch are literal.
-pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
+pub unsafe fn pick_pata_owner_80addbd0(actor: usize, contact: usize) {
     if (FBase::at(contact).profile_name() as i16) != 0xD {
         return;
     }
@@ -564,7 +564,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
 ///
 /// # Confidence
 /// high - the three-way guard, the type window and the kind test are literal.
-pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
+pub unsafe fn assign_pata_owner_guarded_80addd10(actor: usize, contact: usize) {
     let flags = DaEnPataBlockContact::at(contact).unk_120();
     let guarded = (flags & 0x800) == 0
         || call2(W130_FN_80065FC0, contact as u32, 0) != 0
@@ -618,7 +618,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
 /// high - the raw words are `lwz`/`addis`/`addi`/`rlwinm 30,28,29`/`lwzx`/
 /// `bctr`; the mask selects `((task >> 4) & 3) * 4` bytes of the in-REL table.
 /// Ghidra's "could not recover jumptable" warning is that `lwzx`.
-pub unsafe fn fn_80adda10(this: usize) {
+pub unsafe fn dispatch_pata_state_80adda10(this: usize) {
     let vtable = platform::read_u32(this + DBase::OFFSET_VPTR) as usize;
     let index = (((FBase::at(this).params() >> 4) & 3) * 4) as usize;
     let token = platform::read_u32(crate::platform::rel(W130_TABLE_80B5F210) + index);
@@ -650,7 +650,7 @@ pub unsafe fn fn_80adda10(this: usize) {
 /// # Confidence
 /// high - the three rotation calls, the orientation source and the reset are
 /// literal.
-pub unsafe fn fn_80add930(this: usize) {
+pub unsafe fn rebuild_pata_matrix_80add930(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x().to_bits(),
         DBaseActor::at(this).pos().y().to_bits(),
@@ -763,7 +763,7 @@ pub unsafe fn class_init_80add260() -> usize {
 /// # Confidence
 /// high - the unconditional `0x200` step, the `16.0` amplitude, both copies and
 /// the store order are literal; the `qr3` load is the pinned u16 widen.
-pub unsafe fn fn_80adda40(this: usize) {
+pub unsafe fn update_pata_bob_80adda40(this: usize) {
     let phase = DaEnPataBlock::at(this).bob_phase().wrapping_add(0x200);
     DaEnPataBlock::at(this).set_bob_phase((phase as u16) as i16);
     let bob = w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
@@ -779,7 +779,7 @@ pub unsafe fn fn_80adda40(this: usize) {
 ///
 /// Both phases advance unconditionally (`+0x78C` by `0x200`, `+0x78E` by
 /// `0x100`), but only `+0x78E` feeds this body:
-/// `+0x888 = +0x87C + 36.0 * sin`. The tail call to [`fn_80adda40`] then
+/// `+0x888 = +0x87C + 36.0 * sin`. The tail call to [`update_pata_bob_80adda40`] then
 /// advances `+0x78C` a second time and writes the final position.
 ///
 /// # Original
@@ -792,7 +792,7 @@ pub unsafe fn fn_80adda40(this: usize) {
 ///   `+0x87C` the spring base, `+0x888` the height output.
 ///
 /// # Side effects
-/// Writes `+0x78C`, `+0x78E`, `+0x888`; calls `0x80237BD0` and [`fn_80adda40`].
+/// Writes `+0x78C`, `+0x78E`, `+0x888`; calls `0x80237BD0` and [`update_pata_bob_80adda40`].
 ///
 /// # Safety
 /// None beyond the `this` pointer.
@@ -801,7 +801,7 @@ pub unsafe fn fn_80adda40(this: usize) {
 /// high - both steps, the `36.0` amplitude and the tail call are literal; the
 /// double advance of `+0x78C` (once here, once in the tail) is part of the
 /// original contract.
-pub unsafe fn fn_80addac0(this: usize) {
+pub unsafe fn update_pata_spring_80addac0(this: usize) {
     platform::write_u16(
         this + DaEnPataBlock::OFFSET_BOB_PHASE,
         DaEnPataBlock::at(this).bob_phase().wrapping_add(0x200) as u16,
@@ -814,7 +814,7 @@ pub unsafe fn fn_80addac0(this: usize) {
             * w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
     DaEnPataBlock::at(this).accum_position().set_x(spring);
 
-    crate::platform::in_frame(crate::platform::rel(0x80AD_DA40u32), || fn_80adda40(this));
+    crate::platform::in_frame(crate::platform::rel(0x80AD_DA40u32), || update_pata_bob_80adda40(this));
 }
 
 // --- 130b.3 `0x80ADDE10` bubble/impact state entry --------------------------
@@ -824,7 +824,7 @@ pub unsafe fn fn_80addac0(this: usize) {
 /// The body refuses to run while any of the three state tokens
 /// `0x80352A34`/`0x80352A74`/`0x80B76DA8` is registered, latches `+0x390`,
 /// emits the `0xB` cell effect when `+0x878` selects it, calls the paired
-/// impact body [`fn_80ade060`], re-links the `+0x784`
+/// impact body [`emit_pata_impact_80ade060`], re-links the `+0x784`
 /// record to the current cell object, writes the `+0x760` position record with
 /// its `50`-frame timer, and switches to `0x80352A34` or `0x80352A74` from the
 /// `variant` argument.
@@ -850,7 +850,7 @@ pub unsafe fn fn_80addac0(this: usize) {
 /// # Confidence
 /// high - the three guards, both `8.0` biases and the two state tokens are
 /// literal; the `(u16)(s32)` casts are the two `fctiwz` truncations.
-pub unsafe fn fn_80adde10(this: usize, variant: u32) {
+pub unsafe fn enter_pata_hurt_80adde10(this: usize, variant: u32) {
     if w148_state_has(this, 0x8035_2A34) {
         return;
     }
@@ -940,7 +940,7 @@ pub unsafe fn fn_80adde10(this: usize, variant: u32) {
 /// medium - the record layout, the id table and the `8`/`16` offsets are
 /// literal; `0x80022810`/`0x80022B10` are outside this REL and only their
 /// argument shape is established, with `r6`/`r7` staged explicitly.
-pub unsafe fn fn_80ade060(actor: usize, mode: i8) {
+pub unsafe fn emit_pata_impact_80ade060(actor: usize, mode: i8) {
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(W152_F32_80B30B44));
     let z = DBaseActor::at(actor).pos().z() + read_f32(crate::platform::rel(W152_F32_80B30B3C));

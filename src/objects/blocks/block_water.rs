@@ -76,7 +76,7 @@ pub unsafe fn class_init_80a24040() -> usize {
 ///
 /// # Confidence
 /// high - both calls, the three constants and the negated roll are literal.
-pub unsafe fn fn_80a24490(actor: usize) {
+pub unsafe fn position_water_model_80a24490(actor: usize) {
     call4_f64x3(
         W76_FN_800146B0,
         (DBaseActor::at(actor).pos().x() - read_f32(crate::platform::rel(W76_DAT_80B2B824))) as f64,
@@ -116,7 +116,7 @@ pub unsafe fn fn_80a24490(actor: usize) {
 ///
 /// # Confidence
 /// high - both limits, the `0x10` step and the two clamps are literal.
-pub unsafe fn fn_80a24500(actor: usize, side: u32) {
+pub unsafe fn step_water_turn_band_80a24500(actor: usize, side: u32) {
     let roll = (ActUnk80a24490::at(actor).unk_104()) as i16;
     let release = if side == 0 {
         roll > 0x3FF
@@ -144,7 +144,7 @@ pub unsafe fn fn_80a24500(actor: usize, side: u32) {
 
 /// Applies the `+0x714` turn band to the roll and flips `+0x716` at the end.
 ///
-/// The band is first stepped by [`fn_80a24500`] with the current side byte
+/// The band is first stepped by [`step_water_turn_band_80a24500`] with the current side byte
 /// `+0x716`. On side `0` the band is added to the roll `+0x104`, on side `1`
 /// it is subtracted. Whenever the band reaches zero the side byte flips, which
 /// makes the roll oscillate between the two limits.
@@ -165,8 +165,8 @@ pub unsafe fn fn_80a24500(actor: usize, side: u32) {
 ///
 /// # Confidence
 /// high - the add/subtract pair, the zero test and the side flip are literal.
-pub unsafe fn fn_80a24580(actor: usize) {
-    fn_80a24500(actor, DaEnBlockWater::at(actor).turn_side() as u32);
+pub unsafe fn apply_water_turn_roll_80a24580(actor: usize) {
+    step_water_turn_band_80a24500(actor, DaEnBlockWater::at(actor).turn_side() as u32);
 
     let band = DaEnBlockWater::at(actor).turn_band();
     if DaEnBlockWater::at(actor).turn_side() == 0 {
@@ -213,7 +213,7 @@ pub unsafe fn fn_80a24580(actor: usize) {
 /// medium - the constants, calls and offsets are literal; the exact field
 /// meaning of the 12-byte record is inferred from the way `0x80088030`
 /// consumes it.
-pub unsafe fn fn_80a24600(actor: usize) -> bool {
+pub unsafe fn retire_water_block_80a24600(actor: usize) -> bool {
     let armed = DaEnBlockMain::at(actor).wall_hit_pending() != 0;
     if armed {
         // observed: two floats, a mode byte and two zero bytes.
@@ -269,7 +269,7 @@ pub unsafe fn fn_80a24600(actor: usize) -> bool {
 /// # Confidence
 /// medium - every constant, index and offset is literal; the roles of the item
 /// gate, the handle query and the mode word are inferred from the flow.
-pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
+pub unsafe fn update_water_item_state_80a248e0(actor: usize, param_2: u32) {
     ActUnk80a24490::at(actor).set_unk_b4(DaEnBlockWater::at(actor).saved_pos_z().to_bits());
     platform::write_u8(actor + DaEnBlockMain::OFFSET_FOOT_HANDLED, 0);
     ActUnk80a24490::at(actor).set_unk_676(0);
@@ -353,8 +353,8 @@ pub unsafe fn fn_80a248e0(actor: usize, param_2: u32) {
 /// `state` must be a live record of this class or null.
 ///
 /// # Confidence
-/// high - the same three-step body as [`fn_80a23180`] and [`fn_80a23ec0`].
-pub unsafe fn fn_80a24f20(state: usize, free_flag: i32) -> usize {
+/// high - the same three-step body as [`delete_staff_roll_state_80a23180`] and [`delete_swich_state_80a23ec0`].
+pub unsafe fn delete_water_state_80a24f20(state: usize, free_flag: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if free_flag > 0 {
@@ -433,7 +433,7 @@ pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
 ///
 /// # Side effects
 /// Writes `+0xB0`, `+0x710`, `+0x712`, `+0x718`, `+0x71C` and calls
-/// [`fn_80a24580`].
+/// [`apply_water_turn_roll_80a24580`].
 ///
 /// # Safety
 /// The player pointer (`0x80429DD0`), the record manager (`0x80429D40`) and the
@@ -442,7 +442,7 @@ pub unsafe fn fn_80a25070(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the two `4.0` margins, both `0x400` steps, the `0x8000` wrap and the
 /// `8.0` bob amplitude are literal and agree with the export.
-pub unsafe fn fn_80a24ad0(this: usize) {
+pub unsafe fn update_water_bob_80a24ad0(this: usize) {
     // observed: the manager pointer is dereferenced before the `0x8FEC4` add.
     let player_y = read_f32(
         platform::read_u32(W141_PTR_80429DD0) as usize + 0x8FE_C4,
@@ -482,6 +482,6 @@ pub unsafe fn fn_80a24ad0(this: usize) {
     }
 
     ActUnk80a24490::at(this).set_unk_b0(bob + (rise + DaEnBlockWater::at(this).y_offset()));
-    crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || fn_80a24580(this));
+    crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || apply_water_turn_roll_80a24580(this));
     platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, Unk80429D40::at(manager as usize).unk_2c());
 }

@@ -29365,9 +29365,9 @@ pub unsafe fn log_msg(gpr: [u32; 8], fpr: [f64; 8], stack: [u32; 8]) {
 //
 // | slot | word | body | role |
 // |---:|---|---|---|
-// | `0` | `0x802F6D30` | `0x801F8D70` | untabled 44 B, [`fn_801f8d70`]: reset the RX block, latch queue id / bias |
-// | `1` | `0x802F6D34` | `0x801F8DA0` | untabled 104 B, [`fn_801f8da0`]: open the transport and register the receive callback |
-// | `2` | `0x802F6D38` | `0x801F8E10` | untabled 52 B, [`fn_801f8e10`]: stop, drain both queues, return to idle |
+// | `0` | `0x802F6D30` | `0x801F8D70` | untabled 44 B, [`reset_hid_rx_block_801f8d70`]: reset the RX block, latch queue id / bias |
+// | `1` | `0x802F6D34` | `0x801F8DA0` | untabled 104 B, [`open_hid_transport_801f8da0`]: open the transport and register the receive callback |
+// | `2` | `0x802F6D38` | `0x801F8E10` | untabled 52 B, [`stop_hid_receive_801f8e10`]: stop, drain both queues, return to idle |
 // | `3` | `0x802F6D3C` | `0x801F8E50` | untabled 48 B, [`fn_801f8e50`]: feed one ACL event into the reassembler |
 // | `4` | `0x802F6D40` | `0x801F8E80` | tabled 60 B, [`hcisu_h2_handle_event`]: report-length trampoline |
 //
@@ -29424,7 +29424,7 @@ const HID_RX_EVENT_THUNK_A228: usize = 0x801F_8800;
 ///
 /// # Original (untabled)
 /// - Address: `0x801F8D70`, 44 B (11 instructions, `blr` at `0x801F8D98`; the
-///   next entry `0x801F8DA0` is [`fn_801f8da0`])
+///   next entry `0x801F8DA0` is [`open_hid_transport_801f8da0`])
 /// - Table: slot 0 of `0x802F6D30` (`0x802F6D30`)
 /// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`bta_init`] and
 ///   called from [`bte_hcisu_task`]
@@ -29448,7 +29448,7 @@ const HID_RX_EVENT_THUNK_A228: usize = 0x801F_8800;
 ///
 /// # Confidence
 /// high - every offset and store is literal; only `+0x20`'s role is unknown.
-pub unsafe fn fn_801f8d70(queue_id: u8, extra: u8, bias: u16) {
+pub unsafe fn reset_hid_rx_block_801f8d70(queue_id: u8, extra: u8, bias: u16) {
     platform::write_u8(HID_RX_GATE_A228, 0);
     platform::write_u8(HID_RX_STATE_BASE_A228, 0);
     platform::write_u8(HID_RX_STATE_BASE_A228 + 1, 0);
@@ -29481,7 +29481,7 @@ pub unsafe fn fn_801f8d70(queue_id: u8, extra: u8, bias: u16) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801F8DA0`, 104 B (26 instructions, `blr` at `0x801F8E04`; the
-///   next entry `0x801F8E10` is [`fn_801f8e10`])
+///   next entry `0x801F8E10` is [`stop_hid_receive_801f8e10`])
 /// - Table: slot 1 of `0x802F6D30` (`0x802F6D34`)
 /// - Reach: installed into [`SDA_HID_METHOD_TABLE`] by [`bta_init`] and
 ///   called from [`bte_hcisu_task`] with the context object at `r13 - 0x4AFC`
@@ -29506,7 +29506,7 @@ pub unsafe fn fn_801f8d70(queue_id: u8, extra: u8, bias: u16) {
 /// medium - the descriptor fields, the gate value and both calls are literal;
 /// that the descriptor is a transport configuration and the callback is the
 /// receive-entry thunk is inferred from the callee stores.
-pub unsafe fn fn_801f8da0(context: usize) -> u32 {
+pub unsafe fn open_hid_transport_801f8da0(context: usize) -> u32 {
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 12]);
     let base = descriptor.as_mut_ptr() as usize;
     platform::write_u16(base + 4, platform::read_u16(context));
@@ -29557,7 +29557,7 @@ pub unsafe fn fn_801f8da0(context: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the gate store and both calls are literal.
-pub unsafe fn fn_801f8e10() -> u32 {
+pub unsafe fn stop_hid_receive_801f8e10() -> u32 {
     platform::write_u8(HID_RX_GATE_A228, 0);
     platform::in_frame(0x801F_9A50, || uusb_close());
     platform::in_frame(0x801F_9B00, || uusb_unregister());
@@ -29622,7 +29622,7 @@ pub unsafe fn fn_801f8e50(event: usize) -> u32 {
 // | 0 | `0x20` | `0x801E6D10` | status/extension handshake report (this pass) |
 // | 1 | `0x21` | `0x801E7050` | extension-register reply ([`a1_21_user_data`]) |
 // | 2 | `0x22` | `0x801E7380` | ack report (this pass) |
-// | 3..15 | `0x23`..`0x2F` | `0x801E9720` | no-op ([`fn_801e9720`]) |
+// | 3..15 | `0x23`..`0x2F` | `0x801E9720` | no-op ([`noop_801e9720`]) |
 // | 16 | `0x30` | `0x801E8270` | buttons + stale marker only (this pass) |
 // | 17 | `0x31` | `0x801E82D0` | 6-byte accelerometer report (this pass) |
 // | 18 | `0x32` | `0x801E83E0` | 8-byte core/extension report (this pass) |
@@ -29631,7 +29631,7 @@ pub unsafe fn fn_801f8e50(event: usize) -> u32 {
 // | 21 | `0x35` | `0x801E8A30` | core report ([`a1_35_data_type`]) |
 // | 22 | `0x36` | `0x801E8DD0` | balance-board report ([`a1_36_data_type`]) |
 // | 23 | `0x37` | `0x801E8EE0` | 10-byte balance-board + accel report (this pass) |
-// | 24..28 | `0x38`..`0x3C` | `0x801E9720` | no-op ([`fn_801e9720`]) |
+// | 24..28 | `0x38`..`0x3C` | `0x801E9720` | no-op ([`noop_801e9720`]) |
 // | 29 | `0x3D` | `0x801E9290` | 21-byte classic/Nunchuk report (this pass) |
 // | 30 | `0x3E` | `0x801E93B0` | load-cell half (updates in place) (this pass) |
 // | 31 | `0x3F` | `0x801E9570` | load-cell half (updates in place) (this pass) |
@@ -29713,7 +29713,7 @@ const MSG_INVALID_ACK_E228: u32 = 0x8034_43EC;
 /// # Confidence
 /// high - every field, queue command and callback site is a literal
 /// transcription of the 208-instruction body.
-pub unsafe fn fn_801e6d10(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_status_report_801e6d10(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let previous = WPADControlBlock::at(control).unk_840();
     platform::call1(OS_REPORT, MSG_REPORT_20_E228);
@@ -29882,7 +29882,7 @@ pub unsafe fn fn_801e6d10(channel: u32, report: usize, out: usize) {
 /// high - the block copy, the ack compare and both diagnostics are literal.
 /// medium for the second callback argument: the original passes the control
 /// table base `0x8039E330` in `r4`, which is transcribed as observed.
-pub unsafe fn fn_801e7380(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_ack_report_801e7380(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let token = disable_interrupts();
     platform::call1(OS_REPORT, MSG_RECEIVED_ACK_E228);
@@ -29955,7 +29955,7 @@ pub unsafe fn fn_801e7380(channel: u32, report: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the word at `0x801E9720` is `0x4E800020`.
-pub unsafe fn fn_801e9720(_channel: u32, _report: usize, _out: usize) {}
+pub unsafe fn noop_801e9720(_channel: u32, _report: usize, _out: usize) {}
 
 // ---------------------------------------------------------------------------
 // 0x801E8270 - table slot 16 (report id 0x30): buttons + stale marker
@@ -29986,7 +29986,7 @@ pub unsafe fn fn_801e9720(_channel: u32, _report: usize, _out: usize) {}
 ///
 /// # Confidence
 /// high - seven stores and one compare.
-pub unsafe fn fn_801e8270(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_core_report_801e8270(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let buttons = ((platform::read_u8(report + 2) as u16) << 8)
         | platform::read_u8(report + 1) as u16;
@@ -30016,7 +30016,7 @@ pub unsafe fn fn_801e8270(channel: u32, report: usize, out: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801E82D0`, 260 B (`blr` at `0x801E83D0`; the next entry
-///   `0x801E83E0` is [`fn_801e83e0`])
+///   `0x801E83E0` is [`decode_accel_ext_report_801e83e0`])
 /// - Table: slot 17 of `0x80343E90` (`0x80343ED4`), report id `0x31`
 /// - Reach: [`wpa_di_hid_parser`]
 /// - Not in `functions.tsv`: no stack frame
@@ -30035,7 +30035,7 @@ pub unsafe fn fn_801e8270(channel: u32, report: usize, out: usize) {
 /// # Confidence
 /// high - the packing shifts and the `extsh` truncation were reduced to exact
 /// 16-bit arithmetic.
-pub unsafe fn fn_801e82d0(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_accel_report_801e82d0(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let b1 = platform::read_u8(report + 1);
     let b2 = platform::read_u8(report + 2);
@@ -30099,7 +30099,7 @@ pub unsafe fn fn_801e82d0(channel: u32, report: usize, out: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801E83E0`, 792 B (`blr` at `0x801E86F4`; the next entry
-///   `0x801E8700` is [`fn_801e8700`])
+///   `0x801E8700` is [`decode_accel_load_cell_report_801e8700`])
 /// - Table: slot 18 of `0x80343E90` (`0x80343ED8`), report id `0x32`
 /// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
@@ -30121,7 +30121,7 @@ pub unsafe fn fn_801e82d0(channel: u32, report: usize, out: usize) {
 /// high - all three extension arms, the clamp pair and the identity compare are
 /// literal; medium only for the physical meaning of the two signed bytes at
 /// `out + 0x30`/`+0x31`.
-pub unsafe fn fn_801e83e0(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_accel_ext_report_801e83e0(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let b1 = platform::read_u8(report + 1);
     let b2 = platform::read_u8(report + 2);
@@ -30230,14 +30230,14 @@ pub unsafe fn fn_801e83e0(channel: u32, report: usize, out: usize) {
 
 /// Decodes the accelerometer report that also carries one load-cell block.
 ///
-/// The axes are the same 10-bit packing as [`fn_801e82d0`]; the twelve bytes at
+/// The axes are the same 10-bit packing as [`decode_accel_report_801e82d0`]; the twelve bytes at
 /// `report + 6` are then decoded into the four balance-board samples by
 /// [`parse_dpd_data`] with the extraction sub-mode from `control + 0x8CB`. The
 /// stale marker is `0` only once `control + 0x8B8` reaches `2`.
 ///
 /// # Original (untabled)
 /// - Address: `0x801E8700`, 332 B (`blr` at `0x801E8848`; the next entry
-///   `0x801E8850` is [`fn_801e8850`])
+///   `0x801E8850` is [`decode_classic_report_801e8850`])
 /// - Table: slot 19 of `0x80343E90` (`0x80343EDC`), report id `0x33`
 /// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
@@ -30256,7 +30256,7 @@ pub unsafe fn fn_801e83e0(channel: u32, report: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the axis packing and the delegated call are exact.
-pub unsafe fn fn_801e8700(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_accel_load_cell_report_801e8700(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let b1 = platform::read_u8(report + 1);
     let b2 = platform::read_u8(report + 2);
@@ -30342,7 +30342,7 @@ pub unsafe fn fn_801e8700(channel: u32, report: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the field copies and all four thresholds are literal.
-pub unsafe fn fn_801e8850(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_classic_report_801e8850(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let b1 = platform::read_u8(report + 1);
     let b2 = platform::read_u8(report + 2);
@@ -30424,7 +30424,7 @@ pub unsafe fn fn_801e8850(channel: u32, report: usize, out: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801E8EE0`, 940 B (`blr` at `0x801E9288`; the next entry
-///   `0x801E9290` is [`fn_801e9290`])
+///   `0x801E9290` is [`decode_vs_report_801e9290`])
 /// - Table: slot 23 of `0x80343E90` (`0x80343EEC`), report id `0x37`
 /// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
@@ -30440,7 +30440,7 @@ pub unsafe fn fn_801e8850(channel: u32, report: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the packing, dispatch conditions and clamp pair are literal.
-pub unsafe fn fn_801e8ee0(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_balance_board_report_801e8ee0(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let b1 = platform::read_u8(report + 1);
     let b2 = platform::read_u8(report + 2);
@@ -30577,14 +30577,14 @@ pub unsafe fn fn_801e8ee0(channel: u32, report: usize, out: usize) {
 
 /// Decodes the twenty-one-byte classic-controller report.
 ///
-/// Unlike [`fn_801e8850`] this decoder writes no button word and copies no
+/// Unlike [`decode_classic_report_801e8850`] this decoder writes no button word and copies no
 /// packed axes: it hands the whole XOR-decoded block at `report + 1` to
 /// [`parse_vs_data`] when `control + 0x8C1` is `4`. The stale marker is clean only
 /// when `control + 0x8B8` is exactly `0x0E`.
 ///
 /// # Original (untabled)
 /// - Address: `0x801E9290`, 276 B (`blr` at `0x801E93A0`; the next entry
-///   `0x801E93B0` is [`fn_801e93b0`])
+///   `0x801E93B0` is [`decode_split_load_cell_first_801e93b0`])
 /// - Table: slot 29 of `0x80343E90` (`0x80343F04`), report id `0x3D`
 /// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
@@ -30599,7 +30599,7 @@ pub unsafe fn fn_801e8ee0(channel: u32, report: usize, out: usize) {
 ///
 /// # Confidence
 /// high - the two conditional paths and the identity compare are literal.
-pub unsafe fn fn_801e9290(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_vs_report_801e9290(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
 
     KpadStatus801e6d10::at(out).set_unk_29(if WPADControlBlock::at(control).data_format() == 0x0E {
@@ -30660,7 +30660,7 @@ pub unsafe fn fn_801e9290(channel: u32, report: usize, out: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801E93B0`, 436 B (`blr` at `0x801E9560`; the next entry
-///   `0x801E9570` is [`fn_801e9570`])
+///   `0x801E9570` is [`decode_split_load_cell_second_801e9570`])
 /// - Table: slot 30 of `0x80343E90` (`0x80343F08`), report id `0x3E`
 /// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
@@ -30676,7 +30676,7 @@ pub unsafe fn fn_801e9290(channel: u32, report: usize, out: usize) {
 /// # Confidence
 /// high - every store, the handshake and the selector toggle are literal;
 /// medium for the Z low-bit merge, which drops the low five bits of `report[2]`.
-pub unsafe fn fn_801e93b0(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_split_load_cell_first_801e93b0(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let flag_self = SDA_WPAD_4BB8_E228 + channel as usize;
     let flag_peer = SDA_WPAD_4BB4_E228 + channel as usize;
@@ -30733,7 +30733,7 @@ pub unsafe fn fn_801e93b0(channel: u32, report: usize, out: usize) {
 
 /// Decodes the second half of the split load-cell report.
 ///
-/// Symmetric to [`fn_801e93b0`]: it writes the Y axis at `out + 4` instead of
+/// Symmetric to [`decode_split_load_cell_first_801e93b0`]: it writes the Y axis at `out + 4` instead of
 /// the X axis, merges the Z low bits with `or` (so the `0x3E` half's value
 /// survives), decodes samples `2` and `3`, raises
 /// [`SDA_WPAD_4BB4_E228`] and, when the `0x3E` half has already raised
@@ -30742,7 +30742,7 @@ pub unsafe fn fn_801e93b0(channel: u32, report: usize, out: usize) {
 ///
 /// # Original (untabled)
 /// - Address: `0x801E9570`, 432 B (`blr` at `0x801E971C`; the next body
-///   `0x801E9720` is the no-op [`fn_801e9720`])
+///   `0x801E9720` is the no-op [`noop_801e9720`])
 /// - Table: slot 31 of `0x80343E90` (`0x80343F0C`), report id `0x3F`
 /// - Reach: [`wpa_di_hid_parser`] as `(channel, report, out)`
 /// - Not in `functions.tsv`; no Ghidra export
@@ -30758,7 +30758,7 @@ pub unsafe fn fn_801e93b0(channel: u32, report: usize, out: usize) {
 /// # Confidence
 /// high - the stores, the merge and the handshake are literal; medium for the
 /// Z merge's bit selection.
-pub unsafe fn fn_801e9570(channel: u32, report: usize, out: usize) {
+pub unsafe fn decode_split_load_cell_second_801e9570(channel: u32, report: usize, out: usize) {
     let control = kpad_control(channel);
     let flag_self = SDA_WPAD_4BB4_E228 + channel as usize;
     let flag_peer = SDA_WPAD_4BB8_E228 + channel as usize;
@@ -30851,7 +30851,7 @@ pub unsafe fn fn_801e0e10(channel: u32, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801e3980(channel: u32) -> u32 {
+pub unsafe fn latch_wpad_extension_801e3980(channel: u32) -> u32 {
     let control = crate::platform::read_u32((0x803A_0000 - 0x1CD0 + (channel << 2)) as usize) as usize;
     let value = WPADControlBlock::at(control).unk_8cc();
     WPADControlBlock::at(control).set_unk_8cb(value);
@@ -30901,7 +30901,7 @@ pub unsafe fn fn_801ee130(_unused: u32, value: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f07b0(result: u32) {
+pub unsafe fn record_report_error_801f07b0(result: u32) {
     const REPORT: usize = 0x803A_3120;
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_c() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_c(if result == 0 { 101 } else { 25 });
@@ -30924,7 +30924,7 @@ pub unsafe fn fn_801f07b0(result: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f0830(result: u32) {
+pub unsafe fn record_report_error_801f0830(result: u32) {
     const REPORT: usize = 0x803A_3120;
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_c() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_c(if result == 0x4_AF18 { 102 } else { 25 });
@@ -30947,7 +30947,7 @@ pub unsafe fn fn_801f0830(result: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f08c0(result: u32) {
+pub unsafe fn record_report_error_801f08c0(result: u32) {
     const REPORT: usize = 0x803A_3120;
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_c() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_c(if result == 132 { 103 } else { 25 });
@@ -30970,7 +30970,7 @@ pub unsafe fn fn_801f08c0(result: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f0940(result: u32) {
+pub unsafe fn mark_report_default_codes_801f0940(result: u32) {
     const REPORT: usize = 0x803A_3120;
     if WpadReportStatus801f07b0::at(REPORT as usize).unk_c() != 0 {
         WpadReportStatus801f07b0::at(REPORT as usize).set_unk_c(25);
@@ -31035,7 +31035,7 @@ pub unsafe fn fn_801f1f00(a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f25b0(result: u32) {
+pub unsafe fn advance_wud_state_801f25b0(result: u32) {
     let state = crate::runtime::os::sda(WUD_STATE_WORD_SDA);
     let current = crate::platform::read_u32(state);
     crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
@@ -31059,7 +31059,7 @@ pub unsafe fn fn_801f25b0(result: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f2630() {
+pub unsafe fn advance_wud_state_unconditional_801f2630() {
     let state = crate::runtime::os::sda(WUD_STATE_WORD_SDA);
     let current = crate::platform::read_u32(state);
     crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B2C), 0);
@@ -31104,7 +31104,7 @@ pub unsafe fn fn_801f2dd0(a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f5220(result: u32) {
+pub unsafe fn clear_report_state_801f5220(result: u32) {
     if result == 0 {
         crate::platform::write_u32(crate::runtime::os::sda(WUD_SDA_4B50), 0);
         WpadReportStatus801f07b0::at(0x803A_3120 as usize).set_unk_708(0);
@@ -31139,7 +31139,7 @@ pub unsafe fn fn_801f8800(event: i32, value: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f9c00() {
+pub unsafe fn noop_801f9c00() {
 }
 
 /// Calls `0x801F7400` with owner 2, no destination and `buffer`.
@@ -31180,7 +31180,7 @@ pub unsafe fn fn_801f9df0() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801fa660() {
+pub unsafe fn noop_801fa660() {
 }
 
 /// Empty function.
@@ -31193,5 +31193,5 @@ pub unsafe fn fn_801fa660() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801fc440() {
+pub unsafe fn noop_801fc440() {
 }

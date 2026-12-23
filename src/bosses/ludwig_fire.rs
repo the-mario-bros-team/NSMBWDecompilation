@@ -70,7 +70,7 @@ pub unsafe fn da_ludwig_fire_da_ludwig_fire_c(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the standard registered-state destructor shape is literal.
-pub unsafe fn fn_806ef350(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806ef350(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -132,7 +132,7 @@ pub unsafe fn fn_806ef3b0() -> usize {
 /// # Confidence
 /// medium - the five checks and the recursion are literal; the `+0xC` return
 /// meaning is `// inferred:` from the surrounding state helpers.
-pub unsafe fn fn_806ef4a0(this: usize) -> usize {
+pub unsafe fn find_active_parent_806ef4a0(this: usize) -> usize {
     let mut current = this;
     let mut descents = 0u32;
     loop {
@@ -141,7 +141,7 @@ pub unsafe fn fn_806ef4a0(this: usize) -> usize {
             return current;
         }
         if descents == 4 {
-            return platform::in_frame(crate::platform::rel(0x806E_F4A0u32), || fn_806ef4a0(platform::read_u32(current + 0x30) as usize));
+            return platform::in_frame(crate::platform::rel(0x806E_F4A0u32), || find_active_parent_806ef4a0(platform::read_u32(current + 0x30) as usize));
         }
         current = platform::read_u32(current + 0x30) as usize;
         descents += 1;
@@ -173,7 +173,7 @@ pub unsafe fn fn_806ef4a0(this: usize) -> usize {
 /// medium - the string helpers are `// inferred:` from their prototypes; the
 /// export uses `iVar1 + 1` even when the second search returns 0, which is
 /// preserved literally.
-pub unsafe fn fn_806ef580(this: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_806ef580(this: usize, name: usize) -> bool {
     let mut other = name;
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     if colon != 0 {
@@ -221,7 +221,7 @@ pub unsafe fn fn_806ef580(this: usize, name: usize) -> bool {
 /// medium - the loop, the three stores and the state test are literal; the
 /// identity of `0x8082CB04` is `// inferred:` from the sibling usage in this
 /// module.
-pub unsafe fn fn_806eee20(owner: usize, source: usize) {
+pub unsafe fn copy_position_to_riders_806eee20(owner: usize, source: usize) {
     let position = [
         platform::read_u32(source),
         platform::read_u32(source + 4),
@@ -278,7 +278,7 @@ pub unsafe fn fn_806eee20(owner: usize, source: usize) {
 /// their only stores are overwritten before the call), so it is dropped. The
 /// spacing step is the low half of `divw` then `extsh`; `checked_div` keeps the
 /// zero-divisor case from panicking even though the loop would not run.
-pub unsafe fn fn_806eeca0(this: usize) -> u32 {
+pub unsafe fn build_cart_chain_806eeca0(this: usize) -> u32 {
     let span = platform::read_u16(this + 0x14) as i16 as i32;
     let count = platform::read_u16(this + 0x16) as i16 as i32;
     let step = span.checked_div(count).unwrap_or(0) as i16 as i32;
@@ -310,7 +310,7 @@ pub unsafe fn fn_806eeca0(this: usize) -> u32 {
         platform::write_u16(rec + 0x16, platform::read_u16(this + 0x1E));
         platform::write_u32(rec + 0x18, platform::read_u32(this + 0x20));
         platform::write_u32(rec + 0x1C, platform::read_u32(this + 0x24));
-        fn_806ee8f0(child, rec);
+        copy_spawn_record_806ee8f0(child, rec);
         offset += step;
         platform::write_u32(
             object + 0x398 + index as usize * 4,

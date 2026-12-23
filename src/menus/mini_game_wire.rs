@@ -82,7 +82,7 @@ pub unsafe fn mini_game_wire_construct(actor: usize) -> usize {
 // selected choice at `+0x350`, the mode/count word at `+0x354`, seven per-player
 // counts at `+0x358..+0x370` and the flag bytes at `+0x378..+0x382`. The
 // descriptor addresses handed to the interface slot are the ones registered by
-// [`fn_80622010`]; the comments name the state each descriptor starts.
+// [`register_mini_game_wire_states_80622010`]; the comments name the state each descriptor starts.
 // ---------------------------------------------------------------------------
 
 /// Frees a screen object that has no embedded sub-object to destroy.
@@ -111,7 +111,7 @@ pub unsafe fn mini_game_wire_construct(actor: usize) -> usize {
 pub unsafe fn fn_806204d0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         // inferred: 0x802B9280 is the allocator's operator delete; the dropped
-        // argument is `this` (same call shape as fn_806202b0).
+        // argument is `this` (same call shape as destroy_mini_game_cannon_state_806202b0).
         abi_call1!(0x802B_9280, this);
     }
     this
@@ -236,7 +236,7 @@ pub unsafe fn mini_game_wire_create_layout(this: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the address arithmetic is literal; the table's meaning is unknown.
-pub unsafe fn fn_806209d0(this: usize, slot: u32) -> u32 {
+pub unsafe fn read_mini_game_record_word_806209d0(this: usize, slot: u32) -> u32 {
     let mini_game_wire = DMiniGameWire::at(this);
     let row = (mini_game_wire.unk_374() as i32) - 1;
     let offset = row
@@ -274,7 +274,7 @@ pub unsafe fn fn_806209d0(this: usize, slot: u32) -> u32 {
 /// medium - the width loop and both calls are literal; the argument roles of
 /// `0x800CDDB0` (value, buffer, capacity, digits, flag) and the six-argument
 /// form of `0x800C9A60` are inferred from the buffer reuse.
-pub unsafe fn fn_80620b60(this: usize) {
+pub unsafe fn write_mini_game_count_digits_80620b60(this: usize) {
     // unknown: 0x800CDC60 returns the shared text-writer root.
     let writer = call0_ret(0x800C_DC60);
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 40]);
@@ -529,7 +529,7 @@ pub unsafe fn mini_game_wire_execute_state_title_exit_anime_end_wait(this: usize
 /// the pane at `+0x328`, hides `+0x33C`, `+0x348` and `+0x34C`, shows `+0x34C`
 /// again (see the store order), then selects one of three pane groups: mode
 /// `< 2` (with the `+0x340`/`+0x344` choice pair), mode `2` (the seven per-player
-/// digit panes, re-stamped through [`fn_80620b60`]) or mode `> 2` (only the
+/// digit panes, re-stamped through [`write_mini_game_count_digits_80620b60`]) or mode `> 2` (only the
 /// `+0x2C0` pane). Finally raises the `+0x37D` busy flag.
 ///
 /// # Original
@@ -603,7 +603,7 @@ pub unsafe fn mini_game_wire_initialize_state_open_anime_end_wait(this: usize) {
             let pane = platform::read_u32(this + field) as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() | 1);
         }
-        crate::platform::in_frame(crate::platform::rel(0x8062_0B60u32), || fn_80620b60(this));
+        crate::platform::in_frame(crate::platform::rel(0x8062_0B60u32), || write_mini_game_count_digits_80620b60(this));
     } else {
         for field in [0x2B8usize, 0x2BC] {
             let pane = platform::read_u32(this + field) as usize;
@@ -1228,7 +1228,7 @@ pub unsafe fn mini_game_wire_finalize_state_exit_anime_end_wait(this: usize) {
 ///
 /// # Arguments
 /// * `this` - course-result screen; count words `+0x358`, panes `+0x2CC`,
-///   holders `+0x30C`/`+0x2E8`, row index `+0x374` (used by [`fn_806209d0`]).
+///   holders `+0x30C`/`+0x2E8`, row index `+0x374` (used by [`read_mini_game_record_word_806209d0`]).
 ///
 /// # Returns
 /// Nothing.
@@ -1249,7 +1249,7 @@ pub unsafe fn mini_game_wire_finalize_state_exit_anime_end_wait(this: usize) {
 /// `this + index * 4`, not a fixed offset. The `0x28` sentinel *skips* one slot
 /// (`bc 12,2` to the loop increment), it does not break the loop. The zero
 /// written at `pane + 0x34` is `0x807C6EEC = 0.0`.
-pub unsafe fn fn_80620a00(this: usize) {
+pub unsafe fn update_mini_game_player_panes_80620a00(this: usize) {
     // observed: f31 = 0.0 from 0x807C6EEC, stored into every pane at +0x34.
     let zero = platform::read_f32(crate::platform::rel(0x807C_6EEC));
     let mut counter = 0u32;
@@ -1262,7 +1262,7 @@ pub unsafe fn fn_80620a00(this: usize) {
         }
 
         // observed: Ghidra drops the `r4 = counter` argument of 0x806209D0.
-        let slot = fn_806209d0(this, counter);
+        let slot = read_mini_game_record_word_806209d0(this, counter);
         if slot == 0x28 {
             continue;
         }
@@ -1328,7 +1328,7 @@ pub unsafe fn fn_80620570(this: usize, free: i32) -> usize {
 /// The states cover the wire mini-game title, the open/now/result
 /// sequence, the bad-result branch, the turn-over face sequence and the
 /// final exit. All use the shared state vtable `0x807D9F78` and the
-/// destructor [`fn_80622ce0`].
+/// destructor [`destroy_mini_game_wire_state_80622ce0`].
 ///
 /// # Original
 /// `FUN_80622010`, `0x80622010`, 3,268 bytes,
@@ -1344,7 +1344,7 @@ pub unsafe fn fn_80620570(this: usize, free: i32) -> usize {
 /// # Side effects
 /// Builds 17 0x30-byte descriptors from `0x80825140` through
 /// `0x80825540` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -1352,7 +1352,7 @@ pub unsafe fn fn_80620570(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - all seventeen state strings, the parameter blocks and the
 /// shared vtable are explicit.
-pub unsafe fn fn_80622010() {
+pub unsafe fn register_mini_game_wire_states_80622010() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -1515,7 +1515,7 @@ pub unsafe fn fn_80622010() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80622ce0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_mini_game_wire_state_80622ce0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

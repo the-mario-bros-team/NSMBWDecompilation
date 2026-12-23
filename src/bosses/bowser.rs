@@ -52,7 +52,7 @@ use crate::game::bosses::*;
 /// and carry no game state (noted inside the body), and the vtable-slot
 /// prototypes and the `0x8065C9A0` `double` arguments are inferred conventions
 /// rather than missing code, so the row is `translated`.
-pub unsafe fn fn_80c22ca0(actor: usize) {
+pub unsafe fn run_spawn_trail_manager_80c22ca0(actor: usize) {
     // unknown: the export's first ~90 lines are paired-single register spills
     // and `ldexpf` GQR scaling (`unaff_GQR0`, `in_f27..in_f31`). They are
     // Ghidra's representation of the PPC register save area, not game state, so
@@ -524,9 +524,9 @@ pub unsafe fn fn_80c22ca0(actor: usize) {
 ///
 /// # Confidence
 /// medium - every branch, timer and table address is exact; the action
-/// strings are opaque, the two helpers [`fn_80c23b60`]/[`fn_80c243f0`] are
+/// strings are opaque, the two helpers [`select_closest_side_player_80c23b60`]/[`check_boss_past_side_offset_80c243f0`] are
 /// translated in wave 5, and the GQR preamble is decompiler noise.
-pub unsafe fn fn_80c23fd0(actor: usize) {
+pub unsafe fn run_castle_spawn_phase_80c23fd0(actor: usize) {
     if DaEnBossKoopa::at(actor).phase() == 0 {
         let mut direction = DActor::at(actor as usize).facing() as i8 as i32 as u32;
 
@@ -670,8 +670,8 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
 /// or reads a live base position through `0x8006CED0`. The angle between the
 /// target and the actor's own position (`0x801611C0`) becomes the heading step,
 /// optionally corrected by the two model axes `0x80168180(..., 0x15/0x16, ...)`
-/// and their dot product. The result is clamped by [`fn_80c12790`] and blended
-/// by [`fn_80c23940`] into `+0x744`.
+/// and their dot product. The result is clamped by [`step_heading_toward_target_80c12790`] and blended
+/// by [`blend_headings_80c23940`] into `+0x744`.
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -695,7 +695,7 @@ pub unsafe fn fn_80c23fd0(actor: usize) {
 /// medium - the branch structure, constants and call sequence are exact; one
 /// `0x8006CED0` call, the matrix-axis meaning and the one-argument
 /// `0x802E8608` prototype are inferred.
-pub unsafe fn fn_80c23680(actor: usize) {
+pub unsafe fn compute_aim_angle_80c23680(actor: usize) {
     let mut have_target = false;
     let mut aim = crate::platform::GuestLocal::new( [0f32; 3]);
 
@@ -774,7 +774,7 @@ pub unsafe fn fn_80c23680(actor: usize) {
             }
         }
         let clamped = call_f64_ret(0x802E_8608, value) as f32 as f64;
-        let angle = platform::in_frame(0x8016_1120u32, || fn_80161120(clamped));
+        let angle = platform::in_frame(0x8016_1120u32, || convert_angle_to_s16_80161120(clamped));
         let correction_limit = read_i16(crate::platform::rel(0x80C6_1404));
         let remainder = (0x4000i32 - angle as i32) as i16;
         if remainder < correction_limit {
@@ -784,7 +784,7 @@ pub unsafe fn fn_80c23680(actor: usize) {
         }
     }
 
-    let limited = fn_80c12790(
+    let limited = step_heading_toward_target_80c12790(
         actor + DaEnBossKoopa::OFFSET_HEADING,
         ((step.as_ptr() as *const i16)) as usize,
         // observed 0x80C238FC: `lha r5,0x24(r30)` - a signed halfword (0x0400).
@@ -792,7 +792,7 @@ pub unsafe fn fn_80c23680(actor: usize) {
     ) as i16;
     *step = limited;
 
-    let blended = fn_80c23940(
+    let blended = blend_headings_80c23940(
         platform::read_f32(crate::platform::rel(0x80C6_1400)) as f64,
         actor + DaEnBossKoopa::OFFSET_HEADING,
         ((step.as_ptr() as *const i16)) as usize,
@@ -824,7 +824,7 @@ pub unsafe fn fn_80c23680(actor: usize) {
 ///
 /// # Confidence
 /// high - the shape conversions and the two threshold comparisons are literal.
-pub unsafe fn fn_80c23940(t: f64, current: usize, target: usize) -> i32 {
+pub unsafe fn blend_headings_80c23940(t: f64, current: usize, target: usize) -> i32 {
     let current_value = read_i16(current);
     let target_value = read_i16(target);
     if platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64 <= t {
@@ -846,7 +846,7 @@ pub unsafe fn fn_80c23940(t: f64, current: usize, target: usize) -> i32 {
 /// The actor compares its own facing (`0x800E7880` on the `0x80C61D88` axis)
 /// against a target object at `+0x780` and, when the target is on the
 /// appropriate side, derives the angle with `0x801611C0`. The step is clamped
-/// to `+-0x2000` and applied through [`fn_80c12790`].
+/// to `+-0x2000` and applied through [`step_heading_toward_target_80c12790`].
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -866,7 +866,7 @@ pub unsafe fn fn_80c23940(t: f64, current: usize, target: usize) -> i32 {
 /// # Confidence
 /// medium - branches and stores are exact; the first `0x8006CED0` call is
 /// printed with one argument, and the `0x80C61D88` axis role is inferred.
-pub unsafe fn fn_80c239c0(actor: usize) {
+pub unsafe fn step_turret_heading_80c239c0(actor: usize) {
     let mut step = crate::platform::GuestLocal::<i16>::new( 0i16);
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 6]);
     platform::call4(
@@ -935,7 +935,7 @@ pub unsafe fn fn_80c239c0(actor: usize) {
         0x2000
     };
 
-    let limited = fn_80c12790(
+    let limited = step_heading_toward_target_80c12790(
         actor + DaEnBossKoopa::OFFSET_TRACKING_HEADING,
         ((step.as_ptr() as *const i16)) as usize,
         // observed 0x80C23B2C: `lha r5,0x9c0(r4)` - a signed halfword (0x0400).
@@ -975,7 +975,7 @@ pub unsafe fn fn_80c239c0(actor: usize) {
 /// # Confidence
 /// medium - the loop, mask and comparisons are exact; the boss/player roles
 /// are inferred from the castle spawn manager's use of the result.
-pub unsafe fn fn_80c23b60(actor: usize) -> u32 {
+pub unsafe fn select_closest_side_player_80c23b60(actor: usize) -> u32 {
     let fixed = platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64;
     let mut best: usize = 0;
     let mut best_delta = fixed;
@@ -1031,7 +1031,7 @@ pub unsafe fn fn_80c23b60(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both offsets, the side selection and the comparison are literal.
-pub unsafe fn fn_80c243f0(actor: usize) -> u32 {
+pub unsafe fn check_boss_past_side_offset_80c243f0(actor: usize) -> u32 {
     if DaEnBossKoopa::at(actor).phase() == 0 {
         let base = if DActor::at(actor).facing() == 1 {
             platform::read_f32(crate::platform::rel(0x80C6_1B7C))
@@ -1063,7 +1063,7 @@ pub unsafe fn fn_80c243f0(actor: usize) -> u32 {
 /// (slot `+0xA0`) with the position triple selected by `+0x76C` from
 /// `0x80C61D38..0x80C61D40`, plays clip `0x4F9` or `0x500`, and on the second
 /// threshold emits the slot-`+0xB0` variant. The finished clip returns to the
-/// castle phase manager [`fn_80c23fd0`].
+/// castle phase manager [`run_castle_spawn_phase_80c23fd0`].
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -1075,7 +1075,7 @@ pub unsafe fn fn_80c243f0(actor: usize) -> u32 {
 ///
 /// # Side effects
 /// Per-frame model/animation updates, effect spawns, clip changes, sound
-/// calls `0x800D8960`/`0x800D8A80`, and a call to [`fn_80c23fd0`].
+/// calls `0x800D8960`/`0x800D8A80`, and a call to [`run_castle_spawn_phase_80c23fd0`].
 ///
 /// # Safety
 /// The actor, its model `+0x604`, animation `+0x644`, effect object `+0xE80`
@@ -1176,7 +1176,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_roar(actor: usize) {
 
     if platform::call1(0x8016_9020, (actor + DaEnBossKoopa::OFFSET_ANIM) as u32) != 0 {
         platform::call1(0x800D_8A80, platform::read_u32(0x8042_A008));
-        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || fn_80c23fd0(actor));
+        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || run_castle_spawn_phase_80c23fd0(actor));
     }
 }
 
@@ -1306,10 +1306,10 @@ pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
 /// Phase 0 copies the ten entry positions from `0x80C61480` (three words
 /// apart) into the sub-objects at `+0xF94` (stride 0xA4), storing only the
 /// x/y offsets from the actor. Phase 1 ticks the auxiliary objects at `+0x6D4`
-/// and `+0x67C`, runs [`fn_80c22ca0`], selects a target with [`fn_80c23cd0`], and
+/// and `+0x67C`, runs [`run_spawn_trail_manager_80c22ca0`], selects a target with [`select_player_max_x_offset_80c23cd0`], and
 /// clamps the approach distance at `+0x71C` against
 /// `0x80C61C1C`/`0x80C61C2C`. Every phase then runs class slot `+0x390`, both
-/// aim solvers [`fn_80c23680`]/[`fn_80c239c0`], increments the frame counter
+/// aim solvers [`compute_aim_angle_80c23680`]/[`step_turret_heading_80c239c0`], increments the frame counter
 /// `+0x710`, and increments the `0x80C617F8` per-slot counters at `+0xF98`.
 ///
 /// # Original
@@ -1334,7 +1334,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fall(actor: usize) {
 /// medium - all stores and branches are exact; the export unrolls the final
 /// counter loop by eight (the Rust loop is store-for-store equivalent), and
 /// the missing `0x8006CED0` argument is not used here.
-pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
+pub unsafe fn dispatch_boss_phase_80c21fe0(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
 
     let entry_count = platform::read_i32(crate::platform::rel(0x80C6_147C));
@@ -1363,9 +1363,9 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
     if DaEnBossKoopa::at(actor).phase() == 1 {
         vcall1(actor + DaEnBossKoopa::OFFSET_UNK_6D4, 0x14, (actor + DaEnBossKoopa::OFFSET_UNK_6D4) as u32);
         vcall1(actor + DaEnBossKoopa::OFFSET_UNK_67C, 0x14, (actor + DaEnBossKoopa::OFFSET_UNK_67C) as u32);
-        platform::in_frame(crate::platform::rel(0x80C2_2CA0u32), || fn_80c22ca0(actor));
+        platform::in_frame(crate::platform::rel(0x80C2_2CA0u32), || run_spawn_trail_manager_80c22ca0(actor));
 
-        let target = platform::in_frame(crate::platform::rel(0x80C2_3CD0u32), || fn_80c23cd0(actor)) as usize;
+        let target = platform::in_frame(crate::platform::rel(0x80C2_3CD0u32), || select_player_max_x_offset_80c23cd0(actor)) as usize;
         if target != 0 {
             let slot = DaEnBossKoopa::at(actor).slot_index() as usize * 4;
             let mut limit = platform::read_f32(actor + slot + 0x758);
@@ -1393,8 +1393,8 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
     }
 
     vcall1(actor + DaEnBossKoopa::OFFSET_VPTR, 0x390, actor as u32);
-    platform::in_frame(crate::platform::rel(0x80C2_3680u32), || fn_80c23680(actor));
-    platform::in_frame(crate::platform::rel(0x80C2_39C0u32), || fn_80c239c0(actor));
+    platform::in_frame(crate::platform::rel(0x80C2_3680u32), || compute_aim_angle_80c23680(actor));
+    platform::in_frame(crate::platform::rel(0x80C2_39C0u32), || step_turret_heading_80c239c0(actor));
 
     DaEnBossKoopa::at(actor).set_frame_timer(((DaEnBossKoopa::at(actor).frame_timer() as u32) + 1) as i32);
 
@@ -1413,12 +1413,12 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
 
 /// Castle aim-and-fire script driven by the frame counter `+0x710`.
 ///
-/// At `0x80C6140C` the script selects a target with [`fn_80c23b60`], samples
+/// At `0x80C6140C` the script selects a target with [`select_closest_side_player_80c23b60`], samples
 /// the position through `0x800E7880`, computes the aim angle with
 /// `0x801611C0` when a target exists, clamps the angle through the two heading
-/// windows `0x80C6134E..0x80C6135C` with [`fn_80c27400`], and sends the result
-/// through [`fn_80c228a0`]/`0x806BAEB0`. It caches the target position at
-/// `+0x748..+0x750`; a finished clip returns to [`fn_80c23fd0`].
+/// windows `0x80C6134E..0x80C6135C` with [`select_heading_bound_80c27400`], and sends the result
+/// through [`spawn_effect_105_80c228a0`]/`0x806BAEB0`. It caches the target position at
+/// `+0x748..+0x750`; a finished clip returns to [`run_castle_spawn_phase_80c23fd0`].
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -1439,7 +1439,7 @@ pub unsafe fn fn_80c21fe0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the angle math and stores are exact; the missing `0x8006CED0`
-/// argument is inferred and [`fn_80c228a0`] was recovered from the raw REL.
+/// argument is inferred and [`spawn_effect_105_80c228a0`] was recovered from the raw REL.
 pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
 
@@ -1447,7 +1447,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
     if DaEnBossKoopa::at(actor).frame_timer() <= fire_frame {
         // The export prints `FUN_80c23b60(param_1)` and consumes its `r3`.
         // Its own export is `void`, so the return is recovered here exactly as
-        // the wave-5 phase manager did. The function is [`fn_80c23b60`].
+        // the wave-5 phase manager did. The function is [`select_closest_side_player_80c23b60`].
         let target = platform::call1(crate::platform::rel(0x80C2_3B60), actor as u32);
         DaEnBossKoopa::at(actor).set_target_actor(target as i32);
         DaEnBossKoopa::at(actor).set_tracked_target(target as i32);
@@ -1487,23 +1487,23 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
         }
 
         if facing == 0 {
-            *heading = fn_80c27400(
+            *heading = select_heading_bound_80c27400(
                 ((heading.as_ptr() as *const u16)) as usize,
                 crate::platform::rel(0x80C6_134E),
                 crate::platform::rel(0x80C6_1350),
             ) as u16;
-            *heading = fn_80c27400(
+            *heading = select_heading_bound_80c27400(
                 ((heading.as_ptr() as *const u16)) as usize,
                 crate::platform::rel(0x80C6_1352),
                 crate::platform::rel(0x80C6_1354),
             ) as u16;
         } else {
-            *heading = fn_80c27400(
+            *heading = select_heading_bound_80c27400(
                 ((heading.as_ptr() as *const u16)) as usize,
                 crate::platform::rel(0x80C6_1356),
                 crate::platform::rel(0x80C6_1358),
             ) as u16;
-            *heading = fn_80c27400(
+            *heading = select_heading_bound_80c27400(
                 ((heading.as_ptr() as *const u16)) as usize,
                 crate::platform::rel(0x80C6_135A),
                 crate::platform::rel(0x80C6_135C),
@@ -1512,7 +1512,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 
         // observed: FUN_80c228a0(param_1, &local_1c) - the position sampled
         // above is the second argument; its handle feeds the heading call.
-        let handle = fn_80c228a0(actor, position.as_mut_ptr() as usize);
+        let handle = spawn_effect_105_80c228a0(actor, position.as_mut_ptr() as usize);
         platform::call2(crate::platform::rel(0x806B_AEB0), handle, *heading as i16 as i32 as u32);
 
         if target != 0 {
@@ -1531,7 +1531,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 
     if platform::call1(0x8016_9020, (actor + DaEnBossKoopa::OFFSET_ANIM) as u32) != 0 {
         DaEnBossKoopa::at(actor).set_has_cached_target(0);
-        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || fn_80c23fd0(actor));
+        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || run_castle_spawn_phase_80c23fd0(actor));
     }
 }
 
@@ -1540,8 +1540,8 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 /// For each entry of the table at `0x80C6143C`/`0x80C61450` it samples the
 /// actor position, combines the facing table at `0x8042C1A0` with the
 /// per-entry angle step, and sends the result through
-/// [`fn_80c228a0`]/`0x806BAEB0`. The index advances once per matching frame
-/// `0x80C61438`; a finished clip returns to [`fn_80c23fd0`].
+/// [`spawn_effect_105_80c228a0`]/`0x806BAEB0`. The index advances once per matching frame
+/// `0x80C61438`; a finished clip returns to [`run_castle_spawn_phase_80c23fd0`].
 ///
 /// # Original
 /// Synthetic base `0x80C00000`; this address is not a runtime address.
@@ -1558,7 +1558,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_fire(actor: usize) {
 /// The actor and the aim helpers must be valid.
 ///
 /// # Confidence
-/// medium - branches and stores are exact; [`fn_80c228a0`] was recovered from
+/// medium - branches and stores are exact; [`spawn_effect_105_80c228a0`] was recovered from
 /// the raw REL and its arguments are taken from the call site.
 pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
     vcall1(actor + DaEnBossKoopa::OFFSET_MODEL, 0x1C, (actor + DaEnBossKoopa::OFFSET_MODEL) as u32);
@@ -1586,7 +1586,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
 
         // observed: FUN_80c228a0(param_1, &local_1c) - same shape as
         // da_en_boss_koopa_execute_state_fire, with the table-driven heading computed below.
-        let handle = fn_80c228a0(actor, position.as_mut_ptr() as usize);
+        let handle = spawn_effect_105_80c228a0(actor, position.as_mut_ptr() as usize);
         let heading = mirror.wrapping_add((side * step) as u16);
         platform::call2(crate::platform::rel(0x806B_AEB0), handle, heading as i16 as i32 as u32);
 
@@ -1594,7 +1594,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
     }
 
     if platform::call1(0x8016_9020, (actor + DaEnBossKoopa::OFFSET_ANIM) as u32) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || fn_80c23fd0(actor));
+        platform::in_frame(crate::platform::rel(0x80C2_3FD0u32), || run_castle_spawn_phase_80c23fd0(actor));
     }
 }
 
@@ -1625,7 +1625,7 @@ pub unsafe fn da_en_boss_koopa_execute_state_burst(actor: usize) {
 ///
 /// # Confidence
 /// high - the compound condition is copied literally.
-pub unsafe fn fn_80c27400(value: usize, low: usize, high: usize) -> i32 {
+pub unsafe fn select_heading_bound_80c27400(value: usize, low: usize, high: usize) -> i32 {
     let sample = read_i16(value) as i32;
     let first = read_i16(low) as i32;
     let second = read_i16(high) as i32;
@@ -1665,9 +1665,9 @@ pub unsafe fn fn_80c27400(value: usize, low: usize, high: usize) -> i32 {
 ///
 /// # Confidence
 /// medium - the stores are exact; the export omits the argument to
-/// `0x802D7AA0`, and `this` is passed by inference from [`fn_80c217d0`], which
+/// `0x802D7AA0`, and `this` is passed by inference from [`construct_controller_element_80c217d0`], which
 /// calls the same helper with its embedded sub-object.
-pub unsafe fn fn_80c21770(this: usize) -> usize {
+pub unsafe fn init_controller_element_80c21770(this: usize) -> usize {
     platform::call1(0x802D_7AA0, this as u32);
     DBaseActor::at(this as usize).set_gravity(f32::from_bits(0));
     DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(0));
@@ -1704,7 +1704,7 @@ pub unsafe fn fn_80c21770(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the helper argument and every store are literal.
-pub unsafe fn fn_80c217d0(this: usize) -> usize {
+pub unsafe fn construct_controller_element_80c217d0(this: usize) -> usize {
     platform::call1(0x802D_7AA0, (this + 0x18) as u32);
     DActor::at(this as usize).set_unk_12c(0);
     platform::write_u32(this + DActor::OFFSET_UNK_130, 0);
@@ -1739,13 +1739,13 @@ pub unsafe fn fn_80c217d0(this: usize) -> usize {
 /// The two release calls and, when `free_it > 0`, the module free `0x802B9280`.
 ///
 /// # Safety
-/// `this` must be null or a live element created by [`fn_80c217d0`].
+/// `this` must be null or a live element created by [`construct_controller_element_80c217d0`].
 ///
 /// # Confidence
 /// medium - the branch and both helper calls are literal; the export drops the
 /// argument to `0x8016D4B0`, which is passed `this + 0x18` by the same
 /// convention as the constructor.
-pub unsafe fn fn_80c21840(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_controller_element_80c21840(this: usize, free_it: i32) -> usize {
     if this != 0 {
         let sub = this + 0x18;
         platform::write_u32(sub, 0x8032_9958);
@@ -1789,7 +1789,7 @@ pub unsafe fn fn_80c21840(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - the comparison tree and the `0x43300000` bias at `0x80C57CF8` are
 /// literal.
-pub unsafe fn fn_80c22580(sample_ptr: usize, low_ptr: usize, high_ptr: usize) -> f64 {
+pub unsafe fn clamp_halfword_ratio_80c22580(sample_ptr: usize, low_ptr: usize, high_ptr: usize) -> f64 {
     let sample = read_i16(sample_ptr) as i32;
     let low = read_i16(low_ptr) as i32;
     let high = read_i16(high_ptr) as i32;
@@ -1825,7 +1825,7 @@ pub unsafe fn fn_80c22580(sample_ptr: usize, low_ptr: usize, high_ptr: usize) ->
 /// Clamps a signed 32-bit sample to the interval between two signed 32-bit
 /// bounds and returns a `0..1` ratio.
 ///
-/// This is the word-wide twin of [`fn_80c22580`]; the comparison tree is
+/// This is the word-wide twin of [`clamp_halfword_ratio_80c22580`]; the comparison tree is
 /// identical and only the load width differs.
 ///
 /// # Original
@@ -1848,8 +1848,8 @@ pub unsafe fn fn_80c22580(sample_ptr: usize, low_ptr: usize, high_ptr: usize) ->
 /// All three pointers must be readable.
 ///
 /// # Confidence
-/// high - identical tree to [`fn_80c22580`] with word loads.
-pub unsafe fn fn_80c25cb0(sample_ptr: usize, low_ptr: usize, high_ptr: usize) -> f64 {
+/// high - identical tree to [`clamp_halfword_ratio_80c22580`] with word loads.
+pub unsafe fn clamp_word_ratio_80c25cb0(sample_ptr: usize, low_ptr: usize, high_ptr: usize) -> f64 {
     let sample = platform::read_i32(sample_ptr);
     let low = platform::read_i32(low_ptr);
     let high = platform::read_i32(high_ptr);
@@ -1911,8 +1911,8 @@ pub unsafe fn fn_80c25cb0(sample_ptr: usize, low_ptr: usize, high_ptr: usize) ->
 ///
 /// # Confidence
 /// medium - the mask, the comparison tree and the published value are literal;
-/// the caller `fn_80c21fe0` supplies the actor.
-pub unsafe fn fn_80c23cd0(actor: usize) -> u32 {
+/// the caller `dispatch_boss_phase_80c21fe0` supplies the actor.
+pub unsafe fn select_player_max_x_offset_80c23cd0(actor: usize) -> u32 {
     let threshold = platform::read_f32(crate::platform::rel(0x80C5_7CE8)) as f64;
 
     let mut best = 0usize;
@@ -2012,7 +2012,7 @@ pub unsafe fn da_en_boss_koopa_c_node_callback_node_callback_c(this: usize, free
 /// medium - every store and loop bound is literal; the export's first ~86
 /// lines are paired-single/GQR spill noise on dead stack slots, and the roles
 /// of the sub-object fields are inferred from the repeating setup order.
-pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
+pub unsafe fn construct_boss_actor_80c21bc0(this: usize) -> u32 {
     // unknown: the export opens with `unaff_GQR0`/`ldexpf` blocks that build
     // `local_8`/`local_18` from the paired-single registers `f30`/`f31` and
     // `ps30`/`ps31`. Those stack slots are never read, so this is register
@@ -2164,7 +2164,7 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
 /// `// inferred:` first entry of the sixteen-body run at
 /// `0x80C218D0..0x80C219C0`. Every entry returns the same word, so the value
 /// cannot identify the owner; no decompiled caller or module relocation names
-/// the slot. See [`fn_80c211e0`] for the sibling run's common shape.
+/// the slot. See [`return_data_80358804_80c211e0`] for the sibling run's common shape.
 ///
 /// # Original
 /// - Ghidra: `FUN_80c218d0` at `0x80C218D0` (12 bytes)
@@ -2184,14 +2184,14 @@ pub unsafe fn fn_80c21bc0(this: usize) -> u32 {
 /// # Confidence
 /// high - the export body is one constant return and the 12-byte size matches
 /// `functions.tsv`.
-pub unsafe fn fn_80c218d0() -> u32 {
+pub unsafe fn return_data_80377a04_80c218d0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` second entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c218e0` at `0x80C218E0` (12 bytes)
@@ -2209,14 +2209,14 @@ pub unsafe fn fn_80c218d0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c218e0() -> u32 {
+pub unsafe fn return_data_80377a04_80c218e0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` third entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c218f0` at `0x80C218F0` (12 bytes)
@@ -2234,14 +2234,14 @@ pub unsafe fn fn_80c218e0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c218f0() -> u32 {
+pub unsafe fn return_data_80377a04_80c218f0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` fourth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21900` at `0x80C21900` (12 bytes)
@@ -2259,14 +2259,14 @@ pub unsafe fn fn_80c218f0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21900() -> u32 {
+pub unsafe fn return_data_80377a04_80c21900() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` fifth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21910` at `0x80C21910` (12 bytes)
@@ -2284,14 +2284,14 @@ pub unsafe fn fn_80c21900() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21910() -> u32 {
+pub unsafe fn return_data_80377a04_80c21910() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` sixth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21920` at `0x80C21920` (12 bytes)
@@ -2309,14 +2309,14 @@ pub unsafe fn fn_80c21910() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21920() -> u32 {
+pub unsafe fn return_data_80377a04_80c21920() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` seventh entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21930` at `0x80C21930` (12 bytes)
@@ -2334,14 +2334,14 @@ pub unsafe fn fn_80c21920() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21930() -> u32 {
+pub unsafe fn return_data_80377a04_80c21930() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` eighth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21940` at `0x80C21940` (12 bytes)
@@ -2359,14 +2359,14 @@ pub unsafe fn fn_80c21930() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21940() -> u32 {
+pub unsafe fn return_data_80377a04_80c21940() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` ninth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21950` at `0x80C21950` (12 bytes)
@@ -2384,14 +2384,14 @@ pub unsafe fn fn_80c21940() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21950() -> u32 {
+pub unsafe fn return_data_80377a04_80c21950() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` tenth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21960` at `0x80C21960` (12 bytes)
@@ -2409,14 +2409,14 @@ pub unsafe fn fn_80c21950() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21960() -> u32 {
+pub unsafe fn return_data_80377a04_80c21960() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` eleventh entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21970` at `0x80C21970` (12 bytes)
@@ -2434,14 +2434,14 @@ pub unsafe fn fn_80c21960() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21970() -> u32 {
+pub unsafe fn return_data_80377a04_80c21970() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` twelfth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21980` at `0x80C21980` (12 bytes)
@@ -2459,14 +2459,14 @@ pub unsafe fn fn_80c21970() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21980() -> u32 {
+pub unsafe fn return_data_80377a04_80c21980() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` thirteenth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c21990` at `0x80C21990` (12 bytes)
@@ -2484,14 +2484,14 @@ pub unsafe fn fn_80c21980() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c21990() -> u32 {
+pub unsafe fn return_data_80377a04_80c21990() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` fourteenth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c219a0` at `0x80C219A0` (12 bytes)
@@ -2509,14 +2509,14 @@ pub unsafe fn fn_80c21990() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c219a0() -> u32 {
+pub unsafe fn return_data_80377a04_80c219a0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` fifteenth entry of the sixteen-body `0x80C218D0` run (see
-/// [`fn_80c218d0`]).
+/// [`return_data_80377a04_80c218d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c219b0` at `0x80C219B0` (12 bytes)
@@ -2534,14 +2534,14 @@ pub unsafe fn fn_80c219a0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c219b0() -> u32 {
+pub unsafe fn return_data_80377a04_80c219b0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` sixteenth and last entry of the run at
-/// `0x80C218D0..0x80C219C0`. The next function is [`fn_80c21bc0`], `0x200`
+/// `0x80C218D0..0x80C219C0`. The next function is [`construct_boss_actor_80c21bc0`], `0x200`
 /// bytes later, which fixes the run's upper boundary.
 ///
 /// # Original
@@ -2560,7 +2560,7 @@ pub unsafe fn fn_80c219b0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c219c0() -> u32 {
+pub unsafe fn return_data_80377a04_80c219c0() -> u32 {
     0x8037_7A04
 }
 
@@ -2569,8 +2569,8 @@ pub unsafe fn fn_80c219c0() -> u32 {
 // ---------------------------------------------------------------------------
 //
 // The last untranslated entry of the `0x80C20000` bucket sits between the
-// clamped-ratio helper `0x80C22580` (`fn_80c22580`) and the wide castle runner
-// `0x80C22CA0` (`fn_80c22ca0`). Its Ghidra C export stops at `halt_baddata()`,
+// clamped-ratio helper `0x80C22580` (`clamp_halfword_ratio_80c22580`) and the wide castle runner
+// `0x80C22CA0` (`run_spawn_trail_manager_80c22ca0`). Its Ghidra C export stops at `halt_baddata()`,
 // so the body below was decoded from the raw REL text
 // (`work/rels/d_en_bossNP.rel`, text section 1, file offset
 // `address - 0x80C00000`) and the tail branch was resolved from the module-0
@@ -2593,7 +2593,7 @@ pub unsafe fn fn_80c219c0() -> u32 {
 /// effect factory `0x80064610`. That export forwards its first four arguments
 /// to `0x8006CA80`, which stores `param_3`/`param_4` through `0x8006CA70` and
 /// spawns `param_1`; the same five-argument shape is already used by
-/// [`fn_80c32660`], [`fn_80c30760`] and [`fn_80c30820`]. The `main.dol`
+/// [`spawn_effect_12f_80c32660`], [`spawn_mirrored_pair_80c30760`] and [`spawn_seven_arc_objects_80c30820`]. The `main.dol`
 /// export is typed `void`, but the chain ends in `0x80162B00`, which returns
 /// its `0x80162A70` result in `r3`; both call sites consume that word as a
 /// handle, so this body returns it.
@@ -2626,7 +2626,7 @@ pub unsafe fn fn_80c219c0() -> u32 {
 /// REL prove the `(actor, position) -> handle` signature. Only the meaning of
 /// the `+0x76C` phase word and the `0x10`/`0x11` variants is inferred from
 /// neighbouring code.
-pub unsafe fn fn_80c228a0(this: usize, position: usize) -> u32 {
+pub unsafe fn spawn_effect_105_80c228a0(this: usize, position: usize) -> u32 {
     // observed: lwz r0,0x76C(r3) ; cntlzw / rlwinm / neg / addi r4,r4,0x11
     let phase = DaEnBossKoopa::at(this).phase() as u32;
     let variant = if phase == 0 { 0x10 } else { 0x11 };
@@ -2900,7 +2900,7 @@ pub unsafe fn da_en_boss_koopa_c_class_init() -> usize {
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -2920,8 +2920,8 @@ pub unsafe fn da_en_boss_koopa_c_class_init() -> usize {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c293c0(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn resolve_chain_probe_80c293c0(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -2934,13 +2934,13 @@ pub unsafe fn fn_80c293c0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_93C0u32), || fn_80c293c0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_93C0u32), || resolve_chain_probe_80c293c0(platform::read_u32(current + 0x30) as usize))
     }
 }
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// See [`fn_80c18470`] for the shared shape.
+/// See [`compare_name_suffix_80c18470`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -2962,7 +2962,7 @@ pub unsafe fn fn_80c293c0(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are named from their calling shape only.
-pub unsafe fn fn_80c294a0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c294a0(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -2976,7 +2976,7 @@ pub unsafe fn fn_80c294a0(object: usize, name: usize) -> bool {
 
 /// Clears an object through the base teardown, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09cc0`].
+/// Same shape as [`destroy_object_80c09cc0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -2984,8 +2984,8 @@ pub unsafe fn fn_80c294a0(object: usize, name: usize) -> bool {
 /// `work/ghidra/rel-d_en_bossNP/export/80c29270_FUN_80c29270.c`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80c0df20`] after relocation.
-pub unsafe fn fn_80c29270(this: usize, free_it: i32) -> usize {
+/// high - byte-identical to [`destroy_object_80c0df20`] after relocation.
+pub unsafe fn clear_object_80c29270(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -3061,8 +3061,8 @@ pub unsafe fn fn_80c29590(param_1: u32, param_2: u32) {
 
 /// Returns the opaque state word `0x803576B4`.
 ///
-/// A solitary factory: [`fn_80c29270`] ends immediately before it and
-/// [`fn_80c293c0`] starts `0xF0` bytes after it. No caller or module
+/// A solitary factory: [`clear_object_80c29270`] ends immediately before it and
+/// [`resolve_chain_probe_80c293c0`] starts `0xF0` bytes after it. No caller or module
 /// relocation names the slot, so the owning registrar stays unknown.
 ///
 /// # Original
@@ -3083,6 +3083,6 @@ pub unsafe fn fn_80c29590(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the export body is one constant return and the 12-byte size matches
 /// `functions.tsv`.
-pub unsafe fn fn_80c292d0() -> u32 {
+pub unsafe fn return_data_803576b4_80c292d0() -> u32 {
     0x8035_76B4
 }

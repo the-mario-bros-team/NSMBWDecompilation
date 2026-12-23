@@ -91,7 +91,7 @@ use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, wr
 /// # Confidence
 /// medium - the colon search, virtual slot, split bias and boolean return are
 /// literal; the meaning of the two string halves is inferred.
-pub unsafe fn fn_800142a0(this: usize, object: u32) -> u32 {
+pub unsafe fn compare_name_after_colon_800142a0(this: usize, object: u32) -> u32 {
     let first = platform::call2(0x802E_1C40, object, 0x3A);
     let split = if first != 0 {
         first.wrapping_add(1)
@@ -131,7 +131,7 @@ pub unsafe fn fn_800142a0(this: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the guards, call and sign test are literal; the callee's destructor
 /// contract is unidentified.
-pub unsafe fn fn_800149c0(this: usize, flags: i32) -> u32 {
+pub unsafe fn release_resource_800149c0(this: usize, flags: i32) -> u32 {
     if this != 0 {
         platform::call2(0x8016_A030, this as u32, 0);
         if flags >= 0 {
@@ -175,7 +175,7 @@ pub unsafe fn fn_80015e40(this: usize, flags: i32) -> u32 {
 /// Admits an object through its `+0x0C` virtual method and stores it at
 /// `this + 0x0C`.
 ///
-/// Same shape as [`fn_80012780`](crate::subsystems::r80005_80014::fn_80012780).
+/// Same shape as [`store_object_if_refused_80012780`](crate::subsystems::r80005_80014::store_object_if_refused_80012780).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800168B0`.
@@ -200,7 +200,7 @@ pub unsafe fn fn_80015e40(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the vtable slot, store and both returns are literal; the predicate's
 /// meaning is inferred from the admission shape.
-pub unsafe fn fn_800168b0(this: usize, object: u32) -> u32 {
+pub unsafe fn store_object_if_admitted_800168b0(this: usize, object: u32) -> u32 {
     let obj800168b0 = Obj800168b0::at(this);
     let vtable = read_u32(object as usize) as usize;
     let target = read_u32(vtable + 0x0C) as usize;
@@ -498,7 +498,7 @@ pub unsafe fn fn_8003d830(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// high - the same instruction sequence is already translated as
 /// [`crate::bosses::boss::s_f_state_id_d_en_boss_is_same_name`]; every branch and call is literal.
-pub unsafe fn fn_80037d80(this: usize, path: usize) -> bool {
+pub unsafe fn compare_name_after_colon_80037d80(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
     if colon != 0 {
@@ -538,7 +538,7 @@ pub unsafe fn fn_80037d80(this: usize, path: usize) -> bool {
 /// medium - the descriptor offset, argument swap and tail return are literal;
 /// the meaning of the two arguments comes from the existing `0x800408C0`
 /// sibling in [`crate::runtime::cpp`].
-pub unsafe fn fn_8002cae0(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_8002cae0(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -555,7 +555,7 @@ pub unsafe fn fn_8002cae0(object: usize, receiver: usize) -> u32 {
 /// - Table: slot `8` of `0x80304888` (word at `0x803048A8`), an 11-slot
 ///   function table.
 /// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,12`,
-///   `bl 0x802DCBFC`, nop, epilogue; identical to [`fn_8002cae0`].
+///   `bl 0x802DCBFC`, nop, epilogue; identical to [`call_ptmf_scall_8002cae0`].
 ///
 /// # Arguments
 /// * `object` - object whose `+0x0C` descriptor selects the member (r3).
@@ -567,7 +567,7 @@ pub unsafe fn fn_8002cae0(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
-pub unsafe fn fn_80031150(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80031150(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -584,7 +584,7 @@ pub unsafe fn fn_80031150(object: usize, receiver: usize) -> u32 {
 /// - Table: slot `8` of `0x80304D48` (word at `0x80304D68`), an 11-slot
 ///   function table.
 /// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,12`,
-///   `bl 0x802DCBFC`, nop, epilogue; identical to [`fn_8002cae0`].
+///   `bl 0x802DCBFC`, nop, epilogue; identical to [`call_ptmf_scall_8002cae0`].
 ///
 /// # Arguments
 /// * `object` - object whose `+0x0C` descriptor selects the member (r3).
@@ -596,7 +596,7 @@ pub unsafe fn fn_80031150(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
-pub unsafe fn fn_80033150(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80033150(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -613,7 +613,7 @@ pub unsafe fn fn_80033150(object: usize, receiver: usize) -> u32 {
 /// - Table: slot `8` of `0x803052B0` (word at `0x803052D0`), an 11-slot
 ///   function table.
 /// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,12`,
-///   `bl 0x802DCBFC`, nop, epilogue; identical to [`fn_8002cae0`].
+///   `bl 0x802DCBFC`, nop, epilogue; identical to [`call_ptmf_scall_8002cae0`].
 ///
 /// # Arguments
 /// * `object` - object whose `+0x0C` descriptor selects the member (r3).
@@ -625,7 +625,7 @@ pub unsafe fn fn_80033150(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
-pub unsafe fn fn_80035640(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80035640(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -642,7 +642,7 @@ pub unsafe fn fn_80035640(object: usize, receiver: usize) -> u32 {
 /// - Table: slot `8` of `0x80305678` (word at `0x80305698`), an 11-slot
 ///   function table.
 /// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,12`,
-///   `bl 0x802DCBFC`, nop, epilogue; identical to [`fn_8002cae0`].
+///   `bl 0x802DCBFC`, nop, epilogue; identical to [`call_ptmf_scall_8002cae0`].
 ///
 /// # Arguments
 /// * `object` - object whose `+0x0C` descriptor selects the member (r3).
@@ -654,7 +654,7 @@ pub unsafe fn fn_80035640(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
-pub unsafe fn fn_800368a0(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_800368a0(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -672,7 +672,7 @@ pub unsafe fn fn_800368a0(object: usize, receiver: usize) -> u32 {
 /// - Table: slot `8` of `0x80306998` (word at `0x803069B8`), an 11-slot
 ///   function table.
 /// - Observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,12`,
-///   `bl 0x802DCBFC`, nop, epilogue; identical to [`fn_8002cae0`]. The
+///   `bl 0x802DCBFC`, nop, epilogue; identical to [`call_ptmf_scall_8002cae0`]. The
 ///   `+0x18` sibling is [`crate::runtime::cpp::s_f_state_id_execute_state_08c0`].
 ///
 /// # Arguments
@@ -685,7 +685,7 @@ pub unsafe fn fn_800368a0(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// medium - the descriptor offset and argument swap are literal; the argument
 /// roles follow the existing `0x800408C0` sibling.
-pub unsafe fn fn_80040890(object: usize, receiver: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80040890(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -735,7 +735,7 @@ pub unsafe fn fn_80040890(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// high - the guarded store and the phase-helper call are literal; only the
 /// field role is inferred from the neighbouring `wipeDokan`/`wipeKuppa` bodies.
-pub unsafe fn fn_8001bb10(this: usize) {
+pub unsafe fn finish_fade_in_8001bb10(this: usize) {
     let obj8001bb10 = Obj8001bb10::at(this);
     if crate::ui::lyt::m_fader_base_fade_in(this) {
         obj8001bb10.set_unk_1bc(0);
@@ -744,7 +744,7 @@ pub unsafe fn fn_8001bb10(this: usize) {
 
 /// Arms the `wipeCircle` fade-out phase and selects state record `2`.
 ///
-/// Same body as [`fn_8001bb10`] through the `+0x04 -> 3` helper; the selector
+/// Same body as [`finish_fade_in_8001bb10`] through the `+0x04 -> 3` helper; the selector
 /// at `+0x1BC` is written as `2`. It is the `wipeCircle` sibling of
 /// [`crate::ui::hud::d285_arm_fade_out`].
 ///
@@ -756,7 +756,7 @@ pub unsafe fn fn_8001bb10(this: usize) {
 ///   the `wipeCircle` vtable body.
 /// - Observed: `bl 0x8016DD50`; on a non-zero answer `li r0,2` and
 ///   `stw r0,0x1BC(r31)`; the prologue and epilogue are identical to
-///   [`fn_8001bb10`].
+///   [`finish_fade_in_8001bb10`].
 ///
 /// # Arguments
 /// * `this` - live `wipeCircle` scene whose `+0x04`/`+0x0C`/`+0x1BC` are
@@ -766,12 +766,12 @@ pub unsafe fn fn_8001bb10(this: usize) {
 /// Nothing.
 ///
 /// # Safety
-/// Same contract as [`fn_8001bb10`].
+/// Same contract as [`finish_fade_in_8001bb10`].
 ///
 /// # Confidence
 /// high - only the immediate (`2`) and the helper address differ from
-/// [`fn_8001bb10`].
-pub unsafe fn fn_8001bb50(this: usize) {
+/// [`finish_fade_in_8001bb10`].
+pub unsafe fn finish_fade_out_8001bb50(this: usize) {
     let obj8001bb10 = Obj8001bb10::at(this);
     if crate::ui::lyt::m_fader_base_fade_out(this) {
         obj8001bb10.set_unk_1bc(2);
@@ -820,7 +820,7 @@ pub unsafe fn fn_8001bb50(this: usize) {
 /// medium - every branch, store and call is literal; the `+0x08` bit meanings
 /// are inferred from the two arms, and the `+0x10` slot is assumed to be the
 /// layout phase getter.
-pub unsafe fn fn_8001be80(this: usize) {
+pub unsafe fn select_phase_flags_8001be80(this: usize) {
     let obj8001be80 = Obj8001be80::at(this);
     if platform::call2(0x800C_9610, (this + 0x14) as u32, 0xFFFF_FFFF) != 0 {
         return;
@@ -840,7 +840,7 @@ pub unsafe fn fn_8001be80(this: usize) {
     obj8001be80.set_unk_1b4(3);
 }
 
-/// wipeKuppa descriptor handler 1: same body as [`fn_8001be80`].
+/// wipeKuppa descriptor handler 1: same body as [`select_phase_flags_8001be80`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8001C430`.
@@ -848,7 +848,7 @@ pub unsafe fn fn_8001be80(this: usize) {
 ///   `0x8001C4C8`; one zero word follows.
 /// - Table: slot `0` of `0x802EE0AC` (word at `0x802EE0AC`), the third word of
 ///   descriptor 1 in the `wipeKuppa` state table `0x802EE098`.
-/// - Observed: word-for-word equal to [`fn_8001be80`] apart from the
+/// - Observed: word-for-word equal to [`select_phase_flags_8001be80`] apart from the
 ///   `bl 0x800C9610` displacement.
 ///
 /// # Arguments
@@ -858,15 +858,15 @@ pub unsafe fn fn_8001be80(this: usize) {
 /// Nothing.
 ///
 /// # Safety
-/// Same contract as [`fn_8001be80`].
+/// Same contract as [`select_phase_flags_8001be80`].
 ///
 /// # Confidence
 /// high - identical instruction stream.
-pub unsafe fn fn_8001c430(this: usize) {
-    fn_8001be80(this);
+pub unsafe fn forward_8001c430(this: usize) {
+    select_phase_flags_8001be80(this);
 }
 
-/// wipeMario descriptor handler 1: same body as [`fn_8001be80`].
+/// wipeMario descriptor handler 1: same body as [`select_phase_flags_8001be80`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8001C950`.
@@ -874,7 +874,7 @@ pub unsafe fn fn_8001c430(this: usize) {
 ///   `0x8001C9E8`; one zero word follows.
 /// - Table: slot `0` of `0x802EE0D4` (word at `0x802EE0D4`), the third word of
 ///   descriptor 1 in the `wipeMario` state table `0x802EE0C0`.
-/// - Observed: word-for-word equal to [`fn_8001be80`] apart from the `bl`
+/// - Observed: word-for-word equal to [`select_phase_flags_8001be80`] apart from the `bl`
 ///   displacement.
 ///
 /// # Arguments
@@ -884,12 +884,12 @@ pub unsafe fn fn_8001c430(this: usize) {
 /// Nothing.
 ///
 /// # Safety
-/// Same contract as [`fn_8001be80`].
+/// Same contract as [`select_phase_flags_8001be80`].
 ///
 /// # Confidence
 /// high - identical instruction stream.
-pub unsafe fn fn_8001c950(this: usize) {
-    fn_8001be80(this);
+pub unsafe fn forward_8001c950(this: usize) {
+    select_phase_flags_8001be80(this);
 }
 
 // ---------------------------------------------------------------------------
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80026040(this: usize, flag: i32) -> usize {
 /// high - the five unrolled probes, the branch distances, the `0x8001D850`
 /// call and the `0x8015F930` tail are literal; only the slot meanings are
 /// inferred from the existing twin.
-pub unsafe fn fn_8001d770(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_8001d770(this: usize) -> u32 {
     let mut parent = this;
     for _ in 0..5 {
         let child = Obj8001d770Parent::at(parent).unk_30() as usize;
@@ -1088,7 +1088,7 @@ pub unsafe fn fn_8001d770(this: usize) -> u32 {
 ///   `0x80023A58`; one zero word follows.
 /// - Table: slot `7` of `0x80302360` (word at `0x8030237C`), an 11-slot
 ///   function table.
-/// - Observed: instruction-for-instruction the same as [`fn_8001d770`] except
+/// - Observed: instruction-for-instruction the same as [`find_matching_ancestor_8001d770`] except
 ///   that the recursion target is `0x80023A60`; the common `0x8015F930` tail is
 ///   unchanged.
 ///
@@ -1099,12 +1099,12 @@ pub unsafe fn fn_8001d770(this: usize) -> u32 {
 /// The `+0x08` word of the selected parent or recursion result.
 ///
 /// # Safety
-/// Same chain contract as [`fn_8001d770`].
+/// Same chain contract as [`find_matching_ancestor_8001d770`].
 ///
 /// # Confidence
-/// high - identical shape to [`fn_8001d770`] with only the helper address
+/// high - identical shape to [`find_matching_ancestor_8001d770`] with only the helper address
 /// changed.
-pub unsafe fn fn_80023980(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_80023980(this: usize) -> u32 {
     let mut parent = this;
     for _ in 0..5 {
         let child = Obj80023980Parent::at(parent).unk_30() as usize;
@@ -1145,8 +1145,8 @@ pub unsafe fn fn_80023980(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the descriptor offset, argument swap and tail return are literal and
-/// match [`fn_8002cae0`].
-pub unsafe fn fn_8001d9c0(object: usize, receiver: usize) -> u32 {
+/// match [`call_ptmf_scall_8002cae0`].
+pub unsafe fn call_ptmf_scall_8001d9c0(object: usize, receiver: usize) -> u32 {
     ptmf_scall(receiver, Descriptor::new(object + 0x0C))
 }
 
@@ -1188,7 +1188,7 @@ pub unsafe fn fn_8001d9c0(object: usize, receiver: usize) -> u32 {
 /// # Confidence
 /// high - both constants were read from the image (`0x8042B288` = `2^52`,
 /// `0x8042B270` = `256.0f`), and the operation order is literal.
-pub unsafe fn fn_800205b0(this: usize, value: u32) -> f32 {
+pub unsafe fn scale_value_by_count_800205b0(this: usize, value: u32) -> f32 {
     let obj800205b0 = Obj800205b0::at(this);
     let count = obj800205b0.unk_5fc();
     let step = 256.0f32 / count as f32;
@@ -1240,7 +1240,7 @@ pub unsafe fn fn_800205b0(this: usize, value: u32) -> f32 {
 /// # Confidence
 /// high - the mode tests, signed halfword loads, `90/0x4000` conversion, bias
 /// idiom and the two call pairs are literal.
-pub unsafe fn fn_80025d20(this: usize, mode: u32, joint: u32) {
+pub unsafe fn rotate_joint_angle_80025d20(this: usize, mode: u32, joint: u32) {
     let obj80025d20 = Obj80025d20::at(this);
     let angle_off = match mode {
         0x0B => 0x704,
@@ -1290,9 +1290,9 @@ pub unsafe fn fn_80025d20(this: usize, mode: u32, joint: u32) {
 ///
 /// # Confidence
 /// high - the same instruction sequence is already translated as
-/// [`fn_80037d80`] and [`crate::bosses::boss::s_f_state_id_d_en_boss_is_same_name`]; every branch and
+/// [`compare_name_after_colon_80037d80`] and [`crate::bosses::boss::s_f_state_id_d_en_boss_is_same_name`]; every branch and
 /// call is literal.
-pub unsafe fn fn_8002bd20(this: usize, path: usize) -> bool {
+pub unsafe fn compare_name_after_colon_8002bd20(this: usize, path: usize) -> bool {
     let mut rhs = path;
     let colon = platform::call2(0x802E_1C40, path as u32, 0x3A);
     if colon != 0 {
@@ -1336,7 +1336,7 @@ pub unsafe fn fn_8002bd20(this: usize, path: usize) -> bool {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80014ef0() {}
+pub unsafe fn noop_80014ef0() {}
 
 // ---------------------------------------------------------------------------
 // 0x80014F00 - empty leaf (pointer array)
@@ -1361,7 +1361,7 @@ pub unsafe fn fn_80014ef0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80014f00() {}
+pub unsafe fn noop_80014f00() {}
 
 // ---------------------------------------------------------------------------
 // 0x80015C00 - empty leaf (12-byte record table)
@@ -1387,7 +1387,7 @@ pub unsafe fn fn_80014f00() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80015c00() {}
+pub unsafe fn noop_80015c00() {}
 
 //
 // Phase 1.5 lane P22: 4-byte `blr` leaves referenced by data pointers.
@@ -1415,7 +1415,7 @@ pub unsafe fn fn_80015c00() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80026da0() {}
+pub unsafe fn noop_80026da0() {}
 
 // ---------------------------------------------------------------------------
 // 0x80026DB0 - empty leaf (pointer table)
@@ -1440,7 +1440,7 @@ pub unsafe fn fn_80026da0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80026db0() {}
+pub unsafe fn noop_80026db0() {}
 
 // ---------------------------------------------------------------------------
 // 0x8002A1F0 - empty leaf (pointer table)
@@ -1465,7 +1465,7 @@ pub unsafe fn fn_80026db0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8002a1f0() {}
+pub unsafe fn noop_8002a1f0() {}
 
 // ---------------------------------------------------------------------------
 // 0x8002A220 - empty leaf (pointer table)
@@ -1490,7 +1490,7 @@ pub unsafe fn fn_8002a1f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8002a220() {}
+pub unsafe fn noop_8002a220() {}
 
 // ---------------------------------------------------------------------------
 // 0x8002B460 - empty leaf (12-byte record table)
@@ -2469,7 +2469,7 @@ pub unsafe fn warning_error_info_finalize_state_infinity_disp() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8001fa40() {}
+pub unsafe fn noop_8001fa40() {}
 
 // ---------------------------------------------------------------------------
 // 0x8001FA50 - empty leaf (pointer array)
@@ -2495,7 +2495,7 @@ pub unsafe fn fn_8001fa40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8001fa50() {}
+pub unsafe fn noop_8001fa50() {}
 
 // ---------------------------------------------------------------------------
 // 0x8001FA60 - empty leaf (pointer array)
@@ -2521,7 +2521,7 @@ pub unsafe fn fn_8001fa50() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8001fa60() {}
+pub unsafe fn noop_8001fa60() {}
 
 // ---------------------------------------------------------------------------
 // 0x8001FCD0 - empty leaf (pointer array)
@@ -2547,7 +2547,7 @@ pub unsafe fn fn_8001fa60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8001fcd0() {}
+pub unsafe fn noop_8001fcd0() {}
 
 // ---------------------------------------------------------------------------
 // 0x8001FE40 - empty leaf (pointer array)
@@ -2573,7 +2573,7 @@ pub unsafe fn fn_8001fcd0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_8001fe40() {}
+pub unsafe fn noop_8001fe40() {}
 
 // ---------------------------------------------------------------------------
 // 0x80020390 - empty leaf (pointer array)
@@ -2599,7 +2599,7 @@ pub unsafe fn fn_8001fe40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80020390() {}
+pub unsafe fn noop_80020390() {}
 
 // ---------------------------------------------------------------------------
 // 0x800203B0 - empty leaf (pointer array)
@@ -2625,7 +2625,7 @@ pub unsafe fn fn_80020390() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800203b0() {}
+pub unsafe fn noop_800203b0() {}
 
 // ---------------------------------------------------------------------------
 // 0x80026120 - empty leaf (pointer array)
@@ -2651,7 +2651,7 @@ pub unsafe fn fn_800203b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80026120() {}
+pub unsafe fn noop_80026120() {}
 
 // ---------------------------------------------------------------------------
 // 0x80026130 - empty leaf (pointer array)
@@ -2677,7 +2677,7 @@ pub unsafe fn fn_80026120() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80026130() {}
+pub unsafe fn noop_80026130() {}
 
 // ---------------------------------------------------------------------------
 // 0x80026D90 - empty leaf (pointer array)
@@ -2703,7 +2703,7 @@ pub unsafe fn fn_80026130() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80026d90() {}
+pub unsafe fn noop_80026d90() {}
 
 // ---------------------------------------------------------------------------
 // 0x80014A30 - refslice r01 (unreferenced .text prologue)
@@ -2735,7 +2735,7 @@ pub unsafe fn fn_80026d90() {}
 /// # Confidence
 /// medium - the shift, both field offsets, the literal `6` and all four call
 /// targets are observed; the scene-record and surface roles are inferred.
-pub unsafe fn fn_80014a30(this: u32, arg2: u32, arg3: u32, arg4: u32) {
+pub unsafe fn create_half_size_surface_80014a30(this: u32, arg2: u32, arg3: u32, arg4: u32) {
     let d3d_proc = D3dProc::at(this as usize);
     let record = platform::read_u32(platform::read_u32(0x8042_A480) as usize);
     let record_view = Obj80014a30::at(record as usize);
@@ -2775,7 +2775,7 @@ pub unsafe fn fn_80014a30(this: u32, arg2: u32, arg3: u32, arg4: u32) {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, and two independent semantic
 /// reconstructions already name `0x80015E30` as the no-op record constructor.
-pub unsafe fn fn_80015e30() {}
+pub unsafe fn noop_80015e30() {}
 
 // ---------------------------------------------------------------------------
 // 0x8001CD20 - refslice r01 (unreferenced .text prologue)
@@ -2803,7 +2803,7 @@ pub unsafe fn fn_80015e30() {}
 /// # Confidence
 /// medium - the tables, index scaling and call targets are literal; the
 /// manager/handler roles follow from the release call shape.
-pub unsafe fn fn_8001cd20() {
+pub unsafe fn register_four_handlers_8001cd20() {
     let manager = platform::read_u32(0x8042_9FB0);
     if manager == 0 {
         return;
@@ -3058,7 +3058,7 @@ pub unsafe fn fn_80021010(this: u32, actor: u32, arg: u32) {
 /// # Confidence
 /// high - the body is exactly one `blr` and a semantic reconstruction already
 /// names it a pad callback.
-pub unsafe fn fn_80021140() {}
+pub unsafe fn noop_80021140() {}
 
 // ---------------------------------------------------------------------------
 // 0x80021150 - refslice r01 (unreferenced .text prologue)
@@ -3083,7 +3083,7 @@ pub unsafe fn fn_80021140() {}
 /// # Confidence
 /// high - the body is exactly one `blr` and a semantic reconstruction already
 /// names it a pad callback.
-pub unsafe fn fn_80021150() {}
+pub unsafe fn noop_80021150() {}
 
 // ---------------------------------------------------------------------------
 // Unreferenced `.text` starts (slice `r02`, no data pointer names them)
@@ -3332,7 +3332,7 @@ pub unsafe fn fn_800226d0(this: usize, record: u32) {
 /// # Confidence
 /// medium - the three descriptor triples and the store are literal; the mode
 /// meanings are inferred.
-pub unsafe fn fn_80027470(this: usize, mode: u32) {
+pub unsafe fn set_move_params_80027470(this: usize, mode: u32) {
     let obj80027470 = Obj80027470::at(this);
     const BASE: u32 = 0x802E_E450;
     let (r5, r6, r7) = if mode == 0 {
@@ -3381,7 +3381,7 @@ pub unsafe fn fn_80027470(this: usize, mode: u32) {
 /// # Confidence
 /// medium - every constant and call argument is literal; the record fields'
 /// roles are inferred.
-pub unsafe fn fn_80027510(this: usize, mode: u32) {
+pub unsafe fn init_move_params_80027510(this: usize, mode: u32) {
     let obj80027470 = Obj80027470::at(this);
     obj80027470.set_unk_728(0x8000);
     obj80027470.set_unk_72c(0);
@@ -3512,7 +3512,7 @@ pub unsafe fn fn_8002b260(this: usize, other: u32) {
 /// # Confidence
 /// medium - the two calls and the `0x400`/`>= 2` gates are literal; the terrain
 /// query meanings are inferred.
-pub unsafe fn fn_80035bb0(this: usize, offset: u32) -> i32 {
+pub unsafe fn probe_terrain_kind_80035bb0(this: usize, offset: u32) -> i32 {
     let d_actor = DActor::at(this);
     let local = crate::platform::GuestLocal::new([0.0f32; 2]);
     platform::call2(0x8006_CED0, local.as_mut_ptr() as u32, this as u32);
@@ -3564,7 +3564,7 @@ pub unsafe fn fn_80035bb0(this: usize, offset: u32) -> i32 {
 /// # Confidence
 /// medium - the construction order, constants and virtual slot are literal;
 /// the sub-object roles are inferred.
-pub unsafe fn fn_80037ef0(this: usize) -> u32 {
+pub unsafe fn init_shell_actor_80037ef0(this: usize) -> u32 {
     let da_en_shell = DaEnShell::at(this);
     platform::call1(0x8009_4E80, this as u32);
     da_en_shell.as_d_en().as_d_actor_multi_state().as_d_actor().as_d_base_actor().as_d_base().set_unk_60(0x8030_5950);
@@ -3817,8 +3817,8 @@ pub unsafe fn fn_800169f0(interface: u32, object: u32) -> u32 {
 /// # Confidence
 /// medium - the colon search, virtual slot, split bias and boolean return are
 /// literal; the meaning of the two string halves is inferred. Same body as
-/// `fn_800142A0`.
-pub unsafe fn fn_80016ee0(this: usize, object: u32) -> u32 {
+/// `compare_name_after_colon_800142a0`.
+pub unsafe fn compare_name_after_colon_80016ee0(this: usize, object: u32) -> u32 {
     let first = platform::call2(0x802E_1C40, object, 0x3A);
     let split = if first != 0 {
         first.wrapping_add(1)
@@ -3891,7 +3891,7 @@ pub unsafe fn fn_80017020(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the slot, store and both returns are literal; the insert/accept
 /// relationship is inferred.
-pub unsafe fn fn_80018180(this: usize, object: u32) -> u32 {
+pub unsafe fn store_object_if_refused_80018180(this: usize, object: u32) -> u32 {
     let obj80018180 = Obj80018180::at(this);
     let vtable = read_u32(object as usize) as usize;
     let target = read_u32(vtable + 0x0C) as usize;
@@ -3957,8 +3957,8 @@ pub unsafe fn fn_800182a0(interface: u32, object: u32) -> u32 {
 /// # Confidence
 /// medium - the colon search, virtual slot, split bias and boolean return are
 /// literal; the meaning of the two string halves is inferred. Same body as
-/// `fn_800142A0`.
-pub unsafe fn fn_80018c10(this: usize, object: u32) -> u32 {
+/// `compare_name_after_colon_800142a0`.
+pub unsafe fn compare_name_after_colon_80018c10(this: usize, object: u32) -> u32 {
     let first = platform::call2(0x802E_1C40, object, 0x3A);
     let split = if first != 0 {
         first.wrapping_add(1)
@@ -4027,8 +4027,8 @@ pub unsafe fn fn_800194d0(interface: u32, object: u32) -> u32 {
 /// # Confidence
 /// medium - the colon search, virtual slot, split bias and boolean return are
 /// literal; the meaning of the two string halves is inferred. Same body as
-/// `fn_800142A0`.
-pub unsafe fn fn_80019900(this: usize, object: u32) -> u32 {
+/// `compare_name_after_colon_800142a0`.
+pub unsafe fn compare_name_after_colon_80019900(this: usize, object: u32) -> u32 {
     let first = platform::call2(0x802E_1C40, object, 0x3A);
     let split = if first != 0 {
         first.wrapping_add(1)
@@ -4098,7 +4098,7 @@ pub unsafe fn fn_8001a1f0(interface: u32, object: u32) -> u32 {
 /// # Confidence
 /// medium - the SDA slot, both call targets, the `-1` argument and the signed
 /// test are literal; the sub-object type is inferred.
-pub unsafe fn fn_8001b400(this: usize, flags: i32) -> u32 {
+pub unsafe fn clear_and_release_8001b400(this: usize, flags: i32) -> u32 {
     if this != 0 {
         write_u32(0x8042_9C30, 0);
         platform::call2(0x800C_89A0, (this + 0x14) as u32, 0xFFFF_FFFF);
@@ -4294,7 +4294,7 @@ pub unsafe fn fn_80026f50(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// high - the five unrolled probes, the `0x800270F0` call and the
 /// `0x8015F930` tail are literal; the slot meanings are inferred.
-pub unsafe fn fn_80027010(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_80027010(this: usize) -> u32 {
     let mut parent = this;
     for step in 0..5 {
         let child = Obj80027010Parent::at(parent).unk_30() as usize;
@@ -4388,7 +4388,7 @@ pub unsafe fn fn_8002bdb0(interface: usize, object: u32) -> u32 {
 /// - Table: slot `7` of `0x80303E98` (word at `0x80303EB4`), role unknown.
 /// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
 ///   after the fifth zero `bl 0x8002C970`, `mr r31,r3`, then the common
-///   `0x8015F930` tail; identical to [`fn_80027010`] apart from the recursion
+///   `0x8015F930` tail; identical to [`find_matching_ancestor_80027010`] apart from the recursion
 ///   target.
 ///
 /// # Arguments
@@ -4398,11 +4398,11 @@ pub unsafe fn fn_8002bdb0(interface: usize, object: u32) -> u32 {
 /// The word at `+0x08` of the node `0x8015F930` receives.
 ///
 /// # Safety
-/// Same chain contract as [`fn_80027010`].
+/// Same chain contract as [`find_matching_ancestor_80027010`].
 ///
 /// # Confidence
-/// high - same shape as [`fn_80027010`] with only the helper address changed.
-pub unsafe fn fn_8002c890(this: usize) -> u32 {
+/// high - same shape as [`find_matching_ancestor_80027010`] with only the helper address changed.
+pub unsafe fn find_matching_ancestor_8002c890(this: usize) -> u32 {
     let mut parent = this;
     for step in 0..5 {
         let child = Obj8002c890Parent::at(parent).unk_30() as usize;
@@ -4432,7 +4432,7 @@ pub unsafe fn fn_8002c890(this: usize) -> u32 {
 /// - Table: slot `7` of `0x80304888` (word at `0x803048A4`), role unknown.
 /// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
 ///   after the fifth zero `bl 0x80030FE0`, `mr r31,r3`, then the common
-///   `0x8015F930` tail; identical to [`fn_80027010`] apart from the recursion
+///   `0x8015F930` tail; identical to [`find_matching_ancestor_80027010`] apart from the recursion
 ///   target.
 ///
 /// # Arguments
@@ -4442,11 +4442,11 @@ pub unsafe fn fn_8002c890(this: usize) -> u32 {
 /// The word at `+0x08` of the node `0x8015F930` receives.
 ///
 /// # Safety
-/// Same chain contract as [`fn_80027010`].
+/// Same chain contract as [`find_matching_ancestor_80027010`].
 ///
 /// # Confidence
-/// high - same shape as [`fn_80027010`] with only the helper address changed.
-pub unsafe fn fn_80030f00(this: usize) -> u32 {
+/// high - same shape as [`find_matching_ancestor_80027010`] with only the helper address changed.
+pub unsafe fn find_matching_ancestor_80030f00(this: usize) -> u32 {
     let mut parent = this;
     for step in 0..5 {
         let child = Obj80030f00Parent::at(parent).unk_30() as usize;
@@ -4476,7 +4476,7 @@ pub unsafe fn fn_80030f00(this: usize) -> u32 {
 /// - Table: slot `7` of `0x80305678` (word at `0x80305694`), role unknown.
 /// - Observed: five unrolled `lwz r3,0x30(r31)` / vtable `+0x0C` probes;
 ///   after the fifth zero `bl 0x80036730`, `mr r31,r3`, then the common
-///   `0x8015F930` tail; identical to [`fn_80027010`] apart from the recursion
+///   `0x8015F930` tail; identical to [`find_matching_ancestor_80027010`] apart from the recursion
 ///   target.
 ///
 /// # Arguments
@@ -4486,11 +4486,11 @@ pub unsafe fn fn_80030f00(this: usize) -> u32 {
 /// The word at `+0x08` of the node `0x8015F930` receives.
 ///
 /// # Safety
-/// Same chain contract as [`fn_80027010`].
+/// Same chain contract as [`find_matching_ancestor_80027010`].
 ///
 /// # Confidence
-/// high - same shape as [`fn_80027010`] with only the helper address changed.
-pub unsafe fn fn_80036650(this: usize) -> u32 {
+/// high - same shape as [`find_matching_ancestor_80027010`] with only the helper address changed.
+pub unsafe fn find_matching_ancestor_80036650(this: usize) -> u32 {
     let mut parent = this;
     for step in 0..5 {
         let child = Obj80036650Parent::at(parent).unk_30() as usize;
@@ -4618,7 +4618,7 @@ pub unsafe fn fn_8003db40(interface: usize, object: u32) -> u32 {
 /// medium - every call, offset and literal comes from the listing; the pane
 /// names come from the strings at `0x80302D18..0x80302D5C`, and the roles of
 /// the `+0x76C`/`+0x7AC`/`+0x7EC` sub-objects are inferred from that sequence.
-pub unsafe fn fn_800277a0(this: usize, mode: i32) {
+pub unsafe fn init_actor_resources_800277a0(this: usize, mode: i32) {
     let obj80027470 = Obj80027470::at(this);
     let heap = platform::read_u32(0x8037_7C48);
     platform::call5(
@@ -4801,7 +4801,7 @@ pub unsafe fn fn_800277a0(this: usize, mode: i32) {
 /// medium - every load, constant (`40.0` at `0x8042B390`, `1.0` at
 /// `0x8042B374`), call and offset is literal; the transform roles are inferred
 /// from the calls and the sibling `0x800277A0` builder.
-pub unsafe fn fn_80027e00(this: usize, mode: i32, f1: f32) {
+pub unsafe fn update_actor_transform_80027e00(this: usize, mode: i32, f1: f32) {
     let obj80027470 = Obj80027470::at(this);
     if obj80027470.unk_748() != 0 {
         return;
@@ -4928,7 +4928,7 @@ unsafe fn place_matrix(this: usize, position: &mut platform::GuestLocal<[f32; 3]
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_8001ab14() {}
+pub unsafe fn noop_8001ab14() {}
 
 /// Empty leaf; returns immediately without touching a register.
 ///
@@ -4951,7 +4951,7 @@ pub unsafe fn fn_8001ab14() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_8001b614() {}
+pub unsafe fn noop_8001b614() {}
 
 /// Empty leaf; returns immediately without touching a register.
 ///
@@ -4974,7 +4974,7 @@ pub unsafe fn fn_8001b614() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_8001be04() {}
+pub unsafe fn noop_8001be04() {}
 
 /// Empty leaf; returns immediately without touching a register.
 ///
@@ -4997,7 +4997,7 @@ pub unsafe fn fn_8001be04() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_8001c3d4() {}
+pub unsafe fn noop_8001c3d4() {}
 
 /// Empty leaf; returns immediately without touching a register.
 ///
@@ -5020,7 +5020,7 @@ pub unsafe fn fn_8001c3d4() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_8001c8f4() {}
+pub unsafe fn noop_8001c8f4() {}
 
 // ---------------------------------------------------------------------------
 // 0x800212B0, 0x800217A0, 0x80035C9C - empty leaves
@@ -5047,7 +5047,7 @@ pub unsafe fn fn_8001c8f4() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_800212b0() {}
+pub unsafe fn noop_800212b0() {}
 
 /// Empty leaf; returns immediately without touching a register.
 ///
@@ -5070,7 +5070,7 @@ pub unsafe fn fn_800212b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_800217a0() {}
+pub unsafe fn noop_800217a0() {}
 
 /// Empty leaf; returns immediately without touching a register.
 ///
@@ -5094,7 +5094,7 @@ pub unsafe fn fn_800217a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the preceding word is an
 /// unconditional branch and the next word begins a new body.
-pub unsafe fn fn_80035c9c() {}
+pub unsafe fn noop_80035c9c() {}
 
 // ---------------------------------------------------------------------------
 // 0x80038820, 0x800392E8 - empty leaves
@@ -5121,7 +5121,7 @@ pub unsafe fn fn_80035c9c() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_80038820() {}
+pub unsafe fn noop_80038820() {}
 
 /// Empty leaf; returns immediately without touching a register.
 ///
@@ -5144,7 +5144,7 @@ pub unsafe fn fn_80038820() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`; the neighbouring words are a
 /// tail branch and zero padding.
-pub unsafe fn fn_800392e8() {}
+pub unsafe fn noop_800392e8() {}
 
 // ---------------------------------------------------------------------------
 // 0x80015AD0 - selector frame counter and pane highlight rebuild
@@ -5179,7 +5179,7 @@ pub unsafe fn fn_800392e8() {}
 /// # Confidence
 /// medium - every branch, offset, mask and store is literal; the meaning of
 /// the selector fields is inferred from the repeated eight-pane shape.
-pub unsafe fn fn_80015ad0(this: usize) {
+pub unsafe fn cycle_text_boxes_80015ad0(this: usize) {
     let obj80015ad0 = Obj80015ad0::at(this);
     if obj80015ad0.unk_21f() != 0 {
         platform::call1(0x8001_5780, this as u32);
@@ -5244,7 +5244,7 @@ pub unsafe fn fn_80015ad0(this: usize) {
 /// # Confidence
 /// medium - the colon search, virtual slot, split bias and boolean return are
 /// literal; the two name halves' meaning is inferred.
-pub unsafe fn fn_8001a620(this: usize, object: u32) -> u32 {
+pub unsafe fn compare_name_after_colon_8001a620(this: usize, object: u32) -> u32 {
     let first = platform::call2(0x802E_1C40, object, 0x3A);
     let split = if first != 0 {
         first.wrapping_add(1)
@@ -5259,7 +5259,7 @@ pub unsafe fn fn_8001a620(this: usize, object: u32) -> u32 {
     u32::from(compared == 0)
 }
 
-/// Twin of [`fn_8001a620`]: splits a two-part name and compares the halves.
+/// Twin of [`compare_name_after_colon_8001a620`]: splits a two-part name and compares the halves.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8001B310`.
@@ -5267,7 +5267,7 @@ pub unsafe fn fn_8001a620(this: usize, object: u32) -> u32 {
 ///   `0x8001B394`; three zero words follow.
 /// - Table: not recorded - no pointer entry accompanies this deferred slice;
 ///   earlier lane reports named the start.
-/// - Observed: the same instruction sequence as [`fn_8001a620`], including
+/// - Observed: the same instruction sequence as [`compare_name_after_colon_8001a620`], including
 ///   `bl 0x802E1C40(object, ':')`, virtual `+0x20`, the second colon search,
 ///   `bl 0x802E1AB4(result+1, split)` and the `1`/`0` return.
 ///
@@ -5282,9 +5282,9 @@ pub unsafe fn fn_8001a620(this: usize, object: u32) -> u32 {
 /// `this` must carry a valid vtable at `+0`; `object` must be a live C string.
 ///
 /// # Confidence
-/// high - the body is word-for-word the same as [`fn_8001a620`] and
-/// [`fn_800142a0`], only the entry address differs.
-pub unsafe fn fn_8001b310(this: usize, object: u32) -> u32 {
+/// high - the body is word-for-word the same as [`compare_name_after_colon_8001a620`] and
+/// [`compare_name_after_colon_800142a0`], only the entry address differs.
+pub unsafe fn compare_name_after_colon_8001b310(this: usize, object: u32) -> u32 {
     let first = platform::call2(0x802E_1C40, object, 0x3A);
     let split = if first != 0 {
         first.wrapping_add(1)
@@ -5331,7 +5331,7 @@ pub unsafe fn fn_8001b310(this: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the five unrolled probes, the sixth-level helper call and the
 /// `0x8015F930` tail are literal; the node roles are not named.
-pub unsafe fn fn_8001f3e0(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_8001f3e0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5362,7 +5362,7 @@ pub unsafe fn fn_8001f3e0(this: usize) -> u32 {
 /// - Table: not recorded - no pointer entry accompanies this deferred slice;
 ///   earlier lane reports named the start.
 /// - Observed: the same five-probe `lwz r3,0x30(r31)` / `bcctr 0x0C` ladder as
-///   [`fn_8001f3e0`]; the sixth-level helper is `0x800269B0`, and the tail is
+///   [`find_matching_ancestor_8001f3e0`]; the sixth-level helper is `0x800269B0`, and the tail is
 ///   `bl 0x8015F930(r31)`.
 ///
 /// # Arguments
@@ -5378,7 +5378,7 @@ pub unsafe fn fn_8001f3e0(this: usize) -> u32 {
 /// # Confidence
 /// high - the five unrolled probes, the `0x800269B0` helper and the
 /// `0x8015F930` tail are literal; the node roles are not named.
-pub unsafe fn fn_800268d0(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_800268d0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5409,7 +5409,7 @@ pub unsafe fn fn_800268d0(this: usize) -> u32 {
 /// - Table: not recorded - no pointer entry accompanies this deferred slice;
 ///   earlier lane reports named the start.
 /// - Observed: the same five-probe `lwz r3,0x30(r31)` / `bcctr 0x0C` ladder as
-///   [`fn_8001f3e0`]; the sixth-level helper is `0x8002A940`, and the tail is
+///   [`find_matching_ancestor_8001f3e0`]; the sixth-level helper is `0x8002A940`, and the tail is
 ///   `bl 0x8015F930(r31)`.
 ///
 /// # Arguments
@@ -5425,7 +5425,7 @@ pub unsafe fn fn_800268d0(this: usize) -> u32 {
 /// # Confidence
 /// high - the five unrolled probes, the `0x8002A940` helper and the
 /// `0x8015F930` tail are literal; the node roles are not named.
-pub unsafe fn fn_8002a860(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_8002a860(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5473,7 +5473,7 @@ pub unsafe fn fn_8002a860(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
-pub unsafe fn fn_80023bd0(interface: usize, object: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80023bd0(interface: usize, object: usize) -> u32 {
     ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
@@ -5500,7 +5500,7 @@ pub unsafe fn fn_80023bd0(interface: usize, object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
-pub unsafe fn fn_8002aab0(interface: usize, object: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_8002aab0(interface: usize, object: usize) -> u32 {
     ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
@@ -5527,7 +5527,7 @@ pub unsafe fn fn_8002aab0(interface: usize, object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
-pub unsafe fn fn_8002eec0(interface: usize, object: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_8002eec0(interface: usize, object: usize) -> u32 {
     ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
@@ -5560,7 +5560,7 @@ pub unsafe fn fn_8002eec0(interface: usize, object: usize) -> u32 {
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal; the
 /// same thunk appears at `0x800408C0` with offset `0x18`.
-pub unsafe fn fn_8001aee0(interface: usize, object: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_8001aee0(interface: usize, object: usize) -> u32 {
     ptmf_scall(object, Descriptor::new(interface + 0x24))
 }
 
@@ -5588,7 +5588,7 @@ pub unsafe fn fn_8001aee0(interface: usize, object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
-pub unsafe fn fn_80026b20(interface: usize, object: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_80026b20(interface: usize, object: usize) -> u32 {
     ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
@@ -5622,7 +5622,7 @@ pub unsafe fn fn_80026b20(interface: usize, object: usize) -> u32 {
 /// high - the halfword load, `90/0x4000` truncating conversion, signed bias
 /// idiom and the call pair are literal; the rotation component (the first
 /// float of the `r1+8` triple) is inferred from the `0x8(r1)` access.
-pub unsafe fn fn_8002e5c0(this: usize, index: u32, joint: u32) {
+pub unsafe fn rotate_joint_angle_8002e5c0(this: usize, index: u32, joint: u32) {
     let obj8002e5c0 = Obj8002e5c0::at(this);
     let record = obj8002e5c0.unk_4() as usize;
     let raw = platform::read_u16(record + (index as usize) * 2 + 0x6B4) as i16 as i32;
@@ -5662,7 +5662,7 @@ pub unsafe fn fn_8002e5c0(this: usize, index: u32, joint: u32) {
 /// # Confidence
 /// high - the five unrolled probes, the sixth-level `0x8002ED50` call and the
 /// `0x8015F930` tail are literal; the node roles are not named.
-pub unsafe fn fn_8002ec70(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_8002ec70(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5686,7 +5686,7 @@ pub unsafe fn fn_8002ec70(this: usize) -> u32 {
 /// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
 /// hands the surviving node to `0x8015F930`.
 ///
-/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// Same body as [`find_matching_ancestor_8002ec70`] with the sixth-level recursion at
 /// `0x80032FE0`; the two table runs install separate class callbacks.
 ///
 /// # Original (untabled)
@@ -5695,7 +5695,7 @@ pub unsafe fn fn_8002ec70(this: usize) -> u32 {
 ///   `0x80032FD8`; one zero word then the recursive twin `0x80032FE0`.
 /// - Table: slot `7` of `0x80304D48` (word at `0x80304D64`), an 11-slot run.
 /// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
-///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x80032FE0` on the fifth
+///   [`find_matching_ancestor_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x80032FE0` on the fifth
 ///   zero answer and `bl 0x8015F930(r31)` on the tail.
 ///
 /// # Arguments
@@ -5711,7 +5711,7 @@ pub unsafe fn fn_8002ec70(this: usize) -> u32 {
 /// # Confidence
 /// high - the probes, the `0x80032FE0` recursion and the `0x8015F930` tail are
 /// literal; the node roles are not named.
-pub unsafe fn fn_80032f00(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_80032f00(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5735,7 +5735,7 @@ pub unsafe fn fn_80032f00(this: usize) -> u32 {
 /// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
 /// hands the surviving node to `0x8015F930`.
 ///
-/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// Same body as [`find_matching_ancestor_8002ec70`] with the sixth-level recursion at
 /// `0x800354D0`.
 ///
 /// # Original (untabled)
@@ -5744,7 +5744,7 @@ pub unsafe fn fn_80032f00(this: usize) -> u32 {
 ///   `0x800354C8`; one zero word then the recursive twin `0x800354D0`.
 /// - Table: slot `7` of `0x803052B0` (word at `0x803052CC`), an 11-slot run.
 /// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
-///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x800354D0` on the fifth
+///   [`find_matching_ancestor_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x800354D0` on the fifth
 ///   zero answer and `bl 0x8015F930(r31)` on the tail.
 ///
 /// # Arguments
@@ -5760,7 +5760,7 @@ pub unsafe fn fn_80032f00(this: usize) -> u32 {
 /// # Confidence
 /// high - the probes, the `0x800354D0` recursion and the `0x8015F930` tail are
 /// literal; the node roles are not named.
-pub unsafe fn fn_800353f0(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_800353f0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5784,7 +5784,7 @@ pub unsafe fn fn_800353f0(this: usize) -> u32 {
 /// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
 /// hands the surviving node to `0x8015F930`.
 ///
-/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// Same body as [`find_matching_ancestor_8002ec70`] with the sixth-level recursion at
 /// `0x8003C7F0`.
 ///
 /// # Original (untabled)
@@ -5793,7 +5793,7 @@ pub unsafe fn fn_800353f0(this: usize) -> u32 {
 ///   `0x8003C7E8`; one zero word then the recursive twin `0x8003C7F0`.
 /// - Table: slot `7` of `0x80305E60` (word at `0x80305E7C`), an 11-slot run.
 /// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
-///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x8003C7F0` on the fifth
+///   [`find_matching_ancestor_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x8003C7F0` on the fifth
 ///   zero answer and `bl 0x8015F930(r31)` on the tail.
 ///
 /// # Arguments
@@ -5809,7 +5809,7 @@ pub unsafe fn fn_800353f0(this: usize) -> u32 {
 /// # Confidence
 /// high - the probes, the `0x8003C7F0` recursion and the `0x8015F930` tail are
 /// literal; the node roles are not named.
-pub unsafe fn fn_8003c710(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_8003c710(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5832,8 +5832,8 @@ pub unsafe fn fn_8003c710(this: usize) -> u32 {
 
 /// Dispatches the member selected by the `+0x0C` pointer-to-member descriptor.
 ///
-/// Same body as [`fn_80026b20`]; the two tables install it for separate
-/// classes, and the `0x80305E60` run also holds [`fn_8003c710`] at slot `7`.
+/// Same body as [`call_ptmf_scall_80026b20`]; the two tables install it for separate
+/// classes, and the `0x80305E60` run also holds [`find_matching_ancestor_8003c710`] at slot `7`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8003C960`.
@@ -5857,14 +5857,14 @@ pub unsafe fn fn_8003c710(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the register shuffle, offset and dispatcher address are literal.
-pub unsafe fn fn_8003c960(interface: usize, object: usize) -> u32 {
+pub unsafe fn call_ptmf_scall_8003c960(interface: usize, object: usize) -> u32 {
     ptmf_scall(object, Descriptor::new(interface + 0x0C))
 }
 
 /// Walks up to five `+0x30` links, probes each child's virtual `+0x0C`, and
 /// hands the surviving node to `0x8015F930`.
 ///
-/// Same body as [`fn_8002ec70`] with the sixth-level recursion at
+/// Same body as [`find_matching_ancestor_8002ec70`] with the sixth-level recursion at
 /// `0x8003D9D0`.
 ///
 /// # Original (untabled)
@@ -5873,7 +5873,7 @@ pub unsafe fn fn_8003c960(interface: usize, object: usize) -> u32 {
 ///   `0x8003D9C8`; one zero word then the recursive twin `0x8003D9D0`.
 /// - Table: slot `7` of `0x80306324` (word at `0x80306340`), an 11-slot run.
 /// - Observed: the five unrolled `+0x30`/vtable-`+0x0C` probes of
-///   [`fn_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x8003D9D0` on the fifth
+///   [`find_matching_ancestor_8002ec70`], then `lwz r3,0x30(r31)` + `bl 0x8003D9D0` on the fifth
 ///   zero answer and `bl 0x8015F930(r31)` on the tail.
 ///
 /// # Arguments
@@ -5889,7 +5889,7 @@ pub unsafe fn fn_8003c960(interface: usize, object: usize) -> u32 {
 /// # Confidence
 /// high - the probes, the `0x8003D9D0` recursion and the `0x8015F930` tail are
 /// literal; the node roles are not named.
-pub unsafe fn fn_8003d8f0(this: usize) -> u32 {
+pub unsafe fn find_matching_ancestor_8003d8f0(this: usize) -> u32 {
     let mut parent = this;
     let mut result = 0u32;
     for _ in 0..5 {
@@ -5944,7 +5944,7 @@ pub unsafe fn fn_8003d8f0(this: usize) -> u32 {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by the next body's first instruction.
-pub unsafe fn fn_800151ec() {}
+pub unsafe fn noop_800151ec() {}
 
 // ---------------------------------------------------------------------------
 // 0x800162D4 - empty unreferenced leaf
@@ -5971,7 +5971,7 @@ pub unsafe fn fn_800151ec() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_800162d4() {}
+pub unsafe fn noop_800162d4() {}
 
 // ---------------------------------------------------------------------------
 // 0x80017454 - empty unreferenced leaf
@@ -5999,7 +5999,7 @@ pub unsafe fn fn_800162d4() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by an empty-leaf stub and zero padding.
-pub unsafe fn fn_80017454() {}
+pub unsafe fn noop_80017454() {}
 
 // ---------------------------------------------------------------------------
 // 0x80019104 - empty unreferenced leaf
@@ -6026,7 +6026,7 @@ pub unsafe fn fn_80017454() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_80019104() {}
+pub unsafe fn noop_80019104() {}
 
 // ---------------------------------------------------------------------------
 // 0x80019DF4 - empty unreferenced leaf
@@ -6053,7 +6053,7 @@ pub unsafe fn fn_80019104() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, preceded by a tail branch and
 /// followed by zero padding.
-pub unsafe fn fn_80019df4() {}
+pub unsafe fn noop_80019df4() {}
 
 // ===========================================================================
 // Lane P118 (deferred3 slice `g00`) - two large starts in `0x80014xxx..0x80015xxx`
@@ -6097,7 +6097,7 @@ pub unsafe fn fn_80019df4() {}
 /// medium - every call target, immediate, offset and float is literal; the GX
 /// state each callee configures, and the meaning of the two extents, are
 /// inferred from the call shapes only.
-pub unsafe fn fn_80014bf0(this: u32) {
+pub unsafe fn draw_extent_quad_80014bf0(this: u32) {
     let obj80014bf0 = Obj80014bf0::at(this as usize);
     let extent = obj80014bf0.unk_8() as usize;
     let h4 = u32::from(platform::read_u16(extent + 4));
@@ -6354,7 +6354,7 @@ pub unsafe fn fn_80020ff0(this: usize, a: u32, b: u32, c: u32) -> u32 {
 /// # Confidence
 /// high - the two counters, the `0xB4` bound, the toggle and the tail branch
 /// are literal.
-pub unsafe fn fn_80027d70(this: usize) {
+pub unsafe fn tick_blink_timer_80027d70(this: usize) {
     let obj80027470 = Obj80027470::at(this);
     let mut timer = obj80027470.unk_744();
     if timer != 0 {
@@ -6473,7 +6473,7 @@ pub unsafe fn fn_80017420(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the arithmetic is literal; the source predicate is ambiguous.
-pub unsafe fn fn_80017ce0(this: usize, value: u32) -> u32 {
+pub unsafe fn test_mask_bits_80017ce0(this: usize, value: u32) -> u32 {
     let obj80017ce0 = Obj80017ce0::at(this);
     let mask = obj80017ce0.unk_1c();
     let t = value & mask;
@@ -6793,7 +6793,7 @@ pub unsafe fn fn_80024100(this: usize) -> u32 {
 /// # Confidence
 /// medium - the four clears are literal (`~0x1`,`~0x2`,`~0x4`,
 ///   `~0x8`); the callee's meaning is unknown, `r7=-1` is passed through.
-pub unsafe fn fn_80014ad0(this: usize) {
+pub unsafe fn clear_texture_flags_80014ad0(this: usize) {
     let obj80014ad0 = Obj80014ad0::at(this);
     let obj = obj80014ad0.unk_8() as usize;
     let obj_view = EGGCapTexture::at(obj);
@@ -7841,7 +7841,7 @@ pub unsafe fn fn_80020600(_this: usize, index: u32) -> f32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8002a200() -> u32 {
+pub unsafe fn return_0_8002a200() -> u32 {
     0
 }
 
@@ -7856,7 +7856,7 @@ pub unsafe fn fn_8002a200() -> u32 {
 ///
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_8002a210() -> u32 {
+pub unsafe fn return_0_8002a210() -> u32 {
     0
 }
 
@@ -8853,7 +8853,7 @@ pub unsafe fn fn_8001cce0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two instructions are literal.
-pub unsafe fn fn_8001f890() -> u32 {
+pub unsafe fn return_0_8001f890() -> u32 {
     0
 }
 
@@ -8871,7 +8871,7 @@ pub unsafe fn fn_8001f890() -> u32 {
 ///
 /// # Confidence
 /// high - the two instructions are literal.
-pub unsafe fn fn_8001fe50() -> u32 {
+pub unsafe fn return_0_8001fe50() -> u32 {
     0
 }
 
@@ -9065,7 +9065,7 @@ pub unsafe fn da_en_door_initialize_state_wait(this: u32) -> u32 {
 /// # Confidence
 /// high - the constant's image word is read at `0x8042B50C`; the three stores
 /// and the base register are literal.
-pub unsafe fn fn_80034120(this: u32) {
+pub unsafe fn zero_three_floats_80034120(this: u32) {
     let obj80034120 = Obj80034120::at(this as usize);
     // sdata2 `0x8042B50C` = `0.0f` (`lfs f0,r2-0x7B74`, r2 = 0x80433080).
     const ZERO: f32 = 0.0;

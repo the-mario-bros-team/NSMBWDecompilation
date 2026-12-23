@@ -17,7 +17,7 @@ use super::engine::*;
 /// Data table at `0x807C_F510`, indexed by `da_wm_sand_pillar_execute_state_move_ready`.
 const TBL_807CF510: usize = 0x807C_F510;
 
-/// Data table at `0x807C_F51C`, indexed by `fn_80777ba0`.
+/// Data table at `0x807C_F51C`, indexed by `init_sand_pillar_80777ba0`.
 const TBL_807CF51C: usize = 0x807C_F51C;
 
 /// Data table at `0x807C_F528`, indexed by `da_wm_sand_pillar_initialize_state_bottom_wait`.
@@ -218,7 +218,7 @@ pub unsafe fn da_wm_sand_pillar_execute_state_ready(this: usize) {
 ///
 /// # Confidence
 /// high - both model blocks and every binding call match the translated loader
-/// family (`load_rot_large`, `fn_8073f8e0`).
+/// family (`load_rot_large`, `load_tarzan_tsuta_model_8073f8e0`).
 pub unsafe fn da_wm_sand_pillar_create_model(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     abi_call5!(
@@ -439,7 +439,7 @@ pub unsafe fn da_wm_sand_pillar_execute_state_move_ready(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, both clamps and the two `fcmpu` guards are literal.
-pub unsafe fn fn_80777f60(this: usize) {
+pub unsafe fn step_value_toward_target_80777f60(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let mut value = sand_pillar.unk_4f4();
     let target = sand_pillar.unk_4f8();
@@ -485,14 +485,14 @@ pub unsafe fn fn_80777f60(this: usize) {
 ///
 /// # Confidence
 /// high - the two guards and the call are literal; the class is `// unknown:`.
-pub unsafe fn fn_80777910(this: usize, free: i32) -> usize {
+pub unsafe fn delete_object_80777910(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
     this
 }
 
-/// Deleting destructor twin of [`fn_80777910`], at a second address.
+/// Deleting destructor twin of [`delete_object_80777910`], at a second address.
 ///
 /// # Original
 /// - Ghidra: `FUN_80777950` at `0x80777950` (64 bytes)
@@ -514,8 +514,8 @@ pub unsafe fn fn_80777910(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is instruction-for-instruction identical to
-/// [`fn_80777910`]; the class is `// unknown:`.
-pub unsafe fn fn_80777950(this: usize, free: i32) -> usize {
+/// [`delete_object_80777910`]; the class is `// unknown:`.
+pub unsafe fn delete_object_80777950(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -546,7 +546,7 @@ pub unsafe fn fn_80777950(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - two visible null/positive guards and two calls, identical to
 /// [`fn_806357e0`].
-pub unsafe fn fn_80777990(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80777990(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, state + 0x18, 0);
@@ -558,7 +558,7 @@ pub unsafe fn fn_80777990(state: usize, free: i32) -> usize {
     state
 }
 
-/// Byte-twin of [`fn_80777990`] with one extra redundant branch.
+/// Byte-twin of [`destroy_state_object_80777990`] with one extra redundant branch.
 ///
 /// # Original
 /// - Ghidra: `FUN_807779f0` at `0x807779F0` (100 bytes)
@@ -582,7 +582,7 @@ pub unsafe fn fn_80777990(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the raw words differ from `0x80777990` only by a second
 /// `beq 0x80777A28` after the outer guard, which changes no behaviour.
-pub unsafe fn fn_807779f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_807779f0(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(S_STATE_METHOD_DT, state + 0x18, 0);
@@ -735,7 +735,7 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_move_down(this: usize) {
 /// # Confidence
 /// high - every store is a literal `lfs`/`stfs` pair and both table bases are
 /// read out of the ELF.
-pub unsafe fn fn_80777ba0(this: usize) -> u32 {
+pub unsafe fn init_sand_pillar_80777ba0(this: usize) -> u32 {
     let sand_pillar = DaWmSandPillar::at(this);
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
@@ -950,7 +950,7 @@ pub unsafe fn da_wm_sand_pillar_execute_state_move_down(this: usize) {
     let index = (fbase.params() & 0xFF) as usize * 4;
     let limit = platform::read_f32(crate::platform::rel(TBL_807CF528) + index); // 0.5
 
-    fn_80777f60(this);
+    step_value_toward_target_80777f60(this);
 
     let height = body.scale().y() + sand_pillar.unk_4f4();
     body.scale().set_y(height);
@@ -1051,7 +1051,7 @@ pub unsafe fn da_wm_sand_pillar_initialize_state_top_wait_from_the_start(this: u
 /// # Confidence
 /// high - all nine names, parameter blocks, vtable and config words are
 /// explicit; only the role of `0x80779360` is unknown.
-pub unsafe fn fn_80778c20() {
+pub unsafe fn register_sand_pillar_states_80778c20() {
     platform::write_u32(crate::platform::rel(0x8081_77FC), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x8081_7808), platform::read_u32(crate::platform::rel(0x807C_F588)));
     platform::write_u32(crate::platform::rel(0x8081_780C), platform::read_u32(crate::platform::rel(0x807C_F58C)));
@@ -1059,7 +1059,7 @@ pub unsafe fn fn_80778c20() {
 
     // unknown: 0x80779360 has no exported function body; it is the class-name
     // node callback and receives `(0, 0xFFFFFFFF)` on teardown.
-    fn_80600160(0, crate::platform::rel(0x8077_9360), crate::platform::rel(0x8083_2940));
+    push_registry_node_80600160(0, crate::platform::rel(0x8077_9360), crate::platform::rel(0x8083_2940));
     platform::write_u32(crate::platform::rel(0x8083_294C), platform::read_u32(0x8042_CF84));
 
     register_state_desc(
@@ -1158,7 +1158,7 @@ pub unsafe fn fn_80778c20() {
 ///
 /// # Confidence
 /// high - every sand-pillar state registration names this callback.
-pub unsafe fn fn_80779380(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80779380(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(S_STATE_ID_DT, state, 0);
         if free > 0 {
@@ -1200,7 +1200,7 @@ pub unsafe fn fn_80779380(state: usize, free: i32) -> usize {
 /// high - `lwz r12,0x0(r31)` / `lwz r12,0xc(r12)` / `bcctr`, the `cmpwi` of the
 /// result, the `stw r31,0xc(r30)` and the two return values (`addi r3,r30,4`
 /// versus `li r3,0`) are all explicit in the raw words.
-pub unsafe fn fn_80778a50(owner: usize, item: usize) -> usize {
+pub unsafe fn insert_item_list_head_80778a50(owner: usize, item: usize) -> usize {
     if vmethod0(item, 0xC) == 0 {
         Rec80778a50Owner::at(owner).set_unk_c(item as u32);
         owner + 4
@@ -1236,7 +1236,7 @@ pub unsafe fn fn_80778a50(owner: usize, item: usize) -> usize {
 /// high - all three strings and the three call targets are explicit; the two
 /// `+0xA0` slots are reached through the load-and-call form because the vtable
 /// pointer sits at `+0x260`/`+0x388`, not at offset 0.
-pub unsafe fn fn_807789a0(this: usize) {
+pub unsafe fn start_sand_pillar_effects_807789a0(this: usize) {
     let sand_pillar = DaWmSandPillar::at(this);
     let mut handle = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, sand_pillar.model_addr())]);
     let name = abi_call2!(

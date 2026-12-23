@@ -26,7 +26,7 @@ use crate::game::layouts::DBase;
 /// # Side effects
 /// Installs vtable `0x807E85E0` at `+0x60`; the variant fields at
 /// `+0x318..+0x324` and the model array at `+0x418` are filled by
-/// [`fn_806687a0`].
+/// [`bind_elevator_variant_806687a0`].
 ///
 /// # Safety
 /// Must run on the target allocator.

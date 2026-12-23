@@ -26,16 +26,16 @@ use crate::game::layouts::{FBase};
 /// Always 1.
 ///
 /// # Side effects
-/// Calls [`fn_80745550`].
+/// Calls [`load_rail_model_80745550`].
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
 /// medium - the call is literal; the receiver is restored from
-/// [`fn_80745550`]'s own export.
+/// [`load_rail_model_80745550`]'s own export.
 pub unsafe fn fn_80745270(actor: usize) -> u32 {
-    crate::platform::in_frame(crate::platform::rel(0x8074_5550u32), || fn_80745550(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_5550u32), || load_rail_model_80745550(actor));
     1
 }
 
@@ -43,7 +43,7 @@ pub unsafe fn fn_80745270(actor: usize) -> u32 {
 ///
 /// The variant index (`(flags & 0xFF)`) selects an `(x, y)` offset pair from
 /// the interleaved table at `0x80810818`; the rest of the matrix update is the
-/// same as [`fn_80744cf0`].
+/// same as [`write_chikuwa_transform_80744cf0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_807452a0` at `0x807452A0` (212 bytes)
@@ -65,7 +65,7 @@ pub unsafe fn fn_80745270(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the table stride and the four calls are literal; the offset
 /// semantics are `// inferred:` from the two float loads.
-pub unsafe fn fn_807452a0(actor: usize) {
+pub unsafe fn write_rail_transform_807452a0(actor: usize) {
     let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) as usize;
     let x = DBaseActor::at(actor).pos().x() + platform::read_f32(crate::platform::rel(0x8081_0818) + variant * 8);
     let y = DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x8081_081C) + variant * 8);
@@ -91,7 +91,7 @@ pub unsafe fn fn_807452a0(actor: usize) {
 ///
 /// Reads the current variant from `0x80429DD8 + 0x40`, loads one word from
 /// `0x808107C8` and one from `0x808107DC`, and hands each to
-/// [`fn_80745490`] under slot 1 and 2.
+/// [`write_rail_model_nodes_80745490`] under slot 1 and 2.
 ///
 /// # Original
 /// - Ghidra: `FUN_80745380` at `0x80745380` (132 bytes)
@@ -105,7 +105,7 @@ pub unsafe fn fn_807452a0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Two [`fn_80745490`] passes over the model nodes.
+/// Two [`write_rail_model_nodes_80745490`] passes over the model nodes.
 ///
 /// # Safety
 /// The model at `+0x144` must be live.
@@ -113,14 +113,14 @@ pub unsafe fn fn_807452a0(actor: usize) {
 /// # Confidence
 /// medium - the tables and both calls are literal; the parameter meaning is
 /// `// unknown:`.
-pub unsafe fn fn_80745380(actor: usize) {
+pub unsafe fn apply_rail_anim_params_80745380(actor: usize) {
     // `lwz r4,-0x6228(r4)`: `0x80429DD8` holds a pointer; the variant is its
     // word `+0x40`.
     let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
     let mut first = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07C8) + variant * 4)]);
-    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || fn_80745490(actor, 1, first.as_mut_ptr() as usize));
+    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || write_rail_model_nodes_80745490(actor, 1, first.as_mut_ptr() as usize));
     let mut second = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(0x8081_07DC) + variant * 4)]);
-    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || fn_80745490(actor, 2, second.as_mut_ptr() as usize));
+    crate::platform::in_frame(crate::platform::rel(0x8074_5490u32), || write_rail_model_nodes_80745490(actor, 2, second.as_mut_ptr() as usize));
 }
 
 /// Binds the `rail_mat` material and applies two per-variant words.
@@ -149,7 +149,7 @@ pub unsafe fn fn_80745380(actor: usize) {
 /// # Confidence
 /// medium - the material name, the mask and both stores are literal; the
 /// variant table's role is inferred.
-pub unsafe fn fn_80745410(actor: usize) {
+pub unsafe fn bind_rail_material_80745410(actor: usize) {
     // `stw r3,0x8(r1)` / `addi r3,r1,8`: the model handle goes by address.
     let model = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + DActor::OFFSET_UNK_144)]);
     let material = abi_call2!(0x8023_B760, model.as_ptr() as u32, crate::platform::rel(0x8081_0934u32)) as usize;
@@ -191,7 +191,7 @@ pub unsafe fn fn_80745410(actor: usize) {
 /// # Confidence
 /// medium - the loop, the link arithmetic and the two calls are literal; the
 /// NW4R helper identities are inferred.
-pub unsafe fn fn_80745490(actor: usize, slot: u32, value: usize) {
+pub unsafe fn write_rail_model_nodes_80745490(actor: usize, slot: u32, value: usize) {
     let mut list = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + DActor::OFFSET_UNK_144)]);
     let mut index = 0u32;
     // The length is asked again before every entry (`bl 0x8023B8C0` in the
@@ -221,7 +221,7 @@ pub unsafe fn fn_80745490(actor: usize, slot: u32, value: usize) {
 ///
 /// The variant index selects a `rail_00`-family name from the table at
 /// `0x808109D8`; the model is bound with priority 0, then
-/// [`fn_80745380`], [`fn_80745410`] and [`fn_807452a0`] run.
+/// [`apply_rail_anim_params_80745380`], [`bind_rail_material_80745410`] and [`write_rail_transform_807452a0`] run.
 ///
 /// # Original
 /// - Ghidra: `FUN_80745550` at `0x80745550` (192 bytes)
@@ -243,7 +243,7 @@ pub unsafe fn fn_80745490(actor: usize, slot: u32, value: usize) {
 /// # Confidence
 /// high - both resource strings, the name table and the three helper calls
 /// are literal.
-pub unsafe fn fn_80745550(actor: usize) -> u32 {
+pub unsafe fn load_rail_model_80745550(actor: usize) -> u32 {
     let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) as usize;
     let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
         0x800D_F180,
@@ -267,9 +267,9 @@ pub unsafe fn fn_80745550(actor: usize) -> u32 {
     );
     abi_call2!(0x8000_F030, actor + DActor::OFFSET_UNK_144, 0);
 
-    crate::platform::in_frame(crate::platform::rel(0x8074_5380u32), || fn_80745380(actor));
-    crate::platform::in_frame(crate::platform::rel(0x8074_5410u32), || fn_80745410(actor));
-    crate::platform::in_frame(crate::platform::rel(0x8074_52A0u32), || fn_807452a0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_5380u32), || apply_rail_anim_params_80745380(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_5410u32), || bind_rail_material_80745410(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_52A0u32), || write_rail_transform_807452a0(actor));
     1
 }
 
@@ -298,7 +298,7 @@ pub unsafe fn fn_80745550(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two closes, the base call and the guarded free are literal.
-pub unsafe fn fn_80745610(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_chikuwa_actor_80745610(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8016_A340, actor + DActor::OFFSET_UNK_144, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, actor + DActor::OFFSET_UNK_128, 0xFFFF_FFFF);

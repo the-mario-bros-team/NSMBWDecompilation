@@ -941,7 +941,7 @@ pub unsafe fn mini_game_cannon_initialize_state_open_anime_end_wait(this: usize)
 /// The states are `TitleOpenWait`, `TitleOpenAnimeEndWait`, `TitleDisp`,
 /// `TitleExitAnimeEndWait`, `StartWait`, `OpenAnimeEndWait`, `NowDisp`,
 /// `ResultDispAnimeEndWait`, `ResultNowDisp` and `ExitAnimeEndWait`. All use
-/// the shared state vtable `0x807D9070` and the destructor [`fn_806202b0`].
+/// the shared state vtable `0x807D9070` and the destructor [`destroy_mini_game_cannon_state_806202b0`].
 ///
 /// # Original
 /// `FUN_8061fb10`, `0x8061FB10`, 1,952 bytes,
@@ -964,7 +964,7 @@ pub unsafe fn mini_game_cannon_initialize_state_open_anime_end_wait(this: usize)
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit.
-pub unsafe fn fn_8061fb10() {
+pub unsafe fn register_mini_game_cannon_states_8061fb10() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -1071,7 +1071,7 @@ pub unsafe fn fn_8061fb10() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806202b0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_mini_game_cannon_state_806202b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

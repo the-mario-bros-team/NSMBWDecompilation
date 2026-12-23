@@ -471,13 +471,13 @@ pub unsafe fn s_f_state_virtual_id_da_en_gesso_child_destruct(state: usize, mode
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a66680() -> u32 {
+pub unsafe fn return_data_80357c74_80a66680() -> u32 {
     0x8035_7C74
 }
 
 /// Returns the constant data word `0x80357BF4`.
 ///
-/// This is the same word as [`fn_80a65410`]; the table reuses the producer
+/// This is the same word as [`return_data_80357bf4_80a65410`]; the table reuses the producer
 /// for a second record.
 ///
 /// # Original
@@ -496,7 +496,7 @@ pub unsafe fn fn_80a66680() -> u32 {
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a66690() -> u32 {
+pub unsafe fn return_data_80357bf4_80a66690() -> u32 {
     0x8035_7BF4
 }
 

@@ -95,7 +95,7 @@ pub unsafe fn execute_state_move_806cd950(actor: usize) {
 ///
 /// # Confidence
 /// high - size, vtable, both array strides/counts and every call are explicit.
-/// The class name is `// unknown:`; [`fn_806cd120`] is its first array
+/// The class name is `// unknown:`; [`construct_objbg_h_move_part_806cd120`] is its first array
 /// constructor.
 pub unsafe fn class_init_806cd050() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9B38) as usize;
@@ -151,7 +151,7 @@ pub unsafe fn class_init_806cd050() -> usize {
 /// high - the vtable, array descriptor and both seed words are explicit.
 /// `// observed:` the C drops the receiver of `0x8016A010`; the element is the
 /// receiver, as in every other constructor in this module.
-pub unsafe fn fn_806cd120(part: usize) -> usize {
+pub unsafe fn construct_objbg_h_move_part_806cd120(part: usize) -> usize {
     abi_call1!(0x8016_A010, part);
     ActUnk806cd050Part::at(part).set_unk_0(crate::platform::rel(0x807F_A290));
     abi_call5!(0x802D_C9A0, part + 0x28, crate::platform::rel(0x8060_1E60u32), crate::platform::rel(0x8060_1CD0u32), 0x0C, 4);
@@ -179,11 +179,11 @@ pub unsafe fn fn_806cd120(part: usize) -> usize {
 /// `0x8016A030`, and calls `0x802B9280` when `mode > 0`.
 ///
 /// # Safety
-/// `part` must be `0` or a live element from [`fn_806cd120`].
+/// `part` must be `0` or a live element from [`construct_objbg_h_move_part_806cd120`].
 ///
 /// # Confidence
 /// high - the null gates, array descriptor and delete branch are explicit.
-pub unsafe fn fn_806cd190(part: usize, mode: i32) -> usize {
+pub unsafe fn destroy_objbg_h_move_part_806cd190(part: usize, mode: i32) -> usize {
     if part != 0 {
         abi_call4!(0x802D_CA98, part + 0x28, crate::platform::rel(0x8060_1CD0u32), 0x0C, 4);
         if part != 0 {
@@ -218,7 +218,7 @@ pub unsafe fn fn_806cd190(part: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null gate, the two calls and the comma expression are explicit.
-pub unsafe fn fn_806cdce0(object: usize, mode: i32) -> usize {
+pub unsafe fn destroy_remo_lift_up_806cdce0(object: usize, mode: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if mode > 0 {
@@ -309,7 +309,7 @@ pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the probe inputs and the nonzero normalisation are explicit.
-pub unsafe fn fn_806cd760(actor: usize) -> u32 {
+pub unsafe fn test_objbg_h_move_probe_806cd760(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x() + DaLiftObjbgHMove::at(actor).unk_9b10(),
         DBaseActor::at(actor).pos().y(),

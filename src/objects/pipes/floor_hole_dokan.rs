@@ -58,7 +58,7 @@ use crate::game::layouts::{DaFloorHoleDokanNode};
 /// `0x800DB7D0` are `fneg f3,f1`, `fmr f4,f2`, `fmr f5,f3` (`0xFC600850`,
 /// `0xFC801090`, `0xFCA01890`), i.e. `(400.0, 0.0, -400.0, 0.0, -400.0)`.
 pub unsafe fn execute_state_move_80683200(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8068_2F40u32), || fn_80682f40(this));
+    crate::platform::in_frame(crate::platform::rel(0x8068_2F40u32), || rebuild_floor_hole_offsets_80682f40(this));
     abi_call1!(crate::platform::rel(0x8068_30D0), this);
 
     let step = DaFloorHoleDokan::at(this).unk_ab2();
@@ -140,7 +140,7 @@ pub unsafe fn execute_state_move_80683200(this: usize) {
 ///
 /// # Confidence
 /// high - all three tables and the binding offset are explicit.
-pub unsafe fn fn_80682900(actor: usize) {
+pub unsafe fn load_floor_hole_model_80682900(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x9A0,
@@ -199,7 +199,7 @@ pub unsafe fn fn_80682900(actor: usize) {
 /// # Confidence
 /// high - the panes and both bindings are explicit; the `+1` string offset is
 /// preserved as the resolved address.
-pub unsafe fn fn_806829c0(actor: usize) {
+pub unsafe fn load_floor_hole_panes_806829c0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x9BC,
@@ -349,7 +349,7 @@ pub unsafe fn class_init_80682120() -> usize {
 /// # Confidence
 /// medium - every guard, both offsets and the event call are literal; the
 /// `0xA4` query through `0x80056CF0` is `// unknown:`.
-pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
+pub unsafe fn report_floor_hole_landing_80682d30(slot: i32, board: usize, player: usize) {
     let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
@@ -376,7 +376,7 @@ pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
 
 /// Reports the opposite landing edge for one board slot.
 ///
-/// The mirror image of [`fn_80682d30`]: it fires event `2` when the two floats
+/// The mirror image of [`report_floor_hole_landing_80682d30`]: it fires event `2` when the two floats
 /// of the slot record move back together.
 ///
 /// # Original
@@ -396,11 +396,11 @@ pub unsafe fn fn_80682d30(slot: i32, board: usize, player: usize) {
 /// Calls `0x80056370(player, board, 2)` when the slot separation is negative.
 ///
 /// # Safety
-/// Same as [`fn_80682d30`].
+/// Same as [`report_floor_hole_landing_80682d30`].
 ///
 /// # Confidence
 /// high - the state guard, the slot arithmetic and the single call are literal.
-pub unsafe fn fn_80682e20(slot: i32, board: usize, player: usize) {
+pub unsafe fn report_floor_hole_opposite_80682e20(slot: i32, board: usize, player: usize) {
     let kind = DActor::at(player).kind();
     if kind != 1 && kind != 2 {
         return;
@@ -436,7 +436,7 @@ pub unsafe fn fn_80682e20(slot: i32, board: usize, player: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806835a0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_floor_hole_806835a0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -475,7 +475,7 @@ pub unsafe fn fn_806835a0(actor: usize, free: i32) -> usize {
 /// written as `as f64` because they are ordinary unsigned conversions, and the
 /// twelve-argument constructor has no `abi_callN!` macro (see
 /// [`call_f64x5_u32x7`]).
-pub unsafe fn fn_806822b0(this: usize) -> u32 {
+pub unsafe fn unpack_floor_hole_spawn_806822b0(this: usize) -> u32 {
     let spawn = FBase::at(this).params();
 
     let one = platform::read_f32(crate::platform::rel(0x807C_973C)); // 1.0
@@ -687,7 +687,7 @@ pub unsafe fn fn_806822b0(this: usize) -> u32 {
 /// in `docs/REL_ELF_MAPPING.md` (type 5 = unsigned 16-bit, scale 0), and the
 /// `cos`/`sin` pair is called through the `f64` prototype already used elsewhere
 /// in this tree while the export leaves it unprototyped.
-pub unsafe fn fn_80682aa0(this: usize) {
+pub unsafe fn position_floor_hole_panes_80682aa0(this: usize) {
     let x = DBaseActor::at(this).pos().x();
     let y = DBaseActor::at(this).pos().y();
     let z = DBaseActor::at(this).pos().z();
@@ -778,7 +778,7 @@ pub unsafe fn fn_80682aa0(this: usize) {
 /// 400.0, `0x807C_97A0` = 0.5, `0x807C_9758` = 0.0) are read out of the image.
 /// `0xAB2` is loaded with `lha`, stored back as a halfword and then read by a
 /// `psq_l` under `GQR3` type 5, so the sample is the unsigned 16-bit pattern.
-pub unsafe fn fn_80682f40(this: usize) {
+pub unsafe fn rebuild_floor_hole_offsets_80682f40(this: usize) {
     DaFloorHoleDokan::at(this).set_unk_aa8(0);
     DaFloorHoleDokan::at(this).set_unk_acc(0);
     DaFloorHoleDokan::at(this).set_unk_abc(0.0);
@@ -863,7 +863,7 @@ pub unsafe fn fn_80682f40(this: usize) {
 /// `0x807C979C`, the `400.0` at `0x807C9754` and the three stack slots are
 /// literal; only the physical roles of `0x80237C40`/`0x80237BD0` (the same
 /// table-lookup pair used elsewhere as cosine/sine) are named by use.
-pub unsafe fn fn_806830d0(this: usize) {
+pub unsafe fn place_floor_hole_follower_806830d0(this: usize) {
     let selector = DaFloorHoleDokan::at(this).unk_ad5();
     if selector == -1 {
         return;

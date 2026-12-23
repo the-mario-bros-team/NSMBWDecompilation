@@ -18,8 +18,8 @@ use crate::game::layouts::{FBase};
 
 /// Retargets the coin and switches to the tracked state.
 ///
-/// [`fn_80a42810`] is called to find a player; when it returns non-zero the
-/// target link is written by [`fn_80a428b0`] and the class state switches
+/// [`find_coin_owner_80a42810`] is called to find a player; when it returns non-zero the
+/// target link is written by [`compute_coin_target_80a428b0`] and the class state switches
 /// through `+0xD4` to `0x80353930`. Ghidra prints no argument for the search,
 /// but the actor is still live in `r3`.
 ///
@@ -44,9 +44,9 @@ use crate::game::layouts::{FBase};
 pub unsafe fn execute_state_search_id_80a42bc0(actor: usize) {
     // inferred: Ghidra prints no argument for the search, but the actor is
     // still live in r3.
-    let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || fn_80a42810(actor));
+    let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || find_coin_owner_80a42810(actor));
     if target != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A4_28B0u32), || fn_80a428b0(actor, target));
+        crate::platform::in_frame(crate::platform::rel(0x80A4_28B0u32), || compute_coin_target_80a428b0(actor, target));
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -255,9 +255,9 @@ pub unsafe fn alloc_coin_actor() -> usize {
 /// byte at `0x80429D28`. It probes the collision grid at the quantised x and
 /// `-z` cell (`0x80077810`). A zero probe means the coin is free: it is nudged
 /// by `0x80B2C6D0`, its speeds are seeded, the model is transferred from
-/// `0x80429DD0`, and it searches for a target with [`fn_80a42810`]. With a
-/// target it binds the target ( [`fn_80a428b0`] ), runs the transform/hitbox
-/// helpers `0x80A429C0` and [`fn_80a426f0`], and switches to `0x80353930`;
+/// `0x80429DD0`, and it searches for a target with [`find_coin_owner_80a42810`]. With a
+/// target it binds the target ( [`compute_coin_target_80a428b0`] ), runs the transform/hitbox
+/// helpers `0x80A429C0` and [`place_coin_model_80a426f0`], and switches to `0x80353930`;
 /// without one it switches to `0x80B70AE8`. A non-zero probe sets bit 0 of
 /// the word pointed to by `0x80429D14` and returns 2.
 ///
@@ -281,7 +281,7 @@ pub unsafe fn alloc_coin_actor() -> usize {
 ///
 /// # Confidence
 /// high - all stores, the probe arguments and both switch targets are explicit.
-pub unsafe fn fn_80a42300(actor: usize) -> u32 {
+pub unsafe fn place_coin_angle_80a42300(actor: usize) -> u32 {
     if platform::read_u8(0x8042_9D28) == 0 {
         DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_C6CC))));
     } else {
@@ -366,7 +366,7 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
         (actor + DaEnCoinAngle::OFFSET_UNK_698) as u32,
     );
 
-    let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || fn_80a42810(actor));
+    let target = crate::platform::in_frame(crate::platform::rel(0x80A4_2810u32), || find_coin_owner_80a42810(actor));
     if target == 0 {
         let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         call2(
@@ -375,11 +375,11 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
             crate::platform::rel(0x80B7_0AE8),
         );
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80A4_28B0u32), || fn_80a428b0(actor, target));
+        crate::platform::in_frame(crate::platform::rel(0x80A4_28B0u32), || compute_coin_target_80a428b0(actor, target));
         // unknown: 0x80A429C0 is a 476-byte transform helper not translated
         // in this pass; the export calls it with the actor.
         call1(crate::platform::rel(0x80A4_29C0), actor as u32);
-        crate::platform::in_frame(crate::platform::rel(0x80A4_26F0u32), || fn_80a426f0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A4_26F0u32), || place_coin_model_80a426f0(actor));
         let vtable = platform::read_u32(actor + DBase::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -417,7 +417,7 @@ pub unsafe fn fn_80a42300(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the branch is explicit; the meaning of the virtual result and the
 /// "hit" layout are inferred from the constants.
-pub unsafe fn fn_80a426f0(actor: usize) {
+pub unsafe fn place_coin_model_80a426f0(actor: usize) {
     let holder = actor + DActorMultiState::OFFSET_STATE_MGR;
     let holder_vtable = ActUnk80a42180Holder::at(holder as usize).unk_0() as usize;
     let inner = call1(
@@ -499,7 +499,7 @@ pub unsafe fn fn_80a426f0(actor: usize) {
 ///
 /// # Confidence
 /// high - both class ids, both offsets and the marker values are explicit.
-pub unsafe fn fn_80a42810(actor: usize) -> usize {
+pub unsafe fn find_coin_owner_80a42810(actor: usize) -> usize {
     let mut current = 0u32;
     loop {
         current = call2(0x8016_2D50, 0x1A3, current);
@@ -551,7 +551,7 @@ pub unsafe fn fn_80a42810(actor: usize) -> usize {
 /// # Confidence
 /// medium - the arithmetic is explicit; the roles of `0x802BE470`,
 /// `0x80237ED0` and `0x807073D0` are inferred from their shapes.
-pub unsafe fn fn_80a428b0(actor: usize, target: usize) {
+pub unsafe fn compute_coin_target_80a428b0(actor: usize, target: usize) {
     DaEnCoinAngle::at(actor).set_unk_ae4(ActUnk80a42180Target::at(target).unk_0());
 
     let target_x = DBaseActor::at(target).pos().x();
@@ -611,7 +611,7 @@ pub unsafe fn fn_80a428b0(actor: usize, target: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal.
-pub unsafe fn fn_80a43150(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_coin_state_80a43150(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -701,7 +701,7 @@ pub unsafe fn fn_80a432a0(first: u32, second: u32) {
 /// medium - the two branches, the `+0x4000` add and all six position terms are
 /// literal, but `0x80707400` has no export in this module, so only its
 /// `owner` argument is established.
-pub unsafe fn fn_80a429c0(this: usize) {
+pub unsafe fn follow_coin_owner_80a429c0(this: usize) {
     let owner = w141_lookup_by_id(DaEnCoinAngle::at(this).unk_ae4());
     let owner_x = DBaseActor::at(owner as usize).pos().x();
     let owner_y = DBaseActor::at(owner as usize).pos().y();

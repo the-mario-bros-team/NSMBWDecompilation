@@ -995,7 +995,7 @@ pub unsafe fn fn_80a0d060() -> u32 {
 /// # Confidence
 /// high - the five unrolled checks, the predicate slot and the recursion are
 /// literal.
-pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_basa_super_id(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
         let child = SwoopObject::at(object).unk_30() as usize;
@@ -1006,7 +1006,7 @@ pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(rel(0x80A0_D150u32), || fn_80a0d150(object))
+    platform::in_frame(rel(0x80A0_D150u32), || s_f_state_virtual_id_da_en_basa_super_id(object))
 }
 
 /// Returns whether the part of the given name after its last colon matches the part of the object's

@@ -111,7 +111,7 @@ pub unsafe fn da_en_lw_c_class_init() -> usize {
 // `lift_zen_hammer` actor (0x806E4330..0x806E44B0)
 //
 // Constructor and release helper of the `0x5E0`-byte lift actor whose model
-// loader is the already translated [`fn_806e4540`] (`g3d/lift_zen_hammer.brres`
+// loader is the already translated [`load_lift_zen_hammer_model_806e4540`] (`g3d/lift_zen_hammer.brres`
 // into `+0x3EC`/`+0x408`/`+0x40C`). The constructor's field block therefore
 // lines up with that loader: accessor `+0x3EC`, resource `+0x408`, model
 // `+0x40C`, four-controller array `+0x418`.
@@ -164,7 +164,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_lw_destruct(object: usize, mode: i32) -
 ///   value; `addi r29,r3,0x5F0` right after it is the owner, and the epilogue
 ///   `bl` passes nothing (`void` routine).
 /// - Corrected: the body previously stored here was a second copy of
-///   `0x806E5370`'s translation (already present as [`fn_806e5370`]) and did
+///   `0x806E5370`'s translation (already present as [`construct_lift_zen_kaihei_806e5370`]) and did
 ///   not match the image at this address; it has been replaced with the actual
 ///   `FUN_806e3c50`.
 ///
@@ -179,7 +179,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_lw_destruct(object: usize, mode: i32) -
 /// `0x80429D28` byte to `+0x4A` and installs the collision box through
 /// `0x800DB180` with the five floats `0x807CBC34`/`0x807CBC3C`/`0x807CBC40`/
 /// `0x807CBC44` and the words `(slot base, owner, 0, 1, 0)`. (The slot base is
-/// passed as-is, unlike [`fn_806e2460`], which passes `+0x6C`.)
+/// passed as-is, unlike [`setup_lift_water_wheel_planks_806e2460`], which passes `+0x6C`.)
 ///
 /// # Safety
 /// `owner` must be live and its four rail slots writable.

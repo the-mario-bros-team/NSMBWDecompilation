@@ -41,7 +41,7 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the class/state string, vtable and array builder are explicit; the
 /// class-name callback `0x806739D0` is kept as `// unknown:`.
-pub unsafe fn fn_80673830() {
+pub unsafe fn register_throw_ball_state_80673830() {
     platform::write_u32(crate::platform::rel(0x8082_9CF8), 0x8035_0068);
     platform::write_u32(crate::platform::rel(0x8082_9CF4), crate::platform::rel(0x8082_9CF8));
     platform::write_u32(crate::platform::rel(0x8082_9CF0), 0);
@@ -50,7 +50,7 @@ pub unsafe fn fn_80673830() {
     platform::write_u32(crate::platform::rel(0x8082_9D04), 0);
     platform::write_u32(crate::platform::rel(0x8082_9CEC), crate::platform::rel(0x807E_A5B0));
 
-    fn_80600160(crate::platform::rel(0x8082_9CEC), crate::platform::rel(0x8067_2B20), crate::platform::rel(0x8082_9CE0));
+    push_registry_node_80600160(crate::platform::rel(0x8082_9CEC), crate::platform::rel(0x8067_2B20), crate::platform::rel(0x8082_9CE0));
 
     // observed: six elements of 0x28 bytes, reusing the Lemmy element
     // constructor/destructor pair from `0x80672500`.
@@ -65,7 +65,7 @@ pub unsafe fn fn_80673830() {
 
     // unknown: 0x806739D0 has no exported body; it is the class-name node
     // callback and receives `(0, 0xFFFFFFFF)` on teardown.
-    fn_80600160(0, crate::platform::rel(0x8067_39D0), crate::platform::rel(0x8082_9D08));
+    push_registry_node_80600160(0, crate::platform::rel(0x8067_39D0), crate::platform::rel(0x8082_9D08));
 
     let handler = fn_80673ab0();
     register_state_desc(
@@ -101,7 +101,7 @@ pub unsafe fn fn_80673830() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80673a50(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80673a50(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -209,7 +209,7 @@ pub unsafe fn da_castle_lemmy_throw_ball_c_class_init() -> usize {
 /// # Confidence
 /// medium - the state switch and tag lookup are literal; the `0x806B4A10`
 /// signature comes from its own export, and the vtable arguments are inferred.
-pub unsafe fn fn_806730d0(this: usize, player: usize) {
+pub unsafe fn handle_player_event_806730d0(this: usize, player: usize) {
     let state = DActor::at(player).kind();
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4A10), this, player);
@@ -236,7 +236,7 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
 
 /// Player-event handler for the second sibling actor action.
 ///
-/// Same shape as [`fn_806730d0`], but the state-`1` branch calls `0x806B4B20`.
+/// Same shape as [`handle_player_event_806730d0`], but the state-`1` branch calls `0x806B4B20`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80673170` at `0x80673170` (148 bytes)
@@ -259,7 +259,7 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
 /// # Confidence
 /// medium - the state switch and tag lookup are literal; the vtable arguments
 /// are inferred.
-pub unsafe fn fn_80673170(this: usize, player: usize) {
+pub unsafe fn handle_player_event_80673170(this: usize, player: usize) {
     let state = DActor::at(player).kind();
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4B20), this, player);
@@ -286,7 +286,7 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
 
 /// Player-event handler for the third sibling actor action.
 ///
-/// Same shape as [`fn_806730d0`], but the state-`1` branch calls `0x806B4BA0`.
+/// Same shape as [`handle_player_event_806730d0`], but the state-`1` branch calls `0x806B4BA0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80673210` at `0x80673210` (148 bytes)
@@ -309,7 +309,7 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
 /// # Confidence
 /// medium - the state switch and tag lookup are literal; the vtable arguments
 /// are inferred.
-pub unsafe fn fn_80673210(this: usize, player: usize) {
+pub unsafe fn handle_player_event_80673210(this: usize, player: usize) {
     let state = DActor::at(player).kind();
     if state == 1 {
         abi_call2!(crate::platform::rel(0x806B_4BA0), this, player);
@@ -359,7 +359,7 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
 /// double `2^52 + 2^31` at `0x807C_91C8` is the signed int-to-float idiom for
 /// 2304. `fmuls f0,f0,f1`, `fctiwz`, the `lwz` low word, `neg r0,r0` and
 /// `extsh r3,r0` give the negation and the 16-bit truncation.
-pub unsafe fn fn_80673600(this: usize) -> i32 {
+pub unsafe fn compute_negated_speed_word_80673600(this: usize) -> i32 {
     let value = DBaseActor::at(this).speed().x();
     // observed: `stw r0,8(r1)` stores the GPR r0 = 0x4330_0000 (`lis r0,0x4330`;
     // the `lfs` before it loads f0), and `li r4,2304` / `xoris` the low word, so
@@ -393,8 +393,8 @@ pub unsafe fn fn_80673600(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the raw words are byte-identical to the already-translated
-/// [`fn_806bc4f0`], including the unchecked `+1` on the second scan.
-pub unsafe fn fn_80673c80(object: usize, name: usize) -> bool {
+/// [`compare_name_suffix_806bc4f0`], including the unchecked `+1` on the second scan.
+pub unsafe fn compare_name_suffix_80673c80(object: usize, name: usize) -> bool {
     let mut wanted = name;
     let separator = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if separator != 0 {
@@ -429,7 +429,7 @@ pub unsafe fn fn_80673c80(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - identical byte pattern to `0x806627F0`; the query's `this` argument
 /// is dropped by Ghidra and inferred to be the child object.
-pub unsafe fn fn_80673ba0(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_80673ba0(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
@@ -439,7 +439,7 @@ pub unsafe fn fn_80673ba0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8067_3BA0u32), || fn_80673ba0(current))
+    platform::in_frame(crate::platform::rel(0x8067_3BA0u32), || find_ancestor_with_child_80673ba0(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

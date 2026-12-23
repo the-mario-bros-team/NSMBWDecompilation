@@ -142,7 +142,7 @@ pub unsafe fn fn_807447b0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80744810() -> u32 {
+pub unsafe fn return_data_80352730_80744810() -> u32 {
     0x8035_2730
 }
 
@@ -167,7 +167,7 @@ pub unsafe fn fn_80744810() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80744820() -> u32 {
+pub unsafe fn return_data_803526b0_80744820() -> u32 {
     0x8035_26B0
 }
 
@@ -198,7 +198,7 @@ pub unsafe fn fn_80744820() -> u32 {
 /// # Confidence
 /// medium - the chain walk is literal; Ghidra lost the argument list of the
 /// virtual call, so the receiver (`probe`) is inferred from the vtable load.
-pub unsafe fn fn_80744910(mut object: usize) -> usize {
+pub unsafe fn find_unowned_parent_80744910(mut object: usize) -> usize {
     for _ in 0..5 {
         let probe = DaTorideKokoopaDemoObject::at(object).unk_30() as usize;
         let vtable = platform::read_u32(probe) as usize;
@@ -209,7 +209,7 @@ pub unsafe fn fn_80744910(mut object: usize) -> usize {
         object = probe;
     }
     // observed 0x807449C4: the recursed pointer is the final `object` itself.
-    crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || fn_80744910(object))
+    crate::platform::in_frame(crate::platform::rel(0x8074_4910u32), || find_unowned_parent_80744910(object))
 }
 
 /// Compares the part of `name` after the first `:` with the actor's own name.
@@ -238,7 +238,7 @@ pub unsafe fn fn_80744910(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the helper identities are inferred from the argument order, the
 /// rest of the body is literal.
-pub unsafe fn fn_807449f0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_suffix_807449f0(object: usize, name: usize) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
 

@@ -203,7 +203,7 @@ pub unsafe fn fn_8060e680(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the archive/layout/pane names and the animation id are literal.
-pub unsafe fn fn_8060e840(actor: usize) -> bool {
+pub unsafe fn load_course_time_up_layout_8060e840(actor: usize) -> bool {
     let course_time_up = DCourseTimeUp::at(actor);
     let loaded = abi_call3!(0x800C_8CB0, actor + DCourseTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807D_4388u32), 0);
     if loaded != 0 {
@@ -236,7 +236,7 @@ pub unsafe fn fn_8060e840(actor: usize) -> bool {
 ///
 /// # Returns
 /// `1` when the scene is up, no input is pending and
-/// [`fn_80600510`] reports both indicator flags clear; otherwise `0`.
+/// [`check_character_change_available_80600510`] reports both indicator flags clear; otherwise `0`.
 ///
 /// # Side effects
 /// Reads the scene state, the controller record and the two indicator flags.
@@ -247,7 +247,7 @@ pub unsafe fn fn_8060e840(actor: usize) -> bool {
 /// # Confidence
 /// medium - the call sequence and the `countLeadingZeros >> 5` fold are
 /// literal; `0x800B3B50` is identified by its use in `display.rs`.
-pub unsafe fn fn_8060e900(this: u32) -> u32 {
+pub unsafe fn check_course_time_up_can_count_8060e900(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -256,7 +256,7 @@ pub unsafe fn fn_8060e900(this: u32) -> u32 {
         return 0;
     }
     // observed: countLeadingZeros(bool) >> 5 is 1 only when the bool is 0.
-    if fn_80600510() {
+    if check_character_change_available_80600510() {
         0
     } else {
         1
@@ -289,7 +289,7 @@ pub unsafe fn fn_8060e900(this: u32) -> u32 {
 /// medium - every field load and the spawn call are literal; the record's
 /// index 3 (matrix W slot) is never written in the export and starts as zero
 /// here, and the `0x800B37E0` post-processing is `// unknown:`.
-pub unsafe fn fn_8060ea50(actor: usize) {
+pub unsafe fn spawn_course_time_up_effect_8060ea50(actor: usize) {
     let course_time_up = DCourseTimeUp::at(actor);
     let model = course_time_up.unk_374() as usize;
     let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
@@ -546,7 +546,7 @@ pub unsafe fn course_time_up_execute_state_exit_anime_end_wait(actor: usize) {
 ///
 /// # Confidence
 /// high - state strings, vtable and parameter blocks are explicit.
-pub unsafe fn fn_8060f010() {
+pub unsafe fn register_course_time_up_states_8060f010() {
     // observed: one-time guard around the 0x80823840 configuration word.
     if platform::read_u8(crate::platform::rel(0x8082_3940)) == 0 {
         platform::write_u32(crate::platform::rel(0x8082_3840), 0x50);
@@ -609,7 +609,7 @@ pub unsafe fn fn_8060f010() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8060f370(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_course_time_up_state_8060f370(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

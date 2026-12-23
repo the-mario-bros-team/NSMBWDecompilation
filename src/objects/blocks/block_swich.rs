@@ -99,7 +99,7 @@ pub unsafe fn class_init_80a23300() -> usize {
 /// medium - every call, constant and offset is literal; the two-record
 /// comparison is printed as a nested `== 0` test whose source form (and hence
 /// the exact retire condition) cannot be recovered.
-pub unsafe fn fn_80a23740(actor: usize) -> u32 {
+pub unsafe fn update_swich_block_80a23740(actor: usize) -> u32 {
     let owner = actor + DActorMultiState::OFFSET_STATE_MGR;
     let owner_vtable = ActUnk80a23300Owner::at(owner as usize).unk_0() as usize;
     call1(ActUnk80a23300OwnerVtable::at(owner_vtable).unk_10() as usize, owner as u32);
@@ -164,7 +164,7 @@ pub unsafe fn fn_80a23740(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the calls and offsets are literal; that `0x80014860` pops a node
 /// is read from its own export (`0x80014820` is the matching push).
-pub unsafe fn fn_80a23850(actor: usize) -> u32 {
+pub unsafe fn release_swich_child_80a23850(actor: usize) -> u32 {
     let child = DaEnBlockSwich::at(actor).child();
     if child != 0 {
         let request = call2(W76_FN_80078520, child, 0) as usize;
@@ -213,7 +213,7 @@ pub unsafe fn fn_80a23850(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every constant, index and call is literal; the five-argument shape
 /// of `0x80064610` is inferred from the export's casts.
-pub unsafe fn fn_80a238b0(actor: usize, tag: u32) {
+pub unsafe fn spawn_swich_burst_80a238b0(actor: usize, tag: u32) {
     let saved_354 = platform::read_u16(actor + DActor::OFFSET_UNK_354);
     let saved_358 = platform::read_u32(actor + DActor::OFFSET_UNK_358);
     let saved_35c = DaEnBlockSwich::at(actor).unk_35c();
@@ -276,7 +276,7 @@ pub unsafe fn fn_80a238b0(actor: usize, tag: u32) {
 
 /// Deleting destructor of block B's state class.
 ///
-/// Same two-stage form as [`fn_80a23180`]; the second block of the run carries
+/// Same two-stage form as [`delete_staff_roll_state_80a23180`]; the second block of the run carries
 /// its own copy.
 ///
 /// # Original
@@ -298,8 +298,8 @@ pub unsafe fn fn_80a238b0(actor: usize, tag: u32) {
 /// `state` must be a live record of this class or null.
 ///
 /// # Confidence
-/// high - byte-identical in shape to [`fn_80a23180`].
-pub unsafe fn fn_80a23ec0(state: usize, free_flag: i32) -> usize {
+/// high - byte-identical in shape to [`delete_staff_roll_state_80a23180`].
+pub unsafe fn delete_swich_state_80a23ec0(state: usize, free_flag: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if free_flag > 0 {

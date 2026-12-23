@@ -108,7 +108,7 @@ pub unsafe fn d_sc_w_map_ctor(manager: usize) -> usize {
 /// # Confidence
 /// medium - both calls and all key words are literal; the selector meaning is
 /// `// inferred:` from the two-pass shape.
-pub unsafe fn fn_807ba5d0(screen: usize) {
+pub unsafe fn run_world_select_material_passes_807ba5d0(screen: usize) {
     let resource = platform::read_u32(0x8042_AE10);
     abi_call6!(D3D_CREATE_LIGHT_MGR, resource, 0x24, 8, 2, 0, 0);
     abi_call2!(crate::platform::rel(0x807B_A660), screen, 0);
@@ -229,7 +229,7 @@ pub unsafe fn fn_807ba850() -> u8 {
 /// medium - all 146 words decode and every table, string and gate is read;
 /// medium because four callees are address-only (`0x800F9970`, `0x801026D0`,
 /// `0x80102730` and `0x807BAE90`), all four decoded in the spec.
-pub unsafe fn fn_807bac40(owner: usize, world: u32) {
+pub unsafe fn load_world_route_info_807bac40(owner: usize, world: u32) {
     let archive = platform::read_u32(G_RES_MNG);
     let mut name = crate::platform::GuestLocal::new( [0u8; 32]);
     let mut size = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -438,7 +438,7 @@ pub unsafe fn d_sc_w_map_set_prev_collection_coin_num() {
 /// # Side effects
 /// Writes `0x8042A24D`, `0x8042A24E`, `0x8042_9F80`, `0x8083_2EB0`,
 /// `0x8042A259` and the scene words `+0x3B3`, `+0x40..+0x6D`, `+0xAFC`; runs
-/// [`d_sc_w_map_set_prev_collection_coin_num`] and [`fn_807ba5d0`] and the boot chain `0x800DC990`
+/// [`d_sc_w_map_set_prev_collection_coin_num`] and [`run_world_select_material_passes_807ba5d0`] and the boot chain `0x800DC990`
 /// (four player managers), `0x800E4830`, `0x800E4850`, `0x80102F10`,
 /// `0x80103E40`, `0x8019C9F0`, `0x80060EF0`, `0x801BE2F0`.
 ///
@@ -451,7 +451,7 @@ pub unsafe fn d_sc_w_map_set_prev_collection_coin_num() {
 /// `0x8042_9F7C` (scene/course manager), `0x8042_9045`/`0x8042_9046`
 /// (remembered ids) and `0x8083_2EB0` are `// inferred:` from the surrounding
 /// wave-103 bodies; wave 103 deferred this body for exactly that naming pass.
-pub unsafe fn fn_807b9f40(this: usize) -> u32 {
+pub unsafe fn reset_world_select_scene_807b9f40(this: usize) -> u32 {
     let request = Rec807b9f40This::at(this).unk_4();
     platform::write_u8(0x8042_A24D, (request & 0xF) as u8);
     platform::write_u8(0x8042_A24E, ((request >> 4) & 0xF) as u8);
@@ -499,7 +499,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
 
     info.set_unk_afc(0);
     platform::write_u8(0x8042_A259, call0_ret(0x800F_BDE0) as u8);
-    crate::platform::in_frame(crate::platform::rel(0x807B_A5D0u32), || fn_807ba5d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x807B_A5D0u32), || run_world_select_material_passes_807ba5d0(this));
     abi_call1!(D_SYS_SET_FRAME_RATE, 1);
     let mut scratch = crate::platform::GuestLocal::<u32>::new( 0u32);
     abi_call1!(D_SYS_SET_CLEAR_COLOR, (scratch.as_mut_ptr() as *mut u32) as u32);
@@ -541,7 +541,7 @@ pub unsafe fn fn_807b9f40(this: usize) -> u32 {
 /// `extsb` before the letter compares is a no-op for the ASCII bytes tested
 /// (`u8` and `i8` agree there). The token contract is confirmed by
 /// `docs/SPEC_WAVE155_BASES.md` §3.1.
-pub unsafe fn fn_807bae90(owner: usize, token: usize) -> i32 {
+pub unsafe fn map_course_token_to_code_807bae90(owner: usize, token: usize) -> i32 {
     let _ = owner;
     if platform::read_u8(token) != b'W' {
         return 0x2A;
@@ -568,7 +568,7 @@ pub unsafe fn fn_807bae90(owner: usize, token: usize) -> i32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807ba860_FUN_807ba860.c`
 ///
 /// # Arguments
-/// * `this` - owner passed straight through to [`fn_807bac40`] for every index.
+/// * `this` - owner passed straight through to [`load_world_route_info_807bac40`] for every index.
 ///
 /// # Returns
 /// Nothing.
@@ -578,17 +578,17 @@ pub unsafe fn fn_807bae90(owner: usize, token: usize) -> i32 {
 /// `0x80374880..0x803748CC` (two `stwu`-based blocks of ten words each: the
 /// `0x80374880` block with offsets `0x00..0x24` and the `0x803748A8` block with
 /// offsets `0x00..0x24`, which cover the range without a gap) and then calls
-/// `fn_807bac40(this, i)` for `i = 0..9`. The latch is never set here.
+/// `load_world_route_info_807bac40(this, i)` for `i = 0..9`. The latch is never set here.
 ///
 /// # Safety
-/// `this` must be whatever [`fn_807bac40`] expects; the twenty global words must
+/// `this` must be whatever [`load_world_route_info_807bac40`] expects; the twenty global words must
 /// be writable.
 ///
 /// # Confidence
 /// high - the guard is `lbz` on `0x8042A24F` plus `bne` past the whole body, the
 /// two `stwu` sequences contribute exactly ten `stw` each at `0x4` stride, and
 /// the loop bound is the literal `cmpwi 10` / `blt` pair at `0x807BA8F8`.
-pub unsafe fn fn_807ba860(this: usize) {
+pub unsafe fn init_world_global_table_807ba860(this: usize) {
     if platform::read_u8(0x8042_A24F) != 0 {
         return;
     }
@@ -617,7 +617,7 @@ pub unsafe fn fn_807ba860(this: usize) {
 
     let mut index = 0u32;
     while index < 10 {
-        crate::platform::in_frame(crate::platform::rel(0x807B_AC40u32), || fn_807bac40(this, index));
+        crate::platform::in_frame(crate::platform::rel(0x807B_AC40u32), || load_world_route_info_807bac40(this, index));
         index += 1;
     }
 }
@@ -652,10 +652,10 @@ pub unsafe fn fn_807ba860(this: usize) {
 /// # Confidence
 /// high - the three strings, the `+0x14` load, the `0x80164B70`/`0x80164B80`
 /// split and the shared slot `+0x08` are literal. It is the twin of
-/// [`fn_807abd60`], whose tail calls are `vmethod1(obj, 0x08, resource)`;
+/// [`bind_setup_env_world_resources_807abd60`], whose tail calls are `vmethod1(obj, 0x08, resource)`;
 /// `0x807AC270`/`0x807AC260`/`0x807AC280` are exactly that four-instruction
 /// dispatcher, so the slot is called directly to keep the forwarded `r4`.
-pub unsafe fn fn_807ba510(_unused: u32, index: u32) {
+pub unsafe fn bind_world_light_fog_resources_807ba510(_unused: u32, index: u32) {
     let archive = platform::read_u32(G_RES_MNG) as usize;
     let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
     let world_obj = RetM3dGetLightMgr::at(world);
@@ -687,7 +687,7 @@ pub unsafe fn fn_807ba510(_unused: u32, index: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_807b8b90`]: fills a seven-word frame, converts the two screen
+/// Same as [`set_stage_viewport_scissor_807b8b90`]: fills a seven-word frame, converts the two screen
 /// halfwords, and rewrites the GX viewport and scissor.
 ///
 /// # Safety
@@ -695,11 +695,11 @@ pub unsafe fn fn_807ba510(_unused: u32, index: u32) {
 /// be initialised.
 ///
 /// # Confidence
-/// medium - byte-for-byte identical to [`fn_807b8b90`] apart from the two
+/// medium - byte-for-byte identical to [`set_stage_viewport_scissor_807b8b90`] apart from the two
 /// constant slots, which hold the same values (`0x807D0950` is `0.0f32` and
 /// `0x807D0958` is the `0x43300000` int-to-double magic). The viewport/scissor
 /// reading of `0x801C9C10`/`0x801C9C60` is the same inference as there.
-pub unsafe fn fn_807ba750() {
+pub unsafe fn apply_screen_viewport_scissor_807ba750() {
     let mut frame = crate::platform::GuestLocal::new( [0u32; 1]);
     frame[0] = call0_ret(0x8016_4B30);
     let mut out_a = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -768,7 +768,7 @@ pub unsafe fn fn_807ba750() {
 /// high - the three loop nestings, the `0x2A` character bound, the `9`/`10`
 /// world bounds and the `1`/`0` mode arguments are literal; the outer register
 /// (`r31`) is the world and the inner (`r30`) the character in all three nests.
-pub unsafe fn fn_807ba920(this: usize) {
+pub unsafe fn reapply_world_character_unlocks_807ba920(this: usize) {
     if platform::read_u8(0x8042_A24F) != 0 {
         return;
     }
@@ -776,7 +776,7 @@ pub unsafe fn fn_807ba920(this: usize) {
     for world in 0..9u32 {
         for character in 0..0x2Au32 {
             if abi_call1!(0x800F_9930, character) != 0
-                && crate::platform::in_frame(crate::platform::rel(0x807B_AB20u32), || fn_807bab20(this, world, character)) != 0
+                && crate::platform::in_frame(crate::platform::rel(0x807B_AB20u32), || check_player_slot_has_item_807bab20(this, world, character)) != 0
             {
                 abi_call3!(0x8010_26D0, world, character, 1);
             }
@@ -791,7 +791,7 @@ pub unsafe fn fn_807ba920(this: usize) {
 
     for world in 0..9u32 {
         for character in 0..0x2Au32 {
-            crate::platform::in_frame(crate::platform::rel(0x807B_AA30u32), || fn_807baa30(this as u32, world, character, 0));
+            crate::platform::in_frame(crate::platform::rel(0x807B_AA30u32), || apply_world_character_selection_807baa30(this as u32, world, character, 0));
         }
     }
 }
@@ -835,7 +835,7 @@ pub unsafe fn fn_807ba920(this: usize) {
 /// objects, the `0x3B0` stride, the `0x98` count, the `0x28` array, the
 /// 4-byte stride and the `0x1A6` constant are literal. The export's
 /// `psVar5 + 2` is a `short*` step, i.e. the `addi r4,r4,4` in the raw words.
-pub unsafe fn fn_807bab20(_this: usize, world: u32, character: u32) -> u32 {
+pub unsafe fn check_player_slot_has_item_807bab20(_this: usize, world: u32, character: u32) -> u32 {
     let mut parsed = crate::platform::GuestLocal::new( [0u8; 2]);
     if abi_call4!(
         0x800F_D120,
@@ -927,9 +927,9 @@ pub unsafe fn fn_807bab20(_this: usize, world: u32, character: u32) -> u32 {
 /// # Confidence
 /// high - both formats, the guard, the two buffer addresses, the resource group
 /// and the `+0x14` child are literal. The `0x807AC270`/`0x807AC260` wrappers
-/// forward `r4` untouched (see [`fn_807ba510`]), so the slot is called through
+/// forward `r4` untouched (see [`bind_world_light_fog_resources_807ba510`]), so the slot is called through
 /// [`vmethod1`] to keep the resource argument.
-pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
+pub unsafe fn bind_world_light_resources_807ba440(_unused: u32, index: u32) {
     let archive = platform::read_u32(G_RES_MNG) as usize;
     let mut blight = crate::platform::GuestLocal::new( [0u8; 0x40]);
     let mut blmap = crate::platform::GuestLocal::new( [0u8; 0x40]);
@@ -969,7 +969,7 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
 /// `0x8023A2E0(resource, "MainSelect")`, normalises the handle pair through
 /// `0x802426D0`, and re-enters the scene with
 /// `0x802C8840(0.0, world, &selection, -1, 3)`. Finally the shared argument is
-/// dispatched: `0` runs [`fn_807ba440`], `1` runs [`fn_807ba510`]; any other
+/// dispatched: `0` runs [`bind_world_light_resources_807ba440`], `1` runs [`bind_world_light_fog_resources_807ba510`]; any other
 /// value only runs the epilogue.
 ///
 /// # Original
@@ -993,7 +993,7 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
 ///
 /// # Side effects
 /// Creates the scene object and, for index `0`/`1`, re-binds the light
-/// resources through [`fn_807ba440`] / [`fn_807ba510`].
+/// resources through [`bind_world_light_resources_807ba440`] / [`bind_world_light_fog_resources_807ba510`].
 ///
 /// # Safety
 /// The `Env_world` group must be mounted and `0x802C8840` must accept the
@@ -1005,7 +1005,7 @@ pub unsafe fn fn_807ba440(_unused: u32, index: u32) {
 /// `void FUN_807ba660(void)` and its `func_0x802dcd74()` "return" are Ghidra
 /// misreading the save helper, which is why the dispatch key is recovered from
 /// `r28`.
-pub unsafe fn fn_807ba660(_unused: u32, index: u32) {
+pub unsafe fn build_main_select_scene_807ba660(_unused: u32, index: u32) {
     let archive = platform::read_u32(G_RES_MNG) as usize;
     let world = abi_call1!(M3D_GET_LIGHT_MGR, index) as usize;
     let mut resource = crate::platform::GuestLocal::new( [abi_call3!(
@@ -1032,9 +1032,9 @@ pub unsafe fn fn_807ba660(_unused: u32, index: u32) {
     );
 
     if index == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x807B_A440u32), || fn_807ba440(_unused, index));
+        crate::platform::in_frame(crate::platform::rel(0x807B_A440u32), || bind_world_light_resources_807ba440(_unused, index));
     } else if index == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x807B_A510u32), || fn_807ba510(_unused, index));
+        crate::platform::in_frame(crate::platform::rel(0x807B_A510u32), || bind_world_light_fog_resources_807ba510(_unused, index));
     }
 }
 
@@ -1079,7 +1079,7 @@ pub unsafe fn fn_807ba660(_unused: u32, index: u32) {
 /// high - the guard, the `2` mode, both parse bytes, the `0x80373D7C` name and
 /// the `mode == 0` split are literal; the register moves fix the argument
 /// order that Ghidra's `param_N` naming left implicit.
-pub unsafe fn fn_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
+pub unsafe fn apply_world_character_selection_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
     if platform::read_u8(0x8042_A24F) != 0 {
         return;
     }
@@ -1143,7 +1143,7 @@ pub unsafe fn fn_807baa30(_unused: u32, world: u32, character: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - the body is the literal `return 0`.
-pub unsafe fn fn_807bb0c0() -> u32 {
+pub unsafe fn return_0_807bb0c0() -> u32 {
     0
 }
 
@@ -1168,7 +1168,7 @@ pub unsafe fn fn_807bb0c0() -> u32 {
 ///
 /// # Confidence
 /// high - the export is a bare `return`.
-pub unsafe fn fn_807bb0d0() {}
+pub unsafe fn noop_807bb0d0() {}
 
 /// Fills the world-map manager's nine-by-three zone table and sets the per-world
 /// kind flags.
@@ -1209,7 +1209,7 @@ pub unsafe fn fn_807bb0d0() {}
 /// `0x80` array offset, both kind-`3` gates, the two `0x800F5770` selectors and
 /// the `0x10`/`0x20` masks are literal; only the roles of `0x800F9530` and
 /// `0x801026D0` are `// inferred:` from their neighbouring uses.
-pub unsafe fn fn_807baf50() {
+pub unsafe fn fill_world_zone_table_807baf50() {
     let manager = platform::read_u32(0x8042_A234) as usize;
     if platform::read_u8(0x8042_A24F) != 0 {
         return;
@@ -1383,7 +1383,7 @@ pub unsafe fn world_map_draw_func() {
 /// medium - the switch, all nine counts and all nine table addresses are
 /// literal; that the tables hold boss names/models is `// inferred:` from the
 /// `larry`/`lemmy`/`wendy`/`morton`/`ludwig`/`kameck` string symbols.
-pub unsafe fn fn_807b92c0(count_out: usize) -> usize {
+pub unsafe fn get_boss_name_table_807b92c0(count_out: usize) -> usize {
     // unknown: the C seeds the result with 0x80430000, which looks like
     // Ghidra's uninitialised-register value rather than a real table.
     const DEFAULT_TABLE: usize = 0x8043_0000;
@@ -1455,8 +1455,8 @@ pub unsafe fn fn_807b92c0(count_out: usize) -> usize {
 /// literal; the object-table role is `// inferred:` from the
 /// `cobPeachCastle`/`cobSandpillar`/`cobKiller`/`cobTsuta`/`cobKoopaCastle`/
 /// `cobBoard` symbols stored in those tables.
-pub unsafe fn fn_807b9390(count_out: usize) -> usize {
-    // unknown: same sentinel as `fn_807b92c0`.
+pub unsafe fn get_course_object_table_807b9390(count_out: usize) -> usize {
+    // unknown: same sentinel as `get_boss_name_table_807b92c0`.
     const DEFAULT_TABLE: usize = 0x8043_0000;
     match platform::read_u8(0x8042_A24D) {
         0 => {

@@ -161,7 +161,7 @@ pub unsafe fn fn_80742950(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the index arithmetic and the table base are literal; the role of
 /// `0x800B2EE0(2)` is `// unknown:`.
-pub unsafe fn fn_807422f0(actor: usize) -> u32 {
+pub unsafe fn lookup_variant_word_807422f0(actor: usize) -> u32 {
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let query = abi_call1!(0x800B_2EE0, 2) as i32;
     let index = DaTeamPukuPuku::at(actor).unk_3e4() * 2 + query;
@@ -198,7 +198,7 @@ pub unsafe fn fn_807422f0(actor: usize) -> u32 {
 /// literal; `0x802DCD74`/`0x802DCDC0` are the compiler save/restore fragments
 /// described in the module header, and the range of `0x800B2EE0(4)` is
 /// `// inferred:` to stay below 4.
-pub unsafe fn fn_80742340(actor: usize) -> u32 {
+pub unsafe fn build_variant_mask_80742340(actor: usize) -> u32 {
     let count = DaTeamPukuPuku::at(actor).unk_3f0();
     let mut mask = 0u32;
     if count != 0 {
@@ -256,7 +256,7 @@ pub unsafe fn fn_80742340(actor: usize) -> u32 {
 /// # Confidence
 /// high - both type literals, the six arguments and the guarded store are
 /// literal.
-pub unsafe fn fn_807423e0(actor: usize, position: usize, flags: u32, variant: i32, slot: usize) {
+pub unsafe fn spawn_player_effect_807423e0(actor: usize, position: usize, flags: u32, variant: i32, slot: usize) {
     let kind = if variant == 0 { 0x9F } else { 0xA1 };
     let spawned = abi_call6!(
         0x8006_4680,
@@ -332,9 +332,9 @@ pub unsafe fn fn_807422d0(this: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Four [`fn_807423e0`] spawns, each preceded by [`fn_807422f0`] (spawn table
+/// Four [`spawn_player_effect_807423e0`] spawns, each preceded by [`lookup_variant_word_807422f0`] (spawn table
 /// word) and, on the first/only iteration count, [`fn_807422d0`] (table row) and
-/// [`fn_80742340`] (presence mask).
+/// [`build_variant_mask_80742340`] (presence mask).
 ///
 /// # Safety
 /// `this` must be live; `mode` is expected to be the `0..15` nibble the caller
@@ -347,16 +347,16 @@ pub unsafe fn fn_807422d0(this: usize) -> u32 {
 /// and the variant is `mask & (1 << slot)`. `observed:` the two argument
 /// registers come from the save-stub caller, and Ghidra's 64-bit return model
 /// swaps them (`iVar1` is `r3`, `(int)uVar12` is `r4`).
-pub unsafe fn fn_80742470(this: usize, mode: u32) {
+pub unsafe fn spawn_marker_actors_80742470(this: usize, mode: u32) {
     let index = fn_807422d0(this) as usize;
-    let mask = crate::platform::in_frame(crate::platform::rel(0x8074_2340u32), || fn_80742340(this));
+    let mask = crate::platform::in_frame(crate::platform::rel(0x8074_2340u32), || build_variant_mask_80742340(this));
     let base = crate::platform::rel(0x807C_E100) + index * 0x10;
     // `addi r4,r1,8`: 0x807423E0 hands it to 0x80064680, which keeps this
     // slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [0.0f32; 3]);
 
     for slot in 0..4usize {
-        let word = crate::platform::in_frame(crate::platform::rel(0x8074_22F0u32), || fn_807422f0(this));
+        let word = crate::platform::in_frame(crate::platform::rel(0x8074_22F0u32), || lookup_variant_word_807422f0(this));
         let mut x = DBaseActor::at(this).pos().x();
         let mut y = DBaseActor::at(this).pos().y();
         let z = DBaseActor::at(this).pos().z();
@@ -383,7 +383,7 @@ pub unsafe fn fn_80742470(this: usize, mode: u32) {
         let variant = ((mask & (1u32 << slot)) & 0xFF) as i32;
 
         let position_ptr = position.as_mut_ptr() as usize;
-        crate::platform::in_frame(crate::platform::rel(0x8074_23E0u32), || fn_807423e0(
+        crate::platform::in_frame(crate::platform::rel(0x8074_23E0u32), || spawn_player_effect_807423e0(
             this,
             position_ptr,
             flags,

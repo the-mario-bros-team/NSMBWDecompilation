@@ -37,7 +37,7 @@ use crate::game::layouts::{FBase};
 /// `16.0` step/scale are read directly from `0x807CDA48`/`0x807CDA54`/
 /// `0x807CDA58`; the initial `0x802DCD70` call is a `_savegpr` helper whose
 /// `r3` is the incoming `this`.
-pub unsafe fn fn_80736890(this: usize) {
+pub unsafe fn sweep_sink_dokan_right_80736890(this: usize) {
     // 0x807CDA48 = 16.0 (step and result scale), 0x807CDA54 = 24.0,
     // 0x807CDA58 = 8.0.
     let count = (platform::read_u32(this + FBase::OFFSET_PARAMS) >> 16) & 0xFF;

@@ -31,7 +31,7 @@ const STR_G3D_PAKKUN_BRRES: usize = 0x8081_522C;
 // (`+0x1AC` size `0x224` and `+0x1EC` size `0x20`) and drives them from three
 // `0x38`-byte animation records at `+0x22C`. The constructor is
 // [`da_wm_dance_pakkun_ctor`], the loader [`da_wm_dance_pakkun_create_model`], and the per-frame body
-// [`fn_80762890`]. The class name is inferred from the model string; the
+// [`dispatch_state_interface_80762890`]. The class name is inferred from the model string; the
 // layout is literal.
 // ---------------------------------------------------------------------------
 
@@ -158,7 +158,7 @@ pub unsafe fn da_wm_dance_pakkun_dtor(plant: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null test and the virtual call are literal.
-pub unsafe fn fn_80761e60(plant: usize) -> u32 {
+pub unsafe fn release_linked_object_80761e60(plant: usize) -> u32 {
     let dance_pakkun = DaWmDancePakkun::at(plant);
     let object = dance_pakkun.unk_2dc() as usize;
     if object != 0 {
@@ -309,7 +309,7 @@ pub unsafe fn fn_80762000(plant: usize) {
 /// Adds the offsets at `0x80815210`/`0x80815214`/`0x80815218` to the position,
 /// pins the heading to `0x4000`, runs the empty stub `0x807622A0`, writes the
 /// tint at `0x808151D0` to all three colour channels and then
-/// [`fn_80762240`].
+/// [`set_unk_2bc_80762240`].
 ///
 /// # Safety
 /// `plant` must be live.
@@ -317,7 +317,7 @@ pub unsafe fn fn_80762000(plant: usize) {
 /// # Confidence
 /// high - the three additions, the heading store and the colour triple are
 /// literal.
-pub unsafe fn fn_807621b0(plant: usize) {
+pub unsafe fn apply_variant_transform_807621b0(plant: usize) {
     let body = DBaseActor::at(plant);
     body.pos().set_x(body.pos().x() + platform::read_f32(crate::platform::rel(0x8081_5210)));
     body.pos().set_y(body.pos().y() + platform::read_f32(crate::platform::rel(0x8081_5214)));
@@ -332,7 +332,7 @@ pub unsafe fn fn_807621b0(plant: usize) {
     body.scale().set_x(f32::from_bits(tint));
     body.scale().set_y(f32::from_bits(tint));
     body.scale().set_z(f32::from_bits(tint));
-    fn_80762240(plant);
+    set_unk_2bc_80762240(plant);
 }
 
 /// Clears the actor's counter at `+0x2BC`.
@@ -356,7 +356,7 @@ pub unsafe fn fn_807621b0(plant: usize) {
 ///
 /// # Confidence
 /// high - one store, literal offset.
-pub unsafe fn fn_80762240(plant: usize) {
+pub unsafe fn set_unk_2bc_80762240(plant: usize) {
     let dance_pakkun = DaWmDancePakkun::at(plant);
     dance_pakkun.set_unk_2bc(0);
 }

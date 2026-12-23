@@ -34,7 +34,7 @@ use crate::game::layouts::{DaHouseLight};
 ///
 /// # Confidence
 /// high - the three releases, the guard and the free are literal.
-pub unsafe fn fn_8072d8f0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_house_light_8072d8f0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_76A0, object + 0x430, 0xFFFF_FFFF);
         abi_call2!(0x8016_9D20, object + 0x3F0, 0xFFFF_FFFF);
@@ -196,7 +196,7 @@ pub unsafe fn fn_8072dbd0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - this is the standard transform writer shape used throughout the file;
 /// the class identity is `// unknown:`, but every call is literal.
-pub unsafe fn fn_8072d6c0(actor: usize) {
+pub unsafe fn update_house_light_transform_8072d6c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -258,7 +258,7 @@ pub unsafe fn fn_8072d6c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the BRRES/pane names and both animation calls are explicit.
-pub unsafe fn fn_8072d7a0(actor: usize) {
+pub unsafe fn load_house_light_model_8072d7a0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,

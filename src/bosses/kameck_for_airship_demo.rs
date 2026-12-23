@@ -168,7 +168,7 @@ pub unsafe fn da_kameck_for_airship_demo_destruct(this: usize, free: i32) -> usi
 /// medium - Ghidra reports two unrecovered jump tables at `0x806A99C4` and
 /// `0x806A99DC`; the recovered branches, the descriptor and both stores are
 /// still literal, but the switch may have had more arms.
-pub unsafe fn fn_806a9990(actor: usize, mode: i32) {
+pub unsafe fn store_mode_apply_side_effect_806a9990(actor: usize, mode: i32) {
     DaKameckForAirshipDemo::at(actor).set_mode(mode);
     let change = actor_method(actor, 0xD4);
     match mode {
@@ -206,7 +206,7 @@ pub unsafe fn fn_806a9990(actor: usize, mode: i32) {
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_806a99f0(actor: usize) -> u32 {
+pub unsafe fn get_mode2_flag_806a99f0(actor: usize) -> u32 {
     DaKameckForAirshipDemo::at(actor).mode2_flag()
 }
 
@@ -238,7 +238,7 @@ pub unsafe fn fn_806a99f0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the three holders, the state descriptor and the `1` return are literal;
 /// the state test reuses the interface shape recorded in [`actor_state_is`].
-pub unsafe fn fn_806a9ea0(actor: usize) -> u32 {
+pub unsafe fn release_model_holders_806a9ea0(actor: usize) -> u32 {
     let model = DaKameckForAirshipDemo::at(actor).model_544() as usize;
     abi_call1!(platform::read_u32(model + 0x14) as usize, actor + DaKameckForAirshipDemo::OFFSET_MODEL_544);
     let second = DaKameckForAirshipDemo::at(actor).model_5bc() as usize;
@@ -286,7 +286,7 @@ pub unsafe fn fn_806a9ea0(actor: usize) -> u32 {
 /// medium - the slot, the store and the sign extension are literal; the export
 /// prints the virtual call without arguments, so the receiver is taken as `r3`
 /// (the actor) and `rate`'s meaning stays `// unknown:`.
-pub unsafe fn fn_806aa190(actor: usize, rate: u32) {
+pub unsafe fn apply_frame_from_slot_2c0_806aa190(actor: usize, rate: u32) {
     let frame = abi_call1!(actor_method(actor, 0x2C0), actor) as i16;
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, frame as i32 as u32, rate);
 }
@@ -341,7 +341,7 @@ pub unsafe fn da_kameck_for_airship_demo_initialize_state_demo2_begin(this: usiz
     DBaseActor::at(this as usize).angle().set_y(((platform::read_u8(0x8042_C1A1) as i8 as i32) as u16) as i16);
     DBaseActor::at(this as usize).set_draw_enabled(true);
 
-    platform::in_frame(crate::platform::rel(0x806A_9F50u32), || fn_806a9f50(this));
+    platform::in_frame(crate::platform::rel(0x806A_9F50u32), || seed_rider_effect_entries_806a9f50(this));
 
     let zero = platform::read_f32(crate::platform::rel(0x807C_A514));
     let one = platform::read_f32(crate::platform::rel(0x807C_A52C));
@@ -415,7 +415,7 @@ pub unsafe fn da_kameck_for_airship_demo_initialize_state_demo2_begin(this: usiz
 /// `(+64.0, -1.0, 0.0)`, entry 1 is `(+16.0, 0.0, +35.0)`, entry 2 is
 /// `(+64.0, +1.0, +70.0)`; the timer is `0x807CA530 (32.0) + 0x807CA534 (0.5) *
 /// 0x807CA510 (480.0) = 272.0`, negated and divided by `0x807CA518 (35.0)`.
-pub unsafe fn fn_806a9f50(this: usize) {
+pub unsafe fn seed_rider_effect_entries_806a9f50(this: usize) {
     DaKameckForAirshipDemo::at(this as usize).set_unk_710(platform::read_f32(crate::platform::rel(0x807C_A514)));
     DaKameckForAirshipDemo::at(this as usize).set_unk_728(platform::read_f32(crate::platform::rel(0x807C_A518)));
     DaKameckForAirshipDemo::at(this as usize).set_unk_740(platform::read_f32(crate::platform::rel(0x807C_A51C)));
@@ -447,7 +447,7 @@ pub unsafe fn fn_806a9f50(this: usize) {
 
 /// Re-seeds the rider's three effect entries from the live flight state.
 ///
-/// Sibling of [`fn_806a9f50`]: same entry table, count, registration loop and
+/// Sibling of [`seed_rider_effect_entries_806a9f50`]: same entry table, count, registration loop and
 /// timing seal, but the middle entry reuses `16.0 * -3.0` as its X and derives
 /// its Z from the live height `+0x858` and the spawn height `+0x6B0`. The
 /// vertical timer is reset to `8.0`.
@@ -477,7 +477,7 @@ pub unsafe fn fn_806a9f50(this: usize) {
 /// 0x807CA508 (-3.0)`; the raw words re-load `f3` from `0x807CA524` at
 /// `0x806AA0A8` right before the `fmuls`. The derived entry is
 /// `(+0x858 - (+0x6B0 - (32.0 + 0.5*480.0))) / 8.0` with `0x807CA504 = 8.0`.
-pub unsafe fn fn_806aa040(this: usize) {
+pub unsafe fn reseed_rider_effect_entries_806aa040(this: usize) {
     let span = platform::read_f32(crate::platform::rel(0x807C_A530))
         + platform::read_f32(crate::platform::rel(0x807C_A534)) * platform::read_f32(crate::platform::rel(0x807C_A510));
 
@@ -553,7 +553,7 @@ pub unsafe fn da_kameck_for_airship_demo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806a9700() -> u32 {
+pub unsafe fn return_data_80377a04_806a9700() -> u32 {
     0x8037_7A04
 }
 
@@ -571,7 +571,7 @@ pub unsafe fn fn_806a9700() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806a9710() -> u32 {
+pub unsafe fn return_data_80377a04_806a9710() -> u32 {
     0x8037_7A04
 }
 
@@ -589,7 +589,7 @@ pub unsafe fn fn_806a9710() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806a9720() -> u32 {
+pub unsafe fn return_data_80377a04_806a9720() -> u32 {
     0x8037_7A04
 }
 
@@ -607,7 +607,7 @@ pub unsafe fn fn_806a9720() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806a9730() -> u32 {
+pub unsafe fn return_data_80377a04_806a9730() -> u32 {
     0x8037_7A04
 }
 
@@ -634,10 +634,10 @@ pub unsafe fn fn_806a9730() -> u32 {
 /// allocator that owns it.
 ///
 /// # Confidence
-/// high - same 92-byte variant as [`fn_806a8210`] (redundant inner null
+/// high - same 92-byte variant as [`destroy_state_object_806a8210`] (redundant inner null
 /// re-test at `0x806AB364`). Class attribution inferred from the
 /// `daKameckForAirshipDemo_c::StateID_Demo2Begin` string at `0x807F3EA0`.
-pub unsafe fn fn_806ab340(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806ab340(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -670,9 +670,9 @@ pub unsafe fn fn_806ab340(state: usize, free: i32) -> usize {
 /// readable string.
 ///
 /// # Confidence
-/// high - instruction-for-instruction identical to [`fn_80699190`] (only the
+/// high - instruction-for-instruction identical to [`compare_name_suffix_80699190`] (only the
 /// `bl` displacements differ).
-pub unsafe fn fn_806ab560(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_806ab560(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1
@@ -687,7 +687,7 @@ pub unsafe fn fn_806ab560(object: usize, name: usize) -> bool {
 
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
 ///
-/// Sibling of [`fn_806990b0`]; identical raw words with this address as the
+/// Sibling of [`find_ancestor_with_child_806990b0`]; identical raw words with this address as the
 /// recursive tail.
 ///
 /// # Original
@@ -710,8 +710,8 @@ pub unsafe fn fn_806ab560(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - same five unrolled levels, slot `+0xC` and child receiver as
-/// [`fn_806990b0`]; only the `bl` target differs.
-pub unsafe fn fn_806ab480(mut object: usize) -> usize {
+/// [`find_ancestor_with_child_806990b0`]; only the `bl` target differs.
+pub unsafe fn find_ancestor_with_child_806ab480(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -721,7 +721,7 @@ pub unsafe fn fn_806ab480(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806A_B480u32), || fn_806ab480(object))
+    platform::in_frame(crate::platform::rel(0x806A_B480u32), || find_ancestor_with_child_806ab480(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

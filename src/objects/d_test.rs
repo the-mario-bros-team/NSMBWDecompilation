@@ -31,7 +31,7 @@ use crate::game::layouts::{DBgParameter};
 ///
 /// # Confidence
 /// high - `li r3,1` and `blr`.
-pub unsafe fn fn_807c5b00() -> u32 {
+pub unsafe fn return_1_807c5b00() -> u32 {
     1
 }
 
@@ -70,7 +70,7 @@ pub unsafe fn fn_807c5b00() -> u32 {
 /// dropped it as unreachable (it treats `0x8016EF50` as non-returning) - the
 /// arithmetic is kept verbatim but its results land in stack slots that
 /// nothing reads afterwards.
-pub unsafe fn fn_807c5b10(this: usize) {
+pub unsafe fn rebuild_panel_transform_807c5b10(this: usize) {
     let x = DBaseActor::at(this).pos().x() + platform::read_f32(crate::platform::rel(0x8083_4D40));
     let y = DBaseActor::at(this).pos().y() + platform::read_f32(crate::platform::rel(0x8083_4D44));
     let z = DBaseActor::at(this).pos().z() + platform::read_f32(crate::platform::rel(0x8083_4D48));

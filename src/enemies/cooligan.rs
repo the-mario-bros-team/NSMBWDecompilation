@@ -927,7 +927,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_slip_penguin2_destruct(state: usize, mo
 ///
 /// # Confidence
 /// high - the return constant is literal.
-pub unsafe fn fn_80b03840() -> u32 {
+pub unsafe fn return_data_80357bf4_80b03840() -> u32 {
     0x8035_7BF4
 }
 
@@ -949,7 +949,7 @@ pub unsafe fn fn_80b03840() -> u32 {
 ///
 /// # Confidence
 /// high - the return constant is literal.
-pub unsafe fn fn_80b03850() -> u32 {
+pub unsafe fn return_data_80357bb4_80b03850() -> u32 {
     0x8035_7BB4
 }
 
@@ -958,7 +958,7 @@ pub unsafe fn fn_80b03850() -> u32 {
 ///
 /// The export unrolls five checks and then recurses on the fifth child; that
 /// is the compiler's form of the loop below. The shape is identical to
-/// [`fn_80b1c4f0`].
+/// [`s_f_state_virtual_id_da_en_walk_pakkun_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b03940` at `0x80B03940` (224 bytes)
@@ -979,7 +979,7 @@ pub unsafe fn fn_80b03850() -> u32 {
 ///
 /// # Confidence
 /// high - the probe, the link dereference and the recursion are literal; the
-/// `+0xC` slot's role is the same one established for [`fn_80b1c4f0`].
+/// `+0xC` slot's role is the same one established for [`s_f_state_virtual_id_da_en_walk_pakkun_super_id`].
 pub unsafe fn s_f_state_virtual_id_da_en_slip_penguin2_super_id(node: usize) -> usize {
     let mut current = node;
     loop {

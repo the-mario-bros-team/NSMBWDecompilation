@@ -159,7 +159,7 @@ pub unsafe fn fn_807832b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single store is literal.
-pub unsafe fn fn_80783520(actor: usize) {
+pub unsafe fn set_unk_424_80783520(actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     teresa.set_unk_424(0);
 }
@@ -215,7 +215,7 @@ pub unsafe fn fn_80783540(actor: usize) {
 ///
 /// # Confidence
 /// high - every load, constant and store is literal.
-pub unsafe fn fn_80783890(out: *mut f32, actor: usize) {
+pub unsafe fn read_switch_model_position_80783890(out: *mut f32, actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     let model = teresa.unk_430() as usize;
     let model_obj = WmTeresaUnk430::at(model);
@@ -242,19 +242,19 @@ pub unsafe fn fn_80783890(out: *mut f32, actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x800F6CB0`, [`fn_80783520`] and stores `0` at `+0x450`.
+/// Calls `0x800F6CB0`, [`set_unk_424_80783520`] and stores `0` at `+0x450`.
 ///
 /// # Safety
 /// `actor` must be live and its base actor state initialised.
 ///
 /// # Confidence
 /// high - the call order and the store are literal.
-pub unsafe fn fn_80783990(actor: usize) {
+pub unsafe fn reset_switch_state_80783990(actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     // observed: 0x800F6CB0 is called with no printed arguments; the actor is
     // passed explicitly, as in the other callers in this file.
     abi_call1!(0x800F_6CB0, actor);
-    fn_80783520(actor);
+    set_unk_424_80783520(actor);
     teresa.set_unk_450(0);
 }
 
@@ -280,7 +280,7 @@ pub unsafe fn fn_80783990(actor: usize) {
 ///
 /// # Confidence
 /// high - the single store is literal.
-pub unsafe fn fn_80783cd0(actor: usize) {
+pub unsafe fn set_unk_450_80783cd0(actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     teresa.set_unk_450(8);
 }
@@ -315,7 +315,7 @@ pub unsafe fn fn_80783cd0(actor: usize) {
 /// one of three variant paths: the plain reset [`fn_80783540`], the
 /// position-shifted path (calls the truncated body `0x80783590`, offsets the
 /// position by `0x808187AC..0x808187B4`, sets the angle `0x808187CE`) or the
-/// reset [`fn_80783520`] that also clears `+0x124`.
+/// reset [`set_unk_424_80783520`] that also clears `+0x124`.
 ///
 /// # Safety
 /// `actor` must be live and writable.
@@ -323,7 +323,7 @@ pub unsafe fn fn_80783cd0(actor: usize) {
 /// # Confidence
 /// medium - all stores and constants are literal; `0x80783590` is a truncated
 /// export and the class identity is inferred from the wave-66 header.
-pub unsafe fn fn_80783400(actor: usize) {
+pub unsafe fn setup_switch_variant_80783400(actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -351,7 +351,7 @@ pub unsafe fn fn_80783400(actor: usize) {
             abi_call2!(0x800F_6410, actor, 0x8037_7DEC);
         }
         2 => {
-            fn_80783520(actor);
+            set_unk_424_80783520(actor);
             let value = platform::read_u32(crate::platform::rel(0x807C_F878));
             body.set_draw_enabled(false);
             body.scale().set_x(f32::from_bits(value));
@@ -391,7 +391,7 @@ pub unsafe fn fn_80783400(actor: usize) {
 /// # Confidence
 /// medium - the branch structure and calls are literal; the two rotation
 /// helpers are identified only by address.
-pub unsafe fn fn_807836f0(actor: usize, _unused: u32, node: usize, resource: usize) {
+pub unsafe fn bind_skl_root_offset_807836f0(actor: usize, _unused: u32, node: usize, resource: usize) {
     let fbase = FBase::at(actor);
     let root = abi_call1!(RES_MDL_GET_RES_NODE_8023B300, resource) as usize;
     let root_obj = RetResMdlGetResNode8023b300::at(root);
@@ -448,7 +448,7 @@ pub unsafe fn fn_807836f0(actor: usize, _unused: u32, node: usize, resource: usi
 /// # Confidence
 /// medium - every branch, store and pool address is literal; the two
 /// 0x801037C0/0x801680E0 helper families are identified only by address.
-pub unsafe fn fn_807839d0(actor: usize) {
+pub unsafe fn run_switch_opening_states_807839d0(actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     let body = DBaseActor::at(actor);
     match teresa.unk_450() {
@@ -594,7 +594,7 @@ pub unsafe fn fn_807839d0(actor: usize) {
 /// # Confidence
 /// medium - the state machine is literal; the range call at state `0x0E` is
 /// printed with two `(double)` casts and reconstructed as two `f32` arguments.
-pub unsafe fn fn_80783ce0(actor: usize) {
+pub unsafe fn run_switch_closing_states_80783ce0(actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     let body = DBaseActor::at(actor);
     match teresa.unk_450() {
@@ -604,7 +604,7 @@ pub unsafe fn fn_80783ce0(actor: usize) {
         }
         9 => {
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
-            fn_80783890(point.as_mut_ptr(), actor);
+            read_switch_model_position_80783890(point.as_mut_ptr(), actor);
             call_f32x3_u32x5(
                 0x800F_69F0,
                 platform::read_f32(crate::platform::rel(0x8081_87E8)),
@@ -914,7 +914,7 @@ pub unsafe fn da_wm_teresa_create_model(this: usize) {
 /// # Confidence
 /// high - the literal `2`, the `0.0` load at `0x807CF830` and the tail branch
 /// are literal.
-pub unsafe fn fn_80783590(this: usize) -> u32 {
+pub unsafe fn replay_switch_clip_80783590(this: usize) -> u32 {
     let teresa = DaWmTeresa::at(this);
     teresa.set_unk_424(2);
     call_f32_u32x3(
@@ -949,7 +949,7 @@ pub unsafe fn fn_80783590(this: usize) -> u32 {
 /// # Confidence
 /// high - three `lwzu r12,off(r3)` / `lwz r12,0x14(r12)` / `bctr` triples with
 /// explicit mode compares; the `lwzu` makes the receiver `this+off`.
-pub unsafe fn fn_80782ed0(this: usize) -> u32 {
+pub unsafe fn dispatch_selected_sub_object_80782ed0(this: usize) -> u32 {
     let teresa = DaWmTeresa::at(this);
     match teresa.unk_428() {
         0 => {
@@ -992,7 +992,7 @@ pub unsafe fn fn_80782ed0(this: usize) -> u32 {
 /// high - `0x807CF888` is the double `3.1415926`, `0x807CF890` the float `2.0`,
 /// `0x808187C0` the float `130.0` and `0x807CF898` the `2^52 + 2^31` magic; the
 /// `xoris`/`0x4330` ladder is the unsigned-int-to-double conversion.
-pub unsafe fn fn_80783930(_unused: u32, count: u32) -> f64 {
+pub unsafe fn compute_circumference_step_80783930(_unused: u32, count: u32) -> f64 {
     // observed: `xoris r3,r4,0x8000` plus the `0x43300000` pair and the
     // subtrahend at 0x807C_F898 convert `count` as an unsigned 32-bit value.
     let converted = f64::from_bits(0x4330_0000_0000_0000 | (count as u64 ^ 0x8000_0000))
@@ -1019,8 +1019,8 @@ pub unsafe fn fn_80783930(_unused: u32, count: u32) -> f64 {
 ///
 /// # Side effects
 /// Points the direction at `-X` (`[-1.0, 0.0, 0.0]`) through `0x800F6410`,
-/// stores the `2π·130 / 300` radius from [`fn_80783930`] at `+0x10C`, stores
-/// `0x10000 / 300` at `+0x42C` and copies the [`fn_80783890`] pivot into
+/// stores the `2π·130 / 300` radius from [`compute_circumference_step_80783930`] at `+0x10C`, stores
+/// `0x10000 / 300` at `+0x42C` and copies the [`read_switch_model_position_80783890`] pivot into
 /// `+0xAC..+0xB4`.
 ///
 /// # Safety
@@ -1030,7 +1030,7 @@ pub unsafe fn fn_80783930(_unused: u32, count: u32) -> f64 {
 /// high - the constants `0x807CF880` = `-1.0`, `0x807CF830` = `0.0` and the
 /// signed halfword `0x808187B8` = `300` are all read from the REL; `divw`
 /// truncates the `0x10000 / 300` step.
-pub unsafe fn fn_807837f0(this: usize) {
+pub unsafe fn init_swing_radius_and_pivot_807837f0(this: usize) {
     let teresa = DaWmTeresa::at(this);
     let body = DBaseActor::at(this);
     let direction = crate::platform::GuestLocal::new( [
@@ -1043,12 +1043,12 @@ pub unsafe fn fn_807837f0(this: usize) {
     // observed: the divisor is the signed halfword at 0x808187B8 (300), used
     // both by the radius helper and by the `divw` step below.
     let sample_count = platform::read_u16(crate::platform::rel(0x8081_87B8)) as i16 as u32;
-    let radius = fn_80783930(this as u32, sample_count) as f32;
+    let radius = compute_circumference_step_80783930(this as u32, sample_count) as f32;
     body.set_forward_speed(radius);
     teresa.set_unk_42c((0x1_0000u32 / sample_count) as u16);
 
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    fn_80783890(position.as_mut_ptr(), this);
+    read_switch_model_position_80783890(position.as_mut_ptr(), this);
     body.pos().set_x(position[0]);
     body.pos().set_y(position[1]);
     body.pos().set_z(position[2]);

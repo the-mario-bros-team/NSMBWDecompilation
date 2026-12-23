@@ -88,7 +88,7 @@ pub unsafe fn da_wm_course_ctor(door: usize) -> usize {
 ///
 /// # Side effects
 /// Dispatches the class callback `+0x60` with the current player object and its
-/// character byte, advances the state word (`fn_80760ff0`), publishes the
+/// character byte, advances the state word (`advance_door_open_counter_80760ff0`), publishes the
 /// position when the object is not the local player's, rebuilds the transform
 /// (`da_wm_course_calc_model`), runs the cue fade (`0x80761880`, GQR-rejected so called by
 /// address), ticks the active animation slot and the part.
@@ -99,7 +99,7 @@ pub unsafe fn da_wm_course_ctor(door: usize) -> usize {
 /// # Confidence
 /// medium - the calls are literal, but two of them (`0x801015E0`,
 /// `0x801006C0`) have hidden receivers and `0x80761880` stays an address call.
-pub unsafe fn fn_80760a80(door: usize) -> u32 {
+pub unsafe fn run_course_door_frame_80760a80(door: usize) -> u32 {
     let course = DaWmCourse::at(door);
     let body = DBaseActor::at(door);
     let fbase = FBase::at(door);
@@ -114,7 +114,7 @@ pub unsafe fn fn_80760a80(door: usize) -> u32 {
         seq_mng.unk_164() as u32
     );
 
-    fn_80760ff0(door);
+    advance_door_open_counter_80760ff0(door);
     if platform::read_u32(0x8042_CF84) != fbase.params() {
         // unknown: 0x801006C0 pushes the object's position into the scene
         // collision manager at 0x8042A18C.
@@ -181,7 +181,7 @@ pub unsafe fn fn_80760b50(door: usize) -> u32 {
 /// slots at `+0x1B4` from the `cobCourseClear` name table `0x80815070`, sets
 /// their rates from `0x807CEDC4`/`0x807CEDD0`, stores the character id in
 /// `+0x238` as `0xFF`, and then selects the visible variant through
-/// [`fn_80761260`] using the player/game-mode queries.
+/// [`switch_door_animation_slot_80761260`] using the player/game-mode queries.
 ///
 /// # Safety
 /// `door` must be live and writable; the archive must be mounted.
@@ -269,14 +269,14 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
 
     if platform::read_u32(crate::platform::rel(0x8083_267C)) == fbase.params() {
         if abi_call1!(0x800F_D8A0, door) == 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDB4)),
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 door,
                 2,
             ));
         } else {
-            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 door,
@@ -291,14 +291,14 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
             let step = abi_call1!(0x800F_D800, door);
             if step.wrapping_sub(1) < 3 {
                 if character_class == 4 {
-                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         door,
                         0,
                     ));
                 } else {
-                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                         door,
@@ -306,7 +306,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
                     ));
                 }
             } else if step == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                     platform::read_f32(crate::platform::rel(0x807C_EDB4)),
                     platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                     door,
@@ -318,7 +318,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
                     fbase.params() & 0xFF
                 );
                 if same != 0 {
-                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         door,
@@ -326,7 +326,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
                     ));
                 }
             } else if step == 4 {
-                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                     platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                     platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                     door,
@@ -339,7 +339,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
                     fbase.params() & 0xFF
                 );
                 if same != 0 {
-                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+                    crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                         platform::read_f32(crate::platform::rel(0x807C_EDD4)),
                         platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                         door,
@@ -351,7 +351,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
             // observed: the three terminal branches of the export (mode 0,
             // mode 1 and any other value) all select slot 0 with the same pair
             // of rates, so the decompiled duplicates are collapsed here.
-            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+            crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                 door,
@@ -361,7 +361,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
     }
 
     if call0_ret(0x800F_D2E0) != 0 && character_class == 4 {
-        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD4)),
             door,
@@ -369,7 +369,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
         ));
     }
     if platform::read_u8(0x8042_A24D) == 0 && (fbase.params() & 0xFF) == 0x28 {
-        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD4)),
             door,
@@ -378,7 +378,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
     }
 
     if call0_ret(0x800F_C370) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8076_1680u32), || fn_80761680(door));
+        crate::platform::in_frame(crate::platform::rel(0x8076_1680u32), || clear_door_animation_for_low_variant_80761680(door));
     }
     // observed: 0x807616E0 is a paired-single body; it is called by address.
     abi_call2!(crate::platform::rel(0x8076_16E0), door, 0);
@@ -455,7 +455,7 @@ pub unsafe fn da_wm_course_calc_model(door: usize) {
 ///
 /// # Confidence
 /// high - the four branches and three stores are literal.
-pub unsafe fn fn_80760ff0(door: usize) {
+pub unsafe fn advance_door_open_counter_80760ff0(door: usize) {
     let course = DaWmCourse::at(door);
     match course.unk_240() as i32 {
         0 => {
@@ -489,9 +489,9 @@ pub unsafe fn fn_80760ff0(door: usize) {
 ///
 /// # Side effects
 /// The start pulse arms the delay word `+0x248` (`10`, `0x1F` or `0`), the open
-/// event advances the state machine through [`fn_80761310`] or the class
+/// event advances the state machine through [`run_door_open_sequence_80761310`] or the class
 /// callback `+0x68`, both cue events count the delay down and, at `1`, call
-/// [`fn_807616e0`]; event `0x93` also spawns the `0x21` effect, plays cue
+/// [`dispatch_door_animation_start_807616e0`]; event `0x93` also spawns the `0x21` effect, plays cue
 /// `0x1F` and sets the "opened" byte `+0x250`. Any other event sets `+0x139`.
 ///
 /// # Safety
@@ -500,7 +500,7 @@ pub unsafe fn fn_80760ff0(door: usize) {
 ///
 /// # Confidence
 /// high - every comparison, delay value, effect id and store is literal.
-pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
+pub unsafe fn handle_door_events_80761040(door: usize, event: i32, flag: i32) {
     let course = DaWmCourse::at(door);
     let demo = DWmDemoActor::at(door);
     let body = DBaseActor::at(door);
@@ -511,7 +511,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
     if flag != 0 {
         if event == 0x5E {
             course.set_unk_248(0);
-            if fn_80761930(door)
+            if check_door_special_case_80761930(door)
                 && (platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0
                     || abi_call1!(0x800F_D840, door) != 0)
             {
@@ -519,7 +519,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
             }
         } else if event == 0x93 {
             course.set_unk_248(0);
-            if fn_80761930(door) {
+            if check_door_special_case_80761930(door) {
                 course.set_unk_248(0x1F);
             }
             if platform::read_u8(platform::read_u32(0x8042_9F7C) as usize + 0x380) == 0 {
@@ -532,7 +532,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
     }
 
     if event == 3 {
-        if crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || fn_80761310(door)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x8076_1310u32), || run_door_open_sequence_80761310(door)) != 0 {
             let dispatch = ptr_at(ptr_at(door + DaWmCourse::OFFSET_VPTR) + 0x68);
             abi_call1!(dispatch, door as u32);
         }
@@ -612,7 +612,7 @@ pub unsafe fn fn_80761040(door: usize, event: i32, flag: i32) {
 /// `(double)<f32 pool word>` and `0x80166310`/`0x801662F0` are the same rate
 /// setters used by the f32 loaders in this file, so they are reconstructed as
 /// `f32`.
-pub unsafe fn fn_80761260(rate: f32, start: f32, door: usize, slot: i32) {
+pub unsafe fn switch_door_animation_slot_80761260(rate: f32, start: f32, door: usize, slot: i32) {
     // unknown: 0x80168520 selects the part's loop mode; 2 is the value the
     // loader path uses.
     abi_call2!(BMDL_REMOVE_ANM, door + 0x1A8, 2);
@@ -651,7 +651,7 @@ pub unsafe fn fn_80761260(rate: f32, start: f32, door: usize, slot: i32) {
 /// medium - the state stores and effect calls are literal; the timer constant is
 /// the decompiler's folded `2^52` integer-to-float sequence, so it is
 /// reproduced with an explicit note instead of a symbolic value.
-pub unsafe fn fn_80761310(door: usize) -> u32 {
+pub unsafe fn run_door_open_sequence_80761310(door: usize) -> u32 {
     let course = DaWmCourse::at(door);
     let body = DBaseActor::at(door);
     let fbase = FBase::at(door);
@@ -679,7 +679,7 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
                     body.pos().addr,
                     1
                 );
-                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+                crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
                     platform::read_f32(crate::platform::rel(0x807C_EDB4)),
                     platform::read_f32(crate::platform::rel(0x807C_EDD0)),
                     door,
@@ -733,7 +733,7 @@ pub unsafe fn fn_80761310(door: usize) -> u32 {
 /// medium - the loop bound and the three predicates are literal; the receivers
 /// of the two one-word queries are lost in the export and are supplied as the
 /// candidate actor.
-pub unsafe fn fn_80761480() -> usize {
+pub unsafe fn find_actor_needing_clear_anim_80761480() -> usize {
     for index in 0..0xC0u32 {
         let actor = abi_call2!(0x800F_9BE0, 0x27E, index) as usize;
         let actor_obj = Ret800F9BE0::at(actor);
@@ -778,13 +778,13 @@ pub unsafe fn fn_80761480() -> usize {
 /// # Confidence
 /// medium - the guard and the call are literal; `0x800FC470` takes no visible
 /// argument and its predicate is inferred.
-pub unsafe fn fn_80761680(door: usize) {
+pub unsafe fn clear_door_animation_for_low_variant_80761680(door: usize) {
     let fbase = FBase::at(door);
     // r3 = the low byte of +4 (0x80761698).
     if (fbase.params() & 0xFF) < 10
         && platform::call1(D_WM_LIB_IS_SPECIAL_WORLD_COURSE_OPEN, fbase.params() & 0xFF) == 0
     {
-        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || fn_80761260(
+        crate::platform::in_frame(crate::platform::rel(0x8076_1260u32), || switch_door_animation_slot_80761260(
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             platform::read_f32(crate::platform::rel(0x807C_EDD0)),
             door,
@@ -814,7 +814,7 @@ pub unsafe fn fn_80761680(door: usize) {
 ///
 /// # Confidence
 /// high - both comparisons and both return values are literal.
-pub unsafe fn fn_80761930(door: usize) -> bool {
+pub unsafe fn check_door_special_case_80761930(door: usize) -> bool {
     let fbase = FBase::at(door);
     if (fbase.params() & 0xFF) != 3 {
         return false;
@@ -851,7 +851,7 @@ pub unsafe fn fn_80761930(door: usize) -> bool {
 /// medium - every operand and branch is explicit; the `2^31` start value comes
 /// from the unsigned widen ladder (`0x4330000080000000 - 2^52`), so it is
 /// written as an explicit computation rather than a cast.
-pub unsafe fn fn_807616e0(this: usize, mirrored: u32) {
+pub unsafe fn dispatch_door_animation_start_807616e0(this: usize, mirrored: u32) {
     let fbase = FBase::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_EDD0)); // 0.0
     let one = platform::read_f32(crate::platform::rel(0x807C_EDD4)); // 1.0
@@ -912,12 +912,12 @@ pub unsafe fn fn_807616e0(this: usize, mirrored: u32) {
 /// # Confidence
 /// high - the four guards, the two filter values and both scale arms are
 /// literal. Only the setters' contracts are unknown.
-pub unsafe fn fn_80761510(this: usize) {
+pub unsafe fn set_ring_burst_scale_80761510(this: usize) {
     let mut found = false;
     let mut index = 0u32;
     while index < 192 {
         // observed: 0x800F9BE0(type, index) walks the shared actor registry;
-        // the body is [`crate::engine::dsys::fn_800f9be0`].
+        // the body is [`crate::engine::dsys::find_payload_by_index_800f9be0`].
         let object = abi_call2!(0x800F_9BE0, 638, index) as usize;
         let object_obj = Ret800F9BE0::at(object);
         if object != 0 && (object_obj.unk_4() & 0xFF) != 40 {
@@ -955,7 +955,7 @@ pub unsafe fn fn_80761510(this: usize) {
 
 /// Clears a deferred gate byte once a peer actor's timer matches its own.
 ///
-/// While `+0x250` is set, asks [`fn_80761480`] for a pending peer: with no peer
+/// While `+0x250` is set, asks [`find_actor_needing_clear_anim_80761480`] for a pending peer: with no peer
 /// the gate is cleared immediately, otherwise it is cleared only when the peer's
 /// `+0x20C` timer equals this actor's `+0x20C` timer. Clearing writes `1.0` into
 /// the timer object and zeroes the byte.
@@ -982,13 +982,13 @@ pub unsafe fn fn_80761510(this: usize) {
 /// `void`-typed wrappers are known to return their float in `f1` because the
 /// body compares it, and `0x80761670` was decoded from the REL as
 /// `li r4,0; addi r3,r3,0x20C; b 0x801662E0`.
-pub unsafe fn fn_80761880(this: usize) {
+pub unsafe fn clear_deferred_gate_on_match_80761880(this: usize) {
     let course = DaWmCourse::at(this);
     if course.unk_250() == 0 {
         return;
     }
 
-    let peer = crate::platform::in_frame(crate::platform::rel(0x8076_1480u32), || fn_80761480());
+    let peer = crate::platform::in_frame(crate::platform::rel(0x8076_1480u32), || find_actor_needing_clear_anim_80761480());
     if peer == 0 {
         // observed: f1 = 1.0 (0x807CEDB4), r3 = this+0x20C, r4 = 0.
         call_f32_u32x2(ANM_MAT_CLR_SET_RATE, 1.0, (this + 0x20C) as u32, 0);
@@ -1039,7 +1039,7 @@ pub unsafe fn fn_80761880(this: usize) {
 /// high - all 224 words decode, every cue/spawn id is an immediate and the only
 /// indirection is through the two BSS pointers, which are dereferenced but never
 /// branched on.
-pub unsafe fn fn_80760700(this: usize) -> u32 {
+pub unsafe fn run_door_post_load_80760700(this: usize) -> u32 {
     let course = DaWmCourse::at(this);
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);

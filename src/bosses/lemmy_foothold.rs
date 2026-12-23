@@ -24,7 +24,7 @@ use crate::game::bases::*;
 /// Nothing; the constructed object is not returned to the caller.
 ///
 /// # Side effects
-/// Calls `0x801628C0(0x6A8)` and, on success, [`fn_806c62d0`] with the new
+/// Calls `0x801628C0(0x6A8)` and, on success, [`construct_axle_actor_806c62d0`] with the new
 /// pointer.
 ///
 /// # Safety
@@ -38,7 +38,7 @@ pub unsafe fn da_lemmy_foothold_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x6A8) as usize;
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x806C62D0.
-        crate::platform::in_frame(crate::platform::rel(0x806C_62D0u32), || fn_806c62d0(object));
+        crate::platform::in_frame(crate::platform::rel(0x806C_62D0u32), || construct_axle_actor_806c62d0(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
@@ -68,7 +68,7 @@ pub unsafe fn da_lemmy_foothold_c_class_init() -> usize {
 /// # Confidence
 /// high - every field and constructor is explicit. Note the `+0x5B0` store
 /// comes before the `+0x588` rewrite, unlike [`da_lemmy_foothold_main_c_class_init`].
-pub unsafe fn fn_806c62d0(actor: usize) -> u32 {
+pub unsafe fn construct_axle_actor_806c62d0(actor: usize) -> u32 {
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaLemmyFoothold::OFFSET_VPTR, crate::platform::rel(0x807F_8A10));
     abi_call1!(0x8006_9020, actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524);
@@ -87,7 +87,7 @@ pub unsafe fn fn_806c62d0(actor: usize) -> u32 {
 
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.
 ///
-/// Same body as [`fn_806c6e40`] but four bytes longer because the compiler
+/// Same body as [`destroy_object_806c6e40`] but four bytes longer because the compiler
 /// emitted a second, redundant `this != 0` test before the teardown call
 /// (`0x806C6F20` and `0x806C6F24` both branch on the same `cr0` result).
 ///
@@ -113,7 +113,7 @@ pub unsafe fn fn_806c62d0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the duplicated null guard is a compiler artifact and both call
 /// targets are literal.
-pub unsafe fn fn_806c6f00(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_object_806c6f00(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: 0x806C6F24 repeats the same null test; collapsed here.
         abi_call2!(0x8015_F800, this, 0);
@@ -147,7 +147,7 @@ pub unsafe fn fn_806c6f00(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the five `lwz r3,0x30(r31)` / `bcctr` pairs, the `beq` fall-through
 /// at `0x806C70EC` and the recursive tail call at `0x806C70F8` are literal.
-pub unsafe fn fn_806c7040(this: usize) -> usize {
+pub unsafe fn find_busy_owner_806c7040(this: usize) -> usize {
     let mut owner = this;
     for _ in 0..5 {
         let next = platform::read_u32(owner + 0x30) as usize;
@@ -156,12 +156,12 @@ pub unsafe fn fn_806c7040(this: usize) -> usize {
         }
         owner = next;
     }
-    platform::in_frame(crate::platform::rel(0x806C_7040u32), || fn_806c7040(owner))
+    platform::in_frame(crate::platform::rel(0x806C_7040u32), || find_busy_owner_806c7040(owner))
 }
 
 /// Compares the actor's trimmed name with a `"Class:Name"` argument.
 ///
-/// Byte-for-byte clone of [`fn_806ae010`] with the same two-`strchr`/`strcmp`
+/// Byte-for-byte clone of [`compare_name_suffix_806ae010`] with the same two-`strchr`/`strcmp`
 /// shape.
 ///
 /// # Original
@@ -183,9 +183,9 @@ pub unsafe fn fn_806c7040(this: usize) -> usize {
 /// `this` and `name` must be live; the vtable slot must return a C string.
 ///
 /// # Confidence
-/// medium - the raw words match `fn_806ae010` apart from the call
+/// medium - the raw words match `compare_name_suffix_806ae010` apart from the call
 /// displacements; the helper identities are inferred from argument shape.
-pub unsafe fn fn_806c7120(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_object_name_806c7120(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;
@@ -265,7 +265,7 @@ pub unsafe fn fn_806c7210(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806c62a0() -> u32 {
+pub unsafe fn return_data_80377a04_806c62a0() -> u32 {
     0x8037_7A04
 }
 
@@ -283,7 +283,7 @@ pub unsafe fn fn_806c62a0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806c62b0() -> u32 {
+pub unsafe fn return_data_80377a04_806c62b0() -> u32 {
     0x8037_7A04
 }
 
@@ -301,7 +301,7 @@ pub unsafe fn fn_806c62b0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806c62c0() -> u32 {
+pub unsafe fn return_data_80377a04_806c62c0() -> u32 {
     0x8037_7A04
 }
 
@@ -320,7 +320,7 @@ pub unsafe fn fn_806c62c0() -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Same sequence as [`fn_806c5ee0`] but every lookup uses the root name
+/// Same sequence as [`load_main_model_806c5ee0`] but every lookup uses the root name
 /// `boss_lemmy_ashiba` instead of the `main` pane.
 ///
 /// # Safety
@@ -329,7 +329,7 @@ pub unsafe fn fn_806c62c0() -> u32 {
 /// # Confidence
 /// high - the differing pane string and the unchanged call sequence are
 /// explicit.
-pub unsafe fn fn_806c6480(actor: usize) {
+pub unsafe fn load_ashiba_model_806c6480(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaLemmyFoothold::OFFSET_ALLOCATOR_524,
@@ -412,7 +412,7 @@ pub unsafe fn fn_806c6480(actor: usize) {
 ///
 /// # Confidence
 /// high - all three calls are explicit.
-pub unsafe fn fn_806c6680(actor: usize) -> u32 {
+pub unsafe fn run_axle_frame_806c6680(actor: usize) -> u32 {
     vmethod0(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10);
     actor_method0(actor, 0x2AC);
     abi_call1!(0x8007_FDA0, actor + DaLemmyFoothold::OFFSET_BG_COLLISION);

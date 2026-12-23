@@ -15,10 +15,10 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DaWmBros, FBase, SceneA18C};
 use super::engine::*;
 
-/// Data table at `0x8031_BEFC`, indexed by `fn_8078c840`.
+/// Data table at `0x8031_BEFC`, indexed by `find_animation_entry_for_class_8078c840`.
 const TBL_8031BEFC: usize = 0x8031_BEFC;
 
-/// Data table at `0x8081_A1E8`, indexed by `fn_8078c840`.
+/// Data table at `0x8081_A1E8`, indexed by `find_animation_entry_for_class_8078c840`.
 const TBL_8081A1E8: usize = 0x8081_A1E8;
 
 /// `"bros"`
@@ -102,7 +102,7 @@ pub unsafe fn da_wm_bros_ctor(object: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `0x8081A11C..0x8081A130` and `0x80832DEC`; calls [`fn_80600160`]
+/// Writes `0x8081A11C..0x8081A130` and `0x80832DEC`; calls [`push_registry_node_80600160`]
 /// with node `0x80832DE0`.
 ///
 /// # Safety
@@ -110,12 +110,12 @@ pub unsafe fn da_wm_bros_ctor(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - every store is explicit, but the class has no name string.
-pub unsafe fn fn_8078d1b0() {
+pub unsafe fn register_class_object_8078d1b0() {
     platform::write_u32(crate::platform::rel(0x8081_A11C), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x8081_A128), platform::read_u32(crate::platform::rel(0x807C_FD40)));
     platform::write_u32(crate::platform::rel(0x8081_A12C), platform::read_u32(crate::platform::rel(0x807C_FD44)));
     platform::write_u32(crate::platform::rel(0x8081_A130), platform::read_u32(crate::platform::rel(0x807C_FD48)));
-    fn_80600160(0, crate::platform::rel(0x8078_D240), crate::platform::rel(0x8083_2DE0));
+    push_registry_node_80600160(0, crate::platform::rel(0x8078_D240), crate::platform::rel(0x8083_2DE0));
     platform::write_u32(crate::platform::rel(0x8083_2DEC), platform::read_u32(0x8042_CF84));
 }
 
@@ -145,7 +145,7 @@ pub unsafe fn fn_8078d1b0() {
 /// # Confidence
 /// medium - the guard, table and call arguments are literal; the two callees
 /// are unnamed NW4R animation helpers.
-pub unsafe fn fn_8078c6d0(this: usize) {
+pub unsafe fn start_animation_if_low_class_8078c6d0(this: usize) {
     let fbase = FBase::at(this);
     if (fbase.params() & 0xF) < 2 {
         // unknown: 0x800F7560 binds the animation table 0x8081A1E8.
@@ -213,7 +213,7 @@ pub unsafe fn d_mini_game_cannon_do_walk(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the loop bound, table address, mask and comparison are literal.
-pub unsafe fn fn_8078c840(this: usize) -> i32 {
+pub unsafe fn find_animation_entry_for_class_8078c840(this: usize) -> i32 {
     let fbase = FBase::at(this);
     let class_word = fbase.params();
     let names = platform::read_u32(TBL_8031BEFC + (((class_word >> 2) & 0x3C) as usize));
@@ -256,7 +256,7 @@ pub unsafe fn fn_8078c840(this: usize) -> i32 {
 /// # Confidence
 /// medium - the vector build and stores are literal; the `(double)` cast is
 /// Ghidra's rendering of a single-precision `lfs`, and the callee is unnamed.
-pub unsafe fn fn_8078c990(this: usize) {
+pub unsafe fn replay_offset_effect_8078c990(this: usize) {
     let bros = DaWmBros::at(this);
     let body = DBaseActor::at(this);
     let mut offset = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -468,7 +468,7 @@ pub unsafe fn da_wm_bros_create_model(this: usize) {
 /// # Confidence
 /// high - the `ble`/`bne` guards, the `lha` sign extension, the `10` reload and
 /// the `neg`/`sth` pair are literal.
-pub unsafe fn fn_8078cd10(this: usize) -> u32 {
+pub unsafe fn run_oscillation_step_8078cd10(this: usize) -> u32 {
     let bros = DaWmBros::at(this);
     if bros.unk_6bc() <= 0 {
         let timer = bros.unk_7ac() - 1;
@@ -518,7 +518,7 @@ pub unsafe fn fn_8078cd10(this: usize) -> u32 {
 /// high - the 11-iteration `bdnz` loop, the `'F'` (`0x46`) compares, the
 /// `-1` decrements and the final `lwzx r3,table,r6*4` are literal; the table is
 /// a flat array of 22 name pointers (`Fa00`, `K201`, ... `K301`).
-pub unsafe fn fn_8078cfa0(index: i32) -> usize {
+pub unsafe fn select_name_entry_by_skip_8078cfa0(index: i32) -> usize {
     let mut remaining = index;
     let mut i = 0usize;
     let mut pairs = 11i32;
@@ -573,7 +573,7 @@ pub unsafe fn fn_8078cfa0(index: i32) -> usize {
 /// high - the compare-and-break loop, the `0x46` compare, the two counters and
 /// the `0x16` bound are literal; the `bl`/`blr` save/restore pair is the
 /// documented non-semantic thunk family.
-pub unsafe fn fn_8078d020(name: u32) -> u32 {
+pub unsafe fn count_matching_f_names_8078d020(name: u32) -> u32 {
     let mut found = 0u32;
     let mut i = 0usize;
     loop {
@@ -619,7 +619,7 @@ pub unsafe fn fn_8078d020(name: u32) -> u32 {
 /// signed `cmpi ...,2` / `cmpi ...,5` pair are literal; the value returned by
 /// `0x8078D0A0` is the `r3` its final `bl 0x801002C0` leaves behind, which is why
 /// it is called through `abi_call1!`.
-pub unsafe fn fn_8078d0e0(this: usize, id: u32) -> u32 {
+pub unsafe fn check_id_matches_object_8078d0e0(this: usize, id: u32) -> u32 {
     if abi_call1!(crate::platform::rel(0x8078_D0A0), this) == id {
         return 1;
     }

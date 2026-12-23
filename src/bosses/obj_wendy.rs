@@ -200,7 +200,7 @@ pub unsafe fn da_obj_wendy_execute_state_fall(this: usize) {
 /// Each frame publishes the positional sound `0x554`, then either the mode-3
 /// arm (global mode `0x8082FFEC == 3`) or the default arm. Both arms build a
 /// target height from `0x8082FFE4` plus a `216.0`-scaled ramp ratio, lerp the
-/// actor's `+0xB0` height toward it with [`fn_8065c210`], and post a scene
+/// actor's `+0xB0` height toward it with [`clamp_and_lerp_floats_8065c210`], and post a scene
 /// message when the player has fallen past the camera floor: `0x80830000` for
 /// mode 3 and `0x80830040` (which also clears the `+0x1ACCC` latch) otherwise.
 ///
@@ -287,7 +287,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
                 );
         }
 
-        DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
+        DBaseActor::at(this as usize).pos().set_y(clamp_and_lerp_floats_8065c210(
                 platform::read_f32(crate::platform::rel(0x8080_9658)),
                 this + DBaseActor::OFFSET_POS + 0x4,
                 (target.as_ptr() as *const f32) as usize,
@@ -312,7 +312,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
                 );
         }
 
-        DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
+        DBaseActor::at(this as usize).pos().set_y(clamp_and_lerp_floats_8065c210(
                 platform::read_f32(crate::platform::rel(0x8080_9658)),
                 this + DBaseActor::OFFSET_POS + 0x4,
                 (target.as_ptr() as *const f32) as usize,
@@ -336,7 +336,7 @@ pub unsafe fn da_obj_wendy_execute_state_drop(this: usize) {
 /// phase `1` after `75` frames. In phase `1` it either posts message
 /// `0x80830100` when the global mode is `3`, or runs the hold arm: a second
 /// weight from `180` frames, `max(216, w * 224)` lifted by the base height, a
-/// `0.1` lerp through [`fn_8065c210`] and message `0x808300C0` after `180`
+/// `0.1` lerp through [`clamp_and_lerp_floats_8065c210`] and message `0x808300C0` after `180`
 /// frames.
 ///
 /// # Original
@@ -451,7 +451,7 @@ pub unsafe fn da_obj_wendy_execute_state_rise(this: usize) {
             let mut dst = crate::platform::GuestLocal::new( platform::read_f32(crate::platform::rel(0x8082_FFE4))
                 + platform::read_f32(crate::platform::rel(0x8080_9628))
                 + target);
-            DBaseActor::at(this as usize).pos().set_y(fn_8065c210(
+            DBaseActor::at(this as usize).pos().set_y(clamp_and_lerp_floats_8065c210(
                     platform::read_f32(crate::platform::rel(0x8080_96A4)),
                     this + DBaseActor::OFFSET_POS + 0x4,
                     (dst.as_mut_ptr() as *mut f32) as usize,
@@ -578,7 +578,7 @@ pub unsafe fn da_obj_wendy_initialize_state_drop(this: usize) {
 /// # Confidence
 /// high - the raw words at `0x8071EAA0` match the `0x80717960` template with
 /// only the `bl` displacements relocated.
-pub unsafe fn fn_8071eaa0(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_registered_object_8071eaa0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -720,7 +720,7 @@ pub unsafe fn fn_8071ebf0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both BRRES files and all four pane strings are explicit.
-pub unsafe fn fn_8071cc00(actor: usize) {
+pub unsafe fn load_water_screen_models_8071cc00(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaObjWendy::OFFSET_ALLOCATOR,
@@ -827,7 +827,7 @@ pub unsafe fn fn_8071cc00(actor: usize) {
 /// and `-7000.0` (`0x807CD020`/`0x80809668`/`0x807CD030`) scale triples, the
 /// `0x80809692` byte patch on the `0x8000D500` word and the `0x80803F04`
 /// no-op are literal; the `GQR0` guards in the export are compiler noise.
-pub unsafe fn fn_8071d1a0(param_1: usize) {
+pub unsafe fn rebuild_part_transforms_8071d1a0(param_1: usize) {
     if platform::read_u8(param_1 + 0x1A59A) != 0 {
         let mut position = crate::platform::GuestLocal::new( [
             platform::read_f32(param_1 + 0x1A48C),
@@ -932,7 +932,7 @@ pub unsafe fn fn_8071d1a0(param_1: usize) {
 /// `fsubs`/`fmuls` pair relies on the Broadway FPU performing single-precision
 /// ops in the double datapath (an as-if-single implementation would round the
 /// `2^52` magic operands to the same value and yield 0).
-pub unsafe fn fn_8071d120(t: f32, from: usize, to: usize) -> u32 {
+pub unsafe fn lerp_byte_clamped_8071d120(t: f32, from: usize, to: usize) -> u32 {
     let from_byte = platform::read_u8(from) as u32;
     let to_byte = platform::read_u8(to) as u32;
     if t < 0.0 {
@@ -980,7 +980,7 @@ pub unsafe fn fn_8071d120(t: f32, from: usize, to: usize) -> u32 {
 /// literal; `observed:` the `addis`/`addi` pair computes
 /// `this + 0x20000 - 0x5A66 = this + 0x1A59A`, and the `& 0xFF` is the
 /// `rlwinm 0,24,31` mask on the `0x80809620` word.
-pub unsafe fn fn_8071d340(this: usize) -> u32 {
+pub unsafe fn run_part_adapters_8071d340(this: usize) -> u32 {
     for index in 0..2usize {
         if platform::read_u8(this + DaObjWendy::OFFSET_UNK_1A59A + index) != 0 {
             vmethod0(this + DaObjWendy::OFFSET_MODEL_1A4C0 + index * 0x40, 0x14);

@@ -262,7 +262,7 @@ pub unsafe fn s_f_state_id_da_en_waki_iga_puku_finalize_state(first: u32, second
 /// Per-frame controller step; refreshes the launch timer and returns `1`.
 ///
 /// The embedded controller at `+0x394` is stepped through vtable slot `+0x10`.
-/// [`fn_80b19390`] then decides whether the spawn clock is reset to the current
+/// [`return_0_80b19390`] then decides whether the spawn clock is reset to the current
 /// time (`+0x53C`) or the actor is retired through `0x80064D10`.
 ///
 /// # Original
@@ -288,7 +288,7 @@ pub unsafe fn s_f_state_id_da_en_waki_iga_puku_finalize_state(first: u32, second
 pub unsafe fn fn_80b19140(this: usize) -> u32 {
     let puku = DaEnWakiIgaPuku::at(this);
     controller_slot(this + STATE_MGR, 0x10);
-    if fn_80b19390() == 0 {
+    if return_0_80b19390() == 0 {
         puku.set_spawn_clock(call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X));
     } else {
         call2(D_ACTOR_DELETE_ACTOR, this as u32, 0);
@@ -478,7 +478,7 @@ pub unsafe fn fn_80b19350(this: usize) -> f64 {
 ///
 /// # Confidence
 /// high - the export body is a single constant return.
-pub unsafe fn fn_80b19390() -> u32 {
+pub unsafe fn return_0_80b19390() -> u32 {
     0
 }
 

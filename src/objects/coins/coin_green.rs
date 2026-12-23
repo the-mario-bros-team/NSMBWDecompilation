@@ -81,7 +81,7 @@ pub unsafe fn execute_state_wait_80a6c2f0(actor: usize) {
 
 /// Advances the balloon after the green-coin handler.
 ///
-/// Calls [`fn_80a6be90`] and, when global byte flag `0x80429CFA` bit 3 is
+/// Calls [`collect_green_coin_80a6be90`] and, when global byte flag `0x80429CFA` bit 3 is
 /// clear, advances the three holders at `+0x544`, `+0x5BC` and `+0x5E8`
 /// through their vtable slots `+0x1C` and `+0x14`.
 ///
@@ -210,7 +210,7 @@ pub unsafe fn fn_80a6c810(param_1: u32, param_2: u32) {
 /// initialises the model holder at `+0x524`, the single holder at `+0x544`,
 /// the animation holder at `+0x584`, and the two animation holders at
 /// `+0x5C8`/`+0x5F4`. The class label comes from the model bound by
-/// [`fn_80a6c0e0`].
+/// [`bind_balloon_model_80a6c0e0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a6ba60` at `0x80A6BA60` (228 bytes)
@@ -280,7 +280,7 @@ pub unsafe fn class_init_80a6ba60() -> usize {
 /// # Confidence
 /// medium - the offsets and call order are explicit; the three-double ABI of
 /// `0x801C0BD0` is inferred from the cast shape in the export.
-pub unsafe fn fn_80a6bd30(actor: usize) {
+pub unsafe fn place_balloon_model_80a6bd30(actor: usize) {
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = vector.as_mut_ptr() as usize;
     write_f32(base, DBaseActor::at(actor).pos().x());
@@ -364,7 +364,7 @@ pub unsafe fn fn_80a6bd30(actor: usize) {
 /// # Confidence
 /// medium - the copy is explicit; the wrapper/event roles are inferred from
 /// the two indirections.
-pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
+pub unsafe fn copy_balloon_player_type_80a6be30(owner: usize, target: usize) {
     let other = DaEnGreenCoinTarget::at(target).unk_4() as usize;
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
@@ -411,7 +411,7 @@ pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
 /// # Confidence
 /// high - every branch, table entry and call is explicit; the counter's role
 /// as a slot index is inferred from the clamp to `8`.
-pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
+pub unsafe fn collect_green_coin_80a6be90(actor: usize) -> u32 {
     if DaEnGreenCoin::at(actor).unk_622() == -1 {
         return 0;
     }
@@ -549,7 +549,7 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every call is explicit; the actor parameter is recovered from the
 /// prologue save and the holder roles are inferred from their call shape.
-pub unsafe fn fn_80a6c0e0(actor: usize) {
+pub unsafe fn bind_balloon_model_80a6c0e0(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x524) as u32,
@@ -684,7 +684,7 @@ pub unsafe fn fn_80a6c0e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are explicit in the export.
-pub unsafe fn fn_80a6c6c0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_balloon_state_80a6c6c0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {

@@ -195,7 +195,7 @@ pub unsafe fn execute_state_fall_806d4d30(this: usize) {
 //     index, frame timer),
 //   * 128 eight-byte "ridden" slots at `+0x7B4` (u32 id, 30-frame counter),
 //   * NW4R model holders at `+0x3F4` and `+0x498`.
-// The per-frame dispatcher [`fn_806d6d50`] walks the arrays; the record helpers
+// The per-frame dispatcher [`step_ride_off_panel_806d6d50`] walks the arrays; the record helpers
 // below are shared with the sibling score/lift-number displays in this module
 // (compare `da_manta_create_806f0140`'s `0x5C`-stride motion array).
 
@@ -223,7 +223,7 @@ pub unsafe fn execute_state_fall_806d4d30(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806d5110(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_h_panel_806d5110(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -309,7 +309,7 @@ pub unsafe fn class_init_806d44b0() -> usize {
 /// (`0x807CB664` = 8.0, `0x807CB668` = 32.0), the x step `0x807CB66C` = 16.0 and
 /// the count scale `0x807CB660` = 0.0625 were read from the ELF; the descriptor
 /// string at `0x807FAE84` is `"Wm_en_burst_ss"`.
-pub unsafe fn fn_806d4a20(this: usize) {
+pub unsafe fn spawn_ride_h_burst_row_806d4a20(this: usize) {
     let count = (crate::game::layouts::DaLiftRideHMove::at(this as usize).unk_5ac() * platform::read_f32(crate::platform::rel(0x807C_B660))) as i32;
     let step = platform::read_f32(crate::platform::rel(0x807C_B66C)); // 16.0
     let mut position = crate::platform::GuestLocal::new( [

@@ -76,7 +76,7 @@ pub unsafe fn class_init_80705540() -> usize {
 ///
 /// # Confidence
 /// high - both strings and every call are explicit.
-pub unsafe fn fn_80705710(actor: usize) {
+pub unsafe fn load_noboribou_model_80705710(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x394,
@@ -115,7 +115,7 @@ pub unsafe fn fn_80705710(actor: usize) {
 ///
 /// This is the deleting destructor of the actor whose per-frame bodies are
 /// [`execute_state_wait_80706510`]/[`execute_state_move_80706690`] and whose twelve 12-byte lane records start
-/// at `+0x438` ([`fn_80706410`]).
+/// at `+0x438` ([`bind_nut_empty_slot_80706410`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80705b00` at `0x80705B00` (116 bytes)
@@ -141,7 +141,7 @@ pub unsafe fn fn_80705710(actor: usize) {
 /// # Confidence
 /// high - the null gate, both `li r4,-1` release arguments, the base destructor
 /// and the signed `cmpi`/`bc 4,1` delete branch are read from the raw words.
-pub unsafe fn fn_80705b00(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_height_follower_80705b00(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_9D20, this + 0x3B4, 0xFFFF_FFFF);
         abi_call2!(0x8006_9060, this + 0x394, 0xFFFF_FFFF);
@@ -178,7 +178,7 @@ pub unsafe fn fn_80705b00(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every iteration recomputes `(int)(-y)` with `fneg`+`fctiwz`, the step
 /// is the literal `16.0` at `0x807CC620`, and the line id is `0x92`.
-pub unsafe fn fn_80705890(this: usize, count: u32) {
+pub unsafe fn emit_screen_lines_80705890(this: usize, count: u32) {
     let gfx = platform::read_u32(0x8042_9DD0);
     let x = DBaseActor::at(this).pos().x() as i32;
     let step = platform::read_f32(crate::platform::rel(0x807C_C620)); // 16.0
@@ -219,8 +219,8 @@ pub unsafe fn fn_80705890(this: usize, count: u32) {
 ///
 /// # Confidence
 /// high - every call, argument register and the `0x802F_8FF0` type tag are
-/// literal; it matches the already translated `fn_806caad0` shape.
-pub unsafe fn fn_807057c0(this: usize, position: usize) {
+/// literal; it matches the already translated `rebuild_lift_huriko_attachment_806caad0` shape.
+pub unsafe fn apply_position_to_object_807057c0(this: usize, position: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
     let mut object = DaNoboribouObake::at(this).unk_3b8() as usize;
     let accepted = object != 0
@@ -283,7 +283,7 @@ pub unsafe fn fn_807057c0(this: usize, position: usize) {
 /// argument is the 48-byte local, and the trailing call reverses the two
 /// pointers. The three-float forms load `0.0`/`1.0` from `0x807C_C618`/
 /// `0x807C_C61C` and the angle from `+0x3FC`/`+0x400`/`+0x404`.
-pub unsafe fn fn_80705600(this: usize, mode: u32, target: usize) {
+pub unsafe fn rebuild_launch_matrix_80705600(this: usize, mode: u32, target: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_C618));
     let one = platform::read_f32(crate::platform::rel(0x807C_C61C));
 

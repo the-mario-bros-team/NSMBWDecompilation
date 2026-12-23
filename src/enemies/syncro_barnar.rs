@@ -111,7 +111,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_destruct(this: usize, mod
 ///
 /// # Confidence
 /// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_syncro_barnar_destruct`].
-pub unsafe fn fn_80b0b4b0(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_destruct_80b0b4b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -169,7 +169,7 @@ pub unsafe fn fn_80b0b520() -> usize {
 
 /// Five-link `+0x30` chain walker of the `0x528` family.
 ///
-/// Same shape as [`fn_80b093b0`].
+/// Same shape as [`s_f_state_virtual_id_da_en_super_big_pile_left_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0b610` at `0x80B0B610` (224 bytes)
@@ -191,7 +191,7 @@ pub unsafe fn fn_80b0b520() -> usize {
 /// # Confidence
 /// high - the unrolled window, the predicate slot and the recursion are
 /// literal.
-pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_super_id(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
         let child = AgOwnerChainNode::at(object).owner() as usize;
@@ -204,7 +204,7 @@ pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
     }
     // observed 0x80B0B6C4/0x80B0B6C8: after the five unrolled tests the tail
     // recurses on the sixth `+0x30` link (`lwz r3,0x30(r31); bl self`).
-    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || fn_80b0b610(AgOwnerChainNode::at(object).owner() as usize))
+    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || s_f_state_virtual_id_da_en_syncro_barnar_super_id(AgOwnerChainNode::at(object).owner() as usize))
 }
 
 /// `:`-suffix name predicate of the `0x528` family.

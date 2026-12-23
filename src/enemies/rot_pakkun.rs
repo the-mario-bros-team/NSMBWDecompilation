@@ -64,4 +64,4 @@ pub unsafe fn da_en_rot_pakkun_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the body is literally empty.
-pub unsafe fn fn_80af63d0() {}
+pub unsafe fn noop_80af63d0() {}

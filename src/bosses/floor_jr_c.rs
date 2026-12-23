@@ -35,7 +35,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - both strings, the priority and every call are explicit.
-pub unsafe fn fn_80684b90(actor: usize) {
+pub unsafe fn load_asiba_model_80684b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaFloorJrC::OFFSET_ALLOCATOR,
@@ -133,7 +133,7 @@ pub unsafe fn da_floor_jr_c_da_floor_jr_c_c(actor: usize) -> usize {
 /// # Confidence
 /// medium - every constant and both calls are literal; the probe word roles are
 /// `// inferred:` from the call shape.
-pub unsafe fn fn_80684d90(actor: usize) {
+pub unsafe fn reset_scale_and_probe_80684d90(actor: usize) {
     // observed: DAT_807c9878 is 1.0f; it resets the model scale.
     let mut scale = crate::platform::GuestLocal::new( [1.0f32, 1.0f32, 1.0f32]);
     DBaseActor::at(actor as usize).scale().set_x(scale[0]);
@@ -191,7 +191,7 @@ pub unsafe fn fn_80684d90(actor: usize) {
 /// # Confidence
 /// medium - every call, offset and constant is explicit; the rotation slot
 /// order is read from the three distinct setters.
-pub unsafe fn fn_80684e40(actor: usize) {
+pub unsafe fn rebuild_actor_matrix_80684e40(actor: usize) {
     let matrix = actor + DBaseActor::OFFSET_MATRIX;
     // observed: 0x801C0BD0 builds a translation matrix from three floats.
     call_f32x3_u32(
@@ -246,7 +246,7 @@ pub unsafe fn fn_80684e40(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the literal return value are explicit.
-pub unsafe fn fn_80684f60(actor: usize) -> u32 {
+pub unsafe fn stop_interface_blocks_80684f60(actor: usize) -> u32 {
     abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
     abi_call1!(0x8007_F950, actor + DaFloorJrC::OFFSET_BG_COLLISION);
     1
@@ -275,7 +275,7 @@ pub unsafe fn fn_80684f60(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and all three stores are literal.
-pub unsafe fn fn_80684fa0(actor: usize, kind: u8) {
+pub unsafe fn arm_countdown_80684fa0(actor: usize, kind: u8) {
     if DaFloorJrC::at(actor).unk_680() == 0 {
         DaFloorJrC::at(actor).set_unk_684(1);
         DaFloorJrC::at(actor).set_unk_68f(kind);
@@ -308,7 +308,7 @@ pub unsafe fn fn_80684fa0(actor: usize, kind: u8) {
 ///
 /// # Confidence
 /// high - the clamp and the single store are literal.
-pub unsafe fn fn_80684fe0(delta: f32, actor: usize) {
+pub unsafe fn advance_height_clamped_80684fe0(delta: f32, actor: usize) {
     let clamped = if delta > 64.0 { 64.0 } else { delta };
     DBaseActor::at(actor).pos().set_y(DaFloorJrC::at(actor).unk_66c() + clamped);
 }
@@ -336,7 +336,7 @@ pub unsafe fn fn_80684fe0(delta: f32, actor: usize) {
 /// # Confidence
 /// medium - the call shape is explicit; the meaning of slot `3` is
 /// `// unknown:`.
-pub unsafe fn fn_80685010(actor: usize, source: usize) {
+pub unsafe fn apply_frame_value_80685010(actor: usize, source: usize) {
     let mut value = crate::platform::GuestLocal::new( [platform::read_u32(source), 0u32]);
     abi_call5!(
         0x8016_8880,
@@ -371,7 +371,7 @@ pub unsafe fn fn_80685010(actor: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the two stores and the clamp bounds are literal.
-pub unsafe fn fn_80685050(delta: f32, actor: usize) {
+pub unsafe fn advance_clamped_value_80685050(delta: f32, actor: usize) {
     let value = DaFloorJrC::at(actor).unk_678() + delta;
     DaFloorJrC::at(actor).set_unk_678(value);
     // observed: the C keeps `-0.7` when the sum is below it and clamps to
@@ -411,7 +411,7 @@ pub unsafe fn fn_80685050(delta: f32, actor: usize) {
 /// # Confidence
 /// medium - the loop, both guards and the five arguments are explicit; the
 /// `0x12F` query id is `// unknown:`.
-pub unsafe fn fn_80685090(actor: usize) {
+pub unsafe fn spawn_partner_effects_80685090(actor: usize) {
     if DaFloorJrC::at(actor).unk_684() == 0 {
         return;
     }
@@ -457,7 +457,7 @@ pub unsafe fn fn_80685090(actor: usize) {
 ///
 /// # Confidence
 /// high - a single byte store.
-pub unsafe fn fn_80685140(actor: usize) {
+pub unsafe fn set_unk_68e_80685140(actor: usize) {
     DaFloorJrC::at(actor).set_unk_68e(0);
 }
 
@@ -568,7 +568,7 @@ pub unsafe fn da_floor_jr_c_check_player_flag(actor: usize, slot: usize) -> u32 
 /// high - the four slot offsets, the receiver rewrites (`mr r3,r31`,
 /// `addi r3,r31,0x394`) and the descriptor literal are read directly from the
 /// raw words; only the class identity is `// unknown:`.
-pub unsafe fn fn_80684b10(this: usize) -> u32 {
+pub unsafe fn run_virtual_handoff_80684b10(this: usize) -> u32 {
     actor_method0(this, 0x280);
     actor_method1(this, 0x284, this as u32);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_A8E8));
@@ -616,7 +616,7 @@ pub unsafe fn fn_80684b10(this: usize) -> u32 {
 /// `b 0x8015F470` at `0x80685250` is literal and is reproduced here. The
 /// `cmpi`/`bc 4,1` pair folds to `timer > 0`, and `bc 4,0`/`bc 4,1` fold to the
 /// two clamp bounds.
-pub unsafe fn fn_80685150(this: usize) {
+pub unsafe fn damped_vertical_integrator_80685150(this: usize) {
     if DaFloorJrC::at(this).unk_680() > 0 {
         DaFloorJrC::at(this).set_unk_680(DaFloorJrC::at(this).unk_680() - 1);
     }
@@ -686,7 +686,7 @@ pub unsafe fn fn_80685150(this: usize) {
 ///
 /// # Confidence
 /// high - a single byte load.
-pub unsafe fn fn_806852f0(actor: usize) -> u8 {
+pub unsafe fn get_unk_68e_806852f0(actor: usize) -> u8 {
     DaFloorJrC::at(actor).unk_68e()
 }
 
@@ -712,7 +712,7 @@ pub unsafe fn fn_806852f0(actor: usize) -> u8 {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_80685530(actor: usize, free: i32) -> usize {
+pub unsafe fn release_board_variant_80685530(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -842,7 +842,7 @@ pub unsafe fn fn_80685680(interface: usize, object: u32) -> u32 {
 /// single precision (`fmuls f1,f2,f1` at `0x80684408` with `f2 = 32.0` at
 /// `0x807C9874` and `f1 = 0.5` at `0x807C985C`, then `fmuls` by the lane value),
 /// so `byte as f32` is modelled directly instead of the `ldexpf` noise.
-pub unsafe fn fn_806843b0(this: usize, other: usize, lane: i32) -> bool {
+pub unsafe fn check_lane_height_gap_806843b0(this: usize, other: usize, lane: i32) -> bool {
     // observed: lbzx into the 0x8042C1A0 table followed by extsb.
     let lane_value = platform::read_u8(0x8042_C1A0 + lane as usize) as i8 as f32;
     // observed: f2 = 32.0 (0x807C9874), f1 = 0.5 (0x807C985C); the compiler
@@ -899,9 +899,9 @@ pub unsafe fn fn_806843b0(this: usize, other: usize, lane: i32) -> bool {
 /// Nothing.
 ///
 /// # Side effects
-/// Sets `trigger[+0x5F8] = 1`, calls [`fn_80684fa0`] with `0xFF` on the stepped
+/// Sets `trigger[+0x5F8] = 1`, calls [`arm_countdown_80684fa0`] with `0xFF` on the stepped
 /// actor and on each accepted candidate, and advances each candidate's
-/// `+0x678` accumulator through [`fn_80685050`].
+/// `+0x678` accumulator through [`advance_clamped_value_80685050`].
 ///
 /// # Safety
 /// Both containers, the two actors and their `+0x69C` entries must be live.
@@ -914,13 +914,13 @@ pub unsafe fn fn_806843b0(this: usize, other: usize, lane: i32) -> bool {
 /// step are literal. The last occupant divides the already-divided value
 /// (`fdivs f30,f30,f0` at `0x80684630` loops over the same `f30`), and a run
 /// with no occupant passes the raw `-0.5`; both are reproduced.
-pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
+pub unsafe fn split_height_step_80684500(owner: usize, trigger: usize) {
     let actor = platform::read_u32(trigger + 4) as usize;
     let mover = platform::read_u32(owner + 4) as usize;
     if platform::read_u16(actor + 8) != 0x130 {
         return;
     }
-    if platform::in_frame(crate::platform::rel(0x8065_73B0u32), || fn_806573b0(actor)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x8065_73B0u32), || check_descriptor_known_806573b0(actor)) == 0 {
         return;
     }
     platform::write_u8(actor + 0x5F8, 1);
@@ -929,7 +929,7 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
     let mut count = 0u32;
     for lane in 0..2usize {
         // observed: `FUN_806843B0(actor, mover, lane) == 0` is the hit test.
-        if !platform::in_frame(crate::platform::rel(0x8068_43B0u32), || fn_806843b0(actor, mover, lane as i32)) {
+        if !platform::in_frame(crate::platform::rel(0x8068_43B0u32), || check_lane_height_gap_806843b0(actor, mover, lane as i32)) {
             let candidate = platform::read_u32(mover + lane * 4 + 0x69C) as usize;
             let delta = platform::read_f32(mover + 0xB0) - platform::read_f32(candidate + 0xB0);
             if 0.0 <= delta && delta <= platform::read_f32(crate::platform::rel(0x807C_9820)) {
@@ -939,17 +939,17 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
         }
     }
 
-    fn_80684fa0(mover, 0xFF);
+    arm_countdown_80684fa0(mover, 0xFF);
 
     let mut amount = platform::read_f32(crate::platform::rel(0x807C_97FC)); // -0.5
     for lane in 0..2usize {
         if slots[lane] != 0 {
-            fn_80684fa0(slots[lane], 0xFF);
+            arm_countdown_80684fa0(slots[lane], 0xFF);
             amount /= count as f32;
-            fn_80685050(amount, slots[lane]);
+            advance_clamped_value_80685050(amount, slots[lane]);
         }
     }
-    fn_80685050(amount, mover);
+    advance_clamped_value_80685050(amount, mover);
 }
 
 /// Handles the carried-object contact and the `0x130`/`0x135` spawn replies.
@@ -982,7 +982,7 @@ pub unsafe fn fn_80684500(owner: usize, trigger: usize) {
 /// `r25-r31` save helper, so `r3 = this`, `r4 = other` survive (the high word is
 /// `this`, the low word `other`). The `char` id is `extsb`-signed, so negative
 /// ids index before `+0x686`.
-pub unsafe fn fn_80684680(this: usize, other: usize) {
+pub unsafe fn handle_carried_contact_80684680(this: usize, other: usize) {
     if DActor::at(other).kind() != 1 {
         let id = FBase::at(other).profile_name();
         let slot = DaFloorJrC::at(this).unk_668() as usize;

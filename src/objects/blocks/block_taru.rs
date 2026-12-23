@@ -1515,7 +1515,7 @@ pub unsafe fn play_sound_160(this: usize) {
 /// high - the two `fcmpo`/`bge` pairs match Ghidra's `<` tests, `cntlzw` of the
 /// `0.0 < x` predicate folds to the 0/1 index, and the table at `0x807C8848`
 /// reads `[2.0, 2.0]` with `0.0`/`2.0` at `+8`/`+0xC`.
-pub unsafe fn fn_80653ce0(this: usize, other: usize) -> u32 {
+pub unsafe fn check_taru_extent_80653ce0(this: usize, other: usize) -> u32 {
     let sub_object = DaBlockTaruOther::at(other).unk_4() as usize;
     let probe = DaBlockTaruSubObject::at(sub_object).unk_ec();
 

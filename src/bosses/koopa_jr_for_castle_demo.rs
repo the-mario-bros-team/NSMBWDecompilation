@@ -24,7 +24,7 @@ use crate::game::bases::*;
 /// Always `1` (the state handler's "continue" result).
 ///
 /// # Side effects
-/// Refreshes interface virtual `+0x10` and calls [`fn_806bca10`] when `+0xC3C`
+/// Refreshes interface virtual `+0x10` and calls [`copy_player_matrix_806bca10`] when `+0xC3C`
 /// is nonzero.
 ///
 /// # Safety
@@ -32,10 +32,10 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the virtual slot, latch and helper call are explicit.
-pub unsafe fn fn_806bc7e0(actor: usize) -> u32 {
+pub unsafe fn advance_jump_actor_806bc7e0(actor: usize) -> u32 {
     vmethod0(actor + DaKoopaJrForCastleDemo::OFFSET_UNK_394, 0x10);
     if DaKoopaJrForCastleDemo::at(actor).unk_c3c() != 0 {
-        platform::in_frame(crate::platform::rel(0x806B_CA10u32), || fn_806bca10(actor));
+        platform::in_frame(crate::platform::rel(0x806B_CA10u32), || copy_player_matrix_806bca10(actor));
     }
     1
 }
@@ -64,7 +64,7 @@ pub unsafe fn fn_806bc7e0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the twelve-word copy, helper call and null gate are explicit.
 /// `0x806BFE60` is called with the player because Ghidra dropped that argument.
-pub unsafe fn fn_806bca10(actor: usize) {
+pub unsafe fn copy_player_matrix_806bca10(actor: usize) {
     let player = abi_call2!(0x8016_2D50, 0x1B, 0);
     if player != 0 {
         // observed: the C calls 0x806BFE60 with no visible argument; the
@@ -1006,7 +1006,7 @@ pub unsafe fn da_koopa_jr_for_castle_demo_da_koopa_jr_for_castle_demo_c(this: us
 /// # Confidence
 /// medium - every call, constant and store is literal; the clip/animation roles
 /// follow the identical `0x8023A0B0`/`0x801651F0`/`0x80169F80` sequence already
-/// translated in [`fn_806f9e20`], and the constants are the Ghidra symbols
+/// translated in [`load_kinopio_model_parts_806f9e20`], and the constants are the Ghidra symbols
 /// `0x807CADCC` (5.0), `0x807CAD80` (1.0) and `0x807CAD60` (0.185).
 pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_fall_down(this: usize) {
     let clip = abi_call2!(0x8023_A0B0, this + DaKoopaJrForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_69C8u32));
@@ -1058,7 +1058,7 @@ pub unsafe fn da_koopa_jr_for_castle_demo_initialize_state_fall_down(this: usize
 /// # Confidence
 /// high - the table, multiplier and truncation are explicit. The C prints no
 /// argument for the virtual; the Rust keeps that shape.
-pub unsafe fn fn_806be160(actor: usize) -> i32 {
+pub unsafe fn compute_facing_scaled_angle_806be160(actor: usize) -> i32 {
     let function = actor_method(actor, 0x404);
     let angle = abi_call1!(function, actor as u32) as u16 as i16;
     let variant = DActor::at(actor).facing() as usize;
@@ -1076,7 +1076,7 @@ pub unsafe fn fn_806be160(actor: usize) -> i32 {
 /// Each level asks the *child* (`*(node + 0x30)`) through its vtable slot
 /// `+0xC`; a non-zero answer stops the walk and the parent node is returned.
 /// After five successful failures the walk recurses on the sixth node. The body
-/// is identical to [`fn_80672e20`] apart from its address.
+/// is identical to [`find_ancestor_with_child_80672e20`] apart from its address.
 ///
 /// # Original
 /// - Ghidra: `FUN_806be930` at `0x806BE930` (224 bytes)
@@ -1100,7 +1100,7 @@ pub unsafe fn fn_806be160(actor: usize) -> i32 {
 /// medium - the unrolling and the recursion are literal; the export drops the
 /// `this` argument of the `+0xC` call (it is `r3`, i.e. the child), and the
 /// meaning of the probe is unknown.
-pub unsafe fn fn_806be930(node: usize) -> usize {
+pub unsafe fn find_chain_node_806be930(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
@@ -1113,14 +1113,14 @@ pub unsafe fn fn_806be930(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806B_E930u32), || fn_806be930(current))
+    platform::in_frame(crate::platform::rel(0x806B_E930u32), || find_chain_node_806be930(current))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.
 ///
 /// The argument is advanced past its `:`; the actor name is fetched through the
 /// vtable slot `+0x20` and trimmed the same way before `0x802E1AB4` compares
-/// the two strings. The body is identical to [`fn_80672f00`] apart from its
+/// the two strings. The body is identical to [`compare_name_suffix_80672f00`] apart from its
 /// address.
 ///
 /// # Original
@@ -1144,9 +1144,9 @@ pub unsafe fn fn_806be930(node: usize) -> usize {
 /// # Confidence
 /// medium - both library helpers are identified only by argument shape
 /// (`0x802E1C40` scans for `:`; `0x802E1AB4` is the name compare used by
-/// [`fn_80672f00`]); the export also adds one to a null `strchr` result, which
+/// [`compare_name_suffix_80672f00`]); the export also adds one to a null `strchr` result, which
 /// is kept literally.
-pub unsafe fn fn_806bea10(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_actor_name_806bea10(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;
@@ -1199,7 +1199,7 @@ pub unsafe fn da_koopa_jr_for_castle_demo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806be840() -> u32 {
+pub unsafe fn return_data_80357874_806be840() -> u32 {
     0x8035_7874
 }
 
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_806be840() -> u32 {
 /// # Confidence
 /// high - identical word sequence to [`s_f_state_virtual_id_da_kazan_mgr_destruct`]; the `bl` displacements
 /// resolve to `0x8015_F800` and `0x802B_9280`.
-pub unsafe fn fn_806be780(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_object_806be780(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -1260,9 +1260,9 @@ pub unsafe fn fn_806be780(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the 92-byte extent carries the same redundant `beq` on `r3`
-/// (`4182000c` at `0x806BE804`) as [`fn_806bc2b0`]; reachable behaviour matches
+/// (`4182000c` at `0x806BE804`) as [`delete_destructor_806bc2b0`]; reachable behaviour matches
 /// [`s_f_state_virtual_id_da_kazan_mgr_destruct`].
-pub unsafe fn fn_806be7e0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_object_806be7e0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

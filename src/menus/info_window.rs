@@ -80,7 +80,7 @@ pub unsafe fn info_window_construct(actor: usize) -> usize {
 /// # Confidence
 /// medium - every call and offset is literal; the class identity is
 /// `// unknown:` because only this one body references the info-window archive.
-pub unsafe fn fn_8061c310(screen: usize) -> bool {
+pub unsafe fn load_info_window_layout_8061c310(screen: usize) -> bool {
     let info_window = DInfoWindow::at(screen);
     let loaded = abi_call3!(0x800C_8CB0, screen + DInfoWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7E60u32), 0);
     if loaded != 0 {

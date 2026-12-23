@@ -172,7 +172,7 @@ pub unsafe fn da_en_boss_castle_roy_execute_state_land_on(actor: usize) {
 ///
 /// # Confidence
 /// high - all four branches and the constants are literal.
-pub unsafe fn fn_80c13560(value: usize, low: usize, high: usize) -> f64 {
+pub unsafe fn compute_clamped_ratio_80c13560(value: usize, low: usize, high: usize) -> f64 {
     let sample = platform::read_f32(value);
     let first = platform::read_f32(low);
     let second = platform::read_f32(high);
@@ -225,7 +225,7 @@ pub unsafe fn fn_80c13560(value: usize, low: usize, high: usize) -> f64 {
 ///
 /// # Confidence
 /// high - 20 complete blocks; one recovered name is passed as `symbol + 1`.
-pub unsafe fn fn_80c146b0() {
+pub unsafe fn register_roy_states_80c146b0() {
     // observed: eight static table words written before registration; role unknown.
     // Each is the float `lfs`'d from 0x80C57770 (0.0) or 0x80C577C0, not an address.
     platform::write_u32(crate::platform::rel(0x80C5D284), platform::read_u32(crate::platform::rel(0x80C57770usize)));
@@ -309,15 +309,15 @@ pub unsafe fn fn_80c146b0() {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same base teardown and release calls as [`fn_80c046d0`].
+/// Same base teardown and release calls as [`clear_state_object_80c046d0`].
 ///
 /// # Safety
 /// `this` must be null or a valid state object.
 ///
 /// # Confidence
 /// high - identical body; the role comes from the Castle Roy registrar.
-pub unsafe fn fn_80c15820(this: usize, free_it: i32) -> usize {
-    fn_80c046d0(this, free_it)
+pub unsafe fn forward_80c15820(this: usize, free_it: i32) -> usize {
+    clear_state_object_80c046d0(this, free_it)
 }
 
 /// Moves a signed 16-bit heading toward a target by at most `max_step`.
@@ -348,7 +348,7 @@ pub unsafe fn fn_80c15820(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three arithmetic paths and the sign handling are literal.
-pub unsafe fn fn_80c12790(current: usize, target: usize, max_step: i32) -> i32 {
+pub unsafe fn step_heading_toward_target_80c12790(current: usize, target: usize, max_step: i32) -> i32 {
     let target_value = read_i16(target) as i32;
     let current_value = read_i16(current) as i32;
     if current_value == target_value {
@@ -377,7 +377,7 @@ pub unsafe fn fn_80c12790(current: usize, target: usize, max_step: i32) -> i32 {
 
 /// Rebuilds an actor/model transform and then applies the velocity offset.
 ///
-/// This is the wave-6 sibling of [`fn_80c01120`]: the position and the three
+/// This is the wave-6 sibling of [`rebuild_model_transform_80c01120`]: the position and the three
 /// Euler angles at `+0x100..+0x104` are applied through `0x80064AF0`, the
 /// transform at `+0x7C` is translated by the position, multiplied by a matrix
 /// built from `+0xD0..+0xD8`, rotated by heading/pitch/roll, and then
@@ -403,7 +403,7 @@ pub unsafe fn fn_80c12790(current: usize, target: usize, max_step: i32) -> i32 {
 ///
 /// # Confidence
 /// high - the stack arrays, call order and negated matrix match the export.
-pub unsafe fn fn_80c120d0(actor: usize) {
+pub unsafe fn rebuild_transform_with_velocity_80c120d0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -569,8 +569,8 @@ pub unsafe fn da_en_boss_castle_roy_c_class_init() -> usize {
 ///
 /// # Side effects
 /// Releases the `0x128`-stride controller array at `+0xFBC` with
-/// [`fn_80c005b0`], the `0x114`-stride array at `+0xEA8` with
-/// [`fn_80c04cc0`], calls the base destructor `0x800A8B10`, and optionally
+/// [`destroy_controller_element_80c005b0`], the `0x114`-stride array at `+0xEA8` with
+/// [`destroy_controller_80c04cc0`], calls the base destructor `0x800A8B10`, and optionally
 /// frees the object with `0x80162920`.
 ///
 /// # Safety
@@ -578,7 +578,7 @@ pub unsafe fn da_en_boss_castle_roy_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the two array descriptors and the guard are literal.
-pub unsafe fn fn_80c11d60(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_controller_arrays_80c11d60(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call4(
             0x802D_CA98,
@@ -607,7 +607,7 @@ pub unsafe fn fn_80c11d60(this: usize, free_it: i32) -> usize {
 ///
 /// Slot `+0x10` of the object at `+0x394` ticks first. When `+0xE94` is
 /// positive it is decremented, and reaching zero calls the release
-/// [`fn_80c473f0`]. The return value is always `1`.
+/// [`release_damage_relays_80c473f0`]. The return value is always `1`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -622,20 +622,20 @@ pub unsafe fn fn_80c11d60(this: usize, free_it: i32) -> usize {
 ///
 /// # Side effects
 /// Virtual call through controller slot `+0x10`, writes `+0xE94`, and calls
-/// [`fn_80c473f0`] when the timer reaches zero.
+/// [`release_damage_relays_80c473f0`] when the timer reaches zero.
 ///
 /// # Safety
 /// The controller and the actor must be live.
 ///
 /// # Confidence
 /// high - the guard, the decrement and the release call are literal.
-pub unsafe fn fn_80c12070(actor: usize) -> u32 {
+pub unsafe fn step_countdown_80c12070(actor: usize) -> u32 {
     vcall1(actor + DActorMultiState::OFFSET_STATE_MGR, 0x10, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
     if DaEnBossCastleRoy::at(actor).countdown() > 0 {
         let next = DaEnBossCastleRoy::at(actor).countdown() - 1;
         DaEnBossCastleRoy::at(actor).set_countdown(next);
         if next == 0 {
-            platform::in_frame(crate::platform::rel(0x80C4_73F0u32), || fn_80c473f0(actor));
+            platform::in_frame(crate::platform::rel(0x80C4_73F0u32), || release_damage_relays_80c473f0(actor));
         }
     }
     1
@@ -667,7 +667,7 @@ pub unsafe fn da_en_boss_castle_roy_damage_proc(actor: usize) {
 
 /// Clears an object through the base teardown, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09cc0`].
+/// Same shape as [`destroy_object_80c09cc0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -689,7 +689,7 @@ pub unsafe fn da_en_boss_castle_roy_damage_proc(actor: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the teardown and the release are literal.
-pub unsafe fn fn_80c157c0(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_object_80c157c0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -724,8 +724,8 @@ pub unsafe fn fn_80c157c0(this: usize, free_it: i32) -> usize {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_80c09ed0`] after relocation.
-pub unsafe fn fn_80c15a20(node: usize) -> usize {
+/// high - the body is byte-identical to [`find_pending_chain_node_80c09ed0`] after relocation.
+pub unsafe fn find_pending_chain_node_80c15a20(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -738,7 +738,7 @@ pub unsafe fn fn_80c15a20(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C1_5A20u32), || fn_80c15a20(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C1_5A20u32), || find_pending_chain_node_80c15a20(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -769,7 +769,7 @@ pub unsafe fn fn_80c15a20(node: usize) -> usize {
 /// # Confidence
 /// medium - the byte flow is literal; `0x802E1C40`/`0x802E1AB4` are named as
 /// `strchr`/`strcmp` from their calling shape only.
-pub unsafe fn fn_80c15b00(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c15b00(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -786,7 +786,7 @@ pub unsafe fn fn_80c15b00(object: usize, name: usize) -> bool {
 /// `// observed:` the export is `return &DAT_80c70984;`, so the value is the
 /// address of one word in this REL's BSS, never the word's contents.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -812,7 +812,7 @@ pub unsafe fn fn_80c15880() -> u32 {
 
 /// Returns the opaque Castle Roy state id `0x80358404`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -831,13 +831,13 @@ pub unsafe fn fn_80c15880() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c15890() -> u32 {
+pub unsafe fn return_data_80358404_80c15890() -> u32 {
     0x8035_8404
 }
 
 /// Returns the opaque Castle Roy state id `0x803583C4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -856,13 +856,13 @@ pub unsafe fn fn_80c15890() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c158a0() -> u32 {
+pub unsafe fn return_data_803583c4_80c158a0() -> u32 {
     0x8035_83C4
 }
 
 /// Returns the opaque Castle Roy state id `0x803585C4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -881,7 +881,7 @@ pub unsafe fn fn_80c158a0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c158b0() -> u32 {
+pub unsafe fn return_data_803585c4_80c158b0() -> u32 {
     0x8035_85C4
 }
 
@@ -890,7 +890,7 @@ pub unsafe fn fn_80c158b0() -> u32 {
 /// `// observed:` the export is `return &DAT_80c70c44;`, so the value is the
 /// address of one word in this REL's BSS, never the word's contents.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -916,7 +916,7 @@ pub unsafe fn fn_80c158c0() -> u32 {
 
 /// Returns the opaque Castle Roy state id `0x80358544`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -935,13 +935,13 @@ pub unsafe fn fn_80c158c0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c158d0() -> u32 {
+pub unsafe fn return_data_80358544_80c158d0() -> u32 {
     0x8035_8544
 }
 
 /// Returns the opaque Castle Roy state id `0x80358244`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -960,7 +960,7 @@ pub unsafe fn fn_80c158d0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c158e0() -> u32 {
+pub unsafe fn return_data_80358244_80c158e0() -> u32 {
     0x8035_8244
 }
 
@@ -969,7 +969,7 @@ pub unsafe fn fn_80c158e0() -> u32 {
 /// `// observed:` the export is `return &DAT_80c709c4;`, so the value is the
 /// address of one word in this REL's BSS, never the word's contents.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -995,7 +995,7 @@ pub unsafe fn fn_80c158f0() -> u32 {
 
 /// Returns the opaque Castle Roy state id `0x803581C4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1014,13 +1014,13 @@ pub unsafe fn fn_80c158f0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c15900() -> u32 {
+pub unsafe fn return_data_803581c4_80c15900() -> u32 {
     0x8035_81C4
 }
 
 /// Returns the opaque Castle Roy state id `0x80358744`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1039,15 +1039,15 @@ pub unsafe fn fn_80c15900() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c15910() -> u32 {
+pub unsafe fn return_data_80358744_80c15910() -> u32 {
     0x8035_8744
 }
 
 /// Returns the opaque Castle Roy state id `0x80358704`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field. The same id is returned by the
-/// Castle Iggy factory [`fn_80c04790`]; the two bosses share the id, not the
+/// Castle Iggy factory [`return_data_80358704_80c04790`]; the two bosses share the id, not the
 /// factory body.
 ///
 /// # Original
@@ -1066,15 +1066,15 @@ pub unsafe fn fn_80c15910() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c15920() -> u32 {
+pub unsafe fn return_data_80358704_80c15920() -> u32 {
     0x8035_8704
 }
 
 /// Returns the opaque Castle Roy state id `0x803586C4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c146b0`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_roy_states_80c146b0`] calls it once and copies
 /// the result into the state's `+0x30` field. The same id is returned by the
-/// Castle Iggy factory [`fn_80c047a0`].
+/// Castle Iggy factory [`return_data_803586c4_80c047a0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1092,7 +1092,7 @@ pub unsafe fn fn_80c15920() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c15930() -> u32 {
+pub unsafe fn return_data_803586c4_80c15930() -> u32 {
     0x8035_86C4
 }
 
@@ -1105,15 +1105,15 @@ pub unsafe fn fn_80c15930() -> u32 {
 // bytes and a single `return` of a constant; the owning registrar calls it
 // once per state and stores the result at that state's `+0x30` word.
 //
-// * Castle Roy (`daEnBossCastleRoy_c`, registrar [`fn_80c146b0`]) has twenty
+// * Castle Roy (`daEnBossCastleRoy_c`, registrar [`register_roy_states_80c146b0`]) has twenty
 //   states. Wave 26 translated the twelve entries at
 //   `0x80C15880..0x80C15930`; the eight at `0x80C11DF0..0x80C11E60` below
 //   complete the set.
-// * Larry (`daEnBossLarry_c`, registrar [`fn_80c37030`]) has nine states. All
+// * Larry (`daEnBossLarry_c`, registrar [`register_states_80c37030`]) has nine states. All
 //   nine factories are below, in the two blocks the registrar uses: six at
 //   `0x80C34D30..0x80C34D80` and three at `0x80C379A0..0x80C379C0`.
 // * The Koopa demo cage (`daEnBossKoopaDemoCage_c`, registrar
-//   [`fn_80c29cc0`]) has three states, all at `0x80C29650..0x80C29670`.
+//   [`register_cage_demo_states_80c29cc0`]) has three states, all at `0x80C29650..0x80C29670`.
 //
 // Seventeen of the twenty factories return the same opaque word,
 // `0x80377A04` (eight Castle Roy, six Larry and three cage entries); the other
@@ -1125,7 +1125,7 @@ pub unsafe fn fn_80c15930() -> u32 {
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_Enter` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1147,13 +1147,13 @@ pub unsafe fn fn_80c15930() -> u32 {
 /// # Confidence
 /// high - the export body is one constant return; the raw text is the
 /// relocated `lis`/`ori`/`blr` three-instruction form.
-pub unsafe fn fn_80c11df0() -> u32 {
+pub unsafe fn return_data_80377a04_80c11df0() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_Hide` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1174,13 +1174,13 @@ pub unsafe fn fn_80c11df0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c11e00() -> u32 {
+pub unsafe fn return_data_80377a04_80c11e00() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_Peek` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1201,13 +1201,13 @@ pub unsafe fn fn_80c11e00() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c11e10() -> u32 {
+pub unsafe fn return_data_80377a04_80c11e10() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_Peek_Wait` and stores the result
 /// in that state's `+0x30` word.
 ///
@@ -1228,13 +1228,13 @@ pub unsafe fn fn_80c11e10() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c11e20() -> u32 {
+pub unsafe fn return_data_80377a04_80c11e20() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_Feint` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1255,13 +1255,13 @@ pub unsafe fn fn_80c11e20() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c11e30() -> u32 {
+pub unsafe fn return_data_80377a04_80c11e30() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_Exit` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1282,13 +1282,13 @@ pub unsafe fn fn_80c11e30() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c11e40() -> u32 {
+pub unsafe fn return_data_80377a04_80c11e40() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_Drop` and stores the result in
 /// that state's `+0x30` word.
 ///
@@ -1309,13 +1309,13 @@ pub unsafe fn fn_80c11e40() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c11e50() -> u32 {
+pub unsafe fn return_data_80377a04_80c11e50() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque Castle Roy state id `0x80377A04`.
 ///
-/// `// inferred:` state-id factory. [`fn_80c146b0`] calls it once while
+/// `// inferred:` state-id factory. [`register_roy_states_80c146b0`] calls it once while
 /// registering `daEnBossCastleRoy_c::StateID_ShellAtk_Ed` and stores the
 /// result in that state's `+0x30` word.
 ///
@@ -1336,7 +1336,7 @@ pub unsafe fn fn_80c11e50() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c11e60() -> u32 {
+pub unsafe fn return_data_80377a04_80c11e60() -> u32 {
     0x8037_7A04
 }
 
@@ -1350,7 +1350,7 @@ pub unsafe fn fn_80c11e60() -> u32 {
 //
 // The two words of each pair are adjacent in the REL data section (ELF offsets
 // `0x5F1C8`/`0x5F1CC` for Castle Roy and `0x66EE0`/`0x66EE4` for Larry), next
-// to the translated comparators [`fn_80c15b00`] and [`fn_80c37b90`].
+// to the translated comparators [`compare_name_suffix_80c15b00`] and [`compare_name_suffix_80c37b90`].
 
 /// Forwards a state-object destructor through the unresolved stub `0x802DCBFC`.
 ///

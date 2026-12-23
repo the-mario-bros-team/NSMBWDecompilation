@@ -79,7 +79,7 @@ pub unsafe fn class_init_80719d00() -> usize {
 /// high - every offset, release call and the free gate are literal;
 /// `observed:` the `addic. r3,r3,0x584` guard tests an address that is always
 /// non-zero after the outer null test, so it is folded into the outer guard.
-pub unsafe fn fn_8071a230(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_seaweed_actor_8071a230(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_8D80, this + 0x584, 0);
         abi_call2!(0x8016_9D20, this + 0x544, 0xFFFF_FFFF);

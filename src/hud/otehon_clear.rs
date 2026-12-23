@@ -40,7 +40,7 @@ use crate::game::layouts::{UirOtehonClearFrameArray};
 ///
 /// # Confidence
 /// high - every store and both constructor calls are explicit. The class name
-/// comes from the registration strings in [`fn_80634cf0`].
+/// comes from the registration strings in [`register_number_of_people_states_80634cf0`].
 pub unsafe fn otehon_clear_construct(screen: usize) -> usize {
     let otehon_clear = DOtehonClear::at(screen);
     // observed: Ghidra drops the `this` argument of 0x8006C420; the sibling
@@ -355,7 +355,7 @@ pub unsafe fn otehon_clear_initialize_state_scene_change_wait(handler: usize) {
 /// `YesNoWindowSelectWait`, `YesNoWindowHitAnimeEndWait`,
 /// `ClearConfirmationWindowOnStageWait`, `ClearConfirmationSelectWait`,
 /// `ClearConfirmationHitAnimeEndWait` and `SceneChangeWait`. All use the shared
-/// state vtable `0x807DE998` and the destructor [`fn_806367e0`].
+/// state vtable `0x807DE998` and the destructor [`destroy_otehon_clear_state_806367e0`].
 ///
 /// The function first copies four shared data words and links the class-name
 /// node through `0x806367C0`, then copies one more main.dol word before the
@@ -384,14 +384,14 @@ pub unsafe fn otehon_clear_initialize_state_scene_change_wait(handler: usize) {
 /// # Confidence
 /// high - all eight state strings, the prelude stores and the shared vtable
 /// are explicit.
-pub unsafe fn fn_80636130() {
+pub unsafe fn register_otehon_clear_states_80636130() {
     // observed: four shared data words copied from main.dol/REL data.
     platform::write_u32(crate::platform::rel(0x807D_E564), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x807D_E570), platform::read_u32(crate::platform::rel(0x807C_7D08)));
     platform::write_u32(crate::platform::rel(0x807D_E574), platform::read_u32(crate::platform::rel(0x807C_7D0C)));
     platform::write_u32(crate::platform::rel(0x807D_E578), platform::read_u32(crate::platform::rel(0x807C_7D10)));
     // unknown: 0x806367C0 is the class-name node callback; no exported body.
-    fn_80600160(0, crate::platform::rel(0x8063_67C0), crate::platform::rel(0x8082_6880));
+    push_registry_node_80600160(0, crate::platform::rel(0x8063_67C0), crate::platform::rel(0x8082_6880));
     // observed: one main.dol word copied into the shared data block.
     platform::write_u32(crate::platform::rel(0x8082_688C), platform::read_u32(0x8042_CF84));
     register_state_desc(
@@ -482,7 +482,7 @@ pub unsafe fn fn_80636130() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806367e0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_otehon_clear_state_806367e0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
