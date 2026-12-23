@@ -1,0 +1,15 @@
+{
+  "name": "HidLinkTableRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "entry",
+      "stride": 52
+    }
+  ],
+  "note": "Static data used by src/runtime/input.rs."
+}

@@ -152,9 +152,9 @@ pub unsafe fn init_lift_down_on_variant_806c91b0(actor: usize) {
     }
 
     // 8-byte variant records: { ResMdl name pointer, size-class byte }.
-    let name = platform::read_u32(crate::platform::rel(0x807C_B188) + variant as usize * 8);
+    let name = crate::game::layouts::Rel807CB188Record::at(crate::platform::rel(0x807C_B188)).entry(variant as usize);
     crate::platform::in_frame(crate::platform::rel(0x806C_9100u32), || load_lift_down_on_model_806c9100(actor, name));
-    let scale = platform::read_u8(crate::platform::rel(0x807C_B18C) + variant as usize * 8) as f64;
+    let scale = crate::game::layouts::Rel807CB18CRecord::at(crate::platform::rel(0x807C_B18C)).entry(variant as usize) as f64;
 
     let visible_offset = DActor::at(actor).visible_offset();
     visible_offset.set_x(96.0);

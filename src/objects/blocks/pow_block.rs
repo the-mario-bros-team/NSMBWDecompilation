@@ -258,7 +258,7 @@ pub unsafe fn execute_state_drop_80724f90(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
 
     let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let delta = platform::read_u16(crate::platform::rel(0x807C_D1F0) + index * 2) as i16;
+    let delta = crate::game::layouts::Rel807CD1F0Record::at(crate::platform::rel(0x807C_D1F0)).entry(index) as i16;
     let yaw = (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16;
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((yaw.wrapping_add(delta) as u16) as i16);
 
@@ -301,7 +301,7 @@ pub unsafe fn execute_state_drop2_807250b0(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
 
     let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let delta = platform::read_u16(crate::platform::rel(0x807C_D204) + index * 2) as i16;
+    let delta = crate::game::layouts::Rel807CD204Record::at(crate::platform::rel(0x807C_D204)).entry(index) as i16;
     let yaw = (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16;
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((yaw.wrapping_add(delta) as u16) as i16);
 
@@ -740,7 +740,7 @@ pub unsafe fn execute_state_carry_80724cd0(this: usize) {
     let base = platform::call1(0x8012_9910, rider as u32) as u16 as i16;
     // observed: `lwzx` from 0x807CD1D0 with index `own * 4`, then
     // `mulli r4,r0,14336` (0x3800) on the full word.
-    let step = platform::read_u32(crate::platform::rel(0x807C_D1D0) + own as usize * 4).wrapping_mul(0x3800);
+    let step = crate::game::layouts::Rel807CD1D0Record::at(crate::platform::rel(0x807C_D1D0)).entry(own as usize).wrapping_mul(0x3800);
     let heading = step
         .wrapping_add(base as i32 as u32)
         .wrapping_add(DBaseActor::at(rider).angle().y() as i32 as u32);
@@ -841,7 +841,7 @@ pub unsafe fn initialize_state_throw_80725170(this: usize) {
 
     // observed: `lfsx` over the table at 0x807CD208 = {2.5, -2.5, 0.75, -1.5}.
     let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let table = platform::read_f32(crate::platform::rel(0x807C_D208) + 4 * index);
+    let table = crate::game::layouts::Rel807CD208Record::at(crate::platform::rel(0x807C_D208)).entry(index);
     // observed: 0x807CD210 is the table's second entry reused as 0.75.
     let height = table + 0.75f32 * DBaseActor::at(player).speed().x();
 

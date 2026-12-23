@@ -100,7 +100,7 @@ pub unsafe fn load_katamukiyuka_model_806af930(actor: usize, variant: usize) {
     );
     DaKatamukiyuka::at(actor).set_unk_3ec(resource);
 
-    let pane = platform::read_u32(crate::platform::rel(0x807C_A648) + variant * 4);
+    let pane = crate::game::layouts::Rel807CA648Record::at(crate::platform::rel(0x807C_A648)).entry(variant);
     let model = abi_call2!(0x8023_9E30, actor + DaKatamukiyuka::OFFSET_UNK_3EC, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(

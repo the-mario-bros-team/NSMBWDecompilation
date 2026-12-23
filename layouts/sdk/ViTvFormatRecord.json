@@ -4,6 +4,13 @@
   "vptr": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "entry",
+      "stride": 2
+    },
+    {
       "offset": 2,
       "size": 2,
       "type": "i16",
@@ -50,6 +57,13 @@
       "size": 2,
       "type": "u16",
       "name": "unk_14"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_14",
+      "stride": 2
     },
     {
       "offset": 24,

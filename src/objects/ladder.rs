@@ -110,7 +110,7 @@ pub unsafe fn load_ladder_model_806c0e10(actor: usize, variant: u32) {
     );
     DaLadder::at(actor).set_unk_3b8(resource);
 
-    let pane = platform::read_u32(crate::platform::rel(0x807C_AF5C) + variant as usize * 4);
+    let pane = crate::game::layouts::Rel807CAF5CRecord::at(crate::platform::rel(0x807C_AF5C)).entry(variant as usize);
     let model = abi_call2!(0x8023_9E30, actor + DaLadder::OFFSET_UNK_3B8, pane);
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
@@ -399,7 +399,7 @@ pub unsafe fn call_ladder_player_hooks_806c12f0(this: usize) {
 pub unsafe fn append_ring_sample_806c1040(this: usize, value: i16) {
     let n = DaLadder::at(this).unk_527().wrapping_add(1) & 0x1F;
     DaLadder::at(this).set_unk_527(n);
-    platform::write_u16(this + DaLadder::OFFSET_UNK_4E4 + n as usize * 2, value as u16);
+    crate::game::layouts::DaLadder::at(this).set_arr_4e4(n as usize, value as u16);
 
     let cnt = DaLadder::at(this).unk_526();
     let den = cnt as i32 * cnt as i32;

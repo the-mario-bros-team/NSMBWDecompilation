@@ -122,14 +122,14 @@ pub unsafe fn execute_state_swim(actor: usize) {
         return;
     }
 
-    let step = read_f32(crate::platform::rel(W77_DAT_80B2C610) + count as usize * 4);
+    let step = crate::game::layouts::W77Dat80b2c610Record::at(crate::platform::rel(W77_DAT_80B2C610)).entry(count as usize);
     let x = if crate::game::layouts::DActor::at(actor as usize).facing() == 0 {
         DaEnCoin::at(actor).home_x() - step
     } else {
         DaEnCoin::at(actor).home_x() + step
     };
     let y = DaEnCoin::at(actor).home_y()
-        + read_f32(crate::platform::rel(W77_DAT_80B2C61C) + count as usize * 4);
+        + crate::game::layouts::W77Dat80b2c61cRecord::at(crate::platform::rel(W77_DAT_80B2C61C)).entry(count as usize);
 
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
@@ -671,7 +671,7 @@ pub unsafe fn execute_state_down(this: usize) {
             }
             let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().x() * read_f32(crate::platform::rel(W117_DAT_80B2C5FC));
             let step = (DaEnCoin::at(this).bounce_phase()) as u32 as usize;
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(W117_DAT_802EE4E0 + step * 4)));
+            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(crate::game::layouts::W117Dat802ee4e0Record::at(W117_DAT_802EE4E0).entry(step)));
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
         } else if phase == 3 {
             DaEnCoin::at(this).set_bounce_phase((4) as i32);
@@ -1151,7 +1151,7 @@ pub unsafe fn execute_state_ice_wait(actor: usize) {
 /// conditional negation are literal in the export.
 pub unsafe fn initialize_state_swim(this: usize) {
     let index = DaEnCoin::at(this).bounce_angle_index() as usize;
-    let angle16 = read_i16(crate::platform::rel(W143_TABLE_80B2C604) + index * 2);
+    let angle16 = crate::game::layouts::W143Table80b2c604Record::at(crate::platform::rel(W143_TABLE_80B2C604)).entry(index);
     let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C60C));
     let amplitude = read_f32(crate::platform::rel(W143_F32_80B2C5FC));
 

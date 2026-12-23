@@ -1058,7 +1058,7 @@ pub unsafe fn classify_lift_scales_load_806da120(this: usize) -> u32 {
     let mut node = abi_call1!(0x8016_25B0, this) as usize;
     while node != 0 {
         mask = (mask << 1) | check_lift_scales_step_presence_806dba30(node) as u32;
-        platform::write_u32(this + DaLiftScales::OFFSET_UNK_590 + slot * 4, DaLiftScalesNode::at(node).unk_56c());
+        crate::game::layouts::DaLiftScales::at(this).set_arr_590(slot, DaLiftScalesNode::at(node).unk_56c());
         slot += 1;
         node = abi_call1!(0x8016_25D0, node) as usize;
     }

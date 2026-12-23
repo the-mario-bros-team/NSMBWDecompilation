@@ -5,6 +5,13 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_74",
+      "stride": 8
+    },
+    {
       "offset": 164,
       "size": 4,
       "type": "u32",

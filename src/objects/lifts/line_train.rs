@@ -756,7 +756,7 @@ pub unsafe fn bind_line_train_animation_806ec0d0(a: f32, b: f32, this: usize, mo
     resource[0] = abi_call2!(
         0x8023_A0B0,
         this + 4,
-        platform::read_u32(crate::platform::rel(0x807C_BEF0) + (mode as usize) * 4)
+        crate::game::layouts::Rel807CBEF0Record::at(crate::platform::rel(0x807C_BEF0)).entry(mode as usize)
     );
     abi_call4!(
         0x8016_51F0,

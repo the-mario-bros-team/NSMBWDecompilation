@@ -130,6 +130,13 @@
       "name": "unk_474"
     },
     {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_474",
+      "stride": 4
+    },
+    {
       "offset": 1144,
       "size": 4,
       "type": "u32",

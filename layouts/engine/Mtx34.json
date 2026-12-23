@@ -11,6 +11,13 @@
       "name": "m00"
     },
     {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "entry",
+      "stride": 20
+    },
+    {
       "offset": 4,
       "size": 4,
       "type": "u32",

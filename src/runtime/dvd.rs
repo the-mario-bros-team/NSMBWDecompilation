@@ -1246,7 +1246,7 @@ pub unsafe fn stamp_command(a: u32, b: u32, c: u32) {
     let tick = call0_ret(OS_GET_TICK);
     let idx2 = platform::read_u32(SDA_DVD_QUEUE_INDEX);
     platform::write_u32(SDA_DVD_QUEUE_INDEX, idx2.wrapping_add(1));
-    platform::write_u32(DVD_EVENT_RING + idx2 as usize * 0x14 + 0x10, tick);
+    crate::game::layouts::DvdEventRingRecord::at(DVD_EVENT_RING).set_arr_10(idx2 as usize, tick);
 
     restore_interrupts(token);
 }
@@ -1310,7 +1310,7 @@ pub unsafe fn dvd_change_disk_801cae90() {
     let tick = call0_ret(OS_GET_TICK);
     let idx2 = platform::read_u32(SDA_DVD_QUEUE_INDEX);
     platform::write_u32(SDA_DVD_QUEUE_INDEX, idx2.wrapping_add(1));
-    platform::write_u32(DVD_EVENT_RING + idx2 as usize * 0x14 + 0x10, tick);
+    crate::game::layouts::DvdEventRingRecord::at(DVD_EVENT_RING).set_arr_10(idx2 as usize, tick);
     restore_interrupts(token);
 
     let command = platform::read_u32(SDA_DVD_COMMAND) as usize;
@@ -1401,7 +1401,7 @@ pub unsafe fn dvd_read_completion_801cb010(status: u32) {
         let tick = call0_ret(OS_GET_TICK);
         let idx2 = platform::read_u32(SDA_DVD_QUEUE_INDEX);
         platform::write_u32(SDA_DVD_QUEUE_INDEX, idx2.wrapping_add(1));
-        platform::write_u32(DVD_EVENT_RING + idx2 as usize * 0x14 + 0x10, tick);
+        crate::game::layouts::DvdEventRingRecord::at(DVD_EVENT_RING).set_arr_10(idx2 as usize, tick);
         restore_interrupts(token);
 
         platform::call1(DVD_RETRY_TRANSFER, DVD_RETRY_CONTINUATION);
@@ -1774,7 +1774,7 @@ unsafe fn dvd_push_event_locked(kind: u32, a: u32, b: u32) {
     let tick = call0_ret(OS_GET_TICK);
     let idx2 = platform::read_u32(SDA_DVD_QUEUE_INDEX);
     platform::write_u32(SDA_DVD_QUEUE_INDEX, idx2.wrapping_add(1));
-    platform::write_u32(DVD_EVENT_RING + idx2 as usize * 0x14 + 0x10, tick);
+    crate::game::layouts::DvdEventRingRecord::at(DVD_EVENT_RING).set_arr_10(idx2 as usize, tick);
 }
 
 /// One-shot DVD driver bring-up: probes the drive, seeds the FST cache, resets
@@ -1856,10 +1856,7 @@ pub unsafe fn dvd_init_801cad30() {
     platform::call3(MEMSET, DVD_BOOT_INFO as u32, 0, 0x80);
     platform::call3(MEMCPY, DVD_BOOT_INFO as u32, LOW_MEM_DISC_ID as u32, 4);
     DVDBootInfo801cad30::at(DVD_BOOT_INFO as usize).set_unk_4(platform::read_u8(LOW_MEM_MAKER_CODE));
-    platform::write_u8(
-        DVD_BOOT_INFO + 5,
-        platform::read_u8(LOW_MEM_MAKER_CODE + 1),
-    );
+    crate::game::layouts::DvdBootInfoRecord::at(DVD_BOOT_INFO).set_unk_5(crate::game::layouts::LowMemMakerCodeRecord::at(LOW_MEM_MAKER_CODE).unk_1());
     platform::write_u32(SDA_DVD_SECTOR_SHIFT, 0);
     platform::call1(DVD_SET_RESET_HANDLER, 1);
 }
@@ -4660,7 +4657,7 @@ pub unsafe fn dvd_fst_read_completion_801ccd30(status: u32) {
     let tick = call0_ret(OS_GET_TICK);
     let index2 = platform::read_u32(SDA_DVD_QUEUE_INDEX);
     platform::write_u32(SDA_DVD_QUEUE_INDEX, index2.wrapping_add(1));
-    platform::write_u32(DVD_EVENT_RING + index2 as usize * 0x14 + 0x10, tick);
+    crate::game::layouts::DvdEventRingRecord::at(DVD_EVENT_RING).set_arr_10(index2 as usize, tick);
     restore_interrupts(token);
 
     call4(
@@ -4788,7 +4785,7 @@ pub unsafe fn dvd_retry_timer_801cd1f0(status: u32) {
         // observed: the 64-bit value is stored by one big-endian 8-byte write,
         // so the high word lands at the lower address.
         platform::write_u32(SDA_DVD_4CF8, (time >> 32) as u32);
-        platform::write_u32(SDA_DVD_4CF8 + 4, time as u32);
+        crate::game::layouts::SdaDvd4cf8Record::at(SDA_DVD_4CF8).set_unk_4(time as u32);
         platform::write_u32(SDA_DVD_4CEC, 0);
         platform::write_u32(SDA_DVD_4D4C, 0);
 
@@ -7814,7 +7811,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                 let time = platform::call_u64(OS_GET_TIME);
                 let state = platform::read_u32(SDA_DVD_STATE) as usize;
                 platform::write_u32(SDA_DVD_4CF8, (time >> 32) as u32);
-                platform::write_u32(SDA_DVD_4CF8 + 4, time as u32);
+                crate::game::layouts::SdaDvd4cf8Record::at(SDA_DVD_4CF8).set_unk_4(time as u32);
                 platform::write_u32(SDA_DVD_4CEC, 0);
                 platform::write_u32(SDA_DVD_STATE, DVD_STATE_DEFAULT);
                 platform::write_u32(SDA_DVD_4D4C, 0);
@@ -7834,7 +7831,7 @@ pub unsafe fn dvd_completion_801ce2e0(status: u32) {
                         let cover = call0_ret(DVD_COVER_STATUS_READ);
                         let now = platform::call_u64(OS_GET_TIME);
                         let saved = ((platform::read_u32(SDA_DVD_4CF8) as u64) << 32)
-                            | platform::read_u32(SDA_DVD_4CF8 + 4) as u64;
+                            | crate::game::layouts::SdaDvd4cf8Record::at(SDA_DVD_4CF8).unk_4() as u64;
                         let period = (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000)
                             .wrapping_mul(100) as u64;
                         let verdict = if now.wrapping_sub(saved) < period {
@@ -8152,7 +8149,7 @@ pub unsafe fn dvd_get_cover_status() -> i32 {
     let cover = call0_ret(DVD_COVER_STATUS_READ);
     let now = platform::call_u64(OS_GET_TIME);
     let saved = ((platform::read_u32(SDA_DVD_4CF8) as u64) << 32)
-        | platform::read_u32(SDA_DVD_4CF8 + 4) as u64;
+        | crate::game::layouts::SdaDvd4cf8Record::at(SDA_DVD_4CF8).unk_4() as u64;
     let period = (platform::read_u32(LOW_MEM_BUS_CLOCK) / 4000).wrapping_mul(100) as u64;
     if now.wrapping_sub(saved) < period {
         0
@@ -11000,7 +10997,7 @@ pub unsafe fn dsp_read_mail_from_dsp() -> u32 {
 /// inferred.
 pub unsafe fn dsp_send_mail_to_dsp(value: u32) {
     platform::write_u16(DSP_MAILBOX, (value >> 16) as u16);
-    platform::write_u16(DSP_MAILBOX + 2, value as u16);
+    crate::game::layouts::DspMailboxRecord::at(DSP_MAILBOX).set_unk_2(value as u16);
 }
 
 /// One-shot DSP task-layer initialisation.
@@ -15053,7 +15050,7 @@ pub unsafe fn gx_get_cpu_fifo(out: usize) -> bool {
         // observed: the C emits the copy as nine explicit word pairs; the
         // source words are consecutive, so a loop is equivalent.
         while i < 9 {
-            platform::write_u32(out + i * 4, platform::read_u32(GX_TOKEN_BLOCK + i * 4));
+            platform::write_u32(out + i * 4, crate::game::layouts::GxTokenBlockRecord::at(GX_TOKEN_BLOCK).entry(i));
             i += 1;
         }
     }
@@ -17324,7 +17321,7 @@ pub unsafe fn gx_save_fifo() {
     } else {
         GXGPFifoBlock801c2d70::at(GX_GP_FIFO_BLOCK as usize).set_unk_14(GXCPFifoBlock801c2d70::at(GX_CP_FIFO_BLOCK as usize).unk_14());
         GXGPFifoBlock801c2d70::at(GX_GP_FIFO_BLOCK as usize).set_unk_1c(GXCPFifoBlock801c2d70::at(GX_CP_FIFO_BLOCK as usize).unk_1c());
-        platform::write_u32(GX_CP_FIFO_BLOCK + GXCPFifoBlock801c2d70::OFFSET_UNK_18, GXGPFifoBlock801c2d70::at(GX_GP_FIFO_BLOCK as usize).unk_18());
+        crate::game::layouts::GxCpFifoBlockRecord::at(GX_CP_FIFO_BLOCK).set_unk_18(GXGPFifoBlock801c2d70::at(GX_GP_FIFO_BLOCK as usize).unk_18());
         let busy = GXGPFifoBlock801c2d70::at(GX_GP_FIFO_BLOCK as usize).unk_20();
         // observed: `stb` of the byte at `+0x20` (`0x801C3394`).
         GXCPFifoBlock801c2d70::at(GX_CP_FIFO_BLOCK as usize).set_unk_20(busy);
@@ -17369,7 +17366,7 @@ pub unsafe fn gx_clean_gp_fifo() {
     word = GXRenderState801c1b10::at(state as usize).unk_8() & 0xFFFF_FFF3;
     GXRenderState801c1b10::at(state as usize).set_unk_8(word);
     gx_mirror_status(word);
-    platform::write_u32(GX_CP_FIFO_BLOCK + GXCPFifoBlock801c2d70::OFFSET_UNK_14, GXCPFifoBlock801c2d70::at(GX_CP_FIFO_BLOCK as usize).unk_18());
+    crate::game::layouts::GxCpFifoBlockRecord::at(GX_CP_FIFO_BLOCK).set_unk_14(GXCPFifoBlock801c2d70::at(GX_CP_FIFO_BLOCK as usize).unk_18());
     GXCPFifoBlock801c2d70::at(GX_CP_FIFO_BLOCK as usize).set_unk_1c(0);
     let block = platform::read_u32(SDA_GX_STATUS_BLOCK) as usize;
     platform::write_u16(block + 0x30, 0);
@@ -19413,7 +19410,7 @@ pub unsafe fn nand_convert_error_code(error: u32) -> u32 {
     let mut table = [0u32; 0x52];
     let mut i = 0;
     while i < 0x52 {
-        table[i] = platform::read_u32(ISFS_ERROR_TABLE + i * 4);
+        table[i] = crate::game::layouts::IsfsErrorTableRecord::at(ISFS_ERROR_TABLE).entry(i);
         i += 1;
     }
     let code = error as i32;
@@ -22500,11 +22497,11 @@ pub unsafe fn sc_reload_conf_file_async(buffer: u32, size: u32, callback: u32) -
     platform::write_u32(SYSCONF_RESULT, 0);
     platform::write_u8(SYSCONF_CHUNK, 0);
     platform::write_u32(SYSCONF_DONE, 0);
-    platform::write_u32(SYSCONF_DONE + 4, 0);
+    crate::game::layouts::SysconfDoneRecord::at(SYSCONF_DONE).set_unk_4(0);
     platform::write_u32(SYSCONF_PATHS, 0x802F_6C90);
-    platform::write_u32(SYSCONF_PATHS + 4, 0x802F_6CA8);
-    platform::write_u32(SYSCONF_SIZES + 4, 0x100);
-    platform::write_u32(SYSCONF_BUFFER + 4, 0x8000_3800);
+    crate::game::layouts::SysconfPathsRecord::at(SYSCONF_PATHS).set_unk_4(0x802F_6CA8);
+    crate::game::layouts::SysconfSizesRecord::at(SYSCONF_SIZES).set_unk_4(0x100);
+    crate::game::layouts::SysconfBufferRecord::at(SYSCONF_BUFFER).set_unk_4(0x8000_3800);
     platform::write_u32(SYSCONF_SIZES, 0x4000);
     platform::write_u32(SYSCONF_BUFFER, buffer);
     platform::call3(MEMSET, buffer, 0, 0x4000);
@@ -22553,8 +22550,8 @@ pub unsafe fn open_callback_from_reload(result: u32) {
         let submitted = platform::call5(
             ISFS_WRITE_CHUNK,
             SYSCONF_FILE as u32,
-            platform::read_u32(SYSCONF_BUFFER + index * 4),
-            platform::read_u32(SYSCONF_SIZES + index * 4),
+            crate::game::layouts::SysconfBufferRecord::at(SYSCONF_BUFFER).entry(index),
+            crate::game::layouts::SysconfSizesRecord::at(SYSCONF_SIZES).entry(index),
             SYSCONF_CHUNK_DONE,
             SYSCONF_CONTEXT as u32,
         );
@@ -22566,7 +22563,7 @@ pub unsafe fn open_callback_from_reload(result: u32) {
     if index == 0 {
         platform::write_u32(SYSCONF_RESULT, result);
     }
-    platform::write_u32(SYSCONF_DONE + index * 4, 0);
+    crate::game::layouts::SysconfDoneRecord::at(SYSCONF_DONE).set_entry(index, 0);
     if platform::read_u8(SYSCONF_READING) == 0
         || platform::in_frame(0x801D_98C0, || nand_close_async(
             SYSCONF_FILE,
@@ -22604,8 +22601,8 @@ pub unsafe fn open_callback_from_reload(result: u32) {
 /// continuations are literal.
 pub unsafe fn read_callback_from_reload(result: u32) {
     let index = platform::read_u8(SYSCONF_CHUNK) as usize;
-    if result == platform::read_u32(SYSCONF_SIZES + index * 4) {
-        platform::write_u32(SYSCONF_DONE + index * 4, result);
+    if result == crate::game::layouts::SysconfSizesRecord::at(SYSCONF_SIZES).entry(index) {
+        crate::game::layouts::SysconfDoneRecord::at(SYSCONF_DONE).set_entry(index, result);
         platform::write_u8(SYSCONF_READING, 0);
         if platform::in_frame(0x801D_98C0, || nand_close_async(SYSCONF_FILE, SYSCONF_READ_DONE, SYSCONF_CONTEXT)) == 0 {
             return;
@@ -22618,7 +22615,7 @@ pub unsafe fn read_callback_from_reload(result: u32) {
         }
     }
     let index = platform::read_u8(SYSCONF_CHUNK) as usize;
-    platform::write_u32(SYSCONF_DONE + index * 4, 0);
+    crate::game::layouts::SysconfDoneRecord::at(SYSCONF_DONE).set_entry(index, 0);
     if platform::read_u8(SYSCONF_READING) == 0
         || platform::in_frame(0x801D_98C0, || nand_close_async(SYSCONF_FILE, SYSCONF_READ_CONT, SYSCONF_CONTEXT)) != 0
     {
@@ -22658,7 +22655,7 @@ pub unsafe fn close_callback_from_reload(result: u32) {
     if index == 0 {
         platform::write_u32(SYSCONF_RESULT, result);
     }
-    platform::write_u32(SYSCONF_DONE + index * 4, 0);
+    crate::game::layouts::SysconfDoneRecord::at(SYSCONF_DONE).set_entry(index, 0);
     if platform::read_u8(SYSCONF_READING) == 0
         || platform::in_frame(0x801D_98C0, || nand_close_async(SYSCONF_FILE, SYSCONF_READ_CONT, SYSCONF_CONTEXT)) != 0
     {
@@ -22721,7 +22718,7 @@ pub unsafe fn finish_from_reload() {
         }
         platform::write_u8(SYSCONF_READING, 0);
         let submitted = platform::in_frame(0x801D_9750, || nand_private_open_async(
-            platform::read_u32(SYSCONF_PATHS + index as usize * 4),
+            crate::game::layouts::SysconfPathsRecord::at(SYSCONF_PATHS).entry(index as usize),
             SYSCONF_FILE as u32,
             1,
             SYSCONF_NEXT_CHUNK,
@@ -23473,7 +23470,7 @@ pub unsafe fn gx_load_light_obj_imm(src: usize, count: u32) {
     let state = gx_state_base();
     let mut i = 0usize;
     while i < 12 {
-        gx_fifo_write_f32(platform::read_f32(src + GXLightRecord801c6430::OFFSET_UNK_10 + i * 4));
+        gx_fifo_write_f32(crate::game::layouts::GXLightRecord801c6430::at(src).arr_10(i));
         i += 1;
     }
     // observed: this emitter stores one, where the other emitters store zero.
@@ -24288,7 +24285,7 @@ pub unsafe fn gx_set_tev_op(select: u32, index: u32) {
 /// are `// unknown:` beyond their use here.
 pub unsafe fn gx_set_tev_order(index: u32, mode: u32, format: u32, source: u32) {
     let state = gx_state_base();
-    platform::write_u32(state + GXRenderState801c1b10::OFFSET_UNK_5A4 + index as usize * 4, format);
+    crate::game::layouts::GXRenderState801c1b10::at(state).set_arr_5a4(index as usize, format);
     // observed: the export clamps (format & 0xFFFFFEFF) to zero when above 7.
     let masked = format & 0xFFFF_FEFF;
     let filtered = if masked > 7 { 0 } else { masked };
@@ -24307,7 +24304,7 @@ pub unsafe fn gx_set_tev_order(index: u32, mode: u32, format: u32, source: u32) 
     let gen = if source == 0xFF {
         7
     } else {
-        platform::read_u32(GX_TEXGEN_SOURCE_TABLE + source as usize * 4)
+        crate::game::layouts::GxTexgenSourceTableRecord::at(GX_TEXGEN_SOURCE_TABLE).entry(source as usize)
     };
     let flag = if format != 0xFF && (format & 0x100) == 0 {
         1u32
@@ -26698,7 +26695,7 @@ pub unsafe fn c_quat_mtx(out: usize, m: usize) {
     let trace = m22 + m00 + m11;
     if trace <= zero {
         let mut i = if m00 < m11 { 1usize } else { 0usize };
-        if platform::read_f32(m + i * 0x14) < m22 {
+        if crate::game::layouts::Mtx34::at(m).entry(i) < m22 {
             i = 2;
         }
         // observed: the two indices come from the `0x802F6AD0` word table.
@@ -26709,8 +26706,8 @@ pub unsafe fn c_quat_mtx(out: usize, m: usize) {
         ];
         let j = table[i];
         let k = table[j];
-        let diag = platform::read_f32(m + i * 0x14)
-            - (platform::read_f32(m + j * 0x14) + platform::read_f32(m + k * 0x14));
+        let diag = crate::game::layouts::Mtx34::at(m).entry(i)
+            - (crate::game::layouts::Mtx34::at(m).entry(j) + crate::game::layouts::Mtx34::at(m).entry(k));
         let root = mtx_sqrt((one + diag) as f64) as f32;
         let mut q = [0.0f32; 3];
         q[i] = half * root;
@@ -27036,8 +27033,8 @@ pub unsafe fn gx_set_su_tex_regs() {
     let mut index = 0u32;
     while index < indirect + 1 {
         let pair = index >> 1;
-        let word = platform::read_u32(state + GXRenderState801c1b10::OFFSET_UNK_5A4 + index as usize * 4) & 0xFFFF_FEFF;
-        let source = platform::read_u32(state + GXRenderState801c1b10::OFFSET_UNK_150 + pair as usize * 4);
+        let word = crate::game::layouts::GXRenderState801c1b10::at(state).arr_5a4(index as usize) & 0xFFFF_FEFF;
+        let source = crate::game::layouts::GXRenderState801c1b10::at(state).arr_150(pair as usize);
         let field = if (index & 1) == 0 {
             (source >> 3) & 7
         } else {
@@ -27420,10 +27417,7 @@ pub unsafe fn gx_set_cpu_fifo(token: usize) {
     platform::write_u32(GX_GPU_FLAGS, GXDrawToken801c2e70::at(token).unk_20());
     let mut word = 0usize;
     while word < 8 {
-        platform::write_u32(
-            GX_GP_FIFO_BLOCK + word * 4,
-            platform::read_u32(token + word * 4),
-        );
+        crate::game::layouts::GxGpFifoBlockRecord::at(GX_GP_FIFO_BLOCK).set_entry(word, crate::game::layouts::GXDrawToken801c2e70::at(token).entry(word));
         word += 1;
     }
     platform::write_u8(SDA_GX_TOKEN_DIRTY_A, 1);
@@ -27528,10 +27522,7 @@ pub unsafe fn gx_set_gp_fifo(token: usize) {
     platform::write_u32(GX_CP_FLAGS, GXDrawToken801c2e70::at(token).unk_20());
     let mut word = 0usize;
     while word < 8 {
-        platform::write_u32(
-            GX_CP_FIFO_BLOCK + word * 4,
-            platform::read_u32(token + word * 4),
-        );
+        crate::game::layouts::GxCpFifoBlockRecord::at(GX_CP_FIFO_BLOCK).set_entry(word, crate::game::layouts::GXDrawToken801c2e70::at(token).entry(word));
         word += 1;
     }
     platform::write_u8(SDA_GX_TOKEN_DIRTY_B, 1);
@@ -28264,54 +28255,54 @@ pub unsafe fn vi_set_revolution_mode_simple() {
     gx_send_block(ptr(0x60), 2);
 
     platform::write_u8(SDA_GX_VIDEO_LIMITS, 0);
-    platform::write_u8(SDA_GX_VIDEO_LIMITS + 1, 0);
-    platform::write_u8(SDA_GX_VIDEO_LIMITS + 2, 0);
+    crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_1(0);
+    crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_2(0);
 
     frame[BASE - 0x48] = 0x05;
     frame[BASE - 0x47] = 0;
     frame[BASE - 0x46] = 0;
     gx_send_block(ptr(0x48), 3);
 
-    if platform::read_u8(SDA_GX_VIDEO_LIMITS + 3) != 0
-        || platform::read_u8(SDA_GX_VIDEO_LIMITS + 4) != 0
-        || platform::read_u8(SDA_GX_VIDEO_LIMITS + 5) != 0
-        || platform::read_u8(SDA_GX_VIDEO_LIMITS + 6) != 0
+    if crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_3() != 0
+        || crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_4() != 0
+        || crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_5() != 0
+        || crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_6() != 0
     {
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 3, 0);
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 4, 0);
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 5, 0);
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 6, 0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_3(0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_4(0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_5(0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_6(0);
         platform::write_u32(
             SDA_GX_VIDEO_FLAGS,
             platform::read_u32(SDA_GX_VIDEO_FLAGS) | 2,
         );
     }
-    frame[BASE - 0x4B] = (platform::read_u8(SDA_GX_VIDEO_LIMITS + 4) << 4)
-        | (platform::read_u8(SDA_GX_VIDEO_LIMITS + 3) & 0x0F);
-    frame[BASE - 0x4A] = ((platform::read_u8(SDA_GX_VIDEO_LIMITS + 6) & 7) << 3)
-        | (platform::read_u8(SDA_GX_VIDEO_LIMITS + 5) & 7);
+    frame[BASE - 0x4B] = (crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_4() << 4)
+        | (crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_3() & 0x0F);
+    frame[BASE - 0x4A] = ((crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_6() & 7) << 3)
+        | (crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_5() & 7);
     frame[BASE - 0x4C] = 0x08;
     gx_send_block(ptr(0x4C), 3);
 
-    if platform::read_u8(SDA_GX_VIDEO_LIMITS + 7) != 0
-        || platform::read_u8(SDA_GX_VIDEO_LIMITS + 8) != 0
-        || platform::read_u8(SDA_GX_VIDEO_LIMITS + 9) != 0
-        || platform::read_u8(SDA_GX_VIDEO_LIMITS + 0x0A) != 0
+    if crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_7() != 0
+        || crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_8() != 0
+        || crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_9() != 0
+        || crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_a() != 0
     {
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 7, 0);
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 8, 0);
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 9, 0);
-        platform::write_u8(SDA_GX_VIDEO_LIMITS + 0x0A, 0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_7(0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_8(0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_9(0);
+        crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).set_unk_a(0);
         platform::write_u32(
             SDA_GX_VIDEO_FLAGS,
             platform::read_u32(SDA_GX_VIDEO_FLAGS) | 4,
         );
     }
     frame[BASE - 0x40] = 0x7A;
-    frame[BASE - 0x3F] = platform::read_u8(SDA_GX_VIDEO_LIMITS + 7) & 0x7F;
-    frame[BASE - 0x3E] = platform::read_u8(SDA_GX_VIDEO_LIMITS + 8) & 0x7F;
-    frame[BASE - 0x3D] = platform::read_u8(SDA_GX_VIDEO_LIMITS + 9) & 0x7F;
-    frame[BASE - 0x3C] = platform::read_u8(SDA_GX_VIDEO_LIMITS + 0x0A) & 0x7F;
+    frame[BASE - 0x3F] = crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_7() & 0x7F;
+    frame[BASE - 0x3E] = crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_8() & 0x7F;
+    frame[BASE - 0x3D] = crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_9() & 0x7F;
+    frame[BASE - 0x3C] = crate::game::layouts::SdaGxVideoLimitsRecord::at(SDA_GX_VIDEO_LIMITS).unk_a() & 0x7F;
     gx_send_block(ptr(0x40), 5);
 
     frame[BASE - 0x38] = 0x40;
@@ -29086,7 +29077,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                 break 'end;
             };
             let index = CxUncompContext801d6850::at(state).unk_898() as usize;
-            platform::write_u16(state + CxUncompContext801d6850::OFFSET_UNK_C + index * 2, value as u16);
+            crate::game::layouts::CxUncompContext801d6850::at(state).set_arr_c(index, value as u16);
             CxUncompContext801d6850::at(state).set_unk_898((index + 1) as u32);
             let left = CxUncompContext801d6850::at(state).unk_890() as u32;
             CxUncompContext801d6850::at(state).set_unk_890((left - 9) as i32);
@@ -29122,7 +29113,7 @@ pub unsafe fn cx_read_uncomp_lh(state: usize, input: usize, length: u32) -> i32 
                 break 'end;
             };
             let index = CxUncompContext801d6850::at(state).unk_898() as usize;
-            platform::write_u16(state + CxUncompContext801d6850::OFFSET_UNK_80C + index * 2, value as u16);
+            crate::game::layouts::CxUncompContext801d6850::at(state).set_arr_80c(index, value as u16);
             CxUncompContext801d6850::at(state).set_unk_898((index + 1) as u32);
             let left = CxUncompContext801d6850::at(state).unk_894() as u32;
             CxUncompContext801d6850::at(state).set_unk_894((left - 5) as i32);
@@ -29451,7 +29442,7 @@ pub unsafe fn delete_item_by_id(id: u32) {
     platform::write_u32(SDA_SYSCONF_BUDGET, budget);
     let stored = platform::read_u32(SDA_SYSCONF_RECORDS).wrapping_sub(1);
     platform::write_u32(SDA_SYSCONF_RECORDS, stored);
-    platform::write_u16(SETTINGS_DIR_BASE + 4, stored as u16);
+    crate::game::layouts::SettingsDirBaseRecord::at(SETTINGS_DIR_BASE).set_unk_4(stored as u16);
     platform::write_u8(SETTINGS_DIRTY, 1);
 }
 
@@ -29603,7 +29594,7 @@ pub unsafe fn create_item_by_id(index: u32, kind: u32, src: u32, len: u32) -> u3
         platform::read_u16(last_slot).wrapping_add(size as u16),
     );
     platform::write_u32(SDA_SYSCONF_RECORDS, stored);
-    platform::write_u16(SETTINGS_DIR_BASE + 4, stored as u16);
+    crate::game::layouts::SettingsDirBaseRecord::at(SETTINGS_DIR_BASE).set_unk_4(stored as u16);
     platform::write_u8(SETTINGS_DIRTY, 1);
     1
 }
@@ -32095,7 +32086,7 @@ pub unsafe fn async_routine(status: i32) {
         }
         5 => {
             if status == 0 {
-                platform::write_u8(NAND_LOG_IMAGE + 0xFF, 0);
+                crate::game::layouts::NandLogImageRecord::at(NAND_LOG_IMAGE).set_unk_ff(0);
                 let parsed = platform::call1(ATOI, NAND_LOG_IMAGE as u32) as i32;
                 platform::call3(MEMSET, NAND_LOG_LINE as u32, 0x20, 0xFE);
 
@@ -32141,8 +32132,8 @@ pub unsafe fn async_routine(status: i32) {
                     platform::write_u8(NAND_LOG_LINE + written as usize, 0x20);
                 }
                 // 0x8039613E/0x8039613F are the last two bytes of this buffer.
-                platform::write_u8(NAND_LOG_LINE + 0xFE, 0x0D);
-                platform::write_u8(NAND_LOG_LINE + 0xFF, 0x0A);
+                crate::game::layouts::NandLogLineRecord::at(NAND_LOG_LINE).set_unk_fe(0x0D);
+                crate::game::layouts::NandLogLineRecord::at(NAND_LOG_LINE).set_unk_ff(0x0A);
 
                 let result = platform::call5(
                     ISFS_OP_27990,
@@ -33141,7 +33132,7 @@ pub unsafe fn wpad_manage_handler() {
             let mut channel = 0u32;
             while channel < 4 {
                 let control =
-                    platform::read_u32(WPAD_CONTROL_TABLE + channel as usize * 4) as usize;
+                    crate::game::layouts::WpadControlTableRecord::at(WPAD_CONTROL_TABLE).entry(channel as usize) as usize;
 
                 if WPADControlBlock::at(control).unk_8d8() != 0 {
                     let state_a = SDA_WPAD_RING_A_STATE + channel as usize;

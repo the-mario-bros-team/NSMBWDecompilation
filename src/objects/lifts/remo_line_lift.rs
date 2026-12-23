@@ -257,7 +257,7 @@ pub unsafe fn execute_state_wait_80729650(actor: usize) {
 pub unsafe fn initialize_state_move_80729770(actor: usize) {
     let variant = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     DaRemoLineLift::at(actor).set_speed_accumulator(platform::read_f32(crate::platform::rel(0x807C_D338)));
-    DaRemoLineLift::at(actor).set_speed_step(platform::read_f32(crate::platform::rel(0x807C_D368) + variant * 4));
+    DaRemoLineLift::at(actor).set_speed_step(crate::game::layouts::Rel807CD368Record::at(crate::platform::rel(0x807C_D368)).entry(variant));
     DaRemoLineLift::at(actor).set_height_accumulator(platform::read_f32(crate::platform::rel(0x807C_D338)));
     DaRemoLineLift::at(actor).set_rider_mask(0);
 

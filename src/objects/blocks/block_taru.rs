@@ -183,7 +183,7 @@ pub unsafe fn execute_state_carry_80655360(actor: usize) {
         // observed: the tilt table at 0x807C8810 is indexed by `+0x130`.
         let index = DActor::at(actor).unk_130() as usize;
         DActor::at(actor).set_facing(DActor::at(actor).unk_130());
-        let base = platform::read_f32(crate::platform::rel(0x807C_8810) + index * 4);
+        let base = crate::game::layouts::Rel807C8810Record::at(crate::platform::rel(0x807C_8810)).entry(index);
         let extra = platform::read_f32(crate::platform::rel(0x807C_88AC)) * DBaseActor::at(player).speed().x();
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_88A0))));
         DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_8850))));
@@ -982,7 +982,7 @@ pub unsafe fn age_occupancy(actor: usize) {
 /// medium - the arithmetic and both triples are literal; the meaning of
 /// `0x80075FD0` and of the per-slot table is `// unknown:`.
 pub unsafe fn write_anchor_pair(actor: usize, rider: usize, slot: u32) -> u32 {
-    let step = platform::read_f32(crate::platform::rel(0x807C_8870) + slot as usize * 4);
+    let step = crate::game::layouts::Rel807C8870Record::at(crate::platform::rel(0x807C_8870)).entry(slot as usize);
     let x = DBaseActor::at(actor).pos().x()
         + (platform::read_f32(crate::platform::rel(0x807C_8878)) + platform::read_f32(crate::platform::rel(0x8082_8768))) * step;
     let y = DBaseActor::at(rider).prev_pos().y() + DBaseActor::at(rider).center_offset().y();
@@ -1536,7 +1536,7 @@ pub unsafe fn check_taru_extent_80653ce0(this: usize, other: usize) -> u32 {
     let zero = platform::read_f32(crate::platform::rel(0x807C_8850));
     if extent < zero
         && platform::read_f32(crate::platform::rel(0x807C_8854)) * -extent
-            < platform::read_f32(crate::platform::rel(0x807C_8848) + index * 4)
+            < crate::game::layouts::Rel807C8848Record::at(crate::platform::rel(0x807C_8848)).entry(index)
     {
         1
     } else {

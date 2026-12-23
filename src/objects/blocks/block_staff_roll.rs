@@ -258,7 +258,7 @@ pub unsafe fn rebuild_staff_roll_matrix_80a225a0(this: usize) {
         call2(FN_8016A150, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, (this + DBaseActor::OFFSET_SCALE) as u32);
         call2(FN_8016A1A0, (this + DaEnBlockStaffRoll::OFFSET_MODEL_HOLDER_A) as u32, 0);
         let index = DaEnBlockStaffRoll::at(this).colour_index() as usize;
-        let mut colour = crate::platform::GuestLocal::at_frame(0x14, [platform::read_u32(crate::platform::rel(EN58_DAT_80B2B7C0) + index * 4)]);
+        let mut colour = crate::platform::GuestLocal::at_frame(0x14, [crate::game::layouts::En58Dat80b2b7c0Record::at(crate::platform::rel(EN58_DAT_80B2B7C0)).entry(index)]);
         let colour_addr = colour.as_mut_ptr() as usize;
         platform::in_frame(crate::platform::rel(0x80A2_2710u32), || patch_staff_roll_colours_80a22710(this, 1, colour_addr));
     }

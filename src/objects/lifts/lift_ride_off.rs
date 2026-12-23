@@ -649,7 +649,7 @@ pub unsafe fn build_ride_off_panel_animation_806d5810(first: f32, second: f32, a
     animation[0] = abi_call2!(
         0x8023_A0B0,
         actor + DaLiftRideOff::OFFSET_RESOURCE,
-        platform::read_u32(crate::platform::rel(0x807C_B6A8) + index * 4)
+        crate::game::layouts::Rel807CB6A8Record::at(crate::platform::rel(0x807C_B6A8)).entry(index)
     );
     // observed: only element 0 of the 16-byte stack block is written.
     abi_call4!(
@@ -1735,7 +1735,7 @@ pub unsafe fn redraw_ride_off_count_806d6680(this: usize, index: u32) {
             abi_call4!(
                 0x8019_8C30,
                 platform::read_u32(0x8042_9D60),
-                platform::read_u32(crate::platform::rel(0x8082_D840) + index as usize * 4),
+                crate::game::layouts::Rel8082D840Record::at(crate::platform::rel(0x8082_D840)).entry(index as usize),
                 position.as_mut_ptr() as u32,
                 0
             );

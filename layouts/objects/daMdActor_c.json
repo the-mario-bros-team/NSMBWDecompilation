@@ -10,6 +10,34 @@
       "name": "unk_154"
     },
     {
+      "offset": 48180,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_bc34",
+      "stride": 4
+    },
+    {
+      "offset": 48340,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_bcd4",
+      "stride": 4
+    },
+    {
+      "offset": 48500,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_bd74",
+      "stride": 4
+    },
+    {
+      "offset": 48660,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_be14",
+      "stride": 4
+    },
+    {
       "offset": 48821,
       "size": 1,
       "type": "u8",

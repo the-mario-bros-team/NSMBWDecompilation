@@ -1,0 +1,29 @@
+{
+  "name": "Wave96MatrixSlotRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_20",
+      "stride": 48
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_24",
+      "stride": 48
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_28",
+      "stride": 48
+    }
+  ],
+  "note": "Static data used by src/runtime/os.rs."
+}

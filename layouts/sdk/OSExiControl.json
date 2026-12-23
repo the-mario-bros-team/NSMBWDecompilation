@@ -64,10 +64,24 @@
       "name": "unk_28"
     },
     {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_28",
+      "stride": 8
+    },
+    {
       "offset": 44,
       "size": 4,
       "type": "u32",
       "name": "unk_2c"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_2c",
+      "stride": 8
     }
   ],
   "note": "SDK structure; names describe what the code does with each field (src/runtime/os.rs)."

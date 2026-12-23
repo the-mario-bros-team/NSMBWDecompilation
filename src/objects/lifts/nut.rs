@@ -716,7 +716,7 @@ pub unsafe fn bind_nut_empty_slot_80706410(this: usize, other: usize) {
 pub unsafe fn seed_nut_records_807061f0(this: usize) {
     let value = ActUnk80705c20::at(this).unk_0();
     for index in 0..12usize {
-        platform::write_u32(this + DaNut::OFFSET_UNK_43C + index * 12, value);
+        crate::game::layouts::ActUnk80705c20::at(this).set_arr_43c(index, value);
     }
 }
 

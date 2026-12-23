@@ -1,0 +1,22 @@
+{
+  "name": "Rel807CBDE8Record",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "entry",
+      "stride": 4
+    },
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "entry_u32",
+      "stride": 4
+    }
+  ],
+  "note": "Static data used by src/objects/blocks/light_block.rs."
+}

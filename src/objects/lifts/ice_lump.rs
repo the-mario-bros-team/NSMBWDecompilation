@@ -474,8 +474,8 @@ pub unsafe fn spawn_jittered_actor_80693f00(param_1: usize, kind: u32) -> u32 {
     let jitter = abi_call1!(0x800B_2EE0, 9) as usize;
 
     if kind == 1 {
-        position[0] += platform::read_f32(crate::platform::rel(0x8082_B1C8) + jitter * 8);
-        position[1] += platform::read_f32(crate::platform::rel(0x8082_B1CC) + jitter * 8) - 8.0f32;
+        position[0] += crate::game::layouts::Rel8082B1C8Record::at(crate::platform::rel(0x8082_B1C8)).entry(jitter);
+        position[1] += crate::game::layouts::Rel8082B1CCRecord::at(crate::platform::rel(0x8082_B1CC)).entry(jitter) - 8.0f32;
         abi_call5!(
             0x8006_4610,
             0x85,
@@ -485,8 +485,8 @@ pub unsafe fn spawn_jittered_actor_80693f00(param_1: usize, kind: u32) -> u32 {
             0
         )
     } else if kind == 2 {
-        position[0] += platform::read_f32(crate::platform::rel(0x8082_B1C8) + jitter * 8);
-        position[1] += platform::read_f32(crate::platform::rel(0x8082_B1CC) + jitter * 8) - 20.0f32;
+        position[0] += crate::game::layouts::Rel8082B1C8Record::at(crate::platform::rel(0x8082_B1C8)).entry(jitter);
+        position[1] += crate::game::layouts::Rel8082B1CCRecord::at(crate::platform::rel(0x8082_B1CC)).entry(jitter) - 20.0f32;
         let flags = DaIceLumpParam1::at(param_1).unk_4();
         let spawn_flags = 0x2000_0000u32 | ((flags >> 4) & 0x13);
         abi_call5!(

@@ -1144,7 +1144,7 @@ pub unsafe fn bind_jump_model_80b25960(actor: usize) {
     DaEnWhiteBlock::at(actor).set_model(model);
 
     let variant = DaEnWhiteBlock::at(actor).variant();
-    let clip = platform::read_u32(crate::platform::rel(W110_BLOCK_CLIPS) + variant as usize * 4);
+    let clip = crate::game::layouts::W110BlockClipsRecord::at(crate::platform::rel(W110_BLOCK_CLIPS)).entry(variant as usize);
     let mut node = crate::platform::GuestLocal::new( [0u32; 8]);
     node[0] = call2(FN_80239E30, (actor + DaEnWhiteBlock::OFFSET_MODEL) as u32, clip);
 

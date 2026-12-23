@@ -553,7 +553,7 @@ pub unsafe fn execute_state_carry_807390d0(this: usize) {
     let target = abi_call1!(0x8005_F900, character as i32 as u32) as usize;
     let direction = DActor::at(target).facing() as usize;
     // observed: 0x807CDC00 is `{-1, 1}`; one table unit is 0x3000 (half turn).
-    let mirror = platform::read_i32(crate::platform::rel(0x807C_DC00) + direction * 4);
+    let mirror = crate::game::layouts::Rel807CDC00Record::at(crate::platform::rel(0x807C_DC00)).entry(direction);
     // unknown: 0x80129910 returns the character's own `s16` angle.
     let own_angle = abi_call1!(0x8012_9910, target) as u16 as i16;
     let yaw = mirror

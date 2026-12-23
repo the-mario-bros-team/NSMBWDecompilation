@@ -4,70 +4,408 @@
   "size": 916,
   "vptr": 96,
   "fields": [
-    {"offset":24,"size":4,"type":"u32","name":"unk_18_u32"},
-    {"offset":296,"size":4,"type":"i32","name":"unk_128"},
-    {"offset":300,"size":4,"type":"u32","name":"unk_12c"},
-    {"offset":304,"size":1,"type":"u8","name":"unk_130"},
-    {"offset":305,"size":3,"type":"pad","name":"padding"},
-    {"offset":308,"size":4,"type":"u32","name":"unk_134"},
-    {"offset":309,"size":1,"type":"u8","name":"unk_135_u8"},
-    {"offset":312,"size":4,"type":"u32","name":"unk_138"},
-    {"offset":316,"size":4,"type":"u32","name":"unk_13c"},
-    {"offset":320,"size":4,"type":"f32","name":"unk_140"},
-    {"offset":324,"size":4,"type":"u32","name":"unk_144"},
-    {"offset":328,"size":164,"type":"dCc_c","name":"cc"},
-    {"offset":352,"size":4,"type":"u32","name":"unk_160_u32"},
-    {"offset":368,"size":4,"type":"u32","name":"unk_170_u32"},
-    {"offset":492,"size":240,"type":"dBc_c","name":"bc"},
-    {"offset":732,"size":52,"type":"dRc_c","name":"rc"},
-    {"offset":784,"size":8,"type":"mVec2_c","name":"unk_310"},
-    {"offset":792,"size":8,"type":"mVec2_c","name":"visible_size"},
-    {"offset":800,"size":8,"type":"mVec2_c","name":"visible_offset"},
-    {"offset":808,"size":8,"type":"mVec2_c","name":"unk_328"},
-    {"offset":816,"size":8,"type":"mVec2_c","name":"unk_330"},
-    {"offset":824,"size":4,"type":"f32","name":"unk_338"},
-    {"offset":828,"size":4,"type":"f32","name":"unk_33c"},
-    {"offset":832,"size":4,"type":"f32","name":"unk_340"},
-    {"offset":836,"size":4,"type":"f32","name":"unk_344"},
-    {"offset":840,"size":1,"type":"u8","name":"facing","note":"side the actor faces (0 or 1); many classes also use it as a table index"},
-    {"offset":841,"size":1,"type":"u8","name":"unk_349"},
-    {"offset":842,"size":1,"type":"u8","name":"unk_34a"},
-    {"offset":843,"size":1,"type":"pad","name":"padding"},
-    {"offset":844,"size":4,"type":"u32","name":"spawn_flags_ptr","note":"pointer to the spawn record flags byte: bit 0 cleared or bit 0x08 set by the off-screen check"},
-    {"offset":848,"size":4,"type":"u32","name":"respawn_timer_ptr","note":"pointer to a halfword set to 300 when the actor is removed off screen"},
-    {"offset":852,"size":2,"type":"u8[2]","name":"unk_354"},
-    {"offset":854,"size":2,"type":"pad","name":"padding"},
-    {"offset":856,"size":8,"type":"u64","name":"unk_358"},
-    {"offset":864,"size":4,"type":"u32","name":"action_state","note":"per-actor step counter: set to 1/2/3, incremented, compared (268 uses across the actor classes)"},
-    {"offset":868,"size":2,"type":"u16","name":"unk_364"},
-    {"offset":870,"size":1,"type":"bool","name":"block_hit_pending"},
-    {"offset":871,"size":1,"type":"pad","name":"padding"},
-    {"offset":872,"size":4,"type":"u32","name":"unk_368"},
-    {"offset":876,"size":1,"type":"u8","name":"unk_36c"},
-    {"offset":877,"size":1,"type":"u8","name":"unk_36d"},
-    {"offset":878,"size":2,"type":"pad","name":"padding"},
-    {"offset":880,"size":12,"type":"mVec3_c","name":"unk_370"},
-    {"offset":892,"size":4,"type":"u32","name":"unk_37c"},
-    {"offset":896,"size":4,"type":"u32","name":"unk_380"},
-    {"offset":900,"size":4,"type":"u32","name":"unk_384"},
-    {"offset":904,"size":4,"type":"u32","name":"unk_388","note":"pointer: dPropelParts_c *"},
-    {"offset":908,"size":1,"type":"u8","name":"kind"},
-    {"offset":909,"size":1,"type":"s8","name":"owner_player","note":"owning-player index, sign-extended on read; a few classes keep another byte here"},
-    {"offset":910,"size":1,"type":"u8","name":"exec_stop_mask"},
-    {"offset":911,"size":1,"type":"u8","name":"layer"},
-    {"offset":912,"size":1,"type":"bool","name":"unk_390"},
-    {"offset":913,"size":1,"type":"bool","name":"unk_391"},
-    {"offset":914,"size":2,"type":"u8[2]","name":"unk_392"},
-    {"offset":928,"size":4,"type":"u32","name":"unk_3a0"},
-    {"offset":1528,"size":4,"type":"u32","name":"unk_5f8"},
-    {"offset":1920,"size":4,"type":"u32","name":"unk_780"},
-    {"offset":2116,"size":4,"type":"f32","name":"unk_844"},
-    {"offset":3773,"size":1,"type":"u8","name":"unk_ebd"},
-    {"offset":3800,"size":1,"type":"u8","name":"unk_ed8"},
-    {"offset":4148,"size":1,"type":"u8","name":"unk_1034"},
-    {"offset":4240,"size":4,"type":"u32","name":"unk_1090"},
-    {"offset":4308,"size":4,"type":"u32","name":"unk_10d4"},
-    {"offset":4312,"size":4,"type":"u32","name":"unk_10d8"},
-    {"offset":10872,"size":4,"type":"u32","name":"unk_2a78"}
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18_u32"
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_128"
+    },
+    {
+      "offset": 300,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_12c"
+    },
+    {
+      "offset": 304,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_130"
+    },
+    {
+      "offset": 305,
+      "size": 3,
+      "type": "pad",
+      "name": "padding"
+    },
+    {
+      "offset": 305,
+      "size": 3,
+      "type": "pad",
+      "name": "padding"
+    },
+    {
+      "offset": 308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_134"
+    },
+    {
+      "offset": 309,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_135_u8"
+    },
+    {
+      "offset": 312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_138"
+    },
+    {
+      "offset": 316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_13c"
+    },
+    {
+      "offset": 320,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_140"
+    },
+    {
+      "offset": 324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_144"
+    },
+    {
+      "offset": 328,
+      "size": 164,
+      "type": "dCc_c",
+      "name": "cc"
+    },
+    {
+      "offset": 352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_160_u32"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_170_u32"
+    },
+    {
+      "offset": 492,
+      "size": 240,
+      "type": "dBc_c",
+      "name": "bc"
+    },
+    {
+      "offset": 732,
+      "size": 52,
+      "type": "dRc_c",
+      "name": "rc"
+    },
+    {
+      "offset": 784,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_310"
+    },
+    {
+      "offset": 792,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "visible_size"
+    },
+    {
+      "offset": 800,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "visible_offset"
+    },
+    {
+      "offset": 808,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_328"
+    },
+    {
+      "offset": 816,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "unk_330"
+    },
+    {
+      "offset": 824,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_338"
+    },
+    {
+      "offset": 828,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_33c"
+    },
+    {
+      "offset": 832,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_340"
+    },
+    {
+      "offset": 836,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_344"
+    },
+    {
+      "offset": 840,
+      "size": 1,
+      "type": "u8",
+      "name": "facing",
+      "note": "side the actor faces (0 or 1); many classes also use it as a table index"
+    },
+    {
+      "offset": 841,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_349"
+    },
+    {
+      "offset": 842,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_34a"
+    },
+    {
+      "offset": 843,
+      "size": 1,
+      "type": "pad",
+      "name": "padding"
+    },
+    {
+      "offset": 844,
+      "size": 4,
+      "type": "u32",
+      "name": "spawn_flags_ptr",
+      "note": "pointer to the spawn record flags byte: bit 0 cleared or bit 0x08 set by the off-screen check"
+    },
+    {
+      "offset": 848,
+      "size": 4,
+      "type": "u32",
+      "name": "respawn_timer_ptr",
+      "note": "pointer to a halfword set to 300 when the actor is removed off screen"
+    },
+    {
+      "offset": 852,
+      "size": 2,
+      "type": "u8[2]",
+      "name": "unk_354"
+    },
+    {
+      "offset": 854,
+      "size": 2,
+      "type": "pad",
+      "name": "padding"
+    },
+    {
+      "offset": 856,
+      "size": 8,
+      "type": "u64",
+      "name": "unk_358"
+    },
+    {
+      "offset": 864,
+      "size": 4,
+      "type": "u32",
+      "name": "action_state",
+      "note": "per-actor step counter: set to 1/2/3, incremented, compared (268 uses across the actor classes)"
+    },
+    {
+      "offset": 868,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_364"
+    },
+    {
+      "offset": 870,
+      "size": 1,
+      "type": "bool",
+      "name": "block_hit_pending"
+    },
+    {
+      "offset": 871,
+      "size": 1,
+      "type": "pad",
+      "name": "padding"
+    },
+    {
+      "offset": 872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_368"
+    },
+    {
+      "offset": 876,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_36c"
+    },
+    {
+      "offset": 877,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_36d"
+    },
+    {
+      "offset": 880,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "unk_370"
+    },
+    {
+      "offset": 892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_37c"
+    },
+    {
+      "offset": 896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_380"
+    },
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_384"
+    },
+    {
+      "offset": 904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_388",
+      "note": "pointer: dPropelParts_c *"
+    },
+    {
+      "offset": 908,
+      "size": 1,
+      "type": "u8",
+      "name": "kind"
+    },
+    {
+      "offset": 909,
+      "size": 1,
+      "type": "s8",
+      "name": "owner_player",
+      "note": "owning-player index, sign-extended on read; a few classes keep another byte here"
+    },
+    {
+      "offset": 910,
+      "size": 1,
+      "type": "u8",
+      "name": "exec_stop_mask"
+    },
+    {
+      "offset": 911,
+      "size": 1,
+      "type": "u8",
+      "name": "layer"
+    },
+    {
+      "offset": 912,
+      "size": 1,
+      "type": "bool",
+      "name": "unk_390"
+    },
+    {
+      "offset": 913,
+      "size": 1,
+      "type": "bool",
+      "name": "unk_391"
+    },
+    {
+      "offset": 914,
+      "size": 2,
+      "type": "u8[2]",
+      "name": "unk_392"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3a0"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_3d0",
+      "stride": 4
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f8"
+    },
+    {
+      "offset": 1920,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_780"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_844"
+    },
+    {
+      "offset": 3773,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ebd"
+    },
+    {
+      "offset": 3800,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ed8"
+    },
+    {
+      "offset": 4148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1034"
+    },
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1090"
+    },
+    {
+      "offset": 4308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d4"
+    },
+    {
+      "offset": 4312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d8"
+    },
+    {
+      "offset": 10872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a78"
+    }
   ]
 }

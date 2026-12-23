@@ -23,6 +23,13 @@
       "name": "unk_7d"
     },
     {
+      "offset": 125,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_7d",
+      "stride": 16
+    },
+    {
       "offset": 404,
       "size": 4,
       "type": "u32",
@@ -117,6 +124,13 @@
       "size": 4,
       "type": "i32",
       "name": "unk_1ec"
+    },
+    {
+      "offset": 492,
+      "size": 4,
+      "type": "i32",
+      "name": "arr_1ec",
+      "stride": 4
     },
     {
       "offset": 496,
