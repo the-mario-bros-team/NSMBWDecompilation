@@ -617,6 +617,7 @@
 //!
 //! No lib.rs, mod.rs, Cargo.toml or platform.rs edits are part of this module.
 
+use crate::game::layouts::{DCc, DEnBossHitPoints, GlobalB260GSwitchBlock, GlobalB260GSwitchBlockUnk18, GlobalC258GActorManager, GlobalStateListHead};
 use crate::game::layouts::{DActorMultiState, DEn, DEnBoss, DEnBossKoopaJrBase};
 use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor};
@@ -806,9 +807,9 @@ pub unsafe fn fn_80c00180() {
         if node == 0 {
             break;
         }
-        let next = platform::read_u32(node);
-        let runner = platform::read_u32(node + 0x04) as usize;
-        let state = platform::read_u32(node + 0x08);
+        let next = GlobalStateListHead::at(node).unk_0();
+        let runner = GlobalStateListHead::at(node).unk_4() as usize;
+        let state = GlobalStateListHead::at(node).unk_8();
         platform::write_u32(crate::platform::rel(STATE_LIST_HEAD), next);
         platform::call2(runner, state, 0xFFFF_FFFF);
     }
@@ -1634,7 +1635,7 @@ pub unsafe fn fn_8009b4e0(this: usize) -> u32 {
         return 0;
     }
     let record = DEnBoss::at(this).hit_points() as usize;
-    if (platform::read_u32(record + 0x04) as i32) > 0 {
+    if (DEnBossHitPoints::at(record).unk_4() as i32) > 0 {
         platform::in_frame(0x8009_BA70u32, || crate::game::stage::d_en_boss_koopa_jr_base_calc_face_angle(this));
     }
     platform::in_frame(0x8009_BF60u32, || crate::game::stage::d_en_boss_koopa_jr_base_update_anm(this));
@@ -1773,7 +1774,7 @@ pub unsafe fn fn_8009bff0(this: usize, request: u32, target: usize) {
     }
     let answer = platform::in_frame(0x8009_64A0u32, || crate::game::stage::d_en_enfumi_check(this, request, target, 2));
     if answer == 1 || answer == 3 {
-        let other = platform::read_u32(target + 0x04) as usize;
+        let other = DCc::at(target).owner() as usize;
         platform::in_frame(0x8009_8D90u32, || crate::game::stage::d_en_boss_fumi_proc(this, other));
     }
 }
@@ -3310,7 +3311,7 @@ pub unsafe fn fn_8009c640(this: usize) -> u32 {
 /// shape.
 pub unsafe fn fn_8009be40(this: usize) {
     let manager = platform::read_u32(C258_G_ACTOR_MANAGER) as usize;
-    let watcher = platform::read_u32(manager + 0x18) as usize;
+    let watcher = GlobalC258GActorManager::at(manager).unk_18() as usize;
     if watcher != 0 {
         class_call1(watcher, 0x11C, watcher as u32);
     }
@@ -6014,11 +6015,11 @@ pub unsafe fn fn_8009cea0() -> u32 {
 /// high - the two loads, the null gate and the store are literal.
 pub unsafe fn fn_8009bec0() {
     let block = platform::read_u32(B260_G_SWITCH_BLOCK) as usize;
-    let target = platform::read_u32(block + 0x18) as usize;
+    let target = GlobalB260GSwitchBlock::at(block).unk_18() as usize;
     if target == 0 {
         return;
     }
-    platform::write_u32(target + 0x3D4, 1);
+    GlobalB260GSwitchBlockUnk18::at(target).set_unk_3d4(1);
 }
 
 // ---------------------------------------------------------------------------
