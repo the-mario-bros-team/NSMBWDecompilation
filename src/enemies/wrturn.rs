@@ -8,6 +8,55 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B6_D6D0`.
+const STR_KANAAMI_D6D0: u32 = 0x80B6_D6D0;
+/// Module data at `0x80B6_D6B8`.
+const STR_KANAAMI_BRRES: u32 = 0x80B6_D6B8;
+/// Module data at `0x80B6_D6D8`.
+const STR_KANAAMI_SMALL_D6D8: u32 = 0x80B6_D6D8;
+/// Module data at `0x80B7_9930`.
+const TOKEN_80B79930: u32 = 0x80B7_9930;
+/// Module data at `0x80B3_2C5C`.
+const F32_80B32C5C: usize = 0x80B3_2C5C;
+/// Module data at `0x80B3_2C60`.
+const F32_80B32C60: usize = 0x80B3_2C60;
+/// Module data at `0x80B3_2C24`.
+const F32_80B32C24: usize = 0x80B3_2C24;
+/// Module data at `0x80B3_2C64`.
+const F32_80B32C64: usize = 0x80B3_2C64;
+/// Module data at `0x80B3_2C68`.
+const F32_80B32C68: usize = 0x80B3_2C68;
+/// Module data at `0x80B3_2C34`.
+const F32_80B32C34: usize = 0x80B3_2C34;
+/// Module data at `0x8037_7C48`.
+const PTR_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const PTR_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B3_2BDC`.
+const TOKEN_80B32BDC: u32 = 0x80B3_2BDC;
+/// Module data at `0x80B3_2C48`.
+const TABLE_80B32C48: usize = 0x80B3_2C48;
+/// Module data at `0x80B3_2C50`.
+const TABLE_80B32C50: usize = 0x80B3_2C50;
+/// Module data at `0x80B3_2C58`.
+const TABLE_80B32C58: usize = 0x80B3_2C58;
+/// Module data at `0x8042_9DD0`.
+const PTR_80429DD0: usize = 0x8042_9DD0;
+/// Module data at `0x8042_9D60`.
+const PTR_80429D60: usize = 0x8042_9D60;
+/// Module data at `0x80B3_2C7C`.
+const TABLE_80B32C7C: usize = 0x80B3_2C7C;
+/// Module data at `0x80B3_2C80`.
+const TABLE_80B32C80: usize = 0x80B3_2C80;
+/// Module data at `0x80B3_2C70`.
+const F64_80B32C70: usize = 0x80B3_2C70;
+/// Module data at `0x80B6_D6E8`.
+const VTABLE_80B6D6E8: u32 = 0x80B6_D6E8;
+/// Module data at `0x8031_5BF8`.
+const VTABLE_80315BF8: u32 = 0x8031_5BF8;
+/// Module data at `0x80A0_0200`.
+const THUNK_80A00200: u32 = 0x80A0_0200;
 use crate::game::layouts::{DActor, DBaseActor, DaEnWrturn, WrturnChild};
 
 /// `dCc_c::set( dActor_c*, sCcDatNewF*, unsigned char )`.
@@ -24,18 +73,18 @@ use super::common_ag::*;
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
-const STR_KANAAMI: u32 = W129_STR_KANAAMI;
-const STR_G3D_KANAAMI_BRRES: u32 = W129_STR_KANAAMI_BRRES;
-const STR_KANAAMI_SMALL: u32 = W129_STR_KANAAMI_SMALL;
-const STATE_WAIT: u32 = W137_TOKEN_80B79930;
+const STR_KANAAMI: u32 = STR_KANAAMI_D6D0;
+const STR_G3D_KANAAMI_BRRES: u32 = STR_KANAAMI_BRRES;
+const STR_KANAAMI_SMALL: u32 = STR_KANAAMI_SMALL_D6D8;
+const STATE_WAIT: u32 = TOKEN_80B79930;
 const F_1: usize = 0x80B3_2C34;
 const F_0_003906: usize = 0x80B3_2C78;
-const F_0_4: usize = W153_F32_80B32C5C;
-const F_16380: usize = W153_F32_80B32C60;
-const F_96: usize = W153_F32_80B32C24;
-const F_0_1: usize = W153_F32_80B32C64;
-const F_0_0625: usize = W153_F32_80B32C68;
-const F_1_2: usize = W153_F32_80B32C34;
+const F_0_4: usize = F32_80B32C5C;
+const F_16380: usize = F32_80B32C60;
+const F_96: usize = F32_80B32C24;
+const F_0_1: usize = F32_80B32C64;
+const F_0_0625: usize = F32_80B32C68;
+const F_1_2: usize = F32_80B32C34;
 const STATE_WAIT_2: u32 = 0x80B7_9930;
 const STR_DA_EN_WRTURN_C_STATE_ID_WAIT: u32 = 0x80B6_D9C8;
 const STATE_MOVE: u32 = 0x80B7_9970;
@@ -109,11 +158,11 @@ pub unsafe fn da_en_wrturn_init_s(this: usize) {
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         wrturn.heap_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W129_PTR_80377C48),
+        platform::read_u32(PTR_80377C48),
         0,
         0x20,
     );
-    let archive = platform::read_u32(W129_PTR_8042A038);
+    let archive = platform::read_u32(PTR_8042A038);
     let model = call3(
         D_RES_GET_RES,
         archive + 4,
@@ -141,7 +190,7 @@ pub unsafe fn da_en_wrturn_init_s(this: usize) {
         D_CC_SET_8008C440,
         act.cc().addr,
         this as u32,
-        rel(W129_TOKEN_80B32BDC),
+        rel(TOKEN_80B32BDC),
         3,
     );
 }
@@ -176,13 +225,13 @@ pub unsafe fn da_en_wrturn_bg_update(this: usize, variation: i32) {
     let start_x = wrturn.grid_x() as i32;
     let mut y = wrturn.grid_y() as i32;
     let variant = wrturn.variant() as usize;
-    let rows = platform::read_u32(rel(W137_TABLE_80B32C48) + variant * 4) as i32;
-    let cols = platform::read_u32(rel(W137_TABLE_80B32C50) + variant * 4) as i32;
+    let rows = platform::read_u32(rel(TABLE_80B32C48) + variant * 4) as i32;
+    let cols = platform::read_u32(rel(TABLE_80B32C50) + variant * 4) as i32;
     // observed: `rlwinm r22,r4,1,0,30` scales the variation into a byte offset.
     let tile_offset = (((variation as u32) << 1) & 0x7FFF_FFFE) as usize;
     // observed 0x80B27D58: `lhzx r7,r23,r22` - a zero-extended halfword tile id.
-    let tile = platform::read_u16(rel(W137_TABLE_80B32C58) + tile_offset) as u32;
-    let scene = platform::read_u32(W137_PTR_80429DD0);
+    let tile = platform::read_u16(rel(TABLE_80B32C58) + tile_offset) as u32;
+    let scene = platform::read_u32(PTR_80429DD0);
 
     let mut row = 0;
     while row < rows {
@@ -363,7 +412,7 @@ pub unsafe fn da_en_wrturn_initialize_state_move(this: usize) {
     wrturn.set_player_flag_2(0);
     wrturn.set_player_flag_3(0);
 
-    let manager = platform::read_u32(W137_PTR_80429D60);
+    let manager = platform::read_u32(PTR_80429D60);
     let mut copy = GuestLocal::new([0u32; 2]);
     let _ = call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
@@ -425,9 +474,9 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
     let variant = wrturn.variant();
     let direction = wrturn.spin_dir() as usize;
     let delta = if variant == 1 {
-        platform::read_u16(rel(W137_TABLE_80B32C7C) + direction * 2) as i16 as i32
+        platform::read_u16(rel(TABLE_80B32C7C) + direction * 2) as i16 as i32
     } else {
-        platform::read_u16(rel(W137_TABLE_80B32C80) + direction * 2) as i16 as i32
+        platform::read_u16(rel(TABLE_80B32C80) + direction * 2) as i16 as i32
     };
 
     let raw_angle = (wrturn.raw_angle() as u16) as i16;
@@ -519,7 +568,7 @@ pub unsafe fn da_en_wrturn_execute_state_move(this: usize) {
         }
 
         if wrturn.variant() == 1 {
-            let manager = platform::read_u32(W137_PTR_80429D60);
+            let manager = platform::read_u32(PTR_80429D60);
             let mut copy = GuestLocal::new([0u32; 2]);
             let _ = call2(
                 D_AUDIO_CVT_SND_OBJCT_POS,
@@ -626,13 +675,13 @@ pub unsafe fn fn_80b28100(this: usize, angle: i32) {
 pub unsafe fn fn_80b27ed0(this: usize, angle: i16, slot: u32) {
     let wrturn = DaEnWrturn::at(this);
     let body = DBaseActor::at(this);
-    let handle = platform::read_u32(this + 0x6E8 + slot as usize * 4);
+    let handle = platform::read_u32(this + DaEnWrturn::OFFSET_CHILD_HANDLES + slot as usize * 4);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) as usize;
     if target == 0 {
         return;
     }
 
-    let bias = platform::read_u16(this + 0x884 + slot as usize * 2) as i16;
+    let bias = platform::read_u16(this + DaEnWrturn::OFFSET_SLOT_ANGLE_BIAS + slot as usize * 2) as i16;
     WrturnChild::at(target).set_angle_y((angle.wrapping_add(bias)) as i16);
 
     let offset = this + slot as usize * 4;
@@ -717,7 +766,7 @@ pub unsafe fn fn_80b27dc0(this: usize, angle: i32, scale: f32) -> f32 {
     // observed: `xoris r3,r4,0x8000`, `lis 0x4330`, `stfd`/`lfd`, `fsub` against
     // the `0x4330000080000000` bias at `0x80B32C70`.
     let biased = (0x4330_0000u64 << 32) | ((magnitude as u32 ^ 0x8000_0000) as u64);
-    let widened = (f64::from_bits(biased) - read_f64(rel(W153_F64_80B32C70))) as f32;
+    let widened = (f64::from_bits(biased) - read_f64(rel(F64_80B32C70))) as f32;
     let factor = if wrturn.variant() == 1 {
         let curve = (ro_f32(F_0_4) * widened) / ro_f32(F_16380);
         (scale * curve) / ro_f32(F_96)
@@ -795,20 +844,21 @@ pub unsafe fn register_wrturn_states() {
 /// high - the size, the two pool descriptors and every store are literal.
 pub unsafe fn da_en_wrturn_c_class_init_80b27290() -> usize {
     let actor = call1(F_BASE_NW, 0x8D0) as usize;
+    let wrturn = DaEnWrturn::at(actor as usize);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(W79_VT_80B6D6E8));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(MDL_CT, (actor + 0x544) as u32);
-        platform::write_u32(actor + 0x584, W79_VT_80315BF8);
-        platform::write_u32(actor + 0x588, (actor + 0x584) as u32);
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x58C) as u32);
-        platform::write_u32(actor + 0x5A8, 0);
-        call1(MDL_CT, (actor + 0x5AC) as u32);
+        platform::write_u32(actor + VPTR, rel(VTABLE_80B6D6E8));
+        call1(D_HEAP_ALLOCATOR_CT, wrturn.heap_addr());
+        wrturn.set_res_file(0);
+        call1(MDL_CT, wrturn.small_mdl_addr());
+        platform::write_u32(wrturn.rotator_addr() as usize, VTABLE_80315BF8);
+        platform::write_u32(actor + DaEnWrturn::OFFSET_ROTATOR + 4, wrturn.rotator_addr());
+        call1(D_HEAP_ALLOCATOR_CT, wrturn.heap_b_addr());
+        wrturn.set_unk_5a8(0);
+        call1(MDL_CT, wrturn.mdl_second_addr());
         call5(
             CONSTRUCT_ARRAY,
-            (actor + 0x5F8) as u32,
+            wrturn.pool_a_addr(),
             rel(FN_80A2FC50) as u32,
             rel(FN_80A00200) as u32,
             0x0C,
@@ -816,7 +866,7 @@ pub unsafe fn da_en_wrturn_c_class_init_80b27290() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (actor + 0x658) as u32,
+            wrturn.pool_b_addr(),
             rel(FN_80A2FC50) as u32,
             rel(FN_80A00200) as u32,
             0x0C,
@@ -945,14 +995,14 @@ pub unsafe fn da_en_wrturn_destruct(this: usize, flag: i32) -> usize {
         let _ = call4(
             DESTROY_ARR,
             wrturn.pool_b_addr(),
-            rel(W134_THUNK_80A00200),
+            rel(THUNK_80A00200),
             0x0C,
             6,
         );
         let _ = call4(
             DESTROY_ARR,
             wrturn.pool_a_addr(),
-            rel(W134_THUNK_80A00200),
+            rel(THUNK_80A00200),
             0x0C,
             8,
         );

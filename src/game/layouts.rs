@@ -26292,6 +26292,9 @@ impl DaEnWrturn {
     #[inline] pub fn rotator_addr(&self) -> u32 { self.addr + Self::OFFSET_ROTATOR as u32 }
     pub const OFFSET_HEAP_B: usize = 0x58c;
     #[inline] pub fn heap_b_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_B as u32 }
+    pub const OFFSET_UNK_5A8: usize = 0x5a8;
+    #[inline] pub unsafe fn unk_5a8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5A8) }
+    #[inline] pub unsafe fn set_unk_5a8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5A8, v) }
     pub const OFFSET_MDL_SECOND: usize = 0x5ac;
     #[inline] pub fn mdl_second_addr(&self) -> u32 { self.addr + Self::OFFSET_MDL_SECOND as u32 }
     pub const OFFSET_POOL_A: usize = 0x5f8;
@@ -125016,6 +125019,7 @@ mod tests {
         assert_eq!(DaEnWrturn::OFFSET_SMALL_MDL, 0x544);
         assert_eq!(DaEnWrturn::OFFSET_ROTATOR, 0x584);
         assert_eq!(DaEnWrturn::OFFSET_HEAP_B, 0x58c);
+        assert_eq!(DaEnWrturn::OFFSET_UNK_5A8, 0x5a8);
         assert_eq!(DaEnWrturn::OFFSET_MDL_SECOND, 0x5ac);
         assert_eq!(DaEnWrturn::OFFSET_POOL_A, 0x5f8);
         assert_eq!(DaEnWrturn::OFFSET_POOL_B, 0x658);
