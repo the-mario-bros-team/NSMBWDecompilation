@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B6_ED58`.
@@ -822,7 +823,7 @@ pub unsafe fn da_en_basa_execute_state_group_wait(this: usize) {
         let vtable = basa.eye_model() as usize;
         let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32);
         let vtable = basa.eye_pat() as usize;
-        let _ = call1(platform::read_u32(vtable + 0x14) as usize, (this + DaEnBasa::OFFSET_EYE_PAT) as u32);
+        let _ = call1(platform::read_u32(vtable + vslot::M3D_ANM_TEX_PAT_RUN_INDEXED_HELPER_LOOP) as usize, (this + DaEnBasa::OFFSET_EYE_PAT) as u32);
     }
 
     let state = act.action_state();

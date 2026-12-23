@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl80B2DA38, Tbl80B2DACC};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
@@ -95,7 +96,7 @@ pub unsafe fn da_en_hammer_bros_execute_state_air_attack(this: usize) {
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let branch = call1_ret_f32(
-        platform::read_u32(vtable + 0x2CC) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_HAMMER_BROS_RETURN_THIRTY) as usize,
         this as u32,
     );
     let current = call1_ret_f32(BANM_GET_FRAME, bro.anim_addr());
@@ -121,7 +122,7 @@ pub unsafe fn da_en_hammer_bros_execute_state_air_attack(this: usize) {
 
     let mut clear = false;
     if call1(
-        platform::read_u32(vtable + 0x300) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_HAMMER_BROS_TICK_COUNTER_84C) as usize,
         this as u32,
     ) == 0
     {
@@ -140,25 +141,25 @@ pub unsafe fn da_en_hammer_bros_execute_state_air_attack(this: usize) {
     let state = act.action_state();
     if state == 1 {
         let limit = call1_ret_f32(
-            platform::read_u32(vtable + 0x2C8) as usize,
+            platform::read_u32(vtable + vslot::DA_EN_HAMMER_BROS_RETURN_ONE) as usize,
             this as u32,
         );
         if call1_ret_f32(BANM_GET_FRAME, bro.anim_addr()) >= limit {
             call1(
-                platform::read_u32(vtable + 0x2EC) as usize,
+                platform::read_u32(vtable + vslot::DA_EN_HAMMER_BROS_ATTACH_HAMMER) as usize,
                 this as u32,
             );
             act.set_action_state(2);
         }
     } else if state == 2 {
         let limit = call1_ret_f32(
-            platform::read_u32(vtable + 0x2CC) as usize,
+            platform::read_u32(vtable + vslot::DA_EN_HAMMER_BROS_RETURN_THIRTY) as usize,
             this as u32,
         );
         // observed: the `+0x2CC` result is still in f1 for 0x801690E0.
         if crate::platform::guest_fn!(FANM_CHECK_FRAME, fn(u32, f32) -> u32)(bro.anim_addr(), limit) != 0 {
             call1(
-                platform::read_u32(vtable + 0x2F0) as usize,
+                platform::read_u32(vtable + vslot::DA_EN_HAMMER_BROS_RELEASE_HELD_HAMMER) as usize,
                 this as u32,
             );
         } else {
@@ -170,7 +171,7 @@ pub unsafe fn da_en_hammer_bros_execute_state_air_attack(this: usize) {
             } else {
                 call1(DA_EN_BROS_BASE_CALC_MDL, this as u32);
                 call1(
-                    platform::read_u32(vtable + 0x2E8) as usize,
+                    platform::read_u32(vtable + vslot::DA_EN_HAMMER_BROS_PLACE_HELD_HAMMER) as usize,
                     this as u32,
                 );
             }
@@ -368,7 +369,7 @@ pub unsafe fn da_en_hammer_bros_hit_callback_ice(actor: usize, _unused: u32, col
 
         let own_vtable = fbase.unk_60() as usize;
         call2(
-            platform::read_u32(own_vtable + 0xD4) as usize,
+            platform::read_u32(own_vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             STATE_80358004 as u32,
         );

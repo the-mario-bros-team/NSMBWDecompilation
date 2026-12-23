@@ -804,9 +804,9 @@ pub unsafe fn kazan_rock_on_collision_806b1da0(record: usize, collision: usize) 
     if state == 1 || state == 2 {
         DCc::at(record).set_unk_a1(DCc::at(record).unk_a1() | 2);
         let vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let handled = abi_call1!(platform::read_u32(vtable + 0x3D4) as usize, other);
+        let handled = abi_call1!(platform::read_u32(vtable + vslot::DA_PL_BASE_GET_UNK_1070) as usize, other);
         if handled == 0 {
-            let respond = platform::read_u32(vtable + 0x3F4) as usize;
+            let respond = platform::read_u32(vtable + vslot::DA_PL_BASE_SET_DAMAGE) as usize;
             abi_call3!(respond, other, owner, 0);
         } else {
             platform::in_frame(rel(0x806B_1B10u32), || kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b10(owner as usize));

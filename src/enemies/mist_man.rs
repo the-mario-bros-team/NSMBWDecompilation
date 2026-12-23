@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl8042C1A4, Tbl80B30540, Tbl80B30558, Tbl80B30600, Tbl80B30610};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
@@ -145,7 +146,7 @@ pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
     ]);
     let haze_vtable = mist.haze_fx() as usize;
     call6(
-        platform::read_u32(haze_vtable + 0xA0) as usize,
+        platform::read_u32(haze_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x878) as u32,
         rel(STR_WM_EN_HUHUHAZE) as u32,
         0,
@@ -161,7 +162,7 @@ pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
     ]);
     let float_vtable = mist.float_fx() as usize;
     call6(
-        platform::read_u32(float_vtable + 0xA0) as usize,
+        platform::read_u32(float_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x9A0) as u32,
         rel(STR_WM_EN_HUHUFLOAT) as u32,
         0,
@@ -739,7 +740,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     // `+0x5F8` and the angle block at `+0x100`.
     let vtable = mist.breath_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x628) as u32,
         rel(STR_WM_EN_HUHUBREATH),
         0,
@@ -749,7 +750,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     );
     let vtable = mist.breath_start_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x750) as u32,
         rel(STR_WM_EN_HUHUBREATHSTART),
         0,
@@ -784,7 +785,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     ]);
     let vtable = mist.haze_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x878) as u32,
         rel(STR_WM_EN_HUHUHAZE_2),
         0,
@@ -794,7 +795,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     );
     let vtable = mist.float_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x9A0) as u32,
         rel(STR_WM_EN_HUHUFLOAT_2),
         0,
@@ -971,7 +972,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     haze[2] = ro_f32(F_5500);
     let haze_holder = this + 0x878;
     let haze_vtable = platform::read_u32(haze_holder) as usize;
-    let haze_call = platform::read_u32(haze_vtable + 0xA0) as usize;
+    let haze_call = platform::read_u32(haze_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     call6(
         haze_call,
         haze_holder as u32,
@@ -990,7 +991,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     float[2] = ro_f32(F_5500);
     let float_holder = this + 0x9A0;
     let float_vtable = platform::read_u32(float_holder) as usize;
-    let float_call = platform::read_u32(float_vtable + 0xA0) as usize;
+    let float_call = platform::read_u32(float_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     call6(
         float_call,
         float_holder as u32,
@@ -1010,7 +1011,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     } else if remaining >= 0x19 {
         let holder = this + 0x628;
         let vtable = platform::read_u32(holder) as usize;
-        let slot = platform::read_u32(vtable + 0xA0) as usize;
+        let slot = platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
         call6(
             slot,
             holder as u32,
@@ -1393,7 +1394,7 @@ pub unsafe fn mist_man_fill_death_record_kind_80ac8980(this: usize, other: usize
     ) as u8;
 
     let other_vtable = FBase::at(other).unk_60() as usize;
-    let accessor = platform::read_u32(other_vtable + 0x6C) as usize;
+    let accessor = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let slot = platform::read_u8(call1(accessor, other as u32) as usize);
 
     en.set_death_pending(1);
@@ -1439,7 +1440,7 @@ pub unsafe fn mist_man_fill_death_record_no_kind_80ac8a90(this: usize, other: us
     ) as u8;
 
     let other_vtable = FBase::at(other).unk_60() as usize;
-    let accessor = platform::read_u32(other_vtable + 0x6C) as usize;
+    let accessor = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let slot = platform::read_u8(call1(accessor, other as u32) as usize);
 
     en.set_death_pending(1);

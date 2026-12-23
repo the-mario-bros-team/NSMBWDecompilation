@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl80B2FB10, Tbl80B2FB50, Tbl80B54C00};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
@@ -840,7 +841,7 @@ pub unsafe fn kopone_try_acquire_target_player_80ab1b10(this: usize) -> u32 {
     kopone.aim_dir().set_y(delta[1]);
     kopone.aim_dir().set_z(delta[2]);
     let vtable = platform::read_u32(player + 0x60) as usize;
-    let getter = platform::read_u32(vtable + 0x6C) as usize;
+    let getter = platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let kind = call1(getter, player as u32) as usize;
     kopone.set_target_player(platform::read_u8(kind));
     1

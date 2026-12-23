@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B3_21A8`.
@@ -209,7 +210,7 @@ pub unsafe fn alloc_toge_tekkyu_actor() -> usize {
         // its receiver.
         togezo.set_unk_89c(0x8032_989C);
         let helper_vtable = togezo.unk_89c() as usize;
-        let slot = platform::read_u32(helper_vtable + 0x98) as usize;
+        let slot = platform::read_u32(helper_vtable + vslot::M_EF_LEVEL_ONE_EFFECT_RESET) as usize;
         call1(slot, (base + DaEnTogezo::OFFSET_UNK_89C) as u32);
 
         platform::write_u32(base + VPTR, rel(0x80B6_94BC));

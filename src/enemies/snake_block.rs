@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B3_1A58`.
@@ -350,7 +351,7 @@ pub unsafe fn da_en_snake_block_execute_state_move(this: usize) {
         let state_vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let target = if found == 0 { rel(STATE_SHAKE) } else { rel(STATE_STOP) };
         call2(
-            platform::read_u32(state_vtable + 0xD4) as usize,
+            platform::read_u32(state_vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             target,
         );

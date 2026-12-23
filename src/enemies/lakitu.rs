@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl80B2E304, Tbl80B2EB2C, Tbl80B2EB30};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
@@ -788,7 +789,7 @@ pub unsafe fn da_en_jugem_execute_state_cloud_move(this: usize) {
         // observed: `lwz r12,0x60(r29)` / `lwz r12,0xD4(r12)` / `bctrl` with
         // r3 = this, r4 = 0x80B74038.
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let clip = platform::read_u32(vtable + 0xD4) as usize;
+        let clip = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         let _ = call2(clip, this as u32, rel(STATE_CLOUD_WAIT) as u32);
         return;
     }
@@ -804,7 +805,7 @@ pub unsafe fn da_en_jugem_execute_state_cloud_move(this: usize) {
     if DaPlBase::at(player).unk_1008() != fbase.id() {
         let _ = call1(rel(W156_FN_80A91D10), this as u32);
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let clip = platform::read_u32(vtable + 0xD4) as usize;
+        let clip = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         let _ = call2(clip, this as u32, rel(STATE_CLOUD_WAIT) as u32);
         return;
     }

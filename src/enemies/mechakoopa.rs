@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl8042C1B0, Tbl80B30210, Tbl80B3022C, Tbl80B30280, Tbl80B30318, Tbl80B30340};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
@@ -1133,7 +1134,7 @@ pub unsafe fn mechakoopa_set_death_params_from_other_80ac1bf0(this: usize, holde
     let act = DActor::at(this);
     let variant = act.facing();
     let vtable = platform::read_u32(holder + 0x60) as usize;
-    let accessor = platform::read_u32(vtable + 0x6C) as usize;
+    let accessor = platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let source = call1(accessor, holder as u32) as usize;
     let mode = platform::read_u8(source);
 
@@ -1465,7 +1466,7 @@ pub unsafe fn mechakoopa_enter_carried_state_80ac2370(this: usize, other: usize)
     let mecha = DaEnMechaKoopa::at(this);
     let act = DActor::at(this);
     let vtable = platform::read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
-    let accessor = platform::read_u32(vtable + 0x6C) as usize;
+    let accessor = platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let source = call1(accessor, other as u32) as usize;
     let slot = platform::read_u8(source);
 

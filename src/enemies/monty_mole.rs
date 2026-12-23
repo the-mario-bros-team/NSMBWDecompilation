@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl8042C1A4, Tbl8042C1A8};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
@@ -530,7 +531,7 @@ pub unsafe fn da_en_choropu_execute_state_appear_ready(this: usize) {
             ]);
             let vtable = mole.effect_a() as usize;
             let _ = w129_call_f32_6(
-                platform::read_u32(vtable + 0xA0) as usize,
+                platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
                 height,
                 (this + 0x5E4) as u32,
                 rel(STR_WM_EN_CHOROAPPEAR),
@@ -1431,7 +1432,7 @@ pub unsafe fn monty_mole_spawn_brakesmoke_80a38050(this: usize) {
     let object = mole.effect_b_addr() as usize;
     let vtable = platform::read_u32(object) as usize;
     platform::call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         object as u32,
         rel(STR_WM_EN_BRAKESMOKE) as u32,
         0,

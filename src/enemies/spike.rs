@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B2_D1C8`.
@@ -124,7 +125,7 @@ pub unsafe fn da_en_gabon_execute_state_appear(actor: usize) {
     let fbase = FBase::at(actor);
     let animation_vtable = gabon.tex_pat() as usize;
     call1(
-        platform::read_u32(animation_vtable + 0x14) as usize,
+        platform::read_u32(animation_vtable + vslot::M3D_ANM_TEX_PAT_RUN_INDEXED_HELPER_LOOP) as usize,
         (actor + 0x5C0) as u32,
     );
     let holder_vtable = gabon.body_mdl() as usize;
@@ -226,7 +227,7 @@ pub unsafe fn da_en_gabon_execute_state_move(actor: usize) {
     let fbase = FBase::at(actor);
     let animation_vtable = gabon.tex_pat() as usize;
     call1(
-        platform::read_u32(animation_vtable + 0x14) as usize,
+        platform::read_u32(animation_vtable + vslot::M3D_ANM_TEX_PAT_RUN_INDEXED_HELPER_LOOP) as usize,
         (actor + 0x5C0) as u32,
     );
     let holder_vtable = gabon.body_mdl() as usize;
@@ -368,7 +369,7 @@ pub unsafe fn da_en_gabon_execute_state_move_ed(actor: usize) {
     let fbase = FBase::at(actor);
     let animation_vtable = gabon.tex_pat() as usize;
     call1(
-        platform::read_u32(animation_vtable + 0x14) as usize,
+        platform::read_u32(animation_vtable + vslot::M3D_ANM_TEX_PAT_RUN_INDEXED_HELPER_LOOP) as usize,
         (actor + 0x5C0) as u32,
     );
     let holder_vtable = gabon.body_mdl() as usize;
@@ -560,7 +561,7 @@ pub unsafe fn da_en_gabon_execute_state_attack(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let vtable = gabon.tex_pat() as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x5C0) as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_ANM_TEX_PAT_RUN_INDEXED_HELPER_LOOP) as usize, (this + 0x5C0) as u32);
     let vtable = gabon.body_mdl() as usize;
     call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x544) as u32);
 

@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Tbl80B2FC98};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
@@ -119,7 +120,7 @@ pub unsafe fn da_en_land_barrel_execute_state_air_1st(actor: usize) {
         }
 
         let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+        let switch_state = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         call2(switch_state, actor as u32, rel(STATE_AIR));
     }
 }
@@ -207,7 +208,7 @@ pub unsafe fn da_en_land_barrel_execute_state_air(actor: usize) {
             barrel.set_anim_index(second);
 
             let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-            let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+            let switch_state = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
             call2(switch_state, actor as u32, rel(STATE_MOVE));
         }
     }
@@ -280,7 +281,7 @@ pub unsafe fn da_en_land_barrel_execute_state_move(actor: usize) {
     let animation_done = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if animation_done == 0 {
         let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        let switch_state = platform::read_u32(vtable + 0xD4) as usize;
+        let switch_state = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         call2(switch_state, actor as u32, rel(STATE_AIR));
     } else {
         if grounded == 0 {

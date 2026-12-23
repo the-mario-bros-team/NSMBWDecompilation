@@ -144,3 +144,56 @@ pub const D_EN_JR_CLOWN_BASE_GET_W256B_TBL_RATE_20: usize = 0x2FC; // name infer
 pub const D_EN_JR_CLOWN_BASE_GET_W256B_TBL_FACTOR_0_6: usize = 0x300; // name inferred from the function body // dEnJrClownBase_c
 pub const M3D_MDL_PLAY_BMDL_AND_CALC_BLEND: usize = 0x1C; // name inferred from the function body // m3d::mdl_c
 pub const M3D_SCN_LEAF_REMOVE: usize = 0x10; // m3d::scnLeaf_c
+// dActor_c
+pub const D_ACTOR_GET_PLR_NO_PTR: usize = 0x6C; // name inferred from the function body
+pub const D_ACTOR_RELEASE_CC: usize = 0x98; // name inferred from the function body
+
+// daPlBase_c
+pub const DA_PL_BASE_SET_DAMAGE: usize = 0x3F4;
+
+// daEnHammerBros_c
+pub const DA_EN_HAMMER_BROS_RETURN_ONE: usize = 0x2C8; // name inferred from the function body
+pub const DA_EN_HAMMER_BROS_RETURN_THIRTY: usize = 0x2CC; // name inferred from the function body
+pub const DA_EN_HAMMER_BROS_PLACE_HELD_HAMMER: usize = 0x2E8; // name inferred from the function body
+pub const DA_EN_HAMMER_BROS_ATTACH_HAMMER: usize = 0x2EC; // name inferred from the function body
+pub const DA_EN_HAMMER_BROS_RELEASE_HELD_HAMMER: usize = 0x2F0; // name inferred from the function body
+pub const DA_EN_HAMMER_BROS_TICK_COUNTER_84C: usize = 0x300; // name inferred from the function body
+
+// daEnIceBros_c
+pub const DA_EN_ICE_BROS_RETURN_FRAME_CONSTANT: usize = 0x2CC; // name inferred from the function body
+pub const DA_EN_ICE_BROS_SPAWN_PROFILE_118_AT_HAND: usize = 0x2F0; // name inferred from the function body
+
+// daEnNoko_c
+pub const DA_EN_NOKO_GET_FACING_AND_TABLE_ANGLE: usize = 0x304;
+pub const DA_EN_NOKO_GET_POS: usize = 0x330; // name inferred from the function body
+
+// daEnOP_c
+pub const DA_EN_OP_NOOP_280: usize = 0x280; // name inferred from the function body
+pub const DA_EN_OP_RETURN_ZERO_28C: usize = 0x28C; // name inferred from the function body
+pub const DA_EN_OP_RETURN_ZERO_290: usize = 0x290; // name inferred from the function body
+
+// dEn_c
+pub const D_EN_ARM_BOYO_SCALE: usize = 0x224;
+pub const D_EN_FORWARD_SHARED_STUB_24C: usize = 0x24C; // name inferred from the function body
+
+// daEnHanachan_c
+pub const DA_EN_HANACHAN_FORWARD_TO_STATE_MGR: usize = 0x260; // name inferred from the function body
+
+// dHanaBodyBase_c
+pub const D_HANA_BODY_BASE_LOAD_BIND_ASSETS: usize = 0xC; // name inferred from the function body
+pub const D_HANA_BODY_BASE_ANIM_SPEED_ZERO: usize = 0x14; // name inferred from the function body
+
+// mEf::effect_c
+pub const M_EF_EFFECT_CREATE_EFFECT: usize = 0xA0;
+pub const M_EF_EFFECT_FOLLOW: usize = 0xB0;
+
+// mEf::levelEffect_c
+pub const M_EF_LEVEL_EFFECT_BUILD_RECIPROCAL_PAIR_AND_PUBLISH: usize = 0x7C; // name inferred from the function body
+pub const M_EF_LEVEL_EFFECT_SET_VECTOR_80: usize = 0x74; // name inferred from the function body
+pub const M_EF_LEVEL_EFFECT_CREATE_EFFECT: usize = 0xA0;
+
+// mEf::levelOneEffect_c
+pub const M_EF_LEVEL_ONE_EFFECT_RESET: usize = 0x98;
+
+// m3d::anmTexPat_c
+pub const M3D_ANM_TEX_PAT_RUN_INDEXED_HELPER_LOOP: usize = 0x14; // name inferred from the function body
