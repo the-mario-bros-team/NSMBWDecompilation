@@ -20572,6 +20572,22 @@ impl GuraYukaLink {
     #[inline] pub unsafe fn set_unk_6c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_6C, v) }
 }
 
+/// `guraYukaNode_c`
+#[derive(Clone, Copy)]
+pub struct GuraYukaNode { pub addr: u32 }
+impl GuraYukaNode {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_460: usize = 0x460;
+    #[inline] pub fn unk_460_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_460 as u32 }
+    pub const OFFSET_UNK_4CC: usize = 0x4cc;
+    #[inline] pub fn unk_4cc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_4CC as u32 }
+    pub const OFFSET_UNK_2A78: usize = 0x2a78;
+    #[inline] pub unsafe fn unk_2a78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2A78) }
+    #[inline] pub unsafe fn set_unk_2a78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2A78, v) }
+}
+
 /// `guraYukaRiderList_c`
 #[derive(Clone, Copy)]
 pub struct GuraYukaRiderList { pub addr: u32 }
@@ -55916,6 +55932,13 @@ mod tests {
         assert_eq!(GuraYukaLink::OFFSET_ITEM, 0x4);
         assert_eq!(GuraYukaLink::OFFSET_NEXT, 0xc);
         assert_eq!(GuraYukaLink::OFFSET_UNK_6C, 0x6c);
+    }
+
+    #[test]
+    fn gura_yuka_node_c_layout() {
+        assert_eq!(GuraYukaNode::OFFSET_UNK_460, 0x460);
+        assert_eq!(GuraYukaNode::OFFSET_UNK_4CC, 0x4cc);
+        assert_eq!(GuraYukaNode::OFFSET_UNK_2A78, 0x2a78);
     }
 
     #[test]
