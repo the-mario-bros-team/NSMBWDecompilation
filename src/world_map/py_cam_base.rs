@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCamBase, DaWmPlayer, Rec80c56ec0Slot, SceneA18C};
 
@@ -902,7 +903,7 @@ pub unsafe fn fn_80c56ec0(
     );
 
     if index == Rec80c56ec0Slot::at(slot).unk_194() {
-        platform::write_u8(actor + bit + 0x1B4, 0);
+        WmByteCell::at(actor + DWmPyCamBase::OFFSET_UNK_1B4 + bit).set_value(0);
     }
 
     let flag_ptr = actor + bit + 0x1B4;

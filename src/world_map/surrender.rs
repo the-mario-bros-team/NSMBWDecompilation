@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmSurrender};
 
@@ -216,8 +217,7 @@ pub unsafe fn da_wm_surrender_create_model(actor: usize) {
         );
         // observed: 0x807D02D8 = 1, 0x807D02DC = 0 - the first slot starts
         // enabled, the second disabled.
-        platform::write_u8(
-            actor + 0x21C + slot * 0x38,
+        WmByteCell::at(actor + DaWmSurrender::OFFSET_UNK_21C + slot * 0x38).set_value(
             platform::read_u32(crate::platform::rel(0x807D_02D8) + slot * 4) as u8,
         );
         call_f32_u32(

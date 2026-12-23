@@ -10,6 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmHalfCell;
 use crate::game::layouts::{ActorProf284, DBaseActor, DCsSeqMng, DWmDemoActor, DaWmPlayer, DaWmSubPlayer, FBase, Rec8077b450Manager, Rec8077b450Primary, Rec8077b450Sub, Rec8077c670Screen, Rec8077cd80Offset, Rec8077cd80Target, Rec8077ced0Record, Rec8077dc80Owner, Rec8077dc80This, Rec8077dc80Vertex, Rec8077e410Record, Rec8077ede0Target, Rec8077f4a0Spawned, Rec807807e0Model, Rec80780f50Slot, Rec807816b0Ctx, RecDaWmSubPlayerGetAheadPlayerNode, RecDaWmSubPlayerGetDistanceToAheadPlayerOther, RecDaWmSubPlayerGetPlayerOrderNode, SceneA18C, WmSubPlayerUnk1cc, WmSubPlayerUnk1ccUnk4, WmSubPlayerUnk294};
 use super::engine::*;
 
@@ -3180,8 +3181,7 @@ pub unsafe fn fn_80781d10(this: usize, arg: usize) {
     let transform = ptr_at(0x8042_A1A0);
     // observed: three `lha`/`sth` pairs - the bits are copied unchanged.
     for i in 0..3usize {
-        platform::write_u16(
-            this + 0x1E4 + 2 * i,
+        WmHalfCell::at(this + DaWmSubPlayer::OFFSET_UNK_1E4 + 2 * i).set_value(
             platform::read_u16(transform + 0x100 + 2 * i),
         );
     }

@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmIntCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmIbara, Rec80790280ClipObject};
 use super::engine::*;
 
@@ -123,7 +125,7 @@ pub unsafe fn fn_807900b0(this: usize) {
             0,
             0
         );
-        platform::write_u32(this + 0x21C + slot * 4, handle);
+        WmWordCell::at(this + DaWmIbara::OFFSET_UNK_21C + slot * 4).set_value(handle);
         slot += 1;
     }
 }
@@ -152,9 +154,9 @@ pub unsafe fn fn_807900b0(this: usize) {
 pub unsafe fn fn_80790160(this: usize) {
     let mut slot = 0usize;
     while slot < 0x11 {
-        if platform::read_i32(this + 0x21C + slot * 4) >= 0 {
-            abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), platform::read_u32(this + 0x21C + slot * 4));
-            platform::write_u32(this + 0x21C + slot * 4, 0xFFFF_FFFF);
+        if WmIntCell::at(this + DaWmIbara::OFFSET_UNK_21C + slot * 4).value() >= 0 {
+            abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), WmWordCell::at(this + DaWmIbara::OFFSET_UNK_21C + slot * 4).value());
+            WmWordCell::at(this + DaWmIbara::OFFSET_UNK_21C + slot * 4).set_value(0xFFFF_FFFF);
         }
         slot += 1;
     }
@@ -195,11 +197,11 @@ pub unsafe fn fn_807901e0(this: usize) {
     while slot < 0x15 {
         let name = platform::read_u32(crate::platform::rel(0x8081_ABA0) + slot * 4);
         if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8081_AB94u32)) == 0 {
-            platform::write_u32(this + 0x260 + slot * 4, 0xFFFF_FFFF);
+            WmWordCell::at(this + DaWmIbara::OFFSET_UNK_260 + slot * 4).set_value(0xFFFF_FFFF);
         } else {
             let mut request = crate::platform::GuestLocal::new( [abi_call1!(BMDL_GET_RES_MDL, this + 0x1A4)]);
             let handle = abi_call2!(M3D_GET_NODE_ID, request.as_mut_ptr() as u32, name);
-            platform::write_u32(this + 0x260 + slot * 4, handle);
+            WmWordCell::at(this + DaWmIbara::OFFSET_UNK_260 + slot * 4).set_value(handle);
         }
         slot += 1;
     }
@@ -699,7 +701,7 @@ pub unsafe fn fn_80790280(this: usize) {
     let collision = platform::read_u32(0x8042_A284) as usize;
 
     for index in 0..0x15usize {
-        let clip_id = platform::read_i32(this + 0x260 + index * 4);
+        let clip_id = WmIntCell::at(this + DaWmIbara::OFFSET_UNK_260 + index * 4).value();
         if clip_id < 0 {
             break;
         }

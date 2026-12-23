@@ -65,6 +65,20 @@
       "name": "unk_218"
     },
     {
+      "offset": 540,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_21c",
+      "note": "array; elements are read through WmWordCell"
+    },
+    {
+      "offset": 608,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_260",
+      "note": "array; elements are read through WmWordCell"
+    },
+    {
       "offset": 692,
       "size": 4,
       "type": "f32",

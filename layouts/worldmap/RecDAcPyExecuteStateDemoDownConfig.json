@@ -1,0 +1,11 @@
+{
+  "name": "RecDAcPyExecuteStateDemoDownConfig",
+  "fields": [
+    {
+      "offset": 121,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_79"
+    }
+  ]
+}

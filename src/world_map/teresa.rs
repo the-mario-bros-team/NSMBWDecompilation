@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmTeresa, FBase, Rec807836f0State, RetResMdlGetResNode8023b300, WmTeresaUnk430, WmTeresaUnk434};
 use super::engine::*;
 
@@ -797,7 +798,7 @@ pub unsafe fn da_wm_teresa_create_model(this: usize) {
                 this + 0x190,
                 0u32
             );
-            platform::write_u8(this + 0x2A4 + i * 0x38, index as u8);
+            WmByteCell::at(this + DaWmTeresa::OFFSET_UNK_2A4 + i * 0x38).set_value(index as u8);
             call_f32_u32(BANM_SET_RATE, 1.0, (this + 0x270 + i * 0x38) as u32);
         }
 

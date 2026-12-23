@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, Rec80768350Slot, Rec807683a0Slot, Rec807683c0Slot, Rec80768470Actor, Rec80768680Candidate, WmAnmChr};
 use super::engine::*;
 
@@ -307,7 +308,7 @@ pub unsafe fn fn_80768010(actor: usize) {
             position.as_mut_ptr() as u32,
             0
         );
-        platform::write_u32(actor + 0x214 + index as usize * 4, handle);
+        WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).set_value(handle);
     }
 }
 
@@ -555,7 +556,7 @@ pub unsafe fn fn_80768350(actor: usize, index: i32) -> u32 {
     if index < 0 {
         return 1;
     }
-    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
+    let slot = WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).value() as usize;
     if Rec80768350Slot::at(slot).unk_1b0() == 2 && Rec80768350Slot::at(slot).unk_1f9() != 0 {
         1
     } else {
@@ -589,7 +590,7 @@ pub unsafe fn fn_807683a0(actor: usize, index: i32) {
     if index < 0 {
         return;
     }
-    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
+    let slot = WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).value() as usize;
     Rec807683a0Slot::at(slot).set_unk_204(1);
 }
 
@@ -620,7 +621,7 @@ pub unsafe fn fn_807683c0(actor: usize, index: i32, value: u8) {
     if index < 0 {
         return;
     }
-    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
+    let slot = WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).value() as usize;
     Rec807683c0Slot::at(slot).set_unk_1f8(value);
 }
 

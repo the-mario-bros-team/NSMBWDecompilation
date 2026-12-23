@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{ActorProf284, DBaseActor, DaWmKoopaJr, DaWmPlayer};
 use super::engine::*;
 
@@ -668,8 +669,7 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
             0
         );
         // observed: the six bytes at 0x807CF1A0 are all zero.
-        platform::write_u8(
-            this + 0x21C + slot * 0x38,
+        WmByteCell::at(this + DaWmKoopaJr::OFFSET_UNK_21C + slot * 0x38).set_value(
             platform::read_u8(crate::platform::rel(0x807C_F1A0) + slot),
         );
         // observed: 0x807CF230 is 0.0f.

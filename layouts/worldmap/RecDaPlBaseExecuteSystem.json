@@ -1,0 +1,17 @@
+{
+  "name": "RecDaPlBaseExecuteSystem",
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    }
+  ]
+}

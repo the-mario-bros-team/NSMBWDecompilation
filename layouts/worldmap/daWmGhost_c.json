@@ -17,6 +17,13 @@
       "name": "unk_1dc"
     },
     {
+      "offset": 488,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_1e8",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
       "offset": 976,
       "size": 1,
       "type": "u8",

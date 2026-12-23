@@ -1,0 +1,11 @@
+{
+  "name": "RecDaPlBaseExecuteStateDemoOutDokanRollCircle",
+  "fields": [
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bc"
+    }
+  ]
+}

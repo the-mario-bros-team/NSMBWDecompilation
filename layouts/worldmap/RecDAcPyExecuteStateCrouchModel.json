@@ -1,0 +1,11 @@
+{
+  "name": "RecDAcPyExecuteStateCrouchModel",
+  "fields": [
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_154"
+    }
+  ]
+}

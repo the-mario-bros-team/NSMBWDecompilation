@@ -18,22 +18,24 @@ are still `unk_<offset>`.
 
 ## Next
 
-1. Indexed members: array elements such as `this + base + i * stride` are
-   still raw (about 160 on a function's own object in `src/world_map/`, more
-   through other pointers). They need array fields in the layouts.
-2. `src/game/worldmap.rs`: functions with no address in the symbol table
-   (`wm_*`, `w<n>_*` and similar helpers) and functions next to player classes
-   were not touched; `dAcPy_c` / `daPlBase_c` belong to the player session.
-3. Unnamed functions: rows were added only where a vtable slot or the body
+1. Computed addresses through pointers other than the function's own object
+   (about 350 in `src/world_map/`, 50 in `worldmap.rs`): not yet sorted into
+   object arrays (which need array fields) and data tables (which stay raw).
+2. About 80 `pointer + constant` accesses in `worldmap.rs` and 57 in
+   `src/world_map/`, mostly templates, work buffers and vectors.
+3. Fields whose width differs from the existing layout: about 30 in
+   `worldmap.rs` (`+0x100..0x104`, `+0x42C`, `+0x42E`, `+0x1034`, `+0x14B8`
+   and others) and some `dInfo_c` bytes. The layout owner has to settle them.
+4. Unnamed functions: rows were added only where a vtable slot or the body
    proves the name. The rest stay `fn_<address>`.
 
 Raw on purpose: global words, data tables, vtable loads, stack and caller
-buffers, vectors passed by pointer, and fields whose width differs from an
-existing layout (for example `dInfo_c` bytes and eight `daYoshi_c` accesses).
+buffers, vectors passed by pointer, and helpers whose offset comes from the
+caller.
 
-Views named `Obj<address>`, `<Owner>Unk<offset>`, `ActorProf<n>`, `Ret<callee>`
-and `Rec<function><variable>` claim no class; all their fields are
-`unk_<offset>`.
+`worldmap.rs` is this system's as of round 12, player functions included.
+Views named `Obj<address>`, `<Owner>Unk<offset>`, `ActorProf<n>`, `Ret<callee>`,
+`Rec<function><variable>` and `Wm*Cell` claim no class.
 
 ## Raw accesses still in `src/world_map/`
 

@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmPakkunHead, FBase};
 use super::engine::*;
 
@@ -221,8 +222,7 @@ pub unsafe fn da_wm_pakkun_head_create_model(this: usize) {
             pakkun_head.heap_allocator_addr(),
             0
         );
-        platform::write_u8(
-            this + 0x260 + index * 0x38,
+        WmByteCell::at(this + DaWmPakkunHead::OFFSET_UNK_260 + index * 0x38).set_value(
             platform::read_u32(crate::platform::rel(0x807D_004C) + index * 4) as u8,
         );
         call_f32_u32(

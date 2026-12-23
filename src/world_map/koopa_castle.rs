@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmKoopaCastle, FBase, Rec80791ce0Actor, RecDaWmKoopaCastleCtorObject};
 use super::engine::*;
 
@@ -183,8 +184,7 @@ pub unsafe fn da_wm_koopa_castle_create_model(this: usize) {
             this + 0x18C,
             0
         );
-        platform::write_u8(
-            this + 0x1EC + index * 0x38,
+        WmByteCell::at(this + DaWmKoopaCastle::OFFSET_UNK_1EC + index * 0x38).set_value(
             platform::read_u32(crate::platform::rel(0x807C_FE70) + index * 4) as u8,
         );
         call_f32_u32(

@@ -1,0 +1,29 @@
+{
+  "name": "RecDAcPySetEatSpitOutOther",
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10c"
+    },
+    {
+      "offset": 840,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_348"
+    }
+  ]
+}

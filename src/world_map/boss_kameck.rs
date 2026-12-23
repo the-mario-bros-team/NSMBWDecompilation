@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DWmDemoActor, DaWmBossKameck, Rec8078a8f0P};
 use super::engine::*;
 
@@ -136,8 +137,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 this + 0x184,
                 0,
             );
-            platform::write_u8(
-                this + 0x480 + i * 0x38,
+            WmByteCell::at(this + DaWmBossKameck::OFFSET_UNK_480 + i * 0x38).set_value(
                 platform::read_u32(crate::platform::rel(0x807C_FB68) + i * 4) as u8,
             );
             call_f32_u32(FANM_SET_FRAME, 0.0, entry as u32);
@@ -182,7 +182,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 this + 0x184,
                 0,
             );
-            platform::write_u8(this + 0x4F0 + i * 0x38, 1);
+            WmByteCell::at(this + DaWmBossKameck::OFFSET_UNK_4F0 + i * 0x38).set_value(1);
             call_f32_u32(FANM_SET_FRAME, 0.0, target as u32);
             call_f32_u32(BANM_SET_RATE, 0.0, target as u32);
         }
@@ -203,7 +203,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 this + 0x184,
                 0,
             );
-            platform::write_u8(this + 0x598 + i * 0x38, 1);
+            WmByteCell::at(this + DaWmBossKameck::OFFSET_UNK_598 + i * 0x38).set_value(1);
             call_f32_u32(FANM_SET_FRAME, 0.0, target as u32);
             call_f32_u32(BANM_SET_RATE, 0.0, target as u32);
         }

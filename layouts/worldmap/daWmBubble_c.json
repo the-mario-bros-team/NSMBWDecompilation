@@ -78,6 +78,13 @@
       "name": "unk_3b4"
     },
     {
+      "offset": 964,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_3c4",
+      "note": "array; elements are read through WmFloatCell"
+    },
+    {
       "offset": 2192,
       "size": 4,
       "type": "i32",

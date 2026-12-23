@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::WmWordCell;
 use super::engine::*;
 use crate::game::layouts::{DWmKameckDemoCamera, Rec80c512f0Slot, Rec80c51520Slot, Rec80c516e0Slot, WmKameckDemoCameraUnk8};
 
@@ -48,7 +49,7 @@ pub unsafe fn fn_80c50b10(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, crate::platform::rel(0x80C6_C474));
         for index in 0..2 {
-            let owner = platform::read_u32(this + 0x0C + index * 4) as usize;
+            let owner = WmWordCell::at(this + DWmKameckDemoCamera::OFFSET_UNK_C + index * 4).value() as usize;
             if owner != 0 {
                 platform::call2(0x8010_6200, owner as u32, 1);
             }
@@ -188,7 +189,7 @@ pub unsafe fn fn_80c51460(this: usize) {
         platform::in_frame(crate::platform::rel(0x80C5_16E0u32), || fn_80c516e0(
             this,
             index as u32,
-            platform::read_u32(this + 0x0C + index * 4),
+            WmWordCell::at(this + DWmKameckDemoCamera::OFFSET_UNK_C + index * 4).value(),
         ));
         index += 1;
     }
