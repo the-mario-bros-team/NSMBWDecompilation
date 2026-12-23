@@ -1,11 +1,19 @@
-//! `dWmPyCamBase_c`: 18 functions.
+//! `dWmPyCamBase_c`: the shared base of the player-following map cameras, 18
+//! functions.
 //!
-//! Moved from `src/game/bosses.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80c55db0`] (its first function). The fields are typed by the
+//! [`DWmPyCamBase`] view of guest memory
+//! (`layouts/worldmap/dWmPyCamBase_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved here by the file layout pass (docs/LAYOUT.md); helpers shared with the
+//! old files are `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use super::engine::*;
+use crate::game::layouts::{DWmPyCamBase};
 
 
 /// Constructs an effect/interval object in caller-provided storage.
@@ -42,40 +50,41 @@ use crate::game::bosses::*;
 /// medium - all stores are literal; the interval helper `0x80C508F0` is
 /// untranslated, so its five-argument prototype is taken from the export.
 pub unsafe fn fn_80c55db0(this: usize, owner: u32) -> usize {
+    let cam = DWmPyCamBase::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x80C5_932C));
-    platform::write_u32(this + 0x04, crate::platform::rel(0x80C6_C820));
-    platform::write_u32(this + 0x08, owner);
-    platform::write_f32(this + 0x0C, zero);
-    platform::write_f32(this + 0x10, zero);
-    platform::write_f32(this + 0x14, zero);
-    platform::write_f32(this + 0x24, zero);
-    platform::write_f32(this + 0x28, zero);
-    platform::write_f32(this + 0x2C, zero);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0x74, 0);
-    platform::write_u32(this + 0x78, 0);
+    cam.set_unk_4(crate::platform::rel(0x80C6_C820));
+    cam.set_unk_8(owner);
+    cam.set_unk_c(zero);
+    cam.set_unk_10(zero);
+    cam.set_unk_14(zero);
+    cam.set_unk_24(zero);
+    cam.set_unk_28(zero);
+    cam.set_unk_2c(zero);
+    cam.set_unk_70(0);
+    cam.set_unk_74(0);
+    cam.set_unk_78(0);
     fn_80c508a0(this + 0x7C);
 
-    platform::write_f32(this + 0xB8, zero);
-    platform::write_f32(this + 0xBC, zero);
-    platform::write_f32(this + 0xC0, zero);
-    platform::write_f32(this + 0xC4, zero);
-    platform::write_f32(this + 0xC8, zero);
-    platform::write_f32(this + 0xCC, zero);
+    cam.set_unk_b8(zero);
+    cam.set_unk_bc(zero);
+    cam.set_unk_c0(zero);
+    cam.set_unk_c4(zero);
+    cam.set_unk_c8(zero);
+    cam.set_unk_cc(zero);
     fn_80c508a0(this + 0xD0);
 
-    platform::write_f32(this + 0x118, zero);
-    platform::write_f32(this + 0x11C, zero);
-    platform::write_f32(this + 0x120, zero);
-    platform::write_f32(this + 0x124, zero);
+    cam.set_unk_118(zero);
+    cam.set_unk_11c(zero);
+    cam.set_unk_120(zero);
+    cam.set_unk_124(zero);
     fn_80c508a0(this + 0x154);
 
     // 0x80C59330 holds the IEEE-754 bits of 9999.0; the export stores the
     // word unchanged.
-    platform::write_u32(this + 0x190, platform::read_u32(crate::platform::rel(0x80C5_9330)));
+    cam.set_unk_190(f32::from_bits(platform::read_u32(crate::platform::rel(0x80C5_9330))));
 
     platform::call5(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         (this + 0x1BC) as u32,
         crate::platform::rel(0x80C0_4C70),
         crate::platform::rel(0x80C0_0200usize) as u32,
@@ -83,7 +92,7 @@ pub unsafe fn fn_80c55db0(this: usize, owner: u32) -> usize {
         8,
     );
     platform::call5(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         (this + 0x21C) as u32,
         crate::platform::rel(0x80C0_4C70),
         crate::platform::rel(0x80C0_0200usize) as u32,
@@ -105,7 +114,7 @@ pub unsafe fn fn_80c55db0(this: usize, owner: u32) -> usize {
         platform::read_f32(crate::platform::rel(0x80C5_9340)) as f64,
         platform::read_f32(crate::platform::rel(0x80C5_933C)) as f64,
         platform::read_f32(crate::platform::rel(0x80C5_932C)) as f64,
-        (this + 0xD0) as u32,
+        cam.camera_move_2().addr(),
     );
     this
 }
@@ -184,42 +193,43 @@ pub unsafe fn fn_80c55f30(this: usize, free_it: i32) -> usize {
 /// The export also writes a second, unread local vector in each branch; those
 /// dead stack stores are omitted.
 pub unsafe fn fn_80c56720(actor: usize) {
+    let cam = DWmPyCamBase::at(actor);
     let zero = platform::read_f32(crate::platform::rel(0x80C5_932C)); // 0.0
     let negative = platform::read_f32(crate::platform::rel(0x80C5_9350)); // -300.0
     let mut direction = crate::platform::GuestLocal::new( [0u32; 3]);
 
-    if platform::read_u32(actor + 0x70) & 2 == 0 {
-        direction[0] = (zero - platform::read_f32(actor + 0x160)).to_bits();
-        platform::write_f32(actor + 0x154, zero);
-        direction[1] = (zero - platform::read_f32(actor + 0x164)).to_bits();
-        direction[2] = (zero - platform::read_f32(actor + 0x168)).to_bits();
-        platform::write_f32(actor + 0x158, zero);
-        platform::write_f32(actor + 0x15C, zero);
-        platform::write_u8(actor + 0x17C, 1);
+    if cam.unk_70() & 2 == 0 {
+        direction[0] = (zero - cam.unk_160()).to_bits();
+        cam.set_unk_154(zero);
+        direction[1] = (zero - cam.unk_164()).to_bits();
+        direction[2] = (zero - cam.unk_168()).to_bits();
+        cam.set_unk_158(zero);
+        cam.set_unk_15c(zero);
+        cam.set_unk_17c(1);
     } else {
-        direction[2] = (negative - platform::read_f32(actor + 0x168)).to_bits();
-        platform::write_f32(actor + 0x154, zero);
-        direction[1] = (zero - platform::read_f32(actor + 0x164)).to_bits();
-        direction[0] = (zero - platform::read_f32(actor + 0x160)).to_bits();
-        platform::write_f32(actor + 0x158, zero);
-        platform::write_f32(actor + 0x15C, negative);
-        platform::write_u8(actor + 0x17C, 1);
+        direction[2] = (negative - cam.unk_168()).to_bits();
+        cam.set_unk_154(zero);
+        direction[1] = (zero - cam.unk_164()).to_bits();
+        direction[0] = (zero - cam.unk_160()).to_bits();
+        cam.set_unk_158(zero);
+        cam.set_unk_15c(negative);
+        cam.set_unk_17c(1);
     }
 
     let angle = call_f32_1(0x801C_14C0, direction.as_ptr() as u32);
-    platform::write_f32(actor + 0x178, angle);
+    cam.set_unk_178(angle);
 
     platform::in_frame(crate::platform::rel(0x80C5_09B0u32), || fn_80c509b0(actor + 0x154));
     platform::call3(
         crate::platform::rel(0x80C5_6240),
         actor as u32,
         2,
-        platform::read_u8(actor + 0x17C) as u32,
+        cam.unk_17c() as u32,
     );
 
-    platform::write_f32(actor + 0x0C, platform::read_f32(actor + 0x0C) + platform::read_f32(actor + 0x160));
-    platform::write_f32(actor + 0x10, platform::read_f32(actor + 0x10) + platform::read_f32(actor + 0x164));
-    platform::write_f32(actor + 0x14, platform::read_f32(actor + 0x14) + platform::read_f32(actor + 0x168));
+    cam.set_unk_c(cam.unk_c() + cam.unk_160());
+    cam.set_unk_10(cam.unk_10() + cam.unk_164());
+    cam.set_unk_14(cam.unk_14() + cam.unk_168());
 }
 
 /// Integrates velocity and drift into the actor position.
@@ -244,27 +254,19 @@ pub unsafe fn fn_80c56720(actor: usize) {
 /// # Confidence
 /// high - the three sums and both calls are literal.
 pub unsafe fn fn_80c56870(actor: usize) {
+    let cam = DWmPyCamBase::at(actor);
     platform::call3(
         crate::platform::rel(0x80C5_6240),
         actor as u32,
         4,
-        platform::read_u8(actor + 0xF8) as u32,
+        cam.camera_move_2().unk_28() as u32,
     );
     platform::in_frame(crate::platform::rel(0x80C5_09B0u32), || fn_80c509b0(actor + 0xD0));
 
     // observed: `+0xE8 + +0xC4` (and siblings) first, then added to the position.
-    platform::write_f32(
-        actor + 0x24,
-        platform::read_f32(actor + 0x24) + (platform::read_f32(actor + 0xE8) + platform::read_f32(actor + 0xC4)),
-    );
-    platform::write_f32(
-        actor + 0x28,
-        platform::read_f32(actor + 0x28) + (platform::read_f32(actor + 0xEC) + platform::read_f32(actor + 0xC8)),
-    );
-    platform::write_f32(
-        actor + 0x2C,
-        platform::read_f32(actor + 0x2C) + (platform::read_f32(actor + 0xF0) + platform::read_f32(actor + 0xCC)),
-    );
+    cam.set_unk_24(cam.unk_24() + (cam.camera_move_2().unk_18() + cam.unk_c4()));
+    cam.set_unk_28(cam.unk_28() + (cam.camera_move_2().unk_1c() + cam.unk_c8()));
+    cam.set_unk_2c(cam.unk_2c() + (cam.camera_move_2().unk_20() + cam.unk_cc()));
 }
 
 /// Runs the three callbacks selected by flag `0x10` of `+0x78`.
@@ -289,8 +291,9 @@ pub unsafe fn fn_80c56870(actor: usize) {
 /// medium - the guard and the three slots are literal; the no-argument slot
 /// follows the receiver convention.
 pub unsafe fn fn_80c560b0(actor: usize) {
-    if (platform::read_u32(actor + 0x78) & 0x10) != 0
-        && (platform::read_u32(actor + 0x70) & 0x40) == 0
+    let cam = DWmPyCamBase::at(actor);
+    if (cam.unk_78() & 0x10) != 0
+        && (cam.unk_70() & 0x40) == 0
     {
         vcall1(actor + 4, 0x64, actor as u32);
         vcall1(actor + 4, 0x44, actor as u32);
@@ -323,17 +326,18 @@ pub unsafe fn fn_80c560b0(actor: usize) {
 /// # Confidence
 /// high - the comma expression, the gate and the masked store are literal.
 pub unsafe fn fn_80c561e0(actor: usize, flag: u32, enable: i32) {
+    let cam = DWmPyCamBase::at(actor);
     if flag == 1 {
-        platform::write_u32(actor + 0x150, 0);
-        if (platform::read_u32(actor + 0x70) & 1) == 0 && enable == 1 {
-            platform::write_u32(actor + 0x150, 1);
+        cam.set_unk_150((0) as i32);
+        if (cam.unk_70() & 1) == 0 && enable == 1 {
+            cam.set_unk_150((1) as i32);
         }
     }
 
     if enable != 0 {
-        platform::write_u32(actor + 0x70, platform::read_u32(actor + 0x70) | flag);
+        cam.set_unk_70(cam.unk_70() | flag);
     } else {
-        platform::write_u32(actor + 0x70, platform::read_u32(actor + 0x70) & !flag);
+        cam.set_unk_70(cam.unk_70() & !flag);
     }
 }
 
@@ -362,17 +366,18 @@ pub unsafe fn fn_80c561e0(actor: usize, flag: u32, enable: i32) {
 /// high - the bit masks, the `countLeadingZeros` expression and both slots are
 /// literal.
 pub unsafe fn fn_80c562a0(actor: usize) {
-    let flags = platform::read_u32(actor + 0x70);
+    let cam = DWmPyCamBase::at(actor);
+    let flags = cam.unk_70();
     if (flags & 1) != 0 || (flags & 0x80) != 0 {
-        if platform::read_i32(actor + 0x150) == 0 {
+        if cam.unk_150() == 0 {
             let index = (flags & 0x80).leading_zeros() >> 5;
             vcall2(actor + 4, 0x48, actor as u32, index);
         } else {
-            platform::write_i32(actor + 0x150, platform::read_i32(actor + 0x150) - 1);
+            cam.set_unk_150(cam.unk_150() - 1);
         }
     }
 
-    if (platform::read_u32(actor + 0x70) & 0x10) != 0 {
+    if (cam.unk_70() & 0x10) != 0 {
         vcall1(actor + 4, 0x4C, actor as u32);
     }
 }
@@ -402,30 +407,22 @@ pub unsafe fn fn_80c562a0(actor: usize) {
 /// # Confidence
 /// high - the blend weights and the three copies are literal.
 pub unsafe fn fn_80c56950(actor: usize) {
-    if (platform::read_u32(actor + 0x78) & 0x20) != 0 {
+    let cam = DWmPyCamBase::at(actor);
+    if (cam.unk_78() & 0x20) != 0 {
         let blend = platform::read_f32(crate::platform::rel(0x80C5_9374)); // 0.2
         let keep = platform::read_f32(crate::platform::rel(0x80C5_933C)) - blend; // 1.0 - 0.2
-        let old_x = platform::read_f32(actor + 0xC);
-        let old_y = platform::read_f32(actor + 0x10);
-        let old_z = platform::read_f32(actor + 0x14);
+        let old_x = cam.unk_c();
+        let old_y = cam.unk_10();
+        let old_z = cam.unk_14();
 
-        platform::write_f32(
-            actor + 0xC,
-            platform::read_f32(actor + 0x30) * keep + old_x * blend,
-        );
-        platform::write_f32(
-            actor + 0x10,
-            platform::read_f32(actor + 0x34) * keep + old_y * blend,
-        );
-        platform::write_f32(
-            actor + 0x14,
-            platform::read_f32(actor + 0x38) * keep + old_z * blend,
-        );
+        cam.set_unk_c(cam.unk_30() * keep + old_x * blend);
+        cam.set_unk_10(cam.unk_34() * keep + old_y * blend);
+        cam.set_unk_14(cam.unk_38() * keep + old_z * blend);
     }
 
-    platform::write_u32(actor + 0x30, platform::read_u32(actor + 0xC));
-    platform::write_u32(actor + 0x34, platform::read_u32(actor + 0x10));
-    platform::write_u32(actor + 0x38, platform::read_u32(actor + 0x14));
+    cam.set_unk_30(cam.unk_c());
+    cam.set_unk_34(cam.unk_10());
+    cam.set_unk_38(cam.unk_14());
 }
 
 /// Maps a single input bit to its flag mask.
@@ -503,6 +500,7 @@ pub unsafe fn fn_80c56b20(_unused: u32, mask: u32) -> u32 {
 /// medium - the branch tree and formula are literal; the vector helpers are
 /// kept by address because their exact names are unknown.
 pub unsafe fn fn_80c56390(actor: usize) -> f64 {
+    let cam = DWmPyCamBase::at(actor);
     let manager = platform::read_u32(0x8042_A1A0) as usize;
     let stage = platform::read_u32(0x8042_A1AC) as usize;
 
@@ -510,7 +508,7 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
     let mut second: [f32; 3];
 
     let query = platform::call1(crate::platform::rel(0x807A_7F80), stage as u32);
-    if query == 0 || platform::call1(0x8010_15E0, stage as u32) == 0x44 {
+    if query == 0 || platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, stage as u32) == 0x44 {
         if platform::read_i32(manager + 0x22C) == platform::read_i32(manager + 0x230) {
             return platform::read_f32(crate::platform::rel(0x80C5_932C)) as f64; // 0.0
         }
@@ -546,8 +544,8 @@ pub unsafe fn fn_80c56390(actor: usize) -> f64 {
             platform::read_f32(manager + 0x200),
             platform::read_f32(manager + 0x204),
         ];
-        if platform::read_f32(crate::platform::rel(0x80C5_9330)) != platform::read_f32(actor + 0x190) {
-            second[1] = first[1] + platform::read_f32(actor + 0x190);
+        if platform::read_f32(crate::platform::rel(0x80C5_9330)) != cam.unk_190() {
+            second[1] = first[1] + cam.unk_190();
         }
     }
 
@@ -773,10 +771,11 @@ pub unsafe fn fn_80c56e00(base: usize) {
 /// # Confidence
 /// high - the mask algebra is literal.
 pub unsafe fn fn_80c56240(this: usize, flag: u32, enable: i32) {
+    let cam = DWmPyCamBase::at(this);
     if enable != 0 {
-        platform::write_u32(this + 0x74, platform::read_u32(this + 0x74) | flag);
+        cam.set_unk_74(cam.unk_74() | flag);
     } else {
-        platform::write_u32(this + 0x74, platform::read_u32(this + 0x74) & !flag);
+        cam.set_unk_74(cam.unk_74() & !flag);
     }
 }
 
@@ -801,10 +800,11 @@ pub unsafe fn fn_80c56240(this: usize, flag: u32, enable: i32) {
 /// # Confidence
 /// high - the mask algebra is literal.
 pub unsafe fn fn_80c56270(this: usize, flag: u32, enable: i32) {
+    let cam = DWmPyCamBase::at(this);
     if enable != 0 {
-        platform::write_u32(this + 0x78, platform::read_u32(this + 0x78) | flag);
+        cam.set_unk_78(cam.unk_78() | flag);
     } else {
-        platform::write_u32(this + 0x78, platform::read_u32(this + 0x78) & !flag);
+        cam.set_unk_78(cam.unk_78() & !flag);
     }
 }
 
@@ -830,12 +830,13 @@ pub unsafe fn fn_80c56270(this: usize, flag: u32, enable: i32) {
 /// # Confidence
 /// high - the two masks and the three copies are literal.
 pub unsafe fn fn_80c56910(this: usize) {
-    if (platform::read_u32(this + 0x70) & 4) != 0 {
-        platform::write_u32(this + 0x0C, platform::read_u32(this + 0x18));
+    let cam = DWmPyCamBase::at(this);
+    if (cam.unk_70() & 4) != 0 {
+        cam.set_unk_c(f32::from_bits(cam.unk_18()));
     }
-    if (platform::read_u32(this + 0x70) & 8) != 0 {
-        platform::write_u32(this + 0x14, platform::read_u32(this + 0x20));
-        platform::write_u32(this + 0x10, platform::read_u32(this + 0x1C));
+    if (cam.unk_70() & 8) != 0 {
+        cam.set_unk_14(f32::from_bits(cam.unk_20()));
+        cam.set_unk_10(f32::from_bits(cam.unk_1c()));
     }
 }
 
@@ -891,7 +892,7 @@ pub unsafe fn fn_80c56ec0(
     let row = table + 0x0C;
     let row_base = platform::read_u32(row) as usize;
     let mut tile = platform::call2(
-        0x8010_02C0,
+        DA_WM_MAP_GET_INDEX,
         world as u32,
         (row_base + index as usize * 5) as u32,
     );
@@ -909,8 +910,8 @@ pub unsafe fn fn_80c56ec0(
             let mut next = index + 1;
             while next < platform::read_i32(table + 0x10) {
                 let next_row = row_base + next as usize * 5;
-                if platform::call1(0x800F_9970, next_row as u32) != 1 {
-                    tile = platform::call2(0x8010_02C0, world as u32, next_row as u32);
+                if platform::call1(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, next_row as u32) != 1 {
+                    tile = platform::call2(DA_WM_MAP_GET_INDEX, world as u32, next_row as u32);
                     let world_base = world
                         + platform::read_u32(world + 0x338C)
                             .wrapping_mul(0x16518) as usize
