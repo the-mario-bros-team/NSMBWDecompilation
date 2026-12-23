@@ -1,0 +1,9 @@
+{
+  "name": "nw4rEfParticleUnkC8Unk24",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":156,"size":2,"type":"u16","name":"unk_9c"}
+  ]
+}

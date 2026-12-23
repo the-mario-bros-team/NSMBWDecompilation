@@ -1,0 +1,18 @@
+{
+  "name": "nw4rEfParticleUnkC8",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":16,"size":null,"type":"object","name":"unk_10"},
+    {"offset":32,"size":4,"type":"u32","name":"unk_20"},
+    {"offset":36,"size":4,"type":"u32","name":"unk_24"},
+    {"offset":88,"size":4,"type":"f32","name":"unk_58"},
+    {"offset":92,"size":4,"type":"f32","name":"unk_5c"},
+    {"offset":96,"size":4,"type":"f32","name":"unk_60"},
+    {"offset":100,"size":4,"type":"f32","name":"unk_64"},
+    {"offset":104,"size":4,"type":"f32","name":"unk_68"},
+    {"offset":108,"size":1,"type":"u8","name":"unk_6c"},
+    {"offset":188,"size":4,"type":"u32","name":"unk_bc"}
+  ]
+}

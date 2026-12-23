@@ -1,0 +1,20 @@
+{
+  "name": "GlobalSdaSoundSystem",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":12,"size":null,"type":"object","name":"unk_c"},
+    {"offset":256,"size":4,"type":"u32","name":"unk_100"},
+    {"offset":1468,"size":4,"type":"u32","name":"unk_5bc"},
+    {"offset":2289,"size":1,"type":"u8","name":"unk_8f1"},
+    {"offset":2290,"size":1,"type":"u8","name":"unk_8f2"},
+    {"offset":2308,"size":4,"type":"u32","name":"unk_904"},
+    {"offset":2312,"size":4,"type":"u32","name":"unk_908"},
+    {"offset":2316,"size":4,"type":"u32","name":"unk_90c"},
+    {"offset":2320,"size":4,"type":"u32","name":"unk_910"},
+    {"offset":2370,"size":1,"type":"u8","name":"unk_942"},
+    {"offset":2404,"size":1,"type":"u8","name":"unk_964"}
+  ]
+}

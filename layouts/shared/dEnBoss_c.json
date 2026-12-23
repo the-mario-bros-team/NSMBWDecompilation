@@ -1,0 +1,13 @@
+{
+  "name": "dEnBoss_c",
+  "base": "dEn_c",
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1540,"size":4,"type":"u32","name":"unk_604"},
+    {"offset":1752,"size":null,"type":"object","name":"unk_6d8"},
+    {"offset":1948,"size":null,"type":"object","name":"unk_79c"},
+    {"offset":2124,"size":4,"type":"u32","name":"unk_84c"},
+    {"offset":2804,"size":null,"type":"object","name":"unk_af4"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "daEnObjCoinBlock_c",
+  "base": "",
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":236,"size":4,"type":"f32","name":"unk_ec"},
+    {"offset":1856,"size":4,"type":"u32","name":"unk_740"}
+  ]
+}

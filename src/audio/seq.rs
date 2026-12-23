@@ -599,6 +599,7 @@
 //! `ledger/agents/wave90-seq.csv`, `ledger/agents/wave109-seq.csv`,
 //! `ledger/agents/wave112-seq.csv` and `ledger/functions.csv`.
 
+use crate::game::layouts::{Nw4rSndDetailSeqPlayerUnkF0, Nw4rSndDetailSeqPlayerUnkF0Unk0, Nw4rSndDetailSeqPlayerUnkF4, Nw4rSndDetailSeqPlayerUnkF4Unk0, Nw4rSndDetailSeqSoundUnk0, Nw4rSndDetailSeqSoundUnk4, Nw4rSndDetailSeqSoundUnk4Unk0, Nw4rSndDetailSeqTrackAllocatorUnk0, Nw4rSndDetailSeqTrackUnk0, Nw4rSndDetailSeqTrackUnkC4, Nw4rSndDetailSeqTrackUnkC8, Nw4rSndDetailStrmFileLoaderUnk0, Nw4rSndDetailStrmFileLoaderUnk0Unk0, Nw4rSndDetailStrmFileLoaderUnk4, Nw4rSndDetailStrmPlayerElem34, Nw4rSndDetailStrmPlayerElem38, Nw4rSndDetailStrmPlayerStrmDataLoadTaskUnk0, Nw4rSndDetailStrmPlayerStrmHeaderLoadTaskUnk10, Nw4rSndDetailStrmPlayerUnk0, Nw4rSndDetailStrmPlayerUnk804, Nw4rSndDetailStrmPlayerUnk808, Nw4rSndDetailStrmPlayerUnk808Unk0, Nw4rSndDetailStrmSoundUnk0, Nw4rSndSeqSoundHandleUnk0, Nw4rSndSoundArchivePlayerUnk14, Nw4rSndSoundArchivePlayerUnk14Elem8, Nw4rSndSoundHandleUnk0, Nw4rSndSoundHandleUnk0Unk0, Nw4rSndSoundMemoryAllocatableUnk0, Nw4rSndSoundPlayerUnk10, Nw4rSndSoundStartableUnk0, Nw4rSndStrmSoundHandleUnk0, Nw4rSndStrmSoundHandleUnk0Unk0, Nw4rUtFileStreamUnk0};
 use crate::game::layouts::{Nw4rSndSoundMemoryAllocatable};
 use crate::game::layouts::{Nw4rMathVEC3, Nw4rSndDetailBasicSound, Nw4rSndDetailChannel, Nw4rSndDetailPlayerHeap, Nw4rSndDetailSeqFileReader, Nw4rSndDetailSeqPlayer, Nw4rSndDetailSeqSound, Nw4rSndDetailSeqTrack, Nw4rSndDetailSeqTrackAllocator, Nw4rSndDetailSoundArchiveLoader, Nw4rSndDetailSoundThread, Nw4rSndDetailStrmBufferPool, Nw4rSndDetailStrmFileLoader, Nw4rSndDetailStrmFileReader, Nw4rSndDetailStrmPlayer, Nw4rSndDetailStrmPlayerStrmDataLoadTask, Nw4rSndDetailStrmPlayerStrmHeaderLoadTask, Nw4rSndDetailStrmPlayerStrmTrack, Nw4rSndDetailStrmSound, Nw4rSndDetailTask, Nw4rSndDetailTaskManager, Nw4rSndDetailWaveSound, Nw4rSndSeqSoundHandle, Nw4rSndSound3DCalculatorCalcPanParam, Nw4rSndSound3DEngine, Nw4rSndSound3DListener, Nw4rSndSound3DManager, Nw4rSndSound3DParam, Nw4rSndSoundActor, Nw4rSndSoundAmbientParam, Nw4rSndSoundArchive, Nw4rSndSoundArchivePlayer, Nw4rSndSoundArchiveSeqSoundInfo, Nw4rSndSoundArchiveSoundInfo, Nw4rSndSoundArchiveStrmSoundInfo, Nw4rSndSoundArchiveWaveSoundInfo, Nw4rSndSoundHandle, Nw4rSndSoundHeap, Nw4rSndSoundPlayer, Nw4rSndSoundStartable, Nw4rSndSoundSystemSoundSystemParam, Nw4rSndStrmSoundHandle, Nw4rUtFileStream};
 use crate::platform;
@@ -2326,8 +2327,8 @@ pub unsafe fn nw4r_snd_seq_player_get_variable_ptr(this: usize, index: i32) -> u
 /// the `0x802723A0` constructor that installs the table.
 pub unsafe fn nw4r_snd_seq_player_note_on(this: usize, param_2: u32, param_3: u32) -> u32 {
     let receiver = Nw4rSndDetailSeqPlayer::at(this).unk_f0() as usize;
-    let vtable = platform::read_u32(receiver) as usize;
-    let method = platform::read_u32(vtable + 0x0c) as usize;
+    let vtable = Nw4rSndDetailSeqPlayerUnkF0::at(receiver).unk_0() as usize;
+    let method = Nw4rSndDetailSeqPlayerUnkF0Unk0::at(vtable).unk_c() as usize;
     platform::call4(method, receiver as u32, this as u32, param_2, param_3)
 }
 
@@ -2500,10 +2501,10 @@ pub unsafe fn nw4r_snd_seq_track_close(this: usize) {
 
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
-        if platform::read_u8(node + 0x36) != 0 {
+        if Nw4rSndDetailSeqTrackUnkC8::at(node).unk_36() != 0 {
             platform::call1(FUN_802686A0, node as u32);
         }
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     unlock_seq_manager();
@@ -2513,7 +2514,7 @@ pub unsafe fn nw4r_snd_seq_track_close(this: usize) {
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
@@ -2719,7 +2720,7 @@ pub unsafe fn nw4r_snd_seq_player_setup(this: usize, bank: u32, mask: u32, param
     }
 
     let bank_vtable = Nw4rSndDetailSeqTrackAllocator::at(bank as usize).unk_0() as usize;
-    let count_slot = platform::read_u32(bank_vtable + 0x14) as usize;
+    let count_slot = Nw4rSndDetailSeqTrackAllocatorUnk0::at(bank_vtable).unk_14() as usize;
     let capacity = platform::call1(count_slot, bank);
 
     let outcome: u32;
@@ -2736,7 +2737,7 @@ pub unsafe fn nw4r_snd_seq_player_setup(this: usize, bank: u32, mask: u32, param
                 break;
             }
             if remaining & 1 != 0 {
-                let create_slot = platform::read_u32(bank_vtable + 0x0c) as usize;
+                let create_slot = Nw4rSndDetailSeqTrackAllocatorUnk0::at(bank_vtable).unk_c() as usize;
                 let track = platform::call2(create_slot, bank, this as u32);
                 lock_seq_manager();
                 if iter < 16 {
@@ -2897,8 +2898,8 @@ pub unsafe fn nw4r_snd_seq_player_parse_next_tick(this: usize, bank: u32) -> u32
                 } else {
                     platform::call1(FUN_80273100, current);
                     let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
-                    let vtable = platform::read_u32(manager) as usize;
-                    let destroy = platform::read_u32(vtable + 0x10) as usize;
+                    let vtable = Nw4rSndDetailSeqPlayerUnkF4::at(manager).unk_0() as usize;
+                    let destroy = Nw4rSndDetailSeqPlayerUnkF4Unk0::at(vtable).unk_10() as usize;
                     platform::call2(destroy, manager as u32, current);
                     platform::write_u32(this + slot * 4 + 0x100, 0);
                     unlock_seq_manager();
@@ -2982,7 +2983,7 @@ pub unsafe fn fn_802724a0(this: usize) {
 /// inferred from the player constructor [`nw4r_snd_seq_sound_ctor`].
 pub unsafe fn nw4r_snd_seq_sound_setup(this: usize, param_2: u32, param_3: u32, param_4: u32) {
     let vtable = Nw4rSndDetailSeqSound::at(this).unk_0() as usize;
-    let notify = platform::read_u32(vtable + 0x20) as usize;
+    let notify = Nw4rSndDetailSeqSoundUnk0::at(vtable).unk_20() as usize;
     // observed: r3 = this and r4..r6 still hold the arguments at the `bctrl`.
     platform::call4(notify, this as u32, param_2, param_3, param_4);
 
@@ -3084,10 +3085,10 @@ pub unsafe fn nw4r_snd_seq_sound_prepare_802725d0(this: usize, param_2: usize, p
     let mut registered = false;
     if holder != 0 {
         let owner_vtable = Nw4rUtFileStream::at(param_2).unk_0() as usize;
-        let first = platform::read_u32(owner_vtable + 0x40) as usize;
+        let first = Nw4rUtFileStreamUnk0::at(owner_vtable).unk_40() as usize;
         let id = platform::call1(first, param_2 as u32);
-        let holder_vtable = platform::read_u32(holder) as usize;
-        let second = platform::read_u32(holder_vtable + 0x0c) as usize;
+        let holder_vtable = Nw4rSndDetailSeqSoundUnk4::at(holder).unk_0() as usize;
+        let second = Nw4rSndDetailSeqSoundUnk4Unk0::at(holder_vtable).unk_c() as usize;
         let chained = platform::call2(second, holder as u32, id);
         if chained != 0 {
             Nw4rSndDetailSeqSound::at(this).set_unk_4a0(param_2 as u32);
@@ -3103,7 +3104,7 @@ pub unsafe fn nw4r_snd_seq_sound_prepare_802725d0(this: usize, param_2: usize, p
 
     if !registered {
         let vtable = Nw4rSndDetailSeqSound::at(this).unk_0() as usize;
-        let notify = platform::read_u32(vtable + 0x10) as usize;
+        let notify = Nw4rSndDetailSeqSoundUnk0::at(vtable).unk_10() as usize;
         platform::call1(notify, this as u32);
     }
 }
@@ -3695,8 +3696,8 @@ pub unsafe fn nw4r_snd_seq_sound_handle_ctor(holder: usize, owner: usize) -> usi
     // observed 0x80272C88..0x80272C98: the +0x08 slot is probed once on `*owner`;
     // the walk then follows plain `lwz r3,0x0(r3)` links (0x80272CB0), and every
     // later use (`*holder`, the +0x18 probe, `+0x274`) reads the original r30.
-    let vtable = platform::read_u32(chain) as usize;
-    let next_slot = platform::read_u32(vtable + 8) as usize;
+    let vtable = Nw4rSndSoundHandleUnk0::at(chain).unk_0() as usize;
+    let next_slot = Nw4rSndSoundHandleUnk0Unk0::at(vtable).unk_8() as usize;
     let mut node = platform::call1(next_slot, chain as u32) as usize;
 
     let mut found = false;
@@ -3710,14 +3711,14 @@ pub unsafe fn nw4r_snd_seq_sound_handle_ctor(holder: usize, owner: usize) -> usi
 
     if found {
         Nw4rSndSeqSoundHandle::at(holder).set_unk_0(chain as u32);
-        let vtable = platform::read_u32(chain) as usize;
-        let probe = platform::read_u32(vtable + 0x18) as usize;
+        let vtable = Nw4rSndSoundHandleUnk0::at(chain).unk_0() as usize;
+        let probe = Nw4rSndSoundHandleUnk0Unk0::at(vtable).unk_18() as usize;
         if platform::call1(probe, chain as u32) != 0 {
             // observed: r3 = `*holder` (= chain) at the `bctrl`.
-            let notify = platform::read_u32(vtable + 0x1c) as usize;
+            let notify = Nw4rSndSoundHandleUnk0Unk0::at(vtable).unk_1c() as usize;
             platform::call1(notify, chain as u32);
         }
-        platform::write_u32(chain + 0x274, holder as u32);
+        Nw4rSndSoundHandleUnk0::at(chain).set_unk_274(holder as u32);
     }
 
     holder
@@ -3754,8 +3755,8 @@ pub unsafe fn nw4r_snd_seq_sound_handle_ctor(holder: usize, owner: usize) -> usi
 /// high - the two guards and two stores are explicit.
 pub unsafe fn nw4r_snd_seq_sound_handle_detach_sound(holder: usize) {
     let chain = Nw4rSndSeqSoundHandle::at(holder).unk_0() as usize;
-    if chain != 0 && platform::read_u32(chain + 0x274) as usize == holder {
-        platform::write_u32(chain + 0x274, 0);
+    if chain != 0 && Nw4rSndSeqSoundHandleUnk0::at(chain).unk_274() as usize == holder {
+        Nw4rSndSeqSoundHandleUnk0::at(chain).set_unk_274(0);
     }
     if Nw4rSndSeqSoundHandle::at(holder).unk_0() != 0 {
         Nw4rSndSeqSoundHandle::at(holder).set_unk_0(0);
@@ -3908,10 +3909,10 @@ pub unsafe fn nw4r_snd_seq_track_dtor(this: usize, destroy: i32) -> usize {
 
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
-        if platform::read_u8(node + 0x36) != 0 {
+        if Nw4rSndDetailSeqTrackUnkC8::at(node).unk_36() != 0 {
             platform::call1(FUN_802686A0, node as u32);
         }
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     unlock_seq_manager();
@@ -3921,7 +3922,7 @@ pub unsafe fn nw4r_snd_seq_track_dtor(this: usize, destroy: i32) -> usize {
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
@@ -4101,21 +4102,21 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_length(this: usize) {
 
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
-        let counter = platform::read_u32(node + 0xb0) as i32;
+        let counter = (Nw4rSndDetailSeqTrackUnkC8::at(node).unk_b0() as u32) as i32;
         if counter > 0 {
-            platform::write_i32(node + 0xb0, counter - 1);
+            Nw4rSndDetailSeqTrackUnkC8::at(node).set_unk_b0(counter - 1);
         }
-        let reached = platform::read_u32(node + 0xb0) == 0;
+        let reached = (Nw4rSndDetailSeqTrackUnkC8::at(node).unk_b0() as u32) == 0;
         if reached
-            && platform::read_u32(node) != 4
+            && Nw4rSndDetailSeqTrackUnkC8::at(node).unk_0() != 4
             && Nw4rSndDetailSeqTrack::at(this).unk_4c() == 0
         {
             platform::call1(FUN_80268710, node as u32);
         }
-        if platform::read_u8(node + 0x38) == 0 {
+        if Nw4rSndDetailSeqTrackUnkC8::at(node).unk_38() == 0 {
             platform::call2(FUN_802688C0, node as u32, 1);
         }
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     unlock_seq_manager();
@@ -4225,7 +4226,7 @@ pub unsafe fn nw4r_snd_seq_track_parse_next_tick(this: usize, param_2: u32) -> i
             return 1;
         }
         let vtable = Nw4rSndDetailSeqTrack::at(this).unk_0() as usize;
-        let step = platform::read_u32(vtable + 0x0c) as usize;
+        let step = Nw4rSndDetailSeqTrackUnk0::at(vtable).unk_c() as usize;
         let result = platform::call2(step, this as u32, param_2);
         if result == 1 {
             break;
@@ -4274,13 +4275,13 @@ pub unsafe fn nw4r_snd_seq_track_release_all_channel(this: usize, value: u32) {
 
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
-        if platform::read_u8(node + 0x36) != 0 {
+        if Nw4rSndDetailSeqTrackUnkC8::at(node).unk_36() != 0 {
             if (value as i32) > -1 {
                 platform::call2(FUN_80269990, node as u32, value & 0xff);
             }
             platform::call1(FUN_802686A0, node as u32);
         }
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     unlock_seq_manager();
@@ -4324,16 +4325,16 @@ pub unsafe fn nw4r_snd_seq_track_pause_all_channel(this: usize, mode: u32) {
 
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
-        if platform::read_u8(node + 0x36) != 0 {
-            let prev = platform::read_u8(node + 0x35) as u32;
+        if Nw4rSndDetailSeqTrackUnkC8::at(node).unk_36() != 0 {
+            let prev = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_35() as u32;
             let prev_flag = prev.wrapping_neg() >> 31;
             if mode != prev_flag {
-                platform::write_u8(node + 0x35, mode as u8);
-                let voice = platform::read_u32(node + 0xd0);
+                Nw4rSndDetailSeqTrackUnkC8::at(node).set_unk_35(mode as u8);
+                let voice = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d0();
                 platform::call2(FUN_80281460, voice, mode);
             }
         }
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     unlock_seq_manager();
@@ -4373,7 +4374,7 @@ pub unsafe fn nw4r_snd_seq_track_free_all_channel(this: usize) {
     let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
-        node = platform::read_u32(node + 0xd4) as usize;
+        node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
     }
 
     Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
@@ -4504,7 +4505,7 @@ pub unsafe fn nw4r_snd_seq_track_set_mute(this: usize, mode: i32) {
         while node != 0 {
             platform::call1(FUN_80268C40, node as u32);
             platform::call1(FUN_80268790, node as u32);
-            node = platform::read_u32(node + 0xd4) as usize;
+            node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
         }
         Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
         unlock_seq_manager();
@@ -4514,10 +4515,10 @@ pub unsafe fn nw4r_snd_seq_track_set_mute(this: usize, mode: i32) {
         platform::call1(FUN_80273560, this as u32);
         let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
-            if platform::read_u8(node + 0x36) != 0 {
+            if Nw4rSndDetailSeqTrackUnkC8::at(node).unk_36() != 0 {
                 platform::call1(FUN_802686A0, node as u32);
             }
-            node = platform::read_u32(node + 0xd4) as usize;
+            node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
         }
         unlock_seq_manager();
 
@@ -4525,7 +4526,7 @@ pub unsafe fn nw4r_snd_seq_track_set_mute(this: usize, mode: i32) {
         let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
             platform::call1(FUN_80268C40, node as u32);
-            node = platform::read_u32(node + 0xd4) as usize;
+            node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
         }
         Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
         unlock_seq_manager();
@@ -7981,7 +7982,7 @@ unsafe fn open_archive_stream(stream: usize, sink: usize) -> Option<u32> {
     let size_fn = platform::read_u32(vtable + 0x40) as usize;
     let size = platform::call1(size_fn, stream as u32);
     let sink_vtable = Nw4rSndSoundMemoryAllocatable::at(sink).unk_0() as usize;
-    let reserve = platform::read_u32(sink_vtable + 0x0c) as usize;
+    let reserve = Nw4rSndSoundMemoryAllocatableUnk0::at(sink_vtable).unk_c() as usize;
     let base = platform::call2(reserve, sink as u32, size);
     if base == 0 {
         None
@@ -9689,11 +9690,11 @@ pub unsafe fn nw4r_snd_sound_handle_detail_attach_sound(this: usize, node: u32) 
 pub unsafe fn nw4r_snd_sound_handle_detach_sound(this: usize) {
     let node = Nw4rSndSoundHandle::at(this).unk_0();
     if node != 0 {
-        if platform::read_u32(node as usize + 8) == this as u32 {
-            platform::write_u32(node as usize + 8, 0);
+        if Nw4rSndSoundHandleUnk0::at(node as usize).unk_8() == this as u32 {
+            Nw4rSndSoundHandleUnk0::at(node as usize).set_unk_8(0);
         }
-        if platform::read_u32(node as usize + 0x0c) == this as u32 {
-            platform::write_u32(node as usize + 0x0c, 0);
+        if Nw4rSndSoundHandleUnk0::at(node as usize).unk_c() == this as u32 {
+            Nw4rSndSoundHandleUnk0::at(node as usize).set_unk_c(0);
         }
     }
     if Nw4rSndSoundHandle::at(this).unk_0() == 0 {
@@ -11529,7 +11530,7 @@ pub unsafe fn nw4r_snd_strm_player_strm_data_load_task_dtor(this: usize, flag: i
 /// argument list is inferred as the object pointer.
 pub unsafe fn nw4r_snd_strm_player_shutdown(this: usize) {
     let vtable = Nw4rSndDetailStrmPlayer::at(this).unk_0() as usize;
-    let release = platform::read_u32(vtable + 0x10) as usize;
+    let release = Nw4rSndDetailStrmPlayerUnk0::at(vtable).unk_10() as usize;
     platform::call1(release, this as u32);
 
     lock_seq_manager();
@@ -11802,7 +11803,7 @@ pub unsafe fn nw4r_snd_strm_player_strm_header_load_task_execute(this: usize) {
         Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_1c(),
     );
     if result == 0 {
-        platform::write_u8(target + 0x104, 1);
+        Nw4rSndDetailStrmPlayerStrmHeaderLoadTaskUnk10::at(target).set_unk_104(1);
     }
 }
 
@@ -11887,7 +11888,7 @@ pub unsafe fn fn_8027f510(this: usize) {
 /// is inferred.
 pub unsafe fn nw4r_snd_strm_sound_setup(this: usize, first: u32, second: u32, third: u32) {
     let vtable = Nw4rSndDetailStrmSound::at(this).unk_0() as usize;
-    let slot = platform::read_u32(vtable + 0x20) as usize;
+    let slot = Nw4rSndDetailStrmSoundUnk0::at(vtable).unk_20() as usize;
     platform::call4(slot, this as u32, first, second, third);
 
     let shared = platform::call1(FUN_80267380, this as u32);
@@ -12030,8 +12031,8 @@ pub unsafe fn nw4r_snd_strm_sound_update_move_value(this: usize) {
 /// high - the identity test and the two clears are literal.
 pub unsafe fn nw4r_snd_strm_sound_handle_detach_sound(handle: usize) {
     let owner = Nw4rSndStrmSoundHandle::at(handle).unk_0() as usize;
-    if owner != 0 && platform::read_u32(owner + 0xe28) as usize == handle {
-        platform::write_u32(owner + 0xe28, 0);
+    if owner != 0 && Nw4rSndStrmSoundHandleUnk0::at(owner).unk_e28() as usize == handle {
+        Nw4rSndStrmSoundHandleUnk0::at(owner).set_unk_e28(0);
     }
     if Nw4rSndStrmSoundHandle::at(handle).unk_0() != 0 {
         Nw4rSndStrmSoundHandle::at(handle).set_unk_0(0);
@@ -12630,7 +12631,7 @@ pub unsafe fn nw4r_snd_sound_startable_detail_start_sound(object: usize, holder:
     let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     // observed: r3/r4/r5 pass through, r6 = 0 and r7 = the incoming r6.
     let result = platform::call5(
-        platform::read_u32(vtable + 0x0c) as usize,
+        Nw4rSndSoundStartableUnk0::at(vtable).unk_c() as usize,
         object as u32,
         holder as u32,
         id,
@@ -12688,14 +12689,14 @@ pub unsafe fn nw4r_snd_sound_startable_detail_start_sound(object: usize, holder:
 /// meaning of `id` is inferred from the `+0x9C` comparison.
 pub unsafe fn nw4r_snd_sound_startable_detail_hold_sound(object: usize, holder: usize, id: u32, extra: u32) -> u32 {
     let current = Nw4rSndSoundHandle::at(holder).unk_0() as usize;
-    if current != 0 && id == platform::read_u32(current + 0x9c) {
+    if current != 0 && id == Nw4rSndSoundHandleUnk0::at(current).unk_9c() {
         platform::call2(FUN_802666A0, current as u32, 1);
         return 0;
     }
 
     let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     let result = platform::call5(
-        platform::read_u32(vtable + 0x0c) as usize,
+        Nw4rSndSoundStartableUnk0::at(vtable).unk_c() as usize,
         object as u32,
         holder as u32,
         id,
@@ -12741,7 +12742,7 @@ pub unsafe fn nw4r_snd_sound_startable_detail_hold_sound(object: usize, holder: 
 pub unsafe fn nw4r_snd_sound_startable_detail_prepare_sound(object: usize, first: u32, second: u32, third: u32) -> u32 {
     let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     platform::call5(
-        platform::read_u32(vtable + 0x0c) as usize,
+        Nw4rSndSoundStartableUnk0::at(vtable).unk_c() as usize,
         object as u32,
         first,
         second,
@@ -12890,9 +12891,9 @@ pub unsafe fn nw4r_snd_sound_system_get_required_mem_size(block: usize) -> u32 {
 /// field roles are inferred from the offsets.
 pub unsafe fn nw4r_snd_strm_file_loader_load_file_header(handle: usize, out: usize, limit: u32) -> u32 {
     let stream = Nw4rSndDetailStrmFileLoader::at(handle).unk_0() as usize;
-    let vtable = platform::read_u32(stream) as usize;
-    let seek = platform::read_u32(vtable + 0x44) as usize;
-    let read = platform::read_u32(vtable + 0x14) as usize;
+    let vtable = Nw4rSndDetailStrmFileLoaderUnk0::at(stream).unk_0() as usize;
+    let seek = Nw4rSndDetailStrmFileLoaderUnk0Unk0::at(vtable).unk_44() as usize;
+    let read = Nw4rSndDetailStrmFileLoaderUnk0Unk0::at(vtable).unk_14() as usize;
 
     platform::call3(seek, stream as u32, 0, 0);
 
@@ -13090,11 +13091,11 @@ pub unsafe fn nw4r_snd_strm_file_loader_read_adpc_block_data(
     }
 
     let stream = Nw4rSndDetailStrmFileLoader::at(handle).unk_0() as usize;
-    let vtable = platform::read_u32(stream) as usize;
-    let seek = platform::read_u32(vtable + 0x44) as usize;
-    let read = platform::read_u32(vtable + 0x14) as usize;
+    let vtable = Nw4rSndDetailStrmFileLoaderUnk0::at(stream).unk_0() as usize;
+    let seek = Nw4rSndDetailStrmFileLoaderUnk0Unk0::at(vtable).unk_44() as usize;
+    let read = Nw4rSndDetailStrmFileLoaderUnk0Unk0::at(vtable).unk_14() as usize;
 
-    let target = platform::read_u32(state as usize + 0x18)
+    let target = Nw4rSndDetailStrmFileLoaderUnk4::at(state as usize).unk_18()
         .wrapping_add(row.wrapping_mul(count).wrapping_mul(4))
         .wrapping_add(8);
     platform::call3(seek, stream as u32, target, 0);
@@ -13338,7 +13339,7 @@ pub unsafe fn nw4r_snd_strm_player_setup(this: usize, token: u32, limit: i32, bi
 
     if Nw4rSndDetailStrmPlayer::at(this).unk_100() != 0 {
         let vtable = Nw4rSndDetailStrmPlayer::at(this).unk_0() as usize;
-        platform::call1(platform::read_u32(vtable + 0x10) as usize, this as u32);
+        platform::call1(Nw4rSndDetailStrmPlayerUnk0::at(vtable).unk_10() as usize, this as u32);
 
         lock_seq_manager();
         if Nw4rSndDetailStrmPlayer::at(this).unk_100() == 0 {
@@ -13757,10 +13758,10 @@ pub unsafe fn nw4r_snd_strm_player_update_loop_address(this: usize, context: u32
     let mut index = 0i32;
     while index < count {
         let element = this + index as usize * 0x38;
-        let slot_word = platform::read_u32(element + 0xb5c) as usize;
+        let slot_word = Nw4rSndDetailStrmPlayerElem38::at(element).unk_b5c() as usize;
 
-        if platform::read_u8(element + 0xb58) != 0 && slot_word != 0 {
-            let voices = platform::read_u32(element + 0xb64) as i32;
+        if Nw4rSndDetailStrmPlayerElem38::at(element).unk_b58() != 0 && slot_word != 0 {
+            let voices = (Nw4rSndDetailStrmPlayerElem38::at(element).unk_b64() as u32) as i32;
             let mut voice = 0i32;
             while voice < voices {
                 // observed 0x8027E610: the slot address is
@@ -13768,7 +13769,7 @@ pub unsafe fn nw4r_snd_strm_player_update_loop_address(this: usize, context: u32
                 // reads the word there ONCE (it is the slot data, not a
                 // pointer to it). The second call reloads the same word.
                 let slot = if voice < 2 {
-                    let slot_index = platform::read_u8(element + 0xb68 + voice as usize) as usize;
+                    let slot_index = platform::read_u8(element + Nw4rSndDetailStrmPlayerElem38::OFFSET_UNK_B68 + voice as usize) as usize;
                     if slot_index < 0x10 {
                         this + slot_index * 0x34 + 0x818
                     } else {
@@ -13858,10 +13859,10 @@ pub unsafe fn nw4r_snd_strm_player_set_loop_end_to_zero_buffer(this: usize, step
     let mut index = 0i32;
     while index < count {
         let element = this + index as usize * 0x38;
-        let slot_word = platform::read_u32(element + 0xb5c) as usize;
+        let slot_word = Nw4rSndDetailStrmPlayerElem38::at(element).unk_b5c() as usize;
 
-        if platform::read_u8(element + 0xb58) != 0 && slot_word != 0 {
-            let voices = platform::read_u32(element + 0xb64) as i32;
+        if Nw4rSndDetailStrmPlayerElem38::at(element).unk_b58() != 0 && slot_word != 0 {
+            let voices = (Nw4rSndDetailStrmPlayerElem38::at(element).unk_b64() as u32) as i32;
             let time = (Nw4rSndDetailStrmPlayer::at(this).unk_f0() as u32).wrapping_add(
                 step.wrapping_mul((Nw4rSndDetailStrmPlayer::at(this).unk_e8() as u32)),
             );
@@ -13870,7 +13871,7 @@ pub unsafe fn nw4r_snd_strm_player_set_loop_end_to_zero_buffer(this: usize, step
                 // observed 0x8027EA78..0x8027EA98: slot address this+idx*0x34+0x818,
                 // dereferenced once (`lwz r5,0(r5)`) at the call below.
                 let slot = if voice < 2 {
-                    let slot_index = platform::read_u8(element + 0xb68 + voice as usize) as usize;
+                    let slot_index = platform::read_u8(element + Nw4rSndDetailStrmPlayerElem38::OFFSET_UNK_B68 + voice as usize) as usize;
                     if slot_index < 0x10 {
                         this + slot_index * 0x34 + 0x818
                     } else {
@@ -13948,8 +13949,8 @@ pub unsafe fn nw4r_snd_strm_player_update_pause_status(this: usize) {
         let mut index = 0i32;
         while index < count {
             let element = this + index as usize * 0x38;
-            if platform::read_u8(element + 0xb58) != 0 {
-                let voice = platform::read_u32(element + 0xb5c);
+            if Nw4rSndDetailStrmPlayerElem38::at(element).unk_b58() != 0 {
+                let voice = Nw4rSndDetailStrmPlayerElem38::at(element).unk_b5c();
                 if voice != 0 {
                     platform::call2(FUN_80281460, voice, paused as u32);
                 }
@@ -14002,7 +14003,7 @@ pub unsafe fn nw4r_snd_strm_player_strm_data_load_task_cancel(this: usize) {
 
     if this != 0 {
         let vtable = Nw4rSndDetailStrmPlayerStrmDataLoadTask::at(this).unk_0() as usize;
-        platform::call2(platform::read_u32(vtable + 8) as usize, this as u32, 0xffff_ffff);
+        platform::call2(Nw4rSndDetailStrmPlayerStrmDataLoadTaskUnk0::at(vtable).unk_8() as usize, this as u32, 0xffff_ffff);
         platform::call2(FUN_8026DB00, (owner + 0x180) as u32, this as u32);
     }
 
@@ -15246,7 +15247,7 @@ pub unsafe fn nw4r_snd_sound_archive_player_load_group(this: usize, slot: u32, s
     let cache = Nw4rSndSoundArchivePlayer::at(this).unk_14() as usize;
     let mut entry = 0u32;
     if cache != 0 {
-        if slot < platform::read_u32(cache) {
+        if slot < Nw4rSndSoundArchivePlayerUnk14::at(cache).unk_0() {
             entry = platform::read_u32(cache + slot as usize * 8 + 4);
         }
     }
@@ -15275,8 +15276,8 @@ pub unsafe fn nw4r_snd_sound_archive_player_load_group(this: usize, slot: u32, s
 
     if cache != 0 {
         let entry_ptr = cache + slot as usize * 8;
-        platform::write_u32(entry_ptr + 4, opened);
-        platform::write_u32(entry_ptr + 8, second[0]);
+        Nw4rSndSoundArchivePlayerUnk14Elem8::at(entry_ptr).set_unk_4(opened);
+        Nw4rSndSoundArchivePlayerUnk14Elem8::at(entry_ptr).set_unk_8(second[0]);
     }
     platform::in_frame(0x8027_7090, || nw4r_snd_sound_archive_loader_dtor(loader.as_mut_ptr() as usize, -1));
     1
@@ -15510,7 +15511,7 @@ pub unsafe fn nw4r_snd_sound_player_detail_append_sound(list: usize, object: usi
         if (object_priority as i32) < (node_priority as i32) {
             break;
         }
-        node = platform::read_u32(node) as usize;
+        node = Nw4rSndSoundPlayerUnk10::at(node).unk_0() as usize;
     }
 
     let mut second_ref = crate::platform::GuestLocal::new( node as u32);
@@ -16113,7 +16114,7 @@ pub unsafe fn nw4r_snd_strm_player_load_stream_data(
     if source != 0 {
         // observed: `lwz r12,0(r20)` / `+8` with r3 = source: a virtual.
         let source_vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
-        let mut node = platform::call1(platform::read_u32(source_vtable + 8) as usize, source as u32);
+        let mut node = platform::call1(Nw4rUtFileStreamUnk0::at(source_vtable).unk_8() as usize, source as u32);
         let mut found = false;
         while node != 0 {
             if node as usize == 0x8042_AC20 {
@@ -16174,13 +16175,13 @@ pub unsafe fn nw4r_snd_strm_player_load_stream_data(
 
         let vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
         platform::call3(
-            platform::read_u32(vtable + 0x44) as usize,
+            Nw4rUtFileStreamUnk0::at(vtable).unk_44() as usize,
             source as u32,
             position,
             0,
         );
         let read = platform::call3(
-            platform::read_u32(vtable + 0x14) as usize,
+            Nw4rUtFileStreamUnk0::at(vtable).unk_14() as usize,
             source as u32,
             SEQ_STREAM_BUFFER as u32,
             bytes,
@@ -16256,7 +16257,7 @@ pub unsafe fn nw4r_snd_strm_player_load_stream_data(
 /// derived counter meanings are inferred.
 pub unsafe fn nw4r_snd_strm_player_setup_player(this: usize) -> u32 {
     let allocator = Nw4rSndDetailStrmPlayer::at(this).unk_804() as usize;
-    let allocator_size = platform::read_u32(allocator + 8);
+    let allocator_size = Nw4rSndDetailStrmPlayerUnk804::at(allocator).unk_8();
 
     let mut row = crate::platform::GuestLocal::new( [0i32; 8]);
     let mut index = crate::platform::GuestLocal::<i32>::new( 0i32);
@@ -16976,8 +16977,8 @@ pub unsafe fn nw4r_snd_strm_sound_handle_ctor(out: usize, source: usize) -> u32 
                 let vtable = platform::read_u32(object) as usize;
                 if platform::call1(platform::read_u32(vtable + 0x18) as usize, object as u32) != 0 {
                     let target = Nw4rSndStrmSoundHandle::at(out).unk_0() as usize;
-                    let target_vtable = platform::read_u32(target) as usize;
-                    platform::call1(platform::read_u32(target_vtable + 0x1c) as usize, (target) as u32);
+                    let target_vtable = Nw4rSndStrmSoundHandleUnk0::at(target).unk_0() as usize;
+                    platform::call1(Nw4rSndStrmSoundHandleUnk0Unk0::at(target_vtable).unk_1c() as usize, (target) as u32);
                 }
                 platform::write_u32(object + 0xe28, out as u32);
             }
@@ -17984,17 +17985,17 @@ pub unsafe fn nw4r_snd_strm_player_update_playing_block_index(this: usize) {
             let mut index = 0i32;
             while index < count {
                 let element = this + index as usize * 0x38;
-                let slot_word = platform::read_u32(element + 0xb5c);
-                if platform::read_u8(element + 0xb58) != 0
+                let slot_word = Nw4rSndDetailStrmPlayerElem38::at(element).unk_b5c();
+                if Nw4rSndDetailStrmPlayerElem38::at(element).unk_b58() != 0
                     && slot_word != 0
                     && platform::call1(FUN_80281480, slot_word) == 3
                 {
                     let token = call0_r(FUN_801B1140);
-                    let voices = platform::read_i32(element + 0xb64);
+                    let voices = Nw4rSndDetailStrmPlayerElem38::at(element).unk_b64();
                     let mut voice = 0i32;
                     while voice < voices {
                         let block = if voice < 2 {
-                            let slot = platform::read_u8(element + 0xb68 + voice as usize) as usize;
+                            let slot = platform::read_u8(element + Nw4rSndDetailStrmPlayerElem38::OFFSET_UNK_B68 + voice as usize) as usize;
                             if slot < 0x10 {
                                 this + slot * 0x34 + 0x818
                             } else {
@@ -18091,17 +18092,17 @@ pub unsafe fn nw4r_snd_strm_player_update_data_loop_address(this: usize, step: u
             let mut index = 0i32;
             while index < count {
                 let element = this + index as usize * 0x38;
-                let slot_word = platform::read_u32(element + 0xb5c);
-                if platform::read_u8(element + 0xb58) != 0
+                let slot_word = Nw4rSndDetailStrmPlayerElem38::at(element).unk_b5c();
+                if Nw4rSndDetailStrmPlayerElem38::at(element).unk_b58() != 0
                     && slot_word != 0
                     && platform::call1(FUN_80281480, slot_word) == 3
                 {
                     platform::call2(FUN_80281C00, slot_word, 0);
-                    let voices = platform::read_i32(element + 0xb64);
+                    let voices = Nw4rSndDetailStrmPlayerElem38::at(element).unk_b64();
                     let mut voice = 0i32;
                     while voice < voices {
                         let block = if voice < 2 {
-                            let slot = platform::read_u8(element + 0xb68 + voice as usize) as usize;
+                            let slot = platform::read_u8(element + Nw4rSndDetailStrmPlayerElem38::OFFSET_UNK_B68 + voice as usize) as usize;
                             if slot < 0x10 {
                                 this + slot * 0x34 + 0x818
                             } else {
@@ -18549,10 +18550,10 @@ pub unsafe fn nw4r_snd_strm_player_stop(this: usize) {
     let slots = Nw4rSndDetailStrmPlayer::at(this).unk_810();
     while (slot as i32) < slots {
         let entry = this + slot * 0x34;
-        let address = platform::read_u32(entry + 0x818);
+        let address = Nw4rSndDetailStrmPlayerElem34::at(entry).unk_818();
         if address != 0 {
             platform::in_frame(0x8027_BDB0, || nw4r_snd_strm_buffer_pool_free(Nw4rSndDetailStrmPlayer::at(this).unk_804() as usize, address));
-            platform::write_u32(entry + 0x818, 0);
+            Nw4rSndDetailStrmPlayerElem34::at(entry).set_unk_818(0);
         }
         slot += 1;
     }
@@ -18578,8 +18579,8 @@ pub unsafe fn nw4r_snd_strm_player_stop(this: usize) {
     lock_seq_manager();
     let owned = Nw4rSndDetailStrmPlayer::at(this).unk_808() as usize;
     if owned != 0 {
-        let vtable = platform::read_u32(owned) as usize;
-        let destroy = platform::read_u32(vtable + 0x10) as usize;
+        let vtable = Nw4rSndDetailStrmPlayerUnk808::at(owned).unk_0() as usize;
+        let destroy = Nw4rSndDetailStrmPlayerUnk808Unk0::at(vtable).unk_10() as usize;
         platform::call1(destroy, owned as u32);
         Nw4rSndDetailStrmPlayer::at(this).set_unk_808(0);
     }
@@ -18849,9 +18850,9 @@ pub unsafe fn nw4r_snd_seq_track_note_on(this: usize, id: u32, level: i32, value
         request[2] = count as u32;
         request[3] = if flag == 0 { value } else { 0xffff_ffff };
         request[4] = (Nw4rSndDetailSeqTrack::at(this).unk_8b() as i8 as i32) as u32;
-        request[5] = platform::read_u8(sequence + 0xe9) as u32
+        request[5] = Nw4rSndDetailSeqTrackUnkC4::at(sequence).unk_e9() as u32
             + Nw4rSndDetailSeqTrack::at(this).unk_8d() as u32;
-        request[6] = platform::read_u32(sequence + 0xe4);
+        request[6] = (Nw4rSndDetailSeqTrackUnkC4::at(sequence).unk_e4() as u32);
         request[8] = this as u32;
 
         voice = platform::call3(
@@ -18869,10 +18870,10 @@ pub unsafe fn nw4r_snd_seq_track_note_on(this: usize, id: u32, level: i32, value
             let key = platform::read_u32(voice + 0xbc);
             let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
             while node != 0 {
-                if platform::read_u32(node + 0xbc) == key {
+                if Nw4rSndDetailSeqTrackUnkC8::at(node).unk_bc() == key {
                     platform::call1(FUN_802686A0, node as u32);
                 }
-                node = platform::read_u32(node + 0xd4) as usize;
+                node = Nw4rSndDetailSeqTrackUnkC8::at(node).unk_d4() as usize;
             }
         }
 
@@ -18946,9 +18947,9 @@ pub unsafe fn nw4r_snd_seq_track_note_on(this: usize, id: u32, level: i32, value
     platform::write_u8(voice + 0xa1, !mask);
     platform::write_u16(voice + 0xa2, 0);
     platform::write_u16(voice + 0xa4, 0);
-    platform::write_u8(voice + 0x39, platform::read_u8(sequence + 0xcf));
-    platform::write_u32(voice + 0xb4, platform::read_u32(sequence + 0x2c));
-    platform::write_u32(voice + 0xb8, platform::read_u32(sequence + 0x30));
+    platform::write_u8(voice + 0x39, Nw4rSndDetailSeqTrackUnkC4::at(sequence).unk_cf());
+    platform::write_u32(voice + 0xb4, Nw4rSndDetailSeqTrackUnkC4::at(sequence).unk_2c());
+    platform::write_u32(voice + 0xb8, Nw4rSndDetailSeqTrackUnkC4::at(sequence).unk_30());
 
     unlock_seq_manager();
     voice
@@ -19449,7 +19450,7 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
     // left to right in single precision as the original does.
     let level = seq_byte_level(track_envelope(this, 0x70, false) as u8);
     let track_level = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_88());
-    let element_level = seq_byte_level(platform::read_u8(element + 0xe8));
+    let element_level = seq_byte_level(Nw4rSndDetailSeqTrackUnkC4::at(element).unk_e8());
 
     let mut gain = platform::read_f32(SDA2_TRACK_DEFAULT_A);
     gain *= level;
@@ -19459,7 +19460,7 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
     gain *= element_level;
     gain *= element_level;
     gain *= Nw4rSndDetailSeqTrack::at(this).unk_8();
-    gain *= platform::read_f32(element + 4);
+    gain *= Nw4rSndDetailSeqTrackUnkC4::at(element).unk_4();
 
     // Pitch offset: `envelope / 63`, clamped to `-1.0..1.0`.
     let pitch = track_envelope(this, 0x76, true) as f32 / platform::read_f32(SDA2_EA18);
@@ -19487,29 +19488,29 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
     spread *= platform::read_f32(SDA2_EA58);
 
     let curve = platform::read_f32(SDA2_TRACK_DEFAULT_A)
-        * platform::read_f32(element + 8)
+        * Nw4rSndDetailSeqTrackUnkC4::at(element).unk_8()
         * Nw4rSndDetailSeqTrack::at(this).unk_c();
     let pitch_value = (zero + pitch_level)
         * Nw4rSndDetailSeqTrack::at(this).unk_18()
-        * platform::read_f32(element + 0xd0)
+        * Nw4rSndDetailSeqTrackUnkC4::at(element).unk_d0()
         + Nw4rSndDetailSeqTrack::at(this).unk_10()
-        + platform::read_f32(element + 0x0c);
+        + Nw4rSndDetailSeqTrackUnkC4::at(element).unk_c();
     let surround_value = zero
         + surround_level
         + Nw4rSndDetailSeqTrack::at(this).unk_14()
-        + platform::read_f32(element + 0x10);
-    let tail_value = zero + Nw4rSndDetailSeqTrack::at(this).unk_9c() + platform::read_f32(element + 0x14);
+        + Nw4rSndDetailSeqTrackUnkC4::at(element).unk_10();
+    let tail_value = zero + Nw4rSndDetailSeqTrack::at(this).unk_9c() + Nw4rSndDetailSeqTrackUnkC4::at(element).unk_14();
 
     let mut pan = Nw4rSndDetailSeqTrack::at(this).unk_a0();
     let mut pan_byte = Nw4rSndDetailSeqTrack::at(this).unk_9a() as i8;
-    if platform::read_u8(element + 0x1c) != 0 {
-        pan = platform::read_f32(element + 0x18);
-        pan_byte = platform::read_u8(element + 0x1c) as i8;
+    if Nw4rSndDetailSeqTrackUnkC4::at(element).unk_1c() != 0 {
+        pan = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_18();
+        pan_byte = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_1c() as i8;
     }
-    let voice_byte = platform::read_u8(element + 0x1d);
+    let voice_byte = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_1d();
     let attenuation = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_96())
         - platform::read_f32(SDA2_TRACK_DEFAULT_A)
-        + platform::read_f32(element + 0x28);
+        + Nw4rSndDetailSeqTrackUnkC4::at(element).unk_28();
 
     // observed 0x80273908..0x80273940: `f1` handed to FUN_80265F60 is the
     // `+0x97` byte over 127, not the previous iteration's result.
@@ -19532,22 +19533,22 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
 
     let mut voice = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while voice != 0 {
-        platform::write_f32(voice + 0x40, gain);
-        platform::write_f32(voice + 0x80, spread);
-        platform::write_f32(voice + 0x44, curve);
-        platform::write_f32(voice + 0x48, pitch_value);
-        platform::write_f32(voice + 0x4c, surround_value);
-        platform::write_f32(voice + 0x50, tail_value);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_40(gain);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_80(spread);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_44(curve);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_48(pitch_value);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_4c(surround_value);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_50(tail_value);
         call_f32_u32_u32(FUN_80268900, pan, voice as u32, pan_byte as u32);
-        platform::write_u8(voice + 0x3c, voice_byte);
-        platform::write_u32(voice + 0x58, platform::read_u32(element + 0x20));
-        platform::write_u32(voice + 0x5c, platform::read_u32(element + 0x24));
-        platform::write_f32(voice + 0x60, attenuation);
-        platform::write_f32(voice + 0x64, values[0]);
-        platform::write_f32(voice + 0x68, values[1]);
-        platform::write_f32(voice + 0x6c, values[2]);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_3c(voice_byte);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_58(Nw4rSndDetailSeqTrackUnkC4::at(element).unk_20());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_5c(Nw4rSndDetailSeqTrackUnkC4::at(element).unk_24());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_60(attenuation);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_64(values[0]);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_68(values[1]);
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_6c(values[2]);
 
-        let mut slot = voice + 0x70;
+        let mut slot = voice + Nw4rSndDetailSeqTrackUnkC8::OFFSET_UNK_70;
         index = 0;
         while index < 4 {
             platform::write_f32(slot, words[index]);
@@ -19555,13 +19556,13 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
             index += 1;
         }
 
-        let rows = platform::read_i32(element + 0xe4);
-        let mut row = element + 0x50;
+        let rows = Nw4rSndDetailSeqTrackUnkC4::at(element).unk_e4();
+        let mut row = element + Nw4rSndDetailSeqTrackUnkC4::OFFSET_UNK_50;
         index = 0;
         while (index as i32) < rows {
             platform::call3(
                 FUN_802817D0,
-                platform::read_u32(voice + 0xd0),
+                Nw4rSndDetailSeqTrackUnkC8::at(voice).unk_d0(),
                 index as u32,
                 row as u32,
             );
@@ -19569,15 +19570,15 @@ pub unsafe fn nw4r_snd_seq_track_update_channel_param(this: usize) {
             index += 1;
         }
 
-        platform::write_u32(voice + 0x1c, Nw4rSndDetailSeqTrack::at(this).unk_58());
-        platform::write_u32(voice + 0x20, Nw4rSndDetailSeqTrack::at(this).unk_5c());
-        platform::write_u32(voice + 0x24, Nw4rSndDetailSeqTrack::at(this).unk_60());
-        platform::write_u8(voice + 0x28, Nw4rSndDetailSeqTrack::at(this).unk_64());
-        platform::write_u16(voice + 0x29, Nw4rSndDetailSeqTrack::at(this).unk_65());
-        platform::write_u8(voice + 0x2b, Nw4rSndDetailSeqTrack::at(this).unk_67());
-        platform::write_u8(voice + 0x34, Nw4rSndDetailSeqTrack::at(this).unk_68());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_1c(Nw4rSndDetailSeqTrack::at(this).unk_58());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_20(Nw4rSndDetailSeqTrack::at(this).unk_5c());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_24(Nw4rSndDetailSeqTrack::at(this).unk_60());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_28(Nw4rSndDetailSeqTrack::at(this).unk_64());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_29(Nw4rSndDetailSeqTrack::at(this).unk_65());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_2b(Nw4rSndDetailSeqTrack::at(this).unk_67());
+        Nw4rSndDetailSeqTrackUnkC8::at(voice).set_unk_34(Nw4rSndDetailSeqTrack::at(this).unk_68());
 
-        voice = platform::read_u32(voice + 0xd4) as usize;
+        voice = Nw4rSndDetailSeqTrackUnkC8::at(voice).unk_d4() as usize;
     }
 
     unlock_seq_manager();

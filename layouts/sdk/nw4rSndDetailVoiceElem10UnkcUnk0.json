@@ -1,0 +1,9 @@
+{
+  "name": "nw4rSndDetailVoiceElem10UnkcUnk0",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":56,"size":2,"type":"u16","name":"unk_38"}
+  ]
+}

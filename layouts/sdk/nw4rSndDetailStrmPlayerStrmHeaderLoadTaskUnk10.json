@@ -1,0 +1,9 @@
+{
+  "name": "nw4rSndDetailStrmPlayerStrmHeaderLoadTaskUnk10",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":260,"size":1,"type":"u8","name":"unk_104"}
+  ]
+}

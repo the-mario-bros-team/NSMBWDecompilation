@@ -1,0 +1,18 @@
+{
+  "name": "GlobalJasVoiceDspTableElem168",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":12,"size":4,"type":"u32","name":"unk_c"},
+    {"offset":24,"size":4,"type":"u32","name":"unk_18"},
+    {"offset":28,"size":4,"type":"u32","name":"unk_1c"},
+    {"offset":36,"size":4,"type":"u32","name":"unk_24"},
+    {"offset":40,"size":4,"type":"u32","name":"unk_28"},
+    {"offset":42,"size":2,"type":"u16","name":"unk_2a"},
+    {"offset":44,"size":4,"type":"u32","name":"unk_2c"},
+    {"offset":56,"size":2,"type":"u16","name":"unk_38"},
+    {"offset":108,"size":2,"type":"u16","name":"unk_6c"},
+    {"offset":110,"size":4,"type":"u32","name":"unk_6e"}
+  ]
+}
