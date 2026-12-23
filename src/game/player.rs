@@ -18778,9 +18778,9 @@ pub unsafe fn fn_80040960(this: usize) -> u32 {
     }
 
     // observed: `lbz` at `+0x120E`, `mulli 944`, `add` onto the table base.
-    let player = platform::read_u32(E268_SDA_54B8_PLAYER) as usize;
+    let stage = platform::read_u32(E268_SDA_54B8_PLAYER) as usize;
     let table = platform::read_u32(E268_SDA_57E8_TABLE) as usize;
-    let entry = table + DaPlBase::at(player as usize).unk_120e() as usize * 0x3B0;
+    let entry = table + crate::game::layouts::DScStage::at(stage).unk_120e() as usize * 0x3B0;
     let owner_source = if platform::read_u32(entry + 0x2C) != 0 {
         entry
     } else {

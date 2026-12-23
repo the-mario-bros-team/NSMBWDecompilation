@@ -6825,15 +6825,6 @@ impl DaPlBase {
     pub const OFFSET_UNK_1198: usize = 0x1198;
     #[inline] pub unsafe fn unk_1198(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1198) }
     #[inline] pub unsafe fn set_unk_1198(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1198, v) }
-    pub const OFFSET_UNK_120C: usize = 0x120c;
-    #[inline] pub unsafe fn unk_120c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_120C) }
-    #[inline] pub unsafe fn set_unk_120c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_120C, v) }
-    pub const OFFSET_UNK_120D: usize = 0x120d;
-    #[inline] pub unsafe fn unk_120d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_120D) }
-    #[inline] pub unsafe fn set_unk_120d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_120D, v) }
-    pub const OFFSET_UNK_120E: usize = 0x120e;
-    #[inline] pub unsafe fn unk_120e(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_120E) }
-    #[inline] pub unsafe fn set_unk_120e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_120E, v) }
     pub const OFFSET_UNK_1224: usize = 0x1224;
     #[inline] pub unsafe fn unk_1224(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1224) }
     #[inline] pub unsafe fn set_unk_1224(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1224, v) }
@@ -47221,9 +47212,6 @@ mod tests {
         assert_eq!(DaPlBase::OFFSET_UNK_1191, 0x1191);
         assert_eq!(DaPlBase::OFFSET_UNK_1194, 0x1194);
         assert_eq!(DaPlBase::OFFSET_UNK_1198, 0x1198);
-        assert_eq!(DaPlBase::OFFSET_UNK_120C, 0x120c);
-        assert_eq!(DaPlBase::OFFSET_UNK_120D, 0x120d);
-        assert_eq!(DaPlBase::OFFSET_UNK_120E, 0x120e);
         assert_eq!(DaPlBase::OFFSET_UNK_1224, 0x1224);
         assert_eq!(DaPlBase::OFFSET_UNK_1228, 0x1228);
         assert_eq!(DaPlBase::OFFSET_UNK_122C, 0x122c);
