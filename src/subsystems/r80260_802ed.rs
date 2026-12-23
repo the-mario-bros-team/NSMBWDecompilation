@@ -4643,8 +4643,8 @@ pub unsafe fn fn_802c0150(source: usize, target: usize) {
 /// high - the two calls, both masks, all four registers and the three float
 /// stores are literal.
 pub unsafe fn fn_802dc3f0(this: usize, position: usize, value: u32, mode: u32) {
-    platform::call3(0x802D_C5D0, this as u32, 0x1000, mode);
-    platform::call4(0x802D_C620, this as u32, 0x2000, value, mode);
+    platform::call3(0x802D_C5D0, this as u32, 0x1000_0000, mode);
+    platform::call4(0x802D_C620, this as u32, 0x2000_0000, value, mode);
     write_f32(this + 0x80, read_f32(position));
     write_f32(this + 0x84, read_f32(position + 0x04));
     write_f32(this + 0x88, read_f32(position + 0x08));
