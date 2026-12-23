@@ -45,12 +45,12 @@ pub unsafe fn fn_806cd950(actor: usize) {
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
         DaLiftObjbgHMove::at(actor).unk_9b18(),
-        platform::read_u32(actor + 0x9B04 + index as usize * 4),
-        platform::read_u32(actor + 0x9B04 + ((next as usize * 4) & 4)),
+        platform::read_u32(actor + DaLiftObjbgHMove::OFFSET_UNK_9B04 + index as usize * 4),
+        platform::read_u32(actor + DaLiftObjbgHMove::OFFSET_UNK_9B04 + ((next as usize * 4) & 4)),
     ]);
     if abi_call3!(
         0x800C_0260,
-        actor + 0x9B00,
+        actor + DaLiftObjbgHMove::OFFSET_UNK_9B00,
         selection.as_mut_ptr() as u32,
         actor + DaLiftObjbgHMove::OFFSET_UNK_9B10
     ) != 0
@@ -64,7 +64,7 @@ pub unsafe fn fn_806cd950(actor: usize) {
         if (input_a & DaLiftObjbgHMove::at(actor).unk_35c()) == 0
             && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D3D0));
+            vmethod1(actor + DaLiftObjbgHMove::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D3D0));
         }
     }
 }
