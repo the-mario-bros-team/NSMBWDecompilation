@@ -433,6 +433,7 @@ pub unsafe fn fn_8074e980(actor: usize) {
 /// high - the single call, its `addi r3,r3,0x434` argument and the `li r3,1`
 /// return are literal.
 pub unsafe fn fn_8074e7a0(this: usize) -> u32 {
-    abi_call1!(0x8007_F950, this + 0x434);
+    let box_view = DaWakiWoodBox::at(this);
+    abi_call1!(0x8007_F950, box_view.list_node_addr() as usize);
     1
 }
