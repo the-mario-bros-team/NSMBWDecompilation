@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaBlockTaru};
+use crate::game::layouts::{DaBlockTaruOther, DaBlockTaruRider, DaBlockTaruSubObject, FBase};
 
 
 /// Advances the mover, snaps the position after a teleport and reports the
@@ -645,7 +646,7 @@ pub unsafe fn fn_80653c50(actor: usize) {
 /// medium - the ids, offsets and calls are literal; the meaning of the state
 /// byte `5` and of the queried record is `// unknown:`.
 pub unsafe fn fn_80654240(actor: usize, event: usize) {
-    if platform::read_u16(event + 8) == 0x1A2 {
+    if FBase::at(event).profile_name() == 0x1A2 {
         let interface = vmethod0(event + 0x394, 0x28) as usize;
         if vmethod1(interface, 0x14, crate::platform::rel(0x8082_8780)) != 0 {
             crate::platform::in_frame(crate::platform::rel(0x8065_4700u32), || fn_80654700(actor));
@@ -653,7 +654,7 @@ pub unsafe fn fn_80654240(actor: usize, event: usize) {
         return;
     }
 
-    let state = platform::read_u8(event + 0x38C);
+    let state = DActor::at(event).kind();
     if state == 1 || state == 2 {
         if actor_method0(event, 0xE0) != 0 {
             DaBlockTaru::at(actor).set_hit_state(5);
@@ -747,7 +748,7 @@ pub unsafe fn fn_80654670(actor: usize) -> u32 {
         if rider != 0 {
             let state = DActor::at(rider).kind();
             if state == 1 || state == 2 {
-                if (platform::read_u32(rider + 0x10D4) & 2) != 0 {
+                if (DaBlockTaruRider::at(rider).unk_10d4() & 2) != 0 {
                     return 1;
                 }
                 if abi_call2!(0x8005_6CF0, rider, 0x1C) != 0 {
@@ -979,7 +980,7 @@ pub unsafe fn fn_806549a0(actor: usize, rider: usize, slot: u32) -> u32 {
     let y = DBaseActor::at(rider).prev_pos().y() + DBaseActor::at(rider).center_offset().y();
     let z = DBaseActor::at(actor).pos().z();
     let raised =
-        x + platform::read_f32(crate::platform::rel(0x807C_887C)) * platform::read_f32(rider + 0x16C) * step;
+        x + platform::read_f32(crate::platform::rel(0x807C_887C)) * platform::read_f32(rider + DActor::OFFSET_CC + 36) * step;
 
     let base = crate::platform::GuestLocal::new( [x, y, z]);
     let top = crate::platform::GuestLocal::new( [raised, y, z]);
@@ -1049,7 +1050,7 @@ pub unsafe fn fn_80654a50(actor: usize, slot: u32, out: usize) -> u32 {
                 };
                 if in_front {
                     let mask = if forward { 0x40 } else { 0x20 };
-                    if out != 0 && (platform::read_u32(rider + 0x10D4) & mask) != 0 {
+                    if out != 0 && (DaBlockTaruRider::at(rider).unk_10d4() & mask) != 0 {
                         platform::write_u32(out, 1);
                         if crate::platform::in_frame(crate::platform::rel(0x8065_49A0u32), || fn_806549a0(actor, rider, slot)) != 0 {
                             platform::write_u32(out, 2);
@@ -1507,8 +1508,8 @@ pub unsafe fn fn_80653bc0(this: usize) {
 /// `0.0 < x` predicate folds to the 0/1 index, and the table at `0x807C8848`
 /// reads `[2.0, 2.0]` with `0.0`/`2.0` at `+8`/`+0xC`.
 pub unsafe fn fn_80653ce0(this: usize, other: usize) -> u32 {
-    let sub_object = platform::read_u32(other + 4) as usize;
-    let probe = platform::read_f32(sub_object + 0xEC);
+    let sub_object = DaBlockTaruOther::at(other).unk_4() as usize;
+    let probe = DaBlockTaruSubObject::at(sub_object).unk_ec();
 
     // observed: `cntlzw` of the `0.0 < probe` predicate yields 1 when the
     // comparison is false, i.e. index 1 for `probe <= 0.0`, index 0 otherwise.
@@ -1518,7 +1519,7 @@ pub unsafe fn fn_80653ce0(this: usize, other: usize) -> u32 {
         1
     };
 
-    let extent = if platform::read_u8(other + 0x2D) == 0x0B {
+    let extent = if DaBlockTaruOther::at(other).unk_2d() == 0x0B {
         platform::read_f32(this + DBaseActor::OFFSET_ACTOR_LINK_NEXT)
     } else {
         platform::read_f32(this + DBaseActor::OFFSET_ACTOR_LINK_PREV)
