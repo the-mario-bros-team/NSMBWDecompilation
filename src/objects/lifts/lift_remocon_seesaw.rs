@@ -10,6 +10,7 @@ use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaLiftRemoconSeesaw};
 use crate::game::layouts::{DaPlBase};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftRemoconSeesawRecord};
 
 
 /// Constructs the `0x560`-byte `remo_lift` actor in place.
@@ -985,9 +986,9 @@ pub unsafe fn fn_806d22b0(this: usize) {
     } else if DaLiftRemoconSeesaw::at(this).release_flag() != 0 {
         let players = platform::read_u32(0x8042_A320) as usize;
         let record = players + slot as i32 as usize * 0x23C;
-        if platform::read_u8(record + 0x381) == 0 {
+        if DaLiftRemoconSeesawRecord::at(record as usize).unk_381() == 0 {
             release = true;
-        } else if platform::read_u32(record + 0x368) == 0 {
+        } else if DaLiftRemoconSeesawRecord::at(record as usize).unk_368() == 0 {
             release = true;
         }
     }
