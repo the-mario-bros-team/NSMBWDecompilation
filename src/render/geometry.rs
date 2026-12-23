@@ -468,7 +468,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 /// least `slot + 4` readable bytes.
 #[inline]
 unsafe fn vtable_entry(object: usize, slot: usize) -> usize {
-    platform::read_u32(platform::read_u32(object) as usize + slot) as usize
+    platform::read_u32(D2dResAccMult::at(object).unk_0() as usize + slot) as usize
 }
 
 /// Builds the two-word temporary that the original copies one point into.
@@ -2901,7 +2901,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
             sample_step,
             cursor as u32,
             (cursor + 0x18) as u32,
-            (start + 0xC38) as u32,
+            (start + D3dRtexKinokoKuki::OFFSET_UNK_C38) as u32,
             1,
             8,
         ) as usize;
@@ -2911,9 +2911,9 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
 
         // observed 0xFA1C..0xFA44: the first pair is skipped (`b 0xFA3C`), so
         // the length array starts with the segment `[0]..[1]`.
-        let mut prev = start + 0xC38;
+        let mut prev = start + D3dRtexKinokoKuki::OFFSET_UNK_C38;
         let mut cur = prev + 8;
-        let mut lengths = start + 0xC80;
+        let mut lengths = start + D3dRtexKinokoKuki::OFFSET_UNK_C80;
         let mut total = 0.0f32;
         while cur < end {
             // `fadds f24,f24,f1` with the double result of the square root.
@@ -2928,7 +2928,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
         // by one record and then enter a do/while, so the last point is left
         // to the closing record at 0xFB18.
         let last = end.wrapping_sub(8);
-        let mut point = start + 0xC38;
+        let mut point = start + D3dRtexKinokoKuki::OFFSET_UNK_C38;
         if total >= flat_threshold {
             write_f32(dst, read_f32(point));
             write_f32(dst + 4, read_f32(point + 4));
@@ -2939,7 +2939,7 @@ pub unsafe fn hash_44_f47_ace_25_cfe4_f9(
             dst += 12;
 
             point += 8;
-            let mut length_ptr = start + 0xC80;
+            let mut length_ptr = start + D3dRtexKinokoKuki::OFFSET_UNK_C80;
             loop {
                 write_f32(dst, read_f32(point));
                 write_f32(dst + 4, read_f32(point + 4));

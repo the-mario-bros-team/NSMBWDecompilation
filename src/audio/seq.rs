@@ -599,6 +599,7 @@
 //! `ledger/agents/wave90-seq.csv`, `ledger/agents/wave109-seq.csv`,
 //! `ledger/agents/wave112-seq.csv` and `ledger/functions.csv`.
 
+use crate::game::layouts::{Nw4rSndSoundMemoryAllocatable};
 use crate::game::layouts::{Nw4rMathVEC3, Nw4rSndDetailBasicSound, Nw4rSndDetailChannel, Nw4rSndDetailPlayerHeap, Nw4rSndDetailSeqFileReader, Nw4rSndDetailSeqPlayer, Nw4rSndDetailSeqSound, Nw4rSndDetailSeqTrack, Nw4rSndDetailSeqTrackAllocator, Nw4rSndDetailSoundArchiveLoader, Nw4rSndDetailSoundThread, Nw4rSndDetailStrmBufferPool, Nw4rSndDetailStrmFileLoader, Nw4rSndDetailStrmFileReader, Nw4rSndDetailStrmPlayer, Nw4rSndDetailStrmPlayerStrmDataLoadTask, Nw4rSndDetailStrmPlayerStrmHeaderLoadTask, Nw4rSndDetailStrmPlayerStrmTrack, Nw4rSndDetailStrmSound, Nw4rSndDetailTask, Nw4rSndDetailTaskManager, Nw4rSndDetailWaveSound, Nw4rSndSeqSoundHandle, Nw4rSndSound3DCalculatorCalcPanParam, Nw4rSndSound3DEngine, Nw4rSndSound3DListener, Nw4rSndSound3DManager, Nw4rSndSound3DParam, Nw4rSndSoundActor, Nw4rSndSoundAmbientParam, Nw4rSndSoundArchive, Nw4rSndSoundArchivePlayer, Nw4rSndSoundArchiveSeqSoundInfo, Nw4rSndSoundArchiveSoundInfo, Nw4rSndSoundArchiveStrmSoundInfo, Nw4rSndSoundArchiveWaveSoundInfo, Nw4rSndSoundHandle, Nw4rSndSoundHeap, Nw4rSndSoundPlayer, Nw4rSndSoundStartable, Nw4rSndSoundSystemSoundSystemParam, Nw4rSndStrmSoundHandle, Nw4rUtFileStream};
 use crate::platform;
 
@@ -5367,7 +5368,7 @@ pub unsafe fn nw4r_snd_sound_archive_convert_label_string_to_player_id(this: usi
 /// medium - the forwarded call is literal, but the argument and return are
 /// recovered from call sites because the decompiler dropped them.
 pub unsafe fn nw4r_snd_sound_archive_read_sound_archive_player_info(this: usize, out: usize) -> u32 {
-    platform::call2(FUN_802768B0, platform::read_u32(this + 4), out as u32)
+    platform::call2(FUN_802768B0, Nw4rSndSoundArchive::at(this).unk_4(), out as u32)
 }
 
 // ===========================================================================
@@ -7979,7 +7980,7 @@ unsafe fn open_archive_stream(stream: usize, sink: usize) -> Option<u32> {
     }
     let size_fn = platform::read_u32(vtable + 0x40) as usize;
     let size = platform::call1(size_fn, stream as u32);
-    let sink_vtable = platform::read_u32(sink) as usize;
+    let sink_vtable = Nw4rSndSoundMemoryAllocatable::at(sink).unk_0() as usize;
     let reserve = platform::read_u32(sink_vtable + 0x0c) as usize;
     let base = platform::call2(reserve, sink as u32, size);
     if base == 0 {
@@ -15312,7 +15313,7 @@ pub unsafe fn nw4r_snd_sound_archive_player_load_group(this: usize, slot: u32, s
 /// # Confidence
 /// high - the resolve call, the `-1` guard and the forwarded call are literal.
 pub unsafe fn nw4r_snd_sound_archive_player_load_group_80279ce0(this: usize, source: u32, chunk: u32) -> u32 {
-    let slot = platform::call1(FUN_80275750, platform::read_u32(this + 0x10));
+    let slot = platform::call1(FUN_80275750, Nw4rSndSoundArchivePlayer::at(this).unk_10());
     if slot == 0xffff_ffff {
         0
     } else {
@@ -15765,7 +15766,7 @@ pub unsafe fn nw4r_snd_sound_thread_sound_thread_func(this: usize) -> u32 {
     platform::call3(
         FUN_80260ED0,
         manager,
-        (this + 0x36c) as u32,
+        (this + Nw4rSndDetailSoundThread::OFFSET_UNK_36C) as u32,
         0x8027_B850usize as u32,
     );
 
@@ -15774,7 +15775,7 @@ pub unsafe fn nw4r_snd_sound_thread_sound_thread_func(this: usize) -> u32 {
         loop {
             platform::call3(
                 FUN_801B24C0,
-                (this + 0x320) as u32,
+                (this + Nw4rSndDetailSoundThread::OFFSET_UNK_320) as u32,
                 message.as_mut_ptr() as u32,
                 1,
             );
@@ -15788,7 +15789,7 @@ pub unsafe fn nw4r_snd_sound_thread_sound_thread_func(this: usize) -> u32 {
         }
     }
 
-    let head = this + 0x388;
+    let head = this + Nw4rSndDetailSoundThread::OFFSET_UNK_388;
     let mut link = platform::read_u32(head) as usize;
     while link != head {
         let next = platform::read_u32(link) as usize;
@@ -15799,7 +15800,7 @@ pub unsafe fn nw4r_snd_sound_thread_sound_thread_func(this: usize) -> u32 {
     }
 
     let manager = call0_r(FUN_80260860);
-    platform::call2(FUN_80260F40, manager, (this + 0x36c) as u32);
+    platform::call2(FUN_80260F40, manager, (this + Nw4rSndDetailSoundThread::OFFSET_UNK_36C) as u32);
     0
 }
 
@@ -17703,36 +17704,36 @@ pub unsafe fn nw4r_snd_sound3_d_calculator_calc_pan_dpl2(
 unsafe fn seq_control_teardown(this: usize) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcd) != 0 {
-        let object = if this != 0 { this + 0xc0 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
         let manager = call0_r(SEQ_MANAGER);
         platform::call2(FUN_8027BA90, manager, object as u32);
-        platform::write_u8(this + 0xcd, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
     }
 
-    if platform::read_u8(this + 0xcc) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, object as u32);
-        platform::write_u8(this + 0xcc, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
     }
 
     let mut slot = 0usize;
     while slot < 16 {
         lock_seq_manager();
 
-        let track = platform::read_u32(this + 0x100 + slot * 4);
+        let track = platform::read_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4);
         if track == 0 {
             unlock_seq_manager();
         } else {
             platform::call1(FUN_80273100, track);
 
-            let manager = platform::read_u32(this + 0xf4) as usize;
+            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = platform::read_u32(vtable + 0x10) as usize;
             platform::call2(destroy, manager as u32, track);
 
-            platform::write_u32(this + 0x100 + slot * 4, 0);
+            platform::write_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4, 0);
             unlock_seq_manager();
         }
 
