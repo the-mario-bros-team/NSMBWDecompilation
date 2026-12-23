@@ -1,14 +1,20 @@
-//! `daKeronpaFire_c`: 11 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daKeronpaFire_c: the fire projectile actor of the keronpa enemy (unit keronpa_fire, file d_basesNP), a 0x510-byte object built on dActor_c.
+//! It flies in a direction set from its phase, grows or shrinks its scale, bobs while it recovers, and on a hit plays its hit sound and retires.
+//! States: move (da_keronpa_fire_initialize_state_move sets it up; da_keronpa_fire_execute_state_move is the step) and follow (da_keronpa_fire_execute_state_follow, the bobbing step).
+//! The class execute entry is fn_806b2ab0, which moves the actor, creates its model and checks the collision probes fn_806b2890 and fn_806b2930.
+//! Start at da_keronpa_fire_c_class_init for the layout and at da_keronpa_fire_execute_state_move for the motion.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaKeronpaFire};
+use crate::platform::GuestLocal;
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Integrates the fire actor's velocity and grows or clamps its scale.
+/// Move step: decays the forward speed, advances the position along the phase direction, grows the
+/// scale by a fixed step while growing is set (clamping at one and clearing growing), and reports a
+/// hit through the probe when the collision object fires.
 ///
 /// # Original
 /// `FUN_806b2df0`, `0x806b2df0`, 248 bytes,
@@ -34,44 +40,44 @@ use crate::game::bases::*;
 /// high - all arithmetic, both clamps and the collision call are explicit;
 /// the lost `this` of `0x806B29C0` is reconstructed from `r3`.
 pub unsafe fn da_keronpa_fire_execute_state_move(actor: usize) {
+    let fire = DaKeronpaFire::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     // observed: the C prints `FUN_806b29c0();`; `r3` still holds the actor.
     fn_806b29c0(actor);
 
-    let speed = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed();
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + speed * crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3d0());
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + speed * crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3d4());
+    let speed = body.forward_speed();
+    body.pos().set_x(body.pos().x() + speed * fire.unk_3d0());
+    body.pos().set_y(body.pos().y() + speed * fire.unk_3d4());
 
-    let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
-    if crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_50c() != 0 {
-        let growth = crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3d8() + platform::read_f32(crate::platform::rel(0x807C_AA10));
-        crate::game::layouts::DaKeronpaFire::at(actor as usize).set_unk_3d8(growth);
-        let limit = platform::read_f32(crate::platform::rel(0x807C_A9F4));
-        let mut scale = crate::game::layouts::DBaseActor::at(actor as usize).scale().x() + growth;
+    let zero = platform::read_f32(rel(0x807C_A9F8));
+    if fire.unk_50c() != 0 {
+        let growth = fire.unk_3d8() + platform::read_f32(rel(0x807C_AA10));
+        fire.set_unk_3d8(growth);
+        let limit = platform::read_f32(rel(0x807C_A9F4));
+        let mut scale = body.scale().x() + growth;
         if growth <= zero && scale <= limit {
-            crate::game::layouts::DaKeronpaFire::at(actor as usize).set_unk_50c(0);
+            fire.set_unk_50c(0);
             scale = limit;
         }
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(scale);
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(scale);
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(scale);
+        body.scale().set_x(scale);
+        body.scale().set_y(scale);
+        body.scale().set_z(scale);
     }
 
-    let position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().z(),
+    let position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    if abi_call1!(0x8006_DB30, actor + 0x1EC) != 0 {
-        platform::in_frame(crate::platform::rel(0x806B_2930u32), || fn_806b2930(actor, position.as_ptr() as usize));
+    if abi_call1!(0x8006_DB30, act.bc().addr as usize) != 0 {
+        platform::in_frame(rel(0x806B_2930u32), || fn_806b2930(actor, position.as_ptr() as usize));
     }
 }
 
-/// Advances the limp/recover timer and the bob derived from `+0x506`.
-///
-/// Clears the limp flag and starts the recovery countdown when `+0x508` is set,
-/// drains `+0xDC` by `0.125` while `+0x50A` is set, steps the `+0x506` angle by
-/// `0x800` (clamping a negative result to `1.0`), and finally writes
-/// `1.0 + 0.5 * sin(angle)` into the three bob floats.
+/// Follow step: when a recover request is set it posts the class event and starts draining; while
+/// draining it lowers the scale, steps the bob angle, sets the scale from the sine of the angle,
+/// and posts the event when its flag is set.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b2bb0` at `0x806B2BB0` (340 bytes)
@@ -97,67 +103,70 @@ pub unsafe fn da_keronpa_fire_execute_state_move(actor: usize) {
 /// high - the `qr3` load is u16 (GQR3 = 0x00050005) and every branch, store and
 /// call target is literal.
 pub unsafe fn da_keronpa_fire_execute_state_follow(this: usize) {
-    let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
-    let step = platform::read_f32(crate::platform::rel(0x807C_A9FC));
-    let one = platform::read_f32(crate::platform::rel(0x807C_A9F4));
+    let fire = DaKeronpaFire::at(this);
+    let body = DBaseActor::at(this);
+    let zero = platform::read_f32(rel(0x807C_A9F8));
+    let step = platform::read_f32(rel(0x807C_A9FC));
+    let one = platform::read_f32(rel(0x807C_A9F4));
 
-    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_508() != 0 {
+    if fire.unk_508() != 0 {
         // observed: the virtual takes no explicit argument besides `this`.
         actor_method0(this, 0x98);
-        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_508(0);
-        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_50a(1);
+        fire.set_unk_508(0);
+        fire.set_unk_50a(1);
     }
 
-    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_50a() != 0 {
-        let mut value = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + step;
+    if fire.unk_50a() != 0 {
+        let mut value = body.scale().x() + step;
         if value <= zero {
-            crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_50a(0);
+            fire.set_unk_50a(0);
             value = zero;
         }
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(value);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(value);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(value);
+        body.scale().set_x(value);
+        body.scale().set_y(value);
+        body.scale().set_z(value);
     }
 
     // observed: `lha 0x506`; a negative post-increment is clamped to 0 and 1.0.
-    let mut angle = crate::game::layouts::DaKeronpaFire::at(this as usize).unk_506() as i16 as i32;
+    let mut angle = fire.unk_506() as i16 as i32;
     if angle != 0 {
         angle += 0x800;
         // `extsh.`: the sign of the low halfword.
         if (angle as i16) < 0 {
             angle = 0;
-            crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
-            crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
-            crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(one);
+            body.scale().set_x(one);
+            body.scale().set_y(one);
+            body.scale().set_z(one);
         }
-        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_506(angle as u16);
+        fire.set_unk_506(angle as u16);
     }
 
-    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_509() != 0 {
+    if fire.unk_509() != 0 {
         // observed: reload the flag, store 0x800 into the angle, then reuse it.
-        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_509(0);
-        crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_506(0x800);
+        fire.set_unk_509(0);
+        fire.set_unk_506(0x800);
         angle = 0x800;
     }
 
     if angle as i16 != 0 {
         let sine = f32_of_f32(
             0x8023_7BD0,
-            (angle as u16) as f32 * platform::read_f32(crate::platform::rel(0x807C_AA00)),
+            (angle as u16) as f32 * platform::read_f32(rel(0x807C_AA00)),
         );
-        let bob = sine * platform::read_f32(crate::platform::rel(0x807C_AA04)) + one;
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(bob);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(bob);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(bob);
+        let bob = sine * platform::read_f32(rel(0x807C_AA04)) + one;
+        body.scale().set_x(bob);
+        body.scale().set_y(bob);
+        body.scale().set_z(bob);
     }
 
-    if crate::game::layouts::DaKeronpaFire::at(this as usize).unk_50b() != 0 {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_C1D8));
+    if fire.unk_50b() != 0 {
+        vmethod1(fire.unk_394_addr() as usize, 0x18, rel(0x8082_C1D8));
     }
 }
 
-/// Initialises the swinging base: clears the tri-float, seeds the sway factors
-/// and dispatches the class vfunc.
+/// Move entry: zeroes the scale, seeds the grow rate, runs the class virtual, sets bit 0x80 of the
+/// flags, computes the sine and cosine of the phase into the direction fields, sets the forward
+/// speed to three, and enables growing.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b2d10` at `0x806B2D10` (200 bytes)
@@ -183,25 +192,28 @@ pub unsafe fn da_keronpa_fire_execute_state_follow(this: usize) {
 /// medium - every constant, offset and the vfunc slot are literal; the vfunc
 /// itself is a runtime dispatch.
 pub unsafe fn da_keronpa_fire_initialize_state_move(this: usize) {
-    let zero = platform::read_f32(crate::platform::rel(0x807C_A9F8));
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(zero);
-    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_3d8(platform::read_f32(crate::platform::rel(0x807C_AA08)));
+    let fire = DaKeronpaFire::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let zero = platform::read_f32(rel(0x807C_A9F8));
+    body.scale().set_x(zero);
+    body.scale().set_y(zero);
+    body.scale().set_z(zero);
+    fire.set_unk_3d8(platform::read_f32(rel(0x807C_AA08)));
 
     // observed: plain class-vtable dispatch, no extra arguments.
     actor_method0(this, 0x9C);
 
-    crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(crate::game::layouts::DBaseActor::at(this as usize).flags_120() | 0x80);
+    body.set_flags_120(body.flags_120() | 0x80);
 
-    let phase = crate::game::layouts::DaKeronpaFire::at(this as usize).unk_504();
-    let radians = phase as f32 * platform::read_f32(crate::platform::rel(0x807C_AA00));
-    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_3d4(f32_of_f32(0x8023_7BD0, radians));
-    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_3d0(f32_of_f32(0x8023_7C40, radians));
+    let phase = fire.unk_504();
+    let radians = phase as f32 * platform::read_f32(rel(0x807C_AA00));
+    fire.set_unk_3d4(f32_of_f32(0x8023_7BD0, radians));
+    fire.set_unk_3d0(f32_of_f32(0x8023_7C40, radians));
 
-    crate::game::layouts::DBaseActor::at(this as usize).set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_AA0C)));
-    crate::game::layouts::DaKeronpaFire::at(this as usize).set_unk_50c(1);
-    crate::game::layouts::DActor::at(this as usize).set_unk_36d(4);
+    body.set_forward_speed(platform::read_f32(rel(0x807C_AA0C)));
+    fire.set_unk_50c(1);
+    act.set_unk_36d(4);
 }
 
 
@@ -215,7 +227,9 @@ pub unsafe fn da_keronpa_fire_initialize_state_move(this: usize) {
 // `Wm_mr_fireball_hit` sound. The class name is not in the module, so the
 // attribution is `// inferred:` from the resource strings.
 
-/// Builds the `0x510`-byte fire actor.
+/// Builds the 0x510-byte fire actor: runs the base constructor, installs the class vtable,
+/// constructs the effect at +0x3DC and clears the fields after it; returns the actor, or zero if
+/// the allocation fails.
 ///
 /// # Original
 /// `FUN_806b2730`, `0x806b2730`, 140 bytes,
@@ -243,7 +257,7 @@ pub unsafe fn da_keronpa_fire_c_class_init() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_52B8));
+        platform::write_u32(actor + 0x60, rel(0x807F_52B8));
         abi_call1!(0x802D_7AA0, actor + 0x3DC);
         platform::write_u32(actor + 0x3DC, 0x8032_9958);
         platform::write_u32(actor + 0x4F0, 0);
@@ -257,7 +271,8 @@ pub unsafe fn da_keronpa_fire_c_class_init() -> usize {
     actor
 }
 
-/// Probes both collision helpers with the actor position.
+/// Probes the collision with the actor's position and mask: the first probe, and when it misses the
+/// second; returns one on a hit and zero otherwise.
 ///
 /// # Original
 /// `FUN_806b2890`, `0x806b2890`, 148 bytes,
@@ -281,18 +296,20 @@ pub unsafe fn da_keronpa_fire_c_class_init() -> usize {
 /// # Confidence
 /// high - the filter words, both calls and the return mapping are explicit.
 pub unsafe fn fn_806b2890(actor: usize) -> u32 {
-    let mut filter = crate::platform::GuestLocal::new( [
-        platform::read_u32(crate::platform::rel(0x807C_A9E8)),
-        platform::read_u32(crate::platform::rel(0x807C_A9E8)),
-        platform::read_u32(crate::platform::rel(0x807C_A9EC)),
-        platform::read_u32(crate::platform::rel(0x807C_A9EC)),
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut filter = GuestLocal::new([
+        platform::read_u32(rel(0x807C_A9E8)),
+        platform::read_u32(rel(0x807C_A9E8)),
+        platform::read_u32(rel(0x807C_A9EC)),
+        platform::read_u32(rel(0x807C_A9EC)),
     ]);
-    let mask = platform::read_u8(actor + 0x349) as u32;
+    let mask = act.unk_349() as u32;
 
     let mut hit = abi_call4!(
         0x800B_56E0,
-        actor + 0xAC,
-        crate::platform::rel(0x807C_A9D8u32),
+        body.pos().addr as usize,
+        rel(0x807C_A9D8u32),
         filter.as_mut_ptr() as u32,
         mask
     );
@@ -300,16 +317,16 @@ pub unsafe fn fn_806b2890(actor: usize) -> u32 {
         hit = abi_call4!(
             0x8006_4DA0,
             actor,
-            actor + 0xAC,
-            crate::platform::rel(0x807C_A9D8u32),
+            body.pos().addr as usize,
+            rel(0x807C_A9D8u32),
             mask
         );
     }
     (hit != 0) as u32
 }
 
-/// Reports a fireball hit: plays sound `0x268`, spawns `Wm_mr_fireball_hit`
-/// and retires the actor.
+/// Hit reaction: copies the hit position, plays sound 0x268 at the stage's sound source, spawns the
+/// fireball-hit effect at the position and retires the actor.
 ///
 /// # Original
 /// `FUN_806b2930`, `0x806b2930`, 132 bytes,
@@ -336,7 +353,7 @@ pub unsafe fn fn_806b2890(actor: usize) -> u32 {
 /// argument of `0x8006A4B0` is omitted by the decompiler but is still in `r4`
 /// at the call site, so the caller's position is passed.
 pub unsafe fn fn_806b2930(actor: usize, position: usize) {
-    let mut sample = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut sample = GuestLocal::new([0u32; 3]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, position);
     abi_call4!(
         0x8019_8C30,
@@ -345,12 +362,11 @@ pub unsafe fn fn_806b2930(actor: usize, position: usize) {
         sample.as_ptr() as u32,
         0
     );
-    abi_call5!(0x8008_F9F0, crate::platform::rel(0x807F_528Cu32), 0, position, 0, 0);
+    abi_call5!(0x8008_F9F0, rel(0x807F_528Cu32), 0, position, 0, 0);
     abi_call1!(0x8016_2510, actor);
 }
 
-/// Decays the movement speed at `+0x10C` by `0x807CA9F0`, clamped at
-/// `0x807CA9F4`.
+/// Decays the forward speed by 0.125 per frame, never below one.
 ///
 /// # Original
 /// `FUN_806b29c0`, `0x806b29c0`, 44 bytes,
@@ -372,16 +388,18 @@ pub unsafe fn fn_806b2930(actor: usize, position: usize) {
 /// # Confidence
 /// high - the single update and the clamp are explicit.
 pub unsafe fn fn_806b29c0(actor: usize) {
-    let floor = platform::read_f32(crate::platform::rel(0x807C_A9F4));
-    let speed = crate::game::layouts::DBaseActor::at(actor as usize).forward_speed() - platform::read_f32(crate::platform::rel(0x807C_A9F0));
-    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(speed);
+    let body = DBaseActor::at(actor);
+    let floor = platform::read_f32(rel(0x807C_A9F4));
+    let speed = body.forward_speed() - platform::read_f32(rel(0x807C_A9F0));
+    body.set_forward_speed(speed);
     if speed < floor {
-        crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(floor);
+        body.set_forward_speed(floor);
     }
 }
 
-/// Moves the fire actor, spawns its model while the spawn byte `+0xB` is
-/// clear, and reports a hit when the collision object fires.
+/// Class execute step: moves the actor through its interface, retires it when the collision probes
+/// report a hit, and while its spawn byte is clear creates the model through the effect's create
+/// slot.
 ///
 /// # Original
 /// `FUN_806b2ab0`, `0x806b2ab0`, 204 bytes,
@@ -407,35 +425,35 @@ pub unsafe fn fn_806b29c0(actor: usize) {
 /// high - the virtual slots, the sign test and the six-argument spawn call are
 /// explicit; the class name stays `// unknown:`.
 pub unsafe fn fn_806b2ab0(actor: usize) -> u32 {
-    vmethod0(actor + 0x394, 0x10);
-    let view = vmethod0(actor + 0x394, 0x28) as usize;
-    let result = vmethod1(view, 0x14, crate::platform::rel(0x8082_C1D8));
+    let fire = DaKeronpaFire::at(actor);
+    let body = DBaseActor::at(actor);
+    vmethod0(fire.unk_394_addr() as usize, 0x10);
+    let view = vmethod0(fire.unk_394_addr() as usize, 0x28) as usize;
+    let result = vmethod1(view, 0x14, rel(0x8082_C1D8));
 
     // observed: `(int)(-u | u) < 0` is the sign bit of the result.
-    if (result as i32) < 0 && platform::in_frame(crate::platform::rel(0x806B_2890u32), || fn_806b2890(actor)) != 0 {
+    if (result as i32) < 0 && platform::in_frame(rel(0x806B_2890u32), || fn_806b2890(actor)) != 0 {
         abi_call1!(0x8016_2510, actor);
     }
 
     if platform::read_u8(actor + 0xB) == 0 {
-        let vtable = crate::game::layouts::DaKeronpaFire::at(actor as usize).unk_3dc() as usize;
+        let vtable = fire.unk_3dc() as usize;
         let function = platform::read_u32(vtable + 0xA0) as usize;
         abi_call6!(
             function,
             actor + 0x3DC,
-            crate::platform::rel(0x807F_52A0u32),
+            rel(0x807F_52A0u32),
             0,
-            actor + 0xAC,
+            body.pos().addr as usize,
             0,
-            actor + 0xDC
+            body.scale().addr as usize
         );
     }
     1
 }
 
-/// Destroys a state object of the fire-actor family and optionally frees it.
-///
-/// Same shape as [`s_f_state_virtual_id_da_kazan_rock_destruct`]; the state table that registers it is outside
-/// this address window.
+/// State destructor: releases the registered state, and frees its storage when the flag is
+/// positive.
 ///
 /// # Original
 /// `FUN_806b3240`, `0x806b3240`, 88 bytes,
@@ -492,8 +510,7 @@ pub unsafe fn s_f_state_virtual_id_da_keronpa_fire_destruct(state: usize, free: 
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Forwards the state's execute call through its dispatch slot at +0x18.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b3360` at `0x806B3360` (48 bytes)
@@ -545,8 +562,7 @@ pub unsafe fn s_f_state_id_da_keronpa_fire_execute_state(interface: usize, objec
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Forwards the state's finalize call through its dispatch slot at +0x24.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b3390` at `0x806B3390` (48 bytes)

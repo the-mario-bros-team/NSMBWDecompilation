@@ -1,0 +1,39 @@
+{
+  "name": "SpawnedRecordActor_c",
+  "fields": [
+    {
+      "offset": 792,
+      "size": 4,
+      "type": "f32",
+      "name": "span_lo",
+      "note": "2.0 times the signed word at 0x8030C354 (fmuls at 806f20a0, stfs at 806f20ac)"
+    },
+    {
+      "offset": 796,
+      "size": 4,
+      "type": "f32",
+      "name": "span_hi",
+      "note": "2.0 times the signed word at 0x8030C358 (fmuls at 806f20b0, stfs at 806f20b4)"
+    },
+    {
+      "offset": 841,
+      "size": 1,
+      "type": "u8",
+      "name": "character",
+      "note": "copies the spawner's byte at +0x349 (lbz at 806f2064, stb at 806f2068)"
+    },
+    {
+      "offset": 868,
+      "size": 2,
+      "type": "u16",
+      "name": "shared_hw",
+      "note": "halfword at 0x8030C364 (lhz at 806f2070, sth at 806f2074)"
+    },
+    {
+      "offset": 870,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_366"
+    }
+  ]
+}

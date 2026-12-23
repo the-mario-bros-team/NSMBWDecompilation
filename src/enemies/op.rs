@@ -1,15 +1,41 @@
-//! `daEnOP_c`: 18 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnOP_c: the OP enemy (unit op). Its file holds 18 functions; the class is built on dEn_c.
+//! It is a grid of cells: fn_80ad5760 sets up the grid from its task word, the cell count comes from the column and row nibbles.
+//! Its state machine has a still state and a move state; the vanish state is entered and run by da_en_op_initialize_state_vanish and da_en_op_execute_state_vanish.
+//! The actor carries a model, a rectangle, a grid controller, a state method, a background counter, a cell heap and an array of two element blocks.
+//! Start at da_en_op_execute_state_vanish for the per-frame logic and da_en_op_c_class_init for construction.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
+use crate::game::layouts::{DaEnOP, OpElement};
+
+/// `dBg_ctr_c::set( dActor_c*, float, float, float, float, void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c*, unsigned char ), unsigned char, unsigned char, mVec3_c* )`.
+const D_BG_CTR_SET_8007FA40: usize = 0x8007_FA40;
+/// `dPosGoAndComeExeFrm_c::changeStateToAccel( void )`.
+const D_POS_GO_AND_COME_EXE_FRM_CHANGE_STATE_TO_ACCEL: usize = 0x800D_79B0;
+/// `sStateMethodUsr_FI_c::__ct( sStateIDChkIf_c&, sStateFctIf_c&, const sStateIDIf_c& )`.
+const S_STATE_METHOD_USR_FI_CT: usize = 0x8015_FC90;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_16: usize = 0x80B3_0964;
+const STATE_STILL: u32 = 0x80B7_66B0;
+const STATE_MOVE_NORMAL: u32 = 0x80B7_6730;
+const F_0_5: usize = EN65_DAT_80B3095C;
+const STATE_STILL_2: u32 = EN65_STATE_80B766B0;
+const STATE_MOVE_NORMAL_2: u32 = EN65_STATE_80B76730;
+const F_NEG_256: usize = W130_DAT_80B30960;
+const F_16_2: usize = W130_DAT_80B30964;
+const F_128: usize = W130_DAT_80B30968;
+const F_NEG_128: usize = W130_DAT_80B3096C;
+const F_736: usize = W130_DAT_80B30970;
+const F_0: usize = W130_DAT_80B30958;
 
 
-/// Restores the three words at `+0x6D0..+0x6D8`, steps the holder and calls
-/// virtual slot `+0x288`.
+/// Restores three saved words of the object, releases its background counter, and then calls the
+/// class's vanish virtual.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5c40` at `0x80AD5C40` (96 bytes)
@@ -29,26 +55,21 @@ use crate::game::enemies::*;
 /// medium - the stores are literal; the roles of the three source words are
 /// not established.
 pub unsafe fn da_en_op_initialize_state_vanish(this: usize) {
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d0(platform::read_u32(crate::platform::rel(EN65_DAT_80B5C238) as usize));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d4(platform::read_u32(crate::platform::rel(EN65_DAT_80B5C23C) as usize));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d8(platform::read_u32(crate::platform::rel(EN65_PTR_80B5C240) as usize));
-    call1(EN65_FN_8007F950, (this + 0x5DC) as u32);
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    call1(platform::read_u32(vtable + 0x288) as usize, this as u32);
+    let op = DaEnOP::at(this);
+    op.set_unk_6d0(platform::read_u32(rel(EN65_DAT_80B5C238) as usize));
+    op.set_unk_6d4(platform::read_u32(rel(EN65_DAT_80B5C23C) as usize));
+    op.set_unk_6d8(platform::read_u32(rel(EN65_PTR_80B5C240) as usize));
+    call1(D_BG_CTR_RELEASE, op.bg_ctr_addr());
+    call1(vmethod(this, 0x60, 0x288), this as u32);
 }
 
 // --- 132b.8 `0x80AD5CD0` contact-mask gate and two-state emitter burst ------
 
-/// Mask-gated contact handler of the `0x4D40`-class container.
-///
-/// The two contact words `+0x358`/`+0x35C` are ANDed with the two masks behind
-/// `0x8042A078`; when neither intersects, the body returns immediately.
-/// Otherwise [`fn_80ad54a0`] integrates the sway, the class vtable slot `+0x280`
-/// applies `16.0 * (s8)+0x4C2C` and `16.0 * (s8)+0x4C2D` as its two floats, and
-/// the `+4` variant nibble selects one of two emitter states: bits 12-15 zero
-/// returns after dispatching `0x80B766B0`; otherwise the `+0x564` display node
-/// is stopped (bit 27 clear) or started (bit 27 set) before dispatching
-/// `0x80B76730`.
+/// Per-frame vanish handler. It returns at once unless one of the two contact masks meets the
+/// contact words. Otherwise it integrates the rectangle through the sway helper, applies the two
+/// side offsets through a class virtual, and then switches state. A zero variant nibble in the
+/// spawn word switches to the still state; any other value calls one of two grid-controller
+/// functions chosen by a flag bit and switches to the move state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5cd0` at `0x80AD5CD0` (316 bytes)
@@ -70,6 +91,7 @@ pub unsafe fn da_en_op_initialize_state_vanish(this: usize) {
 /// high - the mask read through the pointer, both `s8` side values and the
 /// nibble/bit tests are literal in the export.
 pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
+    let op = DaEnOP::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
     let first = platform::read_u32(this + 0x358) & platform::read_u32(masks);
     let second = platform::read_u32(this + 0x35C) & platform::read_u32(masks + 4);
@@ -77,10 +99,10 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
         return;
     }
 
-    platform::in_frame(crate::platform::rel(0x80AD_54A0u32), || fn_80ad54a0(this));
-    let scale = read_f32(crate::platform::rel(0x80B3_0964));
-    let side_left = scale * (crate::game::layouts::DaEnOP::at(this as usize).unk_4c2c() as i8 as f32);
-    let side_right = scale * (crate::game::layouts::DaEnOP::at(this as usize).unk_4c2d() as i8 as f32);
+    platform::in_frame(rel(0x80AD_54A0u32), || fn_80ad54a0(this));
+    let scale = ro_f32(F_16);
+    let side_left = scale * (op.cols() as i8 as f32);
+    let side_right = scale * (op.rows() as i8 as f32);
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call3_f64_f64(
         platform::read_u32(vtable + 0x280) as usize,
@@ -94,27 +116,29 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
-            crate::platform::rel(0x80B7_66B0),
+            rel(STATE_STILL),
         );
     } else if (word >> 27) & 1 == 0 {
-        call1(W150_FN_800D79B0, (this + 0x564) as u32);
+        call1(D_POS_GO_AND_COME_EXE_FRM_CHANGE_STATE_TO_ACCEL, op.grid_ctrl_addr());
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
-            crate::platform::rel(0x80B7_6730),
+            rel(STATE_MOVE_NORMAL),
         );
     } else {
-        call1(W150_FN_800D7980, (this + 0x564) as u32);
+        call1(W150_FN_800D7980, op.grid_ctrl_addr());
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
-            crate::platform::rel(0x80B7_6730),
+            rel(STATE_MOVE_NORMAL),
         );
     }
 }
 
 
-/// Allocating constructor of the `0x4C30`-byte container.
+/// Allocates and constructs one OP actor: its base, heap, model, rectangle, grid controller, state
+/// method, background counter, cell heap and the two-block element array. Returns the new actor, or
+/// 0 if the allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad4f40` at `0x80AD4F40` (268 bytes)
@@ -138,35 +162,35 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
 /// high - the size, all offsets, the vtable stores and the container call are
 /// literal.
 pub unsafe fn da_en_op_c_class_init() -> usize {
-    let base = call1(EN65_FN_801628C0, 0x4C30) as usize;
+    let base = call1(F_BASE_NW, 0x4C30) as usize;
     if base != 0 {
-        call1(EN65_FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(EN65_VT_80B5C250));
-        call1(EN65_FN_80069020, (base + 0x524) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + 0x60, rel(EN65_VT_80B5C250));
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
         platform::write_u32(base + 0x540, 0);
-        call1(EN65_FN_8016A2F0, (base + 0x544) as u32);
+        call1(SMDL_CT, (base + 0x544) as u32);
         platform::write_u32(base + 0x560, 0);
-        platform::write_u32(base + 0x564, crate::platform::rel(EN65_PTR_80B575B8));
-        platform::write_u32(base + 0x568, crate::platform::rel(EN65_PTR_80B56E48));
-        platform::write_u32(base + 0x56C, crate::platform::rel(EN65_PTR_80B575E8));
-        platform::write_u32(base + 0x570, crate::platform::rel(EN65_PTR_80B57600));
+        platform::write_u32(base + 0x564, rel(EN65_PTR_80B575B8));
+        platform::write_u32(base + 0x568, rel(EN65_PTR_80B56E48));
+        platform::write_u32(base + 0x56C, rel(EN65_PTR_80B575E8));
+        platform::write_u32(base + 0x570, rel(EN65_PTR_80B57600));
         platform::write_u32(base + 0x574, (base + 0x564) as u32);
         platform::write_u32(base + 0x578, 0);
         call4(
-            EN65_FN_8015FC90,
+            S_STATE_METHOD_USR_FI_CT,
             (base + 0x57C) as u32,
             (base + 0x568) as u32,
             (base + 0x56C) as u32,
             EN65_FN_80377A04,
         );
-        platform::write_u32(base + 0x564, crate::platform::rel(EN65_PTR_80B57588));
-        call1(EN65_FN_8007F7A0, (base + 0x5DC) as u32);
-        call1(EN65_FN_80069020, (base + 0x6DC) as u32);
+        platform::write_u32(base + 0x564, rel(EN65_PTR_80B57588));
+        call1(D_BG_CTR_CT, (base + 0x5DC) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x6DC) as u32);
         call5(
-            EN65_FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (base + 0x6F8) as u32,
-            crate::platform::rel(EN65_FN_80AD5050),
-            crate::platform::rel(EN65_FN_80AD51C0),
+            rel(EN65_FN_80AD5050),
+            rel(EN65_FN_80AD51C0),
             0x2290,
             2,
         );
@@ -174,7 +198,7 @@ pub unsafe fn da_en_op_c_class_init() -> usize {
     base
 }
 
-/// Creates the three fixed-capacity arrays of `0x84`-byte elements.
+/// Builds the three element arrays of one element block, with 9, 54 and 4 elements.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5050` at `0x80AD5050` (136 bytes)
@@ -199,33 +223,34 @@ pub unsafe fn da_en_op_c_class_init() -> usize {
 /// high - the three calls and their slot counts are literal.
 pub unsafe fn fn_80ad5050(elements: usize) -> usize {
     call5(
-        EN65_FN_802DC9A0,
+        CONSTRUCT_ARRAY,
         elements as u32,
-        crate::platform::rel(EN65_FN_80AD50E0),
-        crate::platform::rel(EN65_FN_80AD5150),
+        rel(EN65_FN_80AD50E0),
+        rel(EN65_FN_80AD5150),
         0x84,
         9,
     );
     call5(
-        EN65_FN_802DC9A0,
+        CONSTRUCT_ARRAY,
         (elements + 0x4A4) as u32,
-        crate::platform::rel(EN65_FN_80AD50E0),
-        crate::platform::rel(EN65_FN_80AD5150),
+        rel(EN65_FN_80AD50E0),
+        rel(EN65_FN_80AD5150),
         0x84,
         0x36,
     );
     call5(
-        EN65_FN_802DC9A0,
+        CONSTRUCT_ARRAY,
         (elements + 0x207C) as u32,
-        crate::platform::rel(EN65_FN_80AD50E0),
-        crate::platform::rel(EN65_FN_80AD5150),
+        rel(EN65_FN_80AD50E0),
+        rel(EN65_FN_80AD5150),
         0x84,
         4,
     );
     elements
 }
 
-/// Element constructor: animation object, `+0x40` sub-object, `+0x4C` pool.
+/// Constructs one element: its model, its texture-pattern object and its allocator. Sets the
+/// element's vtable and returns the element.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad50e0` at `0x80AD50E0` (104 bytes)
@@ -252,17 +277,18 @@ pub unsafe fn fn_80ad5050(elements: usize) -> usize {
 /// matching `0x80169D20(element)` in the destructor).
 pub unsafe fn fn_80ad50e0(element: usize) -> usize {
     // inferred: r3 still holds the element; Ghidra dropped the argument.
-    call1(EN65_FN_80169CD0, element as u32);
-    platform::write_u32(element + 0x40, EN65_VT_803295D8);
-    platform::write_u32(element + 0x44, 0);
-    platform::write_u32(element + 0x48, 0);
-    call1(EN65_FN_8016A5E0, (element + 0x4C) as u32);
-    platform::write_u32(element + 0x68, 0);
-    platform::write_u32(element + 0x40, EN65_VT_80329548);
+    call1(MDL_CT, element as u32);
+    platform::write_u32(OpElement::at(element).tex_pat_addr() as usize, EN65_VT_803295D8);
+    OpElement::at(element).set_unk_44(0);
+    OpElement::at(element).set_unk_48(0);
+    call1(M_ALLOCATOR_CT, OpElement::at(element).pool_addr());
+    OpElement::at(element).set_unk_68(0);
+    platform::write_u32(OpElement::at(element).tex_pat_addr() as usize, EN65_VT_80329548);
     element
 }
 
-/// Element destructor.
+/// Destroys one element's texture-pattern object and model, and frees the element when the flag is
+/// positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5150` at `0x80AD5150` (104 bytes)
@@ -287,16 +313,16 @@ pub unsafe fn fn_80ad50e0(element: usize) -> usize {
 /// high - the two destructor calls and the flag test are literal.
 pub unsafe fn fn_80ad5150(element: usize, flags: i32) -> usize {
     if element != 0 {
-        call2(EN65_FN_80166A70, (element + 0x40) as u32, 0xFFFF_FFFF);
-        call2(EN65_FN_80169D20, element as u32, 0xFFFF_FFFF);
+        call2(ANM_TEX_PAT_DT, OpElement::at(element).tex_pat_addr(), 0xFFFF_FFFF);
+        call2(MDL_DT, element as u32, 0xFFFF_FFFF);
         if flags > 0 {
-            call1(EN65_FN_802B9280, element as u32);
+            call1(DL, element as u32);
         }
     }
     element
 }
 
-/// Destroys the three element arrays.
+/// Destroys the three element arrays of one block, and frees the block when the flag is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad51c0` at `0x80AD51C0` (152 bytes)
@@ -322,28 +348,29 @@ pub unsafe fn fn_80ad5150(element: usize, flags: i32) -> usize {
 pub unsafe fn fn_80ad51c0(elements: usize, flags: i32) -> usize {
     if elements != 0 {
         call4(
-            EN65_FN_802DCA98,
+            DESTROY_ARR,
             (elements + 0x207C) as u32,
-            crate::platform::rel(EN65_FN_80AD5150),
+            rel(EN65_FN_80AD5150),
             0x84,
             4,
         );
         call4(
-            EN65_FN_802DCA98,
+            DESTROY_ARR,
             (elements + 0x4A4) as u32,
-            crate::platform::rel(EN65_FN_80AD5150),
+            rel(EN65_FN_80AD5150),
             0x84,
             0x36,
         );
-        call4(EN65_FN_802DCA98, elements as u32, crate::platform::rel(EN65_FN_80AD5150), 0x84, 9);
+        call4(DESTROY_ARR, elements as u32, rel(EN65_FN_80AD5150), 0x84, 9);
         if flags > 0 {
-            call1(EN65_FN_802B9280, elements as u32);
+            call1(DL, elements as u32);
         }
     }
     elements
 }
 
-/// Stores half-extents into the `+0x550..+0x55C` rectangle.
+/// Sets the rectangle: the first two edges to zero, the third to the first extent and the fourth to
+/// the negated second extent.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5480` at `0x80AD5480` (32 bytes)
@@ -366,15 +393,16 @@ pub unsafe fn fn_80ad51c0(elements: usize, flags: i32) -> usize {
 /// high - four stores and the `0.0` word are literal; the caller passes
 /// computed `double` values.
 pub unsafe fn fn_80ad5480(first: f64, second: f64, this: usize) {
-    let neutral = platform::read_u32(crate::platform::rel(EN65_DAT_80B30958));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_550(f32::from_bits(neutral));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_554(f32::from_bits(neutral));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_558(first as f32);
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_55c((-second) as f32);
+    let op = DaEnOP::at(this);
+    let neutral = platform::read_u32(rel(EN65_DAT_80B30958));
+    op.set_rect_a(f32::from_bits(neutral));
+    op.set_rect_b(f32::from_bits(neutral));
+    op.set_rect_c(first as f32);
+    op.set_rect_d((-second) as f32);
 }
 
-/// Builds the four-point rectangle, installs the three callbacks and enables
-/// the `+0x5DC` holder.
+/// Widens the rectangle by the side offset on one axis, sets the background counter with the
+/// rectangle, installs its three callbacks, and enables it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad54a0` at `0x80AD54A0` (196 bytes)
@@ -398,12 +426,13 @@ pub unsafe fn fn_80ad5480(first: f64, second: f64, this: usize) {
 /// medium - every store and the call shape are literal, but the roles of the
 /// three callbacks and of the two axis pairs are inferred from the offsets.
 pub unsafe fn fn_80ad54a0(this: usize) {
-    let offset = crate::game::layouts::DaEnOP::at(this as usize).unk_5c0() as f64;
-    let mut first = crate::game::layouts::DaEnOP::at(this as usize).unk_550() as f64;
-    let mut second = crate::game::layouts::DaEnOP::at(this as usize).unk_554() as f64;
-    let mut third = crate::game::layouts::DaEnOP::at(this as usize).unk_558() as f64;
-    let mut fourth = crate::game::layouts::DaEnOP::at(this as usize).unk_55c() as f64;
-    if crate::game::layouts::DaEnOP::at(this as usize).unk_5d9() == 0 {
+    let op = DaEnOP::at(this);
+    let offset = op.side_offset() as f64;
+    let mut first = op.rect_a() as f64;
+    let mut second = op.rect_b() as f64;
+    let mut third = op.rect_c() as f64;
+    let mut fourth = op.rect_d() as f64;
+    if op.side() == 0 {
         first = (first + offset) as f32 as f64;
         third = (third + offset) as f32 as f64;
     } else {
@@ -411,28 +440,28 @@ pub unsafe fn fn_80ad54a0(this: usize) {
         fourth = (fourth + offset) as f32 as f64;
     }
     call12_f64x4(
-        EN65_FN_8007FA40,
+        D_BG_CTR_SET_8007FA40,
         first,
         second,
         third,
         fourth,
-        (this + 0x5DC) as u32,
+        op.bg_ctr_addr(),
         this as u32,
-        crate::platform::rel(EN65_FN_80AD5260),
-        crate::platform::rel(EN65_FN_80AD52C0),
-        crate::platform::rel(EN65_FN_80AD5320),
+        rel(EN65_FN_80AD5260),
+        rel(EN65_FN_80AD52C0),
+        rel(EN65_FN_80AD5320),
         3,
         0,
         0,
     );
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_628(crate::platform::rel(EN65_LAB_80AD53C0));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_62c(crate::platform::rel(EN65_LAB_80AD53F0));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_630(crate::platform::rel(EN65_LAB_80AD5420));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6ac(1);
-    call1(EN65_FN_8007F900, (this + 0x5DC) as u32);
+    op.set_unk_628(rel(EN65_LAB_80AD53C0));
+    op.set_unk_62c(rel(EN65_LAB_80AD53F0));
+    op.set_unk_630(rel(EN65_LAB_80AD5420));
+    op.set_unk_6ac(1);
+    call1(D_BG_CTR_ENTRY, op.bg_ctr_addr());
 }
 
-/// Stores the `+0x6C0..+0x6CC` rectangle scaled by `0.5`.
+/// Stores the half extents of the scaled block and zeroes its two leading words.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5570` at `0x80AD5570` (44 bytes)
@@ -455,15 +484,18 @@ pub unsafe fn fn_80ad54a0(this: usize) {
 /// high - the `0.0` and `0.5` words were read from the image and the four
 /// stores are literal.
 pub unsafe fn fn_80ad5570(first: f64, second: f64, this: usize) {
-    let neutral = platform::read_u32(crate::platform::rel(EN65_DAT_80B30958));
-    let half = platform::read_f32(crate::platform::rel(EN65_DAT_80B3095C)) as f64;
-    platform::write_u32(this + 0x6C0, neutral);
-    platform::write_u32(this + 0x6C4, neutral);
-    platform::write_f32(this + 0x6C8, (half * first) as f32);
-    platform::write_f32(this + 0x6CC, (half * second) as f32);
+    let op = DaEnOP::at(this);
+    let neutral = platform::read_u32(rel(EN65_DAT_80B30958));
+    let half = ro_f32(F_0_5) as f64;
+    op.set_unk_6c0(neutral);
+    op.set_unk_6c4(neutral);
+    op.set_unk_6c8((half * first) as f32);
+    op.set_unk_6cc((half * second) as f32);
 }
 
-/// Switches the `+0x564` sub-object between its two controller states.
+/// Selects the controller state from the spawn word. A zero variant nibble switches to the still
+/// state; otherwise it calls one of the grid-controller functions chosen by a flag bit and switches
+/// to the move state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad55a0` at `0x80AD55A0` (136 bytes)
@@ -487,30 +519,30 @@ pub unsafe fn fn_80ad5570(first: f64, second: f64, this: usize) {
 /// high - both bit fields, the two writers and the two state addresses are
 /// literal.
 pub unsafe fn fn_80ad55a0(this: usize) {
+    let op = DaEnOP::at(this);
     let spawn_word = crate::game::layouts::FBase::at(this as usize).params();
     let vtable = platform::read_u32(this + crate::game::layouts::DaEnOP::OFFSET_VPTR) as usize;
     if ((spawn_word >> 0x0C) & 0xF) == 0 {
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
             this as u32,
-            crate::platform::rel(EN65_STATE_80B766B0),
+            rel(STATE_STILL_2),
         );
         return;
     }
     if ((spawn_word >> 0x1B) & 1) == 0 {
-        call1(EN65_FN_800D7880, (this + 0x564) as u32);
+        call1(EN65_FN_800D7880, op.grid_ctrl_addr());
     } else {
-        call1(EN65_FN_800D7980, (this + 0x564) as u32);
+        call1(EN65_FN_800D7980, op.grid_ctrl_addr());
     }
     call2(
         platform::read_u32(vtable + 0xD4) as usize,
         this as u32,
-        crate::platform::rel(EN65_STATE_80B76730),
+        rel(STATE_MOVE_NORMAL_2),
     );
 }
 
-/// Publishes the current position into `+0x4C18..+0x4C20` with the side offset
-/// applied.
+/// Publishes the current position for the grid, with the side offset added to x or to y.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5630` at `0x80AD5630` (96 bytes)
@@ -530,21 +562,23 @@ pub unsafe fn fn_80ad55a0(this: usize) {
 /// # Confidence
 /// high - the axis selection and the three stores are literal.
 pub unsafe fn fn_80ad5630(this: usize) {
-    let mut x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let mut z = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-    let offset = crate::game::layouts::DaEnOP::at(this as usize).unk_5c0();
-    if crate::game::layouts::DaEnOP::at(this as usize).unk_5d9() == 0 {
+    let pos = DBaseActor::at(this).pos();
+    let op = DaEnOP::at(this);
+    let mut x = pos.x();
+    let mut z = pos.y();
+    let offset = op.side_offset();
+    if op.side() == 0 {
         x += offset;
     } else {
         z += offset;
     }
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_4c18(x);
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_4c1c(z);
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_4c20(crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits());
+    op.set_published_x(x);
+    op.set_published_y(z);
+    op.set_published_z(f32::from_bits(pos.z().to_bits()));
 }
 
-/// Updates the `+0x5DC` holder with the corner pair computed from the
-/// rectangle and the side offset.
+/// Builds the two corner pairs of the background counter from the rectangle and the side offset,
+/// then commits the counter.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5690` at `0x80AD5690` (204 bytes)
@@ -567,31 +601,34 @@ pub unsafe fn fn_80ad5630(this: usize) {
 /// high - the branch and the two vector arguments are literal; only the
 /// holder-call roles are inferred from the call shape.
 pub unsafe fn fn_80ad5690(this: usize) {
-    let offset = crate::game::layouts::DaEnOP::at(this as usize).unk_5c0();
-    let mut first_x = crate::game::layouts::DaEnOP::at(this as usize).unk_65c();
-    let mut first_y = crate::game::layouts::DaEnOP::at(this as usize).unk_660();
-    let mut second_x = crate::game::layouts::DaEnOP::at(this as usize).unk_664();
-    let mut second_y = crate::game::layouts::DaEnOP::at(this as usize).unk_668();
-    if crate::game::layouts::DaEnOP::at(this as usize).unk_5d9() == 0 {
-        first_x = crate::game::layouts::DaEnOP::at(this as usize).unk_550() + offset;
-        second_x = crate::game::layouts::DaEnOP::at(this as usize).unk_558() + offset;
+    let op = DaEnOP::at(this);
+    let offset = op.side_offset();
+    let mut first_x = op.unk_65c();
+    let mut first_y = op.unk_660();
+    let mut second_x = op.unk_664();
+    let mut second_y = op.unk_668();
+    if op.side() == 0 {
+        first_x = op.rect_a() + offset;
+        second_x = op.rect_c() + offset;
     } else {
-        first_y = crate::game::layouts::DaEnOP::at(this as usize).unk_554() + offset;
-        second_y = crate::game::layouts::DaEnOP::at(this as usize).unk_55c() + offset;
+        first_y = op.rect_b() + offset;
+        second_y = op.rect_d() + offset;
     }
-    let first = crate::platform::GuestLocal::new( [first_x, first_y]);
-    let second = crate::platform::GuestLocal::new( [second_x, second_y]);
+    let first = GuestLocal::new([first_x, first_y]);
+    let second = GuestLocal::new([second_x, second_y]);
     call4(
         EN65_FN_8007FCC0,
-        (this + 0x5DC) as u32,
+        op.bg_ctr_addr(),
         first.as_ptr() as u32,
         second.as_ptr() as u32,
         0,
     );
-    call1(EN65_FN_8007FDA0, (this + 0x5DC) as u32);
+    call1(D_BG_CTR_CALC, op.bg_ctr_addr());
 }
 
-/// Full destructor of the `0x4C30` container.
+/// Full destructor of the OP actor. Tears down the element blocks, the cell heap, the background
+/// counter, the state method, the model and the base actor, and frees the object when the flag is
+/// positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5e70` at `0x80AD5E70` (212 bytes)
@@ -617,34 +654,35 @@ pub unsafe fn fn_80ad5690(this: usize) {
 /// # Confidence
 /// high - every teardown call and the release flag are literal.
 pub unsafe fn fn_80ad5e70(this: usize, flags: i32) -> usize {
+    let op = DaEnOP::at(this);
     if this != 0 {
         // observed: the export tests `this + 0x6DC`, which is always non-null.
-        if this + 0x6DC != 0 {
+        if op.cell_heap_addr() as usize != 0 {
             call4(
-                EN65_FN_802DCA98,
-                (this + 0x6F8) as u32,
-                crate::platform::rel(EN65_FN_80AD51C0),
+                DESTROY_ARR,
+                op.blocks_addr(),
+                rel(EN65_FN_80AD51C0),
                 0x2290,
                 2,
             );
-            call2(EN65_FN_80069060, (this + 0x6DC) as u32, 0xFFFF_FFFF);
+            call2(D_HEAP_ALLOCATOR_DT, op.cell_heap_addr(), 0xFFFF_FFFF);
         }
-        call2(EN65_FN_8007F810, (this + 0x5DC) as u32, 0xFFFF_FFFF);
+        call2(D_BG_CTR_DT, op.bg_ctr_addr(), 0xFFFF_FFFF);
         // observed: two guards, a null `this` check (`-0x564`) and `+0x57C`.
-        if this != 0usize.wrapping_sub(0x564) && this + 0x57C != 0 {
-            call2(EN65_FN_8015F9F0, (this + 0x57C) as u32, 0);
+        if this != 0usize.wrapping_sub(0x564) && op.state_method_addr() as usize != 0 {
+            call2(S_STATE_METHOD_DT, op.state_method_addr(), 0);
         }
-        call2(EN65_FN_8016A340, (this + 0x544) as u32, 0xFFFF_FFFF);
-        call2(EN65_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        call2(EN65_FN_80095130, this as u32, 0);
+        call2(SMDL_DT, op.model_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, op.heap_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if flags > 0 {
-            call1(EN65_FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this
 }
 
-/// Deleting-destructor copy of the `0x4C30` family.
+/// Destroys a state object and frees it when the flag is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6200` at `0x80AD6200` (88 bytes)
@@ -668,15 +706,15 @@ pub unsafe fn fn_80ad5e70(this: usize, flags: i32) -> usize {
 /// high - the null guard, the base call and the guarded release are literal.
 pub unsafe fn s_f_state_virtual_id_da_en_op_destruct(this: usize, flags: i32) -> usize {
     if this != 0 {
-        call2(EN80_FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if flags > 0 {
-            call1(EN80_FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
 }
 
-/// First 48-byte argument-swapping forwarder of the `0x80AD6200` skeleton.
+/// Forwards the state's execute call through the state's vtable.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6320` at `0x80AD6320` (48 bytes)
@@ -701,7 +739,7 @@ pub unsafe fn s_f_state_id_da_en_op_execute_state(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second copy of the 48-byte forwarder, identical to [`s_f_state_id_da_en_op_execute_state`].
+/// Forwards the state's finalize call through the state's vtable.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad6350` at `0x80AD6350` (48 bytes)
@@ -725,7 +763,9 @@ pub unsafe fn s_f_state_id_da_en_op_finalize_state(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
-/// 9-cell grid spawn.
+/// Sets up one grid actor from its task word. It loads the grid controller parameters, clamps the
+/// column and row counts to at least two, sets the extents and the visible size, and emits the cell
+/// records. Always returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad5760` at `0x80AD5760` (500 bytes)
@@ -754,11 +794,12 @@ pub unsafe fn s_f_state_id_da_en_op_finalize_state(first: u32, second: u32) {
 /// high - every shift, clamp and constant is literal; the two `psq_st qr0`
 /// pairs only spill `f31`/`f30`.
 pub unsafe fn fn_80ad5760(this: usize) -> i32 {
+    let op = DaEnOP::at(this);
     let task = platform::read_u32(this + 4);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(W130_DAT_80B30960)));
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(ro_f32(F_NEG_256));
     call6(
         W130_FN_800D77D0,
-        (this + 0x564) as u32,
+        op.grid_ctrl_addr(),
         (task >> 12) & 0xF,
         (task >> 24) & 3,
         (task >> 16) & 0xF,
@@ -768,23 +809,23 @@ pub unsafe fn fn_80ad5760(this: usize) -> i32 {
 
     // 0x80AD57C0: `((task & 0xF) + 1)` clamped to a minimum of two columns.
     let columns = ((task & 0xF) + 1) as u8;
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_4c2c(columns);
+    op.set_cols(columns);
     if (columns as i8 as i32) < 2 {
-        crate::game::layouts::DaEnOP::at(this as usize).set_unk_4c2c(2);
+        op.set_cols(2);
     }
     // 0x80AD57E4: the same clamp for the row count from bits 4..7.
     let rows = (((task >> 4) & 0xF) + 1) as u8;
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_4c2d(rows);
+    op.set_rows(rows);
     if (rows as i8 as i32) < 2 {
-        crate::game::layouts::DaEnOP::at(this as usize).set_unk_4c2d(2);
+        op.set_rows(2);
     }
 
     // 0x80AD580C: the two extents are `16 * count`.
-    let cell = read_f32(crate::platform::rel(W130_DAT_80B30964));
-    let extent_x = cell * crate::game::layouts::DaEnOP::at(this as usize).unk_4c2c() as i8 as f32;
-    let extent_z = cell * crate::game::layouts::DaEnOP::at(this as usize).unk_4c2d() as i8 as f32;
-    call3_f64_f64(crate::platform::rel(W130_FN_80AD5480), extent_x as f64, extent_z as f64, this as u32);
-    call1(crate::platform::rel(W130_FN_80AD54A0), this as u32);
+    let cell = ro_f32(F_16_2);
+    let extent_x = cell * op.cols() as i8 as f32;
+    let extent_z = cell * op.rows() as i8 as f32;
+    call3_f64_f64(rel(W130_FN_80AD5480), extent_x as f64, extent_z as f64, this as u32);
+    call1(rel(W130_FN_80AD54A0), this as u32);
     let vtable = platform::read_u32(this + crate::game::layouts::DaEnOP::OFFSET_VPTR) as usize;
     let _ = call3_f64_f64(
         platform::read_u32(vtable + 0x280) as usize,
@@ -792,17 +833,17 @@ pub unsafe fn fn_80ad5760(this: usize) -> i32 {
         extent_z as f64,
         this as u32,
     );
-    call3_f64_f64(crate::platform::rel(W130_FN_80AD5570), extent_x as f64, extent_z as f64, this as u32);
+    call3_f64_f64(rel(W130_FN_80AD5570), extent_x as f64, extent_z as f64, this as u32);
 
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(read_f32(crate::platform::rel(W130_DAT_80B30968)));
-    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(read_f32(crate::platform::rel(W130_DAT_80B3096C)));
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_x(read_f32(crate::platform::rel(W130_DAT_80B30970)));
-    crate::game::layouts::DActor::at(this as usize).visible_size().set_y(read_f32(crate::platform::rel(W130_DAT_80B30970)));
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(ro_f32(F_128));
+    crate::game::layouts::DActor::at(this as usize).visible_offset().set_y(ro_f32(F_NEG_128));
+    crate::game::layouts::DActor::at(this as usize).visible_size().set_x(ro_f32(F_736));
+    crate::game::layouts::DActor::at(this as usize).visible_size().set_y(ro_f32(F_736));
 
     // 0x80AD58C0: 12-byte block copied from the in-REL data word triple.
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d0(platform::read_u32(crate::platform::rel(W130_DAT_80B5C22C)));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d4(platform::read_u32(crate::platform::rel(W130_DAT_80B5C230)));
-    crate::game::layouts::DaEnOP::at(this as usize).set_unk_6d8(platform::read_u32(crate::platform::rel(W130_DAT_80B5C234)));
+    op.set_unk_6d0(platform::read_u32(rel(W130_DAT_80B5C22C)));
+    op.set_unk_6d4(platform::read_u32(rel(W130_DAT_80B5C230)));
+    op.set_unk_6d8(platform::read_u32(rel(W130_DAT_80B5C234)));
 
     // 0x80AD58E4: `0x290` first, then `0x28C` (the export's order).
     let vtable = platform::read_u32(this + crate::game::layouts::DaEnOP::OFFSET_VPTR) as usize;
@@ -810,10 +851,10 @@ pub unsafe fn fn_80ad5760(this: usize) -> i32 {
     let kind = call1(platform::read_u32(vtable + 0x28C) as usize, this as u32) & 0xFFFF;
     let _ = w130_call6_f64(
         W130_FN_800BFC60,
-        read_f32(crate::platform::rel(W130_DAT_80B30958)) as f64,
-        (this + 0x6DC) as u32,
-        crate::game::layouts::DaEnOP::at(this as usize).unk_4c2c() as i8 as i32 as u32,
-        crate::game::layouts::DaEnOP::at(this as usize).unk_4c2d() as i8 as i32 as u32,
+        ro_f32(F_0) as f64,
+        op.cell_heap_addr(),
+        op.cols() as i8 as i32 as u32,
+        op.rows() as i8 as i32 as u32,
         kind,
         cells,
     );

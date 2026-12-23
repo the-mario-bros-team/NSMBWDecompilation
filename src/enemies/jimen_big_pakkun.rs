@@ -1,18 +1,20 @@
-//! `daEnJimenBigPakkun_c`: 2 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnJimenBigPakkun_c: the large jimen (ground) pakkun enemy, unit src/enemies/jimen_big_pakkun.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine, and its own fields start at 0x524.
+//! The Rust comment calls the allocated actor a jellyfish-family (kurage) layout; the listing shows only the holder setup below.
+//! It owns a heap, a model, an animation holder, an allocator and two collision holders, like the sibling big fpakkun.
+//! da_en_jimen_big_pakkun_c_class_init is the allocating constructor and the only place the holders are built.
+//! fn_80a8fbc0 requests one sound at the actor position.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::platform::rel;
+use super::common_ag::*;
 
 
-/// Allocates and constructs one `0x780`-byte jellyfish-family actor.
-///
-/// The class vtable `0x80B4FDF0` is installed last, after the base vtable
-/// `0x8030448C`; the constructor copies the wave-27 `kurage` layout and writes
-/// `u16 3` at `+0x778`.
+/// Allocates and builds the large pakkun actor: it runs the base actor constructor, sets up the
+/// heap, the model, the animation holder, the allocator and the two collision holders, and installs
+/// the class identity last. Returns the new actor, or zero if the allocation failed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8f590` at `0x80A8F590` (220 bytes)
@@ -32,33 +34,30 @@ use crate::game::enemies::*;
 /// high - the size, both vtables and every sub-object call are explicit; the
 /// base-constructor receiver is inferred as in the wave-27 constructor.
 pub unsafe fn da_en_jimen_big_pakkun_c_class_init() -> usize {
-    let actor = call1(FN_801628C0, 0x780) as usize;
+    let actor = call1(F_BASE_NW, 0x780) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
+        call1(D_EN_CT, actor as u32);
         platform::write_u32(actor + 0x60, VT_8030448C as u32);
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
+        call1(MDL_CT, (actor + 0x544) as u32);
+        call1(FANM_CT, (actor + 0x584) as u32);
+        platform::write_u32(actor + 0x584, rel(DAT_80B330E0) as u32);
         platform::write_u32(actor + 0x5BC, VT_803295D8 as u32);
         platform::write_u32(actor + 0x5C0, 0);
         platform::write_u32(actor + 0x5C4, 0);
-        call1(FN_8016A5E0, (actor + 0x5C8) as u32);
+        call1(M_ALLOCATOR_CT, (actor + 0x5C8) as u32);
         platform::write_u32(actor + 0x5BC, VT_80329518 as u32);
         platform::write_u32(actor + 0x5E4, 0);
-        call1(FN_8008C200, (actor + 0x5E8) as u32);
-        call1(FN_8008C200, (actor + 0x68C) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(VT_80B4FDF0) as u32);
+        call1(D_CC_CT, (actor + 0x5E8) as u32);
+        call1(D_CC_CT, (actor + 0x68C) as u32);
+        platform::write_u32(actor + 0x60, rel(VT_80B4FDF0) as u32);
         platform::write_u16(actor + 0x778, 3);
     }
     actor
 }
 
-/// Second copy of the sound request at [`fn_80a8f470`].
-///
-/// The export is byte-for-byte the same body: copy `+0xAC`, submit id `0x1AC`
-/// with flag `0`.
+/// Plays the enemy sound at the actor's position through the sound system.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8fbc0` at `0x80A8FBC0` (80 bytes)
@@ -77,15 +76,15 @@ pub unsafe fn da_en_jimen_big_pakkun_c_class_init() -> usize {
 /// # Confidence
 /// high - identical to [`fn_80a8f470`].
 pub unsafe fn fn_80a8fbc0(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
+    let mut position = GuestLocal::new([0u8; 20]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
         (actor + 0xAC) as u32,
     );
     call4(
-        FN_80197F00,
-        platform::read_u32(DAT_80429D5C),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1AC,
         position.as_ptr() as u32,
         0,

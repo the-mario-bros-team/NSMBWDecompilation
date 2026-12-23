@@ -1,0 +1,146 @@
+{
+  "name": "daEnOPNeedleUD_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::__ct (0x80069020) on +0x524 in da_en_op_needle_ud_c_class_init; size is the gap to 0x540"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "smdl_c:0x1C",
+      "name": "model",
+      "note": "m3d::smdl_c::__ct (0x8016A2F0) on +0x544 in da_en_op_needle_ud_c_class_init; size is the gap to 0x560"
+    },
+    {
+      "offset": 1404,
+      "size": 96,
+      "type": "sStateMethodUsr_FI_c",
+      "name": "state",
+      "note": "constructed in da_en_op_needle_ud_c_class_init by 0x8015FC90 with this = +0x57C, the state-ID slots at +0x568 and +0x56C and the state ID 0x80377A04; size is the gap to 0x5DC"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "dBg_ctr_c:0xE4",
+      "name": "bg_ctr",
+      "note": "dBg_ctr_c::__ct (0x8007F7A0) on +0x5DC in da_en_op_needle_ud_c_class_init; size as dBg_ctr_c in the other units"
+    },
+    {
+      "offset": 1756,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_b",
+      "note": "dHeapAllocator_c::__ct (0x80069020) on +0x6DC in da_en_op_needle_ud_c_class_init; size is the gap to 0x6F8"
+    },
+    {
+      "offset": 1784,
+      "size": 17696,
+      "type": "NeedleArraySlot_c",
+      "name": "needles",
+      "note": "two 0x2290-byte elements built by 0x802DC9A0 in da_en_op_needle_ud_c_class_init with the element constructor 0x80AD5050 and destructor 0x80AD51C0; size is the two elements"
+    },
+    {
+      "offset": 19500,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4c2c"
+    },
+    {
+      "offset": 19504,
+      "size": 4,
+      "type": "CcArraySlot_c:0xA8",
+      "name": "collisions",
+      "note": "two 0xA4-byte dCc_c elements built by 0x802DC9A0 in da_en_op_needle_ud_c_class_init with dCc_c::__ct (0x8008C200) and dCc_c::__dt (0x8008C260); size is the two elements"
+    },
+    {
+      "offset": 19532,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c4c"
+    },
+    {
+      "offset": 19536,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c50"
+    },
+    {
+      "offset": 19540,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c54"
+    },
+    {
+      "offset": 19544,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c58"
+    },
+    {
+      "offset": 19668,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4cd4"
+    },
+    {
+      "offset": 19672,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4cd8"
+    },
+    {
+      "offset": 19744,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4d20"
+    },
+    {
+      "offset": 19748,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4d24"
+    },
+    {
+      "offset": 19832,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_4d78"
+    },
+    {
+      "offset": 19908,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4dc4"
+    },
+    {
+      "offset": 19912,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4dc8"
+    },
+    {
+      "offset": 19928,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_4dd8"
+    },
+    {
+      "offset": 20004,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4e24"
+    },
+    {
+      "offset": 20008,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4e28"
+    }
+  ]
+}

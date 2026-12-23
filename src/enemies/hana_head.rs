@@ -1,10 +1,13 @@
-//! `dHanaHead_c`: 3 functions.
-//!
-//! Moved from `src/game/stage.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! dHanaHead_c: the hana (flower) head enemy, unit src/enemies/hana_head.rs; its code lives in main.dol (main.elf), not in d_enemiesNP.
+//! Its base is dHanaBodyBase_c (632 bytes, 0x278): the destructor ends with the base vtable 0x803158D8, and the fields below 0x278 are the base's.
+//! The head owns one fanm animation holder at +0x278 and one interface object at +0x2B0.
+//! It has three functions: d_hana_head_nose_breath rebinds the nose model to the capture block, d_hana_head_move_proc places the head each frame, and d_hana_head_destruct tears it down.
+//! Start with d_hana_head_move_proc for the per-frame path and d_hana_head_destruct for teardown.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DHanaHead};
+use crate::platform::GuestLocal;
 use crate::game::stage::*;
 
 
@@ -12,11 +15,9 @@ use crate::game::stage::*;
 // 0x800B6DF0
 // ---------------------------------------------------------------------------
 
-/// Re-binds the `Wm_en_hanasnort` model to the current capture block.
-///
-/// A 20-byte block is read from `+0x248` and handed to the `+0xA0` slot of the
-/// `+0x2B0` interface together with the model name, the owner and the `+0x8C`
-/// target vector.
+/// Rebinds the nose model to the current capture block: it reads a 20-byte block for the actor's
+/// capture record and hands it, with the model name, the target vector and the owner, to the
+/// interface's binder.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b6df0` at `0x800B6DF0` (96 bytes)
@@ -40,7 +41,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the offsets, the name pointer and all six arguments are literal.
 pub unsafe fn d_hana_head_nose_breath(this: usize) {
-    let mut block = crate::platform::GuestLocal::new( [0u32;
+    let mut block = GuestLocal::new([0u32;
  5]);
     platform::call2(
         W88_BLOCK_READ,
@@ -63,12 +64,9 @@ pub unsafe fn d_hana_head_nose_breath(this: usize) {
 // 0x800B7DB0
 // ---------------------------------------------------------------------------
 
-/// Tears down a larger stage-element object, including its `+0x2B0` interface.
-///
-/// The `+0x2B0` sub-object is reset to vtable `0x80329958`, released and
-/// deleted, the `+0x278` interface is detached, and the remaining chain is the
-/// same as [`d_hana_body_destruct`]: base vtable `0x803158D8`, the two linked
-/// sub-objects, the `+0x48` detach, the `+8` clear and an optional free.
+/// Tears down the head: it resets and releases the interface object, destroys the animation holder,
+/// clears the base vtable, releases the two collision holders and the node, and frees the object
+/// when the count is positive. Returns the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b7db0` at `0x800B7DB0` (240 bytes)
@@ -126,11 +124,9 @@ pub unsafe fn d_hana_head_destruct(this: usize, count: i32) -> usize {
 // 0x800B6E50
 // ---------------------------------------------------------------------------
 
-/// Refreshes the `+8` interface and re-places the lift cell.
-///
-/// The `+8` interface is ticked through its `+0x1C` slot, then the three
-/// position floats and three `u16` angles of the `+0x224` source record are
-/// handed to [`d_hana_body_base_set_pos_angle`]. The middle angle is halved first.
+/// Ticks the first interface, then places the head: it reads the position and the three angles of
+/// the source record, halves the middle angle, and passes them with the scale to the shared body
+/// placement routine.
 ///
 /// # Original
 /// - Ghidra: `FUN_800b6e50` at `0x800B6E50` (160 bytes)
@@ -157,15 +153,16 @@ pub unsafe fn d_hana_head_destruct(this: usize, count: i32) -> usize {
 /// medium - the layout and the call are literal; `scale` is printed as
 /// `undefined8` because of the paired-single ABI.
 pub unsafe fn d_hana_head_move_proc(scale: f64, this: usize) {
-    let vtable = read_u32(this + 8) as usize;
+    let head = DHanaHead::at(this);
+    let vtable = head.node() as usize;
     platform::call1(read_u32(vtable + 0x1C) as usize, (this + 8) as u32);
     let source = crate::game::layouts::DActor::at(this as usize).bc().unk_38().to_bits() as usize;
-    let mut position = crate::platform::GuestLocal::new( [
+    let mut position = GuestLocal::new([
         read_u32(source + 0xAC),
         read_u32(source + 0xB0),
         read_u32(source + 0xB4),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
+    let mut angles = GuestLocal::new([
         read_u16(source + 0x100),
         ((read_u16(source + 0x102) as i16) >> 1) as u16,
         read_u16(source + 0x104),

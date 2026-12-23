@@ -1,0 +1,39 @@
+{
+  "name": "SpawnedRider_c",
+  "fields": [
+    {
+      "offset": 792,
+      "size": 4,
+      "type": "f32",
+      "name": "span_lo",
+      "note": "fn_806f25b0 stores 2.0 times the signed word at 0x8030C354 (stfs at 806f26b4)"
+    },
+    {
+      "offset": 796,
+      "size": 4,
+      "type": "f32",
+      "name": "span_hi",
+      "note": "fn_806f25b0 stores 2.0 times the signed word at 0x8030C358 (stfs at 806f26bc)"
+    },
+    {
+      "offset": 841,
+      "size": 1,
+      "type": "u8",
+      "name": "character",
+      "note": "fn_806f25b0 copies this+0x349 into it (lbz at 806f266c, stb at 806f2670)"
+    },
+    {
+      "offset": 868,
+      "size": 2,
+      "type": "u16",
+      "name": "shared_hw",
+      "note": "fn_806f25b0 stores the halfword at 0x8030C364 (lhz at 806f2678, sth at 806f267c)"
+    },
+    {
+      "offset": 870,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_366"
+    }
+  ]
+}

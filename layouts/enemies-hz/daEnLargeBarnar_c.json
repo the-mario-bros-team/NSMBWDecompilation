@@ -1,0 +1,98 @@
+{
+  "name": "daEnLargeBarnar_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "passed by address to dHeapAllocator_c::__ct (bl 0x80069020, c_class_init, addi r3,r28,1316) and __dt (bl 0x80069060, fn_80ab7210, addi r3,r29,1316)"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model_a",
+      "note": "m3d::mdl_c::__ct (bl 0x80169cd0, c_class_init, addi r3,r28,1348) and __dt (bl 0x80169d20, fn_80ab7210, addi r3,r29,1348)"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "anmTexSrt_c:0xC",
+      "name": "tex_srt_a",
+      "note": "vtable word stored at 0x588 (0x803295D8 then 0x80329578, c_class_init); destructed by fn_801676A0 (fn_80ab7210, addi r3,r29,1416); size 0xC chosen so the next field at 0x594 does not overlap"
+    },
+    {
+      "offset": 1428,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "alloc_a",
+      "note": "mAllocator_c::__ct (bl 0x8016A5E0, c_class_init, addi r3,r28,1428)"
+    },
+    {
+      "offset": 1460,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model_b",
+      "note": "m3d::mdl_c::__ct (bl 0x80169cd0, c_class_init, addi r3,r28,1460) and __dt (bl 0x80169d20, fn_80ab7210, addi r3,r29,1460)"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "anmTexSrt_c:0xC",
+      "name": "tex_srt_b",
+      "note": "vtable word stored at 0x5F8 (0x803295D8 then 0x80329578, c_class_init); passed to anmTexSrt setFrame (bl 0x80167B20, fn_80ab6f30, addi r3,r31,1528) and destructed by fn_801676A0 (fn_80ab7210, addi r3,r29,1528)"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "alloc_b",
+      "note": "mAllocator_c::__ct (bl 0x8016A5E0, c_class_init, addi r3,r28,1540)"
+    },
+    {
+      "offset": 1580,
+      "size": 280,
+      "type": "dBg_ctr_c",
+      "name": "bg_ctr",
+      "note": "dBg_ctr_c::__ct (bl 0x8007F7A0, c_class_init, addi r3,r28,1580) and __dt (bl 0x8007F810, fn_80ab7210, addi r3,r29,1580); size is the gap to the effect at 0x744, not proven"
+    },
+    {
+      "offset": 1860,
+      "size": 296,
+      "type": "EggEffect_c",
+      "name": "effect_a",
+      "note": "EGG::Effect::__ct (bl 0x802D7AA0, c_class_init, mr r3,r27 with r27 = base+0x744) writes vtable 0x80329958 at +0; __dt (bl 0x802D7B20, fn_80ab7210 at base+0x744); cleanup (bl 0x8016D4B0). Fields at +0x114..+0x124 stored in c_class_init"
+    },
+    {
+      "offset": 2156,
+      "size": 296,
+      "type": "EggEffect_c",
+      "name": "effect_b",
+      "note": "as effect_a: constructed at c_class_init (addi r30,r28,2156); vtable 0x80329958 at +0; fields +0x114..+0x124 stored (0x980..0x990)"
+    },
+    {
+      "offset": 2452,
+      "size": 2,
+      "type": "u16",
+      "name": "fire_timer",
+      "note": "sth 0x5A in da_en_large_barnar_initialize_state_fire (sth at 80AB6F60 with r3 = 90)"
+    },
+    {
+      "offset": 2456,
+      "size": 296,
+      "type": "EggEffect_c",
+      "name": "effect_c",
+      "note": "as effect_a: constructed at c_class_init (addi r27,r28,2456); vtable 0x80329958 at +0; fields at +0x114..+0x124 (0xAAC..0xABC) stored"
+    },
+    {
+      "offset": 2752,
+      "size": 296,
+      "type": "EggEffect_c",
+      "name": "effect_d",
+      "note": "as effect_a: constructed at c_class_init (addi r30,r28,2752); vtable 0x80329958 at +0; fields at +0x114..+0x124 (0xBD4..0xBE4) stored"
+    }
+  ]
+}

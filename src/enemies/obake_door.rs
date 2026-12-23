@@ -1,14 +1,25 @@
-//! `daEnObakeDoor_c`: 6 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnObakeDoor_c: the obake door actor, unit src/enemies/obake_door.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine, and its own fields start at 0x524.
+//! It owns a heap, a model, and one animation holder bound to the door clip named obj_obake_door.
+//! The class has no state table here: the functions are the allocating constructor, the clip bind and rate helpers, a one-off sound, and the destructor.
+//! Start with da_en_obake_door_c_class_init, then fn_80ad2b80 for the clip binding.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnObakeDoor};
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const STR_OBJ_OBAKE_DOOR: u32 = EN65_STR_80B5B7C8;
+const F_0: usize = EN65_DAT_80B308C4;
+const F_1: usize = EN65_DAT_80B308C8;
 
 
-/// Allocating constructor of the `obj_obake_door` actor (`0x5E0` bytes).
+/// Allocates and builds the obake door actor: it runs the base actor constructor, sets up the heap,
+/// the model, and the animation holder, and gives the actor its own class identity. Returns the new
+/// actor, or zero if the allocation failed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad2a20` at `0x80AD2A20` (156 bytes)
@@ -30,26 +41,23 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - size, offsets and vtable stores are literal.
 pub unsafe fn da_en_obake_door_c_class_init() -> usize {
-    let base = call1(EN65_FN_801628C0, 0x5E0) as usize;
+    let base = call1(F_BASE_NW, 0x5E0) as usize;
     if base != 0 {
-        call1(EN65_FN_80094E80, base as u32);
+        call1(D_EN_CT, base as u32);
         platform::write_u32(base + 0x60, EN65_VT_80303658);
-        call1(EN65_FN_80069020, (base + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x524) as u32);
         platform::write_u32(base + 0x540, 0);
-        call1(EN65_FN_80169CD0, (base + 0x544) as u32);
-        call1(EN65_FN_80168D10, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, crate::platform::rel(EN65_VT_80B330E0));
+        call1(MDL_CT, (base + 0x544) as u32);
+        call1(FANM_CT, (base + 0x584) as u32);
+        platform::write_u32(base + 0x584, rel(EN65_VT_80B330E0));
         platform::write_u32(base + 0x5D0, 0);
-        platform::write_u32(base + 0x60, crate::platform::rel(EN65_VT_80B5B7D8));
+        platform::write_u32(base + 0x60, rel(EN65_VT_80B5B7D8));
     }
     base
 }
 
-/// Binds the `s_obj_obake_door` clip into the `+0x584` holder.
-///
-/// The clip handle is looked up by name into a one-word local array, then
-/// passed to the four-argument binder `0x801651F0` together with the `+0x544`
-/// animation object. Two timing calls with `0.0` follow.
+/// Looks up the door clip by name in the resource file and binds it to the animation holder with
+/// the model, then sets the playback rate of the model and the animation to zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad2b80` at `0x80AD2B80` (120 bytes)
@@ -70,33 +78,34 @@ pub unsafe fn da_en_obake_door_c_class_init() -> usize {
 /// high - the string, the offsets and the two `double` calls are literal;
 /// the binder's argument roles are inferred from the call shape.
 pub unsafe fn fn_80ad2b80(this: usize) {
-    let mut clip = crate::platform::GuestLocal::new( [0u32; 4]);
+    let door = DaEnObakeDoor::at(this);
+    let mut clip = GuestLocal::new([0u32; 4]);
     clip[0] = call2(
-        EN65_FN_8023A0B0,
-        (this + 0x540) as u32,
-        crate::platform::rel(EN65_STR_80B5B7C8),
+        RES_FILE_GET_RES_ANM_CHR,
+        door.res_file_addr(),
+        rel(STR_OBJ_OBAKE_DOOR),
     );
     call4(
-        EN65_FN_801651F0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        door.anim_addr(),
+        door.model_addr(),
         clip.as_ptr() as u32,
         1,
     );
     call3_f64(
-        EN65_FN_80169F80,
-        platform::read_f32(crate::platform::rel(EN65_DAT_80B308C4)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_0) as f64,
+        door.model_addr(),
+        door.anim_addr(),
     );
     call2_f64(
-        EN65_FN_801680E0,
-        platform::read_f32(crate::platform::rel(EN65_DAT_80B308C4)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_0) as f64,
+        door.anim_addr(),
     );
 }
 
-/// Applies the `1.0` timing and sets the `+0x5B8` mode byte to `3`.
+/// Sets the animation rate to one and records mode 3 on the actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad2c80` at `0x80AD2C80` (64 bytes)
@@ -115,15 +124,16 @@ pub unsafe fn fn_80ad2b80(this: usize) {
 /// # Confidence
 /// high - the constant `0x80B308C8` is `1.0` and both writes are literal.
 pub unsafe fn fn_80ad2c80(this: usize) {
+    let door = DaEnObakeDoor::at(this);
     call2_f64(
-        EN65_FN_801680E0,
-        platform::read_f32(crate::platform::rel(EN65_DAT_80B308C8)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1) as f64,
+        door.anim_addr(),
     );
-    platform::write_u8(this + 0x5B8, 3);
+    door.set_unk_5b8(3);
 }
 
-/// Neutralises the `+0x584` holder with two `0.0` timing calls.
+/// Sets the animation rate and the animation frame of the holder to zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad2cc0` at `0x80AD2CC0` (76 bytes)
@@ -142,22 +152,20 @@ pub unsafe fn fn_80ad2c80(this: usize) {
 /// # Confidence
 /// high - two literal `double` calls with the `0.0` word.
 pub unsafe fn fn_80ad2cc0(this: usize) {
+    let door = DaEnObakeDoor::at(this);
     call2_f64(
-        EN65_FN_801680E0,
-        platform::read_f32(crate::platform::rel(EN65_DAT_80B308C4)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_0) as f64,
+        door.anim_addr(),
     );
     call2_f64(
-        EN65_FN_80168FE0,
-        platform::read_f32(crate::platform::rel(EN65_DAT_80B308C4)) as f64,
-        (this + 0x584) as u32,
+        FANM_SET_FRAME,
+        ro_f32(F_0) as f64,
+        door.anim_addr(),
     );
 }
 
-/// Plays sound id `0x28D` at the actor position.
-///
-/// A 20-byte stack copy of `+0xAC..+0xC0` is made by `0x8006A4B0` and passed
-/// to the sound request `0x80198C30(manager, 0x28D, &copy, 0)`.
+/// Plays the door sound at the actor's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad2d60` at `0x80AD2D60` (80 bytes)
@@ -176,22 +184,23 @@ pub unsafe fn fn_80ad2cc0(this: usize) {
 /// # Confidence
 /// high - the buffer size, the id and the four arguments are literal.
 pub unsafe fn fn_80ad2d60(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 5]);
+    let mut position = GuestLocal::new([0u32; 5]);
     call2(
-        EN65_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
         (this + 0xAC) as u32,
     );
     call4(
-        EN65_FN_80198C30,
-        platform::read_u32(EN65_DAT_80429D60),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(MAP_SOUND),
         0x28D,
         position.as_ptr() as u32,
         0,
     );
 }
 
-/// Full destructor of the `obj_obake_door` actor.
+/// Tears down the actor: it destroys the animation holder, the model and the heap, runs the base
+/// teardown, and frees the memory when the flags ask for it. Returns the actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ad2e10` at `0x80AD2E10` (136 bytes)
@@ -216,15 +225,16 @@ pub unsafe fn fn_80ad2d60(this: usize) {
 /// # Confidence
 /// high - the guard, the four teardown calls and the release are literal.
 pub unsafe fn fn_80ad2e10(this: usize, flags: i32) -> usize {
+    let door = DaEnObakeDoor::at(this);
     if this != 0 {
-        if this + 0x584 != 0 {
-            call2(EN65_FN_80168D80, (this + 0x584) as u32, 0);
+        if door.anim_addr() as usize != 0 {
+            call2(FANM_DT, door.anim_addr(), 0);
         }
-        call2(EN65_FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
-        call2(EN65_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        call2(EN65_FN_80095130, this as u32, 0);
+        call2(MDL_DT, door.model_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, door.heap_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if flags > 0 {
-            call1(EN65_FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this

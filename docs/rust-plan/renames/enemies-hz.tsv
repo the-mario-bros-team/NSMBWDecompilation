@@ -727,3 +727,29 @@
 0x80A7EE20	daEnIcicle_c::executeState_DownMove	state table record next to the StateID name
 0x80A7ECA0	daEnIcicle_c::executeState_DownWait	state table record next to the StateID name
 0x80AB7930	daEnLargeKuribo_c::postDraw	slot +0x34 of the vtable at 0x80B55E1C
+0x80AD5C40	daEnOP_c::initializeState_Vanish	state table record next to the StateID name
+0x80AD4F40	daEnOP_c::create	slot +0x8 of the vtable at 0x80B5C218
+0x80AD5E70	daEnOP_c::__dt	slot +0x48 of the vtable at 0x80B5C250
+0x80AD5760	daEnOP_c::create	slot +0x8 of the vtable at 0x80B5C250
+0x80A7D6B0	daEnIceBros_c::initializeState_JumpAttack	state table record next to the StateID name
+0x80A7D760	daEnIceBros_c::executeState_JumpAttack	state table record next to the StateID name
+0x80A7D330	daEnIceBros_c::create	slot +0x8 of the vtable at 0x80B4CD48
+0x80AB6BD0	daEnLargeBarnar_c::create	slot +0x8 of the vtable at 0x80B55A70
+0x80AB7210	daEnLargeBarnar_c::__dt	slot +0x48 of the vtable at 0x80B55AB0
+0x80AB75D0	daEnLargeBarnar_c::create	slot +0x8 of the vtable at 0x80B55DE8
+0x806F2990	daMantaMgr2_c::executeState_Ready	state table record next to the StateID name
+0x806F2A30	daMantaMgr2_c::executeState_Run	state table record next to the StateID name
+0x806F2A90	daMantaMgr2_c::__dt	slot +0x48 of the vtable at 0x807FF1B0
+0x806F2CD0	daMantaMgr2_c::create	slot +0x8 of the vtable at 0x807FF314
+0x806F2DF0	daMantaMgr2_c::draw	slot +0x2C of the vtable at 0x807FF314
+0x806F2E20	daMantaMgr2_c::preDraw	slot +0x30 of the vtable at 0x807FF314
+0x806F2460	daMantaMgr2_c::create	slot +0x8 of the vtable at 0x807FF1B0
+0x806B2BB0	daKeronpaFire_c::executeState_Follow	state table record next to the StateID name
+0x806B2D10	daKeronpaFire_c::initializeState_Move	state table record next to the StateID name
+0x806B2AB0	daKeronpaFire_c::execute	slot +0x20 of the vtable at 0x807F52B8
+0x806F1D70	daMantaMgr_c::create	slot +0x8 of the vtable at 0x807FF0CC
+0x806F1E10	daMantaMgr_c::execute	slot +0x20 of the vtable at 0x807FF0CC
+0x80AD2A20	daEnObakeDoor_c::create	slot +0x8 of the vtable at 0x80B5B788
+0x80AD2E10	daEnObakeDoor_c::__dt	slot +0x48 of the vtable at 0x80B5B7D8
+0x80A8EBD0	daEnJimenBigFpakkun_c::postDraw	slot +0x34 of the vtable at 0x80B4FAD4
+0x80A8F330	daEnJimenBigFpakkun_c::finalUpdate	slot +0x5C of the vtable at 0x80B4FB18

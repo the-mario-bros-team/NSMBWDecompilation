@@ -1,0 +1,12 @@
+{
+  "name": "SpawnedFx_c",
+  "fields": [
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "u32",
+      "name": "spawner_first_word",
+      "note": "fn_80a7d5a0 copies the spawner's first word into the new effect at 0x3DC when the spawn succeeds"
+    }
+  ]
+}

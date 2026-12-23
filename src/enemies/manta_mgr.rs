@@ -1,15 +1,19 @@
-//! `daMantaMgr_c`: 9 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daMantaMgr_c: the respawn spawner of the manta group (unit manta_mgr, file d_basesNP), a 0x4A0-byte object built on dActor_c. It is not an enemy itself.
+//! It keeps a collision plane and height, and a respawn timer armed from its flags word; when the timer expires it retires the matching spawns and creates one actor (profile 0x20F) per collected record.
+//! Its records are filled from the stage spawn specs by fn_806f2100, which keeps only the specs on the spawner's own side (character byte at +0x349).
+//! States: create (fn_806f1d70, the start) and execute (fn_806f1e10, the per-frame step, with the timer step fn_806f1ea0).
+//! Start at fn_806f2100 for the record collection and at fn_806f1fd0 for the spawn.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DaMantaMgr, MantaSpawnRecord, SpawnedRecordActor};
+use crate::platform::GuestLocal;
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Allocates `0x4A0` bytes and constructs the actor whose vtable is
-/// `0x807FF0CC` and whose interface table at `+0x39C` has 16 entries.
+/// Allocates the 0x4A0-byte spawner, runs the base constructor, installs the class vtable and
+/// builds the record callback table; returns the spawner, or zero if the allocation fails.
 ///
 /// # Original
 /// `FUN_806F1CB0`, `0x806F1CB0`, 108 bytes,
@@ -37,13 +41,13 @@ pub unsafe fn da_manta_mgr_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A0) as usize;
     if object != 0 {
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807F_F0CC));
+        platform::write_u32(object + 0x60, rel(0x807F_F0CC));
         // unknown: 0x802DC9A0 builds a callback table (stride 0x10, 0x10 entries).
         abi_call5!(
             0x802D_C9A0,
             object + 0x39C,
-            crate::platform::rel(0x806F_1D20u32),
-            crate::platform::rel(0x806F_1D30u32),
+            rel(0x806F_1D20u32),
+            rel(0x806F_1D30u32),
             0x10,
             0x10
         );
@@ -51,12 +55,9 @@ pub unsafe fn da_manta_mgr_c_class_init() -> usize {
     object
 }
 
-/// Starts the respawn spawner.
-///
-/// Publishes the collision plane (`0x8042BB0C` and `0x8042BB08 + 128.0`) into
-/// the actor box, arms the respawn timer from the spawn flags, collects the
-/// level records through `0x806F2100` and either spawns them or kills the actor
-/// when none are found.
+/// Create step: publishes the collision plane and height into the box, reloads the respawn timer
+/// from the flags, collects the stage records and spawns them; when none are found it kills the
+/// spawner. Returns true when records were spawned.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -81,28 +82,28 @@ pub unsafe fn da_manta_mgr_c_class_init() -> usize {
 /// medium - every store and both branches are literal; the meaning of the
 /// `+0x394` countdown follows from [`fn_806f1ea0`].
 pub unsafe fn fn_806f1d70(actor: usize) -> bool {
+    let mgr = DaMantaMgr::at(actor);
+    let act = DActor::at(actor);
     let plane = platform::read_f32(0x8042_BB0C);
-    let height = platform::read_f32(crate::platform::rel(0x807C_C0D0)) + platform::read_f32(0x8042_BB08);
-    platform::write_f32(actor + 0x338, plane);
-    platform::write_f32(actor + 0x33C, plane);
-    platform::write_f32(actor + 0x340, height);
-    platform::write_f32(actor + 0x344, height);
+    let height = platform::read_f32(rel(0x807C_C0D0)) + platform::read_f32(0x8042_BB08);
+    act.set_unk_338(plane);
+    act.set_unk_33c(plane);
+    act.set_unk_340(height);
+    act.set_unk_344(height);
     // observed: rlwinm 24,16,27 - the low 16 bits of the flags are ignored.
-    platform::write_u32(
-        actor + 0x394,
-        (platform::read_u32(actor + 4) >> 8) & 0xFFF0,
-    );
-    abi_call1!(crate::platform::rel(0x806F_2100), actor);
-    let spawned = platform::read_i32(actor + 0x398) != 0;
+    mgr.set_unk_394(((platform::read_u32(actor + 4) >> 8) & 0xFFF0) as i32);
+    abi_call1!(rel(0x806F_2100), actor);
+    let spawned = mgr.unk_398() != 0;
     if spawned {
-        abi_call1!(crate::platform::rel(0x806F_1FD0), actor);
+        abi_call1!(rel(0x806F_1FD0), actor);
     } else {
         abi_call2!(0x8006_4D10, actor, 1);
     }
     spawned
 }
 
-/// Per-frame driver of the respawn spawner.
+/// Per-frame step: runs the timer step, sends the actor its notification, and returns one to keep
+/// the actor alive.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -125,13 +126,13 @@ pub unsafe fn fn_806f1d70(actor: usize) -> bool {
 /// medium - the call order and the constant return are literal; `0x80064F50`
 /// is a main.dol actor notification whose exact role is `// unknown:`.
 pub unsafe fn fn_806f1e10(actor: usize) -> u32 {
-    platform::in_frame(crate::platform::rel(0x806F_1EA0u32), || fn_806f1ea0(actor));
+    platform::in_frame(rel(0x806F_1EA0u32), || fn_806f1ea0(actor));
     abi_call2!(0x8006_4F50, actor, 0);
     1
 }
 
-/// A-type destructor: releases `this` through `0x802B9280` when both
-/// `this` and `count` are non-zero, then returns `this`.
+/// Destructor forwarder: releases the candidate object when it is non-null and the count is
+/// positive, then returns it.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f1d30` at `0x806F1D30` (64 bytes)
@@ -165,7 +166,8 @@ pub unsafe fn fn_806f1d30(this: usize, count: u32) -> usize {
 }
 
 
-/// Counts the spawner's respawn timer down and re-spawns.
+/// Timer step: counts the respawn timer down; on expiry it reloads the timer from the flags,
+/// retires the matching spawns and spawns the collected records.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -188,19 +190,17 @@ pub unsafe fn fn_806f1d30(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - the rlwinm mask, the compare and the two calls are literal.
 pub unsafe fn fn_806f1ea0(actor: usize) {
-    let timer = platform::read_i32(actor + 0x394) - 1;
-    platform::write_i32(actor + 0x394, timer);
+    let mgr = DaMantaMgr::at(actor);
+    let timer = mgr.unk_394() - 1;
+    mgr.set_unk_394(timer);
     if timer < 1 {
-        platform::write_u32(
-            actor + 0x394,
-            (platform::read_u32(actor + 4) >> 8) & 0xFFF0,
-        );
-        crate::platform::in_frame(crate::platform::rel(0x806F_1F40u32), || fn_806f1f40(actor));
-        crate::platform::in_frame(crate::platform::rel(0x806F_1FD0u32), || fn_806f1fd0(actor));
+        mgr.set_unk_394(((platform::read_u32(actor + 4) >> 8) & 0xFFF0) as i32);
+        crate::platform::in_frame(rel(0x806F_1F40u32), || fn_806f1f40(actor));
+        crate::platform::in_frame(rel(0x806F_1FD0u32), || fn_806f1fd0(actor));
     }
 }
 
-/// Retires every actor reachable from the global stage actor list.
+/// Releases every node of the stage actor list, starting from the given root.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -231,11 +231,7 @@ pub unsafe fn fn_806f1ef0(this: usize) {
     }
 }
 
-/// Retires the stage actors whose owner record matches `0x8082E970`.
-///
-/// Every node of the global actor list is asked for its owner through the
-/// interface at `+0x394`, virtual `+0x28`; the owner's virtual `+0x14` compares
-/// it with the descriptor and a non-zero answer releases the node.
+/// Retires every stage actor whose owner matches the spawner's owner descriptor.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -265,7 +261,7 @@ pub unsafe fn fn_806f1f40(this: usize) {
         let owner = vmethod0(node as usize + 0x394, 0x28) as usize;
         let vtable = platform::read_u32(owner) as usize;
         let compare = platform::read_u32(vtable + 0x14) as usize;
-        let matched = abi_call2!(compare, owner, crate::platform::rel(0x8082_E970u32));
+        let matched = abi_call2!(compare, owner, rel(0x8082_E970u32));
         if matched != 0 {
             abi_call1!(0x8016_2510, node);
         }
@@ -273,12 +269,8 @@ pub unsafe fn fn_806f1f40(this: usize) {
     }
 }
 
-/// Spawns actor `0x20F` at every collected `+0x39C` record.
-///
-/// Each 16-byte record is `[x, y, z, flags]`; the flags word is ORed with
-/// `0x80000000` and passed as the spawn argument. The new actor inherits the
-/// spawner's character byte `+0x349` and gets a `96x64` collision box (`48` and
-/// `32` from main.dol, scaled by `2.0`).
+/// Spawn step: creates one actor per collected record, copies the spawner's character byte into it
+/// and sets its two span values from the shared extents.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -303,19 +295,21 @@ pub unsafe fn fn_806f1f40(this: usize) {
 /// paired-single scaffolding around the extents hides the exact `int -> float`
 /// conversion, which is the standard `2^52` bias idiom.
 pub unsafe fn fn_806f1fd0(actor: usize) {
+    let mgr = DaMantaMgr::at(actor);
+    let act = DActor::at(actor);
     // observed: 0x807CC0D4 is 2.0f.
-    let scale = platform::read_f32(crate::platform::rel(0x807C_C0D4));
-    let mut record = actor + 0x39C;
+    let scale = platform::read_f32(rel(0x807C_C0D4));
+    let mut record = mgr.unk_39c_addr() as usize;
     let mut index = 0;
     // the listing re-reads the count at every test (0x806F20C0).
-    while index < platform::read_i32(actor + 0x398) {
+    while index < mgr.unk_398() {
         // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
         let mut position = crate::platform::GuestLocal::at_frame(8, [
-            platform::read_u32(record),
-            platform::read_u32(record + 4),
-            platform::read_u32(record + 8),
+            MantaSpawnRecord::at(record).x().to_bits(),
+            MantaSpawnRecord::at(record).y().to_bits(),
+            MantaSpawnRecord::at(record).z().to_bits(),
         ]);
-        let spawn_id = platform::read_u32(record + 0xC) | 0x8000_0000;
+        let spawn_id = MantaSpawnRecord::at(record).spawn_word() | 0x8000_0000;
         let spawned = abi_call6!(
             0x8006_4680,
             0x20F,
@@ -326,34 +320,22 @@ pub unsafe fn fn_806f1fd0(actor: usize) {
             0
         ) as usize;
         if spawned != 0 {
-            platform::write_u8(spawned + 0x349, platform::read_u8(actor + 0x349));
-            platform::write_u8(spawned + 0x366, 0);
-            platform::write_u16(spawned + 0x364, platform::read_u16(0x8030_C364));
+            SpawnedRecordActor::at(spawned).set_character(act.unk_349());
+            SpawnedRecordActor::at(spawned).set_unk_366(0);
+            SpawnedRecordActor::at(spawned).set_shared_hw(platform::read_u16(0x8030_C364));
             // observed: 0x8030C354 = 48 and 0x8030C358 = 32 are the box extents.
             let half_width = platform::read_i32(0x8030_C354) as f32;
             let half_depth = platform::read_i32(0x8030_C358) as f32;
-            platform::write_f32(spawned + 0x318, scale * half_width);
-            platform::write_f32(spawned + 0x31C, scale * half_depth);
+            SpawnedRecordActor::at(spawned).set_span_lo(scale * half_width);
+            SpawnedRecordActor::at(spawned).set_span_hi(scale * half_depth);
         }
         record += 0x10;
         index += 1;
     }
 }
 
-/// Collects the `0xE0` stage spawn specs into the `+0x39C` record ring.
-///
-/// Resolves the stage record `[0x80429E98] + 944 * [0x8042A1C8][0x120E]` and
-/// clears it when its `+0x2C` word is zero. It then walks the `+0x24` spec
-/// array (count `+0x94`, stride 16) and keeps every entry whose type word is
-/// `0xE0` and whose `+8` word matches the low nibble of `this + 4`. Each kept
-/// entry becomes a 16-byte `[x, y, z, word]` record at `+0x39C`; the count at
-/// `+0x398` is advanced. The point is `(originX + spec[2], originY - spec[4],
-/// base + 80 * (count & 3))`, where the origin is the type-`0xE0` record
-/// `0x8030A040 + 0xE0 * 40` (`+4`/`+8`) and `base` is `1500.0` when
-/// `spec[0xD] == 0`, else `-1800.0`. A spec is kept only when
-/// `0x8008E770(stageRecord, &point) & 0xFF` equals the character byte at
-/// `+0x349`, i.e. when the point lies on the actor's own section side.
-/// [`fn_806f1fd0`] later spawns one `0x20F` actor per collected record.
+/// Collects the stage's spawn specifications of type 0xE0 that match this spawner's player and
+/// character into the record ring, and sets the record count.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f2100` at `0x806F2100` (520 bytes)
@@ -386,6 +368,8 @@ pub unsafe fn fn_806f1fd0(actor: usize) {
 /// read from the REL, and the `subf`/`neg` pair flips `spec[4] - originY` into
 /// `originY - spec[4]` exactly as in [`fn_8068f220`].
 pub unsafe fn fn_806f2100(this: usize) {
+    let mgr = DaMantaMgr::at(this);
+    let act = DActor::at(this);
     let stage_index = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let mut stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
     if platform::read_u32(stage + 0x2C) == 0 {
@@ -395,18 +379,18 @@ pub unsafe fn fn_806f2100(this: usize) {
     let specs = platform::read_u32(stage + 0x24) as usize;
     let count = platform::read_i32(stage + 0x94);
     let mask = platform::read_u32(this + 4) & 0xF;
-    platform::write_u32(this + 0x398, 0);
+    mgr.set_unk_398(0 as i32);
 
     // observed: 0x8030A040 + 0xE0 * 40 is the type-0xE0 record; +4/+8 are its
     // world origin, the same cells fn_8068f220 reads as record[4]/record[8].
-    let origin_x = platform::read_u32(0x8030_C344) as i32;
-    let origin_y = platform::read_u32(0x8030_C348) as i32;
+    let origin_x = platform::read_u32(0x8030_C344u32 as usize) as i32;
+    let origin_y = platform::read_u32(0x8030_C348u32 as usize) as i32;
 
     let mut index = 0i32;
     let mut spec = specs;
     while index < count {
         if platform::read_u16(spec) == 0xE0 && (platform::read_u32(spec + 8) & 0xF) == mask {
-            let slot = platform::read_u32(this + 0x398);
+            let slot = (mgr.unk_398() as u32);
             let x = (origin_x + platform::read_u16(spec + 2) as i32) as f32;
             let y = (origin_y - platform::read_u16(spec + 4) as i32) as f32;
             let base = if platform::read_u8(spec + 0xD) != 0 {
@@ -416,15 +400,15 @@ pub unsafe fn fn_806f2100(this: usize) {
             };
             let z = base + 80.0f32 * (slot & 3) as f32;
 
-            let mut probe = crate::platform::GuestLocal::new( [x, y, z]);
+            let mut probe = GuestLocal::new([x, y, z]);
             let side = abi_call2!(0x8008_E770, stage, probe.as_mut_ptr() as usize);
-            if (side & 0xFF) == platform::read_u8(this + 0x349) as u32 {
-                let record = this + 0x39C + slot as usize * 0x10;
-                platform::write_f32(record, x);
-                platform::write_f32(record + 4, y);
-                platform::write_f32(record + 8, z);
-                platform::write_u32(record + 0xC, platform::read_u32(spec + 8));
-                platform::write_u32(this + 0x398, slot + 1);
+            if (side & 0xFF) == act.unk_349() as u32 {
+                let record = mgr.unk_39c_addr() as usize + slot as usize * 0x10;
+                MantaSpawnRecord::at(record).set_x(x);
+                MantaSpawnRecord::at(record).set_y(y);
+                MantaSpawnRecord::at(record).set_z(z);
+                MantaSpawnRecord::at(record).set_spawn_word(platform::read_u32(spec + 8));
+                mgr.set_unk_398((slot + 1) as i32);
             }
         }
         spec += 0x10;

@@ -1,24 +1,26 @@
-//! `daEnJimenBigFpakkun_c`: 4 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnJimenBigFpakkun_c: the large jimen (ground) fpakkun enemy, unit src/enemies/jimen_big_fpakkun.rs (segment d_enemiesNP).
+//! Its base is dEn_c: the constructor calls the dEn_c base routine, and its own fields start at 0x524.
+//! The Rust comment calls the allocated actor the kurage (jellyfish-family) actor; the listing shows only the holder setup and the calls below.
+//! It owns a heap, a model, an animation holder, an allocator and two collision holders.
+//! da_en_jimen_big_fpakkun_c_class_init is the allocating constructor and the only function that builds the actor.
+//! fn_80a8f2f0 is the teardown that releases the collision holders, fn_80a8f330 calls the two shared jimen pakkun base routines, and fn_80a8f470 requests one sound.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnJimenBigFpakkun};
+use crate::platform::rel;
+
+/// `daEnJimenPakkunBase_c::calcMdl( void )`.
+const DA_EN_JIMEN_PAKKUN_BASE_CALC_MDL: usize = 0x8002_F3F0;
+/// `daEnJimenPakkunBase_c::calcCcInfo( void )`.
+const DA_EN_JIMEN_PAKKUN_BASE_CALC_CC_INFO: usize = 0x8002_F540;
 
 
-/// Allocates and constructs the `kurage` actor (`0x780` bytes).
-///
-/// The class vtable `0x80B4FB18` is installed last; the intermediate
-/// `0x8030448C` is the base-actor vtable. The constructor also sets up the
-/// model holder at `+0x524`, the animation holders at `+0x584`/`+0x5BC`, the
-/// auxiliary pair at `+0x5C8`, two `0x8008C200` sub-objects and the `u16 3` at
-/// `+0x77A`.
-///
-/// The export prints `0x80094E80` without arguments; the base constructor
-/// call sites elsewhere in this file pass the new actor. // inferred: dropped
-/// receiver.
+/// Allocates and builds the large fpakkun actor: it runs the base actor constructor, sets up the
+/// heap, the model, the animation holder, the allocator and the two collision holders, and installs
+/// the class identity last. Returns the new actor, or zero if the allocation failed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8ebd0` at `0x80A8EBD0` (220 bytes)
@@ -38,35 +40,31 @@ use crate::game::enemies::*;
 /// high - the allocation size, both vtables and every sub-object call are
 /// explicit; only the base-constructor receiver is inferred.
 pub unsafe fn da_en_jimen_big_fpakkun_c_class_init() -> usize {
-    let actor = call1(FN_801628C0, 0x780) as usize;
+    let actor = call1(F_BASE_NW, 0x780) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
+        call1(D_EN_CT, actor as u32);
         platform::write_u32(actor + 0x60, VT_8030448C as u32);
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
+        call1(MDL_CT, (actor + 0x544) as u32);
+        call1(FANM_CT, (actor + 0x584) as u32);
+        platform::write_u32(actor + 0x584, rel(DAT_80B330E0) as u32);
         platform::write_u32(actor + 0x5BC, VT_803295D8 as u32);
         platform::write_u32(actor + 0x5C0, 0);
         platform::write_u32(actor + 0x5C4, 0);
-        call1(FN_8016A5E0, (actor + 0x5C8) as u32);
+        call1(M_ALLOCATOR_CT, (actor + 0x5C8) as u32);
         platform::write_u32(actor + 0x5BC, VT_80329518 as u32);
         platform::write_u32(actor + 0x5E4, 0);
-        call1(FN_8008C200, (actor + 0x5E8) as u32);
-        call1(FN_8008C200, (actor + 0x68C) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(VT_80B4FB18) as u32);
+        call1(D_CC_CT, (actor + 0x5E8) as u32);
+        call1(D_CC_CT, (actor + 0x68C) as u32);
+        platform::write_u32(actor + 0x60, rel(VT_80B4FB18) as u32);
         platform::write_u16(actor + 0x77A, 3);
     }
     actor
 }
 
-/// Unlinks the three embedded sub-objects of a `0x780`-byte jellyfish actor.
-///
-/// `0x8008C380` is a list-node unlink: it clears the `+0xA2` flag and repairs
-/// the `+0x10`/`+0x14` neighbour links. The three targets are the base-actor
-/// object at `+0x148` and the two `0x8008C200` holders created by
-/// [`da_en_jimen_big_pakkun_c_class_init`]/[`da_en_jimen_f_pakkun_c_class_init`] at `+0x5E8`/`+0x68C`.
+/// Releases the base collision holder and the two collision holders of the actor during its
+/// teardown.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8f2f0` at `0x80A8F2F0` (64 bytes)
@@ -85,16 +83,15 @@ pub unsafe fn da_en_jimen_big_fpakkun_c_class_init() -> usize {
 /// # Confidence
 /// high - the three receivers and the unlink helper are explicit.
 pub unsafe fn fn_80a8f2f0(actor: usize) {
+    let fpakkun = DaEnJimenBigFpakkun::at(actor);
     // observed: three absolute calls on +0x148, +0x5E8 and +0x68C.
-    call1(FN_8008C380, (actor + 0x148) as u32);
-    call1(FN_8008C380, (actor + 0x5E8) as u32);
-    call1(FN_8008C380, (actor + 0x68C) as u32);
+    call1(D_CC_RELEASE, (actor + 0x148) as u32);
+    call1(D_CC_RELEASE, fpakkun.cc_addr());
+    call1(D_CC_RELEASE, fpakkun.cc_b_addr());
 }
 
-/// Rebuilds the actor matrix and steps the turn calculation.
-///
-/// The export shows `0x8002F3F0()` with no argument. Its `main.dol` body takes
-/// the actor in `r3`, so the receiver is `// inferred:` to be the same actor.
+/// Runs the two shared jimen pakkun base routines on the actor, one that rebuilds the model
+/// transform and one that steps the calculation of the collision information.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8f330` at `0x80A8F330` (52 bytes)
@@ -113,15 +110,11 @@ pub unsafe fn fn_80a8f2f0(actor: usize) {
 /// # Confidence
 /// medium - the first receiver is inferred from the callee body, not printed.
 pub unsafe fn fn_80a8f330(actor: usize) {
-    call1(FN_8002F3F0, actor as u32);
-    call1(FN_8002F540, actor as u32);
+    call1(DA_EN_JIMEN_PAKKUN_BASE_CALC_MDL, actor as u32);
+    call1(DA_EN_JIMEN_PAKKUN_BASE_CALC_CC_INFO, actor as u32);
 }
 
-/// Requests sound id `0x1AC` at the actor position.
-///
-/// `0x8006A4B0` copies the 16-byte position block at `+0xAC` into a scratch
-/// buffer; `0x80197F00` then submits `(manager, 0x1AC, position, 0)`, the same
-/// shape used by the wave-26 damage helpers.
+/// Plays the enemy sound at the actor's position through the sound system.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8f470` at `0x80A8F470` (80 bytes)
@@ -140,15 +133,15 @@ pub unsafe fn fn_80a8f330(actor: usize) {
 /// # Confidence
 /// high - the whole call chain and the id are explicit.
 pub unsafe fn fn_80a8f470(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u8; 20]);
+    let mut position = GuestLocal::new([0u8; 20]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
         (actor + 0xAC) as u32,
     );
     call4(
-        FN_80197F00,
-        platform::read_u32(DAT_80429D5C),
+        SND_OBJCT_CMN_EMY_START_SOUND,
+        platform::read_u32(ENEMY_SOUND),
         0x1AC,
         position.as_ptr() as u32,
         0,

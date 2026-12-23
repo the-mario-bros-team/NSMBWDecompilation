@@ -1,0 +1,25 @@
+{
+  "name": "daMantaMgr_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_394"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_398"
+    },
+    {
+      "offset": 924,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_39c"
+    }
+  ]
+}

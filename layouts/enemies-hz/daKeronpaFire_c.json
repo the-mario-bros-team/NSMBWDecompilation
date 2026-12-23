@@ -1,14 +1,14 @@
 {
   "name": "daKeronpaFire_c",
-  "base": "dActorState_c",
+  "base": "dActor_c",
   "size": 1296,
   "vptr": 96,
   "fields": [
     {
-      "offset": 96,
+      "offset": 916,
       "size": 4,
-      "type": "vptr",
-      "name": "vtable"
+      "type": "Block",
+      "name": "unk_394"
     },
     {
       "offset": 976,
