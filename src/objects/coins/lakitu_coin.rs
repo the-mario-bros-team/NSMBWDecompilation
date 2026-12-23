@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnCoinJugem};
 
 
 /// Emits the `Wm_ob_coin` effect and runs the four-stage teardown of the actor.
@@ -52,10 +53,10 @@ pub unsafe fn fn_80a442d0(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
         ]);
         let emit =
-            platform::read_u32(platform::read_u32(this + 0x8D0) as usize + 0xA0) as usize;
+            platform::read_u32(DaEnCoinJugem::at(this).unk_8d0() as usize + 0xA0) as usize;
         let _ = call6(
             emit,
-            (this + 0x8D0) as u32,
+            (this + DaEnCoinJugem::OFFSET_UNK_8D0) as u32,
             crate::platform::rel(W134_STR_WM_OB_COIN),
             0,
             pos.as_mut_ptr() as u32,
@@ -242,10 +243,10 @@ pub unsafe fn fn_80a44800(first: u32, second: u32) {
 /// `0x8042B354` and is read at run time because that word is not in this
 /// checkout.
 pub unsafe fn fn_80a441e0(this: usize) {
-    if platform::read_u8(this + 0x9FC) == 0 {
+    if DaEnCoinJugem::at(this).unk_9fc() == 0 {
         return;
     }
-    let source = call1(W136_FN_80162D00, platform::read_u32(this + 0x9F8)) as usize;
+    let source = call1(W136_FN_80162D00, DaEnCoinJugem::at(this).unk_9f8()) as usize;
     if source == 0 {
         return;
     }
