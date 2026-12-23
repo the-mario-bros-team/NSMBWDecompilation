@@ -9,6 +9,7 @@ use crate::game::stage::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftNormalModelDraw};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftNormalModelDrawPoint};
 
 
 // ---------------------------------------------------------------------------
@@ -258,7 +259,7 @@ pub unsafe fn fn_800c0440(this: usize) {
 /// dequantisation blocks are reproduced as a plain `i16` to `f32` cast.
 pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
     let raw = read_f32(W106_F_687C) * read_f32(this + DActor::OFFSET_UNK_128);
-    let y = read_f32(point + 4);
+    let y = DaLiftNormalModelDrawPoint::at(point).unk_4();
     let x = read_f32(point) + raw;
     let base = if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {
         read_f32(W106_F_6878)
@@ -273,12 +274,12 @@ pub unsafe fn fn_800c0570(this: usize, point: usize, flag: u32, angle: i16) {
         let cosine = call1_f64(W100_TRIG_COS, radians);
         write_f32(point, crate::platform::fsubs(x as f64, crate::platform::fmuls(distance, cosine) as f64));
         let sine = call1_f64(W102_TRIG_SIN, radians);
-        write_f32(point + 4, crate::platform::fsubs(y as f64, crate::platform::fmuls(distance, sine) as f64));
+        DaLiftNormalModelDrawPoint::at(point).set_unk_4(crate::platform::fsubs(y as f64, crate::platform::fmuls(distance, sine) as f64));
     } else {
         let cosine = call1_f64(W100_TRIG_COS, radians);
         write_f32(point, crate::platform::fadds(x as f64, crate::platform::fmuls(distance, cosine) as f64));
         let sine = call1_f64(W102_TRIG_SIN, radians);
-        write_f32(point + 4, crate::platform::fadds(y as f64, crate::platform::fmuls(distance, sine) as f64));
+        DaLiftNormalModelDrawPoint::at(point).set_unk_4(crate::platform::fadds(y as f64, crate::platform::fmuls(distance, sine) as f64));
     }
 }
 
