@@ -6538,11 +6538,11 @@ pub unsafe fn fn_80168060(element: usize) -> u32 {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; Ghidra does not print
 /// the arguments of the virtual call.
-pub unsafe fn fn_80168080(element: usize) {
+pub unsafe fn fn_80168080(element: usize) -> f32 {
     let element_banm = M3dBanm::at(element);
     let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x20) as usize, object as u32);
+    w97_call_u32_f32(platform::read_u32(vtable + 0x20) as usize, object as u32)
 }
 
 /// Dispatches the element object's vtable slot `+0x1C`.
@@ -6564,11 +6564,12 @@ pub unsafe fn fn_80168080(element: usize) {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; the virtual call's
 /// argument registers are not recovered.
-pub unsafe fn fn_801680a0(element: usize) {
+pub unsafe fn fn_801680a0(element: usize, frame: f32) {
     let element_banm = M3dBanm::at(element);
     let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x1C) as usize, object as u32);
+    let set = crate::platform::guest_fn!(platform::read_u32(vtable + 0x1C), fn(u32, f32));
+    set(object as u32, frame);
 }
 
 /// Dispatches the element object's vtable slot `+0x2C`.
@@ -6590,11 +6591,11 @@ pub unsafe fn fn_801680a0(element: usize) {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; the virtual call's
 /// argument registers are not recovered.
-pub unsafe fn fn_801680c0(element: usize) {
+pub unsafe fn fn_801680c0(element: usize) -> f32 {
     let element_banm = M3dBanm::at(element);
     let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x2C) as usize, object as u32);
+    w97_call_u32_f32(platform::read_u32(vtable + 0x2C) as usize, object as u32)
 }
 
 /// Dispatches the element object's vtable slot `+0x28`.
@@ -6616,11 +6617,12 @@ pub unsafe fn fn_801680c0(element: usize) {
 /// # Confidence
 /// medium - the slot and the receiver load are literal; the virtual call's
 /// argument registers are not recovered.
-pub unsafe fn fn_801680e0(element: usize) {
+pub unsafe fn fn_801680e0(element: usize, rate: f32) {
     let element_banm = M3dBanm::at(element);
     let object = element_banm.anm_obj() as usize;
     let vtable = platform::read_u32(object) as usize;
-    platform::call1(platform::read_u32(vtable + 0x28) as usize, object as u32);
+    let set = crate::platform::guest_fn!(platform::read_u32(vtable + 0x28), fn(u32, f32));
+    set(object as u32, rate);
 }
 
 // ===========================================================================
@@ -7494,11 +7496,11 @@ pub unsafe fn fn_80164d50() {
 ///
 /// # Confidence
 /// high - the owner load, stride and forward call are literal.
-pub unsafe fn fn_801662e0(this: usize, index: i32) {
+pub unsafe fn fn_801662e0(this: usize, index: i32) -> f32 {
     let anmmatclr = M3dAnmMatClr::at(this);
     let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    fn_80168080(element);
+    fn_80168080(element)
 }
 
 /// Sets the `0x38`-stride element's value through the `0x80168FE0` wrapper.
@@ -7551,11 +7553,11 @@ pub unsafe fn fn_801662f0(this: usize, index: i32, frame: f32) {
 ///
 /// # Confidence
 /// high - the owner load, stride and forward call are literal.
-pub unsafe fn fn_80166300(this: usize, index: i32) {
+pub unsafe fn fn_80166300(this: usize, index: i32) -> f32 {
     let anmmatclr = M3dAnmMatClr::at(this);
     let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    fn_801680c0(element);
+    fn_801680c0(element)
 }
 
 /// Dispatches the `0x38`-stride element at `index` to [`fn_801680e0`].
@@ -7577,11 +7579,11 @@ pub unsafe fn fn_80166300(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the owner load, stride and forward call are literal.
-pub unsafe fn fn_80166310(this: usize, index: i32) {
+pub unsafe fn fn_80166310(this: usize, index: i32, rate: f32) {
     let anmmatclr = M3dAnmMatClr::at(this);
     let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    fn_801680e0(element);
+    fn_801680e0(element, rate);
 }
 
 /// Runs the element range test at `0x80169020` for the element at `index`.
@@ -7597,20 +7599,18 @@ pub unsafe fn fn_80166310(this: usize, index: i32) {
 ///
 /// # Side effects
 /// [`FN_ELEMENT_TEST`] reads the element's `+0x28`, `+0x2C` and `+0x34` fields
-/// and returns whether the element is inside its range; the boolean is dropped
-/// because this trampoline is declared `void`.
+/// and returns whether the element is inside its range.
 ///
 /// # Safety
 /// `this + 0x28` must name the array and `index` must be in range.
 ///
 /// # Confidence
-/// medium - the address arithmetic is literal; the trampoline discards the
-/// callee's boolean result.
-pub unsafe fn fn_80166320(this: usize, index: i32) {
+/// high - the address arithmetic and the tail call are literal.
+pub unsafe fn fn_80166320(this: usize, index: i32) -> bool {
     let anmmatclr = M3dAnmMatClr::at(this);
     let element = anmmatclr.children() as usize
         + index as usize * ELEMENT_STRIDE;
-    platform::call1(FN_ELEMENT_TEST, element as u32);
+    platform::call1(FN_ELEMENT_TEST, element as u32) != 0
 }
 
 /// Stores a byte in the `0x38`-stride element's `+0x34` field.
@@ -7990,10 +7990,10 @@ pub unsafe fn fn_80166ef0(this: usize, index: i32, frame: f32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80166f00(this: usize, index: i32) {
+pub unsafe fn fn_80166f00(this: usize, index: i32) -> f32 {
     let anmtexpat = M3dAnmTexPat::at(this);
     let element = anmtexpat.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_80C0, element as u32);
+    w97_call_u32_f32(0x8016_80C0, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801680E0`.
@@ -8007,10 +8007,11 @@ pub unsafe fn fn_80166f00(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80166f10(this: usize, index: i32) {
+pub unsafe fn fn_80166f10(this: usize, index: i32, rate: f32) {
     let anmtexpat = M3dAnmTexPat::at(this);
     let element = anmtexpat.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_80E0, element as u32);
+    let set = crate::platform::guest_fn!(0x8016_80E0usize, fn(u32, f32));
+    set(element as u32, rate);
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80169020`.
@@ -8024,10 +8025,10 @@ pub unsafe fn fn_80166f10(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80166f20(this: usize, index: i32) {
+pub unsafe fn fn_80166f20(this: usize, index: i32) -> bool {
     let anmtexpat = M3dAnmTexPat::at(this);
     let element = anmtexpat.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32);
+    platform::call1(0x8016_9020, element as u32) != 0
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801690E0`.
@@ -8151,10 +8152,10 @@ pub unsafe fn fn_80166f40(this: usize, value: u8, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b10(this: usize, index: i32) {
+pub unsafe fn fn_80167b10(this: usize, index: i32) -> f32 {
     let anmtexsrt = M3dAnmTexSrt::at(this);
     let element = anmtexsrt.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_8080, element as u32);
+    w97_call_u32_f32(0x8016_8080, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80168FE0`.
@@ -8187,10 +8188,10 @@ pub unsafe fn fn_80167b20(this: usize, index: i32, frame: f32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b30(this: usize, index: i32) {
+pub unsafe fn fn_80167b30(this: usize, index: i32) -> f32 {
     let anmtexsrt = M3dAnmTexSrt::at(this);
     let element = anmtexsrt.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_80C0, element as u32);
+    w97_call_u32_f32(0x8016_80C0, element as u32)
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_801680E0`.
@@ -8204,10 +8205,11 @@ pub unsafe fn fn_80167b30(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b40(this: usize, index: i32) {
+pub unsafe fn fn_80167b40(this: usize, index: i32, rate: f32) {
     let anmtexsrt = M3dAnmTexSrt::at(this);
     let element = anmtexsrt.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_80E0, element as u32);
+    let set = crate::platform::guest_fn!(0x8016_80E0usize, fn(u32, f32));
+    set(element as u32, rate);
 }
 
 /// Dispatches the `index`th `0x38`-byte element to `FUN_80169020`.
@@ -8221,10 +8223,10 @@ pub unsafe fn fn_80167b40(this: usize, index: i32) {
 ///
 /// # Confidence
 /// high - the `+0x28` load, `0x38` stride and call are literal.
-pub unsafe fn fn_80167b50(this: usize, index: i32) {
+pub unsafe fn fn_80167b50(this: usize, index: i32) -> bool {
     let anmtexsrt = M3dAnmTexSrt::at(this);
     let element = anmtexsrt.children() as usize + index as usize * 0x38;
-    platform::call1(0x8016_9020, element as u32);
+    platform::call1(0x8016_9020, element as u32) != 0
 }
 
 /// Writes the byte `value` at the `index`th element's `+0x34`.
@@ -10619,17 +10621,16 @@ pub unsafe fn fn_80168b90(this: usize) {
 /// - `this`: interpolator object.
 ///
 /// # Returns
-/// `true` when `+0x04` bit-equals the `r2 - 0x53D8` constant.
+/// `true` when `+0x04` equals the `r2 - 0x53D8` constant.
 ///
 /// # Safety
 /// `this + 4` must be readable.
 ///
 /// # Confidence
-/// high - one comparison of two loaded words; bit equality is used instead of
-/// a float compare, which differs only for NaN inputs.
+/// high - one `fcmpu` of two loaded floats.
 pub unsafe fn fn_80168cb0(this: usize) -> bool {
     let calcratio = M3dCalcRatio::at(this);
-    platform::read_u32(INTERP_VALUE_A) == calcratio.unk_4().to_bits()
+    platform::read_f32(INTERP_VALUE_A) == calcratio.unk_4()
 }
 
 /// Constructs the interpolator's buffer view and publishes two constants.
@@ -17960,7 +17961,8 @@ pub unsafe fn fn_80168bd0(scale: f64, target: usize) {
 /// `0x801680A0` is supplied as `target` (`// inferred:`).
 pub unsafe fn fn_80168fe0(value: f64, target: usize) {
     let target_fanm = M3dFanm::at(target);
-    platform::call1(W97_FN_801680A0, target as u32);
+    let set_frame_only = crate::platform::guest_fn!(W97_FN_801680A0, fn(u32, f32));
+    set_frame_only(target as u32, value as f32);
     target_fanm.set_frame(value as f32);
 }
 
