@@ -12,6 +12,7 @@ use crate::game::layouts::{DBaseActor, DEn};
 use crate::game::layouts::{DaEnGreenCoin};
 use crate::game::layouts::{DaEnGreenCoinDestination, Unk80429D40, Unk80429F10};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaEnGreenCoinOwner, DaEnGreenCoinTarget};
 
 
 /// Spawns the balloon's burst effect.
@@ -359,10 +360,10 @@ pub unsafe fn fn_80a6bd30(actor: usize) {
 /// medium - the copy is explicit; the wrapper/event roles are inferred from
 /// the two indirections.
 pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
-    let other = platform::read_u32(target + 4) as usize;
+    let other = DaEnGreenCoinTarget::at(target).unk_4() as usize;
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
-        let destination = platform::read_u32(owner + 4) as usize;
+        let destination = DaEnGreenCoinOwner::at(owner).unk_4() as usize;
         let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         let type_ptr = call1(
             platform::read_u32(vtable + 0x6C) as usize,
