@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftWaterWheel};
 use crate::game::layouts::{DaLiftWaterWheelBlock, DaLiftWaterWheelNode, DaLiftWaterWheelPlank};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftWaterWheelPoint, DaLiftWaterWheelSrc};
 
 
 /// Restores the `lift_suisha` spawn position, clears the tilt and re-binds the
@@ -389,8 +390,8 @@ pub unsafe fn fn_806e3480(block: usize) {
 /// but the raw words are float loads and stores.
 pub unsafe fn fn_806e3380(this: usize, src: usize) {
     DaLiftWaterWheelPlank::at(this).set_unk_60(platform::read_f32(src));
-    platform::write_f32(this + DBase::OFFSET_OWNER_SET, platform::read_f32(src + 4));
-    platform::write_f32(this + DBase::OFFSET_KIND_STRING, platform::read_f32(src + 8));
+    platform::write_f32(this + DBase::OFFSET_OWNER_SET, DaLiftWaterWheelSrc::at(src).unk_4());
+    platform::write_f32(this + DBase::OFFSET_KIND_STRING, DaLiftWaterWheelSrc::at(src).unk_8());
 }
 
 /// Tail-branches to [`fn_806e3480`].
@@ -820,7 +821,7 @@ pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
     call_f32x2_u32(
         0x8007_0BA0,
         platform::read_f32(point),
-        platform::read_f32(point + 4),
+        DaLiftWaterWheelPoint::at(point).unk_4(),
         0,
     ) & 1
 }
@@ -1443,14 +1444,14 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
         let plank = actor + 0x430 + slot * 0xE0;
         let mut node = DaLiftWaterWheelPlank::at(plank as usize).unk_7c() as usize;
         while node != 0 {
-            let owner = platform::read_u32(node + 4) as usize;
+            let owner = DaLiftWaterWheelNode::at(node).unk_4() as usize;
             let kind = DActor::at(owner).kind();
             if kind == 1 || kind == 2 {
                 angles[slot] = DaLiftWaterWheelPlank::at(plank as usize).unk_dc();
                 occupied[slot] = 1;
                 signs[slot] = fn_806e27d0(actor, angles[slot] as u32) as u8;
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaLiftWaterWheelNode::at(node).unk_c() as usize;
         }
         slot += 1;
     }
