@@ -1,0 +1,49 @@
+{
+  "name": "sTileActorRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "y_raw",
+      "evidence": "u32 y word; negated for the tile lookup"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "payload_word",
+      "evidence": "u32 copied into the spawn record"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "depth_byte",
+      "evidence": "u8 depth, clamped to >= 2 for the tile lookup"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "placed_flag",
+      "evidence": "u8 \"already placed\" flag"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "kind_byte",
+      "evidence": "i8 variant/class selector"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "flag_byte",
+      "evidence": "u8 flag bits, masked with 3 into the packed word"
+    }
+  ]
+}

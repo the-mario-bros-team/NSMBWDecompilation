@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DAcPy, DActor, DActorState, DBaseActor, DBg, DaChukanPoint, DaPlBase, FBase, SDisplayOwnerS, SFStateMgr, SStageInfoS};
 use crate::game::bases::*;
 
 
@@ -36,10 +37,10 @@ use crate::game::bases::*;
 /// medium - the tag addresses and branch direction are literal; the tag
 /// meanings are inferred from the flag-pole names at the call sites.
 pub unsafe fn fn_806751f0(this: usize, _player: usize) {
-    let interface = platform::read_u32(this + 0x394) as usize;
+    let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
-        platform::read_u32(interface + 0x28) as usize,
-        this + 0x394
+        SFStateMgr::at(interface as usize).unk_28() as usize,
+        this + DActorState::OFFSET_STATE_MGR
     ) as usize;
     let target_vtable = platform::read_u32(target) as usize;
     let selected: u32 = if abi_call2!(
@@ -52,10 +53,10 @@ pub unsafe fn fn_806751f0(this: usize, _player: usize) {
     } else {
         crate::platform::rel(0x8082_9ED8)
     };
-    let interface = platform::read_u32(this + 0x394) as usize;
+    let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
     abi_call2!(
-        platform::read_u32(interface + 0x18) as usize,
-        this + 0x394,
+        SFStateMgr::at(interface as usize).unk_18() as usize,
+        this + DActorState::OFFSET_STATE_MGR,
         selected
     );
 }
@@ -90,7 +91,7 @@ pub unsafe fn fn_806751f0(this: usize, _player: usize) {
 /// medium - every call and store is literal; the byte-to-float conversion is
 /// Ghidra's `CONCAT44(0x43300000, ...)` widening.
 pub unsafe fn fn_806752a0(this: usize, player: usize) {
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     let slot_pointer = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     // observed: the C reads the slot as a signed `char` and rejects negatives.
     let slot = platform::read_u8(slot_pointer) as i8 as i32;
@@ -100,13 +101,13 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 
     crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_4d4(0x1E);
     let handle = abi_call1!(0x8005_F900, slot as u32) as usize;
-    let frame = platform::read_u32(handle + 0x14D4).wrapping_add(1) as i32 as f32;
-    call_f32_u32x2(0x8016_6EF0, frame, (this + 0x46C) as u32, 0);
+    let frame = DaPlBase::at(handle as usize).unk_14d4().wrapping_add(1) as i32 as f32;
+    call_f32_u32x2(0x8016_6EF0, frame, (this + DaChukanPoint::OFFSET_UNK_46C) as u32, 0);
 
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let other = call0_ret(0x8006_0090) as usize;
     if other != 0 && abi_call2!(0x8005_6CF0, other, 0xB6) == 0 {
-        platform::write_u8(manager + 0x24, 1);
+        SDisplayOwnerS::at(manager as usize).set_flag_24(1);
     }
 
     call_f32x2_u32x3(
@@ -118,7 +119,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
         (slot as u32).wrapping_add(1) & 0xFFFF,
     );
 
-    let flags = platform::read_u32(this + 4);
+    let flags = FBase::at(this).params();
     abi_call5!(
         0x8008_EF30,
         platform::read_u32(0x8042_9F7C) + 8,
@@ -162,7 +163,7 @@ pub unsafe fn fn_806752a0(this: usize, player: usize) {
 /// Ghidra (`0x8005F900`) are restored from the surrounding slot byte.
 pub unsafe fn fn_806753b0(event: usize, other: usize) {
     let player = platform::read_u32(other + 4) as usize;
-    let state = platform::read_u8(player + 0x38C);
+    let state = DActor::at(player as usize).kind();
     if state.wrapping_sub(1) >= 2 {
         return;
     }
@@ -170,10 +171,10 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
     let actor = platform::read_u32(event + 4) as usize;
 
     let mut allowed = true;
-    let interface = platform::read_u32(actor + 0x394) as usize;
+    let interface = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR) as usize;
     let target = abi_call1!(
-        platform::read_u32(interface + 0x28) as usize,
-        actor + 0x394
+        SFStateMgr::at(interface as usize).unk_28() as usize,
+        actor + DActorState::OFFSET_STATE_MGR
     ) as usize;
     let target_vtable = platform::read_u32(target) as usize;
     if abi_call2!(
@@ -182,10 +183,10 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         crate::platform::rel(0x8082_9ED8u32)
     ) == 0
     {
-        let interface = platform::read_u32(actor + 0x394) as usize;
+        let interface = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR) as usize;
         let target = abi_call1!(
-            platform::read_u32(interface + 0x28) as usize,
-            actor + 0x394
+            SFStateMgr::at(interface as usize).unk_28() as usize,
+            actor + DActorState::OFFSET_STATE_MGR
         ) as usize;
         let target_vtable = platform::read_u32(target) as usize;
         if abi_call2!(
@@ -201,17 +202,17 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         return;
     }
 
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     let slot_pointer = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     let player_slot = platform::read_u8(slot_pointer);
     if player_slot == 0xFF {
         return;
     }
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     if abi_call1!(platform::read_u32(vtable + 0xE0) as usize, player) != 0 {
         return;
     }
-    let actor_vtable = platform::read_u32(actor + 0x60) as usize;
+    let actor_vtable = platform::read_u32(actor + DaChukanPoint::OFFSET_VPTR) as usize;
     let actor_slot = abi_call1!(
         platform::read_u32(actor_vtable + 0x6C) as usize,
         actor
@@ -220,20 +221,20 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         return;
     }
 
-    if platform::read_u8(player + 0x38C) == 1 {
+    if DActor::at(player as usize).kind() == 1 {
         if abi_call2!(0x8005_6CF0, player, 0x45) != 0 {
             return;
         }
         abi_call2!(crate::platform::rel(0x8067_5620), actor, player);
-    } else if platform::read_u8(player + 0x38C) == 2 {
+    } else if DActor::at(player as usize).kind() == 2 {
         let rider = abi_call1!(0x8014_E9B0, player) as usize;
         if rider != 0 {
-            let rider_vtable = platform::read_u32(rider + 0x60) as usize;
+            let rider_vtable = platform::read_u32(rider + DActor::OFFSET_VPTR) as usize;
             if abi_call1!(platform::read_u32(rider_vtable + 0xE0) as usize, rider) != 0 {
                 return;
             }
         }
-        let vtable = platform::read_u32(player + 0x60) as usize;
+        let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
         let slot_pointer =
             abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
         if platform::read_u8(slot_pointer) < 4 {
@@ -256,20 +257,20 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
         );
     }
     crate::platform::in_frame(crate::platform::rel(0x8067_52A0u32), || fn_806752a0(actor, player));
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x41C) as usize, player);
-    platform::write_u8(actor + 0x38D, player_slot);
+    platform::write_u8(actor + DActor::OFFSET_OWNER_PLAYER, player_slot);
     abi_call5!(
         0x8016_C890,
         crate::platform::rel(0x807E_B0D4u32),
         0,
-        actor + 0x4C8,
+        actor + DaChukanPoint::OFFSET_UNK_4C8,
         0,
         0
     );
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xAC, 1);
     let global = platform::read_u32(0x8042_9DD0) as usize;
-    platform::write_u8(global + 0x90124, 1);
+    DBg::at(global as usize).set_unk_90124(1);
     crate::platform::in_frame(crate::platform::rel(0x8067_51F0u32), || fn_806751f0(actor, player));
 }
 
@@ -305,12 +306,12 @@ pub unsafe fn fn_806753b0(event: usize, other: usize) {
 /// `0x800D8D30` is `// inferred:` from the flag-capture caller
 /// [`fn_806753b0`].
 pub unsafe fn fn_80675620(_actor: usize, player: usize) {
-    if (platform::read_u32(player + 0x1090) & 0xFF) != 0 {
+    if (DaPlBase::at(player).powerup() & 0xFF) != 0 {
         return;
     }
     abi_call2!(0x8014_5AC0, player, 1);
     abi_call1!(0x8014_74D0, player);
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DAcPy::OFFSET_VPTR) as usize;
     let slot_pointer = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     // observed: the export dereferences the accessor result as a signed `char`.
     let slot = platform::read_u8(slot_pointer) as i8 as i32;
@@ -353,16 +354,16 @@ pub unsafe fn fn_80675620(_actor: usize, player: usize) {
 /// # Confidence
 /// high - the four call arguments and the two object fields are literal.
 pub unsafe fn fn_806756b0(this: usize, time: f32, name: usize, flag: u32) {
-    let clip = abi_call2!(0x8023_A0B0, this + 0x3EC, name);
+    let clip = abi_call2!(0x8023_A0B0, this + DaChukanPoint::OFFSET_UNK_3EC, name);
     let mut binding = crate::platform::GuestLocal::new( [clip]);
     abi_call4!(
         0x8016_51F0,
-        this + 0x430,
-        this + 0x3F0,
+        this + DaChukanPoint::OFFSET_UNK_430,
+        this + DaChukanPoint::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
         flag
     );
-    call_f32_u32x2(0x8016_9F80, time, (this + 0x3F0) as u32, (this + 0x430) as u32);
+    call_f32_u32x2(0x8016_9F80, time, (this + DaChukanPoint::OFFSET_UNK_3F0) as u32, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
 }
 
 /// Binds one named pane into the flag-pole actor's second animation block.
@@ -398,13 +399,13 @@ pub unsafe fn fn_806756b0(this: usize, time: f32, name: usize, flag: u32) {
 pub unsafe fn fn_80675720(this: usize, name: usize, flag: u32) {
     // observed: the export prints `func_0x8023a270(param_1 + 0x3ec)` with one
     // argument although the neighbouring 0x8023A0B0 call takes the name.
-    let pane = abi_call2!(0x8023_A270, this + 0x3EC, name);
+    let pane = abi_call2!(0x8023_A270, this + DaChukanPoint::OFFSET_UNK_3EC, name);
     crate::game::layouts::DaChukanPoint::at(this as usize).set_unk_498(pane);
     let mut binding = crate::platform::GuestLocal::new( [pane]);
     abi_call5!(
         0x8016_7800,
-        this + 0x49C,
-        this + 0x3F0,
+        this + DaChukanPoint::OFFSET_UNK_49C,
+        this + DaChukanPoint::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
         0,
         flag
@@ -412,8 +413,8 @@ pub unsafe fn fn_80675720(this: usize, name: usize, flag: u32) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_924C)),
-        (this + 0x3F0) as u32,
-        (this + 0x49C) as u32,
+        (this + DaChukanPoint::OFFSET_UNK_3F0) as u32,
+        (this + DaChukanPoint::OFFSET_UNK_49C) as u32,
     );
 }
 
@@ -472,7 +473,7 @@ pub unsafe fn fn_80675790(this: usize) {
 /// medium - the call chain is literal; the clamp direction and the `0x807C9278`
 /// limit role are `// inferred:` from the two-argument float call.
 pub unsafe fn fn_80675820(this: usize) {
-    let progress = call_f32_1(0x8016_80C0, (this + 0x430) as u32);
+    let progress = call_f32_1(0x8016_80C0, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
     let mut clamped = crate::platform::GuestLocal::new( [progress]);
     call_f32x2_u32(
         0x8015_F470,
@@ -480,10 +481,10 @@ pub unsafe fn fn_80675820(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_9278)),
         clamped.as_mut_ptr() as u32,
     );
-    call_f32_u32(0x8016_80E0, clamped[0], (this + 0x430) as u32);
-    call_f32_u32x2(0x8016_7B40, clamped[0], (this + 0x49C) as u32, 0);
-    vmethod0(this + 0x3F0, 0x1C);
-    vmethod0(this + 0x49C, 0x14);
+    call_f32_u32(0x8016_80E0, clamped[0], (this + DaChukanPoint::OFFSET_UNK_430) as u32);
+    call_f32_u32x2(0x8016_7B40, clamped[0], (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x1C);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_49C, 0x14);
 }
 
 /// Enters the four-frame swing pose used by the `swing` clip.
@@ -514,8 +515,8 @@ pub unsafe fn fn_806758b0(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE70), 1));
     crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE70), 1));
     let reset = platform::read_f32(crate::platform::rel(0x807C_9248));
-    call_f32_u32(0x8016_80E0, reset, (this + 0x430) as u32);
-    call_f32_u32x2(0x8016_7B40, reset, (this + 0x49C) as u32, 0);
+    call_f32_u32(0x8016_80E0, reset, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
+    call_f32_u32x2(0x8016_7B40, reset, (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
 }
 
 /// Enters the `wait_sea` pose for thirty frames.
@@ -568,10 +569,10 @@ pub unsafe fn fn_80675a60(this: usize) {
 /// high - the field reads, the two writes and the two virtual calls are literal.
 pub unsafe fn fn_80675af0(this: usize) {
     let scale = crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d8();
-    call_f32_u32(0x8016_80E0, scale, (this + 0x430) as u32);
-    call_f32_u32x2(0x8016_7B40, scale, (this + 0x49C) as u32, 0);
-    vmethod0(this + 0x3F0, 0x1C);
-    vmethod0(this + 0x49C, 0x14);
+    call_f32_u32(0x8016_80E0, scale, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
+    call_f32_u32x2(0x8016_7B40, scale, (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x1C);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_49C, 0x14);
 }
 
 /// Enters the `swing_sea` pose, reusing the plain `swing` name for the second
@@ -603,8 +604,8 @@ pub unsafe fn fn_80675b60(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8067_56B0u32), || fn_806756b0(this, 4.0, crate::platform::rel(0x807E_AE84), 1));
     crate::platform::in_frame(crate::platform::rel(0x8067_5720u32), || fn_80675720(this, crate::platform::rel(0x807E_AE70), 1));
     let reset = platform::read_f32(crate::platform::rel(0x807C_9248));
-    call_f32_u32(0x8016_80E0, reset, (this + 0x430) as u32);
-    call_f32_u32x2(0x8016_7B40, reset, (this + 0x49C) as u32, 0);
+    call_f32_u32(0x8016_80E0, reset, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
+    call_f32_u32x2(0x8016_7B40, reset, (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
 }
 
 /// Ends the sea pose once the block has finished and the collision area is free.
@@ -636,14 +637,14 @@ pub unsafe fn fn_80675b60(this: usize) {
 /// high - the guard pair and both virtual calls are literal; the state tag is
 /// the same one wave 57 recorded in [`fn_806751f0`].
 pub unsafe fn fn_80675c10(this: usize) {
-    abi_call1!(0x8008_C380, this + 0x148);
-    vmethod0(this + 0x3F0, 0x1C);
-    vmethod0(this + 0x49C, 0x14);
-    if abi_call1!(0x8016_9020, this + 0x430) != 0
-        && abi_call2!(0x8008_C4B0, this + 0x148, 1) as u16 == 0
+    abi_call1!(0x8008_C380, this + DActor::OFFSET_CC);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x1C);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_49C, 0x14);
+    if abi_call1!(0x8016_9020, this + DaChukanPoint::OFFSET_UNK_430) != 0
+        && abi_call2!(0x8008_C4B0, this + DActor::OFFSET_CC, 1) as u16 == 0
     {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_9F18));
-        vmethod0(this + 0x394, 0x1C);
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_9F18));
+        vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x1C);
     }
 }
 
@@ -681,16 +682,16 @@ pub unsafe fn fn_80675090(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_owner_player((0xFF as u8) as i8);
 
     let scene = platform::read_u32(0x8042_A1C8) as usize;
-    let slot = platform::read_u8(scene + 0x120E) as u32;
+    let slot = SStageInfoS::at(scene as usize).stage_index() as u32;
     let base = platform::read_u32(0x8042_9F7C) as usize + 8;
-    let flag = platform::read_u32(this + 4) & 1;
+    let flag = FBase::at(this).params() & 1;
 
     if abi_call4!(
         0x8008_F000,
         base,
         flag,
-        platform::read_u8(scene + 0x120C),
-        platform::read_u8(scene + 0x120D)
+        SStageInfoS::at(scene as usize).stage_id(),
+        SStageInfoS::at(scene as usize).area_id()
     ) != 0
     {
         crate::game::layouts::DActor::at(this as usize).set_owner_player((abi_call2!(0x8008_F070, base, flag) as u8) as i8);
@@ -714,7 +715,7 @@ pub unsafe fn fn_80675090(this: usize) {
         // observed: `extsb r3,r0` sign-extends the lane byte before the lookup.
         let lane = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as u32;
         let player = abi_call1!(0x8005_F900, lane) as usize;
-        let count = platform::read_u32(player + 0x14D4);
+        let count = DaPlBase::at(player as usize).unk_14d4();
         frame = count.wrapping_add(1) as i32 as f32;
         call_f32x2_u32x3(
             0x800B_1100,
@@ -729,10 +730,10 @@ pub unsafe fn fn_80675090(this: usize) {
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_924C)),
-        (this + 0x3F0) as u32,
-        (this + 0x46C) as u32,
+        (this + DaChukanPoint::OFFSET_UNK_3F0) as u32,
+        (this + DaChukanPoint::OFFSET_UNK_46C) as u32,
     );
-    call_f32_u32x2(0x8016_6EF0, frame, (this + 0x46C) as u32, 0);
+    call_f32_u32x2(0x8016_6EF0, frame, (this + DaChukanPoint::OFFSET_UNK_46C) as u32, 0);
 }
 
 /// Ends the flag-pole sea pose once the clip finished and the area is free.
@@ -767,23 +768,23 @@ pub unsafe fn fn_80675090(this: usize) {
 /// high - the `60.0` window, the four calls and the guard pair are literal and
 /// match [`fn_80675c10`], which uses the same tail with `0x80829F18`.
 pub unsafe fn fn_80675960(this: usize) {
-    abi_call1!(0x8008_C380, this + 0x148);
-    vmethod0(this + 0x3F0, 0x1C);
-    vmethod0(this + 0x49C, 0x14);
+    abi_call1!(0x8008_C380, this + DActor::OFFSET_CC);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x1C);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_49C, 0x14);
 
-    let frame = call_f32_1(0x8016_8080, (this + 0x430) as u32);
+    let frame = call_f32_1(0x8016_8080, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
     if platform::read_f32(crate::platform::rel(0x807C_927C)) < frame {
-        abi_call1!(0x8016_80C0, this + 0x430);
+        abi_call1!(0x8016_80C0, this + DaChukanPoint::OFFSET_UNK_430);
         let scale = crate::game::layouts::DaChukanPoint::at(this as usize).unk_4d8();
-        call_f32_u32(0x8016_80E0, scale, (this + 0x430) as u32);
-        call_f32_u32x2(0x8016_7B40, scale, (this + 0x49C) as u32, 0);
+        call_f32_u32(0x8016_80E0, scale, (this + DaChukanPoint::OFFSET_UNK_430) as u32);
+        call_f32_u32x2(0x8016_7B40, scale, (this + DaChukanPoint::OFFSET_UNK_49C) as u32, 0);
     }
 
-    if abi_call1!(0x8016_9020, this + 0x430) != 0
-        && abi_call2!(0x8008_C4B0, this + 0x148, 1) as u16 == 0
+    if abi_call1!(0x8016_9020, this + DaChukanPoint::OFFSET_UNK_430) != 0
+        && abi_call2!(0x8008_C4B0, this + DActor::OFFSET_CC, 1) as u16 == 0
     {
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_9E98));
-        vmethod0(this + 0x394, 0x1C);
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_9E98));
+        vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x1C);
     }
 }
 
@@ -813,9 +814,10 @@ pub unsafe fn fn_80675960(this: usize) {
 /// # Confidence
 /// high - every string, getter and binding call is explicit.
 pub unsafe fn fn_80674c00(actor: usize) {
+    let chukan_point = DaChukanPoint::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaChukanPoint::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -829,79 +831,79 @@ pub unsafe fn fn_80674c00(actor: usize) {
         crate::platform::rel(0x807E_AE5Cu32),
         crate::platform::rel(0x807E_AE44u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    chukan_point.set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807E_AE5Cu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaChukanPoint::OFFSET_UNK_3EC, crate::platform::rel(0x807E_AE5Cu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaChukanPoint::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaChukanPoint::OFFSET_UNK_3D0,
         0x227,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
+    abi_call1!(0x8006_4BF0, actor + DaChukanPoint::OFFSET_UNK_3F0);
 
-    let animation = abi_call2!(0x8023_A0B0, actor + 0x3EC, crate::platform::rel(0x807E_AE68u32));
+    let animation = abi_call2!(0x8023_A0B0, actor + DaChukanPoint::OFFSET_UNK_3EC, crate::platform::rel(0x807E_AE68u32));
     let mut pair_model = crate::platform::GuestLocal::new( model);
     let mut pair_animation = crate::platform::GuestLocal::new( animation);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x430,
+        actor + DaChukanPoint::OFFSET_UNK_430,
         (pair_model.as_mut_ptr() as *mut u32) as u32,
         (pair_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x3D0,
+        actor + DaChukanPoint::OFFSET_UNK_3D0,
         0
     );
 
-    let animation2 = abi_call2!(0x8023_A200, actor + 0x3EC, crate::platform::rel(0x807E_AE5Cu32));
-    platform::write_u32(actor + 0x468, animation2);
+    let animation2 = abi_call2!(0x8023_A200, actor + DaChukanPoint::OFFSET_UNK_3EC, crate::platform::rel(0x807E_AE5Cu32));
+    chukan_point.set_unk_468(animation2);
     let mut tag_model = crate::platform::GuestLocal::new( model);
     let mut tag_animation = crate::platform::GuestLocal::new( animation2);
     abi_call6!(
         0x8016_6830,
-        actor + 0x46C,
+        actor + DaChukanPoint::OFFSET_UNK_46C,
         (tag_model.as_mut_ptr() as *mut u32) as u32,
         (tag_animation.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x3D0,
+        actor + DaChukanPoint::OFFSET_UNK_3D0,
         0,
         1
     );
-    let mut clip = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x468)]);
+    let mut clip = crate::platform::GuestLocal::new( [chukan_point.unk_468()]);
     abi_call5!(
         0x8016_6BD0,
-        actor + 0x46C,
-        actor + 0x3F0,
+        actor + DaChukanPoint::OFFSET_UNK_46C,
+        actor + DaChukanPoint::OFFSET_UNK_3F0,
         clip.as_mut_ptr() as u32,
         0,
         1
     );
 
-    let pane = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807E_AE68u32));
-    platform::write_u32(actor + 0x498, pane);
+    let pane = abi_call2!(0x8023_A270, actor + DaChukanPoint::OFFSET_UNK_3EC, crate::platform::rel(0x807E_AE68u32));
+    chukan_point.set_unk_498(pane);
     let mut pane_model = crate::platform::GuestLocal::new( model);
     let mut pane_value = crate::platform::GuestLocal::new( pane);
     abi_call6!(
         0x8016_7420,
-        actor + 0x49C,
+        actor + DaChukanPoint::OFFSET_UNK_49C,
         (pane_model.as_mut_ptr() as *mut u32) as u32,
         (pane_value.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x3D0,
+        actor + DaChukanPoint::OFFSET_UNK_3D0,
         0,
         1
     );
-    let mut pane_clip = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x498)]);
+    let mut pane_clip = crate::platform::GuestLocal::new( [chukan_point.unk_498()]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x49C,
-        actor + 0x3F0,
+        actor + DaChukanPoint::OFFSET_UNK_49C,
+        actor + DaChukanPoint::OFFSET_UNK_3F0,
         pane_clip.as_mut_ptr() as u32,
         0,
         0
     );
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, actor + DaChukanPoint::OFFSET_UNK_3D0);
 }
 
 /// Allocates `0x4E0` bytes and constructs a Two-interface stage actor.
@@ -935,26 +937,26 @@ pub unsafe fn fn_806749c0() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_AE90));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3F0);
-        abi_call1!(0x8016_8D10, object + 0x430);
-        platform::write_u32(object + 0x430, crate::platform::rel(0x807E_3E98));
-        platform::write_u32(object + 0x468, 0);
-        platform::write_u32(object + 0x46C, 0x8032_95D8);
-        platform::write_u32(object + 0x470, 0);
-        platform::write_u32(object + 0x474, 0);
-        abi_call1!(0x8016_A5E0, object + 0x478);
-        platform::write_u32(object + 0x46C, 0x8032_9548);
-        platform::write_u32(object + 0x494, 0);
-        platform::write_u32(object + 0x498, 0);
-        platform::write_u32(object + 0x49C, 0x8032_95D8);
-        platform::write_u32(object + 0x4A0, 0);
-        platform::write_u32(object + 0x4A4, 0);
-        abi_call1!(0x8016_A5E0, object + 0x4A8);
-        platform::write_u32(object + 0x49C, 0x8032_9578);
-        platform::write_u32(object + 0x4C4, 0);
+        platform::write_u32(object + DaChukanPoint::OFFSET_VPTR, crate::platform::rel(0x807E_AE90));
+        abi_call1!(0x8006_9020, object + DaChukanPoint::OFFSET_UNK_3D0);
+        DaChukanPoint::at(object as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, object + DaChukanPoint::OFFSET_UNK_3F0);
+        abi_call1!(0x8016_8D10, object + DaChukanPoint::OFFSET_UNK_430);
+        DaChukanPoint::at(object as usize).set_unk_430(crate::platform::rel(0x807E_3E98));
+        DaChukanPoint::at(object as usize).set_unk_468(0);
+        DaChukanPoint::at(object as usize).set_unk_46c(0x8032_95D8);
+        DaChukanPoint::at(object as usize).set_unk_470(0);
+        DaChukanPoint::at(object as usize).set_unk_474(0);
+        abi_call1!(0x8016_A5E0, object + DaChukanPoint::OFFSET_UNK_478);
+        DaChukanPoint::at(object as usize).set_unk_46c(0x8032_9548);
+        DaChukanPoint::at(object as usize).set_unk_494(0);
+        DaChukanPoint::at(object as usize).set_unk_498(0);
+        DaChukanPoint::at(object as usize).set_unk_49c(0x8032_95D8);
+        DaChukanPoint::at(object as usize).set_unk_4a0(0);
+        DaChukanPoint::at(object as usize).set_unk_4a4(0);
+        abi_call1!(0x8016_A5E0, object + DaChukanPoint::OFFSET_UNK_4A8);
+        DaChukanPoint::at(object as usize).set_unk_49c(0x8032_9578);
+        DaChukanPoint::at(object as usize).set_unk_4c4(0);
     }
     object
 }
@@ -981,7 +983,7 @@ pub unsafe fn fn_806749c0() -> usize {
 /// # Confidence
 /// high - the single virtual call and the constant return are literal.
 pub unsafe fn fn_80674e00(this: usize) -> u32 {
-    vmethod0(this + 0x3F0, 0x14);
+    vmethod0(this + DaChukanPoint::OFFSET_UNK_3F0, 0x14);
     1
 }
 
@@ -1036,17 +1038,17 @@ pub unsafe fn fn_80674e50(this: usize) {
         position[0],
         position[1],
         position[2],
-        (this + 0x7C) as u32,
+        (this + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let yaw = crate::platform::GuestLocal::new( [rotation[1]]);
-    abi_call2!(0x8016_EDD0, this + 0x7C, yaw.as_ptr() as usize);
+    abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, yaw.as_ptr() as usize);
     let pitch = crate::platform::GuestLocal::new( [rotation[0]]);
-    abi_call2!(0x8016_ECB0, this + 0x7C, pitch.as_ptr() as usize);
+    abi_call2!(0x8016_ECB0, this + DBaseActor::OFFSET_MATRIX, pitch.as_ptr() as usize);
     let roll = crate::platform::GuestLocal::new( [rotation[2]]);
-    abi_call2!(0x8016_EEF0, this + 0x7C, roll.as_ptr() as usize);
-    abi_call2!(0x8016_A170, this + 0x3F0, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x3F0, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x3F0, 0);
+    abi_call2!(0x8016_EEF0, this + DBaseActor::OFFSET_MATRIX, roll.as_ptr() as usize);
+    abi_call2!(0x8016_A170, this + DaChukanPoint::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + DaChukanPoint::OFFSET_UNK_3F0, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaChukanPoint::OFFSET_UNK_3F0, 0);
     crate::platform::in_frame(crate::platform::rel(0x8067_4F40u32), || fn_80674f40(this));
 }
 
@@ -1075,11 +1077,11 @@ pub unsafe fn fn_80674f40(this: usize) {
     let mut sample = crate::platform::GuestLocal::new( [0u32; 13]); // 52-byte animation sample
     abi_call3!(
         0x8016_8180,
-        this + 0x3F0,
+        this + DaChukanPoint::OFFSET_UNK_3F0,
         4,
         sample.as_mut_ptr() as usize
     );
-    abi_call2!(0x8016_F130, sample.as_ptr() as usize, this + 0x4C8);
+    abi_call2!(0x8016_F130, sample.as_ptr() as usize, this + DaChukanPoint::OFFSET_UNK_4C8);
 }
 
 /// Recomputes the `+0x4D8` scale from the current player speed.

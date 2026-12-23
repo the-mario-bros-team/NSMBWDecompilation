@@ -11,6 +11,41 @@
       "name": "vtable"
     },
     {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in ship_gear.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in ship_gear.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in ship_gear.rs (sub-object)"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430",
+      "evidence": "address taken in ship_gear.rs (sub-object)"
+    },
+    {
+      "offset": 1300,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_514",
+      "evidence": "accessed as i32 in ship_gear.rs"
+    },
+    {
       "offset": 1304,
       "size": 4,
       "type": "u32",

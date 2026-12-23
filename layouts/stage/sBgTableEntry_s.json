@@ -1,0 +1,14 @@
+{
+  "name": "sBgTableEntry_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "terminator",
+      "evidence": "table ends when this halfword is 0x2EB"
+    }
+  ]
+}

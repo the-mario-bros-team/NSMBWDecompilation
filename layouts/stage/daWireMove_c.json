@@ -1,0 +1,77 @@
+{
+  "name": "daWireMove_c",
+  "base": "dActorState_c",
+  "size": null,
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0",
+      "evidence": "address taken in wire_move.rs (sub-object)"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec",
+      "evidence": "accessed as u32 in wire_move.rs"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0",
+      "evidence": "address taken in wire_move.rs (sub-object)"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430",
+      "evidence": "address taken in wire_move.rs (sub-object)"
+    },
+    {
+      "offset": 1336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_538",
+      "evidence": "address taken in wire_move.rs (sub-object)"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_544",
+      "evidence": "accessed as f32 in wire_move.rs"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_548",
+      "evidence": "accessed as i32 in wire_move.rs"
+    },
+    {
+      "offset": 1356,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_54c",
+      "evidence": "accessed as i32 in wire_move.rs"
+    },
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_554",
+      "evidence": "accessed as i32 in wire_move.rs"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_560",
+      "evidence": "accessed as i32 in wire_move.rs"
+    }
+  ]
+}

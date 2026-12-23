@@ -1,0 +1,14 @@
+{
+  "name": "sStateStateMgr_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "child_state",
+      "evidence": "child object pointer; its vtable +0x14 is called when state is zero"
+    }
+  ]
+}

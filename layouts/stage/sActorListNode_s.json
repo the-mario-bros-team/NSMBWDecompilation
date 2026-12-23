@@ -1,0 +1,21 @@
+{
+  "name": "sActorListNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "actor",
+      "evidence": "fn_80703dc0/fn_80703940 read the actor pointer at node+4"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "next",
+      "evidence": "fn_80703dc0/fn_80703940 follow node+0xC until 0"
+    }
+  ]
+}

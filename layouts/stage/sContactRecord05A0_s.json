@@ -1,0 +1,42 @@
+{
+  "name": "sContactRecord05A0_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "death_speed_y",
+      "evidence": "copied into this+0x418 by the contact fill"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "death_fall_limit",
+      "evidence": "copied into this+0x41C by the contact fill"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "death_accel",
+      "evidence": "copied into this+0x420 by the contact fill"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "death_state",
+      "evidence": "copied into this+0x424 by the contact fill"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "death_unk_42c",
+      "evidence": "copied into this+0x42C by the contact fill"
+    }
+  ]
+}

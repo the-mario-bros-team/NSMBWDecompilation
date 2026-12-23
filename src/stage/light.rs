@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{MColor, MVec3, SLightTableS};
 use crate::game::stage::*;
 
 
@@ -48,10 +49,10 @@ pub unsafe fn fn_800c0ae0() -> u32 {
     let mut iterator = crate::platform::GuestLocal::new( [0u32;
  2]);
     iterator[0] = table as u32;
-    iterator[1] = if read_u16(table + 2) == 0 {
+    iterator[1] = if SLightTableS::at(table as usize).unk_2() == 0 {
         0
     } else {
-        read_u32(table + 0x0c)
+        SLightTableS::at(table as usize).unk_c()
     };
     platform::call2(W85_RECT_INIT, iterator.as_mut_ptr() as u32, 0);
     let colour = crate::platform::GuestLocal::new( [0x80u8, 0x80, 0x80, 0xff]);
@@ -60,7 +61,7 @@ pub unsafe fn fn_800c0ae0() -> u32 {
         platform::call3(W85_RECT_MODE, iterator.as_ptr() as u32, index, 0xffff_ffff);
     }
     platform::call3(W85_RECT_MODE, iterator.as_ptr() as u32, 0, 0);
-    let flags = read_u32(table + 4) as usize;
+    let flags = SLightTableS::at(table as usize).cells() as usize;
     platform::call1(W85_RECT_FLUSH, flags as u32);
     let vector = crate::platform::GuestLocal::new( [
         read_f32(W85_F_6858),
@@ -120,6 +121,7 @@ pub unsafe fn fn_800c0ae0() -> u32 {
 /// products with `r2-0x684C` are computed into stack locals that the C never
 /// reads again, so they are not reproduced.
 pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
+    let m_vec3 = MVec3::at(vector);
     let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     if index < 0 || read_u16(table) as i32 <= index {
         return 0;
@@ -127,14 +129,14 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     // observed 0x800C0C3C: `lwz r0,0x0(r29)` - the second argument is the
     // address of the colour word, copied to a stack slot before 0x8025F440.
     let mut word = crate::platform::GuestLocal::new( [read_u32(key as usize)]);
-    let cell = read_u32(table + 4) as usize + index as usize * 0x44;
+    let cell = SLightTableS::at(table as usize).cells() as usize + index as usize * 0x44;
     platform::call2(W85_CELL_WORD, cell as u32, word.as_mut_ptr() as u32);
     platform::call1(W85_MTX_SET, vector as u32);
     let place = crate::platform::guest_fn!(W85_CELL_MTX, fn(f32, f32, f32, u32));
     place(
         read_f32(vector),
-        read_f32(vector + 4),
-        read_f32(vector + 8),
+        m_vec3.unk_4(),
+        m_vec3.unk_8(),
         cell as u32,
     );
     // observed: f1..f3 = the vector scaled by the r2-0x684C float.
@@ -142,8 +144,8 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
     crate::platform::guest_fn!(W85_CELL_APPLY, fn(u32, f32, f32, f32))(
         cell as u32,
         read_f32(vector) * k,
-        read_f32(vector + 4) * k,
-        read_f32(vector + 8) * k,
+        m_vec3.unk_4() * k,
+        m_vec3.unk_8() * k,
     );
     let one = read_f32(W85_F_6854);
     let zero = read_f32(W85_F_6858);
@@ -187,14 +189,15 @@ pub unsafe fn fn_800c0bf0(index: i32, key: u32, vector: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the stride and the four byte stores are literal.
 pub unsafe fn fn_800c0cf0(index: i32, colour: usize) -> u32 {
+    let m_color = MColor::at(colour);
     let table = crate::game::actor::call0_r(W85_CELL_TABLE) as usize;
     if index < 0 || read_u16(table) as i32 <= index {
         return 0;
     }
-    let destination = read_u32(table + 8) as usize + index as usize * 4;
+    let destination = SLightTableS::at(table as usize).colours() as usize + index as usize * 4;
     write_u8(destination, read_u8(colour));
-    write_u8(destination + 1, read_u8(colour + 1));
-    write_u8(destination + 2, read_u8(colour + 2));
-    write_u8(destination + 3, read_u8(colour + 3));
+    MColor::at(destination as usize).set_unk_1(m_color.unk_1());
+    MColor::at(destination as usize).set_unk_2(m_color.unk_2());
+    MColor::at(destination as usize).set_unk_3(m_color.unk_3());
     1
 }

@@ -1,0 +1,84 @@
+{
+  "name": "sStageCamera_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "mask_word",
+      "evidence": "u32 0xFFFF0000 stored by stage_camera_defaults"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_0c",
+      "evidence": "f32 scale"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "word_10",
+      "evidence": "u32 copied from W_STAGE_CAMERA_A"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "word_14",
+      "evidence": "u32 copied from W_STAGE_CAMERA_B"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_18",
+      "evidence": "f32 scale"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "word_1c",
+      "evidence": "u32 copied from W_STAGE_CAMERA_A"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "word_20",
+      "evidence": "u32 copied from W_STAGE_CAMERA_A"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_30",
+      "evidence": "f32 scale"
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_34",
+      "evidence": "f32 scale"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_38",
+      "evidence": "f32 scale"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "word_3c",
+      "evidence": "u32 copied from W_STAGE_CAMERA_C"
+    }
+  ]
+}

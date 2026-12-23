@@ -1,0 +1,21 @@
+{
+  "name": "sNiceBoatLightSlot_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "light_previous",
+      "evidence": "fn_80702380 steps it back toward 0"
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "fade_timer",
+      "evidence": "fn_80702380 counts it down from 4"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "name": "dfukidashiInfo_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 472,
+      "size": 4,
+      "type": "u32",
+      "name": "override_pos_ptr",
+      "evidence": "pointer to subject+0xAC stored as override position"
+    },
+    {
+      "offset": 500,
+      "size": 4,
+      "type": "u32",
+      "name": "root_pane",
+      "evidence": "pointer to root object whose +0xBB flag is cleared"
+    },
+    {
+      "offset": 540,
+      "size": 4,
+      "type": "u32",
+      "name": "subject_id",
+      "evidence": "u32 subject id"
+    },
+    {
+      "offset": 544,
+      "size": 4,
+      "type": "u32",
+      "name": "kind",
+      "evidence": "u32 balloon kind"
+    },
+    {
+      "offset": 556,
+      "size": 4,
+      "type": "u32",
+      "name": "step_count",
+      "evidence": "u32 written from kind switch"
+    },
+    {
+      "offset": 560,
+      "size": 4,
+      "type": "u32",
+      "name": "forced_timer",
+      "evidence": "set to -1 to disable the forced timer"
+    },
+    {
+      "offset": 569,
+      "size": 1,
+      "type": "u8",
+      "name": "active",
+      "evidence": "u8 set to 1"
+    }
+  ]
+}

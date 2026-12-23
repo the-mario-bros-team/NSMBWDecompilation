@@ -1,0 +1,21 @@
+{
+  "name": "sOverlayMaskRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "first_object",
+      "evidence": "u32 store of the first overlay object (variant 0 and 1) in fn_800cb490"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "second_object",
+      "evidence": "u32 store of the second overlay object (variant 0 only) in fn_800cb490"
+    }
+  ]
+}

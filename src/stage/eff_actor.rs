@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DEffActor, MVec3};
 use crate::game::stage::*;
 
 
@@ -38,7 +39,7 @@ use crate::game::stage::*;
 pub unsafe fn stage_block_release(this: usize, size: i32) -> usize {
     if this != 0 {
         write_u32(this, STAGE_BLOCK_VTABLE as u32);
-        platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + 0x54) as u32);
+        platform::call2(LIST_REMOVE, STAGE_BLOCK_LIST as u32, (this + DEffActor::OFFSET_UNK_54) as u32);
         if size > 0 {
             platform::call2(DELETE_ONE, this as u32, size as u32);
         }
@@ -68,9 +69,11 @@ pub unsafe fn stage_block_release(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - literal three-word add.
 pub unsafe fn stage_block_position_add(this: usize, offset: usize) {
-    write_f32(this + 4, read_f32(this + 4) + read_f32(offset));
-    write_f32(this + 8, read_f32(this + 8) + read_f32(offset + 4));
-    write_f32(this + 0x0C, read_f32(this + 0x0C) + read_f32(offset + 8));
+    let m_vec3 = MVec3::at(offset);
+    let eff_actor = DEffActor::at(this);
+    eff_actor.set_unk_4(eff_actor.unk_4() + read_f32(offset));
+    eff_actor.set_unk_8(eff_actor.unk_8() + m_vec3.unk_4());
+    eff_actor.set_unk_c(eff_actor.unk_c() + m_vec3.unk_8());
 }
 
 // ---------------------------------------------------------------------------
@@ -93,11 +96,12 @@ pub unsafe fn stage_block_position_add(this: usize, offset: usize) {
 /// # Confidence
 /// high - literal clamp.
 pub unsafe fn stage_block_vertical_advance(this: usize) {
-    let mut y = read_f32(this + 0x14) + read_f32(this + 0x3C);
-    write_f32(this + 0x14, y);
-    if read_f32(this + 0x20) <= y {
+    let eff_actor = DEffActor::at(this);
+    let mut y = eff_actor.unk_14() + eff_actor.unk_3c();
+    eff_actor.set_unk_14(y);
+    if eff_actor.unk_20() <= y {
         return;
     }
-    y = read_f32(this + 0x20);
-    write_f32(this + 0x14, y);
+    y = eff_actor.unk_20();
+    eff_actor.set_unk_14(y);
 }

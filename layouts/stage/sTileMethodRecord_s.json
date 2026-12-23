@@ -1,0 +1,21 @@
+{
+  "name": "sTileMethodRecord_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable_slot",
+      "evidence": "second word, -1 in the observed records"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "handler",
+      "evidence": "third word, handler address"
+    }
+  ]
+}

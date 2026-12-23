@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaBeltNeedle, MVec2, SBeltNeedleRecordS};
 use crate::game::bases::*;
 
 
@@ -41,24 +42,26 @@ use crate::game::bases::*;
 /// arguments; the raw `fsubs f1,f0,f3` / `fsubs f2,f2,f4` pass (dy, dx), and
 /// the six stack floats it spills are never read.
 pub unsafe fn fn_8064e1d0(this: usize) {
-    let layer = platform::read_u8(this + 0x348) as usize;
-    let index = platform::read_i32(this + 0x3FC) + platform::read_i32(crate::platform::rel(0x807C_86E8) + layer * 4);
+    let belt_needle = DaBeltNeedle::at(this);
+    let base_actor = DBaseActor::at(this);
+    let layer = DActor::at(this).facing() as usize;
+    let index = belt_needle.unk_3fc() + platform::read_i32(crate::platform::rel(0x807C_86E8) + layer * 4);
     let index = fn_8064e180(this, index);
-    platform::write_i32(this + 0x3FC, index);
+    belt_needle.set_unk_3fc(index);
 
-    let array = platform::read_u32(this + 0x410) as usize;
+    let array = belt_needle.unk_410() as usize;
     let current = array + index as usize * 8;
-    platform::write_f32(this + 0xAC, platform::read_f32(current));
-    let step = platform::read_i32(crate::platform::rel(0x807C_86F0) + platform::read_i32(this + 0x400) as usize * 4);
-    platform::write_f32(this + 0xB0, platform::read_f32(current + 4));
+    base_actor.pos().set_x(platform::read_f32(current));
+    let step = platform::read_i32(crate::platform::rel(0x807C_86F0) + belt_needle.unk_400() as usize * 4);
+    base_actor.pos().set_y(MVec2::at(current as usize).unk_4());
 
     let next = fn_8064e180(this, index + step) as usize;
     let previous = fn_8064e180(this, index - step) as usize;
     let ahead = array + next * 8;
     let behind = array + previous * 8;
-    let dy = platform::read_f32(ahead + 4) - platform::read_f32(behind + 4);
+    let dy = MVec2::at(ahead as usize).unk_4() - MVec2::at(behind as usize).unk_4();
     let dx = platform::read_f32(ahead) - platform::read_f32(behind);
-    platform::write_u16(this + 0x104, call_f32x2(0x8016_11C0, dy, dx) as u16);
+    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, call_f32x2(0x8016_11C0, dy, dx) as u16);
 }
 
 
@@ -88,7 +91,7 @@ pub unsafe fn fn_8064e1d0(this: usize) {
 pub unsafe fn fn_8064d790(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaBeltNeedle::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -102,22 +105,22 @@ pub unsafe fn fn_8064d790(actor: usize) {
         crate::platform::rel(0x807E_46B8u32),
         crate::platform::rel(0x807E_46A4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaBeltNeedle::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807E_46C4u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaBeltNeedle::OFFSET_UNK_3EC, crate::platform::rel(0x807E_46C4u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
         0x8016_A3A0,
-        actor + 0x3F0,
+        actor + DaBeltNeedle::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaBeltNeedle::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaBeltNeedle::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaBeltNeedle::OFFSET_UNK_3D0);
 }
 
 // ---------------------------------------------------------------------------
@@ -148,7 +151,7 @@ pub unsafe fn fn_8064d790(actor: usize) {
 /// high - both branches are literal; only an index below `-span` would need a
 /// second wrap, and the export only ever applies one.
 pub unsafe fn fn_8064e180(this: usize, index: i32) -> i32 {
-    let span = platform::read_i32(this + 0x40C);
+    let span = DaBeltNeedle::at(this).unk_40c();
     if index < span {
         if index < 0 {
             index + span
@@ -190,11 +193,11 @@ pub unsafe fn fn_8064d5e0() -> usize {
         // observed: the base initialiser takes the object in r3, which Ghidra
         // prints as absent.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x807E_46D0));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_A2F0, object + 0x3F0);
-        platform::write_u32(object + 0x410, 0);
+        platform::write_u32(object + DActorState::OFFSET_VPTR, crate::platform::rel(0x807E_46D0));
+        abi_call1!(0x8006_9020, object + DaBeltNeedle::OFFSET_UNK_3D0);
+        DaBeltNeedle::at(object as usize).set_unk_3ec(0);
+        abi_call1!(0x8016_A2F0, object + DaBeltNeedle::OFFSET_UNK_3F0);
+        DaBeltNeedle::at(object as usize).set_unk_410(0);
     }
     object
 }
@@ -230,21 +233,23 @@ pub unsafe fn fn_8064d5e0() -> usize {
 /// # Confidence
 /// high - both `fabs`/divide/truncate sequences and the doubled sum are literal.
 pub unsafe fn fn_8064de60(this: usize, record: usize) {
-    let index = platform::read_i32(record + 4);
+    let s_belt_needle_record_s = SBeltNeedleRecordS::at(record);
+    let belt_needle = DaBeltNeedle::at(this);
+    let index = platform::read_i32(record + SBeltNeedleRecordS::OFFSET_INDEX);
     // observed: `0x807C8678` is `{0.5f, 1.0f}`; the binary does no range check.
     let table = crate::platform::rel(0x807C_8678u32).wrapping_add((index as u32).wrapping_mul(4)) as usize;
     let step = platform::read_f32(table);
 
     let horizontal =
-        (platform::read_f32(record + 0x10) - platform::read_f32(record + 8)).abs() / step;
+        (s_belt_needle_record_s.point_b_x() - s_belt_needle_record_s.point_a_x()).abs() / step;
     let vertical =
-        (platform::read_f32(record + 0x14) - platform::read_f32(record + 0xC)).abs() / step;
+        (s_belt_needle_record_s.point_b_y() - s_belt_needle_record_s.point_a_y()).abs() / step;
     let columns = horizontal as i32 - 1;
     let rows = vertical as i32 - 1;
 
-    platform::write_i32(this + 0x404, columns);
-    platform::write_i32(this + 0x408, rows);
-    platform::write_i32(this + 0x40C, (columns + rows) * 2);
+    belt_needle.set_unk_404(columns);
+    belt_needle.set_unk_408(rows);
+    belt_needle.set_unk_40c((columns + rows) * 2);
 }
 
 /// Destroys a resource owner, then releases it when the count is positive.
@@ -315,7 +320,9 @@ pub unsafe fn fn_8064e470(this: usize, amount: i32) -> usize {
 /// loops are literal; `0x807C86A8` is `0.0f` and `0x807C8678` is
 /// `{0.5f, 1.0f}`, the same table [`fn_8064de60`] already reads.
 pub unsafe fn fn_8064def0(this: usize, record: usize) {
-    let count = platform::read_i32(this + 0x40C);
+    let s_belt_needle_record_s = SBeltNeedleRecordS::at(record);
+    let belt_needle = DaBeltNeedle::at(this);
+    let count = belt_needle.unk_40c();
     // unknown: 0x802B9250 is the shared heap allocator (size in r3).
     let storage = abi_call1!(0x802B_9250, (count * 8 + 0x10) as u32);
     // unknown: 0x802DC7E0 constructs an array in place and returns its start.
@@ -327,21 +334,21 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
         8,
         count as u32
     );
-    platform::write_u32(this + 0x410, array);
+    belt_needle.set_unk_410(array);
 
     let step = platform::read_f32(
-        crate::platform::rel(0x807C_8678u32).wrapping_add((platform::read_i32(record + 4) as u32).wrapping_mul(4)) as usize,
+        crate::platform::rel(0x807C_8678u32).wrapping_add((platform::read_i32(record + SBeltNeedleRecordS::OFFSET_INDEX) as u32).wrapping_mul(4)) as usize,
     );
     let zero = platform::read_f32(crate::platform::rel(0x807C_86A8)); // observed: 0.0f
-    let columns = platform::read_i32(this + 0x404);
-    let rows = platform::read_i32(this + 0x408);
+    let columns = belt_needle.unk_404();
+    let rows = belt_needle.unk_408();
     let mut cursor = array as usize;
 
     // observed: bottom edge, x rising, y fixed at the low edge.
     let mut offset = zero;
     for _ in 0..columns {
-        platform::write_f32(cursor, platform::read_f32(record + 8) + offset);
-        platform::write_f32(cursor + 4, platform::read_f32(record + 0xC));
+        platform::write_f32(cursor, s_belt_needle_record_s.point_a_x() + offset);
+        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_a_y());
         cursor += 8;
         offset += step;
     }
@@ -349,8 +356,8 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     // observed: right edge, x fixed at the high edge, y falling.
     offset = zero;
     for _ in 0..rows {
-        platform::write_f32(cursor, platform::read_f32(record + 0x10));
-        platform::write_f32(cursor + 4, platform::read_f32(record + 0xC) - offset);
+        platform::write_f32(cursor, s_belt_needle_record_s.point_b_x());
+        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_a_y() - offset);
         cursor += 8;
         offset += step;
     }
@@ -358,8 +365,8 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     // observed: top edge, x falling, y fixed at the high edge.
     offset = zero;
     for _ in 0..columns {
-        platform::write_f32(cursor, platform::read_f32(record + 0x10) - offset);
-        platform::write_f32(cursor + 4, platform::read_f32(record + 0x14));
+        platform::write_f32(cursor, s_belt_needle_record_s.point_b_x() - offset);
+        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_b_y());
         cursor += 8;
         offset += step;
     }
@@ -367,8 +374,8 @@ pub unsafe fn fn_8064def0(this: usize, record: usize) {
     // observed: left edge, x fixed at the low edge, y rising.
     offset = zero;
     for _ in 0..rows {
-        platform::write_f32(cursor, platform::read_f32(record + 8));
-        platform::write_f32(cursor + 4, platform::read_f32(record + 0x14) + offset);
+        platform::write_f32(cursor, s_belt_needle_record_s.point_a_x());
+        MVec2::at(cursor as usize).set_unk_4(s_belt_needle_record_s.point_b_y() + offset);
         cursor += 8;
         offset += step;
     }
@@ -415,8 +422,8 @@ pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize
     let step = platform::read_f32(crate::platform::rel(0x807C_86D0)); // 16.0
     let scale = platform::read_f32(crate::platform::rel(0x807C_86D4)); // 0.0625
     let offset = platform::read_f32(crate::platform::rel(0x807C_86D8)); // 14.0
-    let mask = platform::read_u8(this + 0x38F) as u32;
-    let y = platform::read_f32(source + 4);
+    let mask = DActor::at(this).layer() as u32;
+    let y = MVec2::at(source).unk_4();
 
     let mut x = platform::read_f32(source);
     loop {
@@ -440,9 +447,9 @@ pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize
     }
 
     platform::write_f32(out_a, near_x);
-    platform::write_f32(out_a + 4, near_y);
+    MVec2::at(out_a).set_unk_4(near_y);
     platform::write_f32(out_b, snap(x2));
-    platform::write_f32(out_b + 4, near_y - offset);
+    MVec2::at(out_b).set_unk_4(near_y - offset);
 }
 
 /// Probes the four cardinal offsets around `+0xAC` and, on a `kind` 4/5 hit,
@@ -479,6 +486,7 @@ pub unsafe fn fn_8064dcc0(this: usize, out_a: usize, out_b: usize, source: usize
 /// four-iteration bound. The `extsb.`-then-`bne` entry test is a byte-zero
 /// check, not a signed test.
 pub unsafe fn fn_8064db70(this: usize, out: usize) -> i32 {
+    let base_actor = DBaseActor::at(this);
     if platform::read_u8(crate::platform::rel(0x8082_81C0)) == 0 {
         platform::write_f32(crate::platform::rel(0x8082_81C8), platform::read_f32(crate::platform::rel(0x807C_86A8)));
         platform::write_f32(crate::platform::rel(0x8082_81CC), platform::read_f32(crate::platform::rel(0x807C_86C8)));
@@ -492,19 +500,16 @@ pub unsafe fn fn_8064db70(this: usize, out: usize) -> i32 {
     }
 
     for i in 0..4 {
-        let x = platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x8082_81C8) + i * 8);
-        let y = platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x8082_81C8) + i * 8 + 4);
-        let layer = platform::read_u8(this + 0x38F) as u32;
+        let x = base_actor.pos().x() + platform::read_f32(crate::platform::rel(0x8082_81C8) + i * 8);
+        let y = base_actor.pos().y() + platform::read_f32(crate::platform::rel(0x8082_81C8) + i * 8 + 4);
+        let layer = DActor::at(this).layer() as u32;
         let kind = call_f32x2_u32(0x8007_0BF0, x, y, layer);
         let ty = (kind >> 16) & 0xFF;
         if ty == 4 || ty == 5 {
             platform::write_u32(out, platform::read_u32(crate::platform::rel(0x807C_86B8) + ((kind & 2) * 2) as usize));
-            platform::write_u32(
-                out + 4,
-                platform::read_u32(crate::platform::rel(0x807C_86C0) + ((kind & 1) * 4) as usize),
-            );
+            SBeltNeedleRecordS::at(out).set_index(platform::read_u32(crate::platform::rel(0x807C_86C0) + ((kind & 1) * 4) as usize));
             let source = crate::platform::GuestLocal::new( [x, y]);
-            crate::platform::in_frame(crate::platform::rel(0x8064_DCC0u32), || fn_8064dcc0(this, out + 8, out + 0x10, source.as_ptr() as usize));
+            crate::platform::in_frame(crate::platform::rel(0x8064_DCC0u32), || fn_8064dcc0(this, out + SBeltNeedleRecordS::OFFSET_POINT_A_X, out + SBeltNeedleRecordS::OFFSET_POINT_B_X, source.as_ptr() as usize));
             return i as i32;
         }
     }
@@ -546,16 +551,17 @@ pub unsafe fn fn_8064db70(this: usize, out: usize) -> i32 {
 /// All `ldexpf`/GQR0 noise in the export is compiler scaffolding and was
 /// dropped (`GQR0 = 0`).
 pub unsafe fn fn_8064da10(this: usize) {
+    let belt_needle = DaBeltNeedle::at(this);
     // observed: `lha 0x104(r3)` + `sth` + `psq_l f1,0x0(rN),1,3` keeps only the
     // low halfword and dequantises it as an unsigned 16-bit sample (GQR3).
-    let angle = platform::read_u16(this + 0x104);
+    let angle = (DBaseActor::at(this).angle().z() as u16);
     let phase = platform::read_f32(crate::platform::rel(0x807C_86B4)) * angle as f32; // 1/256
     let cosine = f32_of_f32(0x8023_7C40, phase);
     let sine = f32_of_f32(0x8023_7BD0, phase);
     let a = platform::read_f32(crate::platform::rel(0x807C_86A8)); // 0.0
     let b = platform::read_f32(crate::platform::rel(0x807C_86AC)); // 8.0
-    platform::write_f32(this + 0x164, a * cosine - b * sine);
-    platform::write_f32(this + 0x168, a * sine + b * cosine);
+    belt_needle.set_unk_164(a * cosine - b * sine);
+    belt_needle.set_unk_168(a * sine + b * cosine);
 }
 
 /// Initialises the path-following actor and loads its terrain record.
@@ -596,20 +602,22 @@ pub unsafe fn fn_8064da10(this: usize) {
 /// `lwz r0,0xC(r1)` that follows clobbers it, so `+0xB4` receives the record
 /// word, not a constant.
 pub unsafe fn fn_8064d650(this: usize) -> bool {
+    let base_actor = DBaseActor::at(this);
+    let actor = DActor::at(this);
     abi_call1!(crate::platform::rel(0x8064_D790), this);
 
     let one = platform::read_f32(crate::platform::rel(0x807C_86A4));
     let zero = platform::read_f32(crate::platform::rel(0x807C_86A8));
     let eight = platform::read_f32(crate::platform::rel(0x807C_86AC));
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
-    platform::write_f32(this + 0x318, zero);
-    platform::write_f32(this + 0x31C, zero);
-    platform::write_f32(this + 0x320, zero);
-    platform::write_f32(this + 0x324, eight);
-    platform::write_f32(this + 0x328, platform::read_f32(0x8042_BB08)); // 80.0
-    platform::write_f32(this + 0x32C, platform::read_f32(0x8042_BB0C)); // 256.0
+    base_actor.scale().set_x(one);
+    base_actor.scale().set_y(one);
+    base_actor.scale().set_z(one);
+    actor.visible_size().set_x(zero);
+    actor.visible_size().set_y(zero);
+    actor.visible_offset().set_x(zero);
+    actor.visible_offset().set_y(eight);
+    actor.unk_328().set_x(platform::read_f32(0x8042_BB08)); // 80.0
+    actor.unk_328().set_y(platform::read_f32(0x8042_BB0C)); // 256.0
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
     let out = record.as_mut_ptr() as usize;
@@ -625,16 +633,16 @@ pub unsafe fn fn_8064d650(this: usize) -> bool {
 
     // observed: the `lwz r0,0x8(r1)`/`stb r0,0x348(r29)` pair keeps the least
     // significant byte of the record's first word.
-    platform::write_u8(this + 0x348, platform::read_u8(out + 3));
-    let word = platform::read_u32(out + 4);
-    platform::write_u32(this + 0x400, word);
-    platform::write_f32(this + 0xB4, f32::from_bits(word));
+    actor.set_facing(SBeltNeedleRecordS::at(out as usize).facing());
+    let word = SBeltNeedleRecordS::at(out as usize).index();
+    platform::write_u32(this + DaBeltNeedle::OFFSET_UNK_400, word);
+    base_actor.pos().set_z(f32::from_bits(word));
 
-    abi_call3!(0x8008_C3E0, this + 0x148, this, crate::platform::rel(0x807C_8680u32));
-    abi_call1!(0x8008_C330, this + 0x148);
+    abi_call3!(0x8008_C3E0, this + DActor::OFFSET_CC, this, crate::platform::rel(0x807C_8680u32));
+    abi_call1!(0x8008_C330, this + DActor::OFFSET_CC);
 
-    let handler = ptr_at(ptr_at(this + 0x394) + 0x18);
-    abi_call2!(handler, this + 0x394, crate::platform::rel(0x8082_8190u32));
+    let handler = ptr_at(ptr_at(this + DActorState::OFFSET_STATE_MGR) + 0x18);
+    abi_call2!(handler, this + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8082_8190u32));
     true
 }
 
@@ -672,37 +680,32 @@ pub unsafe fn fn_8064d650(this: usize) -> bool {
 /// offsets are literal; the selector is compared against `0`, `2`, `1`, `3` in
 /// that order.
 pub unsafe fn fn_8064e060(this: usize, record: usize, kind: i32) {
+    let s_belt_needle_record_s = SBeltNeedleRecordS::at(record);
+    let base_actor = DBaseActor::at(this);
+    let belt_needle = DaBeltNeedle::at(this);
     let step = platform::read_f32(
-        crate::platform::rel(0x807C_8678u32).wrapping_add(platform::read_u32(record + 4).wrapping_mul(4)) as usize,
+        crate::platform::rel(0x807C_8678u32).wrapping_add(s_belt_needle_record_s.index().wrapping_mul(4)) as usize,
     );
 
     if kind == 0 {
-        platform::write_i32(
-            this + 0x3FC,
-            ((platform::read_f32(this + 0xAC) - platform::read_f32(record + 8)).abs() / step)
+        belt_needle.set_unk_3fc(((base_actor.pos().x() - s_belt_needle_record_s.point_a_x()).abs() / step)
                 as i32,
         );
     } else if kind == 2 {
-        platform::write_i32(
-            this + 0x3FC,
-            platform::read_i32(this + 0x404)
-                + ((platform::read_f32(this + 0xB0) - platform::read_f32(record + 0xC)).abs()
+        belt_needle.set_unk_3fc(belt_needle.unk_404()
+                + ((base_actor.pos().y() - s_belt_needle_record_s.point_a_y()).abs()
                     / step) as i32,
         );
     } else if kind == 1 {
-        platform::write_i32(
-            this + 0x3FC,
-            platform::read_i32(this + 0x404)
-                + platform::read_i32(this + 0x408)
-                + ((platform::read_f32(this + 0xAC) - platform::read_f32(record + 0x10)).abs()
+        belt_needle.set_unk_3fc(belt_needle.unk_404()
+                + belt_needle.unk_408()
+                + ((base_actor.pos().x() - s_belt_needle_record_s.point_b_x()).abs()
                     / step) as i32,
         );
     } else if kind == 3 {
-        platform::write_i32(
-            this + 0x3FC,
-            platform::read_i32(this + 0x404) * 2
-                + platform::read_i32(this + 0x408)
-                + ((platform::read_f32(this + 0xB0) - platform::read_f32(record + 0x14)).abs()
+        belt_needle.set_unk_3fc(belt_needle.unk_404() * 2
+                + belt_needle.unk_408()
+                + ((base_actor.pos().y() - s_belt_needle_record_s.point_b_y()).abs()
                     / step) as i32,
         );
     }

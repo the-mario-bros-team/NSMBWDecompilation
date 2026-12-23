@@ -1,0 +1,21 @@
+{
+  "name": "sEdgeVertex_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "f32",
+      "name": "x",
+      "evidence": "fn_80073290, fn_80073bc0, w103_edge_b_row and w107_segment_node read this f32 as the vertex x"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "y",
+      "evidence": "fn_80073290, fn_80073bc0, w103_edge_b_row and w107_segment_node read this f32 as the vertex y"
+    }
+  ]
+}

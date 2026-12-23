@@ -1,0 +1,56 @@
+{
+  "name": "dEffActor_c",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in eff_actor.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8",
+      "evidence": "accessed as f32 in eff_actor.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c",
+      "evidence": "accessed as f32 in eff_actor.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_14",
+      "evidence": "accessed as f32 in eff_actor.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20",
+      "evidence": "accessed as f32 in eff_actor.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c",
+      "evidence": "accessed as f32 in eff_actor.rs"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54",
+      "evidence": "address taken in eff_actor.rs (sub-object)"
+    }
+  ]
+}

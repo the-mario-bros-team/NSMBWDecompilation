@@ -1,0 +1,21 @@
+{
+  "name": "sStageBlockListNode_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "next",
+      "evidence": "next node pointer (fn_800923d0)"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "object",
+      "evidence": "list object whose vtable slot 0x10 is called (fn_800923d0)"
+    }
+  ]
+}
