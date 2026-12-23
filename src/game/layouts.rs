@@ -9545,25 +9545,25 @@ impl DaEnBossKoopaDemoPeach {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
-    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
-    pub const OFFSET_UNK_548: usize = 0x548;
-    #[inline] pub fn unk_548_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_548 as u32 }
-    pub const OFFSET_UNK_588: usize = 0x588;
-    #[inline] pub fn unk_588_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_588 as u32 }
-    pub const OFFSET_UNK_5C0: usize = 0x5c0;
-    #[inline] pub fn unk_5c0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5C0 as u32 }
+    pub const OFFSET_ALLOCATOR_524: usize = 0x524;
+    #[inline] pub fn allocator_524_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_524 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x544;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x548;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_CHR_ANIM: usize = 0x588;
+    #[inline] pub fn chr_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANIM as u32 }
+    pub const OFFSET_TEX_PAT_ANIM: usize = 0x5c0;
+    #[inline] pub fn tex_pat_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_TEX_PAT_ANIM as u32 }
     pub const OFFSET_UNK_5C4: usize = 0x5c4;
     #[inline] pub unsafe fn unk_5c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C4) }
     #[inline] pub unsafe fn set_unk_5c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C4, v) }
     pub const OFFSET_UNK_5C8: usize = 0x5c8;
     #[inline] pub unsafe fn unk_5c8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C8) }
     #[inline] pub unsafe fn set_unk_5c8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C8, v) }
-    pub const OFFSET_UNK_5CC: usize = 0x5cc;
-    #[inline] pub fn unk_5cc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5CC as u32 }
+    pub const OFFSET_ALLOCATOR_5CC: usize = 0x5cc;
+    #[inline] pub fn allocator_5cc_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_5CC as u32 }
     pub const OFFSET_UNK_5E8: usize = 0x5e8;
     #[inline] pub unsafe fn unk_5e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E8) }
     #[inline] pub unsafe fn set_unk_5e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E8, v) }
@@ -22483,14 +22483,14 @@ mod tests {
 
     #[test]
     fn da_en_boss_koopa_demo_peach_c_layout() {
-        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_548, 0x548);
-        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_588, 0x588);
-        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_ALLOCATOR_524, 0x524);
+        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_RES_FILE, 0x544);
+        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_MODEL, 0x548);
+        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_CHR_ANIM, 0x588);
+        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_TEX_PAT_ANIM, 0x5c0);
         assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_5C4, 0x5c4);
         assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_5C8, 0x5c8);
-        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_5CC, 0x5cc);
+        assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_ALLOCATOR_5CC, 0x5cc);
         assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_5E8, 0x5e8);
         assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_634, 0x634);
         assert_eq!(DaEnBossKoopaDemoPeach::OFFSET_UNK_638, 0x638);
