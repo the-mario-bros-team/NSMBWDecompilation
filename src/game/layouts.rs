@@ -14842,6 +14842,64 @@ impl DaEnHanachan {
     #[inline] pub fn slot_array_addr(&self) -> u32 { self.addr + Self::OFFSET_SLOT_ARRAY as u32 }
 }
 
+/// `daEnHimanBros_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnHimanBros { pub addr: u32 }
+impl DaEnHimanBros {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_HEAP: usize = 0x524;
+    #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model(&self) -> Bmdl { Bmdl { addr: self.addr + Self::OFFSET_MODEL as u32 } }
+    pub const OFFSET_ANIM: usize = 0x584;
+    #[inline] pub fn anim_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM as u32 }
+    pub const OFFSET_UNK_5D8: usize = 0x5d8;
+    #[inline] pub fn unk_5d8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5D8 as u32 }
+    pub const OFFSET_WALK_COUNTDOWN: usize = 0x67c;
+    #[inline] pub unsafe fn walk_countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_WALK_COUNTDOWN) }
+    #[inline] pub unsafe fn set_walk_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_WALK_COUNTDOWN, v) }
+    pub const OFFSET_JUMP_COUNTDOWN: usize = 0x680;
+    #[inline] pub unsafe fn jump_countdown(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_JUMP_COUNTDOWN) }
+    #[inline] pub unsafe fn set_jump_countdown(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_JUMP_COUNTDOWN, v) }
+    pub const OFFSET_JUMP_KIND: usize = 0x684;
+    #[inline] pub unsafe fn jump_kind(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_JUMP_KIND) }
+    #[inline] pub unsafe fn set_jump_kind(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_JUMP_KIND, v) }
+    pub const OFFSET_SPEED_VARIANT: usize = 0x688;
+    #[inline] pub unsafe fn speed_variant(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_SPEED_VARIANT) }
+    #[inline] pub unsafe fn set_speed_variant(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_SPEED_VARIANT, v) }
+    pub const OFFSET_TARGET_LATCHED: usize = 0x68c;
+    #[inline] pub unsafe fn target_latched(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_TARGET_LATCHED) }
+    #[inline] pub unsafe fn set_target_latched(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_TARGET_LATCHED, v) }
+    pub const OFFSET_PLAYER_LATCH_TIMER: usize = 0x690;
+    #[inline] pub unsafe fn player_latch_timer(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_PLAYER_LATCH_TIMER) }
+    #[inline] pub unsafe fn set_player_latch_timer(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_PLAYER_LATCH_TIMER, v) }
+    pub const OFFSET_QUAKE_SLOTS: usize = 0x694;
+    #[inline] pub fn quake_slots_addr(&self) -> u32 { self.addr + Self::OFFSET_QUAKE_SLOTS as u32 }
+    pub const OFFSET_STEP_POS_A: usize = 0x698;
+    #[inline] pub fn step_pos_a(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_STEP_POS_A as u32 } }
+    pub const OFFSET_STEP_POS_B: usize = 0x6a4;
+    #[inline] pub fn step_pos_b(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_STEP_POS_B as u32 } }
+    pub const OFFSET_LANDING_POS: usize = 0x6b0;
+    #[inline] pub fn landing_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_LANDING_POS as u32 } }
+    pub const OFFSET_UNK_6BC: usize = 0x6bc;
+    #[inline] pub fn unk_6bc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6BC as u32 }
+    pub const OFFSET_ANCHOR_X: usize = 0x6d4;
+    #[inline] pub unsafe fn anchor_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_ANCHOR_X) }
+    #[inline] pub unsafe fn set_anchor_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_ANCHOR_X, v) }
+    pub const OFFSET_SIDE_MTX: usize = 0x6e0;
+    #[inline] pub fn side_mtx_addr(&self) -> u32 { self.addr + Self::OFFSET_SIDE_MTX as u32 }
+    pub const OFFSET_TARGET_ID: usize = 0x740;
+    #[inline] pub unsafe fn target_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TARGET_ID) }
+    #[inline] pub unsafe fn set_target_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_ID, v) }
+}
+
 /// `daEnJellyFishLight_c`
 #[derive(Clone, Copy)]
 pub struct DaEnJellyFishLight { pub addr: u32 }
@@ -25540,6 +25598,29 @@ mod tests {
         assert_eq!(DaEnHanachan::OFFSET_REACT_INDEX, 0x940);
         assert_eq!(DaEnHanachan::OFFSET_TURN_COUNTDOWN, 0x944);
         assert_eq!(DaEnHanachan::OFFSET_SLOT_ARRAY, 0x948);
+    }
+
+    #[test]
+    fn da_en_himan_bros_c_layout() {
+        assert_eq!(DaEnHimanBros::OFFSET_HEAP, 0x524);
+        assert_eq!(DaEnHimanBros::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaEnHimanBros::OFFSET_MODEL, 0x544);
+        assert_eq!(DaEnHimanBros::OFFSET_ANIM, 0x584);
+        assert_eq!(DaEnHimanBros::OFFSET_UNK_5D8, 0x5d8);
+        assert_eq!(DaEnHimanBros::OFFSET_WALK_COUNTDOWN, 0x67c);
+        assert_eq!(DaEnHimanBros::OFFSET_JUMP_COUNTDOWN, 0x680);
+        assert_eq!(DaEnHimanBros::OFFSET_JUMP_KIND, 0x684);
+        assert_eq!(DaEnHimanBros::OFFSET_SPEED_VARIANT, 0x688);
+        assert_eq!(DaEnHimanBros::OFFSET_TARGET_LATCHED, 0x68c);
+        assert_eq!(DaEnHimanBros::OFFSET_PLAYER_LATCH_TIMER, 0x690);
+        assert_eq!(DaEnHimanBros::OFFSET_QUAKE_SLOTS, 0x694);
+        assert_eq!(DaEnHimanBros::OFFSET_STEP_POS_A, 0x698);
+        assert_eq!(DaEnHimanBros::OFFSET_STEP_POS_B, 0x6a4);
+        assert_eq!(DaEnHimanBros::OFFSET_LANDING_POS, 0x6b0);
+        assert_eq!(DaEnHimanBros::OFFSET_UNK_6BC, 0x6bc);
+        assert_eq!(DaEnHimanBros::OFFSET_ANCHOR_X, 0x6d4);
+        assert_eq!(DaEnHimanBros::OFFSET_SIDE_MTX, 0x6e0);
+        assert_eq!(DaEnHimanBros::OFFSET_TARGET_ID, 0x740);
     }
 
     #[test]

@@ -167,3 +167,25 @@
 0x80AFEC80	daEnSanboEl_c::create	slot +0x8 of the vtable at 0x80B655E8
 0x80AFEF70	daEnSanboEl_c::draw	slot +0x2C of the vtable at 0x80B655E8
 0x80AFEFA0	daEnSanboEl_c::preDraw	slot +0x30 of the vtable at 0x80B655E8
+0x80A746E0	daEnHimanBros_c::executeState_Walk	state table record next to the StateID name
+0x80A748C0	daEnHimanBros_c::executeState_Turn	state table record next to the StateID name
+0x80A74AC0	daEnHimanBros_c::executeState_Attack	state table record next to the StateID name
+0x80A74CB0	daEnHimanBros_c::executeState_AttackEd	state table record next to the StateID name
+0x80A74E20	daEnHimanBros_c::executeState_Jump_St	state table record next to the StateID name
+0x80A74FC0	daEnHimanBros_c::executeState_JumpAttack	state table record next to the StateID name
+0x80A75210	daEnHimanBros_c::executeState_JumpAttack_Ed	state table record next to the StateID name
+0x80A75360	daEnHimanBros_c::executeState_Quake	state table record next to the StateID name
+0x80A75520	daEnHimanBros_c::executeState_Quake_Ed	state table record next to the StateID name
+0x80A74600	daEnHimanBros_c::initializeState_Walk	state table record next to the StateID name
+0x80A74A20	daEnHimanBros_c::initializeState_Attack	state table record next to the StateID name
+0x80A74DA0	daEnHimanBros_c::initializeState_Jump_St	state table record next to the StateID name
+0x80A74F20	daEnHimanBros_c::initializeState_JumpAttack	state table record next to the StateID name
+0x80A75190	daEnHimanBros_c::initializeState_JumpAttack_Ed	state table record next to the StateID name
+0x80A752E0	daEnHimanBros_c::initializeState_Quake	state table record next to the StateID name
+0x80A754B0	daEnHimanBros_c::initializeState_Quake_Ed	state table record next to the StateID name
+0x80A76090	daEnHimanBros_c::create	slot +0x8 of the vtable at 0x80B4BE54
+0x80A760F0	daEnHimanBros_c::create	slot +0x8 of the vtable at 0x80B4BE20
+0x80A76330	daEnHimanBros_c::postDelete	slot +0x1C of the vtable at 0x80B4BE20
+0x80A763F0	daEnHimanBros_c::draw	slot +0x2C of the vtable at 0x80B4BE20
+0x80A76420	daEnHimanBros_c::preDraw	slot +0x30 of the vtable at 0x80B4BE20
+0x80A73B60	daEnHimanBros_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B4B878
