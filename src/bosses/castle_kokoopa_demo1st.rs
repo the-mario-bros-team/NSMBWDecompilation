@@ -92,7 +92,7 @@ pub unsafe fn fn_8066e350(actor: usize) -> f32 {
     } else {
         crate::platform::rel(0x807E_97DC)
     };
-    platform::read_f32(base + DaCastleKokoopaDemo1st::at(actor).unk_3e0() as usize * 0x1C)
+    platform::read_f32(base + (DaCastleKokoopaDemo1st::at(actor).variant() as u32) as usize * 0x1C)
 }
 
 /// Advances every spawned key (`0x69`) and key piece (`0x68`) actor.
@@ -183,7 +183,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
     let slots = count as usize;
     let step = platform::read_f32(crate::platform::rel(0x807C_8F58))
         / (platform::read_f32(crate::platform::rel(0x807C_8FA0)) + count as f32);
-    let base = DaCastleKokoopaDemo1st::at(this as usize).unk_3ec()
+    let base = DaCastleKokoopaDemo1st::at(this as usize).ramp_base()
         - platform::read_f32(crate::platform::rel(0x807C_8F58)) * platform::read_f32(crate::platform::rel(0x807C_8F94));
     let near = platform::read_f32(crate::platform::rel(0x807C_8F54)); // 24.0
     let target = platform::read_f32(crate::platform::rel(0x807C_8F60)); // 2.5
@@ -191,11 +191,11 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
 
     let mut slot = 0usize;
     while slot < slots {
-        let player = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_UNK_42C + slot * 4) as usize;
+        let player = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_SLOT_PLAYER + slot * 4) as usize;
         let model = platform::read_u32(player + DActor::OFFSET_VPTR) as usize;
         let character = abi_call1!(platform::read_u32(model + 0x6C) as usize, player) as usize;
         let id = platform::read_u8(character) as i8;
-        let state = this + DaCastleKokoopaDemo1st::OFFSET_UNK_40C + slot * 4;
+        let state = this + DaCastleKokoopaDemo1st::OFFSET_SLOT_STATE + slot * 4;
         // observed: `stfsu f0,0x3F0(r22)` leaves `r22` on the per-character
         // slot, which is also the pointer handed to `0x80052080`.
         let cell = (this as isize + 0x3F0 + (id as isize) * 4) as usize;
@@ -225,7 +225,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
                             platform::write_i32(state, platform::read_i32(state) + 1);
                         }
                     } else {
-                        let neighbour = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_UNK_430 + slot * 4) as usize;
+                        let neighbour = platform::read_u32(this + DaCastleKokoopaDemo1st::OFFSET_SLOT_NEIGHBOUR + slot * 4) as usize;
                         if platform::read_f32(neighbour + 0xAC)
                             - DBaseActor::at(player).pos().x()
                             <= near
@@ -254,7 +254,7 @@ pub unsafe fn fn_8066ddc0(this: usize) -> u32 {
                                 cell,
                                 (smoothed.as_ptr() as *const f32) as u32
                             );
-                            if DaCastleKokoopaDemo1st::at(this as usize).unk_410() == 2 && *smoothed == target {
+                            if DaCastleKokoopaDemo1st::at(this as usize).phase() == 2 && *smoothed == target {
                                 platform::write_i32(state, platform::read_i32(state) + 1);
                             }
                         }
@@ -332,9 +332,9 @@ pub unsafe fn fn_8066e0c0(this: usize) -> u32 {
         }
 
         let mut alive = 0u32;
-        let left_limit = DaCastleKokoopaDemo1st::at(this as usize).unk_3e8() - plane;
+        let left_limit = DaCastleKokoopaDemo1st::at(this as usize).center_x() - plane;
         let height = DBaseActor::at(this as usize).pos().y();
-        let state_address = this + DaCastleKokoopaDemo1st::OFFSET_UNK_41C + index as usize * 4;
+        let state_address = this + DaCastleKokoopaDemo1st::OFFSET_INDEX_STATE + index as usize * 4;
         let state = platform::read_u32(state_address);
 
         if state == 1 {
@@ -652,7 +652,7 @@ pub unsafe fn fn_8066d590() -> usize {
 pub unsafe fn fn_8066d800(actor: usize) {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     let variant = platform::read_u32(actor + 4) & 0xF;
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e0(variant);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_variant((variant) as i32);
 
     let table = crate::platform::rel(0x807E_97D8) + variant as usize * 0x1C;
     let step = platform::read_f32(crate::platform::rel(0x807C_8F8C));
@@ -670,13 +670,13 @@ pub unsafe fn fn_8066d800(actor: usize) {
     let base_y = DBaseActor::at(actor as usize).pos().y();
 
     let center = base_x + step * (bias + platform::read_f32(table)) * scale;
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3e8(center);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_center_x(center);
 
     let depth = platform::read_f32(table + 0x0C);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f0(three);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f4(three);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3f8(three);
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3ec(center + step * depth);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_ramp_base(center + step * depth);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_3fc(three);
 
     let ceiling = platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x40);
@@ -706,7 +706,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_448(first as u32);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_left_actor(first as u32);
 
     let mut right = crate::platform::GuestLocal::at_frame(0x2C, [right_x.to_bits(), lane_a.to_bits(), plane]);
     let second = abi_call6!(
@@ -718,7 +718,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_44c(second as u32);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_right_actor(second as u32);
 
     if first != 0 {
         platform::write_f32(first + 0xAC, left_x);
@@ -728,7 +728,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
 
     let offset = fn_8066e350(actor);
     let mut middle = crate::platform::GuestLocal::at_frame(0x14, [
-        DaCastleKokoopaDemo1st::at(actor as usize).unk_3e8().to_bits(),
+        DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
         (base_y + step * (extra + offset)).to_bits(),
         three,
     ]);
@@ -741,7 +741,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_450(third as u32);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_middle_actor(third as u32);
     if third != 0 {
         // observed: the class vtable at +0x60 supplies slot +0xD4.
         let function = ptr_at(ptr_at(third + 0x60) + 0xD4);
@@ -750,7 +750,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
     }
 
     let mut low = crate::platform::GuestLocal::at_frame(8, [
-        DaCastleKokoopaDemo1st::at(actor as usize).unk_3e8().to_bits(),
+        DaCastleKokoopaDemo1st::at(actor as usize).center_x().to_bits(),
         (base_y + step * platform::read_f32(table + 0x10)).to_bits(),
         pad,
     ]);
@@ -763,18 +763,18 @@ pub unsafe fn fn_8066d800(actor: usize) {
         0,
         0
     ) as usize;
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_444(fourth as u32);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_low_actor(fourth as u32);
 
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_40c(1);
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_410((1) as i32);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_slot_state(1);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_phase((1) as i32);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_414(1);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_418(1);
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_41c(1);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_index_state(1);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_420(1);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_424(1);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_428(1);
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_42c(0);
-    DaCastleKokoopaDemo1st::at(actor as usize).set_unk_430(0);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_slot_player(0);
+    DaCastleKokoopaDemo1st::at(actor as usize).set_slot_neighbour(0);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_434(0);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_438(0);
     DaCastleKokoopaDemo1st::at(actor as usize).set_unk_408(1);
@@ -800,7 +800,7 @@ pub unsafe fn fn_8066d800(actor: usize) {
 /// # Confidence
 /// high - the three conditions and the two returns are literal.
 pub unsafe fn fn_8066daf0(actor: usize) -> u32 {
-    let variant = DaCastleKokoopaDemo1st::at(actor).unk_3e0();
+    let variant = (DaCastleKokoopaDemo1st::at(actor).variant() as u32);
     if call0_ret(0x800F_BFB0) != 0 {
         if abi_call2!(0x800F_AE40, variant, 0x17) == 0
             && (platform::read_u32(0x8042_9F80) & 0x10) == 0
@@ -839,13 +839,13 @@ pub unsafe fn fn_8066dcf0(actor: usize) {
     const IDS: [u32; 7] = [0x314, 0x315, 0x316, 0x317, 0x318, 0x319, 0x31A];
 
     let clock = call0_f32(0x800B_30C0) as f64;
-    let first = DaCastleKokoopaDemo1st::at(actor).unk_448() as usize;
+    let first = DaCastleKokoopaDemo1st::at(actor).left_actor() as usize;
     let origin = platform::read_f32(first + 0xAC) as f64;
     // observed 0x8066DD5C `fsubs f0,f1,f0` then 0x8066DD6C `fctiwz`: the difference is
     // rounded to single before the truncation.
     let value = (clock as f32 - origin as f32) as i32;
 
-    let index = DaCastleKokoopaDemo1st::at(actor).unk_3e0() as usize;
+    let index = (DaCastleKokoopaDemo1st::at(actor).variant() as u32) as usize;
     // observed: the original indexes its seven-word stack array without a
     // bounds check; callers only take this path for variants 0..6.
     let sprite = *IDS.get_unchecked(index);

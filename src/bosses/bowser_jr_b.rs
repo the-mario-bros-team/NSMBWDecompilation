@@ -39,8 +39,8 @@ pub unsafe fn fn_80c30150(this: usize) -> usize {
     DaEnBossKoopaJrB::at(this).set_effect(crate::platform::rel(0x80C5_A938));
     DEnBossKoopaJrBase::at(this).set_unk_6a8(crate::platform::rel(0x80C6_4124));
     DEnBossKoopaJrBase::at(this).set_unk_6ac(crate::platform::rel(0x80C6_413C));
-    DEnBossKoopaJrBase::at(this).set_unk_6b0(crate::platform::rel(0x80C6_413C));
-    DEnBossKoopaJrBase::at(this).set_unk_6b4(0);
+    DEnBossKoopaJrBase::at(this).set_tex_srt_name(crate::platform::rel(0x80C6_413C));
+    DEnBossKoopaJrBase::at(this).set_clr_anim_name(0);
     this
 }
 
@@ -178,17 +178,17 @@ pub unsafe fn fn_80c30d10(actor: usize) {
 
                 let floor = platform::read_f32(crate::platform::rel(0x80C5_80B8));
                 let step = platform::read_f32(crate::platform::rel(0x80C5_8098));
-                DaEnBossKoopaJrB::at(actor).set_unk_d50(floor);
+                DaEnBossKoopaJrB::at(actor).set_flight_time(floor);
                 let mut velocity = DBaseActor::at(actor as usize).speed().y();
                 let mut y = DBaseActor::at(actor as usize).pos().y();
                 while target_y <= y || floor <= velocity {
                     velocity += DBaseActor::at(actor as usize).gravity();
                     y += velocity;
-                    let elapsed = DaEnBossKoopaJrB::at(actor).unk_d50() + step;
-                    DaEnBossKoopaJrB::at(actor).set_unk_d50(elapsed);
+                    let elapsed = DaEnBossKoopaJrB::at(actor).flight_time() + step;
+                    DaEnBossKoopaJrB::at(actor).set_flight_time(elapsed);
                 }
                 DBaseActor::at(actor as usize).speed().set_x((target_x - DBaseActor::at(actor as usize).pos().x())
-                        / DaEnBossKoopaJrB::at(actor).unk_d50());
+                        / DaEnBossKoopaJrB::at(actor).flight_time());
 
                 platform::call1(0x8009_C810, a);
                 vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, a + 0x544, 0x59E, 0);
@@ -448,7 +448,7 @@ pub unsafe fn fn_80c30240(actor: usize) -> i32 {
     DaEnBossKoopaJrB::at(actor).set_unk_78c(platform::read_f32(crate::platform::rel(0x80C5_8094)) + DaEnBossKoopaJrB::at(actor).unk_780());
     DEnBossKoopaJrBase::at(actor).set_unk_788(reference_x);
     DaEnBossKoopaJrB::at(actor).set_unk_7a0(DaEnBossKoopaJrB::at(actor).unk_780());
-    DaEnBossKoopaJrB::at(actor).set_unk_d50(platform::read_f32(crate::platform::rel(0x80C5_8098)));
+    DaEnBossKoopaJrB::at(actor).set_flight_time(platform::read_f32(crate::platform::rel(0x80C5_8098)));
 
     platform::call1(crate::platform::rel(0x80C3_0560), actor as u32);
     platform::call1(crate::platform::rel(0x80C3_0760), actor as u32);
@@ -516,7 +516,7 @@ pub unsafe fn fn_80c316d0(actor: usize) {
         if platform::call1(0x8016_9020, (actor + DEnBossKoopaJrBase::OFFSET_CHR_ANIM) as u32) != 0 {
             platform::call1(
                 0x800A_47B0,
-                DEnBossKoopaJrBase::at(actor).unk_7a8(),
+                DEnBossKoopaJrBase::at(actor).partner(),
             );
             vcall3(actor + DEnBoss::OFFSET_SOUND, 0x24, (actor + DEnBoss::OFFSET_SOUND) as u32, 0x5AF, 0);
             platform::call2(0x8009_BFE0, actor as u32, 0);
@@ -752,14 +752,14 @@ pub unsafe fn fn_80c30560(actor: usize) {
         0,
         0,
     ) as usize;
-    DEnBossKoopaJrBase::at(actor).set_unk_7a8(guard as u32);
+    DEnBossKoopaJrBase::at(actor).set_partner(guard as u32);
     platform::write_u32(guard + 0x738, actor as u32);
 
     let holder = vcall1(actor + DaEnBossKoopaJrB::OFFSET_VPTR, 0x3F0, actor as u32) as usize;
     // observed: the `+0x314` slot gets its object in r3 (here and below).
     let height = vcall_f32_arg1(holder + 0x60, 0x314, holder as u32);
     platform::write_f32(
-        DEnBossKoopaJrBase::at(actor).unk_7a8() as usize + 0xB0,
+        DEnBossKoopaJrBase::at(actor).partner() as usize + 0xB0,
         (DaEnBossKoopaJrB::at(actor).unk_7a0() as f64 + height as f64) as f32,
     );
 
