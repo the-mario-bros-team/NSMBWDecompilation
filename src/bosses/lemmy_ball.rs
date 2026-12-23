@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DaLemmyBall};
 use crate::game::bases::*;
 
@@ -356,7 +357,7 @@ pub unsafe fn fn_806c49e0(actor: usize) {
         let drawn = abi_call1!(0x800B_2EE0, 2) as u8;
         DActor::at(actor as usize).set_facing(drawn);
     } else {
-        DActor::at(actor as usize).set_facing(platform::read_u8(player + 0x348));
+        DActor::at(actor as usize).set_facing(DActor::at(player).facing());
     }
 
     let variant = DActor::at(actor as usize).facing() as usize;
@@ -897,9 +898,9 @@ pub unsafe fn fn_806c40d0(actor: usize) {
 /// medium - the gate, the subtraction and the `clz` sign test are literal; the
 /// role of the flag is inferred from the callee's own gate.
 pub unsafe fn fn_806c3710(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) == 1 {
+    if DActor::at(other).kind() == 1 {
         abi_call2!(crate::platform::rel(0x806B_4ED0), this, 1u32);
-        let delta = DBaseActor::at(this).pos().x() - platform::read_f32(other + 0xAC);
+        let delta = DBaseActor::at(this).pos().x() - DBaseActor::at(other).pos().x();
         // observed: `mfcr`/`rlwinm 2,31,31` isolates CR0[GT], so the flag is 1
         // exactly when the delta is not positive.
         let flag = (delta <= 0.0) as u32;
@@ -1068,20 +1069,20 @@ pub unsafe fn fn_806c3980() -> u32 {
 /// `fadds f0,f0,f1`) rather than trusted from the export. The intermediate
 /// vector's meaning is `// inferred:` from the normalize call and the clamps.
 pub unsafe fn fn_806c3790(this: usize, other: usize) {
-    if platform::read_u8(other + 0x38C) != 1 {
+    if DActor::at(other).kind() != 1 {
         return;
     }
 
     abi_call2!(crate::platform::rel(0x806B_4ED0), this, 0);
-    let dx = platform::read_f32(other + 0xAC) - DBaseActor::at(this).pos().x();
-    let dy = platform::read_f32(other + 0xB0) - DBaseActor::at(this).pos().y();
+    let dx = DBaseActor::at(other).pos().x() - DBaseActor::at(this).pos().x();
+    let dy = DBaseActor::at(other).pos().y() - DBaseActor::at(this).pos().y();
     let zero = platform::read_f32(crate::platform::rel(0x807C_B028));
     let mut vector = crate::platform::GuestLocal::new( [dx, if dy > zero { dy } else { zero }, zero]);
     abi_call1!(0x8017_0980, vector.as_mut_ptr() as u32);
 
     let base = DaLemmyBall::at(this).unk_6c4();
     let gain = actor_method0_f32(this, 0x2A0);
-    vector[1] += gain * (platform::read_f32(other + 0xB0) - base);
+    vector[1] += gain * (DBaseActor::at(other).pos().y() - base);
 
     let scale = actor_method0_f32(this, 0x294);
     vector[0] *= scale;
@@ -1099,6 +1100,6 @@ pub unsafe fn fn_806c3790(this: usize, other: usize) {
 
     actor_method0(this, 0x2B8);
     let kinematic = abi_call1!(crate::platform::rel(0x806B_4F40), this);
-    let slot = platform::read_u32(platform::read_u32(other + 0x60) as usize + 0x3FC) as usize;
+    let slot = actor_method(other, 0x3FC);
     call_f32x2_u32x4(slot, vector[1], vector[0], other as u32, 1, kinematic, 0);
 }
