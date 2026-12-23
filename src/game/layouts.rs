@@ -21020,6 +21020,8 @@ impl DaEndingMain {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_3D4: usize = 0x3d4;
+    #[inline] pub fn unk_3d4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3D4 as u32 }
     pub const OFFSET_UNK_3E8: usize = 0x3e8;
     #[inline] pub unsafe fn unk_3e8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E8) }
     #[inline] pub unsafe fn set_unk_3e8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E8, v) }
@@ -71200,6 +71202,7 @@ mod tests {
     #[test]
     fn da_ending_main_c_layout() {
         assert_eq!(DaEndingMain::SIZE, 0x418);
+        assert_eq!(DaEndingMain::OFFSET_UNK_3D4, 0x3d4);
         assert_eq!(DaEndingMain::OFFSET_UNK_3E8, 0x3e8);
         assert_eq!(DaEndingMain::OFFSET_UNK_3F0, 0x3f0);
         assert_eq!(DaEndingMain::OFFSET_UNK_3FC, 0x3fc);

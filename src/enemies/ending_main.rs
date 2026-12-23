@@ -9,7 +9,7 @@ use crate::game::bases::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{DaEndingMain, EndingMainScene, EndingMainSpawned};
+use crate::game::layouts::{DBase, DaEndingMain, EndingMainScene, EndingMainSpawned};
 
 /// Ticks the `daYoshiEgg_c` exit timer and dispatches when it reaches zero.
 ///
@@ -172,11 +172,13 @@ pub unsafe fn fn_807a5cc0(this: usize) {
 /// string of its own.
 pub unsafe fn fn_807a55e0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x418) as usize;
+    let ding_main = DaEndingMain::at(actor as usize);
+    let fbase = DBase::at(actor as usize);
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_CE40));
-        abi_call1!(0x8008_F140, actor + 0x3D4);
+        fbase.set_unk_60(crate::platform::rel(0x8081_CE40));
+        abi_call1!(0x8008_F140, ding_main.unk_3d4_addr() as usize);
     }
     actor
 }
