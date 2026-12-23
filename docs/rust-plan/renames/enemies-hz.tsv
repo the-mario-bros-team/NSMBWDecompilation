@@ -47,3 +47,23 @@
 0x80A0F220	daEnBigHanachan_c::postDraw	slot +0x34 of the vtable at 0x80B351EC
 0x80A0F970	daEnBigHanachan_c::execute	slot +0x20 of the vtable at 0x80B35238
 0x80A0F490	daEnBigHanachan_c::create	slot +0x8 of the vtable at 0x80B35238
+0x80AD10A0	daEnNoko_c::initializeState_Walk	state table record next to the StateID name
+0x80AD1240	daEnNoko_c::executeState_Walk	state table record next to the StateID name
+0x80AD16A0	daEnNoko_c::executeState_Turn	state table record next to the StateID name
+0x80AD17A0	daEnNoko_c::executeState_WindTurn	state table record next to the StateID name
+0x80AD1860	daEnNoko_c::initializeState_BlockAppear	state table record next to the StateID name
+0x80AD1920	daEnNoko_c::executeState_SpitOut_Ready	state table record next to the StateID name
+0x80AD19C0	daEnNoko_c::initializeState_BgmDance	state table record next to the StateID name
+0x80AD1A50	daEnNoko_c::executeState_BgmDance	state table record next to the StateID name
+0x80AD1B20	daEnNoko_c::initializeState_BgmDanceEd	state table record next to the StateID name
+0x80AD1BB0	daEnNoko_c::executeState_BgmDanceEd	state table record next to the StateID name
+0x80AD0070	daEnNoko_c::draw	slot +0x2C of the vtable at 0x80B5B10C
+0x80AD2660	daEnNoko_c::create	slot +0x8 of the vtable at 0x80B5B71C
+0x80AD26C0	daEnNoko_c::create	slot +0x8 of the vtable at 0x80B5B6E8
+0x80AD2900	daEnNoko_c::postDelete	slot +0x1C of the vtable at 0x80B5B6E8
+0x80AD29C0	daEnNoko_c::draw	slot +0x2C of the vtable at 0x80B5B6E8
+0x80AD29F0	daEnNoko_c::preDraw	slot +0x30 of the vtable at 0x80B5B6E8
+0x80ACF800	daEnNoko_c::create	slot +0x8 of the vtable at 0x80B5B008
+0x80ACF910	daEnNoko_c::create	slot +0x8 of the vtable at 0x80B5B440
+0x80ACF950	daEnNoko_c::create	slot +0x8 of the vtable at 0x80B5B10C
+0x80ACFE60	daEnNoko_c::preExecute	slot +0x24 of the vtable at 0x80B5B10C
