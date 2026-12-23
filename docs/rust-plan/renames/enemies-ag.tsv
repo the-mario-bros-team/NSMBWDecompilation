@@ -656,3 +656,218 @@ address	new_name	evidence
 0x80036810	sFStateID_c<daEnNetNoko_c>::isSameName( const char* ) const	phase1-name-table (agreement, agreement:reviewedE1+normalizedE1+recomp)
 0x800368D0	sFStateID_c<daEnNetNoko_c>::executeState( daEnNetNoko_c& ) const	phase1-name-table (agreement, agreement:reviewedE1+normalizedE1+recomp)
 0x80036900	sFStateID_c<daEnNetNoko_c>::finalizeState( daEnNetNoko_c& ) const	phase1-name-table (agreement, agreement:reviewedE1+normalizedE1+recomp)
+0x8065A810	sFStateID_c<daBoomerang_c>::executeState	REL vtable 0x807E6958 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x8065A840	sFStateID_c<daBoomerang_c>::finalizeState	REL vtable 0x807E6958 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80668420	sFStateID_c<daBrosIceball_c>::executeState	REL vtable 0x807E8598 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80668450	sFStateID_c<daBrosIceball_c>::finalizeState	REL vtable 0x807E8598 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x8067ADF0	sFStateID_c<daFallFire_c>::executeState	REL vtable 0x807EC0E8 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x8067AE20	sFStateID_c<daFallFire_c>::finalizeState	REL vtable 0x807EC0E8 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x8067BA10	sFStateID_c<daFireBlitz_c>::executeState	REL vtable 0x807EC358 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x8067BA40	sFStateID_c<daFireBlitz_c>::finalizeState	REL vtable 0x807EC358 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80749000	sFStateID_c<daWakiKiller_c>::__dt	REL vtable 0x808112F4 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80749120	sFStateID_c<daWakiKiller_c>::executeState	REL vtable 0x808112F4 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x8074D160	sFStateID_c<daWakiPukuPuku_c>::executeState	REL vtable 0x80811A28 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x8074D190	sFStateID_c<daWakiPukuPuku_c>::finalizeState	REL vtable 0x80811A28 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x8074DFA0	sFStateID_c<daWakiTobiPuku_c>::__dt	REL vtable 0x80811E04 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x8074E0C0	sFStateID_c<daWakiTobiPuku_c>::executeState	REL vtable 0x80811E04 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x807A6300	sFStateID_c<daEndingMain_c>::executeState	REL vtable 0x8081D090 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x807A6330	sFStateID_c<daEndingMain_c>::finalizeState	REL vtable 0x8081D090 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A03150	sFStateID_c<daEnAkoya_c>::__dt	REL vtable 0x80B333A4 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A03270	sFStateID_c<daEnAkoya_c>::executeState	REL vtable 0x80B333A4 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A05910	sFStateID_c<daEnBuku_c>::__dt	REL vtable 0x80B33AA0 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80A08120	sFStateVirtualID_c<daEnBarnar_c>::__dt	REL vtable 0x80B34288 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A08340	sFStateID_c<daEnBarnar_c>::isSameName	REL vtable 0x80B34288 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A08400	sFStateID_c<daEnBarnar_c>::executeState	REL vtable 0x80B34288 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A08430	sFStateID_c<daEnBarnar_c>::finalizeState	REL vtable 0x80B34288 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A0A360	sFStateID_c<daEnBarrel_c>::executeState	REL vtable 0x80B34820 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A0A390	sFStateID_c<daEnBarrel_c>::finalizeState	REL vtable 0x80B34820 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A146A0	sFStateID_c<daEnBigMet_c>::executeState	REL vtable 0x80B35F98 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A146D0	sFStateID_c<daEnBigMet_c>::finalizeState	REL vtable 0x80B35F98 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A158D0	sFStateVirtualID_c<daEnBigTogetekkyu_c>::__dt	REL vtable 0x80B36354 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A15B00	sFStateID_c<daEnBigTogetekkyu_c>::isSameName	REL vtable 0x80B36354 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A15BC0	sFStateID_c<daEnBigTogetekkyu_c>::executeState	REL vtable 0x80B36354 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A15BF0	sFStateID_c<daEnBigTogetekkyu_c>::finalizeState	REL vtable 0x80B36354 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A1AA50	sFStateVirtualID_c<daEnBirikyu_c>::__dt	REL vtable 0x80B37C80 has the shape of main vtable 0x80301754 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A1AC80	sFStateID_c<daEnBirikyu_c>::isSameName	REL vtable 0x80B37C80 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A1AD40	sFStateID_c<daEnBirikyu_c>::executeState	REL vtable 0x80B37C80 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A31920	sFStateID_c<daEnCannonBullet_c>::executeState	REL vtable 0x80B3CE10 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A31950	sFStateID_c<daEnCannonBullet_c>::finalizeState	REL vtable 0x80B3CE10 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A32EB0	sFStateID_c<daEnChikuwa_c>::executeState	REL vtable 0x80B3D4C8 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A32EE0	sFStateID_c<daEnChikuwa_c>::finalizeState	REL vtable 0x80B3D4C8 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A349E0	sFStateID_c<daEnChochinAnkoh_c>::executeState	REL vtable 0x80B3D92C has the shape of main vtable 0x802FFD84 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A35B70	sFStateVirtualID_c<daEnChorobon_c>::__dt	REL vtable 0x80B3DCFC has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A35DB0	sFStateID_c<daEnChorobon_c>::isSameName	REL vtable 0x80B3DCFC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A35E70	sFStateID_c<daEnChorobon_c>::executeState	REL vtable 0x80B3DCFC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A35EA0	sFStateID_c<daEnChorobon_c>::finalizeState	REL vtable 0x80B3DCFC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A39C60	sFStateID_c<daEnCliffChikuwa_c>::__dt	REL vtable 0x80B3E784 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A39D80	sFStateID_c<daEnCliffChikuwa_c>::executeState	REL vtable 0x80B3E784 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A4A370	sFStateID_c<daEnCrasher_c>::__dt	REL vtable 0x80B42D68 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80A4C840	sFStateVirtualID_c<daEnCrow_c>::__dt	REL vtable 0x80B43308 has the shape of main vtable 0x80301754 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A4CA80	sFStateID_c<daEnCrow_c>::isSameName	REL vtable 0x80B43308 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A4CB40	sFStateID_c<daEnCrow_c>::executeState	REL vtable 0x80B43308 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A4D590	sFStateVirtualID_c<daEnDokanFPakkunDown_c>::__dt	REL vtable 0x80B436CC has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A4D7C0	sFStateID_c<daEnDokanFPakkunDown_c>::isSameName	REL vtable 0x80B436CC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A4D880	sFStateID_c<daEnDokanFPakkunDown_c>::executeState	REL vtable 0x80B436CC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A4D8B0	sFStateID_c<daEnDokanFPakkunDown_c>::finalizeState	REL vtable 0x80B436CC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A4E0B0	sFStateVirtualID_c<daEnDokanFPakkunLeft_c>::__dt	REL vtable 0x80B43A84 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A4E2E0	sFStateID_c<daEnDokanFPakkunLeft_c>::isSameName	REL vtable 0x80B43A84 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A4E3A0	sFStateID_c<daEnDokanFPakkunLeft_c>::executeState	REL vtable 0x80B43A84 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A4E3D0	sFStateID_c<daEnDokanFPakkunLeft_c>::finalizeState	REL vtable 0x80B43A84 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A4EC30	sFStateVirtualID_c<daEnDokanFPakkunRight_c>::__dt	REL vtable 0x80B43E3C has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A4EE60	sFStateID_c<daEnDokanFPakkunRight_c>::isSameName	REL vtable 0x80B43E3C has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A4EF20	sFStateID_c<daEnDokanFPakkunRight_c>::executeState	REL vtable 0x80B43E3C has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A4EF50	sFStateID_c<daEnDokanFPakkunRight_c>::finalizeState	REL vtable 0x80B43E3C has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A4F8E0	sFStateVirtualID_c<daEnDokanFPakkunUp_c>::__dt	REL vtable 0x80B441F0 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A4FB10	sFStateID_c<daEnDokanFPakkunUp_c>::isSameName	REL vtable 0x80B441F0 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A4FBD0	sFStateID_c<daEnDokanFPakkunUp_c>::executeState	REL vtable 0x80B441F0 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A4FC00	sFStateID_c<daEnDokanFPakkunUp_c>::finalizeState	REL vtable 0x80B441F0 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A50430	sFStateVirtualID_c<daEnDokanPakkunDown_c>::__dt	REL vtable 0x80B445C4 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A50660	sFStateID_c<daEnDokanPakkunDown_c>::isSameName	REL vtable 0x80B445C4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A50720	sFStateID_c<daEnDokanPakkunDown_c>::executeState	REL vtable 0x80B445C4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A50750	sFStateID_c<daEnDokanPakkunDown_c>::finalizeState	REL vtable 0x80B445C4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A50F30	sFStateVirtualID_c<daEnDokanPakkunLeft_c>::__dt	REL vtable 0x80B4499C has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A51160	sFStateID_c<daEnDokanPakkunLeft_c>::isSameName	REL vtable 0x80B4499C has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A51220	sFStateID_c<daEnDokanPakkunLeft_c>::executeState	REL vtable 0x80B4499C has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A51250	sFStateID_c<daEnDokanPakkunLeft_c>::finalizeState	REL vtable 0x80B4499C has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A51A30	sFStateVirtualID_c<daEnDokanPakkunRight_c>::__dt	REL vtable 0x80B44D74 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A51C60	sFStateID_c<daEnDokanPakkunRight_c>::isSameName	REL vtable 0x80B44D74 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A51D20	sFStateID_c<daEnDokanPakkunRight_c>::executeState	REL vtable 0x80B44D74 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A51D50	sFStateID_c<daEnDokanPakkunRight_c>::finalizeState	REL vtable 0x80B44D74 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A52630	sFStateVirtualID_c<daEnDokanPakkunUp_c>::__dt	REL vtable 0x80B45148 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A52860	sFStateID_c<daEnDokanPakkunUp_c>::isSameName	REL vtable 0x80B45148 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A52920	sFStateID_c<daEnDokanPakkunUp_c>::executeState	REL vtable 0x80B45148 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A52950	sFStateID_c<daEnDokanPakkunUp_c>::finalizeState	REL vtable 0x80B45148 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A55550	sFStateVirtualID_c<daEnEatJugem_c>::__dt	REL vtable 0x80B45DFC has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A55780	sFStateID_c<daEnEatJugem_c>::isSameName	REL vtable 0x80B45DFC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A55840	sFStateID_c<daEnEatJugem_c>::executeState	REL vtable 0x80B45DFC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A55870	sFStateID_c<daEnEatJugem_c>::finalizeState	REL vtable 0x80B45DFC has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A571C0	sFStateID_c<daEnFireBar_c>::executeState	REL vtable 0x80B46768 has the shape of main vtable 0x802FFD84 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A5BB30	sFStateID_c<daEnFixationIcicle_c>::executeState	REL vtable 0x80B473E0 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A5BB60	sFStateID_c<daEnFixationIcicle_c>::finalizeState	REL vtable 0x80B473E0 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A610C0	sFStateID_c<daEnGakeNoko_c>::__dt	REL vtable 0x80B48278 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80A61120	sFStateVirtualID_c<daEnGakeNoko_c>::__dt	REL vtable 0x80B48278 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A61350	sFStateID_c<daEnGakeNoko_c>::isSameName	REL vtable 0x80B48278 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A61410	sFStateID_c<daEnGakeNoko_c>::executeState	REL vtable 0x80B48278 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A61440	sFStateID_c<daEnGakeNoko_c>::finalizeState	REL vtable 0x80B48278 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A653B0	sFStateVirtualID_c<daEnGesso_c>::__dt	REL vtable 0x80B48BC8 has the shape of main vtable 0x80301754 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A655E0	sFStateID_c<daEnGesso_c>::isSameName	REL vtable 0x80B48BC8 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A656A0	sFStateID_c<daEnGesso_c>::executeState	REL vtable 0x80B48BC8 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A66620	sFStateVirtualID_c<daEnGessoChild_c>::__dt	REL vtable 0x80B49094 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A66860	sFStateID_c<daEnGessoChild_c>::isSameName	REL vtable 0x80B49094 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A66920	sFStateID_c<daEnGessoChild_c>::executeState	REL vtable 0x80B49094 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A66950	sFStateID_c<daEnGessoChild_c>::finalizeState	REL vtable 0x80B49094 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A69010	sFStateID_c<daEnGlpole_c>::__dt	REL vtable 0x80B49814 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A69130	sFStateID_c<daEnGlpole_c>::executeState	REL vtable 0x80B49814 has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A6A290	sFStateID_c<daEnGokubutoBigPileUnder_c>::__dt	REL vtable 0x80B49C10 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80A6A2F0	sFStateVirtualID_c<daEnGokubutoBigPileUnder_c>::__dt	REL vtable 0x80B49C10 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A6A530	sFStateID_c<daEnGokubutoBigPileUnder_c>::isSameName	REL vtable 0x80B49C10 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A6A5F0	sFStateID_c<daEnGokubutoBigPileUnder_c>::executeState	REL vtable 0x80B49C10 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A6A620	sFStateID_c<daEnGokubutoBigPileUnder_c>::finalizeState	REL vtable 0x80B49C10 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A6B6A0	sFStateID_c<daEnGokubutoBigPileUpper_c>::__dt	REL vtable 0x80B4A040 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80A6B700	sFStateVirtualID_c<daEnGokubutoBigPileUpper_c>::__dt	REL vtable 0x80B4A040 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A6B940	sFStateID_c<daEnGokubutoBigPileUpper_c>::isSameName	REL vtable 0x80B4A040 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A6BA00	sFStateID_c<daEnGokubutoBigPileUpper_c>::executeState	REL vtable 0x80B4A040 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A6BA30	sFStateID_c<daEnGokubutoBigPileUpper_c>::finalizeState	REL vtable 0x80B4A040 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A6D400	sFStateID_c<daEnGuraRock_c>::__dt	REL vtable 0x80B4A65C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A6D520	sFStateID_c<daEnGuraRock_c>::executeState	REL vtable 0x80B4A65C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A6E350	sFStateID_c<daEnGuraYuka_c>::__dt	REL vtable 0x80B4A80C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A6E470	sFStateID_c<daEnGuraYuka_c>::executeState	REL vtable 0x80B4A80C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A6EE30	sFStateID_c<daEnGuru_c>::executeState	REL vtable 0x80B4AB48 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A6EE60	sFStateID_c<daEnGuru_c>::finalizeState	REL vtable 0x80B4AB48 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A7CFD0	sFStateVirtualID_c<daEnIbaramushi_c>::__dt	REL vtable 0x80B4CCE4 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A7D210	sFStateID_c<daEnIbaramushi_c>::isSameName	REL vtable 0x80B4CCE4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80A7D2D0	sFStateID_c<daEnIbaramushi_c>::executeState	REL vtable 0x80B4CCE4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A7D300	sFStateID_c<daEnIbaramushi_c>::finalizeState	REL vtable 0x80B4CCE4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80A909C0	sFStateID_c<daEnJimenFPakkun_c>::__dt	REL vtable 0x80B504AC has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80A90AE0	sFStateID_c<daEnJimenFPakkun_c>::executeState	REL vtable 0x80B504AC has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A9A430	sFStateID_c<daEnJumpPuku_c>::__dt	REL vtable 0x80B51BE8 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80AA1BF0	sFStateID_c<daEnKanon_c>::__dt	REL vtable 0x80B52E30 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80AA3190	sFStateID_c<daEnKanonHead_c>::__dt	REL vtable 0x80B532EC has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80AA32B0	sFStateID_c<daEnKanonHead_c>::executeState	REL vtable 0x80B532EC has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80AAAE10	sFStateID_c<daEnKiller_c>::__dt	REL vtable 0x80B53FC8 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80AAFCB0	sFStateID_c<daEnKingKiller_c>::executeState	REL vtable 0x80B54850 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80AAFCE0	sFStateID_c<daEnKingKiller_c>::finalizeState	REL vtable 0x80B54850 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80AB50E0	sFStateID_c<daEnKuribo_c>::executeState	REL vtable 0x80B55640 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80AB5110	sFStateID_c<daEnKuribo_c>::finalizeState	REL vtable 0x80B55640 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80ABCFA0	sFStateID_c<daEnLineBirikyu_c>::executeState	REL vtable 0x80B57A60 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80ABCFD0	sFStateID_c<daEnLineBirikyu_c>::finalizeState	REL vtable 0x80B57A60 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80AC6C00	sFStateVirtualID_c<daEnMet_c>::__dt	REL vtable 0x80B597CC has the shape of main vtable 0x80301754 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80AC6E60	sFStateID_c<daEnMet_c>::isSameName	REL vtable 0x80B597CC has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80AC6F20	sFStateID_c<daEnMet_c>::executeState	REL vtable 0x80B597CC has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80AC7F70	sFStateID_c<daEnMiddleKuribo_c>::executeState	REL vtable 0x80B59C18 has the shape of main vtable 0x802FFD84 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80ACE4E0	sFStateID_c<daEnNetNokoLR_c>::executeState	REL vtable 0x80B5AB58 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80ACE510	sFStateID_c<daEnNetNokoLR_c>::finalizeState	REL vtable 0x80B5AB58 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80ACF4B0	sFStateVirtualID_c<daEnNetNokoUD_c>::__dt	REL vtable 0x80B5AFA4 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80ACF6E0	sFStateID_c<daEnNetNokoUD_c>::isSameName	REL vtable 0x80B5AFA4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80ACF7A0	sFStateID_c<daEnNetNokoUD_c>::executeState	REL vtable 0x80B5AFA4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80ACF7D0	sFStateID_c<daEnNetNokoUD_c>::finalizeState	REL vtable 0x80B5AFA4 has the shape of main vtable 0x8032326C (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80AEB9A0	sFStateID_c<daEnPukuPukuParent_c>::executeState	REL vtable 0x80B61208 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80AEB9D0	sFStateID_c<daEnPukuPukuParent_c>::finalizeState	REL vtable 0x80B61208 has the shape of main vtable 0x803232A0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80B037E0	sFStateVirtualID_c<daEnSlipPenguin2_c>::__dt	REL vtable 0x80B66348 has the shape of main vtable 0x80301754 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B03A20	sFStateID_c<daEnSlipPenguin2_c>::isSameName	REL vtable 0x80B66348 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80B03AE0	sFStateID_c<daEnSlipPenguin2_c>::executeState	REL vtable 0x80B66348 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80B0E310	sFStateID_c<daEnTeresa_c>::__dt	REL vtable 0x80B683BC has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B0E430	sFStateID_c<daEnTeresa_c>::executeState	REL vtable 0x80B683BC has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80B0FBF0	sFStateID_c<daEnTobiPuku_c>::__dt	REL vtable 0x80B68B7C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B0FD10	sFStateID_c<daEnTobiPuku_c>::executeState	REL vtable 0x80B68B7C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80B1F970	sFStateID_c<daEnWanWan_c>::__dt	REL vtable 0x80B6BBA8 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x3c; type argument from phase1-rel-owners.tsv
+0x80B1F9D0	sFStateVirtualID_c<daEnWanWan_c>::__dt	REL vtable 0x80B6BBA8 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B1FC10	sFStateID_c<daEnWanWan_c>::isSameName	REL vtable 0x80B6BBA8 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
+0x80B1FCD0	sFStateID_c<daEnWanWan_c>::executeState	REL vtable 0x80B6BBA8 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80B1FD00	sFStateID_c<daEnWanWan_c>::finalizeState	REL vtable 0x80B6BBA8 has the shape of main vtable 0x803265B0 (sFStateID_c), slot +0x30; type argument from phase1-rel-owners.tsv
+0x80B20860	sFStateID_c<daEnWanPile_c>::__dt	REL vtable 0x80B6BF5C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B20980	sFStateID_c<daEnWanPile_c>::executeState	REL vtable 0x80B6BF5C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80749150	sFStateID_c<daWakiKiller_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x8074E0F0	sFStateID_c<daWakiTobiPuku_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A032A0	sFStateID_c<daEnAkoya_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A05AC0	sFStateVirtualID_c<daEnBuku_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A07080	sFStateVirtualID_c<daEnBaramakiGesso_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A08260	sFStateVirtualID_c<daEnBarnar_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A15A20	sFStateVirtualID_c<daEnBigTogetekkyu_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A1ABA0	sFStateVirtualID_c<daEnBirikyu_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A1AD70	sFStateID_c<daEnBirikyu_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A2AFD0	sFStateVirtualID_c<daEnBomhei_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A2D0D0	sFStateVirtualID_c<daEnBounceBall_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A34A10	sFStateID_c<daEnChochinAnkoh_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A35CD0	sFStateVirtualID_c<daEnChorobon_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A39DB0	sFStateID_c<daEnCliffChikuwa_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A4A530	sFStateVirtualID_c<daEnCrasher_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A4C9A0	sFStateVirtualID_c<daEnCrow_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A4CB70	sFStateID_c<daEnCrow_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A4D6E0	sFStateVirtualID_c<daEnDokanFPakkunDown_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A4E200	sFStateVirtualID_c<daEnDokanFPakkunLeft_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A4ED80	sFStateVirtualID_c<daEnDokanFPakkunRight_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A4FA30	sFStateVirtualID_c<daEnDokanFPakkunUp_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A50580	sFStateVirtualID_c<daEnDokanPakkunDown_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A51080	sFStateVirtualID_c<daEnDokanPakkunLeft_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A51B80	sFStateVirtualID_c<daEnDokanPakkunRight_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A52780	sFStateVirtualID_c<daEnDokanPakkunUp_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A556A0	sFStateVirtualID_c<daEnEatJugem_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A571F0	sFStateID_c<daEnFireBar_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A5AFE0	sFStateVirtualID_c<daEnFireSnake_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A61270	sFStateVirtualID_c<daEnGakeNoko_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A65500	sFStateVirtualID_c<daEnGesso_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A656D0	sFStateID_c<daEnGesso_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A66780	sFStateVirtualID_c<daEnGessoChild_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A69160	sFStateID_c<daEnGlpole_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A6A450	sFStateVirtualID_c<daEnGokubutoBigPileUnder_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A6B860	sFStateVirtualID_c<daEnGokubutoBigPileUpper_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A6D550	sFStateID_c<daEnGuraRock_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A6E4A0	sFStateID_c<daEnGuraYuka_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A7D130	sFStateVirtualID_c<daEnIbaramushi_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A90B10	sFStateID_c<daEnJimenFPakkun_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A9A600	sFStateVirtualID_c<daEnJumpPuku_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80AA1DB0	sFStateVirtualID_c<daEnKanon_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80AA32E0	sFStateID_c<daEnKanonHead_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80AAB010	sFStateVirtualID_c<daEnKiller_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80AC6D80	sFStateVirtualID_c<daEnMet_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80AC6F50	sFStateID_c<daEnMet_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80AC7FA0	sFStateID_c<daEnMiddleKuribo_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80ACF600	sFStateVirtualID_c<daEnNetNokoUD_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80AF9CF0	sFStateVirtualID_c<daEnSakasaTogezo_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B03940	sFStateVirtualID_c<daEnSlipPenguin2_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B03B10	sFStateID_c<daEnSlipPenguin2_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80B0E460	sFStateID_c<daEnTeresa_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80B0FD40	sFStateID_c<daEnTobiPuku_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80B1FB30	sFStateVirtualID_c<daEnWanWan_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B209B0	sFStateID_c<daEnWanPile_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv

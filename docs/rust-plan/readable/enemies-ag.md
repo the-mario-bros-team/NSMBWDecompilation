@@ -46,3 +46,13 @@ No typeable object field access is known to remain.
 - `cloud.rs` is headed `daEnCloud_c` but also constructs a `daEnCliffChikuwa_c`.
 - Some doc comments name the wrong class or state (`amp_line.rs`,
   `bill_blaster_head.rs`, `boomerangbros.rs`, `ceiling_spiny.rs`).
+
+## Unnamed functions
+
+624 `fn_<address>` functions have no rename row. No state table, vtable slot with
+a known name, `classInit` symbol, name-table entry or identical `main` template
+method names them. They are mostly file-local helpers that the game calls
+directly, and per-class template or embedded-member code whose method has no
+named counterpart. Their owning class is in `phase1-rel-owners.tsv`, and each
+has a doc comment saying what it does.
+
