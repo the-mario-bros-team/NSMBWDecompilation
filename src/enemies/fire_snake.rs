@@ -415,7 +415,7 @@ pub unsafe fn fn_80a58c80(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_MOVE_ST),
+            crate::platform::rel(STATE_ID_MOVE_ST as u32),
         );
     }
 }
@@ -536,7 +536,7 @@ pub unsafe fn fn_80a58f80(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_MOVE_ST),
+            crate::platform::rel(STATE_ID_MOVE_ST as u32),
         );
     }
 }
@@ -583,7 +583,7 @@ pub unsafe fn fn_80a590c0(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_VANISH_ED),
+            crate::platform::rel(STATE_ID_VANISH_ED as u32),
         );
     }
 }
@@ -662,7 +662,7 @@ pub unsafe fn fn_80a59230(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_APPEAR),
+            crate::platform::rel(STATE_ID_APPEAR as u32),
         );
     }
 }
@@ -721,7 +721,7 @@ pub unsafe fn fn_80a59330(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_MOVE_ST),
+            crate::platform::rel(STATE_ID_MOVE_ST as u32),
         );
     }
 }
@@ -828,7 +828,7 @@ pub unsafe fn fn_80a594f0(actor: usize) {
     let has_target = call2(
         platform::read_u32(platform::read_u32(target) as usize + 0x14) as usize,
         target as u32,
-        crate::platform::rel(STATE_ID_LARGEWAIT),
+        crate::platform::rel(STATE_ID_LARGEWAIT as u32),
     ) as i32;
 
     if has_target != 0 {
@@ -854,7 +854,7 @@ pub unsafe fn fn_80a594f0(actor: usize) {
             call2(
                 vmethod(actor, 0x60, 0xD4),
                 actor as u32,
-                crate::platform::rel(STATE_ID_LARGEMOVE),
+                crate::platform::rel(STATE_ID_LARGEMOVE as u32),
             );
         } else {
             let target = call1(
@@ -864,7 +864,7 @@ pub unsafe fn fn_80a594f0(actor: usize) {
             let has_target = call2(
                 platform::read_u32(platform::read_u32(target) as usize + 0x14) as usize,
                 target as u32,
-                crate::platform::rel(STATE_ID_LARGEWAIT),
+                crate::platform::rel(STATE_ID_LARGEWAIT as u32),
             ) as i32;
             let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let state = if has_target == 0 {
@@ -875,7 +875,7 @@ pub unsafe fn fn_80a594f0(actor: usize) {
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
                 actor as u32,
-                state,
+                state as u32,
             );
         }
     }
@@ -996,7 +996,7 @@ pub unsafe fn fn_80a597a0(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_MOVE_ED),
+            crate::platform::rel(STATE_ID_MOVE_ED as u32),
         );
     }
 }
@@ -1090,7 +1090,7 @@ pub unsafe fn fn_80a59940(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_MOVE_ST),
+            crate::platform::rel(STATE_ID_MOVE_ST as u32),
         );
     }
 }
@@ -1229,7 +1229,7 @@ pub unsafe fn fn_80a59ae0(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_LARGEWAIT),
+            crate::platform::rel(STATE_ID_LARGEWAIT as u32),
         );
     }
 }
@@ -1349,7 +1349,7 @@ pub unsafe fn fn_80a59d40(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_MOVE_ED),
+            crate::platform::rel(STATE_ID_MOVE_ED as u32),
         );
     }
 }
@@ -1409,7 +1409,7 @@ pub unsafe fn fn_80a59f00(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_MOVE_ST),
+            crate::platform::rel(STATE_ID_MOVE_ST as u32),
         );
     }
 }
@@ -1529,7 +1529,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_WAIT),
         crate::platform::rel(STATE_ID_WAIT),
         crate::platform::rel(STATE_NAME_WAIT), // s__daEnFireSnake_c__StateID_Wait_ + 1
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_WAIT),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1538,7 +1538,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_MOVE_ST),
         crate::platform::rel(STATE_ID_MOVE_ST),
         crate::platform::rel(STATE_NAME_MOVE_ST), // StateID_Move_St
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_MOVE_ST),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1547,7 +1547,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_MOVE),
         crate::platform::rel(STATE_ID_MOVE),
         crate::platform::rel(STATE_NAME_MOVE), // StateID_Move
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_MOVE),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1556,7 +1556,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_MOVE_ED),
         crate::platform::rel(STATE_ID_MOVE_ED),
         crate::platform::rel(STATE_NAME_MOVE_ED), // StateID_Move_Ed
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_MOVE_ED),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1565,7 +1565,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_SHAKE),
         crate::platform::rel(STATE_ID_SHAKE),
         crate::platform::rel(STATE_NAME_SHAKE), // StateID_Shake
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_SHAKE),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1574,7 +1574,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_LARGEWAIT),
         crate::platform::rel(STATE_ID_LARGEWAIT),
         crate::platform::rel(STATE_NAME_LARGEWAIT), // StateID_LargeWa
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_LARGEWAIT),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1583,7 +1583,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_LARGEMOVE),
         crate::platform::rel(STATE_ID_LARGEMOVE),
         crate::platform::rel(STATE_NAME_LARGEMOVE), // StateID_LargeMo
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_LARGEMOVE),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1592,7 +1592,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_SMALLMOVE),
         crate::platform::rel(STATE_ID_SMALLMOVE),
         crate::platform::rel(STATE_NAME_SMALLMOVE), // StateID_SmallMo
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_SMALLMOVE),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1601,7 +1601,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_SMALLMOVE_ED),
         crate::platform::rel(STATE_ID_SMALLMOVE_ED),
         crate::platform::rel(STATE_NAME_SMALLMOVE_ED), // StateID_SmallMo (second variant)
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_SMALLMOVE_ED),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1610,7 +1610,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_HIDE),
         crate::platform::rel(STATE_ID_HIDE),
         crate::platform::rel(STATE_NAME_HIDE), // StateID_Hide
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_HIDE),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1619,7 +1619,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_APPEAR),
         crate::platform::rel(STATE_ID_APPEAR),
         crate::platform::rel(STATE_NAME_APPEAR), // StateID_Appear
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_APPEAR),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1628,7 +1628,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_VANISH),
         crate::platform::rel(STATE_ID_VANISH),
         crate::platform::rel(STATE_NAME_VANISH), // StateID_Vanish
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_VANISH),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1637,7 +1637,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_VANISH_ED),
         crate::platform::rel(STATE_ID_VANISH_ED),
         crate::platform::rel(STATE_NAME_VANISH_ED), // StateID_Vanish_ (truncated)
-        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_CB_PARAM as u32),
         crate::platform::rel(STATE_PARAM_VANISH_ED),
         crate::platform::rel(0x80A5_AE30),
         None,
@@ -1646,7 +1646,7 @@ pub unsafe fn register_fire_snake_states() {
         crate::platform::rel(STATE_REC_DIEFALL),
         crate::platform::rel(STATE_ID_DIEFALL),
         crate::platform::rel(STATE_NAME_DIEFALL), // StateID_DieFall
-        crate::platform::rel(STATE_CB_PARAM_DIEFALL),
+        crate::platform::rel(STATE_CB_PARAM_DIEFALL as u32),
         crate::platform::rel(STATE_PARAM_DIEFALL),
         crate::platform::rel(0x80A5_AE90),
         Some(call0_ret_u32(crate::platform::rel(0x80A5_AEF0))),
@@ -1857,21 +1857,21 @@ pub unsafe fn fn_80a57220() -> usize {
         call1(MDL_CT, snake.model_addr());
 
         call1(FANM_CT, snake.anm_chr_addr());
-        platform::write_u32(snake.anm_chr_addr() as usize, crate::platform::rel(FANM_VTABLE));
+        platform::write_u32(snake.anm_chr_addr() as usize, crate::platform::rel(FANM_VTABLE as u32));
         snake.set_idle_anm(0);
-        platform::write_u32(snake.tex_pat_addr() as usize, ANM_VTABLE);
+        platform::write_u32(snake.tex_pat_addr() as usize, ANM_VTABLE as u32);
         snake.set_unk_5e0(0);
         snake.set_unk_5e4(0);
         call1(M_ALLOCATOR_CT, snake.tex_pat_allocator_addr());
-        platform::write_u32(snake.tex_pat_addr() as usize, ALLOC_VTABLE_A);
+        platform::write_u32(snake.tex_pat_addr() as usize, ALLOC_VTABLE_A as u32);
 
         snake.set_unk_604(0);
         snake.set_head_anm(0);
-        platform::write_u32(snake.tex_srt_addr() as usize, ANM_VTABLE);
+        platform::write_u32(snake.tex_srt_addr() as usize, ANM_VTABLE as u32);
         snake.set_unk_610(0);
         snake.set_unk_614(0);
         call1(M_ALLOCATOR_CT, snake.tex_srt_allocator_addr());
-        platform::write_u32(snake.tex_srt_addr() as usize, ALLOC_VTABLE_B);
+        platform::write_u32(snake.tex_srt_addr() as usize, ALLOC_VTABLE_B as u32);
         snake.set_unk_634(0);
 
         // 8-element node array, element size 0x29 words.
@@ -1885,7 +1885,7 @@ pub unsafe fn fn_80a57220() -> usize {
         );
 
         snake.set_unk_794(0);
-        platform::write_u32(snake.unk_79c_addr() as usize, IFACE_79C_VTABLE);
+        platform::write_u32(snake.unk_79c_addr() as usize, IFACE_79C_VTABLE as u32);
         snake.set_unk_7ac(f32::from_bits(platform::read_u32(crate::platform::rel(ZERO_F32))));
         snake.set_unk_7b0(0);
         snake.set_unk_7b4(0);
@@ -1902,7 +1902,7 @@ pub unsafe fn fn_80a57220() -> usize {
 
         snake.set_unk_1150(1);
         call1(EFFECT_CT, snake.effect_1158_addr());
-        platform::write_u32(snake.effect_1158_addr() as usize, EFFECT_VTABLE);
+        platform::write_u32(snake.effect_1158_addr() as usize, EFFECT_VTABLE as u32);
         snake.set_unk_126c(0);
         snake.set_unk_1270(0);
         snake.set_unk_1274(0);
@@ -1911,7 +1911,7 @@ pub unsafe fn fn_80a57220() -> usize {
         snake.set_unk_127c(0);
 
         call1(EFFECT_CT, snake.effect_1280_addr());
-        platform::write_u32(snake.effect_1280_addr() as usize, EFFECT_VTABLE);
+        platform::write_u32(snake.effect_1280_addr() as usize, EFFECT_VTABLE as u32);
         snake.set_unk_1394(0);
         snake.set_unk_1398(0);
         snake.set_unk_139c(0);
@@ -1920,7 +1920,7 @@ pub unsafe fn fn_80a57220() -> usize {
         snake.set_unk_13a4(0);
 
         call1(EFFECT_CT, snake.effect_13a8_addr());
-        platform::write_u32(snake.effect_13a8_addr() as usize, EFFECT_VTABLE);
+        platform::write_u32(snake.effect_13a8_addr() as usize, EFFECT_VTABLE as u32);
         snake.set_unk_14bc(0);
         snake.set_unk_14c0(0);
         snake.set_unk_14c4(0);
@@ -1928,7 +1928,7 @@ pub unsafe fn fn_80a57220() -> usize {
         snake.set_unk_14c8(0);
         snake.set_unk_14cc(0);
 
-        platform::write_u32(snake.unk_14d0_addr() as usize, crate::platform::rel(IFACE_14D0_VTABLE));
+        platform::write_u32(snake.unk_14d0_addr() as usize, crate::platform::rel(IFACE_14D0_VTABLE as u32));
         snake.set_self_ptr(actor as u32);
     }
     actor
@@ -1965,16 +1965,16 @@ pub unsafe fn fn_80a57400(element: usize) -> usize {
     platform::write_u32(element, 0);
     call1(MDL_CT, (element + 4) as u32);
     platform::write_u32(element + 0x44, 0);
-    platform::write_u32(element + 0x48, ANM_VTABLE);
+    platform::write_u32(element + 0x48, ANM_VTABLE as u32);
     platform::write_u32(element + 0x4C, 0);
     platform::write_u32(element + 0x50, 0);
     call1(M_ALLOCATOR_CT, (element + 0x54) as u32);
-    platform::write_u32(element + 0x48, ALLOC_VTABLE_B);
+    platform::write_u32(element + 0x48, ALLOC_VTABLE_B as u32);
     platform::write_u32(element + 0x70, 0);
 
     call1(EFFECT_CT, (element + 0x74) as u32);
     platform::write_u32(element + 0x188, 0);
-    platform::write_u32(element + 0x74, EFFECT_VTABLE);
+    platform::write_u32(element + 0x74, EFFECT_VTABLE as u32);
     platform::write_u32(element + 0x18C, 0);
     platform::write_u8(element + 0x190, 0);
     platform::write_u8(element + 0x191, 0);
@@ -2016,7 +2016,7 @@ pub unsafe fn fn_80a574c0(element: usize, mode: i32) -> usize {
 
         // observed: the export re-tests the address of `+0x74` twice; the
         // value is a fixed sub-object, so both guards always pass.
-        platform::write_u32(element + 0x74, EFFECT_VTABLE);
+        platform::write_u32(element + 0x74, EFFECT_VTABLE as u32);
         call1(LEVEL_EFFECT_CLEANUP, (element + 0x74) as u32);
         call2(EFFECT_DT, (element + 0x74) as u32, 0);
 

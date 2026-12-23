@@ -407,7 +407,7 @@ pub unsafe fn fn_80ae8a10(actor: usize) {
         call2(
             vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(STATE_ID_WATER_MOVE),
+            crate::platform::rel(STATE_ID_WATER_MOVE as u32),
         );
     }
     call1(
@@ -520,10 +520,10 @@ pub unsafe fn fn_80ae8cf0(actor: usize) {
     let switch_state = vmethod(actor, 0x60, 0xD4);
     if puku.unk_e84() == 2 && platform::in_frame(crate::platform::rel(0x80AE_7A50u32), || fn_80ae7a50(actor)) != 0 {
         if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + 0x355) as u32)) == 0 {
-            call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_SRC_SWIM));
+            call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_SRC_SWIM as u32));
         }
     } else if beyond {
-        call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_TURN_SWIM));
+        call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_LR_TURN_SWIM as u32));
     }
 
     platform::in_frame(crate::platform::rel(0x80AE_76C0u32), || fn_80ae76c0(actor));
@@ -569,16 +569,16 @@ pub unsafe fn fn_80ae8f40(actor: usize) {
     // the `changeState` slot is looked up before the tests below.
     let switch_state = vmethod(actor, 0x60, 0xD4);
     if platform::in_frame(crate::platform::rel(0x80AE_7E90u32), || fn_80ae7e90(actor, platform::read_u8(actor + 0x355) as u32)) != 0 {
-        call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_ESCAPE_SWIM));
+        call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_ESCAPE_SWIM as u32));
     } else {
         // observed: `mr r4,r3` keeps 0x80AE7CA0's contact for 0x80AE7E00.
         let target = platform::in_frame(crate::platform::rel(0x80AE_7CA0u32), || fn_80ae7ca0(read_f32(crate::platform::rel(PURSUIT_RADIUS)) as f64, actor));
         if target == 0 {
-            call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_ESCAPE_SWIM));
+            call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_ESCAPE_SWIM as u32));
         } else if puku.escape_cooldown() == 0
             && platform::in_frame(crate::platform::rel(0x80AE_7E00u32), || fn_80ae7e00(read_f32(crate::platform::rel(ATTACK_REACH)) as f64, actor, target))
         {
-            call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_HELL_SRC_RETURN));
+            call2(switch_state, actor as u32, crate::platform::rel(STATE_ID_HELL_SRC_RETURN as u32));
         }
     }
 
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_80ae5980() -> usize {
     platform::write_u32(puku.res_file_addr() as usize, 0);
     call1(MDL_CT, puku.model_addr()); // matrix
     call1(FANM_CT, puku.anm_chr_addr()); // animation holder
-    platform::write_u32(puku.anm_chr_addr() as usize, crate::platform::rel(ANM_CHR_VTABLE));
+    platform::write_u32(puku.anm_chr_addr() as usize, crate::platform::rel(ANM_CHR_VTABLE as u32));
     puku.set_anm_res(0);
     platform::write_u32(puku.anm_tex_pat_addr() as usize, ANM_BASE_VTABLE as u32);
     puku.set_unk_5c4(0);
@@ -1497,7 +1497,7 @@ pub unsafe fn fn_80ae7240(actor: usize) -> u32 {
     if puku.clip_pending() == 0 {
         return 0;
     }
-    if call3(0x8009_7B30, actor as u32, crate::platform::rel(CLIP_EVENTS_A), crate::platform::rel(0x80B3_0F14)) == 0 {
+    if call3(0x8009_7B30, actor as u32, crate::platform::rel(CLIP_EVENTS_A as u32), crate::platform::rel(0x80B3_0F14)) == 0 {
         return 0;
     }
     puku.set_clip_pending(0);
@@ -1531,7 +1531,7 @@ pub unsafe fn fn_80ae72b0(actor: usize) -> u32 {
     if puku.clip_pending() == 0 {
         return 0;
     }
-    if call3(0x8009_7B30, actor as u32, crate::platform::rel(CLIP_EVENTS_A), crate::platform::rel(CLIP_EVENTS_C)) == 0 {
+    if call3(0x8009_7B30, actor as u32, crate::platform::rel(CLIP_EVENTS_A as u32), crate::platform::rel(CLIP_EVENTS_C as u32)) == 0 {
         return 0;
     }
     puku.set_clip_pending(0);
@@ -1580,13 +1580,13 @@ pub unsafe fn fn_80ae7320(actor: usize) {
         D_RES_GET_RES,
         platform::read_u32(RES_MANAGER) + 4,
         // "pukupuku"
-        crate::platform::rel(MODEL_NAME),
+        crate::platform::rel(MODEL_NAME as u32),
         // "g3d/pukupuku.brres"
-        crate::platform::rel(MODEL_PATH),
+        crate::platform::rel(MODEL_PATH as u32),
     );
     platform::write_u32(puku.res_file_addr() as usize, model);
 
-    let body = call2(RES_FILE_GET_RES_MDL, puku.res_file_addr(), crate::platform::rel(MODEL_NAME));
+    let body = call2(RES_FILE_GET_RES_MDL, puku.res_file_addr(), crate::platform::rel(MODEL_NAME as u32));
     let mut body_slot = crate::platform::GuestLocal::new( [body, 0, 0, 0]);
     call6(
         MDL_CREATE,
@@ -1600,7 +1600,7 @@ pub unsafe fn fn_80ae7320(actor: usize) {
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, puku.model_addr());
 
     // "swim"
-    let swim = call2(RES_FILE_GET_RES_ANM_CHR, puku.res_file_addr(), crate::platform::rel(CLIP_SWIM));
+    let swim = call2(RES_FILE_GET_RES_ANM_CHR, puku.res_file_addr(), crate::platform::rel(CLIP_SWIM as u32));
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut swim_slot = crate::platform::GuestLocal::new( [swim]);
     call5(
@@ -1625,7 +1625,7 @@ pub unsafe fn fn_80ae7320(actor: usize) {
         puku.anm_chr_addr(),
     );
 
-    let anim = call2(RES_FILE_GET_RES_ANM_TEX_PAT, puku.res_file_addr(), crate::platform::rel(MODEL_NAME));
+    let anim = call2(RES_FILE_GET_RES_ANM_TEX_PAT, puku.res_file_addr(), crate::platform::rel(MODEL_NAME as u32));
     puku.set_anm_res(anim);
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut anim_slot = crate::platform::GuestLocal::new( [anim]);
@@ -1683,13 +1683,13 @@ pub unsafe fn fn_80ae7470(actor: usize) {
         D_RES_GET_RES,
         platform::read_u32(RES_MANAGER) + 4,
         // "pukupuku_toge"
-        crate::platform::rel(TOGE_MODEL_NAME),
+        crate::platform::rel(TOGE_MODEL_NAME as u32),
         // "g3d/pukupuku_toge.brres"
-        crate::platform::rel(TOGE_MODEL_PATH),
+        crate::platform::rel(TOGE_MODEL_PATH as u32),
     );
     platform::write_u32(puku.res_file_addr() as usize, model);
 
-    let body = call2(RES_FILE_GET_RES_MDL, puku.res_file_addr(), crate::platform::rel(TOGE_MODEL_NAME));
+    let body = call2(RES_FILE_GET_RES_MDL, puku.res_file_addr(), crate::platform::rel(TOGE_MODEL_NAME as u32));
     let mut body_slot = crate::platform::GuestLocal::new( [body, 0, 0, 0]);
     call6(
         MDL_CREATE,
@@ -1703,7 +1703,7 @@ pub unsafe fn fn_80ae7470(actor: usize) {
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, puku.model_addr());
 
     // "swim"
-    let swim = call2(RES_FILE_GET_RES_ANM_CHR, puku.res_file_addr(), crate::platform::rel(CLIP_SWIM));
+    let swim = call2(RES_FILE_GET_RES_ANM_CHR, puku.res_file_addr(), crate::platform::rel(CLIP_SWIM as u32));
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut swim_slot = crate::platform::GuestLocal::new( [swim]);
     call5(
@@ -1728,7 +1728,7 @@ pub unsafe fn fn_80ae7470(actor: usize) {
         puku.anm_chr_addr(),
     );
 
-    let anim = call2(RES_FILE_GET_RES_ANM_TEX_PAT, puku.res_file_addr(), crate::platform::rel(TOGE_MODEL_NAME));
+    let anim = call2(RES_FILE_GET_RES_ANM_TEX_PAT, puku.res_file_addr(), crate::platform::rel(TOGE_MODEL_NAME as u32));
     puku.set_anm_res(anim);
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut anim_slot = crate::platform::GuestLocal::new( [anim]);

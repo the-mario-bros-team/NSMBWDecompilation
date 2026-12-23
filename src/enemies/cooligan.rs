@@ -699,7 +699,7 @@ pub unsafe fn fn_80b026c0(actor: usize) {
                 D_CC_SET,
                 (actor + 0x148) as u32,
                 actor as u32,
-                crate::platform::rel(CC_DATA),
+                crate::platform::rel(CC_DATA as u32),
             );
             call1(D_BG_CTR_RELEASE, penguin.bg_ctr_addr());
             call2(
@@ -814,7 +814,7 @@ pub unsafe fn fn_80b02860(actor: usize) {
                 D_CC_SET,
                 (actor + 0x148) as u32,
                 actor as u32,
-                crate::platform::rel(CC_DATA),
+                crate::platform::rel(CC_DATA as u32),
             );
             call1(D_BG_CTR_RELEASE, penguin.bg_ctr_addr());
             platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
@@ -2298,7 +2298,7 @@ pub unsafe fn fn_80b01350(actor: usize) -> u32 {
         0,
         crate::platform::rel(0x80B3_195C),
     );
-    call3(D_CC_SET, (actor + 0x148) as u32, actor as u32, crate::platform::rel(CC_DATA));
+    call3(D_CC_SET, (actor + 0x148) as u32, actor as u32, crate::platform::rel(CC_DATA as u32));
     penguin.set_ice_effect(0);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
