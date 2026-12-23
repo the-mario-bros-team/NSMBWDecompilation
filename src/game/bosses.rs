@@ -617,6 +617,7 @@
 //!
 //! No lib.rs, mod.rs, Cargo.toml or platform.rs edits are part of this module.
 
+use crate::game::layouts::{RecCopyStateDescriptorDst, RecCopyStateDescriptorSrc};
 use crate::game::layouts::{Rec8009b3d0Record, Rec8009cff0Record, Rec80c00160Node, RecChainProbeNode, RecMarkEffectSlotsActor, RecMarkEffectSlotsHandle, RecRegisterStateState};
 use crate::game::layouts::{DCc, DEnBossHitPoints, GlobalB260GSwitchBlock, GlobalB260GSwitchBlockUnk18, GlobalC258GActorManager, GlobalStateListHead};
 use crate::game::layouts::{DActorMultiState, DEn, DEnBoss, DEnBossKoopaJrBase};
@@ -667,15 +668,17 @@ pub(crate) unsafe fn call0_ret(addr: usize) -> u32 {
 /// # Confidence
 /// high - the same nine moves appear in every registrar block.
 pub(crate) unsafe fn copy_state_descriptor(dst: usize, src: usize) {
-    platform::write_u32(dst + 0x0C, platform::read_u32(src + 0x18));
-    platform::write_u32(dst + 0x10, platform::read_u32(src + 0x1C));
-    platform::write_u32(dst + 0x14, platform::read_u32(src + 0x20));
-    platform::write_u32(dst + 0x18, platform::read_u32(src + 0x0C));
-    platform::write_u32(dst + 0x1C, platform::read_u32(src + 0x10));
-    platform::write_u32(dst + 0x20, platform::read_u32(src + 0x14));
-    platform::write_u32(dst + 0x24, platform::read_u32(src + 0x00));
-    platform::write_u32(dst + 0x28, platform::read_u32(src + 0x04));
-    platform::write_u32(dst + 0x2C, platform::read_u32(src + 0x08));
+    let dst_view = RecCopyStateDescriptorDst::at(dst);
+    let src_view = RecCopyStateDescriptorSrc::at(src);
+    dst_view.set_unk_c(src_view.unk_18());
+    dst_view.set_unk_10(src_view.unk_1c());
+    dst_view.set_unk_14(src_view.unk_20());
+    dst_view.set_unk_18(src_view.unk_c());
+    dst_view.set_unk_1c(src_view.unk_10());
+    dst_view.set_unk_20(src_view.unk_14());
+    dst_view.set_unk_24(src_view.unk_0());
+    dst_view.set_unk_28(src_view.unk_4());
+    dst_view.set_unk_2c(src_view.unk_8());
 }
 
 /// Registers one boss state: name construction, descriptor copy, optional

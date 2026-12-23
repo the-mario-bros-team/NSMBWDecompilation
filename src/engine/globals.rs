@@ -63,6 +63,7 @@
 //! `docs/COVERAGE_r80100_80140.md`, `docs/COVERAGE_WAVE7_ENGINE.md` and
 //! `docs/COVERAGE_WAVE7_ENGINE2.md`.
 
+use crate::game::layouts::{RecHash9B3838C46Cfeab03Dst};
 use crate::game::layouts::{Dat802f49d0, Dat802f49f0, Dat80315b90, Dat8031c8b0, Dat8031c9b0, Dat8031d8b4, Dat80320840, Dat80354e60, Dat80354e80, Dat80354e90, Dat80373d88, Dat80373dc8, Dat803740e8, Dat803741bc, Dat80377c88};
 use crate::game::layouts::{RecHash2Bad7B7E4Ccc349D};
 use crate::game::layouts::{CourseNameEntry, CutDataRow, CutSlotRecord, DCsSeqMng, DDvdErr, DInfo, DInfoSlot, DScStage, DaWmMap, DaWmPlayer, DisplayInfo, Obj801005c0Elem, Obj801005c0First, Obj80100f90, SaveImageRecord, WmMapRow};
@@ -1136,10 +1137,11 @@ pub unsafe fn get_cut_data_value_80101630(param_1: u32) -> u32 {
 /// high - the four `stw` instructions are explicit; the callers' argument
 /// mapping is documented at [`fill_free_cut_slot_801016b0`].
 pub unsafe fn hash_9_b3838_c4_6_cfeab03(dst: u32, a: u32, b: u32, c: u32, d: u32) {
-    platform::write_u32(dst as usize, a);
-    platform::write_u32(dst as usize + 4, d);
-    platform::write_u32(dst as usize + 8, b);
-    platform::write_u32(dst as usize + 0xC, c);
+    let dst_view = RecHash9B3838C46Cfeab03Dst::at(dst as usize);
+    dst_view.set_unk_0(a);
+    dst_view.set_unk_4(d);
+    dst_view.set_unk_8(b);
+    dst_view.set_unk_c(c);
 }
 
 /// Scans four `0x10`-byte records for a negative word at `+0x168` and fills the

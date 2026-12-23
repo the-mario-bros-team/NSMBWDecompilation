@@ -91,6 +91,7 @@
 //! `high`, the state update is `medium`, and the nine `blr` leaves are `high`;
 //! each `# Confidence` block states what is literal and what is inferred.
 
+use crate::game::layouts::{TextRect};
 use crate::game::layouts::{RecLaneP48CopyRecordDestination, RecLaneP48CopyRecordSource};
 use crate::game::layouts::{Obj80198290, Obj80198fc0, RecLaneP48HeaderDelta};
 use crate::game::layouts::{NMSndObjectBase, Nw4hbmlytPicture, Nw4rSndDetailBasicSound, Nw4rSndSoundArchiveSoundInfo, Nw4rUtCharWriter, OSAlarm, OSContext, Obj80180000, Obj80180090, Obj80180090This, Obj80183FD0Arg4, Obj801847D0Child, Obj8018BC00, Obj8018b230, Obj8018bd90, Obj80194B90, Obj80198870, Obj80198870SlotBase, Obj80199E90, Obj80199E90Manager, Obj8019BA20, Obj8019C250, Obj8019C510System, Obj8019C920, Obj8019C920List, Obj801A2EA0, Obj801BDEE0, Obj801FB84C, SndAudioMgr, SndSceneMgr};
@@ -3086,6 +3087,7 @@ pub unsafe fn calc_formatted_wstring_rect_8018eba0(writer: u32, rect: u32, forma
 /// the rectangle field meanings and the `+8` source float are inferred from
 /// the cursor arithmetic.
 pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let out_view = TextRect::at(out as usize);
     let source_view = Obj8018b230::at(source as usize);
     let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
     let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
@@ -3096,28 +3098,28 @@ pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, sour
 
     if kind == 10 {
         let record = source_view.unk_0();
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let target = source_view.unk_8();
         let line = get_line_height(record);
         let y = get_cursor_y(record);
         set_cursor(record, target, y + line);
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let height = get_font_height(record);
         let y1 = get_cursor_y(record) + height;
-        let y0 = read_f32(out as usize + 0x04);
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let y0 = out_view.top();
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_bottom(fsel(dy, y1, y0));
         3
     } else if kind == 9 {
         let record = source_view.unk_0();
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let get_tab_width = crate::platform::guest_fn!(0x8018_BD80, fn(u32) -> u32);
         let tab = get_tab_width(record) as i32;
         if tab > 0 {
@@ -3136,19 +3138,19 @@ pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, sour
             let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
             set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
         }
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let height = get_font_height(record);
-        let y0 = read_f32(out as usize + 0x04);
+        let y0 = out_view.top();
         let y1 = y0 + height;
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_bottom(fsel(dy, y1, y0));
         1
     } else {
         0
@@ -3183,6 +3185,7 @@ pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, sour
 /// medium - every call, branch and float operation is the char body with only
 /// the two line/tab callees replaced by their wide twins.
 pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let out_view = TextRect::at(out as usize);
     let source_view = Obj8018b230::at(source as usize);
     let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
     let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
@@ -3193,28 +3196,28 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
 
     if kind == 10 {
         let record = source_view.unk_0();
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let target = source_view.unk_8();
         let line = get_line_height(record);
         let y = get_cursor_y(record);
         set_cursor(record, target, y + line);
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let height = get_font_height(record);
         let y1 = get_cursor_y(record) + height;
-        let y0 = read_f32(out as usize + 0x04);
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let y0 = out_view.top();
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_bottom(fsel(dy, y1, y0));
         3
     } else if kind == 9 {
         let record = source_view.unk_0();
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let get_tab_width = crate::platform::guest_fn!(0x8018_E740, fn(u32) -> u32);
         let tab = get_tab_width(record) as i32;
         if tab > 0 {
@@ -3233,19 +3236,19 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
             let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
             set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
         }
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let height = get_font_height(record);
-        let y0 = read_f32(out as usize + 0x04);
+        let y0 = out_view.top();
         let y1 = y0 + height;
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_bottom(fsel(dy, y1, y0));
         1
     } else {
         0

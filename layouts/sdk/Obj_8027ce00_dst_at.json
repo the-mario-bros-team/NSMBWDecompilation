@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8027ce00_dst_at",
+  "base": null,
+  "size": 40,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 38,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_26"
+    }
+  ]
+}

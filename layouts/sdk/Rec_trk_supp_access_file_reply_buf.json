@@ -1,0 +1,14 @@
+{
+  "name": "Rec_trk_supp_access_file_reply_buf",
+  "base": null,
+  "size": 34,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 32,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_20"
+    }
+  ]
+}
