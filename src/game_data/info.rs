@@ -23,6 +23,7 @@ use crate::game::layouts::{CourseTileRecord};
 use crate::game::layouts::{UirInfoOrderA};
 use crate::game::layouts::{UirInfoOrderB};
 use crate::game::layouts::{UirInfoSlot};
+use crate::game::layouts::{InfoRow4, InfoRow8};
 
 /// The word value `-1`.
 const NONE: u32 = 0xFFFF_FFFF;
@@ -304,8 +305,8 @@ pub unsafe fn course_manager_clear_tile_lists(this: usize) {
         }
     }
     for j in 0..4usize {
-        write_u32(first + 0x300 + j * 8, 0);
-        write_u32(second + 0x300 + j * 8, 0);
+        InfoRow8::at(first + j * 8).set_unk_300(0);
+        InfoRow8::at(second + j * 8).set_unk_300(0);
     }
     for i in 0..10usize {
         for table in [first, second] {
@@ -409,13 +410,13 @@ pub unsafe fn course_manager_load_course(this: usize) {
     let slot_fields = UirInfoSlot::at(slot);
     // Copy the slot's fields (slot + 4 .. slot + 0x34) into the course state.
     for i in 0..5usize {
-        write_u32(COURSE_STATE + i * 4, read_u32(slot + 4 + i * 4));
+        write_u32(COURSE_STATE + i * 4, InfoRow4::at(slot + i * 4).unk_4());
     }
     for i in 0..5usize {
         write_u8(COURSE_STATE + 0x14 + i, read_u8(slot + 0x18 + i));
     }
     for i in 0..5usize {
-        write_u32(COURSE_STATE + 0x1C + i * 4, read_u32(slot + 0x20 + i * 4));
+        write_u32(COURSE_STATE + 0x1C + i * 4, InfoRow4::at(slot + i * 4).unk_20());
     }
     write_u8(COURSE_STATE + STATE_UNK_380, info.unk_380());
 
@@ -483,7 +484,7 @@ pub unsafe fn course_manager_load_course(this: usize) {
         }
     } else {
         for i in 0..3usize {
-            platform::call2(STAGE_ACTOR_SETUP, i as u32, read_u32(slot + 0x20 + i * 4));
+            platform::call2(STAGE_ACTOR_SETUP, i as u32, InfoRow4::at(slot + i * 4).unk_20());
         }
     }
     write_u8(G_COURSE_FLAG_5507, read_u8(G_COURSE_FLAG_5508));

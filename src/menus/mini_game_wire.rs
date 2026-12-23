@@ -5,13 +5,14 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DMiniGameWire};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{MiniGameIcon};
 use crate::game::layouts::{MiniGameCounter};
 use crate::game::layouts::{MiniGameColumn};
+use crate::game::layouts::{MiniGameWireRow4};
 
 
 /// Constructs a `dMiniGameCannon_c` screen in place.
@@ -280,7 +281,7 @@ pub unsafe fn write_mini_game_count_digits_80620b60(this: usize) {
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 40]);
 
     for index in 0..7usize {
-        let value = platform::read_i32(this + 0x358 + index * 4);
+        let value = MiniGameWireRow4::at(this + index * 4).unk_358();
         // observed: Ghidra's sign-corrected division loop counts the decimal
         // digits of `value` (minimum 1).
         let mut digits = 1u32;
@@ -301,7 +302,7 @@ pub unsafe fn write_mini_game_count_digits_80620b60(this: usize) {
         );
         abi_call6!(
             0x800C_9A60,
-            platform::read_u32(this + 0x2E8 + index * 4),
+            MiniGameWireRow4::at(this + index * 4).unk_2e8(),
             writer,
             0x12D,
             3,
@@ -346,7 +347,7 @@ pub unsafe fn mini_game_wire_set_turn_face_icon(this: usize) {
 
     let selected = mini_game_wire.unk_350() as i32;
     if (0..4).contains(&selected) {
-        let pane = platform::read_u32(this + 0x32C + selected as usize * 4) as usize;
+        let pane = MiniGameWireRow4::at(this + selected as usize * 4).unk_32c() as usize;
         let flags = LytPane::at(pane as usize).flags_bb();
         LytPane::at(pane as usize).set_flags_bb(flags & 0xFE | 1);
     }
@@ -695,8 +696,8 @@ pub unsafe fn mini_game_wire_initialize_state_result_disp_anime_end_wait(this: u
     platform::call1(crate::platform::rel(0x8062_0A00), this as u32);
 
     for index in 0..7usize {
-        let count = platform::read_u32(this + 0x358 + index * 4);
-        let pane = platform::read_u32(this + 0x2CC + index * 4) as usize;
+        let count = (MiniGameWireRow4::at(this + index * 4).unk_358() as u32);
+        let pane = MiniGameWireRow4::at(this + index * 4).unk_2cc() as usize;
         if count == 0 {
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         } else {
@@ -787,7 +788,7 @@ pub unsafe fn mini_game_wire_finalize_state_result_disp_anime_end_wait(this: usi
 /// high - the loop bound, the offset and the animation formula are literal.
 pub unsafe fn mini_game_wire_initialize_state_result_now_disp(this: usize) {
     for index in 0..7usize {
-        if platform::read_u32(this + 0x358 + index * 4) != 0 {
+        if (MiniGameWireRow4::at(this + index * 4).unk_358() as u32) != 0 {
             abi_call2!(0x800C_9380, this + DMiniGameWire::OFFSET_LAYOUT, index as u32 + 10);
         }
     }
@@ -1268,7 +1269,7 @@ pub unsafe fn update_mini_game_player_panes_80620a00(this: usize) {
         }
         counter += 1;
 
-        let source = platform::read_u32(this + slot as usize * 4 + 0x248) as usize;
+        let source = MiniGameWireRow4::at(this + slot as usize * 4).unk_248() as usize;
         let icon = MiniGameIcon::at(source);
         let pane = column_view.unk_2cc() as usize;
 

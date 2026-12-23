@@ -5,10 +5,10 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayManager};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{ModelPlayCell};
 use crate::game::layouts::{ModelPlayBase};
 use crate::game::layouts::{ModelPlayDestination};
@@ -20,6 +20,7 @@ use crate::game::layouts::{ModelPlayPad};
 use crate::game::layouts::{UirModelPlayManagerEntry};
 use crate::game::layouts::{UirModelPlayManagerRecord};
 use crate::game::layouts::{UirModelPlayManagerManager};
+use crate::game::layouts::{ModelPlayManagerRow32, ModelPlayManagerRow4};
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -623,7 +624,7 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
         }
     }
     for index in 0..6usize {
-        platform::write_i32(this + 0x9D4 + index * 0x20, 0);
+        ModelPlayManagerRow32::at(this + index * 0x20).set_unk_9d4(0);
     }
 
     let record = abi_call2!(
@@ -644,7 +645,7 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
             break;
         }
         let key_b = UirModelPlayManagerEntry::at(entry).unk_4();
-        platform::write_i32(destination, key_a);
+        ModelPlayDestination::at(destination).set_unk_0(key_a);
         ModelPlayDestination::at(destination).set_unk_4(key_b);
         ModelPlayDestination::at(destination).set_unk_8(UirModelPlayManagerEntry::at(entry).unk_8());
         ModelPlayDestination::at(destination).set_unk_c(UirModelPlayManagerEntry::at(entry).unk_c());
@@ -876,7 +877,7 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select(this: usize) 
     let mut next = current;
     let world = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
-    let flags = platform::read_u32(platform::read_u32(world + index * 4 + 4) as usize + 0x1C);
+    let flags = platform::read_u32(ModelPlayManagerRow4::at(world + index * 4).unk_4() as usize + 0x1C);
     if flags & 4 != 0 && current == 1 {
         next = 0;
     }

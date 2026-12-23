@@ -1,0 +1,20 @@
+{
+  "name": "NwLytLayout",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114"
+    },
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_118"
+    }
+  ]
+}

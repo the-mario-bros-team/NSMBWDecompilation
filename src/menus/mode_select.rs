@@ -5,11 +5,12 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DModeSelect};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{UirModeSelectRecord};
+use crate::game::layouts::{ModeSelectRow4};
 
 
 /// Constructs a `dMiniGameWire_c` screen in place.
@@ -509,7 +510,7 @@ pub unsafe fn mode_select_execute_state_select_wait(screen: usize) {
 
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
-    let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
+    let record = ModeSelectRow4::at(frame_array + player_index * 4).unk_4() as usize;
     let record_fields = UirModeSelectRecord::at(record);
     let flags = record_fields.unk_1c();
 

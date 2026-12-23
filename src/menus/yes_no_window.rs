@@ -9,6 +9,7 @@ use crate::game::profile::*;
 use crate::game::layouts::{DYesNoWindow};
 use crate::game::layouts::{MenuStateDescriptor};
 use crate::game::layouts::{UirYesNoWindowFlags};
+use crate::game::layouts::{YesNoWindowRow4};
 
 
 // ---------------------------------------------------------------------------
@@ -184,7 +185,7 @@ pub unsafe fn register_yes_no_states() {
         let seed = crate::platform::rel(STATE_SEED_TABLE) + i * STATE_SEED_STRIDE;
         let state_entry_2 = MenuStateDescriptor::at(seed);
 
-        let s0 = read_u32(seed);
+        let s0 = MenuStateDescriptor::at(seed).unk_0();
         let s1 = state_entry_2.unk_4();
         let s2 = state_entry_2.unk_8();
         let s3 = state_entry_2.unk_c();
@@ -198,7 +199,7 @@ pub unsafe fn register_yes_no_states() {
         // name pointer and assigns a state id. This REL replaces the vtable.
         call2(0x8015_F7C0, descriptor as u32, crate::platform::rel(*name) as u32);
 
-        write_u32(descriptor, crate::platform::rel(STATE_DESCRIPTOR_VTABLE));
+        MenuStateDescriptor::at(descriptor).set_unk_0(crate::platform::rel(STATE_DESCRIPTOR_VTABLE));
         state_entry.set_unk_c(s6);
         state_entry.set_unk_10(s7);
         state_entry.set_unk_14(s8);
@@ -917,7 +918,7 @@ pub unsafe fn state_enter_select(param_1: usize) {
     call2(0x800C_9380, window.layout().addr, 2);
 
     let button = (window.unk_284() as i32) as usize;
-    let pane = read_u32(param_1 + button * 4 + 0x248);
+    let pane = YesNoWindowRow4::at(param_1 + button * 4).unk_248();
     // unknown: 0x800B44D0(pane, 0, 0) hides/deactivates the pane; exact
     // semantics live in main.dol.
     call3(0x800B_44D0, pane, 0, 0);

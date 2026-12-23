@@ -1,6 +1,6 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the eleventh batch. Layouts are in `layouts/ui/`, suggested names in
+State after the twelfth batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
@@ -38,17 +38,24 @@ destructor) were applied before that check existed and cannot be checked by it.
 Unnamed functions have no symbol, no checkable vtable slot and no state
 registration.
 
-`renames/zz-inferred-ui.tsv` holds 572 names read off the function bodies
-(`verb_object_<address>`). They are inferred, not proven: two Haiku helpers
-wrote them and only a sample was checked. Trivial functions were left to the
-script-named pass.
+`renames/zz-inferred-ui.tsv` holds names read off function bodies
+(`verb_object_<address>`). They are inferred, not proven: Haiku helpers wrote
+them and only samples were checked. The unnamed functions left without a row are
+the short ones.
+
+## Indexed row views
+
+`<File>Row<stride>` views are a per-index row of an object in that file
+(`type_direct.js`): `base + index * stride` is viewed, and the field is the
+constant offset.
 
 ## The `Uir...` views
 
-`gen_batch13.js` made one view per distinct binding (file, variable, value) for
-every remaining field access at a non-zero offset: `Uir<File><Variable>`. The
-name says where the pointer is held, not what the object is. Two bindings of
-one object can have two views; merge and rename them as the class is found.
+`gen_batch13.js` made one view per distinct binding (file, variable, value).
+`merge_views.py` removed the unused ones and renamed or merged those the code
+identifies. The rest stay `Uir<File><Variable>`: the code does not show what
+they are. A view made from a parameter (`Uir<File>This`, `...Param`) can hold
+fields of several unrelated classes, one per function that uses it.
 
 ## Views shared with other systems
 
@@ -95,12 +102,12 @@ objects still to be typed.
 
 | Folder | Global | Pointer |
 |---|---|---|
-| `src/game_data/` | 77 | 132 |
-| `src/scenes/` | 462 | 91 |
+| `src/game_data/` | 77 | 126 |
+| `src/scenes/` | 462 | 73 |
 | `src/game/` (boot_scene, scene) | 11 | 20 |
-| `src/hud/` | 202 | 106 |
-| `src/menus/` | 470 | 527 |
-| `src/ui/` | 912 | 800 |
+| `src/hud/` | 202 | 88 |
+| `src/menus/` | 470 | 349 |
+| `src/ui/` | 912 | 603 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
 (+0x90..+0xA0), the point-result and player records, and remote-control state.
@@ -132,7 +139,8 @@ In the shared scratch folder, `readable/ui/`:
 
 - `gen_lyt.js`, `gen_hud2.js`, `gen_menu3.js`, `gen_lets.js`, `gen_lets2.js`,
   run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`; `gen_batch9.js` by `run_batch9.sh`; `gen_batch10.js` to `gen_batch13.js` likewise (`part_imports.py` adds the
-imports inside submodules). A spec with `lets` uses a view on a
+imports inside submodules).
+`type_direct.js` and `merge_views.py` produced the twelfth batch. A spec with `lets` uses a view on a
   local, found by the expression that binds it.
 
 Run `shadow_views.py` from the shared work folder before each commit. It does

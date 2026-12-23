@@ -5,10 +5,10 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultMulti};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{PointResultMultiRecord};
 use crate::game::layouts::{PointResultMultiRow};
 use crate::game::layouts::{PointResultMultiSource};
@@ -17,6 +17,7 @@ use crate::game::layouts::{UirPointResultMultiPane};
 use crate::game::layouts::{UirPointResultMultiTable};
 use crate::game::layouts::{UirPointResultMultiTable2};
 use crate::game::layouts::{UirPointResultMultiGame};
+use crate::game::layouts::{PointResultMultiRow1, PointResultMultiRow4};
 
 
 /// Constructs a `dPointResultDateFileFree_c` object in place.
@@ -1099,7 +1100,7 @@ pub unsafe fn point_result_multi_initialize_state_ranking_window_on_stage_end_wa
     let mut slot = 3i32;
     loop {
         let index = platform::read_i32(entry) as usize * 4;
-        platform::write_u32(screen + index + 0x92C, 0);
+        PointResultMultiRow1::at(screen + index).set_unk_92c(0);
         let pane = platform::read_u32(
             point_result_multi.unk_244() as usize + index + 0x6EC,
         ) as usize;
@@ -1110,7 +1111,7 @@ pub unsafe fn point_result_multi_initialize_state_ranking_window_on_stage_end_wa
             point_result_multi.set_unk_928(point_result_multi.unk_928() + 1);
         }
         slot -= 1;
-        platform::write_u32(screen + index + 0x940, point_result_multi.unk_950());
+        PointResultMultiRow1::at(screen + index).set_unk_940(point_result_multi.unk_950());
         entry -= 4;
         if slot < 0 {
             break;
@@ -1582,7 +1583,7 @@ pub unsafe fn place_point_result_records_8063ba50(screen: usize) {
         let pane_fields = UirPointResultMultiPane::at(pane);
         ordinal += 1;
         let x = pane_fields.unk_90();
-        let offset = platform::read_f32(screen + index as usize * 4 + 0x940);
+        let offset = PointResultMultiRow4::at(screen + index as usize * 4).unk_940();
         record_view.set_unk_2c(x + offset);
         // observed: the word at pane+0xA0 is copied bit-for-bit (lwz/stw).
         record_view.set_unk_30(pane_fields.unk_a0());
@@ -1655,7 +1656,7 @@ pub unsafe fn place_point_result_split_panes_8063b900(screen: usize) {
         let pane_fields = UirPointResultMultiPane::at(pane);
         ordinal += 1;
         let x = pane_fields.unk_90();
-        let offset = platform::read_f32(screen + index as usize * 4 + 0x940);
+        let offset = PointResultMultiRow4::at(screen + index as usize * 4).unk_940();
         record_view.set_unk_2c(x + offset);
         // observed: `lwz`/`stw` stage the word at pane+0xA0 through the frame
         // and `lfs`/`stfs` store it as an `f32`, i.e. a bit-for-bit copy.

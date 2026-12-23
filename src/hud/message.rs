@@ -7,7 +7,7 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DMessageRecordS};
-use crate::game::layouts::{UirMessageChild};
+use crate::game::layouts::{MessageMask};
 use crate::game::layouts::{UirMessageUnit};
 use crate::game::layouts::{UirMessageCursor};
 
@@ -85,7 +85,7 @@ pub unsafe fn message_dt(record: usize, size: i32) -> usize {
     let mask = DMessageRecordS::at(record);
     if record != 0 {
         let child = mask.unk_18() as usize;
-        let child_fields = UirMessageChild::at(child);
+        let child_fields = MessageMask::at(child);
         if child != 0 {
             let vtable = child_fields.unk_1c() as usize;
             let destroy = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32));

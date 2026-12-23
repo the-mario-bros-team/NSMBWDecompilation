@@ -5,10 +5,10 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DNumberOfPeopleChange};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{NumberOfPeoplePanel};
 use crate::game::layouts::{NumberOfPeopleModel};
 use crate::game::layouts::{NumberOfPeopleGroup};
@@ -20,6 +20,7 @@ use crate::game::layouts::{NumberOfPeoplePane};
 use crate::game::layouts::{NumberOfPeopleHigh};
 use crate::game::layouts::{UirNumberOfPeopleChangePad};
 use crate::game::layouts::{UirNumberOfPeopleChangeObject};
+use crate::game::layouts::{NumberOfPeopleChangeRow4};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -429,7 +430,7 @@ pub unsafe fn number_of_people_change_set_cc_lyt_position(screen: usize) {
     for _ in 0..3 {
         let seat = NumberOfPeopleScreen::at(record).unk_6b8();
         if seat != 10 {
-            let model = platform::read_u32(screen + seat as usize * 4 + 0x5DC) as usize;
+            let model = NumberOfPeopleChangeRow4::at(screen + seat as usize * 4).unk_5dc() as usize;
             let y = LytPane::at(model as usize).glb_mtx_13();
             let x = LytPane::at(model as usize).glb_mtx_03().to_bits();
             let scale_x = LytPane::at(model as usize).glb_mtx_00().to_bits();
@@ -511,12 +512,12 @@ pub unsafe fn number_of_people_change_disable_inactive_controllers(screen: usize
     let managers = platform::read_u32(0x8042_A028) as usize;
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     for slot in 0..4 {
-        let status = platform::read_i32(screen + 0x690 + slot * 4);
-        let pane = platform::read_u32(managers + 4 + slot * 4) as usize;
+        let status = NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_690();
+        let pane = NumberOfPeopleChangeRow4::at(managers + slot * 4).unk_4() as usize;
         let pane_view = NumberOfPeoplePane::at(pane);
         if status == 3 {
             pane_view.set_unk_54(1);
-            platform::write_u32(modes + 900 + slot * 4, 3);
+            NumberOfPeopleChangeRow4::at(modes + slot * 4).set_unk_384(3);
         } else {
             pane_view.set_unk_54(0);
         }
@@ -556,21 +557,21 @@ pub unsafe fn number_of_people_change_check_remo_connect(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
     for slot in 0..4 {
-        let pane = platform::read_u32(screen + 0x628 + slot * 4) as usize;
+        let pane = NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_628() as usize;
         let flags = LytPane::at(pane as usize).flags_bb();
         let actor = player_actor(slot);
         let is_player = vmethod1(actor, 0x10, 0x8037_1870) != 0;
         if flags & 1 == 0 {
             if is_player {
                 LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | 1);
-                if platform::read_i32(modes + 900 + slot * 4) < 1 {
-                    platform::write_u32(modes + 900 + slot * 4, 1);
+                if (NumberOfPeopleChangeRow4::at(modes + slot * 4).unk_384() as i32) < 1 {
+                    NumberOfPeopleChangeRow4::at(modes + slot * 4).set_unk_384(1);
                 }
             }
         } else if !is_player {
             LytPane::at(pane as usize).set_flags_bb(flags & 0xFE);
             if number_of_people_change.unk_689() != 0 {
-                platform::write_u32(modes + 900 + slot * 4, 0);
+                NumberOfPeopleChangeRow4::at(modes + slot * 4).set_unk_384(0);
             }
         }
     }
@@ -668,8 +669,8 @@ pub unsafe fn number_of_people_change_calc_bases_for_player_count(screen: usize)
 pub unsafe fn number_of_people_change_setup_player_types(screen: usize) {
     let mut taken = [0u8; 4];
     for slot in 0..4 {
-        if platform::read_i32(screen + 0x690 + slot * 4) == 3 {
-            let seat = platform::read_u32(screen + 0x6E0 + slot * 4);
+        if NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_690() == 3 {
+            let seat = NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_6e0();
             platform::write_u32(0x8035_4E60 + slot * 4, seat);
             if (seat as usize) < 4 {
                 taken[seat as usize] = 1;
@@ -677,7 +678,7 @@ pub unsafe fn number_of_people_change_setup_player_types(screen: usize) {
         }
     }
     for slot in 0..4 {
-        if platform::read_i32(screen + 0x690 + slot * 4) != 3 {
+        if NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_690() != 3 {
             let mut free = 0u32;
             if taken[0] == 0 {
                 taken[0] = 1;
@@ -783,10 +784,10 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
     number_of_people_change.set_unk_6a0(0);
     for slot in 0..4 {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4);
-        platform::write_u32(screen + 0x6E0 + slot * 4, seat);
-        platform::write_u32(screen + 0x6F0 + slot * 4, seat);
-        let status = platform::read_i32(modes + 900 + slot * 4);
-        platform::write_i32(screen + 0x690 + slot * 4, status);
+        NumberOfPeopleChangeRow4::at(screen + slot * 4).set_unk_6e0(seat);
+        NumberOfPeopleChangeRow4::at(screen + slot * 4).set_unk_6f0(seat);
+        let status = (NumberOfPeopleChangeRow4::at(modes + slot * 4).unk_384() as i32);
+        NumberOfPeopleChangeRow4::at(screen + slot * 4).set_unk_690(status);
         if status == 3 {
             number_of_people_change.set_unk_6a0(number_of_people_change.unk_6a0() + 1);
         }
@@ -800,12 +801,12 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
     for slot in 0..4 {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4) as usize;
         if NumberOfPeopleScreen::at(record).unk_690() == 3 {
-            let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
+            let model = NumberOfPeopleChangeRow4::at(screen + seat * 4).unk_64c() as usize;
             let icon = NumberOfPeopleModel::at(model);
             icon.set_unk_261(1);
             icon.set_unk_b0((f32::from_bits(icon.unk_b0()) + lift).to_bits());
         }
-        let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
+        let model = NumberOfPeopleChangeRow4::at(screen + seat * 4).unk_64c() as usize;
         let icon_2 = NumberOfPeopleModel::at(model);
         icon_2.set_unk_267(1);
 
@@ -1509,12 +1510,12 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
             platform::write_i32(seats + slot * 4, value);
         }
         let seat = platform::read_i32(seats + slot * 4) as usize;
-        let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
+        let model = NumberOfPeopleChangeRow4::at(screen + seat * 4).unk_64c() as usize;
         let icon = NumberOfPeopleModel::at(model);
         if icon.unk_261() != 0 {
             icon.set_unk_269(1);
         }
-        platform::write_u32(modes + 900 + slot * 4, 0);
+        NumberOfPeopleChangeRow4::at(modes + slot * 4).set_unk_384(0);
         let group = NumberOfPeopleScreen::at(record).unk_a4() as usize;
         for pane_off in [0x20Cusize, 0x210, 0x214, 0x218] {
             let pane = platform::read_u32(group + pane_off) as usize;
@@ -1528,9 +1529,9 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
     }
     if (number_of_people_change.unk_6c8() as i32) == 1 {
         for slot in 0..4 {
-            let status = platform::read_i32(screen + 0x690 + slot * 4);
+            let status = NumberOfPeopleChangeRow4::at(screen + slot * 4).unk_690();
             let value = if status == 3 { status } else { 0 };
-            platform::write_i32(modes + 900 + slot * 4, value);
+            NumberOfPeopleChangeRow4::at(modes + slot * 4).set_unk_384((value) as u32);
         }
     } else {
         number_of_people_change_setup_player_types(screen);
@@ -1582,14 +1583,14 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
         let zero = platform::read_f32(crate::platform::rel(0x807C_7C9C)).to_bits();
         let mut index = 0usize;
         while index < 4 {
-            let target_index = platform::read_i32(this + index * 4 + 0x6F0);
-            if target_index >= 0 && platform::read_i32(this + index * 4 + 0x690) == 3 {
-                let source_index = platform::read_i32(this + index * 4 + 0x6A4) as usize;
+            let target_index = (NumberOfPeopleChangeRow4::at(this + index * 4).unk_6f0() as i32);
+            if target_index >= 0 && NumberOfPeopleChangeRow4::at(this + index * 4).unk_690() == 3 {
+                let source_index = NumberOfPeopleChangeRow4::at(this + index * 4).unk_6a4() as usize;
                 let source = ptr_at(this + source_index * 4 + 0x5DC);
                 let mut block = [0u32; 12];
                 let mut word = 0usize;
                 while word < 12 {
-                    block[word] = platform::read_u32(source + 0x84 + word * 4);
+                    block[word] = NumberOfPeopleChangeRow4::at(source + word * 4).unk_84();
                     word += 1;
                 }
                 let staging = crate::platform::GuestLocal::new( [block[3], block[7], zero]);
@@ -1622,7 +1623,7 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
         let mut block = [0u32; 12];
         let mut word = 0usize;
         while word < 12 {
-            block[word] = platform::read_u32(source + 0x84 + word * 4);
+            block[word] = NumberOfPeopleChangeRow4::at(source + word * 4).unk_84();
             word += 1;
         }
         let staging = crate::platform::GuestLocal::new( [block[3], block[7], 0u32]);
@@ -1712,12 +1713,12 @@ pub unsafe fn number_of_people_change_set_player_select_pos(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_7C9C)); // 0.0
     let mut slot = 0usize;
     while slot < 4 {
-        let sel = platform::read_i32(this + 0x6A4 + slot * 4);
+        let sel = NumberOfPeopleChangeRow4::at(this + slot * 4).unk_6a4();
         // observed: the export zeroes the three output floats first and leaves
         // them zero when the selection word is exactly 10.
         let mut out = crate::platform::GuestLocal::new( [zero, zero, zero]);
         if sel != 10 {
-            let element = platform::read_u32(this + 0x5DC + sel as usize * 4) as usize;
+            let element = NumberOfPeopleChangeRow4::at(this + sel as usize * 4).unk_5dc() as usize;
             // unknown: 3x4 layout. The export interleaves the two position
             // fields into m[0]/m[1] and repeats them at m[6]/m[10], and forces
             // m[2] to 0.0; the twelve words are otherwise a literal copy.
@@ -1746,7 +1747,7 @@ pub unsafe fn number_of_people_change_set_player_select_pos(this: usize) {
         // observed: the scatter runs even when the selection was skipped.
         let mut lane = 0usize;
         while lane < 4 {
-            let base = platform::read_u32(this + 0x74 + lane * 4) as usize + slot * 0xC;
+            let base = NumberOfPeopleChangeRow4::at(this + lane * 4).unk_74() as usize + slot * 0xC;
             let positions_view = NumberOfPeoplePositions::at(base);
             positions_view.set_unk_2a4(out[0]);
             positions_view.set_unk_2a8(out[1]);
@@ -1794,7 +1795,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
     let mut maximum = -1.0f32; // observed: 0x807C7C9C
     let mut index = 1usize;
     while index < 4 {
-        let object = platform::read_u32(this + index * 4 + 0xA4) as usize;
+        let object = NumberOfPeopleChangeRow4::at(this + index * 4).unk_a4() as usize;
         let object_fields = UirNumberOfPeopleChangeObject::at(object);
         let value = if abi_call2!(0x800C_9610, object + 0x70, 0) != 0 {
             let record = object_fields.unk_1f4() as usize;
@@ -1807,7 +1808,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
             index += 1;
             continue;
         }
-        let selected = platform::read_u32(this + index * 4 + 0xA4) as usize;
+        let selected = NumberOfPeopleChangeRow4::at(this + index * 4).unk_a4() as usize;
         maximum = if abi_call2!(0x800C_9610, selected + 0x70, 0) != 0 {
             let record = platform::read_u32(selected + 0x1F4) as usize;
             platform::read_f32(platform::read_u32(record) as usize + 8)

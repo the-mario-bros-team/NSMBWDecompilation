@@ -9,6 +9,7 @@ pub use from_bases::*;
 
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
+    use crate::game::layouts::{ScStageRow4};
     use crate::game::bases::*;
     use crate::game::layouts::{DCdFile, DInfo, DScStage, DScene, FBase, GXRenderModeObj};
     use crate::game::layouts::{ScStageActor, ScStageRecord};
@@ -333,7 +334,7 @@ pub unsafe fn sc_stage_exit_restore() {
     // template `+0x48` and carrying either the running index or the matching
     // `+0x68 + k` byte (`stwx` writes a zero-extended byte as a word).
     for k in 0..4usize {
-        let slot = platform::read_u32(src + 0x48 + k * 4) as usize;
+        let slot = ScStageRow4::at(src + k * 4).unk_48() as usize;
         platform::write_u32(0x8035_4E60 + slot * 4, k as u32);
         platform::write_u32(
             0x8035_4E50 + slot * 4,
@@ -342,10 +343,10 @@ pub unsafe fn sc_stage_exit_restore() {
     }
 
     for i in 0..4usize {
-        platform::write_u32(0x8035_4E70 + i * 4, platform::read_u32(src + 0x58 + i * 4));
-        platform::write_u32(0x8035_4E90 + i * 4, platform::read_u32(src + 0x7C + i * 4));
-        platform::write_u32(0x8035_4E80 + i * 4, platform::read_u32(src + 0x8C + i * 4));
-        platform::write_u32(0x8035_4EA0 + i * 4, platform::read_u32(src + 0x6C + i * 4));
+        platform::write_u32(0x8035_4E70 + i * 4, ScStageRow4::at(src + i * 4).unk_58());
+        platform::write_u32(0x8035_4E90 + i * 4, ScStageRow4::at(src + i * 4).unk_7c());
+        platform::write_u32(0x8035_4E80 + i * 4, ScStageRow4::at(src + i * 4).unk_8c());
+        platform::write_u32(0x8035_4EA0 + i * 4, ScStageRow4::at(src + i * 4).unk_6c());
     }
 
     platform::write_u32(0x8042_9CC0, src_fields.unk_44());
@@ -1487,7 +1488,7 @@ pub unsafe fn spawn_stage_child_records_807b7080(this: usize) -> u32 {
         record_view.set_unk_b0(value);
         for index in 0..10usize {
             let value = abi_call4!(0x8016_2B00, 0x2DB, this, 0, 0);
-            platform::write_u32(record + 0xB4 + index * 4, value);
+            ScStageRow4::at(record + index * 4).set_unk_b4(value);
         }
         let value = abi_call4!(0x8016_2B00, 0x2DC, this, 0, 0);
         record_view.set_unk_dc(value);

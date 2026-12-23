@@ -1,0 +1,14 @@
+{
+  "name": "MenuRow2",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    }
+  ]
+}

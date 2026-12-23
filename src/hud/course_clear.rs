@@ -5,11 +5,11 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DCourseClear};
-use crate::game::layouts::LytPane;
-use crate::game::layouts::{UirCourseClearElement};
+use crate::game::layouts::{LytPane};
+use crate::game::layouts::{CourseTimeUpElement};
 
 
 /// Destroys one `0x128`-byte `dCourseTimeUp_c` array element.
@@ -37,7 +37,7 @@ use crate::game::layouts::{UirCourseClearElement};
 /// high - the body is explicit; the element role is `// inferred:` from the
 /// `0x802DC9A0` call in [`date_file_construct`].
 pub unsafe fn destroy_course_time_up_element_8060c0f0(element: usize, free: i32) -> usize {
-    let element_fields = UirCourseClearElement::at(element);
+    let element_fields = CourseTimeUpElement::at(element);
     if element != 0 {
         element_fields.set_unk_0(0x8032_9958);
         // unknown: 0x8016D4B0 and 0x802D7B20 tear down main.dol sub-objects;

@@ -12,6 +12,7 @@ use crate::game::layouts::{DYesNoWindow};
 use crate::game::layouts::{ScSystemObject};
 use crate::game::layouts::{UirScWorld9DeMoGateOwner};
 use crate::game::layouts::{UirScWorld9DeMoWorld};
+use crate::game::layouts::{ScWorld9DeMoRow4};
 
 
 /// Constructs the object whose class vtable is `0x8081E718`.
@@ -318,7 +319,7 @@ pub unsafe fn sc_world9_de_mo_execute_state_save_button_select(this: usize) {
     }
     let world = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
-    let flags = platform::read_u32(platform::read_u32(world + index * 4 + 4) as usize + 0x1C);
+    let flags = platform::read_u32(ScWorld9DeMoRow4::at(world + index * 4).unk_4() as usize + 0x1C);
     if flags & 8 != 0 {
         DYesNoWindow::at(state).set_unk_284(1);
         return;

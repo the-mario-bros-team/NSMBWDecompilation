@@ -5,17 +5,18 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DDateFile, FBase};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{DateFileElement};
 use crate::game::layouts::{DateFileRecord};
 use crate::game::layouts::{DateFileAnimation};
-use crate::game::layouts::{UirDateFileElement};
+use crate::game::layouts::{CourseTimeUpElement};
 use crate::game::layouts::{UirDateFileOwner};
 use crate::game::layouts::{UirDateFilePad};
 use crate::game::layouts::{UirDateFileRecordB};
+use crate::game::layouts::{DateFileRow4};
 
 
 /// Constructs a `dCourseTimeUp_c` screen object in place.
@@ -116,7 +117,7 @@ pub unsafe fn date_file_construct(actor: usize) -> usize {
 /// high - the body and offsets are explicit; the element role is
 /// `// inferred:` from the `0x802DC9A0` call in [`date_file_construct`].
 pub unsafe fn construct_date_file_element_8060f590(element: usize) -> usize {
-    let element_fields = UirDateFileElement::at(element);
+    let element_fields = DateFileElement::at(element);
     let element_view = DateFileElement::at(element);
     // observed: `0x802D7AA0` is a main.dol base constructor; Ghidra drops its
     // receiver, but the call site leaves `r3 = param_1` untouched.
@@ -709,13 +710,13 @@ pub unsafe fn spawn_title_star_effects_8060fb50(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_69F8)); // 0.0
 
     for slot in 0..5usize {
-        let owner = platform::read_u32(this + 0xE18 + slot * 4) as usize;
+        let owner = DateFileRow4::at(this + slot * 4).unk_e18() as usize;
         let owner_fields = UirDateFileOwner::at(owner);
         if owner_fields.unk_bb() & 1 == 0 {
             continue;
         }
 
-        let source = platform::read_u32(this + 0xE2C + slot * 4) as usize;
+        let source = DateFileRow4::at(this + slot * 4).unk_e2c() as usize;
         let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
         record[0] = LytPane::at(source as usize).glb_mtx_03().to_bits();
         record[1] = LytPane::at(source as usize).glb_mtx_13().to_bits();

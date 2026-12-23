@@ -10,7 +10,7 @@ use crate::game::layouts::{DNext};
 use crate::game::layouts::{NextStage};
 use crate::game::layouts::{NextCourseEntry};
 use crate::game::layouts::{NextPosition};
-use crate::game::layouts::{UirNextEntry};
+use crate::game::layouts::{StageSection3Entry};
 use crate::game::layouts::{UirNextOut};
 use crate::game::layouts::{UirNextHolder};
 
@@ -48,7 +48,7 @@ pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
         stage = 0;
     }
     let entry = crate::resource::course::section3_entry_by_id(stage, id);
-    let entry_fields = UirNextEntry::at(entry);
+    let entry_fields = StageSection3Entry::at(entry);
     let entry_view = NextCourseEntry::at(entry);
     out_fields.set_unk_0(entry_fields.unk_0());
     out_view.set_unk_4(entry_view.unk_4());
@@ -66,7 +66,7 @@ pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
         if stage_view_2.unk_2c() == 0 {
             stage = 0;
         }
-        let holder = read_u32(stage + 0xc) as usize;
+        let holder = NextStage::at(stage).unk_c() as usize;
         let holder_fields = UirNextHolder::at(holder);
         out_fields.set_unk_a(holder_fields.unk_10());
     }
@@ -115,8 +115,8 @@ pub unsafe fn stage_object_tile_lookup(
     if stage_view.unk_2c() == 0 {
         stage = 0;
     }
-    let count = read_u32(stage + 0x90) as i32;
-    let mut entry = read_u32(stage + 0x20) as usize;
+    let count = NextStage::at(stage).unk_90() as i32;
+    let mut entry = NextStage::at(stage).unk_20() as usize;
     let extent_a = read_f32(STAGE_EXTENT_A);
     let extent_b = read_f32(STAGE_EXTENT_B);
     let extent_c = read_f32(STAGE_EXTENT_C);
@@ -146,7 +146,7 @@ pub unsafe fn stage_object_tile_lookup(
                         }
                     }
                 }
-                let cell_x = read_u16(entry) as f32;
+                let cell_x = NextCourseEntry::at(entry).unk_0() as f32;
                 let cell_y = NextCourseEntry::at(entry).unk_2() as f32;
                 let px = x as f32;
                 let py = -y as f32;

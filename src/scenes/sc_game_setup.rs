@@ -8,7 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DScGameSetup, DScene};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{ScGameSetupMessage};
 use crate::game::layouts::{ScGameSetupPane};
 use crate::game::layouts::{ScGameSetupState};
@@ -20,6 +20,7 @@ use crate::game::layouts::{UirScGameSetupRecord};
 use crate::game::layouts::{UirScGameSetupHolder};
 use crate::game::layouts::{UirScGameSetupHolder2};
 use crate::game::layouts::{UirScGameSetupWorld};
+use crate::game::layouts::{ScGameSetupRow4};
 
 
 /// Constructs the object whose class vtable is `0x8081DB40`.
@@ -224,7 +225,7 @@ pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
     let game_setup = DScGameSetup::at(actor);
     let plane = platform::read_u32(crate::platform::rel(0x807D_0738));
     for i in 0..3usize {
-        let block = platform::read_u32(actor + 0xDC + i * 4) as usize;
+        let block = ScGameSetupRow4::at(actor + i * 4).unk_dc() as usize;
         let block_view = ScGameSetupBlock::at(block);
         if block_view.unk_e49() != 0 {
             let dest = block_view.unk_ddc() as usize;
@@ -316,7 +317,7 @@ pub unsafe fn fill_player_scene_words_807aaf40() {
 
     for i in 1..4usize {
         if abi_call1!(0x800B_4710, i as u32) == 0 {
-            let manager = platform::read_u32(managers + 4 + i * 4) as usize;
+            let manager = ScGameSetupRow4::at(managers + i * 4).unk_4() as usize;
             let object = vmethod0(manager + 0x5C, 0x28) as usize;
             let matches = vmethod1(object, 0x10, 0x8037_1870);
             platform::write_u32(
@@ -876,7 +877,7 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
             let slot = platform::read_u32(0x8035_4E60 + i * 4) as usize;
             platform::write_u32(0x8035_4E70 + slot * 4, 0);
 
-            let link = platform::read_u32(this + 0xC0 + i * 4) as usize;
+            let link = ScGameSetupRow4::at(this + i * 4).unk_c0() as usize;
             let link_view = ScGameSetupLink::at(link);
             let holder = link_view.unk_128() as usize;
             let holder_fields = UirScGameSetupHolder::at(holder);
@@ -885,7 +886,7 @@ pub unsafe fn sc_game_setup_initialize_state_connection_check(this: usize) {
             if node_view.unk_17c() & 0x100 != 0 {
                 vmethod0(node, 0x44);
             }
-            let link = platform::read_u32(this + 0xC0 + i * 4) as usize;
+            let link = ScGameSetupRow4::at(this + i * 4).unk_c0() as usize;
             let link_view_2 = ScGameSetupLink::at(link);
             let holder = link_view_2.unk_128() as usize;
             let holder_fields_2 = UirScGameSetupHolder2::at(holder);

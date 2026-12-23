@@ -1,0 +1,14 @@
+{
+  "name": "WarningManagerRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_384"
+    }
+  ]
+}

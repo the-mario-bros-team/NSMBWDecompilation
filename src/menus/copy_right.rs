@@ -8,7 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DaCopyRight};
 use crate::game::layouts::{UirCopyRightPlayer};
-use crate::game::layouts::{UirCopyRightObject};
+use crate::game::layouts::{DaCopyRightC};
 use crate::game::layouts::{UirCopyRightWorld};
 
 
@@ -72,7 +72,7 @@ pub unsafe fn copy_right_execute_state_wait(actor: usize) {
 /// constructor's `this`, restored as `object`, and the class name is unknown.
 pub unsafe fn da_copy_right_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x430) as usize;
-    let object_fields = UirCopyRightObject::at(object);
+    let object_fields = DaCopyRightC::at(object);
     if object == 0 {
         return 0;
     }

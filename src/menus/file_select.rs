@@ -5,10 +5,10 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DFileSelect, FBase};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{DateFile};
 use crate::game::layouts::{FileSelectWindow};
 use crate::game::layouts::{MainGame};
@@ -20,6 +20,7 @@ use crate::game::layouts::{UirFileSelectSlot2};
 use crate::game::layouts::{UirFileSelectSlot4};
 use crate::game::layouts::{UirFileSelectPad};
 use crate::game::layouts::{UirFileSelectInterface};
+use crate::game::layouts::{FileSelectRow4};
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -204,7 +205,7 @@ pub unsafe fn find_free_file_slot_80615b50(screen: usize) -> u32 {
     let file_select = DFileSelect::at(screen);
     let mode = file_select.unk_2a4() as i32;
     if mode < 3 {
-        let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
+        let slot = FileSelectRow4::at(screen + mode as usize * 4).unk_24c() as usize;
         let file_view_2 = DateFile::at(slot);
         if file_view_2.unk_e4a() == 0 {
             return mode as u32;
@@ -581,7 +582,7 @@ pub unsafe fn file_select_initialize_state_button_select_anime_end_wait(screen: 
     let back = file_select.unk_2a8() as i32;
     if back >= 0 {
         if back < 3 {
-            let slot = platform::read_u32(screen + back as usize * 4 + 0x24C) as usize;
+            let slot = FileSelectRow4::at(screen + back as usize * 4).unk_24c() as usize;
             let slot_fields = UirFileSelectSlot2::at(slot);
             slot_fields.set_unk_dd8(4);
         } else {
@@ -602,7 +603,7 @@ pub unsafe fn file_select_initialize_state_button_select_anime_end_wait(screen: 
     }
     let current = file_select.unk_2a4() as i32;
     if current < 3 {
-        let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
+        let slot = FileSelectRow4::at(screen + current as usize * 4).unk_24c() as usize;
         let file_view = DateFile::at(slot);
         file_view.set_unk_dd8(1);
     } else {
@@ -648,7 +649,7 @@ pub unsafe fn file_select_execute_state_button_select_anime_end_wait(screen: usi
     let file_select = DFileSelect::at(screen);
     let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
-        let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
+        let slot = FileSelectRow4::at(screen + mode as usize * 4).unk_24c() as usize;
         let file_view = DateFile::at(slot);
         file_view.unk_e4d() == 0
     } else {
@@ -694,7 +695,7 @@ pub unsafe fn file_select_execute_state_select_wait(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
-    let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
+    let record = FileSelectRow4::at(frame_array + player_index * 4).unk_4() as usize;
     let frame_view = FileSelectFrame::at(record);
     let read_flags = || frame_view.unk_1c();
 
@@ -853,7 +854,7 @@ pub unsafe fn file_select_initialize_state_button_hit_anime_end_wait(screen: usi
     let file_select = DFileSelect::at(screen);
     let mode = file_select.unk_2a4() as i32;
     if mode < 3 {
-        let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
+        let slot = FileSelectRow4::at(screen + mode as usize * 4).unk_24c() as usize;
         let file_view = DateFile::at(slot);
         file_view.set_unk_dd8(2);
     } else if mode == 3 {
@@ -897,7 +898,7 @@ pub unsafe fn file_select_execute_state_button_hit_anime_end_wait(screen: usize)
     let file_select = DFileSelect::at(screen);
     let mode = file_select.unk_2a4() as i32;
     let ready = if mode < 3 {
-        let slot = platform::read_u32(screen + mode as usize * 4 + 0x24C) as usize;
+        let slot = FileSelectRow4::at(screen + mode as usize * 4).unk_24c() as usize;
         let file_view = DateFile::at(slot);
         file_view.unk_e4d() == 0
     } else {
@@ -1052,7 +1053,7 @@ pub unsafe fn file_select_initialize_state_from_copy_or_delete_button_select_ani
     let file_select = DFileSelect::at(screen);
     let previous = file_select.unk_2b0() as i32;
     if previous >= 0 {
-        let slot = platform::read_u32(screen + previous as usize * 4 + 0x24C) as usize;
+        let slot = FileSelectRow4::at(screen + previous as usize * 4).unk_24c() as usize;
         let file_view_2 = DateFile::at(slot);
         file_view_2.set_unk_dd8(4);
         abi_call3!(
@@ -1063,7 +1064,7 @@ pub unsafe fn file_select_initialize_state_from_copy_or_delete_button_select_ani
         );
     }
     let current = file_select.unk_2ac() as i32;
-    let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
+    let slot = FileSelectRow4::at(screen + current as usize * 4).unk_24c() as usize;
     let file_view = DateFile::at(slot);
     file_view.set_unk_dd8(1);
 }
@@ -1100,7 +1101,7 @@ pub unsafe fn file_select_execute_state_from_copy_or_delete_file_select(screen: 
     let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
-    let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
+    let record = FileSelectRow4::at(frame_array + player_index * 4).unk_4() as usize;
     let frame_view = FileSelectFrame::at(record);
     let read_flags = || frame_view.unk_1c();
 
@@ -1298,7 +1299,7 @@ pub unsafe fn file_select_initialize_state_to_copy_button_select_anime_end_wait(
     let file_select = DFileSelect::at(screen);
     let previous = file_select.unk_2bc() as i32;
     if previous >= 0 {
-        let slot = platform::read_u32(screen + previous as usize * 4 + 0x24C) as usize;
+        let slot = FileSelectRow4::at(screen + previous as usize * 4).unk_24c() as usize;
         let file_view_2 = DateFile::at(slot);
         file_view_2.set_unk_dd8(4);
         abi_call3!(
@@ -1309,7 +1310,7 @@ pub unsafe fn file_select_initialize_state_to_copy_button_select_anime_end_wait(
         );
     }
     let current = file_select.unk_2b8() as i32;
-    let slot = platform::read_u32(screen + current as usize * 4 + 0x24C) as usize;
+    let slot = FileSelectRow4::at(screen + current as usize * 4).unk_24c() as usize;
     let file_view = DateFile::at(slot);
     file_view.set_unk_dd8(1);
 }
@@ -1346,7 +1347,7 @@ pub unsafe fn file_select_execute_state_to_copy_file_select(screen: usize) {
     let file_select = DFileSelect::at(screen);
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
-    let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
+    let record = FileSelectRow4::at(frame_array + player_index * 4).unk_4() as usize;
     let frame_view = FileSelectFrame::at(record);
     let flags = frame_view.unk_1c();
 
@@ -2070,7 +2071,7 @@ pub unsafe fn file_select_execute_state_confirmation_window_exit(screen: usize) 
             vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4830));
         } else {
             let index = (file_select.unk_2c8() as i32) as usize;
-            let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
+            let player = FileSelectRow4::at(screen + index * 4).unk_24c() as usize;
             let file_view = DateFile::at(player);
             file_view.set_unk_dd8(4);
             vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4AB0));
@@ -2138,7 +2139,7 @@ pub unsafe fn file_select_execute_state_copy_confirmation_off_button_return(scre
             vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_4430));
         } else {
             let index = (file_select.unk_2b4() as i32) as usize;
-            let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
+            let player = FileSelectRow4::at(screen + index * 4).unk_24c() as usize;
             let file_view = DateFile::at(player);
             file_view.set_unk_dd8(4);
             vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_40B0));
@@ -2437,13 +2438,13 @@ pub unsafe fn file_select_initialize_state_copy_or_delete_end_disp_wait(screen: 
     if (file_select.unk_25c() as i32) == 1 {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || write_file_select_text_80615bd0(screen, 8));
         let index = (file_select.unk_2c8() as i32) as usize;
-        let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
+        let player = FileSelectRow4::at(screen + index * 4).unk_24c() as usize;
         let file_view = DateFile::at(player);
         file_view.set_unk_e4c(1);
     } else {
         crate::platform::in_frame(crate::platform::rel(0x8061_5BD0u32), || write_file_select_text_80615bd0(screen, 6));
         let index = (file_select.unk_2b8() as i32) as usize;
-        let player = platform::read_u32(screen + index * 4 + 0x24C) as usize;
+        let player = FileSelectRow4::at(screen + index * 4).unk_24c() as usize;
         let file_view_2 = DateFile::at(player);
         file_view_2.set_unk_e4c(1);
     }
@@ -2978,7 +2979,7 @@ pub unsafe fn apply_file_select_slot_height_80615a80(this: usize) {
     file_select.set_unk_29c(value);
 
     for index in 0..3usize {
-        let slot = platform::read_u32(this + 0x24C + index * 4) as usize;
+        let slot = FileSelectRow4::at(this + index * 4).unk_24c() as usize;
         let file_view = DateFile::at(slot);
         let mut candidate = platform::read_f32(crate::platform::rel(0x807C_6BE4));
         if abi_call2!(0x800C_9610, slot + 0x74, 5) != 0 {
@@ -2996,7 +2997,7 @@ pub unsafe fn apply_file_select_slot_height_80615a80(this: usize) {
 
     file_select.set_unk_29c(value);
     for index in 0..3usize {
-        let slot = platform::read_u32(this + 0x24C + index * 4) as usize;
+        let slot = FileSelectRow4::at(this + index * 4).unk_24c() as usize;
         let file_view_2 = DateFile::at(slot);
         file_view_2.set_unk_e40(value);
     }

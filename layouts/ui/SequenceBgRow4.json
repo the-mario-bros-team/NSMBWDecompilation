@@ -1,0 +1,14 @@
+{
+  "name": "SequenceBgRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 528,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_210"
+    }
+  ]
+}

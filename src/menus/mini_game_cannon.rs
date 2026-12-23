@@ -5,13 +5,14 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DMiniGameCannon};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{MiniGamePane};
 use crate::game::layouts::{MiniGameCannonRecord};
 use crate::game::layouts::{MiniGameCannonPanel};
+use crate::game::layouts::{MiniGameCannonRow1, MiniGameCannonRow4};
 
 
 /// Constructs a `dMessageWindow_c` screen object in place.
@@ -138,27 +139,27 @@ pub unsafe fn mini_game_cannon_set_player_pane_positions(this: usize) {
     let mut source = 0usize;
     let mut slot = 0usize;
     while slot < 4 {
-        if platform::read_u8(this + slot + 0x2DB) != 0 {
+        if MiniGameCannonRow1::at(this + slot).unk_2db() != 0 {
             let id = platform::read_i32(0x8035_4E60 + slot * 4) as usize;
             let pane_index = abi_call2!(crate::platform::rel(0x8061_EBD0), this, source);
             if pane_index != 0x12 {
                 let panel =
-                    platform::read_u32(this + pane_index as usize * 4 + 0x248) as usize;
+                    MiniGameCannonRow4::at(this + pane_index as usize * 4).unk_248() as usize;
                     let panel_view = MiniGameCannonPanel::at(panel);
-                let holder = platform::read_u32(this + id * 4 + 0x280) as usize;
+                let holder = MiniGameCannonRow4::at(this + id * 4).unk_280() as usize;
                 let holder_view = MiniGamePane::at(holder);
                 source += 1;
                 holder_view.set_unk_2c(LytPane::at(panel as usize).glb_mtx_03());
                 holder_view.set_unk_30(LytPane::at(panel as usize).glb_mtx_13());
                 holder_view.set_unk_34(platform::read_f32(crate::platform::rel(0x807C_6D90)));
                 platform::write_u8(
-                    platform::read_u32(this + id * 4 + 0x2A4) as usize + 0xB8,
+                    MiniGameCannonRow4::at(this + id * 4).unk_2a4() as usize + 0xB8,
                     panel_view.unk_b9(),
                 );
                 holder_view.set_unk_44(LytPane::at(panel as usize).glb_mtx_00());
                 holder_view.set_unk_48(LytPane::at(panel as usize).glb_mtx_11());
                 platform::write_u8(
-                    platform::read_u32(this + id * 4 + 0x290) as usize + 0xB8,
+                    MiniGameCannonRow4::at(this + id * 4).unk_290() as usize + 0xB8,
                     panel_view.unk_b9(),
                 );
             }
@@ -381,14 +382,14 @@ pub unsafe fn mini_game_cannon_initialize_state_result_disp_anime_end_wait(this:
         if platform::read_u8(this + slot as usize + 0x2DB) != 0 {
             abi_call2!(
                 0x800B_4730,
-                platform::read_u32(this + id * 4 + 0x290),
+                MiniGameCannonRow4::at(this + id * 4).unk_290(),
                 id as u32
             );
             abi_call3!(0x800C_92F0, this + DMiniGameCannon::OFFSET_LAYOUT, id as u32 + 3, 0);
-            let pane = platform::read_u32(this + id * 4 + 0x280) as usize;
+            let pane = MiniGameCannonRow4::at(this + id * 4).unk_280() as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
         } else {
-            let pane = platform::read_u32(this + id * 4 + 0x280) as usize;
+            let pane = MiniGameCannonRow4::at(this + id * 4).unk_280() as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         }
         slot += 1;
@@ -821,7 +822,7 @@ pub unsafe fn fn_8061e7b0(this: usize, free: i32) -> usize {
 pub unsafe fn mini_game_cannon_set_all_text(this: usize) {
     let token = call0_ret(0x800C_DC60);
     for index in 0..5usize {
-        if platform::read_u8(this + index + 0x2DB) == 0 {
+        if MiniGameCannonRow1::at(this + index).unk_2db() == 0 {
             continue;
         }
         let record_index = platform::read_u32(0x8035_4E60 + index * 4) as usize;

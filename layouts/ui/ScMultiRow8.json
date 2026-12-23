@@ -1,0 +1,32 @@
+{
+  "name": "ScMultiRow8",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1024,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1025,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_401"
+    },
+    {
+      "offset": 1904,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_770"
+    },
+    {
+      "offset": 1905,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_771"
+    }
+  ]
+}
