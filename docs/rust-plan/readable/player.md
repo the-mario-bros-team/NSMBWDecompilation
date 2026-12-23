@@ -22,6 +22,13 @@ State of the `player` system (`src/player/`, `src/actors/`, `src/game/player.rs`
   (about 530 functions). Fields named `unk_<offset>` still need names.
 - `mario_model.rs` and `toad_model.rs`: docs corrected (`dMarioMdl_c`,
   `dKinopioMdl_c`), head, character and name fields named.
+- `player_base.rs` (`daPlBase_c`): own and other objects go through views,
+  and every function has a one-sentence summary. `+0xDE8` is now `model_mng`
+  (the player's `dPyMdlMng_c`; its `+4` is the `dPyMdlBase_c` model). The wall
+  and floor pointers in `dBc_c` (`+0x58..+0x68`) are read as `dBg_ctr_c`, whose
+  `angle_ptr`, `shape`, `flags` and `owner` offsets match the use.
+- `PlUnk*` and `PlMember80329958` are views for objects whose class is not
+  known; the name carries the global or vtable they were found through.
 
 ## Still raw in those files
 
@@ -30,6 +37,10 @@ Not object fields, meant to stay raw:
 - vtable slots, static tables and records (`W223*`, `REC_*`, `W88_*` blocks,
   the `ac_py_key.rs` key records and frames, stage record tables), and plain
   structs passed by pointer (points, rectangles, vectors).
+- In `player_base.rs` also the speed and jump tables returned by virtual
+  slots (`0x80057650`, `+0x3C0`, `+0x3C4`), the stage records from
+  `0x8008E3D0`, and the `superID` chain (`fn_8005b230`, an object field that
+  still needs a view).
 
 Object fields that still need a view:
 
@@ -45,8 +56,8 @@ Object fields that still need a view:
 
 ## Next
 
-- `src/player/player.rs`, `src/player/player_base.rs`, `src/game/player.rs`
-  (about 1170 functions): field access, mostly on variables other than the
+- `src/player/player.rs` and `src/game/player.rs`
+  (about 880 functions): field access, mostly on variables other than the
   function's own object, so each needs its class traced first.
 - The views listed above.
 
