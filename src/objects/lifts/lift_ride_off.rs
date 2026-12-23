@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftRideOff};
 use crate::game::layouts::{DaLiftRideOffChain, DaLiftRideOffNode, DaLiftRideOffPanel, DaLiftRideOffRecord, DaLiftRideOffSlot};
+use crate::game::layouts::{DaLiftRideOffItem};
 
 
 /// Switches state when a rider joins the chain.
@@ -322,7 +323,7 @@ pub unsafe fn fn_806d5290() -> usize {
 /// high - two literal byte stores.
 pub unsafe fn fn_806d53f0(record: usize) {
     platform::write_u8(record, 0xFF);
-    platform::write_u8(record + 1, 0xFF);
+    DaLiftRideOffRecord::at(record).set_unk_1(0xFF);
 }
 
 /// Arms one digit record with a target index.
@@ -349,8 +350,8 @@ pub unsafe fn fn_806d53f0(record: usize) {
 /// high - three literal byte stores.
 pub unsafe fn fn_806d5400(record: usize, index: u8) {
     platform::write_u8(record, index);
-    platform::write_u8(record + 1, index);
-    platform::write_u8(record + 2, 0);
+    DaLiftRideOffRecord::at(record).set_unk_1(index);
+    DaLiftRideOffRecord::at(record).set_unk_2(0);
 }
 
 /// Tests whether a digit record still has a valid current index.
@@ -381,7 +382,7 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
     }
     // observed 0x806D543C: `rlwinm r3,r0,1,31,31` returns 1 when record[1] < 8
     // (sign bit rotated into bit 0), not 0xFFFF_FFFF.
-    (((platform::read_u8(record + 1) as i32 - 8) as u32) >> 31)
+    (((DaLiftRideOffRecord::at(record).unk_1() as i32 - 8) as u32) >> 31)
 }
 
 /// Advances one digit record by one frame.
@@ -412,9 +413,9 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
 /// [`fn_806d5420`] call omits its argument in the export.
 pub unsafe fn fn_806d5450(record: usize, panels: usize) {
     if fn_806d5420(record) != 0 {
-        if platform::read_u8(record + 2) == 0 {
+        if DaLiftRideOffRecord::at(record).unk_2() == 0 {
             let current = platform::read_u8(record) as usize;
-            let previous = platform::read_u8(record + 1) as usize;
+            let previous = DaLiftRideOffRecord::at(record).unk_1() as usize;
             let step = platform::read_f32(crate::platform::rel(0x807C_B684));
             if current == previous {
                 call_f32_u32(0x800D_81D0, step, (panels + current * 0x58) as u32);
@@ -429,12 +430,12 @@ pub unsafe fn fn_806d5450(record: usize, panels: usize) {
             if platform::read_u8(record) < 8 {
                 platform::write_u8(record, platform::read_u8(record) + 1);
             }
-            if platform::read_u8(record + 1) < 8 {
-                platform::write_u8(record + 1, platform::read_u8(record + 1) - 1);
+            if DaLiftRideOffRecord::at(record).unk_1() < 8 {
+                DaLiftRideOffRecord::at(record).set_unk_1(DaLiftRideOffRecord::at(record).unk_1() - 1);
             }
-            platform::write_u8(record + 2, 4);
+            DaLiftRideOffRecord::at(record).set_unk_2(4);
         }
-        platform::write_u8(record + 2, platform::read_u8(record + 2) - 1);
+        DaLiftRideOffRecord::at(record).set_unk_2(DaLiftRideOffRecord::at(record).unk_2() - 1);
     }
 }
 
@@ -1193,10 +1194,10 @@ pub unsafe fn fn_806d6890(actor: usize) -> u32 {
     loop {
         let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
         while node != 0 {
-            if platform::read_u32(node + 4) != 0 {
+            if DaLiftRideOffNode::at(node).unk_4() != 0 {
                 return 1;
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaLiftRideOffNode::at(node).unk_c() as usize;
         }
         record += 0x5C;
         if record >= actor + DaLiftRideOff::OFFSET_UNK_EF0 {
@@ -1366,12 +1367,12 @@ pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
             count = abi_call5!(
                 crate::platform::rel(0x806D_6950),
                 actor,
-                platform::read_u32(node + 4),
+                DaLiftRideOffNode::at(node).unk_4(),
                 weight.as_mut_ptr() as u32,
                 ids.as_mut_ptr() as u32,
                 count
             );
-            node = platform::read_u32(node + 0x0C) as usize;
+            node = DaLiftRideOffNode::at(node).unk_c() as usize;
         }
         record += 0x5C;
         if record >= end {
@@ -1893,12 +1894,12 @@ pub unsafe fn fn_806d6950(
         while item != 0 {
             count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(
                 root,
-                platform::read_u32(item + 4) as usize,
+                DaLiftRideOffItem::at(item).unk_4() as usize,
                 weight,
                 ids,
                 count,
             ));
-            item = platform::read_u32(item + 0x6C) as usize;
+            item = DaLiftRideOffItem::at(item).unk_6c() as usize;
         }
     }
 
@@ -2046,7 +2047,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
     while record < this + DaLiftRideOff::OFFSET_UNK_EF0 {
         let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
         while node != 0 {
-            let actor = platform::read_u32(node + 4) as usize;
+            let actor = DaLiftRideOffNode::at(node).unk_4() as usize;
             let class = DActor::at(actor).kind();
             let mut target = 0usize;
             if class == 1 || class == 2 {
@@ -2089,7 +2090,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
                     }
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = DaLiftRideOffNode::at(node).unk_c() as usize;
         }
         record += 0x5C;
     }
