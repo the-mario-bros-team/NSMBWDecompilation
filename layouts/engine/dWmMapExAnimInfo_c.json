@@ -1,0 +1,50 @@
+{
+  "name": "dWmMapExAnimInfo_c",
+  "base": null,
+  "size": 148,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 76,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_80"
+    },
+    {
+      "offset": 140,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8c"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90"
+    }
+  ]
+}
