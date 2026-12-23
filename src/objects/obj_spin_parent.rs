@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaObjSpinParent};
 use crate::game::layouts::{DaObjSpinParentActor};
+use crate::game::layouts::{DaObjSpinParentChild, DaObjSpinParentThis};
 
 
 /// Loads `g3d/bolt.brres` and its single pane.
@@ -105,11 +106,11 @@ pub unsafe fn fn_8071c0d0(actor: usize) {
 /// high - the guard, both constants and the call are literal; the register
 /// carrying `channel` is forwarded untouched (`r5` is not read by the callee).
 pub unsafe fn fn_8071bf20(this: usize, channel: u32) {
-    if platform::read_u8(this + 2) == 0 {
+    if DaObjSpinParentThis::at(this).unk_2() == 0 {
         // unknown: 0x800B3600 takes (channel, sound id); it reads engine state
         // through r13 and has no REL-visible contract.
         abi_call2!(0x800B_3600, channel, 10);
-        platform::write_u8(this + 2, 1);
+        DaObjSpinParentThis::at(this).set_unk_2(1);
     }
 }
 
@@ -142,10 +143,10 @@ pub unsafe fn fn_8071bf20(this: usize, channel: u32) {
 /// high - the guard, the two constants and the call are literal; `r5` is
 /// forwarded untouched, which is why the third parameter is explicit.
 pub unsafe fn fn_8071bf70(this: usize, channel: u32, arg3: u32) {
-    if platform::read_u8(this + 2) != 0 {
+    if DaObjSpinParentThis::at(this).unk_2() != 0 {
         // unknown: 0x800B3750 forwards (channel, id, arg3) to 0x80157220.
         abi_call3!(0x800B_3750, channel, 10, arg3);
-        platform::write_u8(this + 2, 0);
+        DaObjSpinParentThis::at(this).set_unk_2(0);
     }
 }
 
@@ -206,11 +207,11 @@ pub unsafe fn fn_8071bfc0(this: usize) {
 /// high - every branch is transcribed from the `bc` pairs, and both `!= 0`
 /// latches are the stream's `neg`/`or`/`rlwinm` byte trick.
 pub unsafe fn fn_8071bfe0(this: usize, channel: u32, enable: u32, gate: u32) {
-    if platform::read_u8(this + 3) < 2 {
+    if DaObjSpinParentThis::at(this).unk_3() < 2 {
         let mut attempt = true;
-        if gate != 0 && platform::read_u8(this + 1) == 0 {
-            let step = platform::read_u8(this + 3).wrapping_add(1);
-            platform::write_u8(this + 3, step);
+        if gate != 0 && DaObjSpinParentThis::at(this).unk_1() == 0 {
+            let step = DaObjSpinParentThis::at(this).unk_3().wrapping_add(1);
+            DaObjSpinParentThis::at(this).set_unk_3(step);
             attempt = step < 2;
         }
 
@@ -223,11 +224,11 @@ pub unsafe fn fn_8071bfe0(this: usize, channel: u32, enable: u32, gate: u32) {
                 crate::platform::in_frame(crate::platform::rel(0x8071_BF20u32), || fn_8071bf20(this, channel));
             }
             platform::write_u8(this, (enable != 0) as u8);
-            platform::write_u8(this + 1, (gate != 0) as u8);
+            DaObjSpinParentThis::at(this).set_unk_1((gate != 0) as u8);
         } else {
             // unknown: 0x800B3720 is the cancel entry point of the same engine.
             abi_call3!(0x800B_3720, channel, 10, 0);
-            platform::write_u8(this + 2, 0);
+            DaObjSpinParentThis::at(this).set_unk_2(0);
         }
     }
 }
@@ -438,7 +439,7 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
     let mut child = DaObjSpinParent::at(this).unk_3d0() as usize;
 
     while child != 0 {
-        let actor = platform::read_u32(child + 4) as usize;
+        let actor = DaObjSpinParentChild::at(child).unk_4() as usize;
         if DActor::at(actor).kind() == 1 {
             let tag_pointer = actor_method0(actor, 0x6C) as usize;
             let tag = platform::read_u8(tag_pointer) as i8 as i32;
@@ -467,7 +468,7 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
                 }
             }
         }
-        child = platform::read_u32(child + 0xC) as usize;
+        child = DaObjSpinParentChild::at(child).unk_c() as usize;
     }
 
     platform::write_u16(out, best as u16);
