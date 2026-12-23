@@ -122,30 +122,13 @@
 //! | `0x802BA710` | 236 B | [`mount_stream_switch`] | thread-switch heap juggling |
 //! | `0x802BA800` | 92 B | [`mount_stream_init_queue`] | message ring + list publish |
 //!
-//! ## Stream/frame-heap wrapper family (wave 39)
+//! ## Heaps: `mHeap`, `mAllocator_c`, `mHeapAllocator_c`
 //!
-//! Wave 38 published the heaps themselves; this pass adds the per-object
-//! wrappers that put a frame heap around one allocation. A single stream
-//! object (constructed over the EGG stream base) is published in
-//! `r13 - 0x5298`, and the heap-view family attaches an EGG heap at `+0x14`
-//! with the heap's `+0x0C`/`+0x10`/`+0x1C` slots driving the kind test,
-//! attach and detach.
-//!
-//! | address | size | Rust | plain-English role |
-//! |---|---|---|---|
-//! | `0x8016A480` | 72 B | [`fn_8016a480`] | construct stream base + publish singleton |
-//! | `0x8016A5D0` | 8 B | [`fn_8016a5d0`] | read the singleton |
-//! | `0x8016A5E0` | 76 B | [`fn_8016a5e0`] | LZ-view init with the singleton |
-//! | `0x8016A630` | 88 B | [`fn_8016a630`] | LZ-view deleting destructor |
-//! | `0x8016A690` | 80 B | [`fn_8016a690`] | attach a heap to the view |
-//! | `0x8016A700` | 56 B | [`fn_8016a700`] | allocate + construct the singleton |
-//! | `0x8016A740` | 60 B | [`fn_8016a740`] | alternate view constructor |
-//! | `0x8016A780` | 108 B | [`fn_8016a780`] | alternate view deleter |
-//! | `0x8016A7F0` | 132 B | [`fn_8016a7f0`] | create frame heap + attach |
-//! | `0x8016A880` | 92 B | [`fn_8016a880`] | detach heap back to the singleton |
-//! | `0x8016A8E0` | 116 B | [`fn_8016a8e0`] | adjust frame heap + report size |
-//! | `0x8016A960` | 76 B | [`fn_8016a960`] | open frame heap + save current |
-//! | `0x8016A9B0` | 100 B | [`fn_8016a9b0`] | restore heap + adjust |
+//! The "Heaps" section below is the place to start: the `mHeap` creators
+//! (`0x8016E500..0x8016EB50`) and the allocator family
+//! (`0x8016A480..0x8016A9B0`), with fields viewed through
+//! [`crate::game::layouts::EGGHeap`] and
+//! [`crate::game::layouts::MAllocator`].
 //!
 //! ## Sound-bank tables and element accessors (wave 40)
 //!
@@ -798,6 +781,7 @@
 
 use crate::boot::entry::SDA2_BASE;
 use crate::engine::startup::SDA_BASE;
+use crate::game::layouts::{EGGHeap, MAllocator};
 use crate::game::bases::{interface_call_desc, interface_call_desc2, Descriptor};
 use crate::platform;
 use crate::resource::archive;
@@ -4127,9 +4111,6 @@ const G_MOUNT_STREAM_LIST: usize = 0x8042_38A8;
 /// `r13 - 0x4840`: previous thread-switch callback saved by
 /// [`mount_stream_list_init`].
 const G_MOUNT_SWITCH_CALLBACK: usize = SDA_BASE - 0x4840;
-/// `r13 - 0x4870` -> `0x8042A2C0`: archive heap used by the current thread
-/// (same SDA word as `G_ARC_HEAP_CURRENT` in [`crate::resource::archive`]).
-const G_ARC_HEAP_CURRENT: usize = SDA_BASE - 0x4870;
 /// Stream field: cached archive-heap override.
 const STREAM_HEAP_OVERRIDE: usize = 0x40;
 /// Stream field: `OSThread *`.
@@ -4313,7 +4294,7 @@ pub unsafe fn mount_stream_base_init(
     let heap = if default_heap != 0 {
         default_heap
     } else {
-        platform::read_u32(G_ARC_HEAP_CURRENT) as usize
+        platform::read_u32(G_CURRENT_HEAP) as usize
     };
     platform::write_u32(this + 0x04, heap as u32);
     let aligned_stack = stack_size & 0xFFFF_FFE0;
@@ -4537,7 +4518,7 @@ pub unsafe fn mount_stream_apply_heap(this: usize, heap: usize) {
             if cached == 0 {
                 platform::write_u32(
                     this + STREAM_HEAP_OVERRIDE,
-                    platform::read_u32(G_ARC_HEAP_CURRENT),
+                    platform::read_u32(G_CURRENT_HEAP),
                 );
             }
             archive::arc_heap_store_current(heap);
@@ -4593,7 +4574,7 @@ pub unsafe fn mount_stream_switch(outgoing: u32, incoming: u32) {
         platform::call1(resume as usize, previous_stream as u32);
         let cached = platform::read_u32(previous_stream + STREAM_HEAP_OVERRIDE) as usize;
         if cached != 0 {
-            let current = platform::read_u32(G_ARC_HEAP_CURRENT);
+            let current = platform::read_u32(G_CURRENT_HEAP);
             archive::arc_heap_store_current(cached);
             platform::write_u32(previous_stream + STREAM_HEAP_OVERRIDE, current);
         }
@@ -4602,7 +4583,7 @@ pub unsafe fn mount_stream_switch(outgoing: u32, incoming: u32) {
     if next_stream != 0 {
         let cached = platform::read_u32(next_stream + STREAM_HEAP_OVERRIDE) as usize;
         if cached != 0 {
-            let current = platform::read_u32(G_ARC_HEAP_CURRENT);
+            let current = platform::read_u32(G_CURRENT_HEAP);
             archive::arc_heap_store_current(cached);
             platform::write_u32(next_stream + STREAM_HEAP_OVERRIDE, current);
         }
@@ -4653,786 +4634,622 @@ pub unsafe fn mount_stream_init_queue(this: usize, ring_count: u32) {
 }
 
 // ===========================================================================
-// Mount/archive heap layer (frame-heap save/restore, game-heap table,
-// mount heap slots): 0x8016E740..0x8016EB50
+// Heaps: the `mHeap` creators and the `mAllocator_c` family
+// (0x8016A480..0x8016A9B0 and 0x8016E500..0x8016EB50)
 //
-// This is the heap machinery every registry mount runs inside of. A *frame
-// heap* wraps the archive work: [`fn_8016e9b0`] builds one around the current
-// allocation and [`fn_8016e9f0`] publishes the three indexed game heaps into
-// the table `dres` indices read through [`G_GAME_HEAP_DEFAULT`]. Three named
-// slots (`r13 - 0x522C/0x5230/0x5234`) and the mount DVD-heap slot
-// [`G_MOUNT_DVD_HEAP`]) hold the remaining process-wide heaps. The two big
-// `@0x8016E500`/`@0x8016E630` and `@0x8016E7F0` routines are the
-// "allocate inside the current EGG heap" constructors `info_c`'s data heap is
-// built with; `E9B0` is a thin wrapper over `E630`.
+// Start here. `mHeap` is the game's thin layer over the EGG heap classes.
+// Every creator takes `(size, parent, name, align, opt)`: it carves a block
+// out of the parent heap (`parent == 0` means the current heap, `size == -1`
+// means all of the parent's free space), builds a child heap inside it and
+// names it. The game's long-lived heaps are published in the slots below.
+//
+// An `mAllocator_c` is the game's `EGG::Allocator`: a small object that hands
+// out memory from whichever heap is attached to it. While nothing is attached
+// it points at a dummy heap. `mHeapAllocator_c` adds "make my own frame heap,
+// fill it, shrink it to fit".
 // ===========================================================================
 
-/// `r13 - 0x5238`: single save word for the current heap across a frame-heap
-/// wrap/save/restore cycle. Written by [`fn_8016e970`], read by
-/// [`fn_8016e980`].
-const G_FRAME_HEAP_SAVE: usize = SDA_BASE - 0x5238;
-/// `r13 - 0x522C`: named heap slot published by [`fn_8016eb20`].
-const G_HEAP_SLOT_522C: usize = SDA_BASE - 0x522C;
-/// `r13 - 0x5230`: named heap slot published by [`fn_8016eaf0`].
-const G_HEAP_SLOT_5230: usize = SDA_BASE - 0x5230;
-/// `r13 - 0x5234`: named heap slot published by [`fn_8016eac0`].
-const G_HEAP_SLOT_5234: usize = SDA_BASE - 0x5234;
-/// `r13 - 0x61F0` byte: which entry of the game-heap table is the "current"
-/// heap; compared against the index in [`fn_8016e9f0`].
-const G_GAME_HEAP_CURRENT_INDEX: usize = SDA_BASE - 0x61F0;
-/// `0x802F5A40`: three-word table of heap-descriptor addresses indexed by the
-/// [`fn_8016e9f0`] index (`&DAT_802f5a40 + index * 4`).
-const GAME_HEAP_DESCRIPTORS: usize = 0x802F_5A40;
+// EGG::Heap virtual slots (byte offsets into the heap's vtable).
+const HEAP_VT_GET_HEAP_KIND: usize = 0x0C;
+const HEAP_VT_INIT_ALLOCATOR: usize = 0x10;
+const HEAP_VT_ALLOC: usize = 0x14;
+const HEAP_VT_FREE: usize = 0x18;
+const HEAP_VT_DESTROY: usize = 0x1C;
+const HEAP_VT_GET_ALLOCATABLE_SIZE: usize = 0x28;
+/// `getHeapKind` answer for a frame heap.
+const HEAP_KIND_FRAME: u32 = 2;
+/// Smallest alignment the `mHeap` creators ask for.
+const HEAP_MIN_ALIGN: u32 = 0x20;
 
-/// `0x802B9360` - EGG allocator variant used by [`fn_8016e500`]:
-/// `(buffer, heap_base, flags) -> object`.
-const FN_EGG_ALLOC_A: usize = 0x802B_9360;
-/// `0x802B9840` - EGG allocator variant used by [`fn_8016e630`].
-const FN_EGG_ALLOC_B: usize = 0x802B_9840;
-/// `0x802B9B80` - EGG allocator used by the read-path constructor
-/// [`fn_8016e7f0`].
-const FN_EGG_ALLOC_C: usize = 0x802B_9B80;
-/// `0x8016E8E0` - 4-byte thunk to `0x802B9DF0` used by [`fn_8016e7f0`] to get
-/// the raw allocation buffer.
-const FN_EGG_ALLOC_BUF_THUNK: usize = 0x8016_E8E0;
-/// `0x802B9170` - restore the saved current heap (called through the
-/// `0x8016E4F0` thunk by [`fn_8016e980`]).
-const FN_EGG_HEAP_RESTORE: usize = 0x802B_9170;
-/// `0x802BA2B0` - allocate the mount DVD-heap object used by
-/// [`fn_8016eb50`] (no arguments; its result seeds `0x802BA000`).
-const FN_DVD_HEAP_ALLOC: usize = 0x802B_A2B0;
-/// `0x802BA000` - construct the mount DVD-heap object on an allocation:
-/// `(allocation, arg)`.
-const FN_DVD_HEAP_CONSTRUCT: usize = 0x802B_A000;
+/// `r13 - 0x4870`: `EGG::Heap::sCurrentHeap`.
+const G_CURRENT_HEAP: usize = SDA_BASE - 0x4870;
+/// `r13 - 0x5238`: the heap to go back to after [`fn_8016e9b0`] or
+/// [`fn_8016e970`].
+const G_SAVED_CURRENT_HEAP: usize = SDA_BASE - 0x5238;
+/// `r13 - 0x5234`: the archive heap.
+const G_ARCHIVE_HEAP: usize = SDA_BASE - 0x5234;
+/// `r13 - 0x5230`: the command heap.
+const G_COMMAND_HEAP: usize = SDA_BASE - 0x5230;
+/// `r13 - 0x522C`: the dynamic-link (REL) heap.
+const G_DYLINK_HEAP: usize = SDA_BASE - 0x522C;
+/// `r13 - 0x61F0` byte: which game heap slot 0 mirrors.
+const G_DEFAULT_GAME_HEAP_INDEX: usize = SDA_BASE - 0x61F0;
+/// `0x802F5A40`: name strings of the game heaps, indexed like the heap table
+/// at [`G_GAME_HEAP_DEFAULT`].
+const GAME_HEAP_NAMES: usize = 0x802F_5A40;
+/// Name strings of the three single-purpose heaps.
+const ARCHIVE_HEAP_NAME: u32 = 0x8032_9B58;
+const COMMAND_HEAP_NAME: u32 = 0x8032_9B90;
+const DYLINK_HEAP_NAME: u32 = 0x8032_9BC0;
+const ASSERT_HEAP_NAME: u32 = 0x8032_9BF0;
 
-/// Allocates inside the current EGG heap and seeds the object override word.
-///
-/// The raw 64-bit result of the register-save stub `0x802DCD70` supplies two
-/// values: the high word selects the alignment path (`-1` means "use the
-/// heap's own vtable `+0x28` allocator", otherwise the `0x88`-biased cursor
-/// from the already-translated [`crate::ui::lyt::fn_8016e610`]) and the low
-/// word is the heap, falling back to [`G_ARC_HEAP_CURRENT`] when zero. The
-/// size is clamped to `0x20` minimum. The created object is stored through
-/// the heap's `+0x14` factory slot, optionally receiving the caller's
-/// `user_param` at `+0x34`.
-///
-/// # Original
-/// - Ghidra: `FUN_8016e500` at `0x8016E500` (268 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e500_FUN_8016e500.c`
-/// - Removed: the modelled `0x802DCDBC` publish call at the tail. `0x802DCDBC`
-///   is the `_restgpr0_26` epilogue fragment (`lwz r26..r31` then return), not
-///   a function; the matching `0x802DCD70` prologue fragment is already
-///   spelled out as the `base`/`heap` parameters.
-/// - observed: `uVar6 = FUN_802dcd70(); iVar2 = (int)((ulonglong)uVar6 >> 0x20);
-///   piVar4 = (int *)uVar6; if (piVar4 == 0) { piVar4 = *(r13 - 0x4870); }
-///   ... uVar1 = (iVar2 == -1) ? (**(piVar4 + 0x28))(piVar4,param_4)
-///   : FUN_8016e610(iVar2,param_4); iVar2 = (**(piVar4 + 0x14))(piVar4,uVar1,param_4);
-///   ... if (iVar5 == 0) (**(piVar4 + 0x18))(piVar4,iVar2);
-///   else if (param_3 != 0) *(int *)(iVar5 + 0x34) = param_3;
-///   FUN_802dcdbc(iVar5);`
-///
-/// # Arguments
-/// - `base`: alignment base (the dropped `r3` word). `-1` means "let the
-///   heap's own `+0x28` allocator pick the buffer"; any other value is handed
-///   to [`crate::ui::lyt::fn_8016e610`].
-/// - `heap`: EGG heap (the dropped `r4` word), or 0 for the current heap
-///   [`G_ARC_HEAP_CURRENT`].
-/// - `user_param`: value stored at the created object's `+0x34`, or 0.
-/// - `size`: allocation size; clamped to `0x20` when below.
-/// - `flags`: flag word masked by [`crate::ui::lyt::fn_8016e4b0`].
-///
-/// # Side effects
-/// Allocates inside the current EGG heap and may write `+0x34` of the new
-/// object.
-///
-/// # Safety
-/// The heap must be live; `size` is not range-checked.
-///
-/// # Confidence
-/// medium - the branch, clamp and all stores are literal; the meaning of the
-/// two register-pair words and the `+0x28`/`+0x14`/`+0x18` vtable slots is
-/// inferred from the allocator family around `0x802B9360`.
-/// `// observed:` `uVar6 = FUN_802dcd70()` re-reads the dropped `r3:r4` (the
-/// arguments above), so it is spelled out as two parameters instead of a
-/// `call_u64`.
-pub unsafe fn fn_8016e500(
-    base: i32,
-    heap: usize,
-    user_param: u32,
-    size: u32,
-    flags: u32,
-) -> u32 {
-    let mut heap = heap;
-    let mut size = size;
-    if heap == 0 {
-        heap = platform::read_u32(G_ARC_HEAP_CURRENT) as usize;
-    }
-    if size < 0x20 {
-        size = 0x20;
-    }
-    // observed: `iVar2 == -1` selects the vtable allocator slot.
-    let base_ptr = if base == -1 {
-        let vtable = platform::read_u32(heap) as usize;
-        platform::call2(platform::read_u32(vtable + 0x28) as usize, heap as u32, size)
-    } else {
-        crate::ui::lyt::fn_8016e610(base, size as i32) as u32
-    };
-    // observed: create through the heap `+0x14` factory slot.
+/// `EGG::ExpHeap::create(block, size, opt)`.
+const EGG_EXP_HEAP_CREATE: usize = 0x802B_9360;
+/// `EGG::FrmHeap::create(block, size, opt)`.
+const EGG_FRM_HEAP_CREATE: usize = 0x802B_9840;
+/// `EGG::UnitHeap::create(block, size, unit_size, align, opt)`.
+const EGG_UNIT_HEAP_CREATE: usize = 0x802B_9B80;
+/// `EGG::Heap::becomeCurrentHeap(heap)`, returns the previous current heap.
+const EGG_BECOME_CURRENT_HEAP: usize = 0x802B_9170;
+/// `EGG::AssertHeap::create(parent)`; the two calls below build it.
+const EGG_ASSERT_HEAP_ALLOC: usize = 0x802B_A2B0;
+const EGG_ASSERT_HEAP_CONSTRUCT: usize = 0x802B_A000;
+/// `mHeap::untHeapCost`, the thunk [`fn_8016e7f0`] calls in the game.
+const UNT_HEAP_COST: usize = 0x8016_E8E0;
+
+/// Address of `heap`'s virtual function in vtable slot `slot`.
+#[inline]
+unsafe fn heap_method(heap: usize, slot: usize) -> usize {
     let vtable = platform::read_u32(heap) as usize;
-    let object = platform::call3(
-        platform::read_u32(vtable + 0x14) as usize,
-        heap as u32,
-        base_ptr,
-        size,
-    );
-    let mut result = 0u32;
-    if object != 0 {
-        let filtered = crate::ui::lyt::fn_8016e4b0(flags);
-        result = platform::call3(FN_EGG_ALLOC_A, object, base_ptr, filtered as u32);
-        if result == 0 {
-            platform::call2(
-                platform::read_u32(vtable + 0x18) as usize,
-                heap as u32,
-                object,
-            );
-        } else if user_param != 0 {
-            platform::write_u32(result as usize + 0x34, user_param);
-        }
-    }
-    result
+    platform::read_u32(vtable + slot) as usize
 }
 
-/// Allocates inside the current EGG heap (`0x802B9840` variant).
-///
-/// Same register-pair / clamp / factory skeleton as [`fn_8016e500`], but the
-/// alignment cursor comes from the `0x80`-biased helper
-/// [`crate::ui::lyt::fn_8016e7d0`] instead of `fn_8016e610`, and the object
-/// is created through `0x802B9840`.
-///
-/// # Original
-/// - Ghidra: `FUN_8016e630` at `0x8016E630` (268 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e630_FUN_8016e630.c`
-/// - Removed: the modelled `0x802DCDBC` publish call at the tail; it is the
-///   `_restgpr0_26` epilogue fragment, not a function (see [`fn_8016e500`]).
-/// - observed: identical to `0x8016E500` except `FUN_8016e7d0(iVar2,param_4)`
-///   and `FUN_802b9840(iVar2,uVar1,uVar3)`.
-///
-/// # Arguments
-/// - `base`: alignment base (the dropped `r3` word); see [`fn_8016e500`].
-/// - `heap`: EGG heap (the dropped `r4` word), or 0 for the current heap.
-/// - `user_param`: value stored at the created object's `+0x34`, or 0.
-/// - `size`: allocation size; clamped to `0x20` when below.
-/// - `flags`: flag word filtered by [`crate::ui::lyt::fn_8016e4b0`].
-///
-/// # Side effects
-/// Allocates inside the current EGG heap and may write the `+0x34` word.
-///
-/// # Safety
-/// Same as [`fn_8016e500`].
-///
-/// # Confidence
-/// medium - identical skeleton to `fn_8016e500`; only the two callees differ.
-pub unsafe fn fn_8016e630(
-    base: i32,
-    heap: usize,
-    user_param: u32,
-    size: u32,
-    flags: u32,
+/// Shared body of `mHeap::createExpHeap` and `mHeap::createFrmHeap`: they
+/// differ only in the header cost added to `size` and in the EGG create call.
+unsafe fn create_child_heap(
+    size: i32,
+    parent: usize,
+    name: u32,
+    align: u32,
+    opt: u32,
+    block_cost: unsafe fn(i32, i32) -> i32,
+    egg_create: usize,
 ) -> u32 {
-    let mut heap = heap;
-    let mut size = size;
-    if heap == 0 {
-        heap = platform::read_u32(G_ARC_HEAP_CURRENT) as usize;
-    }
-    if size < 0x20 {
-        size = 0x20;
-    }
-    let vtable = platform::read_u32(heap) as usize;
-    let base_ptr = if base == -1 {
-        platform::call2(platform::read_u32(vtable + 0x28) as usize, heap as u32, size)
+    let parent = if parent == 0 {
+        platform::read_u32(G_CURRENT_HEAP) as usize
     } else {
-        crate::ui::lyt::fn_8016e7d0(base, size as i32) as u32
+        parent
     };
-    let object = platform::call3(
-        platform::read_u32(vtable + 0x14) as usize,
-        heap as u32,
-        base_ptr,
-        size,
+    let align = align.max(HEAP_MIN_ALIGN);
+    let block_size = if size == -1 {
+        platform::call2(
+            heap_method(parent, HEAP_VT_GET_ALLOCATABLE_SIZE),
+            parent as u32,
+            align,
+        )
+    } else {
+        block_cost(size, align as i32) as u32
+    };
+    let block = platform::call3(
+        heap_method(parent, HEAP_VT_ALLOC),
+        parent as u32,
+        block_size,
+        align,
     );
-    let mut result = 0u32;
-    if object != 0 {
-        let filtered = crate::ui::lyt::fn_8016e4b0(flags);
-        result = platform::call3(FN_EGG_ALLOC_B, object, base_ptr, filtered as u32);
-        if result == 0 {
-            platform::call2(
-                platform::read_u32(vtable + 0x18) as usize,
-                heap as u32,
-                object,
-            );
-        } else if user_param != 0 {
-            platform::write_u32(result as usize + 0x34, user_param);
+    let mut heap = 0u32;
+    if block != 0 {
+        let egg_opt = crate::ui::lyt::fn_8016e4b0(opt);
+        heap = platform::call3(egg_create, block, block_size, egg_opt as u32);
+        if heap == 0 {
+            platform::call2(heap_method(parent, HEAP_VT_FREE), parent as u32, block);
+        } else if name != 0 {
+            EGGHeap::at(heap as usize).set_name(name);
         }
     }
-    result
+    heap
 }
 
-/// Read-path equivalent of [`fn_8016e630`]'s allocation.
-///
-/// The allocation buffer comes from the `0x8016E8E0` thunk (`0x802B9DF0`)
-/// rather than the heap vtable `+0x28`, the register-pair stub is `0x802DCD68`,
-/// and the object is created through `0x802B9B80`.
+/// `mHeap::createExpHeap`: makes a named expandable heap inside `parent`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e7f0` at `0x8016E7F0` (240 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e7f0_FUN_8016e7f0.c`
-/// - Removed: the modelled `0x802DCDB4` publish call at the tail. It is the
-///   `_restgpr0_24` epilogue fragment (`lwz r24..r31` then return); the
-///   `0x802DCD68` prologue fragment is the `base`/`heap_arg` parameter pair.
-/// - observed: `uVar6 = FUN_802dcd68(); uVar1 = high;
-///   if (param_3 == 0) param_3 = *(r13 - 0x4870); ...
-///   uVar2 = thunk_FUN_802b9df0(uVar1,(int)uVar6,param_5);
-///   ... iVar3 = (**(param_3 + 0x14))(param_3,uVar2,param_5);
-///   iVar5 = FUN_802b9b80(iVar3,uVar2,uVar1,param_5,uVar4);
-///   if (iVar5 == 0) (**(param_3 + 0x18))(param_3,iVar3);
-///   else if (param_4 != 0) *(int *)(iVar5 + 0x34) = param_4;
-///   FUN_802dcdb4(iVar5);`
+/// - `0x8016E500`, 268 bytes. The `bl 0x802DCD70` / `0x802DCDBC` pair around
+///   the body is the register save/restore stub.
 ///
 /// # Arguments
-/// - `base`: alignment base (the dropped `r3` word; also fed to the buffer
-///   thunk and to `0x802B9B80` as `uVar1`).
-/// - `heap_arg`: second dropped word (the thunk's second word).
-/// - `heap`: EGG heap, or 0 to use the current heap [`G_ARC_HEAP_CURRENT`].
-/// - `user_param`: value stored at the created object's `+0x34`, or 0.
-/// - `size`: allocation size; clamped to `0x20` when below.
-/// - `flags`: flag word filtered by [`crate::ui::lyt::fn_8016e4b0`].
+/// - `size`: usable bytes wanted, or `-1` for all of the parent's free space.
+/// - `parent`: `EGG::Heap *`, or 0 for the current heap.
+/// - `name`: `const char *` stored in the new heap, or 0.
+/// - `align`: raised to `0x20` if smaller.
+/// - `opt`: `mHeap::AllocOptBit_t`, converted by `mHeap::GetOptFlag`.
+///
+/// # Returns
+/// The new `EGG::ExpHeap *`, or 0.
 ///
 /// # Side effects
-/// Advances through the read allocator; writes `+0x34` on success.
+/// Allocates a block from `parent` (freed again if the create fails) and
+/// writes the new heap's name.
 ///
 /// # Safety
-/// Same heap requirements as [`fn_8016e500`].
+/// `parent` (or the current heap) must be a live EGG heap.
 ///
 /// # Confidence
-/// medium - the `(buffer, object, size)` shape and all branches are literal;
-/// the thunk at `0x8016E8E0` keeps its address for the inferred role.
-/// `// observed:` the register-pair stub `0x802DCD68` re-reads `r3:r4` (the
-/// arguments above).
+/// high - signature from the symbol map, every branch and call from the
+/// listing.
+pub unsafe fn fn_8016e500(size: i32, parent: usize, name: u32, align: u32, opt: u32) -> u32 {
+    create_child_heap(
+        size,
+        parent,
+        name,
+        align,
+        opt,
+        crate::ui::lyt::fn_8016e610, // mHeap::expHeapCost
+        EGG_EXP_HEAP_CREATE,
+    )
+}
+
+/// `mHeap::createFrmHeap`: makes a named frame heap inside `parent`.
+///
+/// # Original
+/// - `0x8016E630`, 268 bytes.
+///
+/// # Arguments
+/// - See [`fn_8016e500`].
+///
+/// # Returns
+/// The new `EGG::FrmHeap *`, or 0.
+///
+/// # Side effects
+/// As [`fn_8016e500`].
+///
+/// # Safety
+/// As [`fn_8016e500`].
+///
+/// # Confidence
+/// high - same skeleton as `createExpHeap` with `frmHeapCost` and
+/// `FrmHeap::create`.
+pub unsafe fn fn_8016e630(size: i32, parent: usize, name: u32, align: u32, opt: u32) -> u32 {
+    create_child_heap(
+        size,
+        parent,
+        name,
+        align,
+        opt,
+        crate::ui::lyt::fn_8016e7d0, // mHeap::frmHeapCost
+        EGG_FRM_HEAP_CREATE,
+    )
+}
+
+/// `mHeap::createUntHeap`: makes a named heap of fixed-size units inside
+/// `parent`.
+///
+/// # Original
+/// - `0x8016E7F0`, 240 bytes. The `0x802DCD68` / `0x802DCDB4` pair is the
+///   register save/restore stub.
+///
+/// # Arguments
+/// - `unit_size`, `unit_count`: size and number of units.
+/// - `parent`, `name`, `align`, `opt`: as [`fn_8016e500`].
+///
+/// # Returns
+/// The new `EGG::UnitHeap *`, or 0.
+///
+/// # Side effects
+/// Allocates a block from `parent` (freed again if the create fails) and
+/// writes the new heap's name.
+///
+/// # Safety
+/// As [`fn_8016e500`].
+///
+/// # Confidence
+/// high - signature from the symbol map, register order from the listing.
 pub unsafe fn fn_8016e7f0(
-    base: u32,
-    heap_arg: u32,
-    heap: usize,
-    user_param: u32,
-    size: u32,
-    flags: u32,
+    unit_size: u32,
+    unit_count: u32,
+    parent: usize,
+    name: u32,
+    align: u32,
+    opt: u32,
 ) -> u32 {
-    let heap = if heap == 0 {
-        platform::read_u32(G_ARC_HEAP_CURRENT) as usize
+    let parent = if parent == 0 {
+        platform::read_u32(G_CURRENT_HEAP) as usize
     } else {
-        heap
+        parent
     };
-    let mut size = size;
-    if size < 0x20 {
-        size = 0x20;
-    }
-    // observed: `thunk_FUN_802b9df0(uVar1, (int)uVar6, param_5)` - buffer alloc.
-    let buffer = platform::call3(
-        FN_EGG_ALLOC_BUF_THUNK,
-        base,
-        heap_arg,
-        size,
+    let align = align.max(HEAP_MIN_ALIGN);
+    let block_size = platform::call3(UNT_HEAP_COST, unit_size, unit_count, align);
+    let block = platform::call3(
+        heap_method(parent, HEAP_VT_ALLOC),
+        parent as u32,
+        block_size,
+        align,
     );
-    let vtable = platform::read_u32(heap) as usize;
-    let object = platform::call3(
-        platform::read_u32(vtable + 0x14) as usize,
-        heap as u32,
-        buffer,
-        size,
-    );
-    let mut result = 0u32;
-    if object != 0 {
-        let filtered = crate::ui::lyt::fn_8016e4b0(flags);
-        result = platform::call5(
-            FN_EGG_ALLOC_C,
-            object,
-            buffer,
-            base,
-            size,
-            filtered as u32,
+    let mut heap = 0u32;
+    if block != 0 {
+        let egg_opt = crate::ui::lyt::fn_8016e4b0(opt);
+        heap = platform::call5(
+            EGG_UNIT_HEAP_CREATE,
+            block,
+            block_size,
+            unit_size,
+            align,
+            egg_opt as u32,
         );
-        if result == 0 {
-            platform::call2(
-                platform::read_u32(vtable + 0x18) as usize,
-                heap as u32,
-                object,
-            );
-        } else if user_param != 0 {
-            platform::write_u32(result as usize + 0x34, user_param);
+        if heap == 0 {
+            platform::call2(heap_method(parent, HEAP_VT_FREE), parent as u32, block);
+        } else if name != 0 {
+            EGGHeap::at(heap as usize).set_name(name);
         }
     }
-    result
+    heap
 }
 
-/// Destroys a frame heap through its vtable slot `+0x1C`.
-///
-/// This is the body behind the [`HEAP_DESTROY_FRM`] address that
-/// `res_info_cleanup` calls; a null heap returns immediately.
+/// `mHeap::destroyFrmHeap`: destroys `heap` through its virtual destroy slot;
+/// does nothing for a null pointer.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e740` at `0x8016E740` (24 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e740_FUN_8016e740.c`
-/// - observed: `if (param_1 == 0) return; (**(param_1 + 0x1c))();`
+/// - `0x8016E740`, 24 bytes.
 ///
 /// # Arguments
-/// - `this`: frame heap object, or 0.
+/// - `heap`: `EGG::FrmHeap *`, or 0.
 ///
 /// # Side effects
-/// Runs the heap's virtual destroy slot.
+/// Those of the heap's `destroy`.
 ///
 /// # Safety
-/// A non-null `this` must be a live frame heap whose vtable `+0x1C` accepts
-/// the object as its receiver.
+/// A non-null `heap` must be live.
 ///
 /// # Confidence
-/// high - null guard and the indirect call are literal; the slot's role is the
-/// registry's own name for this address (`HEAP_DESTROY_FRM`).
-pub unsafe fn fn_8016e740(this: usize) {
-    if this == 0 {
+/// high - null test and one virtual call.
+pub unsafe fn fn_8016e740(heap: usize) {
+    if heap == 0 {
         return;
     }
-    let vtable = platform::read_u32(this) as usize;
-    platform::call1(platform::read_u32(vtable + 0x1C) as usize, this as u32);
+    platform::call1(heap_method(heap, HEAP_VT_DESTROY), heap as u32);
 }
 
-/// Records the current heap in the frame save slot.
-///
-/// Called before a frame heap is installed so [`fn_8016e980`] can restore it.
-/// `res_info_set_res` uses the create/restore pair around its archive load.
+/// `mHeap::saveCurrentHeap`: remembers which heap is current.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e970` at `0x8016E970` (12 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e970_FUN_8016e970.c`
-/// - observed: `*(r13 - 0x5238) = *(r13 - 0x4870);`
+/// - `0x8016E970`, 12 bytes.
 ///
 /// # Side effects
-/// Writes [`G_FRAME_HEAP_SAVE`].
+/// Writes [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Confidence
 /// high - one load, one store.
 pub unsafe fn fn_8016e970() {
-    let current = platform::read_u32(G_ARC_HEAP_CURRENT);
-    platform::write_u32(G_FRAME_HEAP_SAVE, current);
+    let current = platform::read_u32(G_CURRENT_HEAP);
+    platform::write_u32(G_SAVED_CURRENT_HEAP, current);
 }
 
-/// Restores the heap saved by [`fn_8016e970`] and clears the slot.
+/// `mHeap::restoreCurrentHeap`: makes the remembered heap current again and
+/// forgets it.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e980` at `0x8016E980` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e980_FUN_8016e980.c`
-/// - observed: `FUN_802b9170(*(r13 - 0x5238)); *(r13 - 0x5238) = 0;`
+/// - `0x8016E980`, 44 bytes.
 ///
 /// # Side effects
-/// Calls the heap-restore helper with the saved heap, then clears
-/// [`G_FRAME_HEAP_SAVE`].
+/// Changes the current heap and clears [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Confidence
 /// high - both operations are explicit.
 pub unsafe fn fn_8016e980() {
-    let saved = platform::read_u32(G_FRAME_HEAP_SAVE);
-    platform::call1(FN_EGG_HEAP_RESTORE, saved);
-    platform::write_u32(G_FRAME_HEAP_SAVE, 0);
+    let saved = platform::read_u32(G_SAVED_CURRENT_HEAP);
+    platform::call1(EGG_BECOME_CURRENT_HEAP, saved);
+    platform::write_u32(G_SAVED_CURRENT_HEAP, 0);
 }
 
-/// Creates a frame heap on the current heap and records the previous one.
-///
-/// This is the body behind [`HEAP_CREATE_FRM_TO_CURRENT`], called by
-/// `res_info_set_res` with a heap-hint/size/name argument block that Ghidra
-/// drops. The save stub consumes that block; here it is passed through as the
-/// five dropped words the original actually pushes (the C prints five
-/// parameters for this address at its call sites).
+/// `mHeap::createFrmHeapToCurrent`: creates a frame heap and makes it the
+/// current heap, remembering the old one.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016e9b0` at `0x8016E9B0` (64 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e9b0_FUN_8016e9b0.c`
-/// - observed: `iVar1 = FUN_8016e630(); if (iVar1 != 0) {
-///   uVar2 = thunk_FUN_802b9170(); *(r13 - 0x5238) = uVar2; } return iVar1;`
-///   - `// inferred:` the five dropped arguments (size/heap/name/align/option)
-///   are still live at the tail call, exactly as `res_info_set_res` passes
-///   them (`0xffffffff`, heap, `DATA_HEAP_NAME`, `0x20`, `0`).
-///
-/// # Returns
-/// The created frame heap, or 0.
-///
-/// # Side effects
-/// Creates a heap through [`fn_8016e630`] and writes [`G_FRAME_HEAP_SAVE`]
-/// with the previous current heap when creation succeeds.
-///
-/// # Safety
-/// The current heap must be live; the dropped block must match the five-word
-/// heap-creation shape used by `res_info_set_res`.
-///
-/// # Confidence
-/// medium - the create/save/return skeleton is literal; the five dropped
-/// arguments and `0x802B9170`'s "previous heap" role are inferred from the
-/// `res_info_set_res` call site (which documents the same address).
-pub unsafe fn fn_8016e9b0(
-    base: i32,
-    heap: u32,
-    name: u32,
-    size: u32,
-    flags: u32,
-) -> u32 {
-    let created = platform::in_frame(0x8016_E630, || fn_8016e630(base, heap as usize, name, size, flags));
-    if created != 0 {
-        // `0x8016E4F0` (becomeCurrentHeap) gets the new heap, still in r3.
-        let previous = platform::call1(FN_EGG_HEAP_RESTORE, created);
-        platform::write_u32(G_FRAME_HEAP_SAVE, previous);
-    }
-    created
-}
-
-/// Creates and publishes game heap `param_1` in the global heap table.
-///
-/// Only indexes `1` and `2` are valid (`param_1 != 0 && param_1 < 3`); any
-/// other index returns 0 without touching the table. The heap comes from the
-/// factory at `0x8016E8F0` with the descriptor in
-/// [`GAME_HEAP_DESCRIPTORS`]; the entry is stored in the `0x80377C48` table,
-/// and when the index matches the current selector byte at
-/// [`G_GAME_HEAP_CURRENT_INDEX`] it also becomes the current-head heap.
-///
-/// # Original
-/// - Ghidra: `FUN_8016e9f0` at `0x8016E9F0` (172 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016e9f0_FUN_8016e9f0.c`
-/// - observed: `if ((param_1 != 0) && (param_1 < 3)) {
-///   uVar3 = FUN_8016e8f0(param_2,param_3,*(0x802f5a40 + param_1 * 4));
-///   bVar1 = *(r13 - 0x61f0); (&DAT_80377c48)[param_1] = uVar3;
-///   if (param_1 == bVar1) DAT_80377c48 = (&DAT_80377c48)[param_1];
-///   uVar3 = (&DAT_80377c48)[param_1]; } else uVar3 = 0; return uVar3;`
+/// - `0x8016E9B0`, 64 bytes. Passes its own argument registers straight to
+///   `createFrmHeap`.
 ///
 /// # Arguments
-/// - `index`: game-heap slot index; only `1` and `2` ever succeed.
-/// - `param_2`, `param_3`: the two words the `0x8016E8F0` factory takes.
+/// - See [`fn_8016e500`]; `parent` is an `EGG::Heap *`.
 ///
 /// # Returns
-/// The created heap, or 0.
+/// The new frame heap, or 0 (and then nothing else changes).
 ///
 /// # Side effects
-/// Writes the 3-entry table at `0x80377C48` and may repoint its first entry.
+/// Those of [`fn_8016e630`], plus the current heap and
+/// [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Safety
-/// `index` outside `1..3` is rejected (returns 0); the two factory words must
-/// fit the `0x8016E8F0` factory shape.
+/// As [`fn_8016e500`].
 ///
 /// # Confidence
-/// high - the guard, the factory call, the table store and the index compare
-/// are all literal; the table roles are the registry's own names for the same
-/// `0x80377C48` global.
-pub unsafe fn fn_8016e9f0(index: u32, param_2: u32, param_3: u32) -> u32 {
+/// high - signature from the symbol map, body from the listing.
+pub unsafe fn fn_8016e9b0(size: i32, parent: u32, name: u32, align: u32, opt: u32) -> u32 {
+    let heap = platform::in_frame(0x8016_E630, || {
+        fn_8016e630(size, parent as usize, name, align, opt)
+    });
+    if heap != 0 {
+        // `mHeap::setCurrentHeap` (0x8016E4F0), a thunk to the EGG call.
+        let previous = platform::call1(EGG_BECOME_CURRENT_HEAP, heap);
+        platform::write_u32(G_SAVED_CURRENT_HEAP, previous);
+    }
+    heap
+}
+
+/// `mHeap::createGameHeap`: creates game heap 1 or 2 and publishes it in the
+/// heap table (slot 0 follows it if it is the default one).
+///
+/// # Original
+/// - `0x8016E9F0`, 172 bytes.
+///
+/// # Arguments
+/// - `index`: 1 or 2; anything else does nothing.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
+///
+/// # Returns
+/// The new heap as read back from the table, or 0 for a bad index.
+///
+/// # Side effects
+/// Writes the three-word table at [`G_GAME_HEAP_DEFAULT`].
+///
+/// # Safety
+/// `parent` must be a live heap.
+///
+/// # Confidence
+/// high - guard, call, stores and index compare from the listing.
+pub unsafe fn fn_8016e9f0(index: u32, size: u32, parent: u32) -> u32 {
     if index == 0 || index >= 3 {
         return 0;
     }
-    let descriptor = platform::read_u32(GAME_HEAP_DESCRIPTORS + index as usize * 4);
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_2, param_3, descriptor as i32));
-    platform::write_u32(G_GAME_HEAP_DEFAULT + index as usize * 4, heap);
-    let current = platform::read_u8(G_GAME_HEAP_CURRENT_INDEX);
-    if index == current as u32 {
+    let slot = G_GAME_HEAP_DEFAULT + index as usize * 4;
+    let name = platform::read_u32(GAME_HEAP_NAMES + index as usize * 4);
+    // `mHeap::createHeap` (0x8016E8F0).
+    let heap = platform::in_frame(0x8016_E8F0, || {
+        crate::ui::lyt::fn_8016e8f0(size, parent, name as i32)
+    });
+    platform::write_u32(slot, heap);
+    let default_index = platform::read_u8(G_DEFAULT_GAME_HEAP_INDEX);
+    if index == default_index as u32 {
         platform::write_u32(G_GAME_HEAP_DEFAULT, heap);
     }
-    platform::read_u32(G_GAME_HEAP_DEFAULT + index as usize * 4)
+    platform::read_u32(slot)
 }
 
-
-
-/// Wrapper for game heap `1` ([`fn_8016e9f0`] with index 1).
+/// `mHeap::createGameHeap1`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eaa0` at `0x8016EAA0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eaa0_FUN_8016eaa0.c`
-/// - observed: `FUN_8016e9f0(1,param_1,param_2);`
+/// - `0x8016EAA0`, 16 bytes: a tail call to [`fn_8016e9f0`].
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to [`fn_8016e9f0`].
+/// - `size`, `parent`: forwarded.
 ///
 /// # Confidence
 /// high - one tail call.
-pub unsafe fn fn_8016eaa0(param_1: u32, param_2: u32) {
-    fn_8016e9f0(1, param_1, param_2);
+pub unsafe fn fn_8016eaa0(size: u32, parent: u32) {
+    fn_8016e9f0(1, size, parent);
 }
 
-/// Wrapper for game heap `2` ([`fn_8016e9f0`] with index 2).
+/// `mHeap::createGameHeap2`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eab0` at `0x8016EAB0` (16 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eab0_FUN_8016eab0.c`
-/// - observed: `FUN_8016e9f0(2,param_1,param_2);`
+/// - `0x8016EAB0`, 16 bytes: a tail call to [`fn_8016e9f0`].
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to [`fn_8016e9f0`].
+/// - `size`, `parent`: forwarded.
 ///
 /// # Confidence
 /// high - one tail call.
-pub unsafe fn fn_8016eab0(param_1: u32, param_2: u32) {
-    fn_8016e9f0(2, param_1, param_2);
+pub unsafe fn fn_8016eab0(size: u32, parent: u32) {
+    fn_8016e9f0(2, size, parent);
 }
 
-/// Publishes the `0x80329B58` heap in the first named mount-heap slot.
+/// Creates a heap with `mHeap::createHeap` and stores it in `slot`.
+unsafe fn create_named_heap(size: u32, parent: u32, name: u32, slot: usize) {
+    let heap = platform::in_frame(0x8016_E8F0, || {
+        crate::ui::lyt::fn_8016e8f0(size, parent, name as i32)
+    });
+    platform::write_u32(slot, heap);
+}
+
+/// `mHeap::createArchiveHeap`: creates the archive heap.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eac0` at `0x8016EAC0` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eac0_FUN_8016eac0.c`
-/// - observed: `uVar1 = FUN_8016e8f0(param_1,param_2,&DAT_80329b58);
-///   *(r13 - 0x5234) = uVar1;`
+/// - `0x8016EAC0`, 44 bytes.
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to the `0x8016E8F0` factory.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
 ///
 /// # Side effects
-/// Writes [`G_HEAP_SLOT_5234`].
+/// Writes [`G_ARCHIVE_HEAP`].
 ///
 /// # Confidence
-/// high - one factory call and one store; the slot/descriptor names are the
-/// observed addresses.
-pub unsafe fn fn_8016eac0(param_1: u32, param_2: u32) {
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_1, param_2, 0x8032_9B58u32 as i32));
-    platform::write_u32(G_HEAP_SLOT_5234, heap);
+/// high - one call and one store.
+pub unsafe fn fn_8016eac0(size: u32, parent: u32) {
+    create_named_heap(size, parent, ARCHIVE_HEAP_NAME, G_ARCHIVE_HEAP);
 }
 
-/// Publishes the `0x80329B90` heap in the second named mount-heap slot.
+/// `mHeap::createCommandHeap`: creates the command heap.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eaf0` at `0x8016EAF0` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eaf0_FUN_8016eaf0.c`
-/// - observed: `uVar1 = FUN_8016e8f0(param_1,param_2,&DAT_80329b90);
-///   *(r13 - 0x5230) = uVar1;`
+/// - `0x8016EAF0`, 44 bytes.
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to the `0x8016E8F0` factory.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
 ///
 /// # Side effects
-/// Writes [`G_HEAP_SLOT_5230`].
+/// Writes [`G_COMMAND_HEAP`].
 ///
 /// # Confidence
-/// high - one factory call and one store.
-pub unsafe fn fn_8016eaf0(param_1: u32, param_2: u32) {
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_1, param_2, 0x8032_9B90u32 as i32));
-    platform::write_u32(G_HEAP_SLOT_5230, heap);
+/// high - one call and one store.
+pub unsafe fn fn_8016eaf0(size: u32, parent: u32) {
+    create_named_heap(size, parent, COMMAND_HEAP_NAME, G_COMMAND_HEAP);
 }
 
-/// Publishes the `0x80329BC0` heap in the third named mount-heap slot.
+/// `mHeap::createDylinkHeap`: creates the heap the REL modules load into.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eb20` at `0x8016EB20` (44 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eb20_FUN_8016eb20.c`
-/// - observed: `uVar1 = FUN_8016e8f0(param_1,param_2,&DAT_80329bc0);
-///   *(r13 - 0x522c) = uVar1;`
+/// - `0x8016EB20`, 44 bytes.
 ///
 /// # Arguments
-/// - `param_1`, `param_2`: forwarded to the `0x8016E8F0` factory.
+/// - `size`, `parent`: as for `mHeap::createHeap`.
 ///
 /// # Side effects
-/// Writes [`G_HEAP_SLOT_522C`].
+/// Writes [`G_DYLINK_HEAP`].
 ///
 /// # Confidence
-/// high - one factory call and one store.
-pub unsafe fn fn_8016eb20(param_1: u32, param_2: u32) {
-    let heap = platform::in_frame(0x8016_E8F0, || crate::ui::lyt::fn_8016e8f0(param_1, param_2, 0x8032_9BC0u32 as i32));
-    platform::write_u32(G_HEAP_SLOT_522C, heap);
+/// high - one call and one store.
+pub unsafe fn fn_8016eb20(size: u32, parent: u32) {
+    create_named_heap(size, parent, DYLINK_HEAP_NAME, G_DYLINK_HEAP);
 }
 
-/// Creates the mount DVD-heap object and publishes it in [`G_MOUNT_DVD_HEAP`].
-///
-/// The object is allocated by `0x802BA2B0` and constructed by `0x802BA000`
-/// with the caller's `param_1`; the descriptor address `0x80329BF0` is then
-/// written to its `+0x34` word. `mount_stream_manager_init` installs this heap
-/// on the mount stream when it exists (see [`G_MOUNT_DVD_HEAP`]).
+/// `mHeap::createAssertHeap`: creates the EGG assert heap inside `parent` and
+/// names it.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016eb50` at `0x8016EB50` (80 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016eb50_FUN_8016eb50.c`
-/// - observed: `uVar1 = FUN_802ba2b0(); iVar2 = FUN_802ba000(uVar1,param_1);
-///   *(r13 - 0x5228) = iVar2; *(iVar2 + 0x34) = &DAT_80329bf0;
-///   return *(r13 - 0x5228);`
+/// - `0x8016EB50`, 80 bytes.
 ///
 /// # Arguments
-/// - `param_1`: first word of the `0x802BA000` constructor block.
+/// - `parent`: `EGG::Heap *`.
 ///
 /// # Returns
-/// The created heap object.
+/// The assert heap.
 ///
 /// # Side effects
-/// Allocates and constructs the object and writes [`G_MOUNT_DVD_HEAP`].
+/// Allocates it, writes [`G_MOUNT_DVD_HEAP`] and the heap's name.
 ///
 /// # Safety
-/// The mount-stream base layer (`0x802BAxxx`) must be initialised; `param_1`
-/// must fit the constructor block.
+/// The EGG heap layer must be initialised.
 ///
 /// # Confidence
-/// high - the two calls, the global store and the `+0x34` descriptor store are
-/// literal; the two callee names are by address.
-pub unsafe fn fn_8016eb50(param_1: u32) -> u32 {
-    let allocation = call0_u32(FN_DVD_HEAP_ALLOC);
-    let object = platform::call2(FN_DVD_HEAP_CONSTRUCT, allocation, param_1);
-    platform::write_u32(G_MOUNT_DVD_HEAP, object);
-    platform::write_u32(object as usize + 0x34, 0x8032_9BF0);
-    object
+/// high - two calls and two stores.
+pub unsafe fn fn_8016eb50(parent: u32) -> u32 {
+    let allocation = call0_u32(EGG_ASSERT_HEAP_ALLOC);
+    let heap = platform::call2(EGG_ASSERT_HEAP_CONSTRUCT, allocation, parent);
+    platform::write_u32(G_MOUNT_DVD_HEAP, heap);
+    EGGHeap::at(heap as usize).set_name(ASSERT_HEAP_NAME);
+    heap
 }
 
-// ===========================================================================
-// Stream/frame-heap wrapper family (wave 39)
-//
-// The wave-38 heap layer (0x8016E500..0x8016EB50) publishes heaps, but the
-// per-object wrappers that put a frame heap around one allocation live here.
-// A single stream object (constructed by [`fn_8016a480`] over the EGG stream
-// base, [`mount_stream_base_construct`]) is published in
-// [`G_HF_STREAM_SINGLETON`]; the `dSys` initialisation installs it through
-// [`fn_8016a700`]. The heap-view family below attaches an EGG heap to a small
-// (0x38-byte) view object: `+0x14` holds the heap, `+0x18` the user/size
-// word, and the heap's vtable slots `+0x0C` (kind test), `+0x10` (attach) and
-// `+0x1C` (detach) drive the switch.
-// ===========================================================================
+/// `r13 - 0x5298`: `mAllocatorDummyHeap_c`'s only instance.
+const G_DUMMY_HEAP: usize = SDA_BASE - 0x5298;
+/// Vtable of `mAllocatorDummyHeap_c`.
+const DUMMY_HEAP_VTABLE: u32 = 0x8032_96D0;
+/// Vtable of `EGG::Allocator`.
+const EGG_ALLOCATOR_VTABLE: u32 = 0x8034_FC80;
+/// Vtable of `mAllocator_c`.
+const ALLOCATOR_VTABLE: u32 = 0x8032_96BC;
+/// Vtable of `mHeapAllocator_c`.
+const HEAP_ALLOCATOR_VTABLE: u32 = 0x8032_96A8;
+/// `sizeof(mAllocatorDummyHeap_c)`, an `EGG::Heap`.
+const DUMMY_HEAP_SIZE: u32 = EGGHeap::SIZE as u32;
+/// The alignment an allocator starts with.
+const ALLOCATOR_DEFAULT_ALIGN: u32 = 4;
 
-/// `r13 - 0x5298`: the stream singleton published by [`fn_8016a480`] and read
-/// by the heap-view family.
-const G_HF_STREAM_SINGLETON: usize = SDA_BASE - 0x5298;
-/// Heap-view field: the attached EGG heap.
-const HF_HEAP: usize = 0x14;
-/// Heap-view field: the user/size word stored by [`fn_8016a690`].
-const HF_USER_PARAM: usize = 0x18;
-/// `0x803296D0`: vtable installed by [`fn_8016a480`] on the stream singleton.
-const HF_STREAM_BASE_VTABLE: usize = 0x8032_96D0;
-/// `0x803296BC`: heap-view vtable installed by [`fn_8016a5e0`] after the LZ
-/// stream-object construction overwrites `+0x10`.
-const HF_LZ_VIEW_VTABLE_A: usize = 0x8032_96BC;
-/// `0x803296A8`: heap-view vtable installed by [`fn_8016a740`] and
-/// [`fn_8016a780`].
-const HF_LZ_VIEW_VTABLE_B: usize = 0x8032_96A8;
-
-/// Constructs the stream singleton over the EGG stream base and publishes it.
-///
-/// The base constructor ([`mount_stream_base_construct`], `0x802BA2D0`) runs
-/// first, then the `u16` at `+0x1C` is zeroed, [`HF_STREAM_BASE_VTABLE`] is
-/// installed, and the object is stored in [`G_HF_STREAM_SINGLETON`].
+/// `mAllocatorDummyHeap_c` constructor: the heap an allocator points at while
+/// no real heap is attached. Also publishes it as the only instance.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a480` at `0x8016A480` (72 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a480_FUN_8016a480.c`
-/// - observed: `FUN_802ba2d0(); *(undefined2 *)(param_1 + 7) = 0;
-///   *param_1 = &DAT_803296d0; *(r13 - 0x5298) = param_1;`
+/// - `0x8016A480`, 72 bytes.
 ///
 /// # Arguments
-/// - `this`: writable stream object (at least `0x1E` bytes; the shipped
-///   factory allocates `0x38`).
+/// - `this`: `0x38` writable bytes.
 ///
 /// # Returns
 /// `this`.
 ///
 /// # Side effects
-/// Constructs the stream base, installs the vtable, and publishes the object
-/// in [`G_HF_STREAM_SINGLETON`].
+/// Runs the `EGG::Heap` constructor, writes `+0x1C`, the vtable and
+/// [`G_DUMMY_HEAP`].
 ///
 /// # Safety
-/// `this` must be writable and must remain alive; the archive-heap list used
-/// by the base constructor must be initialised.
+/// `this` must stay alive for as long as any allocator exists.
 ///
 /// # Confidence
-/// high - the base call, the `u16` clear, the vtable store and the singleton
-/// publish are literal in the export.
+/// high - base call and three stores.
 pub unsafe fn fn_8016a480(this: usize) -> usize {
-    mount_stream_base_construct(this);
-    platform::write_u16(this + 0x1C, 0);
-    platform::write_u32(this, HF_STREAM_BASE_VTABLE as u32);
-    platform::write_u32(G_HF_STREAM_SINGLETON, this as u32);
+    mount_stream_base_construct(this); // EGG::Heap::Heap
+    let heap = EGGHeap::at(this);
+    heap.set_unk_1c(0);
+    heap.set_vtable(DUMMY_HEAP_VTABLE);
+    platform::write_u32(G_DUMMY_HEAP, this as u32);
     this
 }
 
-/// Returns the stream singleton published by [`fn_8016a480`].
+/// `mAllocatorDummyHeap_c::getInstance`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a5d0` at `0x8016A5D0` (8 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a5d0_FUN_8016a5d0.c`
-/// - observed: `return *(undefined4 *)(r13 + -0x5298);`
+/// - `0x8016A5D0`, 8 bytes.
 ///
 /// # Returns
-/// The singleton address, or 0 before [`fn_8016a700`] runs.
+/// The dummy heap, or 0 before [`fn_8016a700`] has run.
 ///
 /// # Confidence
 /// high - one SDA load.
 pub unsafe fn fn_8016a5d0() -> u32 {
-    platform::read_u32(G_HF_STREAM_SINGLETON)
+    platform::read_u32(G_DUMMY_HEAP)
 }
 
-/// Initialises an LZ-stream view with the singleton as its decoder.
-///
-/// Runs [`archive::lz_stream_object_construct`] (`0x802B8A70`) with the
-/// singleton from [`fn_8016a5d0`] as the decoder, then overwrites `+0x10`
-/// with [`HF_LZ_VIEW_VTABLE_A`].
+/// `mAllocator_c` constructor: an `EGG::Allocator` attached to the dummy heap
+/// with alignment 4.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a5e0` at `0x8016A5E0` (76 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a5e0_FUN_8016a5e0.c`
-/// - observed: `uVar1 = FUN_8016a5d0(); FUN_802b8a70(param_1,uVar1,4);
-///   *(param_1 + 0x10) = &DAT_803296bc;`
+/// - `0x8016A5E0`, 76 bytes. It calls `EGG::Allocator`'s constructor
+///   (`0x802B8A70`), which is written out here because its call to the heap's
+///   `initAllocator` slot also passes the alignment in `r5`.
 ///
 /// # Arguments
-/// - `this`: writable heap-view object.
+/// - `this`: `0x1C` writable bytes.
 ///
 /// # Returns
 /// `this`.
 ///
 /// # Side effects
-/// Runs the LZ construction (which attaches the singleton to `this`), then
-/// overwrites `+0x10` with [`HF_LZ_VIEW_VTABLE_A`].
+/// Fills the allocator fields and has the dummy heap initialise the
+/// `MEMAllocator` part.
 ///
 /// # Safety
-/// The singleton must already be installed, and the decoder's `+0x10` slot
-/// must accept the `(decoder, this)` attach call.
+/// The dummy heap must exist.
 ///
 /// # Confidence
-/// high - the getter, the construction call and the overwrite are literal;
-/// the `0x802B8A70` role is the already-translated
-/// [`archive::lz_stream_object_construct`].
+/// high - getter, stores and calls from the listing of both functions.
 pub unsafe fn fn_8016a5e0(this: usize) -> usize {
-    let singleton = fn_8016a5d0() as usize;
-    // `0x802B8A70` (EGG::Allocator::__ct) inlined: its tail call to the
-    // heap's `+0x10` slot also passes r5 (the alignment, 4), which
-    // `archive::lz_stream_object_construct` drops (call2).
-    platform::write_u32(this + 0x14, singleton as u32);
-    platform::write_u32(this + 0x10, 0x8034_FC80); // EGG::Allocator vtable
-    platform::write_u32(this + 0x18, 4);
-    let attach = platform::read_u32(platform::read_u32(singleton) as usize + 0x10);
-    platform::call3(attach as usize, singleton as u32, this as u32, 4);
-    platform::write_u32(this + 0x10, HF_LZ_VIEW_VTABLE_A as u32);
+    let dummy = fn_8016a5d0() as usize;
+    let allocator = MAllocator::at(this);
+    // EGG::Allocator::Allocator(dummy, 4)
+    allocator.set_heap(dummy as u32);
+    allocator.set_vtable(EGG_ALLOCATOR_VTABLE);
+    allocator.set_align(ALLOCATOR_DEFAULT_ALIGN);
+    platform::call3(
+        heap_method(dummy, HEAP_VT_INIT_ALLOCATOR),
+        dummy as u32,
+        this as u32,
+        ALLOCATOR_DEFAULT_ALIGN,
+    );
+    // mAllocator_c's own vtable.
+    allocator.set_vtable(ALLOCATOR_VTABLE);
     this
 }
 
-/// Deleting destructor for the LZ-stream view.
-///
-/// Calls [`archive::lz_stream_object_delete`] (`0x802B8AD0`) with the
-/// non-deleting flag `0`, then frees the object through the default deleter
-/// ([`HEAP_DELETE`], `0x802B9280`) when `deleting` is positive.
+/// `mAllocator_c` deleting destructor.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a630` at `0x8016A630` (88 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a630_FUN_8016a630.c`
-/// - observed: `if ((param_1 != 0) && (FUN_802b8ad0(param_1,0), 0 < param_2))
-///   { FUN_802b9280(param_1); } return param_1;`
+/// - `0x8016A630`, 88 bytes.
 ///
 /// # Arguments
-/// - `this`: view object, or 0.
-/// - `deleting`: `> 0` frees the object.
+/// - `this`: the allocator, or 0.
+/// - `deleting`: `> 0` also frees the object.
 ///
 /// # Returns
-/// `this` unchanged.
+/// `this`.
+///
+/// # Side effects
+/// Runs `EGG::Allocator`'s destructor and maybe frees `this`.
 ///
 /// # Safety
-/// A non-null `this` must be a live view object; the delete runs only for a
-/// live heap.
+/// A non-null `this` must be a live allocator.
 ///
 /// # Confidence
-/// high - the null guard, the comma-ordered delete call and the conditional
-/// free are explicit.
+/// high - guard, call and conditional free from the listing.
 pub unsafe fn fn_8016a630(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        archive::lz_stream_object_delete(this, 0);
+        archive::lz_stream_object_delete(this, 0); // EGG::Allocator::~Allocator
         if deleting > 0 {
             platform::call1(HEAP_DELETE, this as u32);
         }
@@ -5440,158 +5257,119 @@ pub unsafe fn fn_8016a630(this: usize, deleting: i32) -> usize {
     this
 }
 
-/// Attaches an EGG heap to a heap-view object.
-///
-/// A zero `heap` selects the current archive heap ([`G_ARC_HEAP_CURRENT`]).
-/// The word lands at `+0x14`, `user_param` at `+0x18`, and the heap's
-/// `+0x10` vtable slot runs with `(heap, this)`. Always returns `1`.
+/// `mAllocator_c::attach`: makes `this` allocate from `heap`.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a690` at `0x8016A690` (80 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a690_FUN_8016a690.c`
-/// - observed: `if (param_2 == 0) param_2 = *(r13 - 0x4870);
-///   *(param_1 + 0x18) = param_3; *(param_1 + 0x14) = param_2;
-///   (**(param_2 + 0x10))(param_2,param_1); return 1;`
+/// - `0x8016A690`, 80 bytes. The last call is a tail call, so `r5` (`align`)
+///   is still set for the heap's `initAllocator`.
 ///
 /// # Arguments
-/// - `this`: writable heap-view object.
-/// - `heap`: EGG heap to attach, or 0 for the current heap.
-/// - `user_param`: word stored at `+0x18`.
+/// - `this`: the allocator.
+/// - `heap`: `EGG::Heap *`, or 0 for the current heap.
+/// - `align`: allocation alignment.
 ///
 /// # Returns
-/// `1`.
+/// 1.
 ///
 /// # Side effects
-/// Writes `+0x14`/`+0x18` and runs the heap's attach slot.
+/// Writes `+0x14`/`+0x18` and re-initialises the `MEMAllocator` part.
 ///
 /// # Safety
-/// The heap (or the current heap) must be live and its `+0x10` slot must
-/// implement the `(heap, view)` attach ABI.
+/// The chosen heap must be live.
 ///
 /// # Confidence
-/// high - the fallback, both stores and the two-argument virtual call are
-/// literal.
-pub unsafe fn fn_8016a690(this: usize, heap: usize, user_param: u32) -> u32 {
+/// high - fallback, two stores and one virtual call.
+pub unsafe fn fn_8016a690(this: usize, heap: usize, align: u32) -> u32 {
     let heap = if heap == 0 {
-        platform::read_u32(G_ARC_HEAP_CURRENT) as usize
+        platform::read_u32(G_CURRENT_HEAP) as usize
     } else {
         heap
     };
-    platform::write_u32(this + HF_USER_PARAM, user_param);
-    platform::write_u32(this + HF_HEAP, heap as u32);
-    let vtable = platform::read_u32(heap) as usize;
-    // Tail call: r5 (`user_param`, the alignment) is still set for the heap's
-    // `+0x10` slot, which stores it in the allocator.
+    let allocator = MAllocator::at(this);
+    allocator.set_align(align);
+    allocator.set_heap(heap as u32);
     platform::call3(
-        platform::read_u32(vtable + 0x10) as usize,
+        heap_method(heap, HEAP_VT_INIT_ALLOCATOR),
         heap as u32,
         this as u32,
-        user_param,
+        align,
     );
     1
 }
 
-/// Allocates the 0x38-byte heap-view object and constructs the singleton.
-///
-/// The allocation runs through `0x802B9240` (`operator new(size, heap, 4)`)
-/// on the caller's heap; a non-null result is constructed with
-/// [`fn_8016a480`]. The `dSys` initialisation calls this with the game-heap
-/// table value `0x80377C48`.
+/// `mAllocator_c::init`: allocates the dummy heap out of `parent` and
+/// constructs it, so allocators can be built.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a700` at `0x8016A700` (56 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a700_FUN_8016a700.c`
-/// - observed: `iVar1 = FUN_802b9240(0x38,param_1,4); if (iVar1 != 0)
-///   FUN_8016a480();`
+/// - `0x8016A700`, 56 bytes.
 ///
 /// # Arguments
-/// - `heap`: EGG heap the `0x38`-byte object is allocated from.
+/// - `parent`: `EGG::Heap *`.
 ///
 /// # Side effects
-/// Allocates on `heap` and, on success, constructs and publishes the
-/// singleton.
+/// Allocates `0x38` bytes; see [`fn_8016a480`].
 ///
 /// # Safety
-/// `heap` must be a live EGG heap; a null allocation is silently accepted
-/// by the original.
+/// `parent` must be a live heap. A failed allocation is ignored, as in the
+/// original.
 ///
 /// # Confidence
-/// high - the size, the null guard and the construct call are explicit; the
-/// heap role comes from the `dSys` call site (`0x800E48D0`).
-pub unsafe fn fn_8016a700(heap: usize) {
-    let object = platform::call3(MOUNT_OBJECT_ALLOC, 0x38, heap as u32, 4);
+/// high - `operator new(0x38, parent, 4)`, null test, constructor.
+pub unsafe fn fn_8016a700(parent: usize) {
+    let object = platform::call3(MOUNT_OBJECT_ALLOC, DUMMY_HEAP_SIZE, parent as u32, 4);
     if object != 0 {
         platform::in_frame(0x8016_A480, || fn_8016a480(object as usize));
     }
 }
 
-/// Constructs the alternate heap-view family.
-///
-/// Runs [`fn_8016a5e0`] (the LZ-view init) and then installs
-/// [`HF_LZ_VIEW_VTABLE_B`], overwriting the `+0x10` word set by the init.
+/// `mHeapAllocator_c` constructor.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a740` at `0x8016A740` (60 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a740_FUN_8016a740.c`
-/// - observed: `FUN_8016a5e0(); *(param_1 + 0x10) = &DAT_803296a8;
-///   return param_1;`
-/// - `// inferred:` the init call prints no argument; `this` is still in
-///   `r3`, so it receives `this`.
+/// - `0x8016A740`, 60 bytes.
 ///
 /// # Arguments
-/// - `this`: writable heap-view object.
+/// - `this`: `0x1C` writable bytes.
 ///
 /// # Returns
 /// `this`.
 ///
 /// # Side effects
-/// Runs the LZ-view init, then writes [`HF_LZ_VIEW_VTABLE_B`] at `+0x10`.
+/// Runs the `mAllocator_c` constructor, then sets the derived vtable.
 ///
 /// # Safety
-/// Same requirements as [`fn_8016a5e0`].
+/// The dummy heap must exist.
 ///
 /// # Confidence
-/// high - the init call and the overwrite are explicit; only the hidden
-/// init argument is inferred from the ABI.
+/// high - one call and one store.
 pub unsafe fn fn_8016a740(this: usize) -> usize {
     platform::in_frame(0x8016_A5E0, || fn_8016a5e0(this));
-    platform::write_u32(this + 0x10, HF_LZ_VIEW_VTABLE_B as u32);
+    MAllocator::at(this).set_vtable(HEAP_ALLOCATOR_VTABLE);
     this
 }
 
-/// Deleting destructor for the alternate heap-view family.
-///
-/// Installs [`HF_LZ_VIEW_VTABLE_B`], detaches through [`fn_8016a880`], runs
-/// the LZ delete with flag `0` ([`fn_8016a630`]), and frees the object when
-/// `deleting` is positive.
+/// `mHeapAllocator_c` deleting destructor: destroys its frame heap first.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a780` at `0x8016A780` (108 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a780_FUN_8016a780.c`
-/// - observed: `if (param_1 != 0) { *(param_1 + 0x10) = &DAT_803296a8;
-///   FUN_8016a880(); FUN_8016a630(param_1,0); if (0 < param_2)
-///   FUN_802b9280(param_1); } return param_1;`
+/// - `0x8016A780`, 108 bytes.
 ///
 /// # Arguments
-/// - `this`: view object, or 0.
-/// - `deleting`: `> 0` frees the object.
+/// - `this`: the allocator, or 0.
+/// - `deleting`: `> 0` also frees the object.
 ///
 /// # Returns
-/// `this` unchanged.
+/// `this`.
 ///
 /// # Side effects
-/// Detaches the view's heap, runs the LZ delete, and may free `this`.
+/// [`fn_8016a880`], the base destructor and maybe a free.
 ///
 /// # Safety
-/// A non-null `this` must be a constructed view object whose heap detach is
-/// safe (see [`fn_8016a880`]).
+/// A non-null `this` must be a constructed allocator.
 ///
 /// # Confidence
-/// high - every step and guard is literal; the detach call's hidden argument
-/// is `this` as still in `r3`.
+/// high - every step is in the listing.
 pub unsafe fn fn_8016a780(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 0x10, HF_LZ_VIEW_VTABLE_B as u32);
+        MAllocator::at(this).set_vtable(HEAP_ALLOCATOR_VTABLE);
         platform::in_frame(0x8016_A880, || fn_8016a880(this));
         platform::in_frame(0x8016_A630, || fn_8016a630(this, 0));
         if deleting > 0 {
@@ -5601,242 +5379,174 @@ pub unsafe fn fn_8016a780(this: usize, deleting: i32) -> usize {
     this
 }
 
-/// Creates a frame heap and attaches it to a heap view.
-///
-/// The register-pair stub re-reads the two leading words `(this, base)`:
-/// the view first detaches ([`fn_8016a880`]), a heap is created with
-/// [`fn_8016e630`] and attached ([`fn_8016a690`]) on success. Returns whether
-/// a heap was created. The shipped callers (`0x80044460`, `0x80115D10`) pass
-/// `(view, base, heap, name, size, flags)` with `base` of `0x2000` or `-1`.
+/// `mHeapAllocator_c::createFrmHeap`: gives the allocator a new frame heap of
+/// its own, destroying any earlier one.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a7f0` at `0x8016A7F0` (132 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a7f0_FUN_8016a7f0.c`
-/// - Removed: the modelled `0x802DCDBC` publish call with the `ok` boolean.
-///   `0x802DCDBC` is the `_restgpr0_26` epilogue fragment, not a function;
-///   the `0x802DCD70` prologue fragment is the `(this, base)` parameter pair.
-/// - observed: `uVar2 = FUN_802dcd70(); FUN_8016a880();
-///   iVar1 = FUN_8016e630((int)uVar2,param_3,param_4,param_5,param_6);
-///   if (iVar1 != 0) FUN_8016a690((int)((ulonglong)uVar2 >> 0x20),iVar1,
-///   param_5); FUN_802dcdbc(iVar1 != 0);`
+/// - `0x8016A7F0`, 132 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object (the detached-then-attached view).
-/// - `base`: alignment base word (the second register-pair word).
-/// - `heap`: EGG heap handed to [`fn_8016e630`].
-/// - `name`: user word handed to [`fn_8016e630`].
-/// - `size`: size handed to [`fn_8016e630`] and stored as the view's
-///   `+0x18` word.
-/// - `flags`: flag word handed to [`fn_8016e630`].
+/// - `this`: the allocator.
+/// - `size`, `parent`, `name`, `align`, `opt`: as [`fn_8016e630`]; `align`
+///   also becomes the allocator's alignment.
 ///
 /// # Returns
-/// `1` when a heap was created and attached, else `0`.
+/// 1 if the heap was created and attached, else 0.
 ///
 /// # Side effects
-/// Detaches the view's previous heap, then creates and attaches a new frame
-/// heap.
+/// [`fn_8016a880`], [`fn_8016e630`], [`fn_8016a690`].
 ///
 /// # Safety
-/// `this` must be a live view; `heap` must satisfy [`fn_8016e630`]; the
-/// view's old heap must be detachable.
+/// `this` must be a live allocator; heap rules as [`fn_8016e500`].
 ///
 /// # Confidence
-/// medium - the call order and stores are literal; the six-word signature and
-/// the boolean return are inferred from the register-pair shape and the
-/// shipped callers.
+/// high - signature from the symbol map, call order from the listing.
 pub unsafe fn fn_8016a7f0(
     this: usize,
-    base: i32,
-    heap: usize,
+    size: i32,
+    parent: usize,
     name: u32,
-    size: u32,
-    flags: u32,
+    align: u32,
+    opt: u32,
 ) -> u32 {
     platform::in_frame(0x8016_A880, || fn_8016a880(this));
-    let created = platform::in_frame(0x8016_E630, || fn_8016e630(base, heap, name, size, flags));
-    if created != 0 {
-        platform::in_frame(0x8016_A690, || fn_8016a690(this, created as usize, size));
+    let heap = platform::in_frame(0x8016_E630, || fn_8016e630(size, parent, name, align, opt));
+    if heap != 0 {
+        platform::in_frame(0x8016_A690, || fn_8016a690(this, heap as usize, align));
     }
-    (created != 0) as u32
+    (heap != 0) as u32
 }
 
-/// Detaches the view's heap back to the singleton.
-///
-/// When `+0x14` is not the singleton, the heap's own `+0x1C` slot runs (the
-/// detach), and `+0x14` is reset to the singleton from [`fn_8016a5d0`].
+/// `mHeapAllocator_c::destroyHeap`: destroys the attached heap and goes back
+/// to the dummy heap.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a880` at `0x8016A880` (92 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a880_FUN_8016a880.c`
-/// - observed: `piVar1 = FUN_8016a5d0(); if (*(param_1 + 0x14) != piVar1)
-///   { (**(**(param_1 + 0x14) + 0x1c))(); *(param_1 + 0x14) = piVar1; }`
+/// - `0x8016A880`, 92 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object.
+/// - `this`: the allocator.
 ///
 /// # Side effects
-/// Runs the old heap's detach slot and restores the singleton into `+0x14`.
+/// The heap's virtual destroy, then a write of `+0x14`. Nothing if the dummy
+/// heap is attached.
 ///
 /// # Safety
-/// A `+0x14` heap that is not the singleton must be live - the original
-/// dereferences it without a null check.
+/// An attached real heap must be live; there is no null test.
 ///
 /// # Confidence
-/// medium - the branch, getter and store are literal; the virtual-call
-/// receiver follows the [`fn_8016e740`] convention (still in `r3`).
+/// high - compare, virtual call and store from the listing.
 pub unsafe fn fn_8016a880(this: usize) {
-    let singleton = fn_8016a5d0() as usize;
-    let heap = platform::read_u32(this + HF_HEAP) as usize;
-    if heap != singleton {
-        let vtable = platform::read_u32(heap) as usize;
-        platform::call1(platform::read_u32(vtable + 0x1C) as usize, heap as u32);
-        platform::write_u32(this + HF_HEAP, singleton as u32);
+    let dummy = fn_8016a5d0() as usize;
+    let allocator = MAllocator::at(this);
+    let heap = allocator.heap() as usize;
+    if heap != dummy {
+        platform::call1(heap_method(heap, HEAP_VT_DESTROY), heap as u32);
+        allocator.set_heap(dummy as u32);
     }
 }
 
-/// Adjusts the view's frame heap and reports the remaining size.
-///
-/// When the view's heap is already the singleton, returns `0`. Otherwise a
-/// heap whose `+0x0C` kind does not answer `2` is discarded (treated as
-/// null), and the survivor is adjusted through [`crate::ui::lyt::fn_8016e760`]
-/// (`0x8016E760`, the frame-heap adjust wrapper [`HEAP_ADJUST_FRM`]).
-///
-/// # Original
-/// - Ghidra: `FUN_8016a8e0` at `0x8016A8E0` (116 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a8e0_FUN_8016a8e0.c`
-/// - observed: `piVar1 = FUN_8016a5d0(); piVar4 = *(param_1 + 0x14);
-///   if (piVar4 == piVar1) uVar2 = 0; else { if ((piVar4 == 0) ||
-///   (iVar3 = (**(piVar4 + 0xc))(piVar4), iVar3 != 2)) piVar4 = 0;
-///   uVar2 = FUN_8016e760(piVar4); } return uVar2;`
-///
-/// # Arguments
-/// - `this`: heap-view object.
-///
-/// # Returns
-/// The adjusted size, or `0` when the heap is the singleton.
-///
-/// # Side effects
-/// Runs the heap's `+0x0C` kind probe and, through the adjust wrapper, its
-/// `+0x2C` size probe.
-///
-/// # Safety
-/// A non-singleton `+0x14` heap must be live with a callable `+0x0C` slot.
-///
-/// # Confidence
-/// high - the singleton early-out, the null/short-circuit kind test and the
-/// adjust call are explicit; the `0x8016E760` identity is the
-/// already-translated UI-layer wrapper.
-pub unsafe fn fn_8016a8e0(this: usize) -> u32 {
-    let singleton = fn_8016a5d0() as usize;
-    let mut heap = platform::read_u32(this + HF_HEAP) as usize;
-    if heap == singleton {
+/// `heap` if it is a frame heap, else 0: the check both "adjust" methods make
+/// before shrinking.
+unsafe fn frame_heap_or_null(heap: usize) -> usize {
+    if heap != 0
+        && platform::call1(heap_method(heap, HEAP_VT_GET_HEAP_KIND), heap as u32)
+            != HEAP_KIND_FRAME
+    {
         return 0;
     }
-    if heap != 0 {
-        let vtable = platform::read_u32(heap) as usize;
-        let kind = platform::call1(platform::read_u32(vtable + 0x0C) as usize, heap as u32);
-        if kind != 2 {
-            heap = 0;
-        }
-    } else {
-        heap = 0;
+    heap
+}
+
+/// `mHeapAllocator_c::adjustFrmHeap`: shrinks the attached frame heap to what
+/// has been allocated from it.
+///
+/// # Original
+/// - `0x8016A8E0`, 116 bytes.
+///
+/// # Arguments
+/// - `this`: the allocator.
+///
+/// # Returns
+/// The result of `mHeap::adjustFrmHeap` (`0x8016E760`), or 0 while the dummy
+/// heap is attached.
+///
+/// # Side effects
+/// Resizes the frame heap.
+///
+/// # Safety
+/// An attached real heap must be live.
+///
+/// # Confidence
+/// high - early-out, kind test and call from the listing.
+pub unsafe fn fn_8016a8e0(this: usize) -> u32 {
+    let dummy = fn_8016a5d0() as usize;
+    let heap = MAllocator::at(this).heap() as usize;
+    if heap == dummy {
+        return 0;
     }
+    let heap = frame_heap_or_null(heap);
     platform::in_frame(0x8016_E760, || crate::ui::lyt::fn_8016e760(heap))
 }
 
-/// Opens a frame heap around one allocation and saves the previous one.
-///
-/// Forwards the six words to [`fn_8016a7f0`]; on success the current heap is
-/// recorded ([`fn_8016e970`], `0x8016E970`) and the view's heap address is
-/// stored as the current heap through `0x802B9170` (the restore call behind
-/// the `0x8016E4F0` thunk). Returns whether the frame heap was created. The
-/// shipped callers pass `(view, base, heap, name, size, flags)` and later close
-/// with [`fn_8016a9b0`].
+/// `mHeapAllocator_c::createFrmHeapToCurrent`: [`fn_8016a7f0`], then makes the
+/// new heap current. Close with [`fn_8016a9b0`].
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a960` at `0x8016A960` (76 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a960_FUN_8016a960.c`
-/// - observed: `iVar1 = FUN_8016a7f0(); if (iVar1 != 0) { FUN_8016e970();
-///   thunk_FUN_802b9170(*(param_1 + 0x14)); } return iVar1 != 0;`
+/// - `0x8016A960`, 76 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object.
-/// - `base`: alignment base word (see [`fn_8016a7f0`]).
-/// - `heap`: EGG heap for the frame.
-/// - `name`: user word for [`fn_8016e630`].
-/// - `size`: size word.
-/// - `flags`: flag word.
+/// - See [`fn_8016a7f0`].
 ///
 /// # Returns
-/// `1` when the frame heap was opened, else `0`.
+/// 1 if the heap was opened, else 0.
 ///
 /// # Side effects
-/// Creates and attaches a frame heap, saves the old current heap in
-/// [`G_FRAME_HEAP_SAVE`], and sets the view's heap as current.
+/// Those of [`fn_8016a7f0`], plus the current heap and
+/// [`G_SAVED_CURRENT_HEAP`].
 ///
 /// # Safety
-/// Same heap requirements as [`fn_8016a7f0`]; the caller must pair this with
-/// [`fn_8016a9b0`].
+/// As [`fn_8016a7f0`].
 ///
 /// # Confidence
-/// medium - the forward, the save and the current-heap store are literal;
-/// the boolean return follows the [`fn_8016a7f0`] composition note.
+/// high - call, save and switch from the listing.
 pub unsafe fn fn_8016a960(
     this: usize,
-    base: i32,
-    heap: usize,
+    size: i32,
+    parent: usize,
     name: u32,
-    size: u32,
-    flags: u32,
+    align: u32,
+    opt: u32,
 ) -> u32 {
-    let created = platform::in_frame(0x8016_A7F0, || fn_8016a7f0(this, base, heap, name, size, flags));
+    let created = platform::in_frame(0x8016_A7F0, || {
+        fn_8016a7f0(this, size, parent, name, align, opt)
+    });
     if created != 0 {
-        fn_8016e970();
-        platform::call1(
-            FN_EGG_HEAP_RESTORE,
-            platform::read_u32(this + HF_HEAP),
-        );
+        fn_8016e970(); // mHeap::saveCurrentHeap
+        platform::call1(EGG_BECOME_CURRENT_HEAP, MAllocator::at(this).heap());
     }
     created
 }
 
-/// Closes the frame heap opened by [`fn_8016a960`].
-///
-/// Restores the saved current heap ([`fn_8016e980`], `0x8016E980`) and runs
-/// the frame-heap adjust ([`crate::ui::lyt::fn_8016e760`]) on the view's
-/// heap, discarding it first when the heap is null or its `+0x0C` kind does
-/// not answer `2`.
+/// `mHeapAllocator_c::adjustFrmHeapRestoreCurrent`: restores the previous
+/// current heap and shrinks the frame heap to fit.
 ///
 /// # Original
-/// - Ghidra: `FUN_8016a9b0` at `0x8016A9B0` (100 bytes)
-/// - Evidence: `work/ghidra/main-gb/export/8016a9b0_FUN_8016a9b0.c`
-/// - observed: `FUN_8016e980(); piVar2 = *(param_1 + 0x14);
-///   if ((piVar2 == 0) || (iVar1 = (**(piVar2 + 0xc))(piVar2), iVar1 != 2))
-///   piVar2 = 0; FUN_8016e760(piVar2);`
+/// - `0x8016A9B0`, 100 bytes.
 ///
 /// # Arguments
-/// - `this`: heap-view object whose frame heap was opened by [`fn_8016a960`].
+/// - `this`: an allocator opened by [`fn_8016a960`].
 ///
 /// # Side effects
-/// Restores the saved current heap and adjusts the view's frame heap.
+/// [`fn_8016e980`] and the frame-heap resize.
 ///
 /// # Safety
-/// Must only run after a successful [`fn_8016a960`]; a non-null heap must be
-/// live with a callable `+0x0C` slot.
+/// Must follow a successful [`fn_8016a960`].
 ///
 /// # Confidence
-/// high - the restore, the null/short-circuit kind test and the adjust call
-/// are literal.
+/// high - restore, kind test and call from the listing.
 pub unsafe fn fn_8016a9b0(this: usize) {
     platform::in_frame(0x8016_E980, || fn_8016e980());
-    let mut heap = platform::read_u32(this + HF_HEAP) as usize;
-    if heap != 0 {
-        let vtable = platform::read_u32(heap) as usize;
-        let kind = platform::call1(platform::read_u32(vtable + 0x0C) as usize, heap as u32);
-        if kind != 2 {
-            heap = 0;
-        }
-    }
+    let heap = frame_heap_or_null(MAllocator::at(this).heap() as usize);
     platform::in_frame(0x8016_E760, || crate::ui::lyt::fn_8016e760(heap));
 }
 

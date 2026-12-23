@@ -8792,6 +8792,46 @@ impl FBase {
     #[inline] pub unsafe fn set_heap(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAP, v) }
 }
 
+/// `EGGHeap`
+#[derive(Clone, Copy)]
+pub struct EGGHeap { pub addr: u32 }
+impl EGGHeap {
+    pub const SIZE: usize = 0x38;
+    pub const OFFSET_VPTR: usize = 0x0;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_VTABLE: usize = 0x0;
+    #[inline] pub unsafe fn vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VTABLE) }
+    #[inline] pub unsafe fn set_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VTABLE, v) }
+    pub const OFFSET_UNK_1C: usize = 0x1c;
+    #[inline] pub unsafe fn unk_1c(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_1C) }
+    #[inline] pub unsafe fn set_unk_1c(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+    pub const OFFSET_NAME: usize = 0x34;
+    #[inline] pub unsafe fn name(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NAME) }
+    #[inline] pub unsafe fn set_name(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NAME, v) }
+}
+
+/// `mAllocator_c`
+#[derive(Clone, Copy)]
+pub struct MAllocator { pub addr: u32 }
+impl MAllocator {
+    pub const SIZE: usize = 0x1c;
+    pub const OFFSET_VPTR: usize = 0x10;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_VTABLE: usize = 0x10;
+    #[inline] pub unsafe fn vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VTABLE) }
+    #[inline] pub unsafe fn set_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VTABLE, v) }
+    pub const OFFSET_HEAP: usize = 0x14;
+    #[inline] pub unsafe fn heap(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAP) }
+    #[inline] pub unsafe fn set_heap(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAP, v) }
+    pub const OFFSET_ALIGN: usize = 0x18;
+    #[inline] pub unsafe fn align(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ALIGN) }
+    #[inline] pub unsafe fn set_align(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ALIGN, v) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -11836,5 +11876,21 @@ mod tests {
         assert_eq!(FBase::OFFSET_PROC_CONTROL, 0xf);
         assert_eq!(FBase::OFFSET_MANAGER, 0x10);
         assert_eq!(FBase::OFFSET_HEAP, 0x5c);
+    }
+
+    #[test]
+    fn egg_heap_layout() {
+        assert_eq!(EGGHeap::SIZE, 0x38);
+        assert_eq!(EGGHeap::OFFSET_VTABLE, 0x0);
+        assert_eq!(EGGHeap::OFFSET_UNK_1C, 0x1c);
+        assert_eq!(EGGHeap::OFFSET_NAME, 0x34);
+    }
+
+    #[test]
+    fn m_allocator_c_layout() {
+        assert_eq!(MAllocator::SIZE, 0x1c);
+        assert_eq!(MAllocator::OFFSET_VTABLE, 0x10);
+        assert_eq!(MAllocator::OFFSET_HEAP, 0x14);
+        assert_eq!(MAllocator::OFFSET_ALIGN, 0x18);
     }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "mAllocator_c",
+  "base": null,
+  "size": 28,
+  "vptr": 16,
+  "fields": [
+    { "offset": 16, "size": 4, "type": "u32", "name": "vtable", "note": "written by mAllocator_c::__ct 0x8016a5e0" },
+    { "offset": 20, "size": 4, "type": "u32", "name": "heap", "note": "pointer: EGG::Heap *; mAllocator_c::attach 0x8016a690" },
+    { "offset": 24, "size": 4, "type": "u32", "name": "align", "note": "allocation alignment; mAllocator_c::attach 0x8016a690" }
+  ]
+}
