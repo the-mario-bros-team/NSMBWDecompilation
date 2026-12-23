@@ -701,7 +701,7 @@ pub unsafe fn fn_80b026c0(actor: usize) {
                 actor as u32,
                 crate::platform::rel(CC_DATA as u32),
             );
-            call1(D_BG_CTR_RELEASE, penguin.bg_ctr_addr());
+            call1(D_BG_CTR_RELEASE, penguin.bg_ctr().addr);
             call2(
                 vmethod(actor, 0x60, 0xD4),
                 actor as u32,
@@ -816,7 +816,7 @@ pub unsafe fn fn_80b02860(actor: usize) {
                 actor as u32,
                 crate::platform::rel(CC_DATA as u32),
             );
-            call1(D_BG_CTR_RELEASE, penguin.bg_ctr_addr());
+            call1(D_BG_CTR_RELEASE, penguin.bg_ctr().addr);
             platform::in_frame(crate::platform::rel(0x80B0_03C0u32), || fn_80b003c0(
                 read_f32(crate::platform::rel(ANIM_RATE)) as f64,
                 read_f32(crate::platform::rel(ANIM_BLEND)) as f64,
@@ -1649,7 +1649,7 @@ pub unsafe fn fn_80b00730(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     if penguin.hit_marked() == 0 {
-        call1(D_BG_CTR_RELEASE, penguin.bg_ctr_addr());
+        call1(D_BG_CTR_RELEASE, penguin.bg_ctr().addr);
 
         let mut attack = 0xFFFF_FFFFu32;
         let kind = (act.owner_player() as u8);
@@ -1974,7 +1974,7 @@ pub unsafe fn fn_80b00dd0(actor: usize) -> u32 {
                 return 1;
             }
         }
-        node = call2(D_BC_GET_LINK_W, node as u32, penguin.bg_ctr_addr()) as usize;
+        node = call2(D_BC_GET_LINK_W, node as u32, penguin.bg_ctr().addr) as usize;
     }
 }
 
@@ -2103,7 +2103,7 @@ pub unsafe fn fn_80b00f20(actor: usize) {
         (read_f32(crate::platform::rel(0x80B7_81E4)) - read_f32(crate::platform::rel(ONE))) as f64,
         range,
         read_f32(crate::platform::rel(ZERO)) as f64,
-        penguin.bg_ctr_addr(),
+        penguin.bg_ctr().addr,
         actor as u32,
         crate::platform::rel(0x80B0_01D0),
         crate::platform::rel(0x80B0_0180),

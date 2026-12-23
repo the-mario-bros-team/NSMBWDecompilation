@@ -1862,7 +1862,7 @@ pub unsafe fn fn_80a57220() -> usize {
         platform::write_u32(snake.tex_pat_addr() as usize, ANM_VTABLE as u32);
         snake.set_unk_5e0(0);
         snake.set_unk_5e4(0);
-        call1(M_ALLOCATOR_CT, snake.tex_pat_allocator_addr());
+        call1(M_ALLOCATOR_CT, snake.tex_pat_allocator().addr);
         platform::write_u32(snake.tex_pat_addr() as usize, ALLOC_VTABLE_A as u32);
 
         snake.set_unk_604(0);
@@ -1870,7 +1870,7 @@ pub unsafe fn fn_80a57220() -> usize {
         platform::write_u32(snake.tex_srt_addr() as usize, ANM_VTABLE as u32);
         snake.set_unk_610(0);
         snake.set_unk_614(0);
-        call1(M_ALLOCATOR_CT, snake.tex_srt_allocator_addr());
+        call1(M_ALLOCATOR_CT, snake.tex_srt_allocator().addr);
         platform::write_u32(snake.tex_srt_addr() as usize, ALLOC_VTABLE_B as u32);
         snake.set_unk_634(0);
 

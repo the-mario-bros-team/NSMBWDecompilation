@@ -129074,8 +129074,7 @@ unsafe fn n_80ab1d60(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::enemies::kopone::fn_80ab1d60(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32);
-        0
+        nsmbw::enemies::kopone::fn_80ab1d60(gprs[3] as usize, gprs[4] as usize, gprs[5] as i32)
     })
 }
 
@@ -276882,7 +276881,7 @@ pub const REL_BODIES: &[(u32, u32, u32, NativeBody, Kind)] = &[
     (0x80AB_1B10, 3, 0xB1A20, n_80ab1b10, Kind::Word),
     (0x80AB_1CA0, 3, 0xB1BB0, n_80ab1ca0, Kind::Word),
     (0x80AB_1CE0, 3, 0xB1BF0, n_80ab1ce0, Kind::Word),
-    (0x80AB_1D60, 3, 0xB1C70, n_80ab1d60, Kind::Void),
+    (0x80AB_1D60, 3, 0xB1C70, n_80ab1d60, Kind::Word),
     (0x80AB_1DF0, 3, 0xB1D00, n_80ab1df0, Kind::Void),
     (0x80AB_1E00, 3, 0xB1D10, n_80ab1e00, Kind::Void),
     (0x80AB_1EC0, 3, 0xB1DD0, n_80ab1ec0, Kind::Word),

@@ -241,7 +241,7 @@ pub unsafe fn fn_80a19850() -> usize {
         platform::write_u32(amp.anm_clr_addr() as usize, ANM_BASE_VTABLE as u32);
         amp.set_unk_5c0(0);
         amp.set_unk_5c4(0);
-        call1(M_ALLOCATOR_CT, amp.anm_allocator_addr());
+        call1(M_ALLOCATOR_CT, amp.anm_allocator().addr);
         platform::write_u32(amp.anm_clr_addr() as usize, ANM_MAT_CLR_VTABLE as u32);
         amp.set_unk_5e4(0);
         call1(EFFECT_CT, amp.effect_addr());

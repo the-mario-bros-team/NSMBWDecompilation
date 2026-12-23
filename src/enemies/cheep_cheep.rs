@@ -1232,7 +1232,7 @@ pub unsafe fn fn_80ae5980() -> usize {
     platform::write_u32(puku.anm_tex_pat_addr() as usize, ANM_BASE_VTABLE as u32);
     puku.set_unk_5c4(0);
     puku.set_unk_5c8(0);
-    call1(M_ALLOCATOR_CT, puku.anm_allocator_addr()); // sub-object
+    call1(M_ALLOCATOR_CT, puku.anm_allocator().addr); // sub-object
     platform::write_u32(puku.anm_tex_pat_addr() as usize, ANM_TEX_PAT_VTABLE as u32);
     puku.set_unk_5e8(0);
     actor
