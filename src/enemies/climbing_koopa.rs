@@ -9,7 +9,7 @@ use crate::ui::hud::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DEn, DaEnNetNoko, FBase};
+use crate::game::layouts::{ClimbingKoopaChild, ClimbingKoopaNode, ClimbingKoopaOther, ClimbingKoopaSpawned, DActor, DEn, DaEnNetNoko, FBase};
 
 /// Builds the `nokonokoB` actor: model and animation records first, then the
 /// per-variant field set-up.
@@ -329,6 +329,7 @@ pub unsafe fn fn_80035b10(this: usize) {
 ///
 /// Ghidra: 80035ca0 80035ca0_FUN_80035ca0.c
 pub unsafe fn fn_80035ca0(this: usize, other: usize) -> u32 {
+    let other_obj = ClimbingKoopaOther::at(other);
     // observed: `r3 = this`, `r4 = other` are both still live at the `bcctr`,
     // so the slot is invoked with the contact record in `r4`, not dropped.
     let reply = vtable_method(this, 0x60, 0xA4);
@@ -351,10 +352,11 @@ pub unsafe fn fn_80035ca0(this: usize, other: usize) -> u32 {
         0,
         0,
     ) as usize;
+    let spawned_obj = ClimbingKoopaSpawned::at(spawned as usize);
 
     if spawned != 0 {
-        platform::write_u8(spawned + 0x348, platform::read_u8(other + 0x348));
-        platform::write_u32(spawned + 0x368, crate::game::layouts::DActor::at(this as usize).unk_368());
+        spawned_obj.set_unk_348(other_obj.unk_348());
+        spawned_obj.set_unk_368(crate::game::layouts::DActor::at(this as usize).unk_368());
     }
 
     platform::call1(F_BASE_DELETE_REQUEST, p32(this));
@@ -563,7 +565,8 @@ pub unsafe fn fn_80036730(this: usize) -> usize {
     let mut node = this;
     let mut level = 0u32;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = ClimbingKoopaNode::at(node as usize).unk_30() as usize;
+        let child_obj = ClimbingKoopaChild::at(child as usize);
         let matched = platform::call1(vtable_method(child, 0x00, 0x0C), p32(child));
         if matched != 0 {
             return node;
@@ -571,7 +574,7 @@ pub unsafe fn fn_80036730(this: usize) -> usize {
         if level == 4 {
             // observed: `lwz r31,0x30(r31)` then `lwz r3,0x30(r31)` - the
             // recursion is entered one link below the fifth tested node.
-            let next = platform::read_u32(child + 0x30) as usize;
+            let next = child_obj.unk_30() as usize;
             return platform::in_frame(0x8003_6730u32, || fn_80036730(next));
         }
         node = child;

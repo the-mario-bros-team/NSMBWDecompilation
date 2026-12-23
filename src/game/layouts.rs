@@ -14331,6 +14331,57 @@ impl CliffVec3 {
     #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
 }
 
+/// `climbingKoopaChild_c`
+#[derive(Clone, Copy)]
+pub struct ClimbingKoopaChild { pub addr: u32 }
+impl ClimbingKoopaChild {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_30: usize = 0x30;
+    #[inline] pub unsafe fn unk_30(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_30) }
+    #[inline] pub unsafe fn set_unk_30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_30, v) }
+}
+
+/// `climbingKoopaNode_c`
+#[derive(Clone, Copy)]
+pub struct ClimbingKoopaNode { pub addr: u32 }
+impl ClimbingKoopaNode {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_30: usize = 0x30;
+    #[inline] pub unsafe fn unk_30(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_30) }
+    #[inline] pub unsafe fn set_unk_30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_30, v) }
+}
+
+/// `climbingKoopaOther_c`
+#[derive(Clone, Copy)]
+pub struct ClimbingKoopaOther { pub addr: u32 }
+impl ClimbingKoopaOther {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_348: usize = 0x348;
+    #[inline] pub unsafe fn unk_348(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_348) }
+    #[inline] pub unsafe fn set_unk_348(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_348, v) }
+}
+
+/// `climbingKoopaSpawned_c`
+#[derive(Clone, Copy)]
+pub struct ClimbingKoopaSpawned { pub addr: u32 }
+impl ClimbingKoopaSpawned {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_348: usize = 0x348;
+    #[inline] pub unsafe fn unk_348(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_348) }
+    #[inline] pub unsafe fn set_unk_348(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_348, v) }
+    pub const OFFSET_UNK_368: usize = 0x368;
+    #[inline] pub unsafe fn unk_368(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_368) }
+    #[inline] pub unsafe fn set_unk_368(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_368, v) }
+}
+
 /// `cloudLightVec3_c`
 #[derive(Clone, Copy)]
 pub struct CloudLightVec3 { pub addr: u32 }
@@ -53348,6 +53399,27 @@ mod tests {
         assert_eq!(CliffVec3::OFFSET_X, 0x0);
         assert_eq!(CliffVec3::OFFSET_Y, 0x4);
         assert_eq!(CliffVec3::OFFSET_Z, 0x8);
+    }
+
+    #[test]
+    fn climbing_koopa_child_c_layout() {
+        assert_eq!(ClimbingKoopaChild::OFFSET_UNK_30, 0x30);
+    }
+
+    #[test]
+    fn climbing_koopa_node_c_layout() {
+        assert_eq!(ClimbingKoopaNode::OFFSET_UNK_30, 0x30);
+    }
+
+    #[test]
+    fn climbing_koopa_other_c_layout() {
+        assert_eq!(ClimbingKoopaOther::OFFSET_UNK_348, 0x348);
+    }
+
+    #[test]
+    fn climbing_koopa_spawned_c_layout() {
+        assert_eq!(ClimbingKoopaSpawned::OFFSET_UNK_348, 0x348);
+        assert_eq!(ClimbingKoopaSpawned::OFFSET_UNK_368, 0x368);
     }
 
     #[test]
