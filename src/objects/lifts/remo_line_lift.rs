@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaRemoLineLift};
+use crate::game::layouts::{DBgParameter, DaRemoLineLiftActor, DaRemoLineLiftChildren};
 
 
 /// Refreshes the actor position from the `+0x4F4` driver and re-checks the owner.
@@ -501,13 +502,13 @@ pub unsafe fn fn_80728ed0(actor: usize) -> u32 {
     let margin = platform::read_f32(crate::platform::rel(0x807C_D340));
     let x = DBaseActor::at(actor).pos().x();
 
-    if x < platform::read_f32(camera + 0x38) - margin {
+    if x < DBgParameter::at(camera).x() - margin {
         return 0;
     }
 
     let beyond_right = margin
-        + platform::read_f32(camera + 0x38)
-        + platform::read_f32(camera + 0x40)
+        + DBgParameter::at(camera).x()
+        + DBgParameter::at(camera).width()
         < x;
     if beyond_right {
         0
@@ -625,7 +626,7 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
     }
 
     let mut children = 0usize;
-    let kind = platform::read_u16(actor + 8);
+    let kind = DaRemoLineLiftActor::at(actor).unk_8();
     if kind == 0x19B {
         children = actor + 0x460;
     } else if kind == 0x1A1 {
@@ -640,13 +641,13 @@ pub unsafe fn fn_80728fe0(actor: usize, mask: u32) -> u32 {
             if (player as u32) < 4 {
                 let bit = 1u32 << (player as u32);
                 if mask & bit == 0 {
-                    let owner = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x2A78));
+                    let owner = abi_call1!(0x8016_2D00, DaRemoLineLiftActor::at(actor).unk_2a78());
                     return crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(owner as usize, mask | bit));
                 }
             }
         }
     } else {
-        let mut link = platform::read_u32(children + 0xC) as usize;
+        let mut link = DaRemoLineLiftChildren::at(children as usize).unk_c() as usize;
         while link != 0 {
             mask = crate::platform::in_frame(crate::platform::rel(0x8072_8FE0u32), || fn_80728fe0(platform::read_u32(link + 4) as usize, mask));
             link = platform::read_u32(link + 0x6C) as usize;
