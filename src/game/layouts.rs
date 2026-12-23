@@ -25616,6 +25616,8 @@ impl DaEnHanachan {
     pub const OFFSET_UNK_548: usize = 0x548;
     #[inline] pub unsafe fn unk_548(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_548) }
     #[inline] pub unsafe fn set_unk_548(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_548, v) }
+    pub const OFFSET_UNK_54C: usize = 0x54c;
+    #[inline] pub fn unk_54c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_54C as u32 }
     pub const OFFSET_UNK_58C: usize = 0x58c;
     #[inline] pub unsafe fn unk_58c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_58C) }
     #[inline] pub unsafe fn set_unk_58c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_58C, v) }
@@ -25623,6 +25625,10 @@ impl DaEnHanachan {
     #[inline] pub fn root_pos(&self) -> Vec3 { Vec3 { addr: self.addr + Self::OFFSET_ROOT_POS as u32 } }
     pub const OFFSET_ROOT_ANG: usize = 0x5d0;
     #[inline] pub fn root_ang(&self) -> Ang3 { Ang3 { addr: self.addr + Self::OFFSET_ROOT_ANG as u32 } }
+    pub const OFFSET_UNK_608: usize = 0x608;
+    #[inline] pub fn unk_608_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_608 as u32 }
+    pub const OFFSET_UNK_6AC: usize = 0x6ac;
+    #[inline] pub fn unk_6ac_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_6AC as u32 }
     pub const OFFSET_UNK_768: usize = 0x768;
     #[inline] pub unsafe fn unk_768(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_768) }
     #[inline] pub unsafe fn set_unk_768(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_768, v) }
@@ -126888,9 +126894,12 @@ mod tests {
         assert_eq!(DaEnHanachan::OFFSET_EXTRA_SEGMENT_COUNT, 0x540);
         assert_eq!(DaEnHanachan::OFFSET_HEAD, 0x544);
         assert_eq!(DaEnHanachan::OFFSET_UNK_548, 0x548);
+        assert_eq!(DaEnHanachan::OFFSET_UNK_54C, 0x54c);
         assert_eq!(DaEnHanachan::OFFSET_UNK_58C, 0x58c);
         assert_eq!(DaEnHanachan::OFFSET_ROOT_POS, 0x5c4);
         assert_eq!(DaEnHanachan::OFFSET_ROOT_ANG, 0x5d0);
+        assert_eq!(DaEnHanachan::OFFSET_UNK_608, 0x608);
+        assert_eq!(DaEnHanachan::OFFSET_UNK_6AC, 0x6ac);
         assert_eq!(DaEnHanachan::OFFSET_UNK_768, 0x768);
         assert_eq!(DaEnHanachan::OFFSET_UNK_76C, 0x76c);
         assert_eq!(DaEnHanachan::OFFSET_UNK_774, 0x774);
