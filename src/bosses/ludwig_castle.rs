@@ -406,10 +406,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
 
         if speed - DaEnBossCastleLudwig::at(actor).unk_11b0() < zero {
             let target = DaEnBossCastleLudwig::at(actor).unk_11a8() as usize;
-            platform::write_f32(
-                target + 0xB0,
-                platform::read_f32(crate::platform::rel(0x80C5_7478)) + speed, // 256.0
-            );
+            DBaseActor::at(target).pos().set_y(platform::read_f32(crate::platform::rel(0x80C5_7478)) + speed);
             DaEnBossCastleLudwig::at(actor).set_unk_112c(f32::from_bits(DaEnBossCastleLudwig::at(actor).unk_11b4().to_bits()));
             platform::call2(crate::platform::rel(0x806F_53E0), DaEnBossCastleLudwig::at(actor).unk_1178(), 0);
             DActor::at(actor as usize).set_action_state((state + 1) as u32);
@@ -421,7 +418,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
         // 64.0
 
         let target = DaEnBossCastleLudwig::at(actor).unk_11a8() as usize;
-        let mut rate = (((platform::read_f32(target + 0xB0) as f64) - drop) as f32)
+        let mut rate = (((DBaseActor::at(target).pos().y() as f64) - drop) as f32)
             / platform::read_f32(crate::platform::rel(0x80C5_74DC)); // 1000.0
         let context = platform::read_u32(
             platform::read_u32(0x8042_9D40) as usize + 0x18,
@@ -434,8 +431,8 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
         }
         DaEnBossCastleLudwig::at(actor).set_unk_112c(rate);
 
-        let mut target_y = platform::read_f32(target + 0xB0) - rate;
-        platform::write_f32(target + 0xB0, target_y);
+        let mut target_y = DBaseActor::at(target).pos().y() - rate;
+        DBaseActor::at(target).pos().set_y(target_y);
         DaEnBossCastleLudwig::at(actor).set_unk_11ac(DaEnBossCastleLudwig::at(actor).unk_11ac() - DaEnBossCastleLudwig::at(actor).unk_112c());
 
         // observed: 0x80743080 returns the target's y in f1, which 0x8066DAA0
@@ -443,7 +440,7 @@ pub unsafe fn fn_80c0c6f0(actor: usize) {
         let target_y_now = crate::platform::guest_fn!(crate::platform::rel(0x8074_3080usize), fn(u32) -> f32)(target as u32);
         crate::platform::guest_fn!(crate::platform::rel(0x8066_DAA0usize), fn(u32, f32))(context as u32, target_y_now);
 
-        target_y = platform::read_f32(target + 0xB0);
+        target_y = DBaseActor::at(target).pos().y();
         if (target_y as f64) <= trigger {
             platform::write_i32(context + 0x45C, 1);
         }
@@ -509,45 +506,45 @@ pub unsafe fn fn_80c0a0d0() -> usize {
     let this = platform::call1(0x8016_28C0, 0x12E8) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_76C8));
-        platform::write_u32(this + 0xE8C, this as u32);
-        platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_7D78));
-        platform::write_u32(this + 0xEC0, this as u32);
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x80C6_76C8));
+        DaEnBossCastleLudwig::at(this).set_unk_e8c(this as u32);
+        DaEnBossCastleLudwig::at(this).set_unk_ebc(crate::platform::rel(0x80C6_7D78));
+        DaEnBossCastleLudwig::at(this).set_unk_ec0(this as u32);
         platform::call5(
             0x802D_C9A0,
-            (this + 0xEC4) as u32,
+            (this + DaEnBossCastleLudwig::OFFSET_UNK_EC4) as u32,
             crate::platform::rel(0x80C0_A250usize) as u32,
             crate::platform::rel(0x80C0_05B0usize) as u32,
             0x128,
             2,
         );
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C5_B970));
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x80C5_B970));
         platform::call5(
             0x802D_C9A0,
-            (this + 0x114C) as u32,
+            (this + DaEnBossCastleLudwig::OFFSET_UNK_114C) as u32,
             crate::platform::rel(0x80C0_A330),
             crate::platform::rel(0x80C0_A350usize) as u32,
             0x10,
             3,
         );
-        platform::write_u32(this + 0x1188, 0x8035_0068);
-        platform::write_u32(this + 0x1184, (this + 0x1188) as u32);
-        platform::write_u32(this + 0x1180, 0);
-        platform::write_u32(this + 0x118C, (this + 0x117C) as u32);
-        platform::write_u32(this + 0x1190, 0);
-        platform::write_u32(this + 0x1194, 0);
-        platform::write_u32(this + 0x117C, crate::platform::rel(0x80C5_C028));
-        platform::write_u32(this + 0x119C, 0);
-        platform::write_u32(this + 0x11A0, 0);
-        platform::write_u32(this + 0x1198, crate::platform::rel(0x80C5_C01C));
-        platform::call1(0x802D_7AA0, (this + 0x11BC) as u32);
-        platform::write_u32(this + 0x12D0, 0);
-        platform::write_u32(this + 0x12D4, 0);
-        platform::write_u8(this + 0x12D8, 0);
-        platform::write_u8(this + 0x12D9, 0);
-        platform::write_u32(this + 0x12DC, 0);
-        platform::write_u32(this + 0x12E0, 0);
-        platform::write_u32(this + 0x11BC, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_1188, 0x8035_0068);
+        DaEnBossCastleLudwig::at(this).set_unk_1184((this + DaEnBossCastleLudwig::OFFSET_UNK_1188) as u32);
+        DaEnBossCastleLudwig::at(this).set_unk_1180(0);
+        DaEnBossCastleLudwig::at(this).set_unk_118c((this + DaEnBossCastleLudwig::OFFSET_UNK_117C) as u32);
+        DaEnBossCastleLudwig::at(this).set_unk_1190(0);
+        DaEnBossCastleLudwig::at(this).set_unk_1194(0);
+        DaEnBossCastleLudwig::at(this).set_unk_117c(crate::platform::rel(0x80C5_C028));
+        DaEnBossCastleLudwig::at(this).set_unk_119c(0);
+        DaEnBossCastleLudwig::at(this).set_unk_11a0(0);
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_1198, crate::platform::rel(0x80C5_C01C));
+        platform::call1(0x802D_7AA0, (this + DaEnBossCastleLudwig::OFFSET_UNK_11BC) as u32);
+        DaEnBossCastleLudwig::at(this).set_unk_12d0(0);
+        DaEnBossCastleLudwig::at(this).set_unk_12d4(0);
+        DaEnBossCastleLudwig::at(this).set_unk_12d8(0);
+        DaEnBossCastleLudwig::at(this).set_unk_12d9(0);
+        DaEnBossCastleLudwig::at(this).set_unk_12dc(0);
+        DaEnBossCastleLudwig::at(this).set_unk_12e0(0);
+        platform::write_u32(this + DaEnBossCastleLudwig::OFFSET_UNK_11BC, 0x8031_0ED8);
     }
     this
 }
