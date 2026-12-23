@@ -62,7 +62,7 @@ pub unsafe fn fn_80a92450(actor: usize) {
     height += -(platform::read_u16(found + 2) as f32) - (platform::read_u16(found + 6) as f32);
     crate::game::layouts::DaEnJugem::at(actor as usize).set_unk_6f8(height);
 
-    crate::game::layouts::DaEnJugem::at(actor as usize).set_unk_724(if height <= crate::game::layouts::DBaseActor::at(actor as usize).pos().y() { 1 } else { 0 });
+    crate::game::layouts::DaEnJugem::at(actor as usize).set_unk_724(if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < height { 0 } else { 1 });
 
     let mut pair = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
@@ -199,10 +199,10 @@ pub unsafe fn fn_80a92710(actor: usize) {
     let reference = platform::read_u32(DAT_80429E00) as usize;
     let mid_line =
         read_f32(reference + 0x38) + read_f32(reference + 0x40) * read_f32(crate::platform::rel(DAT_80B2EB04));
-    if crate::game::layouts::DBaseActor::at(actor as usize).pos().x() <= mid_line {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EAB0))));
-    } else {
+    if crate::game::layouts::DBaseActor::at(actor as usize).pos().x() > mid_line {
         crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EAB4))));
+    } else {
+        crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EAB0))));
     }
 
     let height_step =
@@ -276,10 +276,10 @@ pub unsafe fn fn_80a92800(actor: usize) {
         let reference = platform::read_u32(DAT_80429E00) as usize;
         let mid_line =
             read_f32(reference + 0x38) + read_f32(reference + 0x40) * read_f32(crate::platform::rel(DAT_80B2EB04));
-        if crate::game::layouts::DBaseActor::at(actor as usize).pos().x() <= mid_line {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EAB0))));
-        } else {
+        if crate::game::layouts::DBaseActor::at(actor as usize).pos().x() > mid_line {
             crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EAB4))));
+        } else {
+            crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2EAB0))));
         }
 
         let floor = read_f32(crate::platform::rel(DAT_80B2EB18));
@@ -804,7 +804,9 @@ pub unsafe fn fn_80a92f40(this: usize) {
         if (call1(FN_80070720, (player + 0x1EC) as u32) as u16) == 3 {
             // observed: `lfs f0,0xB0(r30)` / `fctiwz` / `rlwinm r0,r0,0,0,27`
             // / `xoris 0x8000` / `lfd` / `fsubs` / `stfs f0,0xB0(r29)`.
-            let truncated = read_f32(player + 0xB0) as i32 & !0xF;
+            // `fctiwz` gives 0x80000000 for NaN; the `as` cast would give 0.
+            let y = read_f32(player + 0xB0);
+            let truncated = if y.is_nan() { i32::MIN } else { y as i32 } & !0xF;
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(truncated as f32);
         } else {
             // observed: `addi r3,r1,0x2C` / `mr r4,r30` / `bl 0x8004A7B0` /
@@ -1263,18 +1265,12 @@ pub unsafe fn fn_80a921f0(actor: usize, player_index: i32) {
     let player_x = read_f32(player + 0xAC);
     let actor_x = read_f32(actor + 0xAC);
 
-    let side: u32 = if ((reference - margin) as f32) < player_x {
-        if player_x < (reference + margin) as f32 {
-            (reference < actor_x as f64) as u32
-        } else if actor_x <= (reference - margin) as f32 {
-            0
-        } else {
-            1
-        }
-    } else if actor_x <= (reference + margin) as f32 {
-        0
+    let side: u32 = if player_x <= (reference - margin) as f32 {
+        (actor_x > (reference + margin) as f32) as u32
+    } else if player_x >= (reference + margin) as f32 {
+        (actor_x > (reference - margin) as f32) as u32
     } else {
-        1
+        (actor_x as f64 > reference) as u32
     };
 
     platform::write_u32(
@@ -1419,10 +1415,10 @@ pub unsafe fn fn_80a923b0(first: f64, second: f64, actor: usize) {
             0x200,
         );
     } else {
-        let delta: i32 = if read_f32(crate::platform::rel(DAT_80B2EAD0)) <= read_f32(actor + 0xE8) {
-            -0x4000
-        } else {
+        let delta: i32 = if read_f32(actor + 0xE8) < read_f32(crate::platform::rel(DAT_80B2EAD0)) {
             0x4000
+        } else {
+            -0x4000
         };
         let mut angle = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102) as i16);
         call3(FN_8015F4F0, ((angle.as_mut_ptr() as *mut i16)) as u32, delta as u32, 0x100);
