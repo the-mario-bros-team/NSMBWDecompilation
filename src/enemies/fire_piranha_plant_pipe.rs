@@ -9,7 +9,7 @@ use crate::ui::hud::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{DaEnDfpakkun};
+use crate::game::layouts::{AgOwnerChainNode, DaEnDfpakkun};
 
 /// Constructs the fire-pipe (`dokan_fire`) actor: shared base, five members,
 /// and the four vtable chains.
@@ -796,7 +796,7 @@ pub unsafe fn fn_8002a7a0(this: usize, free: i32) -> usize {
 pub unsafe fn fn_8002a940(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let keep = platform::call1(vtable_method(child, 0, 0x0C), p32(child));
         if keep != 0 {
             return current;
