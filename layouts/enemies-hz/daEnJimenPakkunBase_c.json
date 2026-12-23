@@ -1,8 +1,7 @@
 {
   "name": "daEnJimenPakkunBase_c",
-  "base": null,
-  "size": null,
-  "vptr": null,
+  "base": "dEn_c",
+  "vptr": 96,
   "fields": [
     {
       "offset": 4,
@@ -119,6 +118,40 @@
       "name": "unk_518"
     },
     {
+      "offset": 1316,
+      "size": 4,
+      "type": "ResAccessor_c:0x1C",
+      "name": "accessor",
+      "note": "0x800690C0 builds it on +0x524 in da_en_jimen_pakkun_base_create_mdl; 0x800690E0 (a tail jump to 0x8016A8E0) finishes it at the end of the same function; size up to 0x540"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "PartAdapter_c",
+      "name": "part",
+      "note": "0x80169D90 builds it on +0x544 in da_en_jimen_pakkun_base_create_mdl and 0x80064BD0 closes it; its vtable slot +0x18 receives the damage holder in create_mdl; the transform and translation are pushed by 0x8016A170, 0x8016A150 and 0x8016A1A0 in calc_mdl"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "banm_c",
+      "name": "attack_anim",
+      "note": "built by 0x801650D0 in create_mdl; setAnm (0x80169F80) in set_anm and setRate (0x801680E0) in set_ice_anm; size up to 0x5BC"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "banm_c:0xEC",
+      "name": "damage_anim",
+      "note": "built by 0x80165C30 in create_mdl and linked by 0x80165FD0; rate set by 0x801662F0 and 0x80166310 in create_mdl; size up to 0x6A8 (gap, not measured)"
+    },
+    {
       "offset": 1516,
       "size": 4,
       "type": "f32",
@@ -143,10 +176,31 @@
       "name": "unk_608"
     },
     {
+      "offset": 1704,
+      "size": 4,
+      "type": "f32",
+      "name": "window_0",
+      "note": "written in da_en_jimen_pakkun_base_calc_cc_info from the first node and the position"
+    },
+    {
       "offset": 1708,
       "size": 4,
       "type": "f32",
       "name": "unk_6ac"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "f32",
+      "name": "window_half_height",
+      "note": "written in da_en_jimen_pakkun_base_calc_cc_info, clamped to at least 3.0"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "f32",
+      "name": "window_3",
+      "note": "written in da_en_jimen_pakkun_base_calc_cc_info as the absolute scaled offset of the second node"
     },
     {
       "offset": 1840,
@@ -165,6 +219,32 @@
       "size": 4,
       "type": "f32",
       "name": "unk_738"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "f32",
+      "name": "node_b_x",
+      "note": "written by 0x8016F130 in da_en_jimen_pakkun_base_calc_jnt and read in da_en_jimen_pakkun_base_calc_cc_info"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "f32",
+      "name": "node_b_y",
+      "note": "read in da_en_jimen_pakkun_base_calc_cc_info"
+    },
+    {
+      "offset": 1864,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_748"
+    },
+    {
+      "offset": 1876,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_754"
     },
     {
       "offset": 1888,

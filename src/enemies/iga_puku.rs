@@ -1,22 +1,60 @@
-//! `daEnIgaPuku_c`: 28 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnIgaPuku_c: the Iga Puku water enemy (unit iga_puku; the model is g3d/fugu.brres, node "fugu"). Its file holds 28 functions.
+//! States: Swim (da_en_iga_puku_execute_state_swim), Turn (da_en_iga_puku_execute_state_turn), JumpReady (da_en_iga_puku_initialize_state_jump_ready and da_en_iga_puku_execute_state_jump_ready) and Jump (da_en_iga_puku_execute_state_jump).
+//! Swim moves along the water and switches to JumpReady when a player is near and the speed gate passes, or to Turn at the edge of the reference window. Turn steps the tilt and returns to Swim.
+//! JumpReady waits out its timer and switches to Jump; Jump rises, dives back under band_a and returns to Swim.
+//! Start at da_en_iga_puku_c_class_init (the constructor) and fn_80a82010 (the model and animation); fn_80a824c0 and fn_80a826f0 make the splash effects.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn, DaEnIgaPuku};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_0_085: usize = 0x80B2_E384;
+const F_2_5: usize = W108_SIDE_SPEEDS;
+const F_0_5: usize = 0x80B2_E3D0;
+const F_0: usize = 0x80B2_E394;
+const F_112: usize = 0x80B2_E3D4;
+const STATE_JUMP_READY: usize = W108_STATE_DIVE;
+const STATE_TURN: usize = W108_STATE_REVERSE;
+const STATE_SWIM: usize = W108_STATE_SWIM;
+const F_4: usize = 0x80B2_E3E0;
+const STR_JUMP: usize = W108_STR_JUMP;
+const F_NEG_0_2: usize = 0x80B2_E3E4;
+const F_NEG_2: usize = 0x80B2_E3E8;
+const STATE_JUMP: usize = W108_STATE_RISE;
+const F_4_875: usize = 0x80B2_E3EC;
+const F_1_5: usize = 0x80B2_E3CC;
+const F_0_95: usize = 0x80B2_E400;
+const F_NEG_0_2531: usize = 0x80B2_E3FC;
+const F_0_1: usize = 0x80B2_E404;
+const F_6: usize = 0x80B2_E408;
+const STR_SWIM: usize = W108_STR_SWIM;
+const STR_FUGU: usize = W108_STR_MODEL;
+const STR_G3D_FUGU_BRRES: usize = W108_STR_ARCHIVE;
+const F_6500: usize = 0x80B2_E3A8;
+const STR_WM_EN_CMNWATERDASH: usize = W108_STR_WATERDASH;
+const STR_WM_EN_CMNWATER02: usize = W108_STR_WATER;
+const F_10: usize = 0x80B2_E3AC;
+const F_6016: usize = 0x80B2_E3B0;
+const F_1_3: usize = 0x80B2_E3B4;
+const F_1: usize = 0x80B2_E390;
+const F_0_05: usize = 0x80B2_E3B8;
+const F_3: usize = 0x80B2_E3A0;
+const F_28: usize = 0x80B2_E3BC;
+const F_0_9: usize = 0x80B2_E3C0;
+const F_96: usize = 0x80B2_E380;
+const F_16: usize = 0x80B2_E3C4;
 
 
-/// Swim frame step: surface follow, dash and dive decision.
-///
-/// The model slot steps, the two base updates run, the position advances by the
-/// elapsed-time delta and [`fn_80a828c0`] lifts the actor; a successful lift
-/// clears `+0x5D4`, raises the water dash through [`fn_80a824c0`] and writes
-/// `0.085` to `+0x11C`. The `+0x100` aim then steps by `0x180`. With `+0x5EC`
-/// clear, mode byte `+0x5D5 == 0` tests the per-side speed gate and, when a
-/// participant is within `112.0`, dives by switching to `0x80B735F8`; the other
-/// mode switches to `0x80B735B8` once [`fn_80a82a90`] reports the boundary.
+/// Swim frame step. The model steps, the base updates run and the actor moves along x by the
+/// elapsed-time delta; when the lift succeeds it clears lift_mode, raises the water dash and sets
+/// the acceleration to 0.085. While swim_hold is zero, swim_mode zero tests the side speed gate
+/// and, with a player within 112.0, starts the dive (speed y from the last frame's y change, state
+/// JumpReady); swim_mode non-zero switches to Turn once the actor is outside the reference window.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82d30` at `0x80A82D30` (420 bytes)
@@ -38,47 +76,47 @@ use crate::game::enemies::*;
 /// `0x8042C1A0` lives in `main.dol`, so its values are read at run time rather
 /// than quoted.
 pub unsafe fn da_en_iga_puku_execute_state_swim(this: usize) {
-    invoke_slot(this + 0x544, 0x1C);
-    call1(FN_8006CD90, this as u32);
-    call1(FN_8006CD40, this as u32);
+    let pos = DBaseActor::at(this).pos();
+    let speed = DBaseActor::at(this).speed();
+    let puku = DaEnIgaPuku::at(this);
+    invoke_slot(puku.body_mdl_addr() as usize, 0x1C);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
+    call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-    let delta = platform::in_frame(crate::platform::rel(0x80A8_2880u32), || fn_80a82880(this)) as f32;
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + delta);
+    let delta = platform::in_frame(rel(0x80A8_2880u32), || fn_80a82880(this)) as f32;
+    pos.set_x(pos.x() + delta);
 
-    if platform::in_frame(crate::platform::rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
-        crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5d4(0);
-        platform::in_frame(crate::platform::rel(0x80A8_24C0u32), || fn_80a824c0(this));
-        crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(0x80B2_E384))); // 0.085
+    if platform::in_frame(rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
+        puku.set_lift_mode(0);
+        platform::in_frame(rel(0x80A8_24C0u32), || fn_80a824c0(this));
+        crate::game::layouts::DBaseActor::at(this as usize).set_accel(ro_f32(F_0_085)); // 0.085
     }
 
-    platform::in_frame(crate::platform::rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x180));
+    platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x180));
 
-    if crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5ec() == 0 {
-        if crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5d5() == 0 {
+    if puku.swim_hold() == 0 {
+        if puku.swim_mode() == 0 {
             let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-            let gate = read_f32(crate::platform::rel(W108_SIDE_SPEEDS) + side * 4);
+            let gate = read_f32(rel(F_2_5) + side * 4);
             let sign = platform::read_u8(W108_SIDE_SIGNS + side) as i8 as f32;
-            if read_f32(crate::platform::rel(0x80B2_E3D0)) * gate.abs() < crate::game::layouts::DBaseActor::at(this as usize).speed().x() * sign { // 0.5
-                let mut probe = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(0x80B2_E394)); 1]); // 0.0
-                let participant = call2(FN_80064740, this as u32, probe.as_mut_ptr() as u32);
-                if participant != 0 && probe[0].abs() < read_f32(crate::platform::rel(0x80B2_E3D4)) {
+            if ro_f32(F_0_5) * gate.abs() < speed.x() * sign { // 0.5
+                let mut probe = GuestLocal::new([ro_f32(F_0); 1]); // 0.0
+                let participant = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, probe.as_mut_ptr() as u32);
+                if participant != 0 && probe[0].abs() < ro_f32(F_112) {
                     // 112.0
-                    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y() - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y());
-                    w108_switch_state(this, crate::platform::rel(W108_STATE_DIVE));
+                    speed.set_y(pos.y() - crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y());
+                    w108_switch_state(this, rel(STATE_JUMP_READY));
                 }
             }
         } else if fn_80a82a90(this) != 0 {
-            w108_switch_state(this, crate::platform::rel(W108_STATE_REVERSE));
+            w108_switch_state(this, rel(STATE_TURN));
         }
     }
 }
 
-/// Swim frame step that ends when the tilt limit is reached.
-///
-/// Same prefix as [`da_en_iga_puku_execute_state_swim`] - model step, two base updates, elapsed-time
-/// advance, lift, dash, aim step `0x180` - but the tail only steps the tilt
-/// through [`fn_80a82c20`] and switches to `0x80B73578` once the limit is
-/// reached.
+/// Turn frame step with the same prefix as the swim step (model step, base updates, x advance,
+/// lift, dash, aim step of 384). It steps the tilt towards its per-side limit and returns to Swim
+/// when the limit is reached.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82f20` at `0x80A82F20` (200 bytes)
@@ -98,30 +136,30 @@ pub unsafe fn da_en_iga_puku_execute_state_swim(this: usize) {
 /// high - the prefix is the literal call sequence and the tail is the single
 /// tilt test.
 pub unsafe fn da_en_iga_puku_execute_state_turn(this: usize) {
-    invoke_slot(this + 0x544, 0x1C);
-    call1(FN_8006CD90, this as u32);
-    call1(FN_8006CD40, this as u32);
+    let pos = DBaseActor::at(this).pos();
+    let puku = DaEnIgaPuku::at(this);
+    invoke_slot(puku.body_mdl_addr() as usize, 0x1C);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
+    call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-    let delta = platform::in_frame(crate::platform::rel(0x80A8_2880u32), || fn_80a82880(this)) as f32;
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + delta);
+    let delta = platform::in_frame(rel(0x80A8_2880u32), || fn_80a82880(this)) as f32;
+    pos.set_x(pos.x() + delta);
 
-    if platform::in_frame(crate::platform::rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
-        crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5d4(0);
-        platform::in_frame(crate::platform::rel(0x80A8_24C0u32), || fn_80a824c0(this));
-        crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(0x80B2_E384))); // 0.085
+    if platform::in_frame(rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
+        puku.set_lift_mode(0);
+        platform::in_frame(rel(0x80A8_24C0u32), || fn_80a824c0(this));
+        crate::game::layouts::DBaseActor::at(this as usize).set_accel(ro_f32(F_0_085)); // 0.085
     }
 
-    platform::in_frame(crate::platform::rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x180));
+    platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x180));
 
-    if platform::in_frame(crate::platform::rel(0x80A8_2C20u32), || fn_80a82c20(this)) {
-        w108_switch_state(this, crate::platform::rel(W108_STATE_SWIM));
+    if platform::in_frame(rel(0x80A8_2C20u32), || fn_80a82c20(this)) {
+        w108_switch_state(this, rel(STATE_SWIM));
     }
 }
 
-/// Jump entry of the `fugu` actor.
-///
-/// Arms the `0x1E` jump timer, clears the splash timer, binds the `jump` clip
-/// with a `4.0` blend and installs the two velocity rates `-0.2` and `-2.0`.
+/// Entry of the JumpReady state. It sets jump_timer to 30 and clears clip_timer, binds the jump
+/// clip with a 4.0 blend, and sets gravity to -0.2 and the fall speed limit to -2.0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82ff0` at `0x80A82FF0` (116 bytes)
@@ -140,25 +178,23 @@ pub unsafe fn da_en_iga_puku_execute_state_turn(this: usize) {
 /// # Confidence
 /// high - every constant and the clip name are literal.
 pub unsafe fn da_en_iga_puku_initialize_state_jump_ready(this: usize) {
-    crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5c4(0x1E);
-    crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5e8(0);
-    platform::in_frame(crate::platform::rel(0x80A8_2BB0u32), || fn_80a82bb0(
-        read_f32(crate::platform::rel(0x80B2_E3E0)) as f64, // 4.0
+    let puku = DaEnIgaPuku::at(this);
+    puku.set_jump_timer(0x1E);
+    puku.set_clip_timer(0);
+    platform::in_frame(rel(0x80A8_2BB0u32), || fn_80a82bb0(
+        ro_f32(F_4) as f64, // 4.0
         this,
-        crate::platform::rel(W108_STR_JUMP) as u32,
+        rel(STR_JUMP) as u32,
         0,
     ));
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(0x80B2_E3E4))); // -0.2
-    crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(0x80B2_E3E8))); // -2.0
+    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(ro_f32(F_NEG_0_2)); // -0.2
+    crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(ro_f32(F_NEG_2)); // -2.0
 }
 
-/// Jump frame step: timer, clip reset and rise.
-///
-/// The splash timer `+0x5E8` counts down and rebinds the `jump` clip on its
-/// last frame. The model step and two base updates run, the `+0x5C4` timer
-/// counts down and switches to `0x80B73638` when it expires; otherwise the
-/// `+0x118` rate is refreshed to `4.875` whenever it has caught up with
-/// `+0xEC`, and the aim steps by `0x400`.
+/// JumpReady frame step. While clip_timer is above zero it counts down and rebinds the jump clip on
+/// the last frame. The model step and the fall and position updates run, jump_timer counts down,
+/// and when it drops below one the state switches to Jump. Otherwise the fall speed limit is raised
+/// to 4.875 once speed y has reached it, and the aim steps by 1024.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83080` at `0x80A83080` (212 bytes)
@@ -177,44 +213,42 @@ pub unsafe fn da_en_iga_puku_initialize_state_jump_ready(this: usize) {
 /// # Confidence
 /// high - every timer step, constant and switch is literal.
 pub unsafe fn da_en_iga_puku_execute_state_jump_ready(this: usize) {
-    if crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e8() > 0 {
-        let timer = crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e8() - 1;
-        crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5e8(timer);
+    let puku = DaEnIgaPuku::at(this);
+    if puku.clip_timer() > 0 {
+        let timer = puku.clip_timer() - 1;
+        puku.set_clip_timer(timer);
         if timer == 0 {
-            platform::in_frame(crate::platform::rel(0x80A8_2BB0u32), || fn_80a82bb0(
-                read_f32(crate::platform::rel(0x80B2_E3E0)) as f64, // 4.0
+            platform::in_frame(rel(0x80A8_2BB0u32), || fn_80a82bb0(
+                ro_f32(F_4) as f64, // 4.0
                 this,
-                crate::platform::rel(W108_STR_JUMP) as u32,
+                rel(STR_JUMP) as u32,
                 0,
             ));
         }
     }
 
-    invoke_slot(this + 0x544, 0x1C);
-    call1(FN_8006CD40, this as u32);
-    call1(FN_8006CE70, this as u32);
+    invoke_slot(puku.body_mdl_addr() as usize, 0x1C);
+    call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+    call1(D_BASE_ACTOR_CALC_FALL_SPEED, this as u32);
 
-    let timer = crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5c4() - 1;
-    crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5c4(timer);
+    let timer = puku.jump_timer() - 1;
+    puku.set_jump_timer(timer);
     if timer < 1 {
-        w108_switch_state(this, crate::platform::rel(W108_STATE_RISE));
+        w108_switch_state(this, rel(STATE_JUMP));
     } else {
         if crate::game::layouts::DBaseActor::at(this as usize).speed().y() == crate::game::layouts::DBaseActor::at(this as usize).fall_speed_limit() {
-            crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(0x80B2_E3EC))); // 4.875
+            crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(ro_f32(F_4_875)); // 4.875
         }
-        platform::in_frame(crate::platform::rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x400));
+        platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x400));
     }
 }
 
-/// Dive and land frame step.
-///
-/// The model step and two base updates run, and the aim step is `0x60` below
-/// `1.5` of vertical speed and `0x200` above it. Sub-state `+0x360 == 1` turns
-/// a downward move over the target into the dive: `+0x114` becomes `-0.253125`,
-/// `+0xEC` is damped by `0.95`, `+0x118` is cleared and the sub-state becomes
-/// `2`. Sub-state `2` ends the dive below `0.1` of speed by setting the mode
-/// bytes `+0x5D4 = 1`, `+0x5D5 = 2`, binding the `swim` clip with a `6.0`
-/// blend and switching to `0x80B73578`.
+/// Jump frame step, which rises, then dives and lands. The aim steps by 96 while speed y is at or
+/// below 1.5 and by 512 above it. With action state 1, when speed y is below zero and the actor is
+/// below band_a, speed y is damped by 0.95, gravity is set to -0.253125, the fall limit is cleared
+/// and the action state becomes 2. In action state 2 a speed y within 0.1 of zero ends the dive:
+/// lift_mode becomes 1, speed y is cleared, swim_mode becomes 2, the swim clip is bound with a 6.0
+/// blend and the state switches to Swim.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83200` at `0x80A83200` (328 bytes)
@@ -235,53 +269,50 @@ pub unsafe fn da_en_iga_puku_execute_state_jump_ready(this: usize) {
 /// medium - every branch and constant is literal; the sub-state numbering is
 /// inferred from the two comparisons.
 pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
-    invoke_slot(this + 0x544, 0x1C);
-    call1(FN_8006CD40, this as u32);
-    call1(FN_8006CE70, this as u32);
+    let speed = DBaseActor::at(this).speed();
+    let puku = DaEnIgaPuku::at(this);
+    invoke_slot(puku.body_mdl_addr() as usize, 0x1C);
+    call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+    call1(D_BASE_ACTOR_CALC_FALL_SPEED, this as u32);
 
-    if !(crate::game::layouts::DBaseActor::at(this as usize).speed().y() > read_f32(crate::platform::rel(0x80B2_E3CC))) {
+    if !(speed.y() > ro_f32(F_1_5)) {
         // 1.5
-        platform::in_frame(crate::platform::rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x60));
+        platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x60));
     } else {
-        platform::in_frame(crate::platform::rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x200));
+        platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x200));
     }
 
     if (crate::game::layouts::DActor::at(this as usize).action_state() as i32) == 1 {
-        if crate::game::layouts::DBaseActor::at(this as usize).speed().y() < read_f32(crate::platform::rel(0x80B2_E394))
-            && crate::game::layouts::DBaseActor::at(this as usize).pos().y() < crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e0()
+        if speed.y() < ro_f32(F_0)
+            && crate::game::layouts::DBaseActor::at(this as usize).pos().y() < puku.band_a()
         {
-            let damped = crate::game::layouts::DBaseActor::at(this as usize).speed().y() * read_f32(crate::platform::rel(0x80B2_E400)); // 0.95
-            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(read_f32(crate::platform::rel(0x80B2_E3FC))); // -0.253125
-            crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(damped);
-            crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(read_f32(crate::platform::rel(0x80B2_E394))); // 0.0
-            crate::game::layouts::DActor::at(this as usize).set_action_state((2) as u32);
+            let damped = speed.y() * ro_f32(F_0_95); // 0.95
+            crate::game::layouts::DBaseActor::at(this as usize).set_gravity(ro_f32(F_NEG_0_2531)); // -0.253125
+            speed.set_y(damped);
+            crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(ro_f32(F_0)); // 0.0
+            crate::game::layouts::DActor::at(this as usize).set_action_state(2 as u32);
         }
     } else if (crate::game::layouts::DActor::at(this as usize).action_state() as i32) == 2
-        && crate::game::layouts::DBaseActor::at(this as usize).speed().y().abs() < read_f32(crate::platform::rel(0x80B2_E404))
+        && speed.y().abs() < ro_f32(F_0_1)
     {
         // 0.1
-        crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5d4(1);
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B2_E394))); // 0.0
-        crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_5d5(2);
-        platform::in_frame(crate::platform::rel(0x80A8_2BB0u32), || fn_80a82bb0(
-            read_f32(crate::platform::rel(0x80B2_E408)) as f64, // 6.0
+        puku.set_lift_mode(1);
+        speed.set_y(ro_f32(F_0)); // 0.0
+        puku.set_swim_mode(2);
+        platform::in_frame(rel(0x80A8_2BB0u32), || fn_80a82bb0(
+            ro_f32(F_6) as f64, // 6.0
             this,
-            crate::platform::rel(W108_STR_SWIM) as u32,
+            rel(STR_SWIM) as u32,
             0,
         ));
-        w108_switch_state(this, crate::platform::rel(W108_STATE_SWIM));
+        w108_switch_state(this, rel(STATE_SWIM));
     }
 }
 
 
-/// Allocates and constructs the `0x848`-byte `fugu` actor.
-///
-/// `0x801628C0(0x848)`, the base constructor `0x80094E80`, the class vtable
-/// `0x80B4DD10` at `+0x60`, then the embedded holders: the model-holder
-/// context at `+0x524` (`0x80069020`, `+0x540` cleared), the owner object at
-/// `+0x544` (`0x80169CD0`), the animation holder at `+0x584` (`0x80168D10`,
-/// vtable `0x80B330E0`), and two more `0x80329958` holders at `+0x5F0` and
-/// `+0x718`, each followed by its `0x804`/`0x114`-byte payload block.
+/// Constructor. It allocates the actor, runs the dEn_c base constructor, stores the class vtable,
+/// and constructs the heap allocator, the model, the body animation holder and the two water effect
+/// emitters, clearing their payload fields and the mode bytes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a81d90` at `0x80A81D90` (236 bytes)
@@ -306,22 +337,22 @@ pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
 /// # Confidence
 /// high - every size, vtable, offset and store value is literal.
 pub unsafe fn da_en_iga_puku_c_class_init() -> usize {
-    let actor = call1(FN_801628C0, 0x848) as usize;
+    let actor = call1(F_BASE_NW, 0x848) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W108_VT_80B4DD10));
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + 0x60, rel(W108_VT_80B4DD10));
 
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
         platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(W77_VT_80B330E0));
+        call1(MDL_CT, (actor + 0x544) as u32);
+        call1(FANM_CT, (actor + 0x584) as u32);
+        platform::write_u32(actor + 0x584, rel(W77_VT_80B330E0));
         platform::write_u8(actor + 0x5D4, 0);
         platform::write_u8(actor + 0x5D5, 0);
         platform::write_u8(actor + 0x5D6, 0);
         platform::write_u32(actor + 0x5EC, 0);
 
-        call1(FN_802D7AA0, (actor + 0x5F0) as u32);
+        call1(EFFECT_CT, (actor + 0x5F0) as u32);
         platform::write_u32(actor + 0x5F0, W106_VT_80329958);
         platform::write_u32(actor + 0x704, 0);
         platform::write_u32(actor + 0x708, 0);
@@ -330,7 +361,7 @@ pub unsafe fn da_en_iga_puku_c_class_init() -> usize {
         platform::write_u32(actor + 0x710, 0);
         platform::write_u32(actor + 0x714, 0);
 
-        call1(FN_802D7AA0, (actor + 0x718) as u32);
+        call1(EFFECT_CT, (actor + 0x718) as u32);
         platform::write_u32(actor + 0x718, W106_VT_80329958);
         platform::write_u32(actor + 0x82C, 0);
         platform::write_u32(actor + 0x830, 0);
@@ -342,12 +373,8 @@ pub unsafe fn da_en_iga_puku_c_class_init() -> usize {
     actor
 }
 
-/// Binds the `g3d/fugu.brres` model and its `swim` clip.
-///
-/// The holder context at `+0x524` is reset with a length of `0x20`, the model
-/// is loaded into `+0x540`, the `fugu` node is bound to the model record at
-/// `+0x544`, and the `swim` clip is bound to the animation holder at `+0x584`
-/// with the node/clip pair as the contiguous `local_24`/`local_28` argument.
+/// Binds the fugu model resource and its node, creates the model with the heap, sets its soft
+/// light, and creates the swim body animation on the animation holder, then closes the heap.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82010` at `0x80A82010` (228 bytes)
@@ -368,56 +395,55 @@ pub unsafe fn da_en_iga_puku_c_class_init() -> usize {
 /// `0x80377C48` word is not established and the node/clip pair is passed as the
 /// export prints it.
 pub unsafe fn fn_80a82010(this: usize) {
+    let puku = DaEnIgaPuku::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        puku.heap_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W108_DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
 
     let model = call3(
-        FN_800DF180,
-        platform::read_u32(W108_DAT_8042A038) + 4,
-        crate::platform::rel(W108_STR_MODEL) as u32,
-        crate::platform::rel(W108_STR_ARCHIVE) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        rel(STR_FUGU) as u32,
+        rel(STR_G3D_FUGU_BRRES) as u32,
     );
-    crate::game::layouts::DaEnIgaPuku::at(this as usize).set_unk_540(model);
+    puku.set_res_file(model);
 
-    let node = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(W108_STR_MODEL) as u32);
-    let mut node_slot = crate::platform::GuestLocal::new( [node]);
+    let node = call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, rel(STR_FUGU) as u32);
+    let mut node_slot = GuestLocal::new([node]);
     call6(
-        FN_80169D90,
-        (this + 0x544) as u32,
+        MDL_CREATE,
+        puku.body_mdl_addr(),
         node_slot.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        puku.heap_addr(),
         0x20,
         1,
         0,
     );
-    call1(FN_80064BD0, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, puku.body_mdl_addr());
 
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(W108_STR_SWIM) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(STR_SWIM) as u32);
     // observed: clip at r1+8, node at r1+0xC; r4 = &node, r5 = &clip,
     // r6 = this+0x524, r7 = 0.
     let mut pair = crate::platform::GuestLocal::at_frame(8, [clip, node]);
     let at = pair.as_mut_ptr() as u32;
     call5(
-        FN_801650D0,
-        (this + 0x584) as u32,
+        ANM_CHR_CREATE,
+        puku.body_anm_addr(),
         at + 4,
         at,
-        (this + 0x524) as u32,
+        puku.heap_addr(),
         0,
     );
-    call1(FN_800690E0, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, puku.heap_addr());
 }
 
-/// Spawn gate of the `fugu` actor.
-///
-/// When the collision-type query `0x800964A0` reports no type, the three
-/// caller words are handed to the base collision response `0x80095C80`.
+/// Collision forwarder of the actor. It asks the Enfumi check whether the pair is a special case
+/// and, when it is not, passes the same three words to the base Normal_VsYoshiHitCheck.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82300` at `0x80A82300` (96 bytes)
@@ -436,12 +462,12 @@ pub unsafe fn fn_80a82010(this: usize) {
 /// # Confidence
 /// high - the guard and the forwarded call are literal.
 pub unsafe fn fn_80a82300(first: u32, second: u32, third: u32) {
-    if crate::platform::call4(FN_800964A0, first, second, third, 1) == 0 {
-        call3(FN_80095C80, first, second, third);
+    if crate::platform::call4(D_EN_ENFUMI_CHECK, first, second, third, 1) == 0 {
+        call3(D_EN_NORMAL_VS_YOSHI_HIT_CHECK, first, second, third);
     }
 }
 
-/// Copies node 6 of the model record into the 28-byte transform at `+0x5C8`.
+/// Copies the world position of model node 6 into node6_pos.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82470` at `0x80A82470` (68 bytes)
@@ -461,23 +487,21 @@ pub unsafe fn fn_80a82300(first: u32, second: u32, third: u32) {
 /// # Confidence
 /// high - the node index, the 13-word buffer and both calls are literal.
 pub unsafe fn fn_80a82470(this: usize) {
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    let puku = DaEnIgaPuku::at(this);
+    let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
-        FN_80168180,
-        (this + 0x544) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        puku.body_mdl_addr(),
         6,
         matrix.as_mut_ptr() as u32,
     );
-    call2(FN_8016F130, matrix.as_mut_ptr() as u32, (this + 0x5C8) as u32);
+    call2(M_MTX_MULT_VEC_ZERO, matrix.as_mut_ptr() as u32, puku.node6_pos().addr);
 }
 
-/// Raises the water-dash effect pair and its sound.
-///
-/// Both effect emitters (`+0x5F0` and `+0x718`) receive the point
-/// `(+0x5C8, +0x5E0, 6500.0)` and their `Wm_en_cmnwaterdash` /
-/// `Wm_en_cmnwater02` names. Sound `0x1DF` is requested at the actor position
-/// with volume `10.0 * |+0xE8|`, and every sixteenth global frame the stage
-/// effect kind `0x1B` is requested at the same point.
+/// Raises the water dash: emits the Wm_en_cmnwaterdash effect at (node6_pos x, band_a, 6500.0) and
+/// the Wm_en_cmnwater02 effect at the same point, plays sound 0x1DF at the actor position with
+/// volume 10.0 times the absolute x speed, and every sixteenth global frame requests the water wave
+/// at (x, band_a) with mode 27.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a824c0` at `0x80A824C0` (296 bytes)
@@ -498,40 +522,41 @@ pub unsafe fn fn_80a82470(this: usize) {
 /// argument is the actor's own first word as printed, and the gate word
 /// `0x8042A200` is only known to be a global.
 pub unsafe fn fn_80a824c0(this: usize) {
-    let x = crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5c8();
-    let y = crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e0();
-    let mut point = crate::platform::GuestLocal::new( [
+    let puku = DaEnIgaPuku::at(this);
+    let x = puku.node6_pos().x();
+    let y = puku.band_a();
+    let mut point = GuestLocal::new([
         x.to_bits(),
         y.to_bits(),
-        read_f32(crate::platform::rel(0x80B2_E3A8)).to_bits(), // 6500.0
+        ro_f32(F_6500).to_bits(), // 6500.0
     ]);
 
     let emitter_a = (this + 0x5F0) as u32;
-    let slot_a = platform::read_u32(crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5f0() as usize + 0xA0) as usize;
+    let slot_a = platform::read_u32(puku.water_fx_a() as usize + 0xA0) as usize;
     call6(
         slot_a,
         emitter_a,
-        crate::platform::rel(W108_STR_WATERDASH) as u32,
+        rel(STR_WM_EN_CMNWATERDASH) as u32,
         0,
         point.as_mut_ptr() as u32,
         0,
         0,
     );
     let emitter_b = (this + 0x718) as u32;
-    let slot_b = platform::read_u32(crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_718() as usize + 0xA0) as usize;
+    let slot_b = platform::read_u32(puku.water_fx_b() as usize + 0xA0) as usize;
     call6(
         slot_b,
         emitter_b,
-        crate::platform::rel(W108_STR_WATER) as u32,
+        rel(STR_WM_EN_CMNWATER02) as u32,
         0,
         point.as_mut_ptr() as u32,
         0,
         0,
     );
 
-    let volume = (read_f32(crate::platform::rel(0x80B2_E3AC)) * crate::game::layouts::DBaseActor::at(this as usize).speed().x().abs()) as i32; // 10.0
-    let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    let volume = (ro_f32(F_10) * crate::game::layouts::DBaseActor::at(this as usize).speed().x().abs()) as i32; // 10.0
+    let mut position = GuestLocal::new([0u32; 2]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
     call6(
         W108_FN_80198870,
         platform::read_u32(0x8042_9D5C),
@@ -542,9 +567,9 @@ pub unsafe fn fn_80a824c0(this: usize) {
         0,
     );
 
-    if platform::read_u32(W108_DAT_8042A200) & 0xF == 0 {
+    if platform::read_u32(FRAME_COUNTER) & 0xF == 0 {
         call4_f64x2(
-            W108_FN_80078410,
+            D_BG_SET_WATER_IN_WAVE,
             x as f64,
             y as f64,
             platform::read_u32(W108_DAT_80429DD0),
@@ -553,13 +578,10 @@ pub unsafe fn fn_80a824c0(this: usize) {
     }
 }
 
-/// Height-band state predicate of the `fugu` actor.
-///
-/// While the `+0x390` flag is clear, the current state is compared with
-/// `0x80B735F8` and `0x80B73638` through the owner's `+0x14` slot; a state that
-/// matches neither returns `0` immediately. Otherwise the band
-/// `+0x5E0..+0x5E4` decides: the actor returns `2` when it is below the band and
-/// `1` when it is above it.
+/// Band test of the actor against the water band. Returns 2 when the previous y was at or below
+/// band_b and the actor is now above band_a, returns 1 when the actor is now below band_a and the
+/// previous y was at or above band_b, and 0 otherwise. While the flag byte of the base class is
+/// clear, it first returns 0 unless the owner's current state is JumpReady or Jump.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a825f0` at `0x80A825F0` (252 bytes)
@@ -582,40 +604,40 @@ pub unsafe fn fn_80a824c0(this: usize) {
 /// medium - the comparisons and the band are literal; the two BSS descriptors
 /// are only known from the switches that install them.
 pub unsafe fn fn_80a825f0(this: usize) -> u32 {
-    if platform::read_u8(this + 0x390) == 0 {
+    let pos = DBaseActor::at(this).pos();
+    let puku = DaEnIgaPuku::at(this);
+    let en = DEn::at(this);
+    if en.unk_390_u8() == 0 {
         let state = invoke_slot(this + 0x394, 0x28) as usize;
         let slot = platform::read_u32(platform::read_u32(state) as usize + 0x14) as usize;
         // observed 0x80A82644: `bc 4,2` skips the RISE query when DIVE matched;
         // 0x80A82680 `bc 12,2` returns 0 only when RISE did not match either.
-        if call2(slot, state as u32, crate::platform::rel(W108_STATE_DIVE) as u32) == 0 {
+        if call2(slot, state as u32, rel(STATE_JUMP_READY) as u32) == 0 {
             let other = invoke_slot(this + 0x394, 0x28) as usize;
             let slot = platform::read_u32(platform::read_u32(other) as usize + 0x14) as usize;
-            if call2(slot, other as u32, crate::platform::rel(W108_STATE_RISE) as u32) == 0 {
+            if call2(slot, other as u32, rel(STATE_JUMP) as u32) == 0 {
                 return 0;
             }
         }
     }
 
-    if crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y() <= crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e4()
-        && crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e0() < crate::game::layouts::DBaseActor::at(this as usize).pos().y()
+    if crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y() <= puku.band_b()
+        && puku.band_a() < pos.y()
     {
         return 2;
     }
-    if crate::game::layouts::DBaseActor::at(this as usize).pos().y() < crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e0()
-        && crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e4() <= crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y()
+    if pos.y() < puku.band_a()
+        && puku.band_b() <= crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y()
     {
         return 1;
     }
     0
 }
 
-/// Splash selector of the `fugu` actor.
-///
-/// The water-dash sound entry `0x800929F0` is asked for the point
-/// `(+0xAC, +0x5E0, 6016.0)` with volume `+0x38F << 16` and a `1.3` parameter
-/// triple. Then, when `+0x390` is clear, mode `1` raises sound `0x1DE` and
-/// stage effect `4`, mode `2` sound `0x1DD` and effect `5`; a set `+0x390`
-/// raises sound `0x282` instead.
+/// Splash selector. Emits the water-splash effect at the actor's x, band_a and 6016.0 with a 1.3
+/// parameter triple. When the flag is clear, mode 1 plays sound 0x1DE and the wave effect 4, mode 2
+/// plays sound 0x1DD and effect 5; when it is set, sound 0x282 plays instead. Other modes play
+/// nothing.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a826f0` at `0x80A826F0` (336 bytes)
@@ -636,12 +658,14 @@ pub unsafe fn fn_80a825f0(this: usize) -> u32 {
 /// medium - every id, point and constant is literal; the two callees have no
 /// export row, so their roles are inferred from the argument shapes.
 pub unsafe fn fn_80a826f0(this: usize, mode: i32) {
+    let puku = DaEnIgaPuku::at(this);
+    let en = DEn::at(this);
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-    let y = crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e0();
-    let mut point = crate::platform::GuestLocal::new( [x, y, read_f32(crate::platform::rel(0x80B2_E3B0))]); // 6016.0
-    let mut params = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(0x80B2_E3B4)); 3]); // 1.3
+    let y = puku.band_a();
+    let mut point = GuestLocal::new([x, y, ro_f32(F_6016)]); // 6016.0
+    let mut params = GuestLocal::new([ro_f32(F_1_3); 3]); // 1.3
     call5(
-        W108_FN_800929F0,
+        D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF,
         platform::read_u32(W108_DAT_80429EE8),
         point.as_mut_ptr() as u32,
         (crate::game::layouts::DActor::at(this as usize).layer() as u32) << 16,
@@ -649,16 +673,16 @@ pub unsafe fn fn_80a826f0(this: usize, mode: i32) {
         params.as_mut_ptr() as u32,
     );
 
-    if platform::read_u8(this + 0x390) == 0 {
+    if en.unk_390_u8() == 0 {
         let sound = match mode {
             1 => 0x1DE,
             2 => 0x1DD,
             _ => return,
         };
-        let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-        call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+        let mut position = GuestLocal::new([0u32; 2]);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
         call4(
-            FN_80197F00,
+            SND_OBJCT_CMN_EMY_START_SOUND,
             platform::read_u32(0x8042_9D5C),
             sound,
             position.as_mut_ptr() as u32,
@@ -666,17 +690,17 @@ pub unsafe fn fn_80a826f0(this: usize, mode: i32) {
         );
         let effect = if mode == 1 { 4 } else { 5 };
         call4_f64x2(
-            W108_FN_80078410,
+            D_BG_SET_WATER_IN_WAVE,
             x as f64,
             y as f64,
             platform::read_u32(W108_DAT_80429DD0),
             effect,
         );
     } else {
-        let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-        call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+        let mut position = GuestLocal::new([0u32; 2]);
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
         call4(
-            FN_80197F00,
+            SND_OBJCT_CMN_EMY_START_SOUND,
             platform::read_u32(0x8042_9D5C),
             0x282,
             position.as_mut_ptr() as u32,
@@ -685,9 +709,8 @@ pub unsafe fn fn_80a826f0(this: usize, mode: i32) {
     }
 }
 
-/// Tests the actor x against the world-map reference window.
-///
-/// The window is `[+0x38, +0x38 + +0x40]` of the object at `0x80429E00`.
+/// Returns 1 when the actor's x lies inside the reference window (left edge to left edge plus
+/// width), 0 otherwise.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82840` at `0x80A82840` (64 bytes)
@@ -709,17 +732,18 @@ pub unsafe fn fn_80a826f0(this: usize, mode: i32) {
 /// # Confidence
 /// high - both comparisons and the window offsets are literal.
 pub unsafe fn fn_80a82840(this: usize) -> u32 {
+    let pos = DBaseActor::at(this).pos();
     let reference = platform::read_u32(W108_SCENE_REFERENCE) as usize;
     let left = read_f32(reference + 0x38);
     let right = left + read_f32(reference + 0x40);
-    if left <= crate::game::layouts::DBaseActor::at(this as usize).pos().x() && crate::game::layouts::DBaseActor::at(this as usize).pos().x() <= right {
+    if left <= pos.x() && pos.x() <= right {
         1
     } else {
         0
     }
 }
 
-/// Elapsed time since the `+0x5DC` reference stamp.
+/// Elapsed time since ref_time, as a single-precision value.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82880` at `0x80A82880` (52 bytes)
@@ -741,16 +765,14 @@ pub unsafe fn fn_80a82840(this: usize) -> u32 {
 /// # Confidence
 /// high - the subtraction and the `f32` rounding are literal.
 pub unsafe fn fn_80a82880(this: usize) -> f64 {
-    let now = call0_ret_f64(FN_800B30C0);
-    ((now - crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5dc() as f64) as f32) as f64
+    let puku = DaEnIgaPuku::at(this);
+    let now = call0_ret_f64(D_GAME_COM_GET_DISP_CENTER_X);
+    ((now - puku.ref_time() as f64) as f32) as f64
 }
 
-/// Advances the rise scalars that lift the actor out of the water.
-///
-/// `0x8015F470(1.0, 0.05, +0x5D8)` steps the scalar, then
-/// `0x8015F470(+0x5E0 - 3.0, +0x5D8, +0xB0)` pulls the actor towards the
-/// target height. The second call's result is returned even though the export
-/// types the function `void`: both callers branch on it.
+/// Lift step. Chases rise_scalar towards 1.0 by 0.05, then chases the actor's position y towards
+/// band_a minus 3.0 with rise_scalar as the step, and returns the arrival flag of that second
+/// chase.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a828c0` at `0x80A828C0` (96 bytes)
@@ -773,26 +795,23 @@ pub unsafe fn fn_80a82880(this: usize) -> f64 {
 /// medium - the two calls and the constants are literal; the return type is
 /// inferred from [`da_en_iga_puku_execute_state_swim`], which tests the result.
 pub unsafe fn fn_80a828c0(this: usize) -> u32 {
+    let puku = DaEnIgaPuku::at(this);
     call3_f64_f64(
-        FN_8015F470,
-        read_f32(crate::platform::rel(0x80B2_E390)) as f64, // 1.0
-        read_f32(crate::platform::rel(0x80B2_E3B8)) as f64, // 0.05
+        S_LIB_CHASE,
+        ro_f32(F_1) as f64, // 1.0
+        ro_f32(F_0_05) as f64, // 0.05
         (this + 0x5D8) as u32,
     );
     call3_f64_f64(
-        FN_8015F470,
-        (crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5e0() - read_f32(crate::platform::rel(0x80B2_E3A0))) as f64, // 3.0
-        crate::game::layouts::DaEnIgaPuku::at(this as usize).unk_5d8() as f64,
+        S_LIB_CHASE,
+        (puku.band_a() - ro_f32(F_3)) as f64, // 3.0
+        puku.rise_scalar() as f64,
         (this + 0xB0) as u32,
     )
 }
 
-/// Builds the `0x11103` effect record at the actor position.
-///
-/// The 15-word block starts with the packed id `0x00011103`, then the position
-/// with `28.0` subtracted from y, the `0.9` triple and eight zero words. It is
-/// spawned through `0x800B8700` on the `+0x484` container and registered with
-/// the callback `0x80A0B5A0` for `0x3C` frames.
+/// Spawns an effect record at the actor position (x, y minus 28.0, z, with 0.9 scale words) on the
+/// effect container and registers its callback for 60 frames. Returns the spawned object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82920` at `0x80A82920` (272 bytes)
@@ -815,35 +834,34 @@ pub unsafe fn fn_80a828c0(this: usize) -> u32 {
 /// medium - the block layout and the constants are literal; the packed id and
 /// the two callees are named only by their call shape.
 pub unsafe fn fn_80a82920(this: usize) -> u32 {
-    let mut block = crate::platform::GuestLocal::new( [0u32; 15]);
+    let pos = DBaseActor::at(this).pos();
+    let mut block = GuestLocal::new([0u32; 15]);
     block[0] = 0x0001_1103;
-    block[1] = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
-    block[2] = (crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(crate::platform::rel(0x80B2_E3BC))).to_bits(); // 28.0
-    block[3] = crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits();
-    block[4] = read_f32(crate::platform::rel(0x80B2_E3C0)).to_bits(); // 0.9
+    block[1] = pos.x().to_bits();
+    block[2] = (pos.y() - ro_f32(F_28)).to_bits(); // 28.0
+    block[3] = pos.z().to_bits();
+    block[4] = ro_f32(F_0_9).to_bits(); // 0.9
     block[5] = block[4];
     block[6] = block[4];
 
     let spawned = call3(
-        FN_800B8700,
+        D_ICE_MNG_CREATE_ICE,
         (this + 0x484) as u32,
         block.as_mut_ptr() as u32,
         1,
     );
     call4(
-        FN_802DCA98,
+        DESTROY_ARR,
         block.as_mut_ptr() as u32,
-        crate::platform::rel(FN_80A0B5A0) as u32,
+        rel(FN_80A0B5A0) as u32,
         0x3C,
         1,
     );
     spawned
 }
 
-/// Aims the `+0x100` angle at the current velocity.
-///
-/// `0x801611C0(-+0xEC, |+0xE8|)` gives the angle of the horizontal velocity in
-/// 1/65536 turns; `0x8015F4F0` then steps `+0x100` towards it by `step`.
+/// Steers the aim angle at the current velocity: takes the angle of the horizontal speed (negated
+/// speed y against absolute speed x) and steps the actor's angle towards it by the given step.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82a30` at `0x80A82A30` (96 bytes)
@@ -863,23 +881,23 @@ pub unsafe fn fn_80a82920(this: usize) -> u32 {
 /// # Confidence
 /// high - the two calls, the negation and the step are literal.
 pub unsafe fn fn_80a82a30(this: usize, step: u32) {
+    let speed = DBaseActor::at(this).speed();
     let angle = call2_f64_f64(
-        FN_801611C0,
-        -(crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64),
-        crate::game::layouts::DBaseActor::at(this as usize).speed().x().abs() as f64,
+        C_M_ATAN2S,
+        -(speed.y() as f64),
+        speed.x().abs() as f64,
     ) as u16 as i16;
     call3(
-        FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         (this + 0x100) as u32,
         (angle as i32) as u32,
         step,
     );
 }
 
-/// Tests whether the actor has left the reference window on its side.
-///
-/// Side `0` (facing right) tests `right edge - 96.0 <= x`; side `1` tests
-/// `x <= left edge + 96.0`.
+/// Window test by side. Facing right returns 1 when the actor is at or beyond the window's right
+/// edge minus 96.0; facing left returns 1 when the actor is at or before the left edge plus 96.0;
+/// otherwise 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82a90` at `0x80A82A90` (104 bytes)
@@ -901,26 +919,24 @@ pub unsafe fn fn_80a82a30(this: usize, step: u32) {
 /// # Confidence
 /// high - both branches and the `96.0` margin are literal.
 pub unsafe fn fn_80a82a90(this: usize) -> u32 {
+    let pos = DBaseActor::at(this).pos();
     let reference = platform::read_u32(W108_SCENE_REFERENCE) as usize;
     let left = read_f32(reference + 0x38);
     let right = left + read_f32(reference + 0x40);
-    let margin = read_f32(crate::platform::rel(0x80B2_E380)); // 96.0
+    let margin = ro_f32(F_96); // 96.0
     if crate::game::layouts::DActor::at(this as usize).facing() == 0 {
-        if right - margin <= crate::game::layouts::DBaseActor::at(this as usize).pos().x() {
+        if right - margin <= pos.x() {
             return 1;
         }
-    } else if crate::game::layouts::DBaseActor::at(this as usize).pos().x() <= left + margin {
+    } else if pos.x() <= left + margin {
         return 1;
     }
     0
 }
 
-/// Probes down for ground in up to 100 steps of `16.0`.
-///
-/// The probe `0x80075270(x, y, +0x38F, out)` is retried from successively
-/// lower y values until it reports a hit or the 100-step budget is spent; the
-/// first output value is returned. The export keeps discarded `GQR` blocks
-/// around the loop, but they lie outside the control flow.
+/// Ground probe. Probes the water test at the actor's x, starting at its y and stepping down by
+/// 16.0 per try, for at most 100 tries, and returns the probe output at the first hit (or the last
+/// value).
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82b00` at `0x80A82B00` (176 bytes)
@@ -943,15 +959,16 @@ pub unsafe fn fn_80a82a90(this: usize) -> u32 {
 /// medium - the loop, the step and the limit are literal; the removed
 /// unreachable blocks in the export are `GQR` conversion noise.
 pub unsafe fn fn_80a82b00(this: usize) -> f64 {
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() as f64;
-    let mut y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-    let mut out = crate::platform::GuestLocal::new( [read_f32(crate::platform::rel(0x80B2_E394)); 1]); // 0.0
-    let step = read_f32(crate::platform::rel(0x80B2_E3C4)); // 16.0
+    let pos = DBaseActor::at(this).pos();
+    let x = pos.x() as f64;
+    let mut y = pos.y();
+    let mut out = GuestLocal::new([ro_f32(F_0); 1]); // 0.0
+    let step = ro_f32(F_16); // 16.0
     let mut attempt = 0;
     loop {
         let probe_y = y as f64;
         if call4_f64x2(
-            FN_80075270,
+            D_BC_CHECK_WATER,
             x,
             probe_y,
             crate::game::layouts::DActor::at(this as usize).layer() as u32,
@@ -969,10 +986,8 @@ pub unsafe fn fn_80a82b00(this: usize) -> f64 {
     out[0] as f64
 }
 
-/// Rebinds one clip on the `+0x584` animation holder.
-///
-/// The clip is looked up on the model at `+0x540`, attached to the model
-/// record at `+0x544` with `mode`, and the blend `blend` is applied.
+/// Rebinds one clip on the body animation holder: looks the named clip up on the model resource,
+/// applies it with the given play mode, and sets the model's blend to the given value.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82bb0` at `0x80A82BB0` (112 bytes)
@@ -998,29 +1013,25 @@ pub unsafe fn fn_80a82b00(this: usize) -> f64 {
 /// medium - the three calls and the attach order are literal; only the dropped
 /// lookup argument is inferred from the sibling call site.
 pub unsafe fn fn_80a82bb0(blend: f64, this: usize, name: u32, mode: u32) {
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, name);
-    let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, name);
+    let mut clip_slot = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         (this + 0x584) as u32,
         (this + 0x544) as u32,
         clip_slot.as_mut_ptr() as u32,
         mode,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         blend,
         (this + 0x544) as u32,
         (this + 0x584) as u32,
     );
 }
 
-/// Steps the `+0x102` tilt towards its per-side limit.
-///
-/// The per-side step from `0x80B2E3C8` (`+768`/`-768`) is added to the tilt and
-/// the absolute values of the tilt and of the per-side limit from
-/// `0x80B2E370` (`9102`/`-9102`) are compared. Once the tilt has reached the
-/// limit it is clamped and `true` is returned.
+/// Steps the actor's tilt angle (the y angle word) by the per-side step and returns true once the
+/// absolute tilt has reached the absolute per-side limit, clamping the tilt to that limit.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a82c20` at `0x80A82C20` (144 bytes)
@@ -1043,20 +1054,20 @@ pub unsafe fn fn_80a82bb0(blend: f64, this: usize, name: u32, mode: u32) {
 /// high - both tables, the clamp and the integer absolute value are literal.
 pub unsafe fn fn_80a82c20(this: usize) -> bool {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
-    let limit = read_i16(crate::platform::rel(W108_TILT_LIMITS) + side);
-    let step = read_i16(crate::platform::rel(W108_TILT_STEPS) + side);
+    let limit = read_i16(rel(W108_TILT_LIMITS) + side);
+    let step = read_i16(rel(W108_TILT_STEPS) + side);
     let tilt = crate::game::layouts::DBaseActor::at(this as usize).angle().y().wrapping_add(step);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((tilt as u16) as i16);
 
-    let reached = call1(FN_802DE514, limit as i32 as u32) <= call1(FN_802DE514, tilt as i32 as u32);
+    let reached = call1(ABS, limit as i32 as u32) <= call1(ABS, tilt as i32 as u32);
     if reached {
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((limit as u16) as i16);
     }
     reached
 }
 
-/// First state-descriptor callback: clears the record and, for a positive mode,
-/// releases it.
+/// State-descriptor callback for the state's teardown: when given a state object, clears its record
+/// and frees it when the mode is positive. Returns the state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83a30` at `0x80A83A30` (88 bytes)
@@ -1081,16 +1092,16 @@ pub unsafe fn fn_80a82c20(this: usize) -> bool {
 /// same as [`state_init_or_teardown`].
 pub unsafe fn s_f_state_virtual_id_da_en_iga_puku_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
 }
 
-/// Second state-descriptor callback, byte-for-byte the shape of
-/// [`s_f_state_virtual_id_da_en_iga_puku_destruct`] with one extra guard word.
+/// Second state-descriptor callback, the same teardown as the first (it has an extra guard that
+/// never fails).
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83a90` at `0x80A83A90` (92 bytes)
@@ -1114,15 +1125,15 @@ pub unsafe fn s_f_state_virtual_id_da_en_iga_puku_destruct(state: usize, mode: i
 /// high - identical to [`s_f_state_virtual_id_da_en_iga_puku_destruct`] apart from the duplicated mode test.
 pub unsafe fn fn_80a83a90(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
 }
 
-/// Producer of the class's `DieFumi` descriptor word `0x80357BF4`.
+/// Returns the class's descriptor word for its state table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83af0` at `0x80A83AF0` (12 bytes)
@@ -1144,12 +1155,8 @@ pub unsafe fn fn_80a83af0() -> u32 {
     W128_DAT_80357BF4
 }
 
-/// Walks the `+0x30` owner chain and returns the object that stops it.
-///
-/// Five unrolled steps, each invoking the `+0xC` slot of the owner found at
-/// `object + 0x30`, then a recursive call on the sixth owner. This is the same
-/// algorithm as [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`]; the raw code shows the slot is entered with
-/// `r3 = *(object + 0x30)`.
+/// Walks the owner chain of a state object through the owner link five times, asking each owner's
+/// predicate slot, and recurses on the sixth owner when no predicate stops the walk.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83be0` at `0x80A83BE0` (224 bytes)
@@ -1177,21 +1184,17 @@ pub unsafe fn fn_80a83be0(object: usize) -> usize {
     let mut step = 0;
     while step < 5 {
         let owner = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(owner) as usize;
-        if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {
+        if call1(vmethod(owner, 0, 0xC), owner as u32) != 0 {
             return current;
         }
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A8_3BE0u32), || fn_80a83be0(current))
+    platform::in_frame(rel(0x80A8_3BE0u32), || fn_80a83be0(current))
 }
 
-/// Compares the object's `:`-suffixed name with a candidate name.
-///
-/// Same trim-then-compare shape as [`s_f_state_id_da_en_crasher_is_same_name`]: `0x802E1C40` searches for
-/// `0x3A` (`:`) in each string, and the two suffixes are then compared with
-/// `0x802E1AB4`.
+/// Compares the object's name, after its colon suffix, with the candidate name after its colon
+/// suffix. Returns true when they are equal.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83cc0` at `0x80A83CC0` (136 bytes)
@@ -1216,19 +1219,18 @@ pub unsafe fn fn_80a83be0(object: usize) -> usize {
 /// literal.
 pub unsafe fn s_f_state_id_da_en_iga_puku_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
         suffix = colon as usize + 1;
     }
 
-    let vtable = platform::read_u32(object) as usize;
-    let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+    let own = call1(vmethod(object, 0, 0x20), object as u32) as usize;
+    let colon = call2(STRRCHR, own as u32, 0x3A);
 
-    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+    call2(STRCMP, colon.wrapping_add(1), suffix as u32) == 0
 }
 
-/// First argument-swapping forwarder of the `0xE68`-byte actor's skeleton.
+/// Forwards a payload word through the object's embedded interface descriptor (the execute entry).
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83d80` at `0x80A83D80` (48 bytes)
@@ -1253,7 +1255,7 @@ pub unsafe fn s_f_state_id_da_en_iga_puku_execute_state(first: u32, second: u32)
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, byte-identical to [`s_f_state_id_da_en_iga_puku_execute_state`].
+/// Forwards a payload word through the object's embedded interface descriptor (the finalize entry).
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83db0` at `0x80A83DB0` (48 bytes)

@@ -1,19 +1,57 @@
-//! `daEnIcicle_c`: 19 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Icicle enemy, class daEnIcicle_c (constructor base dEn_c; own fields start at 0x524).
+//! Model obj_turara_rakka; the variant at +0x610 picks one of three clip sets and one of two extent tables.
+//! States: ParentWait, ParentChildDel, ParentCreateWait, ParentDelete, AnmWait, DownWait, Vibration, DownMove.
+//! register_icicle_states installs all eight state records; ParentDelete has no execute function in this file.
+//! AnmWait ramps the scale up to 1.0 and then moves to DownWait; fn_80a7e780 is the break-and-retire path.
+//! Start at da_en_icicle_c_class_init for construction, then the state functions.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBase, DBaseActor, DEn, DaEnIcicle, IcicleContact};
+
+/// `dEffActorMng_c::createBigBlockFragEff( mVec3_c&, unsigned long, signed char )`.
+const D_EFF_ACTOR_MNG_CREATE_BIG_BLOCK_FRAG_EFF: usize = 0x8009_2830;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_1: usize = W133_DAT_80B2E248;
+const F_0_004167: usize = W133_DAT_80B2E284;
+const STATE_DOWN_WAIT: u32 = W133_TOKEN_80B732F8;
+const F_NEG_8: usize = W133_DAT_80B2E254;
+const F_8: usize = W133_DAT_80B2E258;
+const F_NEG_1: usize = W133_DAT_80B2E25C;
+const STATE_DOWN_MOVE: u32 = W135_TOKEN_80B73378;
+const STATE_VIBRATION: u32 = W138_TOKEN_80B73338;
+const STATE_PARENT_WAIT: u32 = 0x80B7_31B8;
+const STR_DA_EN_ICICLE_C_STATE_ID_PARENT_WAIT: u32 = 0x80B4_D5E0;
+const STATE_PARENT_CHILD_DEL: u32 = 0x80B7_31F8;
+const STR_DA_EN_ICICLE_C_STATE_ID_PARENT_CHILD_DEL: u32 = 0x80B4_D604;
+const STATE_PARENT_CREATE_WAIT: u32 = 0x80B7_3238;
+const STR_DA_EN_ICICLE_C_STATE_ID_PARENT_CREATE_WA: u32 = 0x80B4_D62C;
+const STATE_PARENT_DEL: u32 = 0x80B7_3278;
+const STR_DA_EN_ICICLE_C_STATE_ID_PARENT_DEL: u32 = 0x80B4_D658;
+const STATE_ANM_WAIT: u32 = 0x80B7_32B8;
+const STR_DA_EN_ICICLE_C_STATE_ID_ANM_WAIT: u32 = 0x80B4_D678;
+const STATE_DOWN_WAIT_2: u32 = 0x80B7_32F8;
+const STR_DA_EN_ICICLE_C_STATE_ID_DOWN_WAIT: u32 = 0x80B4_D698;
+const STATE_VIBRATION_2: u32 = 0x80B7_3338;
+const STR_DA_EN_ICICLE_C_STATE_ID_VIBRATION: u32 = 0x80B4_D6B8;
+const STATE_DOWN_MOVE_2: u32 = 0x80B7_3378;
+const STR_DA_EN_ICICLE_C_STATE_ID_DOWN_MOVE: u32 = 0x80B4_D6D8;
+const F_0: usize = DAT_80B2E24C;
+const F_12: usize = DAT_80B2E274;
+const F_24: usize = DAT_80B2E270;
+const F_20: usize = DAT_80B2E27C;
+const F_40: usize = DAT_80B2E278;
+const F_0_4: usize = DAT_80B2E280;
+const F_64: usize = W134_DAT_80B2E1E0;
 
 
-/// `daEnIcicle_c` `ParentChild` frame helper.
-///
-/// When the effect handle at `+0x5EC` is clear, the body respawns it through
-/// [`fn_80a7e720`] with the cursor at `+0x618`. Otherwise, if the timer at
-/// `+0x500` has elapsed and the contact test succeeds, it switches to
-/// `0x80B731F8` (`ParentChild`).
+/// Runs the ParentWait state. If effect_handle is clear it respawns the effect with the current
+/// effect_mode; otherwise, once the timer has run out and a player is within range, it switches the
+/// actor to ParentChildDel.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e8e0` at `0x80A7E8E0` (116 bytes)
@@ -32,24 +70,23 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the two branches, the timer and the named descriptor are explicit.
 pub unsafe fn da_en_icicle_execute_state_parent_wait(actor: usize) {
-    if crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec() == 0 {
-        platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, crate::game::layouts::DaEnIcicle::at(actor as usize).unk_618() as i32));
-    } else if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0
-        && call1(crate::platform::rel(FN_80A7E640), actor as u32) != 0
+    let icicle = DaEnIcicle::at(actor);
+    let en = DEn::at(actor);
+    if icicle.effect_handle() == 0 {
+        platform::in_frame(rel(0x80A7_E720u32), || fn_80a7e720(actor, icicle.effect_mode() as i32));
+    } else if en.timer_0() == 0
+        && call1(rel(FN_80A7E640), actor as u32) != 0
     {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DaEnIcicle::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(DESC_80B731F8) as u32,
+            rel(DESC_80B731F8) as u32,
         );
     }
 }
 
-/// Marks the spawned effect object as finished (`daEnIcicle_c` `DownMove`).
-///
-/// The handle at `+0x5EC` is resolved through `0x80162D00`; when found, the
-/// word at `+0x61C` is set to 1.
+/// Entering ParentChildDel, it looks up effect_handle and, if that effect still exists, sets its
+/// own flag word to 1 to mark it finished.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e960` at `0x80A7E960` (52 bytes)
@@ -68,16 +105,15 @@ pub unsafe fn da_en_icicle_execute_state_parent_wait(actor: usize) {
 /// # Confidence
 /// high - the lookup guard and store are explicit.
 pub unsafe fn da_en_icicle_initialize_state_parent_child_del(actor: usize) {
-    let effect = call1(FN_80162D00, crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec()) as usize;
+    let icicle = DaEnIcicle::at(actor);
+    let effect = call1(F_MANAGER_SEARCH_BASE_BY_ID, icicle.effect_handle()) as usize;
     if effect != 0 {
         platform::write_u32(effect + 0x61C, 1);
     }
 }
 
-/// Releases the `Up` effect and enters `ParentCrea` (`daEnIcicle_c` `Vibration`).
-///
-/// When the handle at `+0x5EC` exists but no longer resolves, the body clears
-/// the slot and switches to `0x80B73238` (`ParentCrea`).
+/// Runs the ParentChildDel state. If effect_handle is set but no longer resolves, it clears the
+/// handle and switches the actor to ParentCreateWait.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e9b0` at `0x80A7E9B0` (104 bytes)
@@ -96,23 +132,20 @@ pub unsafe fn da_en_icicle_initialize_state_parent_child_del(actor: usize) {
 /// # Confidence
 /// high - the guard, slot clear and named descriptor are explicit.
 pub unsafe fn da_en_icicle_execute_state_parent_child_del(actor: usize) {
-    let effect = crate::game::layouts::DaEnIcicle::at(actor as usize).unk_5ec();
-    if effect != 0 && call1(FN_80162D00, effect) == 0 {
-        crate::game::layouts::DaEnIcicle::at(actor as usize).set_unk_5ec(0);
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let icicle = DaEnIcicle::at(actor);
+    let effect = icicle.effect_handle();
+    if effect != 0 && call1(F_MANAGER_SEARCH_BASE_BY_ID, effect) == 0 {
+        icicle.set_effect_handle(0);
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(DESC_80B73238) as u32,
+            rel(DESC_80B73238) as u32,
         );
     }
 }
 
-/// Arms the 240-frame wait and enters `ParentWait` (`daEnIcicle_c` `DownWait`).
-///
-/// When the timer at `+0x500` is clear, the body sets `+0x618` to 1, spawns
-/// effect mode 1, writes `0xF0` frames, and switches to `0x80B731B8`
-/// (`ParentWait`).
+/// Runs the ParentCreateWait state. When the timer is zero it sets effect_mode to 1, respawns the
+/// effect, sets the timer to 240 and switches the actor to ParentWait.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7ea40` at `0x80A7EA40` (104 bytes)
@@ -131,20 +164,24 @@ pub unsafe fn da_en_icicle_execute_state_parent_child_del(actor: usize) {
 /// # Confidence
 /// high - the guard and every store are explicit.
 pub unsafe fn da_en_icicle_execute_state_parent_create_wait(actor: usize) {
-    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
-        crate::game::layouts::DaEnIcicle::at(actor as usize).set_unk_618(1);
-        platform::in_frame(crate::platform::rel(0x80A7_E720u32), || fn_80a7e720(actor, 1));
-        crate::game::layouts::DEn::at(actor as usize).set_timer_0(0xF0);
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let icicle = DaEnIcicle::at(actor);
+    let en = DEn::at(actor);
+    if en.timer_0() == 0 {
+        icicle.set_effect_mode(1);
+        platform::in_frame(rel(0x80A7_E720u32), || fn_80a7e720(actor, 1));
+        en.set_timer_0(0xF0);
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(DESC_80B731B8) as u32,
+            rel(DESC_80B731B8) as u32,
         );
     }
 }
 
-/// Drives the `0..1` scale ramp and rewrites the two extent tables.
+/// Runs the AnmWait state. It raises the uniform scale by a fixed step each frame and clamps it at
+/// 1.0, switching to DownWait when it reaches the cap. It then sets the three collision extents
+/// from the table chosen by variant, scales them by the ramp, writes the fixed extents, and
+/// registers the collision area.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7eb60` at `0x80A7EB60` (280 bytes)
@@ -169,24 +206,25 @@ pub unsafe fn da_en_icicle_execute_state_parent_create_wait(actor: usize) {
 /// and all three calls are literal; only the meaning of the extent quad is
 /// inferred.
 pub unsafe fn da_en_icicle_execute_state_anm_wait(this: usize) {
-    let ceiling = read_f32(crate::platform::rel(W133_DAT_80B2E248));
-    let mut ramp = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(W133_DAT_80B2E284));
+    let icicle = DaEnIcicle::at(this);
+    let ceiling = ro_f32(F_1);
+    let mut ramp = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + ro_f32(F_0_004167);
 
     // observed: `fcmpo` + `cror 2,1,2` + `bne` is the NaN-safe `>= 1.0` test.
     if ramp >= ceiling {
-        w130_state_call(this, crate::platform::rel(W133_TOKEN_80B732F8));
+        w130_state_call(this, rel(STATE_DOWN_WAIT));
         ramp = ceiling;
     }
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(ramp);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(ramp);
     crate::game::layouts::DBaseActor::at(this as usize).scale().set_z(ramp);
 
-    call1(crate::platform::rel(W133_FN_80A7E630), this as u32);
+    call1(rel(W133_FN_80A7E630), this as u32);
 
-    let table = if crate::game::layouts::DaEnIcicle::at(this as usize).unk_610() == 0 {
-        crate::platform::rel(W133_TABLE_80B2E200)
+    let table = if (icicle.variant() as u32) == 0 {
+        rel(W133_TABLE_80B2E200)
     } else {
-        crate::platform::rel(W133_TABLE_80B2E224)
+        rel(W133_TABLE_80B2E224)
     };
     let low = read_f32(table + 4);
     let mid = read_f32(table + 8);
@@ -196,15 +234,17 @@ pub unsafe fn da_en_icicle_execute_state_anm_wait(this: usize) {
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_24(mid * ramp);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_28(high * ramp);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(low * ramp);
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_40(read_f32(crate::platform::rel(W133_DAT_80B2E254)) * ramp);
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_44(read_f32(crate::platform::rel(W133_DAT_80B2E258)) * ramp);
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_48(read_f32(crate::platform::rel(W133_DAT_80B2E25C)));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_40(ro_f32(F_NEG_8) * ramp);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_44(ro_f32(F_8) * ramp);
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_48(ro_f32(F_NEG_1));
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_4c(ceiling);
 
-    call1(W133_FN_8008C330, (this + 0x148) as u32);
+    call1(D_CC_ENTRY, (this + 0x148) as u32);
 }
 
-/// Resets the `+0x548` sub-object and raises effect `0x2D9` at the actor.
+/// Runs the Vibration state. It calls a virtual method on the model object, then switches to
+/// DownMove when the animation reports stopped. It holds sound 0x2D9 at the actor's position and
+/// then calls the tail helper fn_80a7e630.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7ed20` at `0x80A7ED20` (176 bytes)
@@ -227,26 +267,27 @@ pub unsafe fn da_en_icicle_execute_state_anm_wait(this: usize) {
 /// high - the two dispatches, the `0x2D9` id, the owner word and the `+0xAC`
 /// position copy are literal.
 pub unsafe fn da_en_icicle_execute_state_vibration(this: usize) {
-    let sub_object = crate::game::layouts::DaEnIcicle::at(this as usize).unk_548() as usize;
+    let icicle = DaEnIcicle::at(this);
+    let sub_object = icicle.model() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
         (this + 0x548) as u32,
     );
 
-    if call1(W135_FN_80169020, (this + 0x588) as u32) != 0 {
-        let _ = w134_class_slot2(this, 0xD4, crate::platform::rel(W135_TOKEN_80B73378));
+    if call1(FANM_IS_STOP, icicle.anim_addr()) != 0 {
+        let _ = w134_class_slot2(this, 0xD4, rel(STATE_DOWN_MOVE));
     }
 
     // observed: `+0` is the actor's own id/handle, not an address of `this`.
     let owner = platform::read_u32(this);
-    let mut pos = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut pos = GuestLocal::new([0u32; 3]);
     let _ = call2(
-        W135_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         pos.as_mut_ptr() as u32,
         (this + 0xAC) as u32,
     );
     let _ = call5(
-        W135_FN_80199390,
+        SND_OBJCT_CMN_MAP_HOLD_SOUND,
         platform::read_u32(W135_PTR_80429D60),
         0x2D9,
         owner,
@@ -255,10 +296,12 @@ pub unsafe fn da_en_icicle_execute_state_vibration(this: usize) {
     );
     // observed: 0x80A7E630 is an 8-byte thunk, `addi r3,r3,0x5FC` plus a tail
     // branch to 0x800944C0.
-    let _ = call1(crate::platform::rel(W135_FN_80A7E630), this as u32);
+    let _ = call1(rel(W135_FN_80A7E630), this as u32);
 }
 
-/// Resets the `+0x548` sub-object and runs the per-frame chain.
+/// Runs the DownMove state. It calls a virtual method on the model object, then calculate_speed_y
+/// and the position move helper, then fn_80a7e780 when the foot-contact check passes. Finally it
+/// calls DoStuffAndMarkDead with 1.0 and the tail helper fn_80a7e630.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7ee20` at `0x80A7EE20` (128 bytes)
@@ -281,28 +324,29 @@ pub unsafe fn da_en_icicle_execute_state_vibration(this: usize) {
 /// high - the dispatch loads the sub-object vtable before computing the
 /// receiver, and the six-call order is straight-line.
 pub unsafe fn da_en_icicle_execute_state_down_move(this: usize) {
-    let sub_object = crate::game::layouts::DaEnIcicle::at(this as usize).unk_548() as usize;
+    let icicle = DaEnIcicle::at(this);
+    let sub_object = icicle.model() as usize;
     let _ = call1(
         platform::read_u32(sub_object + 0x1C) as usize,
         (this + 0x548) as u32,
     );
 
-    let _ = call1(W136_FN_8006CDE0, this as u32);
-    let _ = call1(W136_FN_800955F0, this as u32);
-    if call1(W136_FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        platform::in_frame(crate::platform::rel(0x80A7_E780u32), || fn_80a7e780(this));
+    let _ = call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    let _ = call1(D_EN_POS_MOVE, this as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0 {
+        platform::in_frame(rel(0x80A7_E780u32), || fn_80a7e780(this));
     }
     let _ = call3_f64(
-        W136_FN_80097170,
-        read_f32(crate::platform::rel(W136_DAT_80B2E248)) as f64,
+        DO_STUFF_AND_MARK_DEAD,
+        ro_f32(F_1) as f64,
         this as u32,
         (this + 0xAC) as u32,
     );
-    let _ = call1(crate::platform::rel(W136_FN_80A7E630), this as u32);
+    let _ = call1(rel(W136_FN_80A7E630), this as u32);
 }
 
-/// Icicle state step: the `+0x61C` guard, the `Vibration` dispatch, then the
-/// `+0x5FC` tail thunk.
+/// Runs the DownWait state. When vibration_flag is set it switches the actor to Vibration, then
+/// calls the tail helper fn_80a7e630.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7eca0` at `0x80A7ECA0` (84 bytes)
@@ -326,20 +370,19 @@ pub unsafe fn da_en_icicle_execute_state_down_move(this: usize) {
 /// and the `mr r3,r31` + `bl` are literal; the `+0xD4` shape is exactly
 /// [`w134_class_slot2`].
 pub unsafe fn da_en_icicle_execute_state_down_wait(this: usize) {
-    if crate::game::layouts::DaEnIcicle::at(this as usize).unk_61c() != 0 {
-        w134_class_slot2(this, 0xD4, crate::platform::rel(W138_TOKEN_80B73338));
+    let icicle = DaEnIcicle::at(this);
+    if icicle.vibration_flag() != 0 {
+        w134_class_slot2(this, 0xD4, rel(STATE_VIBRATION));
     }
     // observed: the thunk at 0x80A7E630 is `addi r3,r3,0x5FC` + `b 0x800944C0`;
     // r3 is r31 (the incoming `this`), not the virtual call's result.
-    call1(crate::platform::rel(W135_FN_80A7E630), this as u32);
+    call1(rel(W135_FN_80A7E630), this as u32);
 }
 
 
-/// Registers the eight `daEnIcicle_c` states.
-///
-/// States, in link order: `ParentWait`, `ParentChild`, `ParentCreate`,
-/// `ParentDelete`, `AnmWait`, `DownWait`, `Vibration`, `DownMove`. All eight
-/// share vtable `0x80B4D6F8` and callback `0x80A7F570`.
+/// Registers the eight daEnIcicle_c states (ParentWait, ParentChildDel, ParentCreateWait,
+/// ParentDelete, AnmWait, DownWait, Vibration, DownMove) with their own state records, descriptors,
+/// names, the shared vtable, parameter blocks and the shared callback.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7ef40` at `0x80A7EF40` (1,576 bytes)
@@ -357,75 +400,75 @@ pub unsafe fn da_en_icicle_execute_state_down_wait(this: usize) {
 /// high - eight distinct `daEnIcicle_c::StateID_*` strings.
 pub unsafe fn register_icicle_states() {
     register_state(
-        crate::platform::rel(0x80B7_31A8),
-        crate::platform::rel(0x80B7_31B8),
-        crate::platform::rel(0x80B4_D5E0),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D4C0),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_31A8),
+        rel(STATE_PARENT_WAIT as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_PARENT_WAIT as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D4C0),
+        rel(0x80A7_F570),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_31E8),
-        crate::platform::rel(0x80B7_31F8),
-        crate::platform::rel(0x80B4_D604),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D4E4),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_31E8),
+        rel(STATE_PARENT_CHILD_DEL as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_PARENT_CHILD_DEL as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D4E4),
+        rel(0x80A7_F570),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_3228),
-        crate::platform::rel(0x80B7_3238),
-        crate::platform::rel(0x80B4_D62C),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D508),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_3228),
+        rel(STATE_PARENT_CREATE_WAIT as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_PARENT_CREATE_WA as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D508),
+        rel(0x80A7_F570),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_3268),
-        crate::platform::rel(0x80B7_3278),
-        crate::platform::rel(0x80B4_D658),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D52C),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_3268),
+        rel(STATE_PARENT_DEL as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_PARENT_DEL as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D52C),
+        rel(0x80A7_F570),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_32A8),
-        crate::platform::rel(0x80B7_32B8),
-        crate::platform::rel(0x80B4_D678),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D550),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_32A8),
+        rel(STATE_ANM_WAIT as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_ANM_WAIT as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D550),
+        rel(0x80A7_F570),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_32E8),
-        crate::platform::rel(0x80B7_32F8),
-        crate::platform::rel(0x80B4_D698),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D574),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_32E8),
+        rel(STATE_DOWN_WAIT_2 as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_DOWN_WAIT as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D574),
+        rel(0x80A7_F570),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_3328),
-        crate::platform::rel(0x80B7_3338),
-        crate::platform::rel(0x80B4_D6B8),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D598),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_3328),
+        rel(STATE_VIBRATION_2 as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_VIBRATION as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D598),
+        rel(0x80A7_F570),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_3368),
-        crate::platform::rel(0x80B7_3378),
-        crate::platform::rel(0x80B4_D6D8),
-        crate::platform::rel(0x80B4_D6F8),
-        crate::platform::rel(0x80B4_D5BC),
-        crate::platform::rel(0x80A7_F570),
+        rel(0x80B7_3368),
+        rel(STATE_DOWN_MOVE_2 as usize),
+        rel(STR_DA_EN_ICICLE_C_STATE_ID_DOWN_MOVE as usize),
+        rel(0x80B4_D6F8),
+        rel(0x80B4_D5BC),
+        rel(0x80A7_F570),
         None,
     );
 }
@@ -434,12 +477,8 @@ pub unsafe fn register_icicle_states() {
 // 12b. `daEnIcicle_c` helpers and the `kuribo_iga` model binder.
 // ---------------------------------------------------------------------------
 
-/// Common state-machine callback installed by every `daEnIcicle_c` state.
-///
-/// Calls `0x8015F800(state, 0)` and, when `mode` is positive, the second
-/// engine callback `0x802B9280`. The state pointer is returned unchanged.
-/// This is byte-for-byte the same shape as [`fn_80ab4fc0`] but belongs to a
-/// different class, so it keeps its own address-based name.
+/// Shared state callback: for a non-null state it calls the first engine hook, and calls the second
+/// hook only when mode is positive. It returns the state unchanged.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7f570` at `0x80A7F570` (88 bytes)
@@ -463,19 +502,17 @@ pub unsafe fn register_icicle_states() {
 /// high - the guard, the two calls and the `> 0` test are explicit.
 pub unsafe fn s_f_state_virtual_id_da_en_icicle_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(0x8015_F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(0x802B_9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
 }
 
-/// Spawns effect `0x153` for the actor and stores the returned handle.
-///
-/// The packed third argument is `(mode << 24) | 0x10000000 | actor[+4]`. The
-/// spawn also receives the position at `+0xAC` and the flag byte at `+0x38F`.
-/// On success the first word of the result is copied to `+0x5EC`.
+/// Spawns effect 0x153 for the actor. The packed mode argument combines mode, the actor's flags and
+/// a fixed bit, and the actor's position and flag byte are passed too; on success the effect's
+/// first word is stored as effect_handle.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e720` at `0x80A7E720` (96 bytes)
@@ -496,10 +533,11 @@ pub unsafe fn s_f_state_virtual_id_da_en_icicle_destruct(state: usize, mode: i32
 /// # Confidence
 /// high - the packed argument and guarded store are explicit.
 pub unsafe fn fn_80a7e720(actor: usize, mode: i32) {
+    let icicle = DaEnIcicle::at(actor);
     let flags = platform::read_u32(actor + 4);
     let packed = ((mode as u32) << 24) | 0x1000_0000 | flags;
     let effect = call6(
-        FN_80064680,
+        D_ACTOR_CONSTRUCT_80064680,
         0x153,
         actor as u32,
         packed,
@@ -508,16 +546,13 @@ pub unsafe fn fn_80a7e720(actor: usize, mode: i32) {
         platform::read_u8(actor + 0x38F) as u32,
     ) as usize;
     if effect != 0 {
-        platform::write_u32(actor + 0x5EC, platform::read_u32(effect));
+        icicle.set_effect_handle(platform::read_u32(effect));
     }
 }
 
-/// Allocates and constructs one `daEnIcicle_c` actor (size `0x628`).
-///
-/// The constructor installs class vtable `0x80B4D228`, a model at `+0x528`,
-/// an animation holder at `+0x548`, the `0x80B330E0` holder at `+0x588`, and
-/// the `0x803295D8`/`0x80329578` sub-object at `+0x5C0`. The intermediate
-/// `0x803295D8` store is kept because a base constructor may observe it.
+/// Allocates and constructs one daEnIcicle_c actor. It runs the dEn_c base constructor, installs
+/// the class vtable, then builds the heap, model, anim, texture-SRT holders and the allocator, and
+/// returns the new actor, or 0 if allocation fails.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7dcf0` at `0x80A7DCF0` (184 bytes)
@@ -537,30 +572,28 @@ pub unsafe fn fn_80a7e720(actor: usize, mode: i32) {
 /// high - the size, vtables, offsets and sub-object setup are explicit; the
 /// class label comes from the `daEnIcicle_c` state table at `0x80A7EF40`.
 pub unsafe fn da_en_icicle_c_class_init() -> usize {
-    let actor = call1(FN_801628C0, 0x628) as usize;
+    let actor = call1(F_BASE_NW, 0x628) as usize;
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(DAT_80B4D228) as u32);
-        call1(FN_80069020, (actor + 0x528) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + 0x60, rel(DAT_80B4D228) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x528) as u32);
         platform::write_u32(actor + 0x544, 0);
-        call1(FN_80169CD0, (actor + 0x548) as u32);
-        call1(FN_80168D10, (actor + 0x588) as u32);
-        platform::write_u32(actor + 0x588, crate::platform::rel(DAT_80B330E0) as u32);
-        platform::write_u32(actor + 0x5C0, DAT_803295D8);
+        call1(MDL_CT, (actor + 0x548) as u32);
+        call1(FANM_CT, (actor + 0x588) as u32);
+        platform::write_u32(actor + 0x588, rel(DAT_80B330E0) as u32);
+        platform::write_u32(actor + 0x5C0, ANM_BASE_VTABLE as u32);
         platform::write_u32(actor + 0x5C4, 0);
         platform::write_u32(actor + 0x5C8, 0);
-        call1(FN_8016A5E0, (actor + 0x5CC) as u32);
+        call1(M_ALLOCATOR_CT, (actor + 0x5CC) as u32);
         platform::write_u32(actor + 0x5C0, DAT_80329578 as u32);
         platform::write_u32(actor + 0x5E8, 0);
     }
     actor
 }
 
-/// `daEnIcicle_c` contact callback: forwards to the other actor's vtable.
-///
-/// The contact record's `+4` word is the other actor. When non-zero, vtable
-/// slot `+0x3F0` is queried and, if it returns zero, slot `+0x3F4` is called
-/// with `(other, self, 0)`.
+/// Contact callback. If the contact record names another actor, it queries that actor through its
+/// virtual interface and, when the query returns zero, calls its second virtual method with this
+/// actor as the argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e190` at `0x80A7E190` (116 bytes)
@@ -581,14 +614,13 @@ pub unsafe fn da_en_icicle_c_class_init() -> usize {
 /// high - the null guard, both vtable slots and the argument order are
 /// explicit.
 pub unsafe fn fn_80a7e190(actor: usize, contact: usize) {
-    let other = platform::read_u32(contact + 4) as usize;
+    let other = IcicleContact::at(contact).other_actor() as usize;
     if other != 0 {
-        let vtable = platform::read_u32(other + 0x60) as usize;
+        let vtable = DBase::at(other).unk_60() as usize;
         if call1(platform::read_u32(vtable + 0x3F0) as usize, other as u32) == 0 {
             // the listing re-reads the vtable word (0x80A7E1D0).
-            let vtable = platform::read_u32(other + 0x60) as usize;
             call3(
-                platform::read_u32(vtable + 0x3F4) as usize,
+                vmethod(other, 0x60, 0x3F4),
                 other as u32,
                 actor as u32,
                 0,
@@ -597,13 +629,8 @@ pub unsafe fn fn_80a7e190(actor: usize, contact: usize) {
     }
 }
 
-/// Loads the `obj_turara_rakka` model and binds its animation sets.
-///
-/// The body initialises the model holder at `+0x528`, allocates
-/// `obj_turara_rakka`/`g3d/obj_turara_rakka.brres`, selects the body,
-/// `rakka_anim_S` and damage clips by the variant at `+0x610`, binds the two
-/// animation holders at `+0x548` and `+0x5C0`, applies blend `1.0`, and
-/// finishes the model setup.
+/// Loads the obj_turara_rakka model, then binds its body, animation and damage clips, choosing each
+/// clip set by variant. It sets up the playback for each holder and finishes the heap setup.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e3b0` at `0x80A7E3B0` (436 bytes)
@@ -624,118 +651,115 @@ pub unsafe fn fn_80a7e190(actor: usize, contact: usize) {
 /// high - the model name, path, variant indexing and every bind call are
 /// explicit.
 pub unsafe fn fn_80a7e3b0(actor: usize) {
+    let icicle = DaEnIcicle::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x528) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        icicle.heap_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(DAT_80377C48),
+        platform::read_u32(GAME_HEAP),
         0,
         0x20,
     );
     let model = call3(
-        FN_800DF180,
-        platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(STR_OBJ_TURARA_RAKKA_80B4D1BC) as u32,
-        crate::platform::rel(STR_G3D_TURARA_RAKKA_80B4D1A0) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(RES_MANAGER) + 4,
+        rel(STR_OBJ_TURARA_RAKKA_80B4D1BC) as u32,
+        rel(STR_G3D_TURARA_RAKKA_80B4D1A0) as u32,
     ) as usize;
-    platform::write_u32(actor + 0x544, model as u32);
+    icicle.set_res_file(model as u32);
 
-    let variant = platform::read_i32(actor + 0x610) as usize;
+    let variant = icicle.variant() as usize;
     let body_clip = call2(
-        FN_80239E30,
+        RES_FILE_GET_RES_MDL,
         (actor + 0x544) as u32,
-        platform::read_u32(crate::platform::rel(PTR_TURARA_RAKKA_BODY_80B4D170) + variant * 4),
+        platform::read_u32(rel(PTR_TURARA_RAKKA_BODY_80B4D170) + variant * 4),
     ) as usize;
-    let mut body_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
+    let mut body_slot = GuestLocal::new([body_clip as u32]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         (actor + 0x548) as u32,
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        icicle.heap_addr(),
         0x224,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x548) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, (actor + 0x548) as u32);
 
     let anim_clip = call2(
-        FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        platform::read_u32(crate::platform::rel(PTR_TURARA_RAKKA_ANIM_80B4D190) + variant * 4),
+        platform::read_u32(rel(PTR_TURARA_RAKKA_ANIM_80B4D190) + variant * 4),
     ) as usize;
-    let mut first_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
-    let mut second_slot = crate::platform::GuestLocal::new( [anim_clip as u32]);
+    let mut first_slot = GuestLocal::new([body_clip as u32]);
+    let mut second_slot = GuestLocal::new([anim_clip as u32]);
     call5(
-        FN_801650D0,
-        (actor + 0x588) as u32,
+        ANM_CHR_CREATE,
+        icicle.anim_addr(),
         first_slot.as_mut_ptr() as u32,
         second_slot.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        icicle.heap_addr(),
         0,
     );
-    let mut anim_slot = crate::platform::GuestLocal::new( [anim_clip as u32]);
+    let mut anim_slot = GuestLocal::new([anim_clip as u32]);
     call4(
-        FN_801651F0,
-        (actor + 0x588) as u32,
+        ANM_CHR_SET_ANM,
+        icicle.anim_addr(),
         (actor + 0x548) as u32,
         anim_slot.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
-        platform::read_f32(crate::platform::rel(DAT_80B2E248)) as f64,
+        MDL_SET_ANM,
+        ro_f32(F_1) as f64,
         (actor + 0x548) as u32,
-        (actor + 0x588) as u32,
+        icicle.anim_addr(),
     );
 
     let damage_clip = call2(
-        FN_8023A270,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
         (actor + 0x544) as u32,
-        platform::read_u32(crate::platform::rel(PTR_TURARA_RAKKA_DAMAGE_80B4D198) + variant * 4),
+        platform::read_u32(rel(PTR_TURARA_RAKKA_DAMAGE_80B4D198) + variant * 4),
     ) as usize;
-    let mut first_slot = crate::platform::GuestLocal::new( [body_clip as u32]);
-    let mut second_slot = crate::platform::GuestLocal::new( [damage_clip as u32]);
+    let mut first_slot = GuestLocal::new([body_clip as u32]);
+    let mut second_slot = GuestLocal::new([damage_clip as u32]);
     call6(
-        FN_80167420,
-        (actor + 0x5C0) as u32,
+        ANM_TEX_SRT_CREATE,
+        icicle.srt_addr(),
         first_slot.as_mut_ptr() as u32,
         second_slot.as_mut_ptr() as u32,
-        (actor + 0x528) as u32,
+        icicle.heap_addr(),
         0,
         1,
     );
-    let mut damage_slot = crate::platform::GuestLocal::new( [damage_clip as u32]);
+    let mut damage_slot = GuestLocal::new([damage_clip as u32]);
     call5(
-        FN_80167800,
-        (actor + 0x5C0) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        icicle.srt_addr(),
         (actor + 0x548) as u32,
         damage_slot.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        platform::read_f32(crate::platform::rel(DAT_80B2E248)) as f64,
+        MDL_SET_ANM,
+        ro_f32(F_1) as f64,
         (actor + 0x548) as u32,
-        (actor + 0x5C0) as u32,
+        icicle.srt_addr(),
     );
     call3_f64(
-        FN_80167B20,
-        platform::read_f32(crate::platform::rel(DAT_80B2E24C)) as f64,
-        (actor + 0x5C0) as u32,
+        ANM_TEX_SRT_SET_FRAME,
+        ro_f32(F_0) as f64,
+        icicle.srt_addr(),
         0,
     );
-    call1(FN_800690E0, (actor + 0x528) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, icicle.heap_addr());
 }
 
-/// Spawns the two break effects, plays sound `0x2DA`, and retires the actor.
-///
-/// The effect centre is 12/24 units above the actor on the low variant and
-/// 20/40 units above it otherwise. `Wm_ob_cmnboxgrain` uses scale `0.4` on all
-/// axes, `Wm_ob_cmnicekira` uses no scale, and a third short-lived effect is
-/// spawned from the lower point. The sound request uses the upper point. The
-/// vertical speed at `+0xEC` is cleared before [`FN_80162510`] retires the
-/// actor.
+/// Breaks the actor: it spawns the Wm_ob_cmnboxgrain effect (scale 0.4) and the Wm_ob_cmnicekira
+/// effect at the upper point, spawns a block fragment effect at the lower point, plays sound 0x2DA
+/// at the upper point, clears the vertical speed and retires the actor. Variant selects the two
+/// offsets of the points.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e780` at `0x80A7E780` (316 bytes)
@@ -755,71 +779,73 @@ pub unsafe fn fn_80a7e3b0(actor: usize) {
 /// high - both position structures, the variant branch and every call are
 /// explicit; the constants are read from the REL image.
 pub unsafe fn fn_80a7e780(actor: usize) {
+    let icicle = DaEnIcicle::at(actor);
     let x = platform::read_f32(actor + 0xAC);
     let y = platform::read_f32(actor + 0xB0);
     let z = platform::read_f32(actor + 0xB4);
-    let (upper_offset, centre_offset) = if platform::read_u32(actor + 0x610) == 0 {
+    let (upper_offset, centre_offset) = if (icicle.variant() as u32) == 0 {
         (
-            platform::read_f32(crate::platform::rel(DAT_80B2E274)),
-            platform::read_f32(crate::platform::rel(DAT_80B2E270)),
+            ro_f32(F_12),
+            ro_f32(F_24),
         )
     } else {
         (
-            platform::read_f32(crate::platform::rel(DAT_80B2E27C)),
-            platform::read_f32(crate::platform::rel(DAT_80B2E278)),
+            ro_f32(F_20),
+            ro_f32(F_40),
         )
     };
-    let mut upper_point = crate::platform::GuestLocal::new( [x, y - upper_offset, z]);
-    let mut lower_point = crate::platform::GuestLocal::new( [x, y - centre_offset, z]);
-    let mut scale = crate::platform::GuestLocal::new( [
-        platform::read_f32(crate::platform::rel(DAT_80B2E280)),
-        platform::read_f32(crate::platform::rel(DAT_80B2E280)),
-        platform::read_f32(crate::platform::rel(DAT_80B2E280)),
+    let mut upper_point = GuestLocal::new([x, y - upper_offset, z]);
+    let mut lower_point = GuestLocal::new([x, y - centre_offset, z]);
+    let mut scale = GuestLocal::new([
+        ro_f32(F_0_4),
+        ro_f32(F_0_4),
+        ro_f32(F_0_4),
     ]);
 
     call5(
-        FN_8016C890,
-        crate::platform::rel(STR_WM_OB_CMNBOXGRAIN_80B4D200) as u32,
+        M_EF_CREATE_EFFECT,
+        rel(STR_WM_OB_CMNBOXGRAIN_80B4D200) as u32,
         0,
         upper_point.as_mut_ptr() as u32,
         0,
         scale.as_mut_ptr() as u32,
     );
     call5(
-        FN_8016C890,
-        crate::platform::rel(STR_WM_OB_CMNICEKIRA_80B4D214) as u32,
+        M_EF_CREATE_EFFECT,
+        rel(STR_WM_OB_CMNICEKIRA_80B4D214) as u32,
         0,
         upper_point.as_mut_ptr() as u32,
         0,
         0,
     );
     call4(
-        FN_80092830,
+        D_EFF_ACTOR_MNG_CREATE_BIG_BLOCK_FRAG_EFF,
         platform::read_u32(DAT_80429EE8),
         lower_point.as_mut_ptr() as u32,
         3,
         0xFFFF_FFFF,
     );
 
-    let mut sound_point = crate::platform::GuestLocal::new( [0u32; 4]);
+    let mut sound_point = GuestLocal::new([0u32; 4]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         sound_point.as_mut_ptr() as u32,
         upper_point.as_ptr() as u32,
     );
     call4(
-        FN_80198C30,
-        platform::read_u32(DAT_80429D60),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(MAP_SOUND),
         0x2DA,
         sound_point.as_ptr() as u32,
         0,
     );
 
-    platform::write_u32(actor + 0xEC, platform::read_u32(crate::platform::rel(DAT_80B2E24C)));
-    call1(FN_80162510, actor as u32);
+    platform::write_u32(actor + 0xEC, ro_u32(F_0));
+    call1(F_BASE_DELETE_REQUEST, actor as u32);
 }
 
-/// Tests whether some live player sits within `64.0` of the actor on `x`.
+/// Returns 1 if an enabled player slot holds a player whose x position is within 64 units of the
+/// actor's x position, otherwise 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e640` at `0x80A7E640` (212 bytes)
@@ -844,16 +870,16 @@ pub unsafe fn fn_80a7e780(actor: usize) {
 /// words and are not reproduced.
 pub unsafe fn fn_80a7e640(this: usize) -> u32 {
     let mask = platform::read_u8(W134_MASK_80429CA8) as u32;
-    let limit = read_f32(crate::platform::rel(W134_DAT_80B2E1E0));
+    let limit = ro_f32(F_64);
     let mut bit: u32 = 1;
     let mut i: u32 = 0;
     loop {
         // observed: the mask byte is only bit-tested, so its shipped value is
         // not needed for a byte-exact port.
         if (mask & bit) != 0 {
-            let player = call1(W134_FN_8005F900, i) as usize;
+            let player = call1(DA_PY_MNG_GET_PLAYER, i) as usize;
             if player != 0 {
-                let dx = read_f32(player + 0xAC) - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+                let dx = DBaseActor::at(player).pos().x() - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
                 // observed: `fcmpo` + `cror` + `bne` is "greater than", so an
                 // unordered difference continues the scan.
                 if dx.abs() <= limit {
@@ -869,7 +895,7 @@ pub unsafe fn fn_80a7e640(this: usize) -> u32 {
     }
 }
 
-/// Tail-calls `0x800944C0` on the `+0x5FC` sub-object.
+/// Forwards the actor's trailing sub-object to the shared helper 0x800944C0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7e630` at `0x80A7E630` (8 bytes)
@@ -889,15 +915,13 @@ pub unsafe fn fn_80a7e640(this: usize) -> u32 {
 /// medium - word-identical to [`fn_80a12110`] except for the `0x5FC` offset and
 /// the same import addend; the callee's role is not established.
 pub unsafe fn fn_80a7e630(this: usize) {
-    let _ = call1(W140_FN_800944C0, (this + 0x5FC) as u32);
+    let icicle = DaEnIcicle::at(this);
+    let _ = call1(W140_FN_800944C0, icicle.unk_5fc_addr());
 }
 
 // --- 131b.15 `0x80A7F690` 48-byte state-destructor forwarder ----------------
 
-/// Forwards one state object's destructor through the `0x802DCBFC` stub.
-///
-/// `interface_call` models the hidden-`r12` this-adjustment from the
-/// `addi r12,r5,K` offset in the body.
+/// Forwards a state's execute hook through the shared interface call stub.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7f690` at `0x80A7F690` (48 bytes)
@@ -922,10 +946,7 @@ pub unsafe fn s_f_state_id_da_en_icicle_execute_state(param_1: u32, param_2: u32
 
 // --- 131b.16 `0x80A7F6C0` 48-byte state-destructor forwarder ----------------
 
-/// Forwards one state object's destructor through the `0x802DCBFC` stub.
-///
-/// Identical to [`s_f_state_id_da_en_icicle_execute_state`]: the same 48-byte pattern with a
-/// hidden-`r12` this-adjustment modelled by `interface_call`.
+/// Forwards a state's finalize hook through the shared interface call stub.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a7f6c0` at `0x80A7F6C0` (48 bytes)

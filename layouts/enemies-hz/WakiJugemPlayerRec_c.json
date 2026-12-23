@@ -1,0 +1,13 @@
+{
+  "name": "WakiJugemPlayerRec_c",
+  "size": 944,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "note": "zero makes fn_80b19cb0 treat the player as absent before the camera query"
+    }
+  ]
+}

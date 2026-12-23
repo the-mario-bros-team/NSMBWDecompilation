@@ -1,0 +1,20 @@
+{
+  "name": "WakiMarkerObj_c",
+  "size": 1768,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "note": "first word, copied into search_id by fn_80b19ee0"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e8",
+      "note": "receives the owner's first word in fn_80b19e30"
+    }
+  ]
+}

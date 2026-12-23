@@ -1,0 +1,13 @@
+{
+  "name": "MouseContact_c",
+  "size": 8,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "hit_id",
+      "note": "second word of the contact record; fn_80acc150 reads it and passes it to 0x800A0EA0 as the hit id"
+    }
+  ]
+}

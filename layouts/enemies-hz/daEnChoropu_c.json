@@ -1,0 +1,174 @@
+{
+  "name": "daEnChoropu_c",
+  "base": "dEn_c",
+  "size": 2176,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "ctor 0x80069020 on this+0x524 in da_en_choropu_c_class_init; createFrmHeap 0x800690C0 and adjustFrmHeap 0x800690E0 take this+0x524 as receiver in fn_80a360d0"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "stored from the dRes_c::getRes result 0x800DF180 in fn_80a360d0; receiver of GetResMdl 0x80239E30 and GetResAnmChr 0x8023A0B0; zeroed in da_en_choropu_c_class_init"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "u32",
+      "name": "body",
+      "note": "m3d::mdl_c ctor 0x80169CD0 in da_en_choropu_c_class_init; create 0x80169D90 and setSoftLight 0x80064BD0 in fn_80a360d0; setAnm 0x80169F80 in the appear and land-on initialisers; vtable slot +0x1C called per frame in the execute functions"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "fanm ctor 0x80168D10 and vtable 0x80B330E0 stored in da_en_choropu_c_class_init; anmChr create 0x801650D0 in fn_80a360d0; clip bind 0x801651F0 and rate set/get 0x801680E0 and 0x801680C0 in the state functions"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc",
+      "note": "cleared beside the phase timer"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "phase_timer",
+      "note": "set to 0x1E in fn_80a36b90 and to 10 in fn_80a36fc0; decremented in fn_80a36c10, fn_80a370d0 and fn_80a372a0 and compared with zero"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "f32",
+      "name": "clip_frame",
+      "note": "frame read by 0x801680C0 in fn_80a37830 state 2; moved by sLib::chase 0x8015F470 in state 3; then passed to setRate"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "f32",
+      "name": "clip_step",
+      "note": "(frame - 0.8) / 5.0 written in fn_80a37830 state 2; the chase step argument of state 3"
+    },
+    {
+      "offset": 1484,
+      "size": 4,
+      "type": "f32",
+      "name": "tile_x",
+      "note": "truncated to a u16 tile column for the coin-bit test 0x80077810 and the set 0x800777B0 in fn_80a36c10"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "f32",
+      "name": "tile_z",
+      "note": "negated and truncated to a u16 tile row for the same two tile calls in fn_80a36c10"
+    },
+    {
+      "offset": 1508,
+      "size": 296,
+      "type": "u32",
+      "name": "effect_a",
+      "note": "EGG::Effect ctor 0x802D7AA0 and vtable 0x80310ED8 in da_en_choropu_c_class_init; slot +0xA0 called with the Wm_en_choroappear name in fn_80a36c10"
+    },
+    {
+      "offset": 1804,
+      "size": 296,
+      "type": "EffectSlot_c",
+      "name": "effect_b",
+      "note": "same construction in da_en_choropu_c_class_init; slot +0xA0 called with the Wm_en_brakesmoke name in fn_80a38050"
+    },
+    {
+      "offset": 2100,
+      "size": 4,
+      "type": "i32",
+      "name": "target_slot",
+      "note": "written with the nearest-player result in fn_80a36a70; read by fn_80a37de0 as the player slot, a negative value meaning none"
+    },
+    {
+      "offset": 2104,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "target_center",
+      "note": "filled by 0x8006CED0 from the player in target_slot in fn_80a37de0; the function returns this+0x838"
+    },
+    {
+      "offset": 2116,
+      "size": 4,
+      "type": "f32",
+      "name": "slip_fall",
+      "note": "copy of the ground speed when a drop starts (fn_80a37830 state 1); read by state 2"
+    },
+    {
+      "offset": 2120,
+      "size": 4,
+      "type": "f32",
+      "name": "slip_slope",
+      "note": "fall / 15.0 at drop start (fn_80a37830 state 1); the target speed of the ramp in state 2"
+    },
+    {
+      "offset": 2124,
+      "size": 4,
+      "type": "f32",
+      "name": "slip_speed",
+      "note": "per-frame horizontal step written in fn_80a37830 states 1 and 2"
+    },
+    {
+      "offset": 2128,
+      "size": 4,
+      "type": "f32",
+      "name": "ramp_rate",
+      "note": "blend term computed in fn_80a37830 state 1 and added to the anim rate in state 2"
+    },
+    {
+      "offset": 2132,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_854"
+    },
+    {
+      "offset": 2136,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "spawn_pos",
+      "note": "x, y plus the centre offset and 0 written in fn_80a36c10; passed as the position of the 0x15E actor construct 0x80064610"
+    },
+    {
+      "offset": 2148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_864"
+    },
+    {
+      "offset": 2156,
+      "size": 1,
+      "type": "u8",
+      "name": "prev_facing",
+      "note": "facing copied before the side probe 0x80096240 in fn_80a36a70, fn_80a37830 (state 4) and fn_80a37700 (state 1); compared with the new side"
+    },
+    {
+      "offset": 2168,
+      "size": 1,
+      "type": "u8",
+      "name": "run_timed_out",
+      "note": "set to 1 in fn_80a372a0 when the run timer runs out; gates the turn call"
+    },
+    {
+      "offset": 2169,
+      "size": 1,
+      "type": "u8",
+      "name": "smoke_played",
+      "note": "cleared without ground contact and set to 1 once the landing smoke is spawned in fn_80a372a0"
+    }
+  ]
+}

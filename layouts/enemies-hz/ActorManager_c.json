@@ -1,0 +1,12 @@
+{
+  "name": "ActorManager_c",
+  "fields": [
+    {
+      "offset": 340,
+      "size": 4,
+      "type": "u32",
+      "name": "death_sound_counter",
+      "note": "passed to 0x800A7C60 and 0x8009F6F0 and re-read after 0x800A7C00 advances it in da_en_jimen_pakkun_base_set_death_info_quake"
+    }
+  ]
+}

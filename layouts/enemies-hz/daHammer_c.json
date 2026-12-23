@@ -1,0 +1,61 @@
+{
+  "name": "daHammer_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_394"
+    },
+    {
+      "offset": 1028,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_404"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_410"
+    },
+    {
+      "offset": 1044,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_414"
+    },
+    {
+      "offset": 1048,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_418"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_41c"
+    },
+    {
+      "offset": 1056,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_420"
+    },
+    {
+      "offset": 1064,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_428"
+    },
+    {
+      "offset": 1104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_450"
+    }
+  ]
+}
