@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaLiftScalesStep, FBase};
 use crate::game::layouts::{DaLiftScalesStepActor, DaLiftScalesStepRider};
+use crate::game::layouts::{DaLiftScalesStepNode};
 
 
 /// Constructs the actor whose class vtable is `0x807FBA7C`.
@@ -133,7 +134,7 @@ pub unsafe fn fn_806db6e0(this: usize) {
 
     let mut node = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_500() as usize;
     while node != 0 {
-        let rider = platform::read_u32(node + 4) as usize;
+        let rider = DaLiftScalesStepNode::at(node).unk_4() as usize;
         let kind = DActor::at(rider).kind();
         if kind == 1 || kind == 2 {
             let pointer = actor_method0(rider, 0x6C) as usize;
@@ -173,10 +174,10 @@ pub unsafe fn fn_806db6e0(this: usize) {
         }
 
         crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_588(1);
-        let distance = platform::read_f32(node + 0x24);
+        let distance = DaLiftScalesStepNode::at(node).unk_24();
         let span = crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_57c() + (distance - crate::game::layouts::DaLiftScalesStep::at(this as usize).unk_578());
         crate::game::layouts::DaLiftScalesStep::at(this as usize).set_unk_57c(span);
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftScalesStepNode::at(node).unk_c() as usize;
     }
 
     let mut change = 0u32;
