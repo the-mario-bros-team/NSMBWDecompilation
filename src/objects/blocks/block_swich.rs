@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnBlockSwich, FBase};
 
 
 /// Allocates and initialises block A's `0x700`-byte actor.
@@ -161,7 +162,7 @@ pub unsafe fn fn_80a23740(actor: usize) -> u32 {
 /// medium - the calls and offsets are literal; that `0x80014860` pops a node
 /// is read from its own export (`0x80014820` is the matching push).
 pub unsafe fn fn_80a23850(actor: usize) -> u32 {
-    let child = platform::read_u32(actor + 0x6BC);
+    let child = DaEnBlockSwich::at(actor).child();
     if child != 0 {
         let request = call2(W76_FN_80078520, child, 0) as usize;
         call2(W76_FN_80014860, request as u32, (actor + 0x698) as u32);
@@ -212,7 +213,7 @@ pub unsafe fn fn_80a23850(actor: usize) -> u32 {
 pub unsafe fn fn_80a238b0(actor: usize, tag: u32) {
     let saved_354 = platform::read_u16(actor + DActor::OFFSET_UNK_354);
     let saved_358 = platform::read_u32(actor + DActor::OFFSET_UNK_358);
-    let saved_35c = platform::read_u32(actor + 0x35C);
+    let saved_35c = DaEnBlockSwich::at(actor).unk_35c();
 
     // observed 0x80A238D4/0x80A238F4/0x80A23904: the three words also go into
     // the shared spawn latch that 0x80064610 reads before it builds the actor.
@@ -220,12 +221,12 @@ pub unsafe fn fn_80a238b0(actor: usize, tag: u32) {
     platform::write_u32(0x8042_9D24, saved_35c);
     platform::write_u32(0x8042_9D20, saved_358);
 
-    let variant = platform::read_u32(actor + 0x6F8) as usize;
+    let variant = DaEnBlockSwich::at(actor).variant() as usize;
     let effect_id = platform::read_u16(crate::platform::rel(W76_TBL_80B2B7F0) + variant * 2) as u32;
     let effect = call5(
         FN_80064610,
         effect_id,
-        platform::read_u32(actor + 4) | tag | 0x1_0000,
+        FBase::at(actor).params() | tag | 0x1_0000,
         (actor + DBaseActor::OFFSET_POS) as u32,
         0,
         DActor::at(actor).layer() as u32,
