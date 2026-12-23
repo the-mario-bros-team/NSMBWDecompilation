@@ -1,0 +1,56 @@
+{
+  "name": "HudDemoActor",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4"
+    },
+    {
+      "offset": 984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d8"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e4"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1016,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3f8"
+    },
+    {
+      "offset": 1018,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3fa"
+    },
+    {
+      "offset": 1020,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3fc"
+    }
+  ]
+}
