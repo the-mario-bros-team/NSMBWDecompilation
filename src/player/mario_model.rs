@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DMarioMdl};
 use crate::game::stage::*;
 
 
@@ -45,16 +46,16 @@ use crate::game::stage::*;
 /// high - the guard, the two fields and the bit operations are literal.
 pub unsafe fn fn_800caa10(this: usize, state: i32) {
     let cave = read_u32(W85_G_CAVE_ACTIVE);
-    if cave != 0 && read_u8(this + 0x151) == 0 {
-        write_u32(this + 0x86c, 1);
-        write_u32(this + 0x17c, read_u32(this + 0x17c) & 0xffff_fffe);
+    if cave != 0 && DMarioMdl::at(this).unk_151() == 0 {
+        DMarioMdl::at(this).set_unk_86c(1);
+        DMarioMdl::at(this).set_unk_17c(DMarioMdl::at(this).unk_17c() & 0xffff_fffe);
         return;
     }
-    write_u32(this + 0x86c, state as u32);
+    DMarioMdl::at(this).set_unk_86c(state as u32);
     if state == 1 {
-        write_u32(this + 0x17c, read_u32(this + 0x17c) | 1);
+        DMarioMdl::at(this).set_unk_17c(DMarioMdl::at(this).unk_17c() | 1);
     } else {
-        write_u32(this + 0x17c, read_u32(this + 0x17c) & 0xffff_fffe);
+        DMarioMdl::at(this).set_unk_17c(DMarioMdl::at(this).unk_17c() & 0xffff_fffe);
     }
 }
 
@@ -99,7 +100,7 @@ pub unsafe fn fn_800caa10(this: usize, state: i32) {
 pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
     platform::call2(0x800D_2DD0, this as u32, player);
     write_u32(this, 0x8031_75E0);
-    write_u32(this + 0x824, 0);
+    DMarioMdl::at(this).set_unk_824(0);
     platform::call5(
         0x802D_C9A0,
         (this + 0x828) as u32,
@@ -108,19 +109,19 @@ pub unsafe fn fn_800ca060(this: usize, player: u32) -> usize {
         0xc,
         2,
     );
-    write_u32(this + 0x844, 0);
-    write_u32(this + 0x840, 0x8032_95D8);
-    write_u32(this + 0x848, 0);
+    DMarioMdl::at(this).set_unk_844(0);
+    DMarioMdl::at(this).set_unk_840(0x8032_95D8);
+    DMarioMdl::at(this).set_unk_848(0);
     platform::call1(0x8016_A5E0, (this + 0x84C) as u32);
-    write_u32(this + 0x840, 0x8032_9548);
-    write_u32(this + 0x868, 0);
-    write_u32(this + 0x86c, 0);
-    write_u32(this + 0x870, 0);
+    DMarioMdl::at(this).set_unk_840(0x8032_9548);
+    DMarioMdl::at(this).set_unk_868(0);
+    DMarioMdl::at(this).set_unk_86c(0);
+    DMarioMdl::at(this).set_unk_870(0);
     // observed: `&PTR_s_Mario_802f1080 + byte * 0xe` in Ghidra's `int *`
     // arithmetic, i.e. `0x38` bytes per row.
-    let row = W93_CHARACTER_ROWS + read_u8(this + 0x151) as usize * 0x38;
-    write_u32(this + 0x778, row as u32);
-    write_u32(this + 0x77c, 0x10);
+    let row = W93_CHARACTER_ROWS + DMarioMdl::at(this).unk_151() as usize * 0x38;
+    DMarioMdl::at(this).set_unk_778(row as u32);
+    DMarioMdl::at(this).set_unk_77c(0x10);
     this
 }
 
