@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DBlockMngPosition, DBlockMngRecord};
 
 
 // ---------------------------------------------------------------------------
@@ -42,7 +43,7 @@ use crate::game::stage::*;
 pub unsafe fn stage_effect_position(state: usize, position: usize) {
     if read_u32(state) == 0 {
         let x = read_f32(position);
-        let y = read_f32(position + 4);
+        let y = DBlockMngPosition::at(position).unk_4();
         let wrapped = call1_f64(CAMERA_X_WRAP, x as f64);
         let wrapped_i = wrapped as i32;
         // The original's frame slot `r1+8`: the spawn keeps this address in a
@@ -97,21 +98,21 @@ pub unsafe fn stage_effect_position(state: usize, position: usize) {
 /// medium - the packing is observed; the effect-manager role is inferred from
 /// the `0x274` effect id and the two call shapes.
 pub unsafe fn bg_unit_effect_spawn_a(_this: usize, record: usize) {
-    let raw = read_u8(record + 0x0b) as i8 as i32;
+    let raw = DBlockMngRecord::at(record).unk_b() as i32;
     let minus_one = raw == -1;
     let clamped = if minus_one { 0u32 } else { raw as u32 };
     // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32;
  3]);
     position[0] = read_u32(record);
-    position[1] = read_u32(record + 4);
+    position[1] = DBlockMngRecord::at(record).unk_4();
     position[2] = read_u32(F_EFFECT_WORD);
-    let packed = ((read_u8(record + 8) as u32) << 4)
-        | ((read_u8(record + 9) as u32) << 8)
-        | (((read_u8(record + 10) & 3) as u32) << 24)
+    let packed = ((DBlockMngRecord::at(record).unk_8() as u32) << 4)
+        | ((DBlockMngRecord::at(record).unk_9() as u32) << 8)
+        | (((DBlockMngRecord::at(record).unk_a() & 3) as u32) << 24)
         | ((clamped & 3) << 16)
         | ((minus_one as u32) << 18)
-        | ((read_u16(record + 0x0c) as u32) << 20);
+        | ((DBlockMngRecord::at(record).unk_c() as u32) << 20);
     platform::call5(
         STAGE_EFFECT_SPAWN,
         0x47,
