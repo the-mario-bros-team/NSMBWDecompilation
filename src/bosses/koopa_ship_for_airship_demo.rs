@@ -79,8 +79,8 @@ pub unsafe fn fn_806beb60(actor: usize) {
     platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_711C));
     abi_call1!(0x8016_A740, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_414);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_430(0);
-    abi_call1!(0x8016_9CD0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434);
-    abi_call1!(0x8007_F7A0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_480);
+    abi_call1!(0x8016_9CD0, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL);
+    abi_call1!(0x8007_F7A0, actor + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION);
 
     DaKoopaShipForAirshipDemo::at(actor).set_unk_570(0x8035_0068);
     DaKoopaShipForAirshipDemo::at(actor).set_unk_56c((actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_570) as u32);
@@ -178,7 +178,7 @@ pub unsafe fn fn_806bf2c0(actor: usize) {
 /// # Confidence
 /// high - every call target, field and arithmetic step is explicit.
 pub unsafe fn fn_806bf340(actor: usize) {
-    let nested = actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434;
+    let nested = actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL;
     vmethod0(nested, 0x1C);
     abi_call1!(0x800E_81E0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_5B0);
     let offset = call_f64_u32(
@@ -288,9 +288,9 @@ pub unsafe fn fn_806bef30(actor: usize) {
 
     // unknown: 0x8016A170/0x8016A150 copy transforms and 0x8016A1A0 enables
     // the draw adapter.
-    abi_call2!(0x8016_A170, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434, actor + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434, actor + DBaseActor::OFFSET_SCALE);
-    abi_call2!(0x8016_A1A0, actor + DaKoopaShipForAirshipDemo::OFFSET_UNK_434, 0);
+    abi_call2!(0x8016_A170, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaKoopaShipForAirshipDemo::OFFSET_MODEL, 0);
 }
 
 /// Seeds the two `0x18`-stride callback arrays and the two sealed vectors of
@@ -423,14 +423,14 @@ pub unsafe fn fn_806bf080(this: usize) -> u32 {
 
     abi_call6!(
         0x8007_FB10,
-        this + DaKoopaShipForAirshipDemo::OFFSET_UNK_480,
+        this + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION,
         this,
         block.as_mut_ptr().add(3) as u32,
         3u32,
         DActor::at(this as usize).layer(),
         block.as_mut_ptr() as u32
     );
-    abi_call1!(0x8007_F900, this + DaKoopaShipForAirshipDemo::OFFSET_UNK_480);
+    abi_call1!(0x8007_F900, this + DaKoopaShipForAirshipDemo::OFFSET_BG_COLLISION);
     abi_call1!(crate::platform::rel(0x806B_F1C0), this);
     1
 }
